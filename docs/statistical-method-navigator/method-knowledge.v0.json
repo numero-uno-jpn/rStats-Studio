@@ -6014,6 +6014,384 @@
         "confidence": "moderate",
         "notes": "Exact APIs and measures verified. Must distinguish rate from risk and check person-time units."
       }
+    },
+    {
+      "id": "meta-regression-study-level-moderators",
+      "name": {
+        "en": "Meta-regression with study-level moderators",
+        "ja": "研究レベルのモデレーターを用いたメタ回帰"
+      },
+      "family": "meta-analysis-extension",
+      "intent": [
+        "explore-between-study-heterogeneity",
+        "study-level-moderator-association"
+      ],
+      "estimand": {
+        "en": "Association between study-level moderators and study effect sizes, accounting for within-study precision and between-study heterogeneity.",
+        "ja": "研究レベルのモデレーターと研究効果量の関連。研究内精度と研究間異質性を考慮する。"
+      },
+      "outcomes": [
+        "study-level-effect-estimate-and-standard-error"
+      ],
+      "predictors": [
+        "study-level-moderator"
+      ],
+      "design": {
+        "compatible": [
+          "meta-analysis-with-study-level-moderators"
+        ],
+        "incompatible": [
+          "individual-participant-level-causal-effect-from-aggregate-data"
+        ],
+        "dependence": [
+          "Study-level estimates must be independent or their covariance modeled."
+        ],
+        "unitOfAnalysis": "One independent study."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "A valid meta-analysis object exists with study-level effects and standard errors.",
+          "Moderators are measured at the study level and were selected based on substantive hypotheses.",
+          "The question is about between-study heterogeneity, not individual-level causal effects."
+        ],
+        "minimumData": [
+          "Enough independent studies relative to the number of moderator parameters; no universal studies-per-variable cutoff is used."
+        ],
+        "requiredContext": [
+          "Were moderators prespecified?",
+          "Are moderators measured consistently across studies?",
+          "Are moderators confounded with study design, population, or risk of bias?"
+        ],
+        "profileSignals": [
+          "Show moderator distributions, missingness, collinearity, and number of studies per category.",
+          "Do not automatically screen every available study characteristic."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "study-level-association",
+          "kind": "model",
+          "description": "The model estimates study-level association; it is vulnerable to ecological bias and confounding.",
+          "checkLimit": "A study-level moderator association does not imply an individual-level interaction or causal effect."
+        },
+        {
+          "id": "enough-studies",
+          "kind": "sampling",
+          "description": "The number and spread of studies provide information for moderator coefficients and residual heterogeneity.",
+          "checkLimit": "Small k and sparse moderator categories yield unstable estimates; do not rely on a single threshold."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Moderator coefficient estimates, confidence intervals, residual heterogeneity, and influence diagnostics.",
+          "use": "Explore plausible sources of heterogeneity.",
+          "notFor": "Do not select moderators based on significance or interpret them as causal explanations."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Meta-regression slope or category contrast at the study level."
+        ],
+        "uncertainty": [
+          "Coefficient confidence intervals and model-based tests; random-effects uncertainty as appropriate."
+        ],
+        "meaning": "Meta-regression is observational at the study level and can be confounded; it is usually hypothesis-generating."
+      },
+      "alternatives": [
+        {
+          "methodId": "generic-effect-size-meta-analysis",
+          "when": "The aim is to pool overall effects without study-level moderator modeling.",
+          "estimandDifference": "Generic meta-analysis estimates pooled effect; meta-regression relates effect variation to study characteristics."
+        }
+      ],
+      "antiMisuse": [
+        "Do not infer individual-level treatment-effect modification from aggregate study-level moderators.",
+        "Do not screen many moderators and report only significant ones.",
+        "Do not use meta-regression as a causal explanation of heterogeneity.",
+        "Do not overfit with few studies."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "root",
+        "export": "metareg",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "metareg(metaResult, moderatorMatrix); moderators are study-level columns aligned with the included study effects.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/meta/metaextra.ts"
+      },
+      "evidence": [
+        {
+          "kind": "primary-method-paper",
+          "citation": "Thompson, S. G., & Higgins, J. P. T. (2002). How should meta-regression analyses be undertaken and interpreted? Statistics in Medicine, 21(11), 1559–1573.",
+          "url": "https://doi.org/10.1002/sim.1187",
+          "supports": "Practical guidance and limitations of meta-regression."
+        },
+        {
+          "kind": "primary-method-paper",
+          "citation": "Higgins, J. P. T., & Thompson, S. G. (2004). Controlling the risk of spurious findings from meta-regression. Statistics in Medicine, 23(11), 1663–1682.",
+          "url": "https://doi.org/10.1002/sim.1752",
+          "supports": "Risks of overfitting and false-positive meta-regression findings."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 metareg source and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/meta/metaextra.ts",
+          "supports": "Study-level moderator matrix and random-effects meta-regression."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "API verified. Strong guardrails against ecological interpretation and moderator fishing are required."
+      }
+    },
+    {
+      "id": "funnel-asymmetry-diagnostic",
+      "name": {
+        "en": "Funnel-plot asymmetry assessment",
+        "ja": "ファンネルプロットの非対称性評価"
+      },
+      "family": "meta-analysis-diagnostic",
+      "intent": [
+        "assess-small-study-effects",
+        "meta-analysis-sensitivity-diagnostic"
+      ],
+      "estimand": {
+        "en": "Statistical evidence of association between study effect estimates and their precision/standard error; this is an asymmetry diagnostic, not a direct measure of publication bias.",
+        "ja": "研究効果量と精度・標準誤差の関連を検討する非対称性診断。出版バイアスそのものを直接測定するものではない。"
+      },
+      "outcomes": [
+        "meta-analysis-result"
+      ],
+      "predictors": [
+        "study-standard-error-or-size"
+      ],
+      "design": {
+        "compatible": [
+          "meta-analysis-with-several-independent-studies"
+        ],
+        "incompatible": [
+          "single-study",
+          "very-few-studies-for-inference"
+        ],
+        "dependence": [
+          "Study estimates should be independent."
+        ],
+        "unitOfAnalysis": "One study-level effect estimate."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "A meta-analysis with a sufficient number of independent studies exists.",
+          "The effect measure and standard error are comparable across studies.",
+          "The purpose is to assess small-study effects, not to prove publication bias."
+        ],
+        "minimumData": [
+          "The rStats.js metabias function requires at least three studies; tests often have low power with small numbers of studies, so the practical threshold depends on context."
+        ],
+        "requiredContext": [
+          "How many studies are included?",
+          "Are there plausible sources of heterogeneity, study quality, or design differences related to study size?",
+          "Which asymmetry test is appropriate for the effect measure and data?"
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "funnel-asymmetry-interpretation",
+          "kind": "model",
+          "description": "Funnel asymmetry can arise from publication bias, but also from heterogeneity, methodological differences, chance, or artefacts.",
+          "checkLimit": "A significant test does not establish publication bias; a non-significant test does not rule it out."
+        },
+        {
+          "id": "test-specific-validity",
+          "kind": "sampling",
+          "description": "Egger, Begg, Harbord, and Peters tests have different assumptions and applicability.",
+          "checkLimit": "Choose a method compatible with the effect measure and available study-level counts."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Funnel plot, study effects versus standard errors, and selected asymmetry test.",
+          "use": "Explore small-study effects alongside study design, risk of bias, and heterogeneity.",
+          "notFor": "Do not treat the test p-value as a definitive publication-bias diagnosis."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Regression or rank test statistic for funnel asymmetry."
+        ],
+        "uncertainty": [
+          "p-value and estimated asymmetry coefficient where applicable."
+        ],
+        "meaning": "Evidence of asymmetry prompts investigation; it does not identify its cause."
+      },
+      "alternatives": [
+        {
+          "methodId": "generic-effect-size-meta-analysis",
+          "when": "The pooled effect and heterogeneity should be reported without a funnel asymmetry test.",
+          "estimandDifference": "Funnel asymmetry is a diagnostic, not a pooled effect estimator."
+        }
+      ],
+      "antiMisuse": [
+        "Do not label asymmetry as proof of publication bias.",
+        "Do not interpret a non-significant result as evidence that bias is absent.",
+        "Do not routinely run asymmetry tests with very few studies.",
+        "Do not choose among Egger/Begg/Harbord/Peters by whichever is significant."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "root",
+        "export": "metabias",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "metabias(metaResult, { method: \"Egger\" | \"Begg\" | \"Thompson\" | \"Harbord\" | \"Peters\", counts? }); Harbord/Peters require 2×2 study counts.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/meta/metaextra.ts"
+      },
+      "evidence": [
+        {
+          "kind": "primary-method-paper",
+          "citation": "Egger, M., Davey Smith, G., Schneider, M., & Minder, C. (1997). Bias in meta-analysis detected by a simple, graphical test. BMJ, 315, 629–634.",
+          "url": "https://doi.org/10.1136/bmj.315.7109.629",
+          "supports": "Egger regression test for funnel plot asymmetry."
+        },
+        {
+          "kind": "consensus-guidance",
+          "citation": "Sterne, J. A. C., et al. (2011). Recommendations for examining and interpreting funnel plot asymmetry in meta-analyses of randomised controlled trials. BMJ, 343, d4002.",
+          "url": "https://doi.org/10.1136/bmj.d4002",
+          "supports": "Cautions against simplistic interpretation of funnel asymmetry and discusses test selection."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 metabias source and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/meta/metaextra.ts",
+          "supports": "Supported asymmetry tests, minimum study count, and required counts for Harbord/Peters."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "API verified; interpretation must remain cautious and exploratory."
+      }
+    },
+    {
+      "id": "trim-and-fill-sensitivity-analysis",
+      "name": {
+        "en": "Trim-and-fill sensitivity analysis",
+        "ja": "Trim-and-fill感度分析"
+      },
+      "family": "meta-analysis-diagnostic",
+      "intent": [
+        "explore-impact-of-funnel-asymmetry",
+        "meta-analysis-sensitivity-analysis"
+      ],
+      "estimand": {
+        "en": "A model-based sensitivity estimate that imputes hypothetical missing studies to make a funnel plot more symmetric and recalculates the pooled effect.",
+        "ja": "ファンネルプロットが対称になるよう仮想的な欠測研究を補い、統合効果を再計算するモデル依存の感度分析。"
+      },
+      "outcomes": [
+        "meta-analysis-result"
+      ],
+      "predictors": [
+        "study-effect-and-standard-error"
+      ],
+      "design": {
+        "compatible": [
+          "meta-analysis-with-at-least-three-independent-studies"
+        ],
+        "incompatible": [
+          "single-study"
+        ],
+        "dependence": [
+          "Study-level effects should be independent."
+        ],
+        "unitOfAnalysis": "One study-level effect estimate."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "A meta-analysis exists and funnel asymmetry is a concern worth exploring.",
+          "The user understands this is a sensitivity model, not a correction for known missing studies."
+        ],
+        "minimumData": [
+          "At least three studies in the implementation; estimates can be highly unstable with few studies."
+        ],
+        "requiredContext": [
+          "Is funnel asymmetry present and are there plausible alternative explanations?",
+          "Will the adjusted result be reported alongside the original estimate and other sensitivity analyses?"
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "funnel-symmetry",
+          "kind": "model",
+          "description": "The method attributes asymmetry to hypothetical missing studies and assumes a symmetric underlying funnel after trimming/filling.",
+          "checkLimit": "Real asymmetry may arise from heterogeneity, design differences, or chance; imputed studies are not observed evidence."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Original and trim-and-fill pooled estimates, number/side of imputed studies, and funnel plot.",
+          "use": "Show sensitivity of the pooled estimate to one specific asymmetry model.",
+          "notFor": "Do not present imputed studies as real or treat the adjusted estimate as corrected truth."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Original pooled estimate and trim-and-fill sensitivity estimate."
+        ],
+        "uncertainty": [
+          "Model-based pooled intervals for the adjusted set of observed plus imputed studies."
+        ],
+        "meaning": "The difference between original and adjusted estimates is a sensitivity result under strong assumptions, not a definitive bias correction."
+      },
+      "alternatives": [
+        {
+          "methodId": "funnel-asymmetry-diagnostic",
+          "when": "The first step is to inspect funnel asymmetry and its possible causes.",
+          "estimandDifference": "Funnel asymmetry tests assess a pattern; trim-and-fill imputes hypothetical studies and changes the pooled estimate."
+        }
+      ],
+      "antiMisuse": [
+        "Do not call trim-and-fill a definitive publication-bias correction.",
+        "Do not present imputed studies as observed data.",
+        "Do not report only the adjusted estimate.",
+        "Do not use it to make an unfavourable pooled result significant."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "root",
+        "export": "trimfill",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "trimfill(metaResult, { side: 'left' | 'right', maxiter: 100 }); returns imputed study effects and a sensitivity meta-analysis.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/meta/metaextra.ts"
+      },
+      "evidence": [
+        {
+          "kind": "primary-method-paper",
+          "citation": "Duval, S., & Tweedie, R. (2000). Trim and fill: A simple funnel-plot-based method of testing and adjusting for publication bias in meta-analysis. Biometrics, 56(2), 455–463.",
+          "url": "https://doi.org/10.1111/j.0006-341X.2000.00455.x",
+          "supports": "Original trim-and-fill method and its assumptions."
+        },
+        {
+          "kind": "consensus-guidance",
+          "citation": "Sterne et al. (2011). Recommendations for examining and interpreting funnel plot asymmetry.",
+          "url": "https://doi.org/10.1136/bmj.d4002",
+          "supports": "Cautions about interpreting funnel asymmetry and adjustment methods."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 trimfill source and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/meta/metaextra.ts",
+          "supports": "Trim-and-fill algorithm, side, iteration, and adjusted pooled result."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "API verified. This is sensitivity analysis only and must not be framed as correcting publication bias."
+      }
     }
   ]
 }
