@@ -668,6 +668,65 @@
         "three-independent-groups-mean-unequal-spread"
       ],
       "status": "source-checked"
+    },
+    {
+      "id": "multi-group-comparison-family-needs-specification",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "posthoc-comparison-family",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.primaryComparisonFamilySpecified",
+            "op": "in",
+            "value": [
+              "no",
+              "partly",
+              "unsure"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "With three or more groups, the data profile does not determine whether the target is an omnibus comparison, all pairwise comparisons, treatment-versus-control comparisons, or selected contrasts. Clarify the comparison family before choosing a post-hoc procedure.",
+        "ja": "3群以上でも、データの特徴だけでは包括的な群間比較、全ペア比較、対照群との比較、事前に選んだ対比のどれが目的かは決まりません。事後比較の方法を選ぶ前に、比較ファミリーを確認します。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 95,
+      "evidenceRefs": [
+        "RESEARCH-LANDSCAPE.md",
+        "https://www.fda.gov/regulatory-information/search-fda-guidance-documents/multiple-endpoints-clinical-trials"
+      ],
+      "testCaseIds": [
+        "posthoc-comparison-family-not-prespecified"
+      ],
+      "status": "source-checked",
+      "notes": "This rule asks for the scientific comparison scope; it does not automatically run all pairwise tests or select a rank procedure. Confirmatory status still depends on when the family was specified."
     }
   ],
   "selectionPolicy": {
