@@ -731,24 +731,24 @@
 | `distributions/qtukey.js` | sig-01 | 済 |
 | `distributions/qunif.js` | sig-01 | 済 |
 | `distributions/qweibull.js` | sig-01 | 済 |
-| `distributions/qwilcox.js` | sig-01 |  |
-| `distributions/r2dtable.js` | sig-01 |  |
-| `distributions/rarcsine.js` | sig-01 |  |
-| `distributions/rbeta.js` | sig-01 |  |
-| `distributions/rbinom.js` | sig-01 |  |
-| `distributions/rcauchy.js` | sig-01 |  |
-| `distributions/rchisq.js` | sig-01 |  |
-| `distributions/rexp.js` | sig-01 |  |
-| `distributions/rf.js` | sig-01 |  |
-| `distributions/rgamma.js` | sig-01 |  |
-| `distributions/rgeom.js` | sig-01 |  |
-| `distributions/rhyper.js` | sig-01 |  |
-| `distributions/rinvgamma.js` | sig-01 |  |
-| `distributions/rkumar.js` | sig-01 |  |
-| `distributions/rlaplace.js` | sig-01 |  |
-| `distributions/rlnorm.js` | sig-01 |  |
-| `distributions/rlogis.js` | sig-01 |  |
-| `distributions/rmultinom.js` | sig-01 |  |
+| `distributions/qwilcox.js` | sig-01 | 済 |
+| `distributions/r2dtable.js` | sig-01 | 済 |
+| `distributions/rarcsine.js` | sig-01 | 済 |
+| `distributions/rbeta.js` | sig-01 | 済 |
+| `distributions/rbinom.js` | sig-01 | 済 |
+| `distributions/rcauchy.js` | sig-01 | 済 |
+| `distributions/rchisq.js` | sig-01 | 済 |
+| `distributions/rexp.js` | sig-01 | 済 |
+| `distributions/rf.js` | sig-01 | 済 |
+| `distributions/rgamma.js` | sig-01 | 済 |
+| `distributions/rgeom.js` | sig-01 | 済 |
+| `distributions/rhyper.js` | sig-01 | 済 |
+| `distributions/rinvgamma.js` | sig-01 | 済 |
+| `distributions/rkumar.js` | sig-01 | 済 |
+| `distributions/rlaplace.js` | sig-01 | 済 |
+| `distributions/rlnorm.js` | sig-01 | 済 |
+| `distributions/rlogis.js` | sig-01 | 済 |
+| `distributions/rmultinom.js` | sig-01 | 済 |
 | `distributions/rnbinom.js` | sig-01 |  |
 | `distributions/RNGkind.js` | sig-01 |  |
 | `distributions/rnorm.js` | sig-01 |  |

@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 678 | 25 | 57 | qinvgamma | distributions/qkumar |
+| 696 | 25 | 39 | qweibull | distributions/qwilcox |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -2111,3 +2111,13 @@
 - 新しいデータ: なし (分布関数は値とパラメータの入力だけで例を構成)
 - 迷ったこと: psmirnov・qsmirnov は同じ標本サイズ [4,5]、同点なしの2標本Smirnov分布を使用。qmvnorm・qmvt は相関0.5の2次元相関行列を指定し、両側確率0.95で等座標分位点を求める。qsignrank は n=6 の支持範囲を踏まえた確率を指定。
 - 次: distributions/qwilcox
+
+
+## 回 200 — distributions (qwilcox..rmultinom)
+
+- コミット: feat: presets distributions qwilcox..rmultinom
+- 済 (形 18): qwilcox sig-01、r2dtable sig-01、rarcsine sig-01、rbeta sig-01、rbinom sig-01、rcauchy sig-01、rchisq sig-01、rexp sig-01、rf sig-01、rgamma sig-01、rgeom sig-01、rhyper sig-01、rinvgamma sig-01、rkumar sig-01、rlaplace sig-01、rlnorm sig-01、rlogis sig-01、rmultinom sig-01
+- なし (形 0): なし
+- 新しいデータ: なし (確率・乱数関数は数値入力だけで例を構成)
+- 迷ったこと: r2dtable は行合計50・列合計50を一致させた2×2表を3個生成。rhyper は m=5・n=7・k=4、rmultinom は度数合計12と確率重み3個を一致させた。乱数生成関数は出力数5と有効なパラメータを指定し、固定シードには依存させない。
+- 次: distributions/rnbinom
