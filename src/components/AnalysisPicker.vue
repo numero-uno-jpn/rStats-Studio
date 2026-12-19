@@ -1,4 +1,5 @@
 <script setup>
+import AppIcon from './AppIcon.vue';
 // Analysis picker: a button with the current analysis that opens a dialog over the whole app (not clipped by
 // the centre pane) with category cards, each listing its analyses with what they need from the data. The search
 // box filters by name, synonym or research intent (data/analysis-catalogue.js). Keyboard: the search box gets
@@ -82,7 +83,7 @@ function onPanelClick(event) {
         <span class="text-xs text-fg-muted">{{ t('analysisArea') }}</span>
         <strong class="truncate">{{ triggerLabel }}</strong>
       </span>
-      <span aria-hidden="true" class="text-fg-muted">{{ open ? '▴' : '▾' }}</span>
+      <span class="text-fg-muted"><AppIcon name="open" :class="{ 'rotate-180': open }" /></span>
     </button>
     <dialog v-if="open" :id="idPrefix + '-panel'" ref="panel" :aria-label="t('analysisArea')"
       class="analysis-picker-panel m-auto h-[85vh] w-[min(64rem,calc(100vw-2rem))] flex-col gap-3 overflow-y-auto rounded-xl border border-line bg-surface p-4 text-fg shadow-xl open:flex"

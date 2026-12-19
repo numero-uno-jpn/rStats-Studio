@@ -34,7 +34,7 @@ test('switching the column in the details selects it in the worksheet; a value s
   await expect(dialog(page).locator('.variable-inspector-frequencies')).toContainText('Control');
   await expect.poll(() => page.evaluate(() => window.__rStatsStudioTest.selectedColumn())).toBe('Treatment group');
   await shot(page, 'inspector-categorical');
-  await dialog(page).getByRole('button', { name: 'Next column →' }).click();
+  await dialog(page).getByRole('button', { name: 'Next column' }).click();
   await expect(dialog(page).locator('#variable-inspector-title')).toHaveText('Age (years)');
   const largest = dialog(page).locator('.variable-inspector-notable[data-kind="max"] .variable-inspector-cell').first();
   await expect(largest).toHaveText('Row 15: 63');
@@ -109,13 +109,13 @@ test('a column header sorts the rows: ascending, then descending; the arrow show
   const ageHeader = page.locator('.worksheet-host thead tr:first-child td[data-x="3"]');
   const sort = ageHeader.locator('.worksheet-header-sort');
   const firstAge = page.locator('.worksheet-host tbody tr:first-child td[data-x="3"]');
-  await expect(sort).toHaveText('↕');
+  await expect(sort.locator('svg')).toHaveAttribute('data-icon', 'sort');
   await sort.click();
   await expect(firstAge).toHaveText('33');
-  await expect(sort).toHaveText('▲');
+  await expect(sort.locator('svg')).toHaveAttribute('data-icon', 'sort-up');
   await sort.click();
   await expect(firstAge).toHaveText('63');
-  await expect(sort).toHaveText('▼');
+  await expect(sort.locator('svg')).toHaveAttribute('data-icon', 'sort-down');
   await expect(sort).toHaveAttribute('aria-label', 'Sort ascending: Age');
   await shot(page, 'worksheet-sorted');
 });

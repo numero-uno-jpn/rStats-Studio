@@ -1,4 +1,5 @@
 <script setup>
+import AppIcon from './AppIcon.vue';
 // Variable details: the definitions analyses apply to one column (services/data-definitions.js).
 // Missing codes and a numeric missing range for every column; category order for categorical
 // columns. Emits 'update' with a patch of the variable ({ missingCodes, missingRange, levels });
@@ -148,7 +149,7 @@ function onDrop(index) {
           <ul v-if="codes.length" class="m-0 list-none p-0 missing-code-list flex flex-wrap gap-2" :aria-label="copy.codesTitle">
             <li v-for="code in codes" :key="code" class="inline-flex items-center gap-1 rounded-full border border-line bg-surface-2 py-0.5 pl-3 pr-1 text-xs">
               <code class="font-mono">{{ code }}</code><span class="text-fg-muted">({{ codeCount(code) }})</span>
-              <button type="button" class="ui-icon-button size-7 border-transparent" :aria-label="copy.remove + ': ' + code" @click="removeCode(code)">×</button>
+              <button type="button" class="ui-icon-button size-7 border-transparent" :aria-label="copy.remove + ': ' + code" @click="removeCode(code)"><AppIcon name="close" /></button>
             </li>
           </ul>
           <form class="flex flex-wrap items-center gap-2" @submit.prevent="addCode()">
@@ -186,12 +187,12 @@ function onDrop(index) {
             :class="dropIndex === index ? 'border-brand' : 'border-line'"
             @keydown="onLevelKeydown($event, index)" @dragstart="onDragStart($event, index)"
             @dragover.prevent="dropIndex = index" @dragleave="dropIndex = -1" @drop.prevent="onDrop(index)">
-            <span aria-hidden="true" class="cursor-grab text-fg-muted">⠿</span>
+            <span class="cursor-grab text-fg-muted"><AppIcon name="drag" /></span>
             <span class="min-w-6 text-fg-muted">{{ index + 1 }}.</span>
             <span class="flex-1 break-all">{{ level }}<span v-if="!observed.has(level)" class="ml-2 text-fg-muted">({{ copy.notObserved }})</span></span>
-            <button type="button" class="ui-icon-button level-move-up" :disabled="index === 0" :aria-label="copy.moveUp + ': ' + level" @click="moveLevel(index, -1)">↑</button>
-            <button type="button" class="ui-icon-button level-move-down" :disabled="index === levels.length - 1" :aria-label="copy.moveDown + ': ' + level" @click="moveLevel(index, 1)">↓</button>
-            <button v-if="!observed.has(level)" type="button" class="ui-icon-button" :aria-label="copy.remove + ': ' + level" @click="removeLevel(level)">×</button>
+            <button type="button" class="ui-icon-button level-move-up" :disabled="index === 0" :aria-label="copy.moveUp + ': ' + level" @click="moveLevel(index, -1)"><AppIcon name="up" /></button>
+            <button type="button" class="ui-icon-button level-move-down" :disabled="index === levels.length - 1" :aria-label="copy.moveDown + ': ' + level" @click="moveLevel(index, 1)"><AppIcon name="down" /></button>
+            <button v-if="!observed.has(level)" type="button" class="ui-icon-button" :aria-label="copy.remove + ': ' + level" @click="removeLevel(level)"><AppIcon name="close" /></button>
           </li>
         </ol>
         <div><button v-if="variable.levels?.length" type="button" class="ui-button ui-button--text ui-button--dense level-order-reset" @click="setLevels([])">{{ copy.resetLevels }}</button></div>

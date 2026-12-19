@@ -3334,3 +3334,26 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - 平らなデザイン (ユーザーが見本で 1B・2B・3A・4A を選んだ): カード・影・灰色の背景をやめ、ボタンを丸く (2 番手は枠なしの薄い灰色)、列のカードは薄い灰色の面、Notebook の一覧は細い線で区切る。ペインのスクロールバーはマウスが載ったときだけ。仕様書 §25.8。単体 433/433、関係する E2E 32 件 (dashboard の 3 ペイン・Notebook・データの概要、notebook-states、variable-inspector) 通過。標準とダークの写真で確認。全件の E2E は CI に任せる
 - 続き (ユーザーの指摘): データの概要の列のカードの「選択中」の見た目をやめた (案 1。カードは列の詳細を開くボタン。「選択中の列」のバーを消してから、選択中の見た目に意味がなくなっていた)。左のペインの小見出し「ワークスペース」を消した。関係する E2E 18 件通過
 - 続き (ユーザーの指摘): 結果の領域は、結果・エラー・計算中のときだけ出す (前は「解析の準備ができました / 解析と変数を選択してください。」と、状態と合わない文を出していた)。文言 `ready`・`noResult` (8 言語) を消した。読み上げの `aria-live` は領域の外に出して、計算の状態を常に読み上げられるようにした。E2E「analysis view…」を、実行前は結果の領域がなく、実行すると出る形に替えた。関係する E2E 4 件と単体 433/433 通過
+
+## 2026-12-19 — 説明のアイコンを Font Awesome に
+
+- ユーザーの要望: 説明 (InfoTip) の「i」のアイコンを Font Awesome にして、もっとコンパクトに
+- 依存を足した (版を固定、`package-lock.json` もコミット): `@fortawesome/fontawesome-svg-core` 7.3.1、`@fortawesome/free-solid-svg-icons` 7.3.1、`@fortawesome/vue-fontawesome` 3.3.3。SVG で使うアイコンだけをビルドに含める (CDN・Kit は使わず、外への通信なし)
+- `InfoTip.vue`: `circle-info` のアイコン 16px、押せる範囲 24px (WCAG 2.5.8)、枠線なし、色は `--theme-text-secondary`。アイコンは CC BY 4.0 なので、設定の「このアプリについて」にクレジットとライセンスへのリンクを足した (8 言語)
+- ほかのアイコン (広げる、API Lab など) はそのまま (ユーザーの答えがなかったため)
+- テスト: 単体 433/433、説明と設定に関係する E2E 7 件通過。写真で確認
+
+## 2026-12-19 — アイコンを Font Awesome にそろえた (計画 `~/.claude/plans/gentle-gathering-rain.md`)
+
+- ユーザーの要望: アイコンをできるだけ Font Awesome に
+- 仕組み: `src/components/icons.js` (意味の名前 → Font Awesome Free solid)、`AppIcon.vue` (`<AppIcon name="settings" />`、常に `aria-hidden`、文字の大きさと色)。Vue の外で作るワークシートの見出しは `iconHtml()`
+- 置き換え: メニュー (bars)、API Lab (flask)、設定 (gear)、説明 (circle-info)、広げる / 戻す、メニューを開く (caret-down)、並べ替え (sort / sort-up / sort-down)、閉じる・削除 (xmark)、ドラッグ (grip-vertical)、上へ・下へ、固定 / 外す (thumbtack / thumbtack-slash)、複製 (copy)、カードの状態 (check / triangle-exclamation / circle-xmark / rotate / clone / lock)、新しいタブ (arrow-up-right-from-square)、列の詳細の前・次 (arrow-left / right。文言 8 言語から矢印を外した)
+- 残したもの: プライバシーの印 (CSS の点)、グラフのメニューの「…」(グラフの枠の中の `svg` を探す E2E が多く、アイコンにすると曖昧になるため。記号でも形が崩れにくい)、文章の中の「…」「×」、Jspreadsheet の絞り込みのアイコン、モバイルのサイドバーの ◈
+- ついでに直した不具合 (写真で見つけた): 上のバーのアイコンが薄く見えた (自作の SVG 用の線描きの指定が残っていた)。ダークのテーマで、状態の帯のボタンが帯と同じ色で見えなかった (帯の中の 2 番手のボタンは背景の色に)
+- テスト: E2E の並べ替えのボタンはアイコンの種類 (`data-icon`) で確かめる形に、「Next column →」は「Next column」に。単体 433/433、関係する E2E (notebook-states・variable-inspector・charts・work-session 29 件、dashboard の関係する 37 件) 通過。全件は CI に任せる
+
+## 2026-12-19 — 右のペインの呼び名を「解析の記録」に、左のペインのフォーカスの枠
+
+- ユーザーの決定: 「Research Notebook」を「解析の記録」に (候補: 解析の記録 / 解析ノート / 結果 / 履歴 / リサーチ)。ブロックは「記録」と呼ぶ。8 言語: Analysis log / log entry、分析记录 / 记录、분석 기록 / 기록、Registro de análisis / entrada、Analyseprotokoll / Eintrag、Journal d’analyse / entrée、Registro de análises / registro。見出し・空のとき・削除の確認・件数・作業の保存の説明・当てはめたモデルの案内・シードの説明・複製とレポートの説明 (`app-copy.js`、`messages.js`、`help/interface.js`)。コードの名前 (`notebook*`) は変えていない
+- ユーザーの指摘: 左のペインの「値を検索」「解析に使う行」の欄のフォーカスの枠が左で切れる (左の余白を 0 にしたため)。ペインの左に 6px の余白を戻した
+- テスト: E2E の生成フォームの文言を 1 か所直した。単体 433/433、関係する E2E 21 件通過。日本語の画面を写真で確認

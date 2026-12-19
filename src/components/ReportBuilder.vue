@@ -1,4 +1,5 @@
 <script setup>
+import AppIcon from './AppIcon.vue';
 import { computed, nextTick, ref, watch } from 'vue';
 import { downloadReportHtml, serializeReportHtml } from '../services/report-export.js';
 import { confirmDialog } from '../composables/useNotifications.js';
@@ -257,7 +258,7 @@ watch(() => props.open, async (open) => {
       :aria-label="t('heading')" @keydown.esc.stop.prevent="close" @keydown="trapFocus">
       <header class="report-builder-header">
         <div><span class="eyebrow">rStats Studio</span><h2>{{ t('heading') }}</h2></div>
-        <button type="button" class="icon-button" :aria-label="t('close')" @click="close">×</button>
+        <button type="button" class="icon-button" :aria-label="t('close')" @click="close"><AppIcon name="close" /></button>
       </header>
       <div class="report-builder-toolbar">
         <label v-if="savedReports.length" class="report-saved-select"><span>{{ t('saved') }}</span>
@@ -288,8 +289,8 @@ watch(() => props.open, async (open) => {
           <article v-for="(section,index) in draft.sections" :key="section.id" class="report-section-editor">
             <header><label class="report-include"><input v-model="section.included" type="checkbox" /> {{ t('include') }}</label>
               <div class="report-section-order">
-                <button type="button" :disabled="index===0" :aria-label="t('up')" :title="t('up')" @click="moveSection(index,-1)">↑</button>
-                <button type="button" :disabled="index===draft.sections.length-1" :aria-label="t('down')" :title="t('down')" @click="moveSection(index,1)">↓</button>
+                <button type="button" :disabled="index===0" :aria-label="t('up')" :title="t('up')" @click="moveSection(index,-1)"><AppIcon name="up" /></button>
+                <button type="button" :disabled="index===draft.sections.length-1" :aria-label="t('down')" :title="t('down')" @click="moveSection(index,1)"><AppIcon name="down" /></button>
               </div>
             </header>
             <label class="report-section-title"><span>{{ t('sectionTitle') }}</span><input v-model="section.title" type="text" maxlength="180" /></label>

@@ -1,4 +1,5 @@
 <script setup>
+import AppIcon from './AppIcon.vue';
 // The "Data" menu at the top of the worksheet pane: files (read, write, save), editing (rows,
 // variables, change history) and the centre views about the data (overview, chart). It replaces the
 // separate Data screen. Menu button pattern: Enter/Space/↓ opens and focuses the first item, ↑/↓
@@ -101,7 +102,7 @@ onBeforeUnmount(() => { stopAutoUpdate?.(); document.removeEventListener('pointe
 <template>
   <div class="data-menu relative">
     <button ref="button" type="button" class="data-menu-button" aria-haspopup="menu" :aria-expanded="open ? 'true' : 'false'" :aria-label="copy.menuLabel"
-      @click="open ? close() : show(0)" @keydown="onButtonKeydown">{{ copy.menu }} <span aria-hidden="true">▾</span></button>
+      @click="open ? close() : show(0)" @keydown="onButtonKeydown">{{ copy.menu }} <AppIcon name="open" /></button>
     <Teleport to="body">
       <div v-show="open" ref="menu" class="data-menu-list" role="menu" :aria-label="copy.menuLabel" @keydown="onMenuKeydown">
         <div v-for="group in groups" :key="group.label" role="group" :aria-label="group.label" class="data-menu-group">

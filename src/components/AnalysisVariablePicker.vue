@@ -1,4 +1,5 @@
 <script setup>
+import AppIcon from './AppIcon.vue';
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { cardStatusMessages, variableInspectorMessages } from '../i18n/app-copy.js';
 import { openVariableInspector } from '../composables/useVariableInspector.js';
@@ -194,7 +195,7 @@ onBeforeUnmount(() => {
         @click="open ? closeList() : openList()" @keydown="onTriggerKeydown">
         <s v-if="missingName" class="variable-combobox-name variable-missing-name">{{ missingName }}</s>
         <span v-else class="variable-combobox-name" :class="{ 'is-placeholder': !selectedVariable }">{{ triggerLabel }}</span>
-        <span class="variable-combobox-caret" aria-hidden="true">▾</span>
+        <span class="variable-combobox-caret"><AppIcon name="open" /></span>
       </button>
       <ul v-if="open" :id="id + '-listbox'" ref="listbox" class="variable-combobox-list" role="listbox"
         :aria-label="triggerLabel" tabindex="-1">

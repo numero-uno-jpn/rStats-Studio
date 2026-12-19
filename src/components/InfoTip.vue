@@ -6,6 +6,7 @@
 // scrolling panes do not clip it.
 import { computed, nextTick, onBeforeUnmount, ref, useId } from 'vue';
 import { autoUpdate, computePosition, flip, offset, shift } from '@floating-ui/dom';
+import AppIcon from './AppIcon.vue';
 
 const props = defineProps({
   // Accessible name of the button, e.g. "About: Rows to analyse".
@@ -55,7 +56,7 @@ onBeforeUnmount(close);
 <template>
   <span class="info-tip inline-flex align-middle">
     <button ref="button" type="button" class="info-tip-button" :aria-label="label" :aria-expanded="open ? 'true' : 'false'" :aria-controls="id" @click="toggle">
-      <slot name="trigger"><span aria-hidden="true">i</span></slot>
+      <slot name="trigger"><AppIcon name="info" class="info-tip-icon" /></slot>
     </button>
     <Teleport to="body">
       <div :id="id" ref="panel" class="info-tip-panel" :class="{ 'is-open': open }" role="status">{{ shown }}</div>
@@ -64,11 +65,13 @@ onBeforeUnmount(close);
 </template>
 
 <style scoped>
+/* The Font Awesome "circle-info" icon (Free, CC BY 4.0: credited in the About section), 16px in a 24px target. */
 .info-tip-button {
   display: inline-grid; place-items: center; width: 24px; height: 24px; padding: 0;
-  border: 1px solid var(--theme-input-border); border-radius: 50%; background: var(--theme-bg-primary);
-  color: var(--theme-brand-primary); font: 700 14px/1 Georgia, "Times New Roman", serif; cursor: pointer;
+  border: 0; border-radius: 50%; background: transparent;
+  color: var(--theme-text-secondary); font-size: 16px; line-height: 1; cursor: pointer;
 }
+.info-tip-icon { width: 16px; height: 16px; }
 .info-tip-button:hover, .info-tip-button[aria-expanded="true"] { background: var(--theme-btn-secondary-hover); }
 .info-tip-button:focus-visible { outline: 3px solid var(--dads-focus); outline-offset: 2px; }
 .info-tip-panel {

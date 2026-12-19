@@ -9,8 +9,8 @@ export const interfaceHelp = {
   notebookFixed:{label:'About fixing a result',text:'Keep this result unchanged when the dataset changes. A fixed result will not be recalculated automatically.'},
   notebookRerun:{label:'About rerunning a result',text:'Run this analysis again with its saved settings and the current dataset.'},
   notebookCompare:{label:'About comparing results',text:'Compare this fixed result with a fresh run using the current analysis engine. Differences can reflect engine changes as well as data or settings.'},
-  notebookDuplicate:{label:'About duplicating a result',text:'Create a separate Notebook card with the same analysis settings and result snapshot. You can then edit or rerun the copy independently.'},
-  reportBuilder:{label:'About report creation',text:'Assemble selected Notebook results, notes and reproducibility details into a report. Review the preview before downloading the print-ready HTML.'},
+  notebookDuplicate:{label:'About duplicating a result',text:'Create a separate log entry with the same analysis settings and result snapshot. You can then edit or rerun the copy independently.'},
+  reportBuilder:{label:'About report creation',text:'Assemble selected logged results, notes and reproducibility details into a report. Review the preview before downloading the print-ready HTML.'},
   theme:{label:'About display themes',text:'Choose a light or dark appearance, or follow your operating system setting. This changes the display only, not the data or analysis results.'}
  },
  ja:{
@@ -23,8 +23,8 @@ export const interfaceHelp = {
   notebookFixed:{label:'結果の固定について',text:'データが変更されても、この結果をそのまま保持します。固定した結果は自動では再計算されません。'},
   notebookRerun:{label:'結果の再実行について',text:'保存されている設定と現在のデータを使って、この解析をもう一度実行します。'},
   notebookCompare:{label:'結果の比較について',text:'固定した結果と、現在の解析エンジンで新たに実行した結果を比較します。差にはデータや設定だけでなく、エンジンの変更も影響します。'},
-  notebookDuplicate:{label:'結果の複製について',text:'同じ解析設定と結果のスナップショットを持つ別のNotebookカードを作ります。複製したカードは個別に編集・再実行できます。'},
-  reportBuilder:{label:'レポート作成について',text:'Notebookの解析結果、メモ、再現性情報を選んでレポートにまとめます。ダウンロード前にプレビューを確認してください。'},
+  notebookDuplicate:{label:'結果の複製について',text:'同じ解析設定と結果のスナップショットを持つ別の記録を作ります。複製した記録は個別に編集・再実行できます。'},
+  reportBuilder:{label:'レポート作成について',text:'解析の記録の結果、メモ、再現性情報を選んでレポートにまとめます。ダウンロード前にプレビューを確認してください。'},
   theme:{label:'表示テーマについて',text:'ライト・ダーク、またはOSの設定に合わせた表示を選べます。変更されるのは画面表示だけで、データや解析結果には影響しません。'}
  },
  zh:{
@@ -37,8 +37,8 @@ export const interfaceHelp = {
   notebookFixed:{label:'关于固定结果',text:'数据变化时保留此结果不变。固定的结果不会自动重新计算。'},
   notebookRerun:{label:'关于重新运行',text:'使用保存的设置和当前数据再次运行此分析。'},
   notebookCompare:{label:'关于结果比较',text:'将固定结果与当前分析引擎的新运行结果比较。差异可能来自引擎变化，也可能来自数据或设置。'},
-  notebookDuplicate:{label:'关于复制结果',text:'创建具有相同分析设置和结果快照的独立笔记卡片。副本可单独编辑或重新运行。'},
-  reportBuilder:{label:'关于创建报告',text:'将选定的笔记结果、备注和可复现性信息整理成报告。下载适合打印的 HTML 前请检查预览。'},
+  notebookDuplicate:{label:'关于复制结果',text:'创建具有相同分析设置和结果快照的独立记录。副本可单独编辑或重新运行。'},
+  reportBuilder:{label:'关于创建报告',text:'将选定的记录结果、备注和可复现性信息整理成报告。下载适合打印的 HTML 前请检查预览。'},
   theme:{label:'关于显示主题',text:'选择浅色、深色或跟随操作系统设置。此设置只改变显示，不影响数据或分析结果。'}
  },
  ko:{
@@ -51,8 +51,8 @@ export const interfaceHelp = {
   notebookFixed:{label:'결과 고정 안내',text:'데이터가 바뀌어도 이 결과를 그대로 유지합니다. 고정된 결과는 자동으로 다시 계산되지 않습니다.'},
   notebookRerun:{label:'결과 재실행 안내',text:'저장된 설정과 현재 데이터를 사용해 이 분석을 다시 실행합니다.'},
   notebookCompare:{label:'결과 비교 안내',text:'고정된 결과와 현재 분석 엔진으로 새로 실행한 결과를 비교합니다. 차이는 엔진, 데이터 또는 설정 변경에서 생길 수 있습니다.'},
-  notebookDuplicate:{label:'결과 복제 안내',text:'같은 분석 설정과 결과 스냅샷을 가진 별도의 노트북 카드를 만듭니다. 복제본은 독립적으로 편집하거나 다시 실행할 수 있습니다.'},
-  reportBuilder:{label:'보고서 작성 안내',text:'선택한 노트북 결과, 메모 및 재현성 정보를 보고서로 구성합니다. 인쇄용 HTML을 다운로드하기 전에 미리보기를 확인하세요.'},
+  notebookDuplicate:{label:'결과 복제 안내',text:'같은 분석 설정과 결과 스냅샷을 가진 별도의 기록을 만듭니다. 복제본은 독립적으로 편집하거나 다시 실행할 수 있습니다.'},
+  reportBuilder:{label:'보고서 작성 안내',text:'선택한 기록의 결과, 메모 및 재현성 정보를 보고서로 구성합니다. 인쇄용 HTML을 다운로드하기 전에 미리보기를 확인하세요.'},
   theme:{label:'표시 테마 안내',text:'밝게, 어둡게 또는 운영체제 설정에 맞춘 표시를 선택합니다. 화면 표시만 바뀌며 데이터나 분석 결과에는 영향을 주지 않습니다.'}
  },
  es:{
@@ -66,7 +66,7 @@ export const interfaceHelp = {
   notebookRerun:{label:'Acerca de repetir un análisis',text:'Vuelve a ejecutar el análisis con sus ajustes guardados y los datos actuales.'},
   notebookCompare:{label:'Acerca de comparar resultados',text:'Compara el resultado fijado con una ejecución nueva del motor actual. Las diferencias pueden deberse al motor, los datos o los ajustes.'},
   notebookDuplicate:{label:'Acerca de duplicar un resultado',text:'Crea una tarjeta independiente con los mismos ajustes y la instantánea del resultado. Puede editarla o ejecutarla por separado.'},
-  reportBuilder:{label:'Acerca de crear informes',text:'Reúne resultados del cuaderno, notas e información de reproducibilidad. Revise la vista previa antes de descargar el HTML listo para imprimir.'},
+  reportBuilder:{label:'Acerca de crear informes',text:'Reúne resultados del registro, notas e información de reproducibilidad. Revise la vista previa antes de descargar el HTML listo para imprimir.'},
   theme:{label:'Acerca de los temas',text:'Elija un aspecto claro, oscuro o el del sistema operativo. Solo cambia la presentación, no los datos ni los resultados.'}
  },
  de:{
@@ -79,8 +79,8 @@ export const interfaceHelp = {
   notebookFixed:{label:'Zum Fixieren eines Ergebnisses',text:'Behält dieses Ergebnis bei Datenänderungen unverändert bei. Fixierte Ergebnisse werden nicht automatisch neu berechnet.'},
   notebookRerun:{label:'Zum erneuten Ausführen',text:'Führt die Analyse mit den gespeicherten Einstellungen und den aktuellen Daten erneut aus.'},
   notebookCompare:{label:'Zum Ergebnisvergleich',text:'Vergleicht das fixierte Ergebnis mit einem neuen Lauf der aktuellen Analyse-Engine. Unterschiede können von Engine, Daten oder Einstellungen stammen.'},
-  notebookDuplicate:{label:'Zum Duplizieren',text:'Erstellt eine eigene Notebook-Karte mit denselben Einstellungen und dem Ergebnissnapshot. Die Kopie lässt sich unabhängig bearbeiten und erneut ausführen.'},
-  reportBuilder:{label:'Zur Berichtserstellung',text:'Stellt ausgewählte Notebook-Ergebnisse, Notizen und Reproduzierbarkeitsangaben zu einem Bericht zusammen. Prüfen Sie die Vorschau vor dem HTML-Download.'},
+  notebookDuplicate:{label:'Zum Duplizieren',text:'Erstellt einen eigenen Protokolleintrag mit denselben Einstellungen und dem Ergebnissnapshot. Die Kopie lässt sich unabhängig bearbeiten und erneut ausführen.'},
+  reportBuilder:{label:'Zur Berichtserstellung',text:'Stellt ausgewählte Protokollergebnisse, Notizen und Reproduzierbarkeitsangaben zu einem Bericht zusammen. Prüfen Sie die Vorschau vor dem HTML-Download.'},
   theme:{label:'Zu Darstellungsthemen',text:'Wählen Sie hell, dunkel oder die Systemeinstellung. Dies ändert nur die Darstellung, nicht Daten oder Analyseergebnisse.'}
  },
  fr:{
@@ -94,7 +94,7 @@ export const interfaceHelp = {
   notebookRerun:{label:'À propos de la relance',text:'Relance cette analyse avec ses paramètres enregistrés et les données actuelles.'},
   notebookCompare:{label:'À propos de la comparaison',text:'Compare le résultat gelé à une nouvelle exécution du moteur actuel. Les différences peuvent venir du moteur, des données ou des paramètres.'},
   notebookDuplicate:{label:'À propos de la duplication',text:'Crée une carte indépendante avec les mêmes paramètres et l’instantané du résultat. La copie peut être modifiée ou relancée séparément.'},
-  reportBuilder:{label:'À propos de la création de rapport',text:'Rassemble les résultats du carnet, les notes et les informations de reproductibilité. Vérifiez l’aperçu avant de télécharger le HTML imprimable.'},
+  reportBuilder:{label:'À propos de la création de rapport',text:'Rassemble les résultats du journal, les notes et les informations de reproductibilité. Vérifiez l’aperçu avant de télécharger le HTML imprimable.'},
   theme:{label:'À propos des thèmes',text:'Choisissez un affichage clair, sombre ou celui du système. Seule la présentation change, pas les données ni les résultats.'}
  },
  'pt-BR':{
@@ -108,7 +108,7 @@ export const interfaceHelp = {
   notebookRerun:{label:'Sobre executar novamente',text:'Executa esta análise novamente com as configurações salvas e os dados atuais.'},
   notebookCompare:{label:'Sobre comparar resultados',text:'Compara o resultado fixado com uma nova execução do mecanismo atual. Diferenças podem vir do mecanismo, dos dados ou das configurações.'},
   notebookDuplicate:{label:'Sobre duplicar um resultado',text:'Cria um cartão independente com as mesmas configurações e o instantâneo do resultado. A cópia pode ser editada ou executada separadamente.'},
-  reportBuilder:{label:'Sobre criar relatórios',text:'Reúne resultados do caderno, notas e informações de reprodutibilidade em um relatório. Confira a prévia antes de baixar o HTML pronto para impressão.'},
+  reportBuilder:{label:'Sobre criar relatórios',text:'Reúne resultados do registro, notas e informações de reprodutibilidade em um relatório. Confira a prévia antes de baixar o HTML pronto para impressão.'},
   theme:{label:'Sobre temas de exibição',text:'Escolha a aparência clara, escura ou a configuração do sistema operacional. Isso altera apenas a exibição, não os dados ou resultados.'}
  }
 };

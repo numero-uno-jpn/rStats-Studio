@@ -1,4 +1,5 @@
 <script setup>
+import AppIcon from './AppIcon.vue';
 // "Work ▾" at the top of the Research Notebook: resume, save in this browser, export / open a project
 // file; the autosave box and whether the work is saved. Menu button pattern as in DataMenu.vue.
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
@@ -94,7 +95,7 @@ onBeforeUnmount(() => { clearInterval(clock); stopAutoUpdate?.(); document.remov
   <div class="work-menu">
     <div class="work-menu-row">
       <button ref="button" type="button" class="work-menu-button" aria-haspopup="menu" :aria-expanded="open ? 'true' : 'false'" :aria-label="copy.menuLabel"
-        :disabled="saving" @click="open ? close() : show(0)" @keydown="onButtonKeydown">{{ copy.menu }} <span aria-hidden="true">▾</span></button>
+        :disabled="saving" @click="open ? close() : show(0)" @keydown="onButtonKeydown">{{ copy.menu }} <AppIcon name="open" /></button>
       <label class="work-menu-autosave"><input type="checkbox" :checked="autosave" @change="emit('update:autosave', $event.target.checked)"> {{ copy.autosave }}</label>
       <InfoTip :label="aboutAutosave" :text="copy.autosaveHelp" />
     </div>

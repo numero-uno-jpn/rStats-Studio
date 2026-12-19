@@ -1,4 +1,5 @@
 <script setup>
+import AppIcon from './AppIcon.vue';
 import { computed } from 'vue';
 import { uiMessages } from '../i18n/app-copy.js';
 import { dismissToast, holdToast, useNotifications } from '../composables/useNotifications.js';
@@ -26,7 +27,7 @@ function runAction(toast) {
           {{ toast.message }}<span v-if="toast.count > 1" class="ml-2 text-sm font-bold">×{{ toast.count }}</span>
         </p>
         <button v-if="toast.action" type="button" class="toast-action shrink-0 rounded px-2 py-1 text-sm font-bold underline underline-offset-2" @click="runAction(toast)">{{ toast.action.label }}</button>
-        <button type="button" class="toast-close grid size-7 shrink-0 place-items-center rounded text-base leading-none" :aria-label="copy.dismiss" @click="dismissToast(toast.id)">×</button>
+        <button type="button" class="toast-close grid size-7 shrink-0 place-items-center rounded text-base leading-none" :aria-label="copy.dismiss" @click="dismissToast(toast.id)"><AppIcon name="close" /></button>
       </div>
     </TransitionGroup>
   </div>

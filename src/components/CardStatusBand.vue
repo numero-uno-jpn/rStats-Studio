@@ -1,4 +1,5 @@
 <script setup>
+import AppIcon from './AppIcon.vue';
 // The line above a Notebook result saying whose data it shows (docs/NOTEBOOK_DATA_CHANGES.ja.md §7.1):
 // icon, colour and words for the card's state (services/analysis-signature.js), with what can be done.
 // A card that matches the current data shows no band (a fixed one shows only that it is fixed); nothing is
@@ -24,21 +25,21 @@ const view = computed(() => {
   const { state, reasons = [], canRunOnCurrent } = props.status;
   const c = copy.value;
   const fixed = Boolean(props.record.fixed);
-  if (state === 'running') return { tone: 'info', icon: '↻', text: c.running };
-  if (state === 'blocked') return { tone: 'error', icon: '✕', text: c.blocked, reasons: reasons.map((reason) => fill(c[REASON_KEYS[reason.kind]] || reason.kind, { name: reason.name })), note: c.createdData, loadCreation: props.canLoadCreation, mapColumns: true };
+  if (state === 'running') return { tone: 'info', icon: 'running', text: c.running };
+  if (state === 'blocked') return { tone: 'error', icon: 'failed', text: c.blocked, reasons: reasons.map((reason) => fill(c[REASON_KEYS[reason.kind]] || reason.kind, { name: reason.name })), note: c.createdData, loadCreation: props.canLoadCreation, mapColumns: true };
   if (state === 'otherData') {
     const snapshot = props.record.inputSnapshot?.dataset;
-    return { tone: 'warning', icon: '⧉', text: fill(c.otherData, { name: snapshot?.name || '—', date: props.formatDate(props.record.createdAt) }), runOnCurrent: canRunOnCurrent, loadCreation: props.canLoadCreation, mapColumns: true };
+    return { tone: 'warning', icon: 'otherData', text: fill(c.otherData, { name: snapshot?.name || '—', date: props.formatDate(props.record.createdAt) }), runOnCurrent: canRunOnCurrent, loadCreation: props.canLoadCreation, mapColumns: true };
   }
-  if (state === 'error') return { tone: 'error', icon: '✕', text: fill(c.error, { message: props.record.errorMessage || '' }), review: true };
-  if (state === 'stale') return fixed ? { tone: 'warning', icon: '⚠', text: c.staleFixed, newCard: true, compare: Boolean(props.record.inputSnapshot && props.record.result) } : { tone: 'warning', icon: '⚠', text: c.staleChanged, rerun: true, duplicateRun: true, fix: true };
+  if (state === 'error') return { tone: 'error', icon: 'failed', text: fill(c.error, { message: props.record.errorMessage || '' }), review: true };
+  if (state === 'stale') return fixed ? { tone: 'warning', icon: 'stale', text: c.staleFixed, newCard: true, compare: Boolean(props.record.inputSnapshot && props.record.result) } : { tone: 'warning', icon: 'stale', text: c.staleChanged, rerun: true, duplicateRun: true, fix: true };
   return fixed ? { tone: 'ok', icon: '', text: '' } : null;
 });
 </script>
 
 <template>
   <div v-if="view" class="card-status-band" :class="'card-status-band--' + view.tone" role="status" :aria-label="copy.bandLabel" :data-state="status.state">
-    <span v-if="view.icon" class="card-status-icon" aria-hidden="true">{{ view.icon }}</span>
+    <span v-if="view.icon" class="card-status-icon"><AppIcon :name="view.icon" /></span>
     <div v-if="view.text" class="card-status-body">
       <p class="card-status-text">{{ view.text }}</p>
       <ul v-if="view.reasons?.length" class="card-status-reasons"><li v-for="reason in view.reasons" :key="reason">{{ reason }}</li></ul>
@@ -56,7 +57,7 @@ const view = computed(() => {
       </div>
     </div>
     <div v-if="record.fixed" class="card-status-fixed">
-      <span><span aria-hidden="true">🔒 </span>{{ copy.fixed }}</span>
+      <span><AppIcon name="fixed" /> {{ copy.fixed }}</span>
       <button type="button" class="ui-button ui-button--text card-status-unfix" @click="emit('unfix')">{{ copy.unfix }}</button>
     </div>
   </div>

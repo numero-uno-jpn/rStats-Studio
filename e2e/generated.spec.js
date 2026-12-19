@@ -70,7 +70,7 @@ test('coxph: Surv(time, event) ~ covariates from the slots, with the event value
 test('emmeans: means of an lm card from the Notebook', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await openGenerated(page, 'emmeans');
-  await expect(page.locator('.generated-form')).toContainText('No fitted model in the Notebook yet');
+  await expect(page.locator('.generated-form')).toContainText('No fitted model in the analysis log yet');
   await openGenerated(page, 'lm');
   await chooseVariable(page, 'generated-slot-response', 'score');
   await page.locator('#generated-slot-predictors').selectOption(['group', 'age']);

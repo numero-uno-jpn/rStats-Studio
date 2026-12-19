@@ -1,4 +1,5 @@
 <script setup>
+import AppIcon from './AppIcon.vue';
 // "Load example" next to the analysis settings heading: a menu of this analysis's examples
 // (data/analysis-presets.js). Same menu button pattern as DataMenu.vue.
 import { nextTick, onBeforeUnmount, ref } from 'vue';
@@ -67,7 +68,7 @@ onBeforeUnmount(() => { stopAutoUpdate?.(); document.removeEventListener('pointe
 <template>
   <div v-if="presets.length" class="analysis-preset">
     <button ref="button" type="button" class="analysis-preset-button" aria-haspopup="menu" :aria-expanded="open ? 'true' : 'false'" :disabled="busy"
-      @click="open ? close() : show(0)" @keydown="onButtonKeydown">{{ label }} <span aria-hidden="true">▾</span></button>
+      @click="open ? close() : show(0)" @keydown="onButtonKeydown">{{ label }} <AppIcon name="open" /></button>
     <Teleport to="body">
       <div v-show="open" ref="menu" class="analysis-preset-list" role="menu" :aria-label="menuLabel" @keydown="onMenuKeydown">
         <button v-for="item in presets" :key="item.preset.id" type="button" role="menuitem" tabindex="-1" class="analysis-preset-item"

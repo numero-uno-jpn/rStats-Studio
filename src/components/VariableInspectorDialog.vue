@@ -1,4 +1,5 @@
 <script setup>
+import AppIcon from './AppIcon.vue';
 // Column details: everything about one column of the data in one dialog (the distribution and summary, the
 // values worth a look, the definition and settings, where the data came from), opened from every place a
 // column appears (composables/useVariableInspector.js). Changes go through App's data editing (Undo works).
@@ -155,8 +156,8 @@ function onNameChange(event) {
           <p class="variable-inspector-meta"><code>{{ variable.name }}</code> · {{ t(variable.type === 'number' ? 'numeric' : variable.type) }} · {{ t(variable.role) }}<span v-if="variable.excluded"> · {{ copy.excludedNote }}</span></p>
         </div>
         <div class="variable-inspector-nav">
-          <button type="button" class="ui-button ui-button--secondary" :disabled="index <= 0" @click="step(-1)">{{ copy.previous }}</button>
-          <button type="button" class="ui-button ui-button--secondary" :disabled="index >= dataset.variables.length - 1" @click="step(1)">{{ copy.next }}</button>
+          <button type="button" class="ui-button ui-button--secondary" :disabled="index <= 0" @click="step(-1)"><AppIcon name="previous" /> {{ copy.previous }}</button>
+          <button type="button" class="ui-button ui-button--secondary" :disabled="index >= dataset.variables.length - 1" @click="step(1)">{{ copy.next }} <AppIcon name="next" /></button>
           <button type="button" class="ui-button ui-button--secondary" @click="emit('close')">{{ copy.close }}</button>
         </div>
       </header>

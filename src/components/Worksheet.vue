@@ -1,4 +1,6 @@
 <script setup>
+import AppIcon from './AppIcon.vue';
+import { iconHtml } from './icons.js';
 import { computed, createApp, h, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import ColumnMiniDistribution from './ColumnMiniDistribution.vue';
 import WorksheetSearchDialog from './WorksheetSearchDialog.vue';
@@ -187,7 +189,7 @@ function sortButton(variable) {
 function showSortState(button, variable) {
   const direction = sortState.variableId === variable.id ? sortState.direction : null;
   const copy = menuCopy.value;
-  button.textContent = direction === 'asc' ? '▲' : direction === 'desc' ? '▼' : '↕';
+  button.innerHTML = iconHtml(direction === 'asc' ? 'sortAscending' : direction === 'desc' ? 'sortDescending' : 'sort');
   button.dataset.sort = direction ?? 'none';
   const next = direction === 'asc' ? copy.sortDescending : copy.sortAscending;
   button.setAttribute('aria-label', next + ': ' + variable.name);
@@ -457,7 +459,7 @@ defineExpose({ insertRow, revealCell });
     <form class="worksheet-toolbar" role="search" :aria-label="menuCopy.searchLabel" @submit.prevent="runSearch">
       <input v-model="searchDraft" class="worksheet-search-input" type="search" :aria-label="menuCopy.searchLabel" :placeholder="menuCopy.searchPlaceholder" autocomplete="off" @keydown.esc="searchQuery ? clearSearch() : null">
       <button type="submit" class="worksheet-search-button secondary-button">{{ menuCopy.searchButton }}</button>
-      <button v-if="searchQuery || searchDraft" type="button" class="worksheet-search-clear text-button" :aria-label="menuCopy.searchClear" :title="menuCopy.searchClear" @click="clearSearch">×</button>
+      <button v-if="searchQuery || searchDraft" type="button" class="worksheet-search-clear text-button" :aria-label="menuCopy.searchClear" :title="menuCopy.searchClear" @click="clearSearch"><AppIcon name="close" /></button>
     </form>
     <div ref="host" class="worksheet-host" role="region" :aria-label="worksheetRegionLabel"></div>
     <WorksheetSearchDialog :open="searchOpen" :query="searchQuery" :matches="searchMatches" :total="searchTotal" :locale="locale" @go="goToMatch" @close="searchOpen = false" />
