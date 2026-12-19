@@ -1878,7 +1878,8 @@
       "observationalUnit": "The unit or matched pair contributing to the prespecified effect estimate.",
       "outcome": {
         "role": "Effect or contrast to be compared with equivalence bounds",
-        "measurement": "quantitative_continuous"
+        "measurement": "none",
+        "notes": "The umbrella framework covers quantitative, rank-based and binary-proportion estimands; use the specialized concept for the actual outcome type."
       },
       "predictors": [],
       "dependence": "design_dependent",
