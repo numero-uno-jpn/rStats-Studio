@@ -65,6 +65,9 @@ function inferMeasurement(name, storageType, values, levels, uniqueCount) {
   if (levels && levels.length >= 2 && levels.length === uniqueCount && levels.every(level => present.some(value => stableValue(value) === stableValue(level)))) {
     return { value: "ordinal", confidence: "high", rationale: "An explicit ordered-level definition was supplied." };
   }
+  if (ID_NAME.test(name)) {
+    return { value: "identifier", confidence: "moderate", rationale: "The column name suggests an identifier; confirm its role and whether repeated values identify the same unit." };
+  }
   if (storageType === "boolean") {
     return { value: "binary", confidence: "high", rationale: "Boolean storage has two logical states; the scientific meaning still requires confirmation." };
   }
@@ -104,9 +107,6 @@ function inferMeasurement(name, storageType, values, levels, uniqueCount) {
       return { value: "free-text", confidence: "moderate", rationale: "Many distinct long text values suggest free-text content." };
     }
     return { value: "nominal", confidence: "moderate", rationale: "Text categories are nominal unless the user supplies an explicit order." };
-  }
-  if (ID_NAME.test(name) && uniqueCount > 1) {
-    return { value: "identifier", confidence: "low", rationale: "The column name suggests an identifier; confirm its role and whether values identify independent units." };
   }
   return { value: "unknown", confidence: "low", rationale: "Storage and observed values do not establish a measurement role." };
 }
