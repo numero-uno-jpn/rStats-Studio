@@ -473,7 +473,7 @@
 | ファイル | 形 | 状態 |
 |---|---|---|
 | `multivariate/asDist.js` | sig-01 | 済 |
-| `multivariate/ca.js` | sig-01 |  |
+| `multivariate/ca.js` | sig-01 | 済 |
 | `multivariate/caCoord.js` | sig-01 |  |
 | `multivariate/caSummary.js` | sig-01 |  |
 | `multivariate/ckmeans.js` | sig-01 |  |

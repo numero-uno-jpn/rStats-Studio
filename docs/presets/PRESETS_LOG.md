@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 461 | 23 | 276 | asDist | multivariate/ca |
+| 462 | 23 | 275 | ca | multivariate/caCoord |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1203,3 +1203,13 @@
 - 新しいデータ: `four-object-distance-matrix` (平面上の4点から得た対称な4×4ユークリッド距離行列)
 - 迷ったこと: 既存データに正方の距離行列はない。palmer-penguins 等の観測行列は長方行列であり、asDist の入力として誤りなので使わない。4点の座標から計算した距離行列を文字どおり格納し、行列の列 A–D とラベルを指定した。
 - 次: multivariate/ca
+
+
+## 回 114 — multivariate (ca..ca)
+
+- コミット: feat: presets multivariate ca
+- 済 (形 1): ca sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: 既存の independent-proportion-table は2群×成功/非成功の2×2度数表で、対応分析の非負の分割表入力に直接使える。events と non_events を行列列として選び、最大次元数は1に指定。
+- 次: multivariate/caCoord
