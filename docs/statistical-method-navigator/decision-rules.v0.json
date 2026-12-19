@@ -1301,7 +1301,9 @@
         "https://doi.org/10.1093/biomet/37.3-4.256"
       ],
       "testCaseIds": [
-        "cochran-q-three-related-binary-conditions"
+        "cochran-q-three-related-binary-conditions",
+        "cochran-q-incomplete-blocks-not-eligible",
+        "two-related-binary-conditions-mcnemar-not-cochran-q"
       ],
       "status": "source-checked",
       "notes": "Only for binary outcomes with consistent success coding and confirmed complete blocks. For two conditions use the McNemar family; do not use the matrix API for incomplete blocks."
@@ -1403,7 +1405,9 @@
         "https://doi.org/10.1093/biomet/37.3-4.256"
       ],
       "testCaseIds": [
-        "cochran-q-complete-block-status-unknown"
+        "cochran-q-complete-block-status-unknown",
+        "cochran-q-incomplete-blocks-not-eligible",
+        "two-related-binary-conditions-mcnemar-not-cochran-q"
       ],
       "status": "source-checked",
       "notes": "If completeBlockConfirmed is false, do not repeat the question or recommend Cochran's Q; route to a method that represents incomplete repeated binary observations."
