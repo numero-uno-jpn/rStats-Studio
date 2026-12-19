@@ -399,3 +399,15 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
   - coverage register: 991dbcbace848aac1311a80a000caf65e0315c5f
 - Related refinement commits for requested comparison scope: a97841cf71acfd93bfd8305d2f6ea4539522a06f, da5bbcfeedc7a98fc456ca4140a1ae1bff625c02, f4139a95f6d8f2cf06201530345145040b3ef58a.
 - Validation boundary: schema and predicate checks are not statistical simulation or browser execution. Small-sample calibration and edge-case numerical behavior remain to be verified.
+
+
+### Step 30 — Quade additivity clarification gate (2026-12-20)
+- Rechecked the existing Quade record against the exact rStats.js v1.43.0 tests export and rankTests.ts implementation. Confirmed the matrix and formula interfaces, complete-block restrictions, missing-row behavior, and F reference output; reviewed Quade (1979) as the methodological source.
+- The branch already contained a source-checked Quade inclusion rule and three scenarios for confirmed, unsupported, and unknown additive block effects. Preserved those canonical records rather than duplicating them.
+- Added a distinct ask rule for the unknown-additivity case and linked it to the existing unknown scenario. The scenario now explicitly expects the clarification question; a negative confirmation continues to exclude Quade while retaining Friedman when otherwise eligible.
+- Reconciled the coverage register. Current totals: 66 methods, 19 rules, and 94 scenarios.
+- Commits:
+  - ask rule: 402e30e6c05a3013fa3f7913dea3b07f55471e5c
+  - scenario expectation: 22d17150ccffb62a50d15379ac931571e012e829
+  - coverage register: 1bae0923e319b3b5b9d9dc6f84fa22d44ae24e20
+- Structural checks after the update: unique method/rule/scenario IDs; all rule-to-method, rule-to-scenario, scenario-to-method, and method-alternative references resolve. Full statistical simulation and browser integration remain outstanding.
