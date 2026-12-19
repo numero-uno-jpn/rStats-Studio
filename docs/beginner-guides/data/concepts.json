@@ -2114,5 +2114,393 @@
       "statisticalReview": "Verify Mauchly test's accepted input shape and correction outputs against the API contract.",
       "languageReview": "English draft."
     }
+  },
+  {
+    "id": "effect.standardized",
+    "topic": "Effect sizes",
+    "exports": [
+      "cohensD",
+      "hedgesG",
+      "etaSquared",
+      "omegaSquared",
+      "epsilonSquared",
+      "esH",
+      "esW1",
+      "esW2"
+    ],
+    "related": [
+      "effect.standardized.mean",
+      "effect.standardized.anova",
+      "effect.standardized.proportion"
+    ],
+    "dataContract": {
+      "observationalUnit": "The observational unit and analysis design of the underlying comparison or model.",
+      "outcome": {
+        "role": "Design-specific effect estimate",
+        "measurement": "none",
+        "notes": "Standardized effect sizes use different denominators and definitions across mean comparisons, ANOVA and categorical designs."
+      },
+      "predictors": [],
+      "dependence": "design_dependent",
+      "design": "An umbrella for effect-size measures that express the magnitude of a difference or association on a design-specific standardized scale.",
+      "requirements": [
+        "Choose an effect-size definition that matches the design and estimand.",
+        "State the denominator or reference variance used for standardization.",
+        "Report uncertainty intervals when available; an effect-size point estimate alone does not show precision.",
+        "Do not assume effect-size labels or conventional small/medium/large thresholds have universal substantive meaning."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/cohens-d.json",
+        "section": "semantics",
+        "purpose": "Standardized mean differences and denominators."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/eta-squared.json",
+        "section": "semantics",
+        "purpose": "ANOVA effect sizes and repeated-measures strata."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Keep the umbrella only as a navigation concept; detailed definitions belong to the specialized records.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "effect.standardized.mean",
+    "topic": "Effect sizes",
+    "exports": [
+      "cohensD",
+      "hedgesG"
+    ],
+    "related": [
+      "effect.standardized",
+      "test.t_test.independent",
+      "test.t_test.paired"
+    ],
+    "dataContract": {
+      "observationalUnit": "One quantitative observation in a sample or group; for paired effects, one complete matched pair.",
+      "outcome": {
+        "role": "Quantitative response or within-pair difference",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Optional group membership for a two-sample effect",
+          "measurement": "categorical_nominal",
+          "optional": true
+        }
+      ],
+      "dependence": "design_dependent",
+      "design": "Standardizes a mean difference by a chosen standard deviation; Cohen's d and Hedges' g differ by the small-sample bias correction.",
+      "requirements": [
+        "For two independent samples, state whether the denominator is the pooled SD or the root mean of the two sample variances.",
+        "For paired data, the effect is based on within-pair differences and their SD.",
+        "For one sample, the mean is compared with a specified reference value.",
+        "Hedges' g multiplies Cohen's d by a small-sample correction; its value depends on the degrees of freedom."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/cohens-d.json",
+        "section": "semantics",
+        "purpose": "One-, two- and paired-sample Cohen's d and confidence intervals."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/hedges-g.json",
+        "section": "semantics",
+        "purpose": "Hedges correction J(df)."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify the exact SD denominators for each option and confidence interval behavior.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "effect.standardized.anova",
+    "topic": "Effect sizes",
+    "exports": [
+      "etaSquared",
+      "omegaSquared",
+      "epsilonSquared"
+    ],
+    "related": [
+      "effect.standardized",
+      "model.anova",
+      "model.repeated-anova"
+    ],
+    "dataContract": {
+      "observationalUnit": "One observation in the fitted ANOVA design, with the model's factor and error-stratum structure.",
+      "outcome": {
+        "role": "Quantitative ANOVA response",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "ANOVA term or factor effect",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "design_dependent",
+      "design": "Quantifies the proportion of outcome variation associated with an ANOVA term, using eta-squared, omega-squared or epsilon-squared definitions.",
+      "requirements": [
+        "Use the ANOVA table or supported model fit from the analysis being interpreted.",
+        "Specify whether the effect size is partial, generalized or non-partial.",
+        "Repeated-measures designs with error strata require the correct residual stratum for each term.",
+        "A table with one term can return a non-partial effect size even when a partial option is requested; inspect the returned column name and definition."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/eta-squared.json",
+        "section": "semantics",
+        "purpose": "Partial/generalized eta squared and repeated-measures error strata."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/omega-squared.json",
+        "section": "semantics",
+        "purpose": "Partial omega squared and one-term behavior."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/epsilon-squared.json",
+        "section": "semantics",
+        "purpose": "Partial epsilon squared and interval behavior."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Confirm generalized/partial definitions and one-term naming against implementation tests and API results.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "effect.standardized.proportion",
+    "topic": "Effect sizes",
+    "exports": [
+      "esH",
+      "esW1",
+      "esW2"
+    ],
+    "related": [
+      "effect.standardized",
+      "test.proportion.one",
+      "test.proportion.independent",
+      "test.goodness-of-fit"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independent binary trial or one categorical observation contributing to a probability table.",
+      "outcome": {
+        "role": "Population proportions or category probabilities",
+        "measurement": "binary"
+      },
+      "predictors": [
+        {
+          "role": "Group or category membership",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "design_dependent",
+      "design": "Standardized effect-size measures for differences in proportions, goodness-of-fit and categorical association.",
+      "requirements": [
+        "Cohen's h is the difference between the arcsine-square-root transformed proportions.",
+        "Cohen's w for goodness-of-fit compares observed and null category probabilities; w for association compares a joint probability table with independence.",
+        "Use the effect-size definition corresponding to the planned test and design.",
+        "Conventional small/medium/large reference values are heuristics, not universal thresholds."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/es-h.json",
+        "section": "semantics",
+        "purpose": "Cohen's h for two proportions."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/es-w1.json",
+        "section": "semantics",
+        "purpose": "Goodness-of-fit effect size w."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/es-w2.json",
+        "section": "semantics",
+        "purpose": "Contingency-table association effect size w."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Check input probability normalization requirements and conventions; contract notes some functions validate each entry but not total sums.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "effect.odds-risk-rate",
+    "topic": "Effect measures",
+    "exports": [
+      "oddsRatio",
+      "binomCI",
+      "binomDiffCI",
+      "binomRatioCI"
+    ],
+    "related": [
+      "test.contingency.independence",
+      "test.proportion.independent",
+      "test.poisson.rate",
+      "diagnostic.test-accuracy"
+    ],
+    "dataContract": {
+      "observationalUnit": "One unit classified by exposure/group and binary outcome, or one count with a defined exposure time.",
+      "outcome": {
+        "role": "Binary event status or event count",
+        "measurement": "count",
+        "notes": "For binary outcomes, retain the 2x2 cell counts and define the event and reference group; for rates, retain person-time/exposure."
+      },
+      "predictors": [
+        {
+          "role": "Exposure or comparison group",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "independent",
+      "design": "Estimates absolute and relative measures of event occurrence, including risk difference, risk ratio, odds ratio and rate ratio, with uncertainty intervals.",
+      "requirements": [
+        "Define the event, non-event and reference group; report the orientation of the 2x2 table.",
+        "Risk difference is an absolute difference in probabilities; risk ratio compares probabilities; odds ratio compares odds and is not generally the same as a risk ratio.",
+        "Predictive values and absolute risks depend on the underlying population prevalence and sampling design.",
+        "For event rates, include exposure or person-time denominators; raw counts alone are not comparable when exposure differs.",
+        "Choose an interval method appropriate to the measure and data sparsity; zero cells can produce infinite estimates or undefined limits."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/odds-ratio.json",
+        "section": "semantics",
+        "purpose": "2x2 table orientation and odds-ratio interval methods."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/binom-diff-ci.json",
+        "section": "semantics",
+        "purpose": "Risk difference interval."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/binom-ratio-ci.json",
+        "section": "semantics",
+        "purpose": "Risk ratio interval."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/binom-ci.json",
+        "section": "semantics",
+        "purpose": "Single proportion interval methods."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify table orientation, interval defaults and zero-cell conventions for all measures.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "diagnostic.test-accuracy",
+    "topic": "Diagnostic accuracy",
+    "exports": [
+      "diagnosticTests"
+    ],
+    "related": [
+      "diagnostic.roc",
+      "effect.odds-risk-rate"
+    ],
+    "dataContract": {
+      "observationalUnit": "One subject with an index-test result and an independently defined reference-standard disease status.",
+      "outcome": {
+        "role": "Reference-standard disease status",
+        "measurement": "binary",
+        "coding": "The 2x2 table uses rows for test positive/negative and columns for disease present/absent."
+      },
+      "predictors": [
+        {
+          "role": "Index test classification at the selected threshold",
+          "measurement": "binary"
+        }
+      ],
+      "dependence": "independent",
+      "design": "Summarizes the accuracy of a binary diagnostic classification against a reference standard.",
+      "requirements": [
+        "Provide true-positive, false-positive, false-negative and true-negative counts in the documented table orientation.",
+        "Sensitivity and specificity condition on reference disease status; positive and negative predictive values condition on the test result and depend on prevalence.",
+        "Likelihood ratios compare the probability of a test result in diseased versus non-diseased subjects.",
+        "A valid reference standard and representative sampling are essential for meaningful accuracy estimates."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/diagnostic-tests.json",
+        "section": "semantics",
+        "purpose": "2x2 table orientation and accuracy metrics."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Check the exact row/column orientation and confidence interval options before approval.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "diagnostic.time-dependent",
+    "topic": "Diagnostic accuracy",
+    "exports": [
+      "timeROC",
+      "timeROCCompare",
+      "timeROCConfint",
+      "timeROCAucCurve",
+      "timeROCAucDiff",
+      "seSpPPVNPV",
+      "survivalROC"
+    ],
+    "related": [
+      "diagnostic.roc",
+      "diagnostic.test-accuracy",
+      "model.survival.competing"
+    ],
+    "dataContract": {
+      "observationalUnit": "One subject with a baseline marker and follow-up time/event information.",
+      "outcome": {
+        "role": "Time to event with censoring and, where relevant, competing event type",
+        "measurement": "time_to_event",
+        "coding": "Specify the event of interest, censoring status and competing-event codes."
+      },
+      "predictors": [
+        {
+          "role": "Continuous or ordinal marker and its cutpoint",
+          "measurement": "quantitative_continuous"
+        }
+      ],
+      "dependence": "independent",
+      "design": "Evaluates time-dependent discrimination and accuracy of a marker when event status is not fully observed at a fixed horizon.",
+      "requirements": [
+        "Provide follow-up time, event indicator and marker values for each subject.",
+        "Specify evaluation times and the definition of cases and controls at each time.",
+        "Right censoring must be handled using the method's weighting assumptions; competing risks require the appropriate event-type definition.",
+        "Sensitivity, specificity and predictive values depend on the time horizon and case/control definition."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "docs/r-functions.md",
+        "section": "Hypothesis tests and models",
+        "purpose": "Time-dependent ROC and Se/Sp/PPV/NPV function descriptions."
+      },
+      {
+        "path": "docs/guide/04-survival.md",
+        "section": "Survival analysis",
+        "purpose": "Censoring and competing-risk context."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify timeROC definitions for competing-risk controls, time horizon, iid options and weighting assumptions.",
+      "languageReview": "English draft."
+    }
   }
 ]
