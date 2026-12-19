@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 509 | 23 | 228 | forecast | timeseries/forecastEts |
+| 512 | 23 | 225 | stlm | timeseries/holt |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1598,3 +1598,13 @@
 - 新しいデータ: なし
 - 迷ったこと: 組み込み tslm の60か月月次系列を生系列として渡し、frequency=12 の ETS 系予測を行う。12か月先、80%・95%予測区間を指定。
 - 次: timeseries/forecastEts
+
+
+## 回 152 — timeseries (forecastEts..forecastStlm、stlm は依存例)
+
+- コミット: feat: presets timeseries forecastEts..forecastStlm
+- 済 (形 3): forecastEts sig-01、forecastStlm sig-01、stlm sig-01 (forecastStlm の依存例)
+- なし (形 0): なし
+- 新しいデータ: なし (組み込み tslm を再利用)
+- 迷ったこと: forecastEts は回147の ets fit を再利用し、12か月先・80/95%区間、seed付き500経路を設定。forecastStlm は同じ60か月系列で stlm を使い、frequency=12、ETS-ZZZ、periodic STL を依存モデルにした。
+- 次: timeseries/holt

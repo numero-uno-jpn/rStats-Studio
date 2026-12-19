@@ -522,9 +522,9 @@
 | `timeseries/findfrequency.js` | sig-01 | 済 |
 | `timeseries/forecast.js` | sig-01 | 済 |
 | `timeseries/forecastArima.js` | sig-01 | 済 |
-| `timeseries/forecastEts.js` | sig-01 |  |
+| `timeseries/forecastEts.js` | sig-01 | 済 |
 | `timeseries/forecastFromArima.js` | sig-01 | 済 |
-| `timeseries/forecastStlm.js` | sig-01 |  |
+| `timeseries/forecastStlm.js` | sig-01 | 済 |
 | `timeseries/holt.js` | sig-01 |  |
 | `timeseries/holtWinters.js` | sig-01 |  |
 | `timeseries/hw.js` | sig-01 |  |
@@ -559,7 +559,7 @@
 | `timeseries/spectrum.js` | sig-01 |  |
 | `timeseries/stl.js` | sig-01 |  |
 | `timeseries/stlf.js` | sig-01 |  |
-| `timeseries/stlm.js` | sig-01 |  |
+| `timeseries/stlm.js` | sig-01 | 済 |
 | `timeseries/structTS.js` | sig-01 |  |
 | `timeseries/terasvirtaTest.js` | sig-01 |  |
 | `timeseries/thetaf.js` | sig-01 |  |
