@@ -599,3 +599,11 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 
 - Follow-up test hardening: added a dedicated `quade-procedure-unspecified-ask` scenario and linked the prespecification ask rule to that exact fixture; the integration test now consumes the fixture directly instead of deleting a field ad hoc. Final catalog counts for this step: **86 methods, 54 rules, 25 questions, 132 scenarios**. All rule/method/question/scenario references and ID uniqueness checks remain clean; direct rule evaluation confirms the procedure-selection ask fires for the new fixture.
 - Follow-up commits: scenario `477e889872d37fe24049d7bb345db83a7aac2e52`; rule linkage `4c627b49a9868e5092375733b38c163f1eabdbde`; test fixture use `669077572817831986a4ed19f2ab681e3fbd06ac`.
+
+
+### Step 40 — Validation checklist and honest test boundaries (2026-12-20)
+- Added `VALIDATION-CHECKLIST.md` to make the remaining verification reproducible: exact Node test command, browser smoke checks, static-hosting path checks, accessibility checks, and statistical-reference checks.
+- The checklist explicitly distinguishes source/schema inspection and isolated assertion-shim execution from a real Node test-runner pass, browser QA, and independent statistical validation. No unchecked item is represented as passed.
+- Current catalog remains 86 methods, 54 rules, 25 questions, and 132 scenarios. The five Quade/Friedman integration test cases and the dataset-profile/decision-engine test suites are present in the branch, but have not been run with the Node test runner in this environment. No browser session or independent statistical simulation has been performed.
+- Commit: checklist `f741307ed6f0afb22b4335f64dd41a4fe27d8fe3`.
+- Next: run the exact Node test command in an environment with repository access; fix any failures before further recommendation expansion. Then perform the browser smoke test against this feature branch.
