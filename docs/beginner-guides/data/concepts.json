@@ -6417,5 +6417,116 @@
       "statisticalReview": "The public contract describes one-sample and two-independent-sample tests with known population SDs. Recheck alternative direction, interval endpoints and the exact x-minus-y convention against implementation tests before marking reviewed.",
       "languageReview": "English source draft; review terminology for known population standard deviation and distinguish this from the t test."
     }
+  },
+  {
+    "schemaVersion": "0.1.0",
+    "id": "power.trial",
+    "topic": "Study planning",
+    "exports": [
+      "coxEquality",
+      "coxEquivalence",
+      "coxNis",
+      "epiSsequb",
+      "epiSsequc",
+      "epiSsninfb",
+      "epiSsninfc",
+      "epiSssimpleestb",
+      "epiSssimpleestc",
+      "epiSssupb",
+      "epiSssupc",
+      "gsdesignBinomial",
+      "gsdesignNormal",
+      "gsdesignSurvival",
+      "mcnemarSampleSize",
+      "numDEpi",
+      "ph2simon",
+      "ph2single",
+      "powerCT",
+      "powerEpiInt",
+      "powerEpi",
+      "powerFree1wayTest",
+      "powerPaired2x2",
+      "powerStratify",
+      "selectionDesign",
+      "ssizeCT",
+      "ssizeEpiInt",
+      "ssizeEpi",
+      "ssizePaired2x2",
+      "ssizeStratify",
+      "twoSampleMeanEquivalence",
+      "twoSampleMeanNis",
+      "twoSampleProportionEquality",
+      "twoSampleProportionEquivalence",
+      "twoSampleProportionNis",
+      "twoSampleSurvivalEquality",
+      "twoSampleSurvivalEquivalence",
+      "twoSampleSurvivalNis"
+    ],
+    "related": [
+      "power.two_group_mean",
+      "power.classical",
+      "test.equivalence"
+    ],
+    "dataContract": {
+      "observationalUnit": "The unit depends on the design: a participant, randomized unit, matched pair, person-time contribution, or observed event in a planned clinical or epidemiological study.",
+      "outcome": {
+        "role": "Design-specific target such as a mean, proportion, event rate, time-to-event outcome, binary response, interaction, or event count; select the corresponding calculation rather than treating these outcomes as interchangeable.",
+        "measurement": "none"
+      },
+      "predictors": [
+        {
+          "role": "Treatment or exposure allocation, including the planned group-size ratio",
+          "measurement": "categorical_nominal",
+          "optional": true
+        },
+        {
+          "role": "Follow-up time, event status, or event-count information for survival and rate designs",
+          "measurement": "time",
+          "optional": true
+        },
+        {
+          "role": "Stratification variables or paired/before-after status when required by the design",
+          "measurement": "categorical_nominal",
+          "optional": true
+        }
+      ],
+      "dependence": "design_dependent",
+      "design": "A family of prospective clinical-trial and epidemiological study-planning calculations. Depending on the function, the target may be sample size, power, event count, confidence-interval precision, a sequential boundary, or a feasible single-/two-stage design.",
+      "requirements": [
+        "Choose the function from the scientific estimand and design: equality, superiority, non-inferiority, equivalence, paired binary outcomes, survival, stratified survival, interaction, prevalence/mean precision, or a multi-stage/selection design.",
+        "Specify the assumed effect or margin, baseline rates or variability, type I error, target power, allocation ratio, and other design inputs required by that calculation.",
+        "For survival calculations, distinguish total participants from required events and provide the hazard ratio, event probability, accrual/follow-up assumptions, or pilot data required by the selected method.",
+        "For paired binary designs, use discordant-pair probabilities; for group-sequential designs, specify information fractions and efficacy/futility boundary choices.",
+        "Check each function's convention for total sample size, per-arm size, control-arm size, number of pairs, or event count. Some results are fractional and must be rounded up by the analyst.",
+        "Account separately for attrition, non-adherence, clustering, unequal follow-up, multiplicity, and operational constraints unless the chosen formula explicitly includes them."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "docs/guide/15-sample-size.md",
+        "section": "1–7. Means, proportions, paired proportions, survival, correlation/repeated measures and phase II designs",
+        "purpose": "Distinguishes calculation families, estimands, sample-size conventions and implementation examples."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/cox-equality.json",
+        "section": "semantics",
+        "purpose": "Cox-model equality sample size and total-sample-size convention."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/gsdesign-normal.json",
+        "section": "semantics",
+        "purpose": "Group-sequential efficacy/futility boundaries, information fractions and total sample size."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/epi-sssimpleestc.json",
+        "section": "semantics",
+        "purpose": "Precision-based sample size for estimating a mean and finite-population correction."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "This is an umbrella entry spanning distinct estimands and design families; keep the function-to-concept mapping under review. Verify each function's output unit, rounding, margin direction and assumptions before marking reviewed. Do not interpret one function's conventions as applying to the entire family.",
+      "languageReview": "English source draft; preserve the distinctions among participants, pairs, events, precision and sequential-design outputs."
+    }
   }
 ]
