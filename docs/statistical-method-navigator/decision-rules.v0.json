@@ -651,6 +651,11 @@
             "path": "studyContext.design.dependenceConfirmed",
             "op": "eq",
             "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "omnibus"
           }
         ]
       },
@@ -667,7 +672,8 @@
       "testCaseIds": [
         "three-independent-groups-mean-unequal-spread"
       ],
-      "status": "source-checked"
+      "status": "source-checked",
+      "notes": " This omnibus rule only applies when requestedComparisonScope is explicitly omnibus; treatment-versus-control and all-pairs scopes are handled by their own comparison rules."
     },
     {
       "id": "multi-group-comparison-family-needs-specification",
