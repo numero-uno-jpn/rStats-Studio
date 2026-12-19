@@ -122,9 +122,9 @@ The English dataset now has 122 unique concepts. Process-control coverage distin
 ## Current coverage snapshot (2026-12-20)
 
 - All **923** public API catalogue entries have a preliminary disposition: **383 method exports**, **394 support exports** and **146 context-only exports**. No `review_required` or `excluded` entries remain in this first-pass audit.
-- The 383 method exports map to **139 unique semantic method concept IDs**. Every mapped ID has a record in `data/concepts.json` and a matching English entry in `data/locales/en.json`.
-- The files contain **141 concept records and 141 English entries**. The 139 method concept IDs are supplemented by two support-helper concepts, including `meta.robust` for `robustRma`.
-- Review status is **141 draft, 0 needs_statistical_review, 0 reviewed**. This is not final statistical approval: the concept groupings, method-specific data contracts, implementation limits and English explanations still require systematic review.
+- The 383 method exports map to **142 unique semantic method concept IDs**. Every mapped ID has a record in `data/concepts.json` and a matching English entry in `data/locales/en.json`.
+- The files contain **144 concept records and 144 English entries**. The 142 method concept IDs are supplemented by two support-helper concepts, including `meta.robust` for `robustRma`.
+- Review status is **144 draft, 0 needs_statistical_review, 0 reviewed**. This is not final statistical approval: the concept groupings, method-specific data contracts, implementation limits and English explanations still require systematic review.
 - Translation remains deferred until the English coverage and statistical content have been reviewed and stabilized.
 
-- A fresh structural and cross-reference check after splitting variance/scale and ICC/internal-consistency concepts reported **0 errors** across 141 concept records, 141 English entries and 923 export records. It checked unique IDs, English/concept parity, valid export names, method-to-concept references, related IDs, data-contract vocabularies and review states. This was run against the fetched repository contents in-session; the checked-in Node.js validator has not yet been run in a repository runtime.
+- A fresh structural and cross-reference check after splitting variance/scale and ICC/internal-consistency concepts reported **0 errors** across 144 concept records, 144 English entries and 923 export records. It checked unique IDs, English/concept parity, valid export names, method-to-concept references, related IDs, data-contract vocabularies and review states. This was run against the fetched repository contents in-session; the checked-in Node.js validator has not yet been run in a repository runtime.
