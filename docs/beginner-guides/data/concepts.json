@@ -1301,5 +1301,347 @@
       "statisticalReview": "Check exact null distribution, minimum sample size and one-/two-sided option semantics against API tests.",
       "languageReview": "English draft."
     }
+  },
+  {
+    "id": "test.normality-distribution",
+    "topic": "Distributional tests",
+    "exports": [
+      "shapiroTest",
+      "adTest",
+      "cvmTest",
+      "lillieTest",
+      "sfTest",
+      "pearsonTest",
+      "ksTest"
+    ],
+    "related": [
+      "test.distribution-equality",
+      "describe.distribution-visual"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independent quantitative observation from the population whose distribution is being assessed.",
+      "outcome": {
+        "role": "Quantitative sample",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [],
+      "dependence": "independent",
+      "design": "Tests whether a quantitative sample is compatible with a specified normal-distribution null; the exact null and parameter treatment depend on the test.",
+      "requirements": [
+        "Check each test's sample-size and finite-value requirements.",
+        "Shapiro–Wilk, Anderson–Darling, Cramér–von Mises, Lilliefors, Shapiro–Francia and Pearson procedures use different statistics and approximations.",
+        "Some tests account for parameters estimated from the sample; do not substitute a generic one-sample KS test against a fitted normal CDF without the appropriate correction.",
+        "The observations should be independent under the usual reference distributions."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/shapiro-test.json",
+        "section": "semantics",
+        "purpose": "Shapiro-Wilk null, sample-size and finite-value requirements."
+      },
+      {
+        "path": "docs/r-functions.md",
+        "section": "Hypothesis tests and models",
+        "purpose": "Normality-test function inventory."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify each test's null parameterization, sample-size limits and estimated-parameter correction against its own API contract.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "test.distribution-equality",
+    "topic": "Distributional tests",
+    "exports": [
+      "ksTest"
+    ],
+    "related": [
+      "test.normality-distribution",
+      "describe.distribution-visual"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independent quantitative observation in a sample; for the two-sample form, one observation in each of two independent samples.",
+      "outcome": {
+        "role": "Quantitative continuous sample or samples",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Optional second independent sample or reference cumulative distribution function",
+          "measurement": "quantitative_continuous",
+          "optional": true
+        }
+      ],
+      "dependence": "independent",
+      "design": "One-sample Kolmogorov–Smirnov compares an empirical CDF with a continuous reference CDF; the two-sample form compares two independent empirical CDFs.",
+      "requirements": [
+        "The reference CDF in the one-sample test must be continuous and specified under the test's null model.",
+        "The two-sample form requires independent samples.",
+        "Ties affect the validity of the classical exact distribution and can trigger warnings or an asymptotic calculation.",
+        "The test is sensitive to the largest vertical difference between the CDFs, not specifically to differences in means or variances."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/ks-test.json",
+        "section": "semantics",
+        "purpose": "One-sample CDF and two-sample empirical CDF forms, exactness and tie handling."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify direction labels and exact-computation limits for both overloads.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "test.proportion.one",
+    "topic": "Categorical outcomes",
+    "exports": [
+      "binomTest",
+      "propTest"
+    ],
+    "related": [
+      "test.proportion.independent",
+      "effect.odds-risk-rate"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independent Bernoulli trial with a binary success/failure outcome.",
+      "outcome": {
+        "role": "Number of successes among a fixed number of trials",
+        "measurement": "binary",
+        "coding": "Specify which outcome is success and give the total number of trials."
+      },
+      "predictors": [],
+      "dependence": "independent",
+      "design": "Tests a single population success probability against a prespecified value.",
+      "requirements": [
+        "Provide the number of successes and total trials, or successes and failures.",
+        "Trials should be independent with a common success probability under the binomial model.",
+        "The exact binomial test returns a Clopper–Pearson confidence interval; a chi-square approximation is available through the proportion-test interface.",
+        "Define success explicitly; reversing success and failure changes the reported proportion and alternative direction."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/binom-test.json",
+        "section": "semantics",
+        "purpose": "Exact binomial test, null probability and Clopper-Pearson interval."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/prop-test.json",
+        "section": "semantics",
+        "purpose": "One-sample proportion-test approximation and defaults."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify whether all propTest one-sample interval methods and default null values should be presented together or as separate variants.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "test.proportion.independent",
+    "topic": "Categorical outcomes",
+    "exports": [
+      "propTest",
+      "pairwisePropTest"
+    ],
+    "related": [
+      "test.proportion.one",
+      "test.proportion.paired",
+      "test.contingency.independence",
+      "test.multiple-comparison"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independent unit assigned to one group with a binary success/failure outcome.",
+      "outcome": {
+        "role": "Success count and total number of trials in each group",
+        "measurement": "binary",
+        "coding": "Use the same definition of success in every group."
+      },
+      "predictors": [
+        {
+          "role": "Independent group membership",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "independent",
+      "design": "Compares one or more independent population proportions using successes and denominators.",
+      "requirements": [
+        "Provide successes and total trials for each group, or a table of successes and failures.",
+        "Groups consist of independent observational units; matched or repeated binary outcomes require a paired procedure.",
+        "The chi-square approximation can be unreliable when expected counts are small; inspect warnings and consider an exact method.",
+        "For multiple groups, the omnibus equality test and subsequent pairwise comparisons are separate inferential steps."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/prop-test.json",
+        "section": "semantics",
+        "purpose": "One- and multi-group proportion tests, expected-count warning and continuity correction."
+      },
+      {
+        "path": "docs/r-functions.md",
+        "section": "Hypothesis tests and models",
+        "purpose": "Pairwise proportion test description."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify pairwisePropTest adjustment defaults and propTest's multi-group df/contrast behavior.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "test.proportion.paired",
+    "topic": "Categorical outcomes",
+    "exports": [
+      "mcnemarTest",
+      "cochranQTest",
+      "stuartMaxwellTest"
+    ],
+    "related": [
+      "test.proportion.independent",
+      "test.rank.blocked"
+    ],
+    "dataContract": {
+      "observationalUnit": "One subject or matched unit measured under two or more conditions, with a categorical response at each condition.",
+      "outcome": {
+        "role": "Paired/repeated category labels or a square transition table",
+        "measurement": "categorical_nominal"
+      },
+      "predictors": [
+        {
+          "role": "Condition or time point",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "repeated",
+      "design": "Tests changes or marginal homogeneity in paired categorical outcomes; the appropriate test depends on the number of conditions and categories.",
+      "requirements": [
+        "Measurements from the same unit must be linked by a subject or pair identifier.",
+        "McNemar's test is for paired binary outcomes at two conditions.",
+        "Cochran's Q extends the paired binary comparison to more than two conditions.",
+        "Stuart–Maxwell assesses marginal homogeneity for paired outcomes with more than two categories; it is not a generic independent-table test."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/mcnemar-test.json",
+        "section": "semantics",
+        "purpose": "Paired binary and square-table forms."
+      },
+      {
+        "path": "docs/r-functions.md",
+        "section": "Hypothesis tests and models",
+        "purpose": "Cochran Q and Stuart-Maxwell function descriptions."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify Cochran Q and Stuart-Maxwell input coding, degrees of freedom and sparse-cell behavior.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "test.proportion.trend",
+    "topic": "Categorical outcomes",
+    "exports": [
+      "propTrendTest"
+    ],
+    "related": [
+      "test.proportion.independent",
+      "test.rank.trend"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independent Bernoulli trial assigned to one group in a prespecified order.",
+      "outcome": {
+        "role": "Binary success/failure outcome",
+        "measurement": "binary",
+        "coding": "Define success consistently across groups."
+      },
+      "predictors": [
+        {
+          "role": "Ordered group or dose score",
+          "measurement": "categorical_ordinal"
+        }
+      ],
+      "dependence": "independent",
+      "design": "Tests for a linear trend in proportions across ordered independent groups.",
+      "requirements": [
+        "Groups must be independent.",
+        "The order and numeric scores assigned to groups should be prespecified and scientifically meaningful.",
+        "The outcome must be binary, with successes and denominators available for each group.",
+        "The trend test is not a general test of all possible differences among proportions."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "docs/r-functions.md",
+        "section": "Hypothesis tests and models",
+        "purpose": "propTrendTest description."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Check the exact trend statistic, score defaults and continuity/approximation options in the API contract.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "test.poisson.rate",
+    "topic": "Count outcomes",
+    "exports": [
+      "poissonTest"
+    ],
+    "related": [
+      "model.generalized-linear",
+      "model.negative-binomial",
+      "effect.odds-risk-rate"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independent observation period, person-time unit or population-time unit contributing an event count and exposure.",
+      "outcome": {
+        "role": "Number of events observed over a defined exposure",
+        "measurement": "count",
+        "notes": "The exposure/time base must be positive and use a consistent unit."
+      },
+      "predictors": [
+        {
+          "role": "Optional second group or period for a rate comparison",
+          "measurement": "categorical_nominal",
+          "optional": true
+        }
+      ],
+      "dependence": "independent",
+      "design": "Tests one Poisson event rate against a hypothesized value or compares two independent Poisson rates using their exposure times.",
+      "requirements": [
+        "Provide non-negative integer event counts and positive exposure/time bases.",
+        "The Poisson model assumes events arise at a constant rate over the specified exposure under the null and that counts are independent.",
+        "For two groups, the rate ratio is defined by the order of the two counts and their exposure times.",
+        "If event counts are overdispersed or clustered, a simple Poisson rate test may understate uncertainty."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/poisson-test.json",
+        "section": "semantics",
+        "purpose": "Exact one- and two-rate tests and exposure/time-base behavior."
+      },
+      {
+        "path": "docs/guide/13-counts-negative-binomial.md",
+        "section": "1. The Poisson model and its overdispersion",
+        "purpose": "Poisson mean-variance assumption and overdispersion caveat."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify whether the exact conditional test assumes independent Poisson counts and confirm confidence-interval direction.",
+      "languageReview": "English draft."
+    }
   }
 ]
