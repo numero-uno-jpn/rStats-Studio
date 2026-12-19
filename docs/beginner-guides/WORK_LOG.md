@@ -195,3 +195,12 @@
 - Kept the concept in `draft`: implementation-specific alternative direction and interval endpoint conventions still need a direct check against the implementation tests before statistical approval.
 - Cross-file checks: 123 unique concepts, 123 unique English entries, full concept/English ID parity, `zTest` export mapping, audit mapping and inventory ID all confirmed.
 - Next: author the remaining power/sample-size concepts, then smoothing and time-series concepts; review each method's actual contract and source evidence before writing.
+
+
+## 2026-12-20 — Step 22: clinical and epidemiological study planning
+
+- Reviewed the sample-size/power guide (chapter 15) and the public contracts for TrialSize, epiR, powerSurvEpi, exact paired-binary, Simon phase II and group-sequential calculations.
+- Added the umbrella concept `power.trial` and an English explanation, mapped to 38 exports. The entry explicitly distinguishes participants, per-arm/group sizes, matched pairs, required events and precision calculations; it also warns that margins, approximation families and interim-analysis boundaries are design-specific.
+- Kept the record in `draft`: this is a broad navigation concept spanning materially different estimands and formulas, so its grouping and individual output conventions require continued review rather than being treated as one universal calculation.
+- Cross-file checks: 124 unique concepts, 124 unique English entries, full ID parity, all 38 export mappings, inventory ID and audit references confirmed. 9 mapped concept IDs remain without records.
+- Next: author and review the classical power-analysis family, then move to smoothing and time-series methods.
