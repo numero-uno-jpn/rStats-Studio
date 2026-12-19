@@ -3,7 +3,7 @@ const MEASUREMENT_TYPES = new Set([
   "date-time", "duration", "identifier", "free-text", "unknown"
 ]);
 
-const ID_NAME = /(^id$|(?:^|[_-])id$|subject|patient|participant|person|record|unit)/i;
+const ID_NAME = /(^id$|(?:^|[_-])id$|(?:^|[_-])(subject|patient|participant|person|record)(?:[_-]|$))/i;
 const TIME_NAME = /(date|time|visit|occasion|wave|month|year|day)/i;
 const GROUP_NAME = /(group|arm|treatment|condition|cohort|site|center|centre)/i;
 const OUTCOME_NAME = /(outcome|response|endpoint|score|result|event)/i;
@@ -293,7 +293,7 @@ export function buildDatasetProfile(data, options = {}) {
       possibleRepeatedUnitColumns.push(name);
       identifierSignals.push("repeated-identifier-values");
     }
-    if (ID_NAME.test(name)) possibleIdColumns.push(name);
+    if (ID_NAME.test(name) && present.length > 0) possibleIdColumns.push(name);
     if (timeSignals.length > 0) possibleTimeColumns.push(name);
     if (measurementOverride !== undefined) {
       warnings.push("A user-confirmed measurement override is stored separately from the inferred role; it does not coerce or recode the column values.");
