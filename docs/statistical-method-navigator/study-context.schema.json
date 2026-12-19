@@ -180,6 +180,9 @@
         "expectedFailuresAtReference": {
           "type": "number",
           "minimum": 0
+        },
+        "measurementTypeConfirmed": {
+          "type": "boolean"
         }
       }
     },
