@@ -480,7 +480,7 @@
 | `multivariate/classIntervals.js` | sig-01 | 済 |
 | `multivariate/cmdscale.js` | sig-01, sig-01/dist | 済 |
 | `multivariate/cutree.js` | sig-01 | 済 |
-| `multivariate/dist.js` | sig-01 |  |
+| `multivariate/dist.js` | sig-01 | 済 |
 | `multivariate/hclust.js` | sig-01 | 済 |
 | `multivariate/isoMDS.js` | sig-01, sig-01/dist |  |
 | `multivariate/kmeans.js` | sig-01 |  |

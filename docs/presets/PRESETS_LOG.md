@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 470 | 23 | 267 | hclust | multivariate/dist |
+| 471 | 23 | 266 | dist | multivariate/isoMDS |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1263,3 +1263,13 @@
 - 新しいデータ: なし (回113の four-object-distance-matrix と asDist を再利用)
 - 迷ったこと: hclust は asDist の距離結果に Ward.D2 を適用。cutree はその同じ樹を2群に切る。モデル依存を同じデータに統一し、dist の別例を重複作成しない。
 - 次: multivariate/dist
+
+
+## 回 120 — multivariate (dist..dist)
+
+- コミット: feat: presets multivariate dist
+- 済 (形 1): dist sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: iris の4つの連続測定列 (150行、欠損なし) を行列として選び、Euclidean 距離を計算する。距離オブジェクトの依存例は回118・119で asDist を使用済みのため、ここでは距離計算関数自体の例を単独で示す。
+- 次: multivariate/isoMDS
