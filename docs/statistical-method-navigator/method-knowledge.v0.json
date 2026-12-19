@@ -5181,6 +5181,839 @@
         "confidence": "moderate",
         "notes": "Exact API is in the regression subpath. Need scenarios for sparse categories, reference coding, and predicted probability calibration."
       }
+    },
+    {
+      "id": "generic-effect-size-meta-analysis",
+      "name": {
+        "en": "Generic inverse-variance meta-analysis",
+        "ja": "一般化逆分散法によるメタ分析"
+      },
+      "family": "meta-analysis",
+      "intent": [
+        "synthesize-independent-study-estimates",
+        "pool-effect-sizes"
+      ],
+      "estimand": {
+        "en": "Pooled common-effect or random-effects mean of study-level effect estimates on a specified scale, with between-study variance and prediction interval.",
+        "ja": "指定した尺度上の研究別効果量の共通効果またはランダム効果の統合平均。研究間分散と予測区間を含む。"
+      },
+      "outcomes": [
+        "study-level-effect-estimate-and-standard-error"
+      ],
+      "predictors": [
+        "study"
+      ],
+      "design": {
+        "compatible": [
+          "independent-studies-with-effect-estimate-and-se"
+        ],
+        "incompatible": [
+          "multiple-correlated-effects-treated-as-independent"
+        ],
+        "dependence": [
+          "Study-level estimates must be independent; multiple outcomes/time points/arms from one study require multivariate or multilevel methods or a prespecified selection rule."
+        ],
+        "unitOfAnalysis": "One independent study-level effect estimate."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "Studies address a sufficiently similar research question and target population/intervention/comparator/outcome.",
+          "Study-level estimates and standard errors are valid and on a common effect scale.",
+          "Study independence and duplicate/overlapping cohorts are addressed.",
+          "Each study provides an effect estimate TE and its standard error seTE on the same scale (for example, log risk ratio, log odds ratio, mean difference, or Fisher z)."
+        ],
+        "minimumData": [
+          "At least two studies with finite estimates and standard errors; with very few studies, heterogeneity and random-effects uncertainty are poorly estimated."
+        ],
+        "requiredContext": [
+          "What is the target population, intervention/comparator, outcome, follow-up, and study design?",
+          "Which effect measure was prespecified?",
+          "Are multiple outcomes, time points, arms, or reports from the same study included?",
+          "Is the target a common effect across the included studies or a distribution of true effects across settings?",
+          "Which between-study variance estimator and random-effects interval method are prespecified?"
+        ],
+        "profileSignals": [
+          "Show study count, effect estimates, standard errors, weights, missingness, and study-level characteristics.",
+          "Check duplicate cohorts and multiple effects per study before pooling."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "study-comparability",
+          "kind": "design",
+          "description": "Studies estimate sufficiently comparable constructs and effects.",
+          "checkLimit": "Statistical pooling does not make clinically heterogeneous studies comparable."
+        },
+        {
+          "id": "independent-effects",
+          "kind": "design",
+          "description": "Each included study contributes one independent effect estimate, or dependence is explicitly modeled.",
+          "checkLimit": "Do not treat multiple outcomes from one study as independent."
+        },
+        {
+          "id": "within-study-se",
+          "kind": "sampling",
+          "description": "Study estimates and standard errors are correctly calculated.",
+          "checkLimit": "The meta-analysis cannot correct invalid primary-study estimates."
+        },
+        {
+          "id": "effect-scale",
+          "kind": "measurement",
+          "description": "All study effects are represented on a common, meaningful scale.",
+          "checkLimit": "Do not pool log odds ratios with risk differences or raw correlations without transformation."
+        },
+        {
+          "id": "random-effects-distribution",
+          "kind": "model",
+          "description": "Random-effects inference assumes a distribution of true study effects; prediction intervals describe dispersion of true effects across settings.",
+          "checkLimit": "With few studies, tau² and prediction intervals are uncertain."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Forest plot, Q, tau², I²/H with intervals, study weights, and prediction interval.",
+          "use": "Describe heterogeneity and the range of plausible true effects.",
+          "notFor": "Do not use a heterogeneity p-value or I² threshold alone to decide common versus random effects."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Pooled effect on the specified scale, transformed back where appropriate."
+        ],
+        "uncertainty": [
+          "Common-effect and random-effects confidence intervals.",
+          "Random-effects prediction interval when estimable.",
+          "Q, tau², I²/H with uncertainty intervals."
+        ],
+        "meaning": "The pooled effect summarizes included studies under the chosen model; it does not guarantee transportability to a new setting."
+      },
+      "alternatives": [
+        {
+          "methodId": "continuous-outcome-meta-analysis",
+          "when": "Study-level continuous outcome data are available as n, mean, and SD by group.",
+          "estimandDifference": "Metacont derives study effects and standard errors from group summaries."
+        },
+        {
+          "methodId": "binary-outcome-meta-analysis",
+          "when": "Study-level binary event counts and denominators are available.",
+          "estimandDifference": "Metabin derives risk ratio, odds ratio, or risk difference from event counts."
+        }
+      ],
+      "antiMisuse": [
+        "Do not choose common versus random effects based on the heterogeneity p-value alone.",
+        "Do not switch effect measures because one is statistically significant.",
+        "Do not treat multiple correlated effects from the same study as independent.",
+        "Do not interpret I² as the magnitude of clinical heterogeneity or as a universal threshold.",
+        "Do not treat funnel asymmetry tests as proof of publication bias."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "root",
+        "export": "metagen",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "metagen(TE, seTE, { methodTau: 'REML', methodRandomCi: 'HK' }); supports common/random effects, heterogeneity intervals, and prediction intervals.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/meta/metagen.ts"
+      },
+      "evidence": [
+        {
+          "kind": "consensus-guidance",
+          "citation": "Cochrane Handbook for Systematic Reviews of Interventions, Chapter 10: Analysing data and undertaking meta-analyses.",
+          "url": "https://training.cochrane.org/handbook/current/chapter-10",
+          "supports": "Effect measures, common/random effects, heterogeneity, prediction intervals, and dependence."
+        },
+        {
+          "kind": "primary-method-paper",
+          "citation": "DerSimonian, R., & Laird, N. (1986). Meta-analysis in clinical trials. Controlled Clinical Trials, 7(3), 177–188.",
+          "url": "https://doi.org/10.1016/0197-2456(86)90046-2",
+          "supports": "Random-effects meta-analysis."
+        },
+        {
+          "kind": "primary-method-paper",
+          "citation": "Higgins, J. P. T., & Thompson, S. G. (2002). Quantifying heterogeneity in a meta-analysis. Statistics in Medicine, 21(11), 1539–1558.",
+          "url": "https://doi.org/10.1002/sim.1186",
+          "supports": "Q, H, and I² measures of heterogeneity."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 metagen source and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/meta/metagen.ts",
+          "supports": "Tau estimators, Hartung-Knapp intervals, heterogeneity statistics, and prediction intervals."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "API and available options verified. The target effect scale and independence of study estimates must be reviewed before pooling."
+      }
+    },
+    {
+      "id": "continuous-outcome-meta-analysis",
+      "name": {
+        "en": "Meta-analysis of continuous outcomes",
+        "ja": "連続アウトカムのメタ分析"
+      },
+      "family": "meta-analysis",
+      "intent": [
+        "synthesize-two-arm-continuous-outcomes",
+        "pool-mean-differences"
+      ],
+      "estimand": {
+        "en": "Pooled mean difference (MD), standardized mean difference (SMD), or ratio of means (ROM) from independent two-arm studies.",
+        "ja": "独立した2群比較研究の平均差（MD）、標準化平均差（SMD）、または平均比（ROM）の統合値。"
+      },
+      "outcomes": [
+        "continuous"
+      ],
+      "predictors": [
+        "study-and-two-arm-design"
+      ],
+      "design": {
+        "compatible": [
+          "independent-studies-with-one-effect-estimate-per-study"
+        ],
+        "incompatible": [
+          "multiple-correlated-effects-treated-as-independent"
+        ],
+        "dependence": [
+          "Study-level estimates must be independent; multiple outcomes/time points/arms from one study require multivariate or multilevel methods or a prespecified selection rule."
+        ],
+        "unitOfAnalysis": "One independent study-level effect estimate."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "Studies address a sufficiently similar research question and target population/intervention/comparator/outcome.",
+          "Study-level estimates and standard errors are valid and on a common effect scale.",
+          "Study independence and duplicate/overlapping cohorts are addressed.",
+          "Each study reports n, mean, and SD for both intervention and comparator groups.",
+          "The same construct is measured across studies; select MD when units are common, SMD when different scales measure the same construct."
+        ],
+        "minimumData": [
+          "At least two studies with finite estimates and standard errors; with very few studies, heterogeneity and random-effects uncertainty are poorly estimated."
+        ],
+        "requiredContext": [
+          "What is the target population, intervention/comparator, outcome, follow-up, and study design?",
+          "Which effect measure was prespecified?",
+          "Are multiple outcomes, time points, arms, or reports from the same study included?",
+          "Are outcome units identical across studies?",
+          "If using SMD, do the instruments measure the same underlying construct and is the pooled SD standardization defensible?"
+        ],
+        "profileSignals": [
+          "Show study count, effect estimates, standard errors, weights, missingness, and study-level characteristics.",
+          "Check duplicate cohorts and multiple effects per study before pooling."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "study-comparability",
+          "kind": "design",
+          "description": "Studies estimate sufficiently comparable constructs and effects.",
+          "checkLimit": "Statistical pooling does not make clinically heterogeneous studies comparable."
+        },
+        {
+          "id": "independent-effects",
+          "kind": "design",
+          "description": "Each included study contributes one independent effect estimate, or dependence is explicitly modeled.",
+          "checkLimit": "Do not treat multiple outcomes from one study as independent."
+        },
+        {
+          "id": "within-study-se",
+          "kind": "sampling",
+          "description": "Study estimates and standard errors are correctly calculated.",
+          "checkLimit": "The meta-analysis cannot correct invalid primary-study estimates."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Study-level means, SDs, sample sizes, effect sizes, and forest plot.",
+          "use": "Check study comparability, outlying effects, and weighting.",
+          "notFor": "Do not choose MD versus SMD based on which gives a smaller p-value."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "MD in original units; SMD in pooled SD units (Hedges' g); or ROM."
+        ],
+        "uncertainty": [
+          "Common/random-effects intervals and prediction interval where estimable."
+        ],
+        "meaning": "SMD is not inherently better than MD; it sacrifices original units and depends on within-study variability."
+      },
+      "alternatives": [
+        {
+          "methodId": "generic-effect-size-meta-analysis",
+          "when": "Only effect estimates and standard errors are available.",
+          "estimandDifference": "Metagen pools precomputed effects; metacont derives them from group summaries."
+        }
+      ],
+      "antiMisuse": [
+        "Do not use SMD simply because different studies report different p-values.",
+        "Do not pool different constructs as though they were one outcome.",
+        "Do not ignore change-score versus post-treatment-score estimand differences.",
+        "Do not treat correlated multiple outcomes from one study as independent."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "root",
+        "export": "metacont",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "metacont(n1, mean1, sd1, n2, mean2, sd2, { sm: \"MD\" | \"SMD\" | \"ROM\", methodTau: \"REML\" });",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/meta/metaother.ts"
+      },
+      "evidence": [
+        {
+          "kind": "consensus-guidance",
+          "citation": "Cochrane Handbook, Chapter 10.",
+          "url": "https://training.cochrane.org/handbook/current/chapter-10",
+          "supports": "Mean difference versus standardized mean difference and pooling of continuous outcomes."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 metacont source and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/meta/metaother.ts",
+          "supports": "MD/SMD/ROM, Hedges correction, and study-level n/mean/SD inputs."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "Exact inputs and effect options verified. Change-score/post-score harmonization remains a study-level extraction responsibility."
+      }
+    },
+    {
+      "id": "binary-outcome-meta-analysis",
+      "name": {
+        "en": "Meta-analysis of binary outcomes",
+        "ja": "二値アウトカムのメタ分析"
+      },
+      "family": "meta-analysis",
+      "intent": [
+        "synthesize-two-arm-binary-outcomes",
+        "pool-risk-ratios-odds-ratios"
+      ],
+      "estimand": {
+        "en": "Pooled risk ratio (RR), odds ratio (OR), or risk difference (RD) from independent two-arm studies.",
+        "ja": "独立した2群比較研究のリスク比（RR）、オッズ比（OR）、またはリスク差（RD）の統合値。"
+      },
+      "outcomes": [
+        "binary"
+      ],
+      "predictors": [
+        "study-and-two-arm-design"
+      ],
+      "design": {
+        "compatible": [
+          "independent-studies-with-one-effect-estimate-per-study"
+        ],
+        "incompatible": [
+          "multiple-correlated-effects-treated-as-independent"
+        ],
+        "dependence": [
+          "Study-level estimates must be independent; multiple outcomes/time points/arms from one study require multivariate or multilevel methods or a prespecified selection rule."
+        ],
+        "unitOfAnalysis": "One independent study-level effect estimate."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "Studies address a sufficiently similar research question and target population/intervention/comparator/outcome.",
+          "Study-level estimates and standard errors are valid and on a common effect scale.",
+          "Study independence and duplicate/overlapping cohorts are addressed.",
+          "Each study reports event counts and total sample sizes in both arms.",
+          "The event definition, follow-up, and comparison direction are sufficiently consistent."
+        ],
+        "minimumData": [
+          "At least two studies with finite estimates and standard errors; with very few studies, heterogeneity and random-effects uncertainty are poorly estimated."
+        ],
+        "requiredContext": [
+          "What is the target population, intervention/comparator, outcome, follow-up, and study design?",
+          "Which effect measure was prespecified?",
+          "Are multiple outcomes, time points, arms, or reports from the same study included?",
+          "Which effect measure (RR, OR, or RD) is scientifically prespecified?",
+          "Are there zero-event or double-zero studies?",
+          "Are follow-up periods and outcome definitions comparable?"
+        ],
+        "profileSignals": [
+          "Show study count, effect estimates, standard errors, weights, missingness, and study-level characteristics.",
+          "Check duplicate cohorts and multiple effects per study before pooling."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "study-comparability",
+          "kind": "design",
+          "description": "Studies estimate sufficiently comparable constructs and effects.",
+          "checkLimit": "Statistical pooling does not make clinically heterogeneous studies comparable."
+        },
+        {
+          "id": "independent-effects",
+          "kind": "design",
+          "description": "Each included study contributes one independent effect estimate, or dependence is explicitly modeled.",
+          "checkLimit": "Do not treat multiple outcomes from one study as independent."
+        },
+        {
+          "id": "within-study-se",
+          "kind": "sampling",
+          "description": "Study estimates and standard errors are correctly calculated.",
+          "checkLimit": "The meta-analysis cannot correct invalid primary-study estimates."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Study event counts, denominators, zero cells, weights, forest plot, and heterogeneity.",
+          "use": "Assess rare events, sparse data, and study influence.",
+          "notFor": "Do not choose continuity correction or effect measure to obtain significance."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "RR, OR, or RD according to prespecified measure."
+        ],
+        "uncertainty": [
+          "Common/random-effects intervals, heterogeneity statistics, and prediction interval."
+        ],
+        "meaning": "RR, OR, and RD answer different questions; OR is not the risk ratio, especially for common outcomes."
+      },
+      "alternatives": [
+        {
+          "methodId": "generic-effect-size-meta-analysis",
+          "when": "Only a harmonized study-level effect and SE are available.",
+          "estimandDifference": "Metagen pools generic effects; metabin derives effects from counts."
+        }
+      ],
+      "antiMisuse": [
+        "Do not switch RR/OR/RD after inspecting results.",
+        "Do not silently apply or vary continuity corrections to achieve a preferred result.",
+        "Do not ignore double-zero and all-event studies without explaining the estimand/method.",
+        "Do not pool multiple arms or outcomes as independent when they share participants."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "root",
+        "export": "metabin",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "metabin(e1, n1, e2, n2, { sm: \"RR\" | \"OR\" | \"RD\", method: \"MH\" | \"Inverse\" | \"Peto\" });",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/meta/metabin.ts"
+      },
+      "evidence": [
+        {
+          "kind": "consensus-guidance",
+          "citation": "Cochrane Handbook, Chapter 10.",
+          "url": "https://training.cochrane.org/handbook/current/chapter-10",
+          "supports": "Binary outcome effect measures, sparse data, and synthesis."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 metabin source and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/meta/metabin.ts",
+          "supports": "RR/OR/RD, Mantel-Haenszel/inverse variance/Peto, zero-cell handling, and continuity corrections."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "API verified. Choice of effect measure and rare-event handling must be prespecified and clinically justified."
+      }
+    },
+    {
+      "id": "single-proportion-meta-analysis",
+      "name": {
+        "en": "Meta-analysis of single proportions",
+        "ja": "単一比率のメタ分析"
+      },
+      "family": "meta-analysis",
+      "intent": [
+        "pool-prevalence-or-proportion",
+        "synthesize-single-arm-proportions"
+      ],
+      "estimand": {
+        "en": "Pooled proportion across independent studies, using a transformed inverse-variance model or a random-intercept binomial GLMM.",
+        "ja": "独立研究間の統合比率。変換した逆分散法、またはランダム切片二項GLMMで推定する。"
+      },
+      "outcomes": [
+        "binary-proportion"
+      ],
+      "predictors": [
+        "study"
+      ],
+      "design": {
+        "compatible": [
+          "independent-studies-with-one-effect-estimate-per-study"
+        ],
+        "incompatible": [
+          "multiple-correlated-effects-treated-as-independent"
+        ],
+        "dependence": [
+          "Study-level estimates must be independent; multiple outcomes/time points/arms from one study require multivariate or multilevel methods or a prespecified selection rule."
+        ],
+        "unitOfAnalysis": "One independent study-level effect estimate."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "Studies address a sufficiently similar research question and target population/intervention/comparator/outcome.",
+          "Study-level estimates and standard errors are valid and on a common effect scale.",
+          "Study independence and duplicate/overlapping cohorts are addressed.",
+          "Each study reports events and denominator for one population/proportion.",
+          "The outcome and population definition are comparable."
+        ],
+        "minimumData": [
+          "At least two studies with finite estimates and standard errors; with very few studies, heterogeneity and random-effects uncertainty are poorly estimated."
+        ],
+        "requiredContext": [
+          "What is the target population, intervention/comparator, outcome, follow-up, and study design?",
+          "Which effect measure was prespecified?",
+          "Are multiple outcomes, time points, arms, or reports from the same study included?",
+          "Is the target prevalence/proportion and population clearly defined?",
+          "Are values near 0 or 1 common, and are sample sizes highly variable?",
+          "Should a GLMM be used rather than a transformed inverse-variance method?"
+        ],
+        "profileSignals": [
+          "Show study count, effect estimates, standard errors, weights, missingness, and study-level characteristics.",
+          "Check duplicate cohorts and multiple effects per study before pooling."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "study-comparability",
+          "kind": "design",
+          "description": "Studies estimate sufficiently comparable constructs and effects.",
+          "checkLimit": "Statistical pooling does not make clinically heterogeneous studies comparable."
+        },
+        {
+          "id": "independent-effects",
+          "kind": "design",
+          "description": "Each included study contributes one independent effect estimate, or dependence is explicitly modeled.",
+          "checkLimit": "Do not treat multiple outcomes from one study as independent."
+        },
+        {
+          "id": "within-study-se",
+          "kind": "sampling",
+          "description": "Study estimates and standard errors are correctly calculated.",
+          "checkLimit": "The meta-analysis cannot correct invalid primary-study estimates."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Events/denominators, study proportions, transformed study effects, heterogeneity, and prediction interval.",
+          "use": "Assess extreme proportions, sample-size imbalance, and heterogeneity.",
+          "notFor": "Do not choose a transformation based on which yields the most significant pooled proportion."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Pooled proportion on the probability scale."
+        ],
+        "uncertainty": [
+          "Common/random-effects interval and prediction interval where available."
+        ],
+        "meaning": "A pooled proportion depends on population, setting, sampling, and transformation/model; it is not automatically a population-wide prevalence."
+      },
+      "alternatives": [
+        {
+          "methodId": "generic-effect-size-meta-analysis",
+          "when": "Study-level logit proportions and SEs have already been derived and a generic effect pool is intended.",
+          "estimandDifference": "Metagen pools supplied estimates; metaprop derives them from event counts."
+        }
+      ],
+      "antiMisuse": [
+        "Do not treat a convenience sample pooled proportion as population prevalence.",
+        "Do not ignore extreme proportions or zero/full-event studies.",
+        "Do not choose a transformation based on significance.",
+        "Do not treat funnel asymmetry as proof of publication bias."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "root",
+        "export": "metaprop / metapropGlmm",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "metaprop(event, n, { sm: 'PLOGIT' | 'PFT' | 'PAS' | 'PRAW' | 'PLN' }); metapropGlmm(event, n) fits a random-intercept logistic GLMM.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/meta/metaother.ts"
+      },
+      "evidence": [
+        {
+          "kind": "review",
+          "citation": "Stijnen, T., Hamza, T. H., & Özdemir, P. (2010). Random effects meta-analysis of event outcome in the framework of the generalized linear mixed model with applications in sparse data. Statistics in Medicine, 29(29), 3046–3067.",
+          "url": "https://doi.org/10.1002/sim.4040",
+          "supports": "GLMM approaches for meta-analysis of proportions and sparse data."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 metaprop/metapropGlmm source and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/meta/metaother.ts",
+          "supports": "Transformations and GLMM random-intercept approach."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "Both inverse-variance and GLMM public APIs verified. The target population and study sampling remain essential."
+      }
+    },
+    {
+      "id": "correlation-meta-analysis",
+      "name": {
+        "en": "Meta-analysis of correlations",
+        "ja": "相関係数のメタ分析"
+      },
+      "family": "meta-analysis",
+      "intent": [
+        "pool-study-correlation-coefficients"
+      ],
+      "estimand": {
+        "en": "Pooled correlation across studies, commonly pooling Fisher z-transformed correlations and back-transforming to r.",
+        "ja": "研究間の相関係数の統合値。通常はFisherのz変換値を統合し、rに逆変換する。"
+      },
+      "outcomes": [
+        "correlation-coefficient"
+      ],
+      "predictors": [
+        "study"
+      ],
+      "design": {
+        "compatible": [
+          "independent-studies-with-one-effect-estimate-per-study"
+        ],
+        "incompatible": [
+          "multiple-correlated-effects-treated-as-independent"
+        ],
+        "dependence": [
+          "Study-level estimates must be independent; multiple outcomes/time points/arms from one study require multivariate or multilevel methods or a prespecified selection rule."
+        ],
+        "unitOfAnalysis": "One independent study-level effect estimate."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "Studies address a sufficiently similar research question and target population/intervention/comparator/outcome.",
+          "Study-level estimates and standard errors are valid and on a common effect scale.",
+          "Study independence and duplicate/overlapping cohorts are addressed.",
+          "Each study reports a correlation coefficient and sample size.",
+          "The same pair of constructs and correlation type are measured across studies."
+        ],
+        "minimumData": [
+          "At least two studies with finite estimates and standard errors; with very few studies, heterogeneity and random-effects uncertainty are poorly estimated."
+        ],
+        "requiredContext": [
+          "What is the target population, intervention/comparator, outcome, follow-up, and study design?",
+          "Which effect measure was prespecified?",
+          "Are multiple outcomes, time points, arms, or reports from the same study included?",
+          "Are correlations Pearson, Spearman, or another measure?",
+          "Are they adjusted or unadjusted, and do they refer to the same construct pair?",
+          "Are there multiple correlations from the same study that share participants?"
+        ],
+        "profileSignals": [
+          "Show study count, effect estimates, standard errors, weights, missingness, and study-level characteristics.",
+          "Check duplicate cohorts and multiple effects per study before pooling."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "study-comparability",
+          "kind": "design",
+          "description": "Studies estimate sufficiently comparable constructs and effects.",
+          "checkLimit": "Statistical pooling does not make clinically heterogeneous studies comparable."
+        },
+        {
+          "id": "independent-effects",
+          "kind": "design",
+          "description": "Each included study contributes one independent effect estimate, or dependence is explicitly modeled.",
+          "checkLimit": "Do not treat multiple outcomes from one study as independent."
+        },
+        {
+          "id": "within-study-se",
+          "kind": "sampling",
+          "description": "Study estimates and standard errors are correctly calculated.",
+          "checkLimit": "The meta-analysis cannot correct invalid primary-study estimates."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Study correlations, sample sizes, Fisher z values, and forest plot.",
+          "use": "Assess study variation and comparability.",
+          "notFor": "Do not pool different correlation types or adjusted/unadjusted effects without justification."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Pooled r (Fisher z is the default pooling scale)."
+        ],
+        "uncertainty": [
+          "Common/random-effects intervals and prediction interval where estimable."
+        ],
+        "meaning": "A pooled correlation is an association summary; it is not causality or agreement."
+      },
+      "alternatives": [],
+      "antiMisuse": [
+        "Do not pool correlations from different construct pairs without justification.",
+        "Do not mix Pearson and rank correlations without an explicit harmonization strategy.",
+        "Do not treat multiple correlated correlations from one study as independent."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "root",
+        "export": "metacor",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "metacor(correlations, n, { sm: \"ZCOR\" }); default Fisher z transformation.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/meta/metaother.ts"
+      },
+      "evidence": [
+        {
+          "kind": "review",
+          "citation": "Borenstein, M., Hedges, L. V., Higgins, J. P. T., & Rothstein, H. R. (2009). Introduction to Meta-Analysis. Wiley.",
+          "url": "https://doi.org/10.1002/9780470743386",
+          "supports": "Effect-size transformation, inverse-variance pooling, and heterogeneity."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 metacor source and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/meta/metaother.ts",
+          "supports": "Fisher z default, correlation/sample-size inputs, and inverse transformation."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "API verified. Requires clear construct and correlation-type harmonization."
+      }
+    },
+    {
+      "id": "incidence-rate-meta-analysis",
+      "name": {
+        "en": "Meta-analysis of incidence rates",
+        "ja": "発生率・罹患率のメタ分析"
+      },
+      "family": "meta-analysis",
+      "intent": [
+        "pool-incidence-rates",
+        "synthesize-person-time-rates"
+      ],
+      "estimand": {
+        "en": "Pooled single-arm incidence rate or comparative incidence rate ratio/difference using event counts and person-time.",
+        "ja": "イベント数と人時間を用いた単群発生率、または比較研究の発生率比・発生率差の統合値。"
+      },
+      "outcomes": [
+        "count-events-and-person-time"
+      ],
+      "predictors": [
+        "study"
+      ],
+      "design": {
+        "compatible": [
+          "independent-studies-with-one-effect-estimate-per-study"
+        ],
+        "incompatible": [
+          "multiple-correlated-effects-treated-as-independent"
+        ],
+        "dependence": [
+          "Study-level estimates must be independent; multiple outcomes/time points/arms from one study require multivariate or multilevel methods or a prespecified selection rule."
+        ],
+        "unitOfAnalysis": "One independent study-level effect estimate."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "Studies address a sufficiently similar research question and target population/intervention/comparator/outcome.",
+          "Study-level estimates and standard errors are valid and on a common effect scale.",
+          "Study independence and duplicate/overlapping cohorts are addressed.",
+          "Each study reports event counts and person-time for one or two groups.",
+          "The event definition and person-time units are harmonized."
+        ],
+        "minimumData": [
+          "Positive person-time for each group and nonnegative event counts."
+        ],
+        "requiredContext": [
+          "Is this a single-arm rate (metarate) or a two-arm rate comparison (metainc)?",
+          "Are person-time units and event definitions comparable?",
+          "Is recurrent-event counting consistent across studies?"
+        ],
+        "profileSignals": [
+          "Show study count, effect estimates, standard errors, weights, missingness, and study-level characteristics.",
+          "Check duplicate cohorts and multiple effects per study before pooling."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "study-comparability",
+          "kind": "design",
+          "description": "Studies estimate sufficiently comparable constructs and effects.",
+          "checkLimit": "Statistical pooling does not make clinically heterogeneous studies comparable."
+        },
+        {
+          "id": "independent-effects",
+          "kind": "design",
+          "description": "Each included study contributes one independent effect estimate, or dependence is explicitly modeled.",
+          "checkLimit": "Do not treat multiple outcomes from one study as independent."
+        },
+        {
+          "id": "within-study-se",
+          "kind": "sampling",
+          "description": "Study estimates and standard errors are correctly calculated.",
+          "checkLimit": "The meta-analysis cannot correct invalid primary-study estimates."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Events, person-time, study rates, and zero-event studies.",
+          "use": "Check exposure denominators and rate heterogeneity.",
+          "notFor": "Do not pool raw event counts without person-time."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Pooled incidence rate (single-arm) or incidence rate ratio/difference (two-arm)."
+        ],
+        "uncertainty": [
+          "Common/random-effects intervals and prediction interval where available."
+        ],
+        "meaning": "Rates are conditional on person-time and event definition; they are not risks/proportions."
+      },
+      "alternatives": [
+        {
+          "methodId": "binary-outcome-meta-analysis",
+          "when": "Studies report fixed-time binary events and denominators rather than person-time.",
+          "estimandDifference": "Risk ratio/odds ratio compares cumulative event probability; incidence-rate ratio compares events per person-time."
+        }
+      ],
+      "antiMisuse": [
+        "Do not confuse incidence rate with cumulative risk.",
+        "Do not omit person-time denominators.",
+        "Do not pool recurrent events and first events without a consistent estimand."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "root",
+        "export": "metarate / metainc",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "metarate(events, personTime) for single-arm rates; metainc(e1,t1,e2,t2) for two-arm incidence-rate comparisons.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/meta/metaother.ts"
+      },
+      "evidence": [
+        {
+          "kind": "consensus-guidance",
+          "citation": "Cochrane Handbook, Chapter 10.",
+          "url": "https://training.cochrane.org/handbook/current/chapter-10",
+          "supports": "Effect measure selection and pooling of rates."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 metarate/metainc source and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/meta/metaother.ts",
+          "supports": "Events/person-time input and rate/rate-ratio/rate-difference options."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "Exact APIs and measures verified. Must distinguish rate from risk and check person-time units."
+      }
     }
   ]
 }
