@@ -141,7 +141,8 @@ export function getAnalysisPurposeCandidates(profile) {
   if (outcomes.length && numeric.length >= 2) {
     purposes.push(purposeOption("predict", "Predict an outcome", "アウトカムを予測する", "Prediction requires a defined target, predictors, and validation plan.", "予測対象、説明変数、検証計画が必要です。"));
   }
-  if (outcomes.length && groups.length) {
+  const distinctGroupCandidate = groups.some(group => !outcomes.some(outcome => outcome.value === group.value));
+  if (outcomes.length && distinctGroupCandidate) {
     purposes.push(purposeOption("causal-effect", "Estimate a causal effect", "因果効果を推定する", "A group column alone does not establish causality; assignment, confounding, and target-trial details are required.", "群を示す列だけでは因果性は成立しません。割付、交絡、ターゲット試験の情報が必要です。"));
   }
   if (binary.length >= 2) {
@@ -236,6 +237,7 @@ export function resolveOptionsSource(source, profile, studyContext = {}) {
     }
     case "profile.binaryOutcomeLevels": {
       const column = findColumn(profile, studyContext.primaryOutcome?.columnId);
+      if (columnMeasurement(column) !== "binary") return [];
       return (column?.observedLevels || []).map(level => ({
         value: level,
         label: { en: String(level), ja: String(level) }
