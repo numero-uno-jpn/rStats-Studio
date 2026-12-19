@@ -502,7 +502,7 @@
 | `timeseries/adfTest.js` | sig-01 | 済 |
 | `timeseries/ar.js` | sig-01 | 済 |
 | `timeseries/arima.js` | sig-01 | 済 |
-| `timeseries/arima0.js` | sig-01 |  |
+| `timeseries/arima0.js` | sig-01 | 済 |
 | `timeseries/arimaorder.js` | sig-01 |  |
 | `timeseries/autoArima.js` | sig-01 |  |
 | `timeseries/boxCox.js` | sig-01 |  |

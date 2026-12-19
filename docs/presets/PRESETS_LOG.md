@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 488 | 23 | 249 | arima | timeseries/arima0 |
+| 489 | 23 | 248 | arima0 | timeseries/arimaorder |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1407,3 +1407,13 @@
 - 新しいデータ: なし
 - 迷ったこと: 組み込み arima は48か月の月次系列。ARIMA(1,1,1) を exact ML で当てはめ、frequency=12、差分後の平均は含めない設定とした。
 - 次: timeseries/arima0
+
+
+## 回 133 — timeseries (arima0..arima0)
+
+- コミット: feat: presets timeseries arima0
+- 済 (形 1): arima0 sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: arima と同じ組み込み月次系列を使い、ARIMA(1,1,1)、frequency=12、差分後の平均なしを指定。delta=0.01 は高速再帰の既定の収束閾値。
+- 次: timeseries/arimaorder
