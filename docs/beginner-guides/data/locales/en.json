@@ -3139,6 +3139,301 @@
         "Use estimated marginal means and contrasts for factor-by-factor interactions.",
         "Use predicted probabilities or response-scale contrasts for binary outcomes when link-scale slopes are difficult to interpret."
       ]
+    },
+    {
+      "id": "multivariate.pca",
+      "title": "Principal components analysis (PCA)",
+      "summary": "Replaces correlated quantitative variables with orthogonal components that capture as much total variance as possible in sequence.",
+      "question": "Can the main patterns across many correlated variables be summarized by a smaller number of components?",
+      "whenToUse": [
+        "Use when several quantitative variables are correlated and a lower-dimensional summary is useful.",
+        "Choose covariance-based PCA when original variable scales are comparable, or correlation-based PCA when variables should contribute on a standardized scale."
+      ],
+      "assumptions": [
+        "The input is a finite numeric matrix with observations in rows and variables in columns.",
+        "PCA is a descriptive linear transformation; it does not require multivariate normality to compute components.",
+        "Scaling and centering choices change the components and should be reported."
+      ],
+      "interpretation": [
+        "The first component captures the largest possible variance among unit-length linear combinations; later components capture the largest remaining variance subject to orthogonality.",
+        "The component standard deviations are square roots of eigenvalues; squared values are component variances.",
+        "Loadings describe how original variables contribute to each component; component signs are arbitrary."
+      ],
+      "cautions": [
+        "A high cumulative variance percentage does not guarantee that the components are scientifically meaningful.",
+        "PCA is sensitive to variable scale unless standardization is used.",
+        "Varimax and promax rotations change the axes and interpretation; promax permits correlated rotated factors."
+      ],
+      "alternatives": [
+        "Use common-factor analysis when the goal is latent common factors rather than total-variance components.",
+        "Use correspondence analysis for categorical tables."
+      ]
+    },
+    {
+      "id": "multivariate.distance",
+      "title": "Mahalanobis distance",
+      "summary": "Measures how unusual a multivariate observation is relative to a center while accounting for variable scales and correlations.",
+      "question": "How far is an observation from the multivariate center after accounting for the covariance among variables?",
+      "whenToUse": [
+        "Use for multivariate outlier screening or distance-based comparisons when a center and covariance matrix are meaningful.",
+        "Use a robust center/covariance estimate when ordinary estimates may be distorted by outliers."
+      ],
+      "assumptions": [
+        "The data, center and covariance matrix must have compatible dimensions.",
+        "The covariance matrix must be nonsingular or an inverse covariance matrix must be supplied.",
+        "A chi-square reference for squared distances is justified approximately under multivariate normality and known/estimated parameters."
+      ],
+      "interpretation": [
+        "Squared Mahalanobis distance is (x - center)' times the inverse covariance matrix times (x - center).",
+        "Large values indicate observations far from the center relative to the covariance structure.",
+        "Under a multivariate normal reference, compare squared distances with a chi-square distribution on the number of variables."
+      ],
+      "cautions": [
+        "The ordinary covariance matrix can be distorted by the same outliers the distance is intended to identify.",
+        "A chi-square cutoff is not distribution-free and can be optimistic when the center/covariance are estimated.",
+        "A flagged observation should be investigated, not automatically removed."
+      ],
+      "alternatives": [
+        "Use univariate diagnostics for individual variables.",
+        "Use robust multivariate distance when contamination is expected."
+      ]
+    },
+    {
+      "id": "multivariate.cluster",
+      "title": "Cluster analysis",
+      "summary": "Groups objects by similarity without using a known class label, using hierarchical, k-means or optimal one-dimensional algorithms.",
+      "question": "Which observations form relatively homogeneous groups according to the selected variables and distance measure?",
+      "whenToUse": [
+        "Use when the goal is exploratory grouping rather than prediction of a known class.",
+        "Choose hierarchical clustering for a tree of nested groups, k-means for a specified number of centroid-based groups, or ckmeans for optimal one-dimensional partitions."
+      ],
+      "assumptions": [
+        "The variables and distance measure should reflect the notion of similarity relevant to the problem.",
+        "Feature scaling is important when units or variances differ.",
+        "K-means uses initial centers and can converge to local solutions; multiple starts and a fixed seed improve reproducibility.",
+        "Hierarchical clustering depends on the linkage method and dissimilarity matrix."
+      ],
+      "interpretation": [
+        "Cluster labels are arbitrary identifiers; they do not have an inherent order.",
+        "A dendrogram shows the sequence and dissimilarity at which clusters merge.",
+        "Silhouette values summarize how close each object is to its own cluster compared with the nearest other cluster."
+      ],
+      "cautions": [
+        "Clusters can change with scaling, distance, linkage, number of clusters and initialization.",
+        "K-means assumes a centroid-based geometry and is sensitive to outliers.",
+        "A good silhouette score does not prove that the clusters correspond to real populations."
+      ],
+      "alternatives": [
+        "Use discriminant analysis when class labels are already known and prediction is the goal.",
+        "Use multidimensional scaling to visualize a dissimilarity structure in fewer dimensions."
+      ]
+    },
+    {
+      "id": "multivariate.mds",
+      "title": "Multidimensional scaling (MDS)",
+      "summary": "Maps pairwise dissimilarities into a low-dimensional configuration so that distances in the map represent the original dissimilarities as closely as possible.",
+      "question": "Can the relationships among objects be displayed in two or three dimensions while preserving their pairwise dissimilarities?",
+      "whenToUse": [
+        "Use classical MDS when the dissimilarities are metric and an eigen-decomposition is appropriate.",
+        "Use non-metric MDS when only the rank order of dissimilarities should be preserved.",
+        "Use Sammon mapping when smaller dissimilarities should receive greater weight."
+      ],
+      "assumptions": [
+        "The input is a valid dissimilarity structure.",
+        "The target dimension is smaller than the number of objects.",
+        "Non-metric MDS and Sammon mapping require an initial configuration when the input has missing distances or when the algorithm needs a starting point."
+      ],
+      "interpretation": [
+        "Distances between points in the map approximate the input dissimilarities.",
+        "Stress measures how much the map distorts those dissimilarities; lower stress indicates a closer representation under the chosen criterion.",
+        "The orientation, rotation and reflection of the configuration are arbitrary."
+      ],
+      "cautions": [
+        "A two-dimensional map can hide structure present in higher dimensions.",
+        "Stress values are method-specific and should not be compared blindly across different definitions or data sets.",
+        "MDS is an ordination method, not a clustering algorithm."
+      ],
+      "alternatives": [
+        "Use cluster analysis when discrete group assignments are the target.",
+        "Use PCA when the input is a matrix of quantitative variables and variance preservation is the goal."
+      ]
+    },
+    {
+      "id": "multivariate.factor-analysis",
+      "title": "Maximum-likelihood factor analysis",
+      "summary": "Explains correlations among observed variables using a smaller set of latent common factors plus variable-specific uniqueness.",
+      "question": "Can the correlations among measured variables be explained by a few underlying latent dimensions?",
+      "whenToUse": [
+        "Use when the scientific goal is to identify latent common factors rather than simply reduce total variance.",
+        "Choose the number of factors based on theory, fit, and interpretability."
+      ],
+      "assumptions": [
+        "The classical maximum-likelihood factor model assumes multivariate normal observations.",
+        "The number of factors must leave non-negative model degrees of freedom.",
+        "Rotation changes the orientation of factors; varimax keeps them orthogonal and promax allows correlation."
+      ],
+      "interpretation": [
+        "Factor loadings describe the relationship between observed variables and latent factors.",
+        "Uniqueness describes variance specific to each observed variable outside the common factors.",
+        "The model-fit test evaluates whether the chosen number of factors can reproduce the observed correlation structure."
+      ],
+      "cautions": [
+        "Factor solutions can be unstable with small samples or weakly identified factors.",
+        "A factor label is an interpretation, not a directly observed quantity.",
+        "PCA components and common factors are not the same model."
+      ],
+      "alternatives": [
+        "Use PCA for total-variance reduction.",
+        "Use confirmatory factor analysis when a prespecified measurement structure is to be tested."
+      ]
+    },
+    {
+      "id": "multivariate.lda",
+      "title": "Linear discriminant analysis (LDA)",
+      "summary": "Classifies observations using linear combinations of numeric predictors that separate known groups.",
+      "question": "Which known class is a new observation most likely to belong to based on its predictor values?",
+      "whenToUse": [
+        "Use when class labels are known in a training sample and predictors are numeric.",
+        "Use leave-one-out cross-validation to assess classification on observations not used in their own fit."
+      ],
+      "assumptions": [
+        "The moment method assumes a common within-class covariance matrix and class-specific multivariate means.",
+        "The class priors affect the classification boundary.",
+        "Predictors should provide sufficient within-class covariance rank; collinearity can cause rank problems."
+      ],
+      "interpretation": [
+        "Discriminant directions maximize between-class separation relative to within-class variation.",
+        "A new observation is assigned using its discriminant scores and the class priors.",
+        "Cross-validation predictions provide an estimate of classification performance under the chosen procedure."
+      ],
+      "cautions": [
+        "LDA is sensitive to outliers and departures from the common-covariance assumption.",
+        "A high training accuracy does not guarantee good prediction on new data.",
+        "The current implementation supports the moment method only."
+      ],
+      "alternatives": [
+        "Use quadratic discriminant analysis when class covariance matrices differ and sufficient data are available.",
+        "Use naive Bayes when conditional independence is a useful simplifying assumption."
+      ]
+    },
+    {
+      "id": "multivariate.bayes-classifier",
+      "title": "Naive Bayes classification",
+      "summary": "Classifies observations using class priors and predictor likelihoods under conditional independence of predictors given the class.",
+      "question": "Which class has the highest posterior probability given the observed predictor values?",
+      "whenToUse": [
+        "Use for classification with a mixture of numeric and categorical predictors.",
+        "Use Laplace smoothing when categorical levels may be absent in some classes."
+      ],
+      "assumptions": [
+        "Predictors are conditionally independent given the class.",
+        "Numeric predictors are modelled with class-specific normal densities.",
+        "Categorical predictors are modelled by within-class level proportions.",
+        "Class priors are estimated from the class frequencies unless specified otherwise."
+      ],
+      "interpretation": [
+        "Posterior class probabilities combine the prior class probability with the likelihood contributions from each predictor.",
+        "The predicted class is the class with the largest posterior probability.",
+        "Laplace smoothing adds a small count to categorical level frequencies to avoid zero likelihoods."
+      ],
+      "cautions": [
+        "Strong dependence among predictors can make the posterior probabilities poorly calibrated.",
+        "Normality of numeric predictors within each class may be unrealistic.",
+        "A high classification accuracy does not imply that the posterior probabilities are well calibrated."
+      ],
+      "alternatives": [
+        "Use LDA when a common covariance model is appropriate.",
+        "Use multinomial logistic regression when category probabilities are to be modelled with a less restrictive predictor structure."
+      ]
+    },
+    {
+      "id": "multivariate.canonical",
+      "title": "Canonical correlation analysis",
+      "summary": "Finds pairs of linear combinations from two variable sets that have maximal correlation with one another.",
+      "question": "What is the strongest linear association between two multivariate sets of measurements?",
+      "whenToUse": [
+        "Use when the same observations have two conceptually distinct sets of quantitative variables.",
+        "Use when the relationship between the sets, rather than a single response, is the target."
+      ],
+      "assumptions": [
+        "Both data matrices must contain the same rows and finite numeric values.",
+        "The ranks of both variable sets must be positive and sufficiently supported by the sample size.",
+        "Centering choices affect the canonical correlations and coefficients.",
+        "Collinearity can make canonical coefficients unstable."
+      ],
+      "interpretation": [
+        "Each canonical variate is a linear combination of one variable set.",
+        "The canonical correlation measures the association between paired canonical variates.",
+        "Interpret coefficients and loadings together; individual coefficients can change substantially with correlated predictors."
+      ],
+      "cautions": [
+        "Canonical correlations are descriptive associations and do not establish causality.",
+        "Large numbers of variables relative to observations can produce unstable results.",
+        "The signs of paired canonical vectors are arbitrary."
+      ],
+      "alternatives": [
+        "Use PCA to summarize one variable set.",
+        "Use multivariate regression when one set is explicitly the response and the other the predictors."
+      ]
+    },
+    {
+      "id": "multivariate.correspondence",
+      "title": "Correspondence analysis and multiple correspondence analysis",
+      "summary": "Maps categorical profiles into a low-dimensional space using chi-square distances and inertia.",
+      "question": "Which row and column categories have similar profiles, and what are the main patterns in a multiway categorical data set?",
+      "whenToUse": [
+        "Use simple correspondence analysis for a two-way contingency table.",
+        "Use multiple correspondence analysis for several categorical variables or an indicator matrix."
+      ],
+      "assumptions": [
+        "The input table contains non-negative counts or a valid categorical indicator representation.",
+        "The geometry is based on chi-square distances between profiles.",
+        "Active categories determine the solution; supplementary categories are projected afterward."
+      ],
+      "interpretation": [
+        "Points close together have similar profiles under the chi-square geometry.",
+        "Inertia summarizes the variation represented by the dimensions.",
+        "The axes describe associations among categories; the map should be interpreted with contribution and quality-of-representation measures."
+      ],
+      "cautions": [
+        "A low-dimensional map is an approximation and can distort distances.",
+        "Rare categories can have extreme coordinates and high influence.",
+        "The analysis is descriptive and does not establish causal relationships."
+      ],
+      "alternatives": [
+        "Use log-linear models for formal modelling of multiway count associations.",
+        "Use PCA for quantitative variables."
+      ]
+    },
+    {
+      "id": "multivariate.manova",
+      "title": "Multivariate analysis of variance (MANOVA)",
+      "summary": "Tests group or model effects on several quantitative response variables jointly.",
+      "question": "Do groups differ in their combined multivariate response profile, rather than only on one outcome at a time?",
+      "whenToUse": [
+        "Use when at least two quantitative outcomes are measured on each independent subject and a joint group effect is of interest.",
+        "Use planned follow-up analyses to understand which outcomes or groups contribute to a multivariate effect."
+      ],
+      "assumptions": [
+        "The multivariate response is appropriately modelled with a common within-group covariance structure and multivariate residual distribution.",
+        "Observations are independent.",
+        "The current implementation uses sequential Type I sums of squares, so formula term order changes the tested hypotheses.",
+        "The response must include at least two quantitative columns."
+      ],
+      "interpretation": [
+        "Pillai, Wilks, Hotelling–Lawley and Roy statistics summarize the multivariate evidence in different ways.",
+        "A significant multivariate test indicates a difference in the combined response vector, not necessarily a difference in every outcome.",
+        "Follow-up univariate tests or contrasts need their own multiplicity plan."
+      ],
+      "cautions": [
+        "MANOVA can be sensitive to outliers and covariance heterogeneity.",
+        "Sequential Type I tests depend on formula term order.",
+        "Do not interpret a significant MANOVA as showing that every response variable differs."
+      ],
+      "alternatives": [
+        "Use separate ANOVAs with a multiplicity adjustment when outcomes are conceptually distinct and that plan is justified.",
+        "Use multivariate regression when quantitative predictors are central."
+      ]
     }
   ]
 }
