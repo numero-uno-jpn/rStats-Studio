@@ -207,3 +207,5 @@ The rStats-CS catalogue contains 923 public-function contract entries. See `API_
 | `model.medpolish` | Median polish for additive row/column effects in a table; `medpolish` | numeric two-way table; row and column effects; additive residuals | README; guide 11 | Robust table decomposition, not ANOVA |
 
 | `agreement.method-comparison` | Deming, weighted Deming, Passing–Bablok, Theil–Sen and method-comparison regression; `mcreg` | paired measurements from reference and test methods; error ratio; proportional/constant bias; uncertainty interval | README; guide 6; API contract | Correlation is not agreement; both methods have measurement error |
+
+| `model.interaction-probing` | Simple slopes and Johnson–Neyman intervals | fitted lm/glm with predictor-by-numeric-moderator interaction; numeric moderator; observed moderator range; model covariance/HC3 | API function descriptions | Conditional-slope probes, not causal effects by themselves |
