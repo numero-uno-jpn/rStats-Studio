@@ -3277,4 +3277,4 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - Claude が直した: `glmResiduals` に ChatGPT が元の定義にない形 `sig-02` を足していたので消した (`tests/generated-forms.test.js` の名前の検査で落ちていた)
 - ユーザーが新しいデータ (`src/data/preset-datasets/`) を確認した
 - マージ: PROGRESS.md がぶつかったので、両方の項を残した。単体 431/431 (例のテストを含む)、E2E `presets.spec.js`・`work-session.spec.js` 18/18。全件の E2E は CI に任せる
-- ChatGPT が足した `.github/workflows/preset-validation.yml` (`work/presets` への push で括弧を自動で直してコミットする) もマージに含まれている。扱いはユーザーに確認中
+- ChatGPT が足した `.github/workflows/preset-validation.yml` (`work/presets` への push で括弧を自動で直してコミットする、修復のための使い捨て) は、ユーザーの承認で消した
