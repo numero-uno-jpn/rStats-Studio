@@ -5199,11 +5199,11 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/survfit-coxph.json",
       "catalogStatus": "scaffold",
-      "decision": "method",
+      "decision": "support",
       "conceptIds": [
-        "model.survival.km"
+        "model.survival.cox"
       ],
-      "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
+      "rationale": "Prediction helper for survival curves from a fitted Cox model; attach to the Cox-regression concept."
     },
     {
       "id": "rstats.hypothesis.survfit",
@@ -5214,9 +5214,9 @@
       "decision": "method",
       "conceptIds": [
         "model.survival.kaplan_meier",
-        "model.survival.km"
+        "model.survival.kaplan_meier"
       ],
-      "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
+      "rationale": "Mapped to Kaplan–Meier survival-curve estimation; final concept review remains open."
     },
     {
       "id": "rstats.hypothesis.survival-roc",
@@ -9940,9 +9940,9 @@
   ],
   "auditStatus": "partial",
   "summary": {
-    "method": 383,
+    "method": 382,
     "context_only": 146,
-    "support": 223,
+    "support": 224,
     "review_required": 171,
     "reviewedAt": "2026-12-20",
     "note": "Domain mapping expanded using public function descriptions. Method entries still require final concept-ID reconciliation; unresolved exports remain review_required."
