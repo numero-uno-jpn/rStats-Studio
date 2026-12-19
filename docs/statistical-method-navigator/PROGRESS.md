@@ -377,3 +377,25 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
   - scenario context: 805af2953d06fc69a343743820fe4da169ae8b47
   - coverage: cd8dc69c7f2f11ffee75054e6907c4f9ed4627a5
 - No statistical simulation or browser execution was performed.
+
+
+### Step 29 — Add rank-based omnibus methods and design-confirmation rules
+- Audited the exact rStats.js v1.43.0 `kruskalTest` and `friedmanTest` TSDoc/implementations in `src/htest/rankTests.ts`, their public exports in `src/entries/tests.ts`, and the corresponding R reference documentation.
+- Verified primary sources: Kruskal & Wallis (1952), DOI 10.1080/01621459.1952.10483441; Friedman (1937), DOI 10.1080/01621459.1937.10503522.
+- Added two knowledge records:
+  - Kruskal–Wallis as an independent-group rank/distribution omnibus test, explicitly not a generic median test and not a substitute for a mean estimand.
+  - Friedman as an unreplicated complete-block rank omnibus test, with the exact matrix-versus-formula missing-block behavior documented.
+- Extended study-context schema estimands with `distributional-difference` and `rank-based-comparison`; added explicit `completeBlockConfirmed` and `requestedComparisonScope` fields.
+- Added three rules: prefer Kruskal–Wallis only for a confirmed independent-group distributional omnibus target; prefer Friedman only for a confirmed complete-block rank omnibus target; ask about complete-block structure when paired rank data are present but completeness is unknown.
+- Added five scenarios: Kruskal–Wallis distributional target, mean-target/Welch separation, confirmed Friedman complete blocks, unknown block completeness, and confirmed incomplete blocks.
+- Refined the multi-group scope question so it asks only when scope is missing/unsure. A clearly specified omnibus comparison no longer triggers an unnecessary post-hoc-family question.
+- Re-shaped the seven new study-context fixtures to the actual schema. All seven pass the study-context schema; the relevant ask/prefer predicates match their intended cases, and the explicit omnibus scenario does not trigger the scope question.
+- Updated the method coverage register. New totals: 65 methods, 17 rules, 91 scenarios. All method entries remain `needs-integration`.
+- Commits:
+  - schema rank estimands/complete-block field: 5517997c404ed7c60c1bd6787d4a069afd5847a2
+  - scenarios: 64141a7e66ad7d9f52523f6702edb64739d2ef7e
+  - omnibus rules: 694af47879b5a667707a3e80dbe977c7ba73cbfc
+  - schema-shaped study-context fixtures: 92c547c35f309ed2c490f39c22c2a76ad0372321
+  - coverage register: 991dbcbace848aac1311a80a000caf65e0315c5f
+- Related refinement commits for requested comparison scope: a97841cf71acfd93bfd8305d2f6ea4539522a06f, da5bbcfeedc7a98fc456ca4140a1ae1bff625c02, f4139a95f6d8f2cf06201530345145040b3ef58a.
+- Validation boundary: schema and predicate checks are not statistical simulation or browser execution. Small-sample calibration and edge-case numerical behavior remain to be verified.
