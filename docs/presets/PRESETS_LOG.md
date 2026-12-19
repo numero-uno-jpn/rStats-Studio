@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 501 | 23 | 236 | decompose | timeseries/diffinv |
+| 502 | 23 | 235 | diffinv | timeseries/dmTest |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1527,3 +1527,13 @@
 - 新しいデータ: なし
 - 迷ったこと: 組み込み tslm は60か月の月次トレンド・季節系列で、12か月周期が5回分ある。古典的分解の必要条件を満たすため、frequency=12、additive を指定。
 - 次: timeseries/diffinv
+
+
+## 回 145 — timeseries (diffinv..diffinv)
+
+- コミット: feat: presets timeseries diffinv
+- 済 (形 1): diffinv sig-01
+- なし (形 0): なし
+- 新しいデータ: `simple-first-differences` (水準 [10,12,11,14,14,12] の1階差分)
+- 迷ったこと: diffinv は差分系列を受けるため、未加工の時系列を渡さない。元の6水準から得た5差分を固定データとして格納し、xi=[10]、lag=1、differences=1 で元系列を正確に復元する。
+- 次: timeseries/dmTest
