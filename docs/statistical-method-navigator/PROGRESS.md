@@ -336,3 +336,30 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Current expected totals: 57 methods and 78 scenarios.
 - Statistical reference/simulation validation and browser integration remain separate outstanding gates.
 - Next: source-audit the post-Kruskal and post-Friedman rank-comparison families (Dunn, Conover, Nemenyi, DSCF), preserving their distinct procedures and omnibus/design context.
+
+
+### Step 27 — Rank-based post-hoc methods after Kruskal–Wallis and Friedman
+- Resumed from the branch's latest work-log entry, which had completed Tukey HSD and Games–Howell and identified rank post-hoc procedures as the next source audit.
+- Inspected the exact rStats.js v1.43.0 guide 6, guide 1, package export map, src/entries/tests.ts, src/htest/multipleComparisons.ts, and src/htest/conoverNemenyi.ts.
+- Reviewed primary sources: Dunn (1964), Steel (1960), Critchlow & Fligner (1991), Conover (1999), Nemenyi (1963), and Friedman (1937).
+- Added six separate source-checked knowledge records:
+  - Dunn all-pairs after Kruskal–Wallis (default Holm adjustment).
+  - Conover all-pairs after Kruskal–Wallis (default single-step studentized-range; optional p-adjustment).
+  - Nemenyi all-pairs after Kruskal–Wallis (default Tukey studentized-range approximation; tie-corrected chi-square option).
+  - Dwass–Steel–Critchlow–Fligner all-pairs (pair-specific Mann–Whitney statistics with simultaneous studentized-range calibration).
+  - Conover all-pairs after Friedman (complete-block design; single-step or adjusted t inference).
+  - Nemenyi all-pairs after Friedman (complete-block design; studentized-range inference).
+- The six entries deliberately distinguish pooled mean-rank, within-rank residual, pair-specific Mann–Whitney, and complete-block rank procedures. None is described as a generic median-difference test.
+- Added seven scenarios: six prespecified procedure/design combinations and one case requiring clarification of the comparison family before post-hoc selection.
+- Updated the coverage register. All six methods are knowledge-only and remain needs-integration.
+- Commits:
+  - method records: 2859f7bb599e7564e0e990f618ccb502d6b08efc
+  - scenarios: d8b46058af292a0682c967fa7768ec19ecfcb0d6
+  - coverage register: 935294876ad4bc1783dd3f9827cbf32729e39e5a
+
+### Validation checkpoint (after Step 27)
+- All 63 method entries pass the method-knowledge schema; all 13 rules pass the decision-rules schema.
+- All 85 scenario expected-method references, all rule method references, all rule scenario references, and all method alternative references resolve.
+- No duplicate method, rule, or scenario IDs; no missing required method fields; no method without at least one HTTPS evidence URL.
+- The six new methods' public exports are all listed in the exact v1.43.0 tests entry. Their runtime status remains needs-integration.
+- No statistical simulation/reference calculations or browser execution have been performed for this batch.
