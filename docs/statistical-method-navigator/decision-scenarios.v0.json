@@ -4760,10 +4760,10 @@
       "grouping": {
         "measurement": "nominal",
         "levels": [
-          "Control",
-          "Dose1",
-          "Dose2",
-          "Dose3"
+          "00-Control",
+          "01-Dose1",
+          "02-Dose2",
+          "03-Dose3"
         ]
       },
       "design": {
@@ -4803,7 +4803,7 @@
           "numberOfGroups": 4,
           "comparisonStructure": "multiple-independent-groups",
           "sampleSize": 48,
-          "controlGroupLevel": "Control",
+          "controlGroupLevel": "00-Control",
           "commonVarianceAssumed": true
         },
         "multiplicityContext": {
@@ -4839,9 +4839,9 @@
       "grouping": {
         "measurement": "nominal",
         "levels": [
-          "Control",
-          "Dose1",
-          "Dose2"
+          "00-Control",
+          "01-Dose1",
+          "02-Dose2"
         ]
       },
       "design": {
@@ -4881,7 +4881,7 @@
           "numberOfGroups": 4,
           "comparisonStructure": "multiple-independent-groups",
           "sampleSize": 48,
-          "controlGroupLevel": "Control"
+          "controlGroupLevel": "00-Control"
         },
         "multiplicityContext": {
           "requestedComparisonScope": "many-to-one",
@@ -4914,10 +4914,10 @@
       "grouping": {
         "measurement": "nominal",
         "levels": [
-          "Control",
-          "A",
-          "B",
-          "C"
+          "00-Control",
+          "01-A",
+          "02-B",
+          "03-C"
         ]
       },
       "design": {
@@ -4956,7 +4956,7 @@
           "numberOfGroups": 4,
           "comparisonStructure": "multiple-independent-groups",
           "sampleSize": 48,
-          "controlGroupLevel": "Control"
+          "controlGroupLevel": "00-Control"
         },
         "multiplicityContext": {
           "requestedComparisonScope": "many-to-one",
@@ -4992,10 +4992,10 @@
       "grouping": {
         "measurement": "nominal",
         "levels": [
-          "Control",
-          "A",
-          "B",
-          "C"
+          "00-Control",
+          "01-A",
+          "02-B",
+          "03-C"
         ]
       },
       "design": {
@@ -5034,7 +5034,7 @@
           "numberOfGroups": 4,
           "comparisonStructure": "multiple-independent-groups",
           "sampleSize": 48,
-          "controlGroupLevel": "Control"
+          "controlGroupLevel": "00-Control"
         },
         "multiplicityContext": {
           "requestedComparisonScope": "many-to-one",
@@ -5070,10 +5070,10 @@
       "grouping": {
         "measurement": "within-unit-treatment",
         "levels": [
-          "Control",
-          "A",
-          "B",
-          "C"
+          "00-Control",
+          "01-A",
+          "02-B",
+          "03-C"
         ]
       },
       "design": {
@@ -5120,7 +5120,7 @@
           "unitIdColumnIds": [
             "participant_id"
           ],
-          "controlGroupLevel": "Control"
+          "controlGroupLevel": "00-Control"
         },
         "multiplicityContext": {
           "requestedComparisonScope": "many-to-one",
@@ -5361,6 +5361,80 @@
         "silently-default-to-all-pairs"
       ],
       "rationale": "The many-to-one family and control are specified, but the requested rank procedure remains unknown."
+    },
+    {
+      "id": "many-to-one-control-not-first-sort-order",
+      "purpose": "posthoc-after-omnibus",
+      "outcome": {
+        "measurement": "ordinal",
+        "nValid": 72
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "A",
+          "B",
+          "Placebo"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "numberOfGroups": 3,
+        "controlGroup": "Placebo"
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "rank-based-comparison",
+          "description": "Treatment-versus-placebo rank comparison."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "ordinal"
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "multiple-independent-groups",
+          "numberOfGroups": 3,
+          "sampleSize": 72,
+          "controlGroupLevel": "Placebo"
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "many-to-one",
+          "primaryComparisonFamilySpecified": "yes",
+          "requestedRankPosthocProcedure": "dunn"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        }
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "comparisonFamily": "treatment-vs-control"
+      },
+      "expectedIncluded": [
+        "dunn-many-to-one-after-kruskal"
+      ],
+      "requiredTransform": "Reorder/encode group labels so Placebo is the first level passed to the rStats API; do not let alphabetical order silently change the control.",
+      "rationale": "The scientific control is Placebo, but it is not first in sorted label order. The navigator must preserve the user's control selection and transform the factor ordering before calling the API."
     }
   ]
 }
