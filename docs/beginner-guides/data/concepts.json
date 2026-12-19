@@ -7002,7 +7002,12 @@
     "related": [
       "power.two_group_mean",
       "power.classical",
-      "test.equivalence"
+      "test.equivalence",
+      "power.trial.precision.mean",
+      "power.trial.precision.proportion",
+      "power.trial.survival",
+      "power.trial.paired-binary",
+      "power.trial.phase2-sequential"
     ],
     "dataContract": {
       "observationalUnit": "The unit depends on the design: a participant, randomized unit, matched pair, person-time contribution, or observed event in a planned clinical or epidemiological study.",
@@ -8183,6 +8188,300 @@
     "review": {
       "status": "draft",
       "statisticalReview": "Verify class ordering, score-matrix orientation and direction handling; do not reuse the binary case/control interpretation for multiclass AUC.",
+      "languageReview": "English source draft."
+    }
+  },
+  {
+    "schemaVersion": "0.1.0",
+    "id": "power.trial.precision.mean",
+    "topic": "Study planning",
+    "exports": [
+      "epiSssimpleestc"
+    ],
+    "related": [
+      "power.trial"
+    ],
+    "dataContract": {
+      "observationalUnit": "One sampled unit from the target finite or effectively infinite population.",
+      "outcome": {
+        "role": "Quantitative measurement whose population mean is to be estimated",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [],
+      "dependence": "independent",
+      "design": "Sample-size calculation for estimating a population mean to a prespecified confidence-interval precision.",
+      "requirements": [
+        "The calculation is conditional on the assumed effect, event rate/variance, type I error, target power and design inputs.",
+        "Check the output unit and rounding rule for the exact function; it may return total participants, one arm's size, events or a number of pairs.",
+        "Inflate recruitment separately for attrition, non-adherence, clustering or missing outcomes unless the formula explicitly includes them.",
+        "Specify the expected standard deviation, confidence level and absolute or relative margin of error.",
+        "A finite population size N changes the formula; the implementation uses the finite-population formula documented for epiSssimpleestc.",
+        "With relative error, the anticipated mean must be non-zero; with absolute error, the margin is expressed in the outcome's units."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/epi-sssimpleestc.json",
+        "section": "semantics",
+        "purpose": "Mean-precision formula, finite-population correction and rounding."
+      },
+      {
+        "path": "docs/guide/15-sample-size.md",
+        "section": "From EZR and ReactiveStat",
+        "purpose": "Precision-based sample-size calculator context."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify the absolute/relative error convention, finite-population formula and rounding behavior against the function contract.",
+      "languageReview": "English source draft."
+    }
+  },
+  {
+    "schemaVersion": "0.1.0",
+    "id": "power.trial.precision.proportion",
+    "topic": "Study planning",
+    "exports": [
+      "epiSssimpleestb"
+    ],
+    "related": [
+      "power.trial"
+    ],
+    "dataContract": {
+      "observationalUnit": "One sampled unit whose true binary status or prevalence is to be estimated.",
+      "outcome": {
+        "role": "Binary status used to estimate prevalence",
+        "measurement": "binary",
+        "coding": "Define the event/prevalence category and any imperfect test's sensitivity and specificity."
+      },
+      "predictors": [],
+      "dependence": "independent",
+      "design": "Sample-size calculation for estimating a population proportion to a prespecified precision, optionally accounting for an imperfect diagnostic test.",
+      "requirements": [
+        "The calculation is conditional on the assumed effect, event rate/variance, type I error, target power and design inputs.",
+        "Check the output unit and rounding rule for the exact function; it may return total participants, one arm's size, events or a number of pairs.",
+        "Inflate recruitment separately for attrition, non-adherence, clustering or missing outcomes unless the formula explicitly includes them.",
+        "Specify anticipated true prevalence, confidence level and absolute or relative margin of error.",
+        "When sensitivity and specificity are supplied, the formula adjusts apparent prevalence and divides by the squared Youden index; require sensitivity plus specificity greater than one.",
+        "A finite population size N applies the implementation's finite-population correction.",
+        "With relative error, prevalence must be non-zero; absolute error is needed when anticipated prevalence is zero."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/epi-sssimpleestb.json",
+        "section": "semantics",
+        "purpose": "Proportion-precision formula, imperfect-test correction and finite-population adjustment."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify the imperfect-test correction, error scale and finite-population adjustment; do not confuse prevalence precision with power for a treatment comparison.",
+      "languageReview": "English source draft."
+    }
+  },
+  {
+    "schemaVersion": "0.1.0",
+    "id": "power.trial.survival",
+    "topic": "Study planning",
+    "exports": [
+      "coxEquality",
+      "coxEquivalence",
+      "coxNis",
+      "numDEpi",
+      "powerCT",
+      "powerEpi",
+      "powerEpiInt",
+      "powerStratify",
+      "ssizeCT",
+      "ssizeEpi",
+      "ssizeEpiInt",
+      "ssizeStratify",
+      "twoSampleSurvivalEquality",
+      "twoSampleSurvivalEquivalence",
+      "twoSampleSurvivalNis"
+    ],
+    "related": [
+      "power.trial"
+    ],
+    "dataContract": {
+      "observationalUnit": "One participant followed over time, contributing a time-to-event outcome or an event/person-time contribution.",
+      "outcome": {
+        "role": "Time to event, event indicator, hazard or event count",
+        "measurement": "time_to_event",
+        "coding": "Define event, censoring and competing-event coding; some rate calculations use counts and person-time."
+      },
+      "predictors": [
+        {
+          "role": "Treatment group or exposure",
+          "measurement": "categorical_nominal"
+        },
+        {
+          "role": "Accrual, follow-up, event probability or person-time assumptions",
+          "measurement": "time",
+          "optional": true
+        }
+      ],
+      "dependence": "design_dependent",
+      "design": "Sample-size, power or event-count planning for survival, Cox proportional-hazards, stratified survival and epidemiological rate designs.",
+      "requirements": [
+        "The calculation is conditional on the assumed effect, event rate/variance, type I error, target power and design inputs.",
+        "Check the output unit and rounding rule for the exact function; it may return total participants, one arm's size, events or a number of pairs.",
+        "Inflate recruitment separately for attrition, non-adherence, clustering or missing outcomes unless the formula explicitly includes them.",
+        "Distinguish required participants from required events; event accrual depends on baseline event rates, censoring, accrual and follow-up.",
+        "Cox equality/equivalence/non-inferiority functions may return total participants, whereas exponential two-survival-group functions can return the size of group 2 at the allocation ratio.",
+        "Specify the hazard ratio or hazard rates, event probability, allocation ratio and accrual/follow-up assumptions required by the selected function.",
+        "Check proportional-hazards and exponential-survival assumptions where the selected calculation uses them; do not apply one function's output convention to every survival calculator."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "docs/guide/15-sample-size.md",
+        "section": "4. Survival",
+        "purpose": "Exponential survival, Cox-model and event-based sample-size calculations."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/cox-equality.json",
+        "section": "semantics",
+        "purpose": "Cox equality formula and total-sample-size convention."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/two-sample-survival-equality.json",
+        "section": "semantics",
+        "purpose": "Exponential survival calculation, accrual and group-2 output convention."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Review each survival/rate function separately for estimand, participant/event units, accrual assumptions and returned group-size convention.",
+      "languageReview": "English source draft."
+    }
+  },
+  {
+    "schemaVersion": "0.1.0",
+    "id": "power.trial.paired-binary",
+    "topic": "Study planning",
+    "exports": [
+      "mcnemarSampleSize",
+      "powerPaired2x2",
+      "ssizePaired2x2"
+    ],
+    "related": [
+      "power.trial"
+    ],
+    "dataContract": {
+      "observationalUnit": "One matched pair or subject measured under two conditions.",
+      "outcome": {
+        "role": "Two paired binary outcomes",
+        "measurement": "binary",
+        "coding": "Each pair contributes one of four outcome combinations; discordant pairs determine the McNemar comparison."
+      },
+      "predictors": [
+        {
+          "role": "Condition or time point",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "paired",
+      "design": "Sample-size or power calculation for paired binary outcomes using McNemar-type methods.",
+      "requirements": [
+        "The calculation is conditional on the assumed effect, event rate/variance, type I error, target power and design inputs.",
+        "Check the output unit and rounding rule for the exact function; it may return total participants, one arm's size, events or a number of pairs.",
+        "Inflate recruitment separately for attrition, non-adherence, clustering or missing outcomes unless the formula explicitly includes them.",
+        "Specify the probabilities of discordant pairs or the ratio and sum of discordant proportions, not just the two marginal response rates.",
+        "The sample-size unit is the number of pairs, not the number of individual observations.",
+        "The McNemar approximation and exact power function are different calculations; check which one is used.",
+        "The number returned may be fractional and may need to be rounded up."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/mcnemar-sample-size.json",
+        "section": "semantics",
+        "purpose": "Connor approximation and discordant-pair input/output units."
+      },
+      {
+        "path": "docs/guide/15-sample-size.md",
+        "section": "3. Paired proportions (McNemar)",
+        "purpose": "Paired binary planning example."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify discordant-pair parameterization and pair-count units; do not substitute independent-proportion calculations.",
+      "languageReview": "English source draft."
+    }
+  },
+  {
+    "schemaVersion": "0.1.0",
+    "id": "power.trial.phase2-sequential",
+    "topic": "Study planning",
+    "exports": [
+      "gsdesignBinomial",
+      "gsdesignNormal",
+      "gsdesignSurvival",
+      "ph2simon",
+      "ph2single",
+      "selectionDesign"
+    ],
+    "related": [
+      "power.trial"
+    ],
+    "dataContract": {
+      "observationalUnit": "One randomized participant assigned to a trial arm and assessed at a planned interim or final analysis.",
+      "outcome": {
+        "role": "Binary response, quantitative endpoint or time-to-event endpoint, depending on design",
+        "measurement": "none",
+        "notes": "The outcome type and design are function-specific; do not use a single outcome model for all functions."
+      },
+      "predictors": [
+        {
+          "role": "Treatment arm and planned analysis look",
+          "measurement": "categorical_nominal"
+        },
+        {
+          "role": "Information fraction or interim timing",
+          "measurement": "quantitative_continuous",
+          "optional": true
+        }
+      ],
+      "dependence": "design_dependent",
+      "design": "Phase II single-/two-stage and randomized selection designs, or group-sequential designs with planned interim looks and stopping boundaries.",
+      "requirements": [
+        "The calculation is conditional on the assumed effect, event rate/variance, type I error, target power and design inputs.",
+        "Check the output unit and rounding rule for the exact function; it may return total participants, one arm's size, events or a number of pairs.",
+        "Inflate recruitment separately for attrition, non-adherence, clustering or missing outcomes unless the formula explicitly includes them.",
+        "Simon two-stage designs require null and alternative response rates plus type I/II error targets; the result includes first-stage and total sample sizes and stopping rules.",
+        "Selection designs compare response counts across multiple arms; the probability of selecting the best arm and random tie handling are part of the design.",
+        "Group-sequential designs require the number and timing of looks, information fractions, alpha-spending/boundary parameters and any futility rule.",
+        "Do not apply a fixed-sample calculation and then add interim looks without recalibrating the error rate."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "docs/guide/15-sample-size.md",
+        "section": "6. Phase II trials",
+        "purpose": "Simon two-stage and randomized selection design examples."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/gsdesign-normal.json",
+        "section": "semantics",
+        "purpose": "Information fractions, efficacy/futility boundaries and total sample size."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/ph2simon.json",
+        "section": "semantics",
+        "purpose": "Simon two-stage design enumeration and stopping rules."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/selection-design.json",
+        "section": "semantics",
+        "purpose": "Randomized selection probability and tie handling."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "These are distinct design families: verify each function's outcome model, stopping rules, information fractions and output units before approval.",
       "languageReview": "English source draft."
     }
   }
