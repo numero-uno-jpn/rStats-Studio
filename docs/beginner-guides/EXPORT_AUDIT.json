@@ -3653,7 +3653,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "association.correlation"
+        "association.ordinal"
       ],
       "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
@@ -3665,7 +3665,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "describe.outliers"
+        "test.grubbs-outlier"
       ],
       "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
@@ -4581,7 +4581,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "association.correlation"
+        "association.partial-correlation"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -4651,7 +4651,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "association.correlation"
+        "association.ordinal"
       ],
       "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
@@ -4663,7 +4663,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "association.correlation"
+        "association.ordinal"
       ],
       "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
@@ -10128,9 +10128,9 @@
     "method": 423,
     "context_only": 146,
     "support": 354,
-    "uniqueMethodConceptIds": 88,
+    "uniqueMethodConceptIds": 91,
     "methodWithoutConceptId": 0,
     "reviewedAt": "2026-12-20",
-    "note": "All 923 exports have a preliminary disposition; every method candidate has at least one concept ID. Final domain review may revise groupings and decisions."
+    "note": "All exports have a preliminary disposition; semantic groupings are being refined as topic-specific contracts and guide sections are reviewed."
   }
 }
