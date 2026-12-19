@@ -202,6 +202,63 @@
         "For paired measurements, use a paired-design calculation.",
         "For binary, count, survival, equivalence or non-inferiority outcomes, use a design-specific calculation with the correct margin and estimand."
       ]
+    },
+    {
+      "id": "test.t.one_sample",
+      "title": "One-sample t-test",
+      "summary": "Compares the mean of one quantitative sample with a specified reference value.",
+      "question": "Is the population mean different from the value stated in the null hypothesis?",
+      "whenToUse": [
+        "Use when there is one sample and the scientific question concerns its population mean relative to a meaningful reference value.",
+        "The population standard deviation is estimated from the sample, so the t distribution is used."
+      ],
+      "assumptions": [
+        "Observations are independent and representative of the target population.",
+        "For small samples, the outcome distribution should not be severely incompatible with the t model; large outliers can strongly affect the mean and test.",
+        "The reference value and one- or two-sided alternative should be specified before interpreting the result."
+      ],
+      "interpretation": [
+        "The estimate is the sample mean minus the reference value.",
+        "The confidence interval describes uncertainty in the population mean difference from that reference.",
+        "The p-value is calculated under the null hypothesis and model; it is not the probability that the null is true."
+      ],
+      "cautions": [
+        "Do not use this procedure for paired before-and-after measurements without first forming within-pair differences.",
+        "A non-significant result does not establish that the population mean equals the reference value."
+      ],
+      "alternatives": [
+        "For two independent groups, use a two-sample procedure.",
+        "For matched pairs, use a paired t-test on the differences."
+      ]
+    },
+    {
+      "id": "test.goodness-of-fit",
+      "title": "Chi-square goodness-of-fit test",
+      "summary": "Compares observed counts across categories with the counts expected under a specified probability model.",
+      "question": "Are the observed category frequencies compatible with the probabilities stated by the null model?",
+      "whenToUse": [
+        "Use for counts in mutually exclusive categories when expected probabilities can be specified under a meaningful null model.",
+        "Use a separate test of independence when the question concerns association between two categorical variables."
+      ],
+      "assumptions": [
+        "Each trial contributes to one category and trials are independent under the sampling model.",
+        "Expected probabilities are specified correctly; if they are estimated from the data, the degrees of freedom must reflect the estimated parameters.",
+        "The usual chi-square approximation requires sufficiently large expected counts."
+      ],
+      "interpretation": [
+        "The statistic summarizes the discrepancy between observed and expected counts across all categories.",
+        "A significant result indicates that the overall pattern is inconsistent with the null model, but does not by itself identify which categories contribute most.",
+        "Report observed counts and expected counts, not only the test result."
+      ],
+      "cautions": [
+        "Do not confuse goodness-of-fit with a test of independence in a two-way table.",
+        "Combining categories changes the question and should have a substantive justification.",
+        "Sparse expected counts can make the asymptotic p-value unreliable."
+      ],
+      "alternatives": [
+        "For sparse data, consider an exact or Monte Carlo goodness-of-fit procedure when available.",
+        "For association between two categorical variables, use a contingency-table independence test."
+      ]
     }
   ]
 }
