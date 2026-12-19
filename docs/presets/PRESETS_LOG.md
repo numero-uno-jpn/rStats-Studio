@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 465 | 23 | 272 | ckmeans | multivariate/classIntervals |
+| 466 | 23 | 271 | classIntervals | multivariate/cmdscale |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1233,3 +1233,13 @@
 - 新しいデータ: なし
 - 迷ったこと: iris の Petal.Length は150件の欠損のない連続測定値。品種間で分布が分かれるため、一変量の最適 k-means の例に使い、k=3 を明示した。
 - 次: multivariate/classIntervals
+
+
+## 回 117 — multivariate (classIntervals..classIntervals)
+
+- コミット: feat: presets multivariate classIntervals
+- 済 (形 1): classIntervals sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: iris の Petal.Length は欠損のない連続値で、品種による分布差もある。4階級の quantile 分割を例にした。
+- 次: multivariate/cmdscale
