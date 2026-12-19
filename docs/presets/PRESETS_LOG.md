@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 570 | 24 | 166 | pprPredict | smoothing/predictBasis |
+| 574 | 24 | 162 | predictSpline | smoothing/runmed |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1920,3 +1920,13 @@
 - 新しいデータ: なし (回182の periodic-spline-cycle、iris を再利用)
 - 迷ったこと: polySpline は周期補間 fit を区分多項式へ変換。ppr は iris の Sepal.Length を3測定値で説明する formula 例 (2 ridge terms)、pprPredict は同じ3列を新しい予測行列として渡す。
 - 次: smoothing/predictBasis
+
+
+## 回 184 — smoothing (predictBasis..predictSpline)
+
+- コミット: feat: presets smoothing predictBasis..predictSpline
+- 済 (形 4): predictBasis sig-01、predictLoess sig-01、predictSmoothSpline sig-01、predictSpline sig-01
+- なし (形 0): なし
+- 新しいデータ: なし (各 fit の元データを再利用)
+- 迷ったこと: 各予測関数を実際に用意済みの fit に接続。B-spline basis、LOESS、平滑化スプライン、補間スプラインの各 fit と同じ predictor 列を使って評価する。
+- 次: smoothing/runmed
