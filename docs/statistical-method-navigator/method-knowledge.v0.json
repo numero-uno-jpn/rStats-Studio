@@ -431,6 +431,291 @@
         "confidence": "moderate",
         "notes": "Exact implementation verified in v1.43.0. This is an omnibus test only. Pairwise follow-up methods intentionally remain unlinked until their variance assumptions, multiplicity control, and estimands are separately verified."
       }
+    },
+    {
+      "id": "wilcoxon-rank-sum-two-independent-groups",
+      "name": {
+        "en": "Wilcoxon rank-sum test (Mann–Whitney)",
+        "ja": "Wilcoxon順位和検定（Mann–Whitney検定）"
+      },
+      "family": "rank-based-two-sample-comparison",
+      "intent": [
+        "compare-two-independent-groups",
+        "compare-ordinal-outcomes",
+        "distributional-comparison"
+      ],
+      "estimand": {
+        "en": "Rank-based comparison of two independent group distributions. A location-shift interpretation requires a defensible common-shape model; this is not generally a test of a median difference.",
+        "ja": "独立2群の分布を順位に基づいて比較する。位置シフトとして解釈するには共通形状モデルが必要で、一般的な中央値差の検定ではない。"
+      },
+      "outcomes": [
+        "ordinal",
+        "continuous"
+      ],
+      "predictors": [
+        "binary-nominal-group"
+      ],
+      "design": {
+        "compatible": [
+          "two-independent-groups"
+        ],
+        "incompatible": [
+          "paired-measurements",
+          "repeated-measures",
+          "clustered-observations-within-unit"
+        ],
+        "dependence": [
+          "Independent observational units in both groups."
+        ],
+        "unitOfAnalysis": "One independent unit per observation."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "Groups are independent.",
+          "Outcome is at least ordinal and ordering is meaningful.",
+          "Target is a rank/distributional comparison or a defensible common-shape location-shift model, not a difference in means."
+        ],
+        "minimumData": [
+          "Exactly two observed groups; verify group-specific minimum n in runtime tests."
+        ],
+        "requiredContext": [
+          "User confirms independence and the intended distributional/location-shift interpretation."
+        ],
+        "profileSignals": [
+          "Show group distributions, ECDFs, quantiles, medians, IQRs, ties, and valid n.",
+          "Do not use a normality test to trigger this method."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "independent-observations",
+          "kind": "design",
+          "description": "The two samples consist of independent units.",
+          "checkLimit": "Not suitable for paired, repeated, matched, or clustered observations."
+        },
+        {
+          "id": "ordinal-scale",
+          "kind": "measurement",
+          "description": "Outcome ordering is meaningful; equal intervals are not required.",
+          "checkLimit": "Numeric codes require confirmation of category order."
+        },
+        {
+          "id": "null-perspective",
+          "kind": "model",
+          "description": "The WMW decision rule supports equal-distribution and certain location-shift perspectives, but is not generally valid for the null relative effect of one half under arbitrary unequal shapes.",
+          "checkLimit": "For a relative-effect null with unequal distribution shapes, consider Brunner–Munzel."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Empirical distributions, ECDFs, boxplots, quantiles, and ties.",
+          "use": "Assess overlap, spread, skewness, and whether a common-shape location shift is plausible.",
+          "notFor": "Do not choose WMW solely because a normality test is significant."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Rank-sum statistic.",
+          "Optional Hodges–Lehmann location-shift estimate and interval when the location-shift interpretation is appropriate."
+        ],
+        "uncertainty": [
+          "p-value under the stated WMW null perspective.",
+          "Optional interval under the documented location-shift interpretation."
+        ],
+        "meaning": "A significant result is a rank/distributional difference under the stated assumptions, not automatically a median difference, mean difference, or relative-effect test under unequal shapes."
+      },
+      "alternatives": [
+        {
+          "methodId": "brunner-munzel-relative-effect",
+          "when": "The target is P(X<Y)+0.5P(X=Y), and the distributions may differ in shape or spread.",
+          "estimandDifference": "Brunner–Munzel tests the relative-effect null of one half under unequal shapes; WMW addresses a different distributional/location-shift perspective."
+        }
+      ],
+      "antiMisuse": [
+        "Do not label this a generic test of medians.",
+        "Do not choose it automatically after Shapiro-Wilk.",
+        "Do not treat it as an interchangeable nonparametric t-test.",
+        "Do not use for paired, repeated, matched, or clustered observations.",
+        "Do not choose between Welch and WMW based on the smaller observed p-value."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "root",
+        "export": "wilcoxTest",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "wilcoxTest(\"outcome ~ group\", data, { confInt: true }); formula form performs the two-group rank-sum test.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/wilcoxTest.ts"
+      },
+      "evidence": [
+        {
+          "kind": "primary-method-paper",
+          "citation": "Fay, M. P., & Proschan, M. A. (2010). Wilcoxon-Mann-Whitney or t-test? Statistics Surveys, 4, 1–39.",
+          "url": "https://doi.org/10.1214/09-SS051",
+          "supports": "Multiple interpretations of WMW and invalidity for the unequal-distribution Mann–Whitney functional null.",
+          "limitations": "Requires explicit selection of the perspective and hypotheses."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 wilcoxTest TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/wilcoxTest.ts",
+          "supports": "Formula API, rank-sum versus paired signed-rank behavior, exact/approximate inference, and optional Hodges–Lehmann interval."
+        },
+        {
+          "kind": "software-api",
+          "citation": "R stats wilcox.test documentation.",
+          "url": "https://stat.ethz.ch/R-manual/R-devel/library/stats/html/wilcox.test.html",
+          "supports": "Pseudomedian definition and warning that the two-sample estimator is not the difference between sample medians."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "Null-perspective distinctions are based on Fay & Proschan (2010); API checked against v1.43.0. Requires scenario tests before production."
+      }
+    },
+    {
+      "id": "brunner-munzel-relative-effect",
+      "name": {
+        "en": "Brunner–Munzel test",
+        "ja": "Brunner–Munzel検定"
+      },
+      "family": "rank-based-two-sample-comparison",
+      "intent": [
+        "compare-two-independent-groups",
+        "relative-effect",
+        "ordinal-outcomes",
+        "distributional-comparison"
+      ],
+      "estimand": {
+        "en": "Relative effect θ = P(X<Y)+0.5P(X=Y), the probability that an observation from one group is lower than an independent observation from the other, with half weight for ties.",
+        "ja": "相対効果 θ = P(X<Y)+0.5P(X=Y)。一方の群の観測値が他方の群の独立な観測値より小さい確率に、同値の半分を加えた量。"
+      },
+      "outcomes": [
+        "ordinal",
+        "continuous"
+      ],
+      "predictors": [
+        "binary-nominal-group"
+      ],
+      "design": {
+        "compatible": [
+          "two-independent-groups"
+        ],
+        "incompatible": [
+          "paired-measurements",
+          "repeated-measures",
+          "clustered-observations-within-unit"
+        ],
+        "dependence": [
+          "Independent observational units in both groups."
+        ],
+        "unitOfAnalysis": "One independent unit per observation."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "Groups are independent.",
+          "Outcome is at least ordinal.",
+          "The scientific target is relative effect / probabilistic superiority, not a mean or median difference.",
+          "Distributions may differ in shape or spread."
+        ],
+        "minimumData": [
+          "At least two non-missing observations in each group for rStats.js."
+        ],
+        "requiredContext": [
+          "User confirms independent groups and that relative effect answers the question."
+        ],
+        "profileSignals": [
+          "Show group distributions and tie frequencies.",
+          "Explain the direction of θ and display its estimate and confidence interval."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "independent-samples",
+          "kind": "design",
+          "description": "Observations are independent within and between groups.",
+          "checkLimit": "Not suitable for paired, repeated, matched, or clustered observations."
+        },
+        {
+          "id": "ordinal-comparability",
+          "kind": "measurement",
+          "description": "The outcome ordering is meaningful and comparable between groups.",
+          "checkLimit": "Equal numeric intervals are not required, but category order must be defensible."
+        },
+        {
+          "id": "relative-effect-variance",
+          "kind": "model",
+          "description": "Uncertainty is estimated from within-group placements with a Satterthwaite-type t approximation.",
+          "checkLimit": "If variance estimates are zero, such as complete separation, the implementation may return non-finite statistics."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Empirical distributions, rank overlap, ties, group n, and distribution plots.",
+          "use": "Explain relative effect and detect complete separation or data anomalies.",
+          "notFor": "Do not treat θ=0.5 as proof that the full distributions are identical."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Estimated θ = P(X<Y)+0.5P(X=Y)."
+        ],
+        "uncertainty": [
+          "Two-sided confidence interval for θ.",
+          "t statistic, Satterthwaite degrees of freedom, and p-value for H0: θ=0.5."
+        ],
+        "meaning": "The result concerns relative ordering between independent observations; θ=0.5 can occur even when the full distributions differ."
+      },
+      "alternatives": [
+        {
+          "methodId": "wilcoxon-rank-sum-two-independent-groups",
+          "when": "The null is equality of distributions or a common-shape location-shift model is defensible.",
+          "estimandDifference": "WMW answers a different distributional/location-shift question and is not generally valid for the unequal-shape θ=0.5 null."
+        }
+      ],
+      "antiMisuse": [
+        "Do not interpret θ=0.5 as equality of entire distributions.",
+        "Do not interpret the result as a difference in medians or means.",
+        "Do not use for paired or repeated measurements.",
+        "Do not choose it because it gives a more significant result than Welch or WMW."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "root",
+        "export": "brunnerMunzelTest",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "brunnerMunzelTest(x, y, options); accepts two sample arrays and returns estimate and confInt for relative effect.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/brunnerMunzelTest.ts"
+      },
+      "evidence": [
+        {
+          "kind": "primary-method-paper",
+          "citation": "Brunner, E., & Munzel, U. (2000). The Nonparametric Behrens-Fisher Problem: Asymptotic Theory and a Small-Sample Approximation. Biometrical Journal, 42(1), 17–25.",
+          "url": "https://doi.org/10.1002/(SICI)1521-4036(200001)42:1<17::AID-BIMJ17>3.0.CO;2-U",
+          "supports": "Defines the nonparametric Behrens–Fisher procedure, relative effect, within-group placements, and small-sample t approximation."
+        },
+        {
+          "kind": "review",
+          "citation": "Fay, M. P., & Proschan, M. A. (2010). Wilcoxon-Mann-Whitney or t-test? Statistics Surveys, 4, 1–39.",
+          "url": "https://doi.org/10.1214/09-SS051",
+          "supports": "Explains why WMW is not valid for the unequal-distribution Mann–Whitney functional null and discusses Brunner–Munzel."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 brunnerMunzelTest TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/brunnerMunzelTest.ts",
+          "supports": "Exact API, relative-effect definition, minimum sample size, confidence interval, and variance-zero behavior."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "Target is explicitly relative effect, not median or mean difference. API checked against v1.43.0. Requires scenario tests for ties, unequal shapes, and complete separation."
+      }
     }
   ]
 }
