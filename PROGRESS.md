@@ -3257,3 +3257,9 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - 資料: `docs/presets/PRESETS_BRIEF.md` (決まり)、`DATASETS.md` (使えるデータの列・型・尺度・値。スクリプトで作った)、`TARGETS.md` (711 ファイル、形 760 の状態の一覧)、`PRESETS_LOG.md`、`PROMPT.md`
 - テスト: `tests/generated-examples.test.js` (全部の例を読み込んで rStats.js で呼ぶ。サンプルは `tests/helpers/sample-data.js` が初回にダウンロードして `node_modules/.cache` に置く。オフラインでは飛ばす。1 つの形に `example` が 2 つ書かれていないかも検査)。E2E `e2e/presets.spec.js` に 3 件 (サンプルデータ、モデルの連鎖、作ったデータとデータなし)。単体 431/431、プリセットの E2E 11 件。全件の E2E は CI に任せる (ユーザーの指示)
 - CLAUDE.md に `work/presets` の例外を足した
+
+### 状態と次 (2026-12-19、セッションの切り替えの前)
+- ブランチ `work/presets` (GitHub と同じ `f5fe471` まで push 済み)。ChatGPT が残りのプリセットを作業中 (記録 `docs/presets/PRESETS_LOG.md`、tests/coxEquality から。先に「Claude の確認 (回 5 の後)」の 7 件を直す)。**ChatGPT の作業中は push しない** (前に push がぶつかって ChatGPT が止まった)
+- ChatGPT が止まったら: `git pull` → `node --test tests/generated-examples.test.js` で落ちた項目だけを見る → 直すべきことは決まり (`PRESETS_BRIEF.md`) と記録に書いて ChatGPT に直させる (token の節約。全ファイルを読まない、全件の E2E は CI に任せる)
+- 全部終わったら: 例のテストが通ること、ChatGPT が作った新しいデータ (`src/data/preset-datasets/`) の一覧をユーザーに見せて最終確認 → `work/vue3-dashboard-foundation` にマージ (push はユーザーの確認後)
+- ほかの未 push はない。`work/vue3-dashboard-foundation` は `6b89d19` まで (ローカル。push していないコミットがある: 列の詳細の手直し・尺度の初期値・並べ替え・カテゴリの並びと濃淡など。`work/presets` はそこから切った)
