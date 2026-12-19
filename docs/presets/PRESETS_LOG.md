@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 474 | 23 | 263 | kmeans | multivariate/lda |
+| 476 | 23 | 261 | ldaPredict | multivariate/manova |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1293,3 +1293,13 @@
 - 新しいデータ: なし
 - 迷ったこと: iris の4つの連続測定列を観測行列として使い、3クラスタを指定。初期値の依存を軽減するため nstart=25、反復上限100を設定。
 - 次: multivariate/lda
+
+
+## 回 123 — multivariate (lda..ldaPredict、lda は依存例)
+
+- コミット: feat: presets multivariate lda..ldaPredict
+- 済 (形 2): lda sig-03、ldaPredict sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: iris の Species を応答、4測定値を説明変数とする線形判別分析を作成。ldaPredict は同じ当てはめ結果に依存し、学習行の判別スコアを2次元まで返す。
+- 次: multivariate/manova
