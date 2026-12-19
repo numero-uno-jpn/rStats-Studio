@@ -159,6 +159,16 @@
         "path": "spec/rstats-cs/functions/hypothesis-tests/boschloo-test.json",
         "section": "semantics",
         "purpose": "Exact unconditional test restricted to two independent binomial samples in a 2 × 2 table."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/chisq-test.json",
+        "section": "semantics",
+        "purpose": "Pearson independence and goodness-of-fit forms, expected-count warning, Yates correction and simulated p-values."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/g-test.json",
+        "section": "semantics",
+        "purpose": "Likelihood-ratio G test of independence and goodness of fit."
       }
     ],
     "review": {
@@ -346,7 +356,7 @@
       "design": "Observed counts are compared with expected counts or probabilities specified by a null model.",
       "requirements": [
         "Non-negative observed counts for every category.",
-        "Expected probabilities must be specified or estimated under a clearly stated model and sum to one.",
+        "Expected probabilities must be specified or estimated under a clearly stated model and sum to one; chisqTest defaults to equal probabilities when p is omitted.",
         "For the asymptotic chi-square approximation, expected counts should be sufficiently large; sparse categories may require an exact or simulation-based method.",
         "If model parameters are estimated from the data, account for them when determining degrees of freedom."
       ]
@@ -356,11 +366,21 @@
         "path": "README.md",
         "section": "Hypothesis tests and contingency tables",
         "purpose": "Public export inventory."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/chisq-test.json",
+        "section": "semantics",
+        "purpose": "Goodness-of-fit null probabilities, equal-probability default, degrees of freedom and simulated p-values."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/g-test.json",
+        "section": "semantics",
+        "purpose": "Likelihood-ratio goodness-of-fit test and correction options."
       }
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "Check chisqTest and gTest overloads, parameter-estimation df handling and exact/approximate options against API reference.",
+      "statisticalReview": "The public contracts confirm that chisqTest and gTest support goodness-of-fit as well as table independence; chisqTest can simulate the p-value, while gTest uses a chi-square reference. Verify parameter-estimation degrees of freedom for each input form before approval.",
       "languageReview": "English pilot draft."
     }
   },
