@@ -1,0 +1,363 @@
+[
+  {
+    "id": "test.t_test.independent",
+    "topic": "Group comparison",
+    "exports": [
+      "tTest"
+    ],
+    "related": [
+      "test.t_test.paired",
+      "test.rank.independent"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independently sampled participant, animal, item, or other unit with one outcome measurement.",
+      "outcome": {
+        "role": "Response being compared between two groups",
+        "measurement": "quantitative_continuous",
+        "notes": "The target is a difference in population means."
+      },
+      "predictors": [
+        {
+          "role": "Grouping variable with exactly two groups",
+          "measurement": "categorical_nominal",
+          "coding": "The reported difference follows the displayed group order."
+        }
+      ],
+      "dependence": "independent",
+      "design": "Two separate groups; observations within and across groups are assumed independent.",
+      "requirements": [
+        "One quantitative outcome per unit.",
+        "A group label for each unit.",
+        "For a pooled-variance Student test, a common population variance is additionally assumed; Welch's default does not require equal variances."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "docs/guide/01-comparing-groups.md",
+        "section": "1. Two groups: the t-test",
+        "purpose": "Welch default, pooled-variance alternative and difference/interval interpretation."
+      },
+      {
+        "path": "README.md",
+        "section": "Hypothesis tests",
+        "purpose": "Public export inventory."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify two-sided/default alternatives and confidence-interval details against API reference before approval.",
+      "languageReview": "English pilot draft."
+    }
+  },
+  {
+    "id": "test.t_test.paired",
+    "topic": "Group comparison",
+    "exports": [
+      "tTest"
+    ],
+    "related": [
+      "test.t_test.independent",
+      "test.rank.paired"
+    ],
+    "dataContract": {
+      "observationalUnit": "One matched pair, commonly the same participant measured twice.",
+      "outcome": {
+        "role": "Within-pair difference in the quantitative outcome",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Pair identifier or aligned before/after measurements",
+          "measurement": "none"
+        }
+      ],
+      "dependence": "paired",
+      "design": "Each pair contributes a difference; inference is about the mean of the population differences, not two independent means.",
+      "requirements": [
+        "Both measurements must belong to the same matched unit.",
+        "Pairs are independent of other pairs.",
+        "The paired differences should be reasonably compatible with the t model; normality concerns the differences, not each raw measurement separately."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "docs/guide/01-comparing-groups.md",
+        "section": "Comparing groups",
+        "purpose": "Paired and independent design context; confirm exact paired API behavior in reference."
+      }
+    ],
+    "review": {
+      "status": "needs_statistical_review",
+      "statisticalReview": "Guide 1 focuses on independent samples; inspect tTest API reference and tests for paired overload details.",
+      "languageReview": "English pilot draft."
+    }
+  },
+  {
+    "id": "test.contingency.independence",
+    "topic": "Categorical data",
+    "exports": [
+      "chisqTest",
+      "fisherTest",
+      "boschlooTest",
+      "gTest"
+    ],
+    "related": [
+      "effect.odds-risk-rate",
+      "test.proportion.two"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independently sampled unit classified into one category of each categorical variable, or an aggregated count representing such units.",
+      "outcome": {
+        "role": "Cell frequencies in a contingency table",
+        "measurement": "count",
+        "notes": "Counts must be non-negative; proportions require an explicitly stated denominator."
+      },
+      "predictors": [
+        {
+          "role": "Two categorical classification variables",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "independent",
+      "design": "A contingency table used to assess association/independence; the sampling design determines whether row, column or both margins are treated as random.",
+      "requirements": [
+        "A table of observed counts, not percentages alone.",
+        "Independent observational units for the usual tests.",
+        "For Pearson chi-square, expected cell counts affect the quality of the approximation; exact alternatives may be preferable for sparse 2x2 tables."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "docs/guide/07-influence-tables-components.md",
+        "section": "3. Contingency tables",
+        "purpose": "Count tables, margins, proportions and Simpson's paradox."
+      },
+      {
+        "path": "README.md",
+        "section": "Contingency tables and proportions",
+        "purpose": "Test family inventory."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Split general RxC chi-square and 2x2 exact procedures in the full inventory; verify sampling assumptions.",
+      "languageReview": "English pilot draft."
+    }
+  },
+  {
+    "id": "model.linear.regression",
+    "topic": "Regression",
+    "exports": [
+      "lm",
+      "confint",
+      "predict",
+      "anova"
+    ],
+    "related": [
+      "model.generalized.linear",
+      "model.robust"
+    ],
+    "dataContract": {
+      "observationalUnit": "One row per observational unit.",
+      "outcome": {
+        "role": "Response to be modelled",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Explanatory variables",
+          "measurement": "quantitative_continuous"
+        },
+        {
+          "role": "Group or factor predictors",
+          "measurement": "categorical_nominal",
+          "optional": true
+        }
+      ],
+      "dependence": "design_dependent",
+      "design": "A conditional mean model relating a quantitative response to predictors; ordinary least squares inference assumes an appropriate independent-error structure unless the analysis explicitly uses a supported dependence-aware method.",
+      "requirements": [
+        "A quantitative response and aligned predictor values.",
+        "Specify transformations, interactions and factor reference levels when scientifically justified.",
+        "Assess functional form and residual behavior; constant variance and independent errors matter for conventional standard errors and tests.",
+        "Observational regression estimates adjusted associations and does not by itself establish causal effects."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "docs/guide/01-comparing-groups.md",
+        "section": "4. Adjusting for a covariate",
+        "purpose": "ANCOVA and adjusted group comparison."
+      },
+      {
+        "path": "docs/guide/07-influence-tables-components.md",
+        "section": "1. Which observations carry a linear model",
+        "purpose": "Influence diagnostics and interpretation."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Need API verification of formula/matrix forms and exact inferential assumptions; separate ANOVA/ANCOVA as concepts if needed.",
+      "languageReview": "English pilot draft."
+    }
+  },
+  {
+    "id": "model.survival.kaplan_meier",
+    "topic": "Survival analysis",
+    "exports": [
+      "survfit",
+      "survPlotData",
+      "survTableData"
+    ],
+    "related": [
+      "test.survival.log_rank",
+      "model.survival.cox",
+      "model.survival.competing_risks"
+    ],
+    "dataContract": {
+      "observationalUnit": "One participant or other unit followed from a defined time origin.",
+      "outcome": {
+        "role": "Follow-up time and event indicator",
+        "measurement": "time_to_event",
+        "coding": "Specify which status value means event and which means censored; censoring is not the same as an event."
+      },
+      "predictors": [
+        {
+          "role": "Optional group used to display separate survival curves",
+          "measurement": "categorical_nominal",
+          "optional": true
+        }
+      ],
+      "dependence": "independent",
+      "design": "Time-to-event data with right censoring; the Kaplan-Meier estimator describes event-free survival over time for the population represented by the sample.",
+      "requirements": [
+        "A non-negative follow-up time for each unit.",
+        "An event/censor indicator with explicit coding.",
+        "Censoring should be independent of the event time, at least conditional on any variables used to define strata or groups.",
+        "State the time origin and units; delayed entry or time-varying records require an appropriate counting-process representation."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "docs/guide/04-survival.md",
+        "section": "1. Kaplan-Meier curves and the risk table",
+        "purpose": "Survival curve, risk set, events, censoring and median."
+      },
+      {
+        "path": "docs/guide/16-levels.md",
+        "section": "1. The event of survival data given by its labels",
+        "purpose": "Explicit event coding."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Check censoring assumptions and supported Surv forms in API reference; separate cumulative hazard estimator if warranted.",
+      "languageReview": "English pilot draft."
+    }
+  },
+  {
+    "id": "meta.random_effects",
+    "topic": "Meta-analysis",
+    "exports": [
+      "escalc",
+      "rma",
+      "predictRma",
+      "confintRma"
+    ],
+    "related": [
+      "meta.fixed_effects",
+      "meta.meta_regression",
+      "meta.multilevel"
+    ],
+    "dataContract": {
+      "observationalUnit": "One study-level effect estimate (or independent study contrast).",
+      "outcome": {
+        "role": "Effect estimate with its sampling variance",
+        "measurement": "study_effect",
+        "notes": "The effect metric and direction must be consistent or transformed to a common scale."
+      },
+      "predictors": [
+        {
+          "role": "Optional study-level moderator",
+          "measurement": "quantitative_continuous",
+          "optional": true
+        },
+        {
+          "role": "Optional study-level categorical moderator",
+          "measurement": "categorical_nominal",
+          "optional": true
+        }
+      ],
+      "dependence": "study_level_dependent",
+      "design": "A random-effects model estimates an average underlying effect while allowing true effects to vary between studies.",
+      "requirements": [
+        "An effect estimate and its within-study sampling variance for each study.",
+        "Study estimates must be independent for the ordinary univariate model; dependent estimates need multivariate/multilevel or robust methods.",
+        "Choose an effect metric appropriate to the study design and interpret its scale correctly.",
+        "Report heterogeneity and distinguish a confidence interval for the mean effect from a prediction interval for effects in new settings."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "docs/guide/05-meta-analysis.md",
+        "section": "1. Effect sizes and the random-effects model",
+        "purpose": "Effect estimates, tau-squared, I-squared and prediction interval."
+      },
+      {
+        "path": "docs/guide/05-meta-analysis.md",
+        "section": "5. A three-level model",
+        "purpose": "Dependence among estimates."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify estimator defaults and prediction interval interpretation against metafor API documentation; split effect metric types.",
+      "languageReview": "English pilot draft."
+    }
+  },
+  {
+    "id": "power.two_group_mean",
+    "topic": "Study planning",
+    "exports": [
+      "powerTTest",
+      "twoSampleMeanEquality"
+    ],
+    "related": [
+      "power.two_proportions",
+      "power.equivalence_noninferiority"
+    ],
+    "dataContract": {
+      "observationalUnit": "One participant or experimental unit assigned to one of two independent groups.",
+      "outcome": {
+        "role": "Quantitative outcome at the planned analysis time",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Two-group allocation",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "independent",
+      "design": "Prospective planning for a two-independent-group comparison of means.",
+      "requirements": [
+        "Specify the target mean difference and standard deviation (or standardized effect).",
+        "Specify type I error rate, desired power, sidedness and allocation ratio.",
+        "State whether the calculation uses a noncentral-t method or a normal approximation; methods can yield different sample sizes.",
+        "Account separately for attrition, clustering, repeated measures or other design effects not included in the formula."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "docs/guide/15-sample-size.md",
+        "section": "1. Two means",
+        "purpose": "Input parameters and differences among calculation methods."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify defaults, sidedness and n-per-group convention for each export; keep calculator variants distinct.",
+      "languageReview": "English pilot draft."
+    }
+  }
+]
