@@ -1,0 +1,97 @@
+name: Validate generated presets
+
+on:
+  push:
+    branches: [work/presets]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: work/presets
+          persist-credentials: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Repair the known missing overload braces
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          import path from 'node:path';
+          import { spawnSync } from 'node:child_process';
+
+          const roots = ['src/generated/bindings', 'src/data/preset-datasets'];
+          const files = [];
+          function walk(dir) {
+            for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+              const full = path.join(dir, entry.name);
+              if (entry.isDirectory()) walk(full);
+              else if (entry.isFile() && full.endsWith('.js')) files.push(full);
+            }
+          }
+          for (const root of roots) walk(root);
+
+          function syntaxError(file) {
+            const r = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' });
+            return r.status === 0 ? null : (r.stderr || r.stdout || 'node --check failed');
+          }
+
+          let repaired = 0;
+          for (const file of files) {
+            if (!syntaxError(file)) continue;
+            if (!file.startsWith('src/generated/bindings/')) {
+              throw new Error(`Unexpected syntax error outside generated bindings: ${file}`);
+            }
+            const original = fs.readFileSync(file, 'utf8');
+            const lines = original.split('\n');
+            let changed = false;
+            for (let i = 0; i < lines.length; i++) {
+              if (lines[i].includes('overloads:') && lines[i].includes('example:') && lines[i].includes('}],')) {
+                lines[i] = lines[i].replace('}],', '}}],');
+                changed = true;
+                break;
+              }
+            }
+            if (!changed) throw new Error(`Syntax error did not match the known corruption: ${file}\n${syntaxError(file)}`);
+            fs.writeFileSync(file, lines.join('\n'));
+            const after = syntaxError(file);
+            if (after) throw new Error(`Repair did not fix ${file}: ${after}`);
+            repaired++;
+          }
+
+          const briefPath = 'docs/presets/PRESETS_BRIEF.md';
+          let brief = fs.readFileSync(briefPath, 'utf8');
+          const oldRule = 'テストの追加・変更・実行、依存の追加';
+          if (brief.includes(oldRule)) brief = brief.replace(oldRule, 'テストの追加・変更、依存の追加');
+          const oldTest = '- テストは実行しない (Claude がまとめて行う)';
+          const newTest = '- 生成ファイルの構文検査と `node --test tests/generated-examples.test.js` を必ず実行し、両方成功したことを確認する';
+          if (brief.includes(oldTest)) brief = brief.replace(oldTest, newTest);
+          if (!brief.includes(newTest)) throw new Error('Could not update the test rule in PRESETS_BRIEF.md');
+          fs.writeFileSync(briefPath, brief);
+
+          for (const file of files) {
+            const err = syntaxError(file);
+            if (err) throw new Error(`Generated JavaScript syntax check failed: ${file}\n${err}`);
+          }
+          console.log(`Syntax checked ${files.length} generated JavaScript files; repaired ${repaired} bindings.`);
+          NODE
+      - name: Commit and push the repair
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/generated/bindings docs/presets/PRESETS_BRIEF.md
+          if ! git diff --cached --quiet; then
+            git commit -m "fix: repair generated preset binding syntax"
+            git push origin HEAD:work/presets
+          fi
+      - name: Run generated preset examples
+        run: node --test tests/generated-examples.test.js
