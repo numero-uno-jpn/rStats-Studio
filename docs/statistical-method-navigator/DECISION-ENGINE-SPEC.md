@@ -155,6 +155,8 @@ Prioritize questions by:
 
 Ask one question at a time. Provide “not sure” and explain the meaning. If the answer remains unknown, keep the recommendation conditional or abstain.
 
+Question prompts, bilingual help, answer types, dynamic option sources, and study-context write paths are registered in `question-catalog.v0.json` and validated by `question-catalog.schema.json`. A question ID referenced by an `ask` rule must resolve to exactly one catalog entry. Dynamic choices (such as observed event levels or control groups) must come from the current dataset profile; they must not be guessed from labels or sort order. A “not sure” response follows the catalog's explicit behavior and must never be silently converted to yes/no or a default scientific value.
+
 Examples:
 - Profile detects two numeric columns with similar row counts: ask whether they are measurements on the same people/specimens, not assume pairing.
 - Profile detects repeated patient IDs: ask whether rows are repeated measurements, separate visits, or duplicated records.
@@ -201,13 +203,24 @@ Rules should be stored as versioned data, not hard-coded in UI components. Each 
 - stable rule ID and version;
 - method ID(s) affected;
 - predicate over dataset-profile and study-context fields;
-- action: exclude, require-question, warn, qualify, or rank;
+- action from the decision-rules schema: `prefer`, `include`, `exclude`, `ask`, `warn`, `label-exploratory`, `abstain`, or `mark-not-runnable`;
+- for `ask`, a `questionId` that resolves to one entry in `question-catalog.v0.json`;
 - human-readable reason in Japanese and English;
 - source/evidence reference;
 - severity and whether it is a hard constraint;
 - tests for positive, negative, boundary, and unknown values.
 
 The engine should produce an explanation trace: each candidate included, excluded, or held conditional must have at least one rule trace and source.
+
+Action semantics:
+- `prefer`: mark an eligible candidate as preferred within its justified family; this is not a ranking by observed significance.
+- `include`: retain an eligible alternative without making it the default.
+- `exclude`: remove a candidate because a hard eligibility condition is contradicted.
+- `ask`: pause the decision and present the referenced adaptive question.
+- `warn`: retain a candidate with an explicit caveat or diagnostic requirement.
+- `label-exploratory`: preserve the candidate but mark the analysis exploratory.
+- `abstain`: do not return a method recommendation for the unsupported request/design.
+- `mark-not-runnable`: preserve statistical suitability while explicitly stating that the current Studio build cannot execute it.
 
 ## 7. Test strategy
 
