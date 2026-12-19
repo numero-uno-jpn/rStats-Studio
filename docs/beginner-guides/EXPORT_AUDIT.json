@@ -10128,7 +10128,8 @@
     "method": 423,
     "context_only": 146,
     "support": 354,
-    "uniqueMethodConceptIds": 86,
+    "uniqueMethodConceptIds": 88,
+    "methodWithoutConceptId": 0,
     "reviewedAt": "2026-12-20",
     "note": "All 923 exports have a preliminary disposition; every method candidate has at least one concept ID. Final domain review may revise groupings and decisions."
   }
