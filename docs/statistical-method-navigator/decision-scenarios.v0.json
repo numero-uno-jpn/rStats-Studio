@@ -3620,7 +3620,13 @@
       "expectedNotIncluded": [
         "quade-complete-block-weighted-rank-omnibus"
       ],
-      "rationale": "The additive block-effects assumption is unknown; the navigator must not infer it from observed block ranges. Friedman remains eligible under the confirmed complete-block rank target."
+      "rationale": "The additive block-effects assumption is unknown; the navigator must not infer it from observed block ranges. Friedman remains eligible under the confirmed complete-block rank target.",
+      "expectedQuestion": "Is an additive block-effects model substantively reasonable for this study, so that between-block response ranges can meaningfully weight within-block treatment ranks?",
+      "forbidden": [
+        "recommend-quade-before-additivity-confirmed",
+        "infer-additivity-from-profile-alone",
+        "choose-quade-by-smallest-p-value"
+      ]
     }
   ]
 }
