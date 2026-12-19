@@ -1411,6 +1411,500 @@
       ],
       "status": "source-checked",
       "notes": "If completeBlockConfirmed is false, do not repeat the question or recommend Cochran's Q; route to a method that represents incomplete repeated binary observations."
+    },
+    {
+      "id": "one-sample-reference-value-needs-specification",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "one-sample-reference-value",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "one-sample-vs-reference"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "in",
+            "value": [
+              "mean-difference",
+              "signed-rank-location-shift",
+              "proportion-difference"
+            ]
+          },
+          {
+            "not": {
+              "path": "studyContext.estimand.referenceValue",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "A one-sample test needs a scientifically meaningful reference value. Do not silently accept the library default of zero (or 0.5 for a proportion test).",
+        "ja": "1標本検定には科学的に意味のある基準値が必要です。ライブラリの既定値である0（比率検定の0.5）を研究上の仮説として暗黙に採用してはいけません。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 130,
+      "evidenceRefs": [
+        "one-sample-t-test",
+        "one-sample-exact-binomial"
+      ],
+      "testCaseIds": [
+        "one-sample-reference-value-missing"
+      ],
+      "status": "source-checked",
+      "notes": "The reference value is required for eligibility; method APIs may provide defaults, but the navigator must not use them without explicit user confirmation."
+    },
+    {
+      "id": "one-sample-t-mean-reference",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "one-sample-t-test"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "mean-difference"
+          },
+          {
+            "path": "studyContext.estimand.referenceValue",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "continuous"
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "one-sample-vs-reference"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.sampleSize",
+            "op": "gte",
+            "value": 2
+          },
+          {
+            "not": {
+              "path": "studyContext.primaryOutcome.knownPopulationSD",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "The target is a population mean relative to an explicit reference value; the population SD is not known externally and at least two independent observations are available. Use the one-sample t-test.",
+        "ja": "明示された基準値に対する母平均が対象で、外部から既知の母標準偏差はなく、独立した観測が2件以上あります。1標本t検定を候補とします。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 120,
+      "evidenceRefs": [
+        "one-sample-t-test"
+      ],
+      "testCaseIds": [
+        "one-sample-mean-reference-unknown-sigma"
+      ],
+      "status": "source-checked",
+      "notes": "Do not substitute a normality-test p-value for the design/estimand decision."
+    },
+    {
+      "id": "one-sample-z-known-population-sd",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "one-sample-z-test-known-sigma"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "mean-difference"
+          },
+          {
+            "path": "studyContext.estimand.referenceValue",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "continuous"
+          },
+          {
+            "path": "studyContext.primaryOutcome.knownPopulationSD",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "one-sample-vs-reference"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.sampleSize",
+            "op": "gte",
+            "value": 3
+          }
+        ]
+      },
+      "reason": {
+        "en": "A positive finite population SD is explicitly documented as known externally and the sample has at least three observations. The one-sample z-test is eligible; verify the SD's provenance and applicability.",
+        "ja": "正の有限な母標準偏差が外部情報から既知として明示され、標本数が3以上です。1標本z検定が候補ですが、母標準偏差の根拠と適用可能性を確認してください。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 125,
+      "evidenceRefs": [
+        "one-sample-z-test-known-sigma"
+      ],
+      "testCaseIds": [
+        "one-sample-mean-reference-known-sigma"
+      ],
+      "status": "source-checked",
+      "notes": "Never treat the sample SD as a known population SD."
+    },
+    {
+      "id": "one-sample-wilcoxon-location-shift",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "one-sample-wilcoxon-signed-rank"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "signed-rank-location-shift"
+          },
+          {
+            "path": "studyContext.estimand.referenceValue",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "continuous"
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "one-sample-vs-reference"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.sampleSize",
+            "op": "gte",
+            "value": 1
+          }
+        ]
+      },
+      "reason": {
+        "en": "The user specified a one-sample pseudomedian/location-shift target relative to μ0. Signed-rank inference is eligible when the centered distribution's symmetry/location-shift model is defensible.",
+        "ja": "μ0に対する1標本の擬中央値・位置シフトが目的として指定されています。基準値からの差の対称性・位置シフトモデルが妥当な場合、符号付順位検定を候補とします。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 120,
+      "evidenceRefs": [
+        "one-sample-wilcoxon-signed-rank"
+      ],
+      "testCaseIds": [
+        "one-sample-signed-rank-location-shift"
+      ],
+      "status": "source-checked",
+      "notes": "Do not present this as a generic median test under arbitrary asymmetry."
+    },
+    {
+      "id": "one-sample-exact-binomial-proportion",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "one-sample-exact-binomial"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "proportion-difference"
+          },
+          {
+            "path": "studyContext.estimand.referenceValue",
+            "op": "gte",
+            "value": 0
+          },
+          {
+            "path": "studyContext.estimand.referenceValue",
+            "op": "lte",
+            "value": 1
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "binary"
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "one-sample-vs-reference"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.sampleSize",
+            "op": "gte",
+            "value": 1
+          }
+        ]
+      },
+      "reason": {
+        "en": "The outcome is a single binary event count with a prespecified reference probability. Exact binomial inference is the primary one-sample proportion procedure.",
+        "ja": "単一の二値イベント数があり、基準確率が事前に指定されています。1標本比率の主要候補として正確二項検定を用います。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 125,
+      "evidenceRefs": [
+        "one-sample-exact-binomial"
+      ],
+      "testCaseIds": [
+        "one-sample-binary-sparse-exact",
+        "one-sample-binary-adequate-approximation"
+      ],
+      "status": "source-checked",
+      "notes": "The exact method remains available regardless of expected counts; verify independent Bernoulli trials and constant probability."
+    },
+    {
+      "id": "one-sample-proportion-asymptotic-alternative",
+      "version": "0.1",
+      "action": "include",
+      "methodIds": [
+        "one-sample-proportion-chi-square"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "proportion-difference"
+          },
+          {
+            "path": "studyContext.estimand.referenceValue",
+            "op": "gt",
+            "value": 0
+          },
+          {
+            "path": "studyContext.estimand.referenceValue",
+            "op": "lt",
+            "value": 1
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "binary"
+          },
+          {
+            "path": "studyContext.primaryOutcome.expectedSuccessesAtReference",
+            "op": "gte",
+            "value": 5
+          },
+          {
+            "path": "studyContext.primaryOutcome.expectedFailuresAtReference",
+            "op": "gte",
+            "value": 5
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "one-sample-vs-reference"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.sampleSize",
+            "op": "gte",
+            "value": 1
+          }
+        ]
+      },
+      "reason": {
+        "en": "Expected successes and failures under p0 are both at least five, so the asymptotic propTest may be shown as an alternative. The exact binomial procedure remains available and is not displaced by this inclusion.",
+        "ja": "帰無仮説p0の下で期待される成功数・失敗数がともに5以上のため、近似propTestを代替候補として表示できます。正確二項検定も引き続き候補に残します。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 90,
+      "evidenceRefs": [
+        "one-sample-proportion-chi-square"
+      ],
+      "testCaseIds": [
+        "one-sample-binary-adequate-approximation"
+      ],
+      "status": "source-checked",
+      "notes": "The expected-count rule is a transparent approximation warning gate from the API; do not choose based on observed p-values. The package itself warns below 5."
     }
   ],
   "selectionPolicy": {
