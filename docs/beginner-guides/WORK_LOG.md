@@ -69,3 +69,12 @@
 - Added data-contract detail for weighted summaries, ratio-scale coefficient of variation, category denominators, histogram bins/density bandwidth, Pearson/Spearman/Kendall distinctions, partial adjustment, polychoric/polyserial latent assumptions and gamma's treatment of ties.
 - Ran the in-session cross-file check: 17 concept records matched 17 English entries; all exports and related IDs resolved; every method export still mapped to an inventory concept; no errors.
 - Next: author the remaining group-comparison and categorical-test concepts (rank procedures, variance tests, distributional tests, proportions/rates, equivalence, multiplicity, standardized effects), checking each function's public contract and design assumptions.
+
+## 2026-12-20 — Step 9: rank, blocked-design and variance-test concepts
+
+- Inspected the public contracts for Wilcoxon, Brunner–Munzel, Ansari–Bradley, Kruskal–Wallis, Friedman, Levene, Fligner–Killeen, Grubbs, Mood, Jonckheere, Page, Williams and Shirley–Williams procedures.
+- Corrected two initial classification mistakes from the first pass: Ansari–Bradley and Mood are scale tests, not generic location/rank tests; Page's test is a complete-block trend procedure, not an independent-group trend test.
+- Refined the inventory and export mappings to distinguish independent rank comparisons, Brunner–Munzel's relative-effect estimand, paired signed-rank tests, independent k-group tests, blocked rank tests, independent ordered trends, blocked ordered trends, scale tests and Grubbs' single-outlier test.
+- Authored structured metadata and English explanations for 9 concepts in this batch; the English dataset now has 26 concepts.
+- Ran the in-session cross-file check: all 26 concept IDs have English entries; all exports and related IDs resolve; all method exports map to an inventory concept; no errors.
+- Next: cover normality/goodness-of-fit tests, proportions and rates, equivalence/non-inferiority, multiplicity and effect-size/odds-risk measures. Verify each distinct null hypothesis and design before writing prose.
