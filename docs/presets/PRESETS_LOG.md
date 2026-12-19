@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 504 | 23 | 233 | ets | timeseries/forecastArima |
+| 506 | 23 | 231 | forecastFromArima | timeseries/forecastArima2 |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1557,3 +1557,13 @@
 - 新しいデータ: なし
 - 迷ったこと: 組み込み tslm は60か月の正の月次系列で、12か月周期が5回分ある。ETS の自動モデル選択 ZZZ と AICc を使い、季節性を含むモデル候補を比較する例にした。
 - 次: timeseries/forecastArima
+
+
+## 回 148 — timeseries (forecastArima..forecastFromArima)
+
+- コミット: feat: presets timeseries forecastArima..forecastFromArima
+- 済 (形 2): forecastArima sig-01、forecastFromArima sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: 組み込み arima の48か月系列を使い、forecastArima は ARIMA(1,1,1)、frequency=12、drift ありで ML 推定。forecastFromArima は同じ fit から12か月先の80%・95%予測区間を求める。
+- 次: timeseries/forecastArima2

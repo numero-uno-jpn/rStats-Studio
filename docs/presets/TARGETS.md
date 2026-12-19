@@ -521,9 +521,9 @@
 | `timeseries/fft.js` | sig-01 |  |
 | `timeseries/findfrequency.js` | sig-01 |  |
 | `timeseries/forecast.js` | sig-01 |  |
-| `timeseries/forecastArima.js` | sig-01 |  |
+| `timeseries/forecastArima.js` | sig-01 | 済 |
 | `timeseries/forecastEts.js` | sig-01 |  |
-| `timeseries/forecastFromArima.js` | sig-01 |  |
+| `timeseries/forecastFromArima.js` | sig-01 | 済 |
 | `timeseries/forecastStlm.js` | sig-01 |  |
 | `timeseries/holt.js` | sig-01 |  |
 | `timeseries/holtWinters.js` | sig-01 |  |
