@@ -62,6 +62,9 @@ function isNumericTextColumn(values) {
 
 function inferMeasurement(name, storageType, values, levels, uniqueCount) {
   const present = values.filter(value => !isMissing(value));
+  if (present.length === 0) {
+    return { value: "unknown", confidence: "low", rationale: "The column contains no observed values." };
+  }
   if (levels && levels.length >= 2 && levels.length === uniqueCount && levels.every(level => present.some(value => stableValue(value) === stableValue(level)))) {
     return { value: "ordinal", confidence: "high", rationale: "An explicit ordered-level definition was supplied." };
   }
@@ -206,6 +209,12 @@ export function buildDatasetProfile(data, options = {}) {
 
   const orderedLevels = options.orderedLevels || {};
   const measurementOverrides = options.measurementOverrides || {};
+  if (typeof orderedLevels !== "object" || Array.isArray(orderedLevels)) {
+    throw new TypeError("orderedLevels must be an object keyed by column name.");
+  }
+  if (typeof measurementOverrides !== "object" || Array.isArray(measurementOverrides)) {
+    throw new TypeError("measurementOverrides must be an object keyed by column name.");
+  }
   for (const [name, levels] of Object.entries(orderedLevels)) {
     if (!Array.isArray(levels)) throw new TypeError("Ordered levels for column " + name + " must be an array.");
   }
