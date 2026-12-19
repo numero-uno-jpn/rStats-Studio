@@ -1127,6 +1127,24 @@
             "value": true
           },
           {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "in",
+            "value": [
+              "ordinal",
+              "continuous"
+            ]
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.groupColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
             "path": "studyContext.design.dependence",
             "op": "eq",
             "value": "paired"
@@ -1184,7 +1202,7 @@
         "quade-additivity-unknown-do-not-assume"
       ],
       "status": "source-checked",
-      "notes": "Ask about additive block effects only when Quade or either rank omnibus procedure is being considered. Do not ask when the user explicitly selected Friedman; if additivity is false, exclude Quade without repeating the question."
+      "notes": "Ask only when the user-confirmed outcome/group roles, rank-based target, paired complete-block design, and group count otherwise make Quade a candidate. If the user answers no, exclude Quade and retain eligible methods such as Friedman. Never infer additivity from observed block ranges or choose by p-value."
     }
   ],
   "selectionPolicy": {
