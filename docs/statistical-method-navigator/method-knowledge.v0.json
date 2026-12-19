@@ -229,6 +229,12 @@
           "kind": "measurement",
           "description": "The within-pair difference is quantitative and its sampling distribution is adequately handled by t-based inference; severe skewness or influential extreme differences can be problematic, especially with few pairs.",
           "checkLimit": "Inspect the distribution of the differences, not the two marginal columns separately. A normality-test p-value is not a binary validity gate."
+        },
+        {
+          "id": "paired-difference-distribution",
+          "kind": "sampling",
+          "description": "For exact small-sample t inference, the within-pair differences should be approximately normally distributed; with larger samples, inference is often more robust under suitable conditions.",
+          "checkLimit": "Assess the difference distribution and influential observations. Do not test the two marginal columns for normality or use a normality-test p-value as a gate."
         }
       ],
       "diagnostics": [
@@ -7095,7 +7101,7 @@
         "verifiedVersion": "1.43.0",
         "status": "needs-integration",
         "api": "powerPaired2x2(pb, pc, npairs); ssizePaired2x2(pb, pc, power) solves required pairs.",
-        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/sampleSize.ts"
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/sampleSize.ts and https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/sampleSizeExtra.ts"
       },
       "evidence": [
         {
