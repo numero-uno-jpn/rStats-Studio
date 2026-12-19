@@ -228,7 +228,7 @@
 | `tests/rmst2.js` | sig-01 | 済 |
 | `tests/robustRma.js` | sig-01 | 済 |
 | `tests/roc.js` | sig-01, sig-02 | 済 |
-| `tests/rocTest.js` | sig-01, sig-02 | 済 |
+| `tests/rocTest.js` | sig-01, sig-02 | 一部 |
 | `tests/scheffePostHoc.js` | sig-01 | 済 |
 | `tests/scheffeTest.js` | sig-01 | 済 |
 | `tests/selectionDesign.js` | sig-01 | 済 |
