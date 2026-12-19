@@ -1,0 +1,403 @@
+const OUTCOME_TYPES = new Set(["continuous", "positive-continuous", "binary", "ordinal", "count", "time-to-event", "duration"]);
+const GROUP_TYPES = new Set(["nominal", "ordinal", "binary"]);
+const GROUP_STRUCTURE_TYPES = new Set(["two-independent-groups", "multiple-independent-groups", "paired-two-conditions", "complete-block"]);
+
+function clone(value) {
+  return value == null ? value : JSON.parse(JSON.stringify(value));
+}
+
+function pathParts(path) {
+  return String(path).replace(/^studyContext\\./, "").split(".");
+}
+
+export function getPath(object, path) {
+  return pathParts(path).reduce((value, key) => value == null ? undefined : value[key], object);
+}
+
+export function setPath(object, path, value) {
+  const parts = pathParts(path);
+  let cursor = object;
+  for (let i = 0; i < parts.length - 1; i += 1) {
+    const key = parts[i];
+    const nextIsIndex = /^\\d+$/.test(parts[i + 1]);
+    if (cursor[key] == null || typeof cursor[key] !== "object") cursor[key] = nextIsIndex ? [] : {};
+    cursor = cursor[key];
+  }
+  cursor[parts[parts.length - 1]] = value;
+  return object;
+}
+
+export function evaluateExpression(expression, studyContext) {
+  if (!expression || typeof expression !== "object") return false;
+  if (Array.isArray(expression.all)) return expression.all.every(item => evaluateExpression(item, studyContext));
+  if (Array.isArray(expression.any)) return expression.any.some(item => evaluateExpression(item, studyContext));
+  if (expression.not) return !evaluateExpression(expression.not, studyContext);
+
+  const actual = getPath(studyContext, expression.path);
+  const expected = expression.value;
+  switch (expression.op) {
+    case "eq": return actual === expected;
+    case "neq": return actual !== expected;
+    case "in": return Array.isArray(expected) && expected.includes(actual);
+    case "not-in": return Array.isArray(expected) && !expected.includes(actual);
+    case "exists": return (actual !== undefined) === expected;
+    case "gt": return typeof actual === "number" && actual > expected;
+    case "gte": return typeof actual === "number" && actual >= expected;
+    case "lt": return typeof actual === "number" && actual < expected;
+    case "lte": return typeof actual === "number" && actual <= expected;
+    case "contains": return Array.isArray(actual) ? actual.includes(expected) : typeof actual === "string" && actual.includes(String(expected));
+    default: return false;
+  }
+}
+
+export function evaluateRules(rules, studyContext) {
+  return (rules || [])
+    .filter(rule => evaluateExpression(rule.when, studyContext))
+    .sort((a, b) => (b.priority || 0) - (a.priority || 0));
+}
+
+function findColumn(profile, idOrName) {
+  return profile?.columns?.find(column => column.id === idOrName || column.name === idOrName);
+}
+
+function columnMeasurement(column) {
+  return column?.measurementOverride || column?.inferredMeasurement || "unknown";
+}
+
+function columnOption(column, suffix = "") {
+  const measurement = columnMeasurement(column);
+  const n = column.nValid ?? 0;
+  const levels = column.nUnique ?? 0;
+  const label = column.name + " (" + measurement + "; n=" + n + (levels ? "; levels=" + levels : "") + ")";
+  return {
+    value: column.id,
+    label: { en: label + suffix, ja: label + suffix },
+    help: {
+      en: column.inferenceRationale || "Confirm the scientific role; profile signals do not establish it.",
+      ja: column.inferenceRationale || "科学的な役割を確認してください。プロファイルのシグナルだけでは確定できません。"
+    }
+  };
+}
+
+function isUsableColumn(column) {
+  return !!column && (column.nValid ?? 0) > 0 && (column.nUnique ?? 0) > 1 &&
+    !column.distributionSignals?.includes("zero-variance");
+}
+
+export function getOutcomeCandidates(profile) {
+  return (profile?.columns || [])
+    .filter(column => isUsableColumn(column) && OUTCOME_TYPES.has(columnMeasurement(column)))
+    .map(column => columnOption(column));
+}
+
+export function getGroupingCandidates(profile) {
+  return (profile?.columns || [])
+    .filter(column => {
+      if (!isUsableColumn(column)) return false;
+      const measurement = columnMeasurement(column);
+      const nameHint = column.possibleRoleSignals?.includes("name-suggests-group-or-condition");
+      const smallNumericFactor = column.storageType === "number" && (column.nUnique ?? Infinity) <= 12 &&
+        (column.possibleRoleSignals || []).includes("name-suggests-group-or-condition");
+      return GROUP_TYPES.has(measurement) || nameHint || smallNumericFactor;
+    })
+    .map(column => columnOption(column));
+}
+
+export function getUnitIdCandidates(profile) {
+  const names = new Set([
+    ...(profile?.dataQuality?.possibleRepeatedUnitColumns || []),
+    ...(profile?.dataQuality?.possibleIdColumns || [])
+  ]);
+  return (profile?.columns || [])
+    .filter(column => names.has(column.name) ||
+      columnMeasurement(column) === "identifier" ||
+      (column.possibleIdentifierSignals || []).length > 0)
+    .map(column => columnOption(column, " — verify this identifies the same unit across rows"));
+}
+
+function purposeOption(value, en, ja, helpEn, helpJa) {
+  return { value, label: { en, ja }, help: { en: helpEn, ja: helpJa } };
+}
+
+export function getAnalysisPurposeCandidates(profile) {
+  const outcomes = getOutcomeCandidates(profile);
+  const groups = getGroupingCandidates(profile);
+  const binary = (profile?.columns || []).filter(c => columnMeasurement(c) === "binary" && isUsableColumn(c));
+  const numeric = (profile?.columns || []).filter(c => ["continuous", "positive-continuous", "count"].includes(columnMeasurement(c)) && isUsableColumn(c));
+  const units = getUnitIdCandidates(profile);
+  const purposes = [
+    purposeOption("describe", "Describe a variable or the dataset", "変数・データ全体を記述する", "Summarize distributions, missingness, and data quality.", "分布、欠測、データ品質を要約します。"),
+    purposeOption("interpret-current-data", "Understand the current dataset", "現在のデータを理解する", "Inspect structure, patterns, and potential data issues before choosing an inferential question.", "推測統計の課題を選ぶ前に、構造・パターン・データ上の問題を確認します。"),
+    purposeOption("explore", "Explore patterns or associations", "パターン・関連を探索する", "Exploratory results must be labelled as exploratory and not presented as prespecified confirmation.", "探索的結果は探索的と明示し、事前規定された確認的結果として扱いません。")
+  ];
+  if (outcomes.length) {
+    purposes.push(purposeOption("estimate", "Estimate an effect or difference", "効果・差を推定する", "Focus on an estimand and its uncertainty, not only a p-value.", "p値だけでなく、推定対象と不確実性を重視します。"));
+    purposes.push(purposeOption("test-hypothesis", "Test a prespecified hypothesis", "事前に定めた仮説を検証する", "Confirm that the outcome and comparison family were specified before inspecting results.", "結果を見る前にアウトカムと比較ファミリーが定められていたか確認します。"));
+  }
+  if (outcomes.length && numeric.length >= 2) {
+    purposes.push(purposeOption("predict", "Predict an outcome", "アウトカムを予測する", "Prediction requires a defined target, predictors, and validation plan.", "予測対象、説明変数、検証計画が必要です。"));
+  }
+  if (outcomes.length && groups.length) {
+    purposes.push(purposeOption("causal-effect", "Estimate a causal effect", "因果効果を推定する", "A group column alone does not establish causality; assignment, confounding, and target-trial details are required.", "群を示す列だけでは因果性は成立しません。割付、交絡、ターゲット試験の情報が必要です。"));
+  }
+  if (binary.length >= 2) {
+    purposes.push(purposeOption("diagnostic-accuracy", "Evaluate diagnostic accuracy", "診断精度を評価する", "The reference standard and index test roles must be identified explicitly.", "参照基準とインデックス検査の役割を明示する必要があります。"));
+  }
+  if (units.length && (profile?.dataQuality?.possibleTimeColumns || []).length) {
+    purposes.push(purposeOption("agreement", "Assess agreement across repeated measurements or raters", "反復測定・評価者間の一致を評価する", "Identify the same unit and measurement/rater columns; repeated data alone do not imply agreement.", "同一対象と測定法・評価者列を特定します。反復データだけで一致性が決まるわけではありません。"));
+  }
+  if ((profile?.columns || []).some(c => c.possibleRoleSignals?.includes("effect-estimate")) &&
+      (profile?.columns || []).some(c => c.possibleRoleSignals?.includes("standard-error"))) {
+    purposes.push(purposeOption("synthesize-evidence", "Synthesize study-level effects", "研究単位の効果を統合する", "Requires study identifiers and compatible effect-estimate / standard-error columns.", "研究IDと互換性のある効果量・標準誤差列が必要です。"));
+  }
+  return purposes;
+}
+
+export function getComparisonStructureCandidates(profile, studyContext = {}) {
+  const options = [
+    { value: "one-sample-vs-reference", label: { en: "One sample versus a reference value", ja: "1標本と基準値の比較" } }
+  ];
+  const selected = findColumn(profile, studyContext.design?.groupColumnId);
+  const candidates = selected ? [selected] : (profile?.columns || []).filter(c => getGroupingCandidates(profile).some(option => option.value === c.id));
+  const hasRepeatedUnit = getUnitIdCandidates(profile).length > 0;
+  const maxLevels = Math.max(0, ...candidates.map(c => c.nUnique || 0));
+  if (maxLevels >= 2) {
+    options.push({ value: "two-independent-groups", label: { en: "Two independent groups", ja: "独立2群" } });
+    options.push({ value: "paired-two-conditions", label: { en: "Two paired conditions", ja: "対応のある2条件" } });
+  }
+  if (maxLevels >= 3) {
+    options.push({ value: "multiple-independent-groups", label: { en: "Three or more independent groups", ja: "3群以上の独立群" } });
+    options.push({ value: "complete-block", label: { en: "Three or more conditions in complete blocks", ja: "完全ブロック内の3条件以上" } });
+  }
+  if (hasRepeatedUnit) {
+    for (const option of options) {
+      if (option.value === "paired-two-conditions" || option.value === "complete-block") {
+        option.help = { en: "A repeated-unit signal exists; confirm the actual matching/block structure.", ja: "反復単位のシグナルがあります。実際の対応・ブロック構造を確認してください。" };
+      }
+    }
+  }
+  options.push({ value: "other", label: { en: "Other design", ja: "その他のデザイン" } });
+  options.push({ value: "unsure", label: { en: "Not sure", ja: "分からない" } });
+  return options;
+}
+
+export function getEstimandCandidates(profile, studyContext = {}) {
+  const column = findColumn(profile, studyContext.primaryOutcome?.columnId);
+  const measurement = columnMeasurement(column);
+  const values = {
+    continuous: ["mean-difference", "median-or-quantile-difference", "rank-based-comparison", "equivalence-of-means", "equivalence-location-shift"],
+    "positive-continuous": ["mean-difference", "median-or-quantile-difference", "rank-based-comparison", "equivalence-of-means", "equivalence-of-ratio", "equivalence-location-shift"],
+    binary: ["proportion-difference", "risk-ratio", "odds-ratio", "equivalence-of-proportions"],
+    ordinal: ["rank-based-comparison", "median-or-quantile-difference", "signed-rank-location-shift", "equivalence-location-shift"],
+    count: ["rate-ratio", "regression-effect"],
+    "time-to-event": ["survival-effect"],
+    duration: ["mean-difference", "median-or-quantile-difference", "survival-effect"]
+  }[measurement] || [];
+  const labels = {
+    "mean-difference": ["Mean difference", "平均差"],
+    "median-or-quantile-difference": ["Median / quantile difference", "中央値・分位点の差"],
+    "rank-based-comparison": ["Rank-based / distributional comparison", "順位・分布に基づく比較"],
+    "proportion-difference": ["Proportion / risk difference", "割合・リスク差"],
+    "risk-ratio": ["Risk ratio", "リスク比"],
+    "odds-ratio": ["Odds ratio", "オッズ比"],
+    "rate-ratio": ["Rate ratio", "率比"],
+    "regression-effect": ["Regression effect", "回帰効果"],
+    "survival-effect": ["Survival effect / hazard", "生存時間効果・ハザード"],
+    "equivalence-of-means": ["Mean equivalence", "平均値の同等性"],
+    "equivalence-of-proportions": ["Proportion equivalence", "割合の同等性"],
+    "equivalence-of-ratio": ["Ratio equivalence", "比率の同等性"],
+    "equivalence-location-shift": ["Location-shift equivalence", "位置シフトの同等性"],
+    "signed-rank-location-shift": ["Signed-rank location shift", "符号付順位による位置シフト"]
+  };
+  return values.map(value => ({
+    value,
+    label: { en: labels[value]?.[0] || value, ja: labels[value]?.[1] || value }
+  }));
+}
+
+export function resolveOptionsSource(source, profile, studyContext = {}) {
+  switch (source) {
+    case "profile.analysisPurposeCandidates": return getAnalysisPurposeCandidates(profile);
+    case "profile.outcomeCandidates": return getOutcomeCandidates(profile);
+    case "profile.groupingCandidates": return getGroupingCandidates(profile);
+    case "profile.unitIdCandidates": return getUnitIdCandidates(profile);
+    case "profile.comparisonStructureCandidates": return getComparisonStructureCandidates(profile, studyContext);
+    case "profile.estimandCandidates": return getEstimandCandidates(profile, studyContext);
+    case "profile.selectedGroupLevels": {
+      const column = findColumn(profile, studyContext.design?.groupColumnId);
+      return (column?.observedLevels || []).map(level => ({
+        value: String(level),
+        label: { en: String(level), ja: String(level) }
+      }));
+    }
+    case "profile.binaryOutcomeLevels": {
+      const column = findColumn(profile, studyContext.primaryOutcome?.columnId);
+      return (column?.observedLevels || []).map(level => ({
+        value: level,
+        label: { en: String(level), ja: String(level) }
+      }));
+    }
+    default: return [];
+  }
+}
+
+export function resolveQuestion(question, profile, studyContext) {
+  const resolved = clone(question);
+  if (resolved.optionsSource) resolved.options = resolveOptionsSource(resolved.optionsSource, profile, studyContext);
+  if (Array.isArray(resolved.fields)) {
+    resolved.fields = resolved.fields.map(field => {
+      const copy = clone(field);
+      if (copy.optionsSource) copy.options = resolveOptionsSource(copy.optionsSource, profile, studyContext);
+      return copy;
+    });
+  }
+  return resolved;
+}
+
+export function createInitialStudyContext() {
+  return { contextVersion: "0.1" };
+}
+
+export function synchronizeContext(studyContext, profile) {
+  const context = clone(studyContext || createInitialStudyContext());
+  context.contextVersion ||= "0.1";
+  const outcome = findColumn(profile, context.primaryOutcome?.columnId);
+  if (outcome) {
+    context.primaryOutcome.roleConfirmed = true;
+    context.primaryOutcome.measurementType = columnMeasurement(outcome);
+    context.primaryOutcome.categoryCount = outcome.nUnique;
+    context.roleBindings ||= {};
+    context.roleBindings.outcomeColumnIds = [outcome.id];
+  }
+  const group = findColumn(profile, context.design?.groupColumnId);
+  if (group) {
+    context.roleBindings ||= {};
+    context.roleBindings.groupColumnIds = [group.id];
+    context.design.groupLevelIds = (group.observedLevels || []).map(String);
+    context.design.numberOfGroups = group.nUnique;
+    context.design.sampleSize = profile.rowCount;
+  }
+  const unitId = findColumn(profile, context.design?.unitIdColumnId);
+  if (unitId) {
+    context.design.unitIdColumnIds = [unitId.id];
+    context.roleBindings ||= {};
+    context.roleBindings.unitIdColumnIds = [unitId.id];
+    const uniqueUnits = unitId.observedLevels?.length || unitId.nUnique;
+    if (Number.isInteger(uniqueUnits) && uniqueUnits > 0) context.design.sampleSize = uniqueUnits;
+  }
+  if (context.design?.comparisonStructure === "one-sample-vs-reference") {
+    context.design.numberOfGroups = 1;
+    context.design.sampleSize = outcome?.nValid || profile?.rowCount;
+  }
+  return context;
+}
+
+export function applyQuestionAnswer(studyContext, question, answer, profile, answeredQuestionIds = []) {
+  const context = clone(studyContext || createInitialStudyContext());
+  if (question.answerType === "composite") {
+    for (const field of question.fields || []) {
+      if (answer && Object.prototype.hasOwnProperty.call(answer, field.id) && answer[field.id] !== undefined) {
+        setPath(context, field.studyContextPath, answer[field.id]);
+      }
+    }
+  } else if (answer !== undefined && answer !== null) {
+    setPath(context, question.studyContextPath, answer);
+  }
+  const answered = new Set(answeredQuestionIds);
+  answered.add(question.id);
+  return {
+    studyContext: synchronizeContext(context, profile),
+    answeredQuestionIds: [...answered]
+  };
+}
+
+function questionHasOptions(question, profile, context) {
+  const resolved = resolveQuestion(question, profile, context);
+  if (resolved.optionsSource && !(resolved.options || []).length) return false;
+  for (const field of resolved.fields || []) {
+    if (field.required && field.optionsSource && !(field.options || []).length) return false;
+  }
+  return true;
+}
+
+export function getNextQuestion(questions, rules, profile, studyContext, answeredQuestionIds = []) {
+  const context = synchronizeContext(studyContext || createInitialStudyContext(), profile);
+  const answered = new Set(answeredQuestionIds);
+  const intake = (questions || [])
+    .filter(question => question.stage === "intake" && !answered.has(question.id))
+    .filter(question => !question.when || evaluateExpression(question.when, context))
+    .sort((a, b) => (b.priority || 0) - (a.priority || 0));
+  for (const question of intake) {
+    if (questionHasOptions(question, profile, context)) return resolveQuestion(question, profile, context);
+  }
+
+  const matchedAsks = evaluateRules((rules || []).filter(rule => rule.action === "ask"), context);
+  for (const rule of matchedAsks) {
+    if (answered.has(rule.questionId)) continue;
+    const question = (questions || []).find(item => item.id === rule.questionId);
+    if (question && questionHasOptions(question, profile, context)) return resolveQuestion(question, profile, context);
+  }
+  return null;
+}
+
+export function buildRecommendations(methods, rules, studyContext) {
+  const byId = new Map((methods || []).map(method => [method.id, method]));
+  const matched = evaluateRules(rules, studyContext);
+  const included = new Map();
+  const excluded = new Set();
+  const abstentions = [];
+  const warnings = [];
+  const exploratory = new Set();
+  const notRunnable = new Set();
+
+  for (const rule of matched) {
+    if (rule.action === "warn") warnings.push(rule);
+    if (rule.action === "abstain") abstentions.push(rule);
+    if (rule.action === "label-exploratory") for (const id of rule.methodIds || []) exploratory.add(id);
+    if (rule.action === "mark-not-runnable") for (const id of rule.methodIds || []) notRunnable.add(id);
+    if (rule.action === "exclude") for (const id of rule.methodIds || []) excluded.add(id);
+    if (rule.action === "prefer" || rule.action === "include") {
+      for (const id of rule.methodIds || []) {
+        const prior = included.get(id);
+        const candidate = { methodId: id, action: rule.action, priority: rule.priority || 0, ruleIds: [rule.id] };
+        if (!prior) included.set(id, candidate);
+        else {
+          prior.ruleIds.push(rule.id);
+          if (rule.action === "prefer" || rule.priority > prior.priority) {
+            prior.action = rule.action;
+            prior.priority = Math.max(prior.priority, rule.priority || 0);
+          }
+        }
+      }
+    }
+  }
+
+  const recommendations = [...included.values()]
+    .filter(item => !excluded.has(item.methodId))
+    .sort((a, b) => (a.action === b.action ? b.priority - a.priority : a.action === "prefer" ? -1 : 1))
+    .map(item => {
+      const method = byId.get(item.methodId);
+      return {
+        ...item,
+        method,
+        exploratory: exploratory.has(item.methodId),
+        runnable: !!method && method.implementation?.status === "implemented" && !notRunnable.has(item.methodId),
+        integrationStatus: method?.implementation?.status || "missing-method-record"
+      };
+    });
+  return { recommendations, warnings, abstentions, matchedRules: matched };
+}
+
+export function buildNavigatorState({ profile, studyContext, questions, rules, methods, answeredQuestionIds = [] }) {
+  const context = synchronizeContext(studyContext || createInitialStudyContext(), profile);
+  const nextQuestion = getNextQuestion(questions, rules, profile, context, answeredQuestionIds);
+  const decisions = buildRecommendations(methods, rules, context);
+  const pendingAsks = evaluateRules((rules || []).filter(rule => rule.action === "ask"), context)
+    .filter(rule => answeredQuestionIds.includes(rule.questionId));
+  return {
+    studyContext: context,
+    nextQuestion,
+    ...decisions,
+    pendingAsks
+  };
+}
