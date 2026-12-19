@@ -7,7 +7,7 @@ function clone(value) {
 }
 
 function pathParts(path) {
-  return String(path).replace(/^studyContext\\./, "").split(".");
+  return String(path).replace(/^studyContext\./, "").split(".");
 }
 
 export function getPath(object, path) {
@@ -19,7 +19,7 @@ export function setPath(object, path, value) {
   let cursor = object;
   for (let i = 0; i < parts.length - 1; i += 1) {
     const key = parts[i];
-    const nextIsIndex = /^\\d+$/.test(parts[i + 1]);
+    const nextIsIndex = /^\d+$/.test(parts[i + 1]);
     if (cursor[key] == null || typeof cursor[key] !== "object") cursor[key] = nextIsIndex ? [] : {};
     cursor = cursor[key];
   }
