@@ -29,3 +29,5 @@
 - Reviewed the public contracts for `varTest`, `bartlettTest`, `leveneTest`, `flignerTest`, `ansariTest` and `moodTest`. Separated the two-sample scale tests (`test.scale.two-sample`) from variance-homogeneity tests (`test.variance`); Ansari–Bradley/Mood are not generic multi-group variance tests.
 - Reviewed the ICC, Cronbach-alpha and omega contracts. Split intraclass correlation (`agreement.reliability`) from internal consistency (`agreement.internal-consistency`), because the observational matrices, estimands and missing-data behavior differ.
 - Updated the English source, structured data, export-to-concept mapping and coverage inventory together. All entries remain draft pending further review.
+
+- Post-change structural/cross-reference check: **136 concepts**, **136 English entries**, **923 export records**, **134 unique method concept IDs**; zero duplicate IDs, missing English entries, broken related references, unknown export names or unmapped method exports. All 136 concepts remain draft.
