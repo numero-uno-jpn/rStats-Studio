@@ -71,6 +71,6 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 - Structured knowledge currently contains **55 method entries**, including the three recently added mixed-model/GEE entries. All 55 are marked `needs-integration`; none is represented as runnable in the Studio navigator yet.
 - The scenario catalogue currently contains **76 prespecified cases** and the decision-rule set contains **13 rules**.
 - Methodological evidence has now been expanded for missing data, clustering/crossover designs, prediction-model evaluation, causal target-trial thinking, multiplicity, and longitudinal/mixed models. This does not imply that multiple imputation or causal estimation is implemented or API-verified.
-- The mixed-model public area is partially represented in the knowledge base, but browser bundle loading, API contracts, and integration tests remain open.
+- The mixed-model public area is partially represented in the knowledge base (LMM and GLMM); GEE is in the separate public `/regression` subpath. Browser bundle loading, API contracts, and integration tests remain open.
 - The causal public area remains without a method-knowledge entry. Research coverage is not implementation coverage.
 - The exact scenario references in the Welch two-group, paired-mean, and Welch one-way rules were corrected and are now checked against the current scenario IDs.
