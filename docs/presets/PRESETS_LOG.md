@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 497 | 23 | 240 | convolve | timeseries/cpgram |
+| 498 | 23 | 239 | cpgram | timeseries/croston |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1487,3 +1487,13 @@
 - 新しいデータ: なし (回139の monthly-white-noise-residuals を再利用)
 - 迷ったこと: convolve は2系列を必要とする。固定残差系列を x と y の両方に与え、同系列の循環相関を計算する。異なる長さの移動平均カーネルを同一データ表から作るのはできないため、長さの合わない列や意味のない時系列ペアは使わない。
 - 次: timeseries/cpgram
+
+
+## 回 141 — timeseries (cpgram..cpgram)
+
+- コミット: feat: presets timeseries cpgram
+- 済 (形 1): cpgram sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: air-quality-timeseries の T は9358件の欠損なしの時間順温度系列。1時間ごとの観測なので frequency=24 (1日あたり24観測) とし、既定の10% taperを明示。
+- 次: timeseries/croston
