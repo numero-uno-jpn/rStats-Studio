@@ -17,8 +17,8 @@
         "Welch's test allows unequal variances. The pooled Student test assumes equal population variances."
       ],
       "interpretation": [
-        "The estimated difference is reported in the stated group order; reversing the order reverses its sign.",
-        "A confidence interval gives a range of values compatible with the data and model. If it includes zero, the data do not establish a difference at the corresponding two-sided level.",
+        "The result reports the sample mean in each group; the test statistic and confidence interval concern mean(x) − mean(y), using the groups in the supplied order.",
+        "The confidence interval gives a range of values compatible with the population mean difference and model. If it includes zero, the data do not establish a difference at the corresponding two-sided level.",
         "A p-value measures how unusual a result at least this extreme would be under the null hypothesis and model; it is not the probability that the null hypothesis is true."
       ],
       "cautions": [
@@ -163,8 +163,8 @@
         "The reference value and one- or two-sided alternative should be specified before interpreting the result."
       ],
       "interpretation": [
-        "The estimate is the sample mean minus the reference value.",
-        "The confidence interval describes uncertainty in the population mean difference from that reference.",
+        "The estimate is the sample mean. The null value is the reference mean against which that sample mean is tested.",
+        "The confidence interval describes uncertainty in the population mean itself; it is not a confidence interval for the difference from the reference value. The test statistic compares the estimated mean with that reference.",
         "The p-value is calculated under the null hypothesis and model; it is not the probability that the null is true."
       ],
       "cautions": [
