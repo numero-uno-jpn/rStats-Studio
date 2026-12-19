@@ -9437,7 +9437,7 @@
           "supports": "Binary input validation, matrix-only interface, missing-row handling through friedmanTest, and asymptotic chi-square result."
         },
         {
-          "kind": "reference-guide",
+          "kind": "method-guide",
           "citation": "NCSS Cochran's Q Test technical reference.",
           "url": "https://www.ncss.com/wp-content/themes/ncss/pdf/Procedures/NCSS/Cochrans_Q_Test.pdf",
           "supports": "Matched binary samples, marginal-proportion null hypothesis, independence of blocks, and the role of informative discordant blocks."
