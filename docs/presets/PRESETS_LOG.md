@@ -1960,3 +1960,12 @@
 - 新しいデータ: なし (`self-start-logistic`、`monthly-seasonal-outliers` を再利用)
 - 迷ったこと: supsmu は単調な logistic 応答を span=cv・bass=1 で可変スパン平滑化。Tukey smooth は外れ値を含む月次系列に3RS3R・twicing・Tukey端点規則を指定。
 - 次: causal/balTab
+
+
+## 監査補正 — 既存 binding 欄の復元
+
+- `PRESETS_BRIEF.md` の許可範囲に合わせ、example 追加時に変更してしまった既存 `models` 宣言31件を、基準コミット `ce3354f` の内容へ復元した。
+- 復元対象: mixed 12件、multivariate 5件、smoothing 4件、timeseries 10件。`example` 内の `models` 指定は変更していない。
+- `manova` と `clm` は差分監査で確認し、既存欄の変更ではなく example の追加・更新だけだったため復元対象外。
+- 件数は変更なし: 581済・24なし・155残り。
+- 次: causal/balTab
