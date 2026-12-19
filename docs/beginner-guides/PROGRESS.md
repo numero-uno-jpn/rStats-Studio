@@ -14,3 +14,12 @@
 - The README function inventory spans the main entry point and the `/mixed`, `/regression`, `/multivariate`, `/timeseries`, `/smoothing`, `/causal`, `/plot`, `/emmeans`, `/io`, `/format` and `/locales` entry points. It is broader than the guide chapters and broader than the Studio prototype.
 - The rStats.js README states that the software is MIT licensed, but its sample datasets have separate licenses and provenance. Any examples or data used in the beginner explanations must therefore be original or separately cleared.
 - Next: extract and classify user-facing procedures from the complete function inventory, cross-reference the 16 guide chapters, and document support-function exclusions rather than treating every export as an analysis.
+
+## 2026-12-20 — Step 3: reconcile the existing API audit and dataset
+
+- Preserved the existing `INVENTORY.md`, `API_COVERAGE.md`, `EXPORT_AUDIT.json`, schema, validator and data files; the preliminary work was already present on the target branch.
+- Independently fetched and parsed the current data files: 923 public API entries, 383 preliminary method exports, 394 support exports, 146 context-only exports, 134 concept records and 134 English entries.
+- Confirmed 133 unique concepts are referenced by method exports; the 134th concept, `meta.robust`, documents the support helper `robustRma`.
+- Rechecked unique concept/English/audit IDs, exact concept-to-English ID parity, export names, method-to-concept mappings, related IDs, data-contract vocabularies, source references and review states. Result: 0 structural/cross-reference errors.
+- Found stale first-pass counts (423 methods / 354 support) in earlier sections of `API_COVERAGE.md`; reconciled them with the current audit (383 / 394 / 146) and updated the validation note.
+- All 134 concepts remain `draft`. This is only structural validation, not statistical approval. Next: conduct content review by high-risk method families and fix substantive data-contract/interpretation issues before considering translation.
