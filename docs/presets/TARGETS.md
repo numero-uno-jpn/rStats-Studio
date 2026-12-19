@@ -488,8 +488,8 @@
 | `multivariate/ldaPredict.js` | sig-01 | 済 |
 | `multivariate/manova.js` | sig-01 | 済 |
 | `multivariate/manovaSummary.js` | sig-01 | 済 |
-| `multivariate/naiveBayes.js` | sig-01 |  |
-| `multivariate/naiveBayesPredict.js` | sig-02 |  |
+| `multivariate/naiveBayes.js` | sig-01 | 済 |
+| `multivariate/naiveBayesPredict.js` | sig-02 | 済 |
 | `multivariate/sammon.js` | sig-01, sig-01/dist |  |
 | `multivariate/silhouette.js` | sig-01 |  |
 

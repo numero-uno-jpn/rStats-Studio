@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 478 | 23 | 259 | manovaSummary | multivariate/naiveBayes |
+| 480 | 23 | 257 | naiveBayesPredict | multivariate/sammon |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1313,3 +1313,13 @@
 - 新しいデータ: なし
 - 迷ったこと: iris の Sepal.Length と Sepal.Width を2つの連続応答、Species を群の説明変数とする MANOVA を作成。manovaSummary は同じ fit に依存し、4種類の多変量検定統計量を要約する。
 - 次: multivariate/naiveBayes
+
+
+## 回 125 — multivariate (naiveBayes..naiveBayesPredict、naiveBayes は依存例)
+
+- コミット: feat: presets multivariate naiveBayes..naiveBayesPredict
+- 済 (形 2): naiveBayes sig-01、naiveBayesPredict sig-02
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: iris の Species をクラス、4測定値を数値説明変数とする Gaussian naive Bayes を作成。naiveBayesPredict は同じデータの4測定列を newdata 行列として使い、学習標本のクラスを予測する。
+- 次: multivariate/sammon
