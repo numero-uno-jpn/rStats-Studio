@@ -863,6 +863,451 @@
         "confidence": "moderate",
         "notes": "Exact formula, pairing behavior, difference direction, and minimum non-missing pair count checked in v1.43.0. Symmetry/pseudomedian interpretation is explicitly separated from a median-difference claim."
       }
+    },
+    {
+      "id": "pearson-correlation",
+      "name": {
+        "en": "Pearson correlation",
+        "ja": "Pearsonの積率相関"
+      },
+      "family": "correlation",
+      "intent": [
+        "association-between-two-variables",
+        "estimate-association",
+        "confirmatory-or-exploratory-association"
+      ],
+      "predictors": [
+        "continuous"
+      ],
+      "design": {
+        "compatible": [
+          "paired-measurements-of-two-variables-per-unit",
+          "cross-sectional-independent-units"
+        ],
+        "incompatible": [
+          "repeated-measures-treated-as-independent-pairs",
+          "clustered-observations-without-adjustment"
+        ],
+        "dependence": [
+          "Each row contributes one paired (x,y) observation; pairs across independent units must be independent."
+        ],
+        "unitOfAnalysis": "One independent unit with both variables observed."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The two variables are measured on the same observational units.",
+          "The target is association, not causal effect, agreement, or prediction performance.",
+          "The relationship form required by the chosen coefficient matches the scientific question.",
+          "Both variables have quantitative scales where differences and covariance are meaningful.",
+          "The intended relationship is linear, or Pearson r is specifically the target."
+        ],
+        "minimumData": [
+          "Use complete pairs for the two variables; report the number of complete pairs, not total rows."
+        ],
+        "requiredContext": [
+          "User confirms the scientific question is association between these two variables.",
+          "User confirms whether adjustment for groups/confounders is needed; a simple correlation is unadjusted.",
+          "User confirms that a linear association is the target, not merely any monotonic relationship."
+        ],
+        "profileSignals": [
+          "Show scatterplot or rank plot, complete-pair n, marginal distributions, missingness, and potential influential points.",
+          "Do not scan all variable pairs and rank by p-value or coefficient magnitude."
+        ]
+      },
+      "diagnostics": [
+        {
+          "signal": "Scatterplot with marginal distributions and highlighted potential influential points.",
+          "use": "Check linearity/monotonicity, nonlinearity, clusters, outliers, restricted range, and whether one coefficient summarizes the pattern.",
+          "notFor": "Do not select the coefficient based on the smallest p-value."
+        }
+      ],
+      "antiMisuse": [
+        "Do not infer causality from correlation.",
+        "Do not use correlation as a measure of agreement.",
+        "Do not compute a pooled correlation across substantively distinct groups without checking whether group structure changes the relationship (possible aggregation/Simpson effects).",
+        "Do not run every possible pair of columns and display the strongest/significant ones as confirmatory findings.",
+        "Do not treat a zero correlation as independence except under additional assumptions such as bivariate normality."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "root",
+        "export": "corTest",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "corTest(\"~ x + y\", data, { method: \"pearson\" }); use method \"spearman\" or \"kendall\" for the corresponding rank association.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/cor.ts"
+      },
+      "estimand": {
+        "en": "Population linear correlation between two quantitative variables.",
+        "ja": "2つの量的変数の母線形相関。"
+      },
+      "outcomes": [
+        "continuous"
+      ],
+      "assumptions": [
+        {
+          "id": "quantitative-measurement",
+          "kind": "measurement",
+          "description": "Both variables are quantitative and their numerical differences are meaningful.",
+          "checkLimit": "Numeric storage alone does not establish a quantitative scale."
+        },
+        {
+          "id": "independent-pairs",
+          "kind": "design",
+          "description": "Each (x,y) pair is from an independent unit.",
+          "checkLimit": "Repeated observations or clustered units require a dependence-aware analysis."
+        },
+        {
+          "id": "linear-association",
+          "kind": "model",
+          "description": "Pearson r measures linear association; the usual t-test and Fisher-z interval rely on sampling assumptions commonly framed through bivariate normality.",
+          "checkLimit": "A normality-test p-value is not a method-selection gate. Inspect the scatterplot and distribution; inference and coefficient interpretation are distinct."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Pearson r, from -1 to +1."
+        ],
+        "uncertainty": [
+          "corTest provides a Fisher-z confidence interval when there are at least four complete pairs.",
+          "t statistic, degrees of freedom, and p-value for H0: population correlation = 0."
+        ],
+        "meaning": "r=0 indicates no linear association, not necessarily no association of any kind; correlation does not imply causality."
+      },
+      "alternatives": [
+        {
+          "methodId": "spearman-rank-correlation",
+          "when": "The target is monotonic association, the variables are ordinal, or a rank-based summary is scientifically preferred.",
+          "estimandDifference": "Spearman measures correlation of ranks / monotonic association, not linear association on the original scales."
+        },
+        {
+          "methodId": "kendall-tau-correlation",
+          "when": "The target is pairwise concordance between two rankings, especially with ordinal data or many ties.",
+          "estimandDifference": "Kendall tau summarizes concordance-discordance of pairs rather than linear covariance."
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "review",
+          "citation": "Schober, P., Schwarte, L. A., & Boer, C. (2018). Correlation coefficients: Appropriate use and interpretation. Anesthesia & Analgesia, 126(5), 1763–1768.",
+          "url": "https://doi.org/10.1213/ANE.0000000000002864",
+          "supports": "Explains Pearson as linear association, Spearman as monotonic association, and the need to interpret correlation in context."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 corTest source and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/cor.ts",
+          "supports": "Exact formula API, Pearson default, minimum three complete pairs, Fisher-z interval for n>3, and null correlation 0."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "API checked against v1.43.0. Need additional validation of inference assumptions and tests for pooled/grouped patterns before production."
+      }
+    },
+    {
+      "id": "spearman-rank-correlation",
+      "name": {
+        "en": "Spearman rank correlation",
+        "ja": "Spearmanの順位相関"
+      },
+      "family": "correlation",
+      "intent": [
+        "association-between-two-variables",
+        "estimate-association",
+        "confirmatory-or-exploratory-association"
+      ],
+      "predictors": [
+        "continuous",
+        "ordinal"
+      ],
+      "design": {
+        "compatible": [
+          "paired-measurements-of-two-variables-per-unit",
+          "cross-sectional-independent-units"
+        ],
+        "incompatible": [
+          "repeated-measures-treated-as-independent-pairs",
+          "clustered-observations-without-adjustment"
+        ],
+        "dependence": [
+          "Each row contributes one paired (x,y) observation; pairs across independent units must be independent."
+        ],
+        "unitOfAnalysis": "One independent unit with both variables observed."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The two variables are measured on the same observational units.",
+          "The target is association, not causal effect, agreement, or prediction performance.",
+          "The relationship form required by the chosen coefficient matches the scientific question.",
+          "At least one variable may be ordinal or the scientific target is monotonic rank association.",
+          "The relationship is expected to be monotonic; it need not be linear."
+        ],
+        "minimumData": [
+          "Use complete pairs for the two variables; report the number of complete pairs, not total rows."
+        ],
+        "requiredContext": [
+          "User confirms the scientific question is association between these two variables.",
+          "User confirms whether adjustment for groups/confounders is needed; a simple correlation is unadjusted.",
+          "User confirms that a monotonic relationship is scientifically meaningful; a U-shaped/non-monotonic relationship is not summarized well by one Spearman coefficient."
+        ],
+        "profileSignals": [
+          "Show scatterplot or rank plot, complete-pair n, marginal distributions, missingness, and potential influential points.",
+          "Do not scan all variable pairs and rank by p-value or coefficient magnitude."
+        ]
+      },
+      "diagnostics": [
+        {
+          "signal": "Scatterplot with marginal distributions and highlighted potential influential points.",
+          "use": "Check linearity/monotonicity, nonlinearity, clusters, outliers, restricted range, and whether one coefficient summarizes the pattern.",
+          "notFor": "Do not select the coefficient based on the smallest p-value."
+        }
+      ],
+      "antiMisuse": [
+        "Do not infer causality from correlation.",
+        "Do not use correlation as a measure of agreement.",
+        "Do not compute a pooled correlation across substantively distinct groups without checking whether group structure changes the relationship (possible aggregation/Simpson effects).",
+        "Do not run every possible pair of columns and display the strongest/significant ones as confirmatory findings.",
+        "Do not treat a zero correlation as independence except under additional assumptions such as bivariate normality."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "root",
+        "export": "corTest",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "corTest(\"~ x + y\", data, { method: \"pearson\" }); use method \"spearman\" or \"kendall\" for the corresponding rank association.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/cor.ts"
+      },
+      "estimand": {
+        "en": "Population association between the ranks of two variables; describes monotonic association.",
+        "ja": "2変数の順位間の母相関。単調な関連を表す。"
+      },
+      "outcomes": [
+        "continuous",
+        "ordinal"
+      ],
+      "assumptions": [
+        {
+          "id": "meaningful-order",
+          "kind": "measurement",
+          "description": "Each variable has a meaningful order; equal numeric intervals are not required.",
+          "checkLimit": "Do not treat unordered nominal categories as ranked."
+        },
+        {
+          "id": "monotonic-association",
+          "kind": "model",
+          "description": "The coefficient summarizes monotonic association in ranks.",
+          "checkLimit": "A non-monotonic pattern can yield a small coefficient despite a strong relationship; inspect the scatterplot."
+        },
+        {
+          "id": "independent-pairs",
+          "kind": "design",
+          "description": "The paired observations across units are independent.",
+          "checkLimit": "Repeated or clustered observations require an appropriate dependence model."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Spearman rho, the Pearson correlation of the ranks."
+        ],
+        "uncertainty": [
+          "Exact or approximate p-value for H0: rank correlation = 0, according to ties and sample size.",
+          "The rStats.js v1.43.0 corTest API does not return a confidence interval for Spearman rho."
+        ],
+        "meaning": "A large absolute rho indicates a strong monotonic rank association, not necessarily a linear relationship or causal effect."
+      },
+      "alternatives": [
+        {
+          "methodId": "pearson-correlation",
+          "when": "The target is linear association on quantitative original scales.",
+          "estimandDifference": "Pearson measures linear covariance on original values; Spearman measures rank/monotonic association."
+        },
+        {
+          "methodId": "kendall-tau-correlation",
+          "when": "The target is pairwise concordance and/or there are many tied ordinal values.",
+          "estimandDifference": "Kendall tau uses concordant and discordant pairs rather than Pearson correlation of ranks."
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "primary-method-paper",
+          "citation": "Spearman, C. (1904). The Proof and Measurement of Association between Two Things. American Journal of Psychology, 15(1), 72–101.",
+          "url": "https://doi.org/10.2307/1412159",
+          "supports": "Original rank-correlation method."
+        },
+        {
+          "kind": "review",
+          "citation": "Schober, P., Schwarte, L. A., & Boer, C. (2018). Correlation coefficients: Appropriate use and interpretation.",
+          "url": "https://doi.org/10.1213/ANE.0000000000002864",
+          "supports": "Explains Spearman as a monotonic association measure usable for ordinal data and nonnormal continuous data."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 corTest source and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/cor.ts",
+          "supports": "Exact method option, complete-pair handling, exact/approximate p-value behavior, and absence of CI for rank coefficients."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "API checked against v1.43.0. A monotonicity requirement is explicit; normality testing is not a selection gate."
+      }
+    },
+    {
+      "id": "kendall-tau-correlation",
+      "name": {
+        "en": "Kendall rank correlation (tau)",
+        "ja": "Kendallの順位相関（tau）"
+      },
+      "family": "correlation",
+      "intent": [
+        "association-between-two-variables",
+        "estimate-association",
+        "confirmatory-or-exploratory-association"
+      ],
+      "predictors": [
+        "continuous",
+        "ordinal"
+      ],
+      "design": {
+        "compatible": [
+          "paired-measurements-of-two-variables-per-unit",
+          "cross-sectional-independent-units"
+        ],
+        "incompatible": [
+          "repeated-measures-treated-as-independent-pairs",
+          "clustered-observations-without-adjustment"
+        ],
+        "dependence": [
+          "Each row contributes one paired (x,y) observation; pairs across independent units must be independent."
+        ],
+        "unitOfAnalysis": "One independent unit with both variables observed."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The two variables are measured on the same observational units.",
+          "The target is association, not causal effect, agreement, or prediction performance.",
+          "The relationship form required by the chosen coefficient matches the scientific question.",
+          "Both variables have meaningful ordering.",
+          "The target is concordance/discordance between pairs, not linear covariance."
+        ],
+        "minimumData": [
+          "Use complete pairs for the two variables; report the number of complete pairs, not total rows."
+        ],
+        "requiredContext": [
+          "User confirms the scientific question is association between these two variables.",
+          "User confirms whether adjustment for groups/confounders is needed; a simple correlation is unadjusted.",
+          "User confirms that pairwise concordance is the desired association summary."
+        ],
+        "profileSignals": [
+          "Show scatterplot or rank plot, complete-pair n, marginal distributions, missingness, and potential influential points.",
+          "Do not scan all variable pairs and rank by p-value or coefficient magnitude."
+        ]
+      },
+      "diagnostics": [
+        {
+          "signal": "Scatterplot with marginal distributions and highlighted potential influential points.",
+          "use": "Check linearity/monotonicity, nonlinearity, clusters, outliers, restricted range, and whether one coefficient summarizes the pattern.",
+          "notFor": "Do not select the coefficient based on the smallest p-value."
+        }
+      ],
+      "antiMisuse": [
+        "Do not infer causality from correlation.",
+        "Do not use correlation as a measure of agreement.",
+        "Do not compute a pooled correlation across substantively distinct groups without checking whether group structure changes the relationship (possible aggregation/Simpson effects).",
+        "Do not run every possible pair of columns and display the strongest/significant ones as confirmatory findings.",
+        "Do not treat a zero correlation as independence except under additional assumptions such as bivariate normality."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "root",
+        "export": "corTest",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "corTest(\"~ x + y\", data, { method: \"pearson\" }); use method \"spearman\" or \"kendall\" for the corresponding rank association.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/cor.ts"
+      },
+      "estimand": {
+        "en": "Population concordance association: the balance of concordant and discordant pairs; with ties, the implementation computes tau-b.",
+        "ja": "2組の観測ペアの一致・不一致の差に基づく母順位関連。タイがある場合、実装はtau-bを計算する。"
+      },
+      "outcomes": [
+        "continuous",
+        "ordinal"
+      ],
+      "assumptions": [
+        {
+          "id": "meaningful-order",
+          "kind": "measurement",
+          "description": "Both variables have meaningful order; equal intervals are not required.",
+          "checkLimit": "Unordered nominal variables are not eligible."
+        },
+        {
+          "id": "independent-pairs",
+          "kind": "design",
+          "description": "The (x,y) pairs are independent across units.",
+          "checkLimit": "Repeated measures and clustered observations need a dependence-aware model."
+        },
+        {
+          "id": "concordance-interpretation",
+          "kind": "model",
+          "description": "Kendall tau summarizes concordant versus discordant pairs; tau-b adjusts for ties.",
+          "checkLimit": "It is not a measure of linear slope or agreement between measurement devices."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Kendall tau; tau-b when ties occur."
+        ],
+        "uncertainty": [
+          "Exact p-value is used by default for no ties and n<50; with ties an approximation is used.",
+          "The rStats.js v1.43.0 corTest API does not return a confidence interval for Kendall tau."
+        ],
+        "meaning": "Positive tau means concordant pairs are more common than discordant pairs; negative tau means the reverse. This does not establish causality."
+      },
+      "alternatives": [
+        {
+          "methodId": "spearman-rank-correlation",
+          "when": "The target is monotonic rank association rather than pairwise concordance.",
+          "estimandDifference": "Spearman is Pearson correlation of ranks; Kendall is based on concordant and discordant pairs."
+        },
+        {
+          "methodId": "pearson-correlation",
+          "when": "The target is linear association on quantitative original scales.",
+          "estimandDifference": "Pearson measures linear covariance, not rank concordance."
+        }
+      ],
+      "evidence": [
+        {
+          "kind": "primary-method-paper",
+          "citation": "Kendall, M. G. (1938). A New Measure of Rank Correlation. Biometrika, 30(1–2), 81–93.",
+          "url": "https://doi.org/10.1093/biomet/30.1-2.81",
+          "supports": "Original Kendall rank-correlation measure."
+        },
+        {
+          "kind": "review",
+          "citation": "Schober, P., Schwarte, L. A., & Boer, C. (2018). Correlation coefficients: Appropriate use and interpretation.",
+          "url": "https://doi.org/10.1213/ANE.0000000000002864",
+          "supports": "Applied guidance on interpreting correlation coefficients and their distinct targets."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 corTest source and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/cor.ts",
+          "supports": "Exact method option, tau-b calculation with ties, exact-p threshold, and complete-pair handling."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "API and tau-b tie handling checked against v1.43.0. Need additional validation for repeated/clustered data and practical interpretation."
+      }
     }
   ]
 }
