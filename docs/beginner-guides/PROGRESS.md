@@ -131,3 +131,9 @@
 - Added that one-sided t and z alternatives produce one-sided intervals and that the direction must be prespecified.
 - Documented the exact binomial test's probability-ordered two-sided p-value (not simply twice the smaller tail), and the restriction that multi-group `propTest` is two-sided.
 - Updated the relevant English explanations and data contracts. Remaining review is limited to overload/edge-case details.
+
+## 2026-12-20 — Step 17: align the repeatable validator with the actual dataset/schema
+
+- The exact validator review exposed a bug in `validate.mjs`: it checked `conceptsFile.schemaVersion` even though `concepts.json` is a top-level array and schemaVersion belongs to each concept record. Removed the impossible top-level check; per-record checks remain.
+- The same review found seven predictor fields using `multivariate`, which is valid for an outcome but not in the predictor enum. Changed those matrix-valued predictors to the schema's supported `matrix` type.
+- Clarified the top-level array structure in the data README. Next: rerun the validator-equivalent checks against the full current data and inspect any remaining schema errors.
