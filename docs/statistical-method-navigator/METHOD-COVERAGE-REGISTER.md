@@ -6,7 +6,7 @@ This register tracks coverage of the rStats.js v1.43.0 public guide and API area
 
 | rStats.js guide | Main method families / concepts | Current knowledge coverage | Remaining audit/work |
 |---|---|---|---|
-| 01 Comparing groups | Welch/Student/paired means, one-way ANOVA, rank tests, post-hoc contrasts | Welch two-group, paired t, Welch one-way, Wilcoxon rank-sum, Brunner–Munzel, paired Wilcoxon | One-sample tests; classical ANOVA as conditional alternative; Kruskal–Wallis, Friedman, Quade; Games–Howell/Tukey/Dunnett; rank post-hoc procedures; equivalence/non-inferiority |
+| 01 Comparing groups | Welch/Student/paired means, one-way ANOVA, rank tests, post-hoc contrasts | Welch two-group, paired t, Welch one-way, Wilcoxon rank-sum, Brunner–Munzel, paired Wilcoxon; Tukey/Tukey–Kramer and Games–Howell (source-checked; not integrated) | One-sample tests; classical ANOVA as conditional alternative; Kruskal–Wallis, Friedman, Quade; Dunnett and rank post-hoc procedures (Dunn, Conover, Nemenyi, DSCF); one-sample tests; equivalence/non-inferiority |
 | 02 Models and estimated marginal means | Linear models, covariate adjustment, GLM, contrasts, EMMs, mixed models | Multiple linear, binary logistic, Poisson, negative-binomial, multinomial; linear mixed model and GLMM (source-checked; not integrated); GEE (source-checked; not integrated) | EMMs/contrasts; ANCOVA; factorial models/interactions; fuller GEE diagnostics; mixed-model inference/edge cases and prediction validation |
 | 03 Ordinal responses | Cumulative link/proportional odds, diagnostics, predicted category probabilities, random effects | Cumulative-link ordinal regression; multinomial nominal outcome | Partial proportional odds choices; ordinal mixed models; sparse-category behavior and post-estimation contrasts |
 | 04 Survival | Kaplan–Meier, log-rank, Cox, time-varying effects, frailty, time-dependent covariates, competing risks | Kaplan–Meier/log-rank, Cox PH, RMST, time-dependent ROC | Cause-specific and subdistribution hazards; cumulative incidence; time-varying effects; frailty; recurrent events; competing-risk ROC definitions |
@@ -29,7 +29,7 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 
 | Public area | User-facing families | Coverage status |
 |---|---|---|
-| root / tests | Hypothesis tests, regression core, survival, meta-analysis, diagnostic accuracy, power | Partially covered; 55 entries include a substantial core |
+| root / tests | Hypothesis tests, regression core, survival, meta-analysis, diagnostic accuracy, power | Partially covered; 57 entries include a substantial core |
 | regression | Robust, ordinal, multinomial, quantile, GEE, beta, Tobit, negative-binomial, penalized models | Partially covered (ordinal, multinomial, NB, GEE) |
 | mixed | Linear/generalized mixed models, repeated/clustered data | Partially covered (linear mixed model and GLMM source-checked; integration and validation pending) |
 | multivariate | PCA and multivariate methods | Not yet covered |
@@ -74,3 +74,11 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 - The mixed-model public area is partially represented in the knowledge base (LMM and GLMM); GEE is in the separate public `/regression` subpath. Browser bundle loading, API contracts, and integration tests remain open.
 - The causal public area remains without a method-knowledge entry. Research coverage is not implementation coverage.
 - The exact scenario references in the Welch two-group, paired-mean, and Welch one-way rules were corrected and are now checked against the current scenario IDs.
+
+
+### Post-hoc mean-comparison update
+
+- Added source-checked records for Tukey HSD/Tukey–Kramer and Games–Howell from the exact v1.43.0 `tests` entry and `multipleComparisons.ts` implementation.
+- The entries distinguish the pooled common-variance model from pair-specific Welch/Satterthwaite inference. Neither is selected by a Levene/Bartlett pretest; the comparison family must be specified independently of observed significance.
+- Added two prespecified scenarios (common-variance all-pairs and unequal-variance all-pairs). Both procedures remain `needs-integration`.
+- Current totals: 57 method entries and 78 decision scenarios.
