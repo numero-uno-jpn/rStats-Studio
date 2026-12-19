@@ -3362,6 +3362,13 @@
             "value": true
           },
           {
+            "not": {
+              "path": "studyContext.estimand.equivalenceMarginConfirmed",
+              "op": "eq",
+              "value": false
+            }
+          },
+          {
             "any": [
               {
                 "not": {
