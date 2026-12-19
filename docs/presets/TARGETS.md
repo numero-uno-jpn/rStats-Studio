@@ -460,7 +460,7 @@
 | `mixed/glmer.js` | sig-01 | 済 |
 | `mixed/glmerAnova.js` | sig-01, sig-02 | 済 |
 | `mixed/glmerPredict.js` | sig-01 | 済 |
-| `mixed/glmerSummary.js` | sig-01 |  |
+| `mixed/glmerSummary.js` | sig-01 | 済 |
 | `mixed/lmer.js` | sig-01 |  |
 | `mixed/lmerAnova.js` | sig-01, sig-02 |  |
 | `mixed/lmerPredict.js` | sig-01 |  |

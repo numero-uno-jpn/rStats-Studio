@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 449 | 22 | 289 | glmerPredict | mixed/glmerSummary |
+| 450 | 22 | 288 | glmerSummary | mixed/confintLmer |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1123,3 +1123,13 @@
 - 新しいデータ: なし
 - 迷ったこと: 回103の glmer (longitudinal-mixed、Gamma log link) を依存モデルとして使用。newdata は省略して学習行を予測し、type=response で応答尺度の期待値、reForm=false でランダム効果を除いた母集団予測を示す。
 - 次: mixed/glmerSummary
+
+
+## 回 106 — mixed (glmerSummary..glmerSummary)
+
+- コミット: feat: presets mixed glmerSummary
+- 済 (形 1): glmerSummary sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: 回103の glmer (longitudinal-mixed、Gamma log link) を依存モデルとして再利用し、固定効果・ランダム効果・分散成分の要約を得る。
+- 次: mixed/confintLmer
