@@ -277,3 +277,12 @@
 - Refined Grubbs' test description to state that type 10 selects the value farthest from the sample mean (highest on a tie), while `opposite` selects the other end.
 - Cross-file checks: concept/English parity holds; all 133 mapped method concept IDs resolve; the trend exports, inventory rows and Mood correction are consistent.
 - Next: continue with the categorical and rate-test family, then refresh the coverage snapshot and rerun the structural validator-equivalent pass.
+
+
+## 2026-12-20 — Step 31: review of categorical and rate tests
+
+- Reviewed contingency-table, goodness-of-fit, one-/multi-group proportion, paired-proportion, proportion-trend and Poisson-rate concepts against the public API contracts.
+- Clarified that Boschloo's exact unconditional test is restricted to 2×2 independent-binomial tables, while Fisher's exact test supports fixed-margin tables including larger RxC tables. Added direct source references for Pearson chi-square and G tests, including the goodness-of-fit forms and simulated Pearson p-values.
+- Confirmed one-sample binomTest and propTest default the null proportion to 0.5 when omitted; documented this explicitly. Added the default Holm adjustment for pairwise proportion tests, the default equally spaced trend scores 1,…,k, and the default Poisson rate ratio/time bases.
+- Rechecked paired categorical methods as distinct: McNemar for two paired binary conditions, Cochran's Q for more than two paired binary conditions, and Stuart–Maxwell for marginal homogeneity with multiple categories.
+- Next: review the remaining group-comparison and diagnostic concepts, then continue through model and effect-size families. Structural validation will be rerun after the next review batch.
