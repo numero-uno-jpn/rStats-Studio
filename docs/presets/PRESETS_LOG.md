@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 734 | 25 | 1 | modelTables | 全体監査 (残り1形の特定) |
+| 735 | 25 | 0 | modelTables | 完了 (全体監査済み) |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -2150,3 +2150,11 @@
 - `tests/mcnemarTest.js` の sig-01 には現在 matched-binary-tests の対応列例が存在し、回0の「残した形」は解消済みと確認。
 - `TARGETS.md` はファイル単位の状態欄で部分的な「なし」を表現できていなかった。glmnetCoef、glmnetPredict、rqAnova、thetaMd、thetaMl、thetaMm、glmerAnova、lmerAnova を「一部」に変更し、形ごとの状態は PRESETS_LOG を正とする。
 - 既存の none 記録には依存関数など TARGETS の状態と対応しない項目があり、全体の残り1形の所在は次の監査で確定する。
+
+
+## 監査補正 — 最終集計と部分完了の表示
+
+- `TARGETS.md` は1ファイル1状態のため、複数形の一部だけが「なし」のファイルを「済」と表示していた。ansariTest と aovSummary も、既存の済形となし形が混在するため「一部」に変更。
+- 部分完了8ファイル (glmnetCoef、glmnetPredict、rqAnova、thetaMd、thetaMl、thetaMm、glmerAnova、lmerAnova) に加え、ansariTest・aovSummary を「一部」として明示。形ごとの内訳は回ごとの記録を正とする。
+- 以前「なし」と記録した auc sig-01 と、回0で残した mcnemarTest sig-01 は、現在の binding に実行可能な example が存在することを確認。いずれも完了へ再分類。
+- 全760形の最終内訳: 済735形 (手本8形を含む)、なし25形、残り0形。新しいデータの追加・変更は今回なし。
