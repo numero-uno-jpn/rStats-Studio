@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 476 | 23 | 261 | ldaPredict | multivariate/manova |
+| 478 | 23 | 259 | manovaSummary | multivariate/naiveBayes |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1303,3 +1303,13 @@
 - 新しいデータ: なし
 - 迷ったこと: iris の Species を応答、4測定値を説明変数とする線形判別分析を作成。ldaPredict は同じ当てはめ結果に依存し、学習行の判別スコアを2次元まで返す。
 - 次: multivariate/manova
+
+
+## 回 124 — multivariate (manova..manovaSummary)
+
+- コミット: feat: presets multivariate manova..manovaSummary
+- 済 (形 2): manova sig-01、manovaSummary sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: iris の Sepal.Length と Sepal.Width を2つの連続応答、Species を群の説明変数とする MANOVA を作成。manovaSummary は同じ fit に依存し、4種類の多変量検定統計量を要約する。
+- 次: multivariate/naiveBayes
