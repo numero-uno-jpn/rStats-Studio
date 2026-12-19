@@ -2954,7 +2954,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.trial"
+        "power.trial",
+        "power.trial.survival"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -2966,7 +2967,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.trial"
+        "power.trial",
+        "power.trial.survival"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -2978,7 +2980,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.trial"
+        "power.trial",
+        "power.trial.survival"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -3207,7 +3210,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.trial"
+        "power.trial",
+        "power.trial.precision.proportion"
       ],
       "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
@@ -3219,7 +3223,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.trial"
+        "power.trial",
+        "power.trial.precision.mean"
       ],
       "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
@@ -3706,7 +3711,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.trial"
+        "power.trial",
+        "power.trial.phase2-sequential"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -3718,7 +3724,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.trial"
+        "power.trial",
+        "power.trial.phase2-sequential"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -3730,7 +3737,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.trial"
+        "power.trial",
+        "power.trial.phase2-sequential"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -4144,7 +4152,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.trial"
+        "power.trial",
+        "power.trial.paired-binary"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -4497,7 +4506,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.trial"
+        "power.trial",
+        "power.trial.survival"
       ],
       "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
@@ -4664,7 +4674,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.trial"
+        "power.trial",
+        "power.trial.phase2-sequential"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -4676,7 +4687,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.trial"
+        "power.trial",
+        "power.trial.phase2-sequential"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -4736,7 +4748,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.trial"
+        "power.trial",
+        "power.trial.survival"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -4748,7 +4761,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.trial"
+        "power.trial",
+        "power.trial.survival"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -4760,7 +4774,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.trial"
+        "power.trial",
+        "power.trial.survival"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -4784,7 +4799,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.trial"
+        "power.trial",
+        "power.trial.paired-binary"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -4818,7 +4834,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.trial"
+        "power.trial",
+        "power.trial.survival"
       ],
       "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
@@ -5248,7 +5265,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.trial"
+        "power.trial",
+        "power.trial.phase2-sequential"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -5296,7 +5314,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.trial"
+        "power.trial",
+        "power.trial.survival"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -5308,7 +5327,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.trial"
+        "power.trial",
+        "power.trial.survival"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -5320,7 +5340,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.trial"
+        "power.trial",
+        "power.trial.survival"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -5332,7 +5353,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.trial"
+        "power.trial",
+        "power.trial.paired-binary"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -5344,7 +5366,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.trial"
+        "power.trial",
+        "power.trial.survival"
       ],
       "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
@@ -5752,7 +5775,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.trial"
+        "power.trial",
+        "power.trial.survival"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -5764,7 +5788,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.trial"
+        "power.trial",
+        "power.trial.survival"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -5776,7 +5801,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "power.trial"
+        "power.trial",
+        "power.trial.survival"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -10215,7 +10241,7 @@
     "method": 383,
     "context_only": 146,
     "support": 394,
-    "uniqueMethodConceptIds": 143,
+    "uniqueMethodConceptIds": 148,
     "methodWithoutConceptId": 0,
     "reviewedAt": "2026-12-20",
     "note": "All exports have preliminary dispositions; semantic groupings are refined against API contracts and guide evidence."
