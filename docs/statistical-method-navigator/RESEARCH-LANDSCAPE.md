@@ -405,3 +405,23 @@ Important product rule: independent binary outcomes, paired binary outcomes, and
   - Confidence intervals for limits with multiple measurements per subject; distinguishes changing versus stable true values.
 - rStats.js v1.43.0 provides `blandAltman`, `blandAltmanRegression`, and `blandAltmanRepeated`. The repeated API asks for `trueValue: varying | constant` and offers ANOVA or Zou intervals.
 - Product implication: ask whether the question is reliability, agreement/interchangeability, or association; ask for acceptable measurement differences; detect repeated pairs and proportional bias. Never recommend Pearson correlation or a non-significant paired t-test as evidence of agreement.
+
+
+## 18. Diagnostic accuracy and ROC methods
+
+- Hanley & McNeil (1982), *The Meaning and Use of the Area under a Receiver Operating Characteristic (ROC) Curve*: https://doi.org/10.1148/radiology.143.1.7063747
+  - AUC can be interpreted as the probability that a randomly selected case is ranked higher than a randomly selected control (given score direction).
+- DeLong, DeLong & Clarke-Pearson (1988), *Comparing the Areas under Two or More Correlated ROC Curves*: https://doi.org/10.2307/2531595
+  - Provides the paired comparison for correlated ROC curves measured on the same subjects.
+- Bossuyt et al. (2015), STARD 2015 reporting guideline: https://doi.org/10.1136/bmj.h5527
+  - Supports transparent reporting of participant flow, index test, reference standard, thresholds, and uncertainty.
+- Blanche, Dartigues & Jacqmin-Gadda (2013), time-dependent ROC with censored event times and competing risks: https://doi.org/10.1002/sim.5958
+
+Method distinctions:
+- `diagnosticTests`: fixed binary index test versus a reference standard; reports sensitivity, specificity, PPV/NPV, likelihood ratios, accuracy, diagnostic odds ratio, and intervals. PPV/NPV depend on prevalence; case-control sample prevalence may not represent the target population.
+- `roc` / `auc`: continuous marker against a binary reference outcome; summarizes discrimination across thresholds. AUC does not measure calibration, causal effect, or clinical utility.
+- `rocTest`: compares two curves; paired DeLong is required for markers measured on the same subjects, while independent curves use unpaired inference. Other methods compare whole curves or sensitivity/specificity at a specified operating point.
+- `timeROC`: handles right-censored event times with inverse-probability-of-censoring weights and explicit time horizons. With competing risks, two different control definitions are available; they are different estimands.
+- The rStats.js `roc` default `direction: "auto"` selects direction based on sample medians. The navigator must not use that silently for confirmatory work. The direction, positive class, evaluation times, and clinical cutoff should be prespecified where possible.
+- Youden/closest-to-top-left thresholds are data-derived optimization criteria, not proof of clinical optimality. Selecting a threshold on the same data and reporting its performance as validated invites optimism and researcher degrees of freedom. If no external validation or prespecified clinical criterion exists, label it exploratory and record the decision.
+- Exact API sources: `roc.ts`, `rocTest.ts`, `diagnosticTests.ts`, and `timeROC.ts` in https://github.com/numero-uno-jpn/rStats.js/tree/v1.43.0/src/htest
