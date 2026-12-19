@@ -75,7 +75,7 @@
         "https://doi.org/10.5334/irsp.82"
       ],
       "testCaseIds": [
-        "independent-binary-two-groups-unconditional-exact"
+        "independent-two-groups-mean-unequal-spread"
       ],
       "status": "source-checked",
       "notes": "The two-group mean method must be supported by the selected primary outcome and confirmed group roles; do not infer from numeric columns alone."
@@ -122,7 +122,8 @@
         "paired-t-mean-difference"
       ],
       "testCaseIds": [
-        "paired-binary-before-after-large-discordant"
+        "paired-two-timepoints-mean-change",
+        "paired-mean-difference-confirmed"
       ],
       "status": "source-checked"
     },
