@@ -784,7 +784,7 @@
         "A proportion is meaningless without its denominator.",
         "The chi-square approximation can be inaccurate with small expected counts; inspect warnings.",
         "A non-significant result does not show that the proportion equals the null value.",
-        "For the one-group propTest form, omitting the null proportion uses 0.5; supply the intended reference proportion explicitly when it differs."
+        "Both the exact binomial test and the one-group propTest form default the null proportion to 0.5 when p is omitted; supply the intended reference proportion explicitly when it differs."
       ],
       "alternatives": [
         "Use a two- or multi-group procedure to compare independent proportions.",
