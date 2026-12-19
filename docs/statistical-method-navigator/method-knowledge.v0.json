@@ -7577,6 +7577,277 @@
         "confidence": "moderate",
         "notes": "Public API and implementation behavior checked against v1.43.0. Few-cluster inference, missingness, and family-specific finite-sample behavior require additional validation."
       }
+    },
+    {
+      "id": "tukey-hsd-all-pairs",
+      "name": {
+        "en": "Tukey HSD / Tukey–Kramer all-pairs comparison",
+        "ja": "Tukey HSD／Tukey–Kramer全群間比較"
+      },
+      "family": "multiple-comparisons",
+      "intent": [
+        "compare-all-pairs-of-group-means-after-common-variance-model"
+      ],
+      "estimand": {
+        "en": "Simultaneous pairwise differences between group means under a common within-group variance model, controlling the family-wise error rate across all pairs.",
+        "ja": "群内共通分散モデルの下で、全ペアの群平均差を同時に比較し、全比較族の第1種過誤率を制御する。"
+      },
+      "outcomes": [
+        "continuous"
+      ],
+      "predictors": [
+        "nominal-group"
+      ],
+      "design": {
+        "compatible": [
+          "independent-groups-common-variance-one-way-layout"
+        ],
+        "incompatible": [
+          "paired-or-repeated-groups",
+          "heteroscedastic-groups-without-common-variance-model"
+        ],
+        "dependence": [
+          "Independent observations within and across groups; pooled residual variance is used."
+        ],
+        "unitOfAnalysis": "One independent observation assigned to exactly one group."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The target is all pairwise group mean differences.",
+          "The design has independent groups and a defensible common within-group variance model.",
+          "The omnibus/design analysis and pairwise family are specified; Tukey is not an automatic response to a significant omnibus p-value."
+        ],
+        "minimumData": [
+          "At least two groups, group labels, numeric outcomes, and positive pooled residual variance with at least two residual degrees of freedom in the rStats.js implementation."
+        ],
+        "requiredContext": [
+          "Are all pairwise comparisons scientifically relevant, or is there a prespecified control group?",
+          "Is a common variance model defensible from design knowledge and diagnostics?",
+          "What is the prespecified comparison family?"
+        ],
+        "profileSignals": [
+          "Display group sizes and within-group spreads descriptively; do not use a variance-test p-value as a switch to Tukey or Games–Howell."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "independent-groups",
+          "kind": "design",
+          "description": "Observations are independent and belong to one group.",
+          "checkLimit": "Repeated or clustered observations require a model that represents their dependence."
+        },
+        {
+          "id": "common-variance",
+          "kind": "model",
+          "description": "The group populations share a common within-group variance for the pooled standard error.",
+          "checkLimit": "If equal variances are not defensible, consider Games–Howell for the same all-pairs mean target."
+        },
+        {
+          "id": "mean-comparison",
+          "kind": "estimand",
+          "description": "The target is pairwise differences in means, not arbitrary distributional differences.",
+          "checkLimit": "Do not describe this as a median or rank comparison."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Group sizes, group SDs, pooled residual SD and degrees of freedom, adjusted pairwise intervals and p-values.",
+          "use": "Show the precision and simultaneous uncertainty for every pair.",
+          "notFor": "Do not use the observed p-values to choose which pairs to report or to redefine the comparison family."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Pairwise mean differences with simultaneous confidence intervals."
+        ],
+        "uncertainty": [
+          "Studentized-range-based simultaneous inference; Tukey–Kramer accommodates unequal group sizes."
+        ],
+        "meaning": "This method compares every pair of group means under a pooled-variance model; it does not establish equivalence when a comparison is non-significant."
+      },
+      "alternatives": [
+        {
+          "methodId": "games-howell-all-pairs",
+          "when": "Independent group means are the target but a common variance assumption is not appropriate.",
+          "estimandDifference": "The target remains pairwise mean differences, but Games–Howell uses pair-specific Welch standard errors and degrees of freedom."
+        }
+      ],
+      "antiMisuse": [
+        "Do not run Tukey after every omnibus test without checking design and estimand.",
+        "Do not use Tukey as the default when heteroscedasticity is a design concern; use Games–Howell when justified.",
+        "Do not select a subset of pairs after inspecting results unless labelled exploratory and logged.",
+        "Do not interpret non-significance as evidence of equivalence."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "tests",
+        "export": "TukeyHSD, tukeyTest",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "TukeyHSD(groupSamples, groupLabels) or tukeyTest(values, groupLabels); `TukeyHSD` is the aov-style interface and `tukeyTest` returns the PMCMR-style all-pairs table.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/entries/tests.ts"
+      },
+      "evidence": [
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 `src/entries/tests.ts`, `src/htest/aov.ts`, and `src/htest/multipleComparisons.ts`.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/multipleComparisons.ts",
+          "supports": "Public exports and Tukey/Tukey–Kramer all-pairs implementation using pooled variance and studentized-range inference."
+        },
+        {
+          "kind": "method-guide",
+          "citation": "rStats.js Analysis guide 1: Comparing groups, section 2.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/docs/guide/01-comparing-groups.md",
+          "supports": "Worked one-way ANOVA followed by TukeyHSD and simultaneous intervals."
+        },
+        {
+          "kind": "primary-method-paper",
+          "citation": "Tukey JW (1953). The Problem of Multiple Comparisons. In: The Collected Works of John W. Tukey, Vol. VIII.",
+          "supports": "Family-wise simultaneous inference for multiple comparisons of means."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "API and guide checked against v1.43.0. Common-variance suitability and multiplicity-family governance must be established from design, not a pretest."
+      }
+    },
+    {
+      "id": "games-howell-all-pairs",
+      "name": {
+        "en": "Games–Howell all-pairs comparison of means",
+        "ja": "Games–Howell全群間平均比較"
+      },
+      "family": "multiple-comparisons",
+      "intent": [
+        "compare-all-pairs-of-means-with-unequal-variances"
+      ],
+      "estimand": {
+        "en": "Simultaneous pairwise differences between independent group means using pair-specific Welch standard errors and Satterthwaite degrees of freedom.",
+        "ja": "独立群の平均差を、ペアごとのWelch標準誤差とSatterthwaite自由度を用いて同時比較する。"
+      },
+      "outcomes": [
+        "continuous"
+      ],
+      "predictors": [
+        "nominal-group"
+      ],
+      "design": {
+        "compatible": [
+          "independent-groups-heteroscedastic-one-way-layout"
+        ],
+        "incompatible": [
+          "paired-or-repeated-groups",
+          "clustered-observations"
+        ],
+        "dependence": [
+          "Independent observations; each pair has its own variance estimate and degrees of freedom."
+        ],
+        "unitOfAnalysis": "One independent observation assigned to exactly one group."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The target is all pairwise group mean differences.",
+          "Groups are independent and unequal variances are plausible or part of the design context.",
+          "The pairwise comparison family is specified independently of observed results."
+        ],
+        "minimumData": [
+          "At least two groups, numeric outcome values, group labels, and within-group variance information."
+        ],
+        "requiredContext": [
+          "Are all pairwise comparisons required, or only comparisons with a control?",
+          "Are the observations independent across groups?",
+          "Is the target a mean difference rather than a rank or median-based quantity?"
+        ],
+        "profileSignals": [
+          "Show group sizes and SDs; do not use Levene/Bartlett p-values as a mechanical method switch."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "independent-groups",
+          "kind": "design",
+          "description": "Observations are independent and each belongs to one group.",
+          "checkLimit": "Paired/repeated/clustered designs require a dependence-aware model."
+        },
+        {
+          "id": "mean-estimand",
+          "kind": "estimand",
+          "description": "The scientific target is pairwise differences in population means.",
+          "checkLimit": "Games–Howell is not a generic distribution-free or median comparison."
+        },
+        {
+          "id": "welch-pairwise-variance",
+          "kind": "model",
+          "description": "Each pair uses Welch's unequal-variance standard error and Satterthwaite degrees of freedom.",
+          "checkLimit": "Small samples with highly skewed distributions still require careful interpretation and robustness review."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Pairwise mean differences, Welch standard errors, pair-specific degrees of freedom, studentized-range adjusted p-values, and group summaries.",
+          "use": "Show uncertainty and heteroscedasticity-aware pairwise comparisons.",
+          "notFor": "Do not search across multiple procedures and report the one with the smallest p-value."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Pairwise mean differences."
+        ],
+        "uncertainty": [
+          "Studentized-range simultaneous inference using pair-specific Welch standard errors and Satterthwaite degrees of freedom."
+        ],
+        "meaning": "This is an unequal-variance all-pairs mean comparison; it does not answer a rank-based probability or median estimand."
+      },
+      "alternatives": [
+        {
+          "methodId": "tukey-hsd-all-pairs",
+          "when": "A common within-group variance model is scientifically defensible.",
+          "estimandDifference": "Both target pairwise mean differences, but Tukey pools variance while Games–Howell estimates variance and degrees of freedom separately for each pair."
+        }
+      ],
+      "antiMisuse": [
+        "Do not switch between Tukey and Games–Howell using a Levene/Bartlett p-value gate.",
+        "Do not use for paired or clustered observations.",
+        "Do not interpret rank-test results as interchangeable with mean differences.",
+        "Do not redefine the comparison family after inspecting which pairs are significant."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "tests",
+        "export": "gamesHowellTest",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "gamesHowellTest(values, groupLabels) returns an all-pairs result table with pair-specific Welch degrees of freedom and studentized-range p-values.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/entries/tests.ts"
+      },
+      "evidence": [
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 `src/entries/tests.ts` and `src/htest/multipleComparisons.ts`.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/multipleComparisons.ts",
+          "supports": "Public export and implementation of Games–Howell all-pairs means using Welch standard errors and Satterthwaite degrees of freedom."
+        },
+        {
+          "kind": "method-guide",
+          "citation": "rStats.js Analysis guide 6: Post-hoc tests after rank tests, agreement and diagnosis (API catalogue); exact Games–Howell behavior is documented in source TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/docs/guide/06-posthoc-agreement-diagnosis.md",
+          "supports": "Post-hoc procedures belong to a prespecified comparison family; guide lists the related test family."
+        },
+        {
+          "kind": "primary-method-paper",
+          "citation": "Games PA, Howell JF (1976). Pairwise multiple comparison procedures with unequal n's and/or variances: a Monte Carlo study. Journal of Educational Statistics 1(2):113–125.",
+          "url": "https://doi.org/10.3102/10769986001002113",
+          "supports": "Unequal-variance all-pairs multiple-comparison procedure."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "Exact API implementation and source TSDoc checked. Small-sample robustness and reference validation remain pending."
+      }
     }
   ]
 }
