@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 473 | 23 | 264 | isoMDS | multivariate/kmeans |
+| 474 | 23 | 263 | kmeans | multivariate/lda |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1283,3 +1283,13 @@
 - 新しいデータ: なし
 - 迷ったこと: 距離行列の形は回113の4対象行列を直接入力。距離結果の形は dist の既存例 (iris の4測定列、Euclidean) を使い、150対象の距離結果を非計量MDSに渡す。どちらも2次元を指定。
 - 次: multivariate/kmeans
+
+
+## 回 122 — multivariate (kmeans..kmeans)
+
+- コミット: feat: presets multivariate kmeans
+- 済 (形 1): kmeans sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: iris の4つの連続測定列を観測行列として使い、3クラスタを指定。初期値の依存を軽減するため nstart=25、反復上限100を設定。
+- 次: multivariate/lda

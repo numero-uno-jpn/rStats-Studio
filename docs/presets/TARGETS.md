@@ -483,7 +483,7 @@
 | `multivariate/dist.js` | sig-01 | 済 |
 | `multivariate/hclust.js` | sig-01 | 済 |
 | `multivariate/isoMDS.js` | sig-01, sig-01/dist | 済 |
-| `multivariate/kmeans.js` | sig-01 |  |
+| `multivariate/kmeans.js` | sig-01 | 済 |
 | `multivariate/lda.js` | sig-03 |  |
 | `multivariate/ldaPredict.js` | sig-01 |  |
 | `multivariate/manova.js` | sig-01 |  |
