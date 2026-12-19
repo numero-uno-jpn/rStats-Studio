@@ -2669,7 +2669,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "meta.bias-influence"
+        "meta.influence"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -3068,7 +3068,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "meta.multilevel-multivariate"
+        "meta.multivariate"
       ],
       "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
     },
@@ -3092,7 +3092,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "meta.random_effects"
+        "meta.network"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -3301,7 +3301,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "meta.random_effects"
+        "meta.effect-size"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -3472,7 +3472,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "meta.bias-influence"
+        "meta.heterogeneity"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -3753,7 +3753,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "meta.bias-influence"
+        "meta.heterogeneity"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -4196,7 +4196,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "meta.bias-influence"
+        "meta.publication-bias"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -4208,7 +4208,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "meta.random_effects"
+        "meta.random_effects",
+        "meta.heterogeneity"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -4220,7 +4221,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "meta.random_effects"
+        "meta.random_effects",
+        "meta.heterogeneity"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -4232,7 +4234,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "meta.random_effects"
+        "meta.random_effects",
+        "meta.heterogeneity"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -4244,7 +4247,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "meta.bias-influence"
+        "meta.influence"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -4256,7 +4259,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "meta.random_effects"
+        "meta.random_effects",
+        "meta.heterogeneity"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -4268,7 +4272,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "meta.random_effects"
+        "meta.random_effects",
+        "meta.heterogeneity"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -4280,7 +4285,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "meta.bias-influence"
+        "meta.influence"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -4292,7 +4297,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "meta.random_effects"
+        "meta.random_effects",
+        "meta.heterogeneity"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -4304,7 +4310,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "meta.random_effects"
+        "meta.random_effects",
+        "meta.sparse"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -4316,7 +4323,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "meta.random_effects"
+        "meta.random_effects",
+        "meta.heterogeneity"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -4328,7 +4336,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "meta.random_effects"
+        "meta.random_effects",
+        "meta.heterogeneity"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -4396,7 +4405,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "meta.random_effects"
+        "meta.network"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -4406,11 +4415,11 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/netconnection.json",
       "catalogStatus": "scaffold",
-      "decision": "method",
+      "decision": "support",
       "conceptIds": [
-        "meta.multilevel-multivariate"
+        "meta.network"
       ],
-      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
+      "rationale": "Network meta-analysis summary, diagnostics or data preparation helper; attach to network model."
     },
     {
       "id": "rstats.hypothesis.netleague",
@@ -4418,11 +4427,11 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/netleague.json",
       "catalogStatus": "scaffold",
-      "decision": "method",
+      "decision": "support",
       "conceptIds": [
-        "meta.multilevel-multivariate"
+        "meta.network"
       ],
-      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
+      "rationale": "Network meta-analysis summary, diagnostics or data preparation helper; attach to network model."
     },
     {
       "id": "rstats.hypothesis.netmeasures",
@@ -4430,11 +4439,11 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/netmeasures.json",
       "catalogStatus": "scaffold",
-      "decision": "method",
+      "decision": "support",
       "conceptIds": [
-        "meta.multilevel-multivariate"
+        "meta.network"
       ],
-      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
+      "rationale": "Network meta-analysis summary, diagnostics or data preparation helper; attach to network model."
     },
     {
       "id": "rstats.hypothesis.netmeta",
@@ -4444,7 +4453,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "meta.random_effects"
+        "meta.network"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -4454,11 +4463,11 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/netposet.json",
       "catalogStatus": "scaffold",
-      "decision": "method",
+      "decision": "support",
       "conceptIds": [
-        "meta.multilevel-multivariate"
+        "meta.network"
       ],
-      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
+      "rationale": "Network meta-analysis summary, diagnostics or data preparation helper; attach to network model."
     },
     {
       "id": "rstats.hypothesis.netrank",
@@ -4466,11 +4475,11 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/netrank.json",
       "catalogStatus": "scaffold",
-      "decision": "method",
+      "decision": "support",
       "conceptIds": [
-        "meta.multilevel-multivariate"
+        "meta.network"
       ],
-      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
+      "rationale": "Network meta-analysis summary, diagnostics or data preparation helper; attach to network model."
     },
     {
       "id": "rstats.hypothesis.netsplit",
@@ -4478,11 +4487,11 @@
       "area": "hypothesis-tests",
       "spec": "functions/hypothesis-tests/netsplit.json",
       "catalogStatus": "scaffold",
-      "decision": "method",
+      "decision": "support",
       "conceptIds": [
-        "meta.multilevel-multivariate"
+        "meta.network"
       ],
-      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
+      "rationale": "Network meta-analysis summary, diagnostics or data preparation helper; attach to network model."
     },
     {
       "id": "rstats.hypothesis.num-d-epi",
@@ -4614,9 +4623,9 @@
       "catalogStatus": "scaffold",
       "decision": "support",
       "conceptIds": [
-        "meta.random_effects"
+        "meta.network"
       ],
-      "rationale": "Prepares pairwise treatment contrasts for network meta-analysis; attach to the network meta-analysis concept."
+      "rationale": "Network meta-analysis summary, diagnostics or data preparation helper; attach to network model."
     },
     {
       "id": "rstats.hypothesis.partial-r",
@@ -5058,7 +5067,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "meta.bias-influence"
+        "meta.publication-bias"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -5070,7 +5079,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "meta.bias-influence"
+        "meta.publication-bias"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -5092,7 +5101,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "meta.random_effects"
+        "meta.random_effects",
+        "meta.sparse"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -5104,7 +5114,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "meta.random_effects"
+        "meta.random_effects",
+        "meta.sparse"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -5116,7 +5127,9 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "meta.random_effects"
+        "meta.multilevel",
+        "meta.multivariate",
+        "meta.heterogeneity"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -5128,7 +5141,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "meta.random_effects"
+        "meta.random_effects",
+        "meta.sparse"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -5140,7 +5154,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "meta.random_effects"
+        "meta.random_effects",
+        "meta.heterogeneity"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -5163,7 +5178,9 @@
       "spec": "functions/hypothesis-tests/robust-rma.json",
       "catalogStatus": "scaffold",
       "decision": "support",
-      "conceptIds": [],
+      "conceptIds": [
+        "meta.robust"
+      ],
       "rationale": "Post-fit, prediction, interval, diagnostics, model-comparison or data-preparation helper; attach to its parent method rather than duplicate its explanation."
     },
     {
@@ -5616,7 +5633,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "meta.bias-influence"
+        "meta.publication-bias"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -5797,7 +5814,9 @@
       "spec": "functions/hypothesis-tests/vcalc.json",
       "catalogStatus": "scaffold",
       "decision": "support",
-      "conceptIds": [],
+      "conceptIds": [
+        "meta.multivariate"
+      ],
       "rationale": "Post-fit, prediction, interval, diagnostics, model-comparison or data-preparation helper; attach to its parent method rather than duplicate its explanation."
     },
     {
@@ -10190,10 +10209,10 @@
   ],
   "auditStatus": "partial",
   "summary": {
-    "method": 396,
+    "method": 390,
     "context_only": 146,
-    "support": 381,
-    "uniqueMethodConceptIds": 121,
+    "support": 387,
+    "uniqueMethodConceptIds": 127,
     "methodWithoutConceptId": 0,
     "reviewedAt": "2026-12-20",
     "note": "All exports have preliminary dispositions; semantic groupings are refined against API contracts and guide evidence."
