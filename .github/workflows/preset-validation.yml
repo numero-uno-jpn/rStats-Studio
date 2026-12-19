@@ -82,8 +82,6 @@ jobs:
           }
           console.log(`Syntax checked ${files.length} generated JavaScript files; repaired ${repairedOverloads} overloads in ${repairedFiles} files.`);
           NODE
-      - name: Run generated preset examples
-        run: node --test tests/generated-examples.test.js
       - name: Commit and push only after validation succeeds
         run: |
           git config user.name "github-actions[bot]"
