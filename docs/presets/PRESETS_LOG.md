@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 517 | 23 | 220 | jarqueBeraTest | timeseries/kpssStatistic |
+| 519 | 23 | 218 | kpssTest | timeseries/ma |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1648,3 +1648,13 @@
 - 新しいデータ: なし (回139の monthly-white-noise-residuals を再利用)
 - 迷ったこと: 正規性検定には観測値ではなく、回139で固定した合成残差系列を再利用。48件で平均がほぼ0、極端な歪度・尖度が出ないようにした系列の分布を Jarque–Bera 検定する。
 - 次: timeseries/kpssStatistic
+
+
+## 回 157 — timeseries (kpssStatistic..kpssTest)
+
+- コミット: feat: presets timeseries kpssStatistic..kpssTest
+- 済 (形 2): kpssStatistic sig-01、kpssTest sig-01
+- なし (形 0): なし
+- 新しいデータ: なし (回139の monthly-white-noise-residuals を再利用)
+- 迷ったこと: 両関数とも残差系列を再利用。kpssStatistic は level 回帰・truncation lag=4、kpssTest は level stationarity 帰無仮説と short lag rule を指定。一定系列ではないことも確認済み。
+- 次: timeseries/ma
