@@ -1072,6 +1072,14 @@
             "path": "studyContext.multiplicityContext.requestedComparisonScope",
             "op": "eq",
             "value": "omnibus"
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedRankOmnibusProcedure",
+            "op": "in",
+            "value": [
+              "quade",
+              "either"
+            ]
           }
         ]
       },
@@ -1090,7 +1098,7 @@
         "quade-additive-complete-block-confirmed"
       ],
       "status": "source-checked",
-      "notes": "This is an additional candidate, not an automatic replacement for Friedman. If additiveBlockEffectsConfirmed is false or unknown, do not include Quade."
+      "notes": "Include Quade only when the user has requested Quade or either rank omnibus procedure, and complete blocks plus additive block effects are confirmed. If the user explicitly selects Friedman, do not add Quade."
     },
     {
       "id": "quade-additive-block-effects-needs-confirmation",
