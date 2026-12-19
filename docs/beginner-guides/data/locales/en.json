@@ -1891,6 +1891,415 @@
         "Use a dedicated survey-design model when strata, primary sampling units or replicate weights must be represented.",
         "Use GEE or a mixed model when the dependence comes from repeated or clustered observations rather than sampling weights."
       ]
+    },
+    {
+      "id": "model.multinomial",
+      "title": "Multinomial logistic regression",
+      "summary": "Models a nominal response with several categories by comparing each non-reference category with a chosen reference category.",
+      "question": "How do predictors change the relative odds of each outcome category compared with the reference category?",
+      "whenToUse": [
+        "Use when the response has three or more categories without a meaningful order.",
+        "Specify the reference category and predictor coding before interpreting coefficients."
+      ],
+      "assumptions": [
+        "The response categories are nominal, not ordered.",
+        "Observations are independent under the ordinary model.",
+        "The model uses baseline-category logits; the first response level is the reference.",
+        "Sparse categories or separation can make estimates unstable."
+      ],
+      "interpretation": [
+        "Each coefficient row corresponds to one non-reference category relative to the reference category.",
+        "Exponentiating a coefficient gives the multiplicative change in the odds of that category versus the reference for a one-unit predictor change.",
+        "Predicted category probabilities provide a clearer summary of the full outcome distribution."
+      ],
+      "cautions": [
+        "Changing the reference category changes the coefficient comparisons.",
+        "Do not use multinomial regression when categories have a meaningful order and a cumulative-link model is appropriate.",
+        "A high-dimensional predictor set can overfit, especially with rare categories."
+      ],
+      "alternatives": [
+        "Use ordinal regression for ordered categories.",
+        "Use binary logistic regression for a binary outcome."
+      ]
+    },
+    {
+      "id": "model.beta",
+      "title": "Beta regression",
+      "summary": "Models a continuous proportion strictly between zero and one, with a separate precision parameter describing variability.",
+      "question": "How do predictors relate to the mean of a continuous proportion or rate that lies strictly inside (0, 1)?",
+      "whenToUse": [
+        "Use for continuous fractional outcomes such as rates or proportions that are strictly greater than zero and less than one.",
+        "Use a precision submodel when variability changes systematically with predictors."
+      ],
+      "assumptions": [
+        "Every response must be strictly inside (0, 1); the current implementation rejects exact zeros and ones.",
+        "The beta distribution's mean-precision relationship is appropriate for the data.",
+        "The default mean link is logit; the precision link is identity for constant precision and log for a precision formula."
+      ],
+      "interpretation": [
+        "The mean model describes the expected proportion on the response scale after applying the inverse link.",
+        "The precision parameter controls concentration around the mean; larger precision means less variability at a given mean.",
+        "Coefficients are on the selected link scale, not direct percentage-point changes."
+      ],
+      "cautions": [
+        "Do not use this model unchanged when values include exact zeros or ones.",
+        "The mean and precision submodels must use compatible rows.",
+        "Check convergence and fitted values near the boundaries."
+      ],
+      "alternatives": [
+        "Use binomial regression for success counts out of known trials.",
+        "Use logistic regression for binary outcomes."
+      ]
+    },
+    {
+      "id": "model.tobit",
+      "title": "Tobit regression for censored outcomes",
+      "summary": "Fits a latent linear model when a quantitative response is censored at known lower or upper limits.",
+      "question": "How do predictors relate to an underlying quantitative outcome when some values are only known to be beyond a censoring limit?",
+      "whenToUse": [
+        "Use when observations at or beyond a known limit are recorded at that limit rather than observed at their true values.",
+        "The classical Tobit model assumes a latent normal linear response with left censoring at zero by default."
+      ],
+      "assumptions": [
+        "The latent response follows a linear mean model with normally distributed errors and constant variance in the classical form.",
+        "The censoring limits are known and correctly specified.",
+        "Censoring is different from truncation: censored units remain in the data but their exact values are not observed."
+      ],
+      "interpretation": [
+        "Coefficients describe the latent response model, not simply the mean of the observed clipped values.",
+        "The likelihood combines density contributions for uncensored values and tail probabilities for censored values.",
+        "Likelihood-ratio output can compare the fitted model with an intercept-only model."
+      ],
+      "cautions": [
+        "Do not use Tobit merely because the outcome is skewed or has many zeros; the zeros must represent censoring at a known limit.",
+        "The default left limit is zero; specify limits that match the measurement process.",
+        "The current formula interface does not support offset terms."
+      ],
+      "alternatives": [
+        "Use a hurdle or zero-inflated model when zeros are a separate outcome-generating process.",
+        "Use survival methods for time-to-event censoring rather than treating event time as a Tobit response."
+      ]
+    },
+    {
+      "id": "model.quantile",
+      "title": "Quantile regression",
+      "summary": "Models a selected conditional quantile of a quantitative response rather than its conditional mean.",
+      "question": "How do predictors relate to the lower, median or upper part of the outcome distribution?",
+      "whenToUse": [
+        "Use when the conditional median or another quantile is the scientific target.",
+        "Fit several tau values to examine how predictor associations vary across the conditional distribution."
+      ],
+      "assumptions": [
+        "The response is numeric and the conditional quantile is adequately represented by the selected linear predictor.",
+        "Tau must be strictly between zero and one.",
+        "The design matrix must be full rank; the current implementation does not support offset terms."
+      ],
+      "interpretation": [
+        "At tau = 0.5, the model estimates the conditional median.",
+        "A coefficient describes the change in the selected conditional quantile for a one-unit predictor change, holding other terms fixed.",
+        "Different tau values can have different coefficients, revealing heterogeneity across the outcome distribution."
+      ],
+      "cautions": [
+        "Quantile-regression coefficients are not mean effects.",
+        "A coefficient at one quantile does not describe the whole response distribution.",
+        "Check the sample size and predictor collinearity, especially for extreme quantiles."
+      ],
+      "alternatives": [
+        "Use linear regression for conditional mean effects.",
+        "Use robust regression when the target remains the conditional mean but resistance to outliers is needed."
+      ]
+    },
+    {
+      "id": "model.robust",
+      "title": "Robust M and MM regression",
+      "summary": "Fits a regression line or model that reduces the influence of large residuals compared with ordinary least squares.",
+      "question": "How are predictors associated with a quantitative outcome when a few large residuals could dominate least-squares fitting?",
+      "whenToUse": [
+        "Use when the response contains influential vertical outliers and a robust linear fit is scientifically appropriate.",
+        "Choose M or MM estimation and its psi function according to the desired robustness and efficiency."
+      ],
+      "assumptions": [
+        "The conditional mean structure is still adequately represented by the model terms.",
+        "Robust procedures downweight large residuals, but high-leverage predictor values can remain influential.",
+        "MM estimation uses a robust start and redescending M step; the available options are more restricted than ordinary M estimation."
+      ],
+      "interpretation": [
+        "Coefficients describe the fitted robust linear relationship under the selected loss function.",
+        "The psi function determines how residuals contribute to estimation.",
+        "The result is not identical to a least-squares fit, even when most observations follow a normal-error model."
+      ],
+      "cautions": [
+        "Robust regression does not automatically solve leverage, dependence, nonlinearity or omitted-variable problems.",
+        "The current MM method does not accept case weights or a user-supplied start.",
+        "Investigate unusual observations rather than assuming they are errors."
+      ],
+      "alternatives": [
+        "Use least squares when its assumptions are appropriate and outliers are not influential.",
+        "Use Tukey's resistant line for a simple bivariate robust line.",
+        "Use quantile regression when a conditional quantile, not the mean, is the target."
+      ]
+    },
+    {
+      "id": "model.nonlinear",
+      "title": "Nonlinear least-squares regression",
+      "summary": "Fits a user-specified nonlinear mean function by minimizing the sum of squared residuals.",
+      "question": "How do the model parameters determine a quantitative response through a nonlinear function?",
+      "whenToUse": [
+        "Use when subject-matter theory specifies a nonlinear mean function, such as saturation or exponential growth.",
+        "Use self-starting models when they can provide reasonable initial parameter values."
+      ],
+      "assumptions": [
+        "The specified nonlinear function is appropriate for the conditional mean.",
+        "Parameters are identifiable from the observed predictor range.",
+        "Starting values are sufficiently close to a region where the optimizer can converge.",
+        "The usual least-squares inference relies on an appropriate residual variance model."
+      ],
+      "interpretation": [
+        "Parameters describe features of the nonlinear curve, such as an asymptote or half-saturation point.",
+        "Standard errors and intervals depend on the local curvature of the objective near the fitted solution.",
+        "Predictions are based on the fitted nonlinear function."
+      ],
+      "cautions": [
+        "Poor starting values or weak identifiability can cause non-convergence or misleading estimates.",
+        "A numerically converged fit does not establish that the chosen function is scientifically correct.",
+        "The current formula interface does not support offset terms."
+      ],
+      "alternatives": [
+        "Use linear regression when the mean relationship is adequately linear.",
+        "Use a generalized nonlinear model or likelihood-based model when the response distribution is not well represented by least squares."
+      ]
+    },
+    {
+      "id": "model.penalized",
+      "title": "Penalized regression with glmnet",
+      "summary": "Fits a path of regression models with lasso, ridge or elastic-net penalties to shrink coefficients and optionally select predictors.",
+      "question": "Which predictors help prediction when there are many or correlated candidate variables?",
+      "whenToUse": [
+        "Use for prediction or regularized estimation when the number of predictors is large or predictors are correlated.",
+        "Choose alpha to balance lasso and ridge penalties, and use cross-validation to select lambda."
+      ],
+      "assumptions": [
+        "Choose a family matching the response: Gaussian, binomial, Poisson or multinomial.",
+        "Lambda values define a decreasing regularization path; standardization and penalty factors affect the fit.",
+        "Prediction performance should be assessed on data not used to fit or tune the model."
+      ],
+      "interpretation": [
+        "Lasso can set some coefficients exactly to zero; ridge shrinks coefficients without usually setting them exactly to zero.",
+        "Elastic net combines L1 and L2 penalties.",
+        "The selected coefficients are conditional on the chosen family, alpha, lambda and predictor scaling."
+      ],
+      "cautions": [
+        "Variable selection does not establish causality or identify a unique set of scientifically important predictors.",
+        "Selecting lambda on the same data used for final performance reporting is optimistic.",
+        "Highly correlated predictors can be selected unpredictably under lasso."
+      ],
+      "alternatives": [
+        "Use ordinary regression when the predictor set is small and the model is prespecified.",
+        "Use dimension reduction or domain-informed feature selection when appropriate."
+      ]
+    },
+    {
+      "id": "model.loglinear",
+      "title": "Log-linear models for contingency tables",
+      "summary": "Models expected cell counts in a multiway categorical table through main effects and interaction terms.",
+      "question": "Which associations among categorical variables are needed to explain the observed cell frequencies?",
+      "whenToUse": [
+        "Use when the data are counts in a multiway contingency table and no single variable needs to be treated as the response.",
+        "Specify the margins or interaction terms that define the hierarchical model."
+      ],
+      "assumptions": [
+        "Cell counts arise from an appropriate independent sampling model for the table.",
+        "The selected log-linear model is hierarchical and reflects the intended conditional or marginal associations.",
+        "Structural zeros must be distinguished from sampling zeros and affect degrees of freedom."
+      ],
+      "interpretation": [
+        "Fitted cell counts reproduce the margins specified by the model.",
+        "Including an interaction term allows an association among the corresponding categorical variables.",
+        "Likelihood-ratio statistics compare the fitted model with a saturated or nested model."
+      ],
+      "cautions": [
+        "A log-linear model does not assign a unique response variable; its interpretation is symmetric across table dimensions.",
+        "A zero cell may be a structural impossibility or a sampling zero; these have different implications.",
+        "Iterative proportional fitting can stop at a tolerance or iteration limit; check convergence and fitted margins."
+      ],
+      "alternatives": [
+        "Use logistic or multinomial regression when one categorical variable is the response and predictors are explanatory.",
+        "Use a chi-square independence test for a simpler two-way table question."
+      ]
+    },
+    {
+      "id": "model.paired-comparison",
+      "title": "Bradley–Terry model for paired comparisons",
+      "summary": "Models the probability that one player or item wins a paired contest as a function of their relative latent abilities.",
+      "question": "Which players or items tend to win more often, and how do their relative abilities compare?",
+      "whenToUse": [
+        "Use for repeated pairwise contests, preference choices or paired comparisons with a winner and loser.",
+        "Include player/item covariates when measured characteristics are intended to explain ability."
+      ],
+      "assumptions": [
+        "Each contest identifies the two compared items and the observed winner consistently.",
+        "The logit link models the win probability from the difference in latent abilities; other supported links change this relationship.",
+        "One reference ability is fixed to zero because only differences in ability are identifiable.",
+        "Repeated contests involving the same players can induce dependence; use the supported random-player structure when appropriate."
+      ],
+      "interpretation": [
+        "The model estimates relative abilities, not absolute scores.",
+        "The probability that player A beats player B is the inverse-link of their ability difference.",
+        "Exponentiated ability differences are odds ratios for the contest outcome under the logit link."
+      ],
+      "cautions": [
+        "Changing the reference player shifts the reported ability scale but not pairwise ability differences.",
+        "The model is not a paired t-test; the outcome is a win/loss comparison.",
+        "Sparse contest networks can make some abilities weakly identified."
+      ],
+      "alternatives": [
+        "Use a logistic model for independent binary outcomes with ordinary predictors.",
+        "Use a rank aggregation method when only an ordering is needed and a probabilistic contest model is not justified."
+      ]
+    },
+    {
+      "id": "model.maximum-likelihood",
+      "title": "Custom maximum-likelihood estimation",
+      "summary": "Estimates named model parameters by minimizing a user-supplied negative log-likelihood.",
+      "question": "Which parameter values make the observed data most likely under the model I have specified?",
+      "whenToUse": [
+        "Use when a ready-made model does not express the likelihood required by the scientific problem.",
+        "Write a log-likelihood function and provide starting values, fixed parameters or bounds as needed."
+      ],
+      "assumptions": [
+        "The likelihood must represent the sampling process and dependence structure correctly.",
+        "Parameters must be identifiable and the optimum should be in a well-behaved region.",
+        "The covariance estimate uses the inverse numerical Hessian and can be unreliable near boundaries or singular points."
+      ],
+      "interpretation": [
+        "The maximum-likelihood estimate is the parameter value that maximizes the likelihood, or equivalently minimizes the negative log-likelihood.",
+        "Standard errors are derived from the curvature of the negative log-likelihood at the optimum.",
+        "Profile-likelihood intervals can be asymmetric and may be more informative than Wald intervals."
+      ],
+      "cautions": [
+        "A numerical optimizer cannot correct an incorrect likelihood.",
+        "Different starting values can reveal multiple local optima or poor identifiability.",
+        "Boundary constraints and fixed parameters change the inferential problem."
+      ],
+      "alternatives": [
+        "Use a standard model function when it already represents the likelihood and data structure.",
+        "Use profile likelihood when a Wald interval is too symmetric or unstable."
+      ]
+    },
+    {
+      "id": "model.free1way",
+      "title": "free1way: a semiparametric shift model",
+      "summary": "Models group distributions as shifts of a common latent distribution and provides Wald, likelihood-ratio, score and permutation tests.",
+      "question": "Are the group distributions shifted relative to one another on a chosen latent link scale?",
+      "whenToUse": [
+        "Use for one-way group comparisons when a semiparametric shift model is more suitable than a parametric mean model.",
+        "Choose the link according to the desired rank-based or latent-scale interpretation."
+      ],
+      "assumptions": [
+        "The model assumes a common underlying distribution shifted by group effects on the chosen link scale.",
+        "The permutation test has specific exactness conditions; the exact form is limited to a two-group, one-block, uncensored case.",
+        "Blocks, weights and link choice change the estimand and available inference."
+      ],
+      "interpretation": [
+        "With a logit link, the permutation test corresponds to Wilcoxon for two groups or Kruskal–Wallis for multiple groups in the unblocked design.",
+        "The group coefficients estimate latent-scale shifts relative to the reference group.",
+        "Other links correspond to different rank procedures, such as van der Waerden or Savage tests."
+      ],
+      "cautions": [
+        "Do not describe every free1way fit as a Wilcoxon test; that equivalence is limited to the stated logit special case.",
+        "Separation can produce infinite estimates with a warning.",
+        "Permutation p-values depend on the random stream and exactness conditions."
+      ],
+      "alternatives": [
+        "Use Wilcoxon or Kruskal–Wallis for the corresponding simpler rank-test question.",
+        "Use a linear or generalized model when a parametric response model is appropriate."
+      ]
+    },
+    {
+      "id": "model.projection-pursuit",
+      "title": "Projection pursuit regression",
+      "summary": "Models a quantitative response as a sum of smooth functions of data-driven linear combinations of predictors.",
+      "question": "Can a flexible nonlinear combination of several predictors explain or predict the quantitative outcome?",
+      "whenToUse": [
+        "Use for multivariate quantitative predictors when nonlinear structure may be represented by a small number of ridge functions.",
+        "Specify the number of terms and assess predictive performance on held-out data."
+      ],
+      "assumptions": [
+        "The response and predictor matrix are numeric and aligned by observation.",
+        "The model assumes the response can be approximated by a sum of smooth functions of linear projections.",
+        "The directions and smooth functions are estimated iteratively and can be sensitive to scaling and optimization."
+      ],
+      "interpretation": [
+        "Each term is a smooth function of a linear combination of the predictors.",
+        "The projection directions identify combinations of predictors that contribute to the fitted response, not causal effects.",
+        "The goodness-of-fit statistic should be interpreted with out-of-sample prediction performance."
+      ],
+      "cautions": [
+        "More terms increase flexibility and can overfit.",
+        "The projection directions are not necessarily unique or easy to interpret.",
+        "Rescale predictors with extreme magnitudes before fitting."
+      ],
+      "alternatives": [
+        "Use linear regression when a linear predictor is sufficient.",
+        "Use splines or generalized additive models when smooth effects of individual predictors are easier to interpret."
+      ]
+    },
+    {
+      "id": "model.resistant-line",
+      "title": "Tukey's resistant line",
+      "summary": "Fits a robust bivariate line using medians and repeated-median ideas rather than least squares.",
+      "question": "What straight-line trend describes the relationship between two quantitative variables while resisting some extreme points?",
+      "whenToUse": [
+        "Use as a robust descriptive line for paired quantitative x/y data.",
+        "Compare it with a least-squares line to see whether extreme observations strongly affect the ordinary fit."
+      ],
+      "assumptions": [
+        "The method requires paired x/y values of equal length and at least two pairs.",
+        "The line summarizes a roughly linear trend; it does not model a causal relationship.",
+        "Its resistance comes from median-based construction rather than a normal-error model."
+      ],
+      "interpretation": [
+        "The slope and intercept describe the robust line in the original units.",
+        "The method uses medians of ordered subsets and repeated-median ideas, so a few extreme values have less influence than in least squares."
+      ],
+      "cautions": [
+        "A resistant line is not a formal inferential model with the same standard errors as least squares.",
+        "It does not protect against all high-leverage or data-quality problems.",
+        "Do not extrapolate far beyond the observed x range."
+      ],
+      "alternatives": [
+        "Use ordinary least squares when its assumptions are suitable.",
+        "Use robust M regression for a multivariable model rather than a simple bivariate line."
+      ]
+    },
+    {
+      "id": "model.medpolish",
+      "title": "Median polish of a two-way table",
+      "summary": "Decomposes a numeric table into an overall effect, row effects, column effects and residuals using medians.",
+      "question": "Can the pattern in a two-way table be described by additive row and column effects, while reducing the influence of unusual cells?",
+      "whenToUse": [
+        "Use for robust descriptive decomposition of a numeric two-way table.",
+        "Use when the row and column effects are of interest and a median-based method is preferable to least squares."
+      ],
+      "assumptions": [
+        "The input is a rectangular numeric matrix.",
+        "The additive decomposition is a descriptive structure; it is not an inferential ANOVA model.",
+        "The iterative median procedure stops according to a relative tolerance on the sum of absolute residuals."
+      ],
+      "interpretation": [
+        "Each cell is represented as overall + row effect + column effect + residual.",
+        "Large residuals identify cells not explained by the additive row/column pattern.",
+        "Median-based updates make the decomposition less sensitive to extreme cells than a mean-based fit."
+      ],
+      "cautions": [
+        "Do not interpret row or column effects as causal effects.",
+        "A zero residual is not evidence of a perfect statistical model.",
+        "Missing or infinite values are rejected by default; with naRm enabled, missing residuals remain missing."
+      ],
+      "alternatives": [
+        "Use log-linear models for count tables when the goal is to model categorical associations.",
+        "Use ANOVA for formal inference about factor effects under its assumptions."
+      ]
     }
   ]
 }
