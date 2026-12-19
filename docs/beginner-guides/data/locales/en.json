@@ -2811,16 +2811,16 @@
     {
       "id": "meta.sparse",
       "title": "Meta-analysis of sparse or rare binary events",
-      "summary": "Pools rare-event study tables using Mantel–Haenszel, Peto or binomial-normal models rather than relying only on unstable study-level log ratios.",
+      "summary": "Pools sparse binary comparative outcomes or rare-event study data using Mantel–Haenszel, Peto or binomial-normal models.",
       "question": "What is the pooled treatment effect when many studies have very few or zero events?",
       "whenToUse": [
-        "Use when binary outcomes are rare and study-level effect estimates may be unstable or undefined.",
-        "Choose the method according to event rarity, treatment effect size, allocation balance and the desired fixed/equal or random-effects structure."
+        "Use when two-arm binary outcomes are rare and study-level effect estimates may be unstable or undefined.",
+        "Choose the method according to event rarity, treatment effect size, allocation balance and the desired equal-effects or random-effects structure."
       ],
       "assumptions": [
         "The event and non-event counts for both arms must be correctly coded.",
-        "Mantel–Haenszel pools the study tables directly; Peto uses an approximation that works best under particular conditions.",
-        "Binomial-normal models the arm-level counts with study-level random effects.",
+        "Mantel–Haenszel pools study tables directly; Peto uses an approximation that works best under particular conditions.",
+        "Binomial-normal models can analyze arm-level counts with study-level random effects.",
         "Zero-event and double-zero studies are handled differently across methods; inspect the method's inclusion rules."
       ],
       "interpretation": [
@@ -2831,7 +2831,8 @@
       "cautions": [
         "Peto's method can be biased when treatment effects are large or allocation is unbalanced.",
         "A continuity correction can materially change rare-event results.",
-        "Different rare-event methods can yield different answers because they make different assumptions."
+        "Different rare-event methods can yield different answers because they make different assumptions.",
+        "The Mantel–Haenszel implementation also supports incidence-rate measures using person-time; these are rates, not risks."
       ],
       "alternatives": [
         "Use inverse-variance random-effects meta-analysis when study-level effect estimates are stable.",
@@ -4805,6 +4806,35 @@
       "alternatives": [
         "Use comparative incidence-rate meta-analysis when each study has two arms.",
         "Use binary-outcome meta-analysis when the outcome is a fixed-period event proportion."
+      ]
+    },
+    {
+      "id": "meta.sparse.single-proportion",
+      "title": "Single-proportion meta-analysis with a logistic mixed model",
+      "summary": "Pools single-group proportions using a random-intercept logistic model across studies.",
+      "question": "What is the average single-group event proportion when study-level variation is modeled on the logit scale?",
+      "whenToUse": [
+        "Use when each study reports a single event count and denominator and a random-intercept logistic model is desired.",
+        "Use the inverse-variance proportion methods for a different transformation-based approach."
+      ],
+      "assumptions": [
+        "Each study contributes an event count and denominator for one population.",
+        "The random-effects model includes a study-level random intercept on the logit scale.",
+        "Studies are independent and estimate comparable proportions."
+      ],
+      "interpretation": [
+        "The pooled proportion is obtained by back-transforming the estimated logit-scale intercept.",
+        "The random-effects variance describes between-study variation on the logit scale.",
+        "The common-effect model and heterogeneity tests are defined by the GLMM implementation."
+      ],
+      "cautions": [
+        "This is a single-group proportion synthesis, not a treatment-control comparison.",
+        "Do not interpret the logit-scale variance as a variance on the proportion scale.",
+        "The model and its prediction interval differ from inverse-variance proportion methods."
+      ],
+      "alternatives": [
+        "Use inverse-variance single-proportion meta-analysis for logit, Freeman–Tukey or other supported transformations.",
+        "Use comparative binary meta-analysis when each study has two arms."
       ]
     }
   ]
