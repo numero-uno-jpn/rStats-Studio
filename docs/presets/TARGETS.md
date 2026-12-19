@@ -453,7 +453,7 @@
 | `mixed/clmmSummary.js` | sig-01 | 済 |
 | `mixed/clmmVcov.js` | sig-01 | 済 |
 | `mixed/confintGlmer.js` | sig-01 | 済 |
-| `mixed/confintLmer.js` | sig-01 |  |
+| `mixed/confintLmer.js` | sig-01 | 済 |
 | `mixed/coxme.js` | sig-01 |  |
 | `mixed/coxmeAnova.js` | sig-01 |  |
 | `mixed/coxmePredict.js` | sig-01 |  |
@@ -461,7 +461,7 @@
 | `mixed/glmerAnova.js` | sig-01, sig-02 | 済 |
 | `mixed/glmerPredict.js` | sig-01 | 済 |
 | `mixed/glmerSummary.js` | sig-01 | 済 |
-| `mixed/lmer.js` | sig-01 |  |
+| `mixed/lmer.js` | sig-01 | 済 |
 | `mixed/lmerAnova.js` | sig-01, sig-02 |  |
 | `mixed/lmerPredict.js` | sig-01 |  |
 | `mixed/lmerSummary.js` | sig-01 |  |

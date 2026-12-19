@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 450 | 22 | 288 | glmerSummary | mixed/confintLmer |
+| 452 | 22 | 286 | lmer | mixed/lmerAnova |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1133,3 +1133,13 @@
 - 新しいデータ: なし
 - 迷ったこと: 回103の glmer (longitudinal-mixed、Gamma log link) を依存モデルとして再利用し、固定効果・ランダム効果・分散成分の要約を得る。
 - 次: mixed/confintLmer
+
+
+## 回 107 — mixed (confintLmer..lmer、lmer は依存例)
+
+- コミット: feat: presets mixed confintLmer..lmer
+- 済 (形 2): confintLmer sig-01、lmer sig-01 (confintLmer の依存例)
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: lmer は longitudinal-mixed (539行、120 subject) の連続 outcome を使い、time / treatment 固定効果、subject_id ランダム切片の線形混合モデルとした。confintLmer は同じモデルを依存結果として使用し、プロファイル計算の負荷を避けて固定効果の Wald 区間を指定。
+- 次: mixed/lmerAnova
