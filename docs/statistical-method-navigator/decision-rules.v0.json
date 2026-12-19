@@ -1203,6 +1203,210 @@
       ],
       "status": "source-checked",
       "notes": "Ask only when the user-confirmed outcome/group roles, rank-based target, paired complete-block design, and group count otherwise make Quade a candidate. If the user answers no, exclude Quade and retain eligible methods such as Friedman. Never infer additivity from observed block ranges or choose by p-value."
+    },
+    {
+      "id": "cochran-q-related-binary-complete-block-omnibus",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "cochran-q-complete-block-binary-omnibus"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "proportion-difference"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "binary"
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.groupColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "paired"
+          },
+          {
+            "path": "studyContext.design.pairingConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.unitIdColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "path": "studyContext.measurementContext.positiveOutcomeLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "omnibus"
+          },
+          {
+            "path": "studyContext.design.completeBlockConfirmed",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      "reason": {
+        "en": "The user has specified an omnibus comparison of at least three related binary proportions, confirmed the positive outcome level, and confirmed one binary observation per condition in each independent block. Cochran's Q is the corresponding complete-block omnibus method.",
+        "ja": "3条件以上の対応のある2値割合の包括的比較が指定され、成功を表す値と、各独立ブロックで各条件を1回観測する完全ブロック計画が確認されています。対応する包括的検定としてCochran Q検定を候補にします。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 118,
+      "evidenceRefs": [
+        "cochran-q-complete-block-binary-omnibus",
+        "https://doi.org/10.1093/biomet/37.3-4.256"
+      ],
+      "testCaseIds": [
+        "cochran-q-three-related-binary-conditions"
+      ],
+      "status": "source-checked",
+      "notes": "Only for binary outcomes with consistent success coding and confirmed complete blocks. For two conditions use the McNemar family; do not use the matrix API for incomplete blocks."
+    },
+    {
+      "id": "cochran-q-complete-block-needs-confirmation",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "binary-complete-block-structure-confirmation",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "proportion-difference"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "binary"
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.groupColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "paired"
+          },
+          {
+            "path": "studyContext.design.pairingConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.unitIdColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "path": "studyContext.measurementContext.positiveOutcomeLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "omnibus"
+          },
+          {
+            "not": {
+              "path": "studyContext.design.completeBlockConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "Paired binary observations do not by themselves establish a complete-block matrix. Confirm that every independent block has exactly one non-missing 0/1 response under every condition before including Cochran's Q.",
+        "ja": "対応のある2値データであるだけでは完全ブロック行列とは確認できません。Cochran Q検定を候補に含める前に、各独立ブロックで各条件の非欠測0/1反応がちょうど1つずつあるか確認してください。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 119,
+      "evidenceRefs": [
+        "cochran-q-complete-block-binary-omnibus",
+        "https://doi.org/10.1093/biomet/37.3-4.256"
+      ],
+      "testCaseIds": [
+        "cochran-q-complete-block-status-unknown"
+      ],
+      "status": "source-checked",
+      "notes": "If completeBlockConfirmed is false, do not repeat the question or recommend Cochran's Q; route to a method that represents incomplete repeated binary observations."
     }
   ],
   "selectionPolicy": {
