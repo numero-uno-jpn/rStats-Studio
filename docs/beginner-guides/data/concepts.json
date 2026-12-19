@@ -6510,12 +6510,12 @@
         }
       ],
       "dependence": "independent",
-      "design": "One-sample or two-independent-sample z test when the relevant population standard deviation or standard deviations are known. The null value mu is the reference mean for one sample or the hypothesized difference for two samples.",
+      "design": "One-sample or two-independent-sample z test when the relevant population standard deviation or standard deviations are known. In the two-sample form, the null value mu is the hypothesized difference mean(x) − mean(y).",
       "requirements": [
         "For one sample, specify the known positive finite population standard deviation sigmaX; for two samples, specify known positive finite sigmaX and sigmaY.",
         "Each sample must contain at least three non-missing observations; NaN values are omitted before the sample-size check.",
         "For two samples, observations are independent within and between groups; this is not a paired-sample procedure.",
-        "Specify the null mean or mean difference, the alternative direction, and the confidence level when non-default values are needed.",
+        "Specify the null mean or the hypothesized difference mean(x) − mean(y), the alternative direction, and the confidence level when non-default values are needed.",
         "The normal reference distribution relies on known population standard deviations; assess whether the sampling model and sample sizes justify the normal approximation."
       ]
     },
@@ -6529,11 +6529,16 @@
         "path": "README.md",
         "section": "Hypothesis tests",
         "purpose": "Public method inventory."
+      },
+      {
+        "path": "test/fixtures/zTest.json",
+        "section": "two-sample and one-sided cases",
+        "purpose": "Confirms the two-sample estimate and interval use mean(x) − mean(y), and records open endpoints for one-sided intervals."
       }
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "The public contract describes one-sample and two-independent-sample tests with known population SDs. Recheck alternative direction, interval endpoints and the exact x-minus-y convention against implementation tests before marking reviewed.",
+      "statisticalReview": "The public contract and zTest fixture confirm one-sample and two-independent-sample forms, known positive finite population SDs, a minimum of three non-missing observations per sample, and the x-minus-y difference convention. Recheck all edge-case interval and alternative behavior before marking reviewed.",
       "languageReview": "English source draft; review terminology for known population standard deviation and distinguish this from the t test."
     }
   },
