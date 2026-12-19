@@ -332,3 +332,20 @@
 - Documented multinom's first-level reference and the fact that decay penalizes estimates while reported standard errors use the unpenalized likelihood Hessian. Added beta-regression bias-correction/reduction options, vector tau support for rq, and the Huber/MM psi and case-weight restrictions for rlm.
 - Tobit censoring versus truncation and beta regression's strict (0,1) response restriction remain explicit.
 - Next: review remaining specialist models (survival, causal, meta-analysis, longitudinal and distributional methods), then run another complete structural check and refresh coverage counts.
+
+
+## 2026-12-20 — Step 37: review of survival-analysis concepts
+
+- Reviewed Kaplan–Meier/cumulative-hazard estimation, G-rho/log-rank tests, Cox regression, counting-process time-dependent models, frailty, competing risks/Gray's test, parametric AFT regression, RMST and proportional-hazards diagnostics against their public contracts.
+- Confirmed the Cox default Efron tie method, counting-process risk set start < t ≤ stop, robust-variance field distinction (model-based `se` versus `robustSe` for z/p/interval/Wald), and that likelihood-ratio/score tests do not use the robust variance.
+- Clarified Fine–Gray censoring weights and cengroup, cuminc strata's effect on Gray's test only, RMST tau defaults, and cox.zph's default KM time transformation, global test and term grouping.
+- The survival entries remain drafts pending review of all status-code and model-specific edge cases.
+
+## 2026-12-20 — Step 38: review of meta-analysis and causal-inference concepts
+
+- Reviewed effect-size preparation, common/random-effects pooling, moderators, multilevel/multivariate models, network meta-analysis, sparse-event methods, funnel asymmetry, influence diagnostics, heterogeneity intervals and cluster-robust meta-analysis.
+- Corrected network-method scope: `netmeta` requires a connected network; `netcomb` decomposes a fitted network; `discomb` estimates additive components and can handle disconnected networks but only two-arm studies. Clarified that `baujat` returns plot coordinates rather than drawing a plot, and that `genqInterval` targets tau-squared rather than a prediction interval.
+- Added study-count and method-specific caveats for `metabias` and `trimfill`; distinguished leave-one-out/cumulative common-effect defaults from random-effects options.
+- Reviewed matching, weighting, mediation and interaction-probing contracts. Confirmed matching is without replacement with random tie-breaking; IPT/EBAL do not support ATO and ignore stabilization; mediate requires same-row lm/glm models without weights/offsets; moderated mediation has its own Monte Carlo/mediate modes and index definition.
+- Correction to the earlier coverage note: `meta.robust` is a real support-helper concept mapped to `robustRma` (audit decision `support`), not an unmapped navigation-only concept. The next coverage refresh will reflect this distinction and the new dose-control trend concept.
+- Next: review remaining specialist analysis families (weighted GLM, nonlinear/penalized/loglinear, free1way, projection-pursuit, resistant line and medpolish), then update counts and rerun structural validation.
