@@ -3106,7 +3106,7 @@
         "Deming regression requires an error-variance ratio.",
         "Passing–Bablok and Theil–Sen use robust rank-based constructions with their own assumptions.",
         "The measurements are paired and use compatible units.",
-        "For Deming regression, the error-variance ratio is σ²(reference x) divided by σ²(test y) in this implementation; the assumed ratio must be justified."
+        "For Deming regression, the error-variance ratio is σ²(reference x) divided by σ²(test y) for this function; the assumed ratio must be justified."
       ],
       "interpretation": [
         "An intercept different from zero suggests constant bias; a slope different from one suggests proportional bias.",
