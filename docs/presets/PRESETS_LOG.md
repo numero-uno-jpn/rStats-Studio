@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 480 | 23 | 257 | naiveBayesPredict | multivariate/sammon |
+| 482 | 23 | 255 | sammon | multivariate/silhouette |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1331,3 +1331,13 @@
 - 補正: `naiveBayes` の example が overload オブジェクトの外に出ていたため、sig-01 内に移動。対象形数・全体件数は変更なし。
 - 確認: example が formula と同じ overload オブジェクト内にあり、`slots` が Species と4測定列を指定する。
 - 次: multivariate/sammon
+
+
+## 回 126 — multivariate (sammon..sammon)
+
+- コミット: feat: presets multivariate sammon
+- 済 (形 2): sammon sig-01、sammon sig-01/dist
+- なし (形 0): なし
+- 新しいデータ: なし (回113の距離行列、dist の iris 例を再利用)
+- 迷ったこと: 距離行列の形は4対象の Euclidean 行列を直接使う。距離結果の形は iris の4測定列から作る dist 結果を使い、150対象の非類似度を2次元へ配置。両方とも反復上限100を指定。
+- 次: multivariate/silhouette
