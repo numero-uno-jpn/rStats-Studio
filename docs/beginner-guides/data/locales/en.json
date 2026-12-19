@@ -4581,6 +4581,146 @@
         "Use residual diagnostics to check model adequacy, but do not substitute in-sample fit for out-of-sample accuracy.",
         "Use a simple benchmark forecast as a reference for complex models."
       ]
+    },
+    {
+      "id": "meta.binary-comparison",
+      "title": "Meta-analysis of comparative binary outcomes",
+      "summary": "Pools treatment effects from studies reporting event and non-event counts in two arms.",
+      "question": "What is the average relative or absolute effect across studies with binary outcomes?",
+      "whenToUse": [
+        "Use when each study compares two groups on a binary event outcome.",
+        "Choose a risk ratio, odds ratio or risk difference and a pooling method that matches the event frequency and study design."
+      ],
+      "assumptions": [
+        "Each study contributes event and total counts for both arms.",
+        "The effect measure and treatment/control orientation are consistent across studies.",
+        "Zero cells and double-zero studies are handled according to the selected measure and continuity-correction rules."
+      ],
+      "interpretation": [
+        "The pooled estimate summarizes the selected treatment effect across studies.",
+        "A random-effects model allows true effects to vary across studies; the prediction interval describes expected variation for a new study."
+      ],
+      "cautions": [
+        "Sparse and zero-event data can make inverse-variance study estimates unstable.",
+        "Peto's method has conditions under which it can be biased, including large effects or unbalanced allocation.",
+        "Do not confuse an odds ratio with a risk ratio."
+      ],
+      "alternatives": [
+        "Use Mantel–Haenszel, Peto or binomial-normal models for sparse binary data.",
+        "Use single-proportion meta-analysis when there is no comparison arm."
+      ]
+    },
+    {
+      "id": "meta.continuous",
+      "title": "Meta-analysis of continuous outcomes",
+      "summary": "Pools mean differences, standardized mean differences, ratios of means or single-group means from study summaries.",
+      "question": "What is the average effect across studies reporting a quantitative outcome?",
+      "whenToUse": [
+        "Use for studies that report group sample sizes, means and standard deviations, or a single-group mean and SD.",
+        "Choose mean difference when studies share a common measurement scale, standardized mean difference when scales differ, or a ratio of means for positive outcomes."
+      ],
+      "assumptions": [
+        "Each study's summary statistics describe comparable populations and outcome definitions.",
+        "The selected effect measure and variance formula match the study design.",
+        "A zero or non-positive SD can cause a study to receive no weight under the implementation's rules."
+      ],
+      "interpretation": [
+        "The study effect is calculated from its sample summaries and then pooled with inverse-variance weights.",
+        "A standardized mean difference is expressed in SD units; a ratio of means is interpreted on a ratio scale."
+      ],
+      "cautions": [
+        "Do not pool standardized and raw mean differences as if they were the same estimand.",
+        "A study with an invalid or zero SD may be excluded from the pooled analysis.",
+        "The pooled estimate does not remove clinical or methodological heterogeneity."
+      ],
+      "alternatives": [
+        "Use generic inverse-variance meta-analysis when study effects and standard errors are already available.",
+        "Use single-mean synthesis when studies have no comparison arm."
+      ]
+    },
+    {
+      "id": "meta.correlation",
+      "title": "Meta-analysis of correlation coefficients",
+      "summary": "Combines study-level correlations using Fisher's z or a direct correlation-scale variance.",
+      "question": "What is the average association across studies measuring the same pair of constructs?",
+      "whenToUse": [
+        "Use when each study reports a correlation coefficient and sample size for comparable variables.",
+        "Choose Fisher's z for its usual variance approximation or the direct correlation scale when required by the analysis."
+      ],
+      "assumptions": [
+        "The correlations represent compatible constructs and sampling designs.",
+        "Each study contributes a correlation and sample size.",
+        "The selected effect scale and variance formula are used consistently."
+      ],
+      "interpretation": [
+        "Fisher's z estimates are pooled on the transformed scale and back-transformed to a correlation for interpretation.",
+        "The pooled result describes association, not causation."
+      ],
+      "cautions": [
+        "Fisher's z is infinite for correlations exactly −1 or 1; the direct correlation option has a different variance formula.",
+        "Different populations, measurement reliability and range restriction can contribute to heterogeneity.",
+        "Do not interpret a pooled correlation as a causal effect."
+      ],
+      "alternatives": [
+        "Use a generic inverse-variance model when a study-level effect and SE have already been computed.",
+        "Use multivariate meta-analysis when studies contribute several correlated correlations."
+      ]
+    },
+    {
+      "id": "meta.incidence-rate",
+      "title": "Meta-analysis of incidence rates",
+      "summary": "Combines event rates from person-time data, either comparing two arms or synthesizing a single rate.",
+      "question": "What is the average event rate or rate ratio across studies?",
+      "whenToUse": [
+        "Use when studies report event counts and person-time rather than only the proportion of participants with an event.",
+        "Choose a comparative incidence-rate ratio/difference or a single-group rate synthesis to match the study design."
+      ],
+      "assumptions": [
+        "Event counts and person-time are correctly recorded and use consistent units.",
+        "The effect measure and pooling method match the study design.",
+        "Zero-event handling and continuity increments depend on the selected rate measure."
+      ],
+      "interpretation": [
+        "A rate ratio compares event rates per unit person-time; a rate difference compares their absolute difference.",
+        "A single-group pooled rate summarizes events per person-time across studies."
+      ],
+      "cautions": [
+        "A rate is not a risk or proportion; the denominator is person-time rather than number of participants.",
+        "Do not mix person-time units without conversion.",
+        "Zero-event studies can be handled differently by the selected transformation."
+      ],
+      "alternatives": [
+        "Use binary-outcome meta-analysis when the outcome is a participant-level event proportion over a fixed period.",
+        "Use generic inverse-variance meta-analysis when rate effects and SEs are already available."
+      ]
+    },
+    {
+      "id": "meta.proportion",
+      "title": "Meta-analysis of single proportions",
+      "summary": "Pools event proportions from studies with a single group using a selected transformation.",
+      "question": "What is the average prevalence or event proportion across studies?",
+      "whenToUse": [
+        "Use when each study reports an event count and denominator for one population or arm.",
+        "Choose a transformation such as logit, Freeman–Tukey, arcsine, raw or log according to the data and analysis plan."
+      ],
+      "assumptions": [
+        "Each study contributes an event count and a denominator.",
+        "The selected transformation and continuity-correction rules are appropriate for zero-event or all-event studies.",
+        "Studies are independent; multiple proportions from one study require a multilevel or multivariate approach."
+      ],
+      "interpretation": [
+        "The pooled estimate is transformed back to the proportion scale when appropriate.",
+        "The transformation affects the study variances and treatment of boundary proportions."
+      ],
+      "cautions": [
+        "A single-proportion synthesis is not a comparative treatment effect.",
+        "Zero-event and all-event studies can have a strong influence on transformed estimates.",
+        "The GLMM approach is a separate method with different assumptions."
+      ],
+      "alternatives": [
+        "Use comparative binary meta-analysis when studies include treatment and control arms.",
+        "Use precision-based estimation when the goal is to plan a new prevalence study."
+      ]
     }
   ]
 }
