@@ -7,6 +7,7 @@ const ID_NAME = /(^id$|(?:^|[_-])id$|(?:^|[_-])(subject|patient|participant|pers
 const TIME_NAME = /(^|[_-])(date|time|visit|occasion|wave|month|year|day)([_-]|$)/i;
 const GROUP_NAME = /(group|arm|treatment|condition|cohort|site|center|centre)/i;
 const OUTCOME_NAME = /(outcome|response|endpoint|score|result|event)/i;
+const COUNT_NAME = /(^|[_-])(count|number|visits|events|cases|items|frequency|times)([_-]|$)/i;
 const ISO_DATE = /^\d{4}[-/]\d{1,2}[-/]\d{1,2}(?:[T ]\d{1,2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?$/;
 
 function isMissing(value) {
@@ -79,25 +80,28 @@ function inferMeasurement(name, storageType, values, levels, uniqueCount) {
     return { value: "date-time", confidence: "high", rationale: "Values are Date objects or consistently ISO-like date/time strings." };
   }
   if (storageType === "number") {
+    const finite = present.filter(Number.isFinite);
+    if (finite.length !== present.length) {
+      return { value: "unknown", confidence: "low", rationale: "Non-finite numeric values prevent a reliable measurement-scale suggestion." };
+    }
     if (uniqueCount === 2) {
       return { value: "binary", confidence: "moderate", rationale: "Two numeric levels suggest a binary variable; event/success meaning is not inferred." };
     }
     if (uniqueCount <= 1) {
       return { value: "unknown", confidence: "low", rationale: "A constant or empty numeric column does not identify a measurement scale." };
     }
-    const finite = present.filter(Number.isFinite);
-    const allInteger = finite.length > 0 && finite.every(Number.isInteger);
+    const allInteger = finite.every(Number.isInteger);
     const nonNegative = allInteger && finite.every(value => value >= 0);
     if (allInteger && uniqueCount <= 10) {
       return { value: "unknown", confidence: "low", rationale: "A small set of integer codes could be nominal or ordinal; ordering and meaning require user confirmation." };
     }
-    if (nonNegative && allInteger) {
-      return { value: "count", confidence: "moderate", rationale: "Non-negative integer values with many observed levels are compatible with counts, but their meaning must be confirmed." };
+    if (nonNegative && allInteger && COUNT_NAME.test(name)) {
+      return { value: "count", confidence: "moderate", rationale: "Non-negative integer values and a count-like column name are compatible with counts; confirm the scientific meaning." };
     }
     if (finite.some(value => !Number.isInteger(value))) {
       return { value: "continuous", confidence: "high", rationale: "Observed finite values include non-integers; continuous measurement is a plausible provisional role." };
     }
-    return { value: "continuous", confidence: "moderate", rationale: "Numeric values have many levels; continuous measurement is provisional and should be confirmed." };
+    return { value: "continuous", confidence: "moderate", rationale: "Integer-valued numeric measurements with many levels may be continuous on a whole-unit scale; count semantics are not inferred without supporting context." };
   }
   if (storageType === "string") {
     if (isNumericTextColumn(values)) {
@@ -281,6 +285,7 @@ export function buildDatasetProfile(data, options = {}) {
     if (ID_NAME.test(name)) roleSignals.push("name-suggests-identifier");
     if (GROUP_NAME.test(name)) roleSignals.push("name-suggests-group-or-condition");
     if (OUTCOME_NAME.test(name)) roleSignals.push("name-suggests-outcome");
+    if (COUNT_NAME.test(name)) roleSignals.push("name-suggests-count");
     if (TIME_NAME.test(name)) {
       roleSignals.push("name-suggests-time");
       timeSignals.push("time-like-column-name");
