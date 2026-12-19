@@ -107,3 +107,9 @@
 - Verified the public `tTest` contract: Welch is the default for two independent samples; `varEqual=true` requests pooled Student inference. Added this explicitly to the English assumptions and data contract.
 - Clarified the survival distinction: Cox regression with other causes censored estimates a cause-specific hazard, while Aalen–Johansen cumulative incidence and Fine–Gray regression address different competing-risk targets.
 - Rechecked the existing paired-t, ANOVA sums-of-squares, proportional-odds, censoring, heterogeneity, equivalence and sample-size/power explanations. These already state the key distinctions; method-specific option review remains open.
+
+## 2026-12-20 — Step 14: separate comparative and single-group meta-analysis estimands
+
+- Split `metacont` (two-arm continuous effects) from `metamean` (single-group means), and `metainc` (comparative incidence rates) from `metarate` (single-group incidence rates).
+- This corrects a data-contract ambiguity: single-group summaries do not estimate treatment-control contrasts, and incidence rates use person-time rather than participant denominators.
+- Updated English explanations, API mappings and inventory. All records remain draft pending method-specific variance and transformation review.
