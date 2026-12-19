@@ -124,3 +124,10 @@
 - Updated English text, export mapping and inventory. All records remain draft.
 
 - Post-change structural/cross-reference check: **161 concepts**, **161 English entries**, **923 export records**, **159 unique method concept IDs**; no duplicate IDs, missing English entries, broken related references, unknown exports, missing inventory rows or unmapped method exports.
+
+## 2026-12-20 — Step 16: clarify one-sided and two-sided inference
+
+- Reviewed the public contracts for `tTest`, `binomTest`, `propTest` and `zTest`.
+- Added that one-sided t and z alternatives produce one-sided intervals and that the direction must be prespecified.
+- Documented the exact binomial test's probability-ordered two-sided p-value (not simply twice the smaller tail), and the restriction that multi-group `propTest` is two-sided.
+- Updated the relevant English explanations and data contracts. Remaining review is limited to overload/edge-case details.
