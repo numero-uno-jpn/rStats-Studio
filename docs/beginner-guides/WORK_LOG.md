@@ -165,3 +165,13 @@
 - Ran the in-session cross-file check: 106 unique concept/English pairs; all exports and related IDs resolve; 127 mapped method concepts; no errors.
 - Remaining unwritten mapped concepts: 22 (control charts, multivariate methods, power, smoothing, z tests and time series).
 - Next: author multivariate methods and control charts, then power, smoothing and time-series methods.
+
+## 2026-12-20 — Step 19: multivariate analysis and classification
+
+- Reviewed guide 7 and public contracts for PCA, Mahalanobis distance, hierarchical/k-means/optimal 1D clustering, metric/non-metric/Sammon MDS, maximum-likelihood factor analysis, LDA, naive Bayes, canonical correlation, correspondence analysis/MCA and MANOVA.
+- Authored metadata and English explanations for 10 concepts; the dataset now contains 116 unique concept/English pairs.
+- Split multidimensional scaling from clustering. Reclassified distance conversion, cluster cutting and model-summary/prediction helpers as support rather than standalone methods.
+- Recorded implementation-specific details: PCA covariance divisor n and sign convention; ckmeans is deterministic and one-dimensional; LDA supports the moment method only; naive Bayes uses Gaussian numeric predictors and categorical frequencies with Laplace smoothing; MANOVA uses sequential Type I sums of squares; factor analysis uses ML and varimax by default.
+- Ran the in-session cross-file check: 116 unique concept/English pairs; all concept exports map to the audit; related IDs resolve; no errors.
+- Remaining unwritten mapped concepts: 13 (control charts, power, smoothing, z tests and time series).
+- Next: complete statistical process-control charts, then sample-size/power, smoothing and time-series methods.
