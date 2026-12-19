@@ -7321,7 +7321,6 @@
       "holt",
       "hw",
       "meanf",
-      "mstl",
       "naive",
       "rwf",
       "ses",
@@ -7336,7 +7335,8 @@
       "timeseries.decomposition",
       "timeseries.autocorrelation",
       "timeseries.forecast.intermittent",
-      "timeseries.forecast.evaluation"
+      "timeseries.forecast.evaluation",
+      "timeseries.state-space"
     ],
     "dataContract": {
       "observationalUnit": "One observation at a time point in a regularly ordered series; multiple series may be modelled as separate columns or as response and predictors.",
@@ -7506,12 +7506,8 @@
     "topic": "Time-series structure and state-space models",
     "exports": [
       "decompose",
-      "kalmanForecast",
-      "kalmanRun",
-      "kalmanSmooth",
       "stl",
-      "structTS",
-      "tsSmooth"
+      "mstl"
     ],
     "related": [
       "timeseries.forecast",
@@ -7531,13 +7527,11 @@
         }
       ],
       "dependence": "time_ordered",
-      "design": "Classical moving-average or STL seasonal decomposition, and structural time-series models estimated and filtered/smoothed with Kalman methods.",
+      "design": "Classical moving-average, STL or MSTL decomposition of an ordered series into trend, seasonal and remainder components.",
       "requirements": [
         "Provide a chronologically ordered series and a correct seasonal frequency; decomposition requires enough complete cycles for the selected method.",
         "Choose an additive or multiplicative decomposition only when its scale assumptions match the data; classical decomposition and STL use different trend/seasonal extraction procedures.",
-        "Interpret the remainder as what is left after the chosen decomposition, not as proof that all temporal structure has been removed.",
-        "For structural models, specify or select the local-level, trend and seasonal components and inspect the estimated variance parameters.",
-        "Distinguish filtered states (using observations up to each time) from smoothed states (using the full observed series); forecasts start from the current filtered state."
+        "Interpret the remainder as what is left after the chosen decomposition, not as proof that all temporal structure has been removed."
       ]
     },
     "sourceRefs": [
@@ -7564,7 +7558,7 @@
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "Keep classical decomposition, STL and structural state-space models distinct in the final wording. Verify seasonal-period and minimum-length requirements for each method; do not interpret filtered and smoothed states as interchangeable.",
+      "statisticalReview": "Restricted to classical decomposition, STL and MSTL. Verify seasonal-frequency, minimum-cycle, missing-value and robustness behavior for each method.",
       "languageReview": "English source draft; distinguish decomposition components from latent state estimates."
     }
   },
@@ -8806,6 +8800,83 @@
     "review": {
       "status": "draft",
       "statisticalReview": "Verify the exact effect measure, variance formula, transformation and zero/invalid-cell behavior for metaprop.",
+      "languageReview": "English source draft."
+    }
+  },
+  {
+    "schemaVersion": "0.1.0",
+    "id": "timeseries.state-space",
+    "topic": "Time-series state-space models",
+    "exports": [
+      "structTS",
+      "kalmanRun",
+      "kalmanSmooth",
+      "kalmanForecast",
+      "tsSmooth"
+    ],
+    "related": [
+      "timeseries.decomposition",
+      "timeseries.forecast",
+      "timeseries.autocorrelation"
+    ],
+    "dataContract": {
+      "observationalUnit": "One observation at each ordered time point, with a latent state evolving between observations.",
+      "outcome": {
+        "role": "Quantitative observations generated from an unobserved level, trend or seasonal state",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Time index and optional seasonal position",
+          "measurement": "date_time"
+        }
+      ],
+      "dependence": "time_ordered",
+      "design": "Structural time-series model estimated by maximum likelihood and analyzed with Kalman filtering, fixed-interval smoothing and forecasting.",
+      "requirements": [
+        "Specify the state structure (local level, local linear trend or seasonal model) and a meaningful observation frequency.",
+        "The structural model represents observations as noisy measurements of latent states that evolve over time; inspect the estimated state and observation variances.",
+        "Kalman filtering uses observations available up to each time; fixed-interval smoothing uses the full observed series and can revise earlier state estimates.",
+        "A Kalman forecast starts from the current filtered state and propagates both the state and its uncertainty forward.",
+        "Missing observations can be skipped by the filter after the initial state, but the model's input and initialization requirements still apply.",
+        "Low-level Kalman functions require a compatible state-space model with correctly dimensioned matrices; the StructTS convenience functions accept the corresponding fitted result."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/timeseries/struct-ts.json",
+        "section": "semantics",
+        "purpose": "Structural model types, variance estimation and missing-value rules."
+      },
+      {
+        "path": "spec/rstats-cs/functions/timeseries/kalman-run.json",
+        "section": "semantics",
+        "purpose": "Filtered states, innovations and likelihood."
+      },
+      {
+        "path": "spec/rstats-cs/functions/timeseries/kalman-smooth.json",
+        "section": "semantics",
+        "purpose": "Fixed-interval smoothed states and covariance."
+      },
+      {
+        "path": "spec/rstats-cs/functions/timeseries/kalman-forecast.json",
+        "section": "semantics",
+        "purpose": "Forecast from current filtered state and uncertainty."
+      },
+      {
+        "path": "spec/rstats-cs/functions/timeseries/ts-smooth.json",
+        "section": "semantics",
+        "purpose": "Smoothed state components for StructTS fits."
+      },
+      {
+        "path": "docs/guide/10-spectra-state-space.md",
+        "section": "4. A local level model: StructTS and the Kalman filter",
+        "purpose": "Filtered versus smoothed states and forecast interpretation."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify the model-type defaults, initialization and missing-value behavior, and keep filtered, smoothed and forecast states distinct.",
       "languageReview": "English source draft."
     }
   }
