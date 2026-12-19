@@ -97,3 +97,12 @@
 - Authored metadata and English explanations for 8 concepts; the English dataset now contains 42 records.
 - Ran the in-session cross-file check: 42 concept records match 42 English entries; all exports, related IDs and method mappings resolve; no errors.
 - Next: cover effect-size and risk/odds/rate measures, then review the 105 concept groupings for any remaining over-broad mapping before starting model-family authoring.
+
+## 2026-12-20 — Step 12: effect sizes and diagnostic accuracy
+
+- Reviewed public contracts for Cohen's d, Hedges' g, eta/omega/epsilon squared, Cohen's h/w, odds ratio, binomial proportion/risk-difference/risk-ratio intervals, binary diagnostic accuracy and time-dependent Se/Sp/PPV/NPV.
+- Split standardized effect sizes into mean, ANOVA and categorical-proportion definitions; kept an umbrella record only for navigation. Conventional Cohen effect-size lookups are treated as power-planning support rather than observed effect estimates.
+- Split fixed-horizon 2x2 diagnostic accuracy from time-dependent accuracy with censoring/competing risks. Corrected the export mapping for `diagnosticTests` and `seSpPPVNPV`.
+- Authored metadata and English explanations for 7 concepts; the English dataset now contains 49 records.
+- Ran the in-session cross-file check: 49 concept records match 49 English entries; all exports, related IDs and method mappings resolve; no errors.
+- Next: author the core regression/GLM and ANOVA concepts, using the public contracts and guide chapters to distinguish response families, link scales, covariate adjustment and dependence structures.
