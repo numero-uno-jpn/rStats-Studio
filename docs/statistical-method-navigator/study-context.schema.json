@@ -3,109 +3,592 @@
   "$id": "https://emuyn.net/rstats-studio/statistical-method-navigator/study-context.schema.json",
   "title": "User-confirmed study context",
   "type": "object",
-  "required": ["contextVersion", "analysisPurpose", "analysisMode", "primaryOutcome", "design", "analysisPlan"],
+  "required": [
+    "contextVersion",
+    "analysisPurpose",
+    "analysisMode",
+    "primaryOutcome",
+    "design",
+    "analysisPlan"
+  ],
   "properties": {
-    "contextVersion": { "type": "string" },
-    "analysisPurpose": {
-      "enum": ["describe", "estimate", "test-hypothesis", "predict", "causal-effect", "diagnostic-accuracy", "agreement", "synthesize-evidence", "plan-study", "explore", "unsure"]
+    "contextVersion": {
+      "type": "string"
     },
-    "analysisMode": { "enum": ["confirmatory", "exploratory", "sensitivity", "validation", "prediction", "descriptive", "unsure"] },
-    "researchQuestion": { "type": "string" },
-    "targetPopulation": { "type": "string" },
+    "analysisPurpose": {
+      "enum": [
+        "describe",
+        "estimate",
+        "test-hypothesis",
+        "predict",
+        "causal-effect",
+        "diagnostic-accuracy",
+        "agreement",
+        "synthesize-evidence",
+        "plan-study",
+        "explore",
+        "unsure"
+      ]
+    },
+    "analysisMode": {
+      "enum": [
+        "confirmatory",
+        "exploratory",
+        "sensitivity",
+        "validation",
+        "prediction",
+        "descriptive",
+        "unsure"
+      ]
+    },
+    "researchQuestion": {
+      "type": "string"
+    },
+    "targetPopulation": {
+      "type": "string"
+    },
     "estimand": {
       "type": "object",
       "properties": {
-        "kind": { "enum": ["mean-difference", "median-or-quantile-difference", "proportion-difference", "risk-ratio", "odds-ratio", "rate-ratio", "correlation", "regression-effect", "survival-effect", "prediction-performance", "agreement", "other", "unsure"] },
-        "description": { "type": "string" },
-        "direction": { "type": "string" },
-        "timeHorizon": { "type": "string" }
+        "kind": {
+          "enum": [
+            "mean-difference",
+            "median-or-quantile-difference",
+            "proportion-difference",
+            "risk-ratio",
+            "odds-ratio",
+            "rate-ratio",
+            "correlation",
+            "regression-effect",
+            "survival-effect",
+            "prediction-performance",
+            "agreement",
+            "other",
+            "unsure"
+          ]
+        },
+        "description": {
+          "type": "string"
+        },
+        "direction": {
+          "type": "string"
+        },
+        "timeHorizon": {
+          "type": "string"
+        }
       },
-      "required": ["kind"]
+      "required": [
+        "kind"
+      ]
     },
     "primaryOutcome": {
       "type": "object",
-      "required": ["columnId", "roleConfirmed"],
+      "required": [
+        "columnId",
+        "roleConfirmed"
+      ],
       "properties": {
-        "columnId": { "type": "string" },
-        "roleConfirmed": { "type": "boolean" },
-        "definition": { "type": "string" },
-        "measurementTiming": { "type": "string" }
+        "columnId": {
+          "type": "string"
+        },
+        "roleConfirmed": {
+          "type": "boolean"
+        },
+        "definition": {
+          "type": "string"
+        },
+        "measurementTiming": {
+          "type": "string"
+        }
       }
     },
     "exposureOrGroup": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["columnId", "role"],
+        "required": [
+          "columnId",
+          "role"
+        ],
         "properties": {
-          "columnId": { "type": "string" },
-          "role": { "enum": ["group", "intervention", "exposure", "predictor", "stratifier", "other"] },
-          "definition": { "type": "string" }
+          "columnId": {
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "group",
+              "intervention",
+              "exposure",
+              "predictor",
+              "stratifier",
+              "other"
+            ]
+          },
+          "definition": {
+            "type": "string"
+          }
         }
       }
     },
     "design": {
       "type": "object",
-      "required": ["studyType", "unitOfObservation", "dependence", "assignmentMechanism"],
+      "required": [
+        "studyType",
+        "unitOfObservation",
+        "dependence",
+        "assignmentMechanism"
+      ],
       "properties": {
-        "studyType": { "enum": ["randomized-experiment", "nonrandomized-intervention", "observational-cohort", "case-control", "cross-sectional", "diagnostic-study", "repeated-measures", "matched-study", "meta-analysis", "time-series", "other", "unsure"] },
-        "unitOfObservation": { "type": "string" },
-        "unitOfAssignment": { "type": "string" },
-        "assignmentMechanism": { "enum": ["random", "nonrandom", "not-applicable", "unknown"] },
-        "dependence": { "enum": ["independent-units", "paired", "repeated-within-unit", "clustered", "nested", "time-series", "multiple", "unknown"] },
-        "unitIdColumnIds": { "type": "array", "items": { "type": "string" } },
-        "clusterColumnIds": { "type": "array", "items": { "type": "string" } },
-        "timeColumnId": { "type": "string" },
-        "numberOfTimePoints": { "type": "integer", "minimum": 1 },
-        "matchingDescription": { "type": "string" },
-        "samplingFrame": { "type": "string" },
-        "notes": { "type": "string" }
+        "studyType": {
+          "enum": [
+            "randomized-experiment",
+            "nonrandomized-intervention",
+            "observational-cohort",
+            "case-control",
+            "cross-sectional",
+            "diagnostic-study",
+            "repeated-measures",
+            "matched-study",
+            "meta-analysis",
+            "time-series",
+            "other",
+            "unsure"
+          ]
+        },
+        "unitOfObservation": {
+          "type": "string"
+        },
+        "unitOfAssignment": {
+          "type": "string"
+        },
+        "assignmentMechanism": {
+          "enum": [
+            "random",
+            "nonrandom",
+            "not-applicable",
+            "unknown"
+          ]
+        },
+        "dependence": {
+          "enum": [
+            "independent-units",
+            "paired",
+            "repeated-within-unit",
+            "clustered",
+            "nested",
+            "time-series",
+            "multiple",
+            "unknown"
+          ]
+        },
+        "unitIdColumnIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "clusterColumnIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "timeColumnId": {
+          "type": "string"
+        },
+        "numberOfTimePoints": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "matchingDescription": {
+          "type": "string"
+        },
+        "samplingFrame": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "randomizationUnit": {
+          "type": "string"
+        },
+        "allocationRatio": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "samplingScheme": {
+          "enum": [
+            "simple-random",
+            "stratified",
+            "cluster",
+            "convenience",
+            "case-control",
+            "other",
+            "unsure"
+          ]
+        },
+        "repeatedMeasureDescription": {
+          "type": "string"
+        },
+        "clusterLevelDescription": {
+          "type": "string"
+        }
       }
     },
     "causalContext": {
       "type": "object",
       "properties": {
-        "causalClaimIntended": { "type": "boolean" },
-        "treatmentOrExposureDefinition": { "type": "string" },
-        "confounderColumnIds": { "type": "array", "items": { "type": "string" } },
-        "confoundersChosenBeforeOutcomeInspection": { "enum": ["yes", "no", "partly", "unsure", "not-applicable"] },
-        "causalAssumptionsDocumented": { "type": "boolean" }
+        "causalClaimIntended": {
+          "type": "boolean"
+        },
+        "treatmentOrExposureDefinition": {
+          "type": "string"
+        },
+        "confounderColumnIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "confoundersChosenBeforeOutcomeInspection": {
+          "enum": [
+            "yes",
+            "no",
+            "partly",
+            "unsure",
+            "not-applicable"
+          ]
+        },
+        "causalAssumptionsDocumented": {
+          "type": "boolean"
+        }
       }
     },
     "eventContext": {
       "type": "object",
       "properties": {
-        "timeColumnId": { "type": "string" },
-        "eventColumnId": { "type": "string" },
+        "timeColumnId": {
+          "type": "string"
+        },
+        "eventColumnId": {
+          "type": "string"
+        },
         "eventValue": {},
         "censorValue": {},
-        "competingEventColumnId": { "type": "string" },
-        "followUpStart": { "type": "string" },
-        "censoringDescription": { "type": "string" }
+        "competingEventColumnId": {
+          "type": "string"
+        },
+        "followUpStart": {
+          "type": "string"
+        },
+        "censoringDescription": {
+          "type": "string"
+        }
       }
     },
     "analysisPlan": {
       "type": "object",
-      "required": ["hypothesisTiming", "primaryOutcomeTiming", "analysisPlanStatus"],
+      "required": [
+        "hypothesisTiming",
+        "primaryOutcomeTiming",
+        "analysisPlanStatus"
+      ],
       "properties": {
-        "hypothesisTiming": { "enum": ["specified-before-outcome-inspection", "formed-after-inspection", "partly-specified", "not-specified", "unsure"] },
-        "primaryOutcomeTiming": { "enum": ["specified-before-outcome-inspection", "chosen-after-inspection", "partly-specified", "unsure"] },
-        "analysisPlanStatus": { "enum": ["preregistered", "written-before-analysis", "not-written", "unknown"] },
-        "primaryContrastsSpecified": { "enum": ["yes", "no", "partly", "unsure"] },
-        "exclusionsSpecified": { "enum": ["yes", "no", "partly", "unsure"] },
-        "transformationsSpecified": { "enum": ["yes", "no", "partly", "unsure"] },
-        "stoppingRuleSpecified": { "enum": ["yes", "no", "not-applicable", "unsure"] },
-        "notes": { "type": "string" }
+        "hypothesisTiming": {
+          "enum": [
+            "specified-before-outcome-inspection",
+            "formed-after-inspection",
+            "partly-specified",
+            "not-specified",
+            "unsure"
+          ]
+        },
+        "primaryOutcomeTiming": {
+          "enum": [
+            "specified-before-outcome-inspection",
+            "chosen-after-inspection",
+            "partly-specified",
+            "unsure"
+          ]
+        },
+        "analysisPlanStatus": {
+          "enum": [
+            "preregistered",
+            "written-before-analysis",
+            "not-written",
+            "unknown"
+          ]
+        },
+        "primaryContrastsSpecified": {
+          "enum": [
+            "yes",
+            "no",
+            "partly",
+            "unsure"
+          ]
+        },
+        "exclusionsSpecified": {
+          "enum": [
+            "yes",
+            "no",
+            "partly",
+            "unsure"
+          ]
+        },
+        "transformationsSpecified": {
+          "enum": [
+            "yes",
+            "no",
+            "partly",
+            "unsure"
+          ]
+        },
+        "stoppingRuleSpecified": {
+          "enum": [
+            "yes",
+            "no",
+            "not-applicable",
+            "unsure"
+          ]
+        },
+        "notes": {
+          "type": "string"
+        },
+        "preRegistrationUrl": {
+          "type": "string",
+          "format": "uri"
+        },
+        "primaryEffectMeasure": {
+          "type": "string"
+        },
+        "sidedness": {
+          "enum": [
+            "two-sided",
+            "one-sided-greater",
+            "one-sided-less",
+            "not-applicable",
+            "unsure"
+          ]
+        },
+        "alpha": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 1
+        },
+        "targetPower": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 1
+        },
+        "smallestMeaningfulEffect": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "unit": {
+              "type": "string"
+            },
+            "rationale": {
+              "type": "string"
+            },
+            "source": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "value",
+            "rationale"
+          ]
+        },
+        "powerPlanningBasis": {
+          "enum": [
+            "external-evidence",
+            "pilot-nuisance-only",
+            "subject-matter-judgment",
+            "not-planned",
+            "unsure"
+          ]
+        }
       }
     },
     "multiplicityContext": {
       "type": "object",
       "properties": {
-        "primaryComparisonFamilySpecified": { "enum": ["yes", "no", "partly", "unsure"] },
-        "numberOfPrimaryOutcomes": { "type": "integer", "minimum": 1 },
-        "plannedContrasts": { "type": "array", "items": { "type": "string" } },
-        "adjustmentPlan": { "type": "string" }
+        "primaryComparisonFamilySpecified": {
+          "enum": [
+            "yes",
+            "no",
+            "partly",
+            "unsure"
+          ]
+        },
+        "numberOfPrimaryOutcomes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "plannedContrasts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "adjustmentPlan": {
+          "type": "string"
+        }
       }
+    },
+    "roleBindings": {
+      "type": "object",
+      "properties": {
+        "outcomeColumnIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "exposureColumnIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "groupColumnIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "predictorColumnIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "covariateColumnIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "unitIdColumnIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "pairingIdColumnIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "clusterIdColumnIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "studyIdColumnId": {
+          "type": "string"
+        },
+        "effectEstimateColumnId": {
+          "type": "string"
+        },
+        "effectSEColumnId": {
+          "type": "string"
+        },
+        "timeColumnId": {
+          "type": "string"
+        },
+        "eventColumnId": {
+          "type": "string"
+        },
+        "censorColumnId": {
+          "type": "string"
+        },
+        "competingEventColumnId": {
+          "type": "string"
+        },
+        "referenceStandardColumnId": {
+          "type": "string"
+        },
+        "indexTestColumnId": {
+          "type": "string"
+        },
+        "raterColumnIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "measurementMethodColumnIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "exposureDenominatorColumnId": {
+          "type": "string"
+        },
+        "offsetColumnId": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "measurementContext": {
+      "type": "object",
+      "properties": {
+        "categoryOrderConfirmed": {
+          "type": "boolean"
+        },
+        "positiveOutcomeLevel": {},
+        "positiveIndexTestLevel": {},
+        "referenceStandardDescription": {
+          "type": "string"
+        },
+        "agreementTarget": {
+          "enum": [
+            "absolute-agreement",
+            "consistency",
+            "marginal-homogeneity",
+            "symmetry",
+            "interchangeability",
+            "chance-corrected-agreement",
+            "unsure"
+          ]
+        },
+        "measurementUnit": {
+          "type": "string"
+        },
+        "acceptableDifferenceLower": {
+          "type": "number"
+        },
+        "acceptableDifferenceUpper": {
+          "type": "number"
+        },
+        "acceptableDifferenceSource": {
+          "type": "string"
+        },
+        "raterPopulation": {
+          "enum": [
+            "fixed-raters",
+            "random-rater-sample",
+            "not-applicable",
+            "unsure"
+          ]
+        },
+        "singleOrAverageMeasurement": {
+          "enum": [
+            "single",
+            "average",
+            "not-applicable",
+            "unsure"
+          ]
+        }
+      },
+      "additionalProperties": false
     }
   },
   "additionalProperties": false
