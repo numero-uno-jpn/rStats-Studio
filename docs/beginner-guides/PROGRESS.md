@@ -101,3 +101,9 @@
 - Removed generic power-calculation requirements from the mean/proportion precision concepts: confidence-interval precision is not a hypothesis-test power target.
 - Removed generic prediction-interval caveats from Croston and forecast-evaluation contracts; these functions do not all produce prediction intervals.
 - Rechecked the affected English text and data contracts. This is a content correction, not a change in API coverage.
+
+## 2026-12-20 — Step 13: audit high-risk inference distinctions
+
+- Verified the public `tTest` contract: Welch is the default for two independent samples; `varEqual=true` requests pooled Student inference. Added this explicitly to the English assumptions and data contract.
+- Clarified the survival distinction: Cox regression with other causes censored estimates a cause-specific hazard, while Aalen–Johansen cumulative incidence and Fine–Gray regression address different competing-risk targets.
+- Rechecked the existing paired-t, ANOVA sums-of-squares, proportional-odds, censoring, heterogeneity, equivalence and sample-size/power explanations. These already state the key distinctions; method-specific option review remains open.
