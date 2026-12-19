@@ -30,14 +30,13 @@ These are package-level API capabilities, not proof that the navigator has been 
 
 ## 3. Regression and mixed-model entry points
 
-Regression and mixed-model APIs are separate subpaths. The regression entry `src/entries/regression.ts` exports robust regression, ordinal/multinomial models, quantile regression, GEE, penalized regression, Tobit, beta regression, negative-binomial models, and other specialized functions. Mixed models are in `src/entries/mixed.ts`.
+The public API is split across the root/tests entry and specialized subpaths:
+- Ordinary linear model `lm`, generalized linear model `glm`, and several model diagnostics are exported by `src/entries/tests.ts`, which is re-exported from the root `src/index.ts`. The current Studio root import can therefore access `rs.lm` and `rs.glm` in v1.43.0.
+- Specialized regression APIs in `src/entries/regression.ts` (robust regression, ordinal/multinomial models, quantile regression, GEE, penalized regression, Tobit, beta regression, negative-binomial models, etc.) are available through the `/regression` subpath bundle.
+- Mixed models in `src/entries/mixed.ts` are available through the `/mixed` subpath bundle.
+- Survival models, meta-analysis functions, ROC/diagnostic accuracy, and sample-size tools are also exported from the root tests entry in v1.43.0.
 
-**Important source-level discrepancy found in the existing Studio page:**
-- Current Studio `main/index.html` imports only `dist/rstats.js` from the package root.
-- Its Regression worksheet calls `rs.lm(formula, d)`.
-- In the v1.43.0 root entry, `lm` is not exported. The separate `src/models/lm.ts` implementation exists, but it is also not re-exported from `src/entries/regression.ts` (the regression entry starts with `rlm`, not `lm`).
-- Therefore the current Regression worksheet's `rs.lm` call is a source-level API mismatch and is likely to fail at runtime. This has not yet been browser-tested; it is not being silently assumed to work.
-- This must be resolved before the navigator promises ordinary linear-regression execution. Possible resolution requires an upstream rStats.js export/API decision or a different verified implementation; do not work around it by importing an internal source path.
+The existing Studio Regression worksheet calls `rs.lm(formula, d)`. This is supported by the pinned root API: `src/entries/tests.ts` re-exports `lm` from `../models/lm.js`, and `src/index.ts` re-exports the tests entry. The earlier concern that `rs.lm` was unavailable was an incorrect inference from checking only `src/entries/regression.ts`; the actual export is in `src/entries/tests.ts`. Browser-level execution still needs testing, but there is no source-level missing-export defect.
 
 ## 4. Navigator integration policy
 
