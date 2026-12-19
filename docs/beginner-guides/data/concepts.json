@@ -3384,5 +3384,712 @@
       "statisticalReview": "The public contract is specific to ids = ~1 with weights and HC0 sandwich SE; do not describe it as a general complex-survey estimator. Verify missing-row correction and n-p df.",
       "languageReview": "English draft."
     }
+  },
+  {
+    "id": "model.multinomial",
+    "topic": "Regression models",
+    "exports": [
+      "multinom"
+    ],
+    "related": [
+      "model.ordinal",
+      "model.logistic",
+      "model.penalized"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independent unit assigned to one of two or more nominal response categories.",
+      "outcome": {
+        "role": "Nominal response category",
+        "measurement": "categorical_nominal",
+        "coding": "The first response level is the reference category."
+      },
+      "predictors": [
+        {
+          "role": "Continuous explanatory variables",
+          "measurement": "quantitative_continuous"
+        },
+        {
+          "role": "Categorical explanatory variables",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "independent",
+      "design": "Baseline-category multinomial logistic regression models each non-reference category's log odds relative to the first/reference category.",
+      "requirements": [
+        "The response is nominal; category order has no ordinal meaning.",
+        "At least two response levels must be observed; the first level is the reference.",
+        "Coefficients for each non-reference category are relative to the same reference category.",
+        "Observations are independent under the ordinary model; missing model rows are dropped.",
+        "Check whether categories are sparse and whether the predictors separate categories."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/models/multinom.json",
+        "section": "semantics",
+        "purpose": "Baseline-category logits, reference level, weights and coefficient layout."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify reference-level handling and the decay penalty's impact on reported standard errors.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "model.beta",
+    "topic": "Regression models",
+    "exports": [
+      "betareg"
+    ],
+    "related": [
+      "model.generalized-linear",
+      "model.logistic"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independent unit with a continuous response strictly between zero and one.",
+      "outcome": {
+        "role": "Proportion or rate response",
+        "measurement": "quantitative_continuous",
+        "coding": "Every response must satisfy 0 < y < 1; exact zero and one are rejected."
+      },
+      "predictors": [
+        {
+          "role": "Predictors of the mean",
+          "measurement": "quantitative_continuous"
+        },
+        {
+          "role": "Optional predictors of the precision parameter",
+          "measurement": "quantitative_continuous",
+          "optional": true
+        }
+      ],
+      "dependence": "independent",
+      "design": "Beta regression models a continuous proportion's mean and, optionally, its precision as functions of predictors.",
+      "requirements": [
+        "The response must lie strictly inside (0, 1); the current implementation does not fit exact zeros or ones.",
+        "The default mean link is logit; the precision link is identity for a constant precision and log when a precision submodel is supplied.",
+        "A precision submodel uses a separate formula and must retain the same rows as the mean model.",
+        "Check convergence and whether the beta mean-variance relationship is suitable."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/models/betareg.json",
+        "section": "semantics",
+        "purpose": "Strict (0,1) response range, mean/precision submodels and default links."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify bias-corrected and bias-reduced options and the handling of precision submodels.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "model.tobit",
+    "topic": "Regression models",
+    "exports": [
+      "tobit"
+    ],
+    "related": [
+      "model.linear.regression",
+      "model.survival.parametric"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independent unit with a quantitative latent response observed only up to specified censoring limits.",
+      "outcome": {
+        "role": "Observed censored quantitative response",
+        "measurement": "quantitative_continuous",
+        "coding": "Values at or below the left limit and at or above the right limit are treated as censored."
+      },
+      "predictors": [
+        {
+          "role": "Continuous or categorical explanatory variables",
+          "measurement": "quantitative_continuous"
+        },
+        {
+          "role": "Optional factor predictors",
+          "measurement": "categorical_nominal",
+          "optional": true
+        }
+      ],
+      "dependence": "independent",
+      "design": "Tobit regression models a latent linear response with Gaussian errors when observations are censored at known left and/or right limits.",
+      "requirements": [
+        "Specify the left and right censoring limits; the default is left censoring at zero with no finite right limit.",
+        "Values at or below the left limit are left-censored; values at or above the right limit are right-censored.",
+        "The likelihood combines the density contribution of uncensored observations and tail probabilities for censored observations.",
+        "The standard Tobit model assumes a latent linear mean and normally distributed errors with a common variance.",
+        "Censoring is not the same as truncation, where some units are absent from the observed sample."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/models/tobit.json",
+        "section": "semantics",
+        "purpose": "Censoring limits, latent normal model and likelihood-ratio output."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify whether all supported families/links extend beyond classical Gaussian Tobit; current guide should emphasize default classical model.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "model.quantile",
+    "topic": "Regression models",
+    "exports": [
+      "rq"
+    ],
+    "related": [
+      "model.linear.regression",
+      "model.robust"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independent unit with a quantitative response and aligned predictors.",
+      "outcome": {
+        "role": "Quantitative response whose conditional quantile is modelled",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Continuous explanatory variables",
+          "measurement": "quantitative_continuous"
+        },
+        {
+          "role": "Categorical explanatory variables",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "independent",
+      "design": "Linear quantile regression models a specified conditional quantile of the response as a linear function of predictors.",
+      "requirements": [
+        "Specify tau strictly between zero and one; tau = 0.5 targets the conditional median.",
+        "The model estimates a conditional quantile, not the conditional mean.",
+        "The response must be numeric; offset terms are not supported by the current implementation.",
+        "Check design-matrix rank and ensure the model is identifiable.",
+        "Inference depends on the quantile-regression variance estimator and sample size."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/models/rq.json",
+        "section": "semantics",
+        "purpose": "Quantile tau range, formula interface, weights and offset restriction."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify supported inference/standard-error methods and whether multiple tau values share a fit.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "model.robust",
+    "topic": "Regression models",
+    "exports": [
+      "rlm"
+    ],
+    "related": [
+      "model.linear.regression",
+      "model.resistant-line"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independent unit with a quantitative response and predictor values.",
+      "outcome": {
+        "role": "Quantitative response",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Continuous explanatory variables",
+          "measurement": "quantitative_continuous"
+        },
+        {
+          "role": "Categorical explanatory variables",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "independent",
+      "design": "Robust M or MM regression reduces the influence of large residuals by using a robust loss/psi function rather than ordinary squared error.",
+      "requirements": [
+        "Choose the M or MM method and the associated psi function/scale settings.",
+        "M estimation downweights observations with large residuals but high-leverage predictor values can still be influential.",
+        "MM estimation uses a robust start and redescending M step; the current MM method restricts psi and does not accept case weights or a user-supplied start.",
+        "The linear predictor and independence structure still need to be appropriate.",
+        "Robust regression is not a substitute for investigating data errors or a misspecified model."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/models/rlm.json",
+        "section": "semantics",
+        "purpose": "M/MM method, psi restrictions and case-weight behavior."
+      },
+      {
+        "path": "docs/guide/11-splines-anova-free1way.md",
+        "section": "Resistant methods",
+        "purpose": "Tukey's resistant methods and comparison with least squares."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify default method/psi/scale and clarify what types of outliers the implementation protects against.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "model.nonlinear",
+    "topic": "Regression models",
+    "exports": [
+      "nls"
+    ],
+    "related": [
+      "model.linear.regression",
+      "model.maximum-likelihood"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independent unit with a quantitative response and predictor values.",
+      "outcome": {
+        "role": "Quantitative response",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Predictor variables used in the nonlinear mean function",
+          "measurement": "quantitative_continuous"
+        }
+      ],
+      "dependence": "independent",
+      "design": "Nonlinear least squares fits a user-specified nonlinear conditional-mean function by minimizing residual sum of squares.",
+      "requirements": [
+        "Write the response as a nonlinear function of predictors and unknown parameters.",
+        "Provide starting values for parameters unless a supported self-starting model can determine them.",
+        "The number of observations must exceed the number of parameters.",
+        "Parameters must be identifiable and the starting values should be in a region where the optimization can converge.",
+        "The current formula interface does not support offset terms; non-convergence is an error unless configured otherwise."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/models/nls.json",
+        "section": "semantics",
+        "purpose": "Nonlinear expression, start values, algorithms and convergence behavior."
+      },
+      {
+        "path": "docs/guide/09-optimisation.md",
+        "section": "Self-starting models",
+        "purpose": "Michaelis-Menten example and initial-value workflow."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Check supported self-starting functions and bound-constrained algorithm behavior.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "model.penalized",
+    "topic": "Regression models",
+    "exports": [
+      "glmnet"
+    ],
+    "related": [
+      "model.linear.regression",
+      "model.generalized-linear",
+      "model.multinomial"
+    ],
+    "dataContract": {
+      "observationalUnit": "One row per independent unit with a response and a predictor matrix.",
+      "outcome": {
+        "role": "Response from a supported Gaussian, binomial, Poisson or multinomial family",
+        "measurement": "none"
+      },
+      "predictors": [
+        {
+          "role": "Numeric predictor matrix",
+          "measurement": "quantitative_continuous"
+        }
+      ],
+      "dependence": "independent",
+      "design": "Fits a path of generalized linear models with an L1/L2 penalty to shrink coefficients and, for L1 components, select variables.",
+      "requirements": [
+        "Choose a supported family matching the response: Gaussian, binomial, Poisson or multinomial.",
+        "The mixing parameter alpha controls the balance between lasso (L1) and ridge (L2) penalties.",
+        "Lambda values form a strictly decreasing positive path; an automatic path depends on data scale and limits.",
+        "Standardization and penalty factors affect the meaning of coefficient shrinkage; inspect the exact options.",
+        "Use cross-validation to select a tuning parameter when prediction/generalization is the goal; evaluate performance on data not used to fit the path."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/models/glmnet.json",
+        "section": "semantics",
+        "purpose": "Supported families, response constraints and lambda path behavior."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify default alpha, standardization and lambda path; note the current contract's penaltyFactor Infinity inconsistency.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "model.loglinear",
+    "topic": "Categorical data models",
+    "exports": [
+      "loglin",
+      "loglm"
+    ],
+    "related": [
+      "test.contingency.independence",
+      "test.goodness-of-fit",
+      "model.multinomial"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independent unit classified into a cell of a multiway categorical table; the analysis uses cell counts.",
+      "outcome": {
+        "role": "Observed cell frequency",
+        "measurement": "count"
+      },
+      "predictors": [
+        {
+          "role": "Categorical dimensions defining the contingency table",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "independent",
+      "design": "Hierarchical log-linear models represent associations among categorical variables through terms corresponding to fitted margins and interactions.",
+      "requirements": [
+        "Provide a non-negative count table with clearly named dimensions and category levels.",
+        "Specify the hierarchical margins/interactions to fit; independence models omit selected interaction terms.",
+        "Structural zeros are different from sampling zeros and affect the model's degrees of freedom.",
+        "The iterative proportional-fitting algorithm estimates expected cell counts that match the selected margins.",
+        "A log-linear model describes association in a multiway table; it does not designate one variable as a response in the same way as logistic regression."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/models/loglin.json",
+        "section": "semantics",
+        "purpose": "Iterative proportional fitting, fitted margins and structural zeros."
+      },
+      {
+        "path": "spec/rstats-cs/functions/models/loglm.json",
+        "section": "semantics",
+        "purpose": "Formula interface and structural-zero degrees of freedom."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify hierarchy rules, zero-cell behavior and likelihood-ratio/df output against the guide and contracts.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "model.paired-comparison",
+    "topic": "Paired comparisons",
+    "exports": [
+      "btm"
+    ],
+    "related": [
+      "model.logistic",
+      "model.mixed.generalized"
+    ],
+    "dataContract": {
+      "observationalUnit": "One contest or paired comparison between two players/items, with a winner and loser (or a tie where supported).",
+      "outcome": {
+        "role": "Which of the two compared items wins",
+        "measurement": "binary",
+        "coding": "The two player/item identifiers and winner direction must be recorded consistently."
+      },
+      "predictors": [
+        {
+          "role": "Player/item identifiers and optional player covariates",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "design_dependent",
+      "design": "The Bradley–Terry model assigns latent abilities to players/items and models the probability that one beats another as a link-transformed difference in abilities.",
+      "requirements": [
+        "Each comparison must identify the two competitors and the observed outcome.",
+        "The default logit link models the log odds of a win as the ability difference; probit and cauchit links are also available.",
+        "One reference player's ability is fixed to zero for identifiability; abilities are relative, not absolute.",
+        "Contest-level covariates enter through differences; player covariates can explain abilities.",
+        "Repeated contests involving the same players are not independent in the ordinary sense; the model's structure must reflect player effects where required."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/models/btm.json",
+        "section": "semantics",
+        "purpose": "Bradley-Terry probability, reference ability and random-player effects."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify tie handling, contest data encoding and the PQL/random-player model's assumptions.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "model.maximum-likelihood",
+    "topic": "Likelihood and estimation",
+    "exports": [
+      "mle"
+    ],
+    "related": [
+      "model.nonlinear",
+      "model.generalized-linear"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independent observation or data unit contributing to a user-defined likelihood function.",
+      "outcome": {
+        "role": "Observed data supplied to the likelihood",
+        "measurement": "none"
+      },
+      "predictors": [
+        {
+          "role": "Named free parameters to be estimated",
+          "measurement": "quantitative_continuous"
+        }
+      ],
+      "dependence": "design_dependent",
+      "design": "General maximum-likelihood estimation minimizes a user-supplied negative log-likelihood over named parameters, optionally with fixed parameters or bounds.",
+      "requirements": [
+        "Write a correct negative log-likelihood for the sampling model and supply starting values for all free parameters.",
+        "Parameters should be identifiable and the likelihood should have a well-defined optimum in the allowed region.",
+        "Bounds switch the optimizer to a bound-constrained method; fixed parameters are held at their supplied values.",
+        "The covariance estimate is based on the inverse numerical Hessian at the optimum and may be unstable near boundaries or singular points.",
+        "Use profile-likelihood intervals when a symmetric Wald interval is inadequate."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/models/mle.json",
+        "section": "semantics",
+        "purpose": "Named parameters, fixed/bounded parameters and Hessian covariance."
+      },
+      {
+        "path": "docs/guide/09-optimisation.md",
+        "section": "A likelihood with its profile: stats4::mle",
+        "purpose": "Likelihood profile and asymmetric interval example."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify parameter bounds, Hessian singularity handling and profile-likelihood interval behavior.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "model.free1way",
+    "topic": "Group comparison models",
+    "exports": [
+      "free1way"
+    ],
+    "related": [
+      "test.rank.independent",
+      "test.rank.k-sample",
+      "test.rank.blocked"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independent unit in a group, optionally within a block; response may be continuous and may use case weights.",
+      "outcome": {
+        "role": "Quantitative response shifted on a latent link scale",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Group membership",
+          "measurement": "categorical_nominal"
+        },
+        {
+          "role": "Optional block identifier",
+          "measurement": "categorical_nominal",
+          "optional": true
+        }
+      ],
+      "dependence": "design_dependent",
+      "design": "A semiparametric one-way shift model represents group distributions as shifts of a common latent distribution on a chosen link scale and fits by empirical likelihood.",
+      "requirements": [
+        "Specify the groups and any block structure; the default shift is zero and tests equality of group distributions on the link scale.",
+        "The logit-link permutation test coincides with Wilcoxon for two groups or Kruskal–Wallis for multiple groups in the corresponding unblocked design.",
+        "Other links lead to different rank procedures, including van der Waerden and Savage tests.",
+        "The function supports fractional weights; separation can produce infinite estimates with a warning.",
+        "Exact permutation inference is limited to the documented two-group, one-block, uncensored case."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/free1way.json",
+        "section": "semantics",
+        "purpose": "Latent shift model, empirical likelihood and permutation-test special cases."
+      },
+      {
+        "path": "docs/guide/11-splines-anova-free1way.md",
+        "section": "free1way: rank tests as models",
+        "purpose": "Data generation, permutation test and power example."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify link-specific estimands, block handling and exact-permutation conditions before approval.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "model.projection-pursuit",
+    "topic": "Regression models",
+    "exports": [
+      "ppr"
+    ],
+    "related": [
+      "model.nonlinear",
+      "model.robust"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independent row with a numeric response and a multivariate quantitative predictor vector.",
+      "outcome": {
+        "role": "Quantitative response",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Numeric predictor matrix",
+          "measurement": "multivariate"
+        }
+      ],
+      "dependence": "independent",
+      "design": "Projection pursuit regression represents the response as a sum of smooth functions of linear combinations of predictors, estimating the projection directions from the data.",
+      "requirements": [
+        "Supply a numeric predictor matrix with one row per observation and a numeric response vector of matching length.",
+        "Specify the number of ridge terms; more terms increase flexibility and risk overfitting.",
+        "The method searches for projection directions and smooth functions, so results can depend on optimization and data scaling.",
+        "Use held-out or cross-validation performance to assess prediction; fitted directions are not causal effects."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/smoothing/ppr.json",
+        "section": "semantics",
+        "purpose": "Predictor matrix, response and number of ridge terms."
+      },
+      {
+        "path": "docs/guide/11-splines-anova-free1way.md",
+        "section": "Projection pursuit regression",
+        "purpose": "Ridge-function representation and example."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify default smoother, term-selection and prediction behavior from the full ppr contract.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "model.resistant-line",
+    "topic": "Robust methods",
+    "exports": [
+      "line"
+    ],
+    "related": [
+      "model.robust",
+      "describe.location-spread"
+    ],
+    "dataContract": {
+      "observationalUnit": "One paired quantitative x/y observation.",
+      "outcome": {
+        "role": "Response variable y",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Explanatory variable x",
+          "measurement": "quantitative_continuous"
+        }
+      ],
+      "dependence": "paired",
+      "design": "Tukey's resistant line estimates a robust straight-line relationship using medians of the outer thirds and a repeated-median slope rather than least squares.",
+      "requirements": [
+        "Provide at least two paired x/y observations of equal length.",
+        "The method is resistant to some extreme values but does not make a linear relationship or causal interpretation valid.",
+        "The slope and intercept depend on the x/y ordering and the method's repeated-median construction.",
+        "Use the line as a robust descriptive fit; inspect the data and compare with other models when needed."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/models/line.json",
+        "section": "semantics",
+        "purpose": "Paired x/y inputs and Tukey resistant-line method."
+      },
+      {
+        "path": "docs/guide/11-splines-anova-free1way.md",
+        "section": "Resistant methods",
+        "purpose": "Tukey's line compared with least squares."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify exact repeated-median construction and intercept calculation in the full contract.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "model.medpolish",
+    "topic": "Robust descriptive methods",
+    "exports": [
+      "medpolish"
+    ],
+    "related": [
+      "describe.frequency",
+      "model.loglinear"
+    ],
+    "dataContract": {
+      "observationalUnit": "One row-by-column cell in a numeric two-way table.",
+      "outcome": {
+        "role": "Cell value decomposed into overall, row, column and residual components",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Row category",
+          "measurement": "categorical_nominal"
+        },
+        {
+          "role": "Column category",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "not_applicable",
+      "design": "Median polish decomposes a two-way table additively using medians to estimate an overall effect, row effects, column effects and residuals.",
+      "requirements": [
+        "Supply a rectangular numeric matrix with the same number of columns in every row.",
+        "The additive representation is cell = overall + row effect + column effect + residual.",
+        "The procedure iteratively removes row and column medians and is resistant to unusual cells.",
+        "Missing or infinite cells are rejected by default; with naRm enabled, missing values are ignored in medians and their residuals remain missing.",
+        "This is a robust descriptive decomposition, not a test of factor effects."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/descriptive/medpolish.json",
+        "section": "semantics",
+        "purpose": "Two-way additive decomposition, missing-value behavior and tolerance."
+      },
+      {
+        "path": "docs/guide/11-splines-anova-free1way.md",
+        "section": "Resistant methods",
+        "purpose": "Median polish example and robustness interpretation."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify the convergence criterion and exact missing-value handling; distinguish from log-linear models of counts.",
+      "languageReview": "English draft."
+    }
   }
 ]
