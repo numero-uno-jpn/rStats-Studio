@@ -6776,7 +6776,7 @@
       "tslm"
     ],
     "related": [
-      "timeseries.arima",
+      "timeseries.autoregressive",
       "timeseries.decomposition",
       "timeseries.autocorrelation"
     ],
@@ -6856,7 +6856,7 @@
       "whiteTest"
     ],
     "related": [
-      "timeseries.arima",
+      "timeseries.autoregressive",
       "timeseries.forecast",
       "timeseries.decomposition"
     ],
@@ -6919,7 +6919,7 @@
   },
   {
     "schemaVersion": "0.1.0",
-    "id": "timeseries.arima",
+    "id": "timeseries.autoregressive",
     "topic": "Time-series modelling",
     "exports": [
       "ar"
@@ -6964,7 +6964,7 @@
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "The inventory ID is retained as `timeseries.arima`, but this entry describes the `ar` export (an autoregressive AR model), not the full ARIMA family. Consider renaming the semantic ID in a later coordinated inventory/audit change to avoid confusion.",
+      "statisticalReview": "This entry describes the `ar` export (an autoregressive AR model), not the broader ARIMA family; the semantic ID was corrected to timeseries.autoregressive.",
       "languageReview": "English source draft; label this specifically as an autoregressive AR model, not an ARIMA model."
     }
   },
