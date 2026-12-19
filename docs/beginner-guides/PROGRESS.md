@@ -122,3 +122,5 @@
 - Removed the single-group `metapropGlmm` wrapper from the sparse comparative-outcome concept and added `meta.sparse.single-proportion` for its random-intercept logistic model.
 - Clarified that Mantel–Haenszel supports both binary effect measures and incidence-rate measures with person-time; these are different estimands and denominators.
 - Updated English text, export mapping and inventory. All records remain draft.
+
+- Post-change structural/cross-reference check: **161 concepts**, **161 English entries**, **923 export records**, **159 unique method concept IDs**; no duplicate IDs, missing English entries, broken related references, unknown exports, missing inventory rows or unmapped method exports.
