@@ -525,7 +525,7 @@
 | `timeseries/forecastEts.js` | sig-01 | 済 |
 | `timeseries/forecastFromArima.js` | sig-01 | 済 |
 | `timeseries/forecastStlm.js` | sig-01 | 済 |
-| `timeseries/holt.js` | sig-01 |  |
+| `timeseries/holt.js` | sig-01 | 済 |
 | `timeseries/holtWinters.js` | sig-01 |  |
 | `timeseries/hw.js` | sig-01 |  |
 | `timeseries/invBoxCox.js` | sig-01 |  |

@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 512 | 23 | 225 | stlm | timeseries/holt |
+| 513 | 23 | 224 | holt | timeseries/holtWinters |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1608,3 +1608,13 @@
 - 新しいデータ: なし (組み込み tslm を再利用)
 - 迷ったこと: forecastEts は回147の ets fit を再利用し、12か月先・80/95%区間、seed付き500経路を設定。forecastStlm は同じ60か月系列で stlm を使い、frequency=12、ETS-ZZZ、periodic STL を依存モデルにした。
 - 次: timeseries/holt
+
+
+## 回 153 — timeseries (holt..holt)
+
+- コミット: feat: presets timeseries holt
+- 済 (形 1): holt sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: 組み込み arima の48か月系列を使い、季節成分を持たない Holt 線形トレンド法を適用。過度な長期外挿を抑える damped trend、simple 初期化、12期先の80/95%区間を指定。
+- 次: timeseries/holtWinters
