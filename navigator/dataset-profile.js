@@ -206,8 +206,11 @@ export function buildDatasetProfile(data, options = {}) {
 
   const orderedLevels = options.orderedLevels || {};
   const measurementOverrides = options.measurementOverrides || {};
+  for (const [name, levels] of Object.entries(orderedLevels)) {
+    if (!Array.isArray(levels)) throw new TypeError("Ordered levels for column " + name + " must be an array.");
+  }
   const highMissingnessThreshold = options.highMissingnessThreshold ?? 0.2;
-  if (!(highMissingnessThreshold > 0 && highMissingnessThreshold <= 1)) {
+  if (typeof highMissingnessThreshold !== "number" || !Number.isFinite(highMissingnessThreshold) || !(highMissingnessThreshold > 0 && highMissingnessThreshold <= 1)) {
     throw new RangeError("highMissingnessThreshold must be greater than 0 and at most 1.");
   }
 
@@ -349,7 +352,7 @@ export function buildDatasetProfile(data, options = {}) {
     notes: [
       "Measurement roles are provisional; storage type does not establish scientific meaning.",
       "Unique-value and column-name signals are prompts for user review, not automatic design decisions.",
-      "High-missingness flags are display-only and do not exclude methods."
+      "High-missingness flags are display-only and do not exclude methods; the current display threshold is " + highMissingnessThreshold + "."
     ],
     zeroVarianceColumns,
     highMissingnessColumns,
