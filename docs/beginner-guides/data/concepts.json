@@ -5080,5 +5080,283 @@
       "statisticalReview": "Verify cluster counts, CR2 options and the exact interpretation of HTZ tests.",
       "languageReview": "English draft."
     }
+  },
+  {
+    "id": "agreement.bland-altman",
+    "topic": "Agreement and reliability",
+    "exports": [
+      "blandAltman",
+      "blandAltmanRepeated",
+      "blandAltmanRegression"
+    ],
+    "related": [
+      "agreement.method-comparison",
+      "agreement.reliability"
+    ],
+    "dataContract": {
+      "observationalUnit": "One subject or sample measured by two methods; repeated variants may have multiple paired measurements per subject.",
+      "outcome": {
+        "role": "Paired quantitative measurements from method A and method B",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Subject ID for repeated measurements",
+          "measurement": "categorical_nominal",
+          "optional": true
+        }
+      ],
+      "dependence": "paired",
+      "design": "Bland–Altman analysis evaluates agreement by examining the difference between two measurement methods against their mean, estimating bias and limits of agreement.",
+      "requirements": [
+        "The two measurements must be paired on the same subject or specimen and use the same units.",
+        "The mean difference estimates systematic bias; limits of agreement describe the range expected for individual method differences under the model.",
+        "Check whether differences depend on the measurement magnitude; regression variants assess proportional bias.",
+        "Repeated-measures variants account for multiple paired observations within subjects rather than treating all pairs as independent.",
+        "Agreement limits require a distributional assumption for differences; inspect the difference distribution and outliers."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/bland-altman.json",
+        "section": "semantics",
+        "purpose": "Bias and limits of agreement."
+      },
+      {
+        "path": "docs/guide/06-posthoc-agreement-diagnosis.md",
+        "section": "Agreement",
+        "purpose": "Bland–Altman plot and repeated-measurement agreement."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify exact formulas for repeated and regression variants and the confidence intervals for limits of agreement.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "agreement.categorical",
+    "topic": "Agreement and reliability",
+    "exports": [
+      "kappa2",
+      "kappamFleiss",
+      "kendallW"
+    ],
+    "related": [
+      "agreement.reliability"
+    ],
+    "dataContract": {
+      "observationalUnit": "One item rated by two or more raters, or one item ranked by several judges.",
+      "outcome": {
+        "role": "Categorical rating or rank assigned to each item",
+        "measurement": "categorical_nominal"
+      },
+      "predictors": [
+        {
+          "role": "Rater/judge identifier",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "repeated",
+      "design": "Chance-corrected agreement coefficients summarize how consistently raters assign categorical labels or ranks to the same items.",
+      "requirements": [
+        "Each rater must evaluate the same items or a design supported by the selected coefficient.",
+        "Cohen's kappa is for two raters; Fleiss' kappa handles multiple raters under its rating design; weighted kappa uses a specified penalty for disagreement distances.",
+        "Kendall's W measures concordance among rankings and is not the same estimand as categorical kappa.",
+        "The marginal prevalence of categories affects kappa and can produce low values even when raw agreement is high.",
+        "Report the number of raters, categories, missing ratings and weighting scheme."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/kappa2.json",
+        "section": "semantics",
+        "purpose": "Two-rater kappa and weighting options."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/kappam-fleiss.json",
+        "section": "semantics",
+        "purpose": "Multi-rater Fleiss kappa."
+      },
+      {
+        "path": "docs/guide/06-posthoc-agreement-diagnosis.md",
+        "section": "Agreement",
+        "purpose": "Kappa and Kendall concordance."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify whether kappamFleiss includes weighted variants and clarify Kendall W's tie correction.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "agreement.reliability",
+    "topic": "Agreement and reliability",
+    "exports": [
+      "ICC",
+      "icc",
+      "cronbachAlpha",
+      "omega"
+    ],
+    "related": [
+      "agreement.categorical",
+      "agreement.bland-altman"
+    ],
+    "dataContract": {
+      "observationalUnit": "One subject/item measured by one or more raters, occasions or questionnaire items.",
+      "outcome": {
+        "role": "Quantitative scores or item responses",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Rater, occasion or item identifier",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "repeated",
+      "design": "Reliability coefficients quantify consistency or agreement in repeated quantitative measurements or internal consistency among scale items.",
+      "requirements": [
+        "Specify whether the target is consistency or absolute agreement, and whether the coefficient concerns a single rating or the average of several ratings.",
+        "ICC depends on the chosen one-way/two-way, random/mixed, single/average and agreement/consistency model.",
+        "Cronbach's alpha and McDonald's omega describe internal consistency of a multi-item scale; they are not interchangeable with inter-rater ICC.",
+        "For repeated measures, identify subjects and raters/occasions correctly.",
+        "A high reliability coefficient does not prove validity or absence of systematic bias."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/icc.json",
+        "section": "semantics",
+        "purpose": "ICC model, type and agreement/consistency options."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/cronbach-alpha.json",
+        "section": "semantics",
+        "purpose": "Internal consistency alpha."
+      },
+      {
+        "path": "docs/guide/06-posthoc-agreement-diagnosis.md",
+        "section": "Reliability",
+        "purpose": "ICC and internal consistency measures."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify ICC defaults/CI method and omega's factor-model assumptions; keep alpha/omega separate from inter-rater agreement.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "agreement.method-comparison",
+    "topic": "Agreement and reliability",
+    "exports": [
+      "mcreg"
+    ],
+    "related": [
+      "agreement.bland-altman",
+      "agreement.reliability"
+    ],
+    "dataContract": {
+      "observationalUnit": "One specimen or subject measured by both a reference method and a candidate method.",
+      "outcome": {
+        "role": "Paired continuous measurements from two methods",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Reference method measurement",
+          "measurement": "quantitative_continuous"
+        },
+        {
+          "role": "Candidate method measurement",
+          "measurement": "quantitative_continuous"
+        }
+      ],
+      "dependence": "paired",
+      "design": "Method-comparison regression estimates constant and proportional bias when both measurement methods have error, using Deming, weighted Deming, Passing–Bablok or Theil–Sen procedures.",
+      "requirements": [
+        "Measurements must be paired on the same specimens/subjects and expressed in compatible units.",
+        "Ordinary least squares is generally unsuitable when both methods have measurement error; choose an errors-in-variables method.",
+        "Deming regression requires an error-variance ratio; the assumed ratio affects slope and intercept.",
+        "Passing–Bablok and Theil–Sen are robust alternatives with their own assumptions and interval methods.",
+        "Correlation alone measures association, not agreement or interchangeability."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/mcreg.json",
+        "section": "semantics",
+        "purpose": "Deming, weighted Deming, Passing–Bablok and Theil–Sen options."
+      },
+      {
+        "path": "docs/guide/06-posthoc-agreement-diagnosis.md",
+        "section": "Method comparison",
+        "purpose": "Agreement versus correlation and method-comparison regression."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify default regression method, error-ratio conventions and confidence interval calculations.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "diagnostic.roc",
+    "topic": "Diagnostic accuracy",
+    "exports": [
+      "roc",
+      "auc",
+      "ciAuc",
+      "rocTest",
+      "multiclassRoc",
+      "smoothRoc"
+    ],
+    "related": [
+      "diagnostic.test-accuracy",
+      "diagnostic.time-dependent",
+      "effect.odds-risk-rate"
+    ],
+    "dataContract": {
+      "observationalUnit": "One subject with a binary reference-standard status and a numeric/ordinal marker or score.",
+      "outcome": {
+        "role": "Reference-standard case/control status",
+        "measurement": "binary",
+        "coding": "Specify which reference level is control and which is case."
+      },
+      "predictors": [
+        {
+          "role": "Continuous or ordinal diagnostic marker",
+          "measurement": "quantitative_continuous"
+        }
+      ],
+      "dependence": "independent",
+      "design": "ROC analysis evaluates how sensitivity and specificity change across thresholds of a marker; AUC summarizes discrimination across thresholds.",
+      "requirements": [
+        "Define the case and control levels; automatic direction selection can choose the orientation from the observed medians, so report the chosen direction.",
+        "The AUC is the probability that a randomly selected case receives a more case-like score than a randomly selected control, with tie handling as defined by the method.",
+        "Paired ROC comparison requires markers measured on the same subjects; unpaired comparison requires independent subject samples.",
+        "Partial AUC restricts the false-positive-rate range and answers a different question from full AUC.",
+        "Multiclass ROC uses a different construction from binary ROC and should be described separately."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/roc.json",
+        "section": "semantics",
+        "purpose": "Case/control levels, direction and AUC."
+      },
+      {
+        "path": "docs/guide/06-posthoc-agreement-diagnosis.md",
+        "section": "ROC analysis",
+        "purpose": "AUC, paired comparison and partial AUC."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify AUC tie convention, direction auto-selection, multiclass strategy and paired/unpaired variance methods.",
+      "languageReview": "English draft."
+    }
   }
 ]
