@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 485 | 23 | 252 | acf2Ar | timeseries/adfTest |
+| 486 | 23 | 251 | adfTest | timeseries/ar |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1377,3 +1377,13 @@
 - 新しいデータ: `ar1-acf-sequence` (phi=0.7 の定常 AR(1) 理論自己相関列、lag 0..7)
 - 迷ったこと: acf2Ar は自己相関列そのものを受け、モデル結果を参照する欄がない。理論値 rho(k)=0.7^k を8個固定値で用意し、lag 0 の1と以後の比が0.7であることを確認。
 - 次: timeseries/adfTest
+
+
+## 回 130 — timeseries (adfTest..adfTest)
+
+- コミット: feat: presets timeseries adfTest
+- 済 (形 1): adfTest sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: アプリ組み込みの arima は48か月の連続系列で欠損がない。値列をADF検定に使い、短い系列の既定ラグ数 trunc((n-1)^(1/3)) に相当する k=3 を指定。
+- 次: timeseries/ar

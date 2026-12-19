@@ -499,7 +499,7 @@
 |---|---|---|
 | `timeseries/acf.js` | sig-01 | 済 |
 | `timeseries/acf2Ar.js` | sig-01 | 済 |
-| `timeseries/adfTest.js` | sig-01 |  |
+| `timeseries/adfTest.js` | sig-01 | 済 |
 | `timeseries/ar.js` | sig-01 |  |
 | `timeseries/arima.js` | sig-01 |  |
 | `timeseries/arima0.js` | sig-01 |  |
