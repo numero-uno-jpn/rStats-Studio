@@ -3315,8 +3315,8 @@
     }
   },
   {
-    "id": "model.survey-glm",
-    "topic": "Survey analysis",
+    "id": "model.weighted-glm",
+    "topic": "Regression models",
     "exports": [
       "svyglm"
     ],
@@ -3326,7 +3326,7 @@
       "model.poisson"
     ],
     "dataContract": {
-      "observationalUnit": "One sampled unit with survey weight and any design identifiers such as strata and primary sampling unit.",
+      "observationalUnit": "One complete observational row with a response, predictors and a positive observation weight.",
       "outcome": {
         "role": "Response from a supported generalized linear family",
         "measurement": "none"
@@ -3341,17 +3341,19 @@
           "measurement": "categorical_nominal"
         },
         {
-          "role": "Survey design variables/weights",
-          "measurement": "none"
+          "role": "Positive observation weight",
+          "measurement": "quantitative_continuous"
         }
       ],
-      "dependence": "design_dependent",
-      "design": "A survey-weighted generalized linear model incorporates the sampling design when estimating population-level regression relationships.",
+      "dependence": "independent",
+      "design": "A weighted generalized linear model with design-based sandwich standard errors. The current rStats.js contract corresponds to a simple survey design with ids = ~1 and observation weights, rather than a general stratified/clustered survey design.",
       "requirements": [
-        "Use the survey design object or design information required by the function, including weights and relevant strata/cluster identifiers.",
-        "Do not treat survey weights as ordinary frequency weights unless that is justified by the sampling design.",
-        "Variance estimation must reflect clustering, stratification and any replicate-weight method supported.",
-        "Interpret coefficients for the target population represented by the survey design."
+        "Supply a positive weight for every complete row; zero weights are rejected.",
+        "All rows used in the fit must be complete. Missing rows affect the sample-size correction to the sandwich variance, so prepare complete rows before fitting.",
+        "The coefficient estimates match a weighted GLM with the same weights; the variance uses an HC0 sandwich correction multiplied by n/(n-1).",
+        "Tests use t reference distributions with n-p degrees of freedom.",
+        "Binomial and quasibinomial families produce the same coefficient table; binomial may warn for non-integer successes. AIC is not returned.",
+        "Negative-binomial and quasi families are not supported by this function."
       ]
     },
     "sourceRefs": [
@@ -3363,7 +3365,7 @@
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "Inspect the svyglm contract to confirm how the survey design object and replicate weights are supplied.",
+      "statisticalReview": "The public contract is specific to ids = ~1 with weights and HC0 sandwich SE; do not describe it as a general complex-survey estimator. Verify missing-row correction and n-p df.",
       "languageReview": "English draft."
     }
   }
