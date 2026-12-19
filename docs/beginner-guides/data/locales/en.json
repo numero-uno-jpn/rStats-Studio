@@ -3017,6 +3017,127 @@
         "Use a 2x2 diagnostic accuracy table for a prespecified threshold.",
         "Use time-dependent ROC methods when the reference outcome is censored time-to-event data."
       ]
+    },
+    {
+      "id": "causal.matching",
+      "title": "Nearest-neighbour matching",
+      "summary": "Constructs a matched comparison group by pairing treated and comparison units with similar values of a supplied score.",
+      "question": "What would the treated units' outcomes have been, on average, under the comparison condition?",
+      "whenToUse": [
+        "Use as a design step before estimating a treatment effect when a credible scalar propensity score or matching score is available.",
+        "Choose ATT, ATC or ATE according to the target population."
+      ],
+      "assumptions": [
+        "Matching uses a supplied scalar score; the function does not estimate the propensity score model.",
+        "The method matches without replacement, so each comparison unit can be used only once.",
+        "Causal interpretation requires conditional exchangeability given the measured covariates, positivity/overlap and correct treatment/covariate measurement.",
+        "The caliper and number of matches affect which units are retained."
+      ],
+      "interpretation": [
+        "ATT matches treated units to controls; ATC matches controls to treated units; ATE processes both groups.",
+        "The returned pairs identify the units retained in the matched sample.",
+        "Matching quality should be assessed by covariate balance after matching, not just by closeness of scores."
+      ],
+      "cautions": [
+        "Units with fewer than the requested number of available matches are dropped.",
+        "Tied candidate matches are chosen randomly; set a seed for reproducibility.",
+        "Matching cannot remove bias from unmeasured confounding.",
+        "The matched sample may represent a narrower population than the original sample."
+      ],
+      "alternatives": [
+        "Use propensity-score weighting when retaining all units with appropriate weights is preferable.",
+        "Use a randomized experiment when treatment assignment can be controlled."
+      ]
+    },
+    {
+      "id": "causal.weighting",
+      "title": "Propensity-score and balancing weights",
+      "summary": "Weights units to create a pseudo-population in which measured pretreatment covariates are balanced across treatment groups.",
+      "question": "What is the average treatment effect for the target population after balancing measured covariates?",
+      "whenToUse": [
+        "Use for a binary treatment when the target estimand is ATE, ATT, ATC or overlap-population effect.",
+        "Choose the weighting method and estimand before inspecting outcome differences."
+      ],
+      "assumptions": [
+        "All important confounders are measured and included in the balancing model.",
+        "Positivity/overlap requires a nonzero probability of either treatment across covariate patterns in the target population.",
+        "The treatment and covariates are correctly coded; the current function rejects missing covariate values.",
+        "The selected method has its own balance and weight assumptions: glm uses propensity scores, CBPS balances covariates, IPT tilts weights, and EBAL minimizes entropy."
+      ],
+      "interpretation": [
+        "ATE weights target the full population; ATT weights target the treated; ATC weights target the controls; ATO weights target the overlap population.",
+        "After weighting, compare covariate balance across groups using standardized differences and other diagnostics.",
+        "The weighted outcome analysis should use the weights and variance method appropriate to the estimand and design."
+      ],
+      "cautions": [
+        "Extreme weights indicate poor overlap and can make estimates unstable.",
+        "Trimming weights changes the target population and should be justified and reported.",
+        "Good balance on measured covariates does not rule out unmeasured confounding.",
+        "The implementation's IPT and EBAL methods do not support ATO; stabilization is ignored for those methods."
+      ],
+      "alternatives": [
+        "Use nearest-neighbour matching for a matched-sample design.",
+        "Use regression adjustment or doubly robust methods when supported and justified."
+      ]
+    },
+    {
+      "id": "causal.mediation",
+      "title": "Causal mediation analysis",
+      "summary": "Decomposes a treatment effect into indirect effects through a mediator and direct effects not through that mediator.",
+      "question": "How much of the treatment effect operates through the mediator, and how much operates through other pathways?",
+      "whenToUse": [
+        "Use when the mediator is measured after treatment and a causal pathway is a prespecified scientific question.",
+        "Use the quasi-Bayesian or bootstrap mediate procedure for supported linear/binomial model combinations."
+      ],
+      "assumptions": [
+        "Causal interpretation requires no unmeasured confounding of treatment–outcome, treatment–mediator and mediator–outcome relationships.",
+        "There must be no treatment-induced confounder of the mediator–outcome relationship under the standard identification assumptions.",
+        "The mediator and outcome models must be correctly specified and use the same analysis rows.",
+        "In rStats.js, the current mediate function supports lm and Gaussian or binomial logit/probit glm models, requires numeric treatment and mediator, and does not accept weights or offsets."
+      ],
+      "interpretation": [
+        "ACME is the average causal mediation effect; ADE is the average direct effect; tau is the total effect.",
+        "The proportion mediated is a ratio involving indirect and total effects and can be unstable when the total effect is near zero.",
+        "The default quasi-Bayesian method simulates model parameters; bootstrap is an alternative."
+      ],
+      "cautions": [
+        "The assumptions needed for causal mediation are strong and cannot be verified from the observed data alone.",
+        "A significant Sobel test is not a substitute for the full causal mediation analysis.",
+        "The current implementation's model restrictions limit which designs and outcomes can be analysed."
+      ],
+      "alternatives": [
+        "Use a descriptive product-of-coefficients analysis only when causal identification is not claimed.",
+        "Use sensitivity analysis to assess how unmeasured mediator–outcome confounding could change the ACME."
+      ]
+    },
+    {
+      "id": "model.interaction-probing",
+      "title": "Simple slopes and Johnson–Neyman analysis",
+      "summary": "Explains an interaction by estimating a predictor's conditional slope at selected moderator values or across a range of moderator values.",
+      "question": "At which moderator values is the predictor associated with the outcome, and how does that slope change across the moderator?",
+      "whenToUse": [
+        "Use after fitting a model that contains a predictor-by-moderator interaction.",
+        "Use simple slopes at meaningful moderator values or a Johnson–Neyman interval to identify where the slope is statistically distinguishable from zero."
+      ],
+      "assumptions": [
+        "The fitted lm or glm must contain the interaction coefficients required for the slope calculation.",
+        "The moderator must be numeric; the Johnson–Neyman interval uses its observed range in the model data.",
+        "HC3 robust covariance can be used for slope standard errors."
+      ],
+      "interpretation": [
+        "At moderator value w, the conditional slope is bX + bXW times w.",
+        "The simple-slopes table reports the slope, standard error, interval and p-value at selected values.",
+        "The Johnson–Neyman bounds mark moderator values where the conditional slope changes between significant and non-significant under the chosen test."
+      ],
+      "cautions": [
+        "The simple-slopes and Johnson–Neyman results are conditional associations, not causal effects by themselves.",
+        "The implementation uses t reference distributions for lm simple slopes and normal reference distributions for glm simple slopes; Johnson–Neyman uses t residual degrees of freedom even for glm.",
+        "The moderator values should be scientifically meaningful and within the observed data range."
+      ],
+      "alternatives": [
+        "Use estimated marginal means and contrasts for factor-by-factor interactions.",
+        "Use predicted probabilities or response-scale contrasts for binary outcomes when link-scale slopes are difficult to interpret."
+      ]
     }
   ]
 }
