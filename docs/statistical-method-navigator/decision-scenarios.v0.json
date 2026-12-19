@@ -1792,6 +1792,75 @@
         "interpret-RMST-as-hazard-ratio"
       ],
       "rationale": "RMST targets accumulated event-free time up to tau and does not require proportional hazards."
+    },
+    {
+      "id": "unordered-nominal-three-category-outcome",
+      "purpose": "estimate",
+      "outcome": {
+        "measurement": "nominal",
+        "columnId": "diagnosis",
+        "levels": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "predictors": [
+        {
+          "id": "age",
+          "measurement": "continuous"
+        },
+        {
+          "id": "exposure",
+          "measurement": "binary"
+        }
+      ],
+      "design": {
+        "dependence": "independent-units"
+      },
+      "estimand": {
+        "kind": "regression-effect",
+        "description": "Category-specific adjusted odds relative to prespecified reference category A."
+      },
+      "expectedIncluded": [
+        "multinomial-logistic-regression"
+      ],
+      "requiredQuestion": "Confirm that categories have no meaningful order and specify the reference category before examining results.",
+      "forbidden": [
+        "impose-arbitrary-category-order",
+        "choose-reference-by-smallest-p-value"
+      ],
+      "rationale": "An unordered three-category outcome calls for multinomial regression; ordinal regression would impose an unsupported order."
+    },
+    {
+      "id": "ordinal-not-nominal-outcome",
+      "purpose": "estimate",
+      "outcome": {
+        "measurement": "ordinal",
+        "columnId": "severity",
+        "orderedLevels": [
+          "mild",
+          "moderate",
+          "severe"
+        ]
+      },
+      "predictors": [
+        {
+          "id": "treatment",
+          "measurement": "binary"
+        }
+      ],
+      "design": {
+        "dependence": "independent-units"
+      },
+      "expectedIncluded": [
+        "ordinal-cumulative-link-regression"
+      ],
+      "forbidden": [
+        "multinomial-as-default-when-order-is-meaningful",
+        "treat-codes-as-continuous"
+      ],
+      "rationale": "Preserve meaningful order with cumulative-link regression rather than discarding order or assuming equal intervals."
     }
   ]
 }
