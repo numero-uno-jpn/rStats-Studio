@@ -40,3 +40,10 @@
 - Updated English explanations, data contracts, export mappings and the inventory. Distinct null hypotheses and data layouts are now explicit; all new records remain draft.
 
 - Post-change structural/cross-reference check: **141 concepts**, **141 English entries**, **923 export records**, **139 unique method concept IDs**; no duplicate IDs, missing translations, broken related references, unknown exports or unmapped method exports. All 141 records remain draft; this is not statistical approval.
+
+## 2026-12-20 — Step 6: separate all-pairs post-hoc procedures by estimand and design
+
+- Reviewed the public contracts for Games–Howell, Tukey, Conover, DSCF, Friedman–Conover, Friedman–Nemenyi and pairwise Wilcoxon procedures.
+- Narrowed `test.posthoc.all-pairs` to parametric comparisons of independent group means.
+- Added separate concepts for independent-group rank comparisons, blocked all-pairs comparisons after Friedman, and the pairwise Wilcoxon function whose paired option changes the design.
+- Updated English text, data contracts, export mappings and the inventory. All records remain draft pending full option-by-option review.
