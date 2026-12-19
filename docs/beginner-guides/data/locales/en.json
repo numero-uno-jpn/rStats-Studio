@@ -1,0 +1,207 @@
+{
+  "schemaVersion": "0.1.0",
+  "locale": "en",
+  "entries": [
+    {
+      "id": "test.t_test.independent",
+      "title": "Two-sample t-test for independent groups",
+      "summary": "Compares the population means of a quantitative outcome in two separate groups.",
+      "question": "How large is the difference between the two group means, and how uncertain is that estimate?",
+      "whenToUse": [
+        "Use when each unit belongs to one of two groups and contributes one quantitative measurement.",
+        "Use Welch's version when equal population variances should not be assumed; use the pooled-variance Student version only when a common variance is defensible."
+      ],
+      "assumptions": [
+        "Observations are independent within and between groups.",
+        "The outcome is quantitative; for small samples, the group distributions should not be severely incompatible with the t-based model.",
+        "Welch's test allows unequal variances. The pooled Student test assumes equal population variances."
+      ],
+      "interpretation": [
+        "The estimated difference is reported in the stated group order; reversing the order reverses its sign.",
+        "A confidence interval gives a range of values compatible with the data and model. If it includes zero, the data do not establish a difference at the corresponding two-sided level.",
+        "A p-value measures how unusual a result at least this extreme would be under the null hypothesis and model; it is not the probability that the null hypothesis is true."
+      ],
+      "cautions": [
+        "Do not use the independent-groups test for before-and-after measurements or matched pairs.",
+        "A non-significant result does not show that the means are equal.",
+        "Check the units and group order before interpreting the sign."
+      ],
+      "alternatives": [
+        "For paired measurements, use a paired t-test on within-pair differences.",
+        "For strongly non-normal or ordinal outcomes, consider a suitable rank-based procedure, while checking that its target question matches the scientific question."
+      ]
+    },
+    {
+      "id": "test.t_test.paired",
+      "title": "Paired t-test",
+      "summary": "Tests the mean within-pair difference in a quantitative outcome.",
+      "question": "Is the average change or matched difference different from the reference value, usually zero?",
+      "whenToUse": [
+        "Use for before-and-after measurements on the same units or for deliberately matched pairs.",
+        "Reduce each pair to one difference and analyse those differences."
+      ],
+      "assumptions": [
+        "Pairs are correctly matched and independent of other pairs.",
+        "The differences, rather than the two sets of raw measurements separately, should be reasonably compatible with the t-based model, especially in small samples."
+      ],
+      "interpretation": [
+        "The estimate is the mean of the within-pair differences in the chosen order.",
+        "The confidence interval quantifies uncertainty in the mean difference; a p-value tests the specified null value."
+      ],
+      "cautions": [
+        "Do not treat the two measurements in a pair as independent observations.",
+        "Pairing does not remove confounding or other design bias.",
+        "A non-significant result is not evidence of equivalence."
+      ],
+      "alternatives": [
+        "For two unrelated groups, use an independent two-sample test.",
+        "For ordinal or unsuitable difference distributions, consider a paired rank procedure if its estimand is appropriate."
+      ]
+    },
+    {
+      "id": "test.contingency.independence",
+      "title": "Test of association in a contingency table",
+      "summary": "Assesses whether two categorical variables are associated using observed cell counts.",
+      "question": "Are the distributions of one categorical variable different across the categories of the other?",
+      "whenToUse": [
+        "Use when observations are classified by two categorical variables and the data can be summarized as a table of counts.",
+        "Choose the test according to table size, sparsity and sampling design."
+      ],
+      "assumptions": [
+        "The usual tests require independent observational units.",
+        "The Pearson chi-square approximation depends on expected cell counts; sparse tables may need an exact or alternative procedure.",
+        "The meaning of the test depends on how units were sampled and which margins are fixed or random."
+      ],
+      "interpretation": [
+        "The test assesses evidence against independence; it does not by itself identify which cells or categories explain an association.",
+        "Report cell counts and meaningful row/column proportions alongside the test.",
+        "For effect magnitude, consider an appropriate association measure or an odds/risk estimate with an interval."
+      ],
+      "cautions": [
+        "Do not enter percentages as though they were counts.",
+        "State the denominator for every reported proportion.",
+        "An overall association can differ from patterns within strata (including Simpson's paradox)."
+      ],
+      "alternatives": [
+        "For a sparse 2-by-2 table, consider Fisher's exact test or another appropriate exact procedure.",
+        "For paired binary outcomes, use a matched-pairs method such as McNemar's test instead."
+      ]
+    },
+    {
+      "id": "model.linear.regression",
+      "title": "Linear regression",
+      "summary": "Models the mean of a quantitative outcome as a function of one or more predictors.",
+      "question": "How is the expected outcome associated with the predictors, after accounting for the other variables in the model?",
+      "whenToUse": [
+        "Use for a quantitative response when a linear predictor structure is a reasonable description or useful approximation.",
+        "Include categorical predictors, interactions or justified transformations when the study question calls for them."
+      ],
+      "assumptions": [
+        "The conditional mean is correctly represented by the chosen model terms.",
+        "Conventional standard errors rely on an appropriate error structure; independence and constant variance are important for standard inference.",
+        "Residual diagnostics can reveal problems but cannot prove that a model is correct."
+      ],
+      "interpretation": [
+        "A coefficient describes the modelled change in the expected outcome for a one-unit predictor change, holding other included predictors fixed; categorical coefficients compare with a reference level.",
+        "Confidence intervals describe uncertainty in coefficients or predictions, depending on the quantity reported.",
+        "Regression adjustment describes conditional association unless a separate causal design and assumptions justify causal interpretation."
+      ],
+      "cautions": [
+        "A linear association is not automatically causal.",
+        "Extrapolation beyond the predictor values represented in the data can be unreliable.",
+        "Correlated predictors, influential observations, missing data and interactions can change coefficient interpretation."
+      ],
+      "alternatives": [
+        "For binary, count, ordinal or other non-Gaussian outcomes, consider a generalized or outcome-specific model.",
+        "For repeated or clustered observations, consider a mixed model or GEE rather than assuming independent rows."
+      ]
+    },
+    {
+      "id": "model.survival.kaplan_meier",
+      "title": "Kaplan–Meier survival curve",
+      "summary": "Estimates the probability of remaining event-free beyond each follow-up time while accounting for right-censored observations.",
+      "question": "How does the probability of remaining event-free change over time?",
+      "whenToUse": [
+        "Use for time-to-event outcomes when some units have not experienced the event by their last observation.",
+        "Use separate curves to describe groups; a separate test is needed to formally compare groups."
+      ],
+      "assumptions": [
+        "Censoring is non-informative for the target survival experience, possibly conditional on defined groups or covariates.",
+        "Units are independent under the ordinary estimator.",
+        "The time origin, event definition and censoring code are correctly specified."
+      ],
+      "interpretation": [
+        "The curve is an estimate of event-free survival over time; a step occurs at event times, not censoring times.",
+        "The number at risk, events and censored observations help show how much information supports each part of the curve.",
+        "The median survival time is the first time the estimated survival curve reaches or falls below one half, if it does."
+      ],
+      "cautions": [
+        "Censored units are not counted as event-free forever; they contribute information only while observed and at risk.",
+        "Do not confuse survival probability with the hazard or cumulative incidence in the presence of competing events.",
+        "The log-rank test is a group-comparison procedure, not the curve estimator itself."
+      ],
+      "alternatives": [
+        "For adjusted covariate associations, consider Cox regression or an appropriate parametric survival model.",
+        "With competing event types, use cumulative-incidence methods rather than treating competing events as ordinary independent censoring."
+      ]
+    },
+    {
+      "id": "meta.random_effects",
+      "title": "Random-effects meta-analysis",
+      "summary": "Combines study-level effect estimates while allowing the underlying true effect to vary between studies.",
+      "question": "What is the average effect across a population of comparable studies, and how much do effects vary between studies?",
+      "whenToUse": [
+        "Use when studies estimate a sufficiently comparable effect but genuine between-study variation is plausible.",
+        "Define the effect measure and direction consistently before pooling."
+      ],
+      "assumptions": [
+        "Each study's effect estimate has a valid within-study sampling variance.",
+        "The ordinary univariate model assumes study estimates are independent.",
+        "The distributional model for true effects and the estimator of between-study variance affect the result."
+      ],
+      "interpretation": [
+        "The pooled estimate describes the mean of the modelled distribution of true effects, not necessarily the effect in every setting.",
+        "A confidence interval quantifies uncertainty in the mean effect; a prediction interval describes the range of true effects expected in a new comparable study under the model.",
+        "Heterogeneity statistics describe variation beyond sampling error and should be interpreted with their uncertainty."
+      ],
+      "cautions": [
+        "A random-effects model does not make clinically or scientifically incomparable studies comparable.",
+        "A large number of participants within studies does not replace the need for enough independent studies.",
+        "Publication-bias tests have limited power and funnel asymmetry is not proof of publication bias."
+      ],
+      "alternatives": [
+        "For a common-effect target with negligible between-study variation, consider a fixed/equal-effects model.",
+        "For multiple dependent effects per study, use an appropriate multilevel, multivariate or robust-variance approach."
+      ]
+    },
+    {
+      "id": "power.two_group_mean",
+      "title": "Sample size and power for two independent means",
+      "summary": "Calculates the sample size needed, or the power available, for a planned comparison of two independent group means.",
+      "question": "How many units per group are needed to detect a specified mean difference with the chosen error rates?",
+      "whenToUse": [
+        "Use during planning when the primary outcome is quantitative and the design has two independent groups.",
+        "Choose the calculation method to match the planned test and its assumptions."
+      ],
+      "assumptions": [
+        "The anticipated mean difference and standard deviation are realistic for the target population.",
+        "The calculation's distributional approximation, allocation ratio, sidedness and variance assumptions match the analysis plan.",
+        "The basic two-group formulas do not automatically account for clustering, repeated measures, attrition or multiple primary outcomes."
+      ],
+      "interpretation": [
+        "Power is the probability of rejecting the specified null under the assumed alternative and model.",
+        "The returned sample size may be fractional; round up to a whole number and verify whether it is per group or total.",
+        "Changing the effect size, variability, alpha, allocation ratio or target power changes the required sample size."
+      ],
+      "cautions": [
+        "A sample-size calculation is conditional on its assumptions, not a guarantee of a significant result.",
+        "Do not confuse power with the probability that the alternative hypothesis is true.",
+        "Inflate the recruitment target separately for expected attrition or unusable measurements."
+      ],
+      "alternatives": [
+        "For paired measurements, use a paired-design calculation.",
+        "For binary, count, survival, equivalence or non-inferiority outcomes, use a design-specific calculation with the correct margin and estimand."
+      ]
+    }
+  ]
+}
