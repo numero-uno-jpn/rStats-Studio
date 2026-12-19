@@ -2362,7 +2362,8 @@
       "cautions": [
         "A hazard ratio is not a direct difference in survival probability or median survival time.",
         "The robust variance option changes which standard errors are used for z, p, intervals and Wald tests; likelihood-ratio and score tests still ignore clustering.",
-        "The implementation drops rows with missing time, status, covariates, weights, strata, cluster or ID."
+        "The implementation drops rows with missing time, status, covariates, weights, strata, cluster or ID.",
+        "When robust variance is used, the returned se field remains model-based; robustSe is used for z statistics, p-values, confidence intervals and Wald tests."
       ],
       "alternatives": [
         "Use a parametric AFT model when a parametric survival-time distribution is appropriate.",
@@ -2442,7 +2443,8 @@
         "Competing events are distinct outcomes and must not be treated as ordinary independent censoring for absolute-risk estimation.",
         "The Aalen–Johansen estimator estimates cumulative incidence.",
         "Fine–Gray regression uses censoring weights and models a subdistribution hazard; its hazard ratio differs from a cause-specific Cox hazard ratio.",
-        "The censoring distribution and cause coding must be specified correctly."
+        "The censoring distribution and cause coding must be specified correctly.",
+        "Fine–Gray censoring weights are estimated from the censoring distribution; separate censoring curves can be used for cengroup. In cuminc, strata affects Gray's test but not the estimated cumulative-incidence curves."
       ],
       "interpretation": [
         "A cumulative-incidence curve estimates the probability of the event of interest occurring by each time in the presence of competing events.",
@@ -2480,7 +2482,8 @@
       "cautions": [
         "Gray's test is not the ordinary log-rank test for overall survival.",
         "Without a group variable, cumulative-incidence curves are returned but no Gray test is computed.",
-        "The definition of the competing events and the cause of interest determines the question being tested."
+        "The definition of the competing events and the cause of interest determines the question being tested.",
+        "The strata option changes Gray's test adjustment but does not change the cumulative-incidence curves; without a group variable, no Gray test is computed."
       ],
       "alternatives": [
         "Use the log-rank test for comparing overall event-free survival curves when competing risks are not the target.",
@@ -2559,7 +2562,8 @@
       "assumptions": [
         "The diagnostic uses the rows retained by the fitted Cox model.",
         "The test uses the score procedure of Grambsch and Therneau.",
-        "The chosen time transformation determines how residual trends are assessed."
+        "The chosen time transformation determines how residual trends are assessed.",
+        "The default time transformation is Kaplan–Meier; multi-column terms are grouped into one test by default, and a global test row is included."
       ],
       "interpretation": [
         "A small p-value for a term suggests its coefficient may vary over time.",
