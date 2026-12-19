@@ -591,32 +591,30 @@
     },
     {
       "id": "test.rank.trend",
-      "title": "Ordered-group trend tests",
-      "summary": "Tests a prespecified increasing or decreasing pattern across ordered independent groups or dose levels.",
-      "question": "Does the outcome tend to change in the hypothesized direction as the ordered treatment or dose increases?",
+      "title": "Jonckheere–Terpstra ordered trend test",
+      "summary": "Tests whether independent group distributions follow a prespecified stochastic ordering.",
+      "question": "Do the outcome distributions follow the hypothesized increasing or decreasing order across independent groups?",
       "whenToUse": [
-        "Use when group order is meaningful before examining the outcomes, such as increasing dose levels.",
-        "Choose Jonckheere–Terpstra for an ordered alternative across groups, or a Williams-family procedure for ordered doses compared with a control."
+        "Use when groups are independent and their order is meaningful before examining the outcomes, such as increasing dose levels.",
+        "Choose the Jonckheere–Terpstra procedure for an ordered stochastic alternative rather than an unrestricted omnibus comparison."
       ],
       "assumptions": [
-        "Groups are independent and their order is specified correctly.",
-        "The alternative direction should be prespecified.",
-        "Williams' procedure assumes normal errors with a common variance; Shirley–Williams is a rank-based alternative.",
-        "The methods differ in their null hypotheses and output, including critical values versus p-values."
+        "Groups are independent and their order is specified in advance using the intended ordered factor levels.",
+        "The null concerns equality of group distributions; the alternative is a stochastic ordering in the specified direction.",
+        "Ties and sample size affect whether exact or normal-approximation inference is used; the selected variant also affects two-sided p-value conventions."
       ],
       "interpretation": [
-        "Evidence supports a systematic ordered trend in the direction specified by the alternative.",
-        "The test does not estimate a linear slope unless a separate model is fitted.",
-        "For control-versus-dose procedures, interpretation is anchored to the control group."
+        "A small p-value is evidence against equality of the group distributions in favor of the specified ordered alternative.",
+        "The test does not estimate a linear slope or a dose-response magnitude; fit a separate model if an effect-size estimate is required."
       ],
       "cautions": [
-        "Do not use a trend test merely because the observed group means happen to be ordered.",
-        "Do not apply independent-group trend tests to repeated measures or complete blocks.",
-        "Do not assume the three methods have identical assumptions or p-value conventions."
+        "Do not use a trend test merely because the observed group summaries happen to be ordered.",
+        "Williams and Shirley–Williams are separate step-down dose-versus-control procedures with different assumptions and result conventions."
       ],
       "alternatives": [
         "Use an omnibus k-group test when no ordering is justified.",
-        "Use Page's test for a prespecified ordered trend in a complete-block design."
+        "Use Page's test for a prespecified ordered trend in a complete-block design.",
+        "Use Williams or Shirley–Williams when the scientific design specifically compares ordered doses with a zero-dose control."
       ]
     },
     {
@@ -690,11 +688,11 @@
         "The tested end of the sample and one- or two-sided alternative must be interpreted as specified."
       ],
       "interpretation": [
-        "The statistic measures the distance of the selected extreme observation from the sample mean in standard-deviation units.",
+        "The function selects the observation farthest from the sample mean and reports its standardized distance; with `opposite`, it examines the value at the other end of the sample.",
         "A small p-value is evidence against the single normal-population null for that selected value."
       ],
       "cautions": [
-        "Repeatedly removing the most extreme value and retesting without adjustment inflates the false-positive rate.",
+        "The selected extreme value is not automatically an error; it may be a valid member of the population.",
         "An unusual observation may be a valid member of the population rather than a data error.",
         "A boxplot flag is not equivalent to a Grubbs test result."
       ],
@@ -3975,6 +3973,37 @@
         "Use missing-value interpolation when values are missing but no outlier detection is needed.",
         "Use robust time-series models when extreme observations are part of the data-generating process and should not simply be replaced.",
         "Use intervention or structural-break models when unusual observations reflect meaningful changes rather than isolated errors."
+      ]
+    },
+    {
+      "id": "test.dose-control.trend",
+      "title": "Williams and Shirley–Williams dose-versus-control tests",
+      "summary": "Tests for an ordered dose-response pattern by comparing increasing dose groups with a zero-dose control using either a parametric or rank-based step-down procedure.",
+      "question": "Does the response change systematically across ordered dose levels relative to the zero-dose control?",
+      "whenToUse": [
+        "Use when there is a zero-dose control and several active dose levels with a scientifically justified order.",
+        "Choose Williams' test for a normal common-variance model; choose Shirley–Williams when a rank-based dose-trend procedure is more appropriate."
+      ],
+      "assumptions": [
+        "Groups are independent, the control is identified correctly, and dose levels are ordered in the intended direction.",
+        "Williams' procedure assumes normal errors with a common variance and evaluates isotonic means against the control.",
+        "Shirley–Williams is nonparametric and uses ranks, with look-up critical values or a permutation method depending on the selected options."
+      ],
+      "interpretation": [
+        "Williams' procedure reports a statistic and critical value for each dose comparison; it does not return p-values.",
+        "Shirley–Williams uses a rank-based step-down comparison, and its result may be expressed through critical values or permutation p-values.",
+        "The conclusion concerns ordered dose-versus-control comparisons, not an unrestricted difference among all group distributions."
+      ],
+      "cautions": [
+        "Do not treat Williams and Shirley–Williams as interchangeable: their assumptions and result fields differ.",
+        "The control group must be first and the dose ordering must match the intended hypothesis.",
+        "Williams' critical values have degrees-of-freedom and dose-count limits; check warnings and unavailable critical values.",
+        "Do not use these independent-group procedures for repeated or matched dose measurements."
+      ],
+      "alternatives": [
+        "Use Jonckheere–Terpstra for an ordered stochastic alternative across independent groups without a dose-versus-control step-down structure.",
+        "Use Page's test for an ordered treatment trend in a complete-block design.",
+        "Use an omnibus Kruskal–Wallis test when no ordered alternative is justified."
       ]
     }
   ]
