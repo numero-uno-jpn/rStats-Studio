@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 493 | 23 | 244 | ccf | timeseries/cvAr |
+| 495 | 23 | 242 | boxTest | timeseries/checkresiduals |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1457,3 +1457,13 @@
 - 新しいデータ: なし
 - 迷ったこと: air-quality-timeseries の T と RH は同じ9358時点で欠測がないため、時間順の気温と相対湿度の相互相関に適する。相関型、48ラグ、平均除去、95%白色雑音境界を指定。
 - 次: timeseries/cvAr
+
+
+## 回 138 — timeseries (boxCoxLambda..boxTest)
+
+- コミット: feat: presets timeseries boxCoxLambda..boxTest
+- 済 (形 2): boxCoxLambda sig-01、boxTest sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: 両方とも正の組み込み arima 月次系列を再利用。boxCoxLambda は Guerrero 法・frequency=12 (4周期)、boxTest は Ljung–Box・lag=12・fitdf=0 とした。回137で ccf を先に完了していたため、TARGETS の未着手順に戻り boxCoxLambda と boxTest をここで処理した。
+- 次: timeseries/checkresiduals
