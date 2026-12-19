@@ -259,6 +259,243 @@
         "For sparse data, consider an exact or Monte Carlo goodness-of-fit procedure when available.",
         "For association between two categorical variables, use a contingency-table independence test."
       ]
+    },
+    {
+      "id": "describe.location-spread",
+      "title": "Measures of location and spread",
+      "summary": "Summarizes the centre and variability of a quantitative variable using measures such as the mean, median, standard deviation and interquartile range.",
+      "question": "What values are typical, and how much do observations vary?",
+      "whenToUse": [
+        "Use these summaries to describe a quantitative variable before choosing an inferential model.",
+        "Choose a measure that matches the shape of the distribution and the scientific meaning of the scale.",
+        "Report the sample size and units with the summary."
+      ],
+      "assumptions": [
+        "Descriptive summaries do not require a probability model, but their interpretation depends on how the sample was collected.",
+        "The mean and standard deviation can be strongly affected by extreme values.",
+        "The median and interquartile range are less sensitive to extreme values but describe different features of the distribution.",
+        "A geometric mean is meaningful only for positive values and is naturally interpreted on a multiplicative scale."
+      ],
+      "interpretation": [
+        "The mean is the arithmetic average; the median is the middle value of the ordered sample.",
+        "The standard deviation describes typical dispersion around the mean; the variance is its square.",
+        "The interquartile range is the difference between the 75th and 25th percentiles.",
+        "A weighted mean gives observations different contributions according to their weights; explain what those weights represent."
+      ],
+      "cautions": [
+        "A single measure cannot describe skewness, multimodality or outliers by itself.",
+        "Do not compare standard deviations across variables with very different units or scales without a suitable transformation or standardized measure.",
+        "The sample variance and standard deviation use a degrees-of-freedom correction; check conventions when comparing software."
+      ],
+      "alternatives": [
+        "For skewed data or strong outliers, consider the median, IQR or MAD alongside the mean.",
+        "Use distribution plots and shape summaries to see features that a centre-and-spread pair can hide."
+      ]
+    },
+    {
+      "id": "describe.distribution-shape",
+      "title": "Describing distribution shape",
+      "summary": "Uses summaries such as skewness, kurtosis and modes to describe asymmetry, tail weight and the number or location of common values.",
+      "question": "Is the distribution symmetric or skewed, heavy-tailed or light-tailed, and does it have one or several common peaks?",
+      "whenToUse": [
+        "Use these measures as complements to a histogram, density estimate or empirical distribution plot.",
+        "They can help identify features that affect the choice or interpretation of a statistical model."
+      ],
+      "assumptions": [
+        "The summaries describe the observed sample and do not establish that a particular theoretical distribution generated it.",
+        "Skewness and kurtosis can be strongly influenced by extreme observations.",
+        "Different software conventions exist for sample corrections and for whether kurtosis is reported as excess kurtosis."
+      ],
+      "interpretation": [
+        "Positive skewness indicates a longer or heavier right tail; negative skewness indicates a longer or heavier left tail.",
+        "Excess kurtosis compares tail weight with the normal distribution under the chosen convention; it is not simply a measure of peakedness.",
+        "A mode is a most frequent value, but a sample can have several modes and a continuous-data mode depends on how it is estimated."
+      ],
+      "cautions": [
+        "Do not infer normality from skewness or kurtosis alone.",
+        "For continuous measurements, a mode based on exact repeated values may be uninformative.",
+        "Always check the estimator convention before comparing values from different software."
+      ],
+      "alternatives": [
+        "Use a Q-Q plot or a formal distributional test when a specific model assumption needs assessment.",
+        "Use a density estimate to explore possible multiple modes, while remembering that its bandwidth affects the appearance."
+      ]
+    },
+    {
+      "id": "describe.distribution-visual",
+      "title": "Plots of a sample distribution",
+      "summary": "Displays a quantitative sample with a histogram, empirical cumulative distribution function or smoothed density estimate.",
+      "question": "What does the observed distribution look like across the range of values?",
+      "whenToUse": [
+        "Use a histogram to inspect frequencies over value intervals.",
+        "Use an empirical CDF to see the proportion of observations at or below any value.",
+        "Use a kernel density estimate to explore a smoothed view of the distribution."
+      ],
+      "assumptions": [
+        "These are descriptive displays of the observed sample, not tests of a population model.",
+        "Histogram bin width and starting point affect the visible pattern.",
+        "A kernel density estimate depends on the bandwidth and kernel; too much smoothing can hide structure and too little can create spurious peaks."
+      ],
+      "interpretation": [
+        "The histogram shows counts or frequencies in bins.",
+        "The ECDF is a non-decreasing step function that increases by the fraction of observations at each observed value.",
+        "A density curve is scaled so that its total area is one; its height is not the probability at a single point."
+      ],
+      "cautions": [
+        "Do not compare histograms with different bin widths as if their bar heights were directly comparable.",
+        "A smoothed density curve is an estimate, not the exact empirical distribution.",
+        "The apparent shape can be affected by sample size, measurement resolution and rounding."
+      ],
+      "alternatives": [
+        "Use a boxplot for a compact summary of centre, spread and potential outliers.",
+        "Use a Q-Q plot when comparing a sample with a specified reference distribution."
+      ]
+    },
+    {
+      "id": "describe.frequency",
+      "title": "Frequency and proportion tables",
+      "summary": "Counts how often each category or combination of categories occurs and can express those counts as proportions of a stated total.",
+      "question": "How many observations fall into each category, and what fraction of a clearly defined total do they represent?",
+      "whenToUse": [
+        "Use for nominal or ordinal variables and for cross-classifying two or more categorical variables.",
+        "Use counts to preserve the sample-size information; add proportions when comparing relative frequencies."
+      ],
+      "assumptions": [
+        "The categories should be mutually exclusive for a one-way frequency table.",
+        "A proportion is meaningful only with its denominator stated.",
+        "For multiway tables, the choice of row, column or overall denominator changes the interpretation."
+      ],
+      "interpretation": [
+        "A count is the number of observations in a category or cell.",
+        "A proportion table divides counts by a specified total or by selected marginal totals.",
+        "Marginal totals summarize counts across one or more dimensions; they can conceal differences within strata."
+      ],
+      "cautions": [
+        "Do not treat percentages as counts in a subsequent test.",
+        "Always state whether percentages are of the whole sample, within rows, within columns or within another subgroup.",
+        "A zero count means the category was possible but not observed; a missing category may instead mean it was not represented in the data."
+      ],
+      "alternatives": [
+        "For testing association between two categorical variables, use an appropriate contingency-table test.",
+        "For comparing one or two proportions, use a procedure designed for the relevant independent or paired sampling design."
+      ]
+    },
+    {
+      "id": "describe.outliers",
+      "title": "Exploratory outlier flags",
+      "summary": "Uses quartiles and the interquartile range to flag observations that are far from the central part of a sample.",
+      "question": "Which observed values are unusually distant from the bulk of the data under a descriptive rule?",
+      "whenToUse": [
+        "Use boxplot statistics as an exploratory summary of a quantitative variable, optionally within groups.",
+        "Use the flags to guide data checking and follow-up investigation, not as an automatic deletion rule."
+      ],
+      "assumptions": [
+        "The common 1.5-IQR rule is a descriptive convention rather than a probability-based test.",
+        "The number of flagged observations depends on distribution shape, sample size and the rule used."
+      ],
+      "interpretation": [
+        "The box spans the first to third quartile; the line marks the median.",
+        "The IQR is the distance between the third and first quartiles.",
+        "Values beyond the whisker rule are flagged as potential outliers, but may be valid observations."
+      ],
+      "cautions": [
+        "Skewed or heavy-tailed data can produce many flags even when there are no data errors.",
+        "An unusual outcome value is not necessarily influential in a regression model; influence also depends on predictor values and model structure.",
+        "Do not remove flagged observations without a documented scientific or data-quality reason."
+      ],
+      "alternatives": [
+        "Use a formal outlier test only when its distributional assumptions and testing context are appropriate.",
+        "For model-specific influence, examine leverage, residuals and influence measures rather than relying on a boxplot alone."
+      ]
+    },
+    {
+      "id": "association.correlation",
+      "title": "Correlation between two variables",
+      "summary": "Quantifies the direction and strength of association between paired measurements on two variables.",
+      "question": "Do larger values of one variable tend to occur with larger or smaller values of the other?",
+      "whenToUse": [
+        "Use Pearson correlation for a linear relationship between quantitative variables.",
+        "Use Spearman correlation for a monotonic relationship assessed through ranks.",
+        "Use Kendall tau-b for rank association with adjustment for ties."
+      ],
+      "assumptions": [
+        "The two values in each pair must belong to the same observational unit.",
+        "For usual inferential tests, pairs should be independent across units.",
+        "Pearson correlation summarizes linear association; a strong nonlinear relationship can have a small Pearson coefficient.",
+        "The p-value and confidence interval depend on the method and its assumptions."
+      ],
+      "interpretation": [
+        "A positive coefficient indicates that larger values tend to occur together; a negative coefficient indicates that larger values of one tend to accompany smaller values of the other.",
+        "The magnitude describes association on a scale from −1 to 1, with values near zero indicating little association of the type measured by that coefficient.",
+        "A correlation test assesses evidence against its specified null value; it does not estimate a causal effect."
+      ],
+      "cautions": [
+        "Correlation does not establish causation.",
+        "Outliers and mixtures of subgroups can substantially change a correlation coefficient.",
+        "Pairwise deletion for missing data can make entries of a correlation matrix use different subsets of observations."
+      ],
+      "alternatives": [
+        "Use partial correlation when the question concerns association after linear adjustment for specified covariates.",
+        "For an ordinal latent-variable question, consider polychoric or polyserial correlation and their additional assumptions."
+      ]
+    },
+    {
+      "id": "association.partial-correlation",
+      "title": "Partial correlation",
+      "summary": "Measures the linear association between two variables after removing their linear relationships with one or more other variables.",
+      "question": "How strongly are two variables associated after accounting for the specified covariates?",
+      "whenToUse": [
+        "Use when the question concerns the association remaining after linear adjustment for measured covariates.",
+        "Specify the variables being correlated and the variables being controlled."
+      ],
+      "assumptions": [
+        "All variables must be measured on the same observational units and aligned correctly.",
+        "The adjustment is linear in the covariates used.",
+        "Usual inferential procedures require an appropriate sampling model, often including independent observations."
+      ],
+      "interpretation": [
+        "The coefficient describes the association between residualized versions of the two variables after removing their linear relationships with the control variables.",
+        "Its sign and magnitude are conditional on the chosen covariates and adjustment specification."
+      ],
+      "cautions": [
+        "Partial correlation does not remove unmeasured confounding.",
+        "It is not automatically a causal effect, even when some covariates are controlled.",
+        "Highly correlated covariates or small samples can make the estimate unstable."
+      ],
+      "alternatives": [
+        "Use ordinary correlation for an unadjusted pairwise association.",
+        "Use a regression model when a directional response-predictor structure, multiple predictors or covariate-specific estimates are needed."
+      ]
+    },
+    {
+      "id": "association.ordinal",
+      "title": "Association for ordinal variables",
+      "summary": "Measures association between ordered categories using rank concordance or a latent continuous-variable model.",
+      "question": "Do higher categories of one variable tend to occur with higher or lower categories of the other?",
+      "whenToUse": [
+        "Use Goodman–Kruskal gamma for an ordinal association based on concordant and discordant pairs.",
+        "Use polychoric correlation when both observed variables are ordinal categories viewed as thresholded latent continuous variables.",
+        "Use polyserial correlation when one variable is ordinal and the other is quantitative under a latent-variable model."
+      ],
+      "assumptions": [
+        "The order of categories must be meaningful and specified correctly.",
+        "Polychoric and polyserial methods rely on latent-distribution and threshold assumptions, commonly a bivariate normal latent model.",
+        "Gamma ignores tied pairs, which can matter when variables have few categories."
+      ],
+      "interpretation": [
+        "Positive association means higher categories tend to pair with higher values or categories; negative association means the reverse.",
+        "A polychoric or polyserial coefficient describes the association between latent continuous variables, not directly the observed category codes.",
+        "Gamma summarizes concordance among non-tied pairs."
+      ],
+      "cautions": [
+        "Do not treat ordinal category labels as equally spaced numeric measurements without justification.",
+        "Polychoric estimates can be unstable with sparse category combinations.",
+        "Different ordinal association coefficients answer different questions and are not interchangeable."
+      ],
+      "alternatives": [
+        "Use Spearman or Kendall correlation for rank-based association without a latent-normal threshold model.",
+        "Use a regression model when the goal is to explain or predict an ordinal response."
+      ]
     }
   ]
 }
