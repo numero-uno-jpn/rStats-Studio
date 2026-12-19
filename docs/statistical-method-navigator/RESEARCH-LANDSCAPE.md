@@ -577,3 +577,69 @@ Still required before the knowledge base can be called comprehensive:
 5. Build a traceable test matrix linking each knowledge entry and eligibility/exclusion rule to prespecified synthetic scenarios.
 
 No new method should be marked production-ready based solely on this survey. The present document records evidence and design constraints; implementation readiness remains a separate verification gate.
+
+
+## 26. Causal inference: define the intervention and target trial before adjustment
+
+Sources reviewed:
+- Hernán, M. A., & Robins, J. M. *Causal Inference: What If* (2025 edition materials): https://www.hsph.harvard.edu/miguel-hernan/wp-content/uploads/sites/1268/2024/01/hernanrobins_WhatIf_2jan24.pdf
+- Oxford APTS, *Causal Inference*, introduction and target-trial emulation: https://www.stats.ox.ac.uk/~evans/APTS/intro.html
+- Hernán & Robins (2016), *Using Big Data to Emulate a Target Trial When a Randomized Trial Is Not Available*: https://doi.org/10.1093/aje/kwv254
+
+Methodological implications:
+- A causal question is not simply an association question with extra covariates. It asks about the contrast between outcomes under well-defined interventions or treatment strategies.
+- Before proposing propensity scores, weighting, matching, outcome regression, or g-methods, elicit the target population, eligibility criteria, treatment strategies, time zero, follow-up, outcome, causal contrast/estimand, and analysis plan. This is the target-trial protocol.
+- Observational causal identification requires assumptions such as consistency, conditional exchangeability (no unmeasured confounding given the chosen covariates), and positivity. These are not verified merely by good balance or a fitted propensity model.
+- Covariate selection must be guided by causal structure and temporal ordering, not by univariable p-values or automated significance screening. Adjusting for mediators, colliders, or variables measured after treatment can introduce bias.
+- Propensity-score overlap and extreme weights are warnings about limited support/positivity, not a reason to search for a more favourable trimming threshold. Any restriction, trimming, or weighting target changes must be justified and recorded.
+- Time-varying treatment/confounding requires methods beyond a single baseline propensity score; if the exact longitudinal causal estimand and required data are not available, abstain.
+- Product implication: separate “explain association” from “estimate causal effect”; if causal intent is selected, ask about intervention, assignment, timing, confounders, and target population before method ranking. Clearly label causal identification assumptions and sensitivity limitations. A regression coefficient alone must never be presented as proof of a causal effect.
+
+## 27. Multiplicity and analysis families must be planned, not discovered after results
+
+Sources reviewed:
+- U.S. FDA (2022). *Multiple Endpoints in Clinical Trials: Guidance for Industry*: https://www.fda.gov/regulatory-information/search-fda-guidance-documents/multiple-endpoints-clinical-trials
+- ICH E9(R1), *Addendum on Estimands and Sensitivity Analysis in Clinical Trials*: https://ich.org/guidelines/e9-r1/
+- ICH E9(R1) Japanese PMDA-hosted guideline: https://www.pmda.go.jp/files/000269157.pdf
+
+Verified guidance:
+- Testing multiple endpoints, contrasts, doses, time points, subgroups, or analysis populations can inflate the probability of at least one false-positive conclusion when any favourable result may support the claim.
+- The multiplicity family and strategy depend on the scientific objective and decision rule. There is no universal correction that should be applied blindly to every collection of descriptive or exploratory summaries.
+- Primary and secondary endpoints, hypotheses, contrasts, analysis populations, and the testing sequence should be specified prospectively for confirmatory claims. Hierarchical testing, alpha allocation, family-wise error control, and false-discovery-rate procedures address different goals and are not interchangeable.
+- Co-primary endpoints requiring all specified outcomes to succeed differ from a family where any one significant endpoint is sufficient; their Type I error behavior differs. The navigator must ask what constitutes success rather than simply count p-values.
+- Post-hoc subgroup, outcome, time-point, and model searches must be labelled exploratory and preserved in the decision log. A multiplicity correction applied after unplanned searching does not automatically restore confirmatory status.
+- ICH E9(R1) links the estimand, intercurrent-event strategy, sensitivity analysis, and interpretation; a multiplicity choice cannot compensate for an ill-defined estimand.
+- Product implication: capture the primary endpoint and contrast family before inferential results; track all analyses in the family; explain which error rate or decision objective is being controlled. Do not automatically run all pairwise comparisons or rank the smallest p-values.
+
+## 28. Longitudinal and mixed-effects analyses: encode the dependence structure explicitly
+
+Sources reviewed:
+- Detry, M. A., & Ma, Y. *Analyzing Repeated Measurements Using Mixed Models*, JAMA Guide to Statistics and Methods: https://epidownload.i-med.ac.at/download/public/LV%20Ulmer/JAMA%20Statistics/Repeated%20Measurements%20using%20mixed%20Models/Statistics%20jgm150017.pdf
+- Cochrane Handbook, Chapter 23 (cluster and crossover designs): https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-23
+- rStats.js guide 2 (models and estimated marginal means), guide 3 (ordinal responses), and guide 4 (survival): https://github.com/numero-uno-jpn/rStats.js/tree/v1.43.0/docs/guide
+
+Methodological implications:
+- Repeated measurements on the same participant are correlated; treating each row as independent violates the usual independent-observation model and can make uncertainty too small.
+- The user must clarify whether time is continuous, categorical/visit-based, or irregular; whether measurements are nested in people/sites/centres; whether treatment varies within or between units; and whether the target is a mean trajectory, treatment-by-time contrast, subject-specific prediction, or population-average effect.
+- Mixed-effects models represent subject/cluster-specific random effects and covariance; marginal models such as GEE target population-average relationships. They are not interchangeable and require different assumptions and interpretation.
+- Missing follow-up visits and dropout require explicit assumptions about the missingness process. Likelihood-based mixed models can use incomplete outcome histories under model/MAR assumptions, but do not make informative dropout disappear.
+- Random-effects structure, covariance structure, time functional form, and small-cluster inference require expertise; singular fits or convergence do not justify automatic simplification until the estimand and design are reconsidered.
+- Product implication: detect repeated IDs/time columns only as candidate structure, then ask the user to confirm it. Ask about the number of clusters and observations per cluster; if there are few clusters or complex randomization, flag specialist review. Do not route long data to ordinary independent t-tests/ANOVA.
+- rStats.js specialized mixed-model APIs are in the separate public `/mixed` subpath. Their existence does not mean the current Studio root bundle can run them; verify the exact bundle, API contract, and browser behavior before enabling a runnable action.
+
+## 29. Updated evidence-to-design synthesis
+
+The source survey now supports the following cross-cutting rules:
+1. Dataset profile is descriptive evidence, never a substitute for scientific intent, assignment mechanism, or causal identification.
+2. Questions should resolve estimand, unit of analysis/assignment, temporal ordering, dependence, and prespecification before asking about diagnostics.
+3. Observed distribution summaries can inform robustness and data-quality review but must not drive significance-seeking method switches.
+4. Confirmatory claims require prospective specification of outcomes, contrasts, populations, and multiplicity strategy; exploratory work remains allowed but must be labelled and logged.
+5. Missing-data, causal, prediction, survival, agreement, and meta-analysis paths require assumptions that cannot be inferred from column types alone.
+6. The knowledge base must distinguish method suitability, exact package API availability, and actual Studio runtime integration.
+7. When critical assumptions or design facts are unknown, the correct output may be a clarifying question, a sensitivity-analysis plan, or abstention—not a forced method recommendation.
+
+Remaining evidence/engineering gates:
+- Complete a claim-to-source matrix with separate columns for methodological claim, primary source, rStats.js API evidence, Studio runtime evidence, and review status.
+- Audit exact APIs and test evidence for causal weighting, longitudinal/mixed models, missing-data handling, multiplicity procedures, and model validation.
+- Ensure every knowledge entry identifies the estimand, unit/design constraints, assumptions, effect/uncertainty outputs, and exclusions.
+- Test rule behavior with prespecified synthetic scenarios, including repeated IDs that are not true repeated measures, post-treatment covariates, positivity problems, MNAR uncertainty, and multiple endpoint families.
