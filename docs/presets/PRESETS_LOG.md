@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 490 | 23 | 247 | arimaorder | timeseries/autoArima |
+| 491 | 23 | 246 | autoArima | timeseries/boxCox |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1427,3 +1427,13 @@
 - 新しいデータ: なし
 - 迷ったこと: arimaorder は arima・arima0・autoArima のいずれかの結果を受ける。既存の arima 例と同じ組み込み月次系列から ARIMA(1,1,1) の次数を抽出する例にした。
 - 次: timeseries/autoArima
+
+
+## 回 135 — timeseries (autoArima..autoArima)
+
+- コミット: feat: presets timeseries autoArima
+- 済 (形 1): autoArima sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: 組み込み arima の48か月系列を使用。月次頻度12を指定し、4年分の短い系列で季節次数を過剰に探索しないよう seasonal=false、stepwise search、最大50モデルとした。
+- 次: timeseries/boxCox

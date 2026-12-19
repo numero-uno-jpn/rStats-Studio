@@ -504,7 +504,7 @@
 | `timeseries/arima.js` | sig-01 | 済 |
 | `timeseries/arima0.js` | sig-01 | 済 |
 | `timeseries/arimaorder.js` | sig-01 | 済 |
-| `timeseries/autoArima.js` | sig-01 |  |
+| `timeseries/autoArima.js` | sig-01 | 済 |
 | `timeseries/boxCox.js` | sig-01 |  |
 | `timeseries/boxCoxLambda.js` | sig-01 |  |
 | `timeseries/boxTest.js` | sig-01 |  |
