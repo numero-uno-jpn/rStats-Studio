@@ -137,3 +137,5 @@
 - The exact validator review exposed a bug in `validate.mjs`: it checked `conceptsFile.schemaVersion` even though `concepts.json` is a top-level array and schemaVersion belongs to each concept record. Removed the impossible top-level check; per-record checks remain.
 - The same review found seven predictor fields using `multivariate`, which is valid for an outcome but not in the predictor enum. Changed those matrix-valued predictors to the schema's supported `matrix` type.
 - Clarified the top-level array structure in the data README. Next: rerun the validator-equivalent checks against the full current data and inspect any remaining schema errors.
+
+- Repeated the checked-in validator's structural and cross-file rules against the fetched branch contents after the fixes: **0 errors** across 161 concept records, 161 English entries and 923 export audit entries. This was an in-session execution of the same checks; the Node.js script itself has not yet been run in a repository runtime.
