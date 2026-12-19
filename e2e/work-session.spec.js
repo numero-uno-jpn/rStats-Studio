@@ -19,6 +19,13 @@ async function runDescriptives(page) {
   await expect(page.locator('#research-notebook .notebook-block')).toHaveCount(1);
 }
 
+async function setUiLocale(page, locale) {
+  await page.locator('.settings-button').click();
+  await page.locator('#settings-locale').selectOption(locale);
+  await page.locator('.settings-dialog .button-primary').click();
+  await expect(page.locator('.settings-dialog')).toBeHidden();
+}
+
 const status = (page) => page.locator('.work-menu-status');
 const savedWorks = (page) => page.evaluate(() => new Promise((resolve, reject) => {
   const open = indexedDB.open('rStatsStudio');
@@ -48,6 +55,21 @@ test('save in this browser, reload returns to the work, a new tab starts empty',
   await expect(other.locator('#research-notebook .notebook-block')).toHaveCount(0);
   await expect(other.locator('.work-menu-status')).toHaveText('Not saved in this browser');
   await other.close();
+});
+
+test('returning to a work saved in another language keeps the language chosen in the settings', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await runDescriptives(page);
+  await setUiLocale(page, 'fr');
+  await page.getByRole('button', { name: 'Menu du travail' }).click();
+  await page.getByRole('menu', { name: 'Menu du travail' }).getByRole('menuitem', { name: 'Enregistrer dans ce navigateur', exact: true }).click();
+  await expect(page.locator('.app-toast[data-tone="success"]')).toBeVisible();
+  // Switching the language back is not a change to the work, so the saved copy still says French.
+  await setUiLocale(page, 'en');
+  await page.reload();
+  await expect(page.locator('#research-notebook .notebook-block')).toHaveCount(1);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(status(page)).toContainText(/Saved/);
 });
 
 test('resume: one saved work opens directly; with several, choose, rename and delete in the list', async ({ page, context }) => {

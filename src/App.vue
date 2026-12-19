@@ -320,7 +320,7 @@ const {
   saveReportDrafts, currentProject, downloadProject, importProjectFile, applyProject,
 } = useProjectFiles({
   analysisError, analysisHistory, analysisResult, analysisStatus, applyDatasetDefaults, dataset, datasetAudit,
-  datasetHistory, datasetVersions, enqueueNotebookRecalculations, locale, setLocale, t,
+  datasetHistory, datasetVersions, enqueueNotebookRecalculations, locale, t,
 });
 // The work in this tab and its saves in this browser ("Work" menu in the Notebook pane).
 const workSession = useWorkSession({ analysisHistory, applyProject, currentProject, dataset, locale, reportDrafts, t });

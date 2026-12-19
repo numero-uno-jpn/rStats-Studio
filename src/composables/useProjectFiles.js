@@ -5,7 +5,6 @@ import { createProjectSnapshot, parseProjectSnapshot } from '../services/project
 import { pruneVersions } from '../services/dataset-versions.js';
 import { normalizeNotebookBlocksOnLoad } from '../services/notebook.js';
 import { serializeCsv, serializeTsv } from '../data/csv.js';
-import { supportedLocales } from '../i18n/messages.js';
 import { validateDataset } from '../data/validation.js';
 import { notify } from './useNotifications.js';
 import { resetUndoDomain } from './useUndoHistory.js';
@@ -17,7 +16,7 @@ import { resetUndoDomain } from './useUndoHistory.js';
 export function useProjectFiles(ctx) {
   const {
     analysisError, analysisHistory, analysisResult, analysisStatus, applyDatasetDefaults, dataset,
-    datasetAudit, datasetHistory, datasetVersions, enqueueNotebookRecalculations, locale, setLocale, t,
+    datasetAudit, datasetHistory, datasetVersions, enqueueNotebookRecalculations, locale, t,
   } = ctx;
   const includeSourceRowNames = ref(false);
 
@@ -96,7 +95,7 @@ export function useProjectFiles(ctx) {
     analysisHistory.value = normalizeNotebookBlocksOnLoad(project.notebook, { datasetId: dataset.value.id, revision: dataset.value.revision });
     reportDrafts.value = Array.isArray(project.reports) ? project.reports : [];
     datasetVersions.value = project.datasetVersions || {};
-    if (supportedLocales.some((item) => item.code === project.preferences.locale)) setLocale(project.preferences.locale);
+    // project.preferences.locale is kept in the file but not applied: the language is this browser's setting.
     applyDatasetDefaults(dataset.value);
     analysisResult.value = null;
     analysisError.value = '';
