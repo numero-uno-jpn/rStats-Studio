@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 536 | 23 | 201 | trendcycle | timeseries/runsTest |
+| 538 | 23 | 199 | rwf | timeseries/ses |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1758,3 +1758,13 @@
 - 新しいデータ: なし (回162の mstl fit と組み込み tslm を再利用)
 - 迷ったこと: 3関数とも MSTL の分解結果だけを受けるため、回162と同じ tslm 系列・frequency=12 の mstl fit を共通依存として指定。
 - 次: timeseries/runsTest
+
+
+## 回 168 — timeseries (runsTest..rwf)
+
+- コミット: feat: presets timeseries runsTest..rwf
+- 済 (形 2): runsTest sig-01、rwf sig-01
+- なし (形 0): なし
+- 新しいデータ: `monthly-residual-signs` (回139の残差系列の符号48個)
+- 迷ったこと: runsTest は二値系列を要求するため、連続残差そのものを渡さず、残差が正なら1、非正なら0の固定符号列を作成。19対29、runs=25、帰無仮説下の期待runs=23.96。rwf は組み込み arima 系列にドリフト付きランダムウォークを適用。
+- 次: timeseries/ses

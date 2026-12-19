@@ -547,8 +547,8 @@
 | `timeseries/predictArima.js` | sig-01 | 済 |
 | `timeseries/predictHoltWinters.js` | sig-01 | 済 |
 | `timeseries/remainder.js` | sig-01 | 済 |
-| `timeseries/runsTest.js` | sig-01 |  |
-| `timeseries/rwf.js` | sig-01 |  |
+| `timeseries/runsTest.js` | sig-01 | 済 |
+| `timeseries/rwf.js` | sig-01 | 済 |
 | `timeseries/seasadj.js` | sig-01 |  |
 | `timeseries/seasonalComponent.js` | sig-01 | 済 |
 | `timeseries/ses.js` | sig-01 |  |
