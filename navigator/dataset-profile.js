@@ -216,7 +216,15 @@ export function buildDatasetProfile(data, options = {}) {
     throw new TypeError("measurementOverrides must be an object keyed by column name.");
   }
   for (const [name, levels] of Object.entries(orderedLevels)) {
+    if (!names.includes(name)) throw new Error("Ordered levels refer to an unknown column: " + name);
     if (!Array.isArray(levels)) throw new TypeError("Ordered levels for column " + name + " must be an array.");
+    if (new Set(levels.map(stableValue)).size !== levels.length) {
+      throw new Error("Ordered levels for column " + name + " contain duplicates.");
+    }
+  }
+  for (const [name, measurement] of Object.entries(measurementOverrides)) {
+    if (!names.includes(name)) throw new Error("Measurement override refers to an unknown column: " + name);
+    if (!MEASUREMENT_TYPES.has(measurement)) throw new Error("Invalid measurement override for column " + name + ": " + measurement);
   }
   const highMissingnessThreshold = options.highMissingnessThreshold ?? 0.2;
   if (typeof highMissingnessThreshold !== "number" || !Number.isFinite(highMissingnessThreshold) || !(highMissingnessThreshold > 0 && highMissingnessThreshold <= 1)) {
@@ -288,7 +296,7 @@ export function buildDatasetProfile(data, options = {}) {
     if (ID_NAME.test(name)) possibleIdColumns.push(name);
     if (timeSignals.length > 0) possibleTimeColumns.push(name);
     if (measurementOverride !== undefined) {
-      warnings.push("A user-confirmed measurement override is present; it is stored separately from the inferred role.");
+      warnings.push("A user-confirmed measurement override is stored separately from the inferred role; it does not coerce or recode the column values.");
     }
     if (levels && levels.length > 0 && levels.length !== uniqueCount) {
       warnings.push("The supplied ordered levels do not match the observed unique-level count; review the level metadata.");
