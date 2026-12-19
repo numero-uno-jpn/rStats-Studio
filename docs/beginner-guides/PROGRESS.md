@@ -151,3 +151,8 @@
 - A near-duplicate review of the survival family found repeated case/control definitions in time-dependent ROC, repeated competing-event cautions, duplicate cause-specific Cox alternatives and duplicate crr source references.
 - Consolidated the repeated material without dropping the distinctions between cumulative incidence, Fine–Gray subdistribution hazards, cause-specific hazards and time-dependent ROC control definitions.
 - No concept or API coverage changed.
+
+## 2026-12-20 — Step 20: reconcile coverage report snapshot
+
+- A final count scan found two stale 133-concept references in the narrative sections of `API_COVERAGE.md`; corrected both to 159 unique method concepts and updated the wording from first-pass grouping to the current refined state.
+- The current snapshot remains 923 API entries, 383 method exports, 394 support exports, 146 context-only exports, 161 concept/English records and 159 unique method concept IDs.
