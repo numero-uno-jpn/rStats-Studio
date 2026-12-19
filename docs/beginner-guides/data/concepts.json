@@ -5475,8 +5475,8 @@
       "observationalUnit": "One unit with treatment, mediator, outcome and any prespecified pretreatment covariates; mediator and outcome models use the same rows.",
       "outcome": {
         "role": "Outcome variable",
-        "measurement": "quantitative_continuous",
-        "notes": "The current mediate implementation supports Gaussian or binomial/logit/probit mediator and outcome model combinations within the documented restrictions."
+        "measurement": "none",
+        "notes": "The current mediate implementation supports Gaussian or binomial/logit/probit mediator and outcome model combinations within its documented restrictions."
       },
       "predictors": [
         {
