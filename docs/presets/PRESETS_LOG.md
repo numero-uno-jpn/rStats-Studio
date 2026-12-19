@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 581 | 24 | 155 | tukeySmooth | causal/balTab |
+| 583 | 24 | 153 | weightit | causal/johnsonNeyman |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1986,3 +1986,13 @@
 - 依存例の更新: `tests/glm` を `tests/lm` と同じ palmer-penguins にそろえ、媒介モデル `flipper_length_mm ~ bill_length_mm + bill_depth_mm` と、結果モデル `body_mass_g` の交互作用項を持つ例に変更。後続の媒介・調整分析が同じデータ上の2 fitを参照できるようにした。
 - 迷ったこと: propensity 系は treatment と covariates のみを含む小データを分離し、媒介系は既存の palmer-penguins を再利用。結果変数を propensity covariates に混ぜない。
 - 次: causal/balTab
+
+
+## 回 189 — causal (balTab、weightit)
+
+- コミット: feat: presets causal balTab and weightit
+- 済 (形 2): balTab sig-01、weightit sig-01
+- なし (形 0): なし
+- 新しいデータ: なし (回188の causal-balance-study を再利用)
+- 迷ったこと: covariates は treatment を除いた4列を明示し、balTab は weightit fit を参照。weightit は logit propensity model、ATT estimand を指定。
+- 次: causal/johnsonNeyman

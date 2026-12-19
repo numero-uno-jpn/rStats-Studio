@@ -606,7 +606,7 @@
 
 | ファイル | 形 | 状態 |
 |---|---|---|
-| `causal/balTab.js` | sig-01 |  |
+| `causal/balTab.js` | sig-01 | 済 |
 | `causal/johnsonNeyman.js` | sig-01 |  |
 | `causal/match.js` | sig-01 |  |
 | `causal/matchWeights.js` | sig-01 |  |
@@ -617,7 +617,7 @@
 | `causal/sobelTest.js` | sig-01 |  |
 | `causal/tableOneSmd.js` | sig-01 |  |
 | `causal/trimWeights.js` | sig-01 |  |
-| `causal/weightit.js` | sig-01 |  |
+| `causal/weightit.js` | sig-01 | 済 |
 | `causal/weightSummary.js` | sig-01 |  |
 
 ## emmeans (12)
