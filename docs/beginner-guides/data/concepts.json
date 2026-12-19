@@ -1253,13 +1253,12 @@
       "varTest",
       "bartlettTest",
       "leveneTest",
-      "flignerTest",
-      "ansariTest",
-      "moodTest"
+      "flignerTest"
     ],
     "related": [
       "test.rank.independent",
-      "model.linear.regression"
+      "model.linear.regression",
+      "test.scale.two-sample"
     ],
     "dataContract": {
       "observationalUnit": "One independently sampled unit in one of two or more groups, with a quantitative outcome.",
@@ -1279,7 +1278,6 @@
         "Groups must be independent for the usual procedures.",
         "The F variance-ratio and Bartlett tests rely strongly on normal-distribution assumptions; Bartlett is sensitive to non-normality.",
         "Levene's test uses deviations from a group centre (median by default in rStats.js); Fligner-Killeen is rank-based and more robust to non-normality.",
-        "Ansari–Bradley and Mood's tests compare scale for two samples under their own location/shape conditions; they are not generic tests of all distributional differences.",
         "The two-sample F test compares a specified variance ratio (default 1) under normality; Bartlett requires at least two observations in each sample. Ansari–Bradley can return an estimated ratio of scales when a confidence interval is requested."
       ]
     },
@@ -1317,10 +1315,63 @@
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "The public contracts distinguish the normal-theory F and Bartlett variance tests, median-centred Levene and Fligner–Killeen procedures, and the two-sample Ansari–Bradley/Mood scale tests. Do not describe the latter pair as generic multi-group variance tests.",
+      "statisticalReview": "Limited to F, Bartlett, Levene and Fligner–Killeen procedures. Verify each method's group-count, centre and normality requirements before approval.",
       "languageReview": "English draft."
     },
     "schemaVersion": "0.1.0"
+  },
+  {
+    "schemaVersion": "0.1.0",
+    "id": "test.scale.two-sample",
+    "topic": "Group comparison",
+    "exports": [
+      "ansariTest",
+      "moodTest"
+    ],
+    "related": [
+      "test.variance",
+      "test.rank.independent"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independently sampled observation in one of two groups.",
+      "outcome": {
+        "role": "Quantitative measurement whose spread is compared between two samples",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Group membership with exactly two levels",
+          "measurement": "categorical_nominal",
+          "coding": "The first group is x and the second is y in the formula form."
+        }
+      ],
+      "dependence": "independent",
+      "design": "Two-sample scale comparison using the Ansari–Bradley or Mood procedure; these are not general tests of equality of means or of all aspects of the distributions.",
+      "requirements": [
+        "The two samples consist of independent observations.",
+        "The question concerns scale/spread, not a difference in means or a general difference in distributions.",
+        "Ansari–Bradley uses a scale-ratio formulation with locations taken as zero for its optional estimate and interval; those limits may be undefined when the samples differ in location.",
+        "Mood's test compares scale using ranks of pooled deviations from the combined median; its tie handling and minimum sample size differ from Ansari–Bradley.",
+        "Both procedures compare exactly two samples; the first factor level is x in the formula form."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/ansari-test.json",
+        "section": "semantics",
+        "purpose": "Two-sample scale null, scale-ratio interval and formula level order."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/mood-test.json",
+        "section": "semantics",
+        "purpose": "Mood two-sample scale test and sample-size/tie handling."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Review the distinct scale estimands and the location conditions for Ansari–Bradley confidence intervals; do not describe either procedure as a generic multi-group variance test.",
+      "languageReview": "English source draft."
+    }
   },
   {
     "id": "test.grubbs-outlier",
@@ -5597,35 +5648,31 @@
     "topic": "Agreement and reliability",
     "exports": [
       "ICC",
-      "icc",
-      "cronbachAlpha",
-      "omega"
+      "icc"
     ],
     "related": [
       "agreement.categorical",
       "agreement.bland-altman"
     ],
     "dataContract": {
-      "observationalUnit": "One subject/item measured by one or more raters, occasions or questionnaire items.",
+      "observationalUnit": "One subject rated by two or more raters, or one subject measured on repeated occasions.",
       "outcome": {
-        "role": "Quantitative scores or item responses",
+        "role": "Quantitative rating",
         "measurement": "quantitative_continuous"
       },
       "predictors": [
         {
-          "role": "Rater, occasion or item identifier",
+          "role": "Rater or occasion identifier",
           "measurement": "categorical_nominal"
         }
       ],
       "dependence": "repeated",
-      "design": "Reliability coefficients quantify consistency or agreement in repeated quantitative measurements or internal consistency among scale items.",
+      "design": "Intraclass correlation coefficient for the reliability of single or average quantitative ratings, with a model chosen to match the rater design and target of consistency or absolute agreement.",
       "requirements": [
-        "Specify whether the target is consistency or absolute agreement, and whether the coefficient concerns a single rating or the average of several ratings.",
-        "ICC depends on the chosen one-way/two-way, random/mixed, single/average and agreement/consistency model.",
-        "Cronbach's alpha and McDonald's omega describe internal consistency of a multi-item scale; they are not interchangeable with inter-rater ICC.",
-        "For repeated measures, identify subjects and raters/occasions correctly.",
-        "A high reliability coefficient does not prove validity or absence of systematic bias.",
-        "Missing-data handling differs by function: irr-style icc and Cronbach alpha require complete finite data; psych ICC can use its REML path with missing ratings, while omega computes correlations from pairwise complete observations."
+        "Rows are subjects and columns are raters in the ratings matrix; at least two subjects and two raters are required.",
+        "Choose one-way or two-way model, fixed or random rater interpretation as supported, consistency or absolute agreement, and single or average rating.",
+        "The irr-style icc rejects missing and non-finite ratings; the psych-style ICC has a REML path that accepts missing ratings.",
+        "A high consistency ICC does not imply absolute agreement when raters differ systematically."
       ]
     },
     "sourceRefs": [
@@ -5635,19 +5682,9 @@
         "purpose": "ICC model, type and agreement/consistency options."
       },
       {
-        "path": "spec/rstats-cs/functions/hypothesis-tests/cronbach-alpha.json",
-        "section": "semantics",
-        "purpose": "Internal consistency alpha."
-      },
-      {
         "path": "docs/guide/06-posthoc-agreement-diagnosis.md",
         "section": "Reliability",
         "purpose": "ICC and internal consistency measures."
-      },
-      {
-        "path": "spec/rstats-cs/functions/hypothesis-tests/omega.json",
-        "section": "semantics",
-        "purpose": "Schmid–Leiman factor model, omega hierarchical/total and pairwise-complete handling."
       },
       {
         "path": "spec/rstats-cs/functions/hypothesis-tests/icc-upper.json",
@@ -5657,10 +5694,62 @@
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "Verify ICC defaults/CI method and omega's factor-model assumptions; keep alpha/omega separate from inter-rater agreement.",
+      "statisticalReview": "Restricted to intraclass correlation coefficients. Verify the exact model/type/unit defaults and the separate missing-data behavior of irr-style icc and psych-style ICC.",
       "languageReview": "English draft."
     },
     "schemaVersion": "0.1.0"
+  },
+  {
+    "schemaVersion": "0.1.0",
+    "id": "agreement.internal-consistency",
+    "topic": "Agreement and reliability",
+    "exports": [
+      "cronbachAlpha",
+      "omega"
+    ],
+    "related": [
+      "agreement.reliability"
+    ],
+    "dataContract": {
+      "observationalUnit": "One respondent or subject who answers a set of questionnaire/test items.",
+      "outcome": {
+        "role": "A vector of item responses for each subject",
+        "measurement": "multivariate",
+        "notes": "Items may be scored numeric or ordinal; the interpretation depends on the item coding and correlation model."
+      },
+      "predictors": [
+        {
+          "role": "Item identifier",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "repeated",
+      "design": "Internal-consistency analysis of a multi-item scale; item responses from the same respondent form a correlated vector.",
+      "requirements": [
+        "Rows represent respondents and columns represent items.",
+        "At least two non-constant items are required for Cronbach's alpha; the implementation rejects missing and infinite values.",
+        "McDonald's omega uses a factor model; specify the number of group factors and the correlation/covariance input where applicable.",
+        "Omega's data-matrix path computes correlations from pairwise complete observations, so its missing-data behavior differs from Cronbach's alpha.",
+        "Internal consistency does not establish unidimensionality, construct validity or test–retest reliability."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/cronbach-alpha.json",
+        "section": "semantics",
+        "purpose": "Item matrix layout, missing-value behavior and alpha output."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/omega.json",
+        "section": "semantics",
+        "purpose": "Schmid–Leiman factor model, omega coefficients and pairwise-complete correlations."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify the assumptions and interpretation of alpha versus omega, including factor-model choices and missing-data behavior; avoid presenting either as proof of unidimensionality.",
+      "languageReview": "English source draft."
+    }
   },
   {
     "id": "agreement.method-comparison",
