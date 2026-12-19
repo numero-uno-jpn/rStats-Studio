@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 452 | 22 | 286 | lmer | mixed/lmerAnova |
+| 453 | 23 | 284 | lmerAnova | mixed/lmerPredict |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1143,3 +1143,13 @@
 - 新しいデータ: なし
 - 迷ったこと: lmer は longitudinal-mixed (539行、120 subject) の連続 outcome を使い、time / treatment 固定効果、subject_id ランダム切片の線形混合モデルとした。confintLmer は同じモデルを依存結果として使用し、プロファイル計算の負荷を避けて固定効果の Wald 区間を指定。
 - 次: mixed/lmerAnova
+
+
+## 回 108 — mixed (lmerAnova..lmerAnova)
+
+- コミット: feat: presets mixed lmerAnova
+- 済 (形 1): lmerAnova sig-01
+- なし (形 1): lmerAnova sig-02 — 2つ以上の異なる lmer モデルが必要だが、models の複数指定は同じ lmer 登録例を複製するだけで、異なる式を用意できない。同一モデルの比較は無意味なので作らない。
+- 新しいデータ: なし
+- 迷ったこと: sig-01 は回107の lmer (longitudinal-mixed、outcome ~ time + treatment + (1 | subject_id)) を依存モデルとして使い、Satterthwaite 自由度による単一モデルの ANOVA を示す。
+- 次: mixed/lmerPredict
