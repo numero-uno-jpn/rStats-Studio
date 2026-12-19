@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 558 | 24 | 178 | loess | smoothing/backSpline |
+| 560 | 24 | 176 | interpSpline | smoothing/bs |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1859,3 +1859,13 @@
 - 新しいデータ: なし (iris を再利用)
 - 迷ったこと: loess は iris の Sepal.Length・Petal.Length から Sepal.Width を span=0.5、degree=2 で平滑化。anovaLoess は同一データ上の複数の入れ子 loess fit が必要だが、現在の例定義では異なる設定の fit を複数構成できず、同一 fit の重複では比較として無意味なため「なし」とした。
 - 次: smoothing/backSpline
+
+
+## 回 178 — smoothing (backSpline、interpSpline は依存例)
+
+- コミット: feat: presets smoothing backSpline..interpSpline
+- 済 (形 2): backSpline sig-01、interpSpline sig-01
+- なし (形 0): なし
+- 新しいデータ: なし (`self-start-logistic` を再利用)
+- 迷ったこと: backSpline は厳密単調な補間スプラインを要求する。dose が一意かつ昇順、response も厳密増加する self-start-logistic を使い、interpSpline を先に fit して逆スプラインを作る。
+- 次: smoothing/bs
