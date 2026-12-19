@@ -221,3 +221,19 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Parsed all four JSON schemas, 52 method entries, and 73 decision scenarios.
 - Verified unique IDs, required fields, assumption/evidence types, method-alternative links, scenario method references, HTTPS evidence links, and all 18 selected meta-analysis/power/sample-size exports in the exact v1.43.0 root tests entry.
 - Result: zero structural/reference/export errors. This does not yet constitute a full JSON Schema engine run, statistical simulation test suite, or browser UI test.
+
+
+### Step 22 — Existing tools and research landscape
+- Researched and documented existing products, tools, and research precedents in `COMPETITIVE-LANDSCAPE.md`.
+- Reviewed dataset-first analysis tools (DataTistics), short question-led selectors (Stat4Med), conventional selectors (PublicHealthVoice, Perinatology, SOCR, INSPECT-LB), and adjacent GUI workbenches (GraphPad Prism, jamovi, JASP).
+- Reviewed research precedents: Choueiry & Salameh (2019) automated epidemiology analysis and the earlier NOSES expert-system dissertation.
+- Reviewed anti-p-hacking/HARKing sources: Simmons et al. (2011), Kerr (1998), Gelman & Loken (2013), and Wicherts et al. (2016).
+- Key finding: some tools already profile uploaded data, but several use automatic Shapiro/Levene gates, arbitrary cutoffs, broad run-all analyses, or data-driven threshold/variable selection. These are explicitly documented as patterns not to copy.
+- Useful patterns identified: short adaptive questions, effect-size and assumption explanations, reproducible code, local/browser-only calculation, and visible data-quality profiles.
+- GraphPad Prism 11's current guidance explicitly cautions against using normality tests as the sole switch to nonparametric tests and recommends Welch for independent groups when equal variances are not assured. Stat4Med provides a concise browser-based assistant with method rationale, effect sizes, alternatives, and R code.
+- Verified/corrected competitor URLs and removed an unverified NABUO link rather than retaining a guessed address.
+- Files added/updated: `COMPETITIVE-LANDSCAPE.md`, `PLAN.md`.
+
+### Current scope checkpoint
+- The knowledge base now has 52 source-checked method entries and 73 decision scenarios, covering group comparisons, association, categorical/binary outcomes, agreement/reliability, diagnostic accuracy, regression, survival, meta-analysis, and prospective planning.
+- The competitive review supports the main product distinction: not another static test-selection flowchart, but a transparent, dataset-first decision-support system with analysis-plan safeguards.
