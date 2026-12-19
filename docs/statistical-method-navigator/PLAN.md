@@ -197,3 +197,8 @@ When the user asks about a future study, the navigator must distinguish prospect
 
 The pinned rStats.js v1.43.0 API does not provide exact power calculations for the navigator's Welch two-sample or Welch one-way defaults: its powerTTest and powerAnovaTest functions describe classical equal-variance procedures. Do not silently substitute those calculations. State the limitation or use a separately verified Welch-specific calculation/simulation.
 See [SAMPLE-SIZE-GOVERNANCE.md](SAMPLE-SIZE-GOVERNANCE.md).
+
+
+## Existing tools and research precedents
+
+A separate competitor/research review is maintained in [COMPETITIVE-LANDSCAPE.md](COMPETITIVE-LANDSCAPE.md). It covers dataset-aware analysis tools, short question-led selectors, conventional flowcharts, GUI workbenches, and research precedents for automated statistical selection. It also records why automated normality/variance gates, p-value-driven selection, and automatic threshold/variable searches are excluded.
