@@ -1,6 +1,6 @@
 # Public API coverage audit
 
-Status: **catalogue reconciliation started; individual export decisions pending**
+Status: **first-pass catalogue classification and concept mapping complete; statistical/content review remains open**
 
 ## Source of truth
 
@@ -117,3 +117,12 @@ The English dataset now has 116 unique concepts. Multivariate coverage includes 
 
 
 The English dataset now has 122 unique concepts. Process-control coverage distinguishes Shewhart, CUSUM/EWMA, multivariate Hotelling T-squared charts, count overdispersion, Pareto prioritization and process capability.
+
+
+## Current coverage snapshot (2026-12-20)
+
+- All **923** public API catalogue entries have a preliminary disposition: **383 method exports**, **394 support exports** and **146 context-only exports**. No `review_required` or `excluded` entries remain in this first-pass audit.
+- The 383 method exports map to **132 unique semantic method concept IDs**. Every mapped ID now has a record in `data/concepts.json` and a matching English entry in `data/locales/en.json`.
+- The files contain **133 concept records and 133 English entries**. The additional `meta.robust` record is a navigation/overview concept and is not directly mapped to a method export.
+- Review status is **132 draft, 1 needs_statistical_review, 0 reviewed**. This is not final statistical approval: the concept groupings, method-specific data contracts, implementation limits and English explanations still require systematic review.
+- Translation remains deferred until the English coverage and statistical content have been reviewed and stabilized.
