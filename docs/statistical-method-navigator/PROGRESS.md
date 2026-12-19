@@ -170,11 +170,17 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 ### Step 18 — Public API and current Studio integration audit
 - Inspected the exact v1.43.0 package export map, root `src/index.ts`, `src/entries/regression.ts`, `src/entries/mixed.ts`, the bundling script, and current Studio `main/index.html`.
 - Confirmed that `dist/rstats.js` is built from the root entry only; regression and mixed models are separate public subpath bundles.
-- Found a source-level mismatch in the existing Studio Regression worksheet: it calls `rs.lm`, but the root entry does not export `lm`; the `lm` implementation exists internally but is not exported from the regression entry either. This is likely a runtime failure, though no browser execution has yet been performed.
-- Added `RSTATS-CAPABILITY-MATRIX.md` and updated `PLAN.md` to make package-entry reachability part of method eligibility. The navigator must never promise execution for a method that is only an internal source implementation.
-- Commits: capability matrix `602ba04f0c3aee3d08c4ae0e54d6bb75a61a7ff2`; plan update `5937b227ae05cbfedecf2a94a7daa00dbb55cddb`.
+- Audited the root entry, regression subpath, mixed subpath, package export map, bundler, and current Studio import. Confirmed that root `src/index.ts` re-exports `src/entries/tests.ts`, and that `tests.ts` exports `lm`, `glm`, `coxph`, survival, meta-analysis, ROC, and diagnostic APIs. Thus current Studio's `rs.lm` is supported by the pinned root API.
+- Confirmed that specialized regression and mixed APIs are separate subpaths. Added `RSTATS-CAPABILITY-MATRIX.md` and updated `PLAN.md` to distinguish root APIs from subpath-only APIs and to require public bundle reachability before marking methods runnable.
+- Commits: initial capability matrix `602ba04f0c3aee3d08c4ae0e54d6bb75a61a7ff2`; corrected matrix `ef931c51f4e6dce40d4a22f0e5e7cea6a3935caa`; corrected plan `def7b87d3d5e0219ee6d6877d7e63a9efc6bdb6f`.
 
 ### Validation checkpoint (after Step 18)
 - Re-fetched and parsed all four JSON schemas, 28 method entries, and 44 scenario fixtures.
 - Verified required fields, unique method IDs, assumption/evidence kinds, alternative references, scenario method references, HTTPS evidence URLs, and all 15 selected method exports in the v1.43.0 root tests entry.
 - Result: zero structural/reference/export errors. The current Studio regression mismatch is documented as a source-level issue, not reported as a browser-tested defect.
+
+
+### Step 18 correction — root lm export rechecked
+- A second pass through the full `src/entries/tests.ts` export list found that `lm` is exported there, and the root `src/index.ts` re-exports the tests entry. The initial suspicion of a missing `rs.lm` export was wrong; it came from checking the specialized `regression.ts` file without checking `tests.ts`.
+- Corrected both `RSTATS-CAPABILITY-MATRIX.md` and `PLAN.md`. No code or API change was made.
+- This correction is retained in the work log so the earlier mistaken inference is transparent.
