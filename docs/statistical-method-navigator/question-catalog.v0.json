@@ -461,6 +461,141 @@
           "availableWhen": "studyContext.design.comparisonStructure == complete-block"
         }
       ]
+    },
+    {
+      "id": "equivalence-margin-needs-confirmation",
+      "prompt": {
+        "en": "What equivalence margin or lower and upper bounds were justified and prespecified for this study?",
+        "ja": "この研究で事前に定め、根拠を確認した同等性マージン、または下限・上限はいくつですか？"
+      },
+      "help": {
+        "en": "Equivalence is defined by these bounds. Do not derive them from the current dataset, observed SD, a non-significant p-value, or the API default (for example epsilon=1 or ratio bounds 0.8–1.25). Use a clinical, scientific, or operational justification fixed before outcome review.",
+        "ja": "同等性はこの限界によって定義されます。現在のデータ、観測されたSD、有意でないp値、APIの既定値（例：epsilon=1、比率0.8–1.25）から決めてはいけません。結果を見る前に定めた臨床的・科学的・運用上の根拠を用いてください。"
+      },
+      "answerType": "composite",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 150,
+      "fields": [
+        {
+          "id": "marginConfirmed",
+          "label": {
+            "en": "Is the margin/bounds justified and prespecified?",
+            "ja": "マージン・限界は根拠があり、事前に定められていますか？"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.estimand.equivalenceMarginConfirmed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes",
+                "ja": "はい"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No",
+                "ja": "いいえ"
+              }
+            }
+          ]
+        },
+        {
+          "id": "symmetricMargin",
+          "label": {
+            "en": "Symmetric margin (positive number, if applicable)",
+            "ja": "対称マージン（該当する場合は正の数）"
+          },
+          "type": "number",
+          "studyContextPath": "studyContext.estimand.equivalenceMargin",
+          "required": false,
+          "min": 0
+        },
+        {
+          "id": "lowerBound",
+          "label": {
+            "en": "Lower equivalence bound (if asymmetric or ratio scale)",
+            "ja": "同等性下限（非対称または比率尺度の場合）"
+          },
+          "type": "number",
+          "studyContextPath": "studyContext.estimand.equivalenceLowerBound",
+          "required": false
+        },
+        {
+          "id": "upperBound",
+          "label": {
+            "en": "Upper equivalence bound (if asymmetric or ratio scale)",
+            "ja": "同等性上限（非対称または比率尺度の場合）"
+          },
+          "type": "number",
+          "studyContextPath": "studyContext.estimand.equivalenceUpperBound",
+          "required": false
+        },
+        {
+          "id": "scale",
+          "label": {
+            "en": "Effect scale",
+            "ja": "効果量の尺度"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.estimand.equivalenceScale",
+          "required": true,
+          "options": [
+            {
+              "value": "raw-difference",
+              "label": {
+                "en": "Raw difference",
+                "ja": "生の差"
+              }
+            },
+            {
+              "value": "ratio",
+              "label": {
+                "en": "Ratio",
+                "ja": "比率"
+              }
+            },
+            {
+              "value": "proportion-difference",
+              "label": {
+                "en": "Proportion / risk difference",
+                "ja": "比率・リスク差"
+              }
+            },
+            {
+              "value": "rank-location-shift",
+              "label": {
+                "en": "Rank-based location shift",
+                "ja": "順位に基づく位置シフト"
+              }
+            },
+            {
+              "value": "standardized-difference",
+              "label": {
+                "en": "Standardized difference",
+                "ja": "標準化差"
+              }
+            }
+          ]
+        },
+        {
+          "id": "source",
+          "label": {
+            "en": "Source or rationale for the margin",
+            "ja": "マージンの根拠・出典"
+          },
+          "type": "text",
+          "studyContextPath": "studyContext.estimand.equivalenceMarginSource",
+          "required": true
+        }
+      ],
+      "validationNote": {
+        "en": "For symmetric equivalence use a positive margin. For asymmetric or ratio equivalence provide both lower and upper bounds. For a two-proportion risk difference the margin must be between 0 and 1. If no defensible margin is available, do not run an equivalence test.",
+        "ja": "対称同等性では正のマージンを指定します。非対称または比率の同等性では下限と上限の両方を指定します。2群比率差のマージンは0と1の間です。妥当な根拠のあるマージンがなければ同等性検定を実行しないでください。"
+      }
     }
   ]
 }
