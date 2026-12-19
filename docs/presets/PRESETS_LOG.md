@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 487 | 23 | 250 | ar | timeseries/arima |
+| 488 | 23 | 249 | arima | timeseries/arima0 |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1397,3 +1397,13 @@
 - 新しいデータ: なし
 - 迷ったこと: 組み込み arima の48か月の連続系列を使い、Yule-Walker 法で最大次数10までをAIC選択する。短い系列のため候補次数を10に抑え、平均を除いて推定。
 - 次: timeseries/arima
+
+
+## 回 132 — timeseries (arima..arima)
+
+- コミット: feat: presets timeseries arima
+- 済 (形 1): arima sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: 組み込み arima は48か月の月次系列。ARIMA(1,1,1) を exact ML で当てはめ、frequency=12、差分後の平均は含めない設定とした。
+- 次: timeseries/arima0
