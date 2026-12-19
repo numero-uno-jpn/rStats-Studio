@@ -34,3 +34,11 @@
 - Mapped the pilot's 13 relevant exports to their stable concept IDs. The remaining 94 method candidates do not yet have concept IDs.
 - This is explicitly a first pass, not a completed API audit. Every `method` candidate without a concept ID and every `review_required` entry remains open; some initial decisions may change after contract and documentation review.
 - Next: review the method candidates by domain, assign stable concept IDs, identify missed procedures and distinguish model fits from post-fit helpers. Continue validating the pilot content against the relevant API contracts.
+
+## 2026-12-20 — Step 5: complete first-pass mapping of the 923-export catalogue
+
+- Reviewed the remaining method candidates in the function-description catalogue, including study planning, factor analysis, free1way, network meta-analysis, agreement, diagnostic accuracy, time-series forecasting/cleaning, causal interaction tools and post-fit helpers.
+- Refined the distinction between method exports and support exports. For example, model predictions, summaries, covariance extractors, confidence-interval helpers, influence measures, spline-basis constructors and table-layout helpers are attached to their parent concepts rather than counted as separate methods.
+- Every one of the 923 catalogue entries now has a preliminary disposition: 423 method exports, 354 support exports and 146 context-only exports; 0 remain unclassified. The 423 method exports map to 86 semantic concept IDs.
+- Checked that every method export has at least one concept ID, all 86 mapped IDs appear in `INVENTORY.md`, and the dispositions sum to 923. Corrected a duplicate mapping for `survfit`.
+- This closes the **first-pass inventory stage** only. It does not mean the 86 concepts or their statistical descriptions have received final review. The next stage is to tighten the schema and pilot records, then audit the 86 concepts for granularity, data contracts, and statistical claims before authoring the full English set.
