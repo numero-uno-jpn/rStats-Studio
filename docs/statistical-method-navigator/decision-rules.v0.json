@@ -2198,6 +2198,565 @@
       ],
       "status": "source-checked",
       "notes": "Do not infer the event level from numeric coding order or category labels without user confirmation."
+    },
+    {
+      "id": "many-to-one-control-group-needs-specification",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "many-to-one-control-group",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "many-to-one"
+          },
+          {
+            "not": {
+              "path": "studyContext.design.controlGroupLevel",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "A many-to-one family compares each treatment with one scientifically defined control. The control cannot be inferred from alphabetical order or data layout.",
+        "ja": "many-to-one比較では、各処置群を科学的に定義された1つの対照群と比較します。対照群をアルファベット順やデータの並びから推測してはいけません。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 135,
+      "evidenceRefs": [
+        "dunnett-many-to-one-means",
+        "dunn-many-to-one-after-kruskal"
+      ],
+      "testCaseIds": [
+        "many-to-one-control-group-not-specified"
+      ],
+      "status": "source-checked",
+      "notes": "Ask for the control level before any many-to-one method is considered; the API requires it to be first in sorted group order."
+    },
+    {
+      "id": "dunnett-common-variance-needs-confirmation",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "dunnett-common-variance-assumption",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "mean-difference"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "continuous"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "multiple-independent-groups"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "path": "studyContext.design.controlGroupLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "many-to-one"
+          },
+          {
+            "not": {
+              "path": "studyContext.design.commonVarianceAssumed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "The available Dunnett implementation pools within-group variance. Confirm whether a common-variance model is scientifically defensible before recommending it.",
+        "ja": "利用可能なDunnett実装は群内分散をプールします。推奨する前に、共通分散モデルが科学的に妥当か確認します。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 130,
+      "evidenceRefs": [
+        "dunnett-many-to-one-means",
+        "https://doi.org/10.1080/01621459.1955.10501294"
+      ],
+      "testCaseIds": [
+        "dunnett-common-variance-needs-confirmation"
+      ],
+      "status": "source-checked",
+      "notes": "If common variance is false, do not recommend this pooled-variance implementation; route to a heteroscedastic method or review."
+    },
+    {
+      "id": "dunnett-many-to-one-common-variance",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "dunnett-many-to-one-means"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "mean-difference"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "continuous"
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.groupColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "multiple-independent-groups"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "path": "studyContext.design.controlGroupLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.commonVarianceAssumed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "many-to-one"
+          }
+        ]
+      },
+      "reason": {
+        "en": "The target is treatment-versus-control mean differences, independent groups are confirmed, the control is identified, and the common-variance model is explicitly accepted. Dunnett controls the family-wise error rate for these comparisons.",
+        "ja": "処置群と対照群の平均差が目的で、独立群・対照群・共通分散モデルが確認されています。Dunnett法はこの比較ファミリーの第一種過誤率を制御します。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 120,
+      "evidenceRefs": [
+        "dunnett-many-to-one-means"
+      ],
+      "testCaseIds": [
+        "dunnett-many-to-one-common-variance-control"
+      ],
+      "status": "source-checked",
+      "notes": "The first sorted group label must be the confirmed control. This is not an all-pairs procedure."
+    },
+    {
+      "id": "dunn-many-to-one-rank-comparison",
+      "version": "0.1",
+      "action": "include",
+      "methodIds": [
+        "dunn-many-to-one-after-kruskal"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "in",
+            "value": [
+              "ordinal",
+              "continuous"
+            ]
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.groupColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "multiple-independent-groups"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "path": "studyContext.design.controlGroupLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "many-to-one"
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedRankPosthocProcedure",
+            "op": "in",
+            "value": [
+              "dunn",
+              "either",
+              "unsure"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "Dunn's many-to-one procedure is a candidate for the prespecified treatment-versus-control rank-comparison family. It compares pooled mean ranks and uses single-step simultaneous normal inference by default.",
+        "ja": "事前指定された処置群対対照群の順位比較ファミリーに、Dunnのmany-to-one法を候補として含めます。プールした平均順位を比較し、既定ではsingle-step同時正規推論を用います。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 105,
+      "evidenceRefs": [
+        "dunn-many-to-one-after-kruskal"
+      ],
+      "testCaseIds": [
+        "dunn-many-to-one-control-rank"
+      ],
+      "status": "source-checked",
+      "notes": "The control must be first in sorted group-label order. This rule never converts the family to all-pairs."
+    },
+    {
+      "id": "conover-many-to-one-rank-comparison",
+      "version": "0.1",
+      "action": "include",
+      "methodIds": [
+        "conover-many-to-one-after-kruskal"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "in",
+            "value": [
+              "ordinal",
+              "continuous"
+            ]
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.groupColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "multiple-independent-groups"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "path": "studyContext.design.controlGroupLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "many-to-one"
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedRankPosthocProcedure",
+            "op": "in",
+            "value": [
+              "conover",
+              "either",
+              "unsure"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "Conover's many-to-one procedure is a candidate for the prespecified treatment-versus-control rank family. It uses within-rank residual variation and single-step multivariate-t inference by default.",
+        "ja": "事前指定された処置群対対照群の順位比較ファミリーに、Conoverのmany-to-one法を候補として含めます。順位の群内残差変動を用い、既定ではsingle-step多変量t推論を行います。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 105,
+      "evidenceRefs": [
+        "conover-many-to-one-after-kruskal"
+      ],
+      "testCaseIds": [
+        "conover-many-to-one-control-rank"
+      ],
+      "status": "source-checked",
+      "notes": "The control must be first in sorted group-label order. Do not choose Dunn versus Conover by observed p-values."
+    },
+    {
+      "id": "friedman-nemenyi-many-to-one-rank-comparison",
+      "version": "0.1",
+      "action": "include",
+      "methodIds": [
+        "nemenyi-many-to-one-after-friedman"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "in",
+            "value": [
+              "ordinal",
+              "continuous"
+            ]
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.groupColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "complete-block"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "paired"
+          },
+          {
+            "path": "studyContext.design.pairingConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.completeBlockConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.unitIdColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "path": "studyContext.design.controlGroupLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "many-to-one"
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedRankPosthocProcedure",
+            "op": "in",
+            "value": [
+              "nemenyi",
+              "either",
+              "unsure"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The data form confirmed complete blocks and the planned family compares each treatment with a control condition. The Friedman Nemenyi–Wilcoxon–Wilcox–Miller procedure provides simultaneous many-to-one rank inference.",
+        "ja": "完全ブロック計画が確認され、各処置を対照条件と比較するファミリーが指定されています。Friedman後のNemenyi–Wilcoxon–Wilcox–Miller法を同時順位比較の候補に含めます。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 105,
+      "evidenceRefs": [
+        "nemenyi-many-to-one-after-friedman"
+      ],
+      "testCaseIds": [
+        "friedman-nemenyi-many-to-one-control"
+      ],
+      "status": "source-checked",
+      "notes": "The first matrix column or first sorted treatment label must be the confirmed control. This is not an all-pairs test."
     }
   ],
   "selectionPolicy": {
