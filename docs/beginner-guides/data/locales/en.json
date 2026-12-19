@@ -374,7 +374,8 @@
       "interpretation": [
         "A positive coefficient indicates that larger values tend to occur together; a negative coefficient indicates that larger values of one tend to accompany smaller values of the other.",
         "The magnitude describes association on a scale from −1 to 1, with values near zero indicating little association of the type measured by that coefficient.",
-        "A correlation test assesses evidence against its specified null value; it does not estimate a causal effect."
+        "A correlation test assesses evidence against its specified null value; it does not estimate a causal effect.",
+        "corTest tests the null hypothesis that the population correlation is zero; Pearson, Spearman and Kendall use method-specific test and interval procedures."
       ],
       "cautions": [
         "Correlation does not establish causation.",
@@ -407,7 +408,8 @@
       "cautions": [
         "Partial correlation does not remove unmeasured confounding.",
         "It is not automatically a causal effect, even when some covariates are controlled.",
-        "Highly correlated covariates or small samples can make the estimate unstable."
+        "Highly correlated covariates or small samples can make the estimate unstable.",
+        "The partialR function requires a complete finite matrix and returns a coefficient only; it does not supply a p-value or confidence interval."
       ],
       "alternatives": [
         "Use ordinary correlation for an unadjusted pairwise association.",
@@ -432,7 +434,8 @@
       "interpretation": [
         "Positive association means higher categories tend to pair with higher values or categories; negative association means the reverse.",
         "A polychoric or polyserial coefficient describes the association between latent continuous variables, not directly the observed category codes.",
-        "Gamma summarizes concordance among non-tied pairs."
+        "Gamma summarizes concordance among non-tied pairs.",
+        "Goodman–Kruskal gamma also provides an asymptotic standard error and Wald confidence interval, but the function does not test gamma = 0."
       ],
       "cautions": [
         "Do not treat ordinal category labels as equally spaced numeric measurements without justification.",
@@ -1286,7 +1289,8 @@
       "cautions": [
         "The h, w1 and w2 measures are not interchangeable.",
         "A standardized effect size does not show uncertainty unless an interval or sampling analysis is also supplied.",
-        "Use the correct null probability table for goodness-of-fit or association."
+        "Use the correct null probability table for goodness-of-fit or association.",
+        "The functions check individual probabilities but do not verify that the supplied probability vectors or table sum to one; ensure inputs are valid normalized probabilities."
       ],
       "alternatives": [
         "Report the raw proportion difference or risk ratio for an interpretable original-scale effect.",
@@ -1296,33 +1300,34 @@
     {
       "id": "effect.odds-risk-rate",
       "title": "Risk differences, risk ratios and odds ratios",
-      "summary": "Measures absolute or relative differences in event occurrence between groups using binary outcomes or event counts.",
-      "question": "How much does the event probability or rate differ between the groups, on an absolute or relative scale?",
+      "summary": "Measures absolute and relative differences in binary event occurrence between groups using proportions or a 2-by-2 table.",
+      "question": "How much does the event probability differ between groups, on an absolute or relative scale?",
       "whenToUse": [
         "Use a risk difference for an absolute difference in event probabilities.",
         "Use a risk ratio to compare probabilities and an odds ratio to compare odds.",
-        "Use a rate ratio when events are counted over different exposure or person-time denominators."
+        "Use the single-proportion interval when estimating one event probability, and the difference or ratio interval when comparing two independent groups."
       ],
       "assumptions": [
         "The event, non-event and reference group must be defined clearly.",
-        "A 2x2 table should preserve the documented exposure and outcome orientation.",
-        "Risk and rate measures require appropriate denominators; odds ratios can be estimated from case-control samples where risks cannot be directly estimated.",
+        "The 2-by-2 table for oddsRatio uses rows for exposure (row 1 is the reference) and columns for outcome (column 1 is the non-event).",
+        "Risk-difference and risk-ratio intervals use the first group minus or divided by the second group, respectively.",
         "The confidence interval method matters, especially with small counts or zero cells."
       ],
       "interpretation": [
-        "Risk difference is p1 minus p2; risk ratio is p1 divided by p2; odds ratio compares p1/(1-p1) with p2/(1-p2).",
-        "An odds ratio is not generally equal to a risk ratio, especially when the outcome is common.",
-        "A confidence interval describes uncertainty in the chosen measure on its own scale."
+        "Risk difference is p1 − p2; risk ratio is p1 / p2; odds ratio compares p1/(1−p1) with p2/(1−p2).",
+        "The default interval methods are Wilson for a single proportion, Agresti–Caffo for a risk difference, Katz log for a risk ratio, and mid-p for an odds ratio.",
+        "An odds ratio is not generally equal to a risk ratio, especially when the outcome is common."
       ],
       "cautions": [
         "Do not confuse odds with probability.",
         "Predictive values and absolute risks depend on prevalence and sampling design.",
-        "Zero cells can yield zero or infinite estimates and undefined interval limits; do not silently apply a correction unless specified."
+        "Zero-cell handling varies by method; for example, Katz's default risk-ratio interval uses a 0.5 adjustment in specified zero-count cases, while the odds-ratio Wald method does not apply a zero-cell correction.",
+        "Rate ratios are handled by the separate Poisson rate test, not by these binary-outcome interval functions."
       ],
       "alternatives": [
-        "Use a logistic model for adjusted odds ratios.",
+        "Use logistic regression for adjusted odds ratios.",
         "Use Poisson or log-binomial models for adjusted risk ratios when appropriate.",
-        "Use rate models with an exposure offset for event rates."
+        "Use an exact Poisson rate test or a rate model with an exposure offset for event rates."
       ]
     },
     {
