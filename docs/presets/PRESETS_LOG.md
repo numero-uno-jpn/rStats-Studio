@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 445 | 21 | 294 | clmmVcov | mixed/confintGlmer |
+| 447 | 21 | 292 | glmer | mixed/glmerAnova |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -1093,3 +1093,13 @@
 - 新しいデータ: なし
 - 迷ったこと: clmmVcov は clmm の当てはめ結果だけを受ける。回98の ordinal-longitudinal 例を依存モデルとして再利用し、数値 Hessian の逆行列に基づく推定値の共分散行列を抽出する。
 - 次: mixed/confintGlmer
+
+
+## 回 103 — mixed (confintGlmer..glmer、glmer は依存例)
+
+- コミット: feat: presets mixed confintGlmer..glmer
+- 済 (形 2): confintGlmer sig-01、glmer sig-01 (confintGlmer の依存例)
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: glmer は反復測定のある longitudinal-mixed (539行、120 subject) の正の連続 outcome を使い、Gamma・log link、time / treatment 固定効果、subject_id ランダム切片とした。Gaussian identity は実装が lmer 使用を促して拒否するため選ばない。confintGlmer はこの glmer 例に依存し、計算負荷を抑え固定効果の Wald 区間を指定した。
+- 次: mixed/glmerAnova
