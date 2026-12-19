@@ -579,3 +579,20 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Added one-question-at-a-time rendering for select, numeric, free-text, and composite questions; dynamic options; Not sure/skip; Back; Restart; and context reset when the underlying dataset changes. Language-only re-rendering preserves the current answers.
 - Added recommendation cards showing preferred/candidate status, target estimand, rule-based reasons, eligibility conditions, assumptions, cautions, and evidence links. Methods whose runtime integration is incomplete are explicitly marked as not integrated; the Navigator does not claim to execute them.
 - Checked the JavaScript module syntax after integration. The UI has not yet been exercised in a real browser, and the Node test runner has not been run. Browser QA, accessibility checks, deployed static-file path verification, and actual method execution remain open tasks.
+
+
+### Step 39 — Quade/Friedman selection and prespecification safeguards (2026-12-20)
+- Audited the existing Quade and Friedman rules against the actual study-context schema, adaptive question catalog, and three Quade scenarios. Found that the rule set could make Quade appear only when an internal preference field was already populated, but no user-facing question collected that preference; the confirmed-Quade scenario also still named Friedman as its primary method.
+- Added an adaptive question that asks whether Friedman or Quade was prespecified, or whether all design-eligible procedures should be shown. The question explicitly prohibits choosing by observed p-values.
+- Changed routing so explicitly prespecified Quade is preferred only when complete blocks and additive block effects are both confirmed. If neither method was prespecified, Friedman remains primary and Quade is shown as an alternative only after additive block effects are confirmed. If Quade's additional assumption is unsupported, Friedman remains eligible rather than disappearing.
+- Added a positive scenario for the “show all eligible procedures” choice and corrected the explicit-Quade scenario's expected primary method.
+- Added `navigator/decision-catalog.test.mjs` with five integration tests covering explicit Quade preference, both-method display, fallback to Friedman when additivity is unsupported, and both adaptive questions.
+- Cross-catalog checks on the work branch: **86 methods, 54 rules, 25 questions, 131 scenarios**; no duplicate IDs, unresolved method/question/scenario references, or broken rule-to-question links. A direct rule-logic check passed all four routing cases (explicit Quade, either, unsupported additivity, and unknown additivity).
+- Runtime verification limitation: attempted to clone the dedicated branch to run `node --test`, but the execution environment could not resolve github.com. The new Node test file is committed but has **not** been executed; no browser QA or independent statistical simulation was performed in this step.
+- Commits:
+  - rules and procedure preference: `5745121a1d6b3b9e009fb84c3e2e101d02e5e99c`
+  - question catalog: `fe43c29b2cd8463dd0bd42d048c5280c4adca6bf`
+  - scenarios: `ffe1687f78a3750716982e8a8cfcdb5ea0108314`
+  - Quade/Friedman fallback correction: `5bb082f4407d36dfba36a9fe67ae3d7d473900ee`
+  - catalog integration tests: `0334b968e713f9c98edd74d58f86d3dd21fa4e9a`
+- Next: execute the committed Node tests in an environment with repository access, then validate the adaptive sequence and recommendation display in a browser. Do not treat catalog integrity checks as a substitute for runtime or statistical validation.
