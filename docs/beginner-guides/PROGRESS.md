@@ -115,3 +115,10 @@
 - Updated English explanations, API mappings and inventory. All records remain draft pending method-specific variance and transformation review.
 
 - Post-change structural/cross-reference check: **160 concepts**, **160 English entries**, **923 export records**, **158 unique method concept IDs**; no duplicate IDs, missing English entries, broken related references, unknown exports, missing inventory rows or unmapped method exports.
+
+## 2026-12-20 — Step 15: separate sparse comparative outcomes from single-proportion GLMM
+
+- Reviewed the public contracts for `rma.mh`, `rma.peto`, `rma.glmm` and `metapropGlmm`.
+- Removed the single-group `metapropGlmm` wrapper from the sparse comparative-outcome concept and added `meta.sparse.single-proportion` for its random-intercept logistic model.
+- Clarified that Mantel–Haenszel supports both binary effect measures and incidence-rate measures with person-time; these are different estimands and denominators.
+- Updated English text, export mapping and inventory. All records remain draft.
