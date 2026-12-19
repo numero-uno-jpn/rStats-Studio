@@ -113,3 +113,5 @@
 - Split `metacont` (two-arm continuous effects) from `metamean` (single-group means), and `metainc` (comparative incidence rates) from `metarate` (single-group incidence rates).
 - This corrects a data-contract ambiguity: single-group summaries do not estimate treatment-control contrasts, and incidence rates use person-time rather than participant denominators.
 - Updated English explanations, API mappings and inventory. All records remain draft pending method-specific variance and transformation review.
+
+- Post-change structural/cross-reference check: **160 concepts**, **160 English entries**, **923 export records**, **158 unique method concept IDs**; no duplicate IDs, missing English entries, broken related references, unknown exports, missing inventory rows or unmapped method exports.
