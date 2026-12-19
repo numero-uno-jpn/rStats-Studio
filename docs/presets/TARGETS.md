@@ -749,19 +749,19 @@
 | `distributions/rlnorm.js` | sig-01 | 済 |
 | `distributions/rlogis.js` | sig-01 | 済 |
 | `distributions/rmultinom.js` | sig-01 | 済 |
-| `distributions/rnbinom.js` | sig-01 |  |
-| `distributions/RNGkind.js` | sig-01 |  |
-| `distributions/rnorm.js` | sig-01 |  |
-| `distributions/rpareto.js` | sig-01 |  |
-| `distributions/rpois.js` | sig-01 |  |
-| `distributions/rsignrank.js` | sig-01 |  |
-| `distributions/rsmirnov.js` | sig-01 |  |
-| `distributions/rt.js` | sig-01 |  |
-| `distributions/rtriang.js` | sig-01 |  |
-| `distributions/runif.js` | sig-01 |  |
-| `distributions/rweibull.js` | sig-01 |  |
-| `distributions/rwilcox.js` | sig-01 |  |
-| `distributions/sample.js` | sig-01 |  |
-| `distributions/sampleInt.js` | sig-01 |  |
-| `distributions/setRandomSeed.js` | sig-01 |  |
-| `distributions/setSeed.js` | sig-01 |  |
+| `distributions/rnbinom.js` | sig-01 | 済 |
+| `distributions/RNGkind.js` | sig-01 | 済 |
+| `distributions/rnorm.js` | sig-01 | 済 |
+| `distributions/rpareto.js` | sig-01 | 済 |
+| `distributions/rpois.js` | sig-01 | 済 |
+| `distributions/rsignrank.js` | sig-01 | 済 |
+| `distributions/rsmirnov.js` | sig-01 | 済 |
+| `distributions/rt.js` | sig-01 | 済 |
+| `distributions/rtriang.js` | sig-01 | 済 |
+| `distributions/runif.js` | sig-01 | 済 |
+| `distributions/rweibull.js` | sig-01 | 済 |
+| `distributions/rwilcox.js` | sig-01 | 済 |
+| `distributions/sample.js` | sig-01 | 済 |
+| `distributions/sampleInt.js` | sig-01 | 済 |
+| `distributions/setRandomSeed.js` | sig-01 | 済 |
+| `distributions/setSeed.js` | sig-01 | 済 |

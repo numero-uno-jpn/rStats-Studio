@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 696 | 25 | 39 | qweibull | distributions/qwilcox |
+| 730 | 25 | 5 | setSeed | distributions (次分野) |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -2121,3 +2121,13 @@
 - 新しいデータ: なし (確率・乱数関数は数値入力だけで例を構成)
 - 迷ったこと: r2dtable は行合計50・列合計50を一致させた2×2表を3個生成。rhyper は m=5・n=7・k=4、rmultinom は度数合計12と確率重み3個を一致させた。乱数生成関数は出力数5と有効なパラメータを指定し、固定シードには依存させない。
 - 次: distributions/rnbinom
+
+
+## 回 201 — distributions (rnbinom..setSeed)
+
+- コミット: feat: presets distributions rnbinom..setSeed
+- 済 (形 16): rnbinom sig-01、RNGkind sig-01、rnorm sig-01、rpareto sig-01、rpois sig-01、rsignrank sig-01、rsmirnov sig-01、rt sig-01、rtriang sig-01、runif sig-01、rweibull sig-01、rwilcox sig-01、sample sig-01、sampleInt sig-01、setRandomSeed sig-01、setSeed sig-01
+- なし (形 0): なし
+- 新しいデータ: なし (乱数生成・抽出関数は数値入力だけで例を構成。sample は既存 palmer-penguins の bill_length_mm を抽出対象に使用)
+- 迷ったこと: r2dtable は周辺合計を一致させ、rsmirnov は同点なしの2標本を指定。RNGkind と setRandomSeed は有効な L'Ecuyer-CMRG 状態を用いる。sample は bill_length_mm から非復元抽出し、sampleInt は0..9から4個を抽出。
+- 次: distributions の次の未着手項目を TARGETS で確認
