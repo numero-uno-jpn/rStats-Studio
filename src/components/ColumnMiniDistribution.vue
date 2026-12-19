@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue';
 import { loadRStats, loadRStatsPlot, summarize } from '../services/rstats.js';
-import { buildFrequencyTable, categoryLevels, orderedShade, orderFrequencyRows } from '../services/frequencies.js';
+import { buildFrequencyTable, categoryLevels, orderedPosition, orderFrequencyRows } from '../services/frequencies.js';
 import { createTranslator } from '../i18n/messages.js';
 
 const props = defineProps({
@@ -81,7 +81,7 @@ async function refresh() {
       const levels = categoryLevels(props.variable, props.values);
       const ordinal = props.variable?.role === 'ordinal';
       const shown = (levels ? orderFrequencyRows(rows, levels) : sorted).slice(0, 12);
-      bars.value = shown.map((row, index) => ({ ...row, shade: ordinal ? orderedShade(index, shown.length) : 1 }));
+      bars.value = shown.map((row, index) => ({ ...row, position: ordinal ? orderedPosition(index, shown.length) : null }));
       const n = rows.reduce((total, row) => total + (Number(row.count) || 0), 0);
       stats.value = { kind: 'categorical', n, missing, levels: rows.length, top: sorted.slice(0, 5) };
       status.value = bars.value.length ? 'ready' : 'empty';
@@ -123,7 +123,7 @@ watch(() => [props.values, props.kind, props.frequencyRows, props.variable?.role
         :y="HEIGHT - 1 - (Number(bar.count) / maxCount) * (HEIGHT - 3)"
         :width="Math.max(0.5, barWidth - 0.5)"
         :height="(Number(bar.count) / maxCount) * (HEIGHT - 3)"
-        :fill-opacity="bar.shade ?? 1"
+        :class="{ 'is-ordered': bar.position !== null }" :style="bar.position !== null ? { '--position': bar.position * 100 + '%' } : undefined"
         rx="0.4" />
     </svg>
     <span v-else-if="status === 'unavailable'" class="column-mini-distribution-message">{{ copy.unavailable }}</span>

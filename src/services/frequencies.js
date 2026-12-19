@@ -66,7 +66,7 @@ export function orderFrequencyRows(rows, levels) {
     .map(({ row }) => row);
 }
 
-/** The shade of the bar of an ordered category (0.65 for the first to 1 for the last): see main.css. */
-export function orderedShade(index, count) {
-  return count > 1 ? 0.65 + (0.35 * index) / (count - 1) : 1;
+/** Where an ordered category's bar sits in the colour ramp (0 for the first to 1 for the last): charts/theme-colors.js orderedColor. */
+export function orderedPosition(index, count) {
+  return count > 1 ? index / (count - 1) : 1;
 }

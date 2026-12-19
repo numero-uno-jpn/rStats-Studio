@@ -68,14 +68,22 @@ for (const [name, values] of Object.entries(themes)) {
   });
 }
 
-// Ordered categories are shaded from 65 % (first) to 100 % (last) of the categorical colour
-// (services/frequencies.js orderedShade): the lightest bar keeps 3:1 against the background.
-test('the lightest shade of ordered categories keeps 3:1 in every theme', () => {
+// Ordered categories run from --theme-chart-ordered-low (first) to the categorical colour (last), mixed in oklch
+// (charts/theme-colors.js orderedColor). Each bar keeps 3:1 against the background: by its outline in the light themes
+// (--theme-chart-ordered-outline), else by its own colour, the low end being the one nearest the background.
+test('ordered categories keep 3:1 in every theme: the outline, or else the low end of the ramp', async () => {
+  const { orderedColor } = await import('../src/charts/theme-colors.js');
+  const outlines = Object.fromEntries([...css.matchAll(/\[data-theme="([a-z-]+)"\]\s*\{([^}]*)\}/g)]
+    .map((match) => [match[1], match[2].match(/--theme-chart-ordered-outline:\s*([^;]+);/)?.[1].trim()]));
   const failures = [];
   for (const [name, values] of Object.entries(themes)) {
-    const lightest = mix(values, ['theme-chart-categorical', 65, 'theme-bg-primary']);
-    const ratio = contrast(lightest, values['theme-bg-primary']);
+    const outline = outlines[name];
+    const checked = outline && outline !== 'none' ? outline : values['theme-chart-ordered-low'];
+    if (!checked) { failures.push(`${name}: no ordered colours`); continue; }
+    const ratio = contrast(checked, values['theme-bg-primary']);
     if (ratio < 3) failures.push(`${name}: ${ratio.toFixed(2)}`);
+    // The ramp ends at the theme's colours.
+    if (orderedColor(values['theme-chart-ordered-low'], values['theme-chart-categorical'], 1) !== values['theme-chart-categorical'].toLowerCase()) failures.push(`${name}: last bar`);
   }
   assert.deepEqual(failures, []);
 });

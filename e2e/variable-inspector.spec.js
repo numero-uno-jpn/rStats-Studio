@@ -126,13 +126,18 @@ test('a column header sorts the rows: ascending, then descending; the arrow show
   await shot(page, 'worksheet-sorted');
 });
 
-test('ordered categories keep their order after the rows are sorted, shaded light to dark', async ({ page }) => {
+test('ordered categories keep their order after the rows are sorted, coloured light to dark', async ({ page }) => {
   const card = page.locator('.column-overview-item').filter({ hasText: 'Synthetic ordinal' });
   await page.locator('.worksheet-host thead tr:first-child td[data-x="3"] .worksheet-header-sort').click();
   await page.locator('.worksheet-host thead tr:first-child td[data-x="3"] .worksheet-header-sort').click();
   await expect(card).toContainText(/Low: 8.*Medium: 8.*High: 8/);
-  const shades = await card.locator('.column-mini-distribution rect').evaluateAll((rects) => rects.map((rect) => Number(rect.getAttribute('fill-opacity'))));
-  expect(shades).toEqual([0.65, 0.825, 1]);
+  // Light to dark along the theme's ramp (mixed in oklch), outlined in the light themes.
+  const bars = await card.locator('.column-mini-distribution rect').evaluateAll((rects) => rects.map((rect) => ({
+    position: rect.style.getPropertyValue('--position'), fill: getComputedStyle(rect).fill, stroke: getComputedStyle(rect).stroke,
+  })));
+  expect(bars.map((bar) => bar.position)).toEqual(['0%', '50%', '100%']);
+  expect(new Set(bars.map((bar) => bar.fill)).size).toBe(3);
+  expect(bars.every((bar) => bar.stroke !== 'none')).toBe(true);
   await card.click();
   await expect(dialog(page).locator('.variable-inspector-frequencies tbody tr td:first-child')).toHaveText(['Low', 'Medium', 'High', 'Missing values']);
   await shot(page, 'inspector-ordinal');

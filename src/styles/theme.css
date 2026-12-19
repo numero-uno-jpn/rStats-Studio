@@ -39,6 +39,8 @@
   --dads-link-visited: #6b21a8;
   --theme-chart-numeric: #047857;
   --theme-chart-categorical: #1d4ed8;
+  --theme-chart-ordered-low: #bae2ff;
+  --theme-chart-ordered-outline: #1d4ed8;
   --theme-chart-axis: #6b7280;
   --theme-chart-series-1: #1d4ed8;
   --theme-chart-series-2: #b45309;
@@ -86,6 +88,8 @@
   --dads-link-visited: #6b21a8;
   --theme-chart-numeric: #166534;
   --theme-chart-categorical: #1e40af;
+  --theme-chart-ordered-low: #c1e1ff;
+  --theme-chart-ordered-outline: #1e40af;
   --theme-chart-axis: #78716c;
   --theme-chart-series-1: #1e40af;
   --theme-chart-series-2: #9a3412;
@@ -133,6 +137,8 @@
   --dads-link-visited: #ff9cff;
   --theme-chart-numeric: #00ff00;
   --theme-chart-categorical: #00ffff;
+  --theme-chart-ordered-low: #006a5c;
+  --theme-chart-ordered-outline: none;
   --theme-chart-axis: #ffffff;
   --theme-chart-series-1: #00ffff;
   --theme-chart-series-2: #ffff00;
@@ -180,6 +186,8 @@
   --dads-link-visited: #f0abfc;
   --theme-chart-numeric: #86efac;
   --theme-chart-categorical: #93c5fd;
+  --theme-chart-ordered-low: #3e6d8c;
+  --theme-chart-ordered-outline: none;
   --theme-chart-axis: #94a3b8;
   --theme-chart-series-1: #93c5fd;
   --theme-chart-series-2: #fcd34d;

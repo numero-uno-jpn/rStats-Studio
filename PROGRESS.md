@@ -3315,3 +3315,11 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - ユーザーの検討: 相関行列の機能を足す。形は生成フォームで `cor`・`cov` を出す (ユーザーの決定)
 - わかったこと: Studio の生成フォームには、複数の列を「観測 × 列」の行列にして渡す仕組み (`'matrix'`、70 関数で使用) がもうあり、`cor` sig-02 にそのまま使える。対象外なのはバインディングを作っていないため。結果は `format()` で表になるが、見出しが `[,1]` のような番号で、列の名前を渡す方法がない
 - ユーザーの決定: rStats.js が列の名前を見出しに付けられるようになるまで出さない。依頼は `docs/rstats-ui/FEEDBACK_FORMAT_1.46.0.ja.md` §7 に下書きした (未送付。あとでユーザーが渡す)
+
+## 2026-12-19 — 順序カテゴリの棒の色を oklch の色の並びに
+
+- ユーザーの提案: 透明度だけでなく、色相・彩度・明度を調整して見分けやすくする (`color-mix(in oklch, …)`)
+- 試算 (5 段、隣の段との差 = OKLab ×100): 透明度は 4.2〜6.5。背景と 3:1 を保つ oklch は、暗い 2 テーマで 7.4・11.1 に上がるが、明るい 2 テーマは 3:1 の条件で幅が取れず変わらない。明るいテーマは枠線で 3:1 を保てば、中を薄くでき 11〜12
+- ユーザーの決定: 暗いテーマは oklch の並びだけ、明るいテーマは oklch の並びとカテゴリの色の 1px の枠線
+- 実装: `theme.css` に `--theme-chart-ordered-low` (最初の段の色) と `--theme-chart-ordered-outline` (明るいテーマはカテゴリの色、暗いテーマは none)。最後の段はカテゴリの色。ミニヒストグラムは CSS の `color-mix(in oklch, …)`、列の詳細のグラフ (Observable Plot) は同じ計算の `orderedColor` (`charts/theme-colors.js`、書き出しでも同じ色になるよう色の値で渡す)。`frequencies.js` の `orderedShade` (0.65〜1 の透明度) を `orderedPosition` (0〜1 の位置) に替えた
+- テスト: `theme-contrast.test.js` で、どのテーマも枠線 (なければ最初の段の色) が背景と 3:1 以上で、最後の段がカテゴリの色になることを確かめる。E2E `variable-inspector.spec.js` の順序カテゴリの 1 件を色の並びの検査に替えた。単体 433/433、`variable-inspector.spec.js`・`charts.spec.js` 通過。4 つのテーマのミニヒストグラムと列の詳細のグラフを写真で確認した (Claude)

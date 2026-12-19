@@ -944,3 +944,5 @@ details.analysis-provenance-panel>summary{cursor:pointer;font-weight:700}
 .variable-missing-rule-head{display:flex;justify-content:space-between;gap:12px;font-weight:700;font-size:14px}
 .variable-missing-rule-count{flex:none;font-weight:400;color:var(--theme-text-secondary)}
 .variable-missing-rule-count span{font-weight:700;color:var(--theme-text-primary)}
+/* Ordered categories: from the theme's low colour (first) to the categorical colour (last), mixed in oklch (as charts/theme-colors.js orderedColor); light themes outline them so that the light bars keep 3:1 */
+.column-mini-distribution.is-categorical rect.is-ordered{fill:color-mix(in oklch,var(--theme-chart-ordered-low),var(--theme-chart-categorical) var(--position));stroke:var(--theme-chart-ordered-outline);stroke-width:1px;vector-effect:non-scaling-stroke}

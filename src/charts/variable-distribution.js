@@ -3,6 +3,8 @@
 // data come from rStats.js /plot (histPlotData, qqPlotData, boxplotData, ecdfPlotData) and the normal curves
 // from rStats.js dnorm / pnorm; these functions only lay them out (colours come from PlotChart's context).
 
+import { orderedColor } from './theme-colors.js';
+
 const accent = (context) => context.colors?.series?.[1] ?? 'currentColor';
 // The same colours as the mini histograms of the worksheet: numeric green, categorical blue.
 const numeric = (context) => context.colors?.numeric || 'currentColor';
@@ -75,14 +77,18 @@ export function ecdfNormalSpec(Plot, context, data) {
   };
 }
 
-/** data: { rows: [{ level, count, shade }], xLabel, yLabel } (in the order given; shade 0.65-1 for ordered categories) */
+/** data: { rows: [{ level, count, position }], xLabel, yLabel } (in the order given; position 0-1 for ordered categories, else null) */
 export function categoryCountsSpec(Plot, context, data) {
   return {
     marginLeft: 48, marginBottom: 52, grid: true,
     x: { label: data.xLabel, domain: data.rows.map((row) => String(row.level)), tickRotate: data.rows.length > 8 ? -35 : 0 },
     y: { label: data.yLabel, nice: true },
     marks: [
-      Plot.barY(data.rows, { x: (row) => String(row.level), y: 'count', fill: categorical(context), fillOpacity: (row) => row.shade ?? 1, tip: true }),
+      Plot.barY(data.rows, {
+        x: (row) => String(row.level), y: 'count', tip: true,
+        fill: (row) => (row.position == null ? categorical(context) : orderedColor(context.colors?.orderedLow, categorical(context), row.position)),
+        stroke: (row) => (row.position == null ? 'none' : context.colors?.orderedOutline || 'none'),
+      }),
       Plot.ruleY([0]),
     ],
   };

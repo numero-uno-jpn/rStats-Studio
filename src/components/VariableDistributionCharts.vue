@@ -9,7 +9,7 @@ import { boxPointsSpec, categoryCountsSpec, ecdfNormalSpec, histogramNormalSpec,
 import { variableInspectorMessages } from '../i18n/app-copy.js';
 import { createTranslator } from '../i18n/messages.js';
 import { loadRStats, loadRStatsPlot } from '../services/rstats.js';
-import { orderedShade } from '../services/frequencies.js';
+import { orderedPosition } from '../services/frequencies.js';
 
 const props = defineProps({
   values: { type: Array, required: true },
@@ -87,7 +87,7 @@ const ecdfSpec = computed(() => {
   return (Plot, context) => ecdfNormalSpec(Plot, context, data);
 });
 const countsSpec = computed(() => {
-  const rows = (props.frequencies ?? []).map((row, index, all) => ({ ...row, shade: props.ordered ? orderedShade(index, all.length) : 1 }));
+  const rows = (props.frequencies ?? []).map((row, index, all) => ({ ...row, position: props.ordered ? orderedPosition(index, all.length) : null }));
   const data = { rows, xLabel: props.label, yLabel: t.value('count') };
   return (Plot, context) => categoryCountsSpec(Plot, context, data);
 });
