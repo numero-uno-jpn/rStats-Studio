@@ -757,6 +757,210 @@
         "Use exploratory plots and data-quality checks before applying a formal test.",
         "Use model-specific influence diagnostics when the concern is an observation's effect on a fitted model."
       ]
+    },
+    {
+      "id": "test.normality-distribution",
+      "title": "Tests of normality",
+      "summary": "Assesses whether a quantitative sample is compatible with a normal-population model.",
+      "question": "Is the observed sample inconsistent with the specified normal-distribution null model?",
+      "whenToUse": [
+        "Use when a normality assumption is relevant to a planned model or analysis and a formal test adds useful information to graphical checks.",
+        "Choose the test with attention to its null model, sample-size range and how parameters are handled."
+      ],
+      "assumptions": [
+        "The observations should be independent under the usual reference distribution.",
+        "Each test has its own sample-size and finite-value requirements.",
+        "Some tests account for parameters estimated from the sample; their null distributions are not interchangeable."
+      ],
+      "interpretation": [
+        "A small p-value is evidence against the normality null under the selected test.",
+        "A large p-value means the test did not detect a departure; it does not prove that the population is normal.",
+        "The test statistic and p-value depend on the sample size and the kind of departure to which the test is sensitive."
+      ],
+      "cautions": [
+        "With large samples, small and practically unimportant departures can produce small p-values.",
+        "With small samples, tests may have little power to detect important departures.",
+        "Use Q-Q plots and subject-matter knowledge alongside the formal test; do not choose an analysis solely from a normality p-value."
+      ],
+      "alternatives": [
+        "For a general one-sample comparison with a continuous reference CDF or a two-sample distribution comparison, use the appropriate Kolmogorov–Smirnov form.",
+        "Use robust or nonparametric methods when their estimands better match the scientific question."
+      ]
+    },
+    {
+      "id": "test.distribution-equality",
+      "title": "Kolmogorov–Smirnov distribution test",
+      "summary": "Compares an empirical distribution function with a continuous reference CDF or compares the empirical distributions of two independent samples.",
+      "question": "Does the sample distribution differ from the specified continuous model, or do the two independent samples come from the same distribution?",
+      "whenToUse": [
+        "Use the one-sample form when a continuous reference CDF is fully specified under the null.",
+        "Use the two-sample form to compare two independent samples without specifying a parametric distribution."
+      ],
+      "assumptions": [
+        "The one-sample reference CDF must be continuous and specified under the null model.",
+        "The two samples must be independent for the two-sample test.",
+        "Ties affect the classical exact distribution; the implementation may warn or use an asymptotic p-value."
+      ],
+      "interpretation": [
+        "The statistic is the largest vertical distance between the relevant empirical CDFs.",
+        "A two-sided test uses the maximum absolute difference; one-sided tests focus on the direction of the CDF difference.",
+        "A small p-value indicates evidence against the specified distributional null."
+      ],
+      "cautions": [
+        "The ordinary one-sample KS test is not automatically valid when the reference distribution's parameters are estimated from the same sample.",
+        "The test is not specifically a test of equal means or variances.",
+        "Ties and discrete outcomes violate the continuous-distribution assumptions of the classical test."
+      ],
+      "alternatives": [
+        "Use a normality-specific test when the question is compatibility with a normal population and estimated parameters are handled appropriately.",
+        "Use a model-based comparison when covariate adjustment is required."
+      ]
+    },
+    {
+      "id": "test.proportion.one",
+      "title": "One-sample test of a proportion",
+      "summary": "Tests a population success probability against a specified value using binary trial outcomes.",
+      "question": "Is the population probability of success different from the prespecified null proportion?",
+      "whenToUse": [
+        "Use when each independent unit has a binary success/failure outcome and there is one population proportion of interest.",
+        "Use the exact binomial test when an exact calculation and Clopper–Pearson interval are desired; the proportion chi-square test uses an approximation."
+      ],
+      "assumptions": [
+        "Trials are independent and share a common success probability under the binomial model.",
+        "The number of successes and total number of trials are correctly specified.",
+        "The success category is defined consistently before analysis."
+      ],
+      "interpretation": [
+        "The estimate is the observed proportion of successes.",
+        "The exact binomial test returns a Clopper–Pearson confidence interval; the p-value is calculated under the specified null probability.",
+        "The confidence interval and p-value address uncertainty in the population proportion, not the probability that the null is true."
+      ],
+      "cautions": [
+        "A proportion is meaningless without its denominator.",
+        "The chi-square approximation can be inaccurate with small expected counts; inspect warnings.",
+        "A non-significant result does not show that the proportion equals the null value."
+      ],
+      "alternatives": [
+        "Use a two- or multi-group procedure to compare independent proportions.",
+        "Use McNemar's test for paired binary outcomes."
+      ]
+    },
+    {
+      "id": "test.proportion.independent",
+      "title": "Comparison of independent proportions",
+      "summary": "Compares success probabilities across two or more independent groups using their success counts and denominators.",
+      "question": "Are the population proportions equal across the independent groups, or do they differ from specified values?",
+      "whenToUse": [
+        "Use when each unit contributes one binary outcome and belongs to one independent group.",
+        "Use an omnibus test for an overall comparison, then use adjusted pairwise comparisons if the question requires identifying which groups differ."
+      ],
+      "assumptions": [
+        "Observational units are independent within and across groups.",
+        "Each group has a well-defined number of successes and total trials.",
+        "The chi-square approximation depends on expected counts; small expected counts may require an exact method."
+      ],
+      "interpretation": [
+        "The test compares observed success counts with those expected under equal or specified proportions.",
+        "A significant omnibus result indicates that not all group proportions are equal, but does not identify the differing groups.",
+        "Pairwise comparisons need a stated family of comparisons and a multiplicity adjustment."
+      ],
+      "cautions": [
+        "Do not use independent-group tests for before-and-after measurements on the same units.",
+        "Report the numerator and denominator, not just a percentage.",
+        "A significant result does not by itself describe the magnitude or practical importance of the difference."
+      ],
+      "alternatives": [
+        "Use McNemar's test for paired binary outcomes at two conditions.",
+        "Use Cochran's Q for repeated binary outcomes across more than two conditions.",
+        "Use a logistic regression model when covariate adjustment is needed."
+      ]
+    },
+    {
+      "id": "test.proportion.paired",
+      "title": "Tests for paired categorical outcomes",
+      "summary": "Tests changes or marginal homogeneity in categorical outcomes measured repeatedly on the same units or matched pairs.",
+      "question": "Do the paired categorical outcomes change across the conditions or time points?",
+      "whenToUse": [
+        "Use McNemar's test for paired binary outcomes measured under two conditions.",
+        "Use Cochran's Q for binary outcomes repeated across more than two conditions.",
+        "Use Stuart–Maxwell for marginal homogeneity when paired outcomes have more than two categories."
+      ],
+      "assumptions": [
+        "Measurements from the same unit must be linked correctly; observations from different units are independent.",
+        "The data must preserve the pairing or repeated-measures structure.",
+        "The null hypothesis and degrees of freedom depend on the number of conditions and response categories."
+      ],
+      "interpretation": [
+        "McNemar's test focuses on discordant pairs; concordant pairs do not determine the direction of change.",
+        "Cochran's Q extends the paired binary comparison across several conditions.",
+        "Stuart–Maxwell compares the marginal category distributions in paired multi-category data."
+      ],
+      "cautions": [
+        "Do not treat repeated measurements as independent groups.",
+        "The three tests are not interchangeable; choose according to the number of conditions and categories.",
+        "Sparse discordant cells can make asymptotic approximations unreliable."
+      ],
+      "alternatives": [
+        "Use independent-proportion tests when different units are sampled in each group.",
+        "Use a repeated-measures logistic or categorical model when covariate adjustment or a more complex dependence structure is needed."
+      ]
+    },
+    {
+      "id": "test.proportion.trend",
+      "title": "Trend test for proportions",
+      "summary": "Tests whether a binary success proportion changes systematically across ordered independent groups.",
+      "question": "Is there an increasing or decreasing trend in the success probability across the ordered groups?",
+      "whenToUse": [
+        "Use when groups have a meaningful order, such as increasing dose levels, and the trend direction or scores are specified in advance.",
+        "Use a general test of equal proportions when no ordered trend is hypothesized."
+      ],
+      "assumptions": [
+        "Groups are independent and outcomes are binary.",
+        "The group order and scores used to define the trend are scientifically justified.",
+        "The method tests a particular trend pattern, not every possible difference among group proportions."
+      ],
+      "interpretation": [
+        "The statistic evaluates whether the observed proportions follow the prespecified ordered pattern.",
+        "A small p-value is evidence against the no-trend null under the chosen scores and approximation."
+      ],
+      "cautions": [
+        "Do not choose group order after inspecting the observed proportions.",
+        "A significant trend does not imply that every adjacent group differs.",
+        "The trend test may miss non-monotonic differences among groups."
+      ],
+      "alternatives": [
+        "Use a general multi-group proportion test when the shape of the differences is not prespecified.",
+        "Use logistic regression with an ordered dose score when an estimated trend effect is required."
+      ]
+    },
+    {
+      "id": "test.poisson.rate",
+      "title": "Exact test of a Poisson event rate",
+      "summary": "Tests one event rate or compares two event rates using event counts and their exposure times.",
+      "question": "Is the event rate equal to a specified value, or is the ratio of two population rates equal to a specified value?",
+      "whenToUse": [
+        "Use for counts of events observed over known person-time, area-time or another exposure measure.",
+        "Use the two-rate form when comparing independent groups with their own counts and exposure times."
+      ],
+      "assumptions": [
+        "Counts follow independent Poisson models under the null, with a constant rate over each stated exposure.",
+        "Exposure units and event definitions are consistent across groups.",
+        "Overdispersion, clustering or time-varying rates can invalidate the simple Poisson model."
+      ],
+      "interpretation": [
+        "The estimate is the observed count divided by its exposure for a single rate.",
+        "For two groups, the estimate and interval concern the rate ratio, accounting for the two exposure times.",
+        "The exact p-value tests the specified rate or rate-ratio null."
+      ],
+      "cautions": [
+        "Do not compare raw event counts when exposure times differ.",
+        "If counts are more variable than the Poisson model allows, standard uncertainty can be understated.",
+        "The rate ratio direction depends on the order of the two groups."
+      ],
+      "alternatives": [
+        "Use Poisson regression with an offset for covariate-adjusted rates.",
+        "Use negative-binomial regression when count overdispersion is present."
+      ]
     }
   ]
 }
