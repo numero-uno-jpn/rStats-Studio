@@ -184,3 +184,18 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - A second pass through the full `src/entries/tests.ts` export list found that `lm` is exported there, and the root `src/index.ts` re-exports the tests entry. The initial suspicion of a missing `rs.lm` export was wrong; it came from checking the specialized `regression.ts` file without checking `tests.ts`.
 - Corrected both `RSTATS-CAPABILITY-MATRIX.md` and `PLAN.md`. No code or API change was made.
 - This correction is retained in the work log so the earlier mistaken inference is transparent.
+
+
+### Step 19 — Regression, count, ordinal, and survival methods
+- Inspected v1.43.0 sources for `lm`, `glm`, `glmNb`, `clm`, `multinom`, `coxph`, `survfit`, `survdiff`, and `rmst2`, along with guide chapters 2, 3, 4, and 13.
+- Added entries for multiple linear regression, binary logistic regression, Poisson count/rate regression, negative-binomial regression, cumulative-link ordinal regression, multinomial logistic regression, Cox proportional hazards, Kaplan–Meier/log-rank, and RMST.
+- Recorded exact package-entry reachability: core `lm`, `glm`, `coxph`, `survfit`, `survdiff`, and `rmst2` are root exports; `glmNb`, `clm`, and `multinom` are in the public `/regression` subpath.
+- Added rules for offsets in rate models, proportional-odds assumptions, PH diagnostics, event/censoring definitions, competing risks, and prespecified RMST horizon. Normality tests are not used as method-selection gates.
+- Added scenarios for continuous/binary/count/ordinal/nominal outcomes, survival curves, Cox adjustment, and RMST.
+- Commits: initial method batch `f9d9facb5053e47e13ffce4ce6af1aa8b817a2dd`; multinomial entry `c5bd41bd2afc586645ba190251143e2147e0df95`; scenarios `06fa87eb047c259381e18c11e9dbe5710b8ecbdf`; research `d5bca260477ea3a97ca552431be55526dd785ee8`.
+
+### Validation checkpoint (after Step 19)
+- Parsed all four schemas, 37 method entries, and 54 scenario fixtures.
+- Verified unique method IDs, required fields, valid assumption/evidence types, alternative references, scenario references, and HTTPS source links.
+- Verified all selected root and regression-subpath exports used by the new entries against the exact v1.43.0 entry files.
+- Result: zero structural/reference/export errors. Full statistical simulations and browser execution remain pending.
