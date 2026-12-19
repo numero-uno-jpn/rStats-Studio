@@ -349,3 +349,13 @@
 - Reviewed matching, weighting, mediation and interaction-probing contracts. Confirmed matching is without replacement with random tie-breaking; IPT/EBAL do not support ATO and ignore stabilization; mediate requires same-row lm/glm models without weights/offsets; moderated mediation has its own Monte Carlo/mediate modes and index definition.
 - Correction to the earlier coverage note: `meta.robust` is a real support-helper concept mapped to `robustRma` (audit decision `support`), not an unmapped navigation-only concept. The next coverage refresh will reflect this distinction and the new dose-control trend concept.
 - Next: review remaining specialist analysis families (weighted GLM, nonlinear/penalized/loglinear, free1way, projection-pursuit, resistant line and medpolish), then update counts and rerun structural validation.
+
+
+## 2026-12-20 — Step 39: review of specialist regression and model families
+
+- Reviewed weighted GLM, nonlinear least squares, penalized GLM paths, log-linear models, Bradley–Terry paired comparisons, generic maximum likelihood, free1way, projection pursuit, Tukey's resistant line and median polish.
+- Corrected a weighted-GLM statement: quasibinomial is supported (and gives the same table as binomial); negative-binomial and quasi-Poisson are not supported. Reaffirmed the design-based HC0 variance correction, t reference on n−p degrees of freedom, complete-row requirement, zero-weight rejection and missing AIC.
+- Corrected Bradley–Terry scope: the current interface is a binary winner/loser model and does not support tied contests. Documented the reference-player ability, optional player covariates and PQL random player effects.
+- Confirmed nonlinear least squares requires more complete observations than parameters; log-linear zero cells can be structural zeros and the default IPF tolerance is 0.1; generic MLE bounds switch to L-BFGS-B and BIC requires nobs.
+- Reviewed glmnet's decreasing lambda path and documented the unresolved penaltyFactor Infinity documentation/validation contradiction; it must not be relied on until reconciled. Projection-pursuit directions only roughly reproduce R's SMART search; free1way exact permutation is restricted to the two-group, one-block, uncensored case.
+- Next: review remaining data, descriptive and distributional concepts, then refresh the coverage snapshot and rerun the structural validator-equivalent pass.
