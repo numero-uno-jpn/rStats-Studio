@@ -296,3 +296,20 @@ All five have exact rStats.js API checks against the pinned `v1.43.0` tag. This 
 - missing-data methods, diagnostics, multiplicity, power/sample-size, agreement, and diagnostic accuracy.
 
 A method is not eligible for a production recommendation merely because its function exists in the package. Its estimand, design compatibility, diagnostics, effect measure, confidence interval, and follow-up/multiplicity behavior must be documented and tested.
+
+
+## 13. Paired Wilcoxon signed-rank versus paired t-test
+
+- rStats.js v1.43.0 supports `wilcoxTest("Pair(a, b) ~ 1", data)`; the formula uses complete pairs and computes the first column minus the second.
+- The signed-rank method's location estimator is a Hodges–Lehmann pseudomedian (median of Walsh averages). It is not automatically the median of the paired differences; the pseudomedian and median coincide under symmetry.
+- Therefore:
+  - paired t-test entry targets the mean of paired differences;
+  - paired signed-rank entry targets the pseudomedian/location shift;
+  - neither should be selected by a Shapiro-Wilk test on the two marginal columns;
+  - inspect the within-pair difference distribution, not the two marginal distributions separately;
+  - if the actual target is the median of asymmetric paired differences, do not label signed-rank as the solution. A separately verified sign/quantile procedure may be required.
+- Sources:
+  - Hodges & Lehmann (1963), Estimates of location based on rank tests: https://doi.org/10.1214/aoms/1177704172
+  - R stats `wilcox.test` documentation: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/wilcox.test.html
+  - rStats.js v1.43.0 source: https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/wilcoxTest.ts
+  - rStats.js formula pair handling: https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/testFormula.ts
