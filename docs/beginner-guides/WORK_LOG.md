@@ -125,3 +125,13 @@
 - Recorded material implementation limits: beta regression rejects exact 0/1; Tobit defaults to left censoring at zero; quantile regression requires tau in (0,1) and does not support offsets; MM regression has restricted psi/weight/start options; nonlinear least squares requires starts unless self-starting; penalized GLM uses a lambda path; log-linear structural zeros affect df; Bradley–Terry abilities are relative to a fixed reference.
 - Ran the in-session cross-file check: 78 concepts and 78 English entries are unique and paired; every concept export maps to the API audit; all related IDs resolve; every method export maps to inventory; no errors.
 - Next: complete survival and competing-risk models, then meta-analysis, causal methods, multivariate methods, time-series/smoothing and sample-size/power. Continue checking each family for materially distinct data contracts.
+
+## 2026-12-20 — Step 15: survival and competing-risk methods
+
+- Reviewed the survival guide and public contracts for `survfit`, `survdiff`, `coxph`, `coxme`, `survreg`, `crr`, `cuminc`, `rmst2` and `cox.zph`.
+- Expanded Kaplan–Meier metadata to cover Nelson–Aalen/Fleming–Harrington cumulative hazards and counting-process risk sets; reclassified plotting/table extraction and interval-preparation functions as support.
+- Authored metadata and English explanations for log-rank/G-rho tests, Cox regression, time-dependent/counting-process Cox models, Cox frailty/mixed effects, competing-risk cumulative incidence and Fine–Gray regression, Gray's test, parametric AFT regression, RMST/RMTL and proportional-hazards diagnostics. The dataset now has 87 concepts.
+- Recorded key contract differences: coxph's Efron tie default and robust-variance triggers/output distinction; coxme's exact tie handling and sparse approximation; survreg's Weibull default and censoring forms; Fine–Gray censoring weights; cuminc's Aalen–Johansen estimator and Gray rho weighting; RMST's tau default; cox.zph's exclusion of robust/clustered variance.
+- Mapped the coxph prediction overload of `survfit` to both Kaplan–Meier estimation and Cox-model prediction; attached support helpers to their correct parent concepts.
+- Ran the in-session cross-file check: 87 concept/English pairs; 121 mapped method concepts; all 923 exports classified; all concept exports map to the audit; related IDs and spec references resolve; no errors.
+- Next: complete meta-analysis concepts and their effect-size/heterogeneity/publication-bias diagnostics, then causal and multivariate methods.
