@@ -6137,7 +6137,9 @@
         "Hierarchical clustering requires a dissimilarity structure and a linkage method; Ward linkage has a variance-minimization interpretation under Euclidean distances.",
         "K-means requires a chosen number of clusters or initial centers and can depend on random starts; set a seed and use multiple starts.",
         "ckmeans is an optimal one-dimensional dynamic-programming method for consecutive clusters and is deterministic; it is not general multivariate k-means.",
-        "Silhouette values assess how well objects fit their assigned cluster relative to neighboring clusters; they do not prove that clusters are real."
+        "Silhouette values assess how well objects fit their assigned cluster relative to neighboring clusters; they do not prove that clusters are real.",
+        "hclust expects a condensed dissimilarity object (for example DistResult); convert a square matrix with asDist() rather than passing it as a plain matrix.",
+        "kmeans supports Hartigan–Wong, Lloyd, Forgy and MacQueen algorithms; Hartigan–Wong requires fewer clusters than observations and can fail if a cluster becomes empty."
       ]
     },
     "sourceRefs": [
@@ -6195,7 +6197,8 @@
         "Choose the target dimension k below the number of objects; the default is two for classical MDS.",
         "Classical MDS is based on eigen-decomposition of a centered squared-distance matrix.",
         "Non-metric MDS requires a suitable initial configuration when dissimilarities are missing or infinite and minimizes a stress criterion.",
-        "Sammon mapping minimizes a stress function weighted by inverse input dissimilarity; it requires distinct initial coordinates."
+        "Sammon mapping minimizes a stress function weighted by inverse input dissimilarity; it requires distinct initial coordinates.",
+        "cmdscale defaults to k = 2 and requires 1 ≤ k ≤ n − 1; negative eigenvalues can indicate that the input dissimilarities are not exactly Euclidean."
       ]
     },
     "sourceRefs": [
@@ -6292,7 +6295,8 @@
         "The current implementation supports the moment method only and assumes a common within-class covariance matrix.",
         "Class priors affect classification boundaries; state whether empirical or specified priors are used.",
         "Leave-one-out cross-validation returns predictions rather than a fitted model.",
-        "Within-class covariance rank must be sufficient; collinear or near-constant predictors can cause rank problems."
+        "Within-class covariance rank must be sufficient; collinear or near-constant predictors can cause rank problems.",
+        "Declared class levels absent from the training data remain in the fitted level list and produce warnings; check that every intended class has observations."
       ]
     },
     "sourceRefs": [
@@ -6342,7 +6346,8 @@
         "Categorical predictors use within-class level proportions with optional Laplace smoothing.",
         "The naive Bayes assumption is conditional independence of predictors given the class; strong dependencies can reduce accuracy.",
         "Missing values are omitted per predictor rather than requiring every row to be complete.",
-        "New observations are classified or assigned posterior class probabilities using the fitted model."
+        "New observations are classified or assigned posterior class probabilities using the fitted model.",
+        "Numeric predictors are modelled with class-specific normal densities; constant or near-constant predictors within a class can make the estimated density degenerate."
       ]
     },
     "sourceRefs": [
@@ -6475,8 +6480,8 @@
       },
       "predictors": [
         {
-          "role": "Categorical or quantitative explanatory terms",
-          "measurement": "categorical_nominal"
+          "role": "Categorical factors and/or quantitative covariates in the multivariate response model",
+          "measurement": "none"
         }
       ],
       "dependence": "independent",
@@ -6486,7 +6491,8 @@
         "The current implementation uses sequential Type I sums of squares; term order in the formula changes the hypotheses.",
         "The model assumes an appropriate multivariate residual distribution and covariance structure across outcomes.",
         "The four classical test statistics—Pillai, Wilks, Hotelling–Lawley and Roy—summarize the multivariate effect differently.",
-        "The design matrix and residual matrix must have sufficient rank; non-finite response values are rejected."
+        "The design matrix and residual matrix must have sufficient rank; non-finite response values are rejected.",
+        "The model matrix and residual matrix must both have sufficient rank; missing response rows are omitted, but infinite response values are rejected."
       ]
     },
     "sourceRefs": [
