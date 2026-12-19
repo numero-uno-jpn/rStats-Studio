@@ -4612,12 +4612,12 @@
     },
     {
       "id": "meta.continuous",
-      "title": "Meta-analysis of continuous outcomes",
-      "summary": "Pools mean differences, standardized mean differences, ratios of means or single-group means from study summaries.",
+      "title": "Meta-analysis of two-group continuous outcomes",
+      "summary": "Pools mean differences, standardized mean differences or ratios of means from studies comparing two groups.",
       "question": "What is the average effect across studies reporting a quantitative outcome?",
       "whenToUse": [
-        "Use for studies that report group sample sizes, means and standard deviations, or a single-group mean and SD.",
-        "Choose mean difference when studies share a common measurement scale, standardized mean difference when scales differ, or a ratio of means for positive outcomes."
+        "Use for studies that report sample sizes, means and standard deviations for treatment and control groups.",
+        "Choose mean difference when studies share a common measurement scale, standardized mean difference when scales differ, or ratio of means for positive outcomes."
       ],
       "assumptions": [
         "Each study's summary statistics describe comparable populations and outcome definitions.",
@@ -4668,12 +4668,12 @@
     },
     {
       "id": "meta.incidence-rate",
-      "title": "Meta-analysis of incidence rates",
-      "summary": "Combines event rates from person-time data, either comparing two arms or synthesizing a single rate.",
+      "title": "Meta-analysis of comparative incidence rates",
+      "summary": "Combines comparative event rates from two-arm studies using rate ratios or rate differences.",
       "question": "What is the average event rate or rate ratio across studies?",
       "whenToUse": [
-        "Use when studies report event counts and person-time rather than only the proportion of participants with an event.",
-        "Choose a comparative incidence-rate ratio/difference or a single-group rate synthesis to match the study design."
+        "Use when studies report event counts and person-time in two comparison arms.",
+        "Choose a rate ratio or rate difference and a pooling method that matches the design."
       ],
       "assumptions": [
         "Event counts and person-time are correctly recorded and use consistent units.",
@@ -4749,6 +4749,62 @@
       "alternatives": [
         "Use classical or STL decomposition for descriptive trend/seasonal components without an explicit latent-state model.",
         "Use ARIMA or ETS forecasting when the main objective is prediction rather than latent-state interpretation."
+      ]
+    },
+    {
+      "id": "meta.single-mean",
+      "title": "Meta-analysis of single-group means",
+      "summary": "Combines single-population means across studies using raw-mean or log-mean effect scales.",
+      "question": "What is the average population mean across studies that each report one group?",
+      "whenToUse": [
+        "Use when each study reports a single-group sample size, mean and standard deviation, without a treatment/control contrast.",
+        "Choose raw or log mean according to the outcome scale and whether positive values are required."
+      ],
+      "assumptions": [
+        "Studies estimate a comparable population mean with compatible measurement units.",
+        "Each study contributes n, mean and SD.",
+        "A zero SD receives no weight under the implementation's rules."
+      ],
+      "interpretation": [
+        "The pooled estimate summarizes a single-group mean across studies.",
+        "The selected raw or log scale determines the effect and variance calculation."
+      ],
+      "cautions": [
+        "This is not a meta-analysis of a treatment-control mean difference.",
+        "A zero SD can exclude a study from the pooled result.",
+        "The default null-effect setting does not perform a test against a reference value."
+      ],
+      "alternatives": [
+        "Use two-group continuous meta-analysis for comparative studies.",
+        "Use generic inverse-variance pooling when study effects and standard errors are already available."
+      ]
+    },
+    {
+      "id": "meta.single-incidence-rate",
+      "title": "Meta-analysis of single-group incidence rates",
+      "summary": "Combines event counts and person-time from single-group studies to estimate an overall incidence rate.",
+      "question": "What is the average event rate per unit of person-time across studies?",
+      "whenToUse": [
+        "Use when each study reports event counts and person-time for one population or arm.",
+        "Choose a transformation that matches the desired rate scale and handles zero counts appropriately."
+      ],
+      "assumptions": [
+        "Event counts and person-time are correctly recorded and use consistent units.",
+        "The transformation and zero-count correction are appropriate for the studies.",
+        "Studies are independent and estimate comparable underlying rates."
+      ],
+      "interpretation": [
+        "The pooled estimate is an incidence rate per unit person-time after any required back-transformation.",
+        "The selected transformation changes the study variances and handling of zero events."
+      ],
+      "cautions": [
+        "A single-group rate is not a comparative rate ratio or difference.",
+        "Person-time is the denominator; do not substitute participant count.",
+        "Zero-count increments are transformation-specific."
+      ],
+      "alternatives": [
+        "Use comparative incidence-rate meta-analysis when each study has two arms.",
+        "Use binary-outcome meta-analysis when the outcome is a fixed-period event proportion."
       ]
     }
   ]
