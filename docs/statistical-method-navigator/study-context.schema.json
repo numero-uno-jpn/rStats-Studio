@@ -498,6 +498,15 @@
         },
         "adjustmentPlan": {
           "type": "string"
+        },
+        "requestedComparisonScope": {
+          "enum": [
+            "omnibus",
+            "all-pairs",
+            "many-to-one",
+            "selected-contrasts",
+            "unsure"
+          ]
         }
       }
     },
