@@ -87,3 +87,13 @@
 - Authored metadata and English explanations for 7 additional concepts: normality, distribution equality, one-sample proportion, independent proportions, paired proportions, proportion trend and Poisson rates. The dataset now contains 33 concepts.
 - Ran the in-session cross-file check: 33 concepts match 33 English entries; exports and related IDs resolve; all method exports map to inventory concepts; no errors.
 - Next: resolve equivalence testing and multiplicity procedures, then standardized effect sizes and risk/odds measures. Keep the estimand, margin and comparison family explicit.
+
+## 2026-12-20 — Step 11: multiplicity, post-hoc and equivalence concepts
+
+- Reviewed public contracts for TOST, t-based equivalence, Wilcoxon TOST, equivalence of two proportions, Tukey, Dunnett, Games–Howell, Dunn and p-value adjustment.
+- Refined the inventory into an umbrella multiple-comparison framework, all-pairs procedures, many-to-one procedures and generic p-value adjustment. Also separated equivalence overview, mean, rank-based and proportion-specific concepts, and added Mauchly's sphericity test.
+- Reclassified post-fit residual/influence/coordinate/prediction exports as support operations rather than standalone methods; reclassified `pAdjust` as a user-facing adjustment method.
+- Corrected the sample-planning mappings for equivalence/non-inferiority calculators and meta-regression/subgroup functions.
+- Authored metadata and English explanations for 8 concepts; the English dataset now contains 42 records.
+- Ran the in-session cross-file check: 42 concept records match 42 English entries; all exports, related IDs and method mappings resolve; no errors.
+- Next: cover effect-size and risk/odds/rate measures, then review the 105 concept groupings for any remaining over-broad mapping before starting model-family authoring.
