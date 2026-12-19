@@ -5358,5 +5358,227 @@
       "statisticalReview": "Verify AUC tie convention, direction auto-selection, multiclass strategy and paired/unpaired variance methods.",
       "languageReview": "English draft."
     }
+  },
+  {
+    "id": "causal.matching",
+    "topic": "Causal inference",
+    "exports": [
+      "match"
+    ],
+    "related": [
+      "causal.weighting",
+      "causal.mediation"
+    ],
+    "dataContract": {
+      "observationalUnit": "One unit with a binary treatment indicator and a numeric scalar score, commonly the logit of an estimated propensity score.",
+      "outcome": {
+        "role": "Binary treatment assignment",
+        "measurement": "binary",
+        "coding": "Specify treated and control values consistently."
+      },
+      "predictors": [
+        {
+          "role": "Scalar matching score",
+          "measurement": "quantitative_continuous"
+        }
+      ],
+      "dependence": "independent",
+      "design": "Nearest-neighbour matching selects untreated/treated comparison units using distances on a supplied scalar score, without replacement.",
+      "requirements": [
+        "The function matches on a supplied numeric score; it does not estimate the propensity score model itself.",
+        "Choose the estimand: ATT matches treated units to controls, ATC matches controls to treated units, and ATE processes all units.",
+        "Matching is without replacement; each unit can be used at most once.",
+        "M specifies the number of matches; a caliper restricts candidate distances in standard-deviation units of the score.",
+        "A matched unit with fewer than M available candidates is dropped.",
+        "Ties among candidate matches are broken randomly using the rStats.js generator; set and report the seed when reproducibility matters."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/causal/match.json",
+        "section": "semantics",
+        "purpose": "Nearest-neighbour score matching, estimands, without-replacement, caliper and random tie handling."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify treatment coding, estimand defaults, caliper units and random tie-breaking against the full option schema.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "causal.weighting",
+    "topic": "Causal inference",
+    "exports": [
+      "weightit"
+    ],
+    "related": [
+      "causal.matching",
+      "causal.mediation"
+    ],
+    "dataContract": {
+      "observationalUnit": "One unit with a binary treatment and observed pretreatment covariates.",
+      "outcome": {
+        "role": "Binary treatment assignment",
+        "measurement": "binary",
+        "coding": "Treatment must have two levels; choose the treated/control orientation."
+      },
+      "predictors": [
+        {
+          "role": "Pretreatment covariates used to estimate/balance treatment assignment",
+          "measurement": "quantitative_continuous"
+        },
+        {
+          "role": "Categorical covariates",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "independent",
+      "design": "Estimates balancing or propensity-score weights for a binary treatment to target ATE, ATT, ATC or overlap populations.",
+      "requirements": [
+        "The current implementation supports glm propensity scores, covariate balancing propensity scores (CBPS), inverse probability tilting (IPT) and entropy balancing (EBAL).",
+        "ATE, ATT and ATC weights target different populations; ATO overlap weights are available for glm and CBPS but not IPT/EBAL.",
+        "The glm method estimates a binomial propensity score; CBPS, IPT and EBAL solve balance conditions directly.",
+        "Missing covariate values are errors; prepare and document the analysis sample before fitting.",
+        "Check covariate balance after weighting, not only the propensity-score model fit.",
+        "Extreme weights and poor overlap can make estimates unstable; trimming changes the target population and should be justified."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/causal/weightit.json",
+        "section": "semantics",
+        "purpose": "Supported methods, estimands, weight formulas and missing-value behavior."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify exact weight formulas, stabilization options and balance diagnostics; avoid claiming support for other WeightIt methods.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "causal.mediation",
+    "topic": "Causal inference",
+    "exports": [
+      "mediate",
+      "mediationMonteCarlo",
+      "moderatedMediation",
+      "sobelTest"
+    ],
+    "related": [
+      "causal.matching",
+      "causal.weighting",
+      "model.interaction-probing"
+    ],
+    "dataContract": {
+      "observationalUnit": "One unit with treatment, mediator, outcome and any prespecified pretreatment covariates; mediator and outcome models use the same rows.",
+      "outcome": {
+        "role": "Outcome variable",
+        "measurement": "quantitative_continuous",
+        "notes": "The current mediate implementation supports Gaussian or binomial/logit/probit mediator and outcome model combinations within the documented restrictions."
+      },
+      "predictors": [
+        {
+          "role": "Binary treatment",
+          "measurement": "binary",
+          "coding": "Numeric treatment with controlValue and treatValue specified."
+        },
+        {
+          "role": "Mediator",
+          "measurement": "quantitative_continuous",
+          "notes": "The mediator variable is numeric in the current implementation."
+        }
+      ],
+      "dependence": "independent",
+      "design": "Causal mediation analysis decomposes a treatment effect into average causal mediation effects (ACME), average direct effects (ADE) and a total effect.",
+      "requirements": [
+        "Both mediator and outcome models must be lm or supported glm fits on the same data rows, without weights or offsets.",
+        "The current implementation requires numeric treatment and mediator variables; the binomial mediator must be binomial and the outcome models Gaussian or supported binomial.",
+        "The default quasi-Bayesian Monte Carlo method draws model parameters; nonparametric bootstrap is available.",
+        "Causal interpretation requires strong assumptions, including no unmeasured treatment–outcome, treatment–mediator or mediator–outcome confounding and no treatment-induced mediator–outcome confounder.",
+        "Treatment and control values must be specified correctly; defaults are 1 and 0.",
+        "The Sobel and product-of-coefficients helpers use a normal approximation and are not equivalent to the quasi-Bayesian/bootstrapped mediation procedure."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/causal/mediate.json",
+        "section": "semantics",
+        "purpose": "Supported model families, same-row requirement, no weights/offsets, ACME/ADE/tau and simulation."
+      },
+      {
+        "path": "spec/rstats-cs/functions/causal/mediation-monte-carlo.json",
+        "section": "semantics",
+        "purpose": "Product-of-coefficients Monte Carlo calculation."
+      },
+      {
+        "path": "docs/guide/16-levels.md",
+        "section": "Treatment and control values in mediate",
+        "purpose": "treatValue/controlValue level orientation."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "The identification assumptions need a careful expert review; ensure the implementation-specific model restrictions are prominent.",
+      "languageReview": "English draft."
+    }
+  },
+  {
+    "id": "model.interaction-probing",
+    "topic": "Regression interpretation",
+    "exports": [
+      "simSlopes",
+      "johnsonNeyman"
+    ],
+    "related": [
+      "model.linear.regression",
+      "model.generalized-linear",
+      "model.emmeans"
+    ],
+    "dataContract": {
+      "observationalUnit": "The observations retained by a fitted lm or glm containing a predictor-by-numeric-moderator interaction.",
+      "outcome": {
+        "role": "Response of the fitted regression model",
+        "measurement": "none"
+      },
+      "predictors": [
+        {
+          "role": "Focal predictor",
+          "measurement": "quantitative_continuous"
+        },
+        {
+          "role": "Numeric moderator",
+          "measurement": "quantitative_continuous"
+        }
+      ],
+      "dependence": "design_dependent",
+      "design": "Simple-slopes and Johnson–Neyman procedures describe how a predictor's conditional slope changes with a numeric moderator in a fitted interaction model.",
+      "requirements": [
+        "The fitted model must contain the predictor, numeric moderator and their interaction coefficients.",
+        "The data supplied to Johnson–Neyman must be the same data used to fit the model because the observed moderator range is used.",
+        "Simple slopes are evaluated at specified moderator values; the default is mean minus SD, mean and mean plus SD on the model rows.",
+        "HC3 robust covariance can be used for slope standard errors.",
+        "The implementation uses t reference distributions for lm simple slopes and normal reference distributions for glm simple slopes; the Johnson–Neyman interval uses a t quantile on residual df even for glm fits.",
+        "These are probes of conditional association, not causal effects by themselves."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/causal/sim-slopes.json",
+        "section": "semantics",
+        "purpose": "Simple slope formula, SE, reference distributions and default moderator values."
+      },
+      {
+        "path": "spec/rstats-cs/functions/causal/johnson-neyman.json",
+        "section": "semantics",
+        "purpose": "Johnson-Neyman bounds and inside/outside significance."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Check exact behavior for model rows, robust covariance and glm reference distributions; don't call these causal methods.",
+      "languageReview": "English draft."
+    }
   }
 ]
