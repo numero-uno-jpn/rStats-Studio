@@ -4008,35 +4008,31 @@
     },
     {
       "id": "timeseries.decomposition",
-      "title": "Time-series decomposition and state-space models",
-      "summary": "Separates a time series into trend, seasonal and remainder components, or models its evolution through latent states estimated with Kalman filtering and smoothing.",
-      "question": "Can the observed series be understood as recurring seasonal variation plus trend and remainder, or as noisy observations of an evolving latent level or trend?",
+      "title": "Classical and STL time-series decomposition",
+      "summary": "Separates a time series into trend, seasonal and remainder components using classical, STL or MSTL decomposition.",
+      "question": "What recurring seasonal pattern and slower trend can be separated from the observed series?",
       "whenToUse": [
-        "Use classical decomposition or STL to describe trend, seasonal and remainder components in a series with a meaningful seasonal period.",
-        "Use a structural state-space model when the underlying level, trend or seasonal state is expected to evolve over time and observation noise should be represented explicitly.",
-        "Use Kalman filtering for state estimates based on data available up to each time and smoothing when the full observed series may be used."
+        "Use classical decomposition, STL or MSTL to describe trend, seasonal and remainder components when a meaningful seasonal period is present.",
+        "Choose additive or multiplicative structure and smoothing/robustness options to match the scale and behavior of the series."
       ],
       "assumptions": [
-        "The time index and seasonal frequency are correct, and the series contains enough observations and complete cycles for the selected decomposition.",
-        "The additive or multiplicative structure and the chosen seasonal/trend windows are appropriate for the scale and behavior of the series.",
-        "A structural model's state components and variance assumptions adequately represent how the process evolves and how observations are measured.",
-        "Missing observations are handled according to the method; state-space filters can skip unobserved values, while decomposition methods may require complete or interpolated data."
+        "The time index is ordered and the seasonal frequency is correct.",
+        "The series has enough complete cycles for the selected method; MSTL requires more than two seasonal periods.",
+        "Classical decomposition, STL and MSTL use different component-extraction procedures and missing-value behavior."
       ],
       "interpretation": [
         "The trend estimates slower movement, the seasonal component captures repeated within-cycle patterns, and the remainder contains variation not explained by those components.",
-        "A filtered state uses observations available up to the current time; a smoothed state uses the full series and can revise estimates for earlier times.",
-        "A Kalman forecast starts from the current filtered state and propagates state uncertainty forward."
+        "The components depend on the chosen period, windows and additive/multiplicative structure."
       ],
       "cautions": [
-        "A remainder without obvious structure is not proof that the series is independent or that the decomposition is correct.",
-        "Classical moving-average decomposition, STL and structural state-space models use different assumptions and should not be treated as interchangeable.",
-        "A seasonal component can be unstable when there are too few cycles or when seasonality changes over time.",
-        "Filtered and smoothed estimates answer different questions; using smoothed values in a real-time analysis can introduce future information."
+        "A remainder without obvious structure is not proof that all temporal dependence has been removed.",
+        "Seasonality can change over time, and too few cycles make its estimate unstable.",
+        "Interpolation of missing values is not a general missing-data model."
       ],
       "alternatives": [
-        "Use forecasting methods when the main goal is to predict future observations rather than describe components.",
-        "Use spectral analysis when the main question concerns periodicity and frequency-domain structure.",
-        "Use interpolation only for missing time points; it is not a decomposition method."
+        "Use a structural state-space model when latent level/trend/seasonal states and observation noise should be modeled explicitly.",
+        "Use forecasting methods when the main goal is predicting future observations.",
+        "Use spectral analysis when the main question concerns periodicity and frequency-domain structure."
       ]
     },
     {
@@ -4720,6 +4716,35 @@
       "alternatives": [
         "Use comparative binary meta-analysis when studies include treatment and control arms.",
         "Use precision-based estimation when the goal is to plan a new prevalence study."
+      ]
+    },
+    {
+      "id": "timeseries.state-space",
+      "title": "Structural time-series and Kalman state-space models",
+      "summary": "Models observations as noisy measurements of evolving latent states and uses Kalman methods to filter, smooth and forecast those states.",
+      "question": "What latent level, trend or seasonal state best explains the observed series, and how does it evolve over time?",
+      "whenToUse": [
+        "Use a structural model for a local level, local linear trend or seasonal state when the underlying process is expected to evolve over time.",
+        "Use filtering for real-time estimates based only on observations available so far, smoothing for retrospective estimates using the full series, and Kalman forecasting for future states."
+      ],
+      "assumptions": [
+        "The chosen state transition and observation equations represent the process adequately.",
+        "The state and observation variance parameters are estimated from the observed series; inspect them and the fitted residuals.",
+        "The model's initial state and covariance must be valid; missing observations can be skipped after initialization under the supported filter."
+      ],
+      "interpretation": [
+        "A filtered state uses observations up to the current time and is suitable for real-time updating.",
+        "A smoothed state uses the full observed series and can revise estimates for earlier times.",
+        "Forecasts begin from the current filtered state and include predicted observation/state uncertainty."
+      ],
+      "cautions": [
+        "Do not use smoothed historical states in a real-time prediction exercise because they incorporate future observations.",
+        "Low-level Kalman functions require a compatible model object and correctly dimensioned matrices.",
+        "A fitted state-space model does not automatically imply that the latent components have a unique scientific interpretation."
+      ],
+      "alternatives": [
+        "Use classical or STL decomposition for descriptive trend/seasonal components without an explicit latent-state model.",
+        "Use ARIMA or ETS forecasting when the main objective is prediction rather than latent-state interpretation."
       ]
     }
   ]
