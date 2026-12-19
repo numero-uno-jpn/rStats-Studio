@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 421 | 18 | 321 | rqPredict | regression/rqPredictInterval |
+| 422 | 18 | 320 | rqPredictInterval | regression/rqSummary |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -873,3 +873,13 @@
 - 新しいデータ: なし
 - 迷ったこと: rq の multi-tau numerical-stress 例を依存モデルとして使用し、必須 newdata には同じデータフレームを渡す。
 - 次: regression/rqPredictInterval
+
+
+## 回 81 — regression (rqPredictInterval..rqPredictInterval)
+
+- コミット: feat: preset regression rqPredictInterval
+- 済 (形 1): rqPredictInterval sig-01
+- なし (形 0): なし
+- 新しいデータ: なし
+- 迷ったこと: rq の依存例は rqAnova 用の multi-tau。実装上、confidence interval は single-tau に限られるため、この例では interval="none" として3分位点の予測値を返す有効な既定経路を使う。信頼区間を表示するには single-tau の rq 結果が必要。
+- 次: regression/rqSummary
