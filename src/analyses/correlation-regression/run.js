@@ -1,0 +1,196 @@
+import { orderedLevels as definedLevelOrder } from '../../services/data-definitions.js';
+import { buildCalibrationPlotData } from '../shared.js';
+import { loadRStatsArea, loadRStatsPlot } from '../../services/rstats.js';
+import { runCorrelationAnalysis } from '../../services/correlation-analysis.js';
+import { toAnalysisData } from '../../services/analysisData.js';
+import { variableChecks } from '../require-variables.js';
+
+export async function run({ api, executionDataset, executionLocale, executionSection, getOption, locale, rs, t }) {
+  let result;
+  if (executionSection === 'regression' && getOption('regressionModelType') === 'ordinal') {
+    const ordinalApi = await loadRStatsArea('regression');
+    const response = executionDataset.variables.find((variable) => variable.id === getOption('ordinalResponseVariable'));
+    const predictors = (getOption('ordinalPredictorVariables') || []).map((id) => executionDataset.variables.find((variable) => variable.id === id)).filter(Boolean);
+    if (!response || (!['nominal','ordinal'].includes(response.role) && !['factor','text'].includes(response.type))) throw new Error(t('ordinalResponseRequired'));
+    if (!predictors.length || predictors.some((variable) => variable.id === response.id || variable.role === 'id')) throw new Error(t('ordinalPredictorsRequired'));
+    const { data, keyFor } = toAnalysisData(executionDataset);
+    const responseAlias = keyFor(response.id);
+    const terms = predictors.map((variable) => {
+      const alias = keyFor(variable.id);
+      const categorical = ['nominal','ordinal'].includes(variable.role) || ['factor','text'].includes(variable.type);
+      return categorical ? 'factor(' + alias + ')' : alias;
+    });
+    const customFormula = String(getOption('ordinalFormula') || '').trim();
+    const formula = customFormula || responseAlias + ' ~ ' + terms.join(' + ');
+    const maxit = Number(getOption('ordinalMaxit'));
+    const reltol = Number(getOption('ordinalReltol'));
+    const plotN = Number(getOption('ordinalPlotN'));
+    if (!Number.isInteger(maxit) || maxit < 1 || !(Number.isFinite(reltol) && reltol > 0)) throw new Error(t('ordinalControlInvalid'));
+    if (!Number.isInteger(plotN) || plotN < 2) throw new Error(t('ordinalPlotNInvalid'));
+    const parseJsonObject = (value, labelKey) => {
+      if (!String(value || '').trim()) return {};
+      let parsed;
+      try { parsed = JSON.parse(value); } catch { throw new Error(t(labelKey)); }
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error(t(labelKey));
+      return parsed;
+    };
+    const levels = parseJsonObject(getOption('ordinalLevels'), 'ordinalLevelsInvalid');
+    if (!levels[responseAlias]) {
+      levels[responseAlias] = definedLevelOrder(response, executionDataset.rows.map((row) => row[response.name]));
+    }
+    if (Object.values(levels).some((values) => !Array.isArray(values) || values.some((value) => typeof value !== 'string' || !value) || new Set(values).size !== values.length)) throw new Error(t('ordinalLevelsInvalid'));
+    const contrasts = parseJsonObject(getOption('ordinalContrasts'), 'ordinalContrastsInvalid');
+    if (Object.values(contrasts).some((value) => !['contr.treatment','contr.sum','contr.helmert'].includes(value))) throw new Error(t('ordinalContrastsInvalid'));
+    const polrOptions = { method:getOption('ordinalMethod'), naAction:getOption('ordinalNaAction'), maxit, reltol, levels,
+      ...(Object.keys(contrasts).length ? { contrasts } : {}) };
+    const weightId = getOption('ordinalWeights');
+    if (weightId) {
+      const variable = executionDataset.variables.find((item) => item.id === weightId);
+      if (!variable || !['number','integer'].includes(variable.type)) throw new Error(t('ordinalWeightsInvalid'));
+      polrOptions.weights = keyFor(weightId);
+    }
+    const offsetId = getOption('ordinalOffset');
+    if (offsetId) {
+      const variable = executionDataset.variables.find((item) => item.id === offsetId);
+      if (!variable || !['number','integer'].includes(variable.type)) throw new Error(t('ordinalOffsetInvalid'));
+      polrOptions.offset = executionDataset.rows.map((row) => {
+        const value = row[variable.name];
+        return value === null || value === '' || value === undefined ? NaN : Number(value);
+      });
+    }
+    const startText = String(getOption('ordinalStart') || '').trim();
+    if (startText) {
+      const startValues = startText.split(/[;,\\s]+/).filter(Boolean).map(Number);
+      if (startValues.some((value) => !Number.isFinite(value))) throw new Error(t('ordinalStartInvalid'));
+      polrOptions.start = startValues;
+    }
+    const fit = ordinalApi.polr(formula, data, polrOptions);
+    const summary = ordinalApi.polrSummary(fit);
+    const plotVariableId = getOption('ordinalPlotVariable') || predictors[0].id;
+    const plotVariable = predictors.find((variable) => variable.id === plotVariableId);
+    if (!plotVariable || !formula.includes(keyFor(plotVariable.id))) throw new Error(t('ordinalPlotVariableRequired'));
+    const plotAt = parseJsonObject(getOption('ordinalPlotAt'), 'ordinalPlotAtInvalid');
+    const plotApi = await loadRStatsPlot();
+    const plotFrom = String(getOption('ordinalPlotFrom') || '').trim() === '' ? undefined : Number(getOption('ordinalPlotFrom'));
+    const plotTo = String(getOption('ordinalPlotTo') || '').trim() === '' ? undefined : Number(getOption('ordinalPlotTo'));
+    if ((plotFrom !== undefined && !Number.isFinite(plotFrom)) || (plotTo !== undefined && !Number.isFinite(plotTo)) || (plotFrom !== undefined && plotTo !== undefined && plotFrom >= plotTo)) throw new Error(t('ordinalPlotRangeInvalid'));
+    const probabilityPlot = plotApi.ordinalProbData(fit, keyFor(plotVariable.id), { n:plotN, type:getOption('ordinalPlotType'), at:plotAt, ...(plotFrom === undefined ? {} : { from:plotFrom }), ...(plotTo === undefined ? {} : { to:plotTo }) });
+    result = {
+      kind:'ordinal-regression', fit, values:summary, summary, formula, plotData:probabilityPlot,
+      displayFormula:formula, plotVariableName:plotVariable.label || plotVariable.name, nObs:fit.nobs,
+      options:{
+        regressionModelType:'ordinal', ordinalResponseVariable:response.id, ordinalPredictorVariables:predictors.map((variable)=>variable.id),
+        ordinalMethod:polrOptions.method, ordinalNaAction:polrOptions.naAction, ordinalWeights:weightId, ordinalOffset:offsetId,
+        ordinalStart:startText, ordinalMaxit:maxit, ordinalReltol:reltol, ordinalContrasts:getOption('ordinalContrasts'),
+        ordinalLevels:JSON.stringify(levels), ordinalFormula:customFormula, ordinalPlotVariable:plotVariable.id,
+        ordinalPlotType:getOption('ordinalPlotType'), ordinalPlotN:plotN, ordinalPlotFrom:getOption('ordinalPlotFrom'), ordinalPlotTo:getOption('ordinalPlotTo'), ordinalPlotAt:getOption('ordinalPlotAt'),
+      },
+      warnings:[...(fit.warnings||[]),...(summary.warnings||[])], formatted:api.formatResult(summary,executionLocale),
+    };
+  } else {
+  const check = variableChecks({ executionDataset, getOption, t, executionLocale });
+  const outcome = check.variable('outcomeVariable', 'dependent', { numeric: true });
+  const predictor = check.variable('predictorVariable', 'predictor', { numeric: true });
+  const { data, keyFor } = toAnalysisData(executionDataset);
+  const y = keyFor(outcome.id);
+  const x = keyFor(predictor.id);
+  if (executionSection === 'correlation') {
+    const correlation = runCorrelationAnalysis({
+      firstValues: executionDataset.rows.map((row) => row[outcome.name]),
+      secondValues: executionDataset.rows.map((row) => row[predictor.name]),
+      method: getOption('correlationMethod'),
+      alternative: getOption('correlationAlternative'),
+      confLevel: getOption('correlationConfidence'),
+      exact: getOption('correlationExact') === 'auto' ? undefined : getOption('correlationExact') === 'exact',
+      continuity: getOption('correlationContinuity'),
+    }, api.tests.corTest);
+    result = {
+      kind: 'formatted',
+      values: correlation.values,
+      detail: t('correlation'),
+      formatted: api.formatResult(correlation.values, locale.value),
+      correlationInfo: {
+        method: correlation.method,
+        alternative: correlation.alternative,
+        exact: correlation.exact,
+        continuity: correlation.continuity,
+        confLevel: correlation.confLevel,
+        ...correlation.sampleInfo,
+      },
+    };
+  } else {
+    const confidenceLevel = Number(getOption('regressionConfidence'));
+    if (!(confidenceLevel > 0 && confidenceLevel < 1)) throw new Error(t('regressionConfidenceInvalid'));
+    const customFormula = String(getOption('regressionFormula') || '').trim();
+    const formula = customFormula || (y + ' ~ ' + x);
+    const lmOptions = {
+      ...(customFormula ? {} : { intercept: getOption('regressionIntercept') }),
+      naAction: getOption('regressionNaAction'),
+    };
+    const weightVariable = check.variable('regressionWeights', 'regressionWeights', { numeric: true, optional: true });
+    if (weightVariable) lmOptions.weights = keyFor(weightVariable.id);
+    const contrasts = {};
+    const levels = {};
+    for (const variable of executionDataset.variables.filter((item) => item.role !== 'id' && (['nominal', 'ordinal'].includes(item.role) || ['factor', 'text'].includes(item.type)))) {
+      const alias = keyFor(variable.id);
+      const contrast = getOption('regressionContrasts')?.[variable.id];
+      if (contrast) contrasts[alias] = contrast;
+      const rawLevels = String(getOption('regressionLevels')?.[variable.id] || '').trim();
+      if (rawLevels) {
+        const orderedLevels = rawLevels.split(',').map((value) => value.trim());
+        if (!orderedLevels.length || orderedLevels.some((value) => !value) || new Set(orderedLevels).size !== orderedLevels.length) throw new Error(t('regressionLevelOrderInvalid'));
+        levels[alias] = orderedLevels;
+      } else if (variable.levels?.length) {
+        levels[alias] = definedLevelOrder(variable, executionDataset.rows.map((row) => row[variable.name]));
+      }
+    }
+    if (Object.keys(contrasts).length) lmOptions.contrasts = contrasts;
+    if (Object.keys(levels).length) lmOptions.levels = levels;
+    const values = rs.lm(formula, data, lmOptions);
+    const confidenceInterval = api.tests.confint(values, { level: confidenceLevel });
+    const plotApi = await loadRStatsPlot();
+    const calibration = buildCalibrationPlotData(values.fittedValues, values.fittedValues.map((fitted, index) => fitted + values.residuals[index]), rs);
+    let emm = null;
+    if (getOption('regressionEmmEnabled')) {
+      const selectedIds = getOption('regressionEmmVariables');
+      if (!Array.isArray(selectedIds) || selectedIds.length === 0 || new Set(selectedIds).size !== selectedIds.length) throw new Error(t('regressionEmmVariablesRequired'));
+      const selectedVariables = selectedIds.map((id) => executionDataset.variables.find((variable) => variable.id === id));
+      if (selectedVariables.some((variable) => !variable || !(['nominal','ordinal'].includes(variable.role) || ['factor','text'].includes(variable.type)))) throw new Error(t('regressionEmmVariablesRequired'));
+      const byId = getOption('regressionEmmByVariable');
+      if (byId && selectedIds.includes(byId)) throw new Error(t('regressionEmmByInvalid'));
+      const byVariable = byId ? executionDataset.variables.find((variable) => variable.id === byId) : null;
+      if (byId && (!byVariable || !(['nominal','ordinal'].includes(byVariable.role) || ['factor','text'].includes(byVariable.type)))) throw new Error(t('regressionEmmByInvalid'));
+      const emmLevel = Number(getOption('regressionEmmLevel'));
+      const emmAlpha = Number(getOption('regressionEmmAlpha'));
+      if (!(emmLevel > 0 && emmLevel < 1) || !(emmAlpha > 0 && emmAlpha < 1)) throw new Error(t('regressionEmmOptionsInvalid'));
+      let advancedEmmOptions;
+      try { advancedEmmOptions = JSON.parse(String(getOption('regressionEmmAdvancedOptionsJson') || '{}')); } catch { throw new Error(t('regressionEmmOptionsInvalid')); }
+      if (!advancedEmmOptions || typeof advancedEmmOptions !== 'object' || Array.isArray(advancedEmmOptions)) throw new Error(t('regressionEmmOptionsInvalid'));
+      const emmeansApi = await loadRStatsArea('emmeans');
+      const specs = selectedVariables.map((variable) => keyFor(variable.id));
+      const emmOptions = { ...advancedEmmOptions, weights:getOption('regressionEmmWeights'), ...(byVariable ? { by:keyFor(byVariable.id) } : {}) };
+      const grid = emmeansApi.emmeans(values, specs, emmOptions);
+      const summary = emmeansApi.emmSummary(grid, { level:emmLevel, type:getOption('regressionEmmType'), infer:[true,false] });
+      const emmPlotData = plotApi.emmPlotData(grid, {
+        level:emmLevel, type:getOption('regressionEmmType'), adjust:getOption('regressionEmmAdjust'),
+        comparisons:Boolean(getOption('regressionEmmComparisons')),
+        comparisonAdjust:getOption('regressionEmmComparisonAdjust'), alpha:emmAlpha,
+      });
+      const interactionFormula = specs.length > 1 ? specs.slice(1).join(' * ') + ' ~ ' + specs[0] : '~ ' + specs[0];
+      const interactionOptions = { ...emmOptions };
+      delete interactionOptions.adjust;
+      const interactionData = plotApi.emmipData(values, interactionFormula, {
+        ...interactionOptions, CIs:true, level:emmLevel, type:getOption('regressionEmmType'),
+      });
+      emm = { grid, summary, plotData:emmPlotData, interactionData,
+        variableNames:selectedVariables.map((variable) => variable.label || variable.name),
+        options:{ variables:selectedIds, byVariable:byId, weights:getOption('regressionEmmWeights'), level:emmLevel,
+          type:getOption('regressionEmmType'), adjust:getOption('regressionEmmAdjust'),
+          comparisons:Boolean(getOption('regressionEmmComparisons')),
+          comparisonAdjust:getOption('regressionEmmComparisonAdjust'), alpha:emmAlpha, advancedOptionsJson:getOption('regressionEmmAdvancedOptionsJson') } };
+    }
+    result = { kind: 'regression', values, formula, confidenceInterval, confidenceLevel, plotData: plotApi.lmDiagnosticsData(values), coefficientPlotData: plotApi.coefPlotData(values, { level: confidenceLevel }), calibrationData: calibration.points, calibrationSmooth: calibration.smooth, emm, detail: t('regression'), formatted: api.formatResult(values, executionLocale) };
+  }
+  }
+  return result;
+}

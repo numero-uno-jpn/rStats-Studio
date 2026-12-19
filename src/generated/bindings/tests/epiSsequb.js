@@ -1,0 +1,12 @@
+// rStats.js epiSsequb (rstats-ui metadata: tests-1.json).
+export default {
+  fn: 'epiSsequb',
+  area: 'tests',
+  category: 'compare',
+  title: { en: 'Equivalence sample size for proportions', ja: '比率の同等性検定の標本サイズ' },
+  terms: {
+    en: ['equivalence', 'two proportions', 'sample size', 'statistical power', 'clinical trial'],
+    ja: ['同等性', '2 比率', '標本サイズ', '検出力', '臨床試験'],
+  },
+  overloads: [{ id: 'sig-01', example: { values: { treat: 0.62, control: 0.60, delta: 0.10, 'options.power': 0.80, 'options.alpha': 0.05 } } }],
+};

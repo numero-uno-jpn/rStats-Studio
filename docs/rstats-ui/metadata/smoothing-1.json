@@ -1,0 +1,1446 @@
+{
+ "source": "rstats-ui 0.2.0 metadata/smoothing.json (uiRole: analysis)",
+ "area": "smoothing",
+ "functions": [
+  {
+   "name": "anovaLoess",
+   "description": "Compares nested loess fits of the same data. Equivalent to R's `anova.loess()`. F = ((RSS_a - RSS_b) / (delta1_a - delta1_b)) / (RSS_b / delta1_b), b the model with more parameters, with the degrees of freedom (delta1_a - delta1_b)^2 / (delta2_a - delta2_b) and delta1_b^2 / delta2_b.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(...fits: LoessResult[]): AnovaLoessResult",
+     "controls": [
+      {
+       "path": "fits",
+       "widget": "array-input",
+       "required": true,
+       "label": "Fitted loess models",
+       "help": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "backSpline",
+   "description": "The inverse of a monotone interpolation spline, as a spline in polynomial form on the fitted values. Equivalent to `splines::backSpline()` in R. The interior pieces are cubic Hermite pieces with the slopes 1 / f'; the end pieces are R's quadratic or linear pieces (found from R's output). Unlike...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(s: SplineObject): PolySpline",
+     "controls": [
+      {
+       "path": "s",
+       "widget": "union-input",
+       "required": true,
+       "label": "Spline to invert",
+       "help": "Strictly monotone spline object to invert."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bs",
+   "description": "The B-spline basis of a piecewise polynomial of the given degree. Equivalent to `splines::bs()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: readonly number[], options?: SplineBasisOptions): SplineBasis",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "array-input",
+       "required": true,
+       "label": "Predictor values",
+       "help": "Numeric predictor values.",
+       "semanticRole": "predictor",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `SplineBasisOptions`; controls degree, degrees of freedom, knots, and boundary knots."
+      },
+      {
+       "path": "options.df",
+       "widget": "number-input",
+       "label": "Number of columns",
+       "help": "The number of columns (chooses the interior knots at quantiles of x; ignored when `knots` is given)."
+      },
+      {
+       "path": "options.knots",
+       "widget": "array-input",
+       "label": "Interior knots",
+       "help": "The interior knots."
+      },
+      {
+       "path": "options.degree",
+       "widget": "number-input",
+       "label": "Polynomial degree",
+       "help": "bs only: the degree of the piecewise polynomial (truncated to an integer, as R). Default `3`."
+      },
+      {
+       "path": "options.intercept",
+       "widget": "checkbox",
+       "label": "Include intercept",
+       "help": "Include the first B-spline (an intercept column). Default `false`."
+      },
+      {
+       "path": "options.boundaryKnots",
+       "widget": "union-input",
+       "label": "Boundary knots",
+       "help": "The boundary knots. Default: the range of the non-missing x."
+      },
+      {
+       "path": "options.warnOutside",
+       "widget": "checkbox",
+       "label": "Warn outside boundary",
+       "help": "bs only: warn when x is outside the boundary knots. Default `true`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "interpSpline",
+   "description": "The natural cubic interpolation spline through (x, y) (second derivative 0 at the ends, linear beyond them). Equivalent to `splines::interpSpline()` in R. Unlike R, a scale of x of 1e8 or 1e-8 works (R: \"system is computationally singular\"); beyond about 1e+-100 the polynomial pieces'...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: readonly number[], y: readonly number[], options?: InterpSplineOptions): SplineObject",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "array-input",
+       "required": true,
+       "label": "Predictor x",
+       "help": "Numeric predictor values, strictly increasing and without duplicates.",
+       "semanticRole": "predictor",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "y",
+       "widget": "array-input",
+       "required": true,
+       "label": "Response y",
+       "help": "Numeric response values corresponding to `x`.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `InterpSplineOptions`; controls boundary conditions and whether a B-spline representation is returned."
+      },
+      {
+       "path": "options.bSpline",
+       "widget": "checkbox",
+       "label": "B-spline form",
+       "help": "Return the B-spline form (nbSpline) instead of the polynomial form (npolySpline). Default `false`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isoreg",
+   "description": "Isotonic (monotonically increasing) least-squares regression by the pool-adjacent-violators algorithm. Equivalent to R's `isoreg()`. With one argument, x is 1, ..., n. Tied x values get one fitted value (as R).",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: readonly number[], y?: readonly number[]): IsoregResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "array-input",
+       "required": true,
+       "label": "x values",
+       "help": ""
+      },
+      {
+       "path": "y",
+       "widget": "array-input",
+       "label": "y values",
+       "help": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ksmooth",
+   "description": "Nadaraya-Watson kernel regression at a grid of points. Equivalent to R's `ksmooth()`. The box kernel weighs the observations within 0.5 bandwidth equally; the normal kernel has standard deviation 0.3706506 bandwidth and is cut off at 4 standard deviations. NaN where no observation has weight....",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: readonly number[], y: readonly number[], options?: KsmoothOptions): { x: number[]; y: number[]; }",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "array-input",
+       "required": true,
+       "label": "X values",
+       "help": ""
+      },
+      {
+       "path": "y",
+       "widget": "array-input",
+       "required": true,
+       "label": "Y values",
+       "help": ""
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.kernel",
+       "widget": "select",
+       "label": "Kernel",
+       "help": "`\"box\"` (default) or `\"normal\"`."
+      },
+      {
+       "path": "options.bandwidth",
+       "widget": "number-input",
+       "label": "Bandwidth",
+       "help": "The bandwidth: the kernels' quartiles are at +-0.25 bandwidth. Default `0.5`."
+      },
+      {
+       "path": "options.rangeX",
+       "widget": "tuple-input",
+       "label": "Evaluation range",
+       "help": "The range of the evaluation points. Default: the range of `x`."
+      },
+      {
+       "path": "options.nPoints",
+       "widget": "number-input",
+       "label": "Number of points",
+       "help": "The number of evaluation points, evenly spaced over `rangeX` (a fraction rounded up, as R; negative: an error). Default max(100, n)."
+      },
+      {
+       "path": "options.xPoints",
+       "widget": "array-input",
+       "label": "Evaluation points",
+       "help": "The evaluation points (sorted; missing ones left out, infinite ones give NaN); `nPoints` and `rangeX` are then ignored."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "loess",
+   "description": "Local polynomial regression (LOESS). Equivalent to R's `loess()`. With one predictor the default surface interpolates the local fits at the vertices of a k-d tree as R does; with two to four predictors the surface is computed directly at every point (R's two-dimensional interpolation is not...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: readonly number[] | readonly (readonly number[])[], y: readonly number[], options?: LoessOptions): LoessResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "union-input",
+       "required": true,
+       "label": "Predictor",
+       "help": "Predictor vector or matrix, with one row per observation.",
+       "semanticRole": "predictor",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "y",
+       "widget": "array-input",
+       "required": true,
+       "label": "Response",
+       "help": "Numeric response for each observation.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `LoessOptions`."
+      },
+      {
+       "path": "options.span",
+       "widget": "number-input",
+       "label": "Span",
+       "help": "The fraction of the data in each local fit (alpha). Default `0.75`."
+      },
+      {
+       "path": "options.enpTarget",
+       "widget": "number-input",
+       "label": "Target equivalent parameters",
+       "help": "The equivalent number of parameters to aim at, instead of `span` (span = 1.2 k / enpTarget, k the local parameters)."
+      },
+      {
+       "path": "options.degree",
+       "widget": "select",
+       "label": "Polynomial degree",
+       "help": "The degree of the local polynomials: 0, 1 or 2 (default)."
+      },
+      {
+       "path": "options.parametric",
+       "widget": "array-input",
+       "label": "Global predictors",
+       "help": "The predictors (0-based indices) that enter globally (conditionally parametric)."
+      },
+      {
+       "path": "options.dropSquare",
+       "widget": "array-input",
+       "label": "Predictors without squares",
+       "help": "The predictors (0-based indices) whose squares are left out of degree-2 fits."
+      },
+      {
+       "path": "options.normalize",
+       "widget": "checkbox",
+       "label": "Normalize predictors",
+       "help": "Divide each predictor by its 10%-trimmed standard deviation (with two or more predictors). Default `true`."
+      },
+      {
+       "path": "options.family",
+       "widget": "select",
+       "label": "Fitting family",
+       "help": "`\"gaussian\"` (default, least squares) or `\"symmetric\"` (Tukey's biweight robustness iterations)."
+      },
+      {
+       "path": "options.weights",
+       "widget": "array-input",
+       "label": "Prior weights",
+       "help": "Prior weights of the observations."
+      },
+      {
+       "path": "options.surface",
+       "widget": "select",
+       "label": "Surface computation",
+       "help": "`\"interpolate\"` (default; one predictor only, else `\"direct\"`) or `\"direct\"` (a local fit at every point)."
+      },
+      {
+       "path": "options.statistics",
+       "widget": "select",
+       "label": "Statistics to compute",
+       "help": "`\"approximate\"` (default) and `\"exact\"` both give the exact statistics; `\"none\"` skips them."
+      },
+      {
+       "path": "options.traceHat",
+       "widget": "select",
+       "label": "Trace of hat matrix method",
+       "help": "Accepted for R's `trace.hat`; the trace is always exact."
+      },
+      {
+       "path": "options.cell",
+       "widget": "number-input",
+       "label": "Cell size",
+       "help": "The cells of the k-d tree hold at most floor(n span cell) points. Default `0.2`."
+      },
+      {
+       "path": "options.iterations",
+       "widget": "number-input",
+       "label": "Robustness iterations",
+       "help": "The number of iterations of the symmetric family (the Gaussian fit and iterations - 1 robust rounds; truncated, as R, and below 1 an error for either family). Default `4`."
+      },
+      {
+       "path": "options.naAction",
+       "widget": "select",
+       "label": "Missing value action",
+       "help": "The rows with a missing value (NaN, or null in a data frame) in a variable of the model: `\"omit\"` (default)\nleaves them out, `\"exclude\"` leaves them out and pads the per-row outputs of the extractors (residuals, fitted\nvalues, influence measures, predictions without new data) with NaN at those rows, `\"fail\"` throws \"missing\nvalues in object\". R's `na.action = na.omit`, `na.exclude`, `na.fail`."
+      }
+     ]
+    },
+    {
+     "id": "sig-02",
+     "signature": "(formula: string, data: Record<string, readonly (number | null)[]>, options?: LoessOptions): LoessResult",
+     "controls": [
+      {
+       "path": "formula",
+       "widget": "text-input",
+       "required": true,
+       "label": "Model formula",
+       "help": "Formula with the numeric response on the left and predictors on the right."
+      },
+      {
+       "path": "data",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Data frame",
+       "help": "Data frame containing the formula variables."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `LoessOptions`."
+      },
+      {
+       "path": "options.span",
+       "widget": "number-input",
+       "label": "Span",
+       "help": "The fraction of the data in each local fit (alpha). Default `0.75`."
+      },
+      {
+       "path": "options.enpTarget",
+       "widget": "number-input",
+       "label": "Target equivalent parameters",
+       "help": "The equivalent number of parameters to aim at, instead of `span` (span = 1.2 k / enpTarget, k the local parameters)."
+      },
+      {
+       "path": "options.degree",
+       "widget": "select",
+       "label": "Polynomial degree",
+       "help": "The degree of the local polynomials: 0, 1 or 2 (default)."
+      },
+      {
+       "path": "options.parametric",
+       "widget": "array-input",
+       "label": "Global predictors",
+       "help": "The predictors (0-based indices) that enter globally (conditionally parametric)."
+      },
+      {
+       "path": "options.dropSquare",
+       "widget": "array-input",
+       "label": "Predictors without squares",
+       "help": "The predictors (0-based indices) whose squares are left out of degree-2 fits."
+      },
+      {
+       "path": "options.normalize",
+       "widget": "checkbox",
+       "label": "Normalize predictors",
+       "help": "Divide each predictor by its 10%-trimmed standard deviation (with two or more predictors). Default `true`."
+      },
+      {
+       "path": "options.family",
+       "widget": "select",
+       "label": "Fitting family",
+       "help": "`\"gaussian\"` (default, least squares) or `\"symmetric\"` (Tukey's biweight robustness iterations)."
+      },
+      {
+       "path": "options.weights",
+       "widget": "array-input",
+       "label": "Prior weights",
+       "help": "Prior weights of the observations."
+      },
+      {
+       "path": "options.surface",
+       "widget": "select",
+       "label": "Surface computation",
+       "help": "`\"interpolate\"` (default; one predictor only, else `\"direct\"`) or `\"direct\"` (a local fit at every point)."
+      },
+      {
+       "path": "options.statistics",
+       "widget": "select",
+       "label": "Statistics to compute",
+       "help": "`\"approximate\"` (default) and `\"exact\"` both give the exact statistics; `\"none\"` skips them."
+      },
+      {
+       "path": "options.traceHat",
+       "widget": "select",
+       "label": "Trace of hat matrix method",
+       "help": "Accepted for R's `trace.hat`; the trace is always exact."
+      },
+      {
+       "path": "options.cell",
+       "widget": "number-input",
+       "label": "Cell size",
+       "help": "The cells of the k-d tree hold at most floor(n span cell) points. Default `0.2`."
+      },
+      {
+       "path": "options.iterations",
+       "widget": "number-input",
+       "label": "Robustness iterations",
+       "help": "The number of iterations of the symmetric family (the Gaussian fit and iterations - 1 robust rounds; truncated, as R, and below 1 an error for either family). Default `4`."
+      },
+      {
+       "path": "options.naAction",
+       "widget": "select",
+       "label": "Missing value action",
+       "help": "The rows with a missing value (NaN, or null in a data frame) in a variable of the model: `\"omit\"` (default)\nleaves them out, `\"exclude\"` leaves them out and pads the per-row outputs of the extractors (residuals, fitted\nvalues, influence measures, predictions without new data) with NaN at those rows, `\"fail\"` throws \"missing\nvalues in object\". R's `na.action = na.omit`, `na.exclude`, `na.fail`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "loessSmooth",
+   "description": "The loess curve at evenly spaced points over the range of x (R's scatter.smooth curve). Equivalent to R's `loess.smooth()`. A symmetric loess of degree 1 and span 2/3 by default, evaluated at 50 points. Pairs with a missing or infinite value are left out, as R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: readonly number[], y: readonly number[], options?: LoessSmoothOptions): { x: number[]; y: number[]; }",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "array-input",
+       "required": true,
+       "label": "X values",
+       "help": ""
+      },
+      {
+       "path": "y",
+       "widget": "array-input",
+       "required": true,
+       "label": "Y values",
+       "help": ""
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.span",
+       "widget": "number-input",
+       "label": "Span",
+       "help": "Default `2/3`."
+      },
+      {
+       "path": "options.degree",
+       "widget": "select",
+       "label": "Polynomial degree",
+       "help": "Default `1`."
+      },
+      {
+       "path": "options.family",
+       "widget": "select",
+       "label": "Fitting family",
+       "help": "Default `\"symmetric\"`."
+      },
+      {
+       "path": "options.evaluation",
+       "widget": "number-input",
+       "label": "Evaluation points",
+       "help": "The number of evaluation points. Default `50`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "nknotsSmspl",
+   "description": "The number of inner knots smooth.spline uses for n unique x values (`all.knots = FALSE`). Equivalent to R's `.nknots.smspl()`. n for n < 50, then growing like a power of n through 100 knots at n = 200, 140 at 800 and 200 at 3200, and 200 + (n - 3200)^0.2 beyond.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(n: number): number",
+     "controls": [
+      {
+       "path": "n",
+       "widget": "number-input",
+       "required": true,
+       "label": "Unique x count",
+       "help": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ns",
+   "description": "The basis of a natural cubic spline (linear beyond the boundary knots). Equivalent to `splines::ns()` in R. Unlike R, interior knots outside the boundary knots are a clear error (R: \"NA/NaN/Inf in foreign function call\").",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: readonly number[], options?: Omit<SplineBasisOptions, \"degree\" | \"warnOutside\">): SplineBasis",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "array-input",
+       "required": true,
+       "label": "Predictor values",
+       "help": "Numeric predictor values.",
+       "semanticRole": "predictor",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `SplineBasisOptions`; controls degrees of freedom, knots, and boundary knots for the natural spline."
+      },
+      {
+       "path": "options.intercept",
+       "widget": "checkbox",
+       "label": "Include intercept column",
+       "help": "Include the first B-spline (an intercept column). Default `false`."
+      },
+      {
+       "path": "options.df",
+       "widget": "number-input",
+       "label": "Degrees of freedom",
+       "help": "The number of columns (chooses the interior knots at quantiles of x; ignored when `knots` is given)."
+      },
+      {
+       "path": "options.knots",
+       "widget": "array-input",
+       "label": "Interior knots",
+       "help": "The interior knots."
+      },
+      {
+       "path": "options.boundaryKnots",
+       "widget": "union-input",
+       "label": "Boundary knots",
+       "help": "The boundary knots. Default: the range of the non-missing x."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "periodicSpline",
+   "description": "The periodic interpolation spline through (x, y) with the given period (B-spline form on knots wrapped by the period). Equivalent to `splines::periodicSpline()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: readonly number[], y: readonly number[], options?: PeriodicSplineOptions): BSpline",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "array-input",
+       "required": true,
+       "label": "Predictor values",
+       "help": "Numeric predictor values spanning less than one period.",
+       "semanticRole": "predictor",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "y",
+       "widget": "array-input",
+       "required": true,
+       "label": "Response values",
+       "help": "Numeric response values corresponding to `x`.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `PeriodicSplineOptions`; controls the period and spline order."
+      },
+      {
+       "path": "options.period",
+       "widget": "number-input",
+       "label": "Period",
+       "help": "The period. Default `2 pi`."
+      },
+      {
+       "path": "options.ord",
+       "widget": "number-input",
+       "label": "Spline order",
+       "help": "The order of the spline (at least 2). Default `4`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "polySpline",
+   "description": "The polynomial form of a spline (npolySpline from nbSpline, ppolySpline from pbSpline). Equivalent to `splines::polySpline()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(s: SplineObject): PolySpline",
+     "controls": [
+      {
+       "path": "s",
+       "widget": "union-input",
+       "required": true,
+       "label": "Spline object",
+       "help": "Spline object to convert to its piecewise-polynomial representation."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ppr",
+   "description": "Projection pursuit regression of one response: y = yb + ys sum_m beta_m f_m(alpha_m' x). Equivalent to R's `ppr()`. Built from Friedman's SMART with rStats.js's smoothers: R's fits come from SMART's Fortran search, which depends on the data's order, ties and the compiler, so rStats.js's...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: readonly (readonly number[])[], y: readonly number[], options: PprOptions): PprResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "array-input",
+       "required": true,
+       "label": "Predictor matrix",
+       "help": "Predictor matrix, with one row per observation.",
+       "semanticRole": "predictor",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "y",
+       "widget": "array-input",
+       "required": true,
+       "label": "Response",
+       "help": "Numeric response for each observation.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "required": true,
+       "label": "Options",
+       "help": "See `PprOptions`; `nterms` is required."
+      },
+      {
+       "path": "options.nterms",
+       "widget": "number-input",
+       "required": true,
+       "label": "Number of terms",
+       "help": "The number of terms of the final model."
+      },
+      {
+       "path": "options.maxTerms",
+       "widget": "number-input",
+       "label": "Maximum terms",
+       "help": "The number of terms to build before removing them down to nterms. Default `nterms`."
+      },
+      {
+       "path": "options.optlevel",
+       "widget": "number-input",
+       "label": "Refit level",
+       "help": "How thoroughly the terms are refitted: 0 (not), 1 (the ridge functions and coefficients), 2 (default) or 3 (also the directions)."
+      },
+      {
+       "path": "options.smMethod",
+       "widget": "select",
+       "label": "Smoother",
+       "help": "The smoother of the ridge functions: \"supsmu\" (default), \"spline\" (with `df`) or \"gcvspline\"."
+      },
+      {
+       "path": "options.bass",
+       "widget": "number-input",
+       "label": "Supsmu bass",
+       "help": "supsmu's bass (0 to 10; outside that range 0, as R). Default `0`."
+      },
+      {
+       "path": "options.span",
+       "widget": "number-input",
+       "label": "Supsmu span",
+       "help": "supsmu's span: 0 (default) for its cross-validation, or a value up to 1 (larger values 1, as R)."
+      },
+      {
+       "path": "options.df",
+       "widget": "number-input",
+       "label": "Degrees of freedom",
+       "help": "The equivalent degrees of freedom of each ridge function for \"spline\". Default `5`."
+      },
+      {
+       "path": "options.gcvpen",
+       "widget": "number-input",
+       "label": "GCV penalty",
+       "help": "The penalty of each degree of freedom in GCV for \"gcvspline\". Default `1`."
+      },
+      {
+       "path": "options.weights",
+       "widget": "array-input",
+       "label": "Case weights",
+       "help": "Case weights (non-negative). Default: equal."
+      }
+     ]
+    },
+    {
+     "id": "sig-02",
+     "signature": "(formula: string, data: DataFrame, options: PprOptions): PprResult",
+     "columnRoles": [
+      {
+       "selector": {
+        "kind": "formula-side",
+        "side": "left"
+       },
+       "role": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "selector": {
+        "kind": "formula-term-column",
+        "side": "right"
+       },
+       "role": "predictor",
+       "acceptedScales": [
+        "continuous",
+        "ordinal",
+        "binary",
+        "nominal"
+       ]
+      }
+     ],
+     "controls": [
+      {
+       "path": "formula",
+       "widget": "text-input",
+       "required": true,
+       "label": "Model formula",
+       "help": "Formula with the numeric response on the left and predictors on the right."
+      },
+      {
+       "path": "data",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Data frame",
+       "help": "Data frame containing the formula variables."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "required": true,
+       "label": "Options",
+       "help": "See `PprOptions`; `nterms` is required."
+      },
+      {
+       "path": "options.nterms",
+       "widget": "number-input",
+       "required": true,
+       "label": "Number of terms",
+       "help": "The number of terms of the final model."
+      },
+      {
+       "path": "options.maxTerms",
+       "widget": "number-input",
+       "label": "Maximum terms",
+       "help": "The number of terms to build before removing them down to nterms. Default `nterms`."
+      },
+      {
+       "path": "options.optlevel",
+       "widget": "number-input",
+       "label": "Refit level",
+       "help": "How thoroughly the terms are refitted: 0 (not), 1 (the ridge functions and coefficients), 2 (default) or 3 (also the directions)."
+      },
+      {
+       "path": "options.smMethod",
+       "widget": "select",
+       "label": "Smoother",
+       "help": "The smoother of the ridge functions: \"supsmu\" (default), \"spline\" (with `df`) or \"gcvspline\"."
+      },
+      {
+       "path": "options.bass",
+       "widget": "number-input",
+       "label": "Supsmu bass",
+       "help": "supsmu's bass (0 to 10; outside that range 0, as R). Default `0`."
+      },
+      {
+       "path": "options.span",
+       "widget": "number-input",
+       "label": "Supsmu span",
+       "help": "supsmu's span: 0 (default) for its cross-validation, or a value up to 1 (larger values 1, as R)."
+      },
+      {
+       "path": "options.df",
+       "widget": "number-input",
+       "label": "Degrees of freedom",
+       "help": "The equivalent degrees of freedom of each ridge function for \"spline\". Default `5`."
+      },
+      {
+       "path": "options.gcvpen",
+       "widget": "number-input",
+       "label": "GCV penalty",
+       "help": "The penalty of each degree of freedom in GCV for \"gcvspline\". Default `1`."
+      },
+      {
+       "path": "options.weights",
+       "widget": "array-input",
+       "label": "Case weights",
+       "help": "Case weights (non-negative). Default: equal."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pprPredict",
+   "description": "Predictions of a ppr fit at new rows of the predictors: each ridge function interpolated linearly between the fitted cases and held constant beyond them. Equivalent to R's `predict.ppr()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: PprResult, newx: readonly (readonly number[])[]): number[]",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted ppr model",
+       "help": ""
+      },
+      {
+       "path": "newx",
+       "widget": "array-input",
+       "required": true,
+       "label": "New predictor rows",
+       "help": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "predictBasis",
+   "description": "The basis evaluated at new x with the knots of a fitted one (bs extrapolates the end polynomials, with R's warning; ns linearly). Equivalent to R's `predict()`. For bs and ns bases.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: SplineBasis, newx: readonly number[]): SplineBasis",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted basis",
+       "help": "Spline basis specification returned by `bs` or `ns`."
+      },
+      {
+       "path": "newx",
+       "widget": "array-input",
+       "required": true,
+       "label": "New x values",
+       "help": "New predictor values at which to evaluate the stored basis.",
+       "semanticRole": "predictor",
+       "acceptedScales": [
+        "continuous"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "predictLoess",
+   "description": "Predictions of a loess fit at new points (a number per point with one predictor, or rows). Equivalent to R's `predict.loess()`. With the interpolated surface, NaN outside the range of the data (as R). With `se`, the standard errors s ||l|| (l the operator row of the prediction), the residual...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: LoessResult, newdata: readonly number[] | readonly (readonly number[])[], options?: PredictLoessOptions): { fit: number[]; se?: number[]; residualScale?: number; df?: number; dataUsage?: DataUsage; }",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Loess fit",
+       "help": ""
+      },
+      {
+       "path": "newdata",
+       "widget": "union-input",
+       "required": true,
+       "label": "New points",
+       "help": ""
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.se",
+       "widget": "checkbox",
+       "label": "Standard errors",
+       "help": "Also the standard errors. Default `false`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "predictSmoothSpline",
+   "description": "Values (or derivatives) of a smoothing spline at new x. Equivalent to R's `predict.smooth.spline()`. Beyond the range of the data the spline continues as a straight line (the boundary value and slope; the second and third derivatives 0 there). NaN for a missing x.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: SmoothSplineResult, x: readonly number[], options?: PredictSmoothSplineOptions): number[]",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted spline",
+       "help": ""
+      },
+      {
+       "path": "x",
+       "widget": "array-input",
+       "required": true,
+       "label": "New x values",
+       "help": ""
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.deriv",
+       "widget": "number-input",
+       "label": "Derivative order",
+       "help": "The derivative: 0 (default), 1, 2 or 3 (and higher, which are 0)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "predictSpline",
+   "description": "Evaluates a spline object (or a derivative, 0 to 3) at x. Natural splines extrapolate linearly; periodic ones wrap x into a period; backSpline's result is NaN outside its knots. Equivalent to R's `predict()`. For spline objects.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(s: SplineObject, x: readonly number[], options?: { deriv?: number; }): { x: number[]; y: number[]; }",
+     "controls": [
+      {
+       "path": "s",
+       "widget": "union-input",
+       "required": true,
+       "label": "Spline object",
+       "help": "Spline object to evaluate."
+      },
+      {
+       "path": "x",
+       "widget": "array-input",
+       "required": true,
+       "label": "Evaluation points",
+       "help": "Predictor values at which to evaluate the spline.",
+       "semanticRole": "predictor",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional derivative order (`deriv`), default 0 for the function itself."
+      },
+      {
+       "path": "options.deriv",
+       "widget": "number-input",
+       "label": "Derivative order",
+       "help": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "runmed",
+   "description": "Running medians of odd span k, with Tukey's end rules. Equivalent to R's `runmed()`. Both of R's algorithms give the same values. An even k is made odd (k + 1) and a k larger than n the largest odd k <= n, with R's warnings.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: readonly number[], k: number, options?: RunmedOptions): RunmedResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "array-input",
+       "required": true,
+       "label": "Input values",
+       "help": ""
+      },
+      {
+       "path": "k",
+       "widget": "number-input",
+       "required": true,
+       "label": "Span",
+       "help": ""
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.endrule",
+       "widget": "select",
+       "label": "End rule",
+       "help": "How the k2 values at each end are smoothed: `\"median\"` (default, smoothEnds), `\"keep\"` or `\"constant\"`."
+      },
+      {
+       "path": "options.naAction",
+       "widget": "select",
+       "label": "Missing values",
+       "help": "Missing values (NaN): `\"+Big_alternate\"` (default) or `\"-Big_alternate\"` (replaced by +B, -B, ... for the interior),\n`\"na.omit\"` (the values present are smoothed) or `\"fail\"` (an error)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "smoothEnds",
+   "description": "Smooths the ends of a running-median smooth by medians of decreasing odd windows and Tukey's end-point rule. Equivalent to R's `smoothEnds()`. `y` is the vector whose ends are replaced (the interior is kept); positions 2 to k2 get the medians of the symmetric windows of `y` that fit (3, 5, ...,...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(y: readonly number[], k?: number): number[]",
+     "controls": [
+      {
+       "path": "y",
+       "widget": "array-input",
+       "required": true,
+       "label": "Input vector",
+       "help": ""
+      },
+      {
+       "path": "k",
+       "widget": "number-input",
+       "label": "Window width",
+       "help": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "smoothSpline",
+   "description": "A cubic smoothing spline. Equivalent to R's `smooth.spline()`. The smoothing parameter is given (`spar` or `lambda`), reached from a target `df`, or chosen by generalised (default) or ordinary cross-validation. R's internal approximations are reproduced so that spar, lambda and df mean what they...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: readonly number[], y: readonly number[], options?: SmoothSplineOptions): SmoothSplineResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "array-input",
+       "required": true,
+       "label": "Abscissa values",
+       "help": ""
+      },
+      {
+       "path": "y",
+       "widget": "array-input",
+       "required": true,
+       "label": "Response values",
+       "help": ""
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.w",
+       "widget": "array-input",
+       "label": "Observation weights",
+       "help": "Weights of the observations (non-negative, some positive). Default: equal."
+      },
+      {
+       "path": "options.df",
+       "widget": "number-input",
+       "label": "Target degrees of freedom",
+       "help": "The target equivalent degrees of freedom (1 < df <= the number of unique x): spar is chosen to reach it."
+      },
+      {
+       "path": "options.spar",
+       "widget": "number-input",
+       "label": "Smoothing parameter (spar)",
+       "help": "The smoothing parameter (lambda = r 256^(3 spar - 1)); not with `lambda`."
+      },
+      {
+       "path": "options.lambda",
+       "widget": "number-input",
+       "label": "Penalty coefficient",
+       "help": "The penalty coefficient itself; not with `spar`."
+      },
+      {
+       "path": "options.cv",
+       "widget": "checkbox",
+       "label": "Use ordinary cross-validation",
+       "help": "`false` (default): spar by generalised cross-validation; `true`: by ordinary (leave-one-out) cross-validation."
+      },
+      {
+       "path": "options.allKnots",
+       "widget": "checkbox",
+       "label": "Use all unique x as knots",
+       "help": "Use every unique x as a knot (default `false`: `nknotsSmspl` of them)."
+      },
+      {
+       "path": "options.nknots",
+       "widget": "number-input",
+       "label": "Number of inner knots",
+       "help": "The number of inner knots (at most the number of unique x)."
+      },
+      {
+       "path": "options.dfOffset",
+       "widget": "number-input",
+       "label": "GCV degrees-of-freedom offset",
+       "help": "Added to the degrees of freedom in GCV (not negative). Default `0`."
+      },
+      {
+       "path": "options.penalty",
+       "widget": "number-input",
+       "label": "GCV degrees-of-freedom weight",
+       "help": "The weight of the degrees of freedom in GCV (positive). Default `1`."
+      },
+      {
+       "path": "options.controlSpar",
+       "widget": "group",
+       "label": "Search control for spar",
+       "help": "The control of the search for spar."
+      },
+      {
+       "path": "options.controlSpar.low",
+       "widget": "number-input",
+       "label": "Search lower end",
+       "help": "The lower end of the search. Default `-1.5`."
+      },
+      {
+       "path": "options.controlSpar.high",
+       "widget": "number-input",
+       "label": "Search upper end",
+       "help": "The upper end. Default `1.5`."
+      },
+      {
+       "path": "options.controlSpar.tol",
+       "widget": "number-input",
+       "label": "Search absolute tolerance",
+       "help": "The absolute tolerance. Default `1e-4`."
+      },
+      {
+       "path": "options.controlSpar.eps",
+       "widget": "number-input",
+       "label": "Search relative tolerance",
+       "help": "The relative tolerance. Default `2e-8`."
+      },
+      {
+       "path": "options.controlSpar.maxit",
+       "widget": "number-input",
+       "label": "Maximum search iterations",
+       "help": "The largest number of iterations (0 or below: R's error \"invalid 'control.spar'\"). Default `500`."
+      },
+      {
+       "path": "options.tol",
+       "widget": "number-input",
+       "label": "Closeness tolerance for x",
+       "help": "x values closer than this are one value. Default 1e-6 IQR(x)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "splineDesign",
+   "description": "The design matrix of the B-splines of order ord on the knots at x (one row per x, one column per B-spline), or of their derivatives. Equivalent to `splines::splineDesign()` in R. Dense only (R's sparse form is left out).",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(knots: readonly number[], x: readonly number[], options?: SplineDesignOptions): number[][]",
+     "controls": [
+      {
+       "path": "knots",
+       "widget": "array-input",
+       "required": true,
+       "label": "Knot sequence",
+       "help": "Non-decreasing knot sequence defining the B-spline basis."
+      },
+      {
+       "path": "x",
+       "widget": "array-input",
+       "required": true,
+       "label": "Evaluation points",
+       "help": "Evaluation points for the basis functions."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `SplineDesignOptions`; controls spline order, derivatives, and boundary behavior."
+      },
+      {
+       "path": "options.ord",
+       "widget": "number-input",
+       "label": "B-spline order",
+       "help": "The order of the B-splines (degree + 1). Default `4`."
+      },
+      {
+       "path": "options.derivs",
+       "widget": "union-input",
+       "label": "Derivative order",
+       "help": "The derivative at each x (recycled; 0 to ord - 1). Default `0`."
+      },
+      {
+       "path": "options.outerOk",
+       "widget": "checkbox",
+       "label": "Allow outer x",
+       "help": "Allow x outside the inner knots (the partial B-splines; zero outside all knots). Default `false`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "splineKnots",
+   "description": "The knots of a spline object. Equivalent to `splines::splineKnots()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(s: SplineObject): number[]",
+     "controls": [
+      {
+       "path": "s",
+       "widget": "union-input",
+       "required": true,
+       "label": "Spline object",
+       "help": "Spline object whose knot sequence is returned."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "splineOrder",
+   "description": "The order of a spline object (4 for the cubic polynomial forms). Equivalent to `splines::splineOrder()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(s: SplineObject): number",
+     "controls": [
+      {
+       "path": "s",
+       "widget": "union-input",
+       "required": true,
+       "label": "Spline object",
+       "help": "Spline object whose order is returned."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "supsmu",
+   "description": "Friedman's super smoother (running lines with a cross-validated variable span). Equivalent to R's `supsmu()`. Observations with a missing or infinite value are left out with R's warning. The result has the unique x; tied x are ordered by y (as R) and their fits averaged. With tied x and the span...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: readonly number[], y: readonly number[], options?: SupsmuOptions): { x: number[]; y: number[]; }",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "array-input",
+       "required": true,
+       "label": "Predictor",
+       "help": "Numeric predictor or time values."
+      },
+      {
+       "path": "y",
+       "widget": "array-input",
+       "required": true,
+       "label": "Response",
+       "help": "Numeric response values corresponding to `x`."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `SupsmuOptions`; controls the smoothing span and periodicity."
+      },
+      {
+       "path": "options.span",
+       "widget": "union-input",
+       "label": "Span",
+       "help": "`\"cv\"` (default): the span chosen at each point by cross-validation; or a fixed span in [0, 1]."
+      },
+      {
+       "path": "options.bass",
+       "widget": "number-input",
+       "label": "Bass enhancement",
+       "help": "Bass enhancement in [0, 10]: larger values give smoother curves (with span \"cv\"). Default `0`."
+      },
+      {
+       "path": "options.wt",
+       "widget": "array-input",
+       "label": "Observation weights",
+       "help": "Weights of the observations. Default: equal.",
+       "semanticRole": "weight",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options.periodic",
+       "widget": "checkbox",
+       "label": "Periodic x",
+       "help": "x is periodic with period 1 (x must lie in [0, 1]). Default `false`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tukeySmooth",
+   "description": "Tukey's running-median smoothers (3RS3R, 3RSS, 3RSR, 3R, 3, S), with twicing. Equivalent to R's `smooth()`. R's bookkeeping errors are not imitated: the stages after a splitting step always run, the end rule `\"copy\"` copies in every kind, and `doEnds` is as given.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: readonly number[], options?: TukeySmoothOptions): TukeySmoothResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "array-input",
+       "required": true,
+       "label": "Input data",
+       "help": ""
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.kind",
+       "widget": "select",
+       "label": "Smoother type",
+       "help": "The smoother: `\"3RS3R\"` (default), `\"3RSS\"`, `\"3RSR\"`, `\"3R\"`, `\"3\"` or `\"S\"`."
+      },
+      {
+       "path": "options.twiceit",
+       "widget": "checkbox",
+       "label": "Twicing",
+       "help": "Smooth twice (\"twicing\"): the smooth plus the smooth of the residuals. Default `false`."
+      },
+      {
+       "path": "options.endrule",
+       "widget": "select",
+       "label": "End rule",
+       "help": "The ends of the \"3\" stages: `\"Tukey\"` (default, Tukey's end-point rule) or `\"copy\"`."
+      },
+      {
+       "path": "options.doEnds",
+       "widget": "checkbox",
+       "label": "Split end 2-flats",
+       "help": "Split also the 2-flats next to the ends (the missing outer neighbour taken as the inner one). Default `false`."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,28 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { confirmDialog, dismissToast, notify, useNotifications } from '../src/composables/useNotifications.js';
+
+const { state } = useNotifications();
+
+test('the same message is not stacked: it counts repeats and is not reshown right after closing', () => {
+  const id = notify('Saved', { tone: 'success', timeout: 0 });
+  assert.equal(notify('Saved', { tone: 'success', timeout: 0 }), id);
+  assert.equal(state.toasts.length, 1);
+  assert.equal(state.toasts[0].count, 2);
+  notify('Saved', { tone: 'error', timeout: 0 });
+  assert.equal(state.toasts.length, 2, 'a different tone is a different message');
+  dismissToast(id);
+  assert.equal(notify('Saved', { tone: 'success', timeout: 0 }), null, 'suppressed during the cooldown');
+  for (const toast of [...state.toasts]) dismissToast(toast.id);
+  assert.equal(state.toasts.length, 0);
+});
+
+test('confirmDialog resolves with the answer and a new dialog cancels the open one', async () => {
+  const first = confirmDialog({ message: 'Delete A?' });
+  const second = confirmDialog({ message: 'Delete B?' });
+  assert.equal(await first, false);
+  assert.equal(state.dialog.message, 'Delete B?');
+  state.dialog.resolve(true);
+  assert.equal(await second, true);
+  assert.equal(state.dialog, null);
+});

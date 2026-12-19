@@ -1,0 +1,1653 @@
+{
+ "source": "rstats-ui 0.2.0 metadata/multivariate.json (uiRole: analysis)",
+ "area": "multivariate",
+ "functions": [
+  {
+   "name": "asDist",
+   "description": "Convert a square matrix using only its lower triangle. Equivalent to R's `as.dist()`. An existing DistResult is returned unchanged.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: DistResult | readonly (readonly number[])[], options?: AsDistOptions): DistResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "union-input",
+       "required": true,
+       "label": "Distance matrix",
+       "help": "Distance result or square numeric dissimilarity matrix."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `AsDistOptions`; controls diagonal and upper-triangle handling."
+      },
+      {
+       "path": "options.labels",
+       "widget": "array-input",
+       "label": "Row and column labels",
+       "help": "Labels for the rows and columns of the square matrix."
+      },
+      {
+       "path": "options.diag",
+       "widget": "checkbox",
+       "label": "Store diagonal flag",
+       "help": "Store the diagonal display flag in the result."
+      },
+      {
+       "path": "options.upper",
+       "widget": "checkbox",
+       "label": "Store upper-triangle flag",
+       "help": "Store the upper-triangle display flag in the result."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ca",
+   "description": "Computes simple correspondence analysis of a contingency table. Equivalent to R's `ca::ca()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(input: readonly (readonly number[])[] | CaInputTable, options?: CaOptions): CaFit",
+     "controls": [
+      {
+       "path": "input",
+       "widget": "union-input",
+       "required": true,
+       "label": "Contingency table",
+       "help": "Nonnegative contingency table, as a numeric matrix or a labeled table object."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `CaOptions`; controls dimensions, scaling, and supplementary points."
+      },
+      {
+       "path": "options.nd",
+       "widget": "number-input",
+       "label": "Dimensions to retain",
+       "help": "Number of dimensions to retain in the returned coordinates."
+      },
+      {
+       "path": "options.suprow",
+       "widget": "union-input",
+       "label": "Supplementary rows",
+       "help": "One-based indices of supplementary rows, excluded from the active analysis."
+      },
+      {
+       "path": "options.supcol",
+       "widget": "union-input",
+       "label": "Supplementary columns",
+       "help": "One-based indices of supplementary columns, excluded from the active analysis."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "caCoord",
+   "description": "Computes row and column coordinates for a correspondence-analysis map. Equivalent to R's `ca::cacoord()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(result: CaFit, options?: CaCoordOptions): CaMatrix | CaCoordMaps",
+     "controls": [
+      {
+       "path": "result",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "CA fit",
+       "help": "Result returned by `ca`."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `CaCoordOptions`; selects the coordinates and dimensions to return."
+      },
+      {
+       "path": "options.type",
+       "widget": "select",
+       "label": "Coordinate scaling",
+       "help": "Coordinate scaling convention for the row and column maps. Default `\"standard\"` (R's cacoord: the first of its\ntypes). \"symbiplot\" scales both sides by the square roots of the singular values."
+      },
+      {
+       "path": "options.dim",
+       "widget": "array-input",
+       "label": "Dimensions",
+       "help": "One-based dimensions to include."
+      },
+      {
+       "path": "options.rows",
+       "widget": "checkbox",
+       "label": "Row coordinates",
+       "help": "The rows only (`true`, unless `cols` is `true` too). As R's cacoord: both sides when `rows` and `cols` are both\nleft out or both `true`; the row coordinates when `rows` is `true`; the column coordinates in every other case\n(also `rows: false` with `cols` left out or `false`)."
+      },
+      {
+       "path": "options.cols",
+       "widget": "checkbox",
+       "label": "Column coordinates",
+       "help": "The columns only (`true`, unless `rows` is `true` too); see `rows`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "cancor",
+   "description": "Canonical correlation analysis. Equivalent to R's `stats::cancor()`. Coefficients use the unscaled cross-products, with deterministic paired signs.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: VectorOrMatrix, y: VectorOrMatrix, options?: CancorOptions): CancorResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "vector-or-matrix-input",
+       "required": true,
+       "label": "First data matrix",
+       "help": "First data matrix or vector."
+      },
+      {
+       "path": "y",
+       "widget": "vector-or-matrix-input",
+       "required": true,
+       "label": "Second data matrix",
+       "help": "Second data matrix or vector."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Column centering, rank tolerance, and optional column names."
+      },
+      {
+       "path": "options.xcenter",
+       "widget": "union-input",
+       "label": "Center x columns",
+       "help": "Center the columns of x by their means, leave them uncentered, or supply explicit centers. Default true."
+      },
+      {
+       "path": "options.ycenter",
+       "widget": "union-input",
+       "label": "Center y columns",
+       "help": "Center the columns of y by their means, leave them uncentered, or supply explicit centers. Default true."
+      },
+      {
+       "path": "options.tol",
+       "widget": "number-input",
+       "label": "Rank tolerance",
+       "help": "Numerical tolerance used to determine the ranks of x and y. Default 1e-7."
+      },
+      {
+       "path": "options.xNames",
+       "widget": "array-input",
+       "label": "Column names of x",
+       "help": "Names for the columns of x."
+      },
+      {
+       "path": "options.yNames",
+       "widget": "array-input",
+       "label": "Column names of y",
+       "help": "Names for the columns of y."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "caSummary",
+   "description": "Summarizes eigenvalues and row and column contributions from correspondence analysis. Equivalent to R's `summary.ca()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(result: CaFit): CaSummary",
+     "controls": [
+      {
+       "path": "result",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Correspondence analysis result",
+       "help": "Result returned by `ca`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ckmeans",
+   "description": "Optimal one-dimensional k-means: the split of the values into k clusters of consecutive values that minimises the within-cluster sum of squares, by dynamic programming (no random start, unlike `kmeans`); with a range of k (`[kmin, kmax]`), the k of the largest Bayesian information criterion....",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: readonly number[], k?: number | readonly [number, number], options?: CkmeansOptions): CkmeansFit",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "array-input",
+       "required": true,
+       "label": "Values",
+       "help": "- the values",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "k",
+       "widget": "union-input",
+       "label": "Number of clusters",
+       "help": "- the number of clusters, or the range `[kmin, kmax]` to choose from (default `[1, 9]`)"
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.y",
+       "widget": "union-input",
+       "label": "Weights",
+       "help": "Weights of the values (Ckmeans.1d.dp's `y`): one per value, or one for all. Default 1"
+      },
+      {
+       "path": "options.method",
+       "widget": "select",
+       "label": "DP speed method",
+       "help": "Ckmeans.1d.dp's `method` (\"linear\", \"loglinear\", \"quadratic\"): the speed of its dynamic programming; the clusters\nare the same. Accepted for compatibility (rStats.js always uses its divide and conquer)"
+      },
+      {
+       "path": "options.estimateK",
+       "widget": "select",
+       "label": "Criterion for k",
+       "help": "How a range of k is chosen: \"BIC\" (the default: the normal mixture of the clusters) or \"BIC 3.4.12\" (each value in\nits own cluster only, the criterion of Ckmeans.1d.dp 3.4.12)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "classIntervals",
+   "description": "Class intervals of a numeric variable, as for a choropleth map: the breaks of n classes by one of classInt's 14 styles. The styles are \"equal\" (equal widths), \"quantile\" (equal counts), \"pretty\" (round numbers), \"sd\" (multiples of the standard deviation about the mean), \"fixed\" (`fixedBreaks`),...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: readonly (number | null)[], n?: number, options?: ClassIntervalsOptions): ClassIntervalsResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "array-input",
+       "required": true,
+       "label": "Values",
+       "help": "- the values",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "n",
+       "widget": "number-input",
+       "label": "Number of classes",
+       "help": "- the number of classes (default: Sturges' rule); styles \"fixed\", \"headtails\" and \"box\" do not use it"
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.style",
+       "widget": "select",
+       "label": "Style",
+       "help": "The style (classInt's `style`). Default \"quantile\""
+      },
+      {
+       "path": "options.intervalClosure",
+       "widget": "select",
+       "label": "Interval closure",
+       "help": "Whether the intervals are closed on the left (the default, \"[a, b)\") or the right (\"(a, b]\"); jenks gives \"right\""
+      },
+      {
+       "path": "options.dataPrecision",
+       "widget": "union-input",
+       "label": "Data precision",
+       "help": "The number of decimals of the data (classInt's `dataPrecision`): kept in the result, the breaks are not rounded"
+      },
+      {
+       "path": "options.fixedBreaks",
+       "widget": "array-input",
+       "label": "Fixed breaks",
+       "help": "style \"fixed\": the breaks"
+      },
+      {
+       "path": "options.sdM",
+       "widget": "array-input",
+       "label": "SD multiples",
+       "help": "style \"sd\": the multiples of the standard deviation about the mean (classInt's `sd_m`); default from pretty()"
+      },
+      {
+       "path": "options.thr",
+       "widget": "number-input",
+       "label": "Head share threshold",
+       "help": "style \"headtails\": the largest share of the values in the head for another break. Default 0.4"
+      },
+      {
+       "path": "options.iqrMult",
+       "widget": "number-input",
+       "label": "IQR multiple",
+       "help": "style \"box\": the multiple of the interquartile range for the fences (classInt's `iqr_mult`). Default 1.5"
+      },
+      {
+       "path": "options.type",
+       "widget": "number-input",
+       "label": "Quantile type",
+       "help": "style \"quantile\": the type of the quantiles (1 to 9). Default 7"
+      },
+      {
+       "path": "options.method",
+       "widget": "text-input",
+       "label": "Linkage method",
+       "help": "style \"hclust\": the linkage (hclust's `method`). Default \"complete\""
+      },
+      {
+       "path": "options.algorithm",
+       "widget": "text-input",
+       "label": "k-means algorithm",
+       "help": "style \"kmeans\": kmeans's `algorithm`"
+      },
+      {
+       "path": "options.iterMax",
+       "widget": "number-input",
+       "label": "Maximum iterations",
+       "help": "style \"kmeans\": kmeans's `iter.max`"
+      },
+      {
+       "path": "options.nstart",
+       "widget": "number-input",
+       "label": "Random starts",
+       "help": "style \"kmeans\": kmeans's `nstart`"
+      },
+      {
+       "path": "options.rtimes",
+       "widget": "number-input",
+       "label": "Jitter copies",
+       "help": "styles \"kmeans\" and \"bclust\": the number of copies of the values to jitter and cluster together. Default 3"
+      },
+      {
+       "path": "options.largeN",
+       "widget": "number-input",
+       "label": "Large-N threshold",
+       "help": "Above this many distinct values, styles \"fisher\" and \"jenks\" work on a random sample (classInt's `largeN`). Default 3000"
+      },
+      {
+       "path": "options.sampProp",
+       "widget": "number-input",
+       "label": "Sample proportion",
+       "help": "The share of the distinct values in that sample (classInt's `samp_prop`). Default 0.1"
+      },
+      {
+       "path": "options.warnLargeN",
+       "widget": "checkbox",
+       "label": "Warn on large N",
+       "help": "false: no sampling (and no warning) for large inputs (classInt's `warnLargeN`). Default true"
+      },
+      {
+       "path": "options.warnSmallN",
+       "widget": "checkbox",
+       "label": "Warn on small N",
+       "help": "false: no warnings when n reaches the number of distinct values (classInt's `warnSmallN`). Default true"
+      },
+      {
+       "path": "options.level",
+       "widget": "number-input",
+       "label": "Plug-in levels",
+       "help": "style \"dpih\": the levels of the plug-in (KernSmooth's `level`, 0 to 5). Default 2"
+      },
+      {
+       "path": "options.scalest",
+       "widget": "select",
+       "label": "Scale estimate",
+       "help": "style \"dpih\": the scale estimate (KernSmooth's `scalest`). Default \"minim\" (the smaller of the two)"
+      },
+      {
+       "path": "options.gridsize",
+       "widget": "number-input",
+       "label": "Grid size",
+       "help": "style \"dpih\": the number of points of the binning grid (KernSmooth's `gridsize`). Default 401"
+      },
+      {
+       "path": "options.rangeX",
+       "widget": "tuple-input",
+       "label": "Grid range",
+       "help": "style \"dpih\": the range of the grid, and the first break (KernSmooth's `range.x`). Default the range of the values"
+      },
+      {
+       "path": "options.truncate",
+       "widget": "checkbox",
+       "label": "Drop values outside range",
+       "help": "style \"dpih\": leave out values outside rangeX (true, the default) or count them at its ends"
+      },
+      {
+       "path": "options.iterBase",
+       "widget": "number-input",
+       "label": "Bootstrap samples",
+       "help": "style \"bclust\": the number of bootstrap samples (e1071's `iter.base`). Default 10"
+      },
+      {
+       "path": "options.baseCenters",
+       "widget": "number-input",
+       "label": "Centers per sample",
+       "help": "style \"bclust\": the number of k-means centers in each sample (e1071's `base.centers`). Default 20"
+      },
+      {
+       "path": "options.hclustMethod",
+       "widget": "text-input",
+       "label": "Center tree linkage",
+       "help": "style \"bclust\": the linkage of the tree of the centers (e1071's `hclust.method`). Default \"average\""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "cmdscale",
+   "description": "Classical (metric) multidimensional scaling of a dissimilarity structure. Equivalent to R's `cmdscale()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(input: DistResult | readonly (readonly number[])[] | CmdscaleInputTable, options?: CmdscaleOptions): CmdscaleResult",
+     "controls": [
+      {
+       "path": "input",
+       "widget": "union-input",
+       "required": true,
+       "label": "Dissimilarities",
+       "help": "Dissimilarity matrix, distance result, or labeled distance-table input."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `CmdscaleOptions`; controls the target dimension, eigenvalues, additive correction, and returned coordinates."
+      },
+      {
+       "path": "options.k",
+       "widget": "number-input",
+       "label": "Number of dimensions",
+       "help": "Number of coordinate dimensions to retain."
+      },
+      {
+       "path": "options.add",
+       "widget": "checkbox",
+       "label": "Add Cailliez constant",
+       "help": "Whether to add the Cailliez constant to make the dissimilarities Euclidean."
+      },
+      {
+       "path": "options.xRet",
+       "widget": "checkbox",
+       "label": "Return centred matrix",
+       "help": "Whether to return the double-centered squared-distance matrix."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "cov2cor",
+   "description": "The correlation matrix of a covariance matrix: V_ij / sqrt(V_ii V_jj), with exact 1 on the diagonal. Equivalent to R's `cov2cor()`. Where a diagonal entry is not positive (or NaN), R's warning \"diag(V) had non-positive or NA entries; the non-finite result may be dubious\" goes to the warning...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(V: MatrixInput): number[][]",
+     "controls": [
+      {
+       "path": "V",
+       "widget": "matrix-picker",
+       "required": true,
+       "label": "Covariance matrix",
+       "help": "Square covariance matrix."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "covWt",
+   "description": "Weighted covariance (and correlation) matrix of the rows of `x`. Equivalent to R's `cov.wt()`. The weights are scaled to sum 1; the unbiased estimate divides the weighted cross-products by 1 - sum(w^2).",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: MatrixInput, options?: CovWtOptions): CovWtResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "matrix-picker",
+       "required": true,
+       "label": "Data matrix",
+       "help": "Rows of observations used to calculate the weighted covariance matrix."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional weights, correlation output, centring choice, and covariance estimator method."
+      },
+      {
+       "path": "options.wt",
+       "widget": "numeric-vector-input",
+       "label": "Row weights",
+       "help": "Non-negative weights of the rows (scaled to sum 1). Default: equal weights."
+      },
+      {
+       "path": "options.cor",
+       "widget": "checkbox",
+       "label": "Return correlation",
+       "help": "Also return the correlation matrix. Default `false`."
+      },
+      {
+       "path": "options.center",
+       "widget": "union-input",
+       "label": "Centring",
+       "help": "`true` (default): centre at the weighted means; `false`: no centring; or the centre to use."
+      },
+      {
+       "path": "options.method",
+       "widget": "select",
+       "label": "Estimator",
+       "help": "`\"unbiased\"` (default): divide by 1 - sum(w^2) (w the scaled weights); `\"ML\"`: the maximum-likelihood estimate."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "cutree",
+   "description": "Cuts a hierarchical clustering tree into groups, by number of groups or by height. Equivalent to R's `cutree()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(tree: HclustFit, options?: CutreeOptions): CutreeResult",
+     "controls": [
+      {
+       "path": "tree",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Clustering tree",
+       "help": "Hierarchical clustering tree returned by `hclust`."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `CutreeOptions`; specifies the number of groups or a cut height."
+      },
+      {
+       "path": "options.k",
+       "widget": "union-input",
+       "label": "Number of clusters",
+       "help": "Requested number of clusters; a vector requests one partition per element."
+      },
+      {
+       "path": "options.h",
+       "widget": "union-input",
+       "label": "Height cutoff",
+       "help": "Merge-height cutoff; a vector requests one partition per element."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dist",
+   "description": "Compute pairwise dissimilarities in lower-triangle column order. Equivalent to R's `dist()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: readonly unknown[] | readonly (readonly unknown[])[] | Record<string, ArrayLike<unknown>>, options?: DistOptions): DistResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "union-input",
+       "required": true,
+       "label": "Data",
+       "help": "Numeric vector, matrix (rows are observations), or data-frame-like object of columns."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Distance method and display metadata."
+      },
+      {
+       "path": "options.method",
+       "widget": "text-input",
+       "label": "Distance method",
+       "help": "Distance metric; a unique prefix is accepted."
+      },
+      {
+       "path": "options.p",
+       "widget": "number-input",
+       "label": "Minkowski power",
+       "help": "Minkowski power, required to be finite and positive when method is minkowski."
+      },
+      {
+       "path": "options.diag",
+       "widget": "checkbox",
+       "label": "Store diagonal flag",
+       "help": "Store the diagonal display flag in the result."
+      },
+      {
+       "path": "options.upper",
+       "widget": "checkbox",
+       "label": "Store upper-triangle flag",
+       "help": "Store the upper-triangle display flag in the result."
+      },
+      {
+       "path": "options.labels",
+       "widget": "array-input",
+       "label": "Observation labels",
+       "help": "Labels for the observations (one per row)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hclust",
+   "description": "Hierarchical agglomerative clustering of a dissimilarity structure by one of eight linkage methods. Equivalent to R's `hclust()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(d: DistResult, options?: HclustOptions): HclustFit",
+     "controls": [
+      {
+       "path": "d",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Dissimilarities",
+       "help": "Dissimilarity result to cluster."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `HclustOptions`; selects the linkage method and tree labels."
+      },
+      {
+       "path": "options.method",
+       "widget": "text-input",
+       "label": "Linkage method",
+       "help": "Linkage method; a unique prefix and the alias ward are accepted."
+      },
+      {
+       "path": "options.members",
+       "widget": "array-input",
+       "label": "Cluster sizes",
+       "help": "Initial cluster sizes for the objects represented by the dissimilarities."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "isoMDS",
+   "description": "Kruskal's non-metric multidimensional scaling. Equivalent to R's `MASS::isoMDS()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(input: DistResult | readonly (readonly number[])[], options?: IsoMDSOptions): IsoMDSResult",
+     "controls": [
+      {
+       "path": "input",
+       "widget": "union-input",
+       "required": true,
+       "label": "Dissimilarities",
+       "help": "Dissimilarity result or square dissimilarity matrix."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `IsoMDSOptions`; controls the target dimension, initial configuration, and optimization."
+      },
+      {
+       "path": "options.k",
+       "widget": "number-input",
+       "label": "Output dimensions",
+       "help": "Number of output dimensions."
+      },
+      {
+       "path": "options.y",
+       "widget": "array-input",
+       "label": "Initial configuration",
+       "help": "Initial configuration with one row per object and k columns."
+      },
+      {
+       "path": "options.maxit",
+       "widget": "number-input",
+       "label": "Maximum iterations",
+       "help": "Maximum number of reported iterations."
+      },
+      {
+       "path": "options.tol",
+       "widget": "number-input",
+       "label": "Stress tolerance",
+       "help": "Relative stress-change tolerance for stopping."
+      },
+      {
+       "path": "options.p",
+       "widget": "number-input",
+       "label": "Minkowski power",
+       "help": "Minkowski power used to measure distances between configuration points."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "kmeans",
+   "description": "K-means clustering by the Hartigan-Wong, Lloyd, Forgy or MacQueen algorithm. Equivalent to R's `kmeans()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: readonly unknown[] | readonly (readonly unknown[])[] | Record<string, ArrayLike<unknown>> | KmeansInputTable, centersInput: number | readonly number[] | readonly (readonly number[])[], options?: KmeansOptions): KmeansFit",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "union-input",
+       "required": true,
+       "label": "Observations",
+       "help": "Observations to cluster, supplied as rows, a matrix, or a labeled table."
+      },
+      {
+       "path": "centersInput",
+       "widget": "union-input",
+       "required": true,
+       "label": "Clusters or centers",
+       "help": "Number of clusters or initial cluster centers."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `KmeansOptions`; selects the algorithm, initialization, and iteration controls."
+      },
+      {
+       "path": "options.algorithm",
+       "widget": "text-input",
+       "label": "Algorithm",
+       "help": "Clustering algorithm; a unique prefix is accepted."
+      },
+      {
+       "path": "options.iterMax",
+       "widget": "number-input",
+       "label": "Maximum iterations",
+       "help": "Maximum number of algorithm iterations (R's iter.max)."
+      },
+      {
+       "path": "options.nstart",
+       "widget": "number-input",
+       "label": "Random starts",
+       "help": "Number of random initial starts when centers is a count."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lda",
+   "description": "Linear discriminant analysis (moment method). Equivalent to R's `MASS::lda()`. The moment method only. Supports matrix/group and formula/data-frame inputs. Directions are metric-normalised and their signs are deterministic. Leave-one-out cross-validation result overload. Linear discriminant...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: VectorOrMatrix, grouping: readonly GroupLabel[], options?: LdaOptions & { CV?: false; }): LdaFit",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "vector-or-matrix-input",
+       "required": true,
+       "label": "Predictor matrix",
+       "help": "Predictor matrix.",
+       "semanticRole": "predictor",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "grouping",
+       "widget": "array-input",
+       "required": true,
+       "label": "Class labels",
+       "help": "Class labels.",
+       "semanticRole": "group",
+       "acceptedScales": [
+        "nominal",
+        "ordinal"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "Prior probabilities, tolerance, and leave-one-out CV."
+      }
+     ]
+    },
+    {
+     "id": "sig-02",
+     "signature": "(x: VectorOrMatrix, grouping: readonly GroupLabel[], options: LdaOptions & { CV: true; }): LdaCVResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "vector-or-matrix-input",
+       "required": true,
+       "label": "Predictor matrix",
+       "help": "Predictor matrix.",
+       "semanticRole": "predictor",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "grouping",
+       "widget": "array-input",
+       "required": true,
+       "label": "Class labels",
+       "help": "Class labels.",
+       "semanticRole": "group",
+       "acceptedScales": [
+        "nominal",
+        "ordinal"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "required": true,
+       "label": "Options",
+       "help": "See `LdaOptions`; set `CV: true` to request leave-one-out predictions."
+      }
+     ]
+    },
+    {
+     "id": "sig-03",
+     "signature": "(formula: string, data: DataFrame, options?: LdaOptions & { CV?: false; }): LdaFit",
+     "columnRoles": [
+      {
+       "selector": {
+        "kind": "formula-side",
+        "side": "left"
+       },
+       "role": "response",
+       "acceptedScales": [
+        "nominal",
+        "ordinal"
+       ]
+      },
+      {
+       "selector": {
+        "kind": "formula-term-column",
+        "side": "right"
+       },
+       "role": "predictor",
+       "acceptedScales": [
+        "continuous",
+        "ordinal",
+        "binary",
+        "nominal"
+       ]
+      }
+     ],
+     "controls": [
+      {
+       "path": "formula",
+       "widget": "text-input",
+       "required": true,
+       "label": "Model formula",
+       "help": "Formula."
+      },
+      {
+       "path": "data",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Data frame",
+       "help": "Data frame."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "Prior probabilities, tolerance, and leave-one-out CV."
+      }
+     ]
+    },
+    {
+     "id": "sig-04",
+     "signature": "(formula: string, data: DataFrame, options: LdaOptions & { CV: true; }): LdaCVResult",
+     "columnRoles": [
+      {
+       "selector": {
+        "kind": "formula-side",
+        "side": "left"
+       },
+       "role": "response",
+       "acceptedScales": [
+        "nominal",
+        "ordinal"
+       ]
+      },
+      {
+       "selector": {
+        "kind": "formula-term-column",
+        "side": "right"
+       },
+       "role": "predictor",
+       "acceptedScales": [
+        "continuous",
+        "ordinal",
+        "binary",
+        "nominal"
+       ]
+      }
+     ],
+     "controls": [
+      {
+       "path": "formula",
+       "widget": "text-input",
+       "required": true,
+       "label": "Model formula",
+       "help": "Formula."
+      },
+      {
+       "path": "data",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Data frame",
+       "help": "Data frame."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "required": true,
+       "label": "Options",
+       "help": "See `LdaOptions`; set `CV: true` to request leave-one-out predictions."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ldaPredict",
+   "description": "Plug-in prediction for a fitted `lda` model. Equivalent to R's `predict.lda()`. The plug-in method only.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: LdaFit, options?: LdaPredictionOptions): LdaPrediction",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted LDA model",
+       "help": "A fitted LDA model."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "New observations, prior override, and number of discriminant scores."
+      },
+      {
+       "path": "options.method",
+       "widget": "text-input",
+       "label": "Prediction method",
+       "help": "Prediction method; only \"plug-in\" is supported. Default \"plug-in\"."
+      },
+      {
+       "path": "options.newdata",
+       "widget": "vector-or-matrix-input",
+       "label": "New data",
+       "help": "New predictor rows; omitted to predict the observations used to fit the model."
+      },
+      {
+       "path": "options.prior",
+       "widget": "array-input",
+       "label": "Prior probabilities",
+       "help": "Prior class probabilities for this prediction. Defaults to the fitted priors."
+      },
+      {
+       "path": "options.dimen",
+       "widget": "number-input",
+       "label": "Number of dimensions",
+       "help": "Number of discriminant score dimensions to return (an integer of 1 or more). Defaults to all available dimensions; a larger value uses them all, as R."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "mahalanobis",
+   "description": "Squared Mahalanobis distances (x - center)' cov^-1 (x - center) of the rows of `x` (a vector is one row). Equivalent to R's `mahalanobis()`. `center` `false` means no centring.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: MatrixInput | Sample, center: Sample | false, cov: MatrixInput, options?: MahalanobisOptions): number[]",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "vector-or-matrix-picker",
+       "required": true,
+       "label": "Observation rows",
+       "help": "Rows of observations; a vector is treated as one row."
+      },
+      {
+       "path": "center",
+       "widget": "union-input",
+       "required": true,
+       "label": "Centre vector",
+       "help": "Centre vector, or `false` to calculate distances without centring."
+      },
+      {
+       "path": "cov",
+       "widget": "matrix-picker",
+       "required": true,
+       "label": "Covariance matrix",
+       "help": "Covariance matrix; when `options.inverted` is true, supply its inverse."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Whether `cov` is already the inverse covariance matrix."
+      },
+      {
+       "path": "options.inverted",
+       "widget": "checkbox",
+       "label": "Covariance is inverted",
+       "help": "`cov` is already the inverse of the covariance matrix. Default `false`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "manova",
+   "description": "Fit a multivariate analysis of variance model with sequential (Type I) terms. Equivalent to R's `stats::manova()`. The response is `cbind(y1, y2, ...)`; all four classical MANOVA statistics are available in `manovaSummary`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(formula: string, data: DataFrame, options?: ManovaOptions): ManovaFit",
+     "columnRoles": [
+      {
+       "selector": {
+        "kind": "formula-term-column",
+        "side": "right"
+       },
+       "role": "predictor",
+       "acceptedScales": [
+        "continuous",
+        "ordinal",
+        "binary",
+        "nominal"
+       ]
+      }
+     ],
+     "controls": [
+      {
+       "path": "formula",
+       "widget": "text-input",
+       "required": true,
+       "label": "Model formula",
+       "help": "Multivariate formula, e.g. `\"cbind(y1, y2, y3) ~ group + covariate\"`."
+      },
+      {
+       "path": "data",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Data",
+       "help": "Data frame."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Numerical rank tolerance."
+      },
+      {
+       "path": "options.tol",
+       "widget": "number-input",
+       "label": "Numerical tolerance",
+       "help": "Numerical tolerance used to determine matrix and residual ranks. Default 1e-7."
+      },
+      {
+       "path": "options.naAction",
+       "widget": "select",
+       "label": "Missing value handling",
+       "help": "The rows with a missing value (NaN, or null in a data frame) in a variable of the model: `\"omit\"` (default)\nleaves them out, `\"exclude\"` leaves them out and pads the per-row outputs of the extractors (residuals, fitted\nvalues, influence measures, predictions without new data) with NaN at those rows, `\"fail\"` throws \"missing\nvalues in object\". R's `na.action = na.omit`, `na.exclude`, `na.fail`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "manovaSummary",
+   "description": "Summary tables for all four MANOVA statistics, with optional sequential intercept row. Equivalent to R's `summary.manova()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: ManovaFit, options?: ManovaSummaryOptions): ManovaSummary",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted MANOVA model",
+       "help": "A result of `manova`."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Select a statistic or request the intercept row."
+      },
+      {
+       "path": "options.tol",
+       "widget": "number-input",
+       "label": "Numerical tolerance",
+       "help": "Numerical tolerance used when recomputing the generalized roots. Default 1e-7."
+      },
+      {
+       "path": "options.intercept",
+       "widget": "checkbox",
+       "label": "Include intercept row",
+       "help": "Include the sequential intercept row when the fitted model has one. Default false."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "mjca",
+   "description": "Computes multiple correspondence analysis for categorical columns. Equivalent to R's `ca::mjca()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(input: MjcaInputTable, options?: MjcaOptions): MjcaFit",
+     "controls": [
+      {
+       "path": "input",
+       "widget": "object-editor",
+       "required": true,
+       "label": "Categorical data",
+       "help": "Categorical data table with one column per variable."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `MjcaOptions`; controls dimensions, category scaling, and supplementary categories."
+      },
+      {
+       "path": "options.lambda",
+       "widget": "select",
+       "label": "Analysis variant",
+       "help": "Analysis variant: adjusted (default), indicator or Burt; JCA is explicitly unsupported."
+      },
+      {
+       "path": "options.nd",
+       "widget": "number-input",
+       "label": "Number of dimensions",
+       "help": "Number of dimensions requested in the result."
+      },
+      {
+       "path": "options.supcol",
+       "widget": "union-input",
+       "label": "Supplementary variables",
+       "help": "One-based variable indices treated as supplementary."
+      },
+      {
+       "path": "options.subsetcat",
+       "widget": "union-input",
+       "label": "Active categories",
+       "help": "One-based category indices in variable/level order to include in the active analysis."
+      },
+      {
+       "path": "options.reti",
+       "widget": "checkbox",
+       "label": "Include indicator matrix",
+       "help": "Whether to include the indicator matrix in the result."
+      },
+      {
+       "path": "options.ps",
+       "widget": "text-input",
+       "label": "Label separator",
+       "help": "Separator used when constructing category labels."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "naiveBayes",
+   "description": "A naive Bayes classifier: class priors from the class counts, a normal density within each class for each numeric predictor (its mean and standard deviation) and the proportions of the levels within each class for each categorical one (strings, logicals; smoothed by `laplace`). Missing values...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(formula: string, data: DataFrame, options?: NaiveBayesOptions): NaiveBayesFit",
+     "columnRoles": [
+      {
+       "selector": {
+        "kind": "formula-side",
+        "side": "left"
+       },
+       "role": "response",
+       "acceptedScales": [
+        "nominal"
+       ]
+      },
+      {
+       "selector": {
+        "kind": "formula-term-column",
+        "side": "right"
+       },
+       "role": "predictor",
+       "acceptedScales": [
+        "continuous",
+        "ordinal",
+        "binary",
+        "nominal"
+       ]
+      }
+     ],
+     "controls": [
+      {
+       "path": "formula",
+       "widget": "text-input",
+       "required": true,
+       "label": "Model formula",
+       "help": "- `\"y ~ .\"` or `\"y ~ x1 + x2\"` (no transformations)"
+      },
+      {
+       "path": "data",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Training data",
+       "help": "- the training rows: the class column and the predictors"
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.laplace",
+       "widget": "number-input",
+       "label": "Laplace smoothing",
+       "help": "Laplace smoothing of the categorical predictors (e1071's `laplace`): added to every count. Default 0"
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Factor levels",
+       "help": "The levels of categorical columns (and of the class), in order; otherwise their sorted distinct values"
+      },
+      {
+       "path": "options.naAction",
+       "widget": "select",
+       "label": "Missing-value action",
+       "help": "The rows with a missing value (NaN, or null in a data frame) in a variable of the model: `\"omit\"` (default)\nleaves them out, `\"exclude\"` leaves them out and pads the per-row outputs of the extractors (residuals, fitted\nvalues, influence measures, predictions without new data) with NaN at those rows, `\"fail\"` throws \"missing\nvalues in object\". R's `na.action = na.omit`, `na.exclude`, `na.fail`."
+      }
+     ]
+    },
+    {
+     "id": "sig-02",
+     "signature": "(x: DataFrame | readonly (readonly number[])[], y: readonly Cell[], options?: NaiveBayesOptions & { names?: readonly string[]; }): NaiveBayesFit",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "union-input",
+       "required": true,
+       "label": "Predictors",
+       "help": "- predictor columns, or a numeric matrix with one row per training observation."
+      },
+      {
+       "path": "y",
+       "widget": "array-input",
+       "required": true,
+       "label": "Class labels",
+       "help": "- the class label for each row of `x`."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "Optional settings."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "naiveBayesPredict",
+   "description": "The classes (or, with `type: \"raw\"`, the posterior probabilities of the classes) of new rows from a `naiveBayes` classifier. A missing value, or a level that training did not see, leaves its predictor out; probabilities (and standard deviations) at most `eps` are replaced by `threshold`....",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: NaiveBayesFit, newdata: DataFrame | readonly (readonly number[])[], options: NaiveBayesPredictOptions & { type: \"raw\"; }): number[][]",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "- a result of `naiveBayes`"
+      },
+      {
+       "path": "newdata",
+       "widget": "union-input",
+       "required": true,
+       "label": "New data",
+       "help": "- the new rows: a column per predictor (or rows of a matrix in the order of the predictors)"
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "required": true,
+       "label": "Options",
+       "help": "Optional settings."
+      }
+     ]
+    },
+    {
+     "id": "sig-02",
+     "signature": "(fit: NaiveBayesFit, newdata: DataFrame | readonly (readonly number[])[], options?: NaiveBayesPredictOptions): (string | null)[]",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "- a result of `naiveBayes`"
+      },
+      {
+       "path": "newdata",
+       "widget": "union-input",
+       "required": true,
+       "label": "New data",
+       "help": "- the new rows: a column per predictor (or rows of a matrix in the order of the predictors)"
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.type",
+       "widget": "select",
+       "label": "Output type",
+       "help": "`\"class\"` (the default: the most probable class of each row) or `\"raw\"` (the posterior probabilities)"
+      },
+      {
+       "path": "options.threshold",
+       "widget": "number-input",
+       "label": "Replacement value",
+       "help": "The value that replaces probabilities (and standard deviations) at most `eps`. Default 0.001"
+      },
+      {
+       "path": "options.eps",
+       "widget": "number-input",
+       "label": "Replacement bound",
+       "help": "The bound under which a probability or standard deviation is replaced by `threshold`. Default 0"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "princomp",
+   "description": "Principal components analysis by the eigenvectors of the covariance (divisor n) or correlation matrix. Equivalent to R's `princomp()`. The loadings' signs are fixed by making each column's largest absolute element positive (R's are LAPACK's, so they can differ by sign).",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: MatrixInput | null, options?: PrincompOptions): PrincompResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "matrix-picker",
+       "required": true,
+       "label": "Data matrix",
+       "help": "Rows of observations; pass `null` when supplying `options.covmat`."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Whether to use the correlation matrix, supply a covariance matrix, and compute scores."
+      },
+      {
+       "path": "options.cor",
+       "widget": "checkbox",
+       "label": "Use correlation matrix",
+       "help": "Use the correlation matrix (the variables scaled to unit variance). Default `false`."
+      },
+      {
+       "path": "options.covmat",
+       "widget": "matrix-picker",
+       "label": "Covariance matrix",
+       "help": "A covariance matrix to use instead of the data's (then `x` may be `null` and there are no scores)."
+      },
+      {
+       "path": "options.scores",
+       "widget": "checkbox",
+       "label": "Return scores",
+       "help": "Return the scores. Default `true`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "princompPredict",
+   "description": "The scores of new rows on the components of a `princomp` fit: (x - center) / scale times the loadings. Equivalent to R's `predict.princomp()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: PrincompResult, newdata: MatrixInput | Sample): number[][]",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted princomp result",
+       "help": "Fitted principal-components result returned by `princomp`."
+      },
+      {
+       "path": "newdata",
+       "widget": "vector-or-matrix-picker",
+       "required": true,
+       "label": "New observations",
+       "help": "New observations with columns in the same order as the fitted data; a vector is treated as one row."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "princompSummary",
+   "description": "The importance of the components of a `princomp` fit: their standard deviations, proportions of the variance and cumulative proportions. Equivalent to R's `summary.princomp()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: PrincompResult): { sdev: number[]; proportion: number[]; cumulative: number[]; warnings: string[]; }",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Principal components fit",
+       "help": "Result returned by `princomp`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "promax",
+   "description": "Promax (oblique) rotation of a loadings matrix after a normalised varimax. Equivalent to R's `promax()`. Returns the rotated loadings and the rotation matrix (loadings = x rotmat).",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: MatrixInput, options?: PromaxOptions): { loadings: number[][]; rotmat: number[][]; }",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "matrix-picker",
+       "required": true,
+       "label": "Loadings matrix",
+       "help": "Loadings matrix, with variables in rows and factors in columns."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Power of the target pattern used by the promax rotation."
+      },
+      {
+       "path": "options.m",
+       "widget": "number-input",
+       "label": "Target power",
+       "help": "The power of the target (Hendrickson and White's m). Default `4`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "sammon",
+   "description": "Maps dissimilarities into a lower-dimensional configuration by minimizing Sammon stress. Equivalent to R's `MASS::sammon()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(input: DistResult | SammonInputTable | readonly (readonly number[])[], options?: SammonOptions): SammonResult",
+     "controls": [
+      {
+       "path": "input",
+       "widget": "union-input",
+       "required": true,
+       "label": "Dissimilarities",
+       "help": "Dissimilarity result, distance matrix, or labeled observation table."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `SammonOptions`; controls target dimension, initialization, and stress minimization."
+      },
+      {
+       "path": "options.k",
+       "widget": "number-input",
+       "label": "Output dimensions",
+       "help": "Number of output dimensions."
+      },
+      {
+       "path": "options.y",
+       "widget": "array-input",
+       "label": "Initial configuration",
+       "help": "Initial configuration with one row per object and k columns."
+      },
+      {
+       "path": "options.niter",
+       "widget": "number-input",
+       "label": "Maximum iterations",
+       "help": "Maximum number of update iterations."
+      },
+      {
+       "path": "options.magic",
+       "widget": "number-input",
+       "label": "Initial step size",
+       "help": "Initial step-size multiplier in (0, 0.5]."
+      },
+      {
+       "path": "options.tol",
+       "widget": "number-input",
+       "label": "Stress tolerance",
+       "help": "Stop when the stress has fallen by less than tol over the last 10 iterations (tested every 10, as R). Default `1e-4`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "silhouette",
+   "description": "Silhouette widths of a clustering: for each observation, how much closer it is to its own cluster than to the nearest other one (Rousseeuw 1987), with the summary of `summary.silhouette` (the mean width of each cluster and of all). `clusters` are integer codes, one per observation (the `cluster`...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(clusters: readonly number[], d: DistResult): SilhouetteResult | null",
+     "controls": [
+      {
+       "path": "clusters",
+       "widget": "array-input",
+       "required": true,
+       "label": "Cluster codes",
+       "help": "- the cluster code of each observation (integers)"
+      },
+      {
+       "path": "d",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Dissimilarities",
+       "help": "- the dissimilarities between the observations"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "varimax",
+   "description": "Varimax rotation of a loadings matrix (variables x factors). Equivalent to R's `varimax()`. Returns the rotated loadings and the rotation matrix (loadings = x rotmat).",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: MatrixInput, options?: VarimaxOptions): { loadings: number[][]; rotmat: number[][]; }",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "matrix-picker",
+       "required": true,
+       "label": "Loadings matrix",
+       "help": "Loadings matrix, with variables in rows and factors in columns."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Whether to apply Kaiser normalisation and the relative convergence tolerance."
+      },
+      {
+       "path": "options.normalize",
+       "widget": "checkbox",
+       "label": "Kaiser normalisation",
+       "help": "Kaiser normalisation (the rows scaled to unit length during the rotation). Default `true`."
+      },
+      {
+       "path": "options.eps",
+       "widget": "number-input",
+       "label": "Convergence tolerance",
+       "help": "The relative tolerance of the criterion's increase that stops the iterations. Default `1e-5`."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

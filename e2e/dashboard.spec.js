@@ -1,0 +1,3735 @@
+import { test, expect } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+
+async function setUiLocale(page, locale) {
+  await page.locator('.settings-button').click();
+  await page.locator('#settings-locale').selectOption(locale);
+  await page.locator('.settings-dialog .button-primary').click();
+  await expect(page.locator('.settings-dialog')).toBeHidden();
+}
+
+// Analyses are chosen in the analysis picker panel; the data overview comes from the Data menu.
+async function openAnalysisPicker(page) {
+  const button = page.locator('.analysis-picker-button:visible').first();
+  if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
+  return page.locator('.analysis-picker-panel:visible').first();
+}
+
+async function searchAnalyses(page, term) {
+  const panel = await openAnalysisPicker(page);
+  await panel.getByRole('searchbox').fill(term);
+}
+
+// The Data menu (worksheet pane) holds the file, editing and data-view commands.
+async function dataMenu(page, name) {
+  await page.getByRole('button', { name: 'Data menu' }).click();
+  await page.getByRole('menu', { name: 'Data menu' }).getByRole('menuitem', { name, exact: true }).click();
+}
+
+// The Work menu (Research Notebook pane) holds Resume, Save in this browser, Export/Open project file.
+async function workMenu(page, name) {
+  await page.getByRole('button', { name: 'Work menu' }).click();
+  await page.getByRole('menu', { name: 'Work menu' }).getByRole('menuitem', { name, exact: true }).click();
+}
+
+// Saves the current work in this browser (IndexedDB) and waits for it to be confirmed.
+async function saveInBrowser(page) {
+  await workMenu(page, 'Save in this browser');
+  await expect(page.locator('.work-menu-status')).toContainText(/Saved/);
+}
+
+// "Load example" above the analysis settings: a menu of the analysis's examples.
+async function loadExample(page, name) {
+  await page.getByRole('button', { name: 'Load example' }).click();
+  await page.getByRole('menu', { name: 'Examples for this analysis' }).getByRole('menuitem', { name, exact: true }).click();
+}
+
+async function selectAnalysis(page, section) {
+  if (section === 'data') {
+    await dataMenu(page, 'Data overview');
+    return;
+  }
+  const panel = await openAnalysisPicker(page);
+  await panel.locator('[data-section="' + section + '"]').click();
+}
+
+// Variable pickers are a combobox (button + listbox), not a native <select>.
+async function chooseVariable(page, id, value) {
+  await page.locator('#' + id).click();
+  const list = page.locator('#' + id + '-listbox');
+  await expect(list).toBeVisible();
+  const option = typeof value === 'object'
+    ? list.getByRole('option').nth(value.index)
+    : list.locator('[role="option"][data-value="' + value + '"]');
+  await option.click();
+  await expect(list).toBeHidden();
+}
+
+// Undo/Redo are keyboard shortcuts (and the toast's Undo); a focused text field outside the worksheet keeps its own undo.
+async function pressUndo(page) {
+  await page.evaluate(() => document.activeElement?.blur());
+  await page.keyboard.press('Control+z');
+}
+
+async function pressRedo(page) {
+  await page.evaluate(() => document.activeElement?.blur());
+  await page.keyboard.press('Control+y');
+}
+
+// The selected Notebook block's title, notes and commands are at the top of the result.
+async function openNotes(page) {
+  const notes = page.locator('.results-card .notebook-notes');
+  if (!(await notes.evaluate((element) => element.open))) await notes.locator('summary').click();
+  return notes.locator('textarea');
+}
+
+async function expectVariable(page, id, value) {
+  await expect(page.locator('#' + id)).toHaveAttribute('data-value', value);
+}
+
+
+async function expectNotebookLatest(notebook) {
+  let lastState = 'not checked';
+  try {
+    await expect.poll(async () => {
+      if (await notebook.locator('.notebook-latest').count()) return (lastState = 'latest');
+      const error = notebook.locator('.notebook-error').first();
+      if (await error.count()) return (lastState = 'error: ' + (await error.getAttribute('title') || await error.innerText()));
+      if (await notebook.locator('.notebook-running').count()) return (lastState = 'running');
+      if (await notebook.locator('.notebook-stale').count()) return (lastState = 'stale');
+      return (lastState = 'no status');
+    }, { timeout: 10000 }).toBe('latest');
+  } catch (error) {
+    throw new Error(`${error.message}\nLast Notebook state: ${lastState}`);
+  }
+}
+
+test('dashboard renders three panes and initializes the worksheet', async ({ page }) => {
+  const pageErrors = [];
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+  await page.goto('/rStats-Studio/');
+  await expect(page.locator('.data-overview')).toBeVisible();
+  await expect(page.locator('.sidebar')).toBeHidden();
+  await expect(page.locator('.main-column')).toBeVisible();
+  await expect(page.locator('.topbar')).toBeVisible();
+  await expect(page.locator('.topbar')).toHaveCSS('position', 'fixed');
+  await expect(page.locator('.page-heading')).toBeHidden();
+  await expect(page.locator('.worksheet-shell')).toBeVisible();
+  await expect(page.locator('.notebook-inspector')).toBeVisible();
+  await expect(page.locator('.notebook-inspector')).toHaveAttribute('data-history-pane-host', '');
+  await expect(page.getByRole('button', { name: 'Data menu' })).toBeVisible();
+  await page.waitForFunction(() => {
+    const host = document.querySelector('.worksheet-host');
+    return !!host && host.children.length > 0;
+  });
+  expect(pageErrors).toEqual([]);
+});
+
+test('data pane expands to the full workspace and restores the shared three-pane layout', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/rStats-Studio/');
+  const frame = page.locator('.app-frame');
+  const worksheet = page.locator('.worksheet-shell');
+  const history = page.locator('.notebook-inspector');
+  await expect(history).toBeVisible();
+  await dataMenu(page, 'Expand data area');
+  await expect(frame).toHaveClass(/data-pane-expanded/);
+  await expect(worksheet).toBeVisible();
+  await expect(history).toBeHidden();
+  await dataMenu(page, 'Restore three panes');
+  await expect(frame).not.toHaveClass(/data-pane-expanded/);
+  await expect(history).toBeVisible();
+  await expect(worksheet).toBeVisible();
+});
+
+
+test('analysis view uses worksheet, central analysis controls, and right Notebook panes', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/rStats-Studio/');
+  await selectAnalysis(page, 'descriptives');
+
+  await expect(page.locator('.app-frame')).toHaveClass(/app-frame-analysis/);
+  await expect(page.locator('.analysis-worksheet-pane .worksheet-host')).toBeVisible();
+  await expect(page.locator('.analysis-top-nav')).toBeVisible();
+  await expect(page.locator('.options-card')).toBeVisible();
+  await expect(page.locator('.results-card')).toBeVisible();
+  await expect(page.locator('.notebook-inspector')).toBeVisible();
+
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await expect(page.locator('.analysis-worksheet-pane')).toBeVisible();
+  await expect(page.locator('.options-card')).toBeVisible();
+  await expect(page.locator('.results-card')).toBeVisible();
+  const notebookToggle = page.locator('.notebook-mobile-toggle');
+  await expect(notebookToggle).toBeVisible();
+  await notebookToggle.click();
+  await expect(page.locator('.notebook-inspector')).toHaveClass(/notebook-open/);
+});
+
+test('Notebook report builder saves and reopens an independent report draft', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await selectAnalysis(page, 'descriptives');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+
+  const notebook = page.locator('.notebook-inspector');
+  await expect(notebook.locator('.notebook-block')).toHaveCount(1);
+  await notebook.locator('.notebook-report-button').click();
+  const dialog = page.getByRole('dialog', { name: 'Report builder' });
+  await expect(dialog).toBeVisible();
+  const headerClose = dialog.locator('.report-builder-header').getByRole('button', { name: 'Close' });
+  await expect(headerClose).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(dialog.getByRole('button', { name: 'Save report' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(headerClose).toBeFocused();
+  await dialog.getByLabel('Report title').fill('Primary outcome report');
+  await dialog.getByLabel('Introduction').fill('This report documents the primary outcome analysis.');
+  await expect(dialog.locator('.report-section-editor')).toHaveCount(1);
+  await dialog.locator('.report-section-title input').fill('Primary outcome summary');
+  await dialog.locator('.report-comment textarea').fill('Review this result in the clinical context.');
+  await dialog.getByRole('button', { name: 'Save report' }).click();
+
+  await dialog.locator('.report-builder-header').getByRole('button', { name: 'Close' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(notebook.locator('.notebook-report-button')).toBeFocused();
+  await saveInBrowser(page);
+  await page.reload();
+  await selectAnalysis(page, 'descriptives');
+  const restoredNotebook = page.locator('.notebook-inspector');
+  await expect(restoredNotebook.locator('.notebook-block')).toHaveCount(1);
+  await restoredNotebook.locator('.notebook-report-button').click();
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByLabel('Report title')).toHaveValue('Primary outcome report');
+  await expect(dialog.locator('.report-section-title input')).toHaveValue('Primary outcome summary');
+
+  await dialog.getByLabel('Report title').fill('Primary outcome report v2');
+  await dialog.getByRole('button', { name: 'Save report' }).click();
+  await expect(dialog.locator('.report-version-history summary')).toContainText('Version history (1)');
+  await dialog.locator('.report-version-history summary').click();
+  await dialog.locator('.report-version-history').getByRole('button', { name: 'Restore' }).click();
+  await expect(dialog.getByLabel('Report title')).toHaveValue('Primary outcome report');
+
+  await dialog.getByRole('button', { name: 'Delete report' }).click();
+  await page.locator('.app-dialog-confirm').click();
+  await expect(dialog.locator('.report-saved-select')).toHaveCount(0);
+});
+
+test('Notebook blocks can be reordered with accessible controls and undo/redo', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await selectAnalysis(page, 'descriptives');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+
+  const notebook = page.locator('.notebook-inspector');
+  await expect(notebook.locator('.notebook-block')).toHaveCount(1);
+  await notebook.locator('.notebook-block.active .notebook-block-actions button[aria-label="Duplicate"]').click();
+  const blocks = notebook.locator('.notebook-block');
+  await expect(blocks).toHaveCount(2);
+  const titles = notebook.locator('.notebook-block-open strong');
+  const firstTitle = await titles.nth(0).innerText();
+  const secondTitle = await titles.nth(1).innerText();
+
+  await blocks.nth(1).locator('.notebook-block-actions').getByRole('button').first().click();
+  await expect(titles.first()).toHaveText(secondTitle);
+  await expect(blocks.first()).toHaveClass(/active/);
+  await pressUndo(page);
+  await expect(titles.first()).toHaveText(firstTitle);
+  await pressRedo(page);
+  await expect(titles.first()).toHaveText(secondTitle);
+});
+
+test('analysis variable selector exposes an accessible engine-derived distribution preview', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await selectAnalysis(page, 'descriptives');
+
+  const select = page.locator('#analysis-variable');
+  await expect(select).toBeVisible();
+  await expect(select).toHaveAttribute('aria-describedby', 'analysis-variable-preview');
+  const preview = page.locator('#analysis-variable-preview');
+  await expect(preview).toBeVisible();
+  await expect(preview.locator('.column-mini-distribution.is-numeric svg')).toBeVisible();
+  await expect(preview.locator('.analysis-variable-preview-metrics')).toContainText('Mean');
+
+  const help = page.locator('.analysis-method-help');
+  await expect(help).toBeVisible();
+  await help.locator('summary').focus();
+  await page.keyboard.press('Enter');
+  await expect(help).toContainText('Summarizes the centre, spread, shape');
+  await setUiLocale(page, 'ja');
+  await expect(help).toContainText('数値変数の中心、ばらつき');
+});
+
+test('worksheet overview lazily renders rStats.js summaries for every column', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const overview = page.locator('.column-overview');
+  const items = overview.locator('.column-overview-item');
+  await expect(items).toHaveCount(7);
+
+  const group = items.filter({ hasText: 'Group' });
+  await group.scrollIntoViewIfNeeded();
+  await expect(group.locator('.column-mini-distribution.is-categorical svg')).toBeVisible();
+  await expect(group.locator('.column-overview-metrics')).toContainText('Unique');
+
+  const age = items.filter({ hasText: 'Age' });
+  await age.scrollIntoViewIfNeeded();
+  await expect(age.locator('.column-mini-distribution.is-numeric svg')).toBeVisible();
+  await expect(age.locator('.column-overview-metrics')).toContainText('Mean');
+
+  const subject = items.filter({ hasText: 'Subject' });
+  await subject.scrollIntoViewIfNeeded();
+  await expect(subject.locator('.column-overview-status')).toHaveText('—');
+});
+
+test('selected categorical columns render engine-derived frequency mini bars', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.waitForFunction(() => {
+    const host = document.querySelector('.worksheet-host');
+    return !!host && host.children.length > 0;
+  });
+
+  const worksheet = page.locator('.worksheet-host');
+  await worksheet.getByText('Group', { exact: true }).first().click();
+  const groupItem = page.locator('.column-overview-item').filter({ hasText: 'Treatment group' });
+  await groupItem.scrollIntoViewIfNeeded();
+  const categorical = groupItem.locator('.column-mini-distribution.is-categorical');
+  await expect(categorical.locator('svg[role="img"]')).toHaveAttribute('aria-label', /Treatment group/);
+  await expect(categorical.locator('rect').first()).toBeVisible();
+  await expect(categorical.locator('rect').first()).toHaveCSS('fill', 'rgb(29, 78, 216)'); // --theme-chart-categorical (standard theme)
+
+  await worksheet.getByText('Score', { exact: true }).first().click();
+  const scoreItem = page.locator('.column-overview .column-overview-item').filter({ hasText: 'Outcome score' });
+  await scoreItem.scrollIntoViewIfNeeded();
+  const numeric = scoreItem.locator('.column-mini-distribution.is-numeric');
+  await expect(numeric.locator('svg[role="img"]')).toHaveAttribute('aria-label', /Outcome score/);
+  await expect(numeric.locator('rect').first()).toBeVisible();
+});
+
+test('data workspace exports UTF-8 CSV and TSV downloads', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await selectAnalysis(page, 'data');
+
+  const [csvDownload] = await Promise.all([
+    page.waitForEvent('download'),
+    dataMenu(page, 'Export CSV'),
+  ]);
+  expect(csvDownload.suggestedFilename()).toBe('rstats-studio-data.csv');
+  const csvText = await readFile(await csvDownload.path(), 'utf8');
+  expect(csvText.charCodeAt(0)).toBe(0xfeff);
+  expect(csvText).toContain('Subject,Group,Age,Score');
+
+  const [tsvDownload] = await Promise.all([
+    page.waitForEvent('download'),
+    dataMenu(page, 'Export TSV'),
+  ]);
+  expect(tsvDownload.suggestedFilename()).toBe('rstats-studio-data.tsv');
+  const tsvText = await readFile(await tsvDownload.path(), 'utf8');
+  expect(tsvText.charCodeAt(0)).toBe(0xfeff);
+  expect(tsvText).toContain('Subject\tGroup\tAge\tScore');
+});
+
+test('CSV import opens a preview and replaces the worksheet only after confirmation', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const csv = [
+    'row_name;patient_code;score;group',
+    'case-A;A001;1;Control',
+    'case-B;A002;2;Control',
+    'case-C;A003;3;Control',
+    'case-D;B001;4;Treatment',
+    'case-E;B002;5;Treatment',
+    'case-F;B003;6;Treatment',
+  ].join('\n');
+  await page.locator('.data-menu-file[data-kind="data"]').setInputFiles({
+    name: 'clinical-fixture.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(csv),
+  });
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText('6 rows');
+  await page.locator('.import-settings summary').click();
+  await page.locator('#import-options-json').fill('{invalid');
+  await dialog.getByRole('button', { name: 'Apply settings and refresh preview' }).click();
+  await expect(dialog.locator('.import-settings-error')).toBeVisible();
+  await page.locator('#import-options-json').fill('{}');
+  await dialog.getByRole('button', { name: 'Apply settings and refresh preview' }).click();
+  await expect(dialog.locator('.import-settings-error')).toHaveCount(0);
+  await page.locator('#import-options-json').fill('{"delimited":{"sep":";","rowNames":1,"encoding":"UTF-8"}}');
+  const readerControls = dialog.locator('.import-reader-controls');
+  await expect(readerControls.locator('select').first()).toHaveValue(';');
+  await expect(readerControls.locator('input[type="number"]')).toHaveValue('1');
+  await readerControls.locator('select').first().selectOption(',');
+  await expect(page.locator('#import-options-json')).toHaveValue(/"sep":\s*","/);
+  await readerControls.locator('select').first().selectOption(';');
+  await expect(page.locator('#import-options-json')).toHaveValue(/"sep":\s*";"/);
+  await dialog.getByRole('button', { name: 'Apply settings and refresh preview' }).click();
+  await expect(dialog.locator('.preview-summary').first()).toContainText(/3 variables/i);
+  await expect(dialog).toContainText('patient_code');
+  await dialog.getByRole('button', { name: 'Import data' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.locator('.analysis-worksheet-heading')).toContainText('6 rows');
+  await page.waitForFunction(() => {
+    const host = document.querySelector('.worksheet-host');
+    return !!host && host.textContent.includes('score');
+  });
+  await saveInBrowser(page);
+  const project = await page.evaluate(() => window.__rStatsStudioTest.project());
+  expect(project.dataset.importMetadata.options.delimited.sep).toBe(';');
+  expect(project.dataset.importMetadata.options.delimited.rowNames).toBe(1);
+  expect(project.dataset.rows.map((row) => row.__sourceRowName)).toEqual(['case-A','case-B','case-C','case-D','case-E','case-F']);
+  await page.locator('.worksheet-host').getByText('patient_code', { exact: true }).click();
+  await page.locator('.selected-column-details').click();
+  const provenance = page.locator('dialog.variable-inspector .import-provenance');
+  await expect(provenance).toContainText('Import provenance');
+  await expect(provenance).toContainText('case-A');
+  await page.keyboard.press('Escape');
+  // A checkbox item in the Data menu; it stays open after toggling.
+  await page.getByRole('button', { name: 'Data menu' }).click();
+  const includeRowNames = page.getByRole('menuitemcheckbox', { name: 'Include source row names' });
+  await expect(includeRowNames).toHaveAttribute('aria-checked', 'false');
+  await includeRowNames.click();
+  await expect(includeRowNames).toHaveAttribute('aria-checked', 'true');
+  await page.keyboard.press('Escape');
+  const [rowNameCsvDownload] = await Promise.all([
+    page.waitForEvent('download'),
+    dataMenu(page, 'Export CSV'),
+  ]);
+  const rowNameCsv = await readFile(await rowNameCsvDownload.path(), 'utf8');
+  expect(rowNameCsv).toContain(',patient_code,score,group');
+  expect(rowNameCsv).toContain('case-A,A001,1,Control');
+  const [rowNameTsvDownload] = await Promise.all([
+    page.waitForEvent('download'),
+    dataMenu(page, 'Export TSV'),
+  ]);
+  const rowNameTsv = await readFile(await rowNameTsvDownload.path(), 'utf8');
+  expect(rowNameTsv).toContain('\tpatient_code\tscore\tgroup');
+  expect(rowNameTsv).toContain('case-A\tA001\t1\tControl');
+});
+
+
+test('XLSX fixture preserves date metadata and exposes numeric date reader mode', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const base64 = await readFile(new URL('../tests/fixtures/reader/clinical.xlsx.base64', import.meta.url), 'utf8');
+  await page.locator('.data-menu-file[data-kind="data"]').setInputFiles({
+    name: 'clinical-fixture.xlsx',
+    mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    buffer: Buffer.from(base64.trim(), 'base64'),
+  });
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText('3 rows');
+  await expect(dialog).toContainText('visit_date');
+  await dialog.locator('.import-settings summary').click();
+  const dateMode = dialog.locator('.import-reader-controls select').first();
+  await expect(dateMode).toHaveValue('iso');
+  await dateMode.selectOption('number');
+  await expect(page.locator('#import-options-json')).toHaveValue(/"dates":\s*"number"/);
+  await dialog.getByRole('button', { name: 'Apply settings and refresh preview' }).click();
+  await dialog.getByRole('button', { name: 'Import data' }).click();
+  await expect(dialog).toBeHidden();
+  await saveInBrowser(page);
+  const project = await page.evaluate(() => window.__rStatsStudioTest.project());
+  const dateVariable = project.dataset.variables.find((variable) => variable.name === 'visit_date');
+  expect(dateVariable).toBeTruthy();
+  expect(['number', 'integer']).toContain(dateVariable.type);
+  expect(project.dataset.rows.every((row) => typeof row.visit_date === 'number')).toBe(true);
+  expect(project.dataset.importMetadata.options.xlsx.dates).toBe('number');
+});
+
+test('ISO date cells are localized for display while the stored data stays unchanged', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const base64 = await readFile(new URL('../tests/fixtures/reader/clinical.xlsx.base64', import.meta.url), 'utf8');
+  await page.locator('.data-menu-file[data-kind="data"]').setInputFiles({
+    name: 'clinical-fixture.xlsx',
+    mimeType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    buffer: Buffer.from(base64.trim(), 'base64'),
+  });
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: 'Import data' }).click();
+  await expect(dialog).toBeHidden();
+
+  const worksheet = page.locator('.worksheet-host');
+  await expect(worksheet).toContainText('Jan 2, 2024');
+  await saveInBrowser(page);
+  const project = await page.evaluate(() => window.__rStatsStudioTest.project());
+  const dateVariable = project.dataset.variables.find((variable) => variable.name === 'visit_date');
+  expect(['date', 'datetime']).toContain(dateVariable.source.type);
+  expect(project.dataset.rows[0].visit_date).toBe('2024-01-02T00:00:00Z');
+
+  await setUiLocale(page, 'ja');
+  const localizedWorksheetText = await worksheet.innerText();
+  expect(localizedWorksheetText.includes('2024年1月2日') || localizedWorksheetText.includes('2024/01/02')).toBe(true);
+  const savedAgain = await page.evaluate(() => window.__rStatsStudioTest.project());
+  expect(savedAgain.dataset.rows[0].visit_date).toBe('2024-01-02T00:00:00Z');
+});
+
+test('locale selector changes the interface language and mobile navigation opens', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await setUiLocale(page, 'ja');
+  await expect(page.locator('.analysis-worksheet-heading')).toContainText('24 行');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator('.mobile-menu')).toBeVisible();
+  const menuButton = page.locator('.mobile-menu');
+  const navigation = page.locator('#primary-navigation');
+  await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+  await expect(menuButton).toHaveAttribute('aria-controls', 'primary-navigation');
+  await expect(navigation).toBeVisible();
+  await expect(navigation).toHaveAttribute('aria-label', 'ナビゲーションを開く');
+  await expect(page.locator('.skip-link')).toHaveText('メインコンテンツへスキップ');
+  await menuButton.click();
+  await expect(menuButton).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('.sidebar')).toHaveClass(/sidebar-open/);
+  await expect(page.locator('.sidebar .nav-item').first()).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(navigation.locator('button').last()).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.sidebar .nav-item').first()).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+  await expect(menuButton).toBeFocused();
+  await expect(page.locator('.sidebar')).not.toHaveClass(/sidebar-open/);
+});
+
+test('worksheet controls add a variable, rename it, and preserve the project locally', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const workspace = page.locator('.analysis-worksheet-heading');
+  await expect(workspace).toContainText(/7 Variables/);
+
+  await dataMenu(page, 'Add variable');
+  await expect(workspace).toContainText(/8 Variables/);
+
+  await page.locator('.selected-column-details').click();
+  const variableName = page.locator('dialog.variable-inspector .inspector-input');
+  await expect(variableName).toHaveValue('Variable 8');
+  await variableName.fill('Notes');
+  await variableName.press('Tab');
+  await expect(variableName).toHaveValue('Notes');
+  await page.keyboard.press('Escape');
+
+  await saveInBrowser(page);
+  await page.reload();
+  await expect(workspace).toContainText(/8 Variables/);
+  await expect(page.locator('.worksheet-host')).toContainText('Notes');
+});
+
+test('add-row action updates the canonical dataset row count', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.waitForFunction(() => {
+    const host = document.querySelector('.worksheet-host');
+    return !!host && host.children.length > 0;
+  });
+  const workspace = page.locator('.analysis-worksheet-heading');
+  await expect(workspace).toContainText('24 rows');
+  await dataMenu(page, 'Add row');
+  await expect(workspace).toContainText('25 rows');
+});
+
+test('workspace pane separators support keyboard resizing and persistence', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const left = page.locator('.left-pane-resizer');
+  const right = page.locator('.right-pane-resizer');
+  await expect(left).toHaveAttribute('aria-valuenow', '360');
+  await expect(right).toHaveAttribute('aria-valuenow', '310');
+  await left.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(left).toHaveAttribute('aria-valuenow', '376');
+  await right.focus();
+  await page.keyboard.press('ArrowLeft');
+  await expect(right).toHaveAttribute('aria-valuenow', '326');
+
+  await page.reload();
+  await expect(page.locator('.left-pane-resizer')).toHaveAttribute('aria-valuenow', '376');
+  await expect(page.locator('.right-pane-resizer')).toHaveAttribute('aria-valuenow', '326');
+});
+
+test('workspace panes can be collapsed and restored independently', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const toggles = page.locator('.pane-toggle-controls');
+  const worksheet = page.locator('.worksheet-shell');
+  const inspector = page.locator('.app-frame > .inspector');
+
+  await expect(worksheet).toBeVisible();
+  await expect(inspector).toBeVisible();
+  await toggles.getByRole('button', { name: 'Hide worksheet pane' }).click();
+  await expect(worksheet).toBeHidden();
+  await toggles.getByRole('button', { name: 'Show worksheet pane' }).click();
+  await expect(worksheet).toBeVisible();
+
+  await toggles.getByRole('button', { name: 'Hide right pane' }).click();
+  await expect(inspector).toBeHidden();
+  await toggles.getByRole('button', { name: 'Show right pane' }).click();
+  await expect(inspector).toBeVisible();
+});
+
+test('analysis picker shows category cards, searches by research intent and works from the keyboard', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const panel = await openAnalysisPicker(page);
+  await expect(panel.locator('.analysis-picker-group')).toHaveCount(10);
+  await expect(panel.locator('[data-section="ttests"]')).toContainText('two groups');
+  const search = panel.getByRole('searchbox');
+  await expect(search).toBeFocused();
+  await search.fill('mean difference');
+  await expect(panel.locator('[data-section="ttests"]')).toHaveCount(1);
+  await expect(panel.locator('[data-section="frequencies"]')).toHaveCount(0);
+  await search.fill('');
+  await page.keyboard.press('ArrowDown');
+  await expect(panel.locator('[data-section="descriptives"]')).toBeFocused();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.options-card h2')).toHaveText('Frequencies');
+  await openAnalysisPicker(page);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.analysis-picker-panel')).toHaveCount(0);
+  await expect(page.locator('.analysis-picker-button:visible').first()).toBeFocused();
+  // The data overview replaces the analysis in the centre; choosing an analysis brings it back.
+  await dataMenu(page, 'Data overview');
+  await expect(page.locator('.data-overview')).toBeVisible();
+  await expect(page.locator('.options-card')).toHaveCount(0);
+  await selectAnalysis(page, 'frequencies');
+  await expect(page.locator('.options-card h2')).toHaveText('Frequencies');
+});
+
+
+test('frequency analysis renders a structured table with valid and missing counts', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await setUiLocale(page, 'en');
+  await searchAnalyses(page, 'frequency table');
+  const sidebar = page.locator('.sidebar');
+  await selectAnalysis(page, 'frequencies');
+  await chooseVariable(page, 'frequency-variable', 'group');
+  await page.locator('.run-button').click();
+
+  const table = page.locator('.frequency-results-table');
+  await expect(table).toBeVisible();
+  await expect(table.locator('tbody tr')).toHaveCount(2);
+  await expect(table).toContainText('Control');
+  await expect(table).toContainText('Treatment');
+  await expect(table).toContainText('12');
+  await expect(table).toContainText('50');
+  const summary = page.locator('.frequency-results-summary');
+  await expect(summary).toContainText('24');
+  await expect(summary).toContainText('0');
+});
+
+test('worksheet displays the complete descriptive summary and localizes its measures', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await setUiLocale(page, 'en');
+  await page.locator('.selected-column-details').click();
+  const summary = page.locator('dialog.variable-inspector');
+  const grid = summary.locator('.worksheet-stat-grid');
+  await expect(summary).toContainText('Distribution and summary');
+  for (const label of ['Mean', 'SD', 'Median', 'Minimum', 'Q1', 'Q3', 'IQR', 'MAD', 'Skewness', 'Excess kurtosis', 'Outliers', 'Missing values']) {
+    await expect(grid).toContainText(label);
+  }
+  await expect(grid).toContainText('24');
+  await expect(grid).toContainText('0');
+  const normality = summary.locator('.worksheet-normality');
+  await expect(normality).toContainText('Shapiro–Wilk normality test');
+  await expect(normality).toContainText('W =');
+  await expect(normality).toContainText('p =');
+  await expect(normality).toContainText('does not establish normality');
+  await expect(normality).toContainText('Lilliefors');
+  await expect(normality).toContainText('Cramér–von Mises');
+  await expect(normality).toContainText('Shapiro–Francia');
+  await page.keyboard.press('Escape');
+  await setUiLocale(page, 'ja');
+  await page.locator('.selected-column-details').click();
+  await expect(summary).toContainText('分布と要約');
+  await expect(normality).toContainText('Shapiro–Wilk正規性検定');
+  await expect(normality).toContainText('正規性の証明ではなく');
+  await expect(normality).toContainText('Lilliefors検定');
+  await expect(normality).toContainText('Cramér–von Mises検定');
+  await expect(normality).toContainText('Shapiro–Francia検定');
+  for (const label of ['平均', '標準偏差', '第1四分位数', '第3四分位数', '四分位範囲', '中央絶対偏差', '歪度', '超過尖度', '外れ値数']) {
+    await expect(grid).toContainText(label);
+  }
+  await page.keyboard.press('Escape');
+  await searchAnalyses(page, 'summary');
+  await selectAnalysis(page, 'descriptives');
+  await page.getByRole('button', { name: /解析を実行|Run analysis/ }).click();
+  const analysisNormality = page.locator('.results-card .worksheet-normality');
+  await expect(analysisNormality).toContainText('Shapiro–Wilk正規性検定');
+  await expect(analysisNormality).toContainText('p値');
+  // Distribution fitting is intentionally not offered until rStats.js exposes an estimation API.
+  await expect(page.locator('.distribution-fit-table')).toHaveCount(0);
+  const missingness = page.locator('.missingness-panel');
+  const grubbs = page.locator('.outlier-test-panel');
+  await expect(grubbs).toBeVisible();
+  await expect(grubbs).toContainText('Grubbsの単一外れ値検定');
+  await expect(grubbs).toContainText('G =');
+  await expect(grubbs).toContainText('正規性を仮定');
+  await expect(missingness).toContainText('観測値の内訳');
+  await expect(missingness).toContainText('有効な観測値: 24');
+  await expect(missingness).toContainText('欠損値: 0');
+  await expect(missingness).toContainText('不正値: 0');
+
+});
+
+test('Observable Plot builds a histogram and scatter plot from worksheet data', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await dataMenu(page, 'Chart');
+  const chart = page.locator('.chart-builder');
+  await expect(chart).toContainText('Create a chart');
+  const plot = chart.locator('.chart-plot > svg');
+  const typeSelect = chart.locator('.chart-controls select').first();
+  await expect(plot).toBeVisible({ timeout: 15000 });
+  await expect(plot).toHaveAttribute('aria-label', /Histogram/);
+  for (const [type, label] of [['scatter', /Scatter plot/], ['bar', /Bar chart/], ['box', /Box plot/], ['line', /Line chart/]]) {
+    await typeSelect.selectOption(type);
+    await expect(plot).toHaveAttribute('aria-label', label);
+  }
+  const menuButton = chart.getByRole('button', { name: /Chart options/ });
+  await expect(menuButton).toBeEnabled();
+  await menuButton.click();
+  const menu = page.getByRole('menu', { name: 'Chart options' });
+  const [svgDownload] = await Promise.all([
+    page.waitForEvent('download'),
+    menu.getByRole('menuitem', { name: 'Save as SVG' }).click(),
+  ]);
+  expect(svgDownload.suggestedFilename()).toBe('rstats-studio-chart.svg');
+  const svgText = await readFile(await svgDownload.path(), 'utf8');
+  expect(svgText.trimStart().startsWith('<svg')).toBe(true);
+  expect(svgText).toContain('xmlns="http://www.w3.org/2000/svg"');
+  expect(svgText).toMatch(/aria-label="[^"]*Line chart/);
+  expect(svgText).toMatch(/width="[1-9][0-9]*"/);
+  expect(svgText).toMatch(/height="[1-9][0-9]*"/);
+  expect(svgText).toContain('<text');
+  await menuButton.click();
+  const [pngDownload] = await Promise.all([
+    page.waitForEvent('download'),
+    menu.getByRole('menuitem', { name: 'Save as PNG' }).click(),
+  ]);
+  expect(pngDownload.suggestedFilename()).toBe('rstats-studio-chart.png');
+  const pngBytes = await readFile(await pngDownload.path());
+  expect(pngBytes.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+});
+
+
+test('analysis results preserve native localized rStats.js formatter output', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const sidebar = page.locator('.sidebar');
+  await selectAnalysis(page, 'ttests');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  const results = page.locator('.results-card .rstats-formatted-output').first();
+  await expect(results).toBeVisible({ timeout: 15000 });
+  await expect(results).toContainText(/Welch|t-test/i);
+  await expect(results).toContainText(/p-value/i);
+  const provenance = page.locator('.analysis-provenance-panel:not(.analysis-report-input-panel)');
+  // Per-result details are folded; the versions are in Settings > About.
+  await provenance.locator('summary').click();
+  await expect(provenance).not.toContainText('rStats.js 1.46.0');
+  await expect(provenance).toContainText('Locale: en');
+  await expect(provenance).toContainText('Dataset revision');
+  await expect(provenance).toContainText('Run timestamp');
+  const reportInput = page.locator('.analysis-report-input-panel');
+  await expect(reportInput).toContainText('Clinical study sample');
+  await expect(reportInput).toContainText('24');
+  await expect(reportInput).toContainText('Treatment group');
+  await expect(reportInput).toContainText('Outcome score');
+  await page.evaluate(() => {
+    window.__printRequested = false;
+    window.print = () => { window.__printRequested = true; };
+  });
+  await page.getByRole('button', { name: 'Print / Save PDF' }).click();
+  expect(await page.evaluate(() => window.__printRequested)).toBe(true);
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('.sidebar')).toHaveCSS('visibility', 'hidden');
+  await expect(page.locator('.results-card')).toHaveCSS('visibility', 'visible');
+  await page.locator('.results-card').evaluate((card) => {
+    const fixture = document.createElement('pre');
+    fixture.className = 'rstats-formatted-output print-pagination-fixture';
+    fixture.textContent = Array.from({ length: 180 }, (_, index) =>
+      'Pagination fixture line ' + (index + 1) + ': reproducible statistical report content.',
+    ).join('\n');
+    card.append(fixture);
+  });
+  const pdf = await page.pdf({ format: 'A4', printBackground: true });
+  expect(pdf.subarray(0, 5).toString('ascii')).toBe('%PDF-');
+  const pdfPageCount = (pdf.toString('latin1').match(new RegExp('/Type /Page(?!s)', 'g')) || []).length;
+  expect(pdfPageCount).toBeGreaterThan(1);
+  await page.locator('.print-pagination-fixture').evaluate((element) => element.remove());
+  await page.emulateMedia({ media: 'screen' });
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Download' }).click(),
+  ]);
+  const bundlePath = await download.path();
+  const bundle = JSON.parse(await readFile(bundlePath, 'utf8'));
+  expect(bundle.exportSchemaVersion).toBe(1);
+  expect(bundle.reproducibility.available).toBe(true);
+  expect(bundle.software.engine.version).toBe('1.46.0');
+  expect(bundle.inputSnapshot.dataset.rows).toHaveLength(24);
+  expect(bundle.inputSnapshot.dataset.variables.map((variable) => variable.id).sort()).toEqual(['group', 'score']);
+  expect(Object.keys(bundle.inputSnapshot.dataset.rows[0]).sort()).toEqual(['Group', 'Score', '__rowId'].sort());
+  await setUiLocale(page, 'ja');
+  await expect(provenance).toContainText('解析の出典情報');
+  await expect(provenance).toContainText('データセットの版');
+  await expect(provenance).toContainText('実行日時');
+  await expect(results).toContainText(/検定/);
+  await expect(page.locator('.result-note')).toBeVisible();
+  await page.locator('#ttest-mode').selectOption('oneSample');
+  await page.locator('#ttest-mu').fill('20');
+  await page.locator('.run-button').click();
+  await expect(page.locator('.ttest-info-panel')).toContainText('件数 = 24');
+  await page.locator('#ttest-mode').selectOption('paired');
+  await chooseVariable(page, 'paired-variable', 'age');
+  await page.locator('.run-button').click();
+  await expect(page.locator('.ttest-info-panel')).toContainText('完全ペア数 = 24');
+});
+
+
+test('one-way ANOVA defaults to Welch and exposes Games–Howell and Tukey options', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await setUiLocale(page, 'en');
+  await selectAnalysis(page, 'anova');
+
+  const variance = page.locator('#anova-variance');
+  const postHoc = page.locator('#anova-posthoc');
+  await expect(variance).toHaveValue('false');
+  await expect(postHoc).toHaveValue('games-howell');
+  await expect(page.locator('.options-card')).toContainText('Welch ANOVA does not assume equal variances');
+
+  await page.locator('.run-button').click();
+  await expect(page.locator('.rstats-formatted-output')).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('.ttest-info-panel')).toContainText('Games–Howell');
+  const panels = page.locator('.distribution-fit-panel');
+  await expect(panels).toHaveCount(2);
+  await expect(panels.nth(0).locator('tbody tr')).toHaveCount(2);
+  await expect(panels.nth(1).locator('tbody tr')).toHaveCount(1);
+
+  await variance.selectOption('true');
+  await postHoc.selectOption('tukey');
+  await expect(postHoc).toHaveValue('tukey');
+  await page.locator('.run-button').click();
+  await expect(page.locator('.ttest-info-panel')).toContainText('Tukey');
+  await expect(panels.nth(1).locator('tbody tr')).toHaveCount(1);
+  await variance.selectOption('false');
+  await expect(postHoc).toHaveValue('games-howell');
+
+  await setUiLocale(page, 'ja');
+  await expect(page.locator('label[for="anova-variance"]')).toContainText('分散モデル');
+  await expect(page.locator('label[for="anova-posthoc"]')).toContainText('多重比較');
+  await page.locator('.run-button').click();
+  await expect(page.locator('.ttest-info-panel')).toContainText('Games–Howell法');
+  await expect(page.locator('.distribution-fit-panel').first()).toContainText('群別要約');
+  await expect(page.locator('.distribution-fit-panel').nth(1)).toContainText('群間の多重比較');
+});
+
+test('correlation exposes Pearson, Spearman, Kendall, and complete-pair accounting', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await setUiLocale(page, 'en');
+  await searchAnalyses(page, 'correlation');
+  await selectAnalysis(page, 'correlation');
+
+  const method = page.locator('#correlation-method');
+  await expect(method).toHaveValue('pearson');
+  await expect(page.locator('#correlation-confidence')).toBeVisible();
+  await page.locator('.run-button').click();
+  await expect(page.locator('.rstats-formatted-output')).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('.ttest-info-panel')).toContainText('Complete pairs');
+  const correlationResults = page.locator('.correlation-results-panel');
+  await expect(correlationResults).toContainText('Correlation coefficient');
+  await expect(correlationResults).toContainText('Confidence interval');
+  await expect(correlationResults.locator('tbody tr')).toHaveCount(4);
+
+  await method.selectOption('spearman');
+  await expect(page.locator('#correlation-exact')).toBeVisible();
+  await expect(page.locator('#correlation-confidence')).toHaveCount(0);
+  await page.locator('#correlation-exact').selectOption('exact');
+  await page.locator('.run-button').click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Spearman');
+  await expect(page.locator('.ttest-info-panel')).toContainText('Spearman');
+  await expect(correlationResults.locator('tbody tr')).toHaveCount(3);
+  await expect(correlationResults).not.toContainText('Confidence interval');
+
+  await method.selectOption('kendall');
+  await page.locator('#correlation-exact').selectOption('approximate');
+  await page.locator('#correlation-continuity').check();
+  await page.locator('.run-button').click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Kendall');
+  await expect(page.locator('.ttest-info-panel')).toContainText('Kendall');
+  await expect(correlationResults.locator('tbody tr')).toHaveCount(3);
+
+  await setUiLocale(page, 'ja');
+  await expect(page.locator('label[for="correlation-method"]')).toContainText('相関係数');
+  await expect(page.locator('label[for="correlation-exact"]')).toContainText('p値');
+  await expect(correlationResults).toContainText('相関分析結果');
+  await expect(correlationResults).toContainText('相関係数');
+});
+
+test('nonparametric analysis exposes Wilcoxon inference controls and pair accounting', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await setUiLocale(page, 'en');
+  await searchAnalyses(page, 'nonparametric');
+  await selectAnalysis(page, 'nonparametric');
+
+  await expect(page.locator('#nonparametric-exact')).toHaveValue('auto');
+  await page.locator('.run-button').click();
+  await expect(page.locator('.rstats-formatted-output')).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('.ttest-info-panel')).toContainText('Wilcoxon');
+  await expect(page.locator('.ttest-info-panel')).toContainText('excluded');
+  const results = page.locator('.nonparametric-results-panel');
+  await expect(results).toBeVisible();
+  await expect(results).toContainText('Wilcoxon');
+  await expect(results).toContainText('p-value');
+
+  await page.locator('#nonparametric-alternative').selectOption('greater');
+  await page.locator('#nonparametric-exact').selectOption('exact');
+  await page.locator('#nonparametric-conf-int').check();
+  await expect(page.locator('#nonparametric-confidence')).toBeVisible();
+  await page.locator('.run-button').click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Wilcoxon');
+  await expect(results).toContainText('Hodges–Lehmann location-shift estimate');
+  await expect(results).toContainText('Confidence interval');
+
+  await setUiLocale(page, 'ja');
+  await expect(page.locator('label[for="nonparametric-correct"]')).toContainText('連続性補正');
+  await expect(page.locator('#nonparametric-exact option[value="exact"]')).toContainText('正確法');
+});
+
+test('Kruskal-Wallis exposes Dunn, Conover, and Nemenyi post-hoc procedures', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const csv = [
+    'score,group',
+    '1,A', '2,A', '3,A',
+    '4,B', '5,B', '6,B',
+    '7,C', '8,C', '9,C',
+  ].join('\n');
+  await page.locator('.data-menu-file[data-kind="data"]').setInputFiles({
+    name: 'three-group-rank-fixture.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(csv),
+  });
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: 'Import data' }).click();
+  await expect(dialog).toBeHidden();
+
+  await searchAnalyses(page, 'nonparametric');
+  await selectAnalysis(page, 'nonparametric');
+  await expect(page.locator('#nonparametric-posthoc')).toHaveValue('dunn');
+  await page.locator('.run-button').click();
+  await expect(page.locator('.ttest-info-panel')).toContainText('Kruskal');
+  const results = page.locator('.nonparametric-results-panel');
+  await expect(results).toContainText('Kruskal-Wallis chi-squared');
+  await expect(results).toContainText('Degrees of freedom');
+  const pairs = page.locator('.nonparametric-pairwise-table tbody tr');
+  await expect(pairs).toHaveCount(3);
+
+  await page.locator('#nonparametric-posthoc').selectOption('conover');
+  await page.locator('#nonparametric-adjust').selectOption('single-step');
+  await page.locator('.run-button').click();
+  await expect(pairs).toHaveCount(3);
+
+  await page.locator('#nonparametric-posthoc').selectOption('dunn');
+  await expect(page.locator('#nonparametric-adjust')).toHaveValue('auto');
+  await page.locator('.run-button').click();
+  await expect(pairs).toHaveCount(3);
+
+  await page.locator('#nonparametric-posthoc').selectOption('nemenyi');
+  await page.locator('#nonparametric-nemenyi-dist').selectOption('Chisquare');
+  await page.locator('.run-button').click();
+  await expect(pairs).toHaveCount(3);
+
+  await page.locator('#nonparametric-posthoc').selectOption('none');
+  await page.locator('.run-button').click();
+  await expect(pairs).toHaveCount(0);
+
+  await setUiLocale(page, 'ja');
+  await expect(page.locator('label[for="nonparametric-posthoc"]')).toContainText('事後比較');
+});
+
+test('linear regression renders rStats.js diagnostic plot-data panels', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await searchAnalyses(page, 'linear model');
+  await selectAnalysis(page, 'regression');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  const diagnostics = page.locator('.analysis-diagnostics');
+  await expect(diagnostics).toBeVisible({ timeout: 15000 });
+  await expect(diagnostics.locator('.diagnostic-panel')).toHaveCount(4);
+  await expect(diagnostics.locator('[data-panel="residualsFitted"] svg')).toBeVisible();
+  await expect(diagnostics.locator('[data-panel="qq"] svg')).toBeVisible();
+  await expect(diagnostics.locator('[data-panel="scaleLocation"] svg')).toBeVisible();
+  await expect(diagnostics.locator('[data-panel="leverage"] svg')).toBeVisible();
+  const calibration = page.locator('.linear-regression-calibration .glm-plot-host');
+  await expect.poll(async () => (await calibration.getAttribute('data-rendered')) || (await calibration.getAttribute('data-render-error'))).toBe('true');
+  await expect(calibration.locator('svg')).toHaveAttribute('role','img');
+  await setUiLocale(page, 'ja');
+  await expect(diagnostics).toContainText('回帰モデルの診断');
+});
+
+
+
+test('distribution chart workflows use rStats.js plot data for density, ECDF, and Q-Q', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await dataMenu(page, 'Chart');
+  const chart = page.locator('.chart-builder');
+  const plot = chart.locator('.chart-plot > svg');
+  const typeSelect = chart.locator('.chart-controls select').first();
+  await expect(plot).toBeVisible({ timeout: 15000 });
+  await typeSelect.selectOption('density');
+  await expect(plot).toHaveAttribute('aria-label', /Density/);
+  await expect(plot.locator('[stroke-dasharray="5,4"]')).toHaveCount(1);
+  const normalReference = chart.getByRole('checkbox', { name: 'Normal reference curve' });
+  await expect(normalReference).toBeChecked();
+  await expect(chart.locator('.chart-summary')).toContainText('Dashed curve: normal reference');
+  await normalReference.uncheck();
+  await expect(plot.locator('[stroke-dasharray="5,4"]')).toHaveCount(0);
+  for (const [type, label] of [['ecdf', /Empirical CDF/], ['qq', /Normal Q–Q/]]) {
+    await typeSelect.selectOption(type);
+    await expect(plot).toHaveAttribute('aria-label', label);
+    await expect(plot.locator('path, circle')).not.toHaveCount(0);
+  }
+  await setUiLocale(page, 'ja');
+  await typeSelect.selectOption('density');
+  await expect(typeSelect.locator('option[value="density"]')).toHaveText('密度曲線');
+  await expect(chart.getByRole('checkbox', { name: '正規分布の参照曲線' })).toBeVisible();
+  await expect(typeSelect.locator('option[value="ecdf"]')).toHaveText('経験累積分布関数');
+});
+
+
+test('scatter and line charts can be grouped by a categorical variable', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await dataMenu(page, 'Chart');
+  const chart = page.locator('.chart-builder');
+  const typeSelect = chart.locator('.chart-controls select').first();
+  const groupSelect = chart.locator('.chart-controls label').filter({ hasText: 'Group by' }).locator('select');
+  const plot = chart.locator('.chart-plot > svg');
+  await typeSelect.selectOption('scatter');
+  await expect(groupSelect).toBeVisible();
+  await groupSelect.selectOption('group');
+  await expect(plot).toBeVisible();
+  await typeSelect.selectOption('line');
+  await expect(groupSelect).toBeVisible();
+  await groupSelect.selectOption('group');
+  await expect(plot).toBeVisible();
+  await typeSelect.selectOption('box');
+  await expect(groupSelect).toBeVisible();
+  await groupSelect.selectOption('group');
+  await expect(plot).toBeVisible();
+});
+
+
+test('chart grouping can be disabled and numeric axes expose scale controls', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await dataMenu(page, 'Chart');
+  const chart = page.locator('.chart-builder');
+  const controls = chart.locator('.chart-controls');
+  const typeSelect = controls.locator('select').first();
+  const groupSelect = controls.locator('label').filter({ hasText: 'Group by' }).locator('select');
+  await typeSelect.selectOption('scatter');
+  await groupSelect.selectOption('group');
+  await expect(groupSelect).toHaveValue('group');
+  await groupSelect.selectOption('');
+  await expect(groupSelect).toHaveValue('');
+  const xScale = controls.locator('label').filter({ hasText: 'X scale' }).locator('select');
+  const yScale = controls.locator('label').filter({ hasText: 'Y scale' }).locator('select');
+  await xScale.selectOption('log');
+  await yScale.selectOption('sqrt');
+  await expect(chart.locator('.chart-plot > svg')).toBeVisible();
+  await setUiLocale(page, 'ja');
+  await expect(controls.locator('label').filter({ hasText: 'X軸スケール' })).toBeVisible();
+  const xScaleJa = controls.locator('label').filter({ hasText: 'X軸スケール' }).locator('select');
+  await expect(xScaleJa.locator('option[value="symlog"]')).toHaveText('対称対数');
+});
+
+
+test('scatter plot adds rStats.js regression fit and confidence band, including grouped fits', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await dataMenu(page, 'Chart');
+  const chart = page.locator('.chart-builder');
+  const controls = chart.locator('.chart-controls');
+  const typeSelect = controls.locator('select').first();
+  await typeSelect.selectOption('scatter');
+  const groupSelect = controls.locator('label').filter({ hasText: 'Group by' }).locator('select');
+  const toggle = controls.locator('label').filter({ hasText: 'Show linear fit and confidence band' }).locator('input');
+  const plot = chart.locator('.chart-plot > svg');
+  await expect(plot).toBeVisible();
+  const before = await plot.locator('path').count();
+  await toggle.check();
+  await expect.poll(() => plot.locator('path').count()).toBeGreaterThan(before);
+  await groupSelect.selectOption('group');
+  await expect(plot).toBeVisible();
+  await setUiLocale(page, 'ja');
+  await expect(controls.locator('label').filter({ hasText: '回帰直線と信頼帯を表示' })).toBeVisible();
+});
+
+
+test('ROC chart uses rStats.js and exposes positive class, direction, and AUC', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await dataMenu(page, 'Chart');
+  const chart = page.locator('.chart-builder');
+  const controls = chart.locator('.chart-controls');
+  const typeSelect = controls.locator('select').first();
+  await typeSelect.selectOption('roc');
+  const outcome = controls.locator('label').filter({ hasText: 'Binary outcome' }).locator('select');
+  const predictor = controls.locator('label').filter({ hasText: 'Numeric predictor' }).locator('select');
+  const positive = controls.locator('label').filter({ hasText: 'Case (positive) level' }).locator('select');
+  const direction = controls.locator('label').filter({ hasText: 'Direction' }).locator('select');
+  await expect(outcome).toBeVisible();
+  await expect(predictor).toBeVisible();
+  await expect(positive).toHaveValue('Treatment');
+  await direction.selectOption('higher');
+  await expect(chart.locator('.chart-plot > svg')).toHaveAttribute('aria-label', /ROC curve/);
+  await expect(chart.locator('.chart-summary')).toContainText('AUC:');
+  await positive.selectOption('Control');
+  await expect(chart.locator('.chart-summary')).toContainText('AUC:');
+  await setUiLocale(page, 'ja');
+  await expect(controls.locator('label').filter({ hasText: '二値アウトカム' })).toBeVisible();
+  await expect(chart.locator('.chart-summary')).toContainText('AUC');
+});
+
+
+test('ACF and PACF charts use rStats.js with explicit lag and missing-data policy', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await dataMenu(page, 'Chart');
+  const chart = page.locator('.chart-builder');
+  const controls = chart.locator('.chart-controls');
+  const typeSelect = controls.locator('select').first();
+  await typeSelect.selectOption('acf');
+  const series = controls.locator('label').filter({ hasText: 'Numeric series' }).locator('select');
+  const lag = controls.locator('label').filter({ hasText: 'Maximum lag' }).locator('input');
+  const missing = controls.locator('label').filter({ hasText: 'Missing values' }).locator('select');
+  const acfType = controls.locator('label').filter({ hasText: 'ACF statistic' }).locator('select');
+  await lag.fill('5');
+  await acfType.selectOption('covariance');
+  await missing.selectOption('pass');
+  const plot = chart.locator('.chart-plot > svg');
+  await expect(plot).toHaveAttribute('aria-label', /Autocorrelation \(ACF\)/);
+  await expect(chart.locator('.chart-summary')).toContainText('Observations used: 24');
+  await typeSelect.selectOption('pacf');
+  await expect(plot).toHaveAttribute('aria-label', /Partial autocorrelation \(PACF\)/);
+  await setUiLocale(page, 'ja');
+  await expect(controls.locator('label').filter({ hasText: '最大ラグ' })).toBeVisible();
+  await expect(chart.locator('.chart-hint')).toContainText('行順');
+});
+
+
+test('CCF chart compares two numeric series with explicit lag and missing-data settings', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await dataMenu(page, 'Chart');
+  const chart = page.locator('.chart-builder');
+  const controls = chart.locator('.chart-controls');
+  const typeSelect = controls.locator('select').first();
+  await typeSelect.selectOption('ccf');
+  const firstSeries = controls.locator('label').filter({ hasText: 'First numeric series' }).locator('select');
+  const secondSeries = controls.locator('label').filter({ hasText: 'Second numeric series' }).locator('select');
+  const lag = controls.locator('label').filter({ hasText: 'Maximum lag' }).locator('input');
+  const statistic = controls.locator('label').filter({ hasText: 'CCF statistic' }).locator('select');
+  const missing = controls.locator('label').filter({ hasText: 'Missing values' }).locator('select');
+  await expect(firstSeries).toBeVisible();
+  await expect(secondSeries).toBeVisible();
+  expect(await firstSeries.inputValue()).not.toBe(await secondSeries.inputValue());
+  await lag.fill('4');
+  await statistic.selectOption('covariance');
+  await missing.selectOption('pass');
+  const plot = chart.locator('.chart-plot > svg');
+  await expect(plot).toHaveAttribute('aria-label', /Cross-correlation \(CCF\)/);
+  await expect(chart.locator('.chart-summary')).toContainText('Observations used: 24');
+  await setUiLocale(page, 'ja');
+  await expect(controls.locator('label').filter({ hasText: '第1数値系列' })).toBeVisible();
+  await expect(controls.locator('label').filter({ hasText: '第2数値系列' })).toBeVisible();
+});
+
+
+test('survival analysis fits Kaplan–Meier curves and renders confidence bands and a risk table', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const sidebar = page.locator('.sidebar');
+  await searchAnalyses(page, 'kaplan meier');
+  await selectAnalysis(page, 'survival');
+  await expectVariable(page, 'survival-time-variable', 'followup');
+  await expectVariable(page, 'survival-status-variable', 'event');
+  await expectVariable(page, 'survival-group-variable', 'group');
+  await expect(page.locator('#survival-rho')).toHaveValue('0');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  const results = page.locator('.rstats-formatted-output');
+  await expect(results).toContainText('restricted mean', { timeout: 15000 });
+  const plot = page.locator('.survival-plot');
+  await expect(plot).toBeVisible();
+  const plotHost = plot.locator('.survival-plot-host');
+  await expect.poll(async () => (await plotHost.getAttribute('data-rendered')) || (await plotHost.getAttribute('data-render-error'))).toBe('true');
+  await expect(plotHost.locator('svg').last()).toHaveAttribute('role', 'img');
+  const riskTable = plot.locator('.survival-risk-table');
+  await expect(riskTable.locator('tbody tr').first()).toBeVisible();
+  await expect(riskTable).toContainText('At risk');
+  await expect(riskTable).toContainText('Censored');
+  await expect(riskTable).toContainText('Survival probability');
+  const summary = plot.locator('.survival-summary-table');
+  await expect(summary.locator('tbody tr')).toHaveCount(2);
+  await expect(summary).toContainText('Median');
+  await expect(summary).toContainText('Restricted mean');
+  const comparison = page.locator('.survival-comparison');
+  await expect(comparison).toBeVisible();
+  await expect(comparison.locator('.survival-comparison-table tbody tr')).toHaveCount(2);
+  await expect(comparison).toContainText('Log-rank test');
+  await expect(comparison).toContainText('Chi-square');
+  await page.locator('#survival-rho').fill('1');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('restricted mean', { timeout: 15000 });
+  await expect(comparison).toContainText('Peto–Peto modified Gehan–Wilcoxon test');
+  await setUiLocale(page, 'ja');
+  await expect(plot).toContainText('リスク集合');
+  await expect(riskTable).toContainText('リスク数');
+  await expect(riskTable).toContainText('打ち切り');
+  await expect(comparison).toContainText('生存曲線の群間比較');
+  await expect(comparison).toContainText('Peto–Peto修正Gehan–Wilcoxon検定');
+  await expect(plot.locator('.survival-summary-table tbody tr')).toHaveCount(2);
+});
+
+
+test('Cox proportional hazards analysis builds a formula and renders a hazard-ratio forest plot', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const sidebar = page.locator('.sidebar');
+  await searchAnalyses(page, 'cox regression');
+  await selectAnalysis(page, 'coxph');
+  const formula = page.locator('#cox-formula');
+  await expect(formula).toHaveValue('Surv(v5, v6) ~ v3 + strata(v2)');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Likelihood ratio test', { timeout: 15000 });
+  const forest = page.locator('.cox-forest-plot');
+  await expect(forest).toBeVisible();
+  const host = forest.locator('.cox-forest-plot-host');
+  await expect.poll(async () => (await host.getAttribute('data-rendered')) || (await host.getAttribute('data-render-error'))).toBe('true');
+  await expect(host.locator('svg')).toBeVisible();
+  await expect(forest.locator('.cox-forest-table tbody tr')).toHaveCount(1);
+  await setUiLocale(page, 'ja');
+  await expect(forest).toContainText('Coxハザード比フォレストプロット');
+});
+
+
+test('Cox PH diagnostics render Schoenfeld residuals and a term test table', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const sidebar = page.locator('.sidebar');
+  await searchAnalyses(page, 'cox regression');
+  await selectAnalysis(page, 'coxph');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Likelihood ratio test', { timeout: 15000 });
+  const diagnostics = page.locator('.cox-zph-diagnostics');
+  await expect(diagnostics).toBeVisible();
+  await expect(diagnostics.locator('.cox-zph-table tbody tr')).toHaveCount(2);
+  const plot = diagnostics.locator('.cox-zph-plot-host');
+  await expect.poll(async () => (await plot.getAttribute('data-rendered')) || (await plot.getAttribute('data-render-error'))).toBe('true');
+  await expect(plot.locator('svg').last()).toHaveAttribute('role', 'img');
+  await expect(page.locator('.cox-adjusted-survival-unavailable')).toContainText('Adjusted survival curves are unavailable');
+  await page.locator('#cox-formula').fill('Surv(v5, v6) ~ v3');
+  await page.locator('details.analysis-advanced-options summary').click();
+  await page.locator('#cox-survival-conf-type').selectOption('plain');
+  await page.locator('#cox-survival-conf-int').fill('0.9');
+  await page.locator('#cox-survival-times').fill('0, 1');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Likelihood ratio test', { timeout: 15000 });
+  const adjusted = page.locator('.survival-plot');
+  await expect(adjusted).toBeVisible();
+  await expect(adjusted).toContainText('Cox-adjusted survival curves');
+  await expect(adjusted.locator('.survival-summary-table')).toContainText('Median lower CI (90%)');
+  const adjustedHost = adjusted.locator('.survival-plot-host');
+  await expect.poll(async () => (await adjustedHost.getAttribute('data-rendered')) || (await adjustedHost.getAttribute('data-render-error'))).toBe('true');
+  await expect(adjustedHost.locator('svg').last()).toHaveAttribute('role', 'img');
+  await expect(adjusted.locator('.survival-summary-table tbody tr')).toHaveCount(1);
+  await page.locator('#cox-add-profile').click();
+  await page.locator('#cox-profile-label-0').fill('Younger');
+  await page.locator('#cox-profile-0-v3').fill('55');
+  await page.locator('#cox-add-profile').click();
+  await page.locator('#cox-profile-label-1').fill('Older');
+  await page.locator('#cox-profile-1-v3').fill('70');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Likelihood ratio test', { timeout: 15000 });
+  await expect(adjusted).toContainText('Younger');
+  await expect(adjusted).toContainText('Older');
+  await expect(adjusted.locator('.survival-summary-table tbody tr')).toHaveCount(2);
+  const savedProfiles = await page.evaluate(() => {
+    const records = window.__rStatsStudioTest.project().notebook;
+    return records.find((record) => record.options?.coxSurvivalProfiles?.length === 2)?.options || {};
+  });
+  expect(savedProfiles.coxSurvivalProfiles).toHaveLength(2);
+  expect(savedProfiles.coxSurvivalConfType).toBe('plain');
+  expect(savedProfiles.coxSurvivalConfInt).toBe(0.9);
+  expect(savedProfiles.coxSurvivalTimes).toBe('0, 1');
+  await setUiLocale(page, 'ja');
+  await expect(adjusted).toContainText('Cox回帰による調整生存曲線');
+  await expect(diagnostics).toContainText('比例ハザード性の診断');
+  await expect(diagnostics.locator('.cox-zph-table')).toContainText('全体');
+});
+
+
+test('competing risks displays cumulative incidence and Gray tests', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await searchAnalyses(page, 'competing risks');
+  await selectAnalysis(page, 'cuminc');
+  await expect(page.locator('#cuminc-time-variable')).toBeVisible();
+  await page.locator('#cuminc-group-variable').selectOption('group');
+  await page.locator('#cuminc-times').fill('0, 1');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Gray tests:', { timeout: 15000 });
+  await expect(page.locator('.survival-plot-host svg[role="img"]').first()).toBeVisible();
+  await expect(page.locator('.cuminc-result-details')).toContainText('Gray tests');
+  await expect(page.locator('.cuminc-result-details')).toContainText('Cumulative incidence at requested times');
+  await expect(page.locator('.cuminc-result-details')).toContainText('Variance at requested times');
+  await setUiLocale(page, 'ja');
+  await expect(page.locator('.survival-plot')).toContainText('累積発生率曲線');
+  await expect(page.locator('.cuminc-result-details')).toContainText('Gray検定');
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Gray 検定');
+});
+
+test('survival and Cox options survive Notebook persistence and reload', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await searchAnalyses(page, 'kaplan meier');
+  await selectAnalysis(page, 'survival');
+  await page.locator('#survival-function').selectOption('event');
+  await page.locator('#survival-rho').fill('1');
+  await page.locator('details.analysis-advanced-options summary').click();
+  await page.locator('#survival-ctype').selectOption('2');
+  await page.locator('#survival-stype').selectOption('2');
+  await page.locator('#survival-robust').selectOption('true');
+  await page.locator('#survival-rmean').selectOption('custom');
+  await page.locator('#survival-rmean-limit').fill('12.5');
+  await page.locator('#survival-conf-type').selectOption('plain');
+  await page.locator('#survival-conf-int').fill('0.9');
+  await page.locator('#survival-scale').fill('365.25');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('restricted mean', { timeout: 15000 });
+  await expect(page.locator('.survival-summary-table')).toContainText('Median lower CI (90%)');
+  await expect.poll(() => page.evaluate(() => {
+    const records = window.__rStatsStudioTest.project().notebook;
+    return records[0]?.options?.survivalFun + ':' + records[0]?.options?.survivalRho;
+  })).toBe('event:1');
+  const savedSurvival = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]?.options || {});
+  expect(savedSurvival.survivalCtype).toBe(2);
+  expect(savedSurvival.survivalStype).toBe(2);
+  expect(savedSurvival.survivalRobust).toBe('true');
+  expect(savedSurvival.survivalRmean).toBe('custom');
+  expect(savedSurvival.survivalRmeanLimit).toBe(12.5);
+  expect(savedSurvival.survivalConfType).toBe('plain');
+  expect(savedSurvival.survivalConfInt).toBe(0.9);
+  expect(savedSurvival.survivalScale).toBe(365.25);
+  await saveInBrowser(page);
+  await page.reload();
+  await expect(page.locator('#survival-function')).toHaveValue('event');
+  await expect(page.locator('#survival-rho')).toHaveValue('1');
+  await page.locator('details.analysis-advanced-options summary').click();
+  await expect(page.locator('#survival-ctype')).toHaveValue('2');
+  await expect(page.locator('#survival-stype')).toHaveValue('2');
+  await expect(page.locator('#survival-robust')).toHaveValue('true');
+  await expect(page.locator('#survival-rmean')).toHaveValue('custom');
+  await expect(page.locator('#survival-rmean-limit')).toHaveValue('12.5');
+  await expect(page.locator('#survival-conf-type')).toHaveValue('plain');
+  await expect(page.locator('#survival-conf-int')).toHaveValue('0.9');
+  await expect(page.locator('#survival-scale')).toHaveValue('365.25');
+  await page.locator('#survival-stype').selectOption('1');
+  await page.locator('#survival-ctype').selectOption('1');
+  await page.locator('#survival-robust').selectOption('auto');
+  await page.locator('#survival-rmean').selectOption('common');
+  await page.locator('#survival-conf-type').selectOption('log');
+  await page.locator('#survival-conf-int').fill('0.95');
+  await page.locator('#survival-scale').fill('1');
+  await chooseVariable(page, 'survival-weights-variable', { index: 1 });
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('restricted mean', { timeout: 15000 });
+  await expect(page.locator('.survival-comparison')).toHaveCount(0);
+  await expect(page.locator('body')).toContainText('Group comparison is unavailable with start times or case weights');
+
+  await searchAnalyses(page, 'cox regression');
+  await selectAnalysis(page, 'coxph');
+  await page.locator('#cox-ties').selectOption('breslow');
+  await page.locator('#cox-confidence').fill('0.9');
+  await page.locator('label.checkbox-field').filter({ hasText: 'Use robust (sandwich) variance' }).locator('input').check();
+  await page.locator('#cox-zph-transform').selectOption('rank');
+  await page.locator('label.checkbox-field').filter({ hasText: 'Include global proportional-hazards test' }).locator('input').uncheck();
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Likelihood ratio test', { timeout: 15000 });
+  await expect(page.locator('.cox-forest-table')).toContainText('Lower CI (90%)');
+  await expect(page.locator('.cox-forest-table')).toContainText('Upper CI (90%)');
+  await expect.poll(() => page.evaluate(() => {
+    const records = window.__rStatsStudioTest.project().notebook;
+    return records[0]?.options?.coxTies;
+  })).toBe('breslow');
+  const saved = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]?.options || {});
+  expect(saved.coxConfLevel).toBe(0.9);
+  expect(saved.coxRobust).toBe(true);
+  expect(saved.coxZphTransform).toBe('rank');
+  expect(saved.coxZphGlobal).toBe(false);
+  await saveInBrowser(page);
+  await page.reload();
+  await expect(page.locator('#cox-ties')).toHaveValue('breslow');
+  await expect(page.locator('#cox-confidence')).toHaveValue('0.9');
+  await expect(page.locator('#cox-zph-transform')).toHaveValue('rank');
+  await expect(page.locator('label.checkbox-field').filter({ hasText: 'Include global proportional-hazards test' })).toBeVisible();
+});
+
+test('quality-control workflows render Shewhart, CUSUM and EWMA charts from rStats.js', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await searchAnalyses(page, 'control chart');
+  await selectAnalysis(page, 'quality-control');
+  await expectVariable(page, 'quality-value-variable', 'score');
+  await page.locator('#quality-lsl').fill('10');
+  await page.locator('#quality-usl').fill('40');
+  await page.locator('#quality-target').fill('25');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  const results = page.locator('.quality-control-results');
+  await expect(results).toBeVisible();
+  await expect(results.locator('.quality-control-plot-host svg')).toHaveAttribute('role', 'img');
+  await expect(results.locator('.process-capability-table tbody tr')).toHaveCount(5);
+  await page.locator('#quality-new-data').selectOption('age');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(results.locator('.quality-control-meta').first()).toContainText('Phase-II observations: 24');
+  await page.locator('#quality-new-data').selectOption('');
+  await page.locator('#quality-subgroup').selectOption('group');
+  await expect(page.locator('#quality-qcc-type')).toHaveValue('xbar');
+  await page.locator('#quality-new-data').selectOption('age');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(results.locator('.quality-control-meta').first()).toContainText('Phase-II observations: 2');
+  await page.locator('#quality-new-data').selectOption('');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(results.locator('h3')).toContainText('X-bar');
+  for (const type of ['R', 'S']) {
+    await page.locator('#quality-qcc-type').selectOption(type);
+    await page.getByRole('button', { name: /Run analysis/ }).click();
+    await expect(results.locator('h3')).toContainText(type === 'R' ? 'R chart' : 'S chart');
+  }
+  await chooseVariable(page, 'quality-value-variable', 'event');
+  for (const type of ['p', 'np', 'c']) {
+    await page.locator('#quality-qcc-type').selectOption(type);
+    await page.getByRole('button', { name: /Run analysis/ }).click();
+    await expect(results.locator('h3')).toContainText(type + ' chart');
+  }
+  await page.locator('#quality-qcc-type').selectOption('u');
+  await page.locator('#quality-size-variable').selectOption('age');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(results.locator('h3')).toContainText('u chart');
+  await page.locator('#quality-subgroup').selectOption('');
+  await chooseVariable(page, 'quality-value-variable', 'age');
+  await page.locator('#quality-qcc-type').selectOption('g');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(results.locator('h3')).toContainText('g chart');
+  await page.locator('#quality-chart-type').selectOption('cusum');
+  await page.locator('#quality-head-start').fill('0.5');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(results.locator('h3')).toContainText('CUSUM');
+  await expect(results.locator('.quality-control-plot-host svg')).toHaveAttribute('role', 'img');
+  await page.locator('#quality-chart-type').selectOption('ewma');
+  await page.locator('#quality-lambda').fill('0.3');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(results.locator('h3')).toContainText('EWMA');
+  await expect(results.locator('.quality-control-plot-host svg')).toHaveAttribute('role', 'img');
+});
+
+test('quality-control Notebook replay preserves subgroup, phase-II and capability options', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await searchAnalyses(page, 'control chart');
+  await selectAnalysis(page, 'quality-control');
+  await page.locator('#quality-subgroup').selectOption('group');
+  await page.locator('#quality-new-data').selectOption('age');
+  await page.locator('#quality-lsl').fill('10');
+  await page.locator('#quality-usl').fill('40');
+  await page.locator('#quality-target').fill('25');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.quality-control-results')).toBeVisible();
+
+  const notebook = page.locator('.notebook-inspector');
+  await expect(notebook.locator('.notebook-block')).toHaveCount(1);
+  const original = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
+  expect(original.options.qualityQccType).toBe('xbar');
+  expect(original.options.qualitySubgroupVariable).toBe('group');
+  expect(original.options.qualityNewDataVariable).toBe('age');
+  expect(original.options.qualityLSL).toBe(10);
+  expect(original.options.qualityUSL).toBe(40);
+  expect(original.options.qualityTarget).toBe(25);
+  expect(original.result.values.newstatistics).toHaveLength(2);
+  expect(original.result.capability.indices.names).toContain('Cp');
+
+  await saveInBrowser(page);
+  await page.reload();
+  await expect(notebook.locator('.notebook-block')).toHaveCount(1);
+  await notebook.locator('.notebook-block-open').first().click();
+  await page.evaluate(() => window.__rStatsStudioTest.rerun());
+  await expectNotebookLatest(notebook);
+  const replay = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
+  expect(replay.options.qualitySubgroupVariable).toBe('group');
+  expect(replay.options.qualityNewDataVariable).toBe('age');
+  expect(replay.result.values.newstatistics).toHaveLength(2);
+  expect(replay.result.capability.indices.names).toContain('Cp');
+});
+
+test('quality-control handles missing subgroups, missing measurements, invalid binary data and limits', async ({ page }) => {
+  const rows = [
+    { __rowId: 'qc-1', Subject: 'S1', Group: null, Score: 10, Count: 1, Size: 10, Event: 0 },
+    { __rowId: 'qc-2', Subject: 'S2', Group: 'A', Score: 11, Count: 2, Size: 10, Event: 1 },
+    { __rowId: 'qc-3', Subject: 'S3', Group: 'A', Score: null, Count: 1, Size: 10, Event: 0 },
+    { __rowId: 'qc-4', Subject: 'S4', Group: 'A', Score: 13, Count: 0, Size: 10, Event: 2 },
+    { __rowId: 'qc-5', Subject: 'S5', Group: 'A', Score: 14, Count: 3, Size: 10, Event: 1 },
+    { __rowId: 'qc-6', Subject: 'S6', Group: 'A', Score: 15, Count: 1, Size: 10, Event: 0 },
+    { __rowId: 'qc-7', Subject: 'S7', Group: 'B', Score: 20, Count: 1, Size: 0, Event: 0 },
+    { __rowId: 'qc-8', Subject: 'S8', Group: 'B', Score: 21, Count: 2, Size: 0, Event: 1 },
+    { __rowId: 'qc-9', Subject: 'S9', Group: 'B', Score: 22, Count: 1, Size: 0, Event: 0 },
+    { __rowId: 'qc-10', Subject: 'S10', Group: 'B', Score: 23, Count: 2, Size: 0, Event: 1 },
+    { __rowId: 'qc-11', Subject: 'S11', Group: 'B', Score: 24, Count: 1, Size: 0, Event: 0 },
+    { __rowId: 'qc-12', Subject: 'S12', Group: 'B', Score: 25, Count: 2, Size: 0, Event: 1 },
+  ];
+  const project = {
+    format: 'rstats-studio-project',
+    schemaVersion: 1,
+    exportedAt: new Date().toISOString(),
+    software: { name: 'rStats Studio', version: 'test' },
+    preferences: { locale: 'en' },
+    dataset: {
+      id: 'quality-control-edge-cases',
+      name: 'Quality control edge cases',
+      variables: [
+        { id: 'subject', name: 'Subject', type: 'text', role: 'id' },
+        { id: 'group', name: 'Group', type: 'factor', role: 'nominal' },
+        { id: 'score', name: 'Score', type: 'number', role: 'continuous' },
+        { id: 'count', name: 'Count', type: 'integer', role: 'continuous' },
+        { id: 'size', name: 'Size', type: 'integer', role: 'continuous' },
+        { id: 'event', name: 'Event', type: 'integer', role: 'nominal' },
+      ],
+      rows,
+    },
+    notebook: [],
+    datasetHistory: { undo: [], redo: [] },
+    datasetAudit: [],
+  };
+  await page.goto('/rStats-Studio/');
+  await page.locator('input.work-menu-file').setInputFiles({
+    name: 'quality-control-edge-cases.rstatsproj',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(project)),
+  });
+  await expect(page.locator('.analysis-worksheet-heading')).toContainText('12 rows');
+  await searchAnalyses(page, 'control chart');
+  await selectAnalysis(page, 'quality-control');
+  await page.locator('#quality-subgroup').selectOption('group');
+  await page.locator('#quality-limits').fill('[0, 100]');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  const results = page.locator('.quality-control-results');
+  await expect(results.locator('.quality-control-plot-host svg')).toHaveAttribute('role', 'img');
+  await page.locator('#quality-limits').fill('');
+  await page.locator('#quality-confidence').fill('0.9');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(results.locator('.quality-control-plot-host svg')).toHaveAttribute('role', 'img');
+
+  await chooseVariable(page, 'quality-value-variable', 'event');
+  await page.locator('#quality-qcc-type').selectOption('p');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.getByRole('alert')).toContainText('only 0 and 1');
+
+  await chooseVariable(page, 'quality-value-variable', 'count');
+  await page.locator('#quality-qcc-type').selectOption('u');
+  await page.locator('#quality-size-variable').selectOption('size');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.getByRole('alert')).toContainText('positive integers');
+});
+
+test('Bland-Altman agreement analysis uses rStats.js and renders plot data', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await searchAnalyses(page, 'Bland-Altman');
+  await selectAnalysis(page, 'bland-altman');
+  await expectVariable(page, 'bland-altman-x', 'score');
+  await expectVariable(page, 'bland-altman-y', 'followup');
+  await page.locator('#bland-altman-ci-method').selectOption('exact');
+  await page.locator('#bland-altman-confidence').fill('0.9');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).not.toBeEmpty({ timeout: 15000 });
+  const results = page.locator('.bland-altman-results');
+  await expect(results).toBeVisible();
+  await expect(results.locator('.bland-altman-table tbody tr')).toHaveCount(3);
+  const plot = results.locator('.bland-altman-plot-host');
+  await expect.poll(async () => (await plot.getAttribute('data-rendered')) || (await plot.getAttribute('data-render-error'))).toBe('true');
+  await expect(plot.locator('svg[role="img"]')).toBeVisible();
+});
+
+test('generalized linear model builds a formula and renders coefficients and residual diagnostics', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const sidebar = page.locator('.sidebar');
+  await searchAnalyses(page, 'generalized linear model');
+  await selectAnalysis(page, 'glm');
+  await expect(page.locator('#glm-formula')).toHaveValue('v4 ~ v3');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Family:', { timeout: 15000 });
+  const results = page.locator('.glm-results');
+  await expect(results).toBeVisible();
+  await expect(results.locator('.glm-table').first().locator('tbody tr')).toHaveCount(2);
+  const calibration = results.locator('.glm-calibration-host');
+  await expect.poll(async () => (await calibration.getAttribute('data-rendered')) || (await calibration.getAttribute('data-render-error'))).toBe('true');
+  await expect(calibration.locator('svg')).toHaveAttribute('role', 'img');
+  const plot = results.locator('.glm-plot-host:not(.glm-calibration-host)');
+  await expect.poll(async () => (await plot.getAttribute('data-rendered')) || (await plot.getAttribute('data-render-error'))).toBe('true');
+  await expect(plot.locator('svg[role="img"]')).toBeVisible();
+  await page.locator('#glm-family').selectOption('binomial');
+  await expect(page.locator('#glm-link')).toHaveValue('logit');
+  await setUiLocale(page, 'ja');
+  await expect(results).toContainText('モデル係数');
+});
+
+
+test('GLM family controls update links and validate binomial response values', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await searchAnalyses(page, 'generalized linear model');
+  await selectAnalysis(page, 'glm');
+  await page.locator('#glm-family').selectOption('binomial');
+  await expect(page.locator('#glm-link')).toHaveValue('logit');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.getByRole('alert')).toContainText('Binomial responses', { timeout: 10000 });
+  await page.locator('#glm-family').selectOption('poisson');
+  await expect(page.locator('#glm-link')).toHaveValue('log');
+});
+
+
+test('GLM advanced options pass through to rStats.js and execute a weighted offset model', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await searchAnalyses(page, 'generalized linear model');
+  await selectAnalysis(page, 'glm');
+  await page.locator('#glm-formula').fill('v4 ~ v3 + factor(v2)');
+  await page.locator('details.advanced-options summary').click();
+  await chooseVariable(page, 'glm-weights', 'age');
+  await chooseVariable(page, 'glm-offset', 'followup');
+  await page.locator('#glm-na-action').selectOption('exclude');
+  await page.locator('#glm-contrast').selectOption('contr.sum');
+  await page.locator('#glm-epsilon').fill('0.000001');
+  await page.locator('#glm-maxit').fill('80');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Family:', { timeout: 15000 });
+  await expect(page.locator('.glm-results')).toBeVisible();
+  await expect(page.locator('.glm-table').first().locator('thead th')).toHaveCount(7);
+  expect(await page.locator('.glm-anova-table tbody tr').count()).toBeGreaterThan(1);
+  await expect(page.locator('.glm-results')).not.toContainText('Profile-likelihood intervals could not be calculated');
+});
+
+test('GLM exposes quasi and negative-binomial families with engine-defined options', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await searchAnalyses(page, 'generalized linear model');
+  await selectAnalysis(page, 'glm');
+  await page.locator('details.advanced-options summary').click();
+  await page.locator('#glm-show-confint').uncheck();
+  await page.locator('#glm-show-anova').uncheck();
+  await page.locator('#glm-family').selectOption('quasi');
+  await page.locator('#glm-quasi-variance').selectOption('mu^2');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Family:', { timeout: 15000 });
+  await page.locator('#glm-family').selectOption('negative.binomial');
+  await page.locator('#glm-link').selectOption('log');
+  await expect(page.locator('#glm-link')).toHaveValue('log');
+  await page.locator('#glm-theta').fill('2');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('negative.binomial', { timeout: 15000 });
+});
+
+test('meta-analysis fits study effects and renders forest and funnel plots', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await searchAnalyses(page, 'meta-analysis');
+  await selectAnalysis(page, 'meta');
+  await loadExample(page, 'Load synthetic study example');
+  await expect(page.locator('#meta-effect-variable')).toHaveValue('effect');
+  await expect(page.locator('#meta-se-variable')).toHaveValue('se');
+  await page.locator('#meta-tau-ci').selectOption('J');
+  await page.locator('#meta-random-ci').selectOption('HK');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('random effects', { timeout: 15000 });
+  const results = page.locator('.meta-results');
+  await expect(results).toBeVisible();
+  await expect(results.locator('.meta-pooled-table tbody tr')).toHaveCount(3);
+  await expect(results.locator('.meta-study-table-wrap tbody tr')).toHaveCount(8);
+  const forest = results.locator('.meta-forest-host');
+  const funnel = results.locator('.meta-plot-host').last();
+  await expect.poll(async () => (await forest.getAttribute('data-rendered')) || (await forest.getAttribute('data-render-error'))).toBe('true');
+  await expect.poll(async () => (await funnel.getAttribute('data-rendered')) || (await funnel.getAttribute('data-render-error'))).toBe('true');
+  await expect(forest.locator('svg')).toHaveAttribute('role', 'img');
+  await expect(funnel.locator('svg')).toHaveAttribute('role', 'img');
+  await setUiLocale(page, 'ja');
+  await expect(results).toContainText('統合推定値');
+  await expect(results).toContainText('フォレストプロット');
+});
+
+
+test('network meta-analysis fits connected treatment contrasts and renders the network graph', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await searchAnalyses(page, 'network meta-analysis');
+  await selectAnalysis(page, 'network-meta');
+  await loadExample(page, 'Load synthetic treatment network');
+  await expect(page.locator('#network-treatment1')).toHaveValue('treatment1');
+  await expect(page.locator('#network-treatment2')).toHaveValue('treatment2');
+  await expect(page.locator('#network-reference')).toHaveValue('A');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Q (inconsistency)', { timeout: 15000 });
+  const results = page.locator('.network-meta-results');
+  await expect(results).toBeVisible();
+  await expect(results.locator('.network-meta-estimates tbody tr')).toHaveCount(2);
+  await expect(results.locator('.network-meta-ranking tbody tr')).toHaveCount(3);
+  await expect(results.locator('.network-meta-split tbody tr')).toHaveCount(3);
+  await expect(results.locator('.network-meta-league tbody tr')).toHaveCount(3);
+  await expect(results).toContainText('Treatment ranking (P-scores)');
+  await expect(results).toContainText('Direct versus indirect evidence');
+  const graph = results.locator('.network-meta-graph');
+
+  await expect.poll(async () => (await graph.getAttribute('data-rendered')) || (await graph.getAttribute('data-render-error'))).toBe('true');
+  await expect(graph.locator('svg')).toHaveAttribute('role', 'img');
+  await setUiLocale(page, 'ja');
+  await expect(results).toContainText('治療ネットワーク図');
+  await expect(results).toContainText('基準治療に対するネットワーク推定値');
+  await expect(results).toContainText('治療順位（P-score）');
+  await expect(results).toContainText('直接エビデンスと間接エビデンスの比較');
+});
+
+
+test('meta-regression estimates a continuous study-level moderator and displays diagnostics', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await searchAnalyses(page, 'meta-regression');
+  await selectAnalysis(page, 'meta-regression');
+  await loadExample(page, 'Load synthetic meta-regression example');
+  await expect(page.locator('#meta-reg-effect-variable')).toHaveValue('effect');
+  await expect(page.locator('#meta-reg-se-variable')).toHaveValue('se');
+  await expect(page.locator('#meta-reg-moderator-variable')).toHaveValue('moderator');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Test of moderators', { timeout: 15000 });
+  const results = page.locator('.meta-regression-results');
+  await expect(results).toBeVisible();
+  await expect(results.locator('.meta-regression-table tbody tr')).toHaveCount(2);
+  await expect(results).toContainText('Residual heterogeneity');
+  await expect(results).toContainText('Omnibus moderator test');
+  await setUiLocale(page, 'ja');
+  await expect(results).toContainText('回帰係数');
+  await expect(results).toContainText('残差異質性');
+});
+
+
+test('subgroup meta-analysis pools categorical study groups and reports between-group tests', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await searchAnalyses(page, 'subgroup meta-analysis');
+  await selectAnalysis(page, 'meta-subgroup');
+  await loadExample(page, 'Load synthetic subgroup example');
+  await expect(page.locator('#meta-subgroup-effect-variable')).toHaveValue('effect');
+  await expect(page.locator('#meta-subgroup-se-variable')).toHaveValue('se');
+  await expect(page.locator('#meta-subgroup-variable')).toHaveValue('subgroup');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Between groups (random effects)', { timeout: 15000 });
+  const results = page.locator('.meta-subgroup-results');
+  await expect(results).toBeVisible();
+  await expect(results.locator('.meta-subgroup-table tbody tr')).toHaveCount(3);
+  await expect(results).toContainText('Between-subgroup Q (common effect)');
+  await expect(results).toContainText('Within-subgroup Q');
+  await setUiLocale(page, 'ja');
+  await expect(results).toContainText('サブグループ別の統合推定値');
+  await expect(results).toContainText('サブグループ間Q（共通効果）');
+});
+
+
+test('publication-bias diagnostics run Egger and trim-and-fill and localize results', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await searchAnalyses(page, 'publication bias');
+  await selectAnalysis(page, 'publication-bias');
+  await loadExample(page, 'Load synthetic study effects');
+  await expect(page.locator('#meta-bias-effect-variable')).toHaveValue('effect');
+  await expect(page.locator('#meta-bias-se-variable')).toHaveValue('se');
+  await expect(page.locator('#meta-bias-method')).toHaveValue('Egger');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Linear regression test of funnel plot asymmetry', { timeout: 15000 });
+  const results = page.locator('.publication-bias-results');
+  await expect(results).toBeVisible();
+  await expect(results).toContainText('Egger regression test');
+  await expect(results.locator('.publication-bias-trimfill')).toBeVisible();
+  await expect(results.locator('.publication-bias-table tbody tr')).toHaveCount(2);
+  await page.locator('#meta-bias-method').selectOption('Begg');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(results).toContainText('Begg rank-correlation test');
+  await setUiLocale(page, 'ja');
+  await expect(results).toContainText('ファンネルプロットの非対称性検定');
+  await expect(results).toContainText('Beggでは標準偏差');
+  await expect(results).toContainText('Trim-and-fill感度分析');
+});
+
+
+test('meta-analysis influence diagnostics show leave-one-out estimates and Baujat coordinates', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await searchAnalyses(page, 'meta-analysis influence');
+  await selectAnalysis(page, 'meta-influence');
+  await loadExample(page, 'Load synthetic meta-analysis example');
+  await expect(page.locator('#meta-influence-effect-variable')).toHaveValue('effect');
+  await expect(page.locator('#meta-influence-se-variable')).toHaveValue('se');
+  await expect(page.locator('#meta-influence-study-variable')).toHaveValue('study');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Omitting Study A', { timeout: 15000 });
+  const results = page.locator('.meta-influence-results');
+  await expect(results).toBeVisible();
+  await expect(results.locator('.meta-influence-loo-table tbody tr')).toHaveCount(8);
+  await expect(results.locator('.meta-influence-chart')).toHaveAttribute('role', 'img');
+  await expect(results.locator('.meta-influence-chart circle')).toHaveCount(8);
+  await expect(results.locator('.meta-influence-baujat-table tbody tr')).toHaveCount(8);
+  await setUiLocale(page, 'ja');
+  await expect(results).toContainText('1研究ずつ除外する解析');
+  await expect(results).toContainText('Baujat影響度プロット');
+});
+
+
+test('cumulative meta-analysis respects selected study order and displays cumulative confidence intervals', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await searchAnalyses(page, 'cumulative meta-analysis');
+  await selectAnalysis(page, 'meta-cumulative');
+  await loadExample(page, 'Load synthetic cumulative meta-analysis example');
+  await expect(page.locator('#meta-cumulative-effect-variable')).toHaveValue('effect');
+  await expect(page.locator('#meta-cumulative-se-variable')).toHaveValue('se');
+  await expect(page.locator('#meta-cumulative-study-variable')).toHaveValue('study');
+  await page.locator('#meta-cumulative-order-variable').selectOption('study');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Adding Study', { timeout: 15000 });
+  const results = page.locator('.meta-cumulative-results');
+  await expect(results).toBeVisible();
+  await expect(results.locator('.meta-cumulative-table tbody tr')).toHaveCount(8);
+  await expect(results.locator('.meta-cumulative-chart')).toHaveAttribute('role', 'img');
+  await expect(results).toContainText('Study');
+  await setUiLocale(page, 'ja');
+  await expect(results).toContainText('累積統合推定値');
+  await expect(results).toContainText('研究の順序');
+});
+
+
+test('ARIMA workflow fits a seasonal model and renders forecast intervals', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await searchAnalyses(page, 'ARIMA');
+  await selectAnalysis(page, 'arima');
+  await loadExample(page, 'Load synthetic monthly ARIMA example');
+  await expect(page.locator('#arima-value-variable')).toHaveValue('value');
+  await expect(page.locator('#arima-order-variable')).toHaveValue('period');
+  await expect(page.locator('#arima-frequency')).toHaveValue('12');
+  await expect(page.locator('#arima-seasonal-d')).toHaveValue('1');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect.poll(async () => (await page.locator('.rstats-formatted-output').count()) + (await page.locator('.error-banner').count()), { timeout: 20000 }).toBeGreaterThan(0);
+  const runError = page.locator('.error-banner');
+  if (await runError.count()) throw new Error('ARIMA analysis failed: ' + (await runError.textContent()));
+  await expect(page.locator('.rstats-formatted-output')).toContainText('log likelihood');
+  const results = page.locator('.arima-results');
+  await expect(results).toBeVisible();
+  await expect(results.locator('.arima-forecast-table tbody tr')).toHaveCount(12);
+  await expect(results.locator('.arima-chart')).toHaveAttribute('role', 'img');
+  await expect(results.locator('.arima-diagnostics')).toBeVisible();
+  const diagnosticCharts = results.locator('.arima-diagnostic-charts svg');
+  if (await diagnosticCharts.count() !== 2) {
+    throw new Error('ARIMA diagnostic charts unavailable: ' + (await results.locator('.arima-diagnostics').innerText()));
+  }
+  await expect(results).toContainText('Ljung–Box statistic');
+  await expect(results).toContainText('In-sample accuracy');
+  await expect(results).toContainText('AICc');
+  await setUiLocale(page, 'ja');
+  await expect(results).toContainText('ARIMAモデルの推定結果');
+  await expect(results).toContainText('残差診断');
+  await expect(results).toContainText('残差の自己相関（ACF）');
+  await expect(results.locator('.arima-chart')).toHaveAttribute('aria-label', '観測系列とARIMA予測');
+  await setUiLocale(page, 'en');
+  await page.locator('#arima-mode').selectOption('auto');
+  await page.locator('#arima-nmodels').fill('12');
+  await page.locator('#arima-max-p').fill('2');
+  await page.locator('#arima-max-q').fill('2');
+  await page.locator('#arima-max-seasonal-p').fill('1');
+  await page.locator('#arima-max-seasonal-q').fill('1');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('log likelihood', { timeout: 20000 });
+  await expect(results.locator('.arima-search-trace')).toBeVisible();
+  await expect.poll(async () => results.locator('.arima-trace-table tbody tr').count()).toBeGreaterThan(0);
+  await setUiLocale(page, 'ja');
+  await expect(results).toContainText('自動ARIMA探索の履歴');
+});
+
+
+test('ETS workflow selects a model, fits the series, and renders forecast intervals', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await searchAnalyses(page, 'exponential smoothing');
+  await selectAnalysis(page, 'ets');
+  await loadExample(page, 'Load synthetic monthly ETS example');
+  await expectVariable(page, 'ets-value-variable', 'value');
+  await expect(page.locator('#ets-order-variable')).toHaveValue('period');
+  await expect(page.locator('#ets-frequency')).toHaveValue('12');
+  await expect(page.locator('#ets-model')).toHaveValue('ZZN');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect.poll(async () => (await page.locator('.rstats-formatted-output').count()) + (await page.locator('.error-banner').count()), { timeout: 30000 }).toBeGreaterThan(0);
+  const etsError = page.locator('.error-banner');
+  if (await etsError.count()) throw new Error('ETS analysis failed: ' + (await etsError.textContent()));
+  await expect(page.locator('.rstats-formatted-output')).toContainText('ETS(A,N,N)');
+  const results = page.locator('.ets-results');
+  await expect(results).toBeVisible();
+  await expect(results).toContainText('ETS(');
+  await expect(results.locator('.ets-diagnostics')).toContainText('Ljung–Box');
+  await expect(results.locator('.ets-diagnostic-charts svg')).toHaveCount(2);
+  await expect(results.locator('.ets-forecast-table tbody tr')).toHaveCount(12);
+  await expect(results.locator('.ets-chart')).toHaveAttribute('role', 'img');
+  await expect(results).toContainText('AICc');
+  await setUiLocale(page, 'ja');
+  await expect(results).toContainText('ETSモデルの推定結果');
+  await expect(results.locator('.ets-diagnostics')).toContainText('残差診断');
+  await expect(results.locator('.ets-diagnostics')).toContainText('残差の自己相関');
+  await expect(results.locator('.ets-chart')).toHaveAttribute('aria-label', '観測系列とETS予測');
+  await expect(results).toContainText('予測区間の信頼水準');
+  await setUiLocale(page, 'en');
+  await page.locator('#ets-model').selectOption('AAA');
+  await page.locator('#ets-damped').selectOption('no');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('ETS(A,A,A)', { timeout: 30000 });
+  await expect(results).toContainText('ETS(A,A,A)');
+});
+
+
+test('rolling-origin ETS validation reports horizon-specific accuracy in English and Japanese', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await searchAnalyses(page, 'rolling-origin forecast validation');
+  await selectAnalysis(page, 'tscv');
+  await loadExample(page, 'Load synthetic monthly validation example');
+  await expectVariable(page, 'tscv-value-variable', 'value');
+  await expect(page.locator('#tscv-order-variable')).toHaveValue('period');
+  await expect(page.locator('#tscv-initial-window')).toHaveValue('24');
+  await expect(page.locator('#tscv-model')).toHaveValue('ZZN');
+  const run = page.getByRole('button', { name: /Run analysis/ });
+  await expect(run).toBeEnabled();
+  await run.click();
+  await expect.poll(async () => (await page.locator('.tscv-results').count()) + (await page.locator('.error-banner').count()), { timeout:30000 }).toBeGreaterThan(0);
+  const error = page.locator('.error-banner');
+  if (await error.count()) throw new Error('Rolling-origin validation failed: ' + (await error.textContent()));
+  const results = page.locator('.tscv-results');
+  await expect(results).toBeVisible();
+  await expect(results.locator('tbody tr')).toHaveCount(4);
+  await expect(results).toContainText('RMSE');
+  await expect(results.locator('.tscv-chart')).toHaveAttribute('role', 'img');
+  await setUiLocale(page, 'ja');
+  await expect(results).toContainText('ローリングオリジン交差検証');
+  await expect(results).toContainText('予測期間別RMSE');
+  await setUiLocale(page, 'en');
+  await page.locator('#tscv-family').selectOption('arima');
+  await expect(page.locator('#tscv-arima-p')).toBeVisible();
+  await page.locator('#tscv-arima-p').fill('0');
+  await page.locator('#tscv-arima-d').fill('1');
+  await page.locator('#tscv-arima-q').fill('0');
+  await run.click();
+  await expect(results).toContainText('ARIMA(0,1,0)', { timeout:30000 });
+  await expect(results.locator('tbody tr')).toHaveCount(4);
+  await page.locator('#tscv-arima-mode').selectOption('auto');
+  await page.locator('#tscv-auto-nmodels').fill('4');
+  await page.locator('#tscv-auto-max-p').fill('1');
+  await page.locator('#tscv-auto-max-q').fill('1');
+  await page.locator('#tscv-auto-max-sp').fill('0');
+  await page.locator('#tscv-auto-max-sq').fill('0');
+  await page.locator('#tscv-auto-max-order').fill('2');
+  await page.locator('#tscv-auto-max-d').fill('1');
+  await page.locator('#tscv-auto-max-sd').fill('0');
+  const previousModel = await results.locator('.tscv-stats dd').first().textContent();
+  await run.click();
+  await expect.poll(async () => {
+    if (await page.locator('.error-banner').count()) return 'error';
+    if (!(await results.count())) return 'running';
+    const currentModel = await results.locator('.tscv-stats dd').first().textContent();
+    return currentModel !== previousModel ? 'done' : 'waiting';
+  }, { timeout:30000 }).toBe('done');
+  await expect(results).toContainText('Automatic model selection');
+  await expect(results).toContainText('ARIMA(');
+  await expect(results.locator('tbody tr')).toHaveCount(4);
+  await setUiLocale(page, 'ja');
+  await expect(results).toContainText('自動モデル選択');
+  await setUiLocale(page, 'en');
+});
+
+
+test('seasonal decomposition renders MSTL and STL components with Japanese localization', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await searchAnalyses(page, 'seasonal decomposition');
+  await selectAnalysis(page, 'decomposition');
+  await loadExample(page, 'Load synthetic monthly decomposition example');
+  await expectVariable(page, 'decomp-value-variable', 'value');
+  await expect(page.locator('#decomp-frequency')).toHaveValue('12');
+  await expect(page.locator('#decomp-method')).toHaveValue('mstl');
+  const run = page.getByRole('button', { name: /Run analysis/ });
+  await expect(run).toBeEnabled();
+  await run.click();
+  await expect.poll(async () => (await page.locator('.decomp-results').count()) + (await page.locator('.error-banner').count()), { timeout:30000 }).toBeGreaterThan(0);
+  const error = page.locator('.error-banner');
+  if (await error.count()) throw new Error('MSTL decomposition failed: ' + (await error.textContent()));
+  const results = page.locator('.decomp-results');
+  await expect(results.locator('.decomp-chart')).toHaveCount(4);
+  await expect(results).toContainText('MSTL');
+  await page.locator('#decomp-method').selectOption('stl');
+  await page.locator('#decomp-s-window').fill('periodic');
+  await run.click();
+  await expect(results.locator('.decomp-chart')).toHaveCount(5);
+  await expect(results).toContainText('STL');
+  await setUiLocale(page, 'ja');
+  await expect(results).toContainText('季節分解の結果');
+  await expect(results).toContainText('季節成分');
+});
+
+
+test('stationarity analysis displays non-seasonal and seasonal differencing recommendations', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await searchAnalyses(page, 'stationarity test');
+  await selectAnalysis(page, 'stationarity');
+  await loadExample(page, 'Load synthetic monthly stationarity example');
+  await expectVariable(page, 'station-value-variable', 'value');
+  await expect(page.locator('#station-frequency')).toHaveValue('12');
+  await expect(page.locator('#station-d-test')).toHaveValue('kpss');
+  const run = page.getByRole('button', { name: /Run analysis/ });
+  await expect(run).toBeEnabled();
+  await run.click();
+  await expect.poll(async () => (await page.locator('.station-results').count()) + (await page.locator('.error-banner').count()), { timeout:30000 }).toBeGreaterThan(0);
+  const error = page.locator('.error-banner');
+  if (await error.count()) throw new Error('Stationarity analysis failed: ' + (await error.textContent()));
+  const results = page.locator('.station-results');
+  await expect(results).toBeVisible();
+  await expect(results).toContainText('Suggested non-seasonal differencing');
+  await expect(results).toContainText('Suggested seasonal differencing');
+  await setUiLocale(page, 'ja');
+  await expect(results).toContainText('差分次数の推奨');
+  await expect(results).toContainText('非季節差分の推奨次数');
+  await expect(results.getByRole('button', { name: 'd・Dを手動ARIMA設定に反映' })).toBeVisible();
+  await setUiLocale(page, 'en');
+  const recommendedD = (await results.locator('.station-stats dd').nth(0).textContent()).trim();
+  const recommendedSeasonalD = (await results.locator('.station-stats dd').nth(1).textContent()).trim();
+  await page.getByRole('button', { name: 'Apply d and D to manual ARIMA settings' }).click();
+  await expect(page.locator('#arima-d')).toHaveValue(recommendedD);
+  await expect(page.locator('#arima-seasonal-d')).toHaveValue(recommendedSeasonalD);
+});
+
+
+test('rolling-origin forecast comparison evaluates baseline methods and DM tests', async ({ page }) => {
+  await page.goto('/');
+  await selectAnalysis(page, 'forecast-comparison');
+  await loadExample(page, 'Load synthetic monthly forecast comparison example');
+  await page.locator('.run-button').click();
+  const results=page.locator('.forecast-comparison-results');
+  await expect(results).toBeVisible({timeout:30000});
+  await expect(results.locator('.forecast-accuracy-table tbody tr')).toHaveCount(30);
+  await expect(results.locator('.forecast-future-table tbody tr').first()).toBeVisible();
+  await expect(results).toContainText('meanf');
+  await expect(results).toContainText('stlf');
+  await expect(results).toContainText('DM statistic');
+  await setUiLocale(page, 'ja');
+  await expect(results).toContainText('ローリングオリジン予測精度');
+  await expect(results).toContainText('予測モデルの比較');
+  await setUiLocale(page, 'en');
+});
+
+
+test('spectral analysis renders periodogram, coherence, and cumulative spectrum', async ({ page }) => {
+  test.setTimeout(60000);
+  page.setDefaultTimeout(5000);
+  console.log('spectral step 1: open');
+  await page.goto('/');
+  console.log('spectral step 2: expand group');
+  await selectAnalysis(page, 'spectral-analysis');
+  console.log('spectral step 3: selected analysis');
+  console.log('spectral step 4: load example');
+  await loadExample(page, 'Load synthetic multivariate spectrum example');
+  console.log('spectral step 5: run');
+  await page.locator('.run-button').click();
+  const results=page.locator('.spectrum-results');
+  console.log('spectral step 6: results visible');
+  await expect(results).toBeVisible({timeout:10000});
+  await expect(results.locator('.spectrum-chart')).toHaveAttribute('data-rendered','true');
+  await expect(results.locator('.spectrum-chart svg[role="img"]')).toBeVisible();
+  console.log('spectral step 7: coherence');
+  await expect(results.locator('.spectrum-pairs')).toBeVisible();
+  console.log('spectral step 8: cumulative');
+  await expect(results.locator('.spectrum-cumulative')).toBeVisible();
+  await expect(results).toContainText('Signal A');
+  await expect(results).toContainText('Signal B');
+  console.log('spectral step 9: japanese');
+  await setUiLocale(page, 'ja');
+  await expect(results).toContainText('スペクトル解析');
+  await expect(results).toContainText('卓越周波数');
+  await setUiLocale(page, 'en');
+});
+
+
+test('Croston, SBA, and SBJ compare intermittent demand without fabricated intervals', async ({ page }) => {
+  await page.goto('/');
+  await selectAnalysis(page, 'forecast-comparison');
+  await loadExample(page, 'Load synthetic intermittent monthly demand example');
+  await expect(page.locator('#fc-croston-alpha')).toHaveValue('0.1');
+  await page.locator('.run-button').click();
+  const results=page.locator('.forecast-comparison-results');
+  await expect(results).toBeVisible({timeout:30000});
+  await expect(results.locator('.forecast-accuracy-table tbody tr')).toHaveCount(24);
+  await expect(results).toContainText('croston');
+  await expect(results).toContainText('croston-sba');
+  await expect(results).toContainText('croston-sbj');
+  await expect(results).toContainText('point forecasts only');
+  await expect(results.locator('.forecast-future-table')).toContainText('—');
+  await setUiLocale(page, 'ja');
+  await expect(results).toContainText('予測区間は提供されません');
+  await setUiLocale(page, 'en');
+});
+
+
+test('TSLM trend and seasonal regression joins rolling-origin comparison with prediction intervals', async ({ page }) => {
+  await page.goto('/');
+  await selectAnalysis(page, 'forecast-comparison');
+  await loadExample(page, 'Load synthetic trend and seasonal regression example');
+  await expectVariable(page, 'fc-value-variable', 'value');
+  await page.locator('.run-button').click();
+  const results=page.locator('.forecast-comparison-results');
+  await expect(results).toBeVisible({timeout:30000});
+  await expect(results.locator('.forecast-accuracy-table tbody tr')).toHaveCount(18);
+  const tslmRows=results.locator('.forecast-future-table tbody tr').filter({hasText:'tslm'});
+  await expect(tslmRows).toHaveCount(6);
+  await expect(tslmRows.first().locator('td').nth(2)).not.toHaveText('—');
+  await expect(tslmRows.first().locator('td').nth(3)).not.toHaveText('—');
+  await expect(results).toContainText('tslm');
+  await setUiLocale(page, 'ja');
+  await expect(results).toContainText('予測モデルの比較');
+  await setUiLocale(page, 'en');
+});
+
+
+test('ETS joins rolling-origin comparison and preserves engine prediction intervals', async ({ page }) => {
+  await page.goto('/');
+  await selectAnalysis(page, 'forecast-comparison');
+  await loadExample(page, 'Load synthetic ETS model comparison example');
+  await expect(page.locator('#fc-ets-model')).toHaveValue('AAA');
+  await page.locator('.run-button').click();
+  const results=page.locator('.forecast-comparison-results');
+  await expect(results).toBeVisible({timeout:30000});
+  await expect(results.locator('.forecast-accuracy-table tbody tr')).toHaveCount(18);
+  const etsRows=results.locator('.forecast-future-table tbody tr').filter({hasText:'ets'});
+  await expect(etsRows).toHaveCount(6);
+  await expect(etsRows.first().locator('td').nth(2)).not.toHaveText('—');
+  await expect(etsRows.first().locator('td').nth(3)).not.toHaveText('—');
+  await expect(results).toContainText('ETS(A,A,A)');
+  await setUiLocale(page, 'ja');
+  await expect(results).toContainText('予測モデルの比較');
+  await setUiLocale(page, 'en');
+});
+
+
+test('fixed and automatic ARIMA join rolling-origin comparison with prediction intervals', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.goto('/');
+  await selectAnalysis(page, 'forecast-comparison');
+  await loadExample(page, 'Load synthetic ARIMA comparison example');
+  await expect(page.locator('#fc-arima-p')).toHaveValue('1');
+  await expect(page.locator('#fc-arima-nmodels')).toHaveValue('20');
+  await page.locator('.run-button').click();
+  const results=page.locator('.forecast-comparison-results');
+  await expect(results).toBeVisible({timeout:150000});
+  await expect(results.locator('.forecast-accuracy-table tbody tr')).toHaveCount(18);
+  const arimaRows=results.locator('.forecast-future-table tbody tr').filter({hasText:/^arima\s/});
+  const autoRows=results.locator('.forecast-future-table tbody tr').filter({hasText:/^auto-arima\s/});
+  await expect(arimaRows).toHaveCount(6);
+  await expect(autoRows).toHaveCount(6);
+  await expect(arimaRows.first().locator('td').nth(2)).not.toHaveText('—');
+  await expect(arimaRows.first().locator('td').nth(3)).not.toHaveText('—');
+  await setUiLocale(page, 'ja');
+  await expect(results).toContainText('予測モデルの比較');
+  await setUiLocale(page, 'en');
+});
+
+
+test('fixed and automatic ARIMA use selected external regressors and future regressor values', async ({ page }) => {
+  // This integration test performs repeated rolling-origin fixed and automatic ARIMA fits.
+  // Keep the statistical workload intact while allowing slower shared CI runners to finish.
+  test.setTimeout(180000);
+  await page.goto('/');
+  await selectAnalysis(page, 'forecast-comparison');
+  await loadExample(page, 'Load ARIMA external-regressor example');
+  await expect(page.locator('input[type="checkbox"][value="marketing"]')).toBeChecked();
+  await expect(page.locator('input[type="checkbox"][value="price"]')).toBeChecked();
+  const futureXreg=page.locator('#fc-arima-future-xreg');
+  await expect(futureXreg).toHaveValue(/\d+\.\d+,\s*\d+\.\d+/);
+  const validFutureXreg=await futureXreg.inputValue();
+  await futureXreg.fill(validFutureXreg.replace(/\r?\n/, '\n\n'));
+  await page.locator('.run-button').click();
+  await expect(page.locator('.error-banner')).toContainText('External regressors');
+  await futureXreg.fill(validFutureXreg);
+  await page.locator('.run-button').click();
+  const results=page.locator('.forecast-comparison-results');
+  try {
+    await expect(results).toBeVisible({timeout:150000});
+  } catch (failure) {
+    console.log('ARIMA xreg comparison error banner:', (await page.locator('.error-banner').allTextContents()).join(' | '));
+    throw failure;
+  }
+  await expect(results.locator('.forecast-accuracy-table tbody tr')).toHaveCount(18);
+  await expect(results.locator('.forecast-future-table tbody tr')).toHaveCount(18);
+  await setUiLocale(page, 'ja');
+  await expect(page.locator('#fc-arima-future-xreg')).toBeVisible();
+  await setUiLocale(page, 'en');
+});
+
+
+test('Research Notebook edits, duplicates, reorders, deletes, and restores blocks', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await selectAnalysis(page, 'ttests');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  const notebook = page.locator('.notebook-inspector');
+  await expect(notebook).toBeVisible();
+  await expect(notebook.locator('.notebook-block')).toHaveCount(1);
+
+  await page.locator('#method').selectOption('student');
+  await page.locator('#ttest-alternative').selectOption('greater');
+  await notebook.locator('.notebook-block-open').first().click();
+  await expect(page.locator('#method')).toHaveValue('welch');
+  await expect(page.locator('#ttest-alternative')).toHaveValue('two.sided');
+
+  const title = page.locator('.results-card .notebook-editor input');
+  const comment = await openNotes(page);
+  await title.fill('Primary outcome — Welch test');
+  await comment.fill('Pre-specified primary comparison. Interpret with the confidence interval.');
+  await expect(notebook.locator('.notebook-block-open strong')).toContainText('Primary outcome');
+
+  await page.locator('#method').selectOption('student');
+  await page.locator('#ttest-alternative').selectOption('greater');
+  await page.evaluate(() => window.__rStatsStudioTest.rerun());
+  await expectNotebookLatest(notebook);
+  await expect(notebook.locator('.notebook-block')).toHaveCount(1);
+  await expect(title).toHaveValue('Primary outcome — Welch test');
+  await expect(comment).toHaveValue('Pre-specified primary comparison. Interpret with the confidence interval.');
+  await expect(page.locator('#method')).toHaveValue('welch');
+  await expect(page.locator('#ttest-alternative')).toHaveValue('two.sided');
+
+  // A data change is not recalculated by itself: the card warns, and its rerun uses the saved block options.
+  await page.locator('#method').selectOption('student');
+  await page.locator('#ttest-alternative').selectOption('greater');
+  await selectAnalysis(page, 'data');
+  await dataMenu(page, 'Add row');
+  await notebook.locator('.notebook-block-open').first().click();
+  await expect(page.locator('.card-status-band')).toHaveAttribute('data-state', 'stale');
+  await page.locator('.card-status-band .card-status-rerun').click();
+  await expectNotebookLatest(notebook);
+  await expect(page.locator('#method')).toHaveValue('welch');
+  await expect(page.locator('#ttest-alternative')).toHaveValue('two.sided');
+
+  await notebook.locator('.notebook-block-actions button[aria-label="Duplicate"]').first().click();
+  await expect(notebook.locator('.notebook-block')).toHaveCount(2);
+  await expect(title).toHaveValue(/copy/);
+
+  await notebook.locator('.notebook-block-actions button[aria-label="Move up"]').nth(1).click();
+  await expect(notebook.locator('.notebook-block').first()).toContainText('copy');
+
+  await notebook.locator('.notebook-block.active .notebook-block-actions button[aria-label="Delete"]').click();
+  await expect(notebook.locator('.notebook-block')).toHaveCount(1);
+  await notebook.locator('.notebook-block-open').first().click();
+  await expect(page.locator('.results-card .notebook-notes textarea')).toHaveValue(/Pre-specified primary comparison/);
+
+  await saveInBrowser(page);
+  await page.reload();
+  await expect(page.locator('.notebook-inspector')).toBeVisible();
+  await expect(page.locator('.notebook-block')).toHaveCount(1);
+  await expect(page.locator('.notebook-block-open strong')).toContainText('Primary outcome');
+  await expect(page.locator('.results-card .notebook-notes textarea')).toHaveValue(/Pre-specified primary comparison/);
+});
+
+
+test('dataset changes mark only dependent Notebook analyses, which wait for a rerun', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await selectAnalysis(page, 'data');
+  await searchAnalyses(page, 'descriptive');
+  await selectAnalysis(page, 'descriptives');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+
+  const notebook = page.locator('.notebook-inspector');
+  await expect(notebook.locator('.notebook-block')).toHaveCount(1);
+  await expect(notebook.locator('.notebook-stale')).toHaveCount(0);
+
+  await selectAnalysis(page, 'data');
+  await dataMenu(page, 'Add variable');
+  await expect(page.locator('.analysis-worksheet-heading')).toContainText('8 Variables');
+
+  await searchAnalyses(page, 'descriptive');
+  await selectAnalysis(page, 'descriptives');
+  await expect(notebook.locator('.notebook-stale')).toHaveCount(0);
+
+  await selectAnalysis(page, 'data');
+  await dataMenu(page, 'Add row');
+  await expect(page.locator('.analysis-worksheet-heading')).toContainText('25 rows');
+
+  await searchAnalyses(page, 'descriptive');
+  await selectAnalysis(page, 'descriptives');
+  // Nothing is recalculated by itself: the card says its result no longer matches the data.
+  await expect(notebook.locator('.notebook-stale')).toHaveCount(1);
+  await notebook.locator('.notebook-block-open').first().click();
+  const band = page.locator('.card-status-band');
+  await expect(band).toHaveAttribute('data-state', 'stale');
+  await expect(band.locator('.card-status-rerun, .card-status-duplicate-run, .card-status-fix')).toHaveCount(3);
+  await band.locator('.card-status-rerun').click();
+  await expectNotebookLatest(notebook);
+  await expect(notebook.locator('.notebook-stale')).toHaveCount(0);
+  await expect(page.locator('.card-status-band')).toHaveCount(0);
+  await expect(page.locator('.rstats-formatted-output')).toBeVisible();
+});
+
+
+
+test('importing a new dataset replaces the workspace atomically and audits the replacement', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await selectAnalysis(page, 'descriptives');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  const notebook = page.locator('.notebook-inspector');
+  await expectNotebookLatest(notebook);
+  await selectAnalysis(page, 'data');
+  await saveInBrowser(page);
+  const previous = await page.evaluate(() => window.__rStatsStudioTest.project());
+  const previousId = previous.dataset?.id;
+
+  await page.locator('.data-menu-file[data-kind="data"]').setInputFiles({
+    name: 'replacement.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from('subject,arm,response\nS01,Control,4\nS02,Treatment,7\nS03,Control,5\n'),
+  });
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText('3 rows');
+  await expect(dialog).toContainText(/3 variables/i);
+  await dialog.getByRole('button', { name: 'Import data' }).click();
+  await expect(dialog).toBeHidden();
+
+  await expect(page.locator('.analysis-worksheet-heading')).toContainText('3 rows');
+  await selectAnalysis(page, 'descriptives');
+  // Made from the replaced data: "other data" (docs/NOTEBOOK_DATA_CHANGES.ja.md ⑤).
+  await expect(notebook.locator('.notebook-other')).toHaveCount(1);
+  await selectAnalysis(page, 'data');
+  await saveInBrowser(page);
+  const current = await page.evaluate(() => window.__rStatsStudioTest.project());
+  expect(current.dataset.id).not.toBe(previousId);
+  expect(current.dataset.variables.map((variable) => variable.name)).toEqual(['subject', 'arm', 'response']);
+
+  await dataMenu(page, 'Change history');
+  await expect(page.locator('.dataset-audit-list')).toContainText('Import');
+  await expect(page.locator('.dataset-audit-list')).toContainText('Dataset replaced');
+  await expect(page.locator('.dataset-history-panel')).toContainText('Dataset replaced');
+});
+
+test('worksheet edits support bounded undo and redo', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await expect(page.locator('.analysis-worksheet-heading')).toContainText('24 rows');
+  await dataMenu(page, 'Add row');
+  await expect(page.locator('.analysis-worksheet-heading')).toContainText('25 rows');
+  await dataMenu(page, 'Change history');
+  await expect(page.locator('.dataset-history-panel')).toContainText('Rows changed: 1');
+  await expect(page.locator('.dataset-history-panel')).toContainText('Dataset change log');
+  await expect(page.locator('.dataset-audit-list')).toContainText('Edit');
+  await expect(page.locator('.dataset-audit-list')).toContainText('Row added');
+  await dataMenu(page, 'Change history');
+
+  await page.keyboard.press('Control+z');
+  await expect(page.locator('.analysis-worksheet-heading')).toContainText('24 rows');
+  await dataMenu(page, 'Change history');
+  await expect(page.locator('.dataset-audit-list')).toContainText('Undo');
+  await dataMenu(page, 'Change history');
+
+  await page.keyboard.press('Control+Shift+z');
+  await expect(page.locator('.analysis-worksheet-heading')).toContainText('25 rows');
+});
+
+
+test('fixed Notebook analyses ignore edits; unfixed, they wait for a rerun', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await searchAnalyses(page, 'descriptive');
+  await selectAnalysis(page, 'descriptives');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  const notebook = page.locator('.notebook-inspector');
+  await expect(notebook.locator('.notebook-block')).toHaveCount(1);
+  await notebook.locator('.notebook-block-actions button[aria-label="Fix result"]').first().click();
+  await expect(notebook.locator('.notebook-fixed')).toHaveCount(1);
+
+  await selectAnalysis(page, 'data');
+  await dataMenu(page, 'Add row');
+  await searchAnalyses(page, 'descriptive');
+  await selectAnalysis(page, 'descriptives');
+  await expect(notebook.locator('.notebook-fixed')).toHaveCount(1);
+  await expect(notebook.locator('.notebook-stale')).toHaveCount(0);
+
+  await notebook.locator('.notebook-block-actions button[aria-label="Unfix"]').first().click();
+  await expect(notebook.locator('.notebook-stale')).toHaveCount(1);
+  await notebook.locator('.notebook-block-open').first().click();
+  await page.locator('.card-status-band .card-status-rerun').click();
+  await expectNotebookLatest(notebook);
+});
+
+
+test('versioned project export and import preserve the complete dataset and Notebook', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await searchAnalyses(page, 'descriptive');
+  await selectAnalysis(page, 'descriptives');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  const notebook = page.locator('.notebook-inspector');
+  await expect(notebook.locator('.notebook-block')).toHaveCount(1);
+
+  await selectAnalysis(page, 'data');
+  await dataMenu(page, 'Add row');
+  await pressUndo(page);
+  await expect(page.locator('.analysis-worksheet-heading')).toContainText('24 rows');
+
+  const downloadPromise = page.waitForEvent('download');
+  await workMenu(page, 'Export project (.rstatsproj)');
+  const download = await downloadPromise;
+  const downloadPath = await download.path();
+  const project = JSON.parse(await readFile(downloadPath, 'utf8'));
+  expect(project.format).toBe('rstats-studio-project');
+  expect(project.schemaVersion).toBe(1);
+  expect(project.dataset.rows).toHaveLength(24);
+  expect(project.dataset.variables.length).toBeGreaterThan(0);
+  expect(project.notebook).toHaveLength(1);
+  expect(project.notebook[0].engineVersion).toBe('1.46.0');
+  expect(project.notebook[0].inputSnapshot.schemaVersion).toBe(1);
+  expect(project.notebook[0].inputSnapshot.dataset.rows).toHaveLength(24);
+  expect(project.datasetHistory.redo).toHaveLength(1);
+  expect(project.datasetAudit.map((entry) => entry.action)).toEqual(['edit', 'undo']);
+
+  await selectAnalysis(page, 'data');
+  await dataMenu(page, 'Add variable');
+  await expect(page.locator('.analysis-worksheet-heading')).toContainText('8 Variables');
+
+  await page.locator('input.work-menu-file').setInputFiles({
+    name: 'roundtrip.rstatsproj',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(project)),
+  });
+  await expect(page.locator('.analysis-worksheet-heading')).toContainText('24 rows');
+  await expect(page.locator('.analysis-worksheet-heading')).toContainText('7 Variables');
+  await dataMenu(page, 'Change history');
+  await expect(page.locator('.dataset-audit-list')).toContainText('Import project');
+  await expect(page.locator('.dataset-audit-list')).toContainText('Edit');
+  await dataMenu(page, 'Change history');
+  await searchAnalyses(page, 'descriptive');
+  await selectAnalysis(page, 'descriptives');
+  await expect(notebook.locator('.notebook-block')).toHaveCount(1);
+  await expect(notebook.locator('.notebook-block-open strong')).toContainText('Descriptives');
+  await selectAnalysis(page, 'data');
+  await pressRedo(page);
+  await expect(page.locator('.analysis-worksheet-heading')).toContainText('25 rows');
+});
+
+test('legacy local project data is upgraded to the versioned schema on export', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const legacy = {
+    id: 'legacy-dataset',
+    name: 'Legacy',
+    revision: 1,
+    variables: [{ id: 'legacy-variable', name: 'value', type: 'number', role: 'continuous' }],
+    rows: [{ value: 12 }, { value: 18 }],
+    notebook: [],
+  };
+  await page.evaluate((value) => localStorage.setItem('rStatsStudioProject', JSON.stringify(value)), legacy);
+  // At startup, the old save is moved into the saved works (and removed from localStorage), but not loaded automatically.
+  await page.reload();
+  await expect(page.locator('.analysis-worksheet-heading')).toContainText('24 rows');
+  expect(await page.evaluate(() => localStorage.getItem('rStatsStudioProject'))).toBeNull();
+
+  // Only one saved work exists ("Previous save"), so Resume… opens it directly.
+  await workMenu(page, 'Resume…');
+  await expect(page.locator('.analysis-worksheet-heading')).toContainText('2 rows');
+
+  const downloadPromise = page.waitForEvent('download');
+  await workMenu(page, 'Export project (.rstatsproj)');
+  const download = await downloadPromise;
+  const project = JSON.parse(await readFile(await download.path(), 'utf8'));
+  expect(project.schemaVersion).toBe(1);
+  expect(project.dataset.rows.map((row) => row.__rowId)).toEqual(['legacy-row-1', 'legacy-row-2']);
+});
+
+
+test('invalid project import is atomic and leaves the current dataset unchanged', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await expect(page.locator('.analysis-worksheet-heading')).toContainText('24 rows');
+  await page.locator('input.work-menu-file').setInputFiles({
+    name: 'future.rstatsproj',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({
+      format: 'rstats-studio-project',
+      schemaVersion: 999,
+      dataset: { variables: [], rows: [] },
+      notebook: [],
+    })),
+  });
+  await expect(page.locator('.analysis-worksheet-heading')).toContainText('24 rows');
+  const stored = await page.evaluate(() => localStorage.getItem('rStatsStudioProject'));
+  expect(stored).toBeNull();
+});
+
+
+test('unsupported future local project schema is preserved without replacing the workspace', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const future = JSON.stringify({
+    format: 'rstats-studio-project',
+    schemaVersion: 999,
+    dataset: { variables: [], rows: [] },
+    notebook: [],
+  });
+  await page.evaluate((value) => localStorage.setItem('rStatsStudioProject', value), future);
+  await page.reload();
+  await expect(page.locator('.analysis-worksheet-heading')).toContainText('24 rows');
+  expect(await page.evaluate(() => localStorage.getItem('rStatsStudioProject'))).toBe(future);
+});
+
+
+test('fixed Notebook results retain their exact original input snapshot after worksheet edits', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await selectAnalysis(page, 'ttests');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toBeVisible({ timeout: 15000 });
+  const notebook = page.locator('.notebook-inspector');
+  await expect(notebook.locator('.notebook-block')).toHaveCount(1);
+  await notebook.locator('.notebook-block-actions button[aria-label="Fix result"]').first().click();
+  await expect(notebook.locator('.notebook-fixed')).toHaveCount(1);
+
+  await selectAnalysis(page, 'data');
+  await dataMenu(page, 'Add row');
+  await expect(page.locator('.analysis-worksheet-heading')).toContainText('25 rows');
+
+  await selectAnalysis(page, 'ttests');
+  await expect(notebook.locator('.notebook-fixed')).toHaveCount(1);
+  await notebook.locator('.notebook-block-open').first().click();
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: 'Download' }).click(),
+  ]);
+  const bundle = JSON.parse(await readFile(await download.path(), 'utf8'));
+  expect(bundle.reproducibility.available).toBe(true);
+  expect(bundle.analysis.fixed).toBe(true);
+  expect(bundle.inputSnapshot.dataset.rows).toHaveLength(24);
+  expect(bundle.inputSnapshot.dataset.rows.some((row) => row.__rowId === undefined)).toBe(false);
+  expect(bundle.inputSnapshot.dataset.revision).toBe(bundle.analysis.inputRevision);
+});
+
+
+test('current-engine comparison creates a new block and leaves the saved result unchanged', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await selectAnalysis(page, 'ttests');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toBeVisible({ timeout: 15000 });
+
+  const notebook = page.locator('.notebook-inspector');
+  await expect(notebook.locator('.notebook-block')).toHaveCount(1);
+  await notebook.locator('.notebook-block-actions button[aria-label="Fix result"]').first().click();
+  await expect(notebook.locator('.notebook-fixed')).toHaveCount(1);
+  const original = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
+  expect(original.inputSnapshot.schemaVersion).toBe(1);
+  expect(original.fixed).toBe(true);
+
+  await page.locator('.results-card .notebook-editor').getByRole('button', { name: 'Compare with current engine' }).click();
+  await expect(notebook.locator('.notebook-block')).toHaveCount(2);
+  await expect(page.locator('.results-card .analysis-comparison')).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('.results-card .analysis-comparison')).toContainText(/differences|no differences/i);
+
+  const records = await page.evaluate(() => window.__rStatsStudioTest.project().notebook);
+  const saved = records.find((record) => record.id === original.id);
+  const comparison = records.find((record) => record.comparisonOf === original.id);
+  expect(saved).toEqual(original);
+  expect(comparison).toBeTruthy();
+  expect(comparison.fixed).toBe(true);
+  expect(comparison.inputSnapshot.dataset.rows).toEqual(original.inputSnapshot.dataset.rows);
+  expect(comparison.comparison).toBeTruthy();
+  expect(comparison.comparison.sourceEngineVersion).toBe(original.engineVersion);
+  expect(comparison.comparison.currentEngineVersion).toBe(comparison.engineVersion);
+  await expect(page.locator('.results-card .notebook-editor-actions').getByRole('button', { name: 'Unfix' })).toHaveCount(0);
+
+  await page.locator('.results-card .analysis-comparison').getByRole('button', { name: 'Open source result' }).click();
+  await expect(notebook.locator('.notebook-block.active .notebook-block-open strong')).toHaveText('T-tests');
+  const afterNavigation = await page.evaluate(() => window.__rStatsStudioTest.project().notebook);
+  expect(afterNavigation.find((record) => record.id === original.id)).toEqual(original);
+});
+
+
+
+test('ordinal logistic regression renders rStats.js category probability curves and replays', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await searchAnalyses(page, 'linear model');
+  await selectAnalysis(page, 'regression');
+  await page.locator('#regression-model-type').selectOption('ordinal');
+  await chooseVariable(page, 'ordinal-response', 'severity');
+  await page.locator('#ordinal-predictors').selectOption(['age','score']);
+  await page.locator('#ordinal-method').selectOption('logistic');
+  await page.locator('#ordinal-plot-variable').selectOption('age');
+  await page.locator('#ordinal-plot-n').fill('21');
+  await page.locator('#ordinal-plot-from').fill('35');
+  await page.locator('#ordinal-plot-to').fill('60');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  const panel = page.locator('.ordinal-regression-results');
+  await expect(panel).toBeVisible({ timeout: 30000 });
+  await expect(panel.locator('.multivariate-plot svg[viewBox]')).toBeVisible();
+  await expect(panel.locator('.manova-table tbody tr').first()).toBeVisible();
+  const record = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
+  expect(record.options.regressionModelType).toBe('ordinal');
+  expect(record.options.ordinalResponseVariable).toBe('severity');
+  expect(record.options.ordinalMethod).toBe('logistic');
+  expect(Number(record.options.ordinalPlotFrom)).toBe(35);
+  expect(Number(record.options.ordinalPlotTo)).toBe(60);
+  expect(record.result.kind).toBe('ordinal-regression');
+  expect(record.result.fit.model.responseLevels.length).toBeGreaterThanOrEqual(3);
+  expect(record.result.plotData.layers.curves.length).toBeGreaterThan(0);
+  expect(Math.min(...record.result.plotData.layers.curves.map((row) => row.x))).toBe(35);
+  expect(Math.max(...record.result.plotData.layers.curves.map((row) => row.x))).toBe(60);
+  const original = record.result.plotData.layers.curves;
+  await page.evaluate(() => window.__rStatsStudioTest.rerun());
+  await expectNotebookLatest(page.locator('.notebook-inspector'));
+  const replay = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
+  expect(replay.result.plotData.layers.curves).toEqual(original);
+});
+
+test('simple regression renders coefficient inference and fit statistics', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await searchAnalyses(page, 'linear model');
+  await selectAnalysis(page, 'regression');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  const panel = page.locator('.regression-results-panel');
+  await expect(panel).toBeVisible({ timeout: 15000 });
+  await expect(panel.locator('.regression-coefficients-table tbody tr')).toHaveCount(2);
+  await expect(panel).toContainText('Residual standard error');
+  await expect(panel).toContainText('R-squared');
+  await expect(panel).toContainText('Adjusted R-squared');
+  await expect(panel).toContainText('F-statistic');
+  await expect(panel).toContainText('Lower limit (95%)');
+  await expect(panel).toContainText('Upper limit (95%)');
+  await expect(page.locator('#regression-confidence')).toHaveValue('0.95');
+  await expect(page.locator('#regression-intercept')).toBeChecked();
+  const record = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
+  expect(record.result.kind).toBe('regression');
+  expect(record.result.values.coefTable.estimate).toHaveLength(2);
+  expect(Number.isFinite(record.result.values.rSquared)).toBe(true);
+
+  await page.locator('#regression-intercept').uncheck();
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(panel.locator('.regression-coefficients-table tbody tr')).toHaveCount(1, { timeout: 15000 });
+  const noIntercept = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
+  expect(noIntercept.options.regressionIntercept).toBe(false);
+  expect(noIntercept.result.values.intercept).toBe(false);
+
+  await setUiLocale(page, 'ja');
+  await expect(panel).toContainText('決定係数（R²）');
+  await expect(panel).toContainText('残差標準誤差');
+
+  await page.locator('#regression-formula').fill('v4 ~ v3 + factor(v2)');
+  await expect(page.locator('#regression-intercept')).toBeDisabled();
+  await page.getByRole('button', { name: /解析を実行|Run analysis/ }).click();
+  await expect(panel.locator('.regression-coefficients-table tbody tr')).toHaveCount(3, { timeout: 15000 });
+  await expect(panel).toContainText('Age (years)');
+  await expect(panel).toContainText('Treatment group (Treatment)');
+  await page.locator('#regression-weights').selectOption('followup');
+  await page.locator('#regression-na-action').selectOption('exclude');
+  await page.locator('#regression-contrast-group').selectOption('contr.sum');
+  await page.locator('#regression-levels-group').fill('Treatment,Control');
+  await page.getByRole('button', { name: /解析を実行|Run analysis/ }).click();
+  await expect(panel.locator('.regression-coefficients-table tbody tr')).toHaveCount(3, { timeout: 15000 });
+  const formulaRecord = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
+  expect(formulaRecord.options.regressionFormula).toBe('v4 ~ v3 + factor(v2)');
+  expect(formulaRecord.options.regressionWeights).toBe('followup');
+  expect(formulaRecord.options.regressionNaAction).toBe('exclude');
+  expect(formulaRecord.options.regressionContrasts.group).toBe('contr.sum');
+  expect(formulaRecord.options.regressionLevels.group).toBe('Treatment,Control');
+  expect(formulaRecord.result.formula).toBe('v4 ~ v3 + factor(v2)');
+  expect(formulaRecord.result.values.weights).toHaveLength(24);
+
+  await page.locator('#regression-levels-group').fill('Treatment,,Control');
+  await page.getByRole('button', { name: /解析を実行|Run analysis/ }).click();
+  await expect(page.locator('.error-banner')).toContainText('因子水準は空でなく、重複しない値にしてください。');
+});
+
+test('ETS simulation captures an automatic seed and reproduces intervals on rerun', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await searchAnalyses(page, 'exponential smoothing');
+  await selectAnalysis(page, 'ets');
+  await loadExample(page, 'Load synthetic monthly ETS example');
+  await page.locator('#ets-model').selectOption('AAM');
+  await page.locator('#ets-npaths').fill('100');
+  await page.locator('.checkbox-field').filter({ hasText: 'Exclude inadmissible model combinations' }).locator('input').uncheck();
+  await expect(page.locator('#ets-seed')).toHaveValue('');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('ETS(A,A,M)', { timeout: 30000 });
+
+  const notebook = page.locator('.notebook-inspector');
+  const original = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
+  const seed = Number(original.options.etsSeed);
+  expect(Number.isInteger(seed)).toBe(true);
+  expect(seed).toBeGreaterThanOrEqual(0);
+  expect(seed).toBeLessThanOrEqual(2147483647);
+  expect(original.result.randomness).toEqual({
+    seed,
+    seedProvided: true,
+    simulationUsed: true,
+    generator: 'rStats.js',
+  });
+  const originalForecast = original.result.forecast;
+
+  await page.evaluate(() => window.__rStatsStudioTest.rerun());
+  await expect.poll(async () => {
+    const records = await page.evaluate(() => window.__rStatsStudioTest.project().notebook);
+    return records[0]?.updatedAt || null;
+  }, { timeout: 30000 }).not.toBeNull();
+  const rerun = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
+  expect(rerun.options.etsSeed).toBe(String(seed));
+  expect(rerun.result.randomness.seed).toBe(seed);
+  expect(rerun.result.forecast).toEqual(originalForecast);
+});
+
+test('PCA workflow uses rStats.js and stores its options in the Research Notebook', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await searchAnalyses(page, 'principal component analysis');
+  await selectAnalysis(page, 'multivariate');
+  await expect(page.locator('#multivariate-method')).toHaveValue('pca');
+  await page.locator('#multivariate-scale').check();
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Principal component analysis', { timeout: 30000 });
+  await expect(page.locator('.multivariate-plot-panel .multivariate-plot:not(.multivariate-silhouette-plot) svg[class^="plot-"]')).toBeVisible();
+  const record = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
+  expect(record.section).toBe('multivariate');
+  expect(record.options.multivariateMethod).toBe('pca');
+  expect(record.options.multivariateScale).toBe(true);
+  expect(record.result.kind).toBe('multivariate-pca');
+  expect(record.result.plotData.layers.observations.length).toBeGreaterThan(1);
+
+  await page.evaluate(() => window.__rStatsStudioTest.rerun());
+  await expect.poll(async () => {
+    const records = await page.evaluate(() => window.__rStatsStudioTest.project().notebook);
+    return records[0]?.updatedAt || null;
+  }, { timeout: 30000 }).not.toBeNull();
+  const rerun = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
+  expect(rerun.options.multivariateMethod).toBe('pca');
+  expect(rerun.options.multivariateScale).toBe(true);
+  expect(rerun.result.plotData.layers.observations).toEqual(record.result.plotData.layers.observations);
+});
+
+test('hierarchical clustering exposes rStats.js linkage and distance options and plots a dendrogram', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await searchAnalyses(page, 'hierarchical clustering');
+  await selectAnalysis(page, 'multivariate');
+  await page.locator('#multivariate-method').selectOption('cluster');
+  await page.locator('#multivariate-distance').selectOption('manhattan');
+  await page.locator('#multivariate-linkage').selectOption('average');
+  await page.locator('#multivariate-clusters').fill('3');
+  await page.locator('#multivariate-label-variable').selectOption('group');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Hierarchical clustering', { timeout: 30000 });
+  await expect(page.locator('.multivariate-plot svg').first()).toBeVisible();
+  await expect(page.locator('.multivariate-silhouette-plot svg')).toBeVisible();
+  await expect(page.locator('.multivariate-cluster-table tbody tr')).toHaveCount(24);
+  const record = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
+  expect(record.options.multivariateMethod).toBe('cluster');
+  expect(record.options.multivariateDistance).toBe('manhattan');
+  expect(record.options.multivariateLinkage).toBe('average');
+  expect(record.options.multivariateSilhouette).toBe(true);
+  expect(record.result.kind).toBe('multivariate-cluster');
+  expect(Number.isFinite(record.result.silhouette.avgWidth)).toBe(true);
+});
+
+test('k-means exposes engine options, saves its random seed, and reproduces the cluster scatter plot', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await searchAnalyses(page, 'k-means');
+  await selectAnalysis(page, 'multivariate');
+  await page.locator('#multivariate-method').selectOption('kmeans');
+  await page.locator('#multivariate-kmeans-centers').fill('3');
+  await page.locator('#multivariate-kmeans-algorithm').selectOption('Lloyd');
+  await page.locator('#multivariate-kmeans-iter').fill('50');
+  await page.locator('#multivariate-kmeans-nstart').fill('3');
+  await page.locator('#multivariate-seed').fill('');
+  await page.locator('#multivariate-kmeans-x').selectOption('age');
+  await page.locator('#multivariate-kmeans-y').selectOption('score');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('K-means clustering', { timeout: 30000 });
+  await expect(page.locator('.multivariate-plot-panel .multivariate-plot:not(.multivariate-silhouette-plot) svg[class^="plot-"]')).toBeVisible();
+  await expect(page.locator('.multivariate-silhouette-plot svg')).toBeVisible();
+  await expect(page.locator('.multivariate-cluster-table tbody tr')).toHaveCount(24);
+  const record = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
+  const seed = Number(record.options.multivariateSeed);
+  expect(record.section).toBe('multivariate');
+  expect(record.options.multivariateMethod).toBe('kmeans');
+  expect(record.options.multivariateKmeansCenters).toBe(3);
+  expect(record.options.multivariateKmeansAlgorithm).toBe('Lloyd');
+  expect(Number.isInteger(seed)).toBe(true);
+  expect(record.result.randomness.seed).toBe(seed);
+  expect(record.result.plotData.layers.observations).toHaveLength(24);
+  expect(record.result.plotData.layers.centers).toHaveLength(3);
+
+  await page.evaluate(() => window.__rStatsStudioTest.rerun());
+  await expect.poll(async () => {
+    const records = await page.evaluate(() => window.__rStatsStudioTest.project().notebook);
+    return records[0]?.updatedAt || null;
+  }, { timeout: 30000 }).not.toBeNull();
+  const replay = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
+  expect(replay.options.multivariateSeed).toBe(String(seed));
+  expect(replay.result.fit.cluster).toEqual(record.result.fit.cluster);
+  expect(replay.result.fit.centers.values).toEqual(record.result.fit.centers.values);
+});
+
+
+
+test('classical MDS exposes distance and scaling options and replays its coordinates', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await searchAnalyses(page, 'multidimensional scaling');
+  await selectAnalysis(page, 'multivariate');
+  await page.locator('#multivariate-method').selectOption('mds');
+  await page.locator('#multivariate-mds-distance').selectOption('manhattan');
+  await page.locator('#multivariate-mds-dimensions').fill('2');
+  await page.locator('#multivariate-label-variable').selectOption('subject');
+  await page.locator('#multivariate-mds-add').check();
+  await page.locator('#multivariate-mds-xret').check();
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Classical multidimensional scaling', { timeout: 30000 });
+  const panel = page.locator('.multidimensional-scaling-results');
+  await expect(panel).toBeVisible();
+  await expect(panel.locator('.multivariate-plot svg[class^="plot-"]')).toBeVisible();
+  const record = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
+  expect(record.options.multivariateMethod).toBe('mds');
+  expect(record.options.multivariateMdsDistance).toBe('manhattan');
+  expect(record.options.multivariateMdsDimensions).toBe(2);
+  expect(record.options.multivariateMdsAdd).toBe(true);
+  expect(record.options.multivariateMdsXRet).toBe(true);
+  expect(record.result.kind).toBe('multivariate-mds');
+  expect(record.result.fit.points.values.length).toBe(record.result.nObs);
+  const original = record.result.fit.points.values;
+  await page.evaluate(() => window.__rStatsStudioTest.rerun());
+  await expectNotebookLatest(page.locator('.notebook-inspector'));
+  const replay = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
+  expect(replay.result.fit.points.values).toEqual(original);
+});
+
+test('correspondence analysis builds a contingency table, renders row/column maps and replays from Notebook', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await searchAnalyses(page, 'correspondence analysis');
+  await selectAnalysis(page, 'multivariate');
+  await page.locator('#multivariate-method').selectOption('ca');
+  await page.locator('#multivariate-ca-rows').selectOption('group');
+  await page.locator('#multivariate-ca-columns').selectOption('event');
+  await page.locator('#multivariate-ca-dimensions').fill('1');
+  await page.locator('#multivariate-ca-coordinate-type').selectOption('symmetric');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Correspondence analysis', { timeout: 30000 });
+  const panel = page.locator('.correspondence-analysis-results');
+  await expect(panel).toBeVisible();
+  await expect(panel.locator('.multivariate-plot svg[class^="plot-"]')).toHaveCount(2);
+  const record = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
+  expect(record.options.multivariateMethod).toBe('ca');
+  expect(record.options.multivariateCaRows).toBe('group');
+  expect(record.options.multivariateCaColumns).toBe('event');
+  expect(record.options.multivariateCaDimensions).toBe(1);
+  expect(record.result.kind).toBe('multivariate-ca');
+  expect(record.result.coordinates.rows.values.length).toBe(2);
+  expect(record.result.coordinates.columns.values.length).toBe(2);
+  const originalCoordinates = record.result.coordinates;
+  await page.evaluate(() => window.__rStatsStudioTest.rerun());
+  await expectNotebookLatest(page.locator('.notebook-inspector'));
+  const replay = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
+  expect(replay.result.coordinates.rows.values).toEqual(originalCoordinates.rows.values);
+  expect(replay.result.coordinates.columns.values).toEqual(originalCoordinates.columns.values);
+});
+
+test('LDA exposes class and predictor controls, renders discriminant scores and persists engine options', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await searchAnalyses(page, 'linear discriminant analysis');
+  await selectAnalysis(page, 'multivariate');
+  await page.locator('#multivariate-method').selectOption('lda');
+  await page.locator('#multivariate-lda-grouping').selectOption('group');
+  await page.locator('#multivariate-lda-na').selectOption('omit');
+  await page.locator('#multivariate-lda-cv').check();
+  await page.locator('#multivariate-lda-newdata').fill('30, 50\n35, 55');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Linear discriminant analysis (LDA)', { timeout: 30000 });
+  await expect(page.locator('.multivariate-lda-results')).toBeVisible();
+  await expect(page.locator('.multivariate-lda-results .multivariate-plot svg[class^="plot-"]')).toBeVisible();
+  await expect(page.locator('.multivariate-lda-results').getByText('Posterior probabilities')).toBeVisible();
+  await expect(page.locator('.multivariate-lda-results').getByText('Predictions for new observations')).toBeVisible();
+  const record = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
+  expect(record.options.multivariateMethod).toBe('lda');
+  expect(record.options.multivariateLdaGrouping).toBe('group');
+  expect(record.options.multivariateLdaPredictors).toEqual(expect.arrayContaining(['age', 'score']));
+  expect(record.options.multivariateLdaCV).toBe(true);
+  expect(record.options.multivariateLdaNewdata).toBe('30, 50\n35, 55');
+  expect(record.result.externalPrediction.class.length).toBe(2);
+  expect(record.result.kind).toBe('multivariate-lda');
+  expect(record.result.cv.class.length).toBe(record.result.nObs);
+  const originalScores = record.result.prediction.x.values;
+  const originalExternalPredictions = record.result.externalPrediction.class;
+
+  await page.evaluate(() => window.__rStatsStudioTest.rerun());
+  await expectNotebookLatest(page.locator('.notebook-inspector'));
+  const replay = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
+  expect(replay.result.kind).toBe('multivariate-lda');
+  expect(replay.result.prediction.x.values).toEqual(originalScores);
+  expect(replay.result.cv.class).toEqual(record.result.cv.class);
+  expect(replay.result.externalPrediction.class).toEqual(originalExternalPredictions);
+});
+
+test('MANOVA exposes response and predictor variables and renders all four engine test tables', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await searchAnalyses(page, 'MANOVA');
+  await selectAnalysis(page, 'multivariate');
+  await page.locator('#multivariate-method').selectOption('manova');
+  await page.locator('#manova-response-age').check();
+  await page.locator('#manova-response-score').check();
+  await page.locator('#manova-predictor-group').check();
+  await page.locator('#multivariate-manova-na').selectOption('omit');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toContainText('Multivariate analysis of variance (MANOVA)', { timeout: 30000 });
+  await expect(page.locator('.manova-results')).toBeVisible();
+  await expect(page.locator('.manova-test')).toHaveCount(4);
+  await expect(page.locator('.manova-test').nth(0)).toContainText('Pillai');
+  await expect(page.locator('.manova-test').nth(1)).toContainText('Wilks');
+  await expect(page.locator('.manova-test').nth(2)).toContainText('Hotelling-Lawley');
+  await expect(page.locator('.manova-test').nth(3)).toContainText('Roy');
+  const record = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
+  expect(record.options.multivariateMethod).toBe('manova');
+  expect(record.options.multivariateResponses).toEqual(expect.arrayContaining(['age', 'score']));
+  expect(record.options.multivariatePredictors).toContain('group');
+  expect(record.result.kind).toBe('multivariate-manova');
+  expect(record.result.summary.Pillai).toBeTruthy();
+  expect(record.result.summary.Wilks).toBeTruthy();
+  const originalSummary = record.result.summary;
+
+  // Reload from persisted Notebook state and replay the exact MANOVA input snapshot/options.
+  await saveInBrowser(page);
+  await page.reload();
+  const notebook = page.locator('.notebook-inspector');
+  await expect(notebook.locator('.notebook-block')).toHaveCount(1);
+  await notebook.locator('.notebook-block-open').first().click();
+  await page.evaluate(() => window.__rStatsStudioTest.rerun());
+  await expectNotebookLatest(notebook);
+
+  const replay = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
+  expect(replay.options.multivariateMethod).toBe('manova');
+  expect(replay.options.multivariateResponses).toEqual(expect.arrayContaining(['age', 'score']));
+  expect(replay.options.multivariatePredictors).toContain('group');
+  expect(replay.result.kind).toBe('multivariate-manova');
+  for (const testName of ['Pillai', 'Wilks', 'Hotelling-Lawley', 'Roy']) {
+    expect(replay.result.summary[testName].rows).toEqual(originalSummary[testName].rows);
+    expect(replay.result.summary[testName].cols).toEqual(originalSummary[testName].cols);
+    expect(replay.result.summary[testName].values).toEqual(originalSummary[testName].values);
+  }
+});
+
+
+test('dataset audit supports metadata search, action filtering and JSON export', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await dataMenu(page, 'Add row');
+  await dataMenu(page, 'Change history');
+
+  const auditList = page.locator('.dataset-audit-list');
+  const search = page.getByRole('searchbox', { name: 'Search' });
+  const action = page.getByLabel('Action');
+  await expect(auditList).toContainText('Row added');
+  await search.fill('row-added');
+  await expect(auditList).toContainText('Row added');
+  await action.selectOption('edit');
+  await expect(auditList).toContainText('Row added');
+  await expect(auditList).not.toContainText('Undo');
+
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export JSON' }).click();
+  const download = await downloadPromise;
+  const payload = JSON.parse(await readFile(await download.path(), 'utf8'));
+  expect(payload.format).toBe('rStats-Studio-dataset-audit');
+  expect(payload.retentionLimit).toBe(5000);
+  expect(payload.legacyEntriesMayContainCellValues).toBe(false);
+  expect(payload.entries).toHaveLength(1);
+  expect(payload.entries[0].schemaVersion).toBe(2);
+  expect(payload.entries[0].action).toBe('edit');
+  expect(payload.entries[0].changes.some((change) => change.type === 'row-added')).toBe(true);
+});
+
+
+test('reload keeps interrupted notebook work waiting for a rerun, and records a failed rerun', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const projectDownloadPromise = page.waitForEvent('download');
+  await workMenu(page, 'Export project (.rstatsproj)');
+  const projectDownload = await projectDownloadPromise;
+  const project = JSON.parse(await readFile(await projectDownload.path(), 'utf8'));
+  project.dataset.id = project.dataset.id || 'e2e-recovery-dataset';
+  project.dataset.revision = project.dataset.revision || 1;
+  // This recovery scenario intentionally exercises an older schema-v1 file without the additive manifest/checksum.
+  delete project.manifest;
+  delete project.integrity;
+  const numeric = project.dataset.variables.find((variable) => ['number', 'integer'].includes(variable.type));
+  const common = {
+    section: 'descriptives',
+    label: 'Descriptive statistics',
+    title: 'Reload recovery test',
+    comment: '',
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    revision: project.dataset.revision,
+    inputRevision: project.dataset.revision,
+    resultRevision: project.dataset.revision,
+    datasetId: project.dataset.id,
+    dependencies: {
+      datasetId: project.dataset.id,
+      columnIds: [numeric.id],
+      metadataColumnIds: [numeric.id],
+      rowSetSensitive: true,
+      rowOrderSensitive: false,
+      schemaSensitive: false,
+      datasetWide: false,
+      dependencyVersion: 2,
+    },
+    inputSnapshot: null,
+    status: 'running',
+    statusBeforeRun: 'stale',
+    fixed: false,
+    fixedAtRevision: null,
+    staleRevision: project.dataset.revision,
+    errorMessage: null,
+    result: null,
+  };
+  const blocks = [
+    { ...common, id: 'e2e-recover-valid', options: { analysisVariable: numeric.id } },
+    { ...common, id: 'e2e-recover-invalid', options: { analysisVariable: 'missing-variable-id' } },
+  ];
+  project.notebook = blocks;
+  const seeded = { goodId: blocks[0].id, badId: blocks[1].id };
+
+  // Open the seeded project as this tab's work (a file load, not yet saved in this browser), then
+  // save it, so that reloading this tab reopens it and recovery runs on it.
+  await page.locator('input.work-menu-file').setInputFiles({
+    name: 'recovery.rstatsproj',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(project)),
+  });
+  await saveInBrowser(page);
+
+  await page.reload();
+  // Interrupted runs are not restarted by themselves: both cards wait, stale, for the user.
+  await page.waitForFunction(({ goodId, badId }) => {
+    const records = window.__rStatsStudioTest.project().notebook;
+    return records.find((record) => record.id === goodId)?.status === 'stale' && records.find((record) => record.id === badId)?.status === 'stale';
+  }, seeded, { timeout: 30000 });
+  const notebook = page.locator('.notebook-inspector');
+  for (const index of [0, 1]) {
+    await notebook.locator('.notebook-block-open').nth(index).click();
+    await page.locator('.card-status-band .card-status-rerun').click();
+  }
+  await page.waitForFunction(({ goodId, badId }) => {
+    const records = window.__rStatsStudioTest.project().notebook;
+    return records.find((record) => record.id === goodId)?.status === 'latest' && records.find((record) => record.id === badId)?.status === 'error';
+  }, seeded, { timeout: 30000 });
+
+  const recovered = await page.evaluate(() => window.__rStatsStudioTest.project().notebook);
+  const good = recovered.find((record) => record.id === seeded.goodId);
+  const bad = recovered.find((record) => record.id === seeded.badId);
+  expect(good.result).toBeTruthy();
+  expect(good.resultRevision).toBe(good.inputRevision);
+  expect(bad.errorMessage).toBeTruthy();
+});
+
+
+test('binary meta-analysis renders rStats.js L’Abbé plot data', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await searchAnalyses(page, 'meta-analysis');
+  await selectAnalysis(page, 'meta');
+  await page.locator('#meta-input-mode').selectOption('binary');
+  await loadExample(page, 'Load binary meta-analysis example');
+  await expect(page.locator('#meta-input-mode')).toHaveValue('binary');
+  await page.locator('#meta-binary-flip').check();
+  await page.locator('#meta-binary-plim').fill('[1, 4]');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  const labbe = page.locator('.labbe-plot-results');
+  await expect(labbe).toBeVisible({ timeout: 15000 });
+  await expect(labbe.locator('.labbe-plot-chart svg')).toHaveAttribute('role', 'img');
+  await expect(labbe.locator('.labbe-table tbody tr')).toHaveCount(8);
+  await expect(labbe).toContainText('OR');
+});
+
+
+test('linear regression exposes EMM tables, intervals, interaction plot, and replay options', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await searchAnalyses(page, 'linear model');
+  await selectAnalysis(page, 'regression');
+  await page.locator('#regression-formula').fill('v4 ~ v3 + v2');
+  await page.locator('#regression-emm-enabled').check();
+  await page.locator('#regression-emm-variables').selectOption(['group']);
+  await page.locator('#regression-emm-comparisons').check();
+  await page.locator('.regression-emm-options details summary').click();
+  await page.locator('#regression-emm-advanced-options').fill('{"at":{"v3":[45]}}');
+  await page.getByRole('button', { name:/Run analysis/ }).click();
+
+  const emm = page.locator('.emm-results');
+  await expect(emm).toBeVisible({ timeout:30000 });
+  await expect(emm.locator('.emm-summary-table tbody tr')).toHaveCount(2);
+  await expect(emm.locator('.emm-means-chart svg')).toHaveAttribute('role','img');
+  await expect(emm.locator('.emm-interaction-chart svg')).toHaveAttribute('role','img');
+
+  const record = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
+  expect(record.options.regressionEmmEnabled).toBe(true);
+  expect(record.options.regressionEmmVariables).toEqual(['group']);
+  expect(record.options.regressionEmmAdvancedOptionsJson).toBe('{"at":{"v3":[45]}}');
+  expect(record.result.emm.plotData.layers.means).toHaveLength(2);
+  expect(record.result.emm.interactionData.layers.lines).toHaveLength(2);
+  const originalMeans = record.result.emm.plotData.layers.means;
+  await page.evaluate(() => window.__rStatsStudioTest.rerun());
+  await expectNotebookLatest(page.locator('.notebook-inspector'));
+  const replay = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
+  expect(replay.options.regressionEmmEnabled).toBe(true);
+  expect(replay.options.regressionEmmVariables).toEqual(['group']);
+  expect(replay.options.regressionEmmAdvancedOptionsJson).toBe('{"at":{"v3":[45]}}');
+  expect(replay.result.emm.plotData.layers.means).toEqual(originalMeans);
+});
+
+test('supported statistical binary formats import real survey fixtures with source metadata', async ({ page }) => {
+  const fixtures = [
+    ['survey.sav', 'SPSS data'],
+    ['survey.zsav', 'SPSS data'],
+    ['survey.por', 'SPSS portable'],
+    ['survey.dta', 'Stata data'],
+    ['survey.sas7bdat', 'SAS data'],
+    ['survey.xpt', 'SAS transport'],
+  ];
+
+  for (const [filename, format] of fixtures) {
+    await page.goto('/rStats-Studio/');
+    const bytes = await readFile(new URL(`../tests/fixtures/reader/${filename}`, import.meta.url));
+    await page.locator('.data-menu-file[data-kind="data"]').setInputFiles({
+      name: filename,
+      mimeType: 'application/octet-stream',
+      buffer: bytes,
+    });
+
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText('12 rows');
+    await expect(dialog).toContainText(/6 variables/i);
+    await expect(dialog).toContainText('Respondent');
+    await dialog.getByRole('button', { name: 'Import data' }).click();
+    await expect(dialog).toBeHidden();
+
+    await saveInBrowser(page);
+    const project = await page.evaluate(() => window.__rStatsStudioTest.project());
+    expect(project.dataset.importMetadata.sourceFormat, filename).toBe(format);
+    expect(project.dataset.rows).toHaveLength(12);
+    expect(project.dataset.variables.map((variable) => variable.sourceName || variable.name), filename)
+      .toEqual(['id', 'group', 'sex', 'age', 'score', 'visit']);
+    if (!['survey.sas7bdat', 'survey.xpt'].includes(filename)) {
+      expect(project.dataset.variables.find((variable) => variable.name === 'sex')?.source?.valueLabels?.length, filename)
+        .toBeGreaterThan(0);
+    }
+    expect(project.dataset.rows[0].visit, filename).toBe('2026-04-01');
+    const ageVariable = project.dataset.variables.find((variable) => variable.name === 'age');
+    if (['survey.sav', 'survey.zsav', 'survey.por'].includes(filename)) {
+      expect(project.dataset.rows[3].age, filename).toBeNull();
+      expect(project.dataset.rows[3].__importMeta?.[ageVariable.id], filename)
+        .toMatchObject({ userMissing: true, userMissingValue: 99 });
+    }
+    if (filename === 'survey.dta') {
+      expect(project.dataset.rows[3].age, filename).toBeNull();
+      expect(project.dataset.rows[3].__importMeta?.[ageVariable.id], filename)
+        .toMatchObject({ missingTag: 'a' });
+      expect(ageVariable.source.originalMissingTags[3]).toBe('a');
+    }
+  }
+});
+
+test('SPSS user-missing option retains the source code and provenance', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const bytes = await readFile(new URL('../tests/fixtures/reader/survey.sav', import.meta.url));
+  await page.locator('.data-menu-file[data-kind="data"]').setInputFiles({
+    name: 'survey.sav',
+    mimeType: 'application/octet-stream',
+    buffer: bytes,
+  });
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await dialog.locator('.import-settings summary').click();
+  const userNa = dialog.locator('.import-reader-checkbox input');
+  await expect(userNa).not.toBeChecked();
+  await userNa.check();
+  await expect(page.locator('#import-options-json')).toHaveValue(/"userNa": true/);
+  await dialog.getByRole('button', { name: 'Apply settings and refresh preview' }).click();
+  await expect(dialog).toContainText('99');
+  await dialog.getByRole('button', { name: 'Import data' }).click();
+  await expect(dialog).toBeHidden();
+
+  await saveInBrowser(page);
+  const project = await page.evaluate(() => window.__rStatsStudioTest.project());
+  const ageVariable = project.dataset.variables.find((variable) => variable.name === 'age');
+  expect(project.dataset.rows[3].age).toBe(99);
+  expect(project.dataset.rows[3].__importMeta?.[ageVariable.id])
+    .toMatchObject({ userMissing: true, userMissingValue: 99 });
+  expect(project.dataset.importMetadata.options.statistical.userNa).toBe(true);
+  // The kept code is still treated as missing in analyses through the variable's missing codes.
+  expect(ageVariable.missingCodes).toContain('99');
+});
+
+
+// The saved works (without their contents), as in e2e/work-session.spec.js.
+const savedWorkMetas = (page) => page.evaluate(() => new Promise((resolve, reject) => {
+  const open = indexedDB.open('rStatsStudio');
+  open.onsuccess = () => {
+    const request = open.result.transaction('works').objectStore('works').getAll();
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  };
+  open.onerror = () => reject(open.error);
+}));
+
+test('local project save reports storage quota failures without overwriting the saved project', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await saveInBrowser(page);
+  const original = await savedWorkMetas(page);
+  expect(original).toHaveLength(1);
+  expect(original[0].rows).toBe(24);
+
+  await dataMenu(page, 'Add row');
+  await page.evaluate(() => {
+    IDBObjectStore.prototype.put = function put() { throw new DOMException('Quota exceeded', 'QuotaExceededError'); };
+  });
+  await workMenu(page, 'Save in this browser');
+  const toast = page.locator('.app-toast[data-tone="error"]');
+  await expect(toast).toContainText('too large to save in this browser');
+  await expect(page.locator('.work-menu-status')).toContainText('Unsaved changes');
+
+  // The earlier save (24 rows) remains; the failed save of the added row did not overwrite it.
+  const afterFailure = await savedWorkMetas(page);
+  expect(afterFailure).toHaveLength(1);
+  expect(afterFailure[0].rows).toBe(24);
+  expect(afterFailure[0].savedAt).toBe(original[0].savedAt);
+});
+
+
+test('import preview traps keyboard focus, closes with Escape and restores its opener', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.locator('.data-menu-file[data-kind="data"]').setInputFiles({
+    name: 'focus-check.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from('value,group\n1,A\n2,B\n3,A', 'utf8'),
+  });
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  const close = dialog.getByRole('button', { name: 'Cancel' }).first();
+  await expect(close).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(dialog.getByRole('button', { name: /Confirm|Import data/ }).last()).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(close).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Data menu' })).toBeFocused();
+});
+
+test('320px viewport keeps the data workspace within the screen width', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto('/rStats-Studio/');
+  await expect(page.locator('.mobile-menu')).toBeVisible();
+  await expect(page.locator('.topbar-right')).toBeVisible();
+  const dimensions = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    document: document.documentElement.scrollWidth,
+    body: document.body.scrollWidth,
+    overflowing: [...document.querySelectorAll('body *')].map((element) => {
+      const rect = element.getBoundingClientRect();
+      return { tag: element.tagName, className: typeof element.className === 'string' ? element.className : '', left: Math.round(rect.left), right: Math.round(rect.right), width: Math.round(rect.width), scrollWidth: element.scrollWidth };
+    }).filter((item) => item.right > window.innerWidth + 1 && item.width > 0).sort((a, b) => b.right - a.right).slice(0, 8),
+  }));
+  expect(dimensions.document, JSON.stringify(dimensions.overflowing)).toBeLessThanOrEqual(dimensions.viewport);
+  expect(dimensions.body, JSON.stringify(dimensions.overflowing)).toBeLessThanOrEqual(dimensions.viewport);
+});
+
+
+test('mobile Notebook drawer manages focus and closes with Escape', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/rStats-Studio/');
+  await searchAnalyses(page, 'T-tests');
+  await selectAnalysis(page, 'ttests');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  const toggle = page.locator('.notebook-mobile-toggle');
+  await expect(toggle).toBeVisible();
+  await toggle.click();
+  const notebook = page.locator('#research-notebook');
+  await expect(notebook).toHaveClass(/notebook-open/);
+  const focusable = notebook.locator('a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), summary, [contenteditable="true"], [tabindex]:not([tabindex="-1"])');
+  await expect(focusable.first()).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(focusable.last()).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(focusable.first()).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(notebook).not.toHaveClass(/notebook-open/);
+  await expect(toggle).toBeFocused();
+});
+
+
+test('large worksheet and chart workflows remain responsive with many columns', async ({ page }) => {
+  test.setTimeout(90000);
+  await page.goto('/rStats-Studio/');
+  const headers = Array.from({ length: 10 }, (_, index) => 'measure_' + String(index + 1).padStart(2, '0'));
+  const csvRows = [headers.join(',')];
+  for (let row = 0; row < 1200; row += 1) {
+    csvRows.push(headers.map((_, column) => String(((row + 1) * (column + 3)) % 997 + column)).join(','));
+  }
+  const startedAt = Date.now();
+  await page.locator('.data-menu-file[data-kind="data"]').setInputFiles({
+    name: 'large-worksheet.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(csvRows.join('\n'), 'utf8'),
+  });
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: 'Import data' }).click();
+  const workspace = page.locator('.analysis-worksheet-heading');
+  await expect(workspace).toContainText('1200 rows', { timeout: 30000 });
+  await dataMenu(page, 'Chart');
+  const chart = page.locator('.chart-builder');
+  await expect(chart).toHaveAttribute('data-chart-status', 'ready', { timeout: 30000 });
+  await expect(chart.locator('svg')).toBeVisible();
+  await chart.locator('.chart-controls select').first().selectOption('scatter');
+  await expect(chart).toHaveAttribute('data-chart-status', 'ready', { timeout: 30000 });
+  await expect(chart.locator('svg')).toBeVisible();
+  const elapsed = Date.now() - startedAt;
+  expect(elapsed, 'large worksheet import and two chart renders').toBeLessThan(45000);
+});
+
+
+test('data and analysis layouts remain within common responsive breakpoints', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const widths = [360, 390, 768, 1024, 1280];
+  const assertNoPageOverflow = async (view) => {
+    const metrics = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      document: document.documentElement.scrollWidth,
+      body: document.body.scrollWidth,
+      overflowing: [...document.querySelectorAll('body *')].map((element) => {
+        const rect = element.getBoundingClientRect();
+        return { tag: element.tagName, className: typeof element.className === 'string' ? element.className : '', right: Math.round(rect.right), width: Math.round(rect.width) };
+      }).filter((item) => item.right > window.innerWidth + 1 && item.width > 0).slice(0, 6),
+    }));
+    expect(metrics.document, view + ': ' + JSON.stringify(metrics.overflowing)).toBeLessThanOrEqual(metrics.viewport);
+    expect(metrics.body, view + ': ' + JSON.stringify(metrics.overflowing)).toBeLessThanOrEqual(metrics.viewport);
+  };
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 900 });
+    await assertNoPageOverflow('data view at ' + width + 'px');
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await searchAnalyses(page, 'T-tests');
+  await selectAnalysis(page, 'ttests');
+  await expect(page.locator('.analysis-top-nav')).toBeVisible();
+  await expect(page.locator('.page-heading h1')).toBeHidden();
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: 900 });
+    await assertNoPageOverflow('analysis view at ' + width + 'px');
+  }
+});
+
+ 
+test('numeric worksheet summary renders a histogram from rStats.js plot data', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const scoreItem = page.locator('.column-overview .column-overview-item').filter({ hasText: 'Outcome score' });
+  await scoreItem.scrollIntoViewIfNeeded();
+  const mini = scoreItem.locator('.column-mini-distribution.is-numeric svg');
+  await expect(mini).toBeVisible({ timeout: 30000 });
+  await expect(mini).toHaveAttribute('aria-label', /Distribution of Outcome score/);
+  await expect(mini.locator('rect')).not.toHaveCount(0);
+});
+
+test('variable picker lists variables with mini distributions and keyboard selection', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await selectAnalysis(page, 'ttests');
+  const trigger = page.locator('#outcome-variable');
+  await expect(trigger).toHaveAttribute('role', 'combobox');
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await trigger.focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  const list = page.locator('#outcome-variable-listbox');
+  await expect(list.getByRole('option').first()).toBeVisible();
+  const age = list.locator('[role="option"][data-value="age"]');
+  const histogram = age.locator('.column-mini-distribution.is-numeric svg');
+  await expect(histogram).toBeVisible();
+  await expect(histogram.locator('title')).toContainText(/Mean .* SD/);
+  await expect(histogram.locator('title')).toContainText(/Minimum .* Median .* Maximum/);
+  const box = await age.locator('.column-mini-distribution').boundingBox();
+  expect(Math.abs(box.width / box.height - 1.5)).toBeLessThan(0.05);
+  await page.keyboard.press('Home');
+  await expect(trigger).toHaveAttribute('aria-activedescendant', 'outcome-variable-option-0');
+  await page.keyboard.press('Escape');
+  await expect(list).toBeHidden();
+  await expect(trigger).toBeFocused();
+  await chooseVariable(page, 'outcome-variable', 'age');
+  await expectVariable(page, 'outcome-variable', 'age');
+  await expect(page.locator('#outcome-variable-preview')).toContainText('Age');
+});
+
+test('survival status can use any two-valued column through the event-value picker', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await selectAnalysis(page, 'survival');
+  const picker = page.locator('#survival-event-value');
+  await expect(picker).toBeVisible();
+  await expect(picker).toHaveAttribute('data-value', '1');
+
+  await chooseVariable(page, 'survival-group-variable', '');
+  await chooseVariable(page, 'survival-status-variable', 'group');
+  await expect(picker.getByRole('radio')).toHaveCount(2);
+  await expect(picker).toHaveAttribute('data-value', '');
+  await expect(picker.locator('.event-value-problem')).toContainText('Choose which value of the status variable means the event');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.error-banner')).toContainText('Choose which value of the status variable means the event');
+
+  await picker.getByRole('radio', { name: 'Treatment' }).check();
+  await expect(picker).toHaveAttribute('data-value', 'Treatment');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.rstats-formatted-output')).toBeVisible();
+  await expect(page.locator('.error-banner')).toHaveCount(0);
+});
+
+test('row filter in the data pane limits every analysis, is recorded with the result and can be undone', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const input = page.locator('#analysis-row-filter-input');
+  const status = page.locator('#analysis-row-filter-status');
+  await input.fill('Age >= ');
+  await expect(status).toContainText('the condition ends too early');
+  await input.fill('Age >= 45 & Grop == "Treatment"');
+  await expect(status).toContainText('there is no column "Grop"');
+  await input.fill('Age >= 45 & Group == "Treatment"');
+  await expect(status).toContainText('Matches 7 of 24 rows');
+  await page.locator('.row-filter-bar').first().getByRole('button', { name: 'Apply' }).click();
+  await expect(page.locator('.row-filter-active').first()).toContainText('Filtered: 7 of 24 rows');
+
+  await selectAnalysis(page, 'descriptives');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.analysis-rows-used')).toContainText('Rows used: 7 / 24');
+  await expect(page.locator('.analysis-row-filter')).toContainText('Age >= 45 & Group == "Treatment"');
+
+  await selectAnalysis(page, 'data');
+  await pressUndo(page);
+  await expect(page.locator('.row-filter-active')).toHaveCount(0);
+  await expect(input).toHaveValue('');
+});
+
+test('messages appear as wide bottom-centre toasts without repeats, and a deleted block comes back with Undo', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await workMenu(page, 'Save in this browser');
+  const toast = page.locator('.app-toast');
+  await expect(toast).toHaveCount(1);
+  await expect(toast).toHaveAttribute('data-tone', 'success');
+  await workMenu(page, 'Save in this browser');
+  await expect(toast).toHaveCount(1);
+  await expect(toast).toContainText('×2');
+  const box = await toast.boundingBox();
+  const viewport = page.viewportSize();
+  // Bottom centre, at most 800px wide.
+  expect(Math.abs(box.x + box.width / 2 - viewport.width / 2)).toBeLessThan(2);
+  expect(box.width).toBeLessThanOrEqual(800);
+  expect(box.width).toBeGreaterThan(600);
+  expect(box.y + box.height).toBeGreaterThan(viewport.height - 40);
+  await toast.getByRole('button', { name: 'Close this message' }).click();
+  await expect(toast).toHaveCount(0);
+
+  await selectAnalysis(page, 'descriptives');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  const notebook = page.locator('#research-notebook');
+  await expect(notebook.locator('.notebook-block')).toHaveCount(1);
+  await page.locator('.notebook-block.active .notebook-block-actions button[aria-label="Delete"]').click();
+  await expect(notebook.locator('.notebook-block')).toHaveCount(0);
+  const deletedToast = page.locator('.app-toast').filter({ hasText: 'Deleted' });
+  await deletedToast.getByRole('button', { name: 'Undo' }).click();
+  await expect(notebook.locator('.notebook-block')).toHaveCount(1);
+  // Redo deletes it again; Ctrl+Z brings it back.
+  await pressRedo(page);
+  await expect(notebook.locator('.notebook-block')).toHaveCount(0);
+  await page.keyboard.press('Control+z');
+  await expect(notebook.locator('.notebook-block')).toHaveCount(1);
+});
+
+test('variable details define missing codes and category order without changing the data', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.locator('.column-overview .column-overview-item').filter({ hasText: 'Outcome score' }).click();
+  const details = page.locator('dialog.variable-inspector');
+  await details.getByLabel('Value treated as missing').fill('18');
+  await details.getByRole('button', { name: 'Add', exact: true }).click();
+  await expect(details.locator('.missing-code-list')).toContainText('18');
+  await expect(details.locator('.variable-user-missing-count')).toHaveText('2');
+  await expect(page.locator('.worksheet-host td.worksheet-user-missing')).toHaveCount(2);
+  await page.keyboard.press('Escape');
+
+  await selectAnalysis(page, 'descriptives');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('.analysis-user-missing')).toContainText('Score 2');
+
+  await selectAnalysis(page, 'data');
+  await page.locator('.column-overview .column-overview-item').filter({ hasText: 'Synthetic ordinal' }).click();
+  const levels = details.locator('.level-order-list li');
+  await expect(levels).toHaveText([/Low/, /Medium/, /High/]);
+  await details.getByRole('button', { name: 'Move down: Low' }).click();
+  await expect(levels).toHaveText([/Medium/, /Low/, /High/]);
+  await levels.nth(2).focus();
+  await page.keyboard.press('Alt+ArrowUp');
+  await expect(levels).toHaveText([/Medium/, /High/, /Low/]);
+  await pressUndo(page);
+  await expect(levels).toHaveText([/Medium/, /Low/, /High/]);
+
+  // Changing the storage type keeps the ordinal role.
+  await details.getByLabel('Data type').selectOption('text');
+  await expect(details.getByLabel('Measurement level')).toHaveValue('ordinal');
+});
+
+test('columns not used are hidden from the worksheet and the analysis variable lists', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const panel = page.locator('.excluded-columns-panel').first();
+  await panel.locator('summary').click();
+  await panel.getByRole('button', { name: 'Age', exact: true }).click();
+  await expect(panel.locator('.excluded-columns-summary')).toHaveText('1 hidden');
+  await expect(page.locator('.worksheet-host thead tr:first-child td').filter({ hasText: /^Age/ })).toBeHidden();
+  await expect(page.locator('.column-overview .column-overview-item')).toHaveCount(6);
+
+  await selectAnalysis(page, 'descriptives');
+  await page.locator('#analysis-variable').click();
+  await expect(page.locator('#analysis-variable-listbox [role="option"][data-value="age"]')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+
+  await pressUndo(page);
+  await page.locator('#analysis-variable').click();
+  await expect(page.locator('#analysis-variable-listbox [role="option"][data-value="age"]')).toHaveCount(1);
+});
+
+test('the category order defined in variable details orders the frequency table', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.locator('.column-overview .column-overview-item').filter({ hasText: 'Synthetic ordinal' }).click();
+  const details = page.locator('dialog.variable-inspector');
+  await details.getByRole('button', { name: 'Move up: High' }).click();
+  await details.getByRole('button', { name: 'Move up: High' }).click();
+  await expect(details.locator('.level-order-list li')).toHaveText([/High/, /Low/, /Medium/]);
+  await page.keyboard.press('Escape');
+
+  await selectAnalysis(page, 'frequencies');
+  await chooseVariable(page, 'frequency-variable', 'severity');
+  await page.locator('.run-button').click();
+  const firstCells = page.locator('.frequency-results-table tbody tr td:first-child, .frequency-results-table tbody tr th:first-child');
+  await expect(firstCells).toHaveText(['High', 'Low', 'Medium']);
+});
+
+test('worksheet right-click menu adds computed columns, rows and conversions, all undoable', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const card = page.locator('.analysis-worksheet-heading');
+  const menu = page.locator('.jcontextmenu');
+  const scoreHeader = page.locator('.worksheet-host thead tr:first-child td[data-x="4"]');
+
+  await scoreHeader.click({ button: 'right' });
+  await menu.getByText('New column from an expression…', { exact: true }).click();
+  const dialog = page.locator('.computed-column-dialog');
+  await expect(dialog).toBeVisible();
+  await dialog.locator('#computed-column-name').fill('double_score');
+  await dialog.locator('#computed-column-expression').fill('Score * ');
+  await expect(dialog.locator('#computed-column-status')).toContainText('ends too early');
+  await expect(dialog.locator('.computed-column-create')).toBeDisabled();
+  await dialog.locator('#computed-column-expression').fill('Score * 2');
+  await expect(dialog.locator('#computed-column-status')).toContainText('36, 48');
+  await dialog.locator('.computed-column-create').click();
+  await expect(dialog).toBeHidden();
+  await expect(card).toContainText('8 Variables');
+  await expect(page.locator('.worksheet-host thead tr:first-child td[data-x="5"]')).toContainText('double_score');
+  await expect(page.locator('.worksheet-host tbody tr:first-child td[data-x="5"]')).toHaveText('36');
+  await pressUndo(page);
+  await expect(card).toContainText('7 Variables');
+
+  await page.locator('.worksheet-host tbody tr:first-child td[data-x="2"]').click({ button: 'right' });
+  await menu.getByText('Insert row below', { exact: true }).click();
+  await expect(card).toContainText('25 rows');
+  await pressUndo(page);
+  await expect(card).toContainText('24 rows');
+
+  await page.locator('.worksheet-host thead tr:first-child td[data-x="2"]').click({ button: 'right' });
+  await menu.getByText('Convert to numbers', { exact: true }).click();
+  await expect(page.locator('.app-toast').filter({ hasText: '24 value(s) in Group' })).toBeVisible();
+  await pressUndo(page);
+  await expect(page.locator('.worksheet-host tbody tr:first-child td[data-x="2"]')).toHaveText('Control');
+
+  await page.locator('.worksheet-host thead tr:first-child td[data-x="3"]').click({ button: 'right' });
+  await menu.getByText('Delete column', { exact: true }).click();
+  await expect(card).toContainText('6 Variables');
+  await page.locator('.app-toast').filter({ hasText: 'Deleted: Age' }).getByRole('button', { name: 'Undo' }).click();
+  await expect(card).toContainText('7 Variables');
+});
+
+test.describe('Research Notebook rail', () => {
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test('starts as a thin rail, counts new blocks and remembers when it is opened', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/rStats-Studio/');
+    const rail = page.locator('.notebook-rail');
+    await expect(rail).toBeVisible();
+    await expect(page.locator('#research-notebook')).toBeHidden();
+    const railBox = await rail.boundingBox();
+    expect(railBox.width).toBeLessThanOrEqual(56);
+
+    await selectAnalysis(page, 'descriptives');
+    await page.getByRole('button', { name: /Run analysis/ }).click();
+    await expect(rail.locator('.notebook-rail-count')).toHaveText('1');
+    await expect(page.locator('#research-notebook')).toBeHidden();
+
+    await rail.getByRole('button', { name: 'Open the Research Notebook (blocks: 1)' }).click();
+    await expect(page.locator('#research-notebook')).toBeVisible();
+    await expect(rail).toHaveCount(0);
+    await page.reload();
+    await expect(page.locator('#research-notebook')).toBeVisible();
+    await expect(page.locator('.notebook-rail')).toHaveCount(0);
+  });
+});
+
+test('input errors name the field, the problem and the fix', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await selectAnalysis(page, 'ttests');
+  const error = page.locator('.error-banner');
+
+  // No column chosen in a required field.
+  await page.locator('#ttest-mode').selectOption('paired');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(error).toHaveText('No column is selected for “Second paired variable”. Choose a numeric column in the “Second paired variable” list.');
+
+  // The chosen column is no longer numeric.
+  await page.locator('#ttest-mode').selectOption('oneSample');
+  await page.locator('.worksheet-host thead tr:first-child td[data-x="4"]').first().click({ button: 'right' });
+  await page.locator('.jcontextmenu').getByText('Convert to text', { exact: true }).click();
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(error).toContainText('“Outcome score”, selected for “Outcome variable”, is not a numeric column.');
+  await expect(error).toContainText('right-click menu');
+});
+
+test('an error raised inside rStats.js is shown unchanged and marked as coming from rStats.js', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await page.locator('#analysis-row-filter-input').fill('Score == 18');
+  await page.locator('.row-filter-bar').first().getByRole('button', { name: 'Apply' }).click();
+  await selectAnalysis(page, 'ttests');
+  await page.locator('#ttest-mode').selectOption('oneSample');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  const error = page.locator('.error-banner');
+  await expect(error).toContainText(/^Error from rStats\.js: “data are essentially constant” Check the selected columns and settings, then run again\.$/);
+});
+
+test('worksheet search highlights matching cells, lists them and jumps to one without filtering rows', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const host = page.locator('.worksheet-host');
+  await expect(host.locator('tbody tr')).toHaveCount(24);
+  // Only Studio's toolbar: no Jspreadsheet font, border or colour controls.
+  await expect(page.locator('.jss_toolbar')).toHaveCount(0);
+
+  const input = page.getByRole('searchbox', { name: 'Find in worksheet' });
+  await input.fill('treat');
+  await input.press('Enter');
+  const dialog = page.locator('.worksheet-search-dialog');
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText('12 cell(s) match “treat”.');
+  await expect(host.locator('td.worksheet-search-hit')).toHaveCount(12);
+  await expect(host.locator('tbody tr')).toHaveCount(24);
+
+  await dialog.locator('.worksheet-search-go').nth(11).click();
+  await expect(dialog).toBeHidden();
+  await expect(host.locator('td.highlight-selected')).toHaveText('Treatment');
+  await expect(host.locator('td.worksheet-search-hit')).toHaveCount(12);
+
+  await page.getByRole('button', { name: 'Clear search and highlights' }).click();
+  await expect(host.locator('td.worksheet-search-hit')).toHaveCount(0);
+  await expect(input).toHaveValue('');
+
+  await input.fill('no such value');
+  await input.press('Enter');
+  await expect(dialog).toContainText('No cells match “no such value”.');
+  await dialog.getByRole('button', { name: 'Close' }).click();
+  await expect(dialog).toBeHidden();
+});
+
+test('(i) explanations open on tap or click and close with Escape or a press outside', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const button = page.getByRole('button', { name: 'About: Rows to analyse' }).first();
+  const panel = page.locator('.info-tip-panel.is-open');
+  await expect(button).toHaveAttribute('aria-expanded', 'false');
+  await button.click();
+  await expect(button).toHaveAttribute('aria-expanded', 'true');
+  await expect(panel).toContainText('Write a condition in R style.');
+  await page.keyboard.press('Escape');
+  await expect(panel).toHaveCount(0);
+  await expect(button).toBeFocused();
+
+  const privacy = page.getByRole('button', { name: 'About: Privacy' });
+  await privacy.click();
+  await expect(panel).toContainText('Data is processed in this browser.');
+  await page.locator('.worksheet-host').click({ position: { x: 5, y: 5 } });
+  await expect(panel).toHaveCount(0);
+});
+
+test('a numeric column can be treated as ordered categories from the worksheet menu and back', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  const menu = page.locator('.jcontextmenu');
+  const scoreHeader = page.locator('.worksheet-host thead tr:first-child td[data-x="4"]');
+  await scoreHeader.click({ button: 'right' });
+  await menu.getByText('Treat as ordered categories', { exact: true }).click();
+  const scoreCard = page.locator('.column-overview-item').filter({ hasText: 'Outcome score' });
+  await expect(scoreCard).toContainText('Ordinal');
+  // The values are unchanged.
+  await expect(page.locator('.worksheet-host tbody tr:first-child td[data-x="4"]')).toHaveText('18');
+
+  // Numeric pickers (t-test outcome) no longer offer it; it is now a categorical column.
+  await selectAnalysis(page, 'ttests');
+  await page.locator('#outcome-variable').click();
+  await expect(page.locator('#outcome-variable-listbox [role="option"][data-value="age"]')).toHaveCount(1);
+  await expect(page.locator('#outcome-variable-listbox [role="option"][data-value="score"]')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+
+  await selectAnalysis(page, 'data');
+  await page.locator('.worksheet-host thead tr:first-child td[data-x="4"]').click({ button: 'right' });
+  await expect(menu.getByText('Treat as numbers', { exact: true })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await pressUndo(page);
+  await expect(scoreCard).toContainText('Continuous');
+});
+
+test('the Data menu works from the keyboard and switches the centre between overview, chart and analysis', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await expect(page.locator('.data-overview')).toBeVisible();
+  const button = page.getByRole('button', { name: 'Data menu' });
+  await button.focus();
+  await page.keyboard.press('ArrowDown');
+  const menu = page.getByRole('menu', { name: 'Data menu' });
+  await expect(menu.getByRole('menuitem', { name: 'Import data' })).toBeFocused();
+  await page.keyboard.press('End');
+  await expect(menu.getByRole('menuitem', { name: 'Expand data area' })).toBeFocused();
+  await page.keyboard.press('ArrowUp');
+  await expect(menu.getByRole('menuitem', { name: 'Chart' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(menu).toBeHidden();
+  await expect(page.locator('.data-chart .chart-builder')).toBeVisible();
+  await expect(page.locator('.options-card')).toHaveCount(0);
+  await button.focus();
+  await page.keyboard.press('Enter');
+  await expect(menu.getByRole('menuitem', { name: 'Import data' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+  await expect(button).toBeFocused();
+  // The header has no Data/Analysis tabs; API Lab opens the rStats.js demo in a new tab.
+  const apiLab = page.getByRole('link', { name: /API Lab/ });
+  await expect(apiLab).toHaveAttribute('href', 'https://numero-uno-jpn.github.io/rStats.js/demo/');
+  await expect(apiLab).toHaveAttribute('target', '_blank');
+  await expect(page.locator('.view-switch button')).toHaveCount(0);
+});
+
+test('on a phone the worksheet pane and the data overview each take the full width', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/rStats-Studio/');
+  await expect(page.locator('.data-overview')).toBeVisible();
+  for (const selector of ['.analysis-worksheet-pane', '.data-overview']) {
+    const box = await page.locator(selector).boundingBox();
+    expect(box.width, selector).toBeGreaterThan(340);
+  }
+});
+
+test('on a wide screen the page does not scroll; the centre and side panes scroll on their own', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 560 });
+  await page.goto('/rStats-Studio/');
+  await expect(page.locator('.data-overview')).toBeVisible();
+  const sizes = await page.evaluate(() => ({ page: document.scrollingElement.scrollHeight, viewport: innerHeight }));
+  expect(sizes.page).toBeLessThanOrEqual(sizes.viewport);
+  const centre = page.locator('.centre-pane');
+  const pane = page.locator('.analysis-worksheet-pane');
+  const top = async (locator) => Math.round(await locator.evaluate((element) => element.getBoundingClientRect().top));
+  const paneBefore = await top(pane);
+  await centre.evaluate((element) => { element.scrollTop = 400; });
+  expect(await centre.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+  // The worksheet pane does not move while the centre scrolls, and the centre ends at the Notebook pane.
+  expect(await top(pane)).toBe(paneBefore);
+  const centreRight = await centre.evaluate((element) => element.getBoundingClientRect().right);
+  const notebookLeft = await page.locator('.notebook-inspector').evaluate((element) => element.getBoundingClientRect().left);
+  expect(centreRight).toBeLessThanOrEqual(notebookLeft);
+});
+
+test('the report builder previews the exported HTML and follows the settings', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/rStats-Studio/');
+  await selectAnalysis(page, 'descriptives');
+  await page.getByRole('button', { name: /Run analysis/ }).click();
+  await expect(page.locator('#research-notebook .notebook-block')).toHaveCount(1);
+  await page.locator('.notebook-report-button').click();
+  const dialog = page.locator('.report-builder-dialog');
+  const preview = page.frameLocator('.report-preview-frame');
+  await dialog.locator('.report-cover-fields input').first().fill('Preview check report');
+  await expect(preview.locator('h1')).toHaveText('Preview check report');
+  await expect(preview.locator('.dataset-summary')).toHaveCount(1);
+  await dialog.getByLabel('Include dataset summary').uncheck();
+  await expect(preview.locator('.dataset-summary')).toHaveCount(0);
+  // Side by side on a wide screen.
+  const body = await dialog.locator('.report-builder-body').boundingBox();
+  const frame = await dialog.locator('.report-preview').boundingBox();
+  expect(frame.x).toBeGreaterThan(body.x + body.width - 2);
+});

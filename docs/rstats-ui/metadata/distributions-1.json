@@ -1,0 +1,4691 @@
+{
+ "source": "rstats-ui 0.2.0 metadata/distributions.json (uiRole: analysis)",
+ "area": "distributions",
+ "functions": [
+  {
+   "name": "darcsine",
+   "description": "Density of the arcsine distribution on (a, b), f(x) = 1 / (pi sqrt((x - a)(b - x))). Not an R function. Neither base R nor extraDistr has the arcsine distribution; this equals `dbeta((x - a) / (b - a), 0.5, 0.5) / (b - a)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(x: T, options?: ArcsineParams & DensityOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Evaluation point(s)",
+       "help": "- Value(s) at which to evaluate: a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "- `a` and `b` (see `ArcsineParams`) and `log` (see `DensityOptions`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dbeta",
+   "description": "Density of the beta distribution. Equivalent to R's `dbeta(x, shape1, shape2, ncp = 0, log = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(x: T, shape1: number, shape2: number, options?: DensityOptions & NoncentralOption): VectorResult<T>",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Evaluation point(s).",
+       "help": "- Value(s) at which to evaluate: a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "shape1",
+       "widget": "number-input",
+       "required": true,
+       "label": "Shape 1",
+       "help": "- First shape parameter (a)."
+      },
+      {
+       "path": "shape2",
+       "widget": "number-input",
+       "required": true,
+       "label": "Shape 2",
+       "help": "- Second shape parameter (b)."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "- `ncp` (see `NoncentralOption`) and `log` (see `DensityOptions`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dbinom",
+   "description": "Probability mass function of the binomial distribution. Equivalent to R's `dbinom(x, size, prob, log = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(x: T, size: number, prob: number, options?: DensityOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Count value(s).",
+       "help": "- Value(s) at which to evaluate: a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "size",
+       "widget": "number-input",
+       "required": true,
+       "label": "Number of trials",
+       "help": "- Number of trials."
+      },
+      {
+       "path": "prob",
+       "widget": "number-input",
+       "required": true,
+       "label": "Success probability",
+       "help": "- Probability of success on each trial."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "- `log` (see `DensityOptions`)."
+      },
+      {
+       "path": "options.log",
+       "widget": "checkbox",
+       "label": "Return log probability",
+       "help": "If `true`, return the log of the density (or probability). Default `false`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dcauchy",
+   "description": "Density of the Cauchy distribution. Equivalent to R's `dcauchy(x, location = 0, scale = 1, log = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(x: T, options?: LocationScaleParams & DensityOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Evaluation point(s)",
+       "help": "- Value(s) at which to evaluate: a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "- `location` and `scale` (see `LocationScaleParams`) and `log` (see `DensityOptions`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dchisq",
+   "description": "Density of the chi-squared distribution. Equivalent to R's `dchisq(x, df, ncp = 0, log = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(x: T, df: number, options?: DensityOptions & NoncentralOption): VectorResult<T>",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Evaluation point(s)",
+       "help": "- Value(s) at which to evaluate: a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "df",
+       "widget": "number-input",
+       "required": true,
+       "label": "Degrees of freedom",
+       "help": "- Degrees of freedom."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "- `ncp` (see `NoncentralOption`) and `log` (see `DensityOptions`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dexp",
+   "description": "Density of the exponential distribution. Equivalent to R's `dexp(x, rate = 1, log = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(x: T, options?: ExponentialParams & DensityOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Evaluation point(s).",
+       "help": "- Value(s) at which to evaluate: a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "- `rate` (see `ExponentialParams`) and `log` (see `DensityOptions`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "df",
+   "description": "Density of the F distribution. Equivalent to R's `df(x, df1, df2, ncp, log = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(x: T, df1: number, df2: number, options?: DensityOptions & NoncentralOption): VectorResult<T>",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Evaluation point(s)",
+       "help": "- Value(s) at which to evaluate: a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "df1",
+       "widget": "number-input",
+       "required": true,
+       "label": "df1",
+       "help": "- Numerator degrees of freedom."
+      },
+      {
+       "path": "df2",
+       "widget": "number-input",
+       "required": true,
+       "label": "df2",
+       "help": "- Denominator degrees of freedom."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "- `ncp` (see `NoncentralOption`) and `log` (see `DensityOptions`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dgamma",
+   "description": "Density of the gamma distribution. Equivalent to R's `dgamma(x, shape, rate = 1, scale = 1/rate, log = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(x: T, shape: number, options?: GammaParams & DensityOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Evaluation point(s).",
+       "help": "- Value(s) at which to evaluate: a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "shape",
+       "widget": "number-input",
+       "required": true,
+       "label": "Shape",
+       "help": "- Shape parameter."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "- `rate` or `scale` (see `GammaParams`) and `log` (see `DensityOptions`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dgeom",
+   "description": "Probability mass function of the geometric distribution (number of failures before the first success). Equivalent to R's `dgeom(x, prob, log = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(x: T, prob: number, options?: DensityOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "union-input",
+       "required": true,
+       "label": "Values",
+       "help": "- Value(s) at which to evaluate: a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "prob",
+       "widget": "number-input",
+       "required": true,
+       "label": "Success probability",
+       "help": "- Probability of success on each trial."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "- `log` (see `DensityOptions`)."
+      },
+      {
+       "path": "options.log",
+       "widget": "checkbox",
+       "label": "Log scale",
+       "help": "If `true`, return the log of the density (or probability). Default `false`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dhyper",
+   "description": "Probability mass function of the hypergeometric distribution (number of white balls among `k` drawn without replacement from an urn of `m` white and `n` black balls). Equivalent to R's `dhyper(x, m, n, k, log = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(x: T, m: number, n: number, k: number, options?: DensityOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "union-input",
+       "required": true,
+       "label": "Values",
+       "help": "- Value(s) at which to evaluate: a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "m",
+       "widget": "number-input",
+       "required": true,
+       "label": "White balls",
+       "help": "- Number of white balls in the urn."
+      },
+      {
+       "path": "n",
+       "widget": "number-input",
+       "required": true,
+       "label": "Black balls",
+       "help": "- Number of black balls in the urn."
+      },
+      {
+       "path": "k",
+       "widget": "number-input",
+       "required": true,
+       "label": "Balls drawn",
+       "help": "- Number of balls drawn."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "- `log` (see `DensityOptions`)."
+      },
+      {
+       "path": "options.log",
+       "widget": "checkbox",
+       "label": "Log scale",
+       "help": "If `true`, return the log of the density (or probability). Default `false`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dinvgamma",
+   "description": "Density of the inverse gamma distribution. Equivalent to `extraDistr::dinvgamma(x, alpha, beta = 1, log = FALSE)` in R. f(x) = beta^alpha x^(-alpha-1) exp(-beta/x) / Gamma(alpha).",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(x: T, alpha: number, options?: InvgammaParams & DensityOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Evaluation point(s)",
+       "help": "- Value(s) at which to evaluate: a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "alpha",
+       "widget": "number-input",
+       "required": true,
+       "label": "alpha",
+       "help": "- Shape parameter."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "- `beta` (see `InvgammaParams`) and `log` (see `DensityOptions`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "distSummary",
+   "description": "Mean, variance, standard deviation, median, mode, skewness and excess kurtosis of a distribution, given by the name of its d/p/q/r functions and their parameters (with the same names and defaults; `gamma` takes `rate` or `scale`, `nbinom` takes `prob` or `mu`). Invalid parameters give NaN...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(distribution: DistName, params?: Record<string, number | undefined>): DistSummary",
+     "controls": [
+      {
+       "path": "distribution",
+       "widget": "select",
+       "required": true,
+       "label": "Distribution",
+       "help": "Distribution name from the supported distribution catalog."
+      },
+      {
+       "path": "params",
+       "widget": "record-input",
+       "label": "Parameters",
+       "help": "Named numeric parameters for the selected distribution; omitted parameters use that distribution's defaults."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dkumar",
+   "description": "Density of the Kumaraswamy distribution. Equivalent to `extraDistr::dkumar(x, a, b, log = FALSE)` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(x: T, a: number, b: number, options?: DensityOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Evaluation point(s)",
+       "help": "- Value(s) at which to evaluate: a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "a",
+       "widget": "number-input",
+       "required": true,
+       "label": "a",
+       "help": "- First shape parameter."
+      },
+      {
+       "path": "b",
+       "widget": "number-input",
+       "required": true,
+       "label": "b",
+       "help": "- Second shape parameter."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Distribution parameters and output-tail options."
+      },
+      {
+       "path": "options.log",
+       "widget": "checkbox",
+       "label": "log",
+       "help": "If `true`, return the log of the density (or probability). Default `false`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dlaplace",
+   "description": "Density of the Laplace distribution. Equivalent to `extraDistr::dlaplace(x, mu = 0, sigma = 1, log = FALSE)` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(x: T, options?: LaplaceParams & DensityOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Evaluation point(s)",
+       "help": "- Value(s) at which to evaluate: a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "- `mu` and `sigma` (see `LaplaceParams`) and `log` (see `DensityOptions`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dlnorm",
+   "description": "Density of the log-normal distribution. Equivalent to R's `dlnorm(x, meanlog = 0, sdlog = 1, log = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(x: T, options?: LognormalParams & DensityOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Evaluation point(s)",
+       "help": "- Value(s) at which to evaluate: a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "- `meanlog` and `sdlog` (see `LognormalParams`) and `log` (see `DensityOptions`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dlogis",
+   "description": "Density of the logistic distribution. Equivalent to R's `dlogis(x, location = 0, scale = 1, log = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(x: T, options?: LocationScaleParams & DensityOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Evaluation point(s)",
+       "help": "- Value(s) at which to evaluate: a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "- `location` and `scale` (see `LocationScaleParams`) and `log` (see `DensityOptions`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dmultinom",
+   "description": "Probability function of the multinomial distribution. Equivalent to R's `dmultinom(x, size = NULL, prob, log = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: readonly number[], prob: readonly number[], options?: MultinomialOptions): number",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "array-input",
+       "required": true,
+       "label": "Counts",
+       "help": "- Counts, a vector of K non-negative integers.",
+       "semanticRole": "frequency",
+       "acceptedScales": [
+        "count"
+       ]
+      },
+      {
+       "path": "prob",
+       "widget": "array-input",
+       "required": true,
+       "label": "Category weights",
+       "help": "- Category weights, K finite non-negative numbers, not all 0 (divided by their sum)."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "- `size` and `log` (see `MultinomialOptions`)."
+      },
+      {
+       "path": "options.size",
+       "widget": "number-input",
+       "label": "Total count",
+       "help": "Total number of objects; defaults to the sum of `x` (it must equal it, as in R)."
+      },
+      {
+       "path": "options.log",
+       "widget": "checkbox",
+       "label": "Return log probability",
+       "help": "If `true`, return the log probability. Default `false`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dnbinom",
+   "description": "Probability mass function of the negative binomial distribution (number of failures before the `size`-th success). Equivalent to R's `dnbinom(x, size, prob, mu, log = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(x: T, size: number, options: NegBinomialParams & DensityOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "union-input",
+       "required": true,
+       "label": "Evaluation points",
+       "help": "- Value(s) at which to evaluate: a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "size",
+       "widget": "number-input",
+       "required": true,
+       "label": "Target successes",
+       "help": "- Target number of successes (need not be an integer)."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "required": true,
+       "label": "Options",
+       "help": "- `prob` or `mu` (see `NegBinomialParams`; exactly one is required) and `log` (see `DensityOptions`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dnorm",
+   "description": "Density of the normal distribution. Equivalent to R's `dnorm(x, mean = 0, sd = 1, log = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(x: T, options?: { mean?: number; sd?: number; log?: boolean; }): VectorResult<T>",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Evaluation point(s)",
+       "help": "Enter one value or a vector of values."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "- Distribution parameters and output scale."
+      },
+      {
+       "path": "options.mean",
+       "widget": "number-input",
+       "label": "Mean",
+       "help": "Normal distribution mean."
+      },
+      {
+       "path": "options.sd",
+       "widget": "number-input",
+       "label": "Standard deviation",
+       "help": "Must be non-negative; zero selects the degenerate boundary behavior."
+      },
+      {
+       "path": "options.log",
+       "widget": "checkbox",
+       "label": "Return log density",
+       "help": "Return the log density."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dpareto",
+   "description": "Density of the Pareto distribution. Equivalent to `extraDistr::dpareto(x, a = 1, b = 1, log = FALSE)` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(x: T, options?: ParetoParams & DensityOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Evaluation point(s)",
+       "help": "- Value(s) at which to evaluate: a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "- `a` and `b` (see `ParetoParams`) and `log` (see `DensityOptions`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dpois",
+   "description": "Probability mass function of the Poisson distribution. Equivalent to R's `dpois(x, lambda, log = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(x: T, lambda: number, options?: DensityOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Count value(s).",
+       "help": "- Value(s) at which to evaluate: a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "lambda",
+       "widget": "number-input",
+       "required": true,
+       "label": "Rate / mean",
+       "help": "- Mean."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "- `log` (see `DensityOptions`)."
+      },
+      {
+       "path": "options.log",
+       "widget": "checkbox",
+       "label": "Return log probability",
+       "help": "If `true`, return the log of the density (or probability). Default `false`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dsignrank",
+   "description": "Probability mass function of the distribution of the Wilcoxon signed rank statistic. Equivalent to R's `dsignrank(x, n, log = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(x: T, n: number, options?: DensityOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "union-input",
+       "required": true,
+       "label": "Evaluation points",
+       "help": "- Value(s) at which to evaluate: a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "n",
+       "widget": "number-input",
+       "required": true,
+       "label": "Number of observations",
+       "help": "- Number of observations."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "- `log` (see `DensityOptions`)."
+      },
+      {
+       "path": "options.log",
+       "widget": "checkbox",
+       "label": "Log scale",
+       "help": "If `true`, return the log of the density (or probability). Default `false`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dt",
+   "description": "Density of the t distribution. Equivalent to R's `dt(x, df, ncp, log = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(x: T, df: number, options?: DensityOptions & NoncentralOption): VectorResult<T>",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Evaluation point(s)",
+       "help": "- Value(s) at which to evaluate: a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "df",
+       "widget": "number-input",
+       "required": true,
+       "label": "Degrees of freedom",
+       "help": "- Degrees of freedom."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "- `ncp` (see `NoncentralOption`) and `log` (see `DensityOptions`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dtriang",
+   "description": "Density of the triangular distribution. Equivalent to `extraDistr::dtriang(x, a = -1, b = 1, c = (a + b)/2, log = FALSE)` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(x: T, options?: TriangParams & DensityOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Evaluation point(s)",
+       "help": "- Value(s) at which to evaluate: a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "- `a`, `b` and `c` (see `TriangParams`) and `log` (see `DensityOptions`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dunif",
+   "description": "Density of the uniform distribution. Equivalent to R's `dunif(x, min = 0, max = 1, log = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(x: T, options?: UniformParams & DensityOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Evaluation point(s).",
+       "help": "- Value(s) at which to evaluate: a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "- `min` and `max` (see `UniformParams`) and `log` (see `DensityOptions`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dweibull",
+   "description": "Density of the Weibull distribution. Equivalent to R's `dweibull(x, shape, scale = 1, log = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(x: T, shape: number, options?: WeibullParams & DensityOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Evaluation point(s)",
+       "help": "- Value(s) at which to evaluate: a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "shape",
+       "widget": "number-input",
+       "required": true,
+       "label": "Shape",
+       "help": "- Shape parameter."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "- `scale` (see `WeibullParams`) and `log` (see `DensityOptions`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "dwilcox",
+   "description": "Probability mass function of the distribution of the Wilcoxon rank sum statistic (Mann-Whitney U). Equivalent to R's `dwilcox(x, m, n, log = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(x: T, m: number, n: number, options?: DensityOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "union-input",
+       "required": true,
+       "label": "Evaluation points",
+       "help": "- Value(s) at which to evaluate: a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "m",
+       "widget": "number-input",
+       "required": true,
+       "label": "First sample size",
+       "help": "- Size of the first sample."
+      },
+      {
+       "path": "n",
+       "widget": "number-input",
+       "required": true,
+       "label": "Second sample size",
+       "help": "- Size of the second sample."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "- `log` (see `DensityOptions`)."
+      },
+      {
+       "path": "options.log",
+       "widget": "checkbox",
+       "label": "Log scale",
+       "help": "If `true`, return the log of the density (or probability). Default `false`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "getRandomSeed",
+   "description": "Returns a copy of the current generator state, as reading R's `.Random.seed` does. Equivalent to R's `.Random.seed`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(): Int32Array",
+     "controls": []
+    }
+   ]
+  },
+  {
+   "name": "mvrnorm",
+   "description": "Random vectors from the multivariate normal distribution. Equivalent to R's `MASS::mvrnorm()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(n: number, mu: readonly number[], Sigma: MatrixInput, options?: MvrnormOptions): number[][]",
+     "controls": [
+      {
+       "path": "n",
+       "widget": "number-input",
+       "required": true,
+       "label": "Number of draws",
+       "help": "Number of draws (fractions are truncated, as in R)."
+      },
+      {
+       "path": "mu",
+       "widget": "array-input",
+       "required": true,
+       "label": "Mean vector",
+       "help": "The mean vector (length p)."
+      },
+      {
+       "path": "Sigma",
+       "widget": "matrix-picker",
+       "required": true,
+       "label": "Covariance matrix",
+       "help": "The covariance matrix (p x p, symmetric; only the lower triangle is read for 2 x 2, as R)."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `MvrnormOptions`."
+      },
+      {
+       "path": "options.tol",
+       "widget": "number-input",
+       "label": "Positive-definiteness tolerance",
+       "help": "Tolerance, relative to the largest eigenvalue, for a lack of positive definiteness of `Sigma` (default `1e-6`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "nextRNGStream",
+   "description": "The start of the next stream of L'Ecuyer-CMRG: the state advanced by 2^127 steps. Equivalent to R's `parallel::nextRNGStream()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(state: ArrayLike<number>): Int32Array",
+     "controls": [
+      {
+       "path": "state",
+       "widget": "array-input",
+       "required": true,
+       "label": "Generator state",
+       "help": "A 7-integer state as returned by `getRandomSeed` after\n`RNGkind({ kind: \"L'Ecuyer-CMRG\" })`, or copied from R's `.Random.seed`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "nextRNGSubStream",
+   "description": "The start of the next substream of L'Ecuyer-CMRG: the state advanced by 2^76 steps. Equivalent to R's `parallel::nextRNGSubStream()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(state: ArrayLike<number>): Int32Array",
+     "controls": [
+      {
+       "path": "state",
+       "widget": "array-input",
+       "required": true,
+       "label": "Generator state",
+       "help": "A 7-integer state, as for `nextRNGStream`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "parcsine",
+   "description": "Distribution function of the arcsine distribution on (a, b): `pbeta((q - a) / (b - a), 0.5, 0.5)`. Not an R function. Neither base R nor extraDistr has the arcsine distribution.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(q: T, options?: ArcsineParams & TailOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "q",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Quantile point(s)",
+       "help": "Quantiles at which to evaluate the arcsine distribution function."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "See `ArcsineParams` and `TailOptions`; sets the support endpoints and tail / log-probability convention."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pbeta",
+   "description": "Distribution function of the beta distribution. Equivalent to R's `pbeta(q, shape1, shape2, ncp = 0, lower.tail = TRUE, log.p = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(q: T, shape1: number, shape2: number, options?: TailOptions & NoncentralOption): VectorResult<T>",
+     "controls": [
+      {
+       "path": "q",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Evaluation point(s).",
+       "help": "- Quantile(s): a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "shape1",
+       "widget": "number-input",
+       "required": true,
+       "label": "Shape 1",
+       "help": "- First shape parameter (a)."
+      },
+      {
+       "path": "shape2",
+       "widget": "number-input",
+       "required": true,
+       "label": "Shape 2",
+       "help": "- Second shape parameter (b)."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "- `ncp` (see `NoncentralOption`), `lowerTail` and `logP` (see `TailOptions`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pbinom",
+   "description": "Distribution function of the binomial distribution. Equivalent to R's `pbinom(q, size, prob, lower.tail = TRUE, log.p = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(q: T, size: number, prob: number, options?: TailOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "q",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Count threshold(s).",
+       "help": "- Quantile(s): a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "size",
+       "widget": "number-input",
+       "required": true,
+       "label": "Number of trials",
+       "help": "- Number of trials."
+      },
+      {
+       "path": "prob",
+       "widget": "number-input",
+       "required": true,
+       "label": "Success probability",
+       "help": "- Probability of success on each trial."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "- `lowerTail` and `logP` (see `TailOptions`)."
+      },
+      {
+       "path": "options.lowerTail",
+       "widget": "checkbox",
+       "label": "Lower tail",
+       "help": "If `true`, probabilities are P[X <= x]; if `false`, P[X > x]. Default `true`."
+      },
+      {
+       "path": "options.logP",
+       "widget": "checkbox",
+       "label": "Log probability",
+       "help": "If `true`, probabilities are given (to `q*`) and returned (from `p*`) as log(p). Default `false`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pbirthday",
+   "description": "The probability that among n people, `coincident` or more fall in the same of `classes` equally likely classes (the birthday problem). Equivalent to R's `pbirthday()`. Exact for 2 coincident, Diaconis and Mosteller's approximation for more (as R), or exact for any number with `exact: true`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(n: number, options?: BirthdayOptions): number",
+     "controls": [
+      {
+       "path": "n",
+       "widget": "number-input",
+       "required": true,
+       "label": "Number of people",
+       "help": "Number of people in the birthday problem."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `BirthdayOptions`; sets the number of coincident birthdays required."
+      },
+      {
+       "path": "options.classes",
+       "widget": "number-input",
+       "label": "Number of classes",
+       "help": "The number of equally likely classes. Default `365`."
+      },
+      {
+       "path": "options.coincident",
+       "widget": "number-input",
+       "label": "Coincident count",
+       "help": "How many must share a class. Default `2`."
+      },
+      {
+       "path": "options.exact",
+       "widget": "checkbox",
+       "label": "Exact calculation",
+       "help": "For `coincident` >= 3, the exact probability instead of R's approximation. Default `false`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pbvnorm",
+   "description": "Probability that a standard bivariate normal pair (X, Y) with correlation `rho` lies in the rectangle `lower ≤ (X, Y) ≤ upper`. Equivalent to `mvtnorm::pmvnorm()` in R. The same as `pmvnorm(lower, upper, corr = matrix(c(1, rho, rho, 1), 2))`. Bounds may be infinite. Accurate to about 1e-15 absolute.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(lower: readonly [number, number] | readonly number[], upper: readonly [number, number] | readonly number[], rho: number): number",
+     "controls": [
+      {
+       "path": "lower",
+       "widget": "union-input",
+       "required": true,
+       "label": "Lower bounds",
+       "help": "- Lower bounds `[a1, a2]`."
+      },
+      {
+       "path": "upper",
+       "widget": "union-input",
+       "required": true,
+       "label": "Upper bounds",
+       "help": "- Upper bounds `[b1, b2]`."
+      },
+      {
+       "path": "rho",
+       "widget": "number-input",
+       "required": true,
+       "label": "Correlation",
+       "help": "- Correlation, in [−1, 1]."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pcauchy",
+   "description": "Distribution function of the Cauchy distribution. Equivalent to R's `pcauchy(q, location = 0, scale = 1, lower.tail = TRUE, log.p = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(q: T, options?: LocationScaleParams & TailOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "q",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Quantile point(s)",
+       "help": "- Quantile(s): a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "- `location` and `scale` (see `LocationScaleParams`), `lowerTail` and `logP` (see `TailOptions`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pchisq",
+   "description": "Distribution function of the chi-squared distribution. Equivalent to R's `pchisq(q, df, ncp = 0, lower.tail = TRUE, log.p = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(q: T, df: number, options?: TailOptions & NoncentralOption): VectorResult<T>",
+     "controls": [
+      {
+       "path": "q",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Quantile(s)",
+       "help": "- Quantile(s): a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "df",
+       "widget": "number-input",
+       "required": true,
+       "label": "Degrees of freedom",
+       "help": "- Degrees of freedom."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "- `ncp` (see `NoncentralOption`), `lowerTail` and `logP` (see `TailOptions`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pexp",
+   "description": "Distribution function of the exponential distribution. Equivalent to R's `pexp(q, rate = 1, lower.tail = TRUE, log.p = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(q: T, options?: ExponentialParams & TailOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "q",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Evaluation point(s).",
+       "help": "- Quantile(s): a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "- `rate` (see `ExponentialParams`), `lowerTail` and `logP` (see `TailOptions`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pf",
+   "description": "Distribution function of the F distribution. Equivalent to R's `pf(q, df1, df2, ncp, lower.tail = TRUE, log.p = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(q: T, df1: number, df2: number, options?: TailOptions & NoncentralOption): VectorResult<T>",
+     "controls": [
+      {
+       "path": "q",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Quantile point(s)",
+       "help": "- Quantile(s): a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "df1",
+       "widget": "number-input",
+       "required": true,
+       "label": "df1",
+       "help": "- Numerator degrees of freedom."
+      },
+      {
+       "path": "df2",
+       "widget": "number-input",
+       "required": true,
+       "label": "df2",
+       "help": "- Denominator degrees of freedom."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "- `ncp` (see `NoncentralOption`), `lowerTail` and `logP` (see `TailOptions`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pgamma",
+   "description": "Distribution function of the gamma distribution. Equivalent to R's `pgamma(q, shape, rate = 1, scale = 1/rate, lower.tail = TRUE, log.p = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(q: T, shape: number, options?: GammaParams & TailOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "q",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Evaluation point(s).",
+       "help": "- Quantile(s): a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "shape",
+       "widget": "number-input",
+       "required": true,
+       "label": "Shape",
+       "help": "- Shape parameter."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "- `rate` or `scale` (see `GammaParams`), `lowerTail` and `logP` (see `TailOptions`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pgeom",
+   "description": "Distribution function of the geometric distribution (number of failures before the first success). Equivalent to R's `pgeom(q, prob, lower.tail = TRUE, log.p = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(q: T, prob: number, options?: TailOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "q",
+       "widget": "union-input",
+       "required": true,
+       "label": "Quantile",
+       "help": "- Quantile(s): a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "prob",
+       "widget": "number-input",
+       "required": true,
+       "label": "Success probability",
+       "help": "- Probability of success on each trial."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "- `lowerTail` and `logP` (see `TailOptions`)."
+      },
+      {
+       "path": "options.lowerTail",
+       "widget": "checkbox",
+       "label": "Lower tail",
+       "help": "If `true`, probabilities are P[X <= x]; if `false`, P[X > x]. Default `true`."
+      },
+      {
+       "path": "options.logP",
+       "widget": "checkbox",
+       "label": "Log probability",
+       "help": "If `true`, probabilities are given (to `q*`) and returned (from `p*`) as log(p). Default `false`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "phyper",
+   "description": "Distribution function of the hypergeometric distribution (number of white balls among `k` drawn without replacement from an urn of `m` white and `n` black balls). Equivalent to R's `phyper(q, m, n, k, lower.tail = TRUE, log.p = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(q: T, m: number, n: number, k: number, options?: TailOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "q",
+       "widget": "union-input",
+       "required": true,
+       "label": "Quantile",
+       "help": "- Quantile(s): a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "m",
+       "widget": "number-input",
+       "required": true,
+       "label": "White balls",
+       "help": "- Number of white balls in the urn."
+      },
+      {
+       "path": "n",
+       "widget": "number-input",
+       "required": true,
+       "label": "Black balls",
+       "help": "- Number of black balls in the urn."
+      },
+      {
+       "path": "k",
+       "widget": "number-input",
+       "required": true,
+       "label": "Balls drawn",
+       "help": "- Number of balls drawn."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "- `lowerTail` and `logP` (see `TailOptions`)."
+      },
+      {
+       "path": "options.lowerTail",
+       "widget": "checkbox",
+       "label": "Lower tail",
+       "help": "If `true`, probabilities are P[X <= x]; if `false`, P[X > x]. Default `true`."
+      },
+      {
+       "path": "options.logP",
+       "widget": "checkbox",
+       "label": "Log probability",
+       "help": "If `true`, probabilities are given (to `q*`) and returned (from `p*`) as log(p). Default `false`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pinvgamma",
+   "description": "Distribution function of the inverse gamma distribution. Equivalent to `extraDistr::pinvgamma(q, alpha, beta = 1, lower.tail = TRUE, log.p = FALSE)` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(q: T, alpha: number, options?: InvgammaParams & TailOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "q",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Quantile point(s)",
+       "help": "Quantiles at which to evaluate the inverse-gamma distribution function."
+      },
+      {
+       "path": "alpha",
+       "widget": "number-input",
+       "required": true,
+       "label": "alpha",
+       "help": "Shape parameter of the inverse-gamma distribution."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "See `InvgammaParams` and `TailOptions`; sets the scale and tail / log-probability convention."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pkumar",
+   "description": "Distribution function of the Kumaraswamy distribution. Equivalent to `extraDistr::pkumar(q, a, b, lower.tail, log.p)` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(q: T, a: number, b: number, options?: TailOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "q",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Quantile point(s)",
+       "help": "Quantiles at which to evaluate the Kumaraswamy distribution function."
+      },
+      {
+       "path": "a",
+       "widget": "number-input",
+       "required": true,
+       "label": "a",
+       "help": "First positive shape parameter."
+      },
+      {
+       "path": "b",
+       "widget": "number-input",
+       "required": true,
+       "label": "b",
+       "help": "Second positive shape parameter."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `TailOptions`; selects lower / upper tail and log-probability handling."
+      },
+      {
+       "path": "options.lowerTail",
+       "widget": "checkbox",
+       "label": "lowerTail",
+       "help": "If `true`, probabilities are P[X <= x]; if `false`, P[X > x]. Default `true`."
+      },
+      {
+       "path": "options.logP",
+       "widget": "checkbox",
+       "label": "logP",
+       "help": "If `true`, probabilities are given (to `q*`) and returned (from `p*`) as log(p). Default `false`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "plaplace",
+   "description": "Distribution function of the Laplace distribution. Equivalent to `extraDistr::plaplace(q, mu = 0, sigma = 1, lower.tail, log.p)` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(q: T, options?: LaplaceParams & TailOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "q",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Quantile point(s)",
+       "help": "Quantiles at which to evaluate the Laplace distribution function."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "See `LaplaceParams` and `TailOptions`; sets location, scale, and tail / log-probability handling."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "plnorm",
+   "description": "Distribution function of the log-normal distribution. Equivalent to R's `plnorm(q, meanlog = 0, sdlog = 1, lower.tail = TRUE, log.p = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(q: T, options?: LognormalParams & TailOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "q",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Quantile point(s)",
+       "help": "- Quantile(s): a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "- `meanlog` and `sdlog` (see `LognormalParams`), `lowerTail` and `logP` (see `TailOptions`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "plogis",
+   "description": "Distribution function of the logistic distribution. Equivalent to R's `plogis(q, location = 0, scale = 1, lower.tail = TRUE, log.p = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(q: T, options?: LocationScaleParams & TailOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "q",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Quantile point(s)",
+       "help": "- Quantile(s): a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "- `location` and `scale` (see `LocationScaleParams`), `lowerTail` and `logP` (see `TailOptions`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pmvnorm",
+   "description": "The multivariate normal probability of a rectangle, P(lower ≤ X ≤ upper) for X ~ N(0, Σ), as mvtnorm's `pmvnorm(lower, upper, corr = corr)` or `sigma = sigma` (mean zero). See `pmvt`. Equivalent to `mvtnorm::pmvnorm()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(lower: readonly number[], upper: readonly number[], options?: MvtOptions): MvtProbability",
+     "controls": [
+      {
+       "path": "lower",
+       "widget": "array-input",
+       "required": true,
+       "label": "Lower bounds",
+       "help": "Lower integration bounds, one per dimension."
+      },
+      {
+       "path": "upper",
+       "widget": "array-input",
+       "required": true,
+       "label": "Upper bounds",
+       "help": "Upper integration bounds, one per dimension."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `MvtOptions`; specifies the correlation or covariance structure and numerical integration controls."
+      },
+      {
+       "path": "options.corr",
+       "widget": "array-input",
+       "label": "Correlation matrix",
+       "help": "The correlation matrix (array of rows); give this or `sigma` (with both, `sigma` is ignored with a warning, as\nmvtnorm; with neither, the identity in pmvnorm and pmvt and the one-dimensional identity in qmvt, as mvtnorm, and\nan error in qmvnorm, as mvtnorm)."
+      },
+      {
+       "path": "options.sigma",
+       "widget": "array-input",
+       "label": "Covariance matrix",
+       "help": "The covariance matrix (array of rows), standardised to a correlation with the limits divided by the SDs."
+      },
+      {
+       "path": "options.abseps",
+       "widget": "number-input",
+       "label": "Absolute error tolerance",
+       "help": "Absolute error tolerance (3.5 standard errors). Default 1e-6 (1e-5 for qmvt and qmvnorm)."
+      },
+      {
+       "path": "options.maxpts",
+       "widget": "number-input",
+       "label": "Maximum points",
+       "help": "Maximum number of points per shift (at least 64 are used). Default 1e6 / 12 (about 83,000)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pmvt",
+   "description": "The multivariate t probability of a rectangle, P(lower ≤ T ≤ upper) for T with `df` degrees of freedom and correlation `corr` (or scale matrix `sigma`), as mvtnorm's `pmvt(lower, upper, df = df, corr = corr)` (central, no `delta`). Infinite limits are allowed; a singular matrix is allowed. The...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(lower: readonly number[], upper: readonly number[], df: number, options?: MvtOptions): MvtProbability",
+     "controls": [
+      {
+       "path": "lower",
+       "widget": "array-input",
+       "required": true,
+       "label": "Lower limits",
+       "help": "The lower limits (−Infinity allowed)."
+      },
+      {
+       "path": "upper",
+       "widget": "array-input",
+       "required": true,
+       "label": "Upper limits",
+       "help": "The upper limits (Infinity allowed)."
+      },
+      {
+       "path": "df",
+       "widget": "number-input",
+       "required": true,
+       "label": "Degrees of freedom",
+       "help": "The degrees of freedom (Infinity or 0 gives the normal, as mvtnorm)."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "The matrix and the tolerance, see `MvtOptions`."
+      },
+      {
+       "path": "options.corr",
+       "widget": "array-input",
+       "label": "Correlation matrix",
+       "help": "The correlation matrix (array of rows); give this or `sigma` (with both, `sigma` is ignored with a warning, as\nmvtnorm; with neither, the identity in pmvnorm and pmvt and the one-dimensional identity in qmvt, as mvtnorm, and\nan error in qmvnorm, as mvtnorm)."
+      },
+      {
+       "path": "options.sigma",
+       "widget": "array-input",
+       "label": "Covariance matrix",
+       "help": "The covariance matrix (array of rows), standardised to a correlation with the limits divided by the SDs."
+      },
+      {
+       "path": "options.abseps",
+       "widget": "number-input",
+       "label": "Absolute error",
+       "help": "Absolute error tolerance (3.5 standard errors). Default 1e-6 (1e-5 for qmvt and qmvnorm)."
+      },
+      {
+       "path": "options.maxpts",
+       "widget": "number-input",
+       "label": "Maximum points",
+       "help": "Maximum number of points per shift (at least 64 are used). Default 1e6 / 12 (about 83,000)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pnbinom",
+   "description": "Distribution function of the negative binomial distribution (number of failures before the `size`-th success). Equivalent to R's `pnbinom(q, size, prob, mu, lower.tail = TRUE, log.p = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(q: T, size: number, options: NegBinomialParams & TailOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "q",
+       "widget": "union-input",
+       "required": true,
+       "label": "Quantile",
+       "help": "- Quantile(s): a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "size",
+       "widget": "number-input",
+       "required": true,
+       "label": "Size (successes)",
+       "help": "- Target number of successes (need not be an integer)."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "required": true,
+       "label": "Options",
+       "help": "- `prob` or `mu` (see `NegBinomialParams`; exactly one is required), `lowerTail` and `logP` (see `TailOptions`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pnorm",
+   "description": "Distribution function of the normal distribution. Equivalent to R's `pnorm(q, mean = 0, sd = 1, lower.tail = TRUE, log.p = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(q: T, options?: NormalOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "q",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Evaluation point(s).",
+       "help": "- Quantile(s): a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "- `mean`, `sd`, `lowerTail` and `logP` (see `NormalOptions`)."
+      },
+      {
+       "path": "options.mean",
+       "widget": "number-input",
+       "label": "Mean",
+       "help": "Mean. Default `0`."
+      },
+      {
+       "path": "options.sd",
+       "widget": "number-input",
+       "label": "Standard deviation",
+       "help": "Standard deviation. Default `1`."
+      },
+      {
+       "path": "options.lowerTail",
+       "widget": "checkbox",
+       "label": "Lower tail",
+       "help": "If `true`, probabilities are P[X <= x]; if `false`, P[X > x]. Default `true`."
+      },
+      {
+       "path": "options.logP",
+       "widget": "checkbox",
+       "label": "Log probability",
+       "help": "If `true`, probabilities are given (to `qnorm`) and returned (from `pnorm`) as log(p). Default `false`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ppareto",
+   "description": "Distribution function of the Pareto distribution. Equivalent to `extraDistr::ppareto(q, a = 1, b = 1, lower.tail, log.p)` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(q: T, options?: ParetoParams & TailOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "q",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Quantile point(s)",
+       "help": "Quantiles at which to evaluate the Pareto distribution function."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "See `ParetoParams` and `TailOptions`; sets the minimum, shape, and tail / log-probability convention."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ppois",
+   "description": "Distribution function of the Poisson distribution. Equivalent to R's `ppois(q, lambda, lower.tail = TRUE, log.p = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(q: T, lambda: number, options?: TailOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "q",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Count threshold(s).",
+       "help": "- Quantile(s): a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "lambda",
+       "widget": "number-input",
+       "required": true,
+       "label": "Rate / mean",
+       "help": "- Mean."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "- `lowerTail` and `logP` (see `TailOptions`)."
+      },
+      {
+       "path": "options.lowerTail",
+       "widget": "checkbox",
+       "label": "Lower tail",
+       "help": "If `true`, probabilities are P[X <= x]; if `false`, P[X > x]. Default `true`."
+      },
+      {
+       "path": "options.logP",
+       "widget": "checkbox",
+       "label": "Log probability",
+       "help": "If `true`, probabilities are given (to `q*`) and returned (from `p*`) as log(p). Default `false`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "psignrank",
+   "description": "Distribution function of the distribution of the Wilcoxon signed rank statistic. Equivalent to R's `psignrank(q, n, lower.tail = TRUE, log.p = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(q: T, n: number, options?: TailOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "q",
+       "widget": "union-input",
+       "required": true,
+       "label": "Quantile",
+       "help": "- Quantile(s): a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "n",
+       "widget": "number-input",
+       "required": true,
+       "label": "Number of observations",
+       "help": "- Number of observations."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "- `lowerTail` and `logP` (see `TailOptions`)."
+      },
+      {
+       "path": "options.lowerTail",
+       "widget": "checkbox",
+       "label": "Lower tail",
+       "help": "If `true`, probabilities are P[X <= x]; if `false`, P[X > x]. Default `true`."
+      },
+      {
+       "path": "options.logP",
+       "widget": "checkbox",
+       "label": "Log probability",
+       "help": "If `true`, probabilities are given (to `q*`) and returned (from `p*`) as log(p). Default `false`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "psmirnov",
+   "description": "The distribution function of the two-sample Smirnov statistic for samples of sizes m and n: P(D < q) (or P(D >= q) with `lowerTail: false`). Equivalent to R's `psmirnov()`. Exact by default (lattice paths), given the pooled data `z` when there are ties; each tail is summed from its own terms, so...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(q: number, sizes: readonly number[], options?: PsmirnovOptions): number",
+     "controls": [
+      {
+       "path": "q",
+       "widget": "number-input",
+       "required": true,
+       "label": "Observed statistic",
+       "help": "Observed two-sample Smirnov statistic, as a scalar or vector of values."
+      },
+      {
+       "path": "sizes",
+       "widget": "array-input",
+       "required": true,
+       "label": "Sample sizes",
+       "help": "The two sample sizes, in the order m and n."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `PsmirnovOptions`; `z` supplies pooled observations when ties are present."
+      },
+      {
+       "path": "options.z",
+       "widget": "array-input",
+       "label": "Pooled data (ties)",
+       "help": "The pooled data of both samples (length m + n): the distribution given them, with ties. Default: no ties."
+      },
+      {
+       "path": "options.alternative",
+       "widget": "select",
+       "label": "Alternative hypothesis",
+       "help": "`\"two.sided\"` (default): max |F_x - F_y|; `\"greater\"`: max (F_x - F_y); `\"less\"`: max (F_y - F_x)."
+      },
+      {
+       "path": "options.exact",
+       "widget": "checkbox",
+       "label": "Exact distribution",
+       "help": "The exact distribution (default `true`) or the limiting one."
+      },
+      {
+       "path": "options.lowerTail",
+       "widget": "checkbox",
+       "label": "Lower tail",
+       "help": "`true` (default): P(D < q); `false`: P(D >= q)."
+      },
+      {
+       "path": "options.logP",
+       "widget": "checkbox",
+       "label": "Log probability",
+       "help": "Return log probabilities. Default `false`."
+      }
+     ]
+    },
+    {
+     "id": "sig-02",
+     "signature": "(q: readonly number[], sizes: readonly number[], options?: PsmirnovOptions): number[]",
+     "controls": [
+      {
+       "path": "q",
+       "widget": "number-input",
+       "required": true,
+       "label": "Observed statistic",
+       "help": "Observed two-sample Smirnov statistic, as a scalar or vector of values."
+      },
+      {
+       "path": "sizes",
+       "widget": "array-input",
+       "required": true,
+       "label": "Sample sizes",
+       "help": "The two sample sizes, in the order m and n."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.z",
+       "widget": "array-input",
+       "label": "Pooled data (ties)",
+       "help": "The pooled data of both samples (length m + n): the distribution given them, with ties. Default: no ties."
+      },
+      {
+       "path": "options.alternative",
+       "widget": "select",
+       "label": "Alternative hypothesis",
+       "help": "`\"two.sided\"` (default): max |F_x - F_y|; `\"greater\"`: max (F_x - F_y); `\"less\"`: max (F_y - F_x)."
+      },
+      {
+       "path": "options.exact",
+       "widget": "checkbox",
+       "label": "Exact distribution",
+       "help": "The exact distribution (default `true`) or the limiting one."
+      },
+      {
+       "path": "options.lowerTail",
+       "widget": "checkbox",
+       "label": "Lower tail",
+       "help": "`true` (default): P(D < q); `false`: P(D >= q)."
+      },
+      {
+       "path": "options.logP",
+       "widget": "checkbox",
+       "label": "Log probability",
+       "help": "Return log probabilities. Default `false`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pt",
+   "description": "Distribution function of the t distribution. Equivalent to R's `pt(q, df, ncp, lower.tail = TRUE, log.p = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(q: T, df: number, options?: TailOptions & NoncentralOption): VectorResult<T>",
+     "controls": [
+      {
+       "path": "q",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Evaluation point(s).",
+       "help": "- Quantile(s): a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "df",
+       "widget": "number-input",
+       "required": true,
+       "label": "Degrees of freedom",
+       "help": "- Degrees of freedom."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "- `ncp` (see `NoncentralOption`), `lowerTail` and `logP` (see `TailOptions`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ptriang",
+   "description": "Distribution function of the triangular distribution. Equivalent to `extraDistr::ptriang(q, a, b, c, lower.tail, log.p)` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(q: T, options?: TriangParams & TailOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "q",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Quantile point(s)",
+       "help": "Quantiles at which to evaluate the triangular distribution function."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "See `TriangParams` and `TailOptions`; sets the lower endpoint, upper endpoint, mode, and tail / log-probability convention."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ptukey",
+   "description": "Distribution function of the studentized range distribution (used by Tukey's HSD). Equivalent to R's `ptukey(q, nmeans, df, nranges = 1, lower.tail = TRUE, log.p = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(q: T, nmeans: number, df: number, options?: TukeyOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "q",
+       "widget": "union-input",
+       "required": true,
+       "label": "Quantile",
+       "help": "- Quantile(s): a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "nmeans",
+       "widget": "number-input",
+       "required": true,
+       "label": "Number of means",
+       "help": "- Number of means (sample size of each range)."
+      },
+      {
+       "path": "df",
+       "widget": "number-input",
+       "required": true,
+       "label": "Degrees of freedom",
+       "help": "- Degrees of freedom of the standard deviation estimate."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "- `nranges`, `lowerTail` and `logP` (see `TukeyOptions`)."
+      },
+      {
+       "path": "options.nranges",
+       "widget": "number-input",
+       "label": "Number of ranges",
+       "help": "Number of groups whose ranges are compared; the statistic is the maximum of that many ranges. Default `1`."
+      },
+      {
+       "path": "options.lowerTail",
+       "widget": "checkbox",
+       "label": "Lower tail",
+       "help": "If `true`, probabilities are P[X <= x]; if `false`, P[X > x]. Default `true`."
+      },
+      {
+       "path": "options.logP",
+       "widget": "checkbox",
+       "label": "Log probability",
+       "help": "If `true`, probabilities are given (to `q*`) and returned (from `p*`) as log(p). Default `false`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "punif",
+   "description": "Distribution function of the uniform distribution. Equivalent to R's `punif(q, min = 0, max = 1, lower.tail = TRUE, log.p = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(q: T, options?: UniformParams & TailOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "q",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Evaluation point(s).",
+       "help": "- Quantile(s): a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "- `min` and `max` (see `UniformParams`), `lowerTail` and `logP` (see `TailOptions`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pweibull",
+   "description": "Distribution function of the Weibull distribution. Equivalent to R's `pweibull(q, shape, scale = 1, lower.tail = TRUE, log.p = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(q: T, shape: number, options?: WeibullParams & TailOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "q",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Quantile point(s)",
+       "help": "- Quantile(s): a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "shape",
+       "widget": "number-input",
+       "required": true,
+       "label": "Shape",
+       "help": "- Shape parameter."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "- `scale` (see `WeibullParams`), `lowerTail` and `logP` (see `TailOptions`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "pwilcox",
+   "description": "Distribution function of the distribution of the Wilcoxon rank sum statistic (Mann-Whitney U). Equivalent to R's `pwilcox(q, m, n, lower.tail = TRUE, log.p = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(q: T, m: number, n: number, options?: TailOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "q",
+       "widget": "union-input",
+       "required": true,
+       "label": "Quantile(s)",
+       "help": "- Quantile(s): a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "m",
+       "widget": "number-input",
+       "required": true,
+       "label": "First sample size",
+       "help": "- Size of the first sample."
+      },
+      {
+       "path": "n",
+       "widget": "number-input",
+       "required": true,
+       "label": "Second sample size",
+       "help": "- Size of the second sample."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "- `lowerTail` and `logP` (see `TailOptions`)."
+      },
+      {
+       "path": "options.lowerTail",
+       "widget": "checkbox",
+       "label": "Lower tail",
+       "help": "If `true`, probabilities are P[X <= x]; if `false`, P[X > x]. Default `true`."
+      },
+      {
+       "path": "options.logP",
+       "widget": "checkbox",
+       "label": "Log probability",
+       "help": "If `true`, probabilities are given (to `q*`) and returned (from `p*`) as log(p). Default `false`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "qarcsine",
+   "description": "Quantile function of the arcsine distribution on (a, b): `a + (b - a) qbeta(p, 0.5, 0.5)`. Not an R function. Neither base R nor extraDistr has the arcsine distribution.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(p: T, options?: ArcsineParams & TailOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "p",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Probability value(s)",
+       "help": "Probabilities at which to evaluate the arcsine quantile function."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "See `ArcsineParams` and `TailOptions`; sets the support endpoints and tail / log-probability convention."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "qbeta",
+   "description": "Quantile function of the beta distribution. Equivalent to R's `qbeta(p, shape1, shape2, ncp = 0, lower.tail = TRUE, log.p = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(p: T, shape1: number, shape2: number, options?: TailOptions & NoncentralOption): VectorResult<T>",
+     "controls": [
+      {
+       "path": "p",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Probability value(s), or log probabilities when logP is true.",
+       "help": "- Probability (or log probability with `logP`): a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "shape1",
+       "widget": "number-input",
+       "required": true,
+       "label": "Shape 1",
+       "help": "- First shape parameter (a)."
+      },
+      {
+       "path": "shape2",
+       "widget": "number-input",
+       "required": true,
+       "label": "Shape 2",
+       "help": "- Second shape parameter (b)."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "- `ncp` (see `NoncentralOption`), `lowerTail` and `logP` (see `TailOptions`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "qbinom",
+   "description": "Quantile function of the binomial distribution. Equivalent to R's `qbinom(p, size, prob, lower.tail = TRUE, log.p = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(p: T, size: number, prob: number, options?: TailOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "p",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Probability value(s), or log probabilities when logP is true.",
+       "help": "- Probability (or log probability with `logP`): a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "size",
+       "widget": "number-input",
+       "required": true,
+       "label": "Number of trials",
+       "help": "- Number of trials."
+      },
+      {
+       "path": "prob",
+       "widget": "number-input",
+       "required": true,
+       "label": "Success probability",
+       "help": "- Probability of success on each trial."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "- `lowerTail` and `logP` (see `TailOptions`)."
+      },
+      {
+       "path": "options.lowerTail",
+       "widget": "checkbox",
+       "label": "Lower tail",
+       "help": "If `true`, probabilities are P[X <= x]; if `false`, P[X > x]. Default `true`."
+      },
+      {
+       "path": "options.logP",
+       "widget": "checkbox",
+       "label": "Log probability",
+       "help": "If `true`, probabilities are given (to `q*`) and returned (from `p*`) as log(p). Default `false`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "qbirthday",
+   "description": "The smallest number of people for a probability of at least `prob` that `coincident` or more share one of `classes` equally likely classes. Equivalent to R's `qbirthday()`. The smallest n with pbirthday(n) >= prob.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(prob?: number, options?: BirthdayOptions): number",
+     "controls": [
+      {
+       "path": "prob",
+       "widget": "number-input",
+       "label": "Target probability",
+       "help": "Target probability for the birthday coincidence event."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `BirthdayOptions`; sets the number of coincident birthdays required."
+      },
+      {
+       "path": "options.classes",
+       "widget": "number-input",
+       "label": "Number of classes",
+       "help": "The number of equally likely classes. Default `365`."
+      },
+      {
+       "path": "options.coincident",
+       "widget": "number-input",
+       "label": "Coincident count",
+       "help": "How many must share a class. Default `2`."
+      },
+      {
+       "path": "options.exact",
+       "widget": "checkbox",
+       "label": "Exact probability",
+       "help": "For `coincident` >= 3, the exact probability instead of R's approximation. Default `false`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "qcauchy",
+   "description": "Quantile function of the Cauchy distribution. Equivalent to R's `qcauchy(p, location = 0, scale = 1, lower.tail = TRUE, log.p = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(p: T, options?: LocationScaleParams & TailOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "p",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Probability value(s)",
+       "help": "- Probability (or log probability with `logP`): a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "- `location` and `scale` (see `LocationScaleParams`), `lowerTail` and `logP` (see `TailOptions`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "qchisq",
+   "description": "Quantile function of the chi-squared distribution. Equivalent to R's `qchisq(p, df, ncp = 0, lower.tail = TRUE, log.p = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(p: T, df: number, options?: TailOptions & NoncentralOption): VectorResult<T>",
+     "controls": [
+      {
+       "path": "p",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Probability value(s)",
+       "help": "- Probability (or log probability with `logP`): a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "df",
+       "widget": "number-input",
+       "required": true,
+       "label": "Degrees of freedom",
+       "help": "- Degrees of freedom."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "- `ncp` (see `NoncentralOption`), `lowerTail` and `logP` (see `TailOptions`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "qexp",
+   "description": "Quantile function of the exponential distribution. Equivalent to R's `qexp(p, rate = 1, lower.tail = TRUE, log.p = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(p: T, options?: ExponentialParams & TailOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "p",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Probability value(s), or log probabilities when logP is true.",
+       "help": "- Probability (or log probability with `logP`): a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "- `rate` (see `ExponentialParams`), `lowerTail` and `logP` (see `TailOptions`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "qf",
+   "description": "Quantile function of the F distribution. Equivalent to R's `qf(p, df1, df2, ncp, lower.tail = TRUE, log.p = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(p: T, df1: number, df2: number, options?: TailOptions & NoncentralOption): VectorResult<T>",
+     "controls": [
+      {
+       "path": "p",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Probability value(s)",
+       "help": "- Probability (or log probability with `logP`): a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "df1",
+       "widget": "number-input",
+       "required": true,
+       "label": "df1",
+       "help": "- Numerator degrees of freedom."
+      },
+      {
+       "path": "df2",
+       "widget": "number-input",
+       "required": true,
+       "label": "df2",
+       "help": "- Denominator degrees of freedom."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "- `ncp` (see `NoncentralOption`), `lowerTail` and `logP` (see `TailOptions`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "qgamma",
+   "description": "Quantile function of the gamma distribution. Equivalent to R's `qgamma(p, shape, rate = 1, scale = 1/rate, lower.tail = TRUE, log.p = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(p: T, shape: number, options?: GammaParams & TailOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "p",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Probability value(s), or log probabilities when logP is true.",
+       "help": "- Probability (or log probability with `logP`): a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "shape",
+       "widget": "number-input",
+       "required": true,
+       "label": "Shape",
+       "help": "- Shape parameter."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "- `rate` or `scale` (see `GammaParams`), `lowerTail` and `logP` (see `TailOptions`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "qgeom",
+   "description": "Quantile function of the geometric distribution (number of failures before the first success). Equivalent to R's `qgeom(p, prob, lower.tail = TRUE, log.p = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(p: T, prob: number, options?: TailOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "p",
+       "widget": "union-input",
+       "required": true,
+       "label": "Probability",
+       "help": "- Probability (or log probability with `logP`): a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "prob",
+       "widget": "number-input",
+       "required": true,
+       "label": "Success probability",
+       "help": "- Probability of success on each trial."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "- `lowerTail` and `logP` (see `TailOptions`)."
+      },
+      {
+       "path": "options.lowerTail",
+       "widget": "checkbox",
+       "label": "Lower tail",
+       "help": "If `true`, probabilities are P[X <= x]; if `false`, P[X > x]. Default `true`."
+      },
+      {
+       "path": "options.logP",
+       "widget": "checkbox",
+       "label": "Log probability",
+       "help": "If `true`, probabilities are given (to `q*`) and returned (from `p*`) as log(p). Default `false`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "qhyper",
+   "description": "Quantile function of the hypergeometric distribution (number of white balls among `k` drawn without replacement from an urn of `m` white and `n` black balls). Equivalent to R's `qhyper(p, m, n, k, lower.tail = TRUE, log.p = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(p: T, m: number, n: number, k: number, options?: TailOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "p",
+       "widget": "union-input",
+       "required": true,
+       "label": "Probability",
+       "help": "- Probability (or log probability with `logP`): a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "m",
+       "widget": "number-input",
+       "required": true,
+       "label": "White balls",
+       "help": "- Number of white balls in the urn."
+      },
+      {
+       "path": "n",
+       "widget": "number-input",
+       "required": true,
+       "label": "Black balls",
+       "help": "- Number of black balls in the urn."
+      },
+      {
+       "path": "k",
+       "widget": "number-input",
+       "required": true,
+       "label": "Balls drawn",
+       "help": "- Number of balls drawn."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "- `lowerTail` and `logP` (see `TailOptions`)."
+      },
+      {
+       "path": "options.lowerTail",
+       "widget": "checkbox",
+       "label": "Lower tail",
+       "help": "If `true`, probabilities are P[X <= x]; if `false`, P[X > x]. Default `true`."
+      },
+      {
+       "path": "options.logP",
+       "widget": "checkbox",
+       "label": "Log probability",
+       "help": "If `true`, probabilities are given (to `q*`) and returned (from `p*`) as log(p). Default `false`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "qinvgamma",
+   "description": "Quantile function of the inverse gamma distribution. Equivalent to `extraDistr::qinvgamma(p, alpha, beta = 1, lower.tail = TRUE, log.p = FALSE)` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(p: T, alpha: number, options?: InvgammaParams & TailOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "p",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Probability value(s)",
+       "help": "Probabilities at which to evaluate the inverse-gamma quantile function."
+      },
+      {
+       "path": "alpha",
+       "widget": "number-input",
+       "required": true,
+       "label": "alpha",
+       "help": "Shape parameter of the inverse-gamma distribution."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "See `InvgammaParams` and `TailOptions`; sets the scale and tail / log-probability convention."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "qkumar",
+   "description": "Quantile function of the Kumaraswamy distribution. Equivalent to `extraDistr::qkumar(p, a, b, lower.tail, log.p)` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(p: T, a: number, b: number, options?: TailOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "p",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Probability value(s)",
+       "help": "Probabilities at which to evaluate the Kumaraswamy quantile function."
+      },
+      {
+       "path": "a",
+       "widget": "number-input",
+       "required": true,
+       "label": "a",
+       "help": "First positive shape parameter."
+      },
+      {
+       "path": "b",
+       "widget": "number-input",
+       "required": true,
+       "label": "b",
+       "help": "Second positive shape parameter."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `TailOptions`; selects lower / upper tail and log-probability handling."
+      },
+      {
+       "path": "options.lowerTail",
+       "widget": "checkbox",
+       "label": "lowerTail",
+       "help": "If `true`, probabilities are P[X <= x]; if `false`, P[X > x]. Default `true`."
+      },
+      {
+       "path": "options.logP",
+       "widget": "checkbox",
+       "label": "logP",
+       "help": "If `true`, probabilities are given (to `q*`) and returned (from `p*`) as log(p). Default `false`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "qlaplace",
+   "description": "Quantile function of the Laplace distribution. Equivalent to `extraDistr::qlaplace(p, mu = 0, sigma = 1, lower.tail, log.p)` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(p: T, options?: LaplaceParams & TailOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "p",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Probability value(s)",
+       "help": "Probabilities at which to evaluate the Laplace quantile function."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "See `LaplaceParams` and `TailOptions`; sets location, scale, and tail / log-probability handling."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "qlnorm",
+   "description": "Quantile function of the log-normal distribution. Equivalent to R's `qlnorm(p, meanlog = 0, sdlog = 1, lower.tail = TRUE, log.p = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(p: T, options?: LognormalParams & TailOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "p",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Probability value(s)",
+       "help": "- Probability (or log probability with `logP`): a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "- `meanlog` and `sdlog` (see `LognormalParams`), `lowerTail` and `logP` (see `TailOptions`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "qlogis",
+   "description": "Quantile function of the logistic distribution. Equivalent to R's `qlogis(p, location = 0, scale = 1, lower.tail = TRUE, log.p = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(p: T, options?: LocationScaleParams & TailOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "p",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Probability value(s)",
+       "help": "- Probability (or log probability with `logP`): a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "- `location` and `scale` (see `LocationScaleParams`), `lowerTail` and `logP` (see `TailOptions`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "qmvnorm",
+   "description": "The equicoordinate quantile of the multivariate normal, as mvtnorm's `qmvnorm(p, tail, corr)`. See `qmvt`. Equivalent to `mvtnorm::qmvnorm()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(p: number, options?: QmvtOptions): number",
+     "controls": [
+      {
+       "path": "p",
+       "widget": "number-input",
+       "required": true,
+       "label": "Probability",
+       "help": "Target probability for the multivariate normal quantile."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `QmvtOptions`; specifies the correlation structure and integration controls."
+      },
+      {
+       "path": "options.tail",
+       "widget": "select",
+       "label": "Tail",
+       "help": "\"both.tails\" (P(−c ≤ T ≤ c) = p, the default), \"lower.tail\" (P(T ≤ c) = p) or \"upper.tail\" (P(T ≥ c) = p). At p = 0\nand 1 the ends of the support (0 or ±Infinity)."
+      },
+      {
+       "path": "options.corr",
+       "widget": "array-input",
+       "label": "Correlation matrix",
+       "help": "The correlation matrix (array of rows); give this or `sigma` (with both, `sigma` is ignored with a warning, as\nmvtnorm; with neither, the identity in pmvnorm and pmvt and the one-dimensional identity in qmvt, as mvtnorm, and\nan error in qmvnorm, as mvtnorm)."
+      },
+      {
+       "path": "options.sigma",
+       "widget": "array-input",
+       "label": "Covariance matrix",
+       "help": "The covariance matrix (array of rows), standardised to a correlation with the limits divided by the SDs."
+      },
+      {
+       "path": "options.abseps",
+       "widget": "number-input",
+       "label": "Absolute tolerance",
+       "help": "Absolute error tolerance (3.5 standard errors). Default 1e-6 (1e-5 for qmvt and qmvnorm)."
+      },
+      {
+       "path": "options.maxpts",
+       "widget": "number-input",
+       "label": "Maximum points",
+       "help": "Maximum number of points per shift (at least 64 are used). Default 1e6 / 12 (about 83,000)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "qmvt",
+   "description": "The equicoordinate quantile of the multivariate t: the c with P(−c ≤ T ≤ c) = p (or the one-sided versions by `tail`), as mvtnorm's `qmvt(p, tail, df, corr)` (df 0 or Infinity: the normal; a negative df: NaN; as mvtnorm). With `sigma` instead of `corr`, c is common to the coordinates on their...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(p: number, df: number, options?: QmvtOptions): number",
+     "controls": [
+      {
+       "path": "p",
+       "widget": "number-input",
+       "required": true,
+       "label": "Probability",
+       "help": "Target probability for the multivariate t quantile."
+      },
+      {
+       "path": "df",
+       "widget": "number-input",
+       "required": true,
+       "label": "Degrees of freedom",
+       "help": "Degrees of freedom of the multivariate t distribution."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `QmvtOptions`; specifies the correlation structure and integration controls."
+      },
+      {
+       "path": "options.tail",
+       "widget": "select",
+       "label": "Tail",
+       "help": "\"both.tails\" (P(−c ≤ T ≤ c) = p, the default), \"lower.tail\" (P(T ≤ c) = p) or \"upper.tail\" (P(T ≥ c) = p). At p = 0\nand 1 the ends of the support (0 or ±Infinity)."
+      },
+      {
+       "path": "options.corr",
+       "widget": "array-input",
+       "label": "Correlation matrix",
+       "help": "The correlation matrix (array of rows); give this or `sigma` (with both, `sigma` is ignored with a warning, as\nmvtnorm; with neither, the identity in pmvnorm and pmvt and the one-dimensional identity in qmvt, as mvtnorm, and\nan error in qmvnorm, as mvtnorm)."
+      },
+      {
+       "path": "options.sigma",
+       "widget": "array-input",
+       "label": "Covariance matrix",
+       "help": "The covariance matrix (array of rows), standardised to a correlation with the limits divided by the SDs."
+      },
+      {
+       "path": "options.abseps",
+       "widget": "number-input",
+       "label": "Absolute error tolerance",
+       "help": "Absolute error tolerance (3.5 standard errors). Default 1e-6 (1e-5 for qmvt and qmvnorm)."
+      },
+      {
+       "path": "options.maxpts",
+       "widget": "number-input",
+       "label": "Maximum points per shift",
+       "help": "Maximum number of points per shift (at least 64 are used). Default 1e6 / 12 (about 83,000)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "qnbinom",
+   "description": "Quantile function of the negative binomial distribution (number of failures before the `size`-th success). Equivalent to R's `qnbinom(p, size, prob, mu, lower.tail = TRUE, log.p = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(p: T, size: number, options: NegBinomialParams & TailOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "p",
+       "widget": "union-input",
+       "required": true,
+       "label": "Probability",
+       "help": "- Probability (or log probability with `logP`): a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "size",
+       "widget": "number-input",
+       "required": true,
+       "label": "Target successes",
+       "help": "- Target number of successes (need not be an integer)."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "required": true,
+       "label": "Options",
+       "help": "- `prob` or `mu` (see `NegBinomialParams`; exactly one is required), `lowerTail` and `logP` (see `TailOptions`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "qnorm",
+   "description": "Quantile function of the normal distribution. Equivalent to R's `qnorm(p, mean = 0, sd = 1, lower.tail = TRUE, log.p = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(p: T, options?: NormalOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "p",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Probability value(s), or log probabilities when logP is true.",
+       "help": "- Probability (or log probability with `logP`): a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "- `mean`, `sd`, `lowerTail` and `logP` (see `NormalOptions`)."
+      },
+      {
+       "path": "options.mean",
+       "widget": "number-input",
+       "label": "Mean",
+       "help": "Mean. Default `0`."
+      },
+      {
+       "path": "options.sd",
+       "widget": "number-input",
+       "label": "Standard deviation",
+       "help": "Standard deviation. Default `1`."
+      },
+      {
+       "path": "options.lowerTail",
+       "widget": "checkbox",
+       "label": "Lower tail",
+       "help": "If `true`, probabilities are P[X <= x]; if `false`, P[X > x]. Default `true`."
+      },
+      {
+       "path": "options.logP",
+       "widget": "checkbox",
+       "label": "Log probability",
+       "help": "If `true`, probabilities are given (to `qnorm`) and returned (from `pnorm`) as log(p). Default `false`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "qpareto",
+   "description": "Quantile function of the Pareto distribution. Equivalent to `extraDistr::qpareto(p, a = 1, b = 1, lower.tail, log.p)` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(p: T, options?: ParetoParams & TailOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "p",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Probability value(s)",
+       "help": "Probabilities at which to evaluate the Pareto quantile function."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "See `ParetoParams` and `TailOptions`; sets the minimum, shape, and tail / log-probability convention."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "qpois",
+   "description": "Quantile function of the Poisson distribution. Equivalent to R's `qpois(p, lambda, lower.tail = TRUE, log.p = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(p: T, lambda: number, options?: TailOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "p",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Probability value(s), or log probabilities when logP is true.",
+       "help": "- Probability (or log probability with `logP`): a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "lambda",
+       "widget": "number-input",
+       "required": true,
+       "label": "Rate / mean",
+       "help": "- Mean."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "- `lowerTail` and `logP` (see `TailOptions`)."
+      },
+      {
+       "path": "options.lowerTail",
+       "widget": "checkbox",
+       "label": "Lower tail",
+       "help": "If `true`, probabilities are P[X <= x]; if `false`, P[X > x]. Default `true`."
+      },
+      {
+       "path": "options.logP",
+       "widget": "checkbox",
+       "label": "Log probability",
+       "help": "If `true`, probabilities are given (to `q*`) and returned (from `p*`) as log(p). Default `false`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "qsignrank",
+   "description": "Quantile function of the distribution of the Wilcoxon signed rank statistic. Equivalent to R's `qsignrank(p, n, lower.tail = TRUE, log.p = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(p: T, n: number, options?: TailOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "p",
+       "widget": "union-input",
+       "required": true,
+       "label": "Probability",
+       "help": "- Probability (or log probability with `logP`): a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "n",
+       "widget": "number-input",
+       "required": true,
+       "label": "Number of observations",
+       "help": "- Number of observations."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "- `lowerTail` and `logP` (see `TailOptions`)."
+      },
+      {
+       "path": "options.lowerTail",
+       "widget": "checkbox",
+       "label": "Lower tail",
+       "help": "If `true`, probabilities are P[X <= x]; if `false`, P[X > x]. Default `true`."
+      },
+      {
+       "path": "options.logP",
+       "widget": "checkbox",
+       "label": "Log probability",
+       "help": "If `true`, probabilities are given (to `q*`) and returned (from `p*`) as log(p). Default `false`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "qsmirnov",
+   "description": "The quantile function of the exact two-sample Smirnov statistic, the inverse of `psmirnov`'s lower tail as R defines it: the smallest value q of the support with P(D < q) >= p. Equivalent to R's `qsmirnov()`. Exact. At p = 1 the largest value of the support, and at p = 0 the smallest (R: Inf at...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(p: number, sizes: readonly number[], options?: QsmirnovOptions): number",
+     "controls": [
+      {
+       "path": "p",
+       "widget": "number-input",
+       "required": true,
+       "label": "Cumulative probability",
+       "help": "Cumulative probability, as a scalar or vector of values."
+      },
+      {
+       "path": "sizes",
+       "widget": "array-input",
+       "required": true,
+       "label": "Sample sizes",
+       "help": "The two sample sizes, in the order m and n."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `QsmirnovOptions`; `z` supplies pooled observations when ties are present."
+      },
+      {
+       "path": "options.z",
+       "widget": "array-input",
+       "label": "Pooled data",
+       "help": "The pooled data of both samples (length m + n), as in `psmirnov`."
+      },
+      {
+       "path": "options.alternative",
+       "widget": "select",
+       "label": "Alternative",
+       "help": "The statistic, as in `psmirnov`."
+      }
+     ]
+    },
+    {
+     "id": "sig-02",
+     "signature": "(p: readonly number[], sizes: readonly number[], options?: QsmirnovOptions): number[]",
+     "controls": [
+      {
+       "path": "p",
+       "widget": "number-input",
+       "required": true,
+       "label": "Cumulative probability",
+       "help": "Cumulative probability, as a scalar or vector of values."
+      },
+      {
+       "path": "sizes",
+       "widget": "array-input",
+       "required": true,
+       "label": "Sample sizes",
+       "help": "The two sample sizes, in the order m and n."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.z",
+       "widget": "array-input",
+       "label": "Pooled data",
+       "help": "The pooled data of both samples (length m + n), as in `psmirnov`."
+      },
+      {
+       "path": "options.alternative",
+       "widget": "select",
+       "label": "Alternative",
+       "help": "The statistic, as in `psmirnov`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "qt",
+   "description": "Quantile function of the t distribution. Equivalent to R's `qt(p, df, ncp, lower.tail = TRUE, log.p = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(p: T, df: number, options?: TailOptions & NoncentralOption): VectorResult<T>",
+     "controls": [
+      {
+       "path": "p",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Probability value(s), or log probabilities when logP is true.",
+       "help": "- Probability (or log probability with `logP`): a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "df",
+       "widget": "number-input",
+       "required": true,
+       "label": "Degrees of freedom",
+       "help": "- Degrees of freedom."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "- `ncp` (see `NoncentralOption`), `lowerTail` and `logP` (see `TailOptions`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "qtriang",
+   "description": "Quantile function of the triangular distribution. Equivalent to `extraDistr::qtriang(p, a, b, c, lower.tail, log.p)` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(p: T, options?: TriangParams & TailOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "p",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Probability value(s)",
+       "help": "Probabilities at which to evaluate the triangular quantile function."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "See `TriangParams` and `TailOptions`; sets the lower endpoint, upper endpoint, mode, and tail / log-probability convention."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "qtukey",
+   "description": "Quantile function of the studentized range distribution (used by Tukey's HSD). Equivalent to R's `qtukey(p, nmeans, df, nranges = 1, lower.tail = TRUE, log.p = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(p: T, nmeans: number, df: number, options?: TukeyOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "p",
+       "widget": "union-input",
+       "required": true,
+       "label": "Probability",
+       "help": "- Probability (or log probability with `logP`): a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "nmeans",
+       "widget": "number-input",
+       "required": true,
+       "label": "Number of means",
+       "help": "- Number of means (sample size of each range)."
+      },
+      {
+       "path": "df",
+       "widget": "number-input",
+       "required": true,
+       "label": "Degrees of freedom",
+       "help": "- Degrees of freedom of the standard deviation estimate."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "- `nranges`, `lowerTail` and `logP` (see `TukeyOptions`)."
+      },
+      {
+       "path": "options.nranges",
+       "widget": "number-input",
+       "label": "Number of ranges",
+       "help": "Number of groups whose ranges are compared; the statistic is the maximum of that many ranges. Default `1`."
+      },
+      {
+       "path": "options.lowerTail",
+       "widget": "checkbox",
+       "label": "Lower tail",
+       "help": "If `true`, probabilities are P[X <= x]; if `false`, P[X > x]. Default `true`."
+      },
+      {
+       "path": "options.logP",
+       "widget": "checkbox",
+       "label": "Log probability",
+       "help": "If `true`, probabilities are given (to `q*`) and returned (from `p*`) as log(p). Default `false`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "qunif",
+   "description": "Quantile function of the uniform distribution. Equivalent to R's `qunif(p, min = 0, max = 1, lower.tail = TRUE, log.p = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(p: T, options?: UniformParams & TailOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "p",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Probability value(s), or log probabilities when logP is true.",
+       "help": "- Probability (or log probability with `logP`): a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "- `min` and `max` (see `UniformParams`), `lowerTail` and `logP` (see `TailOptions`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "qweibull",
+   "description": "Quantile function of the Weibull distribution. Equivalent to R's `qweibull(p, shape, scale = 1, lower.tail = TRUE, log.p = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(p: T, shape: number, options?: WeibullParams & TailOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "p",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Probability value(s)",
+       "help": "- Probability (or log probability with `logP`): a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "shape",
+       "widget": "number-input",
+       "required": true,
+       "label": "Shape",
+       "help": "- Shape parameter."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "- `scale` (see `WeibullParams`), `lowerTail` and `logP` (see `TailOptions`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "qwilcox",
+   "description": "Quantile function of the distribution of the Wilcoxon rank sum statistic (Mann-Whitney U). Equivalent to R's `qwilcox(p, m, n, lower.tail = TRUE, log.p = FALSE)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T extends Vectorizable>(p: T, m: number, n: number, options?: TailOptions): VectorResult<T>",
+     "controls": [
+      {
+       "path": "p",
+       "widget": "union-input",
+       "required": true,
+       "label": "Probability",
+       "help": "- Probability (or log probability with `logP`): a number, `number[]` or `Float64Array`. The result has the same shape."
+      },
+      {
+       "path": "m",
+       "widget": "number-input",
+       "required": true,
+       "label": "First sample size",
+       "help": "- Size of the first sample."
+      },
+      {
+       "path": "n",
+       "widget": "number-input",
+       "required": true,
+       "label": "Second sample size",
+       "help": "- Size of the second sample."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "- `lowerTail` and `logP` (see `TailOptions`)."
+      },
+      {
+       "path": "options.lowerTail",
+       "widget": "checkbox",
+       "label": "Lower tail",
+       "help": "If `true`, probabilities are P[X <= x]; if `false`, P[X > x]. Default `true`."
+      },
+      {
+       "path": "options.logP",
+       "widget": "checkbox",
+       "label": "Log probability",
+       "help": "If `true`, probabilities are given (to `q*`) and returned (from `p*`) as log(p). Default `false`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "r2dtable",
+   "description": "Random two-way tables with given row and column totals. Equivalent to R's `r2dtable()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(n: number, r: readonly number[], c: readonly number[]): number[][][]",
+     "controls": [
+      {
+       "path": "n",
+       "widget": "number-input",
+       "required": true,
+       "label": "Number of tables",
+       "help": "Number of tables (fractions are truncated, as in R)."
+      },
+      {
+       "path": "r",
+       "widget": "array-input",
+       "required": true,
+       "label": "Row totals",
+       "help": "Row totals (non-negative integers, at least two)."
+      },
+      {
+       "path": "c",
+       "widget": "array-input",
+       "required": true,
+       "label": "Column totals",
+       "help": "Column totals (non-negative integers, at least two), with the same sum as `r`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rarcsine",
+   "description": "Random numbers from the arcsine distribution on (a, b), by inversion: `qarcsine(runif(n), a, b)`. Not an R function. The arcsine distribution is neither in base R nor in extraDistr.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(n: number, options?: { a?: number; b?: number; }): number[]",
+     "controls": [
+      {
+       "path": "n",
+       "widget": "number-input",
+       "required": true,
+       "label": "Number of values",
+       "help": "Number of random values to generate."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Support interval endpoints `a` and `b`."
+      },
+      {
+       "path": "options.a",
+       "widget": "number-input",
+       "label": "Lower bound",
+       "help": ""
+      },
+      {
+       "path": "options.b",
+       "widget": "number-input",
+       "label": "Upper bound",
+       "help": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rbeta",
+   "description": "Random numbers from the beta distribution. Equivalent to R's `rbeta()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(n: number, shape1: number, shape2: number, options?: { ncp?: number; }): number[]",
+     "controls": [
+      {
+       "path": "n",
+       "widget": "number-input",
+       "required": true,
+       "label": "Number of values",
+       "help": "Number of values to generate (fractions are truncated, as in R)."
+      },
+      {
+       "path": "shape1",
+       "widget": "number-input",
+       "required": true,
+       "label": "First shape parameter",
+       "help": "First shape parameter."
+      },
+      {
+       "path": "shape2",
+       "widget": "number-input",
+       "required": true,
+       "label": "Second shape parameter",
+       "help": "Second shape parameter."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.ncp",
+       "widget": "number-input",
+       "label": "Non-centrality parameter",
+       "help": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rbinom",
+   "description": "Random numbers from the binomial distribution. Equivalent to R's `rbinom()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(n: number, size: number, prob: number): number[]",
+     "controls": [
+      {
+       "path": "n",
+       "widget": "number-input",
+       "required": true,
+       "label": "Number of values",
+       "help": "Number of values to generate (fractions are truncated, as in R)."
+      },
+      {
+       "path": "size",
+       "widget": "number-input",
+       "required": true,
+       "label": "Number of trials",
+       "help": "Number of trials."
+      },
+      {
+       "path": "prob",
+       "widget": "number-input",
+       "required": true,
+       "label": "Success probability",
+       "help": "Probability of success in each trial."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rcauchy",
+   "description": "Random numbers from the Cauchy distribution. Equivalent to R's `rcauchy()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(n: number, options?: { location?: number; scale?: number; }): number[]",
+     "controls": [
+      {
+       "path": "n",
+       "widget": "number-input",
+       "required": true,
+       "label": "Number of values",
+       "help": "Number of values to generate (fractions are truncated, as in R)."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.location",
+       "widget": "number-input",
+       "label": "Location",
+       "help": ""
+      },
+      {
+       "path": "options.scale",
+       "widget": "number-input",
+       "label": "Scale",
+       "help": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rchisq",
+   "description": "Random numbers from the chi-squared distribution. Equivalent to R's `rchisq()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(n: number, df: number, options?: { ncp?: number; }): number[]",
+     "controls": [
+      {
+       "path": "n",
+       "widget": "number-input",
+       "required": true,
+       "label": "Number of values",
+       "help": "Number of values to generate (fractions are truncated, as in R)."
+      },
+      {
+       "path": "df",
+       "widget": "number-input",
+       "required": true,
+       "label": "Degrees of freedom",
+       "help": "Degrees of freedom."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.ncp",
+       "widget": "number-input",
+       "label": "Non-centrality",
+       "help": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rexp",
+   "description": "Random numbers from the exponential distribution. Equivalent to R's `rexp()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(n: number, options?: { rate?: number; }): number[]",
+     "controls": [
+      {
+       "path": "n",
+       "widget": "number-input",
+       "required": true,
+       "label": "Number of values",
+       "help": "Number of values to generate (fractions are truncated, as in R)."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.rate",
+       "widget": "number-input",
+       "label": "Rate",
+       "help": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rf",
+   "description": "Random numbers from the F distribution. Equivalent to R's `rf()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(n: number, df1: number, df2: number, options?: { ncp?: number; }): number[]",
+     "controls": [
+      {
+       "path": "n",
+       "widget": "number-input",
+       "required": true,
+       "label": "Number of values",
+       "help": "Number of values to generate (fractions are truncated, as in R)."
+      },
+      {
+       "path": "df1",
+       "widget": "number-input",
+       "required": true,
+       "label": "Numerator df",
+       "help": "Numerator degrees of freedom."
+      },
+      {
+       "path": "df2",
+       "widget": "number-input",
+       "required": true,
+       "label": "Denominator df",
+       "help": "Denominator degrees of freedom."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.ncp",
+       "widget": "number-input",
+       "label": "Noncentrality",
+       "help": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rgamma",
+   "description": "Random numbers from the gamma distribution. Equivalent to R's `rgamma()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(n: number, shape: number, options?: { rate?: number; scale?: number; }): number[]",
+     "controls": [
+      {
+       "path": "n",
+       "widget": "number-input",
+       "required": true,
+       "label": "Number of values",
+       "help": "Number of values to generate (fractions are truncated, as in R)."
+      },
+      {
+       "path": "shape",
+       "widget": "number-input",
+       "required": true,
+       "label": "Shape",
+       "help": "Shape parameter."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.rate",
+       "widget": "number-input",
+       "label": "Rate",
+       "help": ""
+      },
+      {
+       "path": "options.scale",
+       "widget": "number-input",
+       "label": "Scale",
+       "help": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rgeom",
+   "description": "Random numbers from the geometric distribution (number of failures before the first success). Equivalent to R's `rgeom()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(n: number, prob: number): number[]",
+     "controls": [
+      {
+       "path": "n",
+       "widget": "number-input",
+       "required": true,
+       "label": "Number of values",
+       "help": "Number of values to generate (fractions are truncated, as in R)."
+      },
+      {
+       "path": "prob",
+       "widget": "number-input",
+       "required": true,
+       "label": "Success probability",
+       "help": "Probability of success in each trial, in (0, 1]."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rhyper",
+   "description": "Random numbers from the hypergeometric distribution. Equivalent to R's `rhyper()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(nn: number, m: number, n: number, k: number): number[]",
+     "controls": [
+      {
+       "path": "nn",
+       "widget": "number-input",
+       "required": true,
+       "label": "Number of values",
+       "help": "Number of values to generate."
+      },
+      {
+       "path": "m",
+       "widget": "number-input",
+       "required": true,
+       "label": "White balls",
+       "help": "Number of white balls in the urn."
+      },
+      {
+       "path": "n",
+       "widget": "number-input",
+       "required": true,
+       "label": "Black balls",
+       "help": "Number of black balls in the urn."
+      },
+      {
+       "path": "k",
+       "widget": "number-input",
+       "required": true,
+       "label": "Balls drawn",
+       "help": "Number of balls drawn from the urn."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rinvgamma",
+   "description": "Random numbers from the inverse gamma distribution. Equivalent to `extraDistr::rinvgamma(n, alpha, beta = 1)` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(n: number, alpha: number, options?: { beta?: number; }): number[]",
+     "controls": [
+      {
+       "path": "n",
+       "widget": "number-input",
+       "required": true,
+       "label": "Number of values",
+       "help": "Number of values to generate."
+      },
+      {
+       "path": "alpha",
+       "widget": "number-input",
+       "required": true,
+       "label": "Shape",
+       "help": "Shape."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.beta",
+       "widget": "number-input",
+       "label": "Scale",
+       "help": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rkumar",
+   "description": "Random numbers from the Kumaraswamy distribution. Equivalent to `extraDistr::rkumar(n, a, b)` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(n: number, a: number, b: number): number[]",
+     "controls": [
+      {
+       "path": "n",
+       "widget": "number-input",
+       "required": true,
+       "label": "Number of variates",
+       "help": "Number of random variates to generate."
+      },
+      {
+       "path": "a",
+       "widget": "number-input",
+       "required": true,
+       "label": "Shape a",
+       "help": "First positive shape parameter of the Kumaraswamy distribution."
+      },
+      {
+       "path": "b",
+       "widget": "number-input",
+       "required": true,
+       "label": "Shape b",
+       "help": "Second positive shape parameter of the Kumaraswamy distribution."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rlaplace",
+   "description": "Random numbers from the Laplace distribution. Equivalent to `extraDistr::rlaplace(n, mu = 0, sigma = 1)` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(n: number, options?: { mu?: number; sigma?: number; }): number[]",
+     "controls": [
+      {
+       "path": "n",
+       "widget": "number-input",
+       "required": true,
+       "label": "Number of values",
+       "help": "Number of random values to generate."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Location `mu` and positive scale `sigma`."
+      },
+      {
+       "path": "options.mu",
+       "widget": "number-input",
+       "label": "Location (mu)",
+       "help": ""
+      },
+      {
+       "path": "options.sigma",
+       "widget": "number-input",
+       "label": "Scale (sigma)",
+       "help": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rlnorm",
+   "description": "Random numbers from the log-normal distribution. Equivalent to R's `rlnorm()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(n: number, options?: { meanlog?: number; sdlog?: number; }): number[]",
+     "controls": [
+      {
+       "path": "n",
+       "widget": "number-input",
+       "required": true,
+       "label": "Number of values",
+       "help": "Number of values to generate (fractions are truncated, as in R)."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.meanlog",
+       "widget": "number-input",
+       "label": "Mean of log",
+       "help": ""
+      },
+      {
+       "path": "options.sdlog",
+       "widget": "number-input",
+       "label": "SD of log",
+       "help": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rlogis",
+   "description": "Random numbers from the logistic distribution. Equivalent to R's `rlogis()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(n: number, options?: { location?: number; scale?: number; }): number[]",
+     "controls": [
+      {
+       "path": "n",
+       "widget": "number-input",
+       "required": true,
+       "label": "Number of values",
+       "help": "Number of values to generate (fractions are truncated, as in R)."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.location",
+       "widget": "number-input",
+       "label": "Location",
+       "help": ""
+      },
+      {
+       "path": "options.scale",
+       "widget": "number-input",
+       "label": "Scale",
+       "help": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rmultinom",
+   "description": "Random vectors from the multinomial distribution. Equivalent to R's `rmultinom()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(n: number, size: number, prob: readonly number[]): number[][]",
+     "controls": [
+      {
+       "path": "n",
+       "widget": "number-input",
+       "required": true,
+       "label": "Number of draws",
+       "help": "Number of values to generate (fractions are truncated, as in R)."
+      },
+      {
+       "path": "size",
+       "widget": "number-input",
+       "required": true,
+       "label": "Size per draw",
+       "help": "Number of objects distributed into the K categories in each draw (fractions are truncated, as in R)."
+      },
+      {
+       "path": "prob",
+       "widget": "array-input",
+       "required": true,
+       "label": "Category weights",
+       "help": "Category weights of length K. They need not sum to 1 (they are divided by their sum)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rnbinom",
+   "description": "Random numbers from the negative binomial distribution. Equivalent to R's `rnbinom()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(n: number, size: number, options: { prob?: number; mu?: number; }): number[]",
+     "controls": [
+      {
+       "path": "n",
+       "widget": "number-input",
+       "required": true,
+       "label": "Number of values",
+       "help": "Number of values to generate (fractions are truncated, as in R)."
+      },
+      {
+       "path": "size",
+       "widget": "number-input",
+       "required": true,
+       "label": "Target successes",
+       "help": "Target number of successes (dispersion parameter; need not be an integer)."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "required": true,
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.prob",
+       "widget": "number-input",
+       "label": "Success probability",
+       "help": ""
+      },
+      {
+       "path": "options.mu",
+       "widget": "number-input",
+       "label": "Mean",
+       "help": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "RNGkind",
+   "description": "Reads or changes the kinds of random number generation. Equivalent to R's `RNGkind()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(options?: RNGKindOptions): RNGKinds",
+     "controls": [
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "The kinds to change; omitted entries are kept. Default: change nothing."
+      },
+      {
+       "path": "options.kind",
+       "widget": "select",
+       "label": "Generator kind",
+       "help": "Uniform generator: `\"Mersenne-Twister\"` (R's default), `\"L'Ecuyer-CMRG\"`, or `\"default\"`."
+      },
+      {
+       "path": "options.sampleKind",
+       "widget": "select",
+       "label": "Sample kind",
+       "help": "`\"Rejection\"` (R's default since 3.6.0), `\"Rounding\"` (the `sample` of R before 3.6.0, to\nreproduce older results), or `\"default\"`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rnorm",
+   "description": "Random numbers from the normal distribution. Equivalent to R's `rnorm()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(n: number, options?: { mean?: number; sd?: number; }): number[]",
+     "controls": [
+      {
+       "path": "n",
+       "widget": "number-input",
+       "required": true,
+       "label": "Number of values",
+       "help": "Number of values to generate (fractions are truncated, as in R)."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.mean",
+       "widget": "number-input",
+       "label": "Mean",
+       "help": ""
+      },
+      {
+       "path": "options.sd",
+       "widget": "number-input",
+       "label": "Standard deviation",
+       "help": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rpareto",
+   "description": "Random numbers from the Pareto distribution. Equivalent to `extraDistr::rpareto(n, a = 1, b = 1)` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(n: number, options?: { a?: number; b?: number; }): number[]",
+     "controls": [
+      {
+       "path": "n",
+       "widget": "number-input",
+       "required": true,
+       "label": "Number of values",
+       "help": "Number of random values to generate."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Positive scale `a` and shape `b`."
+      },
+      {
+       "path": "options.a",
+       "widget": "number-input",
+       "label": "Parameter a",
+       "help": ""
+      },
+      {
+       "path": "options.b",
+       "widget": "number-input",
+       "label": "Parameter b",
+       "help": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rpois",
+   "description": "Random numbers from the Poisson distribution. Equivalent to R's `rpois()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(n: number, lambda: number): number[]",
+     "controls": [
+      {
+       "path": "n",
+       "widget": "number-input",
+       "required": true,
+       "label": "Number of values",
+       "help": "Number of values to generate (fractions are truncated, as in R)."
+      },
+      {
+       "path": "lambda",
+       "widget": "number-input",
+       "required": true,
+       "label": "Mean",
+       "help": "Mean."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rsignrank",
+   "description": "Random numbers from the distribution of the Wilcoxon signed rank statistic. Equivalent to R's `rsignrank()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(nn: number, n: number): number[]",
+     "controls": [
+      {
+       "path": "nn",
+       "widget": "number-input",
+       "required": true,
+       "label": "Number of values",
+       "help": "Number of values to generate."
+      },
+      {
+       "path": "n",
+       "widget": "number-input",
+       "required": true,
+       "label": "Sample size",
+       "help": "Number of observations in the sample."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rsmirnov",
+   "description": "Random values of the two-sample Smirnov statistic under the null hypothesis (given the pooled data `z` with ties). Equivalent to R's `rsmirnov()`. The same draws as R after `setSeed`: each is a random 2 x G table with row sums (m, n) and column sums the numbers of each distinct value (R's...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(n: number, sizes: readonly number[], options?: RsmirnovOptions): number[]",
+     "controls": [
+      {
+       "path": "n",
+       "widget": "number-input",
+       "required": true,
+       "label": "Number of draws",
+       "help": "Number of random statistics to generate."
+      },
+      {
+       "path": "sizes",
+       "widget": "array-input",
+       "required": true,
+       "label": "Sample sizes",
+       "help": "Sample sizes of the groups in the two-sample Smirnov statistic."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `RsmirnovOptions`; controls the sampling method and related settings."
+      },
+      {
+       "path": "options.z",
+       "widget": "array-input",
+       "label": "Pooled data",
+       "help": "The pooled data of both samples (length m + n), as in `psmirnov`."
+      },
+      {
+       "path": "options.alternative",
+       "widget": "select",
+       "label": "Alternative",
+       "help": "The statistic, as in `psmirnov`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rt",
+   "description": "Random numbers from Student's t distribution. Equivalent to R's `rt()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(n: number, df: number, options?: { ncp?: number; }): number[]",
+     "controls": [
+      {
+       "path": "n",
+       "widget": "number-input",
+       "required": true,
+       "label": "Number of values",
+       "help": "Number of values to generate (fractions are truncated, as in R)."
+      },
+      {
+       "path": "df",
+       "widget": "number-input",
+       "required": true,
+       "label": "Degrees of freedom",
+       "help": "Degrees of freedom (may be `Infinity`)."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.ncp",
+       "widget": "number-input",
+       "label": "Non-centrality parameter",
+       "help": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rtriang",
+   "description": "Random numbers from the triangular distribution. Equivalent to `extraDistr::rtriang(n, a = -1, b = 1, c = (a + b)/2)` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(n: number, options?: { a?: number; b?: number; c?: number; }): number[]",
+     "controls": [
+      {
+       "path": "n",
+       "widget": "number-input",
+       "required": true,
+       "label": "Number of values",
+       "help": "Number of random values to generate."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Shape parameters: lower bound `a`, upper bound `b`, and mode `c`."
+      },
+      {
+       "path": "options.a",
+       "widget": "number-input",
+       "label": "Lower limit",
+       "help": ""
+      },
+      {
+       "path": "options.b",
+       "widget": "number-input",
+       "label": "Upper limit",
+       "help": ""
+      },
+      {
+       "path": "options.c",
+       "widget": "number-input",
+       "label": "Mode",
+       "help": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "runif",
+   "description": "Random numbers from the uniform distribution. Equivalent to R's `runif()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(n: number, options?: { min?: number; max?: number; }): number[]",
+     "controls": [
+      {
+       "path": "n",
+       "widget": "number-input",
+       "required": true,
+       "label": "Number of values",
+       "help": "Number of values to generate (fractions are truncated, as in R)."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.min",
+       "widget": "number-input",
+       "label": "Minimum",
+       "help": ""
+      },
+      {
+       "path": "options.max",
+       "widget": "number-input",
+       "label": "Maximum",
+       "help": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rweibull",
+   "description": "Random numbers from the Weibull distribution. Equivalent to R's `rweibull()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(n: number, shape: number, options?: { scale?: number; }): number[]",
+     "controls": [
+      {
+       "path": "n",
+       "widget": "number-input",
+       "required": true,
+       "label": "Number of values",
+       "help": "Number of values to generate (fractions are truncated, as in R)."
+      },
+      {
+       "path": "shape",
+       "widget": "number-input",
+       "required": true,
+       "label": "Shape",
+       "help": "Shape parameter (required, as in R)."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.scale",
+       "widget": "number-input",
+       "label": "Scale",
+       "help": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rwilcox",
+   "description": "Random numbers from the distribution of the Wilcoxon rank sum statistic. Equivalent to R's `rwilcox()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(nn: number, m: number, n: number): number[]",
+     "controls": [
+      {
+       "path": "nn",
+       "widget": "number-input",
+       "required": true,
+       "label": "Number of values",
+       "help": "Number of values to generate."
+      },
+      {
+       "path": "m",
+       "widget": "number-input",
+       "required": true,
+       "label": "First sample size",
+       "help": "Number of observations in the first sample."
+      },
+      {
+       "path": "n",
+       "widget": "number-input",
+       "required": true,
+       "label": "Second sample size",
+       "help": "Number of observations in the second sample."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rWishart",
+   "description": "Random matrices from the Wishart distribution W_p(Sigma, df), the distribution of X'X for df rows X_i ~ N_p(0, Sigma). Equivalent to R's `rWishart()`. The same draws after `setSeed`. Returns an array of n p x p matrices (R: a p x p x n array).",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(n: number, df: number, sigma: MatrixInput): number[][][]",
+     "controls": [
+      {
+       "path": "n",
+       "widget": "number-input",
+       "required": true,
+       "label": "Number of matrices",
+       "help": "Number of Wishart random matrices to generate."
+      },
+      {
+       "path": "df",
+       "widget": "number-input",
+       "required": true,
+       "label": "Degrees of freedom",
+       "help": "Degrees of freedom of the Wishart distribution; must be at least the matrix dimension."
+      },
+      {
+       "path": "sigma",
+       "widget": "matrix-picker",
+       "required": true,
+       "label": "Scale matrix",
+       "help": "Positive-definite scale matrix."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "sample",
+   "description": "Random sample of the elements of an array. Equivalent to R's `sample()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<T>(x: readonly T[], options?: SampleOptions): T[]",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "array-input",
+       "required": true,
+       "label": "Candidates",
+       "help": "Candidates."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `SampleOptions`."
+      },
+      {
+       "path": "options.size",
+       "widget": "number-input",
+       "label": "Sample size",
+       "help": "Number of items to draw (truncated, as R; below 2^31 with `prob`). Default: the number of candidates (a random\npermutation)."
+      },
+      {
+       "path": "options.replace",
+       "widget": "checkbox",
+       "label": "Sample with replacement",
+       "help": "Sample with replacement. Default `false`."
+      },
+      {
+       "path": "options.prob",
+       "widget": "array-input",
+       "label": "Weights",
+       "help": "Weights for the candidates (need not sum to 1). Default: equal probabilities."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "sampleInt",
+   "description": "Random sample of integers from `0..n-1`. Equivalent to R's `sample.int()`. Unlike R, it is 0-based.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(n: number, options?: SampleOptions): number[]",
+     "controls": [
+      {
+       "path": "n",
+       "widget": "number-input",
+       "required": true,
+       "label": "Number of candidates",
+       "help": "Number of candidates: a non-negative number up to 4.5e15 (2^52, as R); below 2^31 with `prob`, and for\nsampling without replacement more than n / 2 of them."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `SampleOptions`."
+      },
+      {
+       "path": "options.size",
+       "widget": "number-input",
+       "label": "Sample size",
+       "help": "Number of items to draw (truncated, as R; below 2^31 with `prob`). Default: the number of candidates (a random\npermutation)."
+      },
+      {
+       "path": "options.replace",
+       "widget": "checkbox",
+       "label": "Sample with replacement",
+       "help": "Sample with replacement. Default `false`."
+      },
+      {
+       "path": "options.prob",
+       "widget": "array-input",
+       "label": "Candidate weights",
+       "help": "Weights for the candidates (need not sum to 1). Default: equal probabilities."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "setRandomSeed",
+   "description": "Restores a generator state, including its kinds, as assigning R's `.Random.seed` does. Equivalent to R's `.Random.seed`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(state: ArrayLike<number>): void",
+     "controls": [
+      {
+       "path": "state",
+       "widget": "array-input",
+       "required": true,
+       "label": "Generator state",
+       "help": "The integers returned by `getRandomSeed`, or copied from R's `.Random.seed`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "setSeed",
+   "description": "Seeds the random number generator. Equivalent to R's `set.seed()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(seed: number): void",
+     "controls": [
+      {
+       "path": "seed",
+       "widget": "number-input",
+       "required": true,
+       "label": "Seed",
+       "help": "A 32-bit integer. Fractions are truncated toward zero."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "setWarningHandler",
+   "description": "Sets the function that receives R's warnings, and returns the one it replaces (`null` when there was none). Not an R function. It plays the part of R's printing of warnings (and, by throwing, of `options(warn = 2)`).",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(handler: WarningHandler | null): WarningHandler | null",
+     "controls": [
+      {
+       "path": "handler",
+       "widget": "union-input",
+       "required": true,
+       "label": "Warning handler",
+       "help": "The function that receives the warnings, or `null` to stop passing them."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

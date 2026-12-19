@@ -1,0 +1,4273 @@
+{
+ "source": "rstats-ui 0.2.0 metadata/tests.json (uiRole: analysis)",
+ "area": "tests",
+ "functions": [
+  {
+   "name": "etaSquared",
+   "description": "Eta squared of the terms of an analysis-of-variance table (partial by default, or generalized), with confidence intervals from the noncentral F distribution. Equivalent to `effectsize::eta_squared()` in R. It takes a table of `anova()` or `Anova()`; a fit from `lm()` with a formula is replaced...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(model: AnovaEffectSizeModel, options?: EtaSquaredOptions): AnovaEffectSizeTable",
+     "controls": [
+      {
+       "path": "model",
+       "widget": "union-input",
+       "required": true,
+       "label": "ANOVA table or fit",
+       "help": "ANOVA table or supported ANOVA fit / summary; see `AnovaEffectSizeModel`."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `EtaSquaredOptions`."
+      },
+      {
+       "path": "options.generalized",
+       "widget": "union-input",
+       "label": "Generalized eta squared",
+       "help": "Generalized eta squared: `true` (all factors manipulated) or the names of the observed factors. Default\n`false`."
+      },
+      {
+       "path": "options.partial",
+       "widget": "checkbox",
+       "label": "Partial effect sizes",
+       "help": "Partial effect sizes (default `true`). A table with a single term always gives the non-partial one (not so for\nmodels with error strata)."
+      },
+      {
+       "path": "options.ci",
+       "widget": "union-input",
+       "label": "Confidence level",
+       "help": "Confidence level of the interval, or `null` for no interval. Default `0.95`."
+      },
+      {
+       "path": "options.alternative",
+       "widget": "union-input",
+       "label": "Interval alternative",
+       "help": "`\"greater\"` (default: the interval is [lower, 1]), `\"two.sided\"` or `\"less\"` ([0, upper])."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "extractAIC",
+   "description": "The criterion of a fit for model selection: `[edf, criterion]`. Equivalent to R's `extractAIC()`. lm: n log(RSS / n) + k edf, or with `scale > 0` Mallows' Cp = RSS / scale − n + k edf; glm: AIC + (k − 2) edf. n counts the rows used (weight-0 rows included) and edf = n − the residual degrees of...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: StepModel, options?: ExtractAicOptions): [number, number]",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "union-input",
+       "required": true,
+       "label": "Fitted model",
+       "help": "A fit of `lm` or `glm` with a formula."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.k",
+       "widget": "number-input",
+       "label": "Penalty weight k",
+       "help": "The weight of the equivalent degrees of freedom: 2 (default) for AIC, `Math.log(n)` for BIC."
+      },
+      {
+       "path": "options.scale",
+       "widget": "number-input",
+       "label": "Known residual variance",
+       "help": "lm: a known residual variance; when positive the criterion is Mallows' Cp. Default 0. extractAIC of a glm ignores\nit (drop1, add1 and step do not: see `AddDropOptions.scale`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "factanal",
+   "description": "Maximum-likelihood factor analysis of a data matrix (rows are observations) or, with `options.covmat`, of a covariance matrix. Equivalent to R's `factanal()`. With `rotation` `\"varimax\"`, `\"promax\"` or `\"none\"`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: readonly (readonly number[])[] | null, factors: number, options?: FactanalOptions): FactanalResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "union-input",
+       "required": true,
+       "label": "Data matrix",
+       "help": "The data matrix (array of rows), or `null` with `options.covmat`."
+      },
+      {
+       "path": "factors",
+       "widget": "number-input",
+       "required": true,
+       "label": "Number of factors",
+       "help": "The number of factors."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.covmat",
+       "widget": "array-input",
+       "label": "Covariance matrix",
+       "help": "A covariance (or correlation) matrix to analyse instead of the data `x` (pass `null` as `x`)."
+      },
+      {
+       "path": "options.nObs",
+       "widget": "number-input",
+       "label": "Number of observations",
+       "help": "The number of observations behind `covmat` (for the test statistic). Default: unknown."
+      },
+      {
+       "path": "options.rotation",
+       "widget": "select",
+       "label": "Rotation",
+       "help": "Default `\"varimax\"`."
+      },
+      {
+       "path": "options.scores",
+       "widget": "select",
+       "label": "Factor scores",
+       "help": "Factor scores to compute from the data (R's `scores`): `\"none\"` (default), `\"regression\"` (Thomson's,\nz R^-1 L) or `\"Bartlett\"` (z W L (L' W L)^-1 with W = diag(1 / uniquenesses)), where z is the data\nstandardised by column (denominator n - 1), R its correlation matrix and L the final loadings. Scores need\n`x`: with `covmat` they are an error."
+      },
+      {
+       "path": "options.control",
+       "widget": "group",
+       "label": "Optimisation settings",
+       "help": "Settings of the optimisation (part of R's `control` list)."
+      },
+      {
+       "path": "options.control.lower",
+       "widget": "number-input",
+       "label": "Lower bound",
+       "help": "Lower bound of the uniquenesses. Default 0.005."
+      },
+      {
+       "path": "options.control.start",
+       "widget": "array-input",
+       "label": "Start value",
+       "help": "Starting uniquenesses. Default `(1 - factors / (2p)) / diag(solve(S))`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "fisherTest",
+   "description": "Fisher's exact test for count data. Equivalent to R's `fisher.test()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: readonly Counts[], options?: FisherTestOptions): FisherTestResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "contingency-table-input",
+       "required": true,
+       "label": "Contingency table",
+       "help": "Contingency table as an array of rows (at least 2 x 2)."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `FisherTestOptions`."
+      },
+      {
+       "path": "options.alternative",
+       "widget": "select",
+       "label": "Alternative",
+       "help": "Alternative hypothesis: `\"two.sided\"`, `\"less\"` or `\"greater\"`. Default `\"two.sided\"`.\nUnambiguous abbreviations are accepted. Used for 2 x 2 tables only."
+      },
+      {
+       "path": "options.confInt",
+       "widget": "checkbox",
+       "label": "Confidence interval",
+       "help": "Compute a confidence interval for the odds ratio (2 x 2 tables only). Default `true`."
+      },
+      {
+       "path": "options.confLevel",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "Confidence level of the interval (2 x 2 tables only). Default `0.95`."
+      },
+      {
+       "path": "options.or",
+       "widget": "number-input",
+       "label": "Null odds ratio",
+       "help": "Odds ratio under the null hypothesis (2 x 2 tables only). Default `1`."
+      },
+      {
+       "path": "options.simulatePValue",
+       "widget": "checkbox",
+       "label": "Monte Carlo p-value",
+       "help": "Compute the p-value of an r x c table (larger than 2 x 2) by Monte Carlo simulation with `B` replicates (R's\n`simulate.p.value`), using the random stream of `setSeed` as R does. Ignored for 2 x 2 tables. Default\n`false`."
+      },
+      {
+       "path": "options.B",
+       "widget": "number-input",
+       "label": "Replicates",
+       "help": "Number of replicates for `simulatePValue`. Default `2000`."
+      },
+      {
+       "path": "options.midp",
+       "widget": "checkbox",
+       "label": "Mid-p test",
+       "help": "The mid-p version of the test of a 2 x 2 table (as `exact2x2::fisher.exact(x, midp = TRUE)`): the p-value and the\nconfidence limits from the mid-p tails P(X < x) + P(X = x)/2 and P(X > x) + P(X = x)/2 of the (1, 1) cell; the\ntwo-sided p-value is twice the smaller tail (the central test) and the estimate stays the conditional MLE. An error\nfor larger tables. Default `false`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "flignerTest",
+   "description": "Fligner-Killeen (median) test of homogeneity of variances. Equivalent to R's `fligner.test()`. Fligner-Killeen test from a formula and a data frame. As R's `fligner.test(formula, data)`: `\"y ~ g\"`, one group per level of `g`. Only the variables of the formula count: the rows where one of them is...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample | readonly Sample[], g?: readonly GroupLabel[]): ChisqStatTestResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "union-input",
+       "required": true,
+       "label": "Samples",
+       "help": "An array of samples (each with at least one non-missing value, as R requires), or one sample with group\nlabels `g`."
+      },
+      {
+       "path": "g",
+       "widget": "array-input",
+       "label": "Group labels",
+       "help": "Group labels, parallel to `x`.\n\nThere is also a formula form, `flignerTest(\"y ~ g\", data)` (next overload).",
+       "semanticRole": "group",
+       "acceptedScales": [
+        "binary",
+        "nominal",
+        "ordinal"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sig-02",
+     "signature": "(formula: string, data: DataFrame, options?: TestNaActionOptions): ChisqStatTestResult",
+     "columnRoles": [
+      {
+       "selector": {
+        "kind": "formula-side",
+        "side": "left"
+       },
+       "role": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "selector": {
+        "kind": "formula-term-column",
+        "side": "right"
+       },
+       "role": "group",
+       "acceptedScales": [
+        "nominal",
+        "ordinal",
+        "binary"
+       ]
+      }
+     ],
+     "controls": [
+      {
+       "path": "formula",
+       "widget": "text-input",
+       "required": true,
+       "label": "Formula",
+       "help": "`\"y ~ g\"` (one variable on each side)."
+      },
+      {
+       "path": "data",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Data frame",
+       "help": "The data frame: an object of columns (`null` or `NaN` for a missing value)."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "`naAction`: `\"omit\"` (default) or `\"fail\"` (R's `na.action`)."
+      },
+      {
+       "path": "options.naAction",
+       "widget": "select",
+       "label": "Missing values",
+       "help": "With a formula: the rows with a missing value in a variable of the formula are left out (`\"omit\"`, default) or\nmake the test throw \"missing values in object\" (`\"fail\"`). R's `na.action = na.omit` and `na.fail`. Not used\nwith vectors."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "frdAllPairsConoverTest",
+   "description": "Conover's all-pairs comparison of rank sums after a Friedman test (an unreplicated complete block design). Equivalent to `PMCMRplus::frdAllPairsConoverTest()` in R. t = (R_j − R_i) / √(2 (b A₁ − Σ R_j²) / ((b − 1)(k − 1))) for row i and column j (ranks within blocks, A₁ their sum of squares;...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(y: readonly (readonly number[])[], options?: ConoverTestOptions): PMCMRResult",
+     "controls": [
+      {
+       "path": "y",
+       "widget": "array-input",
+       "required": true,
+       "label": "Response matrix",
+       "help": "A blocks-by-groups matrix (rows the blocks; the groups are labelled \"1\", \"2\", ...), or the responses with\n`groups` and `blocks`."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `ConoverTestOptions`; `pAdjustMethod` controls the simultaneous or adjusted p-values."
+      },
+      {
+       "path": "options.pAdjustMethod",
+       "widget": "union-input",
+       "label": "P-value adjustment",
+       "help": "`\"single-step\"` (the default: the studentized range for all pairs, the multivariate t or normal for many-to-one)\nor a `pAdjust` method applied to the t-distribution p-values."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Group order",
+       "help": "The order of the groups, `{ g: [...] }`, as R's `factor(g, levels = ...)` (values matched by their text, so `1` and\n`\"1\"` are one value; the empty string is missing): the first is the control group of the many-to-one tests\n(otherwise the first sorted label), and the order sets the pairs' direction and the order of the result. Every\nlabel must be listed (any other is an error); a listed label without observations has no group."
+      }
+     ]
+    },
+    {
+     "id": "sig-02",
+     "signature": "(y: Sample, groups: readonly GroupLabel[], blocks: readonly GroupLabel[], options?: ConoverTestOptions): PMCMRResult",
+     "controls": [
+      {
+       "path": "y",
+       "widget": "array-input",
+       "required": true,
+       "label": "Response matrix",
+       "help": "A blocks-by-groups matrix (rows the blocks; the groups are labelled \"1\", \"2\", ...), or the responses with\n`groups` and `blocks`.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "groups",
+       "widget": "array-input",
+       "required": true,
+       "label": "Group labels",
+       "help": "Group label for each response."
+      },
+      {
+       "path": "blocks",
+       "widget": "array-input",
+       "required": true,
+       "label": "Block labels",
+       "help": "Block label for each response; each group/block combination occurs once."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `ConoverTestOptions`; its `levels` takes the key `groups` here (`{ groups: [...] }`, the\norder of the groups, as `frdManyOneNemenyiTest`)."
+      },
+      {
+       "path": "options.pAdjustMethod",
+       "widget": "union-input",
+       "label": "P-value adjustment",
+       "help": "`\"single-step\"` (the default: the studentized range for all pairs, the multivariate t or normal for many-to-one)\nor a `pAdjust` method applied to the t-distribution p-values."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Group order",
+       "help": "The order of the groups, `{ g: [...] }`, as R's `factor(g, levels = ...)` (values matched by their text, so `1` and\n`\"1\"` are one value; the empty string is missing): the first is the control group of the many-to-one tests\n(otherwise the first sorted label), and the order sets the pairs' direction and the order of the result. Every\nlabel must be listed (any other is an error); a listed label without observations has no group."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "frdAllPairsNemenyiTest",
+   "description": "Nemenyi's all-pairs comparison of mean ranks after a Friedman test (Nemenyi, Wilcoxon and Wilcox). Equivalent to `PMCMRplus::frdAllPairsNemenyiTest()` in R. The statistic is q = |R̄_i − R̄_j| / √(k (k + 1)/(12 b)) with p-values from the studentized range (k means, infinite df). Nemenyi's...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(y: readonly (readonly number[])[]): PMCMRResult",
+     "controls": [
+      {
+       "path": "y",
+       "widget": "array-input",
+       "required": true,
+       "label": "Data matrix",
+       "help": "A blocks-by-groups matrix (rows the blocks; the groups are labelled \"1\", \"2\", ...), or the responses with\n`groups` and `blocks`."
+      }
+     ]
+    },
+    {
+     "id": "sig-02",
+     "signature": "(y: Sample, groups: readonly GroupLabel[], blocks: readonly GroupLabel[]): PMCMRResult",
+     "controls": [
+      {
+       "path": "y",
+       "widget": "array-input",
+       "required": true,
+       "label": "Data matrix",
+       "help": "A blocks-by-groups matrix (rows the blocks; the groups are labelled \"1\", \"2\", ...), or the responses with\n`groups` and `blocks`."
+      },
+      {
+       "path": "groups",
+       "widget": "array-input",
+       "required": true,
+       "label": "Group labels",
+       "help": ""
+      },
+      {
+       "path": "blocks",
+       "widget": "array-input",
+       "required": true,
+       "label": "Block labels",
+       "help": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "frdManyOneNemenyiTest",
+   "description": "Nemenyi's many-to-one comparison of mean ranks against the control (the first group) after a Friedman test (Nemenyi, Wilcoxon, Wilcox and Miller). Equivalent to `PMCMRplus::frdManyOneNemenyiTest()` in R. The statistic is z = (R̄_i − R̄_0) / √(k (k + 1)/(6 b)), with the exact simultaneous normal...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(y: readonly (readonly number[])[], options?: FrdManyOneNemenyiTestOptions): PMCMRResult",
+     "controls": [
+      {
+       "path": "y",
+       "widget": "array-input",
+       "required": true,
+       "label": "Response matrix",
+       "help": "A blocks-by-groups matrix (rows the blocks; the groups are labelled \"1\", \"2\", ...; the first column is the\ncontrol), or the responses with `groups` and `blocks`."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `FrdManyOneNemenyiTestOptions`; `alternative` sets the direction of each comparison with the first group."
+      },
+      {
+       "path": "options.alternative",
+       "widget": "select",
+       "label": "Alternative hypothesis",
+       "help": "Alternative hypothesis of each group against the control. Default `\"two.sided\"`."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Group order",
+       "help": "The long form (y, groups, blocks): the order of the groups, `{ groups: [...] }`, as R's `factor(groups, levels =\n...)` (values matched by their text; the empty string is missing): the first is the control group (otherwise the\nfirst sorted label). Every label must be listed."
+      }
+     ]
+    },
+    {
+     "id": "sig-02",
+     "signature": "(y: Sample, groups: readonly GroupLabel[], blocks: readonly GroupLabel[], options?: FrdManyOneNemenyiTestOptions): PMCMRResult",
+     "controls": [
+      {
+       "path": "y",
+       "widget": "array-input",
+       "required": true,
+       "label": "Response matrix",
+       "help": "A blocks-by-groups matrix (rows the blocks; the groups are labelled \"1\", \"2\", ...; the first column is the\ncontrol), or the responses with `groups` and `blocks`.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "groups",
+       "widget": "array-input",
+       "required": true,
+       "label": "Group labels",
+       "help": "Group label for each response."
+      },
+      {
+       "path": "blocks",
+       "widget": "array-input",
+       "required": true,
+       "label": "Block labels",
+       "help": "Block label for each response; each group/block combination occurs once."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `FrdManyOneNemenyiTestOptions`."
+      },
+      {
+       "path": "options.alternative",
+       "widget": "select",
+       "label": "Alternative hypothesis",
+       "help": "Alternative hypothesis of each group against the control. Default `\"two.sided\"`."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Group order",
+       "help": "The long form (y, groups, blocks): the order of the groups, `{ groups: [...] }`, as R's `factor(groups, levels =\n...)` (values matched by their text; the empty string is missing): the first is the control group (otherwise the\nfirst sorted label). Every label must be listed."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "free1way",
+   "description": "The semiparametric one-way layout: are the groups' distributions shifted on the latent scale of the link? A fit of F_k(y) = G(theta(y) - delta_k) by empirical likelihood (blocks with their own theta), with Wald, likelihood ratio, Rao score and permutation tests (see `free1waySummary`) and...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(yIn: readonly number[], groups: readonly (string | number)[], options?: Free1wayOptions): Free1wayResult",
+     "controls": [
+      {
+       "path": "yIn",
+       "widget": "array-input",
+       "required": true,
+       "label": "Response values",
+       "help": "Numeric response values, one per observation.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "groups",
+       "widget": "array-input",
+       "required": true,
+       "label": "Groups",
+       "help": "Group label for each response value."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `Free1wayOptions`; controls the model, link, and fitting procedure."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Group order",
+       "help": "The order of the groups, `{ groups: [...] }`, as R's `factor(groups, levels = ...)` (values matched by their text,\nso `1` and `\"1\"` are one value; the empty string is missing): the first is the reference (control) group of the\neffects. Every label must be listed. Without it, the groups are sorted (numbers in numeric order)."
+      },
+      {
+       "path": "options.blocks",
+       "widget": "array-input",
+       "label": "Blocks",
+       "help": "The blocks (strata): each has its own control distribution."
+      },
+      {
+       "path": "options.event",
+       "widget": "array-input",
+       "label": "Event indicator",
+       "help": "For right-censored responses: true for an event, false for a censored time."
+      },
+      {
+       "path": "options.weights",
+       "widget": "array-input",
+       "label": "Case weights",
+       "help": "Case weights (non-negative, fractional allowed).",
+       "semanticRole": "weight",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options.link",
+       "widget": "select",
+       "label": "Link function",
+       "help": "The link. Default `\"logit\"`."
+      },
+      {
+       "path": "options.mu",
+       "widget": "union-input",
+       "label": "Shifts under H0",
+       "help": "The shifts under the null hypothesis (one per group after the first; recycled). Default `0`."
+      },
+      {
+       "path": "options.exact",
+       "widget": "checkbox",
+       "label": "Exact permutation test",
+       "help": "The exact permutation distribution (two groups, one block, no censoring). Default `false`."
+      },
+      {
+       "path": "options.nbins",
+       "widget": "number-input",
+       "label": "Number of bins",
+       "help": "Coarsen a numeric response into nbins + 1 classes of about equal size before the fit (as R's): the breaks are the\nresponse's quantiles (R's default type 7, of every row without a missing value, also those of weight 0) at the\nprobabilities k / (nbins + 1), repeated values once, the classes closed on the right; empty classes drop out (a large nbins keeps every distinct value). As R's, 0 (the default)\ncoarsens nothing, a fraction counts as the next integer (1.5 as 2), and a response with `event` is not coarsened.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options.MPL_Jeffreys",
+       "widget": "union-input",
+       "label": "Jeffreys penalty",
+       "help": "Penalise the likelihood by Jeffreys's prior (as R's `MPL_Jeffreys`): maximise l + 0.5 c log det I, I the observed\ninformation of all the parameters (the shifts and every block's steps), c = 1 for `true` or the number given. The\ncovariance is then the inverse profile information at the penalised estimate, and only the Wald test is available.\nWhere a class has few observations the penalised likelihood can be flat or unbounded as two steps meet (c >= 1): R's\nestimate there is wherever its optimiser stops; rStats.js's may differ (well-defined cases, such as tables with large\ncounts or c < 1, agree with R)."
+      },
+      {
+       "path": "options.B",
+       "widget": "number-input",
+       "label": "Permutations",
+       "help": "The number of Monte Carlo permutations for the permutation p-value (0: asymptotic; negative: an error, as R's). Default `0`. The permutations\ncome from rStats.js's random stream (see `setSeed`) but not in R's way: the p-values differ from R's for the\nsame seed (R's use of its stream was not found)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "free1wayConfint",
+   "description": "Confidence intervals for the coefficients of a `free1way` fit by inverting a test (or the Wald interval), on the shift scale or mapped to PI/AUC or OVL. Equivalent to R's `confint()`. For free1way fits. Where the test cannot be inverted (its statistic never reaches the quantile, as for separated...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: Free1wayResult, options?: Free1wayConfintOptions): number[][]",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "Result returned by `free1way`."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `Free1wayConfintOptions`; controls the confidence level and interval method."
+      },
+      {
+       "path": "options.test",
+       "widget": "select",
+       "label": "Test inverted",
+       "help": "The test inverted. Default `\"Permutation\"` (two groups only), but `\"Wald\"` for a fit penalised by Jeffreys's prior (`MPL_Jeffreys`), where only `\"Wald\"` is available."
+      },
+      {
+       "path": "options.level",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "The confidence level. Default `0.95`."
+      },
+      {
+       "path": "options.what",
+       "widget": "select",
+       "label": "Scale",
+       "help": "The scale: \"shift\" (delta, default), \"PI\" (= \"AUC\": the probability that the second group is larger on the latent scale), \"OVL\" (the overlap of the latent densities)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "free1waySummary",
+   "description": "The coefficient table of a `free1way` fit and, with `test`, one of the four tests of delta = mu. Equivalent to R's `summary()`. For free1way fits. For one coefficient the permutation statistic is z, the Wald and Rao statistics z (Rao's: the signed root, the sign of the score at mu) for a...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: Free1wayResult, options?: { test?: Free1wayTest; alternative?: \"two.sided\" | \"less\" | \"greater\"; }): Free1waySummary",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "Result returned by `free1way`."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Selects the test statistic and alternative hypothesis for the summary."
+      },
+      {
+       "path": "options.test",
+       "widget": "select",
+       "label": "Test",
+       "help": ""
+      },
+      {
+       "path": "options.alternative",
+       "widget": "select",
+       "label": "Alternative hypothesis",
+       "help": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "friedmanTest",
+   "description": "Friedman rank sum test for an unreplicated complete block design. Equivalent to R's `friedman.test()`. Takes a matrix. Friedman test from a formula and a data frame. As R's `friedman.test(formula, data)`: `\"y ~ w | b\"` with the groups `w` and the blocks `b`. The rows where `y`, `w` or `b` is...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(y: readonly (readonly number[])[]): ChisqStatTestResult",
+     "controls": [
+      {
+       "path": "y",
+       "widget": "array-input",
+       "required": true,
+       "label": "Block-treatment matrix",
+       "help": "Blocks as rows, treatments as columns. Rows with a missing value are dropped.\n\nThere is also a formula form, `friedmanTest(\"y ~ w | b\", data)` (next overload)."
+      }
+     ]
+    },
+    {
+     "id": "sig-02",
+     "signature": "(formula: string, data: DataFrame, options?: TestNaActionOptions): ChisqStatTestResult",
+     "columnRoles": [
+      {
+       "selector": {
+        "kind": "formula-side",
+        "side": "left"
+       },
+       "role": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "selector": {
+        "kind": "formula-term-column",
+        "side": "right"
+       },
+       "role": "group",
+       "acceptedScales": [
+        "nominal",
+        "ordinal",
+        "binary"
+       ]
+      }
+     ],
+     "controls": [
+      {
+       "path": "formula",
+       "widget": "text-input",
+       "required": true,
+       "label": "Formula",
+       "help": "`\"y ~ w | b\"` (one variable on each side of `|`)."
+      },
+      {
+       "path": "data",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Data frame",
+       "help": "The data frame: an object of columns (`null` or `NaN` for a missing value)."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "`naAction`: `\"omit\"` (default) or `\"fail\"` (R's `na.action`)."
+      },
+      {
+       "path": "options.naAction",
+       "widget": "select",
+       "label": "Missing-value action",
+       "help": "With a formula: the rows with a missing value in a variable of the formula are left out (`\"omit\"`, default) or\nmake the test throw \"missing values in object\" (`\"fail\"`). R's `na.action = na.omit` and `na.fail`. Not used\nwith vectors."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gamesHowellTest",
+   "description": "Games-Howell all-pairs test of means with Welch's standard errors and degrees of freedom. Equivalent to `PMCMRplus::gamesHowellTest()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, g: readonly GroupLabel[], options?: GroupLevelsOptions): PMCMRResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Response values",
+       "help": "Numeric response values.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "g",
+       "widget": "array-input",
+       "required": true,
+       "label": "Group labels",
+       "help": "Group label for each response value."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `GroupLevelsOptions` (the order of the groups)."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Group order",
+       "help": "The order of the groups, `{ g: [...] }`, as R's `factor(g, levels = ...)` (values matched by their text, so `1` and\n`\"1\"` are one value; the empty string is missing): the first is the control group of the many-to-one tests\n(otherwise the first sorted label), and the order sets the pairs' direction and the order of the result. Every\nlabel must be listed (any other is an error); a listed label without observations has no group."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "genqInterval",
+   "description": "The generalised Q interval for tau2 (Jackson 2013) with study weights a: Q_a = sum a (y - mu_a)^2 follows sum lambda chi2_1 with lambda the eigenvalues of S^(1/2) (A - a a' / sum a) S^(1/2), S = diag(v + tau2); the bounds solve P(Q_a <= q_obs) = 1 - alpha/2 and alpha/2 (0 when not reached). Not...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(y: readonly number[], v: readonly number[], a: readonly number[], level: number): [number, number]",
+     "controls": [
+      {
+       "path": "y",
+       "widget": "array-input",
+       "required": true,
+       "label": "Effect estimates",
+       "help": "Study-level effect estimates."
+      },
+      {
+       "path": "v",
+       "widget": "array-input",
+       "required": true,
+       "label": "Sampling variances",
+       "help": "Study-level sampling variances corresponding to `y`."
+      },
+      {
+       "path": "a",
+       "widget": "array-input",
+       "required": true,
+       "label": "Study weights",
+       "help": "Nonnegative study weights used in the generalized Q statistic."
+      },
+      {
+       "path": "level",
+       "widget": "number-input",
+       "required": true,
+       "label": "Confidence level",
+       "help": "Confidence level for the interval."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "glhtDunnett",
+   "description": "Dunnett's many-to-one comparisons of a one-way ANOVA with simultaneous p-values. Equivalent to `multcomp::glht()` in R. It gives `summary(glht(aov(y ~ g), linfct = mcp(g = \"Dunnett\"), alternative))`, with the exact multivariate t probabilities (R approximates them by randomised integration):...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, g: readonly GroupLabel[], options?: GlhtDunnettOptions): GlhtDunnettResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Response values",
+       "help": "Numeric response values.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "g",
+       "widget": "array-input",
+       "required": true,
+       "label": "Group labels",
+       "help": "Group label for each response value."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `GlhtDunnettOptions`; specifies the control group and simultaneous inference settings."
+      },
+      {
+       "path": "options.alternative",
+       "widget": "select",
+       "label": "Alternative hypothesis",
+       "help": "Alternative hypothesis for each group against the control. Default `\"two.sided\"`."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Group order",
+       "help": "The order of the groups, `{ g: [...] }`, as R's `factor(g, levels = ...)` (values matched by their text, so `1` and\n`\"1\"` are one value; the empty string is missing): the first is the control group of the many-to-one tests\n(otherwise the first sorted label), and the order sets the pairs' direction and the order of the result. Every\nlabel must be listed (any other is an error); a listed label without observations has no group."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "glm",
+   "description": "Fit a generalized linear model by iteratively reweighted least squares, from a formula and a data frame. Equivalent to R's `glm(formula, family, data, weights, offset)`. The model matrix is that of `lm` with a formula (factors, interactions, contrasts, levels). The response is numeric; for the...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(formula: string, data: DataFrame, options?: GlmFormulaOptions): GlmFormulaResult",
+     "columnRoles": [
+      {
+       "selector": {
+        "kind": "formula-side",
+        "side": "left"
+       },
+       "role": "response",
+       "acceptedScales": [
+        "continuous",
+        "binary",
+        "count",
+        "nominal"
+       ]
+      },
+      {
+       "selector": {
+        "kind": "formula-term-column",
+        "side": "right"
+       },
+       "role": "predictor",
+       "acceptedScales": [
+        "continuous",
+        "ordinal",
+        "binary",
+        "nominal"
+       ]
+      }
+     ],
+     "controls": [
+      {
+       "path": "formula",
+       "widget": "formula-editor",
+       "required": true,
+       "label": "Model formula",
+       "help": "Specify response ~ predictors, including supported interactions and factor terms.",
+       "semanticRole": "success-count",
+       "acceptedScales": [
+        "count"
+       ]
+      },
+      {
+       "path": "data",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Data",
+       "help": "Object containing the columns referenced by the formula, weights, and offset."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `GlmFormulaOptions`."
+      },
+      {
+       "path": "options.weights",
+       "widget": "vector-or-column",
+       "label": "Prior weights",
+       "help": "Non-negative prior weights; supply a numeric vector parallel to observations or a numeric column name as allowed by the selected overload."
+      },
+      {
+       "path": "options.offset",
+       "widget": "vector-or-column",
+       "label": "Offset",
+       "help": "Offset added to the linear predictor; supply a numeric vector parallel to observations or a numeric column name as allowed by the selected overload."
+      },
+      {
+       "path": "options.contrasts",
+       "widget": "advanced-object",
+       "label": "Factor contrasts",
+       "help": "Contrast coding per factor, using the model-matrix contrast definitions."
+      },
+      {
+       "path": "options.levels",
+       "widget": "advanced-object",
+       "label": "Factor levels",
+       "help": "Explicit level order per factor (formula form), or the failure and success values of a binomial response given as labels (matrix form)."
+      },
+      {
+       "path": "options.naAction",
+       "widget": "select",
+       "label": "Missing-value action",
+       "help": "Handling of rows with missing values: omit drops rows, exclude also pads per-row extractor outputs, and fail raises an error."
+      },
+      {
+       "path": "options.family",
+       "widget": "select",
+       "label": "Family",
+       "help": "Error distribution and variance family."
+      },
+      {
+       "path": "options.link",
+       "widget": "select-or-object",
+       "label": "Link function",
+       "help": "Link function overriding the family object's link. Named links or a power-link object are accepted."
+      },
+      {
+       "path": "options.start",
+       "widget": "numeric-vector-input",
+       "label": "Starting coefficients",
+       "help": "Starting coefficient values in model-matrix column order, with the intercept first when present."
+      },
+      {
+       "path": "options.epsilon",
+       "widget": "number-input",
+       "label": "Convergence tolerance",
+       "help": "Convergence tolerance on relative deviance change."
+      },
+      {
+       "path": "options.maxit",
+       "widget": "integer-input",
+       "label": "Maximum iterations",
+       "help": "Maximum number of iterations; positive fractional values are truncated to an integer."
+      }
+     ]
+    },
+    {
+     "id": "sig-02",
+     "signature": "(x: MatrixInput | Sample, y: Sample | MatrixInput | readonly (number | string | boolean | null)[], options?: GlmOptions): GlmResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "matrix-picker",
+       "required": true,
+       "label": "Predictors",
+       "help": "Predictor design matrix or one-predictor vector. NaN values mark rows handled by naAction."
+      },
+      {
+       "path": "y",
+       "widget": "vector-or-matrix-picker",
+       "required": true,
+       "label": "Response",
+       "help": "Numeric response vector, or a two-column successes/failures matrix for binomial families. NaN values mark rows handled by naAction.",
+       "semanticRole": "success-count",
+       "acceptedScales": [
+        "count"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `GlmOptions`."
+      },
+      {
+       "path": "options.family",
+       "widget": "select",
+       "label": "Family",
+       "help": "Error distribution and variance family."
+      },
+      {
+       "path": "options.levels",
+       "widget": "advanced-object",
+       "label": "Factor levels",
+       "help": "Explicit level order per factor (formula form), or the failure and success values of a binomial response given as labels (matrix form)."
+      },
+      {
+       "path": "options.link",
+       "widget": "select-or-object",
+       "label": "Link function",
+       "help": "Link function overriding the family object's link. Named links or a power-link object are accepted."
+      },
+      {
+       "path": "options.weights",
+       "widget": "vector-or-column",
+       "label": "Prior weights",
+       "help": "Non-negative prior weights; supply a numeric vector parallel to observations or a numeric column name as allowed by the selected overload."
+      },
+      {
+       "path": "options.offset",
+       "widget": "vector-or-column",
+       "label": "Offset",
+       "help": "Offset added to the linear predictor; supply a numeric vector parallel to observations or a numeric column name as allowed by the selected overload."
+      },
+      {
+       "path": "options.start",
+       "widget": "numeric-vector-input",
+       "label": "Starting coefficients",
+       "help": "Starting coefficient values in model-matrix column order, with the intercept first when present."
+      },
+      {
+       "path": "options.epsilon",
+       "widget": "number-input",
+       "label": "Convergence tolerance",
+       "help": "Convergence tolerance on relative deviance change."
+      },
+      {
+       "path": "options.maxit",
+       "widget": "integer-input",
+       "label": "Maximum iterations",
+       "help": "Maximum number of iterations; positive fractional values are truncated to an integer."
+      },
+      {
+       "path": "options.intercept",
+       "widget": "checkbox",
+       "label": "Include intercept",
+       "help": "Whether to include an intercept column before the predictors."
+      },
+      {
+       "path": "options.naAction",
+       "widget": "select",
+       "label": "Missing-value action",
+       "help": "Handling of rows with missing values: omit drops rows, exclude also pads per-row extractor outputs, and fail raises an error."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "glmAnova",
+   "description": "Analysis of deviance, for one `glm` fit (the sequential table, each column of `x` added in order) or for several fits of the same data (`anova(fit1, fit2, ...)`). Equivalent to R's `anova()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fits: GlmResult | readonly GlmResult[], options?: GlmAnovaOptions): GlmAnovaResult",
+     "controls": [
+      {
+       "path": "fits",
+       "widget": "union-input",
+       "required": true,
+       "label": "Fitted models",
+       "help": "One fit, or an array of fits to compare."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.test",
+       "widget": "select",
+       "label": "Test type",
+       "help": "The test: `\"Chisq\"` (or its synonym `\"LRT\"`), `\"Rao\"`, `\"F\"`, `\"Cp\"`, or `false` for none. Default, as R since\n4.4.0: `\"Chisq\"` when the dispersion is known (binomial, poisson or `dispersion` given), else `\"F\"`."
+      },
+      {
+       "path": "options.dispersion",
+       "widget": "number-input",
+       "label": "Dispersion",
+       "help": "Dispersion for the tests instead of the estimate of the largest model."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "glmConfint",
+   "description": "Profile likelihood confidence intervals for the coefficients of a generalized linear model (NaN for aliased columns, and for a limit that the profile does not reach), for a `glm` fit. Equivalent to R's `confint()`. With the exact solutions of the profile equations, where R interpolates a spline...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(given: GlmResult, options?: GlmConfintOptions): { lower: number[]; upper: number[]; dataUsage?: DataUsage; }",
+     "controls": [
+      {
+       "path": "given",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "Result returned by `glm`."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `GlmConfintOptions`; selects coefficients, confidence level, and likelihood-ratio or score inference."
+      },
+      {
+       "path": "options.parm",
+       "widget": "array-input",
+       "label": "Coefficients",
+       "help": "Indices of the coefficients (0-based, intercept first). Default: all."
+      },
+      {
+       "path": "options.level",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "Confidence level. Default `0.95`."
+      },
+      {
+       "path": "options.test",
+       "widget": "select",
+       "label": "Test statistic",
+       "help": "`\"LRT\"` (default; the likelihood ratio) or `\"Rao\"` (the score statistic)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "glmCooksDistance",
+   "description": "Cook's distances, for the rows of non-zero prior weight, for a `glm` fit. Equivalent to R's `cooks.distance()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(given: GlmResult, options?: GlmSummaryOptions): number[]",
+     "controls": [
+      {
+       "path": "given",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "A fitted generalized linear model."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `GlmSummaryOptions`."
+      },
+      {
+       "path": "options.dispersion",
+       "widget": "number-input",
+       "label": "Dispersion",
+       "help": "Dispersion to use instead of the estimate (or 1 for binomial and poisson)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "glmCovratio",
+   "description": "COVRATIO of a generalized linear model, 1 / ((1 - h) ((d - 1 + t^2) / d)^p) with t the weighted working residual over sigma(i) sqrt(1 - h) (sigma(i) 1 for binomial and poisson). Equivalent to R's `covratio()`. As R 4.6, for a `glm` fit.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: GlmResult): number[]",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted GLM",
+       "help": "Result returned by `glm`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "glmDfbeta",
+   "description": "The approximate change of each coefficient when each row is left out (one step of the weighted least squares), for a `glm` fit. Equivalent to R's `dfbeta()`. As R 4.6, from the working residuals and weights.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: GlmResult): number[][]",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted glm model",
+       "help": "Result returned by `glm`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "glmDfbetas",
+   "description": "dfbeta in units of the standard errors, for a `glm` fit. Equivalent to R's `dfbetas()`. As R 4.6: the standard error without the row for an estimated dispersion, with the dispersion 1 for binomial and poisson.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: GlmResult): number[][]",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted glm model",
+       "help": "Result returned by `glm`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "glmDffits",
+   "description": "DFFITS of a generalized linear model, from the weighted working residuals. Equivalent to R's `dffits()`. As R 4.6, for a `glm` fit.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: GlmResult): number[]",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "GLM fit",
+       "help": "Result returned by `glm`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "glmHatvalues",
+   "description": "Diagonal of the hat matrix of the last weighted least squares step, for the rows of non-zero prior weight, for a `glm` fit. Equivalent to R's `hatvalues()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: GlmResult): number[]",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted GLM",
+       "help": "A fitted generalized linear model."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "glmInfluence",
+   "description": "The basic quantities of the influence diagnostics of a generalized linear model (from its last weighted least squares step): the leverages, the change of the coefficients when each row is left out, the residual standard error without each row (from the weighted working residuals) and the...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: GlmResult): LmInfluence",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "Result returned by `glm`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "glmInfluenceMeasures",
+   "description": "The influence diagnostics of a generalized linear model in one table, with R's flags. Equivalent to R's `influence.measures()`. As R 4.6, for a `glm` fit.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: GlmResult): InfluenceMeasures",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted GLM",
+       "help": "Result returned by `glm`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "glmPredict",
+   "description": "Predictions of a generalized linear model with their standard errors, for a `glm` fit. Equivalent to R's `predict(fit, newdata, type, se.fit = TRUE)`. Aliased columns are left out, as R does.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(given: GlmResult, options?: GlmPredictOptions): { fit: number[]; seFit: number[]; nonEstimable?: number[]; warnings?: string[]; dataUsage?: DataUsage; }",
+     "controls": [
+      {
+       "path": "given",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "The fitted generalized linear model."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `GlmPredictOptions`; includes new predictor values and the prediction scale.",
+       "semanticRole": "predictor",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options.newdata",
+       "widget": "union-input",
+       "label": "New data",
+       "help": "New predictor values: a matrix with the columns of `x` (no column of ones), or for a fit from a formula a data\nframe with the formula's variables (its calls reuse what they learned in the fit; its offset() terms, and the\noffset column if the fit's offset named one, are evaluated on it).",
+       "semanticRole": "predictor",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options.newoffset",
+       "widget": "numeric-vector-input",
+       "label": "New offset",
+       "help": "Offset for `newdata` (added to the formula's offsets for a data frame). Default 0."
+      },
+      {
+       "path": "options.type",
+       "widget": "select",
+       "label": "Prediction type",
+       "help": "`\"link\"` (default; the linear predictor) or `\"response\"` (the mean)."
+      },
+      {
+       "path": "options.dispersion",
+       "widget": "number-input",
+       "label": "Dispersion",
+       "help": "Dispersion for the standard errors instead of the summary's."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "glmResiduals",
+   "description": "Residuals of a generalized linear model, one per row, for a `glm` fit (default `\"deviance\"`). Equivalent to R's `residuals(fit, type)`. The kind is the second argument or the option `type` (giving both is a RangeError). Residuals of a generalized linear model, with the kind in the options:...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: GlmResult, type?: GlmResidualType): number[]",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "A fitted generalized linear model."
+      },
+      {
+       "path": "type",
+       "widget": "select",
+       "label": "Residual type",
+       "help": "Residual kind: deviance (default), Pearson, working, or response."
+      }
+     ]
+    },
+    {
+     "id": "sig-02",
+     "signature": "(fit: GlmResult, options: GlmResidualsOptions): number[]",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "A fitted generalized linear model."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "required": true,
+       "label": "Options",
+       "help": "See `GlmResidualsOptions`."
+      },
+      {
+       "path": "options.type",
+       "widget": "select",
+       "label": "Residual type",
+       "help": "Kind of residuals. Default `\"deviance\"`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "glmRstandard",
+   "description": "Standardized Pearson (default) or deviance residuals, for the rows of non-zero prior weight, for a `glm` fit. Equivalent to R's `rstandard()`. The residuals are divided by sigma sqrt(1 - h), sigma the square root of the dispersion, as R 4.6, whose default type is `\"pearson\"` (R before 4.6:...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(given: GlmResult, options?: GlmRstandardOptions): number[]",
+     "controls": [
+      {
+       "path": "given",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": ""
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.type",
+       "widget": "select",
+       "label": "Residual type",
+       "help": "`\"pearson\"` (default, as R 4.6) or `\"deviance\"` (R's default before 4.6): the residuals that are standardized."
+      },
+      {
+       "path": "options.dispersion",
+       "widget": "number-input",
+       "label": "Dispersion",
+       "help": "Dispersion to use instead of the estimate (or 1 for binomial and poisson)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "glmRstudent",
+   "description": "The studentized residuals of a generalized linear model: the Pearson residuals over sigma(i) sqrt(1 - h) (sigma(i) from the fit's weighted working residuals without the row; 1 for binomial and poisson), one per row of non-zero prior weight. Equivalent to R's `rstudent()`. As R 4.6, for a `glm`...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: GlmResult): number[]",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted GLM",
+       "help": "Result returned by `glm`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "glmSummary",
+   "description": "Summary of a generalized linear model: the dispersion, the coefficient table and the covariance of the estimates, for a `glm` fit. Equivalent to R's `summary()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(given: GlmResult, options?: GlmSummaryOptions): GlmSummary",
+     "controls": [
+      {
+       "path": "given",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "The fitted generalized linear model."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `GlmSummaryOptions`; `dispersion` overrides the estimated (or fixed) dispersion."
+      },
+      {
+       "path": "options.dispersion",
+       "widget": "number-input",
+       "label": "Dispersion",
+       "help": "Dispersion to use instead of the estimate (or 1 for binomial and poisson)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "goodmanKruskalGamma",
+   "description": "Goodman and Kruskal's gamma of a table of two ordered classifications, with its asymptotic standard error and a Wald confidence interval. Equivalent to `DescTools::GoodmanKruskalGamma()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(table: readonly Counts[], options?: GoodmanKruskalGammaOptions): GoodmanKruskalGammaResult",
+     "controls": [
+      {
+       "path": "table",
+       "widget": "array-input",
+       "required": true,
+       "label": "Contingency table",
+       "help": "A table of counts (nonnegative, finite) as an array of rows; rows and columns in their order.",
+       "semanticRole": "frequency",
+       "acceptedScales": [
+        "count"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `GoodmanKruskalGammaOptions`."
+      },
+      {
+       "path": "options.confLevel",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "Confidence level of `confInt`, in (0, 1). Default `0.95`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "grubbsTest",
+   "description": "Grubbs' test for one outlier. Type 10 tests the value farthest from the mean (the highest or the lowest; the highest on a tie), or with `opposite` the value at the other end, and reports G and U. The alternative names the value as R prints it (15 significant digits). NaN observations are...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, options?: GrubbsTestOptions): GrubbsTestResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Sample",
+       "help": "Numeric sample.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Type, tail and sidedness."
+      },
+      {
+       "path": "options.type",
+       "widget": "select",
+       "label": "Test type",
+       "help": "Grubbs test type. Only 10 is supported (11 and 20 are a RangeError). Default 10."
+      },
+      {
+       "path": "options.opposite",
+       "widget": "checkbox",
+       "label": "Test opposite end",
+       "help": "Test the value at the other end of the sample from the one farthest from the mean (the lowest when the highest is\nfarther). Default false."
+      },
+      {
+       "path": "options.twoSided",
+       "widget": "checkbox",
+       "label": "Two-sided p-value",
+       "help": "Use a two-sided p-value. Default false."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gsdesignBinomial",
+   "description": "Group sequential design for comparing two proportions, as `gsdesignNormal` with the variance of the difference of the proportions. Equivalent to `clinfun::gsdesign.binomial()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(ifrac: readonly number[], pC: number, pE: number, options?: GsdesignBinomialOptions): GsdesignResult",
+     "controls": [
+      {
+       "path": "ifrac",
+       "widget": "array-input",
+       "required": true,
+       "label": "Information fractions",
+       "help": "The information fractions of the looks, increasing in (0, 1], the last 1."
+      },
+      {
+       "path": "pC",
+       "widget": "number-input",
+       "required": true,
+       "label": "Control success probability",
+       "help": "The probability of success of the control (standard) therapy, in (0, 1)."
+      },
+      {
+       "path": "pE",
+       "widget": "number-input",
+       "required": true,
+       "label": "Experimental success probability",
+       "help": "The probability of success of the experimental therapy, in (0, 1), not pC."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `GsdesignBinomialOptions`."
+      },
+      {
+       "path": "options.pooledVariance",
+       "widget": "checkbox",
+       "label": "Pooled variance",
+       "help": "Standardise by the pooled variance p̄(1 − p̄)(1 + 1/r) instead of pC(1 − pC) + pE(1 − pE)/r. Default `false`."
+      },
+      {
+       "path": "options.CPS",
+       "widget": "checkbox",
+       "label": "Continuity correction",
+       "help": "Casagrande, Pike and Smith's continuity correction of the sample size. Default `true`."
+      },
+      {
+       "path": "options.r",
+       "widget": "number-input",
+       "label": "Allocation ratio",
+       "help": "Allocation ratio: r experimental per 1 control, positive. Default `1`."
+      },
+      {
+       "path": "options.sigLevel",
+       "widget": "number-input",
+       "label": "Significance level",
+       "help": "The significance level (type I error), in (0, 1). Default `0.05`."
+      },
+      {
+       "path": "options.power",
+       "widget": "number-input",
+       "label": "Power",
+       "help": "The power, in (0, 1) and above the one-sided level of the test (`sigLevel / 2` two-sided, `sigLevel` one-sided),\nthe power with no effect. Default `0.8`."
+      },
+      {
+       "path": "options.deltaEb",
+       "widget": "number-input",
+       "label": "Efficacy boundary exponent",
+       "help": "The exponent of the efficacy boundary C t^(-deltaEb): `0` Pocock, `0.5` O'Brien-Fleming (the default)."
+      },
+      {
+       "path": "options.deltaFb",
+       "widget": "number-input",
+       "label": "Futility boundary exponent",
+       "help": "The exponent of the futility boundary (Pocock 0 to O'Brien-Fleming 0.5); omitted: no futility boundary."
+      },
+      {
+       "path": "options.alternative",
+       "widget": "union-input",
+       "label": "Alternative hypothesis",
+       "help": "`\"two.sided\"` (default) or `\"one.sided\"`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gsdesignNormal",
+   "description": "Group sequential design for comparing two means: the efficacy boundaries (and optional futility boundaries) of the looks at the information fractions `ifrac`, and the total sample size. Equivalent to `clinfun::gsdesign.normal()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(ifrac: readonly number[], delta: number, options?: GsdesignNormalOptions): GsdesignResult",
+     "controls": [
+      {
+       "path": "ifrac",
+       "widget": "array-input",
+       "required": true,
+       "label": "Information fractions",
+       "help": "The information fractions of the looks, increasing in (0, 1], the last 1 (`[1]`: a fixed design)."
+      },
+      {
+       "path": "delta",
+       "widget": "number-input",
+       "required": true,
+       "label": "Mean difference",
+       "help": "The difference of the means under the alternative, not 0."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `GsdesignNormalOptions`."
+      },
+      {
+       "path": "options.sd",
+       "widget": "number-input",
+       "label": "Standard deviation",
+       "help": "The standard deviation, positive. Default `1`."
+      },
+      {
+       "path": "options.r",
+       "widget": "number-input",
+       "label": "Allocation ratio",
+       "help": "Allocation ratio: r experimental per 1 control, positive. Default `1`."
+      },
+      {
+       "path": "options.sigLevel",
+       "widget": "number-input",
+       "label": "Significance level",
+       "help": "The significance level (type I error), in (0, 1). Default `0.05`."
+      },
+      {
+       "path": "options.power",
+       "widget": "number-input",
+       "label": "Power",
+       "help": "The power, in (0, 1) and above the one-sided level of the test (`sigLevel / 2` two-sided, `sigLevel` one-sided),\nthe power with no effect. Default `0.8`."
+      },
+      {
+       "path": "options.deltaEb",
+       "widget": "number-input",
+       "label": "Efficacy boundary exponent",
+       "help": "The exponent of the efficacy boundary C t^(-deltaEb): `0` Pocock, `0.5` O'Brien-Fleming (the default)."
+      },
+      {
+       "path": "options.deltaFb",
+       "widget": "number-input",
+       "label": "Futility boundary exponent",
+       "help": "The exponent of the futility boundary (Pocock 0 to O'Brien-Fleming 0.5); omitted: no futility boundary."
+      },
+      {
+       "path": "options.alternative",
+       "widget": "union-input",
+       "label": "Alternative hypothesis",
+       "help": "`\"two.sided\"` (default) or `\"one.sided\"`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gsdesignSurvival",
+   "description": "Group sequential design for comparing two survival curves by the log-rank test, as `gsdesignNormal` with Schoenfeld's number of events (1 + r)² θ²/(r log(HR)²). Equivalent to `clinfun::gsdesign.survival()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(ifrac: readonly number[], hazRatio: number, options?: GsdesignOptions): GsdesignResult",
+     "controls": [
+      {
+       "path": "ifrac",
+       "widget": "array-input",
+       "required": true,
+       "label": "Information fractions",
+       "help": "The information fractions (fractions of the events) of the looks, increasing in (0, 1], the last 1."
+      },
+      {
+       "path": "hazRatio",
+       "widget": "number-input",
+       "required": true,
+       "label": "Hazard ratio",
+       "help": "The hazard ratio under the alternative, positive and not 1."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `GsdesignOptions`."
+      },
+      {
+       "path": "options.r",
+       "widget": "number-input",
+       "label": "Allocation ratio",
+       "help": "Allocation ratio: r experimental per 1 control, positive. Default `1`."
+      },
+      {
+       "path": "options.sigLevel",
+       "widget": "number-input",
+       "label": "Significance level",
+       "help": "The significance level (type I error), in (0, 1). Default `0.05`."
+      },
+      {
+       "path": "options.power",
+       "widget": "number-input",
+       "label": "Power",
+       "help": "The power, in (0, 1) and above the one-sided level of the test (`sigLevel / 2` two-sided, `sigLevel` one-sided),\nthe power with no effect. Default `0.8`."
+      },
+      {
+       "path": "options.deltaEb",
+       "widget": "number-input",
+       "label": "Efficacy boundary exponent",
+       "help": "The exponent of the efficacy boundary C t^(-deltaEb): `0` Pocock, `0.5` O'Brien-Fleming (the default)."
+      },
+      {
+       "path": "options.deltaFb",
+       "widget": "number-input",
+       "label": "Futility boundary exponent",
+       "help": "The exponent of the futility boundary (Pocock 0 to O'Brien-Fleming 0.5); omitted: no futility boundary."
+      },
+      {
+       "path": "options.alternative",
+       "widget": "union-input",
+       "label": "Alternative hypothesis",
+       "help": "`\"two.sided\"` (default) or `\"one.sided\"`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "gTest",
+   "description": "Log-likelihood ratio (G) test of independence in a contingency table, or of goodness of fit of counts to given probabilities. Equivalent to `DescTools::GTest()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Counts | readonly Counts[], options?: GTestOptions): GTestResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "union-input",
+       "required": true,
+       "label": "Counts or table",
+       "help": "Counts (nonnegative, finite; not all 0), or a contingency table as an array of rows."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `GTestOptions`."
+      },
+      {
+       "path": "options.correct",
+       "widget": "union-input",
+       "label": "Correction",
+       "help": "`\"none\"` (default), `\"williams\"` (Williams' correction q of the statistic) or `\"yates\"` (Yates' correction of the\ncounts by 0.5, 2 x 2 tables and two-category goodness of fit only). Unambiguous abbreviations are accepted."
+      },
+      {
+       "path": "options.p",
+       "widget": "array-input",
+       "label": "Expected probabilities",
+       "help": "Expected probabilities for the goodness-of-fit test. Default: equal probabilities. Ignored for a table."
+      },
+      {
+       "path": "options.rescaleP",
+       "widget": "checkbox",
+       "label": "Rescale probabilities",
+       "help": "Rescale `p` to sum to 1. Default `false`, in which case `p` must sum to 1 (within sqrt(eps))."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hedgesG",
+   "description": "Hedges' g: Cohen's d and its interval multiplied by the small-sample correction J(df). Equivalent to `effectsize::hedges_g()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, y?: Sample, options?: Omit<CohensDOptions, \"adjust\">): CohensDResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Sample x",
+       "help": "Numeric sample; `NaN` values are omitted.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "y",
+       "widget": "numeric-vector-input",
+       "label": "Second sample",
+       "help": "Optional second sample; when omitted, `x` is compared with `mu`. When `paired` is true, complete pairs are used."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `CohensDOptions` (without `adjust`)."
+      },
+      {
+       "path": "options.alternative",
+       "widget": "union-input",
+       "label": "Alternative",
+       "help": "`\"two.sided\"` (default), `\"less\"` or `\"greater\"`: a one-sided interval is open on the other side."
+      },
+      {
+       "path": "options.mu",
+       "widget": "number-input",
+       "label": "Null value",
+       "help": "The difference (or mean) under the null hypothesis. Default `0`."
+      },
+      {
+       "path": "options.paired",
+       "widget": "checkbox",
+       "label": "Paired samples",
+       "help": "Paired samples: the effect size of the differences `x - y`. Default `false`."
+      },
+      {
+       "path": "options.pooledSd",
+       "widget": "checkbox",
+       "label": "Pooled standard deviation",
+       "help": "Two samples: standardize by the pooled standard deviation (default `true`) or by `sqrt((s1² + s2²)/2)`."
+      },
+      {
+       "path": "options.ci",
+       "widget": "union-input",
+       "label": "Confidence level",
+       "help": "Confidence level of the interval, or `null` for no interval. Default `0.95`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "heterogeneityIntervals",
+   "description": "H and I2 with Higgins and Thompson's (2002) intervals (H at least 1, as meta). Not an R function.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(Q: number, k: number, level: number): { H: number; lH: number; uH: number; I2: number; lI2: number; uI2: number; }",
+     "controls": [
+      {
+       "path": "Q",
+       "widget": "number-input",
+       "required": true,
+       "label": "Heterogeneity statistic Q",
+       "help": ""
+      },
+      {
+       "path": "k",
+       "widget": "number-input",
+       "required": true,
+       "label": "Number of studies",
+       "help": ""
+      },
+      {
+       "path": "level",
+       "widget": "number-input",
+       "required": true,
+       "label": "Confidence level",
+       "help": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "icc",
+   "description": "Intraclass correlation coefficient with its F test and confidence interval (McGraw and Wong's forms). Equivalent to `irr::icc(ratings, model, type, unit, r0, conf.level)` in R. No missing values are allowed.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(ratings: readonly (readonly number[])[], options?: IccOptions): IccResult",
+     "controls": [
+      {
+       "path": "ratings",
+       "widget": "array-input",
+       "required": true,
+       "label": "Ratings matrix",
+       "help": "- An n × k matrix (array of rows): the ratings of the k raters for each of the n subjects."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "- See `IccOptions`."
+      },
+      {
+       "path": "options.model",
+       "widget": "union-input",
+       "label": "Model",
+       "help": "`\"oneway\"` (default; subjects are the only effect) or `\"twoway\"` (subjects and raters)."
+      },
+      {
+       "path": "options.type",
+       "widget": "union-input",
+       "label": "Agreement type",
+       "help": "Two-way model: `\"consistency\"` (default) or `\"agreement\"` (rater differences count as disagreement)."
+      },
+      {
+       "path": "options.unit",
+       "widget": "union-input",
+       "label": "Rating unit",
+       "help": "`\"single\"` (default; the reliability of one rater) or `\"average\"` (of the mean of the k raters)."
+      },
+      {
+       "path": "options.r0",
+       "widget": "number-input",
+       "label": "Null hypothesis value",
+       "help": "The value of the coefficient under the null hypothesis. Default `0`."
+      },
+      {
+       "path": "options.confLevel",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "Confidence level of the interval. Default `0.95`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ICC",
+   "description": "The six intraclass correlations of Shrout and Fleiss (1979), with their F tests and confidence intervals. Equivalent to `psych::ICC(x, alpha, lmer)` in R. Missing ratings are accepted on the REML path (`lmer: true`).",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: readonly (readonly number[])[], options?: ICCOptions): ICCResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "array-input",
+       "required": true,
+       "label": "Ratings matrix",
+       "help": "An n × k matrix of ratings (array of rows); `NaN` for a missing rating (REML path only)."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `ICCOptions`."
+      },
+      {
+       "path": "options.alpha",
+       "widget": "number-input",
+       "label": "Significance level (alpha)",
+       "help": "One minus the confidence level of the intervals, in (0, 1) (psych's `alpha`). Default `0.05`; overrides\n`confLevel`."
+      },
+      {
+       "path": "options.confLevel",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "Confidence level of the intervals, in (0, 1). Default `0.95`."
+      },
+      {
+       "path": "options.lmer",
+       "widget": "checkbox",
+       "label": "REML variance components",
+       "help": "`true` (default, as psych): the mean squares from the REML estimates of the variance components, which are not\nnegative (where a component would be negative, it is 0 and the coefficients that depend on it are 0, F 1), also\nwith missing ratings; `false`: the ANOVA mean squares (coefficients may be negative; complete data only)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "jonckheereTest",
+   "description": "Jonckheere-Terpstra test of equal distributions against ordered alternatives. Equivalent to `DescTools::JonckheereTerpstraTest()` in R. Computes `JonckheereTerpstraTest(x, g, alternative, exact)` (with `g` an ordered factor) or, with `variant: \"clinfun\"`, clinfun's `jonckheere.test(x, g,...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, g: readonly GroupLabel[], options?: JonckheereTestOptions): JonckheereTestResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Values",
+       "help": "The values."
+      },
+      {
+       "path": "g",
+       "widget": "array-input",
+       "required": true,
+       "label": "Group labels",
+       "help": "Group labels, parallel to `x`, in the order of the alternative.",
+       "semanticRole": "group",
+       "acceptedScales": [
+        "binary",
+        "nominal",
+        "ordinal"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.alternative",
+       "widget": "union-input",
+       "label": "Alternative hypothesis",
+       "help": "`\"two.sided\"` (default), `\"increasing\"` or `\"decreasing\"` (unambiguous abbreviations accepted)."
+      },
+      {
+       "path": "options.exact",
+       "widget": "checkbox",
+       "label": "Exact p-value",
+       "help": "The exact p-value (`\"DescTools\"` only). Default: exact when there are no ties and at most 100 observations. With\nties the normal approximation is used anyway, with a warning. The exact distribution is the convolution of the\nMann-Whitney distributions; where it would have more than 2^24 values or take more than 2^32 multiply-adds\n(three equal groups of 216, about 8 s), `exact: true` is a RangeError (R computes it however long it takes)."
+      },
+      {
+       "path": "options.variant",
+       "widget": "select",
+       "label": "Implementation",
+       "help": "`\"DescTools\"` (default: `JonckheereTerpstraTest`) or `\"clinfun\"` (`jonckheere.test`)."
+      },
+      {
+       "path": "options.levels",
+       "widget": "array-input",
+       "label": "Group order",
+       "help": "The order of the groups. Default: the labels sorted (numbers as numbers, strings by code point)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "kappa2",
+   "description": "Cohen's kappa for two raters, unweighted or weighted, with the z test of kappa = 0. Equivalent to `irr::kappa2(ratings, weight)` in R. The ratings are numeric.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(ratings: readonly (readonly (number | string | null)[])[], options?: Kappa2Options): Required<KappaResult>",
+     "controls": [
+      {
+       "path": "ratings",
+       "widget": "array-input",
+       "required": true,
+       "label": "Ratings",
+       "help": "- An n × 2 matrix (array of rows): the ratings of the two raters for each subject, with at least 2\ncomplete rows."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "- See `Kappa2Options`."
+      },
+      {
+       "path": "options.weight",
+       "widget": "union-input",
+       "label": "Weighting",
+       "help": "`\"unweighted\"` (default): only identical ratings agree. `\"equal\"`: weights `1 − d/(c − 1)` for levels `d` apart\n(of `c` levels); `\"squared\"`: `1 − d²/(c − 1)²`. Unambiguous abbreviations are accepted."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Rating category order",
+       "help": "The order of the rating categories, `{ ratings: [...] }` (values matched by their text, so `1` and `\"1\"` are one\nvalue; the empty string is missing): the order and the number of the categories of the weights, every listed\ncategory counted even without ratings; the ratings may then be labels (strings). Any value not listed is an error.\nWithout it, the categories are the ratings present sorted as text, as irr's (which ignores the levels of a factor:\na difference, differences/)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "kappamFleiss",
+   "description": "Fleiss' kappa for several raters (or Conger's exact kappa), with the z test of kappa = 0 for Fleiss' kappa. Equivalent to `irr::kappam.fleiss(ratings, exact)` in R. The ratings are numeric, without missing values.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(ratings: readonly (readonly number[])[], options?: KappamFleissOptions): KappaResult",
+     "controls": [
+      {
+       "path": "ratings",
+       "widget": "array-input",
+       "required": true,
+       "label": "Ratings",
+       "help": "- An n × m matrix (array of rows): the ratings of the m raters for each of the n subjects."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "- See `KappamFleissOptions`."
+      },
+      {
+       "path": "options.exact",
+       "widget": "checkbox",
+       "label": "Conger's exact kappa",
+       "help": "Conger's exact kappa instead of Fleiss' (no test is then given). Default `false`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "kendallW",
+   "description": "Kendall's coefficient of concordance W of the rankings of n subjects by m raters, with its chi-squared test. Equivalent to `irr::kendall()` in R. Each rater's ratings are ranked (average ranks for ties); with `correct`, W is corrected for those ties. Subjects with a missing rating are dropped...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(ratings: readonly (readonly number[])[], options?: KendallWOptions): KendallWResult",
+     "controls": [
+      {
+       "path": "ratings",
+       "widget": "array-input",
+       "required": true,
+       "label": "Ratings matrix",
+       "help": "An n × m matrix: one row per subject, one column per rater."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `KendallWOptions`."
+      },
+      {
+       "path": "options.correct",
+       "widget": "checkbox",
+       "label": "Correct for ties",
+       "help": "Correct W for ties within raters (irr's `correct`). Default `false`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "kruskalTest",
+   "description": "Kruskal-Wallis rank sum test. Equivalent to R's `kruskal.test()`. Kruskal-Wallis test from a formula and a data frame. As R's `kruskal.test(formula, data)`: `\"y ~ g\"`, one group per level of `g`. Only the variables of the formula count: the rows where one of them is missing are dropped.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample | readonly Sample[], g?: readonly GroupLabel[]): ChisqStatTestResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "union-input",
+       "required": true,
+       "label": "Samples",
+       "help": "An array of samples (each with at least one non-missing value, as R requires), or one sample with group\nlabels `g`."
+      },
+      {
+       "path": "g",
+       "widget": "array-input",
+       "label": "Group labels",
+       "help": "Group labels, parallel to `x`.\n\nThere is also a formula form, `kruskalTest(\"y ~ g\", data)` (next overload).",
+       "semanticRole": "group",
+       "acceptedScales": [
+        "binary",
+        "nominal",
+        "ordinal"
+       ]
+      }
+     ]
+    },
+    {
+     "id": "sig-02",
+     "signature": "(formula: string, data: DataFrame, options?: TestNaActionOptions): ChisqStatTestResult",
+     "columnRoles": [
+      {
+       "selector": {
+        "kind": "formula-side",
+        "side": "left"
+       },
+       "role": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "selector": {
+        "kind": "formula-term-column",
+        "side": "right"
+       },
+       "role": "group",
+       "acceptedScales": [
+        "nominal",
+        "ordinal",
+        "binary"
+       ]
+      }
+     ],
+     "controls": [
+      {
+       "path": "formula",
+       "widget": "text-input",
+       "required": true,
+       "label": "Formula",
+       "help": "`\"y ~ g\"` (one variable on each side)."
+      },
+      {
+       "path": "data",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Data frame",
+       "help": "The data frame: an object of columns (`null` or `NaN` for a missing value)."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "`naAction`: `\"omit\"` (default) or `\"fail\"` (R's `na.action`)."
+      },
+      {
+       "path": "options.naAction",
+       "widget": "select",
+       "label": "Missing values",
+       "help": "With a formula: the rows with a missing value in a variable of the formula are left out (`\"omit\"`, default) or\nmake the test throw \"missing values in object\" (`\"fail\"`). R's `na.action = na.omit` and `na.fail`. Not used\nwith vectors."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ksTest",
+   "description": "Kolmogorov-Smirnov test. Equivalent to R's `ks.test()`. Takes a distribution function given as a function (for example `(q) => pnorm(q)`) or a second sample. `NaN` values are dropped.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, y: Sample | ((q: number) => number), options?: KsTestOptions): KsTestResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "First sample",
+       "help": "Sample."
+      },
+      {
+       "path": "y",
+       "widget": "numeric-vector-or-cdf-input",
+       "required": true,
+       "label": "CDF or second sample",
+       "help": "A continuous distribution function, or a second sample."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `KsTestOptions`.\n\nThere is also a formula form for two samples, `ksTest(\"y ~ g\", data, options)` (next overload)."
+      },
+      {
+       "path": "options.alternative",
+       "widget": "select",
+       "label": "Alternative",
+       "help": "Alternative hypothesis (unambiguous abbreviations accepted). `\"greater\"`: the distribution function of `x` lies\nabove that of `y` (statistic D^+); `\"less\"`: below (D^-). Default `\"two.sided\"`."
+      },
+      {
+       "path": "options.exact",
+       "widget": "checkbox",
+       "label": "Exact p-value",
+       "help": "Exact p-value. Default: exact for one sample of fewer than 100 values without ties, and for two samples with\nm n < 10000. The exact two-sided one-sample p-value for D < 1/2 raises a matrix of size 2 floor(n D) + 1 to the\nn-th power; where that needs more than 2^33 multiply-adds (m 783 at n 1023, about 4 s) it is a RangeError (R\ncomputes it however long it takes)."
+      },
+      {
+       "path": "options.naAction",
+       "widget": "select",
+       "label": "Missing-row action",
+       "help": "With a formula: the rows with a missing value in a variable of the formula are left out (`\"omit\"`, default) or\nmake the test throw \"missing values in object\" (`\"fail\"`). R's `na.action = na.omit` and `na.fail`. Not used\nwith vectors."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Group order",
+       "help": "Formula form: the two levels of the grouping column in order; the first is the sample x."
+      }
+     ]
+    },
+    {
+     "id": "sig-02",
+     "signature": "(formula: string, data: DataFrame, options?: KsTestOptions): KsTestResult",
+     "columnRoles": [
+      {
+       "selector": {
+        "kind": "formula-side",
+        "side": "left"
+       },
+       "role": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "selector": {
+        "kind": "formula-term-column",
+        "side": "right"
+       },
+       "role": "group",
+       "acceptedScales": [
+        "nominal",
+        "ordinal",
+        "binary"
+       ]
+      }
+     ],
+     "controls": [
+      {
+       "path": "formula",
+       "widget": "formula-input",
+       "required": true,
+       "label": "Formula",
+       "help": "`\"y ~ g\"`."
+      },
+      {
+       "path": "data",
+       "widget": "data-frame-input",
+       "required": true,
+       "label": "Data frame",
+       "help": "The data frame: an object of columns (`null` or `NaN` for a missing value)."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `KsTestOptions`."
+      },
+      {
+       "path": "options.alternative",
+       "widget": "select",
+       "label": "Alternative",
+       "help": "Alternative hypothesis (unambiguous abbreviations accepted). `\"greater\"`: the distribution function of `x` lies\nabove that of `y` (statistic D^+); `\"less\"`: below (D^-). Default `\"two.sided\"`."
+      },
+      {
+       "path": "options.exact",
+       "widget": "checkbox",
+       "label": "Exact p-value",
+       "help": "Exact p-value. Default: exact for one sample of fewer than 100 values without ties, and for two samples with\nm n < 10000. The exact two-sided one-sample p-value for D < 1/2 raises a matrix of size 2 floor(n D) + 1 to the\nn-th power; where that needs more than 2^33 multiply-adds (m 783 at n 1023, about 4 s) it is a RangeError (R\ncomputes it however long it takes).",
+       "semanticRole": "frequency",
+       "acceptedScales": [
+        "count"
+       ]
+      },
+      {
+       "path": "options.naAction",
+       "widget": "select",
+       "label": "Missing-row action",
+       "help": "With a formula: the rows with a missing value in a variable of the formula are left out (`\"omit\"`, default) or\nmake the test throw \"missing values in object\" (`\"fail\"`). R's `na.action = na.omit` and `na.fail`. Not used\nwith vectors."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Group order",
+       "help": "Formula form: the two levels of the grouping column in order; the first is the sample x."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "kwAllPairsConoverTest",
+   "description": "Conover's all-pairs comparison of mean ranks after a Kruskal-Wallis test. Equivalent to `PMCMRplus::kwAllPairsConoverTest()` in R. With `pAdjustMethod` `\"single-step\"` (the default) the statistic is t√2 and the p-values come from the studentized range with k means and N − k df; otherwise the...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, g: readonly GroupLabel[], options?: ConoverTestOptions): PMCMRResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Response values",
+       "help": "Response values (missing values are dropped).",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "g",
+       "widget": "array-input",
+       "required": true,
+       "label": "Group labels",
+       "help": "Group labels, parallel to `x` (groups in the order of the sorted labels).",
+       "semanticRole": "group",
+       "acceptedScales": [
+        "binary",
+        "nominal",
+        "ordinal"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `ConoverTestOptions`."
+      },
+      {
+       "path": "options.pAdjustMethod",
+       "widget": "union-input",
+       "label": "P-value adjustment",
+       "help": "`\"single-step\"` (the default: the studentized range for all pairs, the multivariate t or normal for many-to-one)\nor a `pAdjust` method applied to the t-distribution p-values."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Group order",
+       "help": "The order of the groups, `{ g: [...] }`, as R's `factor(g, levels = ...)` (values matched by their text, so `1` and\n`\"1\"` are one value; the empty string is missing): the first is the control group of the many-to-one tests\n(otherwise the first sorted label), and the order sets the pairs' direction and the order of the result. Every\nlabel must be listed (any other is an error); a listed label without observations has no group."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "kwAllPairsDunnTest",
+   "description": "Dunn's all-pairs test of mean ranks with adjusted p-values. Equivalent to `PMCMRplus::kwAllPairsDunnTest()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, g: readonly GroupLabel[], options?: KwAllPairsDunnTestOptions): PMCMRResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Response values",
+       "help": "Response values.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "g",
+       "widget": "array-input",
+       "required": true,
+       "label": "Group labels",
+       "help": "Group labels, parallel to `x` (groups in the order of the sorted labels).",
+       "semanticRole": "group",
+       "acceptedScales": [
+        "binary",
+        "nominal",
+        "ordinal"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.pAdjustMethod",
+       "widget": "union-input",
+       "label": "P-value adjustment",
+       "help": "p-value adjustment (see `pAdjust`). Default `\"holm\"`."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Group order",
+       "help": "The order of the groups, `{ g: [...] }`, as R's `factor(g, levels = ...)` (values matched by their text, so `1` and\n`\"1\"` are one value; the empty string is missing): the first is the control group of the many-to-one tests\n(otherwise the first sorted label), and the order sets the pairs' direction and the order of the result. Every\nlabel must be listed (any other is an error); a listed label without observations has no group."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "kwAllPairsNemenyiTest",
+   "description": "Nemenyi's all-pairs comparison of mean ranks after a Kruskal-Wallis test (the Tukey-Kramer-Nemenyi test). Equivalent to `PMCMRplus::kwAllPairsNemenyiTest()` in R. With `dist` `\"Tukey\"` (the default) the statistic is |R̄_i − R̄_j| / √(N (N + 1)/12 (1/n_i + 1/n_j)) × √2 with p-values from the...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, g: readonly GroupLabel[], options?: KwAllPairsNemenyiTestOptions): PMCMRResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Response values",
+       "help": "Response values (missing values are dropped).",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "g",
+       "widget": "array-input",
+       "required": true,
+       "label": "Group labels",
+       "help": "Group labels, parallel to `x` (groups in the order of the sorted labels).",
+       "semanticRole": "group",
+       "acceptedScales": [
+        "binary",
+        "nominal",
+        "ordinal"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `KwAllPairsNemenyiTestOptions`."
+      },
+      {
+       "path": "options.dist",
+       "widget": "union-input",
+       "label": "Statistic distribution",
+       "help": "`\"Tukey\"` (default: the studentized range) or `\"Chisquare\"` (k − 1 df, corrected for ties)."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Group order",
+       "help": "The order of the groups, `{ g: [...] }`, as R's `factor(g, levels = ...)` (values matched by their text, so `1` and\n`\"1\"` are one value; the empty string is missing): the first is the control group of the many-to-one tests\n(otherwise the first sorted label), and the order sets the pairs' direction and the order of the result. Every\nlabel must be listed (any other is an error); a listed label without observations has no group."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "kwManyOneConoverTest",
+   "description": "Conover's many-to-one comparison of mean ranks against the control (the first group). Equivalent to `PMCMRplus::kwManyOneConoverTest()` in R. With `pAdjustMethod` `\"single-step\"` (the default) the p-values are the exact simultaneous probabilities of the multivariate t with N − k df and Dunnett's...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, g: readonly GroupLabel[], options?: KwManyOneConoverTestOptions): PMCMRResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Response values",
+       "help": "Response values (missing values are dropped).",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "g",
+       "widget": "array-input",
+       "required": true,
+       "label": "Group labels",
+       "help": "Group labels, parallel to `x` (groups in the order of the sorted labels; the first is the control).",
+       "semanticRole": "group",
+       "acceptedScales": [
+        "binary",
+        "nominal",
+        "ordinal"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `KwManyOneConoverTestOptions`."
+      },
+      {
+       "path": "options.alternative",
+       "widget": "select",
+       "label": "Alternative hypothesis",
+       "help": "Alternative hypothesis of each group against the control. Default `\"two.sided\"`."
+      },
+      {
+       "path": "options.pAdjustMethod",
+       "widget": "union-input",
+       "label": "P-value adjustment",
+       "help": "`\"single-step\"` (the default: the studentized range for all pairs, the multivariate t or normal for many-to-one)\nor a `pAdjust` method applied to the t-distribution p-values."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Group order",
+       "help": "The order of the groups, `{ g: [...] }`, as R's `factor(g, levels = ...)` (values matched by their text, so `1` and\n`\"1\"` are one value; the empty string is missing): the first is the control group of the many-to-one tests\n(otherwise the first sorted label), and the order sets the pairs' direction and the order of the result. Every\nlabel must be listed (any other is an error); a listed label without observations has no group."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "kwManyOneDunnTest",
+   "description": "Dunn's many-to-one test of mean ranks against the control (the first group). Equivalent to `PMCMRplus::kwManyOneDunnTest()` in R. With `pAdjustMethod` `\"single-step\"` (the default) the p-values are the exact simultaneous normal probabilities (R approximates them by randomised integration).",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, g: readonly GroupLabel[], options?: KwManyOneDunnTestOptions): PMCMRResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Response values",
+       "help": "Numeric response values.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "g",
+       "widget": "array-input",
+       "required": true,
+       "label": "Group labels",
+       "help": "Group label for each response; the first group is the control."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `KwManyOneDunnTestOptions`; configures rank comparisons and p-value adjustment."
+      },
+      {
+       "path": "options.pAdjustMethod",
+       "widget": "union-input",
+       "label": "P-value adjustment",
+       "help": "`\"single-step\"` (simultaneous normal probabilities, the default) or a `pAdjust` method."
+      },
+      {
+       "path": "options.alternative",
+       "widget": "select",
+       "label": "Alternative hypothesis",
+       "help": "Alternative hypothesis for each group against the control. Default `\"two.sided\"`."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Group order",
+       "help": "The order of the groups, `{ g: [...] }`, as R's `factor(g, levels = ...)` (values matched by their text, so `1` and\n`\"1\"` are one value; the empty string is missing): the first is the control group of the many-to-one tests\n(otherwise the first sorted label), and the order sets the pairs' direction and the order of the result. Every\nlabel must be listed (any other is an error); a listed label without observations has no group."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lblTest",
+   "description": "Asymptotic linear-by-linear association test of a table of two ordered classifications (the Mantel test of trend). Equivalent to `coin::lbl_test()` in R. As coin's asymptotic test, except for tables with a two-level factor.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(table: readonly Counts[], options?: LblTestOptions): LblTestResult",
+     "controls": [
+      {
+       "path": "table",
+       "widget": "array-input",
+       "required": true,
+       "label": "Contingency table",
+       "help": "A table of counts (nonnegative, finite) as an array of rows.",
+       "semanticRole": "frequency",
+       "acceptedScales": [
+        "count"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `LblTestOptions`."
+      },
+      {
+       "path": "options.alternative",
+       "widget": "union-input",
+       "label": "Alternative hypothesis",
+       "help": "`\"two.sided\"` (default), `\"less\"` (negative association) or `\"greater\"` (positive association)."
+      },
+      {
+       "path": "options.rowScores",
+       "widget": "array-input",
+       "label": "Row scores",
+       "help": "Scores of the rows. Default `1, 2, ..., r`."
+      },
+      {
+       "path": "options.colScores",
+       "widget": "array-input",
+       "label": "Column scores",
+       "help": "Scores of the columns. Default `1, 2, ..., c`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "leveneTest",
+   "description": "Levene's test for homogeneity of variance across groups. Equivalent to `car::leveneTest()` in R. Computes `leveneTest(y ~ g, center = median)` (or `mean`). Pairs with a missing value are dropped; groups are ordered by their sorted labels.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(y: Sample, g: readonly GroupLabel[], options?: LeveneTestOptions): LeveneTestResult",
+     "controls": [
+      {
+       "path": "y",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Values",
+       "help": "The values."
+      },
+      {
+       "path": "g",
+       "widget": "array-input",
+       "required": true,
+       "label": "Group labels",
+       "help": "Group labels, parallel to `y`.",
+       "semanticRole": "group",
+       "acceptedScales": [
+        "binary",
+        "nominal",
+        "ordinal"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `LeveneTestOptions`."
+      },
+      {
+       "path": "options.center",
+       "widget": "union-input",
+       "label": "Group centre",
+       "help": "The centre of each group: `\"median\"` (default) or `\"mean\"`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lillieTest",
+   "description": "Lilliefors (Kolmogorov-Smirnov) test for normality. Equivalent to `nortest::lillie.test()` in R. `NaN` values are dropped; at least 5 values are needed.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample): NormalityTestResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Sample data",
+       "help": "Numeric sample; `NaN` values are omitted. At least 5 observations are required.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lm",
+   "description": "Fit a linear model from a formula. Equivalent to R's `lm(formula, data)`. With `weights` and `contrasts`, and the quantities of `summary()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(formula: string, data: DataFrame, options?: LmFormulaOptions): LmFormulaResult",
+     "columnRoles": [
+      {
+       "selector": {
+        "kind": "formula-side",
+        "side": "left"
+       },
+       "role": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "selector": {
+        "kind": "formula-term-column",
+        "side": "right"
+       },
+       "role": "predictor",
+       "acceptedScales": [
+        "continuous",
+        "ordinal",
+        "binary",
+        "nominal"
+       ]
+      }
+     ],
+     "controls": [
+      {
+       "path": "formula",
+       "widget": "text-input",
+       "required": true,
+       "label": "Model formula",
+       "help": "A formula such as `\"y ~ A * B + x\"`."
+      },
+      {
+       "path": "data",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Data frame",
+       "help": "The data frame: an object of columns."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `LmFormulaOptions`."
+      },
+      {
+       "path": "options.weights",
+       "widget": "union-input",
+       "label": "Weights",
+       "help": "Weights: an array parallel to the rows of `data`, or the name of a numeric column."
+      },
+      {
+       "path": "options.contrasts",
+       "widget": "record-input",
+       "label": "Contrasts by factor",
+       "help": "A contrast per factor (default `\"contr.treatment\"`); a boolean variable takes it too. A name that is not a\nvariable of the formula gives the warning `variable 'B' is absent, its contrast will be ignored`; a numeric\nvariable (the response too) is an error."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Factor level order",
+       "help": "The order of the levels of a factor (`{ A: [\"c\", \"a\", \"b\"] }`), as `factor(x, levels = ...)` in R."
+      },
+      {
+       "path": "options.naAction",
+       "widget": "select",
+       "label": "Missing value handling",
+       "help": "The rows with a missing value (NaN, or null in a data frame) in a variable of the model: `\"omit\"` (default)\nleaves them out, `\"exclude\"` leaves them out and pads the per-row outputs of the extractors (residuals, fitted\nvalues, influence measures, predictions without new data) with NaN at those rows, `\"fail\"` throws \"missing\nvalues in object\". R's `na.action = na.omit`, `na.exclude`, `na.fail`."
+      }
+     ]
+    },
+    {
+     "id": "sig-02",
+     "signature": "(x: MatrixInput | Sample, y: Sample, options?: LmOptions): LmResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "vector-or-matrix-picker",
+       "required": true,
+       "label": "Predictors",
+       "help": "Predictors: a matrix (array of rows, one column per predictor) or a vector (one predictor)."
+      },
+      {
+       "path": "y",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Response",
+       "help": "Response."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `LmOptions`."
+      },
+      {
+       "path": "options.intercept",
+       "widget": "checkbox",
+       "label": "Include intercept",
+       "help": "Include an intercept (a column of ones before the columns of `x`). Default `true`."
+      },
+      {
+       "path": "options.weights",
+       "widget": "union-input",
+       "label": "Weights",
+       "help": "Weights: an array parallel to the rows of `data`, or the name of a numeric column."
+      },
+      {
+       "path": "options.naAction",
+       "widget": "select",
+       "label": "Missing value handling",
+       "help": "The rows with a missing value (NaN, or null in a data frame) in a variable of the model: `\"omit\"` (default)\nleaves them out, `\"exclude\"` leaves them out and pads the per-row outputs of the extractors (residuals, fitted\nvalues, influence measures, predictions without new data) with NaN at those rows, `\"fail\"` throws \"missing\nvalues in object\". R's `na.action = na.omit`, `na.exclude`, `na.fail`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lmCooksDistance",
+   "description": "Cook's distances of a linear model, one per row of non-zero weight. Equivalent to R's `cooks.distance()`. For an `lm` fit; NaN for a row of leverage 1.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: LmResult): number[]",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Linear model fit",
+       "help": "Result returned by `lm`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lmCovratio",
+   "description": "The ratio of the determinants of the coefficients' covariance matrices without and with each row (COVRATIO), one per row of non-zero weight. Equivalent to R's `covratio()`. For an `lm` fit; NaN for a row of leverage 1 and with one residual degree of freedom.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: LmResult): number[]",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted lm model",
+       "help": "Result returned by `lm`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lmDfbeta",
+   "description": "The change of each coefficient when each row is left out (one row per observation of non-zero weight, one column per coefficient that is not aliased). Equivalent to R's `dfbeta()`. For an `lm` fit.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: LmResult): number[][]",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "Result returned by `lm`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lmDfbetas",
+   "description": "The change of each coefficient when each row is left out, in units of its standard error from the fit without that row. Equivalent to R's `dfbetas()`. For an `lm` fit; 0 for a row of leverage 1, NaN with one residual degree of freedom.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: LmResult): number[][]",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Linear model fit",
+       "help": "Result returned by `lm`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lmDffits",
+   "description": "The change of each fitted value when its row is left out, in units of its standard error (DFFITS), one per row of non-zero weight. Equivalent to R's `dffits()`. For an `lm` fit; NaN for a row of leverage 1 and with one residual degree of freedom.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: LmResult): number[]",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "Result returned by `lm`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lmHatvalues",
+   "description": "The leverages (the diagonal of the hat matrix) of a linear model, one per row of non-zero weight. Equivalent to R's `hatvalues()`. For an `lm` fit.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: LmResult): number[]",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "Result returned by `lm`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lmInfluence",
+   "description": "The basic quantities of the influence diagnostics of a linear model: the leverages, the change of the coefficients when each row is left out, the residual standard error without each row and the weighted residuals, one entry per row of non-zero weight. Equivalent to R's `lm.influence()` and...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: LmResult): LmInfluence",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Linear model fit",
+       "help": "Result returned by `lm`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lmInfluenceMeasures",
+   "description": "The influence diagnostics of a linear model in one table: dfbetas, DFFITS, COVRATIO, Cook's distances and the leverages, with R's flags of the influential values. Equivalent to R's `influence.measures()`. For an `lm` fit.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: LmResult): InfluenceMeasures",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Linear model fit",
+       "help": "Result returned by `lm`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lmRstandard",
+   "description": "The standardized residuals of a linear model, one per row of non-zero weight. Equivalent to R's `rstandard()`. For an `lm` fit; NaN for a row of leverage 1.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: LmResult, options?: LmRstandardOptions): number[]",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "Result returned by `lm`."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `LmRstandardOptions`; selects the standardized-residual type."
+      },
+      {
+       "path": "options.type",
+       "widget": "select",
+       "label": "Residual type",
+       "help": "`\"sd.1\"` (default): the internally studentized residuals r / (s sqrt(1 - h)); `\"predictive\"`: the leave-one-out\nprediction errors r / (1 - h) (r the residual times the square root of the weight) (as R's `type`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lmRstudent",
+   "description": "The externally studentized residuals of a linear model (each scaled by the residual standard error of the fit without that row), one per row of non-zero weight. Equivalent to R's `rstudent()`. For an `lm` fit; NaN for a row of leverage 1, and where the deleted fit has no residual degrees of freedom.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: LmResult): number[]",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "Result returned by `lm`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "logTOST",
+   "description": "Two one-sided t tests (TOST) of equivalence, or minimal-effect tests, for the ratio of the (geometric) means of two samples or of paired samples, on the log scale. Equivalent to `TOSTER::log_TOST()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, y: Sample, options?: LogTOSTOptions): LogTOSTResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "First sample",
+       "help": "First sample (positive values; NaN values are dropped, for paired samples the pairs with a NaN)."
+      },
+      {
+       "path": "y",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Second sample",
+       "help": "Second sample (positive values), paired with `x` for `paired`."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `LogTOSTOptions`."
+      },
+      {
+       "path": "options.eqb",
+       "widget": "union-input",
+       "label": "Equivalence bounds",
+       "help": "The bounds of the ratio of means: a positive number `e` for `(min(e, 1/e), max(e, 1/e))`, or two positive numbers\n`[low, high]` (in either order). Default `1.25` (the bounds 0.8 and 1.25 of bioequivalence)."
+      },
+      {
+       "path": "options.hypothesis",
+       "widget": "union-input",
+       "label": "Hypothesis type",
+       "help": "`\"EQU\"` (default): equivalence, the ratio lies inside the bounds; `\"MET\"`: minimal effect, outside them."
+      },
+      {
+       "path": "options.paired",
+       "widget": "checkbox",
+       "label": "Paired samples",
+       "help": "Paired samples (the ratios x/y). Default `false`."
+      },
+      {
+       "path": "options.varEqual",
+       "widget": "checkbox",
+       "label": "Pooled variance",
+       "help": "Two samples: pooled variance of the logs (Student's t) instead of Welch's. Default `false`."
+      },
+      {
+       "path": "options.alpha",
+       "widget": "number-input",
+       "label": "Significance level",
+       "help": "The level of each one-sided test, in (0, 0.5); the intervals are 1 − 2 alpha intervals. Default `0.05`."
+      },
+      {
+       "path": "options.null",
+       "widget": "number-input",
+       "label": "Null ratio",
+       "help": "The ratio of the two-sided test (the `tTest` row), positive. Default `1`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "mantelhaenTest",
+   "description": "Cochran-Mantel-Haenszel chi-squared test of conditional independence in a set of contingency tables, one per stratum. Equivalent to R's `mantelhaen.test()`. Takes the strata as R takes a three-dimensional array.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(strata: readonly (readonly (readonly number[])[])[], options?: MantelhaenTestOptions): MantelhaenTestResult",
+     "controls": [
+      {
+       "path": "strata",
+       "widget": "array-input",
+       "required": true,
+       "label": "Strata tables",
+       "help": "The K strata, each an I x J table of counts as an array of rows (all of the same shape; I, J >= 2,\nK >= 2 for the asymptotic test).",
+       "semanticRole": "frequency",
+       "acceptedScales": [
+        "count"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `MantelhaenTestOptions`."
+      },
+      {
+       "path": "options.alternative",
+       "widget": "select",
+       "label": "Alternative hypothesis",
+       "help": "Alternative hypothesis (2 x 2 x K only). Default `\"two.sided\"`."
+      },
+      {
+       "path": "options.correct",
+       "widget": "checkbox",
+       "label": "Continuity correction",
+       "help": "Continuity correction (2 x 2 x K, asymptotic test). Default `true`."
+      },
+      {
+       "path": "options.exact",
+       "widget": "checkbox",
+       "label": "Exact conditional test",
+       "help": "Exact conditional test (2 x 2 x K). Default `false`."
+      },
+      {
+       "path": "options.confLevel",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "Confidence level of the interval for the common odds ratio. Default `0.95`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "manyOneUTest",
+   "description": "Steel's many-to-one rank test in its normal approximation: the Mann-Whitney statistic of each group against the control (the first group), each pair ranked on its own (midranks), standardised with the tie-corrected variance. Equivalent to `PMCMRplus::manyOneUTest()` in R. The statistic is...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, g: readonly GroupLabel[], options?: ManyOneUTestOptions): PMCMRResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Values",
+       "help": "Response values.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "g",
+       "widget": "array-input",
+       "required": true,
+       "label": "Group labels",
+       "help": "Group labels, parallel to `x` (groups in the order of the sorted labels).",
+       "semanticRole": "group",
+       "acceptedScales": [
+        "binary",
+        "nominal",
+        "ordinal"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.pAdjustMethod",
+       "widget": "union-input",
+       "label": "P-value adjustment",
+       "help": "`\"single-step\"` (simultaneous normal probabilities, the default) or a `pAdjust` method."
+      },
+      {
+       "path": "options.alternative",
+       "widget": "select",
+       "label": "Alternative hypothesis",
+       "help": "Alternative hypothesis for each group against the control. Default `\"two.sided\"`."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Group order",
+       "help": "The order of the groups, `{ g: [...] }`, as R's `factor(g, levels = ...)` (values matched by their text, so `1` and\n`\"1\"` are one value; the empty string is missing): the first is the control group of the many-to-one tests\n(otherwise the first sorted label), and the order sets the pairs' direction and the order of the result. Every\nlabel must be listed (any other is an error); a listed label without observations has no group."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "mauchlyTest",
+   "description": "Mauchly's test of sphericity of the measurements of each subject (a row of `y`), on the contrasts spanned by `M` and orthogonal to `X` (both formulas over `idata`). Equivalent to R's `mauchly.test()`. As R's `mauchly.test(lm(y ~ 1), X = ~1)` and its variants (`group` for `lm(y ~ group)`, `M`,...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(y: MatrixInput, options?: MauchlyTestOptions): MauchlyTestResult",
+     "controls": [
+      {
+       "path": "y",
+       "widget": "matrix-picker",
+       "required": true,
+       "label": "Measurements matrix",
+       "help": "One row per subject, one column per measurement."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.group",
+       "widget": "array-input",
+       "label": "Between-subject groups",
+       "help": "Between-subjects group labels, parallel to the rows of `y` (the residuals are taken from the group means).",
+       "semanticRole": "group",
+       "acceptedScales": [
+        "binary",
+        "nominal",
+        "ordinal"
+       ]
+      },
+      {
+       "path": "options.idata",
+       "widget": "data-frame-picker",
+       "label": "Within-subject design",
+       "help": "The within-subject design: a data frame with one row per column of `y`. Default: a column `index` = 1 ... k."
+      },
+      {
+       "path": "options.M",
+       "widget": "text-input",
+       "label": "Tested space",
+       "help": "Formula over `idata` whose model matrix spans the space tested. Default: all k dimensions (the identity)."
+      },
+      {
+       "path": "options.X",
+       "widget": "text-input",
+       "label": "Projected-out space",
+       "help": "Formula over `idata` whose space is projected out. Default `\"~0\"` (nothing)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "mcnemarSampleSize",
+   "description": "Sample size (number of pairs) of McNemar's test by Connor's (1987) approximation (Chow, Shao and Wang 2003, sec. 6.4): n = [z_{1−α/2} (ψ + 1) + z_{1−β} √((ψ + 1)² − (ψ − 1)² π)]² / ((ψ − 1)² π), unrounded, with ψ = p01/p10 (`psai`) and π = p01 + p10 (`paid`) the discordant proportions.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(alpha: number, beta: number, psai: number, paid: number): number",
+     "controls": [
+      {
+       "path": "alpha",
+       "widget": "number-input",
+       "required": true,
+       "label": "Significance level",
+       "help": "the significance level"
+      },
+      {
+       "path": "beta",
+       "widget": "number-input",
+       "required": true,
+       "label": "Beta (1 − power)",
+       "help": "one minus the power"
+      },
+      {
+       "path": "psai",
+       "widget": "number-input",
+       "required": true,
+       "label": "Discordant ratio (p01/p10)",
+       "help": "the ratio of the discordant proportions p01/p10"
+      },
+      {
+       "path": "paid",
+       "widget": "number-input",
+       "required": true,
+       "label": "Discordant proportion sum",
+       "help": "the sum of the discordant proportions p01 + p10"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "mcnemarTest",
+   "description": "McNemar's chi-squared test for symmetry of rows and columns in a square table of counts. Equivalent to R's `mcnemar.test()`. Takes a matrix, or two factors given as paired category codes.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: readonly (readonly number[])[] | readonly (number | string)[], y?: readonly (number | string)[] | McnemarTestOptions, options?: McnemarTestOptions): McnemarTestResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "union-input",
+       "required": true,
+       "label": "Table or first sample",
+       "help": "Square table of counts as an array of rows, or the first of two paired samples of category codes.",
+       "semanticRole": "frequency",
+       "acceptedScales": [
+        "count"
+       ]
+      },
+      {
+       "path": "y",
+       "widget": "union-input",
+       "label": "Second paired sample",
+       "help": "Second paired sample of category codes, when `x` is a sample. May be omitted (and the options passed in\nits place) when `x` is a table.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `McnemarTestOptions`."
+      },
+      {
+       "path": "options.correct",
+       "widget": "checkbox",
+       "label": "Continuity correction",
+       "help": "Apply the continuity correction (2 x 2 tables only). Default `true`."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Category order",
+       "help": "The form of two samples: the order of the categories, `{ x: [...], y: [...] }` (Bowker's test matches the rows\nand columns by position, so give both the same order), as R's `mcnemar.test(factor(x, levels = ...),\nfactor(y, levels = ...))` (values matched by their text; the empty string is missing). Every value must be listed\n(any other is an error); a listed level without data is a row or column of zeros, as in R."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "mcreg",
+   "description": "Method comparison regression of y (test method) on x (reference method): least squares, Deming, weighted Deming, Passing-Bablok (exact or binned), equivariant Passing-Bablok or Theil-Sen regression with analytical, jackknife or bootstrap intervals. Equivalent to `mcr::mcreg()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, y: Sample, options?: McregOptions): McregResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Reference method",
+       "help": "Measurements by the reference method."
+      },
+      {
+       "path": "y",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Test method",
+       "help": "Measurements by the test method, paired with `x`."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `McregOptions`."
+      },
+      {
+       "path": "options.methodReg",
+       "widget": "union-input",
+       "label": "Regression method",
+       "help": "`\"PaBa\"` (Passing-Bablok, the default, as mcr), `\"LinReg\"` (least squares of y on x), `\"WLinReg\"` (weighted least\nsquares, weights 1/x²), `\"Deming\"`, `\"WDeming\"` (weighted Deming, constant coefficient of variation),\n`\"PaBaLarge\"` (Passing-Bablok with the slopes counted in `nBins` classes of angle), `\"PBequi\"` (equivariant\nPassing-Bablok) or `\"TS\"` (Theil-Sen). Unambiguous abbreviations are accepted."
+      },
+      {
+       "path": "options.methodCi",
+       "widget": "union-input",
+       "label": "Interval method",
+       "help": "`\"analytical\"` (the default, except for weighted Deming, which has none), `\"jackknife\"` (the default for weighted\nDeming), `\"bootstrap\"` or `\"nestedbootstrap\"`. mcr's default is `\"bootstrap\"`."
+      },
+      {
+       "path": "options.methodBootstrapCi",
+       "widget": "union-input",
+       "label": "Bootstrap interval",
+       "help": "The bootstrap interval: `\"quantile\"` (the default), `\"Student\"`, `\"BCa\"` or `\"tBoot\"` (bootstrap-t: with Deming\nor with nested resamples)."
+      },
+      {
+       "path": "options.errorRatio",
+       "widget": "number-input",
+       "label": "Error variance ratio",
+       "help": "The ratio of the error variances σ²(x)/σ²(y), x the reference method (mcr's `error.ratio`; Deming and weighted\nDeming), positive and finite. Default `1`."
+      },
+      {
+       "path": "options.confLevel",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "Level of the intervals, in (0, 1) (mcr's `1 - alpha`). Default `0.95`."
+      },
+      {
+       "path": "options.slopeMeasure",
+       "widget": "union-input",
+       "label": "Middle-slope mean",
+       "help": "Passing-Bablok: the mean of two middle slopes as `\"radian\"` (tan of the mean angle, the default) or `\"tangent\"`."
+      },
+      {
+       "path": "options.nsamples",
+       "widget": "number-input",
+       "label": "Bootstrap resamples",
+       "help": "Number of bootstrap resamples, a positive integer. Default `999`."
+      },
+      {
+       "path": "options.nnested",
+       "widget": "number-input",
+       "label": "Inner resamples",
+       "help": "Number of inner resamples of each resample for `\"nestedbootstrap\"`, a positive integer. Default `25`."
+      },
+      {
+       "path": "options.rngSeed",
+       "widget": "number-input",
+       "label": "Random seed",
+       "help": "Seed of the resamples: the stream of R's `set.seed(rngSeed, kind = \"Mersenne-Twister\")`, as mcr's `rng.seed`; the\nstate of the generator is restored afterwards if it had one (in a session that never drew a random number, the\nstream of the seed continues, as in R). Without it the resamples are drawn from the current stream."
+      },
+      {
+       "path": "options.iterMax",
+       "widget": "number-input",
+       "label": "Maximum iterations",
+       "help": "Weighted Deming: the largest number of iterations, a positive integer. Default `30`."
+      },
+      {
+       "path": "options.threshold",
+       "widget": "number-input",
+       "label": "Convergence threshold",
+       "help": "Weighted Deming: the iteration stops when both coefficients change by less than this (absolute). Default `1e-6`."
+      },
+      {
+       "path": "options.naRm",
+       "widget": "checkbox",
+       "label": "Drop missing pairs",
+       "help": "Drop the pairs with `NaN` (otherwise they are an error). Default `false`."
+      },
+      {
+       "path": "options.nBins",
+       "widget": "number-input",
+       "label": "Number of angle classes",
+       "help": "`\"PaBaLarge\"`: the number of classes of the slopes' angles in (-π/2, π/2] (mcr's `NBins`), a positive integer of\nat most 1e8. Default `1e6`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "metabias",
+   "description": "Tests for funnel plot asymmetry (meta's `metabias()`): \"Egger\" (default for continuous outcomes: the intercept of TE/seTE on 1/seTE, t on k - 2), \"Begg\" (Kendall's S of the standardised deviations against the variances, no continuity correction), \"Thompson\" (Thompson-Sharp: the REML...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(m: MetaResult, options?: MetabiasOptions): MetabiasResult",
+     "controls": [
+      {
+       "path": "m",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Meta-analysis result",
+       "help": "Meta-analysis result containing the study effect estimates, standard errors, and pooling method."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Choice of asymmetry test and, for Harbord/Peters, per-study binary event counts."
+      },
+      {
+       "path": "options.method",
+       "widget": "select",
+       "label": "Test method",
+       "help": "Test method: Egger, Begg, Thompson, or the binary-outcome Harbord/Peters tests."
+      },
+      {
+       "path": "options.counts",
+       "widget": "group",
+       "label": "2 x 2 event counts",
+       "help": "Per-study 2 x 2 event counts, required for Harbord and Peters."
+      },
+      {
+       "path": "options.counts.e1",
+       "widget": "array-input",
+       "required": true,
+       "label": "Events in group 1",
+       "help": "Event counts in the first group, one value per study."
+      },
+      {
+       "path": "options.counts.n1",
+       "widget": "array-input",
+       "required": true,
+       "label": "Total in group 1",
+       "help": "Total sample sizes in the first group, one value per study."
+      },
+      {
+       "path": "options.counts.e2",
+       "widget": "array-input",
+       "required": true,
+       "label": "Events in group 2",
+       "help": "Event counts in the second group, one value per study."
+      },
+      {
+       "path": "options.counts.n2",
+       "widget": "array-input",
+       "required": true,
+       "label": "Total in group 2",
+       "help": "Total sample sizes in the second group, one value per study."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "metabin",
+   "description": "Meta-analysis of binary outcomes (meta's `metabin()`): events e1 / e2 of totals n1 / n2. The common effect by Mantel-Haenszel (OR with the Robins-Breslow-Greenland variance; RR and RD with Greenland and Robins'), Peto's (O - E) / V or the inverse variance; the random effect and heterogeneity as...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(e1: readonly number[], n1: readonly number[], e2: readonly number[], n2: readonly number[], options?: MetabinOptions): MetaResult",
+     "controls": [
+      {
+       "path": "e1",
+       "widget": "array-input",
+       "required": true,
+       "label": "Events in group 1",
+       "help": "Number of events in the first group for each study."
+      },
+      {
+       "path": "n1",
+       "widget": "array-input",
+       "required": true,
+       "label": "Total in group 1",
+       "help": "Total number of participants in the first group for each study."
+      },
+      {
+       "path": "e2",
+       "widget": "array-input",
+       "required": true,
+       "label": "Events in group 2",
+       "help": "Number of events in the second group for each study."
+      },
+      {
+       "path": "n2",
+       "widget": "array-input",
+       "required": true,
+       "label": "Total in group 2",
+       "help": "Total number of participants in the second group for each study."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `MetabinOptions`."
+      },
+      {
+       "path": "options.sm",
+       "widget": "select",
+       "label": "Summary measure",
+       "help": "\"RR\" (default), \"OR\" or \"RD\"."
+      },
+      {
+       "path": "options.method",
+       "widget": "select",
+       "label": "Pooling method",
+       "help": "\"MH\" (default), \"Inverse\" or \"Peto\" (OR only)."
+      },
+      {
+       "path": "options.incr",
+       "widget": "number-input",
+       "label": "Continuity correction",
+       "help": "The continuity correction (default 0.5)."
+      },
+      {
+       "path": "options.methodIncr",
+       "widget": "select",
+       "label": "Studies receiving correction",
+       "help": "Which studies get it: \"only0\" (studies with a zero cell, default), \"all\", \"if0all\" (all when any has a zero)."
+      },
+      {
+       "path": "options.allstudies",
+       "widget": "checkbox",
+       "label": "Keep all-or-no-event studies",
+       "help": "Keep studies with no or all events in both groups (default false; RD keeps them anyway)."
+      },
+      {
+       "path": "options.MHexact",
+       "widget": "checkbox",
+       "label": "Exact MH estimate",
+       "help": "The MH estimate without any increment (default false)."
+      },
+      {
+       "path": "options.QCochrane",
+       "widget": "checkbox",
+       "label": "Cochrane Q",
+       "help": "With methodTau \"DL\", Q about the MH estimate (default true)."
+      },
+      {
+       "path": "options.studlab",
+       "widget": "array-input",
+       "label": "Studlab",
+       "help": "Optional study labels, one non-empty string per input study. Duplicate labels are allowed."
+      },
+      {
+       "path": "options.methodTau",
+       "widget": "select",
+       "label": "Between-study variance",
+       "help": "The between-study variance estimator (default \"REML\")."
+      },
+      {
+       "path": "options.methodRandomCi",
+       "widget": "select",
+       "label": "Random-effects interval",
+       "help": "\"classic\" (normal, default) or \"HK\" (Hartung-Knapp, t on k - 1)."
+      },
+      {
+       "path": "options.methodTauCi",
+       "widget": "select",
+       "label": "Tau-squared interval method",
+       "help": "The tau2 interval: \"QP\" (Q-profile), \"J\" (Jackson) or \"BJ\" (Biggerstaff-Jackson); default \"J\" for DL, else \"QP\"."
+      },
+      {
+       "path": "options.level",
+       "widget": "number-input",
+       "label": "Study confidence level",
+       "help": "Confidence level of the study intervals (default 0.95). As in meta, it does not change the pooled intervals."
+      },
+      {
+       "path": "options.levelMa",
+       "widget": "number-input",
+       "label": "Pooled confidence level",
+       "help": "Confidence level of the pooled intervals (default 0.95, whatever `level` is: meta's level.ma)."
+      },
+      {
+       "path": "options.levelPredict",
+       "widget": "number-input",
+       "label": "Prediction interval level",
+       "help": "Level of the prediction interval (default 0.95, whatever `level` is: meta's level.predict)."
+      },
+      {
+       "path": "options.levelHetstat",
+       "widget": "number-input",
+       "label": "Heterogeneity interval level",
+       "help": "Level of the intervals of the heterogeneity statistics, tau2, tau, H and I2 (default 0.95, whatever `level` is:\nmeta's level.hetstat; before 1.27.0 they followed `level`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "metacont",
+   "description": "Meta-analysis of continuous outcomes (meta's `metacont()`): sm \"MD\" (default), \"SMD\" (Hedges' g with the exact J; variance 1/n1 + 1/n2 + (1 - (N - 4) / ((N - 2) J^2)) g^2, log 69) or \"ROM\" (log ratio of means). A study with a standard deviation of 0 in either group gets no weight, as in meta:...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(n1: readonly number[], m1: readonly number[], sd1: readonly number[], n2: readonly number[], m2: readonly number[], sd2: readonly number[], options?: MetaContOptions): MetaResult",
+     "controls": [
+      {
+       "path": "n1",
+       "widget": "array-input",
+       "required": true,
+       "label": "Sample size, group 1",
+       "help": "Sample sizes in the first group, one value per study.",
+       "semanticRole": "frequency",
+       "acceptedScales": [
+        "count"
+       ]
+      },
+      {
+       "path": "m1",
+       "widget": "array-input",
+       "required": true,
+       "label": "Mean, group 1",
+       "help": "Means in the first group, one value per study."
+      },
+      {
+       "path": "sd1",
+       "widget": "array-input",
+       "required": true,
+       "label": "SD, group 1",
+       "help": "Standard deviations in the first group, one value per study."
+      },
+      {
+       "path": "n2",
+       "widget": "array-input",
+       "required": true,
+       "label": "Sample size, group 2",
+       "help": "Sample sizes in the second group, one value per study.",
+       "semanticRole": "frequency",
+       "acceptedScales": [
+        "count"
+       ]
+      },
+      {
+       "path": "m2",
+       "widget": "array-input",
+       "required": true,
+       "label": "Mean, group 2",
+       "help": "Means in the second group, one value per study."
+      },
+      {
+       "path": "sd2",
+       "widget": "array-input",
+       "required": true,
+       "label": "SD, group 2",
+       "help": "Standard deviations in the second group, one value per study."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Effect measure and common meta-analysis estimation settings."
+      },
+      {
+       "path": "options.sm",
+       "widget": "select",
+       "label": "Effect measure",
+       "help": "Effect measure: mean difference (MD), Hedges' standardized mean difference (SMD), or log ratio of means (ROM)."
+      },
+      {
+       "path": "options.studlab",
+       "widget": "array-input",
+       "label": "Studlab",
+       "help": "Optional study labels, one non-empty string per input study. Duplicate labels are allowed."
+      },
+      {
+       "path": "options.methodTau",
+       "widget": "select",
+       "label": "Between-study variance estimator",
+       "help": "The between-study variance estimator (default \"REML\")."
+      },
+      {
+       "path": "options.methodRandomCi",
+       "widget": "select",
+       "label": "Pooled interval method",
+       "help": "\"classic\" (normal, default) or \"HK\" (Hartung-Knapp, t on k - 1)."
+      },
+      {
+       "path": "options.methodTauCi",
+       "widget": "select",
+       "label": "tau2 interval method",
+       "help": "The tau2 interval: \"QP\" (Q-profile), \"J\" (Jackson) or \"BJ\" (Biggerstaff-Jackson); default \"J\" for DL, else \"QP\"."
+      },
+      {
+       "path": "options.level",
+       "widget": "number-input",
+       "label": "Study confidence level",
+       "help": "Confidence level of the study intervals (default 0.95). As in meta, it does not change the pooled intervals."
+      },
+      {
+       "path": "options.levelMa",
+       "widget": "number-input",
+       "label": "Pooled confidence level",
+       "help": "Confidence level of the pooled intervals (default 0.95, whatever `level` is: meta's level.ma)."
+      },
+      {
+       "path": "options.levelPredict",
+       "widget": "number-input",
+       "label": "Prediction interval level",
+       "help": "Level of the prediction interval (default 0.95, whatever `level` is: meta's level.predict)."
+      },
+      {
+       "path": "options.levelHetstat",
+       "widget": "number-input",
+       "label": "Heterogeneity statistics level",
+       "help": "Level of the intervals of the heterogeneity statistics, tau2, tau, H and I2 (default 0.95, whatever `level` is:\nmeta's level.hetstat; before 1.27.0 they followed `level`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "metacor",
+   "description": "Meta-analysis of correlations (meta's `metacor()`): sm \"ZCOR\" (Fisher's z, variance 1/(n - 3), default) or \"COR\" (variance (1 - r^2)^2 / (n - 1)). With \"ZCOR\" a correlation of 1 or -1 is a RangeError: its Fisher z is infinite (R pools it to an infinite estimate). Equivalent to `meta::metacor()`...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(cor: readonly number[], n: readonly number[], options?: MetaCommonOptions & { sm?: \"ZCOR\" | \"COR\"; }): MetaResult",
+     "controls": [
+      {
+       "path": "cor",
+       "widget": "array-input",
+       "required": true,
+       "label": "Correlations",
+       "help": "Study-level correlations, one per study."
+      },
+      {
+       "path": "n",
+       "widget": "array-input",
+       "required": true,
+       "label": "Sample sizes",
+       "help": "Sample sizes corresponding to `cor`.",
+       "semanticRole": "frequency",
+       "acceptedScales": [
+        "count"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "Effect-measure and meta-analysis settings; `sm` selects Fisher-z (`\"ZCOR\"`) or raw-correlation (`\"COR\"`) scale."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "metacum",
+   "description": "Cumulative meta-analysis (meta's `metacum()`): the pooled estimate of the first 1, 2, ... studies; `pooled` \"common\" (default) or \"random\". One step per study as in meta: adding a study without weight (an NA estimate or standard error) repeats the step before, NaN when no study with weight comes...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(m: MetaResult, options?: Omit<MetaCommonOptions, \"studlab\"> & { pooled?: \"common\" | \"random\"; }): MetaInfluenceResult",
+     "controls": [
+      {
+       "path": "m",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Meta-analysis result",
+       "help": "Meta-analysis result to analyze cumulatively in study order."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "Common meta-analysis settings and the pooled estimate (`common` or `random`) to report at each step."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "metagen",
+   "description": "Generic inverse-variance meta-analysis (meta's `metagen()`): study estimates TE with standard errors seTE; the common effect, the random effect with tau2 by `methodTau` (default REML) and a classic or Hartung-Knapp interval, the prediction interval (t on k - 1), Q, tau2's interval (QP, or J for...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(TE: readonly number[], seTE: readonly number[], options?: MetagenOptions): MetaResult",
+     "controls": [
+      {
+       "path": "TE",
+       "widget": "array-input",
+       "required": true,
+       "label": "Effect estimates",
+       "help": "Study-level effect estimates, one per study."
+      },
+      {
+       "path": "seTE",
+       "widget": "array-input",
+       "required": true,
+       "label": "Standard errors",
+       "help": "Standard errors corresponding to `TE`."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `MetagenOptions`."
+      },
+      {
+       "path": "options.sm",
+       "widget": "text-input",
+       "label": "Sm",
+       "help": "The summary measure used for display and back-transformation (e.g. \"OR\"). It does not change the study estimates\nor the meta-analysis calculations."
+      },
+      {
+       "path": "options.studlab",
+       "widget": "array-input",
+       "label": "Studlab",
+       "help": "Optional study labels, one non-empty string per input study. Duplicate labels are allowed."
+      },
+      {
+       "path": "options.methodTau",
+       "widget": "select",
+       "label": "Between-study variance method",
+       "help": "The between-study variance estimator (default \"REML\")."
+      },
+      {
+       "path": "options.methodRandomCi",
+       "widget": "select",
+       "label": "Random-effects interval method",
+       "help": "\"classic\" (normal, default) or \"HK\" (Hartung-Knapp, t on k - 1)."
+      },
+      {
+       "path": "options.methodTauCi",
+       "widget": "select",
+       "label": "tau2 interval method",
+       "help": "The tau2 interval: \"QP\" (Q-profile), \"J\" (Jackson) or \"BJ\" (Biggerstaff-Jackson); default \"J\" for DL, else \"QP\"."
+      },
+      {
+       "path": "options.level",
+       "widget": "number-input",
+       "label": "Study confidence level",
+       "help": "Confidence level of the study intervals (default 0.95). As in meta, it does not change the pooled intervals."
+      },
+      {
+       "path": "options.levelMa",
+       "widget": "number-input",
+       "label": "Pooled confidence level",
+       "help": "Confidence level of the pooled intervals (default 0.95, whatever `level` is: meta's level.ma)."
+      },
+      {
+       "path": "options.levelPredict",
+       "widget": "number-input",
+       "label": "Prediction interval level",
+       "help": "Level of the prediction interval (default 0.95, whatever `level` is: meta's level.predict)."
+      },
+      {
+       "path": "options.levelHetstat",
+       "widget": "number-input",
+       "label": "Heterogeneity interval level",
+       "help": "Level of the intervals of the heterogeneity statistics, tau2, tau, H and I2 (default 0.95, whatever `level` is:\nmeta's level.hetstat; before 1.27.0 they followed `level`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "metainc",
+   "description": "Meta-analysis of incidence rates (meta's `metainc()`): events e1 / e2 in person-times t1 / t2; sm \"IRR\" (default) or \"IRD\"; method \"MH\" (default; Greenland and Robins 1985, no increments) or \"Inverse\". Studies with a zero get 0.5 added to the events for the study values (log 67). `metacum` and...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(e1: readonly number[], t1: readonly number[], e2: readonly number[], t2: readonly number[], options?: MetaincOptions): MetaResult",
+     "controls": [
+      {
+       "path": "e1",
+       "widget": "array-input",
+       "required": true,
+       "label": "Events, group 1",
+       "help": "Number of events in the first group for each study."
+      },
+      {
+       "path": "t1",
+       "widget": "array-input",
+       "required": true,
+       "label": "Person-time, group 1",
+       "help": "Person-time at risk in the first group for each study."
+      },
+      {
+       "path": "e2",
+       "widget": "array-input",
+       "required": true,
+       "label": "Events, group 2",
+       "help": "Number of events in the second group for each study."
+      },
+      {
+       "path": "t2",
+       "widget": "array-input",
+       "required": true,
+       "label": "Person-time, group 2",
+       "help": "Person-time at risk in the second group for each study."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `MetaincOptions` and `MetaCommonOptions`."
+      },
+      {
+       "path": "options.sm",
+       "widget": "select",
+       "label": "Effect measure",
+       "help": "Effect measure: incidence-rate ratio (default) or incidence-rate difference."
+      },
+      {
+       "path": "options.method",
+       "widget": "select",
+       "label": "Pooling method",
+       "help": "Pooling method: Mantel-Haenszel (default) or inverse variance."
+      },
+      {
+       "path": "options.incr",
+       "widget": "number-input",
+       "label": "Continuity correction",
+       "help": "Continuity correction for zero-event studies. Default 0.5."
+      },
+      {
+       "path": "options.studlab",
+       "widget": "array-input",
+       "label": "Studlab",
+       "help": "Optional study labels, one non-empty string per input study. Duplicate labels are allowed."
+      },
+      {
+       "path": "options.methodTau",
+       "widget": "select",
+       "label": "Between-study variance estimator",
+       "help": "The between-study variance estimator (default \"REML\")."
+      },
+      {
+       "path": "options.methodRandomCi",
+       "widget": "select",
+       "label": "Random-effects CI method",
+       "help": "\"classic\" (normal, default) or \"HK\" (Hartung-Knapp, t on k - 1)."
+      },
+      {
+       "path": "options.methodTauCi",
+       "widget": "select",
+       "label": "Tau2 interval method",
+       "help": "The tau2 interval: \"QP\" (Q-profile), \"J\" (Jackson) or \"BJ\" (Biggerstaff-Jackson); default \"J\" for DL, else \"QP\"."
+      },
+      {
+       "path": "options.level",
+       "widget": "number-input",
+       "label": "Study confidence level",
+       "help": "Confidence level of the study intervals (default 0.95). As in meta, it does not change the pooled intervals."
+      },
+      {
+       "path": "options.levelMa",
+       "widget": "number-input",
+       "label": "Pooled confidence level",
+       "help": "Confidence level of the pooled intervals (default 0.95, whatever `level` is: meta's level.ma)."
+      },
+      {
+       "path": "options.levelPredict",
+       "widget": "number-input",
+       "label": "Prediction interval level",
+       "help": "Level of the prediction interval (default 0.95, whatever `level` is: meta's level.predict)."
+      },
+      {
+       "path": "options.levelHetstat",
+       "widget": "number-input",
+       "label": "Heterogeneity interval level",
+       "help": "Level of the intervals of the heterogeneity statistics, tau2, tau, H and I2 (default 0.95, whatever `level` is:\nmeta's level.hetstat; before 1.27.0 they followed `level`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "metainf",
+   "description": "Leave-one-out meta-analysis (meta's `metainf()`): the pooled estimate without each study in turn; `pooled` \"common\" (default) or \"random\". One step per study as in meta: omitting a study without weight (an NA estimate or standard error) gives the full fit. Each step is pooled with the method of...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(m: MetaResult, options?: Omit<MetaCommonOptions, \"studlab\"> & { pooled?: \"common\" | \"random\"; }): MetaInfluenceResult",
+     "controls": [
+      {
+       "path": "m",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Meta-analysis result",
+       "help": "Meta-analysis result to analyze by leaving out one study at a time."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "Common meta-analysis settings and the pooled estimate (`common` or `random`) to report at each step."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

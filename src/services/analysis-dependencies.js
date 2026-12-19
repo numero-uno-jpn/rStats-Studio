@@ -1,0 +1,289 @@
+function requiredColumns(options, required, optional = []) {
+  if (!required.every((key) => typeof options[key] === 'string' && options[key].length > 0)) return null;
+  return [...required.map((key) => options[key]), ...optional.map((key) => options[key])];
+}
+
+const knownSections = new Map([
+  ['descriptives', (options) => requiredColumns(options, ['analysisVariable'])],
+  ['frequencies', (options) => requiredColumns(options, ['frequencyVariable'])],
+  ['anova', (options) => requiredColumns(options, ['outcomeVariable', 'groupVariable'])],
+  ['nonparametric', (options) => requiredColumns(options, ['outcomeVariable', 'groupVariable'])],
+  ['ttests', (options) => requiredColumns(options,
+    ['outcomeVariable', options.ttestMode === 'independent' ? 'groupVariable' : 'pairedVariable'])],
+  ['correlation', (options) => requiredColumns(options, ['outcomeVariable', 'predictorVariable'])],
+  ['regression', (options) => {
+    if (String(options.regressionFormula || '').trim()) return null;
+    if (options.regressionModelType === 'ordinal') {
+      const predictors = Array.isArray(options.ordinalPredictorVariables) ? options.ordinalPredictorVariables : [];
+      if (!options.ordinalResponseVariable || !predictors.length || String(options.ordinalFormula || '').trim()) return null;
+      return [
+        options.ordinalResponseVariable,
+        ...predictors,
+        ...(options.ordinalWeights ? [options.ordinalWeights] : []),
+        ...(options.ordinalOffset ? [options.ordinalOffset] : []),
+        ...(options.ordinalPlotVariable ? [options.ordinalPlotVariable] : []),
+      ];
+    }
+    const base = requiredColumns(options, ['outcomeVariable', 'predictorVariable'], ['regressionWeights']);
+    if (!base) return null;
+    return [
+      ...base,
+      ...(options.regressionEmmEnabled && Array.isArray(options.regressionEmmVariables) ? options.regressionEmmVariables : []),
+      ...(options.regressionEmmEnabled && options.regressionEmmByVariable ? [options.regressionEmmByVariable] : []),
+    ];
+  }],
+  ['multivariate', (options) => {
+    if (options.multivariateMethod === 'manova') {
+      const responses = Array.isArray(options.multivariateResponses) ? options.multivariateResponses : [];
+      const predictors = Array.isArray(options.multivariatePredictors) ? options.multivariatePredictors : [];
+      return responses.length && predictors.length ? [...responses, ...predictors] : null;
+    }
+    if (options.multivariateMethod === 'lda') {
+      const predictors = Array.isArray(options.multivariateLdaPredictors) ? options.multivariateLdaPredictors : [];
+      return options.multivariateLdaGrouping && predictors.length
+        ? [options.multivariateLdaGrouping, ...predictors]
+        : null;
+    }
+    if (options.multivariateMethod === 'ca') {
+      return requiredColumns(options, ['multivariateCaRows', 'multivariateCaColumns']);
+    }
+    if (['pca', 'cluster', 'kmeans', 'mds'].includes(options.multivariateMethod)) {
+      return Array.isArray(options.multivariateVariables) && options.multivariateVariables.length
+        ? [...options.multivariateVariables, ...(options.multivariateLabelVariable ? [options.multivariateLabelVariable] : [])]
+        : null;
+    }
+    return null;
+  }],
+  ['meta', (options) => {
+    if (options.metaInputMode === 'binary') {
+      const method = String(options.metaBinaryMethod || 'MH');
+      const measure = String(options.metaBinaryMeasure || 'OR');
+      const required = method === 'Peto'
+        ? ['metaBinaryAiVariable', 'metaBinaryBiVariable', 'metaBinaryCiVariable', 'metaBinaryDiVariable']
+        : ['IRR', 'IRD'].includes(measure)
+          ? ['metaBinaryX1Variable', 'metaBinaryT1Variable', 'metaBinaryX2Variable', 'metaBinaryT2Variable']
+          : options.metaBinaryUseGroupSizes
+            ? ['metaBinaryAiVariable', 'metaBinaryCiVariable', 'metaBinaryN1Variable', 'metaBinaryN2Variable']
+            : ['metaBinaryAiVariable', 'metaBinaryBiVariable', 'metaBinaryCiVariable', 'metaBinaryDiVariable'];
+      return requiredColumns(options, required, ['metaStudyVariable']);
+    }
+    return requiredColumns(options, ['metaEffectVariable', 'metaSeVariable'], ['metaStudyVariable']);
+  }],
+  ['meta-regression', (options) => requiredColumns(options, ['metaEffectVariable', 'metaSeVariable', 'metaModeratorVariable'], ['metaStudyVariable'])],
+  ['meta-subgroup', (options) => requiredColumns(options, ['metaEffectVariable', 'metaSeVariable', 'metaSubgroupVariable'], ['metaStudyVariable'])],
+  ['publication-bias', (options) => requiredColumns(options, ['metaEffectVariable', 'metaSeVariable'])],
+  ['meta-influence', (options) => requiredColumns(options, ['metaEffectVariable', 'metaSeVariable'], ['metaStudyVariable'])],
+  ['meta-cumulative', (options) => requiredColumns(options, ['metaEffectVariable', 'metaSeVariable'], ['metaStudyVariable', 'metaCumulativeOrderVariable'])],
+  ['stationarity', (options) => requiredColumns(options, ['stationValueVariable'], ['stationOrderVariable'])],
+  ['decomposition', (options) => requiredColumns(options, ['decompValueVariable'], ['decompOrderVariable'])],
+  ['spectral-analysis', (options) => Array.isArray(options.spectrumSeriesVariables) && options.spectrumSeriesVariables.length ? options.spectrumSeriesVariables : null],
+  ['arima', (options) => requiredColumns(options, ['arimaValueVariable'], ['arimaOrderVariable'])],
+  ['ets', (options) => requiredColumns(options, ['etsValueVariable'], ['etsOrderVariable'])],
+  ['tscv', (options) => requiredColumns(options, ['tscvValueVariable'], ['tscvOrderVariable'])],
+  ['forecast-comparison', (options) => {
+    const selected = requiredColumns(options, ['forecastCompareValueVariable'], ['forecastCompareOrderVariable']);
+    return selected ? [...selected, ...(Array.isArray(options.forecastCompareXregVariables) ? options.forecastCompareXregVariables : [])] : null;
+  }],
+  ['network-meta', (options) => requiredColumns(options,
+    ['metaEffectVariable', 'metaSeVariable', 'networkTreatment1Variable', 'networkTreatment2Variable'], ['metaStudyVariable'])],
+  ['survival', (options) => requiredColumns(options, ['survivalTimeVariable', 'survivalStatusVariable'], ['survivalGroupVariable', 'survivalStartVariable', 'survivalIdVariable', 'survivalWeightsVariable'])],
+]);
+
+const rowOrderSensitiveSections = new Set([
+  'stationarity', 'decomposition', 'spectral-analysis', 'arima', 'ets', 'tscv', 'meta-cumulative', 'forecast-comparison', 'multivariate',
+]);
+
+function uniqueIds(values) {
+  const flattened = (values || []).flat(Infinity);
+  return [...new Set(flattened.filter((value) => typeof value === 'string' && value.length > 0))].sort();
+}
+
+function stableValue(value) {
+  if (Array.isArray(value)) return value.map(stableValue);
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.keys(value).sort().map((key) => [key, stableValue(value[key])]));
+  }
+  return value;
+}
+
+export function createAnalysisDependencies({
+  section,
+  options = {},
+  dataset,
+  columnIds,
+  metadataColumnIds,
+  rowSetSensitive = true,
+  rowOrderSensitive,
+  schemaSensitive = false,
+  datasetWide,
+} = {}) {
+  const resolver = knownSections.get(section);
+  const inferred = resolver ? resolver(options) : null;
+  const resolvedColumns = columnIds ?? inferred;
+  const flattenedColumns = Array.isArray(resolvedColumns) ? resolvedColumns.flat(Infinity).filter((id) => typeof id === 'string' && id.length > 0) : null;
+  const canProve = Array.isArray(flattenedColumns)
+    && flattenedColumns.length > 0
+    && flattenedColumns.every((id) => typeof id === 'string' && dataset?.variables?.some((variable) => variable.id === id));
+  const wide = datasetWide === true || !dataset?.id || !canProve;
+  const columns = wide ? [] : uniqueIds(flattenedColumns);
+  const orderSensitive = rowOrderSensitive ?? rowOrderSensitiveSections.has(section);
+  return {
+    datasetId: dataset?.id ?? null,
+    columnIds: columns,
+    metadataColumnIds: wide ? [] : uniqueIds(metadataColumnIds ?? columns),
+    rowSetSensitive: wide ? true : Boolean(rowSetSensitive),
+    rowOrderSensitive: wide ? true : Boolean(orderSensitive),
+    schemaSensitive: wide ? true : Boolean(schemaSensitive),
+    datasetWide: wide,
+    dependencyVersion: 2,
+  };
+}
+
+/**
+ * Add the columns read by the dataset row filter to an analysis' dependencies: the analysis'
+ * rows depend on them. An unparsable filter leaves the dependencies unchanged (the run fails
+ * on the filter anyway).
+ */
+export function withRowFilterDependencies(dependencies, dataset, filterColumnNames = []) {
+  if (!dependencies || dependencies.datasetWide || !filterColumnNames.length) return dependencies;
+  const ids = filterColumnNames
+    .map((name) => dataset?.variables?.find((variable) => variable.name === name)?.id)
+    .filter(Boolean);
+  if (!ids.length) return dependencies;
+  return {
+    ...dependencies,
+    columnIds: uniqueIds([...dependencies.columnIds, ...ids]),
+    metadataColumnIds: uniqueIds([...dependencies.metadataColumnIds, ...ids]),
+  };
+}
+
+export function diffWorksheetRows(beforeRows, afterRows, variables = []) {
+  if (!Array.isArray(beforeRows) || !Array.isArray(afterRows) || !Array.isArray(variables)) {
+    return { unknown: true, rowSetChanged: true, rowOrderChanged: true, changedRowIds: [], changedColumnIds: [] };
+  }
+  const beforeIds = beforeRows.map((row) => row?.__rowId);
+  const afterIds = afterRows.map((row) => row?.__rowId);
+  if ([...beforeIds, ...afterIds].some((id) => typeof id !== 'string' || !id)
+      || new Set(beforeIds).size !== beforeIds.length
+      || new Set(afterIds).size !== afterIds.length) {
+    return { unknown: true, rowSetChanged: true, rowOrderChanged: true, changedRowIds: [], changedColumnIds: [] };
+  }
+  const beforeMap = new Map(beforeRows.map((row) => [row.__rowId, row]));
+  const afterMap = new Map(afterRows.map((row) => [row.__rowId, row]));
+  const beforeSet = new Set(beforeIds);
+  const afterSet = new Set(afterIds);
+  const rowSetChanged = beforeIds.length !== afterIds.length || beforeIds.some((id) => !afterSet.has(id));
+  const rowOrderChanged = !rowSetChanged && beforeIds.some((id, index) => id !== afterIds[index]);
+  const changedRowIds = [];
+  const changedColumnIds = new Set();
+  const variableById = new Map(variables.map((variable) => [variable.id, variable]));
+  for (const id of beforeIds) {
+    if (!afterSet.has(id)) {
+      changedRowIds.push(id);
+      continue;
+    }
+    const before = beforeMap.get(id);
+    const after = afterMap.get(id);
+    for (const variable of variables) {
+      if (!Object.is(before[variable.name], after[variable.name])) {
+        changedRowIds.push(id);
+        changedColumnIds.add(variable.id);
+      }
+    }
+  }
+  for (const id of afterIds) {
+    if (!beforeSet.has(id)) changedRowIds.push(id);
+  }
+  return {
+    unknown: false,
+    rowSetChanged,
+    rowOrderChanged,
+    changedRowIds: uniqueIds(changedRowIds),
+    changedColumnIds: uniqueIds([...changedColumnIds].filter((id) => variableById.has(id))),
+  };
+}
+
+export function diffVariableMetadata(beforeVariables, afterVariables) {
+  if (!Array.isArray(beforeVariables) || !Array.isArray(afterVariables)) {
+    return { unknown: true, schemaChanged: true, changedMetadataIds: [], changedColumnIds: [] };
+  }
+  const beforeOrder = beforeVariables.map((variable) => variable.id);
+  const afterOrder = afterVariables.map((variable) => variable.id);
+  const columnOrderChanged = beforeOrder.length === afterOrder.length
+    && beforeOrder.some((id, index) => id !== afterOrder[index]);
+  const before = new Map(beforeVariables.map((variable) => [variable.id, variable]));
+  const after = new Map(afterVariables.map((variable) => [variable.id, variable]));
+  const changedMetadataIds = new Set();
+  const changedColumnIds = new Set();
+  let schemaChanged = before.size !== after.size;
+  for (const id of new Set([...before.keys(), ...after.keys()])) {
+    const oldVariable = before.get(id);
+    const newVariable = after.get(id);
+    if (!oldVariable || !newVariable) {
+      schemaChanged = true;
+      changedMetadataIds.add(id);
+      changedColumnIds.add(id);
+      continue;
+    }
+    if (oldVariable.type !== newVariable.type) schemaChanged = true;
+    if (JSON.stringify(stableValue(oldVariable)) !== JSON.stringify(stableValue(newVariable))) {
+      changedMetadataIds.add(id);
+      if (oldVariable.name !== newVariable.name || oldVariable.type !== newVariable.type) changedColumnIds.add(id);
+    }
+  }
+  return {
+    unknown: false,
+    schemaChanged,
+    columnOrderChanged,
+    changedMetadataIds: uniqueIds([...changedMetadataIds]),
+    changedColumnIds: uniqueIds([...changedColumnIds]),
+  };
+}
+
+export function isValidAnalysisDependencies(dependencies, expectedVersion = 2) {
+  if (!dependencies || dependencies.dependencyVersion !== expectedVersion || typeof dependencies.datasetWide !== 'boolean') return false;
+  if (dependencies.datasetWide) return true;
+  const columns = dependencies.columnIds;
+  const metadataColumns = dependencies.metadataColumnIds;
+  return typeof dependencies.datasetId === 'string'
+    && dependencies.datasetId.length > 0
+    && Array.isArray(columns)
+    && columns.length > 0
+    && Array.isArray(metadataColumns)
+    && columns.every((id) => typeof id === 'string' && id.length > 0 && metadataColumns.includes(id))
+    && typeof dependencies.rowSetSensitive === 'boolean'
+    && typeof dependencies.rowOrderSensitive === 'boolean'
+    && typeof dependencies.schemaSensitive === 'boolean';
+}
+
+export function isAnalysisAffected(dependencies, change, datasetId = null) {
+  if (!change || change.unknown || !isValidAnalysisDependencies(dependencies)) return true;
+  if (datasetId && dependencies.datasetId && datasetId !== dependencies.datasetId) return true;
+  if (dependencies.datasetWide) return true;
+  if (change.schemaChanged && dependencies.schemaSensitive) return true;
+  if (change.columnOrderChanged && dependencies.schemaSensitive) return true;
+  if (change.rowSetChanged && dependencies.rowSetSensitive) return true;
+  if (change.rowOrderChanged && dependencies.rowOrderSensitive) return true;
+  const columns = new Set(dependencies.columnIds || []);
+  if ((change.changedColumnIds || []).some((id) => columns.has(id))) return true;
+  const metadata = new Set(dependencies.metadataColumnIds || []);
+  if ((change.changedMetadataIds || []).some((id) => metadata.has(id))) return true;
+  return false;
+}
+
+export function mergeRecalculationQueue(pendingIds, affectedIds) {
+  return [...new Set([...(pendingIds || []), ...(affectedIds || [])])];
+}
+
+export function markAffectedNotebookBlocksStale(blocks, change, datasetId) {
+  let affectedCount = 0;
+  const affectedIds = [];
+  const next = blocks.map((block) => {
+    if (block.fixed || !isAnalysisAffected(block.dependencies, change, datasetId)) return block;
+    if (block.status === 'stale' && block.staleRevision === change.revision) return block;
+    affectedCount += 1;
+    affectedIds.push(block.id);
+    return { ...block, status: 'stale', statusBeforeRun: null, staleRevision: change.revision, errorMessage: null };
+  });
+  return { blocks: next, affectedCount, affectedIds };
+}

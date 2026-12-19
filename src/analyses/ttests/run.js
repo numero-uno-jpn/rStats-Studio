@@ -1,0 +1,42 @@
+import { runTTestAnalysis } from '../../services/ttest-analysis.js';
+import { orderedLevels } from '../../services/data-definitions.js';
+import { variableChecks } from '../require-variables.js';
+
+export async function run({ executionDataset, executionLocale, getOption, rs, t }) {
+  let result;
+  const check = variableChecks({ executionDataset, getOption, t, executionLocale });
+  const outcome = check.variable('outcomeVariable', 'dependent', { numeric: true });
+  const firstValues = executionDataset.rows.map((row) => row[outcome.name]);
+  let testInfo;
+  let groups = [];
+  if (getOption('ttestMode') === 'independent') {
+    const grouping = check.variable('groupVariable', 'group');
+    const groupValues = executionDataset.rows.map((r) => r[grouping.name]);
+    const missingGroupRows = groupValues.filter((v) => v === null || v === undefined || v === '').length;
+    groups = orderedLevels(grouping, groupValues);
+    check.groups(grouping, 'group', groups, 'exactlyTwo');
+    const isBlank = (value) => value === null || value === undefined || value === '';
+    const vectors = groups.map((level) => executionDataset.rows
+      .filter((r) => !isBlank(r[grouping.name]) && String(r[grouping.name]) === level).map((r) => r[outcome.name]));
+    testInfo = runTTestAnalysis({
+      mode: 'independent', firstValues: vectors[0], secondValues: vectors[1],
+      mu: getOption('ttestMu'), alternative: getOption('ttestAlternative'), confLevel: getOption('ttestConfidence'),
+      varEqual: getOption('method') === 'student',
+    }, rs.tTest);
+    testInfo.missingGroupRows = missingGroupRows;
+  } else if (getOption('ttestMode') === 'oneSample') {
+    testInfo = runTTestAnalysis({
+      mode: 'oneSample', firstValues,
+      mu: getOption('ttestMu'), alternative: getOption('ttestAlternative'), confLevel: getOption('ttestConfidence'),
+    }, rs.tTest);
+  } else {
+    const paired = check.variable('pairedVariable', 'pairedWith', { numeric: true });
+    const secondValues = executionDataset.rows.map((row) => row[paired.name]);
+    testInfo = runTTestAnalysis({
+      mode: 'paired', firstValues, secondValues,
+      mu: getOption('ttestMu'), alternative: getOption('ttestAlternative'), confLevel: getOption('ttestConfidence'),
+    }, rs.tTest);
+  }
+  result = { kind: 'test', groups, values: testInfo.values, testInfo };
+  return result;
+}

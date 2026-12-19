@@ -1,0 +1,139 @@
+import { test, expect } from '@playwright/test';
+
+// Column details (components/VariableInspectorDialog.vue): one dialog, opened from the worksheet's right-click
+// menu, the selected-column bar, the column pickers of the analysis settings and the data overview cards.
+// SHOT_DIR (optional) saves screenshots for review.
+const dialog = (page) => page.locator('dialog.variable-inspector');
+async function shot(page, name) {
+  if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/${name}.png` });
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  await page.goto('/rStats-Studio/');
+});
+
+test('the right-click menu and the selected-column bar open the details; the summary is of the whole column', async ({ page }) => {
+  await page.locator('.worksheet-host thead tr:first-child td[data-x="4"]').click({ button: 'right' });
+  await page.locator('.jcontextmenu').getByText('Column details…', { exact: true }).click();
+  await expect(dialog(page)).toBeVisible();
+  await expect(dialog(page).locator('#variable-inspector-title')).toHaveText('Outcome score');
+  await expect(dialog(page).locator('.worksheet-stat-grid')).toContainText('Mean');
+  await expect(dialog(page).locator('.worksheet-normality')).toContainText('Shapiro');
+  await shot(page, 'inspector-numeric');
+  await dialog(page).locator('.variable-missing').scrollIntoViewIfNeeded();
+  await shot(page, 'inspector-missing');
+  await page.keyboard.press('Escape');
+  await expect(dialog(page)).toBeHidden();
+
+  await expect(page.locator('.selected-column-bar')).toContainText('Outcome score');
+  await page.locator('.selected-column-details').click();
+  await expect(dialog(page)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.selected-column-details')).toBeFocused();
+});
+
+test('switching the column in the details selects it in the worksheet; a value shows its cell', async ({ page }) => {
+  await page.locator('.selected-column-details').click();
+  await dialog(page).locator('.variable-inspector-columns').getByRole('button', { name: 'Treatment group' }).click();
+  await expect(dialog(page).locator('#variable-inspector-title')).toHaveText('Treatment group');
+  await expect(dialog(page).locator('.variable-inspector-frequencies')).toContainText('Control');
+  await expect(page.locator('.selected-column-bar')).toContainText('Treatment group');
+  await shot(page, 'inspector-categorical');
+  await dialog(page).getByRole('button', { name: 'Next column →' }).click();
+  await expect(dialog(page).locator('#variable-inspector-title')).toHaveText('Age (years)');
+  const largest = dialog(page).locator('.variable-inspector-notable[data-kind="max"] .variable-inspector-cell').first();
+  await expect(largest).toHaveText('Row 15: 63');
+  // The row is shown in the dialog; "Show in the worksheet" closes it and selects the cell.
+  await largest.click();
+  const row = dialog(page).locator('.variable-inspector-row');
+  await expect(row).toContainText('Row 15');
+  await expect(row.locator('tr.is-current')).toContainText('63');
+  await row.getByRole('button', { name: 'Show in the worksheet' }).click();
+  await expect(dialog(page)).toBeHidden();
+  await expect(page.locator('.worksheet-host td.highlight-selected')).toHaveText('63');
+});
+
+test('a continuous column has four charts with the normal distribution to compare; long lists end in "more"', async ({ page }) => {
+  await page.locator('.selected-column-details').click();
+  await dialog(page).locator('.variable-inspector-columns').getByRole('button', { name: 'Age (years)' }).click();
+  for (const name of ['histogram', 'qq', 'box', 'ecdf']) await expect(dialog(page).locator(`.variable-chart-${name} svg`).first()).toBeVisible();
+  await expect(dialog(page)).toContainText('Line: the normal distribution with the mean and SD of the data.');
+  await shot(page, 'inspector-charts-normal');
+  await dialog(page).locator('.variable-distribution-normal').uncheck();
+  await expect(dialog(page)).not.toContainText('Line: the normal distribution with the mean and SD of the data.');
+  await dialog(page).locator('.variable-distribution-bins').selectOption('fine');
+  await expect(dialog(page).locator('.variable-chart-histogram svg').first()).toBeVisible();
+  await expect(dialog(page).locator('.worksheet-stat-grid')).toContainText('Variance');
+  await shot(page, 'inspector-charts');
+  await dialog(page).locator('.variable-inspector-columns').getByRole('button', { name: /Event indicator/ }).click();
+  const smallest = dialog(page).locator('.variable-inspector-notable[data-kind="min"]');
+  await expect(smallest.locator('.variable-inspector-cell')).toHaveCount(5);
+  await expect(smallest.locator('.variable-inspector-more')).toHaveText('… 4 more');
+  await expect(dialog(page).locator('.variable-chart-counts svg').first()).toBeVisible();
+  await shot(page, 'inspector-counts');
+});
+
+test('definitions are changed in the details and undone like any data change', async ({ page }) => {
+  await page.locator('.selected-column-details').click();
+  await dialog(page).locator('.variable-inspector-columns').getByRole('button', { name: 'Age (years)' }).click();
+  await dialog(page).getByLabel('Measurement level').selectOption('ordinal');
+  await expect(dialog(page).locator('.variable-inspector-meta')).toContainText('Ordinal');
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Control+z');
+  await page.locator('.selected-column-details').click();
+  await expect(dialog(page).locator('.variable-inspector-meta')).toContainText('Continuous');
+});
+
+test('a column picker opens the details from a candidate (button or "i") and from its preview', async ({ page }) => {
+  const button = page.locator('.analysis-picker-button:visible').first();
+  await button.click();
+  await page.locator('.analysis-picker-panel:visible [data-section="ttests"]').click();
+  await page.locator('#outcome-variable').click();
+  const age = page.locator('#outcome-variable-listbox [role="option"][data-value="age"]');
+  await age.locator('.variable-combobox-inspect').click();
+  await expect(dialog(page).locator('#variable-inspector-title')).toHaveText('Age (years)');
+  await shot(page, 'inspector-from-picker');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#outcome-variable')).toHaveAttribute('data-value', 'score', { timeout: 2000 });
+
+  await page.locator('#outcome-variable').focus();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('i');
+  await expect(dialog(page)).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.locator('.variable-preview-inspect').first().click();
+  await expect(dialog(page).locator('#variable-inspector-title')).toHaveText('Outcome score');
+});
+
+test('a card of the data overview opens the details', async ({ page }) => {
+  await page.locator('.column-overview-grid button').filter({ hasText: 'Follow-up' }).first().click();
+  await expect(dialog(page).locator('#variable-inspector-title')).toHaveText('Follow-up (months)');
+});
+
+test('a column header sorts the rows: ascending, then descending; the arrow shows the order', async ({ page }) => {
+  const ageHeader = page.locator('.worksheet-host thead tr:first-child td[data-x="3"]');
+  const sort = ageHeader.locator('.worksheet-header-sort');
+  const firstAge = page.locator('.worksheet-host tbody tr:first-child td[data-x="3"]');
+  await expect(sort).toHaveText('↕');
+  await sort.click();
+  await expect(firstAge).toHaveText('33');
+  await expect(sort).toHaveText('▲');
+  await sort.click();
+  await expect(firstAge).toHaveText('63');
+  await expect(sort).toHaveText('▼');
+  await expect(sort).toHaveAttribute('aria-label', 'Sort ascending: Age');
+  await shot(page, 'worksheet-sorted');
+});
+
+test('ordered categories keep their order after the rows are sorted, shaded light to dark', async ({ page }) => {
+  const card = page.locator('.column-overview-item').filter({ hasText: 'Synthetic ordinal' });
+  await page.locator('.worksheet-host thead tr:first-child td[data-x="3"] .worksheet-header-sort').click();
+  await page.locator('.worksheet-host thead tr:first-child td[data-x="3"] .worksheet-header-sort').click();
+  await expect(card).toContainText(/Low: 8.*Medium: 8.*High: 8/);
+  const shades = await card.locator('.column-mini-distribution rect').evaluateAll((rects) => rects.map((rect) => Number(rect.getAttribute('fill-opacity'))));
+  expect(shades).toEqual([0.65, 0.825, 1]);
+  await card.click();
+  await expect(dialog(page).locator('.variable-inspector-frequencies tbody tr td:first-child')).toHaveText(['Low', 'Medium', 'High', 'Missing values']);
+  await shot(page, 'inspector-ordinal');
+});

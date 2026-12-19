@@ -1,0 +1,465 @@
+<script setup>
+import { computed, createApp, h, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
+import ColumnMiniDistribution from './ColumnMiniDistribution.vue';
+import WorksheetSearchDialog from './WorksheetSearchDialog.vue';
+import { distributionKind } from '../services/mini-distribution.js';
+import { jspreadsheetDictionaries } from '../i18n/jspreadsheet.js';
+import { mergeWorksheetRows } from '../services/worksheet-sync.js';
+import { formatTemporalValue } from '../services/temporal-display.js';
+import { isUserMissing } from '../services/data-definitions.js';
+import { variableInspectorMessages, worksheetEditMessages } from '../i18n/app-copy.js';
+import 'jsuites/dist/jsuites.css';
+import 'jspreadsheet-ce/dist/jspreadsheet.css';
+import 'jspreadsheet-ce/dist/jspreadsheet.themes.css';
+
+const props = defineProps({ dataset: { type: Object, required: true }, locale: { type: String, default: 'en' } });
+const worksheetRegionLabel = computed(() => ({
+  en: 'Editable research data worksheet',
+  ja: '編集可能な研究データワークシート',
+  zh: '可编辑的研究数据工作表',
+  ko: '편집 가능한 연구 데이터 워크시트',
+  es: 'Hoja de datos de investigación editable',
+  de: 'Bearbeitbares Forschungsdaten-Arbeitsblatt',
+  fr: 'Feuille de données de recherche modifiable',
+  'pt-BR': 'Planilha de dados de pesquisa editável',
+}[props.locale] || 'Editable research data worksheet'));
+// Column operations change the dataset's variables, so they go to the parent; row operations
+// edit the grid and are synchronised like typing.
+const emit = defineEmits(['change', 'select-variable', 'select-range', 'reorder-variables',
+  'insert-variable', 'delete-variable', 'convert-variable', 'exclude-variable', 'compute-variable', 'set-role', 'inspect-variable']);
+const menuCopy = computed(() => worksheetEditMessages[props.locale] || worksheetEditMessages.en);
+const inspectorCopy = computed(() => variableInspectorMessages[props.locale] || variableInspectorMessages.en);
+const host = ref(null);
+let jspreadsheet = null;
+let jspreadsheetPromise = null;
+let mountVersion = 0;
+let workbook = null;
+let worksheetInstance = null;
+let writingRowIds = false;
+
+function renderTemporalCell(cell, value, temporalType, locale) {
+  const formatted = formatTemporalValue(value, temporalType, locale);
+  if (formatted !== value) cell.textContent = formatted;
+}
+
+// Cells holding a user-defined missing code keep their value but are marked (see main.css).
+function markUserMissing(cell, value, variable) {
+  const missing = isUserMissing(variable, value);
+  cell.classList.toggle('worksheet-user-missing', missing);
+  if (missing) cell.title = missingCellTitle.value;
+  else if (cell.title === missingCellTitle.value) cell.removeAttribute('title');
+}
+const missingCellTitle = computed(() => ({
+  en: 'Treated as missing in analyses', ja: '分析では欠損として扱います', zh: '在分析中视为缺失', ko: '분석에서 결측으로 처리합니다',
+  es: 'Se trata como perdido en los análisis', de: 'In Analysen als fehlend behandelt', fr: 'Traité comme manquant dans les analyses',
+  'pt-BR': 'Tratado como ausente nas análises',
+}[props.locale] || 'Treated as missing in analyses'));
+const hasMissingDefinition = (variable) => Boolean(variable.missingCodes?.length || variable.missingRange);
+
+// Column width from what it shows: the header (name, and the mini distribution's box) and the longest of the
+// first values, about 7.5px per character at the worksheet's 14px (twice for full-width characters), with a
+// little padding; between 64 and 220px.
+const textWidth = (text) => [...String(text)].reduce((sum, char) => sum + (/[ᄀ-￯]/u.test(char) ? 14 : 7.5), 0);
+function columnWidth(variable) {
+  // The name, the mini distribution's box and the sort button (with the gaps between them).
+  const header = textWidth(variable.name) + (distributionKind(variable) ? 44 : 0) + 24 + 20;
+  let content = 0;
+  for (const row of props.dataset.rows.slice(0, 200)) {
+    const value = row[variable.name];
+    if (value !== null && value !== undefined) content = Math.max(content, textWidth(value));
+  }
+  return Math.round(Math.max(64, Math.min(220, Math.max(header, content + 18))));
+}
+function configData() {
+  const names = props.dataset.variables.map((v) => v.name);
+  return {
+    names,
+    data: props.dataset.rows.map((row) => [row.__rowId, ...names.map((name) => row[name] ?? '')]),
+    columns: [
+      { type: 'text', title: '__row_id', width: 1, readOnly: true },
+      ...props.dataset.variables.map((v) => {
+        const numeric = ['number', 'integer'].includes(v.type);
+        const temporalType = v.source?.type;
+        const renderTemporal = !numeric && ['date', 'datetime', 'time'].includes(temporalType);
+        return {
+          type: numeric ? 'numeric' : 'text',
+          title: v.name,
+          width: columnWidth(v),
+          ...(renderTemporal || hasMissingDefinition(v) ? {
+            render: (cell, value) => {
+              if (renderTemporal) renderTemporalCell(cell, value, temporalType, props.locale);
+              if (hasMissingDefinition(v)) markUserMissing(cell, value, v);
+            },
+          } : {}),
+        };
+      }),
+    ],
+  };
+}
+
+function syncFromInstance(instance) {
+  if (writingRowIds) return;
+  let rows;
+  writingRowIds = true;
+  try {
+    const usedRowIds = new Set();
+    const cells = instance.getData().map((values, index) => {
+      let rowId = values[0];
+      if (!rowId || usedRowIds.has(rowId)) {
+        rowId = crypto.randomUUID();
+        if (instance.setValueFromCoords) instance.setValueFromCoords(0, index, rowId, true);
+      }
+      usedRowIds.add(rowId);
+      return [rowId, ...values.slice(1)];
+    });
+    rows = mergeWorksheetRows(cells, props.dataset.variables, props.dataset.rows);
+  } finally {
+    writingRowIds = false;
+  }
+  emit('change', rows);
+}
+
+// Header mini distributions: each data column header shows the column name and a
+// ColumnMiniDistribution (mounted as its own small Vue app) whose values follow the dataset.
+const headerMinis = [];
+function clearHeaderMinis() {
+  for (const mini of headerMinis.splice(0)) mini.app.unmount();
+}
+function columnValues(name) {
+  const variable = props.dataset.variables.find((item) => item.name === name);
+  return props.dataset.rows.map((row) => (variable && isUserMissing(variable, row[name]) ? null : row[name]));
+}
+function updateHeaderOffset(element) {
+  // Two sticky header rows (titles, filters): the filter row sits below the title row.
+  const titleRow = element.querySelector('thead tr:first-child');
+  if (titleRow) element.style.setProperty('--worksheet-title-row-height', titleRow.getBoundingClientRect().height + 'px');
+}
+function decorateHeaders(element) {
+  clearHeaderMinis();
+  const titleRow = element.querySelector('thead tr:first-child');
+  if (!titleRow) return;
+  props.dataset.variables.forEach((variable, index) => {
+    const kind = distributionKind(variable);
+    const cell = titleRow.querySelector('td[data-x="' + (index + 1) + '"]');
+    if (!cell || variable.excluded) return;
+    const name = document.createElement('span');
+    name.className = 'worksheet-header-name';
+    name.textContent = variable.name;
+    const wrapper = document.createElement('span');
+    wrapper.className = 'worksheet-header-cell';
+    wrapper.append(name);
+    if (kind) {
+      const host = document.createElement('span');
+      host.className = 'worksheet-header-mini';
+      wrapper.append(host);
+      const state = reactive({ values: columnValues(variable.name) });
+      const label = variable.label || variable.name;
+      const app = createApp({ render: () => h(ColumnMiniDistribution, { values: state.values, kind, locale: props.locale, label, variable }) });
+      app.mount(host);
+      headerMinis.push({ app, state, name: variable.name });
+    }
+    wrapper.append(sortButton(variable));
+    cell.replaceChildren(wrapper);
+  });
+  updateHeaderOffset(element);
+}
+
+// Sorting from the header: a small button after the name sorts the rows by the column, ascending first, then
+// descending on the next press. The arrow stays on the sorted column until the rows change otherwise. A press
+// on the rest of the header still selects the column.
+const sortState = { variableId: null, direction: null };
+let sorting = false;
+function sortButton(variable) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'worksheet-header-sort';
+  button.dataset.variableId = variable.id;
+  // Jspreadsheet selects the column on mousedown in the header; the button only sorts.
+  for (const type of ['mousedown', 'pointerdown', 'dblclick']) button.addEventListener(type, (event) => event.stopPropagation());
+  button.addEventListener('click', (event) => {
+    event.stopPropagation();
+    const next = sortState.variableId === variable.id && sortState.direction === 'asc' ? 'desc' : 'asc';
+    sortColumn(variable.id, next);
+  });
+  showSortState(button, variable);
+  return button;
+}
+function showSortState(button, variable) {
+  const direction = sortState.variableId === variable.id ? sortState.direction : null;
+  const copy = menuCopy.value;
+  button.textContent = direction === 'asc' ? '▲' : direction === 'desc' ? '▼' : '↕';
+  button.dataset.sort = direction ?? 'none';
+  const next = direction === 'asc' ? copy.sortDescending : copy.sortAscending;
+  button.setAttribute('aria-label', next + ': ' + variable.name);
+  button.title = next;
+}
+function refreshSortButtons() {
+  for (const button of host.value?.querySelectorAll('.worksheet-header-sort') ?? []) {
+    const variable = props.dataset.variables.find((item) => item.id === button.dataset.variableId);
+    if (variable) showSortState(button, variable);
+  }
+}
+function sortColumn(variableId, direction) {
+  const column = props.dataset.variables.findIndex((variable) => variable.id === variableId);
+  if (column < 0 || !worksheetInstance) return;
+  sortState.variableId = variableId;
+  sortState.direction = direction;
+  sorting = true;
+  worksheetInstance.orderBy(column + 1, direction === 'desc' ? 1 : 0);
+  refreshSortButtons();
+}
+watch(() => props.dataset.revision, () => {
+  for (const mini of headerMinis) mini.state.values = columnValues(mini.name);
+  // A change other than our own sort (an edit, undo, a new column) may break the order: drop the arrow.
+  if (sorting) sorting = false;
+  else if (sortState.variableId) { sortState.variableId = null; sortState.direction = null; refreshSortButtons(); }
+});
+
+// Right-click menu (replaces Jspreadsheet's default). Grid column x is data column x - 1
+// (column 0 holds the hidden row ids).
+function contextMenu(instance, colIndex, rowIndex, event, items, role) {
+  const copy = menuCopy.value;
+  // A click on the name or mini distribution inside a header cell reaches us without the column.
+  const headerCell = event?.target?.closest?.('thead td[data-x]');
+  const header = role === 'header' || Boolean(headerCell);
+  const x = headerCell ? Number(headerCell.dataset.x) : colIndex === null ? null : Number(colIndex);
+  const y = header || rowIndex === null ? null : Number(rowIndex);
+  const variable = x !== null && x >= 1 ? props.dataset.variables[x - 1] : null;
+  const menu = [];
+  if (variable) {
+    const position = x - 1;
+    menu.push(
+      { title: inspectorCopy.value.open, onclick: () => emit('inspect-variable', variable.id) },
+      { type: 'line' },
+      { title: copy.insertColumnLeft, onclick: () => emit('insert-variable', { position }) },
+      { title: copy.insertColumnRight, onclick: () => emit('insert-variable', { position: position + 1 }) },
+      { title: copy.computeColumn, onclick: () => emit('compute-variable', { position: position + 1 }) },
+      { type: 'line' },
+      { title: copy.sortAscending, onclick: () => sortColumn(variable.id, 'asc') },
+      { title: copy.sortDescending, onclick: () => sortColumn(variable.id, 'desc') },
+      { type: 'line' },
+      ['number', 'integer'].includes(variable.type)
+        ? { title: copy.convertToText, onclick: () => emit('convert-variable', variable.id, 'text') }
+        : { title: copy.convertToNumber, onclick: () => emit('convert-variable', variable.id, 'number') },
+      // A numeric column can be analysed as numbers or as ordered categories; the values stay as they are.
+      ...(['number', 'integer'].includes(variable.type) && ['continuous', 'ordinal'].includes(variable.role)
+        ? [variable.role === 'ordinal'
+          ? { title: copy.treatAsNumeric, onclick: () => emit('set-role', variable.id, 'continuous') }
+          : { title: copy.treatAsOrdinal, onclick: () => emit('set-role', variable.id, 'ordinal') }]
+        : []),
+      { title: copy.excludeColumn, onclick: () => emit('exclude-variable', variable.id) },
+      { title: copy.deleteColumn, disabled: props.dataset.variables.length <= 1, onclick: () => emit('delete-variable', variable.id) },
+    );
+  }
+  if (y !== null && Number.isInteger(y) && y >= 0) {
+    if (menu.length) menu.push({ type: 'line' });
+    menu.push(
+      { title: copy.insertRowAbove, onclick: () => { instance.insertRow(1, y, true); syncFromInstance(instance); } },
+      { title: copy.insertRowBelow, onclick: () => { instance.insertRow(1, y, false); syncFromInstance(instance); } },
+      { title: copy.deleteRows, disabled: props.dataset.rows.length <= 1, onclick: () => deleteSelectedRows(instance, y) },
+    );
+  }
+  return menu.length ? menu : false;
+}
+// Search: cells whose shown text contains the query (case-insensitive) are highlighted, and the
+// matches are listed in a dialog to jump to. Rows are not filtered (Jspreadsheet's own search
+// filters rows, so it is off). Highlights stay until the search is cleared.
+const SEARCH_LIST_LIMIT = 500;
+const searchDraft = ref('');
+const searchQuery = ref('');
+const searchMatches = ref([]);
+const searchTotal = ref(0);
+const searchOpen = ref(false);
+let highlightedCells = [];
+
+function clearHighlights() {
+  for (const cell of highlightedCells) cell.classList.remove('worksheet-search-hit');
+  highlightedCells = [];
+}
+function highlightMatches() {
+  clearHighlights();
+  const query = searchQuery.value.toLocaleLowerCase();
+  if (!query || !worksheetInstance) return [];
+  const matches = [];
+  props.dataset.rows.forEach((row, y) => {
+    props.dataset.variables.forEach((variable, index) => {
+      if (variable.excluded) return;
+      const cell = worksheetInstance.getCellFromCoords(index + 1, y);
+      const text = cell?.textContent ?? '';
+      if (!text.toLocaleLowerCase().includes(query)) return;
+      cell.classList.add('worksheet-search-hit');
+      highlightedCells.push(cell);
+      matches.push({ x: index + 1, y, row: y + 1, column: variable.name, value: text });
+    });
+  });
+  return matches;
+}
+function runSearch() {
+  searchQuery.value = searchDraft.value.trim();
+  if (!searchQuery.value) { clearSearch(); return; }
+  const matches = highlightMatches();
+  searchTotal.value = matches.length;
+  searchMatches.value = matches.slice(0, SEARCH_LIST_LIMIT);
+  searchOpen.value = true;
+}
+function clearSearch() {
+  searchDraft.value = '';
+  searchQuery.value = '';
+  searchMatches.value = [];
+  searchTotal.value = 0;
+  searchOpen.value = false;
+  clearHighlights();
+}
+function goToMatch({ x, y }) {
+  searchOpen.value = false;
+  selectAndScroll(x, y);
+}
+// Select a cell and scroll only the grid's own box to it (column details: a column or a value).
+function selectAndScroll(x, y) {
+  if (!worksheetInstance) return;
+  worksheetInstance.updateSelectionFromCoords(x, y, x, y);
+  // Scroll only the grid's own scroll box (scrollIntoView would also move the page and the pane).
+  const cell = worksheetInstance.getCellFromCoords(x, y);
+  const box = worksheetInstance.content;
+  if (!cell || !box) return;
+  const cellRect = cell.getBoundingClientRect();
+  const boxRect = box.getBoundingClientRect();
+  box.scrollTop += cellRect.top - boxRect.top - (box.clientHeight - cellRect.height) / 2;
+  box.scrollLeft += cellRect.left - boxRect.left - (box.clientWidth - cellRect.width) / 2;
+}
+// Edits and remounts replace or change cells: highlight again (without reopening the list).
+watch(() => props.dataset.revision, async () => {
+  if (!searchQuery.value) return;
+  await nextTick();
+  highlightMatches();
+});
+
+function deleteSelectedRows(instance, fallbackRow) {
+  const [, y1, , y2] = instance.getSelection?.() || [];
+  const from = Number.isInteger(y1) ? Math.min(y1, y2) : fallbackRow;
+  const count = Number.isInteger(y1) ? Math.abs(y2 - y1) + 1 : 1;
+  if (count >= props.dataset.rows.length) return;
+  instance.deleteRow(from, count);
+  syncFromInstance(instance);
+}
+
+async function mountGrid() {
+  const element = host.value;
+  if (!element) return;
+  const request = ++mountVersion;
+  if (!jspreadsheetPromise) jspreadsheetPromise = import('jspreadsheet-ce');
+  const library = await jspreadsheetPromise;
+  if (request !== mountVersion || !element.isConnected) return;
+  jspreadsheet = library.default || library;
+  clearHeaderMinis();
+  if (workbook) jspreadsheet.destroy(element);
+  const config = configData();
+  jspreadsheet.setDictionary(jspreadsheetDictionaries[props.locale] || jspreadsheetDictionaries.en);
+  worksheetInstance = null;
+  // No Jspreadsheet toolbar (fonts, borders, its own undo): Studio's toolbar above holds the search.
+  workbook = jspreadsheet(element, {
+    contextMenu,
+    onchange: syncFromInstance,
+    oninsertrow: syncFromInstance,
+    ondeleterow: syncFromInstance,
+    onmoverow: syncFromInstance,
+    onsort: syncFromInstance,
+    onmovecolumn(instance, from, to, count) {
+      const variables = props.dataset.variables.slice();
+      const fromIndex = from - 1;
+      const toIndex = to - 1;
+      if (fromIndex < 0 || toIndex < 0 || fromIndex >= variables.length || toIndex >= variables.length) return;
+      const moved = variables.splice(fromIndex, count || 1);
+      variables.splice(toIndex, 0, ...moved);
+      emit('reorder-variables', variables.map((variable) => variable.id));
+    },
+    onbeforeinsertcolumn: () => false,
+    onbeforedeletecolumn: () => false,
+    onload(spreadsheet) {
+      if (!element.isConnected) { jspreadsheet.destroy(element); return; }
+      if (request !== mountVersion) return;
+      worksheetInstance = spreadsheet.worksheets?.[0] || null;
+      if (worksheetInstance?.hideColumn) {
+        worksheetInstance.hideColumn(0);
+        props.dataset.variables.forEach((variable, index) => { if (variable.excluded) worksheetInstance.hideColumn(index + 1); });
+      }
+      decorateHeaders(element);
+      if (searchQuery.value) highlightMatches();
+    },
+    onselection(instance, x1, y1, x2, y2) {
+      const leftDataColumn = Math.max(1, Math.min(x1, x2));
+      const variable = props.dataset.variables[leftDataColumn - 1];
+      if (variable) emit('select-variable', variable.id);
+      emit('select-range', { startRow: Math.min(y1, y2), endRow: Math.max(y1, y2), startColumn: Math.min(x1, x2), endColumn: Math.max(x1, x2) });
+    },
+    worksheets: [{
+      data: config.data,
+      columns: config.columns,
+      minDimensions: [config.columns.length, config.data.length],
+      filters: true,
+      tableOverflow: true,
+      tableHeight: 'calc(100vh - 300px)',
+      columnDrag: true,
+      rowDrag: true,
+      allowInsertRow: true,
+      allowManualInsertRow: true,
+      allowDeleteRow: true,
+      allowInsertColumn: false,
+      allowManualInsertColumn: false,
+      allowDeleteColumn: false,
+      allowRenameColumn: false,
+      editable: true,
+      parseFormulas: true,
+      secureFormulas: true,
+    }],
+  });
+}
+
+onMounted(mountGrid);
+// Remount when the columns or their definitions change (missing codes change how cells are marked).
+watch(() => props.dataset.id + '::' + props.dataset.variables.map((v) => [v.name, v.type, v.role, v.excluded ? 1 : 0,
+  JSON.stringify(v.missingCodes || []), JSON.stringify(v.missingRange || null)].join(':')).join('|') + '::' + props.locale, mountGrid);
+onBeforeUnmount(() => {
+  mountVersion += 1;
+  clearHeaderMinis();
+  if (workbook && host.value && jspreadsheet) {
+    jspreadsheet.destroy(host.value);
+    workbook = null;
+    worksheetInstance = null;
+  }
+});
+
+function insertRow() {
+  if (!worksheetInstance) return;
+  worksheetInstance.insertRow();
+  // Jspreadsheet CE may dispatch oninsertrow before getData() reflects the
+  // inserted row. Synchronize once more after the public method returns.
+  syncFromInstance(worksheetInstance);
+}
+
+/**
+ * Show a column (its first row) or one of its cells: select it and scroll the grid to it when it is out of
+ * view. Grid column = data column + 1 (column 0 holds the hidden row ids).
+ */
+function revealCell(variableId, rowId = null) {
+  const column = props.dataset.variables.findIndex((variable) => variable.id === variableId);
+  if (column < 0) return;
+  const row = rowId === null ? 0 : props.dataset.rows.findIndex((item) => item.__rowId === rowId);
+  if (row < 0) return;
+  selectAndScroll(column + 1, row);
+}
+
+defineExpose({ insertRow, revealCell });
+</script>
+
+<template>
+  <div class="worksheet-shell">
+    <form class="worksheet-toolbar" role="search" :aria-label="menuCopy.searchLabel" @submit.prevent="runSearch">
+      <input v-model="searchDraft" class="worksheet-search-input" type="search" :aria-label="menuCopy.searchLabel" :placeholder="menuCopy.searchPlaceholder" autocomplete="off" @keydown.esc="searchQuery ? clearSearch() : null">
+      <button type="submit" class="worksheet-search-button secondary-button">{{ menuCopy.searchButton }}</button>
+      <button v-if="searchQuery || searchDraft" type="button" class="worksheet-search-clear text-button" :aria-label="menuCopy.searchClear" :title="menuCopy.searchClear" @click="clearSearch">×</button>
+    </form>
+    <div ref="host" class="worksheet-host" role="region" :aria-label="worksheetRegionLabel"></div>
+    <WorksheetSearchDialog :open="searchOpen" :query="searchQuery" :matches="searchMatches" :total="searchTotal" :locale="locale" @go="goToMatch" @close="searchOpen = false" />
+  </div>
+</template>

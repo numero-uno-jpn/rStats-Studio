@@ -1,0 +1,81 @@
+<script setup>
+// A toggletip: an (i) button that opens a short explanation, for help that must also be readable on
+// touch screens (a title tooltip is not). Opens and closes on click or tap; closes on Esc or a press
+// outside. The text is put in a status region when it opens, so screen readers announce it.
+// Positioned with Floating UI (@floating-ui/dom); the panel is teleported to <body> so that
+// scrolling panes do not clip it.
+import { computed, nextTick, onBeforeUnmount, ref, useId } from 'vue';
+import { autoUpdate, computePosition, flip, offset, shift } from '@floating-ui/dom';
+
+const props = defineProps({
+  // Accessible name of the button, e.g. "About: Rows to analyse".
+  label: { type: String, required: true },
+  text: { type: String, default: '' },
+  placement: { type: String, default: 'bottom' },
+});
+const id = useId();
+const open = ref(false);
+const button = ref(null);
+const panel = ref(null);
+const shown = computed(() => (open.value ? props.text : ''));
+let stopAutoUpdate = null;
+
+function place() {
+  if (!button.value || !panel.value) return;
+  computePosition(button.value, panel.value, { placement: props.placement, strategy: 'fixed', middleware: [offset(6), flip(), shift({ padding: 8 })] })
+    .then(({ x, y }) => Object.assign(panel.value?.style ?? {}, { left: `${x}px`, top: `${y}px` }));
+}
+function onDocumentPointerDown(event) {
+  if (!button.value?.contains(event.target) && !panel.value?.contains(event.target)) close();
+}
+function onDocumentKeydown(event) {
+  if (event.key !== 'Escape') return;
+  close();
+  button.value?.focus();
+}
+async function show() {
+  open.value = true;
+  await nextTick();
+  stopAutoUpdate = autoUpdate(button.value, panel.value, place);
+  document.addEventListener('pointerdown', onDocumentPointerDown, true);
+  document.addEventListener('keydown', onDocumentKeydown);
+}
+function close() {
+  if (!open.value) return;
+  open.value = false;
+  stopAutoUpdate?.();
+  stopAutoUpdate = null;
+  document.removeEventListener('pointerdown', onDocumentPointerDown, true);
+  document.removeEventListener('keydown', onDocumentKeydown);
+}
+const toggle = () => (open.value ? close() : show());
+onBeforeUnmount(close);
+</script>
+
+<template>
+  <span class="info-tip inline-flex align-middle">
+    <button ref="button" type="button" class="info-tip-button" :aria-label="label" :aria-expanded="open ? 'true' : 'false'" :aria-controls="id" @click="toggle">
+      <slot name="trigger"><span aria-hidden="true">i</span></slot>
+    </button>
+    <Teleport to="body">
+      <div :id="id" ref="panel" class="info-tip-panel" :class="{ 'is-open': open }" role="status">{{ shown }}</div>
+    </Teleport>
+  </span>
+</template>
+
+<style scoped>
+.info-tip-button {
+  display: inline-grid; place-items: center; width: 24px; height: 24px; padding: 0;
+  border: 1px solid var(--theme-input-border); border-radius: 50%; background: var(--theme-bg-primary);
+  color: var(--theme-brand-primary); font: 700 14px/1 Georgia, "Times New Roman", serif; cursor: pointer;
+}
+.info-tip-button:hover, .info-tip-button[aria-expanded="true"] { background: var(--theme-btn-secondary-hover); }
+.info-tip-button:focus-visible { outline: 3px solid var(--dads-focus); outline-offset: 2px; }
+.info-tip-panel {
+  position: fixed; top: 0; left: 0; z-index: 300; display: none; max-width: min(22rem, calc(100vw - 16px));
+  padding: 10px 12px; border: 1px solid var(--theme-border-hover); border-radius: 8px;
+  background: var(--theme-bg-primary); color: var(--theme-text-primary); box-shadow: 0 8px 24px var(--theme-shadow-large);
+  font-family: var(--font-sans, inherit); font-size: 14px; line-height: 1.6; white-space: pre-line;
+}
+.info-tip-panel.is-open { display: block; }
+</style>

@@ -1,0 +1,195 @@
+/*
+ * Colour themes, taken from Wasren (C:\Users\numer\dev\EDUYN\Wasren\Wasren, same author) with the
+ * values of its dads.css already applied, so every pair used for text meets 4.5:1 and every
+ * component boundary 3:1 (Digital Agency design system, checked by tests/theme-contrast.test.js).
+ * Only the four themes that dads.css corrects are included: standard, chic, high-contrast, dark.
+ * Studio adds the chart colours (--theme-chart-*) and the filled toast colours (--theme-toast-*).
+ */
+:root,
+[data-theme="standard"] {
+  color-scheme: light;
+  --theme-bg-primary: #ffffff;
+  --theme-bg-secondary: #f6f6f6;
+  --theme-bg-tertiary: #f0f1f3;
+  --theme-text-primary: #111827;
+  --theme-text-secondary: #4b5563;
+  --theme-brand-primary: #4f46e5;
+  --theme-brand-secondary: #6366f1;
+  --theme-brand-hover: #4338ca;
+  --theme-success: #047857;
+  --theme-error: #b91c1c;
+  --theme-warning: #92400e;
+  --theme-border: #e5e7eb;
+  --theme-border-hover: #6b7280;
+  --theme-input-bg: #ffffff;
+  --theme-input-border: #6b7280;
+  --theme-btn-primary-bg: #4f46e5;
+  --theme-btn-primary-text: #ffffff;
+  --theme-btn-primary-hover: #4338ca;
+  --theme-btn-secondary-bg: #f3f4f6;
+  --theme-btn-secondary-hover: #e5e7eb;
+  --theme-warning-bg: #fef3c7;
+  --theme-warning-border: #fcd34d;
+  --theme-warning-text: #92400e;
+  --theme-code-bg: #f3f4f6;
+  --theme-shadow: rgba(0, 0, 0, 0.06);
+  --theme-shadow-large: rgba(0, 0, 0, 0.15);
+  --dads-on-brand: #ffffff;
+  --dads-focus: #4f46e5;
+  --dads-link-visited: #6b21a8;
+  --theme-chart-numeric: #047857;
+  --theme-chart-categorical: #1d4ed8;
+  --theme-chart-axis: #6b7280;
+  --theme-chart-series-1: #1d4ed8;
+  --theme-chart-series-2: #b45309;
+  --theme-chart-series-3: #047857;
+  --theme-chart-series-4: #be185d;
+  --theme-chart-series-5: #6d28d9;
+  --theme-chart-series-6: #0e7490;
+  --theme-toast-info-bg: #1e3a8a;
+  --theme-toast-success-bg: #166534;
+  --theme-toast-warning-bg: #854d0e;
+  --theme-toast-error-bg: #9d174d;
+  --theme-toast-fg: #ffffff;
+}
+
+[data-theme="chic"] {
+  color-scheme: light;
+  --theme-bg-primary: #faf9f6;
+  --theme-bg-secondary: #f2ede8;
+  --theme-bg-tertiary: #e7e1db;
+  --theme-text-primary: #2d241d;
+  --theme-text-secondary: #4a3f35;
+  --theme-brand-primary: #57534e;
+  --theme-brand-secondary: #78716c;
+  --theme-brand-hover: #44403c;
+  --theme-success: #166534;
+  --theme-error: #9f1239;
+  --theme-warning: #92400e;
+  --theme-border: #d6d3d1;
+  --theme-border-hover: #78716c;
+  --theme-input-bg: #ffffff;
+  --theme-input-border: #78716c;
+  --theme-btn-primary-bg: #2d241d;
+  --theme-btn-primary-text: #faf9f6;
+  --theme-btn-primary-hover: #1c1917;
+  --theme-btn-secondary-bg: #f2ede8;
+  --theme-btn-secondary-hover: #e7e1db;
+  --theme-warning-bg: #e7e1db;
+  --theme-warning-border: #c4b5a0;
+  --theme-warning-text: #5d4e37;
+  --theme-code-bg: #e7e1db;
+  --theme-shadow: rgba(0, 0, 0, 0.06);
+  --theme-shadow-large: rgba(0, 0, 0, 0.12);
+  --dads-on-brand: #faf9f6;
+  --dads-focus: #2d241d;
+  --dads-link-visited: #6b21a8;
+  --theme-chart-numeric: #166534;
+  --theme-chart-categorical: #1e40af;
+  --theme-chart-axis: #78716c;
+  --theme-chart-series-1: #1e40af;
+  --theme-chart-series-2: #9a3412;
+  --theme-chart-series-3: #166534;
+  --theme-chart-series-4: #9d174d;
+  --theme-chart-series-5: #5b21b6;
+  --theme-chart-series-6: #155e75;
+  --theme-toast-info-bg: #1e3a8a;
+  --theme-toast-success-bg: #166534;
+  --theme-toast-warning-bg: #854d0e;
+  --theme-toast-error-bg: #9d174d;
+  --theme-toast-fg: #ffffff;
+}
+
+[data-theme="high-contrast"] {
+  color-scheme: dark;
+  --theme-bg-primary: #000000;
+  --theme-bg-secondary: #1a1a1a;
+  --theme-bg-tertiary: #2d2d2d;
+  --theme-text-primary: #ffffff;
+  --theme-text-secondary: #e0e0e0;
+  --theme-brand-primary: #00ffff;
+  --theme-brand-secondary: #00cccc;
+  --theme-brand-hover: #00aaaa;
+  --theme-success: #00ff00;
+  --theme-error: #ff7a90;
+  --theme-warning: #ffff00;
+  --theme-border: #ffffff;
+  --theme-border-hover: #cccccc;
+  --theme-input-bg: #000000;
+  --theme-input-border: #ffffff;
+  --theme-btn-primary-bg: #00ffff;
+  --theme-btn-primary-text: #000000;
+  --theme-btn-primary-hover: #00cccc;
+  --theme-btn-secondary-bg: #404040;
+  --theme-btn-secondary-hover: #505050;
+  --theme-warning-bg: #2d2d2d;
+  --theme-warning-border: #ffff00;
+  --theme-warning-text: #ffff00;
+  --theme-code-bg: #2d2d2d;
+  --theme-shadow: transparent;
+  --theme-shadow-large: transparent;
+  --dads-on-brand: #000000;
+  --dads-focus: #ffff00;
+  --dads-link-visited: #ff9cff;
+  --theme-chart-numeric: #00ff00;
+  --theme-chart-categorical: #00ffff;
+  --theme-chart-axis: #ffffff;
+  --theme-chart-series-1: #00ffff;
+  --theme-chart-series-2: #ffff00;
+  --theme-chart-series-3: #00ff00;
+  --theme-chart-series-4: #ff80ff;
+  --theme-chart-series-5: #ffa040;
+  --theme-chart-series-6: #a0a0ff;
+  --theme-toast-info-bg: #00ffff;
+  --theme-toast-success-bg: #00ff00;
+  --theme-toast-warning-bg: #ffff00;
+  --theme-toast-error-bg: #ff7a90;
+  --theme-toast-fg: #000000;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --theme-bg-primary: #0f172a;
+  --theme-bg-secondary: #1e293b;
+  --theme-bg-tertiary: #334155;
+  --theme-text-primary: #f1f5f9;
+  --theme-text-secondary: #cbd5e1;
+  --theme-brand-primary: #c4b5fd;
+  --theme-brand-secondary: #ddd6fe;
+  --theme-brand-hover: #ddd6fe;
+  --theme-success: #86efac;
+  --theme-error: #fda4af;
+  --theme-warning: #fde047;
+  --theme-border: #475569;
+  --theme-border-hover: #94a3b8;
+  --theme-input-bg: #1e293b;
+  --theme-input-border: #94a3b8;
+  --theme-btn-primary-bg: #c4b5fd;
+  --theme-btn-primary-text: #1e1b4b;
+  --theme-btn-primary-hover: #ddd6fe;
+  --theme-btn-secondary-bg: #334155;
+  --theme-btn-secondary-hover: #475569;
+  --theme-warning-bg: #334155;
+  --theme-warning-border: #fde047;
+  --theme-warning-text: #fde047;
+  --theme-code-bg: #334155;
+  --theme-shadow: rgba(0, 0, 0, 0.3);
+  --theme-shadow-large: rgba(0, 0, 0, 0.5);
+  --dads-on-brand: #1e1b4b;
+  --dads-focus: #fde047;
+  --dads-link-visited: #f0abfc;
+  --theme-chart-numeric: #86efac;
+  --theme-chart-categorical: #93c5fd;
+  --theme-chart-axis: #94a3b8;
+  --theme-chart-series-1: #93c5fd;
+  --theme-chart-series-2: #fcd34d;
+  --theme-chart-series-3: #86efac;
+  --theme-chart-series-4: #f9a8d4;
+  --theme-chart-series-5: #c4b5fd;
+  --theme-chart-series-6: #67e8f9;
+  --theme-toast-info-bg: #1e3a8a;
+  --theme-toast-success-bg: #166534;
+  --theme-toast-warning-bg: #854d0e;
+  --theme-toast-error-bg: #9d174d;
+  --theme-toast-fg: #ffffff;
+}

@@ -1,0 +1,1449 @@
+{
+ "source": "rstats-ui 0.2.0 metadata/mixed.json (uiRole: analysis)",
+ "area": "mixed",
+ "functions": [
+  {
+   "name": "bootMerGlmer",
+   "description": "The parametric bootstrap of a generalized linear mixed-model fit: `nsim` responses simulated from the fit (as `simulateGlmer`, R's random stream), the model refitted to each (with the fit's family, link, weights, offset and nAGQ), and the statistic of every refit (R's `type = \"parametric\"`)....",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: GlmerResult, statistic: MixedBootStatistic<GlmerResult>, options?: MixedBootOptions): MixedBootResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted glmer model",
+       "help": "A fit returned by `glmer`."
+      },
+      {
+       "path": "statistic",
+       "widget": "object-editor",
+       "required": true,
+       "label": "Bootstrap statistic",
+       "help": "The statistic of a fit (R's `FUN`)."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "`nsim`, `seed`, `useU` and `reForm` (R's `nsim`, `seed`, `use.u`, `re.form`)."
+      },
+      {
+       "path": "options.nsim",
+       "widget": "number-input",
+       "label": "Number of replicates",
+       "help": "The number of bootstrap replicates (R's `nsim`, its B). Default 1, as R's."
+      },
+      {
+       "path": "options.seed",
+       "widget": "union-input",
+       "label": "Random seed",
+       "help": "Set the shared R-compatible random stream before the simulations (R's `seed`). Null or omitted uses its current state."
+      },
+      {
+       "path": "options.useU",
+       "widget": "union-input",
+       "label": "Keep random effects",
+       "help": "Keep the fitted random effects and simulate only the responses (`true`), or draw new random effects (`false`,\nthe default). Ignored when `reForm` is given (as R's bootMer). As in `simulateLmer`."
+      },
+      {
+       "path": "options.reForm",
+       "widget": "union-input",
+       "label": "Conditioning random-effects terms",
+       "help": "The random-effects terms to condition on, as in `simulateLmer`: null (all), \"NA\" or \"~0\" (none), or a formula."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "bootMerLmer",
+   "description": "The parametric bootstrap of a linear mixed-model fit: `nsim` responses simulated from the fit (as `simulateLmer`, R's random stream), the model refitted to each, and the statistic of every refit. Equivalent to R's `lme4::bootMer()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: LmerResult, statistic: MixedBootStatistic<LmerResult>, options?: MixedBootOptions): MixedBootResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "A fit returned by `lmer`."
+      },
+      {
+       "path": "statistic",
+       "widget": "object-editor",
+       "required": true,
+       "label": "Statistic function",
+       "help": "The statistic of a fit (R's `FUN`)."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "`nsim`, `seed`, `useU` and `reForm` (R's `nsim`, `seed`, `use.u`, `re.form`)."
+      },
+      {
+       "path": "options.nsim",
+       "widget": "number-input",
+       "label": "Number of replicates",
+       "help": "The number of bootstrap replicates (R's `nsim`, its B). Default 1, as R's."
+      },
+      {
+       "path": "options.seed",
+       "widget": "union-input",
+       "label": "Random seed",
+       "help": "Set the shared R-compatible random stream before the simulations (R's `seed`). Null or omitted uses its current state."
+      },
+      {
+       "path": "options.useU",
+       "widget": "union-input",
+       "label": "Keep fitted random effects",
+       "help": "Keep the fitted random effects and simulate only the responses (`true`), or draw new random effects (`false`,\nthe default). Ignored when `reForm` is given (as R's bootMer). As in `simulateLmer`."
+      },
+      {
+       "path": "options.reForm",
+       "widget": "union-input",
+       "label": "Conditioning random effects",
+       "help": "The random-effects terms to condition on, as in `simulateLmer`: null (all), \"NA\" or \"~0\" (none), or a formula."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "clmm",
+   "description": "Fit a cumulative link mixed model: a cumulative link model with random effects `(lhs | group)` (intercepts and slopes, several terms crossed or nested), by the Laplace approximation (nAGQ = 1) or Gauss-Hermite quadrature (one scalar term: adaptive for nAGQ > 1, non-adaptive for nAGQ < −1, R's...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(formula: string, data: DataFrame, options?: ClmmOptions): ClmmResult",
+     "columnRoles": [
+      {
+       "selector": {
+        "kind": "formula-side",
+        "side": "left"
+       },
+       "role": "response",
+       "acceptedScales": [
+        "ordinal"
+       ]
+      },
+      {
+       "selector": {
+        "kind": "formula-term-column",
+        "side": "right"
+       },
+       "role": "predictor",
+       "acceptedScales": [
+        "continuous",
+        "ordinal",
+        "binary",
+        "nominal"
+       ]
+      }
+     ],
+     "controls": [
+      {
+       "path": "formula",
+       "widget": "text-input",
+       "required": true,
+       "label": "Model formula",
+       "help": "A formula such as `\"rating ~ temp + contact + (1 | judge)\"`."
+      },
+      {
+       "path": "data",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Data",
+       "help": "The data frame: an object of columns."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "The link, threshold structure, weights, quadrature, start, contrasts and levels."
+      },
+      {
+       "path": "options.link",
+       "widget": "select",
+       "label": "Link function",
+       "help": "The link. Default `\"logit\"`."
+      },
+      {
+       "path": "options.threshold",
+       "widget": "select",
+       "label": "Threshold structure",
+       "help": "The structure of the thresholds. Default `\"flexible\"`."
+      },
+      {
+       "path": "options.weights",
+       "widget": "union-input",
+       "label": "Case weights",
+       "help": "Non-negative case weights, or the name of a data column.",
+       "semanticRole": "weight",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options.nAGQ",
+       "widget": "number-input",
+       "label": "Quadrature points",
+       "help": "1 (default): the Laplace approximation; K > 1: adaptive Gauss-Hermite quadrature with K points; K < −1:\nnon-adaptive with |K| points (one scalar random-effects term only). Rounded to an integer as R's (half to even:\n0.5 is 0, 1.5 is 2); 0 is the Laplace approximation, as in R. −1 (after rounding) is a RangeError: R's\nnon-adaptive rule with one point does not depend on the variance, which stays at its start."
+      },
+      {
+       "path": "options.start",
+       "widget": "numeric-vector-input",
+       "label": "Starting values",
+       "help": "Starting values c(alpha, beta, tau): tau as R's (log standard deviation for one scalar term, else the Cholesky factors' entries)."
+      },
+      {
+       "path": "options.contrasts",
+       "widget": "record-input",
+       "label": "Factor contrasts",
+       "help": "Contrasts for factors of the fixed effects."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Level order",
+       "help": "Explicit level orders (the response's too: the order of its categories)."
+      },
+      {
+       "path": "options.naAction",
+       "widget": "select",
+       "label": "Missing values",
+       "help": "The rows with a missing value (NaN, or null in a data frame) in a variable of the model: `\"omit\"` (default)\nleaves them out, `\"exclude\"` leaves them out and pads the per-row outputs of the extractors (residuals, fitted\nvalues, influence measures, predictions without new data) with NaN at those rows, `\"fail\"` throws \"missing\nvalues in object\". R's `na.action = na.omit`, `na.exclude`, `na.fail`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "clmmAnova",
+   "description": "Likelihood-ratio tests of nested cumulative link (mixed) models, sorted by the number of parameters. Equivalent to R's `ordinal::anova.clmm()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(...fits: OrdinalLikelihoodFit[]): ClmAnovaResult",
+     "controls": [
+      {
+       "path": "fits",
+       "widget": "array-input",
+       "required": true,
+       "label": "Fitted models",
+       "help": "Two or more fits of `clmm` or clm."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "clmmPredict",
+   "description": "Predict from a cumulative link mixed model: the probabilities at the random effects 0 (the population, as emmeans uses) or at their conditional modes. Not an R function. R's ordinal has no predict method for clmm fits.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: ClmmResult, options?: ClmmPredictOptions): ClmmPredictResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "A fit returned by `clmm`."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "New data, the type and whether to include the random effects."
+      },
+      {
+       "path": "options.newdata",
+       "widget": "data-frame-picker",
+       "label": "New data",
+       "help": "New data; omitted for the fitted rows."
+      },
+      {
+       "path": "options.type",
+       "widget": "select",
+       "label": "Prediction type",
+       "help": "`\"prob\"` (default), `\"class\"`, `\"cum.prob\"` or `\"linear.predictor\"`."
+      },
+      {
+       "path": "options.conditional",
+       "widget": "checkbox",
+       "label": "Conditional modes",
+       "help": "Include the conditional modes of the random effects (levels not in the fit get 0). Default false: the population predictions (random effects 0)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "clmmSummary",
+   "description": "Summary of a cumulative link mixed model: the thresholds and location coefficients with standard errors, Wald z and p-values, and the variance components. Equivalent to R's `ordinal::summary.clmm()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: ClmmResult): ClmmSummaryResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "A fit returned by `clmm`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "clmmVcov",
+   "description": "Covariance of the estimates (the inverse of the numerical Hessian of −logLik). Equivalent to R's `ordinal::vcov.clmm()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: ClmmResult): ClmmVcovResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted mixed model",
+       "help": "A fit returned by `clmm`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "confintGlmer",
+   "description": "Confidence intervals for a generalized linear mixed-model fit. Equivalent to R's `lme4::confint.merMod()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: GlmerResult, options?: MixedConfintOptions): MixedConfintResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "Result returned by `glmer`."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `MixedConfintOptions`; selects confidence level, method, and bootstrap settings."
+      },
+      {
+       "path": "options.level",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "Two-sided confidence level. Default 0.95."
+      },
+      {
+       "path": "options.method",
+       "widget": "select",
+       "label": "Interval method",
+       "help": "\"profile\" (default), \"Wald\" (fixed effects only) or \"boot\" (the parametric bootstrap: `nsim` refits to responses\nsimulated from the fit, as `bootMerLmer`)."
+      },
+      {
+       "path": "options.parm",
+       "widget": "union-input",
+       "label": "Parameters",
+       "help": "Parameter names, one-based positions, \"theta_\" (variance parameters), or \"beta_\" (fixed effects)."
+      },
+      {
+       "path": "options.signames",
+       "widget": "union-input",
+       "label": "Descriptive parameter names",
+       "help": "Use lme4's .sig01 names (default), or descriptive standard-deviation and correlation names."
+      },
+      {
+       "path": "options.nsim",
+       "widget": "number-input",
+       "label": "Bootstrap replicates",
+       "help": "The number of bootstrap replicates (`method: \"boot\"`; R's `nsim`). Default 500, as R's."
+      },
+      {
+       "path": "options.bootType",
+       "widget": "select",
+       "label": "Bootstrap interval type",
+       "help": "The bootstrap interval (`method: \"boot\"`; R's `boot.type`): \"perc\" (default; the percentile interval), \"basic\"\n(2 t0 minus the percentiles) or \"norm\" (the normal interval with the bootstrap's bias correction)."
+      },
+      {
+       "path": "options.seed",
+       "widget": "union-input",
+       "label": "Random seed",
+       "help": "Set the shared R-compatible random stream before the bootstrap (`method: \"boot\"`; R's `seed` passed to bootMer)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "confintLmer",
+   "description": "Confidence intervals for a linear mixed-model fit. Equivalent to `lme4::confint.merMod()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: LmerResult, options?: MixedConfintOptions): MixedConfintResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "Result returned by `lmer`."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `MixedConfintOptions`; selects confidence level, method, and bootstrap settings."
+      },
+      {
+       "path": "options.level",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "Two-sided confidence level. Default 0.95."
+      },
+      {
+       "path": "options.method",
+       "widget": "select",
+       "label": "Interval method",
+       "help": "\"profile\" (default), \"Wald\" (fixed effects only) or \"boot\" (the parametric bootstrap: `nsim` refits to responses\nsimulated from the fit, as `bootMerLmer`)."
+      },
+      {
+       "path": "options.parm",
+       "widget": "union-input",
+       "label": "Parameters",
+       "help": "Parameter names, one-based positions, \"theta_\" (variance parameters), or \"beta_\" (fixed effects)."
+      },
+      {
+       "path": "options.signames",
+       "widget": "union-input",
+       "label": "Variance parameter names",
+       "help": "Use lme4's .sig01 names (default), or descriptive standard-deviation and correlation names."
+      },
+      {
+       "path": "options.nsim",
+       "widget": "number-input",
+       "label": "Bootstrap replicates",
+       "help": "The number of bootstrap replicates (`method: \"boot\"`; R's `nsim`). Default 500, as R's."
+      },
+      {
+       "path": "options.bootType",
+       "widget": "select",
+       "label": "Bootstrap interval type",
+       "help": "The bootstrap interval (`method: \"boot\"`; R's `boot.type`): \"perc\" (default; the percentile interval), \"basic\"\n(2 t0 minus the percentiles) or \"norm\" (the normal interval with the bootstrap's bias correction)."
+      },
+      {
+       "path": "options.seed",
+       "widget": "union-input",
+       "label": "Random seed",
+       "help": "Set the shared R-compatible random stream before the bootstrap (`method: \"boot\"`; R's `seed` passed to bootMer)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "coxme",
+   "description": "Fit a Cox model with Gaussian random effects. Equivalent to R's `coxme::coxme()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(formula: string, data: DataFrame, options?: CoxmeOptions): CoxmeResult",
+     "columnRoles": [
+      {
+       "selector": {
+        "kind": "formula-call-argument",
+        "call": "Surv",
+        "position": 1
+       },
+       "role": "time",
+       "acceptedScales": [
+        "survival-time",
+        "continuous"
+       ]
+      },
+      {
+       "selector": {
+        "kind": "formula-call-argument",
+        "call": "Surv",
+        "position": 2
+       },
+       "role": "event",
+       "acceptedScales": [
+        "binary",
+        "nominal"
+       ]
+      },
+      {
+       "selector": {
+        "kind": "formula-term-column",
+        "side": "right"
+       },
+       "role": "predictor",
+       "acceptedScales": [
+        "continuous",
+        "ordinal",
+        "binary",
+        "nominal"
+       ]
+      },
+      {
+       "selector": {
+        "kind": "formula-call-argument",
+        "call": "strata",
+        "position": 1
+       },
+       "role": "strata",
+       "acceptedScales": [
+        "nominal",
+        "ordinal"
+       ]
+      }
+     ],
+     "controls": [
+      {
+       "path": "formula",
+       "widget": "text-input",
+       "required": true,
+       "label": "Model formula",
+       "help": "A formula such as `\"Surv(time, status) ~ x + (1 | g)\"`: the fixed part as for `coxph`(strata() included), random terms `(1 | g)` (an intercept per level), `(1 + x | g)` (a correlated intercept and\nslope), `(x | g)` (a slope only: no intercept is implied, as coxme), `(1 | a/b)` (nested: the terms `a/b` and\n`a`), several terms (crossed) and `(x + z | 1)` (shrinkage of covariates, one variance)."
+      },
+      {
+       "path": "data",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Data",
+       "help": "The data frame: an object of columns."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `CoxmeOptions`."
+      },
+      {
+       "path": "options.ties",
+       "widget": "select",
+       "label": "Tie handling",
+       "help": "Handling of tied event times. Default `\"efron\"`."
+      },
+      {
+       "path": "options.weights",
+       "widget": "union-input",
+       "label": "Case weights",
+       "help": "Case weights: an array parallel to the rows of `data`, or the name of a column.",
+       "semanticRole": "weight",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options.contrasts",
+       "widget": "record-input",
+       "label": "Contrasts",
+       "help": "A contrast per factor of the fixed part (default `\"contr.treatment\"`)."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Factor level order",
+       "help": "The values of columns in order, as R's `factor(x, levels = ...)` (values matched by their text, so `1` and `\"1\"`\nare one value; the empty string is missing): the event column of `Surv()` takes `[<censored value>, <event\nvalue>]` (exactly two, R's `Surv(time, status == <event value>)`; a value not listed is missing, its row dropped,\nas in R), a factor of the fixed part the order of its levels (the first the reference)."
+      },
+      {
+       "path": "options.vfixed",
+       "widget": "array-input",
+       "label": "Fixed variances",
+       "help": "Fixed variances, one entry per random term in the order of `varCorr` (`null` to estimate a term): a number for a\nterm with one variance, or for a correlated term the variances followed by the correlations (by column of the\nlower triangle), as R's `vfixed = list(...)`."
+      },
+      {
+       "path": "options.vinit",
+       "widget": "array-input",
+       "label": "Starting variances",
+       "help": "Starting variances, in the same form as `vfixed` (default: the best of a grid of R's `varinit`)."
+      },
+      {
+       "path": "options.sparse",
+       "widget": "union-input",
+       "label": "Sparse approximation",
+       "help": "coxme's sparse approximation `[minLevels, maxShare]` (default `[50, 0.02]`, R's), or `false` for the exact\nLaplace approximation."
+      },
+      {
+       "path": "options.control",
+       "widget": "group",
+       "label": "Iteration control",
+       "help": "Control of the inner Newton-Raphson iterations."
+      },
+      {
+       "path": "options.control.iterMax",
+       "widget": "number-input",
+       "label": "Maximum iterations",
+       "help": "The most Newton-Raphson iterations of the final fit at the estimated variances, started from 0 (R's\n`coxme.control(iter.max)`; truncated to an integer, as R's; a negative value is an error). The search over the\nvariances is not limited by it (as R's, whose search has its own count of inner iterations): at each variance\nthe inner iterations run to convergence. Without it the final fit also runs to convergence, from the search's\nlast solution. R warns (\"Ran out of iterations and did not converge\") when the final fit stops at the limit\n(not for 0); R's inner iterations stop at a relative change of the penalized likelihood of 1e-8, rStats.js's at\na step of 1e-11, so a small limit can stop rStats.js where R has converged."
+      },
+      {
+       "path": "options.naAction",
+       "widget": "select",
+       "label": "Missing values",
+       "help": "The rows with a missing value (NaN, or null in a data frame) in a variable of the model: `\"omit\"` (default)\nleaves them out, `\"exclude\"` leaves them out and pads the per-row outputs of the extractors (residuals, fitted\nvalues, influence measures, predictions without new data) with NaN at those rows, `\"fail\"` throws \"missing\nvalues in object\". R's `na.action = na.omit`, `na.exclude`, `na.fail`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "coxmeAnova",
+   "description": "Analysis of deviance of coxme fits. Equivalent to R's `coxme::anova.coxme()`. One fit: a sequential table, the null log partial likelihood (no covariates, no random effects) and then the integrated likelihood as each fixed term is added in turn (each model refitted with the random terms; R...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(...fits: (CoxmeResult | CoxphFormulaResult)[]): CoxmeAnovaResult",
+     "controls": [
+      {
+       "path": "fits",
+       "widget": "array-input",
+       "required": true,
+       "label": "Model fits",
+       "help": "One coxme fit, or several fits."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "coxmePredict",
+   "description": "Predictions of a coxme fit: the linear predictors Xβ + Zb of the rows used (`\"lp\"`, not centred, as R's) or their exponentials (`\"risk\"`). R does not support new data, nor does this. Equivalent to R's `coxme::predict.coxme()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: CoxmeResult, type?: \"lp\" | \"risk\"): number[]",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Coxme fit",
+       "help": "A `coxme` fit."
+      },
+      {
+       "path": "type",
+       "widget": "select",
+       "label": "Prediction type",
+       "help": "`\"lp\"` (default) or `\"risk\"`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "glmer",
+   "description": "Fit a generalized linear mixed model by the Laplace approximation (`nAGQ = 1`, default), by adaptive Gauss-Hermite quadrature (`nAGQ` from 2 to 100) or with the fixed effects from the penalised IRLS (`nAGQ = 0`). Equivalent to `lme4::glmer()` in R. With the quantities of its methods: `fixef()`,...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(formula: string, data: DataFrame, options?: GlmerOptions): GlmerResult",
+     "columnRoles": [
+      {
+       "selector": {
+        "kind": "formula-side",
+        "side": "left"
+       },
+       "role": "response",
+       "acceptedScales": [
+        "continuous",
+        "ordinal",
+        "binary",
+        "count",
+        "nominal"
+       ]
+      },
+      {
+       "selector": {
+        "kind": "formula-term-column",
+        "side": "right"
+       },
+       "role": "predictor",
+       "acceptedScales": [
+        "continuous",
+        "ordinal",
+        "binary",
+        "nominal"
+       ]
+      }
+     ],
+     "controls": [
+      {
+       "path": "formula",
+       "widget": "text-input",
+       "required": true,
+       "label": "Model formula",
+       "help": "A formula such as `\"cbind(inc, notinc) ~ period + (1 | herd)\"` or `\"y ~ x + (1 | g)\"`."
+      },
+      {
+       "path": "data",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Data",
+       "help": "The data frame: an object of columns."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "`family`, `link`, `weights`, `offset`, `nAGQ`, `start`, and `contrasts` and `levels` as in\n`lmer` (see `GlmerOptions` for the keys accepted)."
+      },
+      {
+       "path": "options.family",
+       "widget": "select",
+       "label": "Distribution family",
+       "help": "The family: `\"binomial\"`, `\"poisson\"`, `\"Gamma\"`, `\"inverse.gaussian\"` or `\"gaussian\"` (default, as R's; with the\nidentity link it is a linear mixed model, a RangeError telling to use `lmer`). The quasi families are the\nerror `\"quasi\" families cannot be used in glmer`."
+      },
+      {
+       "path": "options.link",
+       "widget": "select",
+       "label": "Link function",
+       "help": "The link: any of `\"logit\"`, `\"probit\"`, `\"cauchit\"`, `\"cloglog\"`, `\"identity\"`, `\"log\"`, `\"sqrt\"`, `\"1/mu^2\"`,\n`\"inverse\"` (default: the family's, as in R: binomial logit, poisson log, Gamma inverse, inverse.gaussian\n1/mu^2, gaussian identity)."
+      },
+      {
+       "path": "options.weights",
+       "widget": "union-input",
+       "label": "Prior weights",
+       "help": "Prior weights (non-negative): one per row of `data` (`null` or NaN is missing and drops the row), or the name of\na numeric column. For the binomial family with proportions as the response, the numbers of trials.",
+       "semanticRole": "weight",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options.offset",
+       "widget": "union-input",
+       "label": "Offset",
+       "help": "Offset added to the linear predictor: one per row of `data` (`null` or NaN drops the row), or a column name.",
+       "semanticRole": "offset",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options.nAGQ",
+       "widget": "number-input",
+       "label": "Quadrature points",
+       "help": "1 (default): the Laplace approximation, the deviance minimised over θ and β; 0: over θ only, with β from the\npenalised IRLS (faster, less exact); 2 to 100: adaptive Gauss-Hermite quadrature with that many points, more\nexact than the Laplace approximation. A non-integer is truncated as in R (−0.5 is 0); negative values after that\nare a RangeError (R uses 0), above 100 R's error. Above 1 the model must have a single random-effects term with one column, such as\n`(1 | g)` (otherwise R's errors `nAGQ > 1 is only available for models with a single, scalar random-effects\nterm` or `AGQ only defined for a single scalar random-effects term`), and the family must be binomial or\npoisson: for Gamma, inverse.gaussian and gaussian it is a RangeError, since lme4 holds the dispersion at 1 there\nand its estimates are not maximum likelihood (R fits them). With the identity link of the binomial, a node of the\nquadrature whose probability is outside [0, 1] has likelihood 0 (it adds nothing to the integral); R's `logLik()`\nis then −Inf and its estimates are those of nAGQ = 0, without a warning."
+      },
+      {
+       "path": "options.start",
+       "widget": "group",
+       "label": "Starting values",
+       "help": "Where the search begins (it does not change the estimate unless the deviance has several minima): `theta`, the\ncovariance parameters (the length of θ, diagonal elements not negative), and `fixef`, the fixed effects (nAGQ = 1\nonly), each with R's error messages."
+      },
+      {
+       "path": "options.start.theta",
+       "widget": "array-input",
+       "label": "Covariance parameters (theta)",
+       "help": "Starting values of θ (R's `start = list(theta = ...)`)."
+      },
+      {
+       "path": "options.start.fixef",
+       "widget": "array-input",
+       "label": "Fixed effects",
+       "help": "Starting values of the fixed effects (R's `start = list(fixef = ...)`; not with nAGQ = 0, as in R)."
+      },
+      {
+       "path": "options.contrasts",
+       "widget": "record-input",
+       "label": "Contrasts",
+       "help": "A contrast per factor of the fixed-effects part, as in `lmer` (see `LmerContrastName`); the\nrandom-effects terms always use treatment contrasts."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Factor levels",
+       "help": "The order of the levels of a factor (`{ A: [\"c\", \"a\", \"b\"] }`), as `factor(x, levels = ...)` in R. For a binomial\nresponse given as strings, the first level is failure and the others success."
+      },
+      {
+       "path": "options.naAction",
+       "widget": "select",
+       "label": "Missing values",
+       "help": "The rows with a missing value (NaN, or null in a data frame) in a variable of the model: `\"omit\"` (default)\nleaves them out, `\"exclude\"` leaves them out and pads the per-row outputs of the extractors (residuals, fitted\nvalues, influence measures, predictions without new data) with NaN at those rows, `\"fail\"` throws \"missing\nvalues in object\". R's `na.action = na.omit`, `na.exclude`, `na.fail`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "glmerAnova",
+   "description": "The ANOVA table of the fixed-effects terms of a generalized linear mixed model fitted by `glmer`, or, given an array of fits, the likelihood-ratio comparison of the models. Equivalent to `lme4::anova()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: GlmerResult, options?: GlmerAnovaOptions): GlmerAnovaTable",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "A result of `glmer` (the object it returned, not a copy), or an array of at least two fits of\nglmer, lmer and glm."
+      },
+      {
+       "path": "options",
+       "widget": "object-editor",
+       "label": "Options",
+       "help": "For one fit none; for several `refit` and `names` (see `LmerCompareOptions`)."
+      }
+     ]
+    },
+    {
+     "id": "sig-02",
+     "signature": "(fits: readonly (GlmerResult | LmerResult | GlmResult)[], options?: LmerCompareOptions): LmerCompareTable",
+     "controls": [
+      {
+       "path": "fits",
+       "widget": "array-input",
+       "required": true,
+       "label": "Fitted models",
+       "help": ""
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "For one fit none; for several `refit` and `names` (see `LmerCompareOptions`)."
+      },
+      {
+       "path": "options.refit",
+       "widget": "checkbox",
+       "label": "Refit by ML",
+       "help": "Refit the REML fits by maximum likelihood before comparing them (default `true`). As in R's conditions, a number\nis `false` for 0 and `true` otherwise; `null` and other values are TypeErrors."
+      },
+      {
+       "path": "options.names",
+       "widget": "array-input",
+       "label": "Model names",
+       "help": "The names of the models, in the order given (default `\"MODEL1\"`, `\"MODEL2\"`, ...)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "glmerPredict",
+   "description": "Predictions of a generalized linear mixed model fitted by `glmer`, at the rows of the fit or at new data, with all, some or none of the random-effects terms, on the link or the response scale, optionally with their standard errors. Equivalent to `lme4::predict()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: GlmerResult, options?: GlmerPredictOptions): MixedPrediction",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "The object returned by `glmer` (not a copy of it)."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "`newdata`, `reForm`, `allowNewLevels`, `randomOnly`, `type`, `seFit` and `newoffset` (see\n`GlmerPredictOptions`)."
+      },
+      {
+       "path": "options.newoffset",
+       "widget": "union-input",
+       "label": "New offset",
+       "help": "The offset of the rows of `newdata` (one number per row; default all 0) when the fit's offset was given as an\narray (or not at all); an offset given to glmer as a column name is read from that column of `newdata` instead,\nand `newoffset` is then a RangeError, as it is without `newdata`."
+      },
+      {
+       "path": "options.newdata",
+       "widget": "data-frame-picker",
+       "label": "New data",
+       "help": "The rows to predict: a data frame with the columns of the fit's data that the prediction uses (the variables of\nthe fixed-effects part and of the selected random-effects terms; not the response). Default: the rows of the fit."
+      },
+      {
+       "path": "options.reForm",
+       "widget": "union-input",
+       "label": "Random-effects terms",
+       "help": "Which random-effects terms to include (R's `re.form`): `undefined` or `null` all of them (default); `false`,\n`\"~0\"` or `\"~ 0\"` none (the population-level prediction); a one-sided formula such as `\"~ (1 | g)\"` those written\nin it (its fixed part is ignored). Its grouping factors must be the fit's and its columns among the fit's columns\nfor that factor; a term may have fewer columns than the fit's."
+      },
+      {
+       "path": "options.allowNewLevels",
+       "widget": "checkbox",
+       "label": "Allow new levels",
+       "help": "Whether a level of a grouping factor not in the fit, or a missing grouping value, is allowed (default `false`, an\nerror): that term then adds 0 for the row (the population level for that term). R's `allow.new.levels`."
+      },
+      {
+       "path": "options.randomOnly",
+       "widget": "checkbox",
+       "label": "Random part only",
+       "help": "Whether to predict the random part only, without the fixed effects and the offset (default `false`; R's `random.only`)."
+      },
+      {
+       "path": "options.type",
+       "widget": "select",
+       "label": "Prediction scale",
+       "help": "`\"link\"` (default) or `\"response\"`: for lmer both give the same values, as in R."
+      },
+      {
+       "path": "options.seFit",
+       "widget": "checkbox",
+       "label": "Standard errors",
+       "help": "Whether to return the standard errors (default `false`; R's `se.fit`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "glmerSummary",
+   "description": "The summary of a generalized linear mixed model fitted by `glmer`: the coefficient table with p-values, the correlation of the fixed effects, the quantiles of the scaled residuals, the information criteria, the variance components and the numbers of groups. Equivalent to `lme4::summary()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: GlmerResult, options?: GlmerSummaryOptions): GlmerSummary",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "A result of `glmer` (the object it returned, not a copy)."
+      },
+      {
+       "path": "options",
+       "widget": "object-editor",
+       "label": "Options",
+       "help": "None yet (see `GlmerSummaryOptions`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lmer",
+   "description": "Fit a linear mixed model by REML (default) or maximum likelihood. Equivalent to `lme4::lmer()` in R. With the quantities of its methods: `fixef()`, `coef(summary())` (without p-values), `vcov()`, `sigma()`, `VarCorr()`, `ranef()`, `fitted()`, `residuals()`, `logLik()`, `AIC()`, `BIC()`,...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(formula: string, data: DataFrame, options?: LmerOptions): LmerResult",
+     "columnRoles": [
+      {
+       "selector": {
+        "kind": "formula-side",
+        "side": "left"
+       },
+       "role": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "selector": {
+        "kind": "formula-term-column",
+        "side": "right"
+       },
+       "role": "predictor",
+       "acceptedScales": [
+        "continuous",
+        "ordinal",
+        "binary",
+        "nominal"
+       ]
+      }
+     ],
+     "controls": [
+      {
+       "path": "formula",
+       "widget": "text-input",
+       "required": true,
+       "label": "Model formula",
+       "help": "A formula such as `\"Reaction ~ Days + (Days | Subject)\"`."
+      },
+      {
+       "path": "data",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Data",
+       "help": "The data frame: an object of columns."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "`REML`, and `contrasts` and `levels` as in `lm` (see `LmerOptions` for the keys accepted)."
+      },
+      {
+       "path": "options.REML",
+       "widget": "checkbox",
+       "label": "REML estimation",
+       "help": "Whether to minimise the REML criterion (default `true`) or the ML deviance (`false`). As in R's conditions, a\nnumber is `false` for 0 and `true` otherwise; `null` and other values (the strings `\"TRUE\"`, `\"FALSE\"` included)\nare TypeErrors. The result's `REML` is the boolean."
+      },
+      {
+       "path": "options.contrasts",
+       "widget": "record-input",
+       "label": "Factor contrasts",
+       "help": "A contrast per factor of the fixed-effects part: `\"contr.treatment\"` (default), `\"contr.sum\"`, `\"contr.helmert\"` or\n`\"contr.poly\"` (see `LmerContrastName`); the random-effects terms always use treatment contrasts. A name that\nis not a variable of the fixed-effects part (a grouping variable alone included) gives the warning\n`variable 'B' is absent, its contrast will be ignored`."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Factor level order",
+       "help": "The order of the levels of a factor (`{ A: [\"c\", \"a\", \"b\"] }`), as `factor(x, levels = ...)` in R."
+      },
+      {
+       "path": "options.naAction",
+       "widget": "select",
+       "label": "Missing values",
+       "help": "The rows with a missing value (NaN, or null in a data frame) in a variable of the model: `\"omit\"` (default)\nleaves them out, `\"exclude\"` leaves them out and pads the per-row outputs of the extractors (residuals, fitted\nvalues, influence measures, predictions without new data) with NaN at those rows, `\"fail\"` throws \"missing\nvalues in object\". R's `na.action = na.omit`, `na.exclude`, `na.fail`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lmerAnova",
+   "description": "The ANOVA table of a linear mixed model fitted by `lmer`, with Satterthwaite's denominator degrees of freedom (lmerTest's `anova()`), or, given an array of fits, the likelihood-ratio comparison of the models (lme4's `anova()` of several fits). Equivalent to `lmerTest::anova()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: LmerResult, options?: LmerAnovaOptions): LmerAnovaTable",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model(s)",
+       "help": "A result of `lmer` (the object it returned, not a copy), or an array of at least two."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "For one fit `type`; for several `refit` and `names`."
+      },
+      {
+       "path": "options.type",
+       "widget": "select",
+       "label": "Sums of squares type",
+       "help": "The type of the sums of squares: `\"III\"` (default), `\"II\"` or `\"I\"` (also `3`, `2`, `1`)."
+      }
+     ]
+    },
+    {
+     "id": "sig-02",
+     "signature": "(fits: readonly LmerResult[], options?: LmerCompareOptions): LmerCompareTable",
+     "controls": [
+      {
+       "path": "fits",
+       "widget": "array-input",
+       "required": true,
+       "label": "Models to compare",
+       "help": ""
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.refit",
+       "widget": "checkbox",
+       "label": "Refit with ML",
+       "help": "Refit the REML fits by maximum likelihood before comparing them (default `true`). As in R's conditions, a number\nis `false` for 0 and `true` otherwise; `null` and other values are TypeErrors."
+      },
+      {
+       "path": "options.names",
+       "widget": "array-input",
+       "label": "Model names",
+       "help": "The names of the models, in the order given (default `\"MODEL1\"`, `\"MODEL2\"`, ...)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lmerContest",
+   "description": "Tests of contrasts L β = rhs of the fixed effects of a linear mixed model fitted by `lmer`, with Satterthwaite's degrees of freedom. Equivalent to `lmerTest::contest()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: LmerResult, L: readonly number[] | readonly (readonly number[])[], options?: LmerContestOptions & { joint?: true; }): LmerContestF",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "A result of `lmer` (the object it returned, not a copy)."
+      },
+      {
+       "path": "L",
+       "widget": "union-input",
+       "required": true,
+       "label": "Contrast matrix",
+       "help": "A contrast, or an array of contrasts (rows)."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "`rhs`, `joint`, `confint`, `level`."
+      }
+     ]
+    },
+    {
+     "id": "sig-02",
+     "signature": "(fit: LmerResult, L: readonly number[] | readonly (readonly number[])[], options: LmerContestOptions & { joint: false; }): LmerContestT",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "A result of `lmer` (the object it returned, not a copy)."
+      },
+      {
+       "path": "L",
+       "widget": "union-input",
+       "required": true,
+       "label": "Contrast matrix",
+       "help": "A contrast, or an array of contrasts (rows)."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "required": true,
+       "label": "Options",
+       "help": "See `LmerContestOptions`; the overload fixes or defaults the joint-test setting."
+      }
+     ]
+    },
+    {
+     "id": "sig-03",
+     "signature": "(fit: LmerResult, L: readonly number[] | readonly (readonly number[])[], options?: LmerContestOptions): LmerContestF | LmerContestT",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "A result of `lmer` (the object it returned, not a copy)."
+      },
+      {
+       "path": "L",
+       "widget": "union-input",
+       "required": true,
+       "label": "Contrast matrix",
+       "help": "A contrast, or an array of contrasts (rows)."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `LmerContestOptions`; the overload fixes or defaults the joint-test setting."
+      },
+      {
+       "path": "options.rhs",
+       "widget": "union-input",
+       "label": "Right-hand side",
+       "help": "The right-hand side of the hypothesis L β = rhs: one value, or one per row of L (default 0)."
+      },
+      {
+       "path": "options.joint",
+       "widget": "checkbox",
+       "label": "Joint F-test",
+       "help": "Test the rows jointly with one F-test (default `true`), or each row with its own t-test (`false`). As in R's\nconditions, a number is `false` for 0 and `true` otherwise; `null` and other values are TypeErrors."
+      },
+      {
+       "path": "options.confint",
+       "widget": "checkbox",
+       "label": "Confidence intervals",
+       "help": "With `joint: false`, whether to add the confidence intervals (default `true`; a logical value as `joint`)."
+      },
+      {
+       "path": "options.level",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "The confidence level of the intervals (default 0.95)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lmerPredict",
+   "description": "Predictions of a linear mixed model fitted by `lmer`, at the rows of the fit or at new data, with all, some or none of the random-effects terms, optionally with their standard errors. Equivalent to `lme4::predict()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: LmerResult, options?: LmerPredictOptions): MixedPrediction",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "The object returned by `lmer` (not a copy of it)."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "`newdata`, `reForm`, `allowNewLevels`, `randomOnly`, `type` and `seFit` (see `LmerPredictOptions`)."
+      },
+      {
+       "path": "options.newdata",
+       "widget": "data-frame-picker",
+       "label": "New data",
+       "help": "The rows to predict: a data frame with the columns of the fit's data that the prediction uses (the variables of\nthe fixed-effects part and of the selected random-effects terms; not the response). Default: the rows of the fit."
+      },
+      {
+       "path": "options.reForm",
+       "widget": "union-input",
+       "label": "Random-effects terms",
+       "help": "Which random-effects terms to include (R's `re.form`): `undefined` or `null` all of them (default); `false`,\n`\"~0\"` or `\"~ 0\"` none (the population-level prediction); a one-sided formula such as `\"~ (1 | g)\"` those written\nin it (its fixed part is ignored). Its grouping factors must be the fit's and its columns among the fit's columns\nfor that factor; a term may have fewer columns than the fit's."
+      },
+      {
+       "path": "options.allowNewLevels",
+       "widget": "checkbox",
+       "label": "Allow new levels",
+       "help": "Whether a level of a grouping factor not in the fit, or a missing grouping value, is allowed (default `false`, an\nerror): that term then adds 0 for the row (the population level for that term). R's `allow.new.levels`."
+      },
+      {
+       "path": "options.randomOnly",
+       "widget": "checkbox",
+       "label": "Random part only",
+       "help": "Whether to predict the random part only, without the fixed effects and the offset (default `false`; R's `random.only`)."
+      },
+      {
+       "path": "options.type",
+       "widget": "select",
+       "label": "Prediction type",
+       "help": "`\"link\"` (default) or `\"response\"`: for lmer both give the same values, as in R."
+      },
+      {
+       "path": "options.seFit",
+       "widget": "checkbox",
+       "label": "Standard errors",
+       "help": "Whether to return the standard errors (default `false`; R's `se.fit`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lmerSummary",
+   "description": "The coefficient table of a linear mixed model fitted by `lmer`, with Satterthwaite's degrees of freedom and the p-values of the t-tests: the `summary()` of a fit by lmerTest. Equivalent to `lmerTest::summary()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: LmerResult, options?: LmerSummaryOptions): LmerSummary",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "A result of `lmer` (the object it returned, not a copy)."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "`ddf`: `\"Satterthwaite\"` (default) or `\"lme4\"`."
+      },
+      {
+       "path": "options.ddf",
+       "widget": "select",
+       "label": "Degrees of freedom method",
+       "help": "The denominator degrees of freedom: `\"Satterthwaite\"` (default; with df and p-values) or `\"lme4\"` (lme4's table:\nestimates, standard errors and t values only)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "simulateGlmer",
+   "description": "Simulations from a generalized linear mixed-model fit. Equivalent to R's `lme4::simulate.merMod()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: GlmerResult, options?: MixedSimulateOptions): MixedSimulations",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "Result returned by `glmer`."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `MixedSimulateOptions`; controls simulation count, random seed, new data, and conditional random effects."
+      },
+      {
+       "path": "options.nsim",
+       "widget": "number-input",
+       "label": "Number of simulations",
+       "help": "Number of simulated response vectors. Default 1."
+      },
+      {
+       "path": "options.seed",
+       "widget": "union-input",
+       "label": "Random seed",
+       "help": "Set the shared R-compatible random stream before simulation. Null or omitted uses its current state."
+      },
+      {
+       "path": "options.useU",
+       "widget": "union-input",
+       "label": "Condition on random effects",
+       "help": "Condition on all fitted random effects, or generate new effects. Cannot be combined with reForm."
+      },
+      {
+       "path": "options.reForm",
+       "widget": "union-input",
+       "label": "Random-effects terms",
+       "help": "Random-effects terms to condition on: null (all), \"NA\" or \"~0\" (none), or a formula selecting whole terms."
+      },
+      {
+       "path": "options.newdata",
+       "widget": "data-frame-picker",
+       "label": "New data",
+       "help": "New rows to simulate (R's `newdata`): a data frame with the variables of the fixed and the random parts (as for\n`lmerPredict`). New effects are drawn for the levels present in it; a conditioned term uses the fitted\nconditional modes of its levels. For a binomial fit, the numbers of trials are newdata's: the sum of the two\ncolumns of a `cbind()` response, or the column of the weights when the fit's weights were given as a column name\n(otherwise 1)."
+      },
+      {
+       "path": "options.newparams",
+       "widget": "group",
+       "label": "New parameters",
+       "help": "Parameters in place of the fit's (R's `newparams`): `theta` (the covariance parameters, as the fit's `theta`),\n`beta` (the fixed effects) and `sigma` (the residual standard deviation of lmer, the dispersion's square root of\nthe glmer families that have one). A part left out is the fit's; leaving out theta or beta gives R's warning\n(sigma: none). A conditioned term keeps the fit's spherical conditional modes u, so its effects are Λ(θ) u."
+      },
+      {
+       "path": "options.newparams.theta",
+       "widget": "array-input",
+       "label": "Covariance parameters (theta)",
+       "help": "The covariance parameters θ."
+      },
+      {
+       "path": "options.newparams.beta",
+       "widget": "array-input",
+       "label": "Fixed effects (beta)",
+       "help": "The fixed effects β."
+      },
+      {
+       "path": "options.newparams.sigma",
+       "widget": "number-input",
+       "label": "Residual standard deviation",
+       "help": "The residual standard deviation (lmer) or the square root of the dispersion (glmer Gamma, inverse.gaussian,\ngaussian). A negative value is an error (R simulates with it); given for a binomial or poisson fit, R's error."
+      },
+      {
+       "path": "options.allowNewLevels",
+       "widget": "union-input",
+       "label": "Allow new levels",
+       "help": "Allow levels of the grouping factors that the fit does not have, and missing grouping values, in newdata (R's\n`allow.new.levels`; default false, R's error otherwise): a conditioned term adds 0 for them, an unconditioned term\ndraws new effects for a new level."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "simulateLmer",
+   "description": "Simulations from a linear mixed-model fit. Equivalent to R's `lme4::simulate.merMod()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: LmerResult, options?: MixedSimulateOptions): MixedSimulations",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted model",
+       "help": "Result returned by `lmer`."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `MixedSimulateOptions`; controls simulation count, random seed, new data, and conditional random effects."
+      },
+      {
+       "path": "options.nsim",
+       "widget": "number-input",
+       "label": "Number of simulations",
+       "help": "Number of simulated response vectors. Default 1."
+      },
+      {
+       "path": "options.seed",
+       "widget": "union-input",
+       "label": "Random seed",
+       "help": "Set the shared R-compatible random stream before simulation. Null or omitted uses its current state."
+      },
+      {
+       "path": "options.useU",
+       "widget": "union-input",
+       "label": "Condition on fitted effects",
+       "help": "Condition on all fitted random effects, or generate new effects. Cannot be combined with reForm."
+      },
+      {
+       "path": "options.reForm",
+       "widget": "union-input",
+       "label": "Random-effects terms",
+       "help": "Random-effects terms to condition on: null (all), \"NA\" or \"~0\" (none), or a formula selecting whole terms."
+      },
+      {
+       "path": "options.newdata",
+       "widget": "data-frame-picker",
+       "label": "New data",
+       "help": "New rows to simulate (R's `newdata`): a data frame with the variables of the fixed and the random parts (as for\n`lmerPredict`). New effects are drawn for the levels present in it; a conditioned term uses the fitted\nconditional modes of its levels. For a binomial fit, the numbers of trials are newdata's: the sum of the two\ncolumns of a `cbind()` response, or the column of the weights when the fit's weights were given as a column name\n(otherwise 1)."
+      },
+      {
+       "path": "options.newparams",
+       "widget": "group",
+       "label": "Replacement parameters",
+       "help": "Parameters in place of the fit's (R's `newparams`): `theta` (the covariance parameters, as the fit's `theta`),\n`beta` (the fixed effects) and `sigma` (the residual standard deviation of lmer, the dispersion's square root of\nthe glmer families that have one). A part left out is the fit's; leaving out theta or beta gives R's warning\n(sigma: none). A conditioned term keeps the fit's spherical conditional modes u, so its effects are Λ(θ) u."
+      },
+      {
+       "path": "options.newparams.theta",
+       "widget": "array-input",
+       "label": "Covariance parameters (theta)",
+       "help": "The covariance parameters θ."
+      },
+      {
+       "path": "options.newparams.beta",
+       "widget": "array-input",
+       "label": "Fixed effects (beta)",
+       "help": "The fixed effects β."
+      },
+      {
+       "path": "options.newparams.sigma",
+       "widget": "number-input",
+       "label": "Residual standard deviation",
+       "help": "The residual standard deviation (lmer) or the square root of the dispersion (glmer Gamma, inverse.gaussian,\ngaussian). A negative value is an error (R simulates with it); given for a binomial or poisson fit, R's error."
+      },
+      {
+       "path": "options.allowNewLevels",
+       "widget": "union-input",
+       "label": "Allow new levels",
+       "help": "Allow levels of the grouping factors that the fit does not have, and missing grouping values, in newdata (R's\n`allow.new.levels`; default false, R's error otherwise): a conditioned term adds 0 for them, an unconditioned term\ndraws new effects for a new level."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

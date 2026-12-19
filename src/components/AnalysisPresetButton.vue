@@ -1,0 +1,99 @@
+<script setup>
+// "Load example" next to the analysis settings heading: a menu of this analysis's examples
+// (data/analysis-presets.js). Same menu button pattern as DataMenu.vue.
+import { nextTick, onBeforeUnmount, ref } from 'vue';
+import { autoUpdate, computePosition, flip, offset, shift } from '@floating-ui/dom';
+
+const props = defineProps({
+  presets: { type: Array, default: () => [] }, // { preset, label }
+  busy: { type: Boolean, default: false },
+  label: { type: String, required: true },
+  menuLabel: { type: String, required: true },
+});
+const emit = defineEmits(['choose']);
+const open = ref(false);
+const button = ref(null);
+const menu = ref(null);
+let stopAutoUpdate = null;
+
+function place() {
+  if (!button.value || !menu.value) return;
+  computePosition(button.value, menu.value, { placement: 'bottom-end', strategy: 'fixed', middleware: [offset(4), flip(), shift({ padding: 8 })] })
+    .then(({ x, y }) => Object.assign(menu.value?.style ?? {}, { left: `${x}px`, top: `${y}px` }));
+}
+const items = () => [...(menu.value?.querySelectorAll('[role="menuitem"]') ?? [])];
+function focusItem(index) {
+  const list = items();
+  list[(index + list.length) % list.length]?.focus();
+}
+function onDocumentPointerDown(event) {
+  if (!button.value?.contains(event.target) && !menu.value?.contains(event.target)) close(false);
+}
+async function show(focusIndex = 0) {
+  open.value = true;
+  await nextTick();
+  stopAutoUpdate = autoUpdate(button.value, menu.value, place);
+  focusItem(focusIndex);
+  document.addEventListener('pointerdown', onDocumentPointerDown, true);
+}
+function close(returnFocus = true) {
+  if (!open.value) return;
+  open.value = false;
+  stopAutoUpdate?.();
+  stopAutoUpdate = null;
+  document.removeEventListener('pointerdown', onDocumentPointerDown, true);
+  if (returnFocus) button.value?.focus();
+}
+function onButtonKeydown(event) {
+  if (['ArrowDown', 'Enter', ' '].includes(event.key)) { event.preventDefault(); show(0); }
+  else if (event.key === 'ArrowUp') { event.preventDefault(); show(-1); }
+}
+function onMenuKeydown(event) {
+  const index = items().indexOf(document.activeElement);
+  if (event.key === 'ArrowDown') { event.preventDefault(); focusItem(index + 1); }
+  else if (event.key === 'ArrowUp') { event.preventDefault(); focusItem(index - 1); }
+  else if (event.key === 'Home') { event.preventDefault(); focusItem(0); }
+  else if (event.key === 'End') { event.preventDefault(); focusItem(-1); }
+  else if (event.key === 'Escape') { event.preventDefault(); close(); }
+  else if (event.key === 'Tab') close(false);
+}
+function choose(preset) {
+  close();
+  emit('choose', preset);
+}
+onBeforeUnmount(() => { stopAutoUpdate?.(); document.removeEventListener('pointerdown', onDocumentPointerDown, true); });
+</script>
+
+<template>
+  <div v-if="presets.length" class="analysis-preset">
+    <button ref="button" type="button" class="analysis-preset-button" aria-haspopup="menu" :aria-expanded="open ? 'true' : 'false'" :disabled="busy"
+      @click="open ? close() : show(0)" @keydown="onButtonKeydown">{{ label }} <span aria-hidden="true">▾</span></button>
+    <Teleport to="body">
+      <div v-show="open" ref="menu" class="analysis-preset-list" role="menu" :aria-label="menuLabel" @keydown="onMenuKeydown">
+        <button v-for="item in presets" :key="item.preset.id" type="button" role="menuitem" tabindex="-1" class="analysis-preset-item"
+          :data-preset="item.preset.id" @click="choose(item.preset)">{{ item.label }}</button>
+      </div>
+    </Teleport>
+  </div>
+</template>
+
+<style scoped>
+.analysis-preset-button {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 5px 12px;
+  border: 1px solid var(--theme-input-border); border-radius: 6px; background: var(--theme-bg-primary);
+  color: var(--theme-text-primary); font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap;
+}
+.analysis-preset-button:hover, .analysis-preset-button[aria-expanded="true"] { background: var(--theme-btn-secondary-hover); }
+.analysis-preset-button:disabled { cursor: progress; opacity: 0.7; }
+.analysis-preset-list {
+  position: fixed; z-index: 80; top: 0; left: 0; min-width: 15rem; max-width: min(32rem, calc(100vw - 16px)); max-height: 70vh; overflow-y: auto;
+  padding: 6px; border: 1px solid var(--theme-border-hover); border-radius: 8px; background: var(--theme-bg-primary);
+  box-shadow: 0 12px 28px var(--theme-shadow-large);
+}
+.analysis-preset-item {
+  display: block; width: 100%; min-height: 36px; padding: 6px 10px; border: 0; border-radius: 5px;
+  background: transparent; color: var(--theme-text-primary); font-size: 14px; text-align: left; cursor: pointer;
+}
+.analysis-preset-item:hover, .analysis-preset-item:focus { background: var(--theme-btn-secondary-hover); outline: none; }
+.analysis-preset-item:focus-visible { outline: 2px solid var(--dads-focus); outline-offset: -2px; }
+</style>

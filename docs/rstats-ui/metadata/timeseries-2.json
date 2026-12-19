@@ -1,0 +1,77 @@
+{
+ "source": "rstats-ui 0.2.0 metadata/timeseries.json (uiRole: analysis)",
+ "area": "timeseries",
+ "functions": [
+  {
+   "name": "whiteTest",
+   "description": "White's neural network test for neglected nonlinearity (tseries' `white.test()`): q logistic hidden units with weights runif((lag + 1) q, -range/2, range/2) (by columns, the first row on the constant), their principal components 2..qstar + 1 (standardised), then the statistic as `terasvirtaTest`...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: readonly number[], options?: WhiteTestOptions): TseriesTest",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "array-input",
+       "required": true,
+       "label": "Time series",
+       "help": "Time-series observations tested for neglected nonlinear structure.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Lag order, hidden-unit and principal-component counts, weight initialization range, statistic type, scaling, and optional random seed."
+      },
+      {
+       "path": "options.lag",
+       "widget": "number-input",
+       "label": "Lags in null model",
+       "help": "Number of autoregressive lags included in the null model."
+      },
+      {
+       "path": "options.qstar",
+       "widget": "number-input",
+       "label": "Principal components",
+       "help": "Number of principal components of the hidden-unit outputs retained in the auxiliary model."
+      },
+      {
+       "path": "options.q",
+       "widget": "number-input",
+       "label": "Hidden units",
+       "help": "Number of logistic hidden units generated for the auxiliary model."
+      },
+      {
+       "path": "options.range",
+       "widget": "number-input",
+       "label": "Weight range",
+       "help": "Width of the uniform interval used to initialize hidden-unit weights."
+      },
+      {
+       "path": "options.type",
+       "widget": "select",
+       "label": "Reference distribution",
+       "help": "Reference statistic: chi-squared or F."
+      },
+      {
+       "path": "options.scale",
+       "widget": "checkbox",
+       "label": "Standardise input",
+       "help": "Whether the input series is centered and standardized before constructing the test."
+      },
+      {
+       "path": "options.seed",
+       "widget": "number-input",
+       "label": "Random seed",
+       "help": "Optional seed for reproducible hidden-unit weights."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

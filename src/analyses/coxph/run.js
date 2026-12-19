@@ -1,0 +1,129 @@
+import { loadRStatsPlot } from '../../services/rstats.js';
+import { toAnalysisData } from '../../services/analysisData.js';
+import { eventLevels, storedEventValue } from '../../services/event-coding.js';
+
+export async function run({ api, executionDataset, executionOptions, getOption, locale, t }) {
+  let result;
+  if (!getOption('coxFormula').trim()) throw new Error(t('coxFormulaRequired'));
+  const confLevel = Number(getOption('coxConfLevel'));
+  if (!(confLevel > 0 && confLevel < 1)) throw new Error(t('coxConfLevelInvalid'));
+  const analysisFrame = toAnalysisData(executionDataset);
+  const formulaData = Object.fromEntries(executionDataset.variables.map((variable, index) => ['v' + (index + 1), analysisFrame.data[analysisFrame.keyFor(variable.id)]]));
+  const formula = getOption('coxFormula');
+  // The status inside Surv(...) (its last argument): passed as observed, with levels [other value,
+  // chosen event value] (services/event-coding.js); the data are not rewritten.
+  const survArguments = formula.match(/\bSurv\s*\(([^)]*)\)/i)?.[1].split(',').map((part) => part.trim());
+  const statusAlias = survArguments?.[survArguments.length - 1];
+  const levels = {};
+  if (statusAlias && /^v\d+$/.test(statusAlias) && formulaData[statusAlias]) {
+    try {
+      levels[statusAlias] = eventLevels(formulaData[statusAlias], storedEventValue(executionOptions, 'coxEventValue'));
+    } catch (error) {
+      throw new Error(error.code ? t(error.code) : error.message);
+    }
+  }
+  const fit = api.tests.coxph(formula, formulaData, {
+    ties: getOption('coxTies'),
+    confLevel,
+    robust: getOption('coxRobust'),
+    naAction: 'omit',
+    levels,
+  });
+  const plotApi = await loadRStatsPlot();
+  const plotData = plotApi.coxphForestData(fit);
+  if (!plotData.layers.rows.length) throw new Error(t('coxNeedsPredictor'));
+  let phDiagnostics = null;
+  let phDiagnosticError = '';
+  try {
+    phDiagnostics = api.tests.coxZph(fit, { transform: getOption('coxZphTransform'), global: getOption('coxZphGlobal') });
+  } catch (error) {
+    phDiagnosticError = error.message || String(error);
+  }
+  let adjustedSurvival = null;
+  let adjustedSurvivalError = '';
+  if (/\b(?:strata|cluster|offset)\s*\(/i.test(formula) || /\bSurv\s*\([^)]*,[^)]*,/.test(formula)) {
+    adjustedSurvivalError = t('coxAdjustedSurvivalUnsupported');
+  } else {
+    try {
+      const profiles = getOption('coxSurvivalProfiles') || [];
+      const response = formula.match(/\bSurv\s*\(\s*(v\d+)\s*,\s*(v\d+)/i);
+      const responseNames = new Set(response ? [response[1], response[2]] : []);
+      const referenced = new Set([...formula.matchAll(/\bv\d+\b/g)].map((match) => match[0]));
+      const factorTerms = new Set([...formula.matchAll(/\bfactor\s*\(\s*(v\d+)\s*\)/gi)].map((match) => match[1]));
+      const profileVariables = executionDataset.variables.map((variable, index) => {
+        const formulaName = 'v' + (index + 1);
+        const isCategorical = ['nominal', 'ordinal'].includes(variable.role) || ['factor', 'text'].includes(variable.type) || factorTerms.has(formulaName);
+        return { variable, formulaName, isCategorical };
+      }).filter(({ formulaName }) => referenced.has(formulaName) && !responseNames.has(formulaName));
+      let newdata;
+      let profileLabels;
+      if (profiles.length) {
+        if (!profileVariables.length) throw new Error(t('coxProfileNoCovariates'));
+        profileLabels = profiles.map((profile, index) => String(profile.label || '').trim() || (t('coxProfile') + ' ' + (index + 1)));
+        if (new Set(profileLabels).size !== profileLabels.length) throw new Error(t('coxProfileLabelsUnique'));
+        newdata = Object.fromEntries(profileVariables.map(({ variable, formulaName, isCategorical }) => {
+          const values = profiles.map((profile) => {
+            const raw = profile.values?.[variable.id];
+            if (raw === '' || raw === null || raw === undefined) throw new Error(t('coxProfileValuesRequired'));
+            if (isCategorical) {
+              const levels = new Set(executionDataset.rows.map((row) => row[variable.name]).filter((value) => value !== null && value !== undefined && value !== '').map((value) => String(value)));
+              if (!levels.has(String(raw))) throw new Error(t('coxProfileInvalidLevel'));
+            }
+            if (['number', 'integer'].includes(variable.type)) {
+              const numeric = Number(raw);
+              if (!Number.isFinite(numeric)) throw new Error(t('coxProfileNumericInvalid'));
+              return numeric;
+            }
+            return String(raw);
+          });
+          return [formulaName, values];
+        }));
+      } else {
+        profileLabels = [t('coxMeanCovariates')];
+      }
+      const curveConfInt = Number(getOption('coxSurvivalConfInt'));
+      if (!(curveConfInt > 0 && curveConfInt < 1)) throw new Error(t('coxSurvivalConfIntInvalid'));
+      const curveConfType = getOption('coxSurvivalConfType');
+      const timesText = String(getOption('coxSurvivalTimes') || '').trim();
+      let requestedTimes;
+      if (timesText) {
+        const tokens = timesText.split(/[,;\s]+/).filter(Boolean);
+        requestedTimes = tokens.map(Number);
+        if (!requestedTimes.length || requestedTimes.some((value) => !Number.isFinite(value) || value < 0)) throw new Error(t('coxSurvivalTimesInvalid'));
+      }
+      const curve = api.tests.survfitCoxph(fit, {
+        confInt: curveConfInt,
+        confType: curveConfType,
+        ...(newdata ? { newdata } : {}),
+        ...(requestedTimes ? { times: requestedTimes } : {}),
+      });
+      if (curve.surv.length !== profileLabels.length) throw new Error(t('coxProfileResultMismatch'));
+      const displayCurve = requestedTimes ? curve.at : curve;
+      if (!displayCurve || !displayCurve.time.length) throw new Error(t('coxSurvivalTimesNoRows'));
+      const times = displayCurve.time;
+      const repeatedTimes = profileLabels.flatMap(() => times);
+      const repeated = (values) => profileLabels.flatMap((_, index) => values[index] || []);
+      const curveFit = {
+        strata: profileLabels.flatMap((label) => times.map(() => label)),
+        time: repeatedTimes,
+        nRisk: profileLabels.flatMap(() => displayCurve.nRisk),
+        nEvent: profileLabels.flatMap(() => displayCurve.nEvent),
+        nCensor: Array(repeatedTimes.length).fill(0),
+        surv: repeated(displayCurve.surv),
+        lower: repeated(displayCurve.lower),
+        upper: repeated(displayCurve.upper),
+        cumhaz: requestedTimes
+          ? Array(repeatedTimes.length).fill(NaN)
+          : repeated(curve.cumhaz),
+        medianRows: profileLabels,
+        median: curve.median,
+        warnings: curve.warnings,
+      };
+      adjustedSurvival = { values: curve, profileLabels, confLevel: curveConfInt, fit: curveFit, plotData: plotApi.survPlotData(curveFit) };
+    } catch (error) {
+      adjustedSurvivalError = t('coxAdjustedSurvivalFailed') + ': ' + (error.message || String(error));
+    }
+  }
+  result = { kind: 'coxph', values: fit, plotData, phDiagnostics, phDiagnosticError, adjustedSurvival, adjustedSurvivalError, confLevel, formula };
+  return result;
+}

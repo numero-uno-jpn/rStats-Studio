@@ -1,0 +1,72 @@
+// Encode labels as integer codes (a data representation step only), then delegate all counts
+// to rStats.js table(). This module must not implement frequency statistics itself.
+export function buildFrequencyTable(values, table, { levels: levelOrder = null } = {}) {
+  if (typeof table !== 'function') throw new TypeError('rStats.js table() is required for categorical summaries.');
+  const levels = [];
+  const codesByKey = new Map();
+  const codes = values.map((value) => {
+    if (value === null || value === undefined || value === '' || (typeof value === 'number' && Number.isNaN(value))) return NaN;
+    const key = typeof value + ':' + String(value);
+    let code = codesByKey.get(key);
+    if (code === undefined) {
+      code = levels.length + 1;
+      codesByKey.set(key, code);
+      levels.push(String(value));
+    }
+    return code;
+  });
+  const result = table(codes, { useNA: 'always' });
+  const rows = [];
+  let missing = 0;
+  for (let index = 0; index < result.values.length; index += 1) {
+    const code = result.values[index];
+    const count = result.counts[index];
+    if (Number.isNaN(code)) {
+      missing = count;
+      continue;
+    }
+    const level = levels[code - 1];
+    if (level === undefined) continue;
+    rows.push({ level, count, percent: null });
+  }
+  if (levelOrder?.length) {
+    const present = new Set(rows.map((row) => row.level));
+    for (const level of levelOrder.map(String)) if (!present.has(level)) rows.push({ level, count: 0, percent: null });
+    const rank = new Map(levelOrder.map((level, index) => [String(level), index]));
+    const position = (row) => rank.get(row.level) ?? levelOrder.length + levels.indexOf(row.level);
+    rows.sort((a, b) => position(a) - position(b));
+  }
+  const n = rows.reduce((total, row) => total + row.count, 0);
+  for (const row of rows) row.percent = n ? (row.count / n) * 100 : null;
+  return { n, missing, rows };
+}
+
+const isMissingValue = (value) => value === null || value === undefined || value === ''
+  || (typeof value === 'number' && Number.isNaN(value));
+
+/**
+ * The order of a column's categories for display: the order defined in the data definitions (variable.levels),
+ * or, for an ordinal column without one, the natural order of its values (numbers by size, text as text with
+ * numbers inside compared by value). null for a nominal column without a defined order (shown by count).
+ */
+export function categoryLevels(variable, values) {
+  if (variable?.levels?.length) return variable.levels.map(String);
+  if (variable?.role !== 'ordinal') return null;
+  const distinct = [...new Set(values.filter((value) => !isMissingValue(value)).map(String))];
+  const numeric = distinct.every((value) => Number.isFinite(Number(value)));
+  return distinct.sort(numeric ? (a, b) => Number(a) - Number(b) : (a, b) => a.localeCompare(b, undefined, { numeric: true }));
+}
+
+/** Frequency rows in the order of `levels` (rows not listed keep their order after the listed ones). */
+export function orderFrequencyRows(rows, levels) {
+  if (!levels?.length) return rows.slice();
+  const rank = new Map(levels.map((level, index) => [String(level), index]));
+  return rows.map((row, index) => ({ row, index }))
+    .sort((a, b) => (rank.get(String(a.row.level)) ?? levels.length + a.index) - (rank.get(String(b.row.level)) ?? levels.length + b.index))
+    .map(({ row }) => row);
+}
+
+/** The shade of the bar of an ordered category (0.65 for the first to 1 for the last): see main.css. */
+export function orderedShade(index, count) {
+  return count > 1 ? 0.65 + (0.35 * index) / (count - 1) : 1;
+}

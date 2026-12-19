@@ -1,0 +1,161 @@
+import { computed, ref } from 'vue';
+import { readDataFile } from '../services/rstats-io.js';
+import { importReaderLabelMessages } from '../i18n/app-copy.js';
+import { notify } from './useNotifications.js';
+
+/**
+ * Importing a data file: reading it with rStats.js /io, reader settings, preview, sheet
+ * choice, and confirming or cancelling the replacement. The import dialog's focus handling
+ * stays in App.
+ */
+export function useDataImport(ctx) {
+  const {
+    applyDatasetDefaults, commitDatasetChange, importDialogOpener, locale, t,
+  } = ctx;
+  const pendingDataset = ref(null);
+
+  const pendingImportFile = ref(null);
+
+  const importOptionsJson = ref('{}');
+
+  const appliedImportOptionsJson = ref('{}');
+
+  const importSettingsError = ref('');
+
+  const importSettingsBusy = ref(false);
+
+  const importOptionsDirty = computed(() => importOptionsJson.value.trim() !== appliedImportOptionsJson.value.trim());
+
+  const importReaderLabels = computed(() => importReaderLabelMessages[locale.value] || {});
+
+  const parsedImportOptions = computed(() => { try { return JSON.parse(importOptionsJson.value || "{}"); } catch { return {}; } });
+
+  const importFileExtension = computed(() => (pendingImportFile.value?.name?.split(".").pop() || "").toLowerCase());
+
+  const importDelimiter = computed(() => parsedImportOptions.value.delimited?.sep ?? "");
+
+  const importEncoding = computed(() => parsedImportOptions.value.delimited?.encoding ?? "");
+
+  const importRowNames = computed(() => parsedImportOptions.value.delimited?.rowNames ?? 0);
+
+  const importDateMode = computed(() => (importFileExtension.value === "xlsx" ? parsedImportOptions.value.xlsx?.dates : parsedImportOptions.value.statistical?.dates) ?? "iso");
+
+  const importUserNa = computed(() => parsedImportOptions.value.statistical?.userNa === true);
+
+  async function importDataFile(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    // Focus returns to what opened the file chooser: the Data menu button (or an older file button).
+    const trigger = event.target.closest('.file-button') ?? event.target.closest('.data-menu')?.querySelector('.data-menu-button');
+    if (trigger) {
+      trigger.setAttribute('tabindex', '-1');
+      importDialogOpener.value = trigger;
+    }
+    importOptionsJson.value = '{}';
+    appliedImportOptionsJson.value = '{}';
+    importSettingsError.value = '';
+    try {
+      pendingImportFile.value = file;
+      pendingDataset.value = await readDataFile(file, {});
+    } catch (error) {
+      pendingImportFile.value = null;
+      notify(t('importError') + ' ' + error.message, { tone: 'error' });
+    } finally {
+      event.target.value = '';
+    }
+  }
+
+  function updateImportReaderOption(section, key, value) {
+    let options;
+    try { options = parseImportOptions(); } catch { return; }
+    const current = { ...(options[section] || {}) };
+    if (value === "" || value === null || value === undefined || (value === 0 && key === "rowNames")) delete current[key];
+    else current[key] = value;
+    if (Object.keys(current).length) options[section] = current;
+    else delete options[section];
+    importOptionsJson.value = JSON.stringify(options, null, 2);
+  }
+
+  function updateImportDelimiter(value) { updateImportReaderOption("delimited", "sep", value); }
+
+  function updateImportEncoding(value) { updateImportReaderOption("delimited", "encoding", value); }
+
+  function updateImportRowNames(value) { const column = Number(value); if (Number.isInteger(column) && column >= 0) updateImportReaderOption("delimited", "rowNames", column); }
+
+  function updateImportDateMode(value) {
+    const section = importFileExtension.value === "xlsx" ? "xlsx" : "statistical";
+    updateImportReaderOption(section, "dates", value);
+  }
+
+  function updateImportUserNa(value) { updateImportReaderOption("statistical", "userNa", value); }
+
+  function parseImportOptions() {
+    const options = JSON.parse(importOptionsJson.value || '{}');
+    if (!options || typeof options !== 'object' || Array.isArray(options)) throw new Error(t('importOptionsInvalid'));
+    for (const key of ['delimited', 'xlsx', 'statistical']) {
+      if (options[key] !== undefined && (!options[key] || typeof options[key] !== 'object' || Array.isArray(options[key]))) {
+        throw new Error(t('importOptionsInvalid'));
+      }
+    }
+    return options;
+  }
+
+  async function applyImportSettings() {
+    if (!pendingImportFile.value || importSettingsBusy.value) return;
+    importSettingsBusy.value = true;
+    importSettingsError.value = '';
+    try {
+      const options = parseImportOptions();
+      const preview = await readDataFile(pendingImportFile.value, options);
+      pendingDataset.value = preview;
+      const canonical = JSON.stringify(options, null, 2);
+      importOptionsJson.value = canonical;
+      appliedImportOptionsJson.value = canonical;
+    } catch (error) {
+      importSettingsError.value = error.message || String(error);
+    } finally {
+      importSettingsBusy.value = false;
+    }
+  }
+
+  async function changeImportSheet(sheet) {
+    if (!pendingImportFile.value) return;
+    try {
+      const options = parseImportOptions();
+      options.xlsx = { ...(options.xlsx || {}), sheet };
+      importOptionsJson.value = JSON.stringify(options, null, 2);
+      await applyImportSettings();
+    } catch (error) {
+      importSettingsError.value = error.message || String(error);
+    }
+  }
+
+  function confirmImport() {
+    if (!pendingDataset.value) return;
+    const imported = pendingDataset.value;
+    commitDatasetChange(imported, { auditAction: 'data-import' });
+    applyDatasetDefaults(imported);
+    pendingDataset.value = null;
+    pendingImportFile.value = null;
+    importOptionsJson.value = '{}';
+    appliedImportOptionsJson.value = '{}';
+    importSettingsError.value = '';
+    section.value = 'data';
+  }
+
+  function cancelImport() {
+    pendingDataset.value = null;
+    pendingImportFile.value = null;
+    importOptionsJson.value = '{}';
+    appliedImportOptionsJson.value = '{}';
+    importSettingsError.value = '';
+  }
+  return {
+    pendingDataset, pendingImportFile, importOptionsJson, appliedImportOptionsJson, importSettingsError,
+    importSettingsBusy, importOptionsDirty, importReaderLabels, parsedImportOptions, importFileExtension,
+    importDelimiter, importEncoding, importRowNames, importDateMode, importUserNa, importDataFile,
+    updateImportReaderOption, updateImportDelimiter, updateImportEncoding, updateImportRowNames,
+    updateImportDateMode, updateImportUserNa, parseImportOptions, applyImportSettings, changeImportSheet,
+    confirmImport, cancelImport,
+  };
+}

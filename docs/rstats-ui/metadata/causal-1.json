@@ -1,0 +1,915 @@
+{
+ "source": "rstats-ui 0.2.0 metadata/causal.json (uiRole: analysis)",
+ "area": "causal",
+ "functions": [
+  {
+   "name": "balTab",
+   "description": "Covariate balance of two groups before and after matching or weighting: standardised mean differences and variance ratios. Equivalent to `cobalt::bal.tab()` in R. The calls followed are `bal.tab(m, formula = tr ~ ..., data, un = TRUE, disp.v.ratio = TRUE, binary)` for a `Match` object `m` and...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(tr: readonly (number | string | boolean | null)[], covariates: Readonly<Record<string, readonly number[] | readonly string[]>>, options?: BalTabOptions): BalTabResult",
+     "controls": [
+      {
+       "path": "tr",
+       "widget": "array-input",
+       "required": true,
+       "label": "Treatment assignment",
+       "help": "- the binary treatment assignment, one value per unit.",
+       "semanticRole": "group",
+       "acceptedScales": [
+        "binary"
+       ]
+      },
+      {
+       "path": "covariates",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Covariates",
+       "help": "- named numeric or categorical covariate columns to assess.",
+       "semanticRole": "covariate",
+       "acceptedScales": [
+        "continuous",
+        "ordinal",
+        "binary",
+        "nominal"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "- an optional matching or weighting result and balance-display settings."
+      },
+      {
+       "path": "options.match",
+       "widget": "model-result-picker",
+       "label": "Match result",
+       "help": "The result of `match`: gives the weights (`matchWeights`), the estimand and, with a caliper, the\ndiscarded units. Alternative to `weights` and `estimand`."
+      },
+      {
+       "path": "options.weightit",
+       "widget": "model-result-picker",
+       "label": "Weighting result",
+       "help": "The result of `weightit`: gives the weights, the estimand and the propensity score (the first row,\n`\"prop.score\"`, when the method has one). Alternative to `match`, `weights` and `estimand`."
+      },
+      {
+       "path": "options.weights",
+       "widget": "array-input",
+       "label": "Weights",
+       "help": "The weights after matching or weighting; without them only the unadjusted columns are filled.",
+       "semanticRole": "weight",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options.estimand",
+       "widget": "select",
+       "label": "Estimand",
+       "help": "The estimand, which chooses the SD of the denominator; `\"ATO\"` needs the weights. Default: that of `match` or\n`weightit`, else the pooled SD of the two groups (cobalt's `s.d.denom = \"pooled\"`, as for `\"ATE\"`)."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Factor levels",
+       "help": "The order of the levels of string covariates (R's factor levels); default code-point order."
+      },
+      {
+       "path": "options.binary",
+       "widget": "select",
+       "label": "Binary covariates",
+       "help": "Binary covariates: `\"raw\"` difference in proportions (default, as cobalt) or `\"std\"` standardised."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "johnsonNeyman",
+   "description": "The Johnson-Neyman interval: the moderator values at which the predictor's slope stops being significant. Equivalent to `interactions::johnson_neyman()` in R. Its bounds, `inside`, `failed` and `all_sig` are returned; there is no plot.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: ModerationModel, data: DataFrame, options: JohnsonNeymanOptions): JohnsonNeymanResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "union-input",
+       "required": true,
+       "label": "Fitted model",
+       "help": "A formula fit of `lm` or `glm` with the interaction `pred:modx`."
+      },
+      {
+       "path": "data",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Model data",
+       "help": "The data it was fitted on (for the moderator's observed range)."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "required": true,
+       "label": "Options",
+       "help": "See `JohnsonNeymanOptions`."
+      },
+      {
+       "path": "options.pred",
+       "widget": "text-input",
+       "required": true,
+       "label": "Predictor",
+       "help": "The predictor whose slope is examined.",
+       "semanticRole": "predictor",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options.modx",
+       "widget": "text-input",
+       "required": true,
+       "label": "Moderator",
+       "help": "The moderator.",
+       "semanticRole": "predictor",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options.alpha",
+       "widget": "number-input",
+       "label": "Significance level",
+       "help": "Significance level (default 0.05)."
+      },
+      {
+       "path": "options.robust",
+       "widget": "select",
+       "label": "Robust standard errors",
+       "help": "`\"HC3\"` for heteroskedasticity-consistent standard errors, `false` (the default) for the model's."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "match",
+   "description": "Nearest-neighbour matching on a scalar score, without replacement and with random tie-breaking. Equivalent to `Matching::Match()` in R. The call followed is `Match(Tr = tr, X = x, estimand, M, caliper, ties = FALSE, replace = FALSE)`, used with the linear predictor `logit(PS)` of a propensity...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(tr: readonly (number | string | boolean | null)[], x: readonly number[], options?: MatchOptions): MatchResult",
+     "controls": [
+      {
+       "path": "tr",
+       "widget": "array-input",
+       "required": true,
+       "label": "Treatment indicator",
+       "help": ""
+      },
+      {
+       "path": "x",
+       "widget": "array-input",
+       "required": true,
+       "label": "Score (logit PS)",
+       "help": ""
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.estimand",
+       "widget": "select",
+       "label": "Estimand",
+       "help": "The estimand (default `\"ATT\"`): the treated units are matched (ATT), the controls (ATC), or both (ATE)."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Treatment value order",
+       "help": "The values of the treatment in order, `{ tr: [<control value>, <treated value>] }`, as R's `factor(tr, levels =\n...)` (values matched by their text, so `1` and `\"1\"` are one value; the empty string is missing): `tr` may then\nhold any two labels (strings, numbers, booleans), coded 0/1 by them. Any value not listed is an error."
+      },
+      {
+       "path": "options.M",
+       "widget": "number-input",
+       "label": "Matches per unit",
+       "help": "The number of matches for each matched unit (default 1), a positive integer; above the size of the group the units\nare matched from, that size (as R)."
+      },
+      {
+       "path": "options.caliper",
+       "widget": "number-input",
+       "label": "Caliper",
+       "help": "The caliper in standard deviations of `x` (the SD with divisor n over all units, as R's `ecaliper`): a match\nfarther than `caliper * sd` is not made, and a unit with fewer than `M` controls within it is dropped."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "matchWeights",
+   "description": "The weight of each unit after matching: every pair adds its weight `1 / M` to both of its units; unmatched units weigh 0. Equivalent to `cobalt::get.w()` in R. The call followed is `get.w(m)` for a `Match` object `m`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(m: MatchResult): number[]",
+     "controls": [
+      {
+       "path": "m",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Match result",
+       "help": ""
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "mediate",
+   "description": "Causal mediation analysis for linear and binomial (logit or probit) mediator and outcome models. Equivalent to `mediation::mediate()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(modelM: MediationModel, modelY: MediationModel, data: DataFrame, options: MediateOptions): MediateResult",
+     "controls": [
+      {
+       "path": "modelM",
+       "widget": "union-input",
+       "required": true,
+       "label": "Mediator model",
+       "help": "The mediator model (its response is the mediator)."
+      },
+      {
+       "path": "modelY",
+       "widget": "union-input",
+       "required": true,
+       "label": "Outcome model",
+       "help": "The outcome model (it includes the treatment and the mediator)."
+      },
+      {
+       "path": "data",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Data",
+       "help": "The data both models were fitted on."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "required": true,
+       "label": "Options",
+       "help": "See `MediateOptions`; `treat` and `mediator` are required."
+      },
+      {
+       "path": "options.treat",
+       "widget": "text-input",
+       "required": true,
+       "label": "Treatment variable",
+       "help": "The treatment: a numeric variable of both models.",
+       "semanticRole": "group",
+       "acceptedScales": [
+        "continuous",
+        "binary"
+       ]
+      },
+      {
+       "path": "options.mediator",
+       "widget": "text-input",
+       "required": true,
+       "label": "Mediator variable",
+       "help": "The mediator: the mediator model's response and a numeric variable of the outcome model.",
+       "semanticRole": "predictor",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options.treatValue",
+       "widget": "number-input",
+       "label": "Treated value",
+       "help": "The treatment's value for the treated condition (default 1)."
+      },
+      {
+       "path": "options.controlValue",
+       "widget": "number-input",
+       "label": "Control value",
+       "help": "The treatment's value for the control condition (default 0)."
+      },
+      {
+       "path": "options.covariates",
+       "widget": "record-input",
+       "label": "Fixed covariates",
+       "help": "Covariates held at the given values in every observation's prediction (R's `covariates`); numeric variables.",
+       "semanticRole": "covariate",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options.sims",
+       "widget": "number-input",
+       "label": "Number of simulations",
+       "help": "Number of simulations or bootstrap replicates (default 1000)."
+      },
+      {
+       "path": "options.boot",
+       "widget": "checkbox",
+       "label": "Use bootstrap",
+       "help": "Nonparametric bootstrap instead of the quasi-Bayesian approximation (default `false`)."
+      },
+      {
+       "path": "options.bootCiType",
+       "widget": "select",
+       "label": "Bootstrap interval type",
+       "help": "The bootstrap intervals: `\"perc\"` (percentile, the default) or `\"bca\"` (bias-corrected and accelerated)."
+      },
+      {
+       "path": "options.confLevel",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "Confidence level of the intervals (default 0.95)."
+      },
+      {
+       "path": "options.robustSE",
+       "widget": "checkbox",
+       "label": "Robust standard errors",
+       "help": "Heteroskedasticity-consistent (HC3) covariances for the quasi-Bayesian draws (default `false`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "mediationMonteCarlo",
+   "description": "The Monte Carlo method on the coefficients for a mediation with continuous mediator and outcome, as ReactiveStat computes it: a is drawn by `rnorm(nmc, a, sa)`, then (b, c') of the outcome model by `mvrnorm` with their 2 x 2 covariance; the intervals are type-7 quantiles. With the same `setSeed`...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(modelM: MediationModel, modelY: MediationModel, options: MediationMonteCarloOptions): MediationMonteCarloResult",
+     "controls": [
+      {
+       "path": "modelM",
+       "widget": "union-input",
+       "required": true,
+       "label": "Mediator model",
+       "help": "The mediator model."
+      },
+      {
+       "path": "modelY",
+       "widget": "union-input",
+       "required": true,
+       "label": "Outcome model",
+       "help": "The outcome model."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "required": true,
+       "label": "Options",
+       "help": "See `MediationMonteCarloOptions`."
+      },
+      {
+       "path": "options.nmc",
+       "widget": "number-input",
+       "label": "Number of draws",
+       "help": "Number of draws (default 20000, as ReactiveStat)."
+      },
+      {
+       "path": "options.confLevel",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "Confidence level (default 0.95)."
+      },
+      {
+       "path": "options.treat",
+       "widget": "text-input",
+       "required": true,
+       "label": "Treatment",
+       "help": "The treatment (a coefficient of both models)."
+      },
+      {
+       "path": "options.mediator",
+       "widget": "text-input",
+       "required": true,
+       "label": "Mediator",
+       "help": "The mediator (the mediator model's response, a coefficient of the outcome model)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "moderatedMediation",
+   "description": "Moderated mediation with the index of moderated mediation, as ReactiveStat computes it: the indirect (ACME), direct (ADE) and total effects at a low and a high value of a moderator W that enters both models.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(modelM: MediationModel, modelY: MediationModel, data: DataFrame, options: ModeratedMediationOptions): ModeratedMediationResult",
+     "controls": [
+      {
+       "path": "modelM",
+       "widget": "union-input",
+       "required": true,
+       "label": "Mediator model",
+       "help": "The mediator model (with W, and the treatment × W interaction if any)."
+      },
+      {
+       "path": "modelY",
+       "widget": "union-input",
+       "required": true,
+       "label": "Outcome model",
+       "help": "The outcome model (with W, and the mediator × W and treatment × W interactions if any)."
+      },
+      {
+       "path": "data",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Data",
+       "help": "The data both models were fitted on."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "required": true,
+       "label": "Options",
+       "help": "See `ModeratedMediationOptions`."
+      },
+      {
+       "path": "options.moderator",
+       "widget": "text-input",
+       "required": true,
+       "label": "Moderator",
+       "help": "The moderator W (a numeric variable of both models).",
+       "semanticRole": "predictor",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options.treatValue",
+       "widget": "number-input",
+       "label": "Treated value",
+       "help": "The treated value (default: the larger value of a binary treatment, else its mean + SD)."
+      },
+      {
+       "path": "options.controlValue",
+       "widget": "number-input",
+       "label": "Control value",
+       "help": "The control value (default: the smaller value of a binary treatment, else its mean − SD)."
+      },
+      {
+       "path": "options.wLow",
+       "widget": "number-input",
+       "label": "Moderator low value",
+       "help": "The moderator's low value (default: the smaller value of a binary moderator, else its mean − SD)."
+      },
+      {
+       "path": "options.wHigh",
+       "widget": "number-input",
+       "label": "Moderator high value",
+       "help": "The moderator's high value (default: the larger value of a binary moderator, else its mean + SD)."
+      },
+      {
+       "path": "options.method",
+       "widget": "select",
+       "label": "Estimation method",
+       "help": "`\"monteCarlo\"` (draws of all the coefficients of both models) or `\"mediate\"` (`mediate` at the two moderator\nvalues on the same random stream). Default: `\"monteCarlo\"` when both models are linear, else `\"mediate\"`, as\nReactiveStat."
+      },
+      {
+       "path": "options.nmc",
+       "widget": "number-input",
+       "label": "Monte Carlo draws",
+       "help": "Number of Monte Carlo draws (default 20000)."
+      },
+      {
+       "path": "options.sims",
+       "widget": "number-input",
+       "label": "Simulations",
+       "help": "Number of simulations of `mediate` (default 1000)."
+      },
+      {
+       "path": "options.confLevel",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "Confidence level (default 0.95)."
+      },
+      {
+       "path": "options.robustSE",
+       "widget": "checkbox",
+       "label": "Robust standard errors",
+       "help": "HC3 covariances in `mediate` (default `false`)."
+      },
+      {
+       "path": "options.treat",
+       "widget": "text-input",
+       "required": true,
+       "label": "Treatment",
+       "help": "The treatment (a coefficient of both models).",
+       "semanticRole": "group",
+       "acceptedScales": [
+        "continuous",
+        "binary"
+       ]
+      },
+      {
+       "path": "options.mediator",
+       "widget": "text-input",
+       "required": true,
+       "label": "Mediator",
+       "help": "The mediator (the mediator model's response, a coefficient of the outcome model).",
+       "semanticRole": "predictor",
+       "acceptedScales": [
+        "continuous"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "simSlopes",
+   "description": "Simple slopes of a predictor at values of a moderator, with the Johnson-Neyman interval. Equivalent to `interactions::sim_slopes()` in R. The slopes table (as with `confint = TRUE`) and the Johnson-Neyman results are returned.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: ModerationModel, data: DataFrame, options: SimSlopesOptions): SimSlopesResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "union-input",
+       "required": true,
+       "label": "Fitted model",
+       "help": "A formula fit of `lm` or `glm` (binomial or gaussian) with the interaction `pred:modx`."
+      },
+      {
+       "path": "data",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Data",
+       "help": "The data it was fitted on."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "required": true,
+       "label": "Options",
+       "help": "See `SimSlopesOptions`."
+      },
+      {
+       "path": "options.pred",
+       "widget": "text-input",
+       "required": true,
+       "label": "Predictor",
+       "help": "The predictor whose slope is examined.",
+       "semanticRole": "predictor",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options.modx",
+       "widget": "text-input",
+       "required": true,
+       "label": "Moderator",
+       "help": "The moderator.",
+       "semanticRole": "predictor",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options.modxValues",
+       "widget": "union-input",
+       "label": "Moderator values",
+       "help": "The moderator's values: `\"mean-plus-minus\"` (the default: mean − SD, mean, mean + SD) or numbers."
+      },
+      {
+       "path": "options.johnsonNeyman",
+       "widget": "checkbox",
+       "label": "Johnson-Neyman interval",
+       "help": "Also compute the Johnson-Neyman interval (default `true`)."
+      },
+      {
+       "path": "options.jnAlpha",
+       "widget": "number-input",
+       "label": "JN significance level",
+       "help": "The Johnson-Neyman significance level (default 0.05)."
+      },
+      {
+       "path": "options.ciWidth",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "Width of the confidence intervals (default 0.95)."
+      },
+      {
+       "path": "options.robust",
+       "widget": "select",
+       "label": "Robust standard errors",
+       "help": "`\"HC3\"` for heteroskedasticity-consistent standard errors, `false` (the default) for the model's."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "sobelTest",
+   "description": "The Sobel test of the indirect effect a b (the product of the treatment's coefficient in the mediator model and the mediator's in the outcome model), as ReactiveStat computes it: SE = sqrt(b² sa² + a² sb²), z = a b / SE, p from the normal distribution. Not an R function. ReactiveStat computes it...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(modelM: MediationModel, modelY: MediationModel, options: SobelTestOptions): SobelTestResult",
+     "controls": [
+      {
+       "path": "modelM",
+       "widget": "union-input",
+       "required": true,
+       "label": "Mediator model",
+       "help": "The mediator model (a formula fit of `lm` or `glm`)."
+      },
+      {
+       "path": "modelY",
+       "widget": "union-input",
+       "required": true,
+       "label": "Outcome model",
+       "help": "The outcome model."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "required": true,
+       "label": "Options",
+       "help": "See `SobelTestOptions`."
+      },
+      {
+       "path": "options.treat",
+       "widget": "text-input",
+       "required": true,
+       "label": "Treatment",
+       "help": "The treatment (a coefficient of both models).",
+       "semanticRole": "group",
+       "acceptedScales": [
+        "continuous",
+        "binary"
+       ]
+      },
+      {
+       "path": "options.mediator",
+       "widget": "text-input",
+       "required": true,
+       "label": "Mediator",
+       "help": "The mediator (the mediator model's response, a coefficient of the outcome model).",
+       "semanticRole": "predictor",
+       "acceptedScales": [
+        "continuous"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tableOneSmd",
+   "description": "Standardised mean difference of one variable between two groups. Equivalent to `tableone::ExtractSmd()` in R. The call followed is `ExtractSmd(CreateTableOne(vars, strata, data, factorVars))` with two groups. Missing values (`NaN`, `null`) are left out.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: readonly (number | string | null)[], group: readonly (number | string | boolean)[], options?: TableOneSmdOptions): number",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "array-input",
+       "required": true,
+       "label": "Variable values",
+       "help": "- the variable values for the two groups.",
+       "semanticRole": "covariate",
+       "acceptedScales": [
+        "continuous",
+        "ordinal",
+        "binary",
+        "nominal"
+       ]
+      },
+      {
+       "path": "group",
+       "widget": "array-input",
+       "required": true,
+       "label": "Group labels",
+       "help": "- the two group labels, one per observation.",
+       "semanticRole": "group",
+       "acceptedScales": [
+        "binary",
+        "nominal"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "- set `factor: true` when the variable is categorical."
+      },
+      {
+       "path": "options.factor",
+       "widget": "checkbox",
+       "label": "Categorical variable",
+       "help": "Treat `x` as categorical (tableone's `factorVars`): numbers or strings as levels. Default false."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Group order",
+       "help": "The two groups in order, `{ group: [<first>, <second>] }`, as R's `factor(group, levels = ...)` (values matched by\ntheir text; the empty string is missing): any other value is an error. (The SMD is the same in either order.)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "trimWeights",
+   "description": "Trims (winsorises) extreme weights: those above a quantile, and with `lower` those below the opposite one, are set to it. Equivalent to `WeightIt::trim()` in R. The call followed is `trim(w, at, lower = TRUE)` for a weightit result or a vector of weights.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(w: WeightitResult, options: TrimWeightsOptions): WeightitResult",
+     "controls": [
+      {
+       "path": "w",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Weights",
+       "help": "- a fitted `WeightitResult` or a vector of weights."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "required": true,
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.at",
+       "widget": "number-input",
+       "required": true,
+       "label": "Trimming quantile or count",
+       "help": "Below 1: the quantile (type 3) of the weights at which they are capped (0.99 caps the top 1%; below 0.5 it is\nread as 1 − `at`, as R); 1 or more: the number of largest weights set to the next largest (above half the units it\nis read as the number of units less `at`; as many as the units or more: no trimming, with R's warning)."
+      },
+      {
+       "path": "options.lower",
+       "widget": "checkbox",
+       "label": "Trim lower tail too",
+       "help": "Also raise the weights below the quantile 1 − `at` (or the `at` smallest) to it. Default false."
+      },
+      {
+       "path": "options.treat",
+       "widget": "array-input",
+       "label": "Treatment indicator",
+       "help": "For a plain vector of weights: the treatment, 0/1 or booleans as weightit's `tr` (only informative with a focal\ngroup, which a vector has not).",
+       "semanticRole": "group",
+       "acceptedScales": [
+        "binary"
+       ]
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Treatment level values",
+       "help": "The values of `treat` in order, `{ treat: [<control value>, <treated value>] }`, as weightit's `levels.tr`."
+      }
+     ]
+    },
+    {
+     "id": "sig-02",
+     "signature": "(w: readonly number[], options: TrimWeightsOptions): number[]",
+     "controls": [
+      {
+       "path": "w",
+       "widget": "object-editor",
+       "required": true,
+       "label": "Weights",
+       "help": "- a fitted `WeightitResult` or a vector of weights."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "required": true,
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.at",
+       "widget": "number-input",
+       "required": true,
+       "label": "Trimming quantile or count",
+       "help": "Below 1: the quantile (type 3) of the weights at which they are capped (0.99 caps the top 1%; below 0.5 it is\nread as 1 − `at`, as R); 1 or more: the number of largest weights set to the next largest (above half the units it\nis read as the number of units less `at`; as many as the units or more: no trimming, with R's warning)."
+      },
+      {
+       "path": "options.lower",
+       "widget": "checkbox",
+       "label": "Trim lower tail too",
+       "help": "Also raise the weights below the quantile 1 − `at` (or the `at` smallest) to it. Default false."
+      },
+      {
+       "path": "options.treat",
+       "widget": "array-input",
+       "label": "Treatment indicator",
+       "help": "For a plain vector of weights: the treatment, 0/1 or booleans as weightit's `tr` (only informative with a focal\ngroup, which a vector has not).",
+       "semanticRole": "group",
+       "acceptedScales": [
+        "binary"
+       ]
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Treatment level values",
+       "help": "The values of `treat` in order, `{ treat: [<control value>, <treated value>] }`, as weightit's `levels.tr`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "weightit",
+   "description": "Balancing weights for a binary treatment. Equivalent to `WeightIt::weightit()` in R. The call followed is `weightit(tr ~ covariates, data, method, link, estimand, stabilize)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(tr: readonly (number | string | boolean | null)[], covariates: Readonly<Record<string, CovariateColumn>>, options?: WeightitOptions): WeightitResult",
+     "controls": [
+      {
+       "path": "tr",
+       "widget": "array-input",
+       "required": true,
+       "label": "Treatment assignment",
+       "help": "- the binary treatment assignment, one value per unit."
+      },
+      {
+       "path": "covariates",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Covariates",
+       "help": "- named numeric or categorical covariate columns."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.method",
+       "widget": "select",
+       "label": "Weighting method",
+       "help": "How the weights are estimated (default `\"glm\"`): see `weightit`."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Treatment level order",
+       "help": "The values of the treatment in order, `{ tr: [<control value>, <treated value>] }`, as R's `factor(tr, levels =\n...)` (values matched by their text, so `1` and `\"1\"` are one value; the empty string is missing): `tr` may then\nhold any two labels (strings, numbers, booleans), coded 0/1 by them. Any value not listed is an error."
+      },
+      {
+       "path": "options.link",
+       "widget": "select",
+       "label": "Propensity score link",
+       "help": "The link of the propensity score model: `\"logit\"` (default), `\"probit\"`, `\"cauchit\"` or `\"cloglog\"` for glm,\n`\"logit\"` or `\"probit\"` for cbps, `\"logit\"` for ipt; ebal has none."
+      },
+      {
+       "path": "options.estimand",
+       "widget": "select",
+       "label": "Estimand",
+       "help": "The estimand (default `\"ATE\"`). ipt and ebal do not allow `\"ATO\"`."
+      },
+      {
+       "path": "options.stabilize",
+       "widget": "checkbox",
+       "label": "Stabilize weights",
+       "help": "Multiply the weights by the share of the unit's group in the sample (glm with ATE only; ignored with a warning\nby the other methods, an error with another estimand, as R). Default false."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "weightSummary",
+   "description": "Summary of balancing weights by group: range, largest weights, coefficient of variation, scaled MAD, negative entropy, zeros and Kish's effective sample size. Equivalent to `WeightIt::summary.weightit()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(w: WeightitResult): WeightSummaryResult",
+     "controls": [
+      {
+       "path": "w",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Balancing weights",
+       "help": ""
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

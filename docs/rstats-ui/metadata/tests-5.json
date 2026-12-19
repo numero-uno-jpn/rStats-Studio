@@ -1,0 +1,1310 @@
+{
+ "source": "rstats-ui 0.2.0 metadata/tests.json (uiRole: analysis)",
+ "area": "tests",
+ "functions": [
+  {
+   "name": "twoSampleProportionEquivalence",
+   "description": "Sample size of the test of equivalence of two proportions (Chow, Shao and Wang 2003, sec. 4.2), H0: |p1 − p2| ≥ margin: n = (z_{1−α} + z_{1−β/2})² (p1 (1 − p1) + k p2 (1 − p2)) / (|δ| − m)², unrounded, with the true difference δ = `delta` (not p1 − p2: the rates only enter the variance, as in...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(alpha: number, beta: number, p1: number, p2: number, k: number, delta: number, margin: number): number",
+     "controls": [
+      {
+       "path": "alpha",
+       "widget": "number-input",
+       "required": true,
+       "label": "Significance level",
+       "help": "the significance level"
+      },
+      {
+       "path": "beta",
+       "widget": "number-input",
+       "required": true,
+       "label": "Type II error rate",
+       "help": "one minus the power"
+      },
+      {
+       "path": "p1",
+       "widget": "number-input",
+       "required": true,
+       "label": "Response rate of test drug",
+       "help": "the response rate of the test drug"
+      },
+      {
+       "path": "p2",
+       "widget": "number-input",
+       "required": true,
+       "label": "Response rate of reference drug",
+       "help": "the response rate of the reference drug"
+      },
+      {
+       "path": "k",
+       "widget": "number-input",
+       "required": true,
+       "label": "Allocation ratio (n1/n2)",
+       "help": "the allocation ratio n1/n2"
+      },
+      {
+       "path": "delta",
+       "widget": "number-input",
+       "required": true,
+       "label": "True difference",
+       "help": "the true difference p1 − p2"
+      },
+      {
+       "path": "margin",
+       "widget": "number-input",
+       "required": true,
+       "label": "Equivalence margin",
+       "help": "the equivalence margin"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "twoSampleProportionNis",
+   "description": "Sample size of the test of non-inferiority or superiority of two proportions (Chow, Shao and Wang 2003, sec. 4.2), H0: p1 − p2 ≤ margin (margin < 0: non-inferiority, margin > 0: superiority): n = (z_{1−α} + z_{1−β})² (p1 (1 − p1) + k p2 (1 − p2)) / (δ − m)², unrounded, with the true difference δ...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(alpha: number, beta: number, p1: number, p2: number, k: number, delta: number, margin: number): number",
+     "controls": [
+      {
+       "path": "alpha",
+       "widget": "number-input",
+       "required": true,
+       "label": "Significance level",
+       "help": "the significance level"
+      },
+      {
+       "path": "beta",
+       "widget": "number-input",
+       "required": true,
+       "label": "Type II error rate",
+       "help": "one minus the power"
+      },
+      {
+       "path": "p1",
+       "widget": "number-input",
+       "required": true,
+       "label": "Response rate (test drug)",
+       "help": "the response rate of the test drug"
+      },
+      {
+       "path": "p2",
+       "widget": "number-input",
+       "required": true,
+       "label": "Response rate (reference drug)",
+       "help": "the response rate of the reference drug"
+      },
+      {
+       "path": "k",
+       "widget": "number-input",
+       "required": true,
+       "label": "Allocation ratio",
+       "help": "the allocation ratio n1/n2"
+      },
+      {
+       "path": "delta",
+       "widget": "number-input",
+       "required": true,
+       "label": "True difference",
+       "help": "the true difference p1 − p2"
+      },
+      {
+       "path": "margin",
+       "widget": "number-input",
+       "required": true,
+       "label": "Non-inferiority or superiority margin",
+       "help": "the non-inferiority (negative) or superiority (positive) margin"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "twoSampleSurvivalEquality",
+   "description": "Sample size of the test of equality of two hazard rates under exponential survival with an accrual period (Chow, Shao and Wang 2003, sec. 7.2): n = (z_{1−α/2} + z_{1−β})² (σ²(λ1)/k + σ²(λ2)) / (λ2 − λ1)², unrounded, with σ²(λ) = λ² [1 + γ e^(−λT) (1 − e^((λ−γ)T0)) / ((1 − e^(−γT0)) (λ −...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(alpha: number, beta: number, lam1: number, lam2: number, k: number, ttotal: number, taccrual: number, gamma: number): number",
+     "controls": [
+      {
+       "path": "alpha",
+       "widget": "number-input",
+       "required": true,
+       "label": "Significance level",
+       "help": "the significance level"
+      },
+      {
+       "path": "beta",
+       "widget": "number-input",
+       "required": true,
+       "label": "Type II error rate (β)",
+       "help": "one minus the power"
+      },
+      {
+       "path": "lam1",
+       "widget": "number-input",
+       "required": true,
+       "label": "Control hazard rate",
+       "help": "the hazard rate of the control group"
+      },
+      {
+       "path": "lam2",
+       "widget": "number-input",
+       "required": true,
+       "label": "Test hazard rate",
+       "help": "the hazard rate of the test group"
+      },
+      {
+       "path": "k",
+       "widget": "number-input",
+       "required": true,
+       "label": "Allocation ratio n1/n2",
+       "help": "the allocation ratio n1/n2"
+      },
+      {
+       "path": "ttotal",
+       "widget": "number-input",
+       "required": true,
+       "label": "Total trial length",
+       "help": "the total length of the trial"
+      },
+      {
+       "path": "taccrual",
+       "widget": "number-input",
+       "required": true,
+       "label": "Accrual period length",
+       "help": "the length of the accrual period"
+      },
+      {
+       "path": "gamma",
+       "widget": "number-input",
+       "required": true,
+       "label": "Entry distribution parameter",
+       "help": "the parameter of the exponential entry distribution (0: uniform entry)"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "twoSampleSurvivalEquivalence",
+   "description": "Sample size of the test of equivalence of two hazard rates under exponential survival with an accrual period (Chow, Shao and Wang 2003, sec. 7.2), H0: |λ1 − λ2| ≥ margin: n = (z_{1−α} + z_{1−β/2})² (σ²(λ1)/k + σ²(λ2)) / (m − |λ1 − λ2|)², unrounded, m = `margin`, σ² as in `twoSampleSurvivalEquality`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(alpha: number, beta: number, lam1: number, lam2: number, k: number, ttotal: number, taccrual: number, gamma: number, margin: number): number",
+     "controls": [
+      {
+       "path": "alpha",
+       "widget": "number-input",
+       "required": true,
+       "label": "Significance level",
+       "help": "the significance level"
+      },
+      {
+       "path": "beta",
+       "widget": "number-input",
+       "required": true,
+       "label": "Beta (1 − power)",
+       "help": "one minus the power"
+      },
+      {
+       "path": "lam1",
+       "widget": "number-input",
+       "required": true,
+       "label": "Hazard rate, group 1",
+       "help": "the hazard rate of the control group"
+      },
+      {
+       "path": "lam2",
+       "widget": "number-input",
+       "required": true,
+       "label": "Hazard rate, group 2",
+       "help": "the hazard rate of the test group"
+      },
+      {
+       "path": "k",
+       "widget": "number-input",
+       "required": true,
+       "label": "Allocation ratio n1/n2",
+       "help": "the allocation ratio n1/n2"
+      },
+      {
+       "path": "ttotal",
+       "widget": "number-input",
+       "required": true,
+       "label": "Total trial length",
+       "help": "the total length of the trial"
+      },
+      {
+       "path": "taccrual",
+       "widget": "number-input",
+       "required": true,
+       "label": "Accrual period length",
+       "help": "the length of the accrual period"
+      },
+      {
+       "path": "gamma",
+       "widget": "number-input",
+       "required": true,
+       "label": "Entry distribution parameter",
+       "help": "the parameter of the exponential entry distribution (0: uniform entry)"
+      },
+      {
+       "path": "margin",
+       "widget": "number-input",
+       "required": true,
+       "label": "Equivalence margin",
+       "help": "the equivalence limit of the difference of the hazard rates"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "twoSampleSurvivalNis",
+   "description": "Sample size of the test of non-inferiority or superiority of two hazard rates under exponential survival with an accrual period (Chow, Shao and Wang 2003, sec. 7.2), H0: λ2 − λ1 ≤ margin: n = (z_{1−α} + z_{1−β})² (σ²(λ1)/k + σ²(λ2)) / (λ2 − λ1 − m)², unrounded, m = `margin`, σ² as in...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(alpha: number, beta: number, lam1: number, lam2: number, k: number, ttotal: number, taccrual: number, gamma: number, margin: number): number",
+     "controls": [
+      {
+       "path": "alpha",
+       "widget": "number-input",
+       "required": true,
+       "label": "Significance level",
+       "help": "the significance level"
+      },
+      {
+       "path": "beta",
+       "widget": "number-input",
+       "required": true,
+       "label": "Type II error rate",
+       "help": "one minus the power"
+      },
+      {
+       "path": "lam1",
+       "widget": "number-input",
+       "required": true,
+       "label": "Control hazard rate",
+       "help": "the hazard rate of the control group"
+      },
+      {
+       "path": "lam2",
+       "widget": "number-input",
+       "required": true,
+       "label": "Test hazard rate",
+       "help": "the hazard rate of the test group"
+      },
+      {
+       "path": "k",
+       "widget": "number-input",
+       "required": true,
+       "label": "Allocation ratio n1/n2",
+       "help": "the allocation ratio n1/n2"
+      },
+      {
+       "path": "ttotal",
+       "widget": "number-input",
+       "required": true,
+       "label": "Total trial length",
+       "help": "the total length of the trial"
+      },
+      {
+       "path": "taccrual",
+       "widget": "number-input",
+       "required": true,
+       "label": "Accrual period length",
+       "help": "the length of the accrual period"
+      },
+      {
+       "path": "gamma",
+       "widget": "number-input",
+       "required": true,
+       "label": "Entry distribution parameter",
+       "help": "the parameter of the exponential entry distribution (0: uniform entry)"
+      },
+      {
+       "path": "margin",
+       "widget": "number-input",
+       "required": true,
+       "label": "Non-inferiority margin",
+       "help": "the non-inferiority or superiority margin of λ2 − λ1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "varRoc",
+   "description": "The variance of the (partial) area under a ROC curve. Equivalent to `pROC::var()` in R. For a `roc` object it is DeLong's (the default for a full AUC), the bootstrap's (the default for a partial AUC; R's random stream with `setSeed`) or Obuchowski's binormal variance (pROC's binormal fit and...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(curve: RocResult, options?: VarRocOptions): VarRocResult",
+     "controls": [
+      {
+       "path": "curve",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "ROC curve",
+       "help": "A curve from `roc`."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `VarRocOptions`."
+      },
+      {
+       "path": "options.method",
+       "widget": "union-input",
+       "label": "Variance method",
+       "help": "`\"delong\"` (default for a full AUC), `\"bootstrap\"` (default for a partial AUC) or `\"obuchowski\"` (binormal);\nabbreviations are accepted."
+      },
+      {
+       "path": "options.partialAuc",
+       "widget": "array-input",
+       "label": "Partial AUC limits",
+       "help": "The limits of a partial AUC, as `auc`'s `partialAuc`."
+      },
+      {
+       "path": "options.focus",
+       "widget": "union-input",
+       "label": "Partial AUC axis",
+       "help": "The axis of `partialAuc`: `\"specificity\"` (default) or `\"sensitivity\"`."
+      },
+      {
+       "path": "options.correct",
+       "widget": "checkbox",
+       "label": "Correct partial AUC",
+       "help": "McClish's standardisation of the partial AUC. Default `false`."
+      },
+      {
+       "path": "options.bootN",
+       "widget": "number-input",
+       "label": "Bootstrap replicates",
+       "help": "Number of bootstrap replicates. Default `2000`."
+      },
+      {
+       "path": "options.bootStratified",
+       "widget": "checkbox",
+       "label": "Stratified resampling",
+       "help": "Resample the controls and the cases separately (default `true`), or all observations together."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "varTest",
+   "description": "F test that the variances of two normal samples have a given ratio. Equivalent to R's `var.test()`. `NaN` values are dropped. F test of two variances from a formula and a data frame. As R's `var.test(formula, data)`: `\"y ~ g\"` compares the two levels of `g` (the first level is `x`). Only the...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, y: Sample, options?: VarTestOptions): VarTestResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "First sample",
+       "help": "First numeric sample; `NaN` values are omitted.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "y",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Second sample",
+       "help": "Second numeric sample; `NaN` values are omitted.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `VarTestOptions`."
+      },
+      {
+       "path": "options.ratio",
+       "widget": "number-input",
+       "label": "Hypothesized variance ratio",
+       "help": "Hypothesized ratio of the variances of `x` and `y`. Default `1`."
+      },
+      {
+       "path": "options.alternative",
+       "widget": "select",
+       "label": "Alternative hypothesis",
+       "help": "Alternative hypothesis (unambiguous abbreviations accepted). Default `\"two.sided\"`."
+      },
+      {
+       "path": "options.confLevel",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "Confidence level of the interval. Default `0.95`."
+      },
+      {
+       "path": "options.naAction",
+       "widget": "select",
+       "label": "Missing values",
+       "help": "With a formula: the rows with a missing value in a variable of the formula are left out (`\"omit\"`, default) or\nmake the test throw \"missing values in object\" (`\"fail\"`). R's `na.action = na.omit` and `na.fail`. Not used\nwith vectors."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Grouping level order",
+       "help": "Formula form: the order of the grouping column's levels, `{ g: [<x level>, <y level>] }` keyed by the column's\nname, as R's `y ~ factor(g, levels = ...)` (values matched by their text, so `1` and `\"1\"` are one value; the\nempty string is missing): the first level is the sample x (the difference x - y). A value not listed is missing,\nits row dropped, as in R. Not with the array form."
+      }
+     ]
+    },
+    {
+     "id": "sig-02",
+     "signature": "(formula: string, data: DataFrame, options?: VarTestOptions): VarTestResult",
+     "columnRoles": [
+      {
+       "selector": {
+        "kind": "formula-side",
+        "side": "left"
+       },
+       "role": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "selector": {
+        "kind": "formula-term-column",
+        "side": "right"
+       },
+       "role": "group",
+       "acceptedScales": [
+        "nominal",
+        "ordinal",
+        "binary"
+       ]
+      }
+     ],
+     "controls": [
+      {
+       "path": "formula",
+       "widget": "text-input",
+       "required": true,
+       "label": "Formula",
+       "help": "`\"y ~ g\"`."
+      },
+      {
+       "path": "data",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Data frame",
+       "help": "The data frame: an object of columns (`null` or `NaN` for a missing value)."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `VarTestOptions`."
+      },
+      {
+       "path": "options.ratio",
+       "widget": "number-input",
+       "label": "Hypothesized variance ratio",
+       "help": "Hypothesized ratio of the variances of `x` and `y`. Default `1`."
+      },
+      {
+       "path": "options.alternative",
+       "widget": "select",
+       "label": "Alternative hypothesis",
+       "help": "Alternative hypothesis (unambiguous abbreviations accepted). Default `\"two.sided\"`."
+      },
+      {
+       "path": "options.confLevel",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "Confidence level of the interval. Default `0.95`."
+      },
+      {
+       "path": "options.naAction",
+       "widget": "select",
+       "label": "Missing values",
+       "help": "With a formula: the rows with a missing value in a variable of the formula are left out (`\"omit\"`, default) or\nmake the test throw \"missing values in object\" (`\"fail\"`). R's `na.action = na.omit` and `na.fail`. Not used\nwith vectors."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Grouping level order",
+       "help": "Formula form: the order of the grouping column's levels, `{ g: [<x level>, <y level>] }` keyed by the column's\nname, as R's `y ~ factor(g, levels = ...)` (values matched by their text, so `1` and `\"1\"` are one value; the\nempty string is missing): the first level is the sample x (the difference x - y). A value not listed is missing,\nits row dropped, as in R. Not with the array form."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "vcalc",
+   "description": "The variance-covariance matrix of the sampling errors of dependent estimates (the V of `rmaMv`) from their variances and the structure of the dependence: clusters and subgroups, observations and types of constructs (correlation rho), time points (autocorrelation phi), and contrasts sharing a...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(vi: readonly number[], options: VcalcOptions): VcalcResult",
+     "controls": [
+      {
+       "path": "vi",
+       "widget": "array-input",
+       "required": true,
+       "label": "Sampling variances",
+       "help": "The sampling variances."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "required": true,
+       "label": "Options",
+       "help": "The clusters, the structure and the correlations."
+      },
+      {
+       "path": "options.cluster",
+       "widget": "array-input",
+       "required": true,
+       "label": "Cluster",
+       "help": "The cluster of each estimate (e.g. the study)."
+      },
+      {
+       "path": "options.subgroup",
+       "widget": "array-input",
+       "label": "Subgroup",
+       "help": "Independent subgroups within the clusters."
+      },
+      {
+       "path": "options.obs",
+       "widget": "array-input",
+       "label": "Observation",
+       "help": "Different observations of the same construct (needs rho)."
+      },
+      {
+       "path": "options.type",
+       "widget": "array-input",
+       "label": "Construct type",
+       "help": "Different types of constructs (needs rho; with obs, rho is [within, between])."
+      },
+      {
+       "path": "options.time1",
+       "widget": "array-input",
+       "label": "Time point",
+       "help": "Time points (needs phi); of the first condition when time2 is given.",
+       "semanticRole": "time",
+       "acceptedScales": [
+        "survival-time",
+        "continuous"
+       ]
+      },
+      {
+       "path": "options.time2",
+       "widget": "array-input",
+       "label": "Second time point",
+       "help": "The time points of the second condition of contrast-type estimates (with time1, grp1, grp2 and phi): the estimate\nis the contrast of the conditions (grp1, time1) and (grp2, time2), within-subjects when the groups are the same.",
+       "semanticRole": "time",
+       "acceptedScales": [
+        "survival-time",
+        "continuous"
+       ]
+      },
+      {
+       "path": "options.grp1",
+       "widget": "array-input",
+       "label": "First group",
+       "help": "The group of the first condition of contrast-type estimates (needs grp2)."
+      },
+      {
+       "path": "options.grp2",
+       "widget": "array-input",
+       "label": "Second group",
+       "help": "The group of the second condition of contrast-type estimates (needs grp1)."
+      },
+      {
+       "path": "options.w1",
+       "widget": "array-input",
+       "label": "First condition weight",
+       "help": "The size (or inverse-variance weight) of the first condition's group; default 1 for every estimate."
+      },
+      {
+       "path": "options.w2",
+       "widget": "array-input",
+       "label": "Second condition weight",
+       "help": "The size (or inverse-variance weight) of the second condition's group; default 1 for every estimate."
+      },
+      {
+       "path": "options.rho",
+       "widget": "union-input",
+       "label": "Correlation",
+       "help": "The correlation of observations or types: a number, or [within, between] with obs and type together."
+      },
+      {
+       "path": "options.phi",
+       "widget": "number-input",
+       "label": "Autocorrelation",
+       "help": "The autocorrelation for one unit of time."
+      },
+      {
+       "path": "options.checkpd",
+       "widget": "checkbox",
+       "label": "Check positive definiteness",
+       "help": "Check that the blocks are positive definite (warning otherwise; default true)."
+      },
+      {
+       "path": "options.rvars",
+       "widget": "array-input",
+       "label": "Cluster correlation matrices",
+       "help": "The correlation matrices of the clusters given row by row, as R's `rvars`: an array of columns (each of length k,\nNaN or null where not used), as many as the rows of the largest cluster. The a-th row of a cluster holds in its\nfirst a columns the lower triangle of the cluster's matrix (its diagonal included); the rows of each cluster (and\nsubgroup) must be consecutive. The other arguments except cluster and subgroup are then ignored (R's warning)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "vcovCL",
+   "description": "Clustered covariance matrix of the coefficients of an `lm` or `glm` fit. Equivalent to R's `sandwich::vcovCL()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: RobustFit, options?: VcovCLOptions): VcovResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "union-input",
+       "required": true,
+       "label": "Fitted model",
+       "help": "The result of `lm` or `glm`."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.cluster",
+       "widget": "union-input",
+       "label": "Clusters",
+       "help": "The clusters: one label per input row of the fit (the rows the fit dropped for a missing value are dropped here\ntoo), an array or a typed array, or for multi-way clustering an array of such arrays, one per clustering\ndimension. Default: every observation its own cluster."
+      },
+      {
+       "path": "options.type",
+       "widget": "select",
+       "label": "Covariance type",
+       "help": "`\"HC0\"` (alias `\"HC\"`), `\"HC1\"`, `\"HC2\"` or `\"HC3\"`. Default `\"HC1\"` for an lm fit and `\"HC0\"` for a glm fit, as sandwich."
+      },
+      {
+       "path": "options.cadjust",
+       "widget": "checkbox",
+       "label": "Cluster adjustment",
+       "help": "Multiply each clustering term by G / (G - 1), G its number of clusters. Default `true`."
+      },
+      {
+       "path": "options.multi0",
+       "widget": "checkbox",
+       "label": "Zero-cluster intersection",
+       "help": "Multi-way clustering: use clusters of one observation for the intersection of all dimensions, without the\nadjustments G / (G - 1) and HC1's (n - 1) / (n - k); with one dimension (as R) its clusters without those\nadjustments. Default `false`."
+      },
+      {
+       "path": "options.fix",
+       "widget": "checkbox",
+       "label": "Fix negative eigenvalues",
+       "help": "Set negative eigenvalues of the result to 0. Default `false`."
+      },
+      {
+       "path": "options.sandwich",
+       "widget": "checkbox",
+       "label": "Return full sandwich",
+       "help": "Return the sandwich (default `true`) or the meat only (`false`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "vcovHC",
+   "description": "Heteroskedasticity-consistent covariance matrix of the coefficients of an `lm` or `glm` fit. Equivalent to R's `sandwich::vcovHC()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: RobustFit, options?: VcovHCOptions): VcovResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "union-input",
+       "required": true,
+       "label": "Fitted model",
+       "help": "The result of `lm` or `glm`."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.type",
+       "widget": "select",
+       "label": "Estimator type",
+       "help": "The estimator: `\"HC3\"` (default), `\"const\"`, `\"HC0\"` (alias `\"HC\"`), `\"HC1\"`, `\"HC2\"`, `\"HC4\"`, `\"HC4m\"` or\n`\"HC5\"`. Unambiguous abbreviations are accepted, as R's `match.arg`."
+      },
+      {
+       "path": "options.omega",
+       "widget": "union-input",
+       "label": "Meat weights",
+       "help": "The weights omega_i of the meat instead of the type's: an array of one value per row of non-zero weight (or one per\nrow used, those of weight 0 then left out), or a function `(res, hat, df) => omega` of the residual factors, the\nhat values and n - k."
+      },
+      {
+       "path": "options.sandwich",
+       "widget": "checkbox",
+       "label": "Return sandwich",
+       "help": "Return the sandwich (default `true`) or the meat only (`false`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wilcoxTest",
+   "description": "Wilcoxon signed rank and rank sum (Mann-Whitney) tests. Equivalent to R's `wilcox.test()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, y?: Sample | WilcoxTestOptions, options?: WilcoxTestOptions): WilcoxTestResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "First sample",
+       "help": "Sample."
+      },
+      {
+       "path": "y",
+       "widget": "numeric-vector-or-options-input",
+       "label": "Second sample or options",
+       "help": "Second sample for a two-sample or paired test. May be omitted, and the options\npassed in its place: `wilcoxTest(x, { mu: 1 })`."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `WilcoxTestOptions`."
+      },
+      {
+       "path": "options.alternative",
+       "widget": "select",
+       "label": "Alternative",
+       "help": "Alternative hypothesis: `\"two.sided\"`, `\"less\"` or `\"greater\"`. Default `\"two.sided\"`.\nUnambiguous abbreviations such as `\"two\"`, `\"l\"` and `\"g\"` are accepted, as in R."
+      },
+      {
+       "path": "options.mu",
+       "widget": "number-input",
+       "label": "Null shift",
+       "help": "Location under the null hypothesis (location shift for two samples). Default `0`."
+      },
+      {
+       "path": "options.paired",
+       "widget": "checkbox",
+       "label": "Paired",
+       "help": "Paired test (signed rank test on `x - y`). Requires `y`. Default `false`."
+      },
+      {
+       "path": "options.exact",
+       "widget": "select",
+       "label": "Exact calculation",
+       "help": "Compute an exact p-value (and interval). Default `null`: exact when the sample size is below 50 (both samples,\nfor two samples; zero differences count). With ties or zero differences the exact test is the conditional\n(permutation) test given the mid-ranks, as in R 4.6; the signed rank test then ranks the zeros with the other\ndifferences and leaves them out of the permutation distribution (Pratt).\n\nThe conditional distribution is built once for the p-value and again for each multiset of scores that the\ninterval's search meets. Where that would take more than about 8 seconds, a RangeError suggesting `exact: false`\nis thrown before the computation. Measured on a Mac mini (Apple M1, Node 24) with data rounded to one or two\ndecimals: the p-value up to about n = 2400 (one sample) and m = n = 320 (two samples); the interval up to about\nn = 150 to 300 (one sample; 4 s at n = 150 with 3 decimals, 4.6 s at n = 300 with 1) and m = n = 80 (two samples;\n49 x 49 takes 3 s). Ties in few places (or none) cost less."
+      },
+      {
+       "path": "options.correct",
+       "widget": "number-input",
+       "label": "Continuity / Edgeworth correction",
+       "help": "Continuity correction of the normal approximation. Default `true`. As in R 4.6, also `0` (the same as `true`) or\n`1`, `2`, `3`: the continuity correction plus that many Edgeworth terms in the p-value (only without ties and zero\ndifferences; with them, the continuity correction only). The interval and estimate use the continuity correction\nalone. Any other number throws."
+      },
+      {
+       "path": "options.confInt",
+       "widget": "checkbox",
+       "label": "Confidence interval",
+       "help": "Compute a confidence interval and the Hodges-Lehmann estimate. Default `false`."
+      },
+      {
+       "path": "options.confLevel",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "Confidence level of the interval. Default `0.95`."
+      },
+      {
+       "path": "options.tolRoot",
+       "widget": "number-input",
+       "label": "Root tolerance",
+       "help": "Tolerance of the root search for the interval and estimate in the normal approximation (R's `tol.root`). Default `1e-4`."
+      },
+      {
+       "path": "options.naAction",
+       "widget": "select",
+       "label": "Missing-row action",
+       "help": "With a formula: the rows with a missing value in a variable of the formula are left out (`\"omit\"`, default) or\nmake the test throw \"missing values in object\" (`\"fail\"`). R's `na.action = na.omit` and `na.fail`. Not used\nwith vectors."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Group order",
+       "help": "Formula form: the two levels of the grouping column in order; the first is the sample x."
+      }
+     ]
+    },
+    {
+     "id": "sig-02",
+     "signature": "(formula: string, data: DataFrame, options?: WilcoxTestOptions): WilcoxTestResult",
+     "columnRoles": [
+      {
+       "selector": {
+        "kind": "formula-side",
+        "side": "left"
+       },
+       "role": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "selector": {
+        "kind": "formula-term-column",
+        "side": "right"
+       },
+       "role": "group",
+       "acceptedScales": [
+        "nominal",
+        "ordinal",
+        "binary"
+       ]
+      }
+     ],
+     "controls": [
+      {
+       "path": "formula",
+       "widget": "formula-input",
+       "required": true,
+       "label": "Formula",
+       "help": "`\"y ~ g\"`, `\"y ~ 1\"` or `\"Pair(a, b) ~ 1\"`."
+      },
+      {
+       "path": "data",
+       "widget": "data-frame-input",
+       "required": true,
+       "label": "Data frame",
+       "help": "The data frame: an object of columns (`null` or `NaN` for a missing value)."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `WilcoxTestOptions`."
+      },
+      {
+       "path": "options.alternative",
+       "widget": "select",
+       "label": "Alternative",
+       "help": "Alternative hypothesis: `\"two.sided\"`, `\"less\"` or `\"greater\"`. Default `\"two.sided\"`.\nUnambiguous abbreviations such as `\"two\"`, `\"l\"` and `\"g\"` are accepted, as in R."
+      },
+      {
+       "path": "options.mu",
+       "widget": "number-input",
+       "label": "Null shift",
+       "help": "Location under the null hypothesis (location shift for two samples). Default `0`."
+      },
+      {
+       "path": "options.paired",
+       "widget": "checkbox",
+       "label": "Paired",
+       "help": "Paired test (signed rank test on `x - y`). Requires `y`. Default `false`."
+      },
+      {
+       "path": "options.exact",
+       "widget": "select",
+       "label": "Exact calculation",
+       "help": "Compute an exact p-value (and interval). Default `null`: exact when the sample size is below 50 (both samples,\nfor two samples; zero differences count). With ties or zero differences the exact test is the conditional\n(permutation) test given the mid-ranks, as in R 4.6; the signed rank test then ranks the zeros with the other\ndifferences and leaves them out of the permutation distribution (Pratt).\n\nThe conditional distribution is built once for the p-value and again for each multiset of scores that the\ninterval's search meets. Where that would take more than about 8 seconds, a RangeError suggesting `exact: false`\nis thrown before the computation. Measured on a Mac mini (Apple M1, Node 24) with data rounded to one or two\ndecimals: the p-value up to about n = 2400 (one sample) and m = n = 320 (two samples); the interval up to about\nn = 150 to 300 (one sample; 4 s at n = 150 with 3 decimals, 4.6 s at n = 300 with 1) and m = n = 80 (two samples;\n49 x 49 takes 3 s). Ties in few places (or none) cost less."
+      },
+      {
+       "path": "options.correct",
+       "widget": "number-input",
+       "label": "Continuity / Edgeworth correction",
+       "help": "Continuity correction of the normal approximation. Default `true`. As in R 4.6, also `0` (the same as `true`) or\n`1`, `2`, `3`: the continuity correction plus that many Edgeworth terms in the p-value (only without ties and zero\ndifferences; with them, the continuity correction only). The interval and estimate use the continuity correction\nalone. Any other number throws."
+      },
+      {
+       "path": "options.confInt",
+       "widget": "checkbox",
+       "label": "Confidence interval",
+       "help": "Compute a confidence interval and the Hodges-Lehmann estimate. Default `false`."
+      },
+      {
+       "path": "options.confLevel",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "Confidence level of the interval. Default `0.95`."
+      },
+      {
+       "path": "options.tolRoot",
+       "widget": "number-input",
+       "label": "Root tolerance",
+       "help": "Tolerance of the root search for the interval and estimate in the normal approximation (R's `tol.root`). Default `1e-4`."
+      },
+      {
+       "path": "options.naAction",
+       "widget": "select",
+       "label": "Missing-row action",
+       "help": "With a formula: the rows with a missing value in a variable of the formula are left out (`\"omit\"`, default) or\nmake the test throw \"missing values in object\" (`\"fail\"`). R's `na.action = na.omit` and `na.fail`. Not used\nwith vectors."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Group order",
+       "help": "Formula form: the two levels of the grouping column in order; the first is the sample x."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wilcoxTOST",
+   "description": "Two one-sided Wilcoxon-Mann-Whitney tests (TOST) of equivalence, or minimal-effect tests, of a location shift (two samples) or a centre of symmetry (one or paired samples), with the Hodges-Lehmann estimate and a rank-based standardised effect size. Equivalent to `TOSTER::wilcox_TOST()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, y?: Sample, options?: WilcoxTOSTOptions): WilcoxTOSTResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "First sample",
+       "help": "Sample (NaN values are dropped; for paired samples, the pairs with a NaN)."
+      },
+      {
+       "path": "y",
+       "widget": "numeric-vector-input",
+       "label": "Second sample",
+       "help": "Second sample (omit for one sample)."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `WilcoxTOSTOptions`; the bounds are required."
+      },
+      {
+       "path": "options.eqb",
+       "widget": "union-input",
+       "label": "Equivalence bound",
+       "help": "The bounds of the location shift: a number `e` for `(-|e|, |e|)`, or two numbers `[low, high]` (in either order)."
+      },
+      {
+       "path": "options.lowEqbound",
+       "widget": "number-input",
+       "label": "Lower bound",
+       "help": "The lower bound (with `highEqbound`, where `eqb` is not given)."
+      },
+      {
+       "path": "options.highEqbound",
+       "widget": "number-input",
+       "label": "Upper bound",
+       "help": "The upper bound (with `lowEqbound`, where `eqb` is not given)."
+      },
+      {
+       "path": "options.hypothesis",
+       "widget": "union-input",
+       "label": "Test type",
+       "help": "`\"EQU\"` (default): equivalence, the shift lies inside the bounds; `\"MET\"`: minimal effect, outside them."
+      },
+      {
+       "path": "options.paired",
+       "widget": "checkbox",
+       "label": "Paired samples",
+       "help": "Paired samples (the signed rank test of x - y). Default `false`."
+      },
+      {
+       "path": "options.ses",
+       "widget": "union-input",
+       "label": "Effect size",
+       "help": "The standardised effect size: `\"rb\"` (rank-biserial correlation, the default), `\"odds\"` (the Wilcoxon-Mann-Whitney\nodds), `\"logodds\"` (their log) or `\"cstat\"` (the concordance probability)."
+      },
+      {
+       "path": "options.alpha",
+       "widget": "number-input",
+       "label": "Significance level",
+       "help": "The level of each one-sided test, in (0, 0.5); the intervals are 1 − 2 alpha intervals. Default `0.05`."
+      },
+      {
+       "path": "options.mu",
+       "widget": "number-input",
+       "label": "Shift or centre",
+       "help": "The shift (two samples) or centre of symmetry (one or paired samples) of the two-sided test. Default `0`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "williamsTest",
+   "description": "Williams's step-down trend test of increasing (or decreasing) dose levels against a zero-dose control, for normal data with a common variance. Equivalent to `PMCMRplus::williamsTest()` in R. The isotonic means come from the pool adjacent violators algorithm over the control and the doses (as R),...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, g: readonly GroupLabel[], options?: WilliamsTestOptions): WilliamsTestResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Response values",
+       "help": "Response values (missing values are dropped).",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "g",
+       "widget": "array-input",
+       "required": true,
+       "label": "Group labels",
+       "help": "Group labels, parallel to `x`: the control and the doses in the order of the sorted labels (e.g. \"0\", \"1\",\n\"2\"), the first being the control.",
+       "semanticRole": "group",
+       "acceptedScales": [
+        "binary",
+        "nominal",
+        "ordinal"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `WilliamsTestOptions`."
+      },
+      {
+       "path": "options.alternative",
+       "widget": "select",
+       "label": "Alternative",
+       "help": "`\"greater\"` (default: an increasing trend) or `\"less\"`."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Group order",
+       "help": "The order of the groups, `{ g: [...] }`, as R's `factor(g, levels = ...)` (values matched by their text, so `1` and\n`\"1\"` are one value; the empty string is missing): the first is the control group of the many-to-one tests\n(otherwise the first sorted label), and the order sets the pairs' direction and the order of the result. Every\nlabel must be listed (any other is an error); a listed label without observations has no group."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wpCorrelation",
+   "description": "Power of the test of a (partial) correlation by Fisher's z transformation with finite-sample terms, or the sample size, correlation or significance level for a given power. Equivalent to `WebPower::wp.correlation()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(options?: WpCorrelationOptions): WpCorrelationResult",
+     "controls": [
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `WpCorrelationOptions`; specifies the correlation effect, sample size, and target power or significance level."
+      },
+      {
+       "path": "options.n",
+       "widget": "union-input",
+       "label": "Sample size",
+       "help": "The sample size."
+      },
+      {
+       "path": "options.r",
+       "widget": "union-input",
+       "label": "Correlation under H1",
+       "help": "The correlation under the alternative."
+      },
+      {
+       "path": "options.power",
+       "widget": "union-input",
+       "label": "Power",
+       "help": "The power."
+      },
+      {
+       "path": "options.p",
+       "widget": "number-input",
+       "label": "Partialled variables",
+       "help": "The number of variables partialled out. Default 0."
+      },
+      {
+       "path": "options.rho0",
+       "widget": "number-input",
+       "label": "Correlation under H0",
+       "help": "The correlation under the null hypothesis. Default 0."
+      },
+      {
+       "path": "options.alpha",
+       "widget": "union-input",
+       "label": "Significance level",
+       "help": "The significance level. Default 0.05; `null` to solve for it."
+      },
+      {
+       "path": "options.alternative",
+       "widget": "union-input",
+       "label": "Alternative hypothesis",
+       "help": "`\"two.sided\"` (default), `\"less\"` or `\"greater\"`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "wpRmanova",
+   "description": "Power of the F tests of a repeated-measures analysis of variance (the between effect, the within effect, or their interaction), or the sample size or effect size for a given power. Equivalent to `WebPower::wp.rmanova()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(options: WpRmanovaOptions): WpRmanovaResult",
+     "controls": [
+      {
+       "path": "options",
+       "widget": "group",
+       "required": true,
+       "label": "Options",
+       "help": "See `WpRmanovaOptions`; specifies the repeated-measures ANOVA design, effect size, and target power or sample size."
+      },
+      {
+       "path": "options.n",
+       "widget": "union-input",
+       "label": "Sample size",
+       "help": "The sample size (the total over the groups)."
+      },
+      {
+       "path": "options.ng",
+       "widget": "number-input",
+       "required": true,
+       "label": "Number of groups",
+       "help": "The number of groups."
+      },
+      {
+       "path": "options.nm",
+       "widget": "number-input",
+       "required": true,
+       "label": "Number of measurements",
+       "help": "The number of measurements."
+      },
+      {
+       "path": "options.f",
+       "widget": "union-input",
+       "label": "Effect size f",
+       "help": "Cohen's effect size f."
+      },
+      {
+       "path": "options.nscor",
+       "widget": "number-input",
+       "label": "Nonsphericity correction",
+       "help": "The nonsphericity correction coefficient, in [1/(nm − 1), 1]. Default 1 (sphericity)."
+      },
+      {
+       "path": "options.alpha",
+       "widget": "number-input",
+       "label": "Significance level",
+       "help": "The significance level. Default 0.05."
+      },
+      {
+       "path": "options.power",
+       "widget": "union-input",
+       "label": "Power",
+       "help": "The power."
+      },
+      {
+       "path": "options.type",
+       "widget": "select",
+       "label": "Effect tested",
+       "help": "The effect tested: 0 (default) the between effect, 1 the within effect, 2 the interaction."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "zTest",
+   "description": "z test for the mean of one sample, or the difference of the means of two, with known standard deviations. Equivalent to `BSDA::z.test()` in R. The open end of a one-sided interval is ±Infinity here (NA in BSDA). `NaN` values are dropped.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, y?: Sample | ZTestOptions, options?: ZTestOptions): HTest",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "First sample",
+       "help": "First sample, or the response values for a one-sample / paired test.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "y",
+       "widget": "union-input",
+       "label": "Second sample",
+       "help": "Second sample for a two-sample test, or the options object for a one-sample test."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `ZTestOptions`; supplies the null mean, known standard deviation, and alternative."
+      },
+      {
+       "path": "options.sigmaX",
+       "widget": "number-input",
+       "label": "Known SD of x",
+       "help": "Known standard deviation of the population of `x` (required)."
+      },
+      {
+       "path": "options.sigmaY",
+       "widget": "number-input",
+       "label": "Known SD of y",
+       "help": "Known standard deviation of the population of `y` (required with `y`)."
+      },
+      {
+       "path": "options.mu",
+       "widget": "number-input",
+       "label": "Null hypothesis mean",
+       "help": "Mean (or difference of means) under the null hypothesis. Default `0`."
+      },
+      {
+       "path": "options.alternative",
+       "widget": "select",
+       "label": "Alternative hypothesis",
+       "help": "Alternative hypothesis (unambiguous abbreviations accepted). Default `\"two.sided\"`."
+      },
+      {
+       "path": "options.confLevel",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "Confidence level of the interval. Default `0.95`."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

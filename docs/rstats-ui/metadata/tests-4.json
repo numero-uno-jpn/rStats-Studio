@@ -1,0 +1,4401 @@
+{
+ "source": "rstats-ui 0.2.0 metadata/tests.json (uiRole: analysis)",
+ "area": "tests",
+ "functions": [
+  {
+   "name": "rmaMh",
+   "description": "Equal-effects meta-analysis by the Mantel-Haenszel method, for odds ratios, risk ratios and risk differences from 2x2 tables, and for incidence rate ratios and differences from event counts and person-times. Equivalent to `metafor::rma.mh()` in R. The variances are those of Robins, Breslow and...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(options: RmaMhOptions): RmaMhResult",
+     "controls": [
+      {
+       "path": "options",
+       "widget": "group",
+       "required": true,
+       "label": "Options",
+       "help": "The tables (or counts and person-times), the measure, the continuity corrections and the level."
+      },
+      {
+       "path": "options.measure",
+       "widget": "select",
+       "label": "Effect measure",
+       "help": "The effect-size measure (default \"OR\")."
+      },
+      {
+       "path": "options.x1i",
+       "widget": "array-input",
+       "label": "Group 1 events",
+       "help": "The events of group 1 (IRR, IRD)."
+      },
+      {
+       "path": "options.t1i",
+       "widget": "array-input",
+       "label": "Group 1 person-time",
+       "help": "The person-times of group 1 (IRR, IRD)."
+      },
+      {
+       "path": "options.x2i",
+       "widget": "array-input",
+       "label": "Group 2 events",
+       "help": "The events of group 2 (IRR, IRD)."
+      },
+      {
+       "path": "options.t2i",
+       "widget": "array-input",
+       "label": "Group 2 person-time",
+       "help": "The person-times of group 2 (IRR, IRD)."
+      },
+      {
+       "path": "options.correct",
+       "widget": "checkbox",
+       "label": "Continuity correction",
+       "help": "The continuity correction of the Cochran-Mantel-Haenszel test (OR) and of the Mantel-Haenszel test (IRR). Default true."
+      },
+      {
+       "path": "options.ai",
+       "widget": "array-input",
+       "label": "Group 1 events (tables)",
+       "help": "The 2x2 tables: events of group 1 (with bi, ci, di; or with ci, n1i, n2i)."
+      },
+      {
+       "path": "options.bi",
+       "widget": "array-input",
+       "label": "Group 1 non-events",
+       "help": "Non-events of group 1 (or give n1i instead)."
+      },
+      {
+       "path": "options.ci",
+       "widget": "array-input",
+       "label": "Group 2 events",
+       "help": "Events of group 2."
+      },
+      {
+       "path": "options.di",
+       "widget": "array-input",
+       "label": "Group 2 non-events",
+       "help": "Non-events of group 2 (or give n2i instead)."
+      },
+      {
+       "path": "options.n1i",
+       "widget": "array-input",
+       "label": "Group 1 sizes",
+       "help": "The sizes of group 1 (an alternative to bi)."
+      },
+      {
+       "path": "options.n2i",
+       "widget": "array-input",
+       "label": "Group 2 sizes",
+       "help": "The sizes of group 2 (an alternative to di)."
+      },
+      {
+       "path": "options.add",
+       "widget": "union-input",
+       "label": "Amount added to cells",
+       "help": "The amount added to the cells: one value (the study estimates only) or two (the estimates, then the method). Default 1/2."
+      },
+      {
+       "path": "options.to",
+       "widget": "union-input",
+       "label": "Cells receiving correction",
+       "help": "When `add` is added, one value or two as `add`. Default \"only0\"."
+      },
+      {
+       "path": "options.drop00",
+       "widget": "union-input",
+       "label": "Drop empty tables",
+       "help": "Drop the tables with no events (or only events) in both groups, one value or two as `add`. Default true."
+      },
+      {
+       "path": "options.level",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "Confidence level in percent (default 95); as metafor, a value in (0.5, 1) is a proportion and one in (0, 0.5] an alpha."
+      },
+      {
+       "path": "options.slab",
+       "widget": "array-input",
+       "label": "Study labels",
+       "help": "Study labels."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rmaMv",
+   "description": "Multilevel and multivariate meta-analysis (linear mixed models with known sampling covariances). Equivalent to `metafor::rma.mv()` in R. The random effects are `~ 1 | id` terms (also nested, `~ 1 | a/b`) with variances sigma^2, optionally with a known correlation matrix of the levels (`R`: a...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(yi: readonly number[], V: readonly number[] | readonly (readonly number[])[], options?: RmaMvOptions): RmaMvResult",
+     "controls": [
+      {
+       "path": "yi",
+       "widget": "array-input",
+       "required": true,
+       "label": "Estimates",
+       "help": "The estimates."
+      },
+      {
+       "path": "V",
+       "widget": "union-input",
+       "required": true,
+       "label": "Sampling variances",
+       "help": "Their sampling variances, or the k x k covariance matrix of the sampling errors (rows)."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Moderators, random effects, structures, method, tests and fixed components."
+      },
+      {
+       "path": "options.mods",
+       "widget": "union-input",
+       "label": "Moderators",
+       "help": "Moderators: a one-sided formula (with `data`), a vector or a matrix, as `rma`."
+      },
+      {
+       "path": "options.data",
+       "widget": "data-frame-picker",
+       "label": "Data",
+       "help": "The data of the formulas (mods and random)."
+      },
+      {
+       "path": "options.intercept",
+       "widget": "checkbox",
+       "label": "Include intercept",
+       "help": "Add an intercept to the moderators given as numbers (default true; a formula decides for itself; without moderators the intercept is fitted, as metafor)."
+      },
+      {
+       "path": "options.random",
+       "widget": "union-input",
+       "label": "Random effects",
+       "help": "The random effects: one formula or a list, `\"~ 1 | id\"`, `\"~ 1 | a/b\"`, `\"~ inner | outer\"` (at most two of these)."
+      },
+      {
+       "path": "options.struct",
+       "widget": "union-input",
+       "label": "Structure",
+       "help": "The structure of each `~ inner | outer` term (default \"CS\"), one or two. CAR takes a numeric inner variable (the\ntimes; correlation rho^|t - t'|); the spatial structures take the coordinates, `~ x + y | outer` (or a location\nvariable with a distance matrix in `dist`), with the correlation a function of the distance d and the range rho:\nSPEXP exp(-d/rho), SPGAU exp(-d^2/rho^2), SPLIN (1 - d/rho) for d < rho, SPRAT 1 / (1 + (d/rho)^2), SPSPH\n1 - 1.5 d/rho + 0.5 (d/rho)^3 for d < rho; GEN adds random slopes of the inner formula's columns (`~ x | outer`,\nwith an intercept unless removed: `~ 0 + x | outer`) with an unstructured covariance (one tau^2 per column and\ntheir correlations)."
+      },
+      {
+       "path": "options.dist",
+       "widget": "union-input",
+       "label": "Distance measure",
+       "help": "The distances of the spatial structures (of every spatial `~ inner | outer` term): \"euclidean\" (default),\n\"maximum\" or \"manhattan\" between the coordinates, or a distance matrix named by the levels of the inner variable.\n(R's \"gcd\", great-circle distances, is not offered: give the distance matrix.)"
+      },
+      {
+       "path": "options.R",
+       "widget": "record-input",
+       "label": "Known correlation matrices",
+       "help": "Known correlation matrices of `~ 1 | id` terms, by the name of the term (`{ species: { names, values } }`): the\nrandom effects of different levels correlated as the matrix says (a phylogenetic or genetic correlation)."
+      },
+      {
+       "path": "options.Rscale",
+       "widget": "select",
+       "label": "Matrix scaling",
+       "help": "How the matrices in `R` are scaled: \"cor\" (default; to correlations, as cov2cor), \"none\", \"cor0\" (to correlations,\nthen (R - min R) / (1 - min R)) or \"cov0\" (R - min R); also 0 to 3 in this order after \"none\", or true (\"cor\")\nand false (\"none\")."
+      },
+      {
+       "path": "options.sparse",
+       "widget": "checkbox",
+       "label": "Sparse computation",
+       "help": "R's sparse-matrix computation, accepted for compatibility: the results are the same either way (rStats.js always\nworks on the blocks of the marginal covariance)."
+      },
+      {
+       "path": "options.method",
+       "widget": "select",
+       "label": "Estimation method",
+       "help": "\"REML\" (default) or \"ML\"."
+      },
+      {
+       "path": "options.test",
+       "widget": "select",
+       "label": "Test type",
+       "help": "\"z\" (default) or \"t\"."
+      },
+      {
+       "path": "options.dfs",
+       "widget": "union-input",
+       "label": "Degrees of freedom",
+       "help": "Degrees of freedom of the t tests: \"residual\" (k - p, default), \"contain\", or one number per coefficient (a single number is used for every coefficient, as metafor)."
+      },
+      {
+       "path": "options.level",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "Confidence level in percent (default 95); as metafor, a value in (0.5, 1) is a proportion and one in (0, 0.5] an alpha."
+      },
+      {
+       "path": "options.btt",
+       "widget": "array-input",
+       "label": "Omnibus test coefficients",
+       "help": "The coefficients of the omnibus test (1-based; default all but the intercept)."
+      },
+      {
+       "path": "options.sigma2",
+       "widget": "union-input",
+       "label": "Fixed sigma² values",
+       "help": "Fixed values of the sigma^2 components (null or NaN: estimated)."
+      },
+      {
+       "path": "options.tau2",
+       "widget": "union-input",
+       "label": "Fixed tau² values",
+       "help": "Fixed tau^2 values of the first inner | outer term (one, or one per inner level for HCS, DIAG, UN and HAR, one per\ncolumn of the inner formula for GEN)."
+      },
+      {
+       "path": "options.rho",
+       "widget": "union-input",
+       "label": "Fixed rho values",
+       "help": "Fixed correlations of the first inner | outer term (one, or J(J - 1)/2 column-wise for UN and for GEN's J\ncolumns); for CAR in [0, 1], for a spatial structure the range (>= 0, in the units of the distances)."
+      },
+      {
+       "path": "options.gamma2",
+       "widget": "union-input",
+       "label": "Fixed gamma² values",
+       "help": "As tau2 and rho, for the second inner | outer term."
+      },
+      {
+       "path": "options.phi",
+       "widget": "union-input",
+       "label": "Fixed phi values",
+       "help": "As tau2 and rho, for the second inner | outer term (its correlations)."
+      },
+      {
+       "path": "options.slab",
+       "widget": "array-input",
+       "label": "Study labels",
+       "help": "Study labels."
+      },
+      {
+       "path": "options.control",
+       "widget": "group",
+       "label": "Iteration controls",
+       "help": "Iteration controls."
+      },
+      {
+       "path": "options.control.maxiter",
+       "widget": "number-input",
+       "label": "Maximum iterations",
+       "help": "The maximum number of optimiser iterations (default 1000)."
+      },
+      {
+       "path": "options.control.sigma2Init",
+       "widget": "array-input",
+       "label": "Initial sigma^2 values",
+       "help": "The starting values of the sigma^2 components."
+      },
+      {
+       "path": "options.control.tau2Init",
+       "widget": "array-input",
+       "label": "Initial tau^2 values",
+       "help": "The starting values of the tau^2 components."
+      },
+      {
+       "path": "options.control.rhoInit",
+       "widget": "array-input",
+       "label": "Initial rho values",
+       "help": "The starting values of the rho components (a spatial range: else several starts, the best fit kept)."
+      },
+      {
+       "path": "options.control.gamma2Init",
+       "widget": "array-input",
+       "label": "Initial gamma^2 values",
+       "help": "The starting values of the gamma^2 components."
+      },
+      {
+       "path": "options.control.phiInit",
+       "widget": "array-input",
+       "label": "Initial phi values",
+       "help": "The starting values of the phi components."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rmaPeto",
+   "description": "Equal-effects meta-analysis of odds ratios by Peto's method (the sums of observed minus expected events and of their hypergeometric variances). Equivalent to `metafor::rma.peto()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(options: RmaPetoOptions): RmaMhResult",
+     "controls": [
+      {
+       "path": "options",
+       "widget": "group",
+       "required": true,
+       "label": "Options",
+       "help": "The 2x2 tables, the continuity corrections and the level."
+      },
+      {
+       "path": "options.ai",
+       "widget": "array-input",
+       "label": "Group 1 events",
+       "help": "The 2x2 tables: events of group 1 (with bi, ci, di; or with ci, n1i, n2i)."
+      },
+      {
+       "path": "options.bi",
+       "widget": "array-input",
+       "label": "Group 1 non-events",
+       "help": "Non-events of group 1 (or give n1i instead)."
+      },
+      {
+       "path": "options.ci",
+       "widget": "array-input",
+       "label": "Group 2 events",
+       "help": "Events of group 2."
+      },
+      {
+       "path": "options.di",
+       "widget": "array-input",
+       "label": "Group 2 non-events",
+       "help": "Non-events of group 2 (or give n2i instead)."
+      },
+      {
+       "path": "options.n1i",
+       "widget": "array-input",
+       "label": "Group 1 sizes",
+       "help": "The sizes of group 1 (an alternative to bi)."
+      },
+      {
+       "path": "options.n2i",
+       "widget": "array-input",
+       "label": "Group 2 sizes",
+       "help": "The sizes of group 2 (an alternative to di)."
+      },
+      {
+       "path": "options.add",
+       "widget": "union-input",
+       "label": "Correction amount",
+       "help": "The amount added to the cells: one value (the study estimates only) or two (the estimates, then the method). Default 1/2."
+      },
+      {
+       "path": "options.to",
+       "widget": "union-input",
+       "label": "Correction target",
+       "help": "When `add` is added, one value or two as `add`. Default \"only0\"."
+      },
+      {
+       "path": "options.drop00",
+       "widget": "union-input",
+       "label": "Drop empty tables",
+       "help": "Drop the tables with no events (or only events) in both groups, one value or two as `add`. Default true."
+      },
+      {
+       "path": "options.level",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "Confidence level in percent (default 95); as metafor, a value in (0.5, 1) is a proportion and one in (0, 0.5] an alpha."
+      },
+      {
+       "path": "options.slab",
+       "widget": "array-input",
+       "label": "Study labels",
+       "help": "Study labels."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rmst2",
+   "description": "Restricted mean survival time (RMST), restricted mean time lost (RMTL), and their between-arm contrasts. Implements the unadjusted Kaplan-Meier estimators and Tian, Zhao & Wei's adjusted estimating equations. Equivalent to `survRM2::rmst2()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(time: readonly number[], status: readonly (number | string | boolean | null)[], arm: readonly (number | string | boolean | null)[], options?: Rmst2Options): Rmst2Result",
+     "controls": [
+      {
+       "path": "time",
+       "widget": "array-input",
+       "required": true,
+       "label": "Follow-up time",
+       "help": "Follow-up times.",
+       "semanticRole": "time",
+       "acceptedScales": [
+        "survival-time",
+        "continuous"
+       ]
+      },
+      {
+       "path": "status",
+       "widget": "array-input",
+       "required": true,
+       "label": "Event indicator",
+       "help": "The event indicator, coded as R's `Surv()` reads it within each arm: 0/1 (1 an event), 1/2 (2 an event;\nthe coding when the arm's largest value is 2) or true/false (true an event). Values no coding defines are omitted\nwith a warning (as survRM2). The default tau reads the events with the same coding (survRM2 counts a 1 as an event\nthere, also in a 1/2-coded arm).",
+       "semanticRole": "event",
+       "acceptedScales": [
+        "binary",
+        "nominal"
+       ]
+      },
+      {
+       "path": "arm",
+       "widget": "array-input",
+       "required": true,
+       "label": "Treatment arm",
+       "help": "Treatment indicator (0 or 1; booleans are also accepted)."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Restriction time, covariates, optional matrix column names and confidence level.",
+       "semanticRole": "covariate",
+       "acceptedScales": [
+        "continuous",
+        "ordinal",
+        "binary",
+        "nominal"
+       ]
+      },
+      {
+       "path": "options.tau",
+       "widget": "number-input",
+       "label": "Restriction time",
+       "help": "Restriction time. Defaults to the largest follow-up time allowed by both arms."
+      },
+      {
+       "path": "options.covariates",
+       "widget": "union-input",
+       "label": "Covariates",
+       "help": "Numeric covariates, one row per observation. A vector is treated as one column; rows with missing values are omitted.",
+       "semanticRole": "covariate",
+       "acceptedScales": [
+        "continuous",
+        "ordinal",
+        "binary",
+        "nominal"
+       ]
+      },
+      {
+       "path": "options.covariateNames",
+       "widget": "array-input",
+       "label": "Covariate names",
+       "help": "Optional names of matrix columns; a vector is named \"covariates\", an unnamed matrix has empty names.",
+       "semanticRole": "covariate",
+       "acceptedScales": [
+        "continuous",
+        "ordinal",
+        "binary",
+        "nominal"
+       ]
+      },
+      {
+       "path": "options.confLevel",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "Confidence level. Default 0.95."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Value levels",
+       "help": "The values of the inputs in order, as R's `factor(x, levels = ...)` (values matched by their text, so `1` and `\"1\"`\nare one value; the empty string is missing): `status: [<censored value>, <event value>]` and `arm: [<arm 0\nvalue>, <arm 1 value>]` (survRM2 with the data recoded to 0/1). Any value not listed and not missing is then an\nerror. Without it, the codings described for `status` and `arm` apply."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "robustRma",
+   "description": "Cluster-robust tests and confidence intervals of the coefficients of an `rma` or `rmaMv` fit (the sandwich estimator, CR1 by default; CR2 with Satterthwaite and HTZ tests with `clubSandwich`). Equivalent to `metafor::robust()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: RmaResult | RmaMvResult, cluster: readonly (number | string)[], options?: RobustRmaOptions): RobustRmaResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "union-input",
+       "required": true,
+       "label": "Model fit",
+       "help": "A fit of `rma` or `rmaMv`."
+      },
+      {
+       "path": "cluster",
+       "widget": "array-input",
+       "required": true,
+       "label": "Cluster",
+       "help": "The cluster of each estimate (of the estimates the fit used)."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "`adjust`: the small-sample factor n / (n - p); `clubSandwich`: the CR2 estimator and its tests."
+      },
+      {
+       "path": "options.adjust",
+       "widget": "checkbox",
+       "label": "Small-sample adjustment",
+       "help": "Multiply the sandwich by n / (n - p), n the number of clusters (CR1; default true). Ignored with clubSandwich."
+      },
+      {
+       "path": "options.clubSandwich",
+       "widget": "checkbox",
+       "label": "CR2 estimator",
+       "help": "The CR2 estimator (Bell and McCaffrey's bias-reduced linearization in Pustejovsky and Tipton's 2018 form, the\nworking model the fit's marginal covariance) with Satterthwaite degrees of freedom for the t tests and the HTZ\ntest (Tipton and Pustejovsky 2015) for the coefficients in btt, as metafor's `clubSandwich = TRUE` (computed by\nrStats.js, not by the clubSandwich package; default false)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "roc",
+   "description": "The ROC curve of a numeric predictor of a binary response. Equivalent to `pROC::roc()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(response: readonly RocResponseValue[] | Float64Array, predictor: Sample, options?: RocOptions): RocResult",
+     "controls": [
+      {
+       "path": "response",
+       "widget": "union-input",
+       "required": true,
+       "label": "Response",
+       "help": "The outcome: numbers, strings or booleans (`null` or `NaN` for a missing value)."
+      },
+      {
+       "path": "predictor",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Predictor",
+       "help": "The predictor, numeric, of the same length (`NaN` for a missing value)."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `RocOptions`."
+      },
+      {
+       "path": "options.levels",
+       "widget": "array-input",
+       "label": "Response levels",
+       "help": "The control and the case level of the response, in this order (numbers, strings or booleans, compared as R\ncompares them as strings). Default: the first two of the response's sorted levels (numbers in numerical order,\nstrings by code point, `false` before `true`). Not with the `{ controls, cases }` form."
+      },
+      {
+       "path": "options.direction",
+       "widget": "select",
+       "label": "Direction",
+       "help": "`\"auto\"` (default): `\"<\"` when the median of the controls is at most the median of the cases, else `\">\"`\n(pROC's rule: the AUC can then be below 0.5). `\"<\"`: the cases have the higher values; `\">\"`: the lower values."
+      },
+      {
+       "path": "options.naRm",
+       "widget": "checkbox",
+       "label": "Remove missing values",
+       "help": "Drop the observations with a missing response or predictor (default `true`); `false` makes them an error."
+      }
+     ]
+    },
+    {
+     "id": "sig-02",
+     "signature": "(formula: string, data: DataFrame, options?: RocOptions): RocResult",
+     "columnRoles": [
+      {
+       "selector": {
+        "kind": "formula-side",
+        "side": "left"
+       },
+       "role": "response",
+       "acceptedScales": [
+        "binary",
+        "nominal"
+       ]
+      },
+      {
+       "selector": {
+        "kind": "formula-term-column",
+        "side": "right"
+       },
+       "role": "predictor",
+       "acceptedScales": [
+        "continuous"
+       ]
+      }
+     ],
+     "controls": [
+      {
+       "path": "formula",
+       "widget": "text-input",
+       "required": true,
+       "label": "Formula",
+       "help": "`\"response ~ predictor\"`."
+      },
+      {
+       "path": "data",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Data",
+       "help": "The data frame: an object of columns (`null` or `NaN` for a missing value)."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `RocOptions`."
+      },
+      {
+       "path": "options.levels",
+       "widget": "array-input",
+       "label": "Response levels",
+       "help": "The control and the case level of the response, in this order (numbers, strings or booleans, compared as R\ncompares them as strings). Default: the first two of the response's sorted levels (numbers in numerical order,\nstrings by code point, `false` before `true`). Not with the `{ controls, cases }` form."
+      },
+      {
+       "path": "options.direction",
+       "widget": "select",
+       "label": "Direction",
+       "help": "`\"auto\"` (default): `\"<\"` when the median of the controls is at most the median of the cases, else `\">\"`\n(pROC's rule: the AUC can then be below 0.5). `\"<\"`: the cases have the higher values; `\">\"`: the lower values."
+      },
+      {
+       "path": "options.naRm",
+       "widget": "checkbox",
+       "label": "Remove missing values",
+       "help": "Drop the observations with a missing response or predictor (default `true`); `false` makes them an error."
+      }
+     ]
+    },
+    {
+     "id": "sig-03",
+     "signature": "(samples: RocSamples, options?: RocOptions): RocResult",
+     "controls": [
+      {
+       "path": "samples",
+       "widget": "object-editor",
+       "required": true,
+       "label": "Samples",
+       "help": "The two samples."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `RocOptions` (without `levels`)."
+      },
+      {
+       "path": "options.levels",
+       "widget": "array-input",
+       "label": "Response levels",
+       "help": "The control and the case level of the response, in this order (numbers, strings or booleans, compared as R\ncompares them as strings). Default: the first two of the response's sorted levels (numbers in numerical order,\nstrings by code point, `false` before `true`). Not with the `{ controls, cases }` form."
+      },
+      {
+       "path": "options.direction",
+       "widget": "select",
+       "label": "Direction",
+       "help": "`\"auto\"` (default): `\"<\"` when the median of the controls is at most the median of the cases, else `\">\"`\n(pROC's rule: the AUC can then be below 0.5). `\"<\"`: the cases have the higher values; `\">\"`: the lower values."
+      },
+      {
+       "path": "options.naRm",
+       "widget": "checkbox",
+       "label": "Remove missing values",
+       "help": "Drop the observations with a missing response or predictor (default `true`); `false` makes them an error."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "rocTest",
+   "description": "Tests the difference of the areas under two ROC curves, by DeLong's method or the bootstrap, or the difference of the curves by Venkatraman's permutation test. Equivalent to `pROC::roc.test()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(roc1: RocResult, roc2: RocResult, options?: RocTestOptions): RocTestResult",
+     "controls": [
+      {
+       "path": "roc1",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "First ROC curve",
+       "help": "The first curve, from `roc`."
+      },
+      {
+       "path": "roc2",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Second ROC curve",
+       "help": "The second curve."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `RocTestOptions`."
+      },
+      {
+       "path": "options.method",
+       "widget": "union-input",
+       "label": "Test method",
+       "help": "`\"delong\"` (default), `\"bootstrap\"` (the default with a partial AUC), `\"venkatraman\"` (the permutation test of\nthe whole curves, two-sided only), `\"specificity\"` (the sensitivities at a specificity) or `\"sensitivity\"` (the\nspecificities at a sensitivity), both by the bootstrap (Pepe et al. 2009); abbreviations are accepted."
+      },
+      {
+       "path": "options.specificity",
+       "widget": "number-input",
+       "label": "Specificity",
+       "help": "The specificity, in [0, 1], of `method` `\"specificity\"`."
+      },
+      {
+       "path": "options.sensitivity",
+       "widget": "number-input",
+       "label": "Sensitivity",
+       "help": "The sensitivity, in [0, 1], of `method` `\"sensitivity\"`."
+      },
+      {
+       "path": "options.partialAuc",
+       "widget": "array-input",
+       "label": "Partial AUC limits",
+       "help": "The limits of a partial AUC, as `auc`'s `partialAuc`, for both curves (bootstrap only, as pROC)."
+      },
+      {
+       "path": "options.focus",
+       "widget": "union-input",
+       "label": "Partial AUC axis",
+       "help": "The axis of `partialAuc`: `\"specificity\"` (default) or `\"sensitivity\"`."
+      },
+      {
+       "path": "options.correct",
+       "widget": "checkbox",
+       "label": "McClish standardisation",
+       "help": "McClish's standardisation of the partial AUC. Default `false`."
+      },
+      {
+       "path": "options.alternative",
+       "widget": "union-input",
+       "label": "Alternative hypothesis",
+       "help": "The alternative for the difference AUC₁ − AUC₂. Default `\"two.sided\"`."
+      },
+      {
+       "path": "options.paired",
+       "widget": "checkbox",
+       "label": "Paired curves",
+       "help": "Whether the curves are paired (on the same observations). Default: paired when both come from the same response\n(as pROC). `true` for curves that are not is an error; `false` for curves that are gives pROC's warning."
+      },
+      {
+       "path": "options.confLevel",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "Confidence level of the interval of the paired DeLong test, in [0, 1]. Default `0.95`."
+      },
+      {
+       "path": "options.bootN",
+       "widget": "number-input",
+       "label": "Number of replicates",
+       "help": "Number of bootstrap replicates (Venkatraman's test: of permutations). Default `2000`."
+      },
+      {
+       "path": "options.bootStratified",
+       "widget": "checkbox",
+       "label": "Stratified bootstrap",
+       "help": "Resample the controls and the cases separately (default `true`), or all observations together."
+      },
+      {
+       "path": "options.levels",
+       "widget": "array-input",
+       "label": "Response levels",
+       "help": "With a response and two predictors: the control and case levels (see `RocOptions`)."
+      },
+      {
+       "path": "options.direction",
+       "widget": "select",
+       "label": "Curve direction",
+       "help": "With a response and two predictors: the direction of both curves (see `RocOptions`)."
+      }
+     ]
+    },
+    {
+     "id": "sig-02",
+     "signature": "(response: readonly RocResponseValue[] | Float64Array, predictor1: Sample, predictor2: Sample, options?: RocTestOptions): RocTestResult",
+     "controls": [
+      {
+       "path": "response",
+       "widget": "union-input",
+       "required": true,
+       "label": "Response",
+       "help": "The outcome (see `roc`)."
+      },
+      {
+       "path": "predictor1",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "First predictor",
+       "help": "The first predictor."
+      },
+      {
+       "path": "predictor2",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Second predictor",
+       "help": "The second predictor."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `RocTestOptions`."
+      },
+      {
+       "path": "options.method",
+       "widget": "union-input",
+       "label": "Test method",
+       "help": "`\"delong\"` (default), `\"bootstrap\"` (the default with a partial AUC), `\"venkatraman\"` (the permutation test of\nthe whole curves, two-sided only), `\"specificity\"` (the sensitivities at a specificity) or `\"sensitivity\"` (the\nspecificities at a sensitivity), both by the bootstrap (Pepe et al. 2009); abbreviations are accepted."
+      },
+      {
+       "path": "options.specificity",
+       "widget": "number-input",
+       "label": "Specificity",
+       "help": "The specificity, in [0, 1], of `method` `\"specificity\"`."
+      },
+      {
+       "path": "options.sensitivity",
+       "widget": "number-input",
+       "label": "Sensitivity",
+       "help": "The sensitivity, in [0, 1], of `method` `\"sensitivity\"`."
+      },
+      {
+       "path": "options.partialAuc",
+       "widget": "array-input",
+       "label": "Partial AUC limits",
+       "help": "The limits of a partial AUC, as `auc`'s `partialAuc`, for both curves (bootstrap only, as pROC)."
+      },
+      {
+       "path": "options.focus",
+       "widget": "union-input",
+       "label": "Partial AUC axis",
+       "help": "The axis of `partialAuc`: `\"specificity\"` (default) or `\"sensitivity\"`."
+      },
+      {
+       "path": "options.correct",
+       "widget": "checkbox",
+       "label": "McClish standardisation",
+       "help": "McClish's standardisation of the partial AUC. Default `false`."
+      },
+      {
+       "path": "options.alternative",
+       "widget": "union-input",
+       "label": "Alternative hypothesis",
+       "help": "The alternative for the difference AUC₁ − AUC₂. Default `\"two.sided\"`."
+      },
+      {
+       "path": "options.paired",
+       "widget": "checkbox",
+       "label": "Paired curves",
+       "help": "Whether the curves are paired (on the same observations). Default: paired when both come from the same response\n(as pROC). `true` for curves that are not is an error; `false` for curves that are gives pROC's warning."
+      },
+      {
+       "path": "options.confLevel",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "Confidence level of the interval of the paired DeLong test, in [0, 1]. Default `0.95`."
+      },
+      {
+       "path": "options.bootN",
+       "widget": "number-input",
+       "label": "Number of replicates",
+       "help": "Number of bootstrap replicates (Venkatraman's test: of permutations). Default `2000`."
+      },
+      {
+       "path": "options.bootStratified",
+       "widget": "checkbox",
+       "label": "Stratified bootstrap",
+       "help": "Resample the controls and the cases separately (default `true`), or all observations together."
+      },
+      {
+       "path": "options.levels",
+       "widget": "array-input",
+       "label": "Response levels",
+       "help": "With a response and two predictors: the control and case levels (see `RocOptions`)."
+      },
+      {
+       "path": "options.direction",
+       "widget": "select",
+       "label": "Curve direction",
+       "help": "With a response and two predictors: the direction of both curves (see `RocOptions`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "scheffePostHoc",
+   "description": "Scheffé's simultaneous intervals and p-values for all pairwise differences or for given contrasts of the group means of a one-way layout. Equivalent to `DescTools::ScheffeTest()` in R. With R's `x`, `g`, `contrasts` and `conf.level`, for a contrast c the interval is Σ c_i x̄_i ∓ √((k − 1)...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, g: readonly GroupLabel[], options?: ScheffePostHocOptions): ScheffePostHocResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Response values",
+       "help": "Response values (missing values are dropped).",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "g",
+       "widget": "array-input",
+       "required": true,
+       "label": "Group labels",
+       "help": "Group labels, parallel to `x` (groups in the order of the sorted labels).",
+       "semanticRole": "group",
+       "acceptedScales": [
+        "binary",
+        "nominal",
+        "ordinal"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `ScheffePostHocOptions`."
+      },
+      {
+       "path": "options.contrasts",
+       "widget": "array-input",
+       "label": "Contrasts",
+       "help": "Contrasts as a levels × contrasts matrix (one row per group in the order of the sorted labels, one column per\ncontrast, each column summing to 0 as DescTools asks; not checked, as DescTools). Default: all pairwise differences."
+      },
+      {
+       "path": "options.confLevel",
+       "widget": "union-input",
+       "label": "Confidence level",
+       "help": "Confidence level of the simultaneous intervals, in (0, 1); `null` for p-values only (DescTools's NA). Default `0.95`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "scheffeTest",
+   "description": "Scheffé's all-pairs test for a one-way layout with normal errors and equal variances. Equivalent to `PMCMRplus::scheffeTest()` in R. The statistic is F = (x̄_i − x̄_j)² / (s² (1/n_i + 1/n_j)) / (k − 1) with the pooled s², and the p-value comes from F(k − 1, N − k). A group of one observation...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, g: readonly GroupLabel[], options?: GroupLevelsOptions): PMCMRResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Response values",
+       "help": "Response values (missing values are dropped).",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "g",
+       "widget": "array-input",
+       "required": true,
+       "label": "Group labels",
+       "help": "Group labels, parallel to `x` (groups in the order of the sorted labels).",
+       "semanticRole": "group",
+       "acceptedScales": [
+        "binary",
+        "nominal",
+        "ordinal"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `GroupLevelsOptions`."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Group order",
+       "help": "The order of the groups, `{ g: [...] }`, as R's `factor(g, levels = ...)` (values matched by their text, so `1` and\n`\"1\"` are one value; the empty string is missing): the first is the control group of the many-to-one tests\n(otherwise the first sorted label), and the order sets the pairs' direction and the order of the result. Every\nlabel must be listed (any other is an error); a listed label without observations has no group."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "selectionDesign",
+   "description": "The randomized phase II selection design (Simon, Wittes and Ellenberg 1985): k arms of n patients each, k − 1 with response rate p and the best with p + D; the arm with the most responses is selected, ties broken at random. Gives the probability of selecting the best arm for a given n, or the...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(options: SelectionDesignOptions): SelectionDesignResult",
+     "controls": [
+      {
+       "path": "options",
+       "widget": "group",
+       "required": true,
+       "label": "Options",
+       "help": "See `SelectionDesignOptions`; specifies the selection rule, effect sizes, sample sizes, and target operating characteristics.",
+       "semanticRole": "frequency",
+       "acceptedScales": [
+        "count"
+       ]
+      },
+      {
+       "path": "options.p",
+       "widget": "number-input",
+       "required": true,
+       "label": "Inferior arm response rate",
+       "help": "The response rate of the k − 1 inferior arms."
+      },
+      {
+       "path": "options.D",
+       "widget": "number-input",
+       "required": true,
+       "label": "Difference D",
+       "help": "The difference D of the best arm's response rate, p + D."
+      },
+      {
+       "path": "options.k",
+       "widget": "number-input",
+       "required": true,
+       "label": "Number of arms",
+       "help": "The number of arms (at least 2)."
+      },
+      {
+       "path": "options.n",
+       "widget": "number-input",
+       "label": "Patients per arm",
+       "help": "The number of patients per arm: given, the probability of a correct selection is computed."
+      },
+      {
+       "path": "options.probability",
+       "widget": "number-input",
+       "label": "Target probability",
+       "help": "The target probability of a correct selection when `n` is left out: the smallest n reaching it is found. Default\n0.90."
+      },
+      {
+       "path": "options.nMax",
+       "widget": "number-input",
+       "label": "Largest n tried",
+       "help": "The largest n tried when solving for n. Default 10000."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "seSpPPVNPV",
+   "description": "Time-dependent sensitivity, specificity and predictive values of the rule \"marker > cutpoint\", with the weights of `timeROC`: PPV = TP F / (TP F + FP S) and NPV = (1 − FP) S / ((1 − FP) S + (1 − TP) F) (F the cumulative incidence, S its complement); with competing risks PPV and NPV_2 with...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(cutpoint: number, time: readonly number[], delta: readonly number[], marker: readonly number[], options: SeSpPPVNPVOptions): SeSpPPVNPVResult",
+     "controls": [
+      {
+       "path": "cutpoint",
+       "widget": "number-input",
+       "required": true,
+       "label": "Cutpoint",
+       "help": "the marker's threshold"
+      },
+      {
+       "path": "time",
+       "widget": "array-input",
+       "required": true,
+       "label": "Observed times",
+       "help": "observed times"
+      },
+      {
+       "path": "delta",
+       "widget": "array-input",
+       "required": true,
+       "label": "Event indicator",
+       "help": "0 censored, otherwise the kind of event"
+      },
+      {
+       "path": "marker",
+       "widget": "array-input",
+       "required": true,
+       "label": "Marker",
+       "help": "the marker"
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "required": true,
+       "label": "Options",
+       "help": "`times` (required) and the options of timeROC"
+      },
+      {
+       "path": "options.times",
+       "widget": "array-input",
+       "required": true,
+       "label": "Evaluation times",
+       "help": "Evaluation times (required; used as given: R adds 0 to a single time)."
+      },
+      {
+       "path": "options.cause",
+       "widget": "number-input",
+       "label": "Event of interest",
+       "help": "The event of interest among the values of `delta`. Default 1."
+      },
+      {
+       "path": "options.weighting",
+       "widget": "select",
+       "label": "Censoring weighting",
+       "help": "Censoring weights: `\"marginal\"` (default, Kaplan-Meier), `\"cox\"` or `\"aalen\"` (models of the censoring with the\nmarker and `otherMarkers` as covariates).",
+       "semanticRole": "covariate",
+       "acceptedScales": [
+        "continuous",
+        "ordinal",
+        "binary",
+        "nominal"
+       ]
+      },
+      {
+       "path": "options.otherMarkers",
+       "widget": "array-input",
+       "label": "Other censoring covariates",
+       "help": "Further covariates of the censoring model (one row per subject), for `\"cox\"` and `\"aalen\"`.",
+       "semanticRole": "covariate",
+       "acceptedScales": [
+        "continuous",
+        "ordinal",
+        "binary",
+        "nominal"
+       ]
+      },
+      {
+       "path": "options.iid",
+       "widget": "checkbox",
+       "label": "Influence functions and SE",
+       "help": "Compute the iid representation and the standard errors (marginal weights only). Default false."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "sfTest",
+   "description": "Shapiro-Francia test for normality. Equivalent to `nortest::sf.test()` in R. `NaN` values are dropped; the sample size must be between 5 and 5000.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample): NormalityTestResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Sample",
+       "help": "Numeric sample; `NaN` values are omitted. Between 5 and 5000 observations are required.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "shapiroTest",
+   "description": "Shapiro-Wilk test of normality. Equivalent to R's `shapiro.test()`. `NaN` values are dropped; the sample size must be between 3 and 5000.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample): Omit<HTest, \"alternative\">",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Sample",
+       "help": "Enter 3 to 5000 finite observations after missing values are omitted."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "shirleyWilliamsTest",
+   "description": "Shirley's nonparametric version of Williams's trend test, with the re-ranking for each dose recommended by Williams (1986). Equivalent to `PMCMRplus::shirleyWilliamsTest()` in R. With `method` `\"look-up\"` (default) the statistics are compared with Williams's critical values for infinite df...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, g: readonly GroupLabel[], options?: ShirleyWilliamsTestOptions): WilliamsTestResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Response values",
+       "help": "Response values (missing values are dropped).",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "g",
+       "widget": "array-input",
+       "required": true,
+       "label": "Group labels",
+       "help": "Group labels, parallel to `x`: the control and the doses in the order of the sorted labels, the first being\nthe control. The groups are selected by label (R ranks the first observations in the data's order: the same when\nthe data are sorted by dose).",
+       "semanticRole": "group",
+       "acceptedScales": [
+        "binary",
+        "nominal",
+        "ordinal"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `ShirleyWilliamsTestOptions`."
+      },
+      {
+       "path": "options.alternative",
+       "widget": "select",
+       "label": "Alternative hypothesis",
+       "help": "`\"two.sided\"` (default; it implies the permutation method, with R's message), `\"greater\"` or `\"less\"`."
+      },
+      {
+       "path": "options.method",
+       "widget": "union-input",
+       "label": "P-value method",
+       "help": "`\"look-up\"` (default: Williams's critical values) or `\"boot\"` (permutation p-values, two-sided)."
+      },
+      {
+       "path": "options.nperm",
+       "widget": "number-input",
+       "label": "Number of permutations",
+       "help": "Number of permutations of `\"boot\"`. Default `10000`. Use `setSeed` for R's values."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Group order",
+       "help": "The order of the groups, `{ g: [...] }`, as R's `factor(g, levels = ...)` (values matched by their text, so `1` and\n`\"1\"` are one value; the empty string is missing): the first is the control group of the many-to-one tests\n(otherwise the first sorted label), and the order sets the pairs' direction and the order of the result. Every\nlabel must be listed (any other is an error); a listed label without observations has no group."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "smoothRoc",
+   "description": "A smoothed ROC curve: binormal or by kernel densities. Equivalent to `pROC::smooth()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(curve: RocResult, options?: SmoothRocOptions): SmoothRocResult",
+     "controls": [
+      {
+       "path": "curve",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "ROC curve",
+       "help": "A curve from `roc`."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `SmoothRocOptions`."
+      },
+      {
+       "path": "options.method",
+       "widget": "union-input",
+       "label": "Smoothing method",
+       "help": "`\"binormal\"` (default) or `\"density\"`; abbreviations are accepted."
+      },
+      {
+       "path": "options.n",
+       "widget": "number-input",
+       "label": "Number of points",
+       "help": "The number of points of the smoothed curve (besides its two ends). Default `512`."
+      },
+      {
+       "path": "options.bw",
+       "widget": "union-input",
+       "label": "Bandwidth",
+       "help": "`\"density\"`: the bandwidth, a positive number or the rule `\"nrd0\"` (default) or `\"nrd\"`, applied to all the\nobservations together (as pROC)."
+      },
+      {
+       "path": "options.adjust",
+       "widget": "number-input",
+       "label": "Bandwidth adjustment",
+       "help": "`\"density\"`: the bandwidth is multiplied by `adjust` (R's density). Default `1`."
+      },
+      {
+       "path": "options.kernel",
+       "widget": "text-input",
+       "label": "Kernel",
+       "help": "`\"density\"`: the kernel of R's density (default `\"gaussian\"`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ssizeCT",
+   "description": "Freedman clinical-trial sample size. Equivalent to `powerSurvEpi::ssizeCT.default()` and `powerSurvEpi::ssizeCT()` in R. Freedman clinical-trial sample size with pE and pC estimated from a pilot data set (as `powerCT` with a pilot data set, including its difference from R at the first time).",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(power: number, k: number, pE: number, pC: number, RR: number, options?: SurvivalOptions): SSizeCTResult",
+     "controls": [
+      {
+       "path": "power",
+       "widget": "number-input",
+       "required": true,
+       "label": "Target power",
+       "help": "Target power."
+      },
+      {
+       "path": "k",
+       "widget": "number-input",
+       "required": true,
+       "label": "Allocation ratio",
+       "help": "Experimental/control allocation ratio."
+      },
+      {
+       "path": "pE",
+       "widget": "number-input",
+       "required": true,
+       "label": "Experimental event probability",
+       "help": "Experimental-group event probability."
+      },
+      {
+       "path": "pC",
+       "widget": "number-input",
+       "required": true,
+       "label": "Control event probability",
+       "help": "Control-group event probability."
+      },
+      {
+       "path": "RR",
+       "widget": "number-input",
+       "required": true,
+       "label": "Hazard ratio",
+       "help": "Experimental/control hazard ratio."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Significance level."
+      },
+      {
+       "path": "options.alpha",
+       "widget": "number-input",
+       "label": "Significance level",
+       "help": "The significance level (two-sided). Default `0.05`."
+      }
+     ]
+    },
+    {
+     "id": "sig-02",
+     "signature": "(pilot: CTPilot, power: number, k: number, RR: number, options?: SurvivalPilotOptions): SSizeCTPilotResult",
+     "controls": [
+      {
+       "path": "pilot",
+       "widget": "object-editor",
+       "required": true,
+       "label": "Pilot data",
+       "help": "The pilot data: `time`, `status` and `group` (`\"C\"` or `\"E\"`)."
+      },
+      {
+       "path": "power",
+       "widget": "number-input",
+       "required": true,
+       "label": "Target power",
+       "help": "Target power."
+      },
+      {
+       "path": "k",
+       "widget": "number-input",
+       "required": true,
+       "label": "Allocation ratio",
+       "help": "Experimental/control allocation ratio."
+      },
+      {
+       "path": "RR",
+       "widget": "number-input",
+       "required": true,
+       "label": "Hazard ratio",
+       "help": "Experimental/control hazard ratio."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Significance level."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Pilot level order",
+       "help": "The values of the pilot data's columns in order, as R's `factor(x, levels = ...)` (values matched by their text,\nso `1` and `\"1\"` are one value; the empty string is missing): `\"pilot.status\": [<censored value>, <event value>]`\nand `\"pilot.group\": [<control value>, <experimental value>]` (ssizeCT, powerCT), `\"pilot.x1\": [<0 value>, <1\nvalue>]` and `\"pilot.failureFlag\": [<alive value>, <failure value>]` (ssizeEpi, powerEpi, numDEpi). The columns\nmay then hold any two labels; any value not listed and not missing is an error."
+      },
+      {
+       "path": "options.alpha",
+       "widget": "number-input",
+       "label": "Significance level",
+       "help": "The significance level (two-sided). Default `0.05`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ssizeEpi",
+   "description": "Schoenfeld/Latouche total sample size. Equivalent to `powerSurvEpi::ssizeEpi.default()` and `powerSurvEpi::ssizeEpi()` in R. Schoenfeld/Latouche total sample size with p, rho² and psi estimated from a pilot data set (as `powerEpi` with a pilot data set).",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(power: number, theta: number, p: number, psi: number, rho2: number, options?: SurvivalOptions): number",
+     "controls": [
+      {
+       "path": "power",
+       "widget": "number-input",
+       "required": true,
+       "label": "Target power",
+       "help": "Target power."
+      },
+      {
+       "path": "theta",
+       "widget": "number-input",
+       "required": true,
+       "label": "Hazard ratio",
+       "help": "Hazard ratio."
+      },
+      {
+       "path": "p",
+       "widget": "number-input",
+       "required": true,
+       "label": "Covariate prevalence",
+       "help": "Prevalence of the binary covariate."
+      },
+      {
+       "path": "psi",
+       "widget": "number-input",
+       "required": true,
+       "label": "Event proportion",
+       "help": "Event proportion."
+      },
+      {
+       "path": "rho2",
+       "widget": "number-input",
+       "required": true,
+       "label": "Squared correlation",
+       "help": "Squared correlation with another covariate."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Significance level."
+      },
+      {
+       "path": "options.alpha",
+       "widget": "number-input",
+       "label": "Significance level",
+       "help": "The significance level (two-sided). Default `0.05`."
+      }
+     ]
+    },
+    {
+     "id": "sig-02",
+     "signature": "(pilot: EpiPilot, power: number, theta: number, options?: SurvivalPilotOptions): SSizeEpiPilotResult",
+     "controls": [
+      {
+       "path": "pilot",
+       "widget": "object-editor",
+       "required": true,
+       "label": "Pilot data",
+       "help": "The pilot data: `x1` (0 or 1), `x2` and `failureFlag` (0 or 1)."
+      },
+      {
+       "path": "power",
+       "widget": "number-input",
+       "required": true,
+       "label": "Target power",
+       "help": "Target power."
+      },
+      {
+       "path": "theta",
+       "widget": "number-input",
+       "required": true,
+       "label": "Hazard ratio",
+       "help": "Hazard ratio."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Significance level."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Pilot factor levels",
+       "help": "The values of the pilot data's columns in order, as R's `factor(x, levels = ...)` (values matched by their text,\nso `1` and `\"1\"` are one value; the empty string is missing): `\"pilot.status\": [<censored value>, <event value>]`\nand `\"pilot.group\": [<control value>, <experimental value>]` (ssizeCT, powerCT), `\"pilot.x1\": [<0 value>, <1\nvalue>]` and `\"pilot.failureFlag\": [<alive value>, <failure value>]` (ssizeEpi, powerEpi, numDEpi). The columns\nmay then hold any two labels; any value not listed and not missing is an error."
+      },
+      {
+       "path": "options.alpha",
+       "widget": "number-input",
+       "label": "Significance level",
+       "help": "The significance level (two-sided). Default `0.05`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ssizeEpiInt",
+   "description": "Total number of subjects for the test of the interaction of two binary covariates in a Cox model (Schmoor, Sauerbrei and Schumacher 2000): ⌈(z_{1−α/2} + z_{power})² F / ([log θ]² ψ)⌉, F as in `powerEpiInt`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(power: number, theta: number, psi: number, covariates: EpiIntCovariates, options?: EpiIntOptions): SsizeEpiIntResult",
+     "controls": [
+      {
+       "path": "power",
+       "widget": "number-input",
+       "required": true,
+       "label": "Power",
+       "help": "the power"
+      },
+      {
+       "path": "theta",
+       "widget": "number-input",
+       "required": true,
+       "label": "Interaction hazard ratio",
+       "help": "the hazard ratio of the interaction"
+      },
+      {
+       "path": "psi",
+       "widget": "number-input",
+       "required": true,
+       "label": "Death proportion",
+       "help": "the proportion of subjects who die of the disease of interest"
+      },
+      {
+       "path": "covariates",
+       "widget": "union-input",
+       "required": true,
+       "label": "Covariate specification",
+       "help": "`{ p, G, rho2 }`, `{ p00, p01, p10, p11 }` or `{ mya, myb, myc, myd }`"
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "`alpha`"
+      },
+      {
+       "path": "options.alpha",
+       "widget": "number-input",
+       "label": "Significance level",
+       "help": "The type I error rate of the two-sided test. Default 0.05."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ssizePaired2x2",
+   "description": "The smallest number of pairs for which the exact McNemar test reaches a given power: `powerPaired2x2` at n = 1, 2, ... until the power is at least the target. The exact power is not monotone in n (it saw-tooths with the discreteness of the test), so a larger n can fall below the target again...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(pb: number, pc: number, power: number, options?: SsizePaired2x2Options): SsizePaired2x2Result",
+     "controls": [
+      {
+       "path": "pb",
+       "widget": "number-input",
+       "required": true,
+       "label": "P(discordant, 0→1)",
+       "help": "the probability of a discordant pair with control 0 and treatment 1"
+      },
+      {
+       "path": "pc",
+       "widget": "number-input",
+       "required": true,
+       "label": "P(discordant, 1→0)",
+       "help": "the probability of a discordant pair with control 1 and treatment 0"
+      },
+      {
+       "path": "power",
+       "widget": "number-input",
+       "required": true,
+       "label": "Target power",
+       "help": "the target power"
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "the options of `powerPaired2x2` and `nmax`"
+      },
+      {
+       "path": "options.nmax",
+       "widget": "number-input",
+       "label": "Maximum pairs",
+       "help": "The largest number of pairs tried. Default 2000."
+      },
+      {
+       "path": "options.sigLevel",
+       "widget": "number-input",
+       "label": "Significance level",
+       "help": "The significance level. Default `0.05`."
+      },
+      {
+       "path": "options.alternative",
+       "widget": "union-input",
+       "label": "Alternative hypothesis",
+       "help": "`\"two.sided\"` (default) or `\"one.sided\"`."
+      },
+      {
+       "path": "options.strict",
+       "widget": "checkbox",
+       "label": "Count wrong-direction rejections",
+       "help": "For a two-sided test: also count rejections in the wrong direction. Default `false`."
+      },
+      {
+       "path": "options.nullOddsRatio",
+       "widget": "number-input",
+       "label": "Null odds ratio",
+       "help": "The odds ratio of the discordant pairs under the null hypothesis. Default `1`."
+      },
+      {
+       "path": "options.errbound",
+       "widget": "number-input",
+       "label": "Tail error bound",
+       "help": "Probability budget omitted from the extreme tails of the discordant-pair count. Default 1e-6; zero uses all counts."
+      },
+      {
+       "path": "options.tsmethod",
+       "widget": "union-input",
+       "label": "Two-sided p-value method",
+       "help": "The way the two-sided p-value is formed: `\"central\"` (default), `\"minlike\"` or `\"blaker\"`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ssizeStratify",
+   "description": "Sample size of the stratified log-rank test with a binary predictor and exponential survival: ⌈(z_{1−α} + z_{power})² / μ²⌉ (Palta and Amini 1985; see `powerStratify`).",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(power: number, timeUnit: number, gVec: readonly number[], PVec: readonly number[], HR: number, lambda0Vec: readonly number[], options?: StratifyOptions): number",
+     "controls": [
+      {
+       "path": "power",
+       "widget": "number-input",
+       "required": true,
+       "label": "Power",
+       "help": "the power"
+      },
+      {
+       "path": "timeUnit",
+       "widget": "number-input",
+       "required": true,
+       "label": "Study length",
+       "help": "the total study length T"
+      },
+      {
+       "path": "gVec",
+       "widget": "array-input",
+       "required": true,
+       "label": "Stratum proportions",
+       "help": "the proportion of the sample size in each stratum"
+      },
+      {
+       "path": "PVec",
+       "widget": "array-input",
+       "required": true,
+       "label": "Group 1 proportion per stratum",
+       "help": "the proportion of each stratum in treatment group 1"
+      },
+      {
+       "path": "HR",
+       "widget": "number-input",
+       "required": true,
+       "label": "Hazard ratio",
+       "help": "the hazard ratio of group 1 to group 0"
+      },
+      {
+       "path": "lambda0Vec",
+       "widget": "array-input",
+       "required": true,
+       "label": "Group 0 hazard per stratum",
+       "help": "the hazard of group 0 in each stratum"
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "`alpha`"
+      },
+      {
+       "path": "options.alpha",
+       "widget": "number-input",
+       "label": "Type I error rate",
+       "help": "The type I error rate (one-sided in Palta and Amini's formula, as R). Default 0.05."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "step",
+   "description": "Stepwise selection of the terms of a linear or generalized linear model by AIC. Equivalent to R's `step()`. From the start model, each step examines the models with one term dropped (respecting marginality, keeping the lower scope) and, with an upper scope, one term added, and moves to the one...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<F extends StepModel>(fit: F, data: DataFrame, options?: StepOptions): StepResult<F>",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "union-input",
+       "required": true,
+       "label": "Start model",
+       "help": "The start model: a fit of `lm` or `glm` with a formula."
+      },
+      {
+       "path": "data",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Data frame",
+       "help": "The data frame the fit was made from."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.scope",
+       "widget": "union-input",
+       "label": "Model scope",
+       "help": "The range of models: a one-sided formula for the largest (`\"~ x1 + x2 + f\"`), or `{ lower, upper }` (either may be\nleft out: lower default no terms, upper default the start model). Without a scope only terms of the start\nmodel can be dropped."
+      },
+      {
+       "path": "options.direction",
+       "widget": "select",
+       "label": "Search direction",
+       "help": "`\"both\"` (default), `\"backward\"` or `\"forward\"`."
+      },
+      {
+       "path": "options.k",
+       "widget": "number-input",
+       "label": "Penalty weight k",
+       "help": "The weight of the equivalent degrees of freedom: 2 (default) for AIC, `Math.log(n)` for BIC."
+      },
+      {
+       "path": "options.scale",
+       "widget": "number-input",
+       "label": "Known scale",
+       "help": "A known residual variance (lm: the criterion is Mallows' Cp) or dispersion (glm: the moves are chosen by the AIC\ncolumns of `drop1` and `add1` with this scale, while the path's AIC is the fit's own, as in R).\nDefault 0."
+      },
+      {
+       "path": "options.steps",
+       "widget": "number-input",
+       "label": "Maximum moves",
+       "help": "The largest number of moves. Default 1000."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "stepAIC",
+   "description": "Stepwise selection by AIC. Equivalent to `MASS::stepAIC()` in R. The same search as `step`; the only difference R shows is the path's `df`, which stepAIC gives as the size of the term moved (positive) where step gives the change of the residual degrees of freedom.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "<F extends StepModel>(fit: F, data: DataFrame, options?: StepOptions): StepResult<F>",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "union-input",
+       "required": true,
+       "label": "Start model",
+       "help": "The start model: a fit of `lm` or `glm` with a formula."
+      },
+      {
+       "path": "data",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Data frame",
+       "help": "The data frame the fit was made from."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.scope",
+       "widget": "union-input",
+       "label": "Model scope",
+       "help": "The range of models: a one-sided formula for the largest (`\"~ x1 + x2 + f\"`), or `{ lower, upper }` (either may be\nleft out: lower default no terms, upper default the start model). Without a scope only terms of the start\nmodel can be dropped."
+      },
+      {
+       "path": "options.direction",
+       "widget": "select",
+       "label": "Search direction",
+       "help": "`\"both\"` (default), `\"backward\"` or `\"forward\"`."
+      },
+      {
+       "path": "options.k",
+       "widget": "number-input",
+       "label": "Penalty weight k",
+       "help": "The weight of the equivalent degrees of freedom: 2 (default) for AIC, `Math.log(n)` for BIC."
+      },
+      {
+       "path": "options.scale",
+       "widget": "number-input",
+       "label": "Known scale",
+       "help": "A known residual variance (lm: the criterion is Mallows' Cp) or dispersion (glm: the moves are chosen by the AIC\ncolumns of `drop1` and `add1` with this scale, while the path's AIC is the fit's own, as in R).\nDefault 0."
+      },
+      {
+       "path": "options.steps",
+       "widget": "number-input",
+       "label": "Maximum moves",
+       "help": "The largest number of moves. Default 1000."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "stuartMaxwellTest",
+   "description": "Stuart-Maxwell test of marginal homogeneity of a square table (paired classifications into the same categories). Equivalent to `DescTools::StuartMaxwellTest()` in R. The degrees of freedom differ where categories are removed.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(table: readonly Counts[]): StuartMaxwellTestResult",
+     "controls": [
+      {
+       "path": "table",
+       "widget": "array-input",
+       "required": true,
+       "label": "Contingency table",
+       "help": "A square table of counts as an array of rows.",
+       "semanticRole": "frequency",
+       "acceptedScales": [
+        "count"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "survdiff",
+   "description": "Test of the difference between survival curves: the G-rho family of Harrington and Fleming, the log-rank test for `rho = 0`. Equivalent to R's `survival::survdiff()`. As `survdiff(Surv(time, status) ~ group, rho = rho)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(time: readonly number[], status: readonly (number | string | boolean | null)[], group: readonly (GroupLabel | null)[], options?: SurvdiffOptions): SurvdiffResult",
+     "controls": [
+      {
+       "path": "time",
+       "widget": "array-input",
+       "required": true,
+       "label": "Follow-up time",
+       "help": "Follow-up times, or stop times when `options.start` is supplied.",
+       "semanticRole": "time",
+       "acceptedScales": [
+        "survival-time",
+        "continuous"
+       ]
+      },
+      {
+       "path": "status",
+       "widget": "array-input",
+       "required": true,
+       "label": "Event status",
+       "help": "The event indicator, coded as R's `Surv()` reads it: 0/1 (1 an event), 1/2 (2 an event; the coding when\nthe largest value is 2) or true/false (true an event). Any other value is an error.",
+       "semanticRole": "event",
+       "acceptedScales": [
+        "binary",
+        "nominal"
+       ]
+      },
+      {
+       "path": "group",
+       "widget": "array-input",
+       "required": true,
+       "label": "Group",
+       "help": "Group labels, one per observation.",
+       "semanticRole": "group",
+       "acceptedScales": [
+        "binary",
+        "nominal",
+        "ordinal"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `SurvdiffOptions`."
+      },
+      {
+       "path": "options.rho",
+       "widget": "number-input",
+       "label": "Weight exponent",
+       "help": "Exponent of the weights S(t-)^rho (pooled Kaplan-Meier estimate just before each event time). Default 0."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Value levels",
+       "help": "The values of the inputs in order, as R's `factor(x, levels = ...)` (values matched by their text, so `1` and `\"1\"`\nare one value): `status: [<censored value>, <event value>]` codes the status (R's `Surv(time, status == <event\nvalue>)`; then any value not listed and not missing is an error), `group: [...]` gives the order of the groups\n(that of `n`, `obs` and `groups`; every group listed). The empty string is missing. Without it, the status is read\nby Surv()'s codings and the groups are sorted."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "survfit",
+   "description": "Kaplan-Meier or exponential cumulative-hazard estimate with pointwise confidence intervals, medians and restricted means. Equivalent to R's `survival::survfit()`. Supports right-censored and counting-process data, Nelson-Aalen and Fleming-Harrington cumulative hazards, integer case weights,...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(time: readonly number[], status: readonly (number | string | boolean | null)[], options?: SurvfitOptions): SurvfitResult",
+     "controls": [
+      {
+       "path": "time",
+       "widget": "array-input",
+       "required": true,
+       "label": "Follow-up time",
+       "help": "Follow-up times, or stop times when `options.start` is supplied.",
+       "semanticRole": "time",
+       "acceptedScales": [
+        "survival-time",
+        "continuous"
+       ]
+      },
+      {
+       "path": "status",
+       "widget": "array-input",
+       "required": true,
+       "label": "Event status",
+       "help": "The event indicator, coded as R's `Surv()` reads it: 0/1 (1 an event), 1/2 (2 an event; the coding when\nthe largest value is 2) or true/false (true an event). Any other value is an error.",
+       "semanticRole": "event",
+       "acceptedScales": [
+        "binary",
+        "nominal"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `SurvfitOptions`."
+      },
+      {
+       "path": "options.group",
+       "widget": "array-input",
+       "label": "Group",
+       "help": "Group labels, one per observation: one curve per group. Omitted: a single curve.",
+       "semanticRole": "group",
+       "acceptedScales": [
+        "binary",
+        "nominal",
+        "ordinal"
+       ]
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Level order and coding",
+       "help": "The values of the inputs in order, as R's `factor(x, levels = ...)` (values matched by their text, so `1` and `\"1\"`\nare one value; the empty string is missing). Arrays: `status: [<censored value>, <event value>]` codes the status\n(R's `Surv(time, status == <event value>)`; any value not listed and not missing is an error) and `group: [...]`\ngives the order of the curves (every group listed). Formula: the keys are columns; the event column of `Surv()`\ntakes `[<censored value>, <event value>]` (exactly two; a value not listed is missing, its row dropped, as in R)\nand a grouping column the order of its curves. Without it, the status is read by Surv()'s codings and the\ngroups are sorted."
+      },
+      {
+       "path": "options.start",
+       "widget": "array-input",
+       "label": "Start time",
+       "help": "Start times for counting-process data; `time` contains the stop times.",
+       "semanticRole": "time",
+       "acceptedScales": [
+        "survival-time",
+        "continuous"
+       ]
+      },
+      {
+       "path": "options.id",
+       "widget": "array-input",
+       "label": "Subject ID",
+       "help": "Subject identifiers for counting-process data; requires `start`; adjacent split rows are not censorings.",
+       "semanticRole": "subject",
+       "acceptedScales": [
+        "nominal"
+       ]
+      },
+      {
+       "path": "options.weights",
+       "widget": "array-input",
+       "label": "Case weights",
+       "help": "Case weights, non-negative (inverse probability weights need not be integers; not with `stype: 2` and the robust\nvariance).",
+       "semanticRole": "weight",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options.ctype",
+       "widget": "select",
+       "label": "Cumulative hazard method",
+       "help": "Cumulative hazard estimator: 1 Nelson-Aalen, 2 Fleming-Harrington. Default 1."
+      },
+      {
+       "path": "options.stype",
+       "widget": "select",
+       "label": "Survival estimator",
+       "help": "Survival estimator: 1 Kaplan-Meier, 2 exponential of cumulative hazard. Default 1."
+      },
+      {
+       "path": "options.robust",
+       "widget": "checkbox",
+       "label": "Robust variance",
+       "help": "Use the infinitesimal-jackknife variance. Default as R: true when some weight is not an integer, else false."
+      },
+      {
+       "path": "options.rmean",
+       "widget": "union-input",
+       "label": "Restricted-mean limit",
+       "help": "Restricted-mean upper limit: \"common\" (default), \"individual\", \"none\", or a finite number."
+      },
+      {
+       "path": "options.confType",
+       "widget": "select",
+       "label": "Interval transformation",
+       "help": "Transformation of the pointwise confidence intervals. Default \"log\"."
+      },
+      {
+       "path": "options.confInt",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "Confidence level. Default 0.95."
+      },
+      {
+       "path": "options.scale",
+       "widget": "number-input",
+       "label": "Time scale divisor",
+       "help": "Divide the times of the result by this positive number (R's `scale` of `summary.survfit` and `print.survfit`, e.g.\n365.25 for days to years): `time`, `rmean`, `seRmean`, `median` and the table's rmean, se(rmean), median and\nlimits. A numeric `rmean` stays in the units of `time`. Default 1."
+      }
+     ]
+    },
+    {
+     "id": "sig-02",
+     "signature": "(formula: string, data: DataFrame, options?: SurvfitFormulaOptions): SurvfitResult",
+     "columnRoles": [
+      {
+       "selector": {
+        "kind": "formula-call-argument",
+        "call": "Surv",
+        "position": 1
+       },
+       "role": "time",
+       "acceptedScales": [
+        "survival-time",
+        "continuous"
+       ]
+      },
+      {
+       "selector": {
+        "kind": "formula-call-argument",
+        "call": "Surv",
+        "position": 2
+       },
+       "role": "event",
+       "acceptedScales": [
+        "binary",
+        "nominal"
+       ]
+      },
+      {
+       "selector": {
+        "kind": "formula-term-column",
+        "side": "right"
+       },
+       "role": "group",
+       "acceptedScales": [
+        "nominal",
+        "ordinal",
+        "binary"
+       ]
+      }
+     ],
+     "controls": [
+      {
+       "path": "formula",
+       "widget": "text-input",
+       "required": true,
+       "label": "Model formula",
+       "help": "A formula such as `\"Surv(time, status) ~ sex\"`."
+      },
+      {
+       "path": "data",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Data frame",
+       "help": "The data frame: an object of columns."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "The options of the matrix form other than `group` and `start`; weights as an array parallel to the\nrows of `data` or a column name."
+      },
+      {
+       "path": "options.weights",
+       "widget": "array-input",
+       "label": "Case weights",
+       "help": "Case weights, non-negative (inverse probability weights need not be integers; not with `stype: 2` and the robust\nvariance).",
+       "semanticRole": "weight",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options.id",
+       "widget": "array-input",
+       "label": "Subject ID",
+       "help": "Subject identifiers for counting-process data; requires `start`; adjacent split rows are not censorings.",
+       "semanticRole": "subject",
+       "acceptedScales": [
+        "nominal"
+       ]
+      },
+      {
+       "path": "options.confInt",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "Confidence level. Default 0.95."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Level order and coding",
+       "help": "The values of the inputs in order, as R's `factor(x, levels = ...)` (values matched by their text, so `1` and `\"1\"`\nare one value; the empty string is missing). Arrays: `status: [<censored value>, <event value>]` codes the status\n(R's `Surv(time, status == <event value>)`; any value not listed and not missing is an error) and `group: [...]`\ngives the order of the curves (every group listed). Formula: the keys are columns; the event column of `Surv()`\ntakes `[<censored value>, <event value>]` (exactly two; a value not listed is missing, its row dropped, as in R)\nand a grouping column the order of its curves. Without it, the status is read by Surv()'s codings and the\ngroups are sorted."
+      },
+      {
+       "path": "options.robust",
+       "widget": "checkbox",
+       "label": "Robust variance",
+       "help": "Use the infinitesimal-jackknife variance. Default as R: true when some weight is not an integer, else false."
+      },
+      {
+       "path": "options.ctype",
+       "widget": "select",
+       "label": "Cumulative hazard method",
+       "help": "Cumulative hazard estimator: 1 Nelson-Aalen, 2 Fleming-Harrington. Default 1."
+      },
+      {
+       "path": "options.stype",
+       "widget": "select",
+       "label": "Survival estimator",
+       "help": "Survival estimator: 1 Kaplan-Meier, 2 exponential of cumulative hazard. Default 1."
+      },
+      {
+       "path": "options.rmean",
+       "widget": "union-input",
+       "label": "Restricted-mean limit",
+       "help": "Restricted-mean upper limit: \"common\" (default), \"individual\", \"none\", or a finite number."
+      },
+      {
+       "path": "options.confType",
+       "widget": "select",
+       "label": "Interval transformation",
+       "help": "Transformation of the pointwise confidence intervals. Default \"log\"."
+      },
+      {
+       "path": "options.scale",
+       "widget": "number-input",
+       "label": "Time scale divisor",
+       "help": "Divide the times of the result by this positive number (R's `scale` of `summary.survfit` and `print.survfit`, e.g.\n365.25 for days to years): `time`, `rmean`, `seRmean`, `median` and the table's rmean, se(rmean), median and\nlimits. A numeric `rmean` stays in the units of `time`. Default 1."
+      },
+      {
+       "path": "options.naAction",
+       "widget": "select",
+       "label": "Missing-value action",
+       "help": "The rows with a missing value (NaN, or null in a data frame) in a variable of the model: `\"omit\"` (default)\nleaves them out, `\"exclude\"` leaves them out and pads the per-row outputs of the extractors (residuals, fitted\nvalues, influence measures, predictions without new data) with NaN at those rows, `\"fail\"` throws \"missing\nvalues in object\". R's `na.action = na.omit`, `na.exclude`, `na.fail`."
+      }
+     ]
+    },
+    {
+     "id": "sig-03",
+     "signature": "(fit: CoxphFormulaResult, options?: SurvfitCoxphFitOptions): SurvfitCoxphResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Cox model fit",
+       "help": ""
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.newdata",
+       "widget": "data-frame-picker",
+       "label": "Covariate profiles",
+       "help": "Covariate profiles: a data frame with the formula's variables, one curve per row. Default: one curve at the means."
+      },
+      {
+       "path": "options.confType",
+       "widget": "select",
+       "label": "Interval transformation",
+       "help": "Transformation of the pointwise confidence intervals. Default \"log\"."
+      },
+      {
+       "path": "options.confInt",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "Confidence level. Default 0.95."
+      },
+      {
+       "path": "options.times",
+       "widget": "array-input",
+       "label": "Reading times",
+       "help": "Times at which to read the curves."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "survfitCoxph",
+   "description": "Predicted survival curves of a Cox model for covariate profiles (adjusted survival curves). Equivalent to R's `survival::survfit.coxph()`. The call followed is `survfit(coxph(Surv(time, status) ~ ..., weights, robust = TRUE), newdata)`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(time: readonly number[], status: readonly (number | string | boolean | null)[], x: readonly (readonly number[])[], options?: SurvfitCoxphOptions): SurvfitCoxphResult",
+     "controls": [
+      {
+       "path": "time",
+       "widget": "array-input",
+       "required": true,
+       "label": "Follow-up times",
+       "help": "Follow-up times for the Cox model.",
+       "semanticRole": "time",
+       "acceptedScales": [
+        "survival-time",
+        "continuous"
+       ]
+      },
+      {
+       "path": "status",
+       "widget": "array-input",
+       "required": true,
+       "label": "Event indicator",
+       "help": "The event indicator, coded as R's `Surv()` reads it: 0/1 (1 an event), 1/2 (2 an event; the coding when\nthe largest value is 2) or true/false (true an event). Any other value is an error.",
+       "semanticRole": "event",
+       "acceptedScales": [
+        "binary",
+        "nominal"
+       ]
+      },
+      {
+       "path": "x",
+       "widget": "array-input",
+       "required": true,
+       "label": "Covariate matrix",
+       "help": "Numeric covariate matrix, one row per observation.",
+       "semanticRole": "covariate",
+       "acceptedScales": [
+        "continuous",
+        "ordinal",
+        "binary",
+        "nominal"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `SurvfitCoxphOptions`; `newdata` supplies covariate profiles for the predicted curves."
+      },
+      {
+       "path": "options.newdata",
+       "widget": "array-input",
+       "label": "Covariate profiles",
+       "help": "Covariate profiles (rows of the columns of `x`), one curve each. Default: one curve at the means of the fit."
+      },
+      {
+       "path": "options.confType",
+       "widget": "select",
+       "label": "Interval transformation",
+       "help": "Transformation of the pointwise confidence intervals: `\"log\"` (default), `\"log-log\"`, `\"plain\"` or `\"none\"`."
+      },
+      {
+       "path": "options.confInt",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "Confidence level of the curves. Default 0.95."
+      },
+      {
+       "path": "options.times",
+       "widget": "array-input",
+       "label": "Reading times",
+       "help": "Times at which to read the curves, as R's `summary(fit, times)`."
+      },
+      {
+       "path": "options.confLevel",
+       "widget": "number-input",
+       "label": "Confidence level (exp(coef))",
+       "help": "Confidence level of the intervals of exp(coef). Default 0.95."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Level order of inputs",
+       "help": "The values of the inputs in order, as R's `factor(x, levels = ...)` (values matched by their text, so `1` and `\"1\"`\nare one value; the empty string is missing). Arrays: `status: [<censored value>, <event value>]` codes the status\n(R's `Surv(time, status == <event value>)`; any value not listed and not missing is an error). Formula: the keys\nare columns; the event column of `Surv()` takes `[<censored value>, <event value>]` (exactly two; a value not\nlisted is missing, its row dropped, as in R), a factor or `strata()` column the order of its levels (the first\nthe reference). Without it, the status is read by Surv()'s codings and factor levels are sorted."
+      },
+      {
+       "path": "options.weights",
+       "widget": "array-input",
+       "label": "Case weights",
+       "help": "Case weights (positive). A weight that is not an integer switches the robust variance on (see `robust`).",
+       "semanticRole": "weight",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options.ties",
+       "widget": "select",
+       "label": "Tied event handling",
+       "help": "Handling of tied event times. Default `\"efron\"`.",
+       "semanticRole": "time",
+       "acceptedScales": [
+        "survival-time",
+        "continuous"
+       ]
+      },
+      {
+       "path": "options.init",
+       "widget": "array-input",
+       "label": "Starting coefficients",
+       "help": "Starting coefficients. Default 0."
+      },
+      {
+       "path": "options.control",
+       "widget": "group",
+       "label": "Fitting control",
+       "help": "See `CoxphControl`."
+      },
+      {
+       "path": "options.control.eps",
+       "widget": "number-input",
+       "label": "Convergence tolerance",
+       "help": "Convergence tolerance on the relative change of the log partial likelihood. Default 1e-9."
+      },
+      {
+       "path": "options.control.iterMax",
+       "widget": "number-input",
+       "label": "Maximum iterations",
+       "help": "Maximum number of iterations. Default 20."
+      },
+      {
+       "path": "options.control.tolerChol",
+       "widget": "number-input",
+       "label": "Cholesky pivot tolerance",
+       "help": "Tolerance of the pivots of the Cholesky factorisation. Default 2^-39 (eps^0.75 for the machine eps 2^-52)."
+      },
+      {
+       "path": "options.control.tolerInf",
+       "widget": "number-input",
+       "label": "Infinity check tolerance",
+       "help": "Tolerance of the check for infinite coefficients. Default sqrt(`eps`)."
+      },
+      {
+       "path": "options.control.timefix",
+       "widget": "checkbox",
+       "label": "Merge close event times",
+       "help": "Whether to merge event times (and start/stop times for counting-process data) within the tolerance of aeqSurv. Default true."
+      },
+      {
+       "path": "options.nocenter",
+       "widget": "array-input",
+       "label": "Unscaled covariate values",
+       "help": "Covariates whose values all lie in this set are neither centred nor scaled. Default `[-1, 0, 1]`.",
+       "semanticRole": "covariate",
+       "acceptedScales": [
+        "continuous",
+        "ordinal",
+        "binary",
+        "nominal"
+       ]
+      },
+      {
+       "path": "options.robust",
+       "widget": "checkbox",
+       "label": "Robust variance",
+       "help": "Whether to use the robust (Lin-Wei sandwich) variance. Default as R: `true` when `cluster` is given, a counting\nprocess `id` has repeated event rows, or some case weight is not an integer, else `false`. With `false` a\n`cluster` is ignored (with R's warning)."
+      }
+     ]
+    },
+    {
+     "id": "sig-02",
+     "signature": "(fit: CoxphFormulaResult, options?: SurvfitCoxphFitOptions): SurvfitCoxphResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Fitted Cox model",
+       "help": "A Cox model fitted from a formula."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `SurvfitCoxphFitOptions`; `newdata` supplies covariate profiles as a data frame."
+      },
+      {
+       "path": "options.newdata",
+       "widget": "array-input",
+       "label": "Covariate profiles",
+       "help": "Covariate profiles (rows of the columns of `x`), one curve each. Default: one curve at the means of the fit."
+      },
+      {
+       "path": "options.confType",
+       "widget": "select",
+       "label": "Interval transformation",
+       "help": "Transformation of the pointwise confidence intervals: `\"log\"` (default), `\"log-log\"`, `\"plain\"` or `\"none\"`."
+      },
+      {
+       "path": "options.confInt",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "Confidence level of the curves. Default 0.95."
+      },
+      {
+       "path": "options.times",
+       "widget": "array-input",
+       "label": "Reading times",
+       "help": "Times at which to read the curves, as R's `summary(fit, times)`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "survivalROC",
+   "description": "Time-dependent ROC curve at a prediction time by Heagerty, Lumley and Pepe's estimators. With the Kaplan-Meier estimator (`method: \"KM\"`), S(c, t) = KM_{marker > c}(t) P(marker > c), S(t) the Kaplan-Meier survival; with the nearest-neighbour estimator (`\"NNE\"`, Akritas 1994), S(c, t) = (1/n)...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(time: readonly number[], status: readonly (number | string | boolean | null)[], marker: readonly number[], options: SurvivalROCOptions): SurvivalROCResult",
+     "controls": [
+      {
+       "path": "time",
+       "widget": "array-input",
+       "required": true,
+       "label": "Observed times",
+       "help": "observed times"
+      },
+      {
+       "path": "status",
+       "widget": "array-input",
+       "required": true,
+       "label": "Event status",
+       "help": "The event indicator, coded as R's `Surv()` reads it: 0/1 (1 an event), 1/2 (2 an event; the coding when\nthe largest value is 2) or true/false (true an event). Any other value is an error. (R's survivalROC reads 1 as\nthe event whatever the coding, so its 1/2 results differ.)",
+       "semanticRole": "event",
+       "acceptedScales": [
+        "binary",
+        "nominal"
+       ]
+      },
+      {
+       "path": "marker",
+       "widget": "array-input",
+       "required": true,
+       "label": "Marker",
+       "help": "the marker"
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "required": true,
+       "label": "Options",
+       "help": "`predictTime` (required), `cutValues`, `method`, `span`, `lambda` and `window`"
+      },
+      {
+       "path": "options.predictTime",
+       "widget": "number-input",
+       "required": true,
+       "label": "Prediction time",
+       "help": "The time of the prediction (required)."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Status levels",
+       "help": "The values of `status` in order, `{ status: [<censored value>, <event value>] }`, as R's `factor(x, levels = ...)`\n(values matched by their text, so `1` and `\"1\"` are one value; the empty string is missing): survivalROC with the\nstatus recoded to 0/1. Any value not listed and not missing is then an error. Without it, Surv()'s codings apply."
+      },
+      {
+       "path": "options.cutValues",
+       "widget": "array-input",
+       "label": "Threshold values",
+       "help": "Thresholds of the marker, sorted (R prepends −Inf; from two thresholds on, the last one's point is (0, 0), as R).\nDefault: the sorted distinct marker values."
+      },
+      {
+       "path": "options.method",
+       "widget": "select",
+       "label": "Estimator",
+       "help": "The estimator: `\"KM\"` (Kaplan-Meier) or `\"NNE\"` (Akritas' nearest-neighbour estimator of the conditional survival,\nR's default). Default: `\"NNE\"` when `span` or `lambda` is given, otherwise `\"KM\"` (R stops when neither is given)."
+      },
+      {
+       "path": "options.span",
+       "widget": "number-input",
+       "label": "Neighbourhood span",
+       "help": "The NNE's span: the fraction of the subjects in each neighbourhood on each side (see `survivalROC`); a finite\nnumber at least 0 (from 1 on, the reach above is the largest marker). Used instead of `lambda` when both are given,\nas R."
+      },
+      {
+       "path": "options.lambda",
+       "widget": "number-input",
+       "label": "Smoothing parameter",
+       "help": "The NNE's smoothing parameter on the marker's scale: the neighbours of a subject with marker x are the subjects\nwith exp(−((y − x) / lambda)²) > 0 in double precision, i.e. |y − x| < about 27.3 lambda, as R. A positive finite\nnumber."
+      },
+      {
+       "path": "options.window",
+       "widget": "select",
+       "label": "Window shape",
+       "help": "The NNE's window with `span`: `\"symmetric\"` (default) or `\"asymmetric\"` (the subject and those above it); ignored\nwith `lambda`, as R."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "survreg",
+   "description": "Fit a parametric survival regression model. Equivalent to R's `survival::survreg()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(time: readonly number[], event?: readonly (number | string | boolean | null)[], x?: readonly (readonly number[])[], options?: SurvregOptions): SurvregResult",
+     "controls": [
+      {
+       "path": "time",
+       "widget": "array-input",
+       "required": true,
+       "label": "Observed time",
+       "help": "Observed time or lower interval endpoint."
+      },
+      {
+       "path": "event",
+       "widget": "array-input",
+       "label": "Event status",
+       "help": "The event indicator. Right and left censoring: coded as R's `Surv()` reads it, 0/1 (1 an event), 1/2 (2 an\nevent; the coding when the largest value is 2) or true/false (true an event), any other value an error. Interval\ndata: 0 = right, 1 = exact, 2 = left, 3 = interval censored.",
+       "semanticRole": "event",
+       "acceptedScales": [
+        "binary",
+        "nominal"
+       ]
+      },
+      {
+       "path": "x",
+       "widget": "array-input",
+       "label": "Predictor matrix",
+       "help": "Predictor matrix (one row per observation); the intercept is added by default."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Distribution, censoring, weights, strata, scale, starting values and iteration controls."
+      },
+      {
+       "path": "options.type",
+       "widget": "select",
+       "label": "Censoring type",
+       "help": "The coding of the response. Default `\"right\"`."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Factor level order",
+       "help": "The values of the inputs in order, as R's `factor(x, levels = ...)` (values matched by their text, so `1` and `\"1\"`\nare one value; the empty string is missing). Arrays (right and left censoring): `event: [<censored value>, <event\nvalue>]` codes the event (R's `Surv(time, event == <event value>)`; any value not listed and not missing is an\nerror). Formula: the keys are columns; the event column of `Surv()` takes `[<censored value>, <event value>]`\n(exactly two; a value not listed is missing, its row dropped, as in R), a factor or `strata()` column the order\nof its levels. Without it, the event is read by Surv()'s codings and factor levels are sorted."
+      },
+      {
+       "path": "options.time2",
+       "widget": "array-input",
+       "label": "Interval end times",
+       "help": "The end of each interval, for `\"interval\"` and `\"interval2\"` data."
+      },
+      {
+       "path": "options.dist",
+       "widget": "select",
+       "label": "Distribution",
+       "help": "The distribution of the response. Default `\"weibull\"`."
+      },
+      {
+       "path": "options.weights",
+       "widget": "array-input",
+       "label": "Case weights",
+       "help": "Case weights, one per observation (positive). Default all 1.",
+       "semanticRole": "weight",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options.offset",
+       "widget": "array-input",
+       "label": "Offset",
+       "help": "An offset added to the linear predictor, one per observation. Default all 0."
+      },
+      {
+       "path": "options.strata",
+       "widget": "array-input",
+       "label": "Strata",
+       "help": "Strata, one per observation; each stratum gets its own scale."
+      },
+      {
+       "path": "options.scale",
+       "widget": "number-input",
+       "label": "Fixed scale",
+       "help": "A fixed scale (positive). Default: estimated. It is not valid with several strata."
+      },
+      {
+       "path": "options.init",
+       "widget": "array-input",
+       "label": "Starting values",
+       "help": "Starting values: one per coefficient, or one per coefficient and log scale."
+      },
+      {
+       "path": "options.df",
+       "widget": "number-input",
+       "label": "Degrees of freedom",
+       "help": "Degrees of freedom of the t distribution (default 4, at least 3); `parms` is the same, as R names it (give one)."
+      },
+      {
+       "path": "options.parms",
+       "widget": "number-input",
+       "label": "Degrees of freedom (R name)",
+       "help": "R's name for `df`: the degrees of freedom of the t distribution (give one of the two)."
+      },
+      {
+       "path": "options.control",
+       "widget": "group",
+       "label": "Iteration controls",
+       "help": "Iteration controls."
+      },
+      {
+       "path": "options.control.maxiter",
+       "widget": "number-input",
+       "label": "Maximum iterations",
+       "help": "Maximum number of iterations. Default `30`."
+      },
+      {
+       "path": "options.control.relTolerance",
+       "widget": "number-input",
+       "label": "Relative tolerance",
+       "help": "Relative tolerance for convergence. Default `1e-9`."
+      },
+      {
+       "path": "options.control.tolerChol",
+       "widget": "number-input",
+       "label": "Cholesky tolerance",
+       "help": "Tolerance for the Cholesky decomposition of the information matrix. Default `1e-10`."
+      },
+      {
+       "path": "options.intercept",
+       "widget": "checkbox",
+       "label": "Include intercept",
+       "help": "Whether to fit an intercept. Default `true`."
+      },
+      {
+       "path": "options.confLevel",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "A confidence level. Not used by the fit, whose table has no intervals."
+      }
+     ]
+    },
+    {
+     "id": "sig-02",
+     "signature": "(formula: string, data: DataFrame, options?: SurvregFormulaOptions): SurvregResult",
+     "columnRoles": [
+      {
+       "selector": {
+        "kind": "formula-call-argument",
+        "call": "Surv",
+        "position": 1
+       },
+       "role": "time",
+       "acceptedScales": [
+        "survival-time",
+        "continuous"
+       ]
+      },
+      {
+       "selector": {
+        "kind": "formula-call-argument",
+        "call": "Surv",
+        "position": 2
+       },
+       "role": "event",
+       "acceptedScales": [
+        "binary",
+        "nominal"
+       ]
+      },
+      {
+       "selector": {
+        "kind": "formula-term-column",
+        "side": "right"
+       },
+       "role": "predictor",
+       "acceptedScales": [
+        "continuous",
+        "ordinal",
+        "binary",
+        "nominal"
+       ]
+      }
+     ],
+     "controls": [
+      {
+       "path": "formula",
+       "widget": "text-input",
+       "required": true,
+       "label": "Model formula",
+       "help": "- a `Surv(time, status) ~ predictors` model formula."
+      },
+      {
+       "path": "data",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Data",
+       "help": "- the columns referenced by the response and predictor terms."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "- distribution, censoring, weights, strata, scale, and fitting controls."
+      },
+      {
+       "path": "options.weights",
+       "widget": "array-input",
+       "label": "Case weights",
+       "help": "Case weights, one per observation (positive). Default all 1.",
+       "semanticRole": "weight",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options.contrasts",
+       "widget": "record-input",
+       "label": "Contrasts",
+       "help": "A contrast per factor (default `\"contr.treatment\"`)."
+      },
+      {
+       "path": "options.confLevel",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "A confidence level. Not used by the fit, whose table has no intervals."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Factor level order",
+       "help": "The values of the inputs in order, as R's `factor(x, levels = ...)` (values matched by their text, so `1` and `\"1\"`\nare one value; the empty string is missing). Arrays (right and left censoring): `event: [<censored value>, <event\nvalue>]` codes the event (R's `Surv(time, event == <event value>)`; any value not listed and not missing is an\nerror). Formula: the keys are columns; the event column of `Surv()` takes `[<censored value>, <event value>]`\n(exactly two; a value not listed is missing, its row dropped, as in R), a factor or `strata()` column the order\nof its levels. Without it, the event is read by Surv()'s codings and factor levels are sorted."
+      },
+      {
+       "path": "options.init",
+       "widget": "array-input",
+       "label": "Starting values",
+       "help": "Starting values: one per coefficient, or one per coefficient and log scale."
+      },
+      {
+       "path": "options.control",
+       "widget": "group",
+       "label": "Iteration controls",
+       "help": "Iteration controls."
+      },
+      {
+       "path": "options.control.maxiter",
+       "widget": "number-input",
+       "label": "Maximum iterations",
+       "help": "Maximum number of iterations. Default `30`."
+      },
+      {
+       "path": "options.control.relTolerance",
+       "widget": "number-input",
+       "label": "Relative tolerance",
+       "help": "Relative tolerance for convergence. Default `1e-9`."
+      },
+      {
+       "path": "options.control.tolerChol",
+       "widget": "number-input",
+       "label": "Cholesky tolerance",
+       "help": "Tolerance for the Cholesky decomposition of the information matrix. Default `1e-10`."
+      },
+      {
+       "path": "options.df",
+       "widget": "number-input",
+       "label": "Degrees of freedom",
+       "help": "Degrees of freedom of the t distribution (default 4, at least 3); `parms` is the same, as R names it (give one)."
+      },
+      {
+       "path": "options.scale",
+       "widget": "number-input",
+       "label": "Fixed scale",
+       "help": "A fixed scale (positive). Default: estimated. It is not valid with several strata."
+      },
+      {
+       "path": "options.dist",
+       "widget": "select",
+       "label": "Distribution",
+       "help": "The distribution of the response. Default `\"weibull\"`."
+      },
+      {
+       "path": "options.parms",
+       "widget": "number-input",
+       "label": "Degrees of freedom (R name)",
+       "help": "R's name for `df`: the degrees of freedom of the t distribution (give one of the two)."
+      },
+      {
+       "path": "options.naAction",
+       "widget": "select",
+       "label": "Missing value handling",
+       "help": "The rows with a missing value (NaN, or null in a data frame) in a variable of the model: `\"omit\"` (default)\nleaves them out, `\"exclude\"` leaves them out and pads the per-row outputs of the extractors (residuals, fitted\nvalues, influence measures, predictions without new data) with NaN at those rows, `\"fail\"` throws \"missing\nvalues in object\". R's `na.action = na.omit`, `na.exclude`, `na.fail`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "survregPredict",
+   "description": "Predictions from a parametric survival regression fit. Equivalent to R's `predict.survreg()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: SurvregResult, options?: SurvregPredictOptions): number[] | number[][] | SurvregPredictionResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Survival regression fit",
+       "help": "A fit returned by `survreg`."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Prediction type, quantile probabilities and optional new covariates.",
+       "semanticRole": "covariate",
+       "acceptedScales": [
+        "continuous",
+        "ordinal",
+        "binary",
+        "nominal"
+       ]
+      },
+      {
+       "path": "options.type",
+       "widget": "select",
+       "label": "Prediction type",
+       "help": "`\"lp\"` (default, also `\"linear\"` and `\"link\"`): the linear predictor; `\"response\"`: the predicted time; `\"quantile\"`:\nquantiles of the time; `\"uquantile\"`: quantiles on the model's scale. R's default is `\"response\"`; rStats.js keeps\n`\"lp\"` so that existing code does not change (see the differences from R)."
+      },
+      {
+       "path": "options.p",
+       "widget": "union-input",
+       "label": "Quantile probabilities",
+       "help": "The probabilities of the quantile types. Default `[0.1, 0.9]`."
+      },
+      {
+       "path": "options.newX",
+       "widget": "array-input",
+       "label": "New covariates",
+       "help": "New covariates, one row per case, without the intercept column. Default: the fit's own rows.",
+       "semanticRole": "covariate",
+       "acceptedScales": [
+        "continuous",
+        "ordinal",
+        "binary",
+        "nominal"
+       ]
+      },
+      {
+       "path": "options.newStrata",
+       "widget": "array-input",
+       "label": "New strata",
+       "help": "The stratum of each new case; needed for a fit with several strata when `newX` is given."
+      },
+      {
+       "path": "options.newOffset",
+       "widget": "array-input",
+       "label": "New offset",
+       "help": "The offset of each new case (used when the fit had an offset)."
+      },
+      {
+       "path": "options.seFit",
+       "widget": "checkbox",
+       "label": "Return standard errors",
+       "help": "Also return the standard errors of the predictions. Default `false`."
+      },
+      {
+       "path": "options.newdata",
+       "widget": "data-frame-picker",
+       "label": "New data",
+       "help": "For a fit from a formula: new data with the formula's variables (instead of newX and newStrata)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "survregResiduals",
+   "description": "Residuals from a parametric survival regression fit. Equivalent to R's `residuals.survreg()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: SurvregResult, options?: SurvregResidualsOptions): number[] | number[][]",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Survival fit",
+       "help": "A fit returned by `survreg`."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Residual type and whether to multiply by case weights.",
+       "semanticRole": "weight",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options.type",
+       "widget": "select",
+       "label": "Residual type",
+       "help": "The kind of residual. Default `\"response\"`."
+      },
+      {
+       "path": "options.weighted",
+       "widget": "checkbox",
+       "label": "Weight residuals",
+       "help": "Multiply the residuals by the case weights. Default `false`.",
+       "semanticRole": "weight",
+       "acceptedScales": [
+        "continuous"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "survSplit",
+   "description": "Split each row of survival data at the given times. Equivalent to R's `survival::survSplit()`. Each interval (start, stop] is cut at the cut points strictly inside it; the event is kept on the last piece (0 on the others), the other variables are copied. The event is written as Surv reads the...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(formula: string, data: DataFrame, options: SurvSplitOptions): DataFrame",
+     "columnRoles": [
+      {
+       "selector": {
+        "kind": "formula-call-argument",
+        "call": "Surv",
+        "position": 1
+       },
+       "role": "time",
+       "acceptedScales": [
+        "survival-time",
+        "continuous"
+       ]
+      },
+      {
+       "selector": {
+        "kind": "formula-call-argument",
+        "call": "Surv",
+        "position": 2
+       },
+       "role": "event",
+       "acceptedScales": [
+        "binary",
+        "nominal"
+       ]
+      }
+     ],
+     "controls": [
+      {
+       "path": "formula",
+       "widget": "text-input",
+       "required": true,
+       "label": "Formula",
+       "help": "Such as `\"Surv(time, status) ~ .\"`."
+      },
+      {
+       "path": "data",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Data",
+       "help": "The data frame: an object of columns."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "required": true,
+       "label": "Options",
+       "help": "See `SurvSplitOptions`."
+      },
+      {
+       "path": "options.cut",
+       "widget": "array-input",
+       "required": true,
+       "label": "Cut times",
+       "help": "The times to cut at (finite numbers)."
+      },
+      {
+       "path": "options.start",
+       "widget": "text-input",
+       "label": "Start variable name",
+       "help": "The name of the start variable: created for `Surv(time, status)` data (default `\"tstart\"`); for\n`Surv(start, stop, status)` data, when given, a new variable with the split start times (the response's start\nkeeps its values), else the response's start variable."
+      },
+      {
+       "path": "options.end",
+       "widget": "text-input",
+       "label": "Stop variable name",
+       "help": "The name of the stop variable. When given, it holds the split stop times and the response's time variable keeps\nits values (as R's survSplit with `end`, also for a plain variable; a name of another variable of the data replaces\nit). Not given: the response's time variable when it is a plain variable, else `\"tstop\"`.",
+       "semanticRole": "time",
+       "acceptedScales": [
+        "survival-time",
+        "continuous"
+       ]
+      },
+      {
+       "path": "options.event",
+       "widget": "text-input",
+       "label": "Event variable name",
+       "help": "The name of the event variable. When given, it holds the split events and the response's status variable keeps its\nvalues (as R's survSplit with `event`). Not given: the response's status variable when it is a plain variable,\nelse `\"event\"`."
+      },
+      {
+       "path": "options.episode",
+       "widget": "text-input",
+       "label": "Episode variable name",
+       "help": "The name of a new episode variable: 1 before the first cut point, 2 between the first and the second, ..."
+      },
+      {
+       "path": "options.id",
+       "widget": "text-input",
+       "label": "ID variable name",
+       "help": "The name of an id variable: kept if the data have it, else created (1, 2, ... by row)."
+      },
+      {
+       "path": "options.zero",
+       "widget": "number-input",
+       "label": "Start of first interval",
+       "help": "The start of the first interval of `Surv(time, status)` data. Default 0."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Status value coding",
+       "help": "The values of the status column in order, keyed by its name: `{ status: [<censored value>, <event value>] }`\n(exactly two, values matched by their text, the empty string missing) writes the event as 0/1 by them, as R's\n`Surv(time, status == <event value>)`; a value not listed is missing (NaN on the last piece), as a value of\n`factor(status, levels = ...)` not among the levels. Only for a status given as a column name."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "svyglm",
+   "description": "A generalised linear model for weighted data with design-based (sandwich) standard errors. Equivalent to `survey::svyglm()` in R. The call followed is `summary(svyglm(y ~ ..., design, family))` for the design `svydesign(ids = ~1, weights = ~w, data)`, the design of inverse probability of...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: MatrixInput | Sample, y: Sample | readonly (number | string | boolean | null)[], options: SvyglmOptions): SvyglmResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "vector-or-matrix-picker",
+       "required": true,
+       "label": "Predictor",
+       "help": "Predictor vector or numeric design matrix, with one row per observation."
+      },
+      {
+       "path": "y",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Response",
+       "help": "Numeric response vector, parallel to the rows of `x`.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "required": true,
+       "label": "Options",
+       "help": "See `SvyglmOptions`; includes positive observation weights and the GLM family / link."
+      },
+      {
+       "path": "options.weights",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Sampling weights",
+       "help": "The sampling (inverse probability) weights, one per row, positive."
+      },
+      {
+       "path": "options.family",
+       "widget": "union-input",
+       "label": "Family",
+       "help": "The family, as `glm` (default `\"gaussian\"`)."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Response levels",
+       "help": "The values of a binomial response in order, `{ y: [<failure value>, <success value>] }`, as `glm`'s\n(R's `svyglm(factor(y, levels = ...) ~ x, family = quasibinomial())`); `y` may then hold strings or booleans."
+      },
+      {
+       "path": "options.link",
+       "widget": "union-input",
+       "label": "Link function",
+       "help": "The link, as `glm`."
+      },
+      {
+       "path": "options.epsilon",
+       "widget": "number-input",
+       "label": "Convergence tolerance",
+       "help": "Convergence tolerance, as `glm` (default `1e-8`)."
+      },
+      {
+       "path": "options.maxit",
+       "widget": "number-input",
+       "label": "Maximum iterations",
+       "help": "Maximum number of iterations, as `glm` (default `25`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tamhaneT2Test",
+   "description": "Tamhane's T2 (Welch–Satterthwaite df) or T2' (pooled df) all-pairs test of means. Equivalent to `PMCMRplus::tamhaneT2Test()` in R. Character and numeric group labels are ordered as R's factor() levels; list input uses the one-based list positions as group labels.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample | readonly Sample[], g?: readonly GroupLabel[], options?: TamhaneT2Options): PMCMRResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "union-input",
+       "required": true,
+       "label": "Observations",
+       "help": "Observations, or a list of samples (one per group)."
+      },
+      {
+       "path": "g",
+       "widget": "array-input",
+       "label": "Group labels",
+       "help": "Group labels parallel to x; omit for a list of samples.",
+       "semanticRole": "group",
+       "acceptedScales": [
+        "binary",
+        "nominal",
+        "ordinal"
+       ]
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Set `welch: false` for T2'."
+      },
+      {
+       "path": "options.welch",
+       "widget": "checkbox",
+       "label": "Welch degrees of freedom",
+       "help": "Use Welch–Satterthwaite degrees of freedom (T2); false uses n_i + n_j − 2 (T2'). Default true."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Group order",
+       "help": "The order of the groups, `{ g: [...] }`, as R's `factor(g, levels = ...)` (values matched by their text, so `1` and\n`\"1\"` are one value; the empty string is missing): the first is the control group of the many-to-one tests\n(otherwise the first sorted label), and the order sets the pairs' direction and the order of the result. Every\nlabel must be listed (any other is an error); a listed label without observations has no group."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "timepoints",
+   "description": "Evaluate cumulative-incidence curves at requested times. Equivalent to `cmprsk::timepoints()` in R. At a requested time the last corner at or before it is used; values before zero or after a group's final follow-up are NaN.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: CumincResult, times: readonly number[]): TimepointsResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Cumulative incidence fit",
+       "help": "Result of `cuminc`."
+      },
+      {
+       "path": "times",
+       "widget": "array-input",
+       "required": true,
+       "label": "Evaluation times",
+       "help": "Evaluation times."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "timeROC",
+   "description": "Time-dependent ROC curves and AUC for censored event times, with a single event or competing risks: the cumulative/dynamic definition (cases T < t with the cause, controls T > t, and for competing risks definition (ii) also the subjects with another event before t), inverse probability of...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(time: readonly number[], delta: readonly number[], marker: readonly number[], options: TimeROCOptions): TimeROCResult",
+     "controls": [
+      {
+       "path": "time",
+       "widget": "array-input",
+       "required": true,
+       "label": "Observed times",
+       "help": "observed times"
+      },
+      {
+       "path": "delta",
+       "widget": "array-input",
+       "required": true,
+       "label": "Event indicator",
+       "help": "0 censored, otherwise the kind of event"
+      },
+      {
+       "path": "marker",
+       "widget": "array-input",
+       "required": true,
+       "label": "Marker",
+       "help": "the marker (larger values: the event sooner)"
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "required": true,
+       "label": "Options",
+       "help": "`times` (required) and the options of timeROC"
+      },
+      {
+       "path": "options.times",
+       "widget": "array-input",
+       "required": true,
+       "label": "Evaluation times",
+       "help": "Evaluation times (required; used as given: R adds 0 to a single time)."
+      },
+      {
+       "path": "options.cause",
+       "widget": "number-input",
+       "label": "Event of interest",
+       "help": "The event of interest among the values of `delta`. Default 1."
+      },
+      {
+       "path": "options.weighting",
+       "widget": "select",
+       "label": "Censoring weights",
+       "help": "Censoring weights: `\"marginal\"` (default, Kaplan-Meier), `\"cox\"` or `\"aalen\"` (models of the censoring with the\nmarker and `otherMarkers` as covariates).",
+       "semanticRole": "covariate",
+       "acceptedScales": [
+        "continuous",
+        "ordinal",
+        "binary",
+        "nominal"
+       ]
+      },
+      {
+       "path": "options.otherMarkers",
+       "widget": "array-input",
+       "label": "Other censoring covariates",
+       "help": "Further covariates of the censoring model (one row per subject), for `\"cox\"` and `\"aalen\"`.",
+       "semanticRole": "covariate",
+       "acceptedScales": [
+        "continuous",
+        "ordinal",
+        "binary",
+        "nominal"
+       ]
+      },
+      {
+       "path": "options.iid",
+       "widget": "checkbox",
+       "label": "iid representation and standard errors",
+       "help": "Compute the iid representation and the standard errors (marginal weights only). Default false."
+      },
+      {
+       "path": "options.roc",
+       "widget": "checkbox",
+       "label": "Return TP and FP curves",
+       "help": "Return the TP and FP curves. Default true."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "timeROCAucCurve",
+   "description": "The values that R's `plotAUCcurve` draws: the AUC over the times with the pointwise confidence interval and the simultaneous band of `timeROCConfint` (as proportions). No plot.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: TimeROCResult, options?: TimeROCAucCurveOptions): TimeROCAucCurveResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "union-input",
+       "required": true,
+       "label": "Time-ROC result",
+       "help": "a result of `timeROC` with `iid: true`"
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "`level`, `nSim` and `fp`"
+      },
+      {
+       "path": "options.fp",
+       "widget": "select",
+       "label": "Control definition",
+       "help": "With competing risks, the definition of the controls: 1 or 2 (default, as R's `plotAUCcurve` and `plotAUCcurveDiff`;\n1 until 1.35.0)."
+      },
+      {
+       "path": "options.level",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "Confidence level. Default 0.95."
+      },
+      {
+       "path": "options.nSim",
+       "widget": "number-input",
+       "label": "Number of simulations",
+       "help": "Number of simulations of the simultaneous band. Default 2000."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "timeROCAucDiff",
+   "description": "The values behind R's `plotAUCcurveDiff`: the difference of two time-dependent AUCs over the times with the pointwise confidence interval from the difference of the iid representations (as `timeROCCompare`). R also draws a simultaneous band, whose simulation cannot be checked (R returns...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: TimeROCResult, y: TimeROCResult, options?: Omit<TimeROCAucCurveOptions, \"nSim\">): TimeROCAucDiffResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "union-input",
+       "required": true,
+       "label": "First time-ROC result",
+       "help": "a result of `timeROC` with `iid: true`"
+      },
+      {
+       "path": "y",
+       "widget": "union-input",
+       "required": true,
+       "label": "Second time-ROC result",
+       "help": "another, on the same subjects and times"
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "`level` and `fp`"
+      },
+      {
+       "path": "options.fp",
+       "widget": "select",
+       "label": "Control definition",
+       "help": "With competing risks, the definition of the controls: 1 or 2 (default, as R's `plotAUCcurve` and `plotAUCcurveDiff`;\n1 until 1.35.0)."
+      },
+      {
+       "path": "options.level",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "Confidence level. Default 0.95."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "timeROCCompare",
+   "description": "Compares the time-dependent AUCs of two markers measured on the same subjects at each time, by the z statistic of the difference with the standard error from the difference of the iid representations; with `adjusted`, also the p-values adjusted for the several times, P(max_t |Z_t| >= |z_t|) for...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: TimeROCResult, y: TimeROCResult, options?: TimeROCCompareOptions): TimeROCCompareResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "union-input",
+       "required": true,
+       "label": "First result",
+       "help": "a result of `timeROC` with `iid: true`"
+      },
+      {
+       "path": "y",
+       "widget": "union-input",
+       "required": true,
+       "label": "Second result",
+       "help": "another, on the same subjects and times"
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "`adjusted`"
+      },
+      {
+       "path": "options.adjusted",
+       "widget": "checkbox",
+       "label": "Adjust p-values for multiple times",
+       "help": "Also the p-values adjusted for the several times (the maximum of the correlated statistics). Default false."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "timeROCConfint",
+   "description": "Pointwise confidence intervals of the time-dependent AUC and a simultaneous confidence band over the times, from the iid representation: the band's multiplier is the `level` quantile of the maximum over the times of the standardized multiplier-bootstrap process (`nSim` draws of n standard...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(fit: TimeROCResult, options?: TimeROCConfintOptions): TimeROCConfintResult",
+     "controls": [
+      {
+       "path": "fit",
+       "widget": "union-input",
+       "required": true,
+       "label": "Time-dependent ROC fit",
+       "help": "a result of `timeROC` with `iid: true`"
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "`level` and `nSim`"
+      },
+      {
+       "path": "options.level",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "Confidence level. Default 0.95."
+      },
+      {
+       "path": "options.nSim",
+       "widget": "number-input",
+       "label": "Number of simulations",
+       "help": "Number of simulations of the simultaneous band. Default 2000."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tmerge",
+   "description": "Build (tstart, tstop] data with time-dependent covariates and events. Equivalent to R's `survival::tmerge()`. The first call makes one interval per subject of `data1` (its `tstart`, default 0, to its `tstop`, default the subject's last event time); later calls on a result add variables from...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(data1: DataFrame, data2: DataFrame, options: TmergeOptions): DataFrame",
+     "controls": [
+      {
+       "path": "data1",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Base data",
+       "help": "The base data (first call), or the result of an earlier call."
+      },
+      {
+       "path": "data2",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Operation data",
+       "help": "The data with the times and values of the operations."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "required": true,
+       "label": "Options",
+       "help": "See `TmergeOptions`."
+      },
+      {
+       "path": "options.id",
+       "widget": "text-input",
+       "required": true,
+       "label": "Subject ID column",
+       "help": "The subject identifier: a column name, in both data sets."
+      },
+      {
+       "path": "options.ops",
+       "widget": "record-input",
+       "label": "Operations",
+       "help": "The operations, by the name of the new variable. None: no new variable (a later call gives `data1`'s rows)."
+      },
+      {
+       "path": "options.tstart",
+       "widget": "text-input",
+       "label": "Start time column",
+       "help": "First call: the column of `data1` with each subject's start (default 0)."
+      },
+      {
+       "path": "options.tstop",
+       "widget": "text-input",
+       "label": "Stop time column",
+       "help": "First call: the column of `data1` with each subject's stop (default the subject's last event time)."
+      },
+      {
+       "path": "options.idname",
+       "widget": "text-input",
+       "label": "ID column name",
+       "help": "First call: the name of the created id column (R's option idname). Default the `id` column's."
+      },
+      {
+       "path": "options.tstartname",
+       "widget": "text-input",
+       "label": "Start column name",
+       "help": "First call: the name of the start column (R's tstartname). Default `\"tstart\"`."
+      },
+      {
+       "path": "options.tstopname",
+       "widget": "text-input",
+       "label": "Stop column name",
+       "help": "First call: the name of the stop column (R's tstopname). Default `\"tstop\"`."
+      },
+      {
+       "path": "options.delay",
+       "widget": "number-input",
+       "label": "Delay",
+       "help": "A tdc's change is delayed by this much (not one at or before the subject's start): a number >= 0. Default 0."
+      },
+      {
+       "path": "options.naRm",
+       "widget": "checkbox",
+       "label": "Drop missing values",
+       "help": "Whether a missing tdc value is dropped (the last value carried forward). Default true."
+      },
+      {
+       "path": "options.tdcstart",
+       "widget": "number-input",
+       "label": "Value before first time",
+       "help": "The value of tdc and cumtdc before the first time (default NaN); a cumtdc's sum starts from it (0 when NaN)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tmergeCounts",
+   "description": "The counts of the match types of each operation of the calls that made a `tmerge` result (R's `attr(x, \"tcount\")`, kept here apart from the data frame): early, late, gap, within, boundary, leading, trailing, tied, missid. Not an R function.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: DataFrame): Record<string, Record<TmergeMatchType, number>>",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "tmerge result",
+       "help": "Data frame returned by `tmerge`, containing the time-dependent event and covariate columns."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tost",
+   "description": "Two one-sided t tests (TOST) of equivalence of two means. Equivalent to `equivalence::tost()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, y: Sample, options?: TostOptions): TostResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Sample x",
+       "help": "Sample."
+      },
+      {
+       "path": "y",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Sample y",
+       "help": "Second sample."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `TostOptions`."
+      },
+      {
+       "path": "options.epsilon",
+       "widget": "number-input",
+       "label": "Equivalence margin",
+       "help": "The equivalence margin: equivalence means |mean difference| < epsilon. Positive. Default `1` (as R)."
+      },
+      {
+       "path": "options.paired",
+       "widget": "checkbox",
+       "label": "Paired test",
+       "help": "Paired TOST on `x - y` (pairs with `NaN` are dropped). Default `false`."
+      },
+      {
+       "path": "options.varEqual",
+       "widget": "checkbox",
+       "label": "Pooled variance",
+       "help": "Pooled variance (Student's t) instead of Welch's. Default `false`."
+      },
+      {
+       "path": "options.confLevel",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "One minus the level of each one-sided test, in (0.5, 1); the interval is a 1 - 2(1 - confLevel) interval.\nDefault `0.95`."
+      },
+      {
+       "path": "options.alpha",
+       "widget": "number-input",
+       "label": "Significance level",
+       "help": "The level of each one-sided test, in (0, 0.5); overrides `confLevel` (which becomes `1 - alpha`)."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "trimfill",
+   "description": "Duval and Tweedie's trim-and-fill (meta's `trimfill()`): the L0 estimator on the common-effect model, iterated (trim the k0 most extreme studies on one side, re-estimate, re-rank), the side opposite to the asymmetry (the sign of the Egger-type regression of TE on seTE); the k0 mirrored studies 2...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(m: MetaResult, options?: Omit<MetaCommonOptions, \"studlab\"> & { side?: \"left\" | \"right\"; maxiter?: number; }): TrimfillResult",
+     "controls": [
+      {
+       "path": "m",
+       "widget": "model-result-picker",
+       "required": true,
+       "label": "Meta-analysis result",
+       "help": "Meta-analysis result to assess and adjust for funnel-plot asymmetry."
+      },
+      {
+       "path": "options",
+       "widget": "composite-input",
+       "label": "Options",
+       "help": "Common meta-analysis settings plus the side to fill and maximum iteration count."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tsumTOST",
+   "description": "`tTOST` from summary statistics: means, standard deviations, sample sizes and, for paired samples, the correlation of the pairs. Equivalent to `TOSTER::tsum_TOST()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(stats: TsumTOSTStatistics, options?: TTOSTOptions): TTOSTResult",
+     "controls": [
+      {
+       "path": "stats",
+       "widget": "object-editor",
+       "required": true,
+       "label": "Summary statistics",
+       "help": "See `TsumTOSTStatistics`."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `TTOSTOptions`; the bounds are required."
+      },
+      {
+       "path": "options.eqb",
+       "widget": "union-input",
+       "label": "Equivalence bounds",
+       "help": "The bounds: a number `e` for `(-|e|, |e|)`, or two numbers `[low, high]` (in either order)."
+      },
+      {
+       "path": "options.lowEqbound",
+       "widget": "number-input",
+       "label": "Lower bound",
+       "help": "The lower bound (with `highEqbound`, where `eqb` is not given)."
+      },
+      {
+       "path": "options.highEqbound",
+       "widget": "number-input",
+       "label": "Upper bound",
+       "help": "The upper bound (with `lowEqbound`, where `eqb` is not given)."
+      },
+      {
+       "path": "options.hypothesis",
+       "widget": "union-input",
+       "label": "Hypothesis",
+       "help": "`\"EQU\"` (default): equivalence, the effect lies inside the bounds; `\"MET\"`: minimal effect, outside them."
+      },
+      {
+       "path": "options.paired",
+       "widget": "checkbox",
+       "label": "Paired samples",
+       "help": "Paired samples. Default `false`."
+      },
+      {
+       "path": "options.varEqual",
+       "widget": "checkbox",
+       "label": "Equal variances",
+       "help": "Two samples: pooled variance (Student's t) instead of Welch's. Default `false`."
+      },
+      {
+       "path": "options.alpha",
+       "widget": "number-input",
+       "label": "Significance level",
+       "help": "The level of each one-sided test, in (0, 0.5); the intervals are 1 − 2 alpha intervals. Default `0.05`."
+      },
+      {
+       "path": "options.mu",
+       "widget": "number-input",
+       "label": "Mean difference (t test)",
+       "help": "The difference (or mean) of the two-sided t test (the `tTest` row). Default `0`."
+      },
+      {
+       "path": "options.eqboundType",
+       "widget": "union-input",
+       "label": "Bound units",
+       "help": "`\"raw\"` (default): the bounds are in the units of the data; `\"SMD\"`: in units of the standardised difference."
+      },
+      {
+       "path": "options.biasCorrection",
+       "widget": "checkbox",
+       "label": "Hedges correction",
+       "help": "Hedges' small-sample correction J of the standardised difference (g instead of d). Default `true`."
+      },
+      {
+       "path": "options.rmCorrection",
+       "widget": "checkbox",
+       "label": "Repeated-measures standardisation",
+       "help": "Paired samples: standardise by the SD of the differences over sqrt(2(1 − r)) (d_rm). Default `false`."
+      },
+      {
+       "path": "options.glass",
+       "widget": "union-input",
+       "label": "Glass's delta",
+       "help": "`\"glass1\"` or `\"glass2\"`: Glass's delta, standardised by the SD of the first or second sample."
+      },
+      {
+       "path": "options.smdCi",
+       "widget": "union-input",
+       "label": "Standardised difference interval",
+       "help": "Interval of the standardised difference: `\"nct\"` (default), `\"goulet\"`, `\"t\"` or `\"z\"`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tTest",
+   "description": "Student's t-test. Equivalent to R's `t.test()`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, y?: Sample | TTestOptions, options?: TTestOptions): TTestResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Input values",
+       "help": "Sample."
+      },
+      {
+       "path": "y",
+       "widget": "union-input",
+       "label": "Second values",
+       "help": "Second sample for a two-sample or paired test. May be omitted, and the options\npassed in its place: `tTest(x, { mu: 1 })`."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `TTestOptions`."
+      },
+      {
+       "path": "options.alternative",
+       "widget": "select",
+       "label": "Alternative hypothesis",
+       "help": "Choose the direction of the alternative hypothesis."
+      },
+      {
+       "path": "options.mu",
+       "widget": "number-input",
+       "label": "Null-hypothesis mean or difference",
+       "help": "The value tested under the null hypothesis."
+      },
+      {
+       "path": "options.paired",
+       "widget": "checkbox",
+       "label": "Paired test",
+       "help": "Test the mean of x - y. Requires a second sample.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "options.varEqual",
+       "widget": "checkbox",
+       "label": "Assume equal variances",
+       "help": "Use the pooled-variance two-sample procedure instead of Welch's procedure."
+      },
+      {
+       "path": "options.confLevel",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "Confidence level for the interval; the allowed range includes both 0 and 1."
+      },
+      {
+       "path": "options.naAction",
+       "widget": "select",
+       "label": "Missing-value action",
+       "help": "With a formula: the rows with a missing value in a variable of the formula are left out (`\"omit\"`, default) or\nmake the test throw \"missing values in object\" (`\"fail\"`). R's `na.action = na.omit` and `na.fail`. Not used\nwith vectors."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Group order",
+       "help": "Formula form: the two levels of the grouping column in order; the first is the sample x."
+      }
+     ]
+    },
+    {
+     "id": "sig-02",
+     "signature": "(formula: string, data: DataFrame, options?: TTestOptions): TTestResult",
+     "columnRoles": [
+      {
+       "selector": {
+        "kind": "formula-side",
+        "side": "left"
+       },
+       "role": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "selector": {
+        "kind": "formula-term-column",
+        "side": "right"
+       },
+       "role": "group",
+       "acceptedScales": [
+        "binary",
+        "nominal",
+        "ordinal"
+       ]
+      }
+     ],
+     "controls": [
+      {
+       "path": "formula",
+       "widget": "text-input",
+       "required": true,
+       "label": "Model formula",
+       "help": "`\"y ~ g\"`, `\"y ~ 1\"` or `\"Pair(a, b) ~ 1\"`."
+      },
+      {
+       "path": "data",
+       "widget": "data-frame-picker",
+       "required": true,
+       "label": "Data",
+       "help": "The data frame: an object of columns (`null` or `NaN` for a missing value)."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `TTestOptions`."
+      },
+      {
+       "path": "options.alternative",
+       "widget": "select",
+       "label": "Alternative hypothesis",
+       "help": "Choose the direction of the alternative hypothesis."
+      },
+      {
+       "path": "options.mu",
+       "widget": "number-input",
+       "label": "Null-hypothesis mean or difference",
+       "help": "The value tested under the null hypothesis."
+      },
+      {
+       "path": "options.varEqual",
+       "widget": "checkbox",
+       "label": "Assume equal variances",
+       "help": "Use the pooled-variance two-sample procedure instead of Welch's procedure."
+      },
+      {
+       "path": "options.confLevel",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "Confidence level for the interval; the allowed range includes both 0 and 1."
+      },
+      {
+       "path": "options.naAction",
+       "widget": "select",
+       "label": "Missing-value action",
+       "help": "With a formula: the rows with a missing value in a variable of the formula are left out (`\"omit\"`, default) or\nmake the test throw \"missing values in object\" (`\"fail\"`). R's `na.action = na.omit` and `na.fail`. Not used\nwith vectors."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Group order",
+       "help": "Formula form: the two levels of the grouping column in order; the first is the sample x."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tTOST",
+   "description": "Two one-sided t tests (TOST) of equivalence, or minimal-effect tests, for one sample, two samples or paired samples, with the standardised mean difference and its interval. Equivalent to `TOSTER::t_TOST()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, y?: Sample, options?: TTOSTOptions): TTOSTResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Sample x",
+       "help": "Sample (NaN values are dropped; for paired samples, the pairs with a NaN)."
+      },
+      {
+       "path": "y",
+       "widget": "numeric-vector-input",
+       "label": "Second sample",
+       "help": "Second sample (omit for one sample)."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `TTOSTOptions`; the bounds are required."
+      },
+      {
+       "path": "options.eqb",
+       "widget": "union-input",
+       "label": "Equivalence bounds",
+       "help": "The bounds: a number `e` for `(-|e|, |e|)`, or two numbers `[low, high]` (in either order)."
+      },
+      {
+       "path": "options.lowEqbound",
+       "widget": "number-input",
+       "label": "Lower bound",
+       "help": "The lower bound (with `highEqbound`, where `eqb` is not given)."
+      },
+      {
+       "path": "options.highEqbound",
+       "widget": "number-input",
+       "label": "Upper bound",
+       "help": "The upper bound (with `lowEqbound`, where `eqb` is not given)."
+      },
+      {
+       "path": "options.hypothesis",
+       "widget": "union-input",
+       "label": "Hypothesis",
+       "help": "`\"EQU\"` (default): equivalence, the effect lies inside the bounds; `\"MET\"`: minimal effect, outside them."
+      },
+      {
+       "path": "options.paired",
+       "widget": "checkbox",
+       "label": "Paired samples",
+       "help": "Paired samples. Default `false`."
+      },
+      {
+       "path": "options.varEqual",
+       "widget": "checkbox",
+       "label": "Pooled variance",
+       "help": "Two samples: pooled variance (Student's t) instead of Welch's. Default `false`."
+      },
+      {
+       "path": "options.alpha",
+       "widget": "number-input",
+       "label": "Alpha per test",
+       "help": "The level of each one-sided test, in (0, 0.5); the intervals are 1 − 2 alpha intervals. Default `0.05`."
+      },
+      {
+       "path": "options.mu",
+       "widget": "number-input",
+       "label": "Difference under H0",
+       "help": "The difference (or mean) of the two-sided t test (the `tTest` row). Default `0`."
+      },
+      {
+       "path": "options.eqboundType",
+       "widget": "union-input",
+       "label": "Bounds units",
+       "help": "`\"raw\"` (default): the bounds are in the units of the data; `\"SMD\"`: in units of the standardised difference."
+      },
+      {
+       "path": "options.biasCorrection",
+       "widget": "checkbox",
+       "label": "Bias correction",
+       "help": "Hedges' small-sample correction J of the standardised difference (g instead of d). Default `true`."
+      },
+      {
+       "path": "options.rmCorrection",
+       "widget": "checkbox",
+       "label": "Repeated-measures correction",
+       "help": "Paired samples: standardise by the SD of the differences over sqrt(2(1 − r)) (d_rm). Default `false`."
+      },
+      {
+       "path": "options.glass",
+       "widget": "union-input",
+       "label": "Glass's delta",
+       "help": "`\"glass1\"` or `\"glass2\"`: Glass's delta, standardised by the SD of the first or second sample."
+      },
+      {
+       "path": "options.smdCi",
+       "widget": "union-input",
+       "label": "SMD interval method",
+       "help": "Interval of the standardised difference: `\"nct\"` (default), `\"goulet\"`, `\"t\"` or `\"z\"`."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "TukeyHSD",
+   "description": "Tukey's honest significant differences between the group means of a one-way ANOVA (Tukey-Kramer for unequal sizes). Equivalent to R's `TukeyHSD(aov(y ~ g))`.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample | readonly Sample[], g?: readonly GroupLabel[] | TukeyHSDOptions, options?: TukeyHSDOptions): TukeyHSDResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "union-input",
+       "required": true,
+       "label": "Samples",
+       "help": "An array of samples (groups), or one sample with group labels `g` (then `options` comes third).",
+       "semanticRole": "group",
+       "acceptedScales": [
+        "binary",
+        "nominal",
+        "ordinal"
+       ]
+      },
+      {
+       "path": "g",
+       "widget": "union-input",
+       "label": "Group labels",
+       "help": ""
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "Optional settings."
+      },
+      {
+       "path": "options.confLevel",
+       "widget": "number-input",
+       "label": "Confidence level",
+       "help": "Family-wise confidence level in [0, 1] (a RangeError otherwise). Default `0.95`."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Group order",
+       "help": "The order of the groups, `{ g: [...] }`, as R's `factor(g, levels = ...)` (values matched by their text, so `1` and\n`\"1\"` are one value; the empty string is missing): the first is the control group of the many-to-one tests\n(otherwise the first sorted label), and the order sets the pairs' direction and the order of the result. Every\nlabel must be listed (any other is an error); a listed label without observations has no group."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "tukeyTest",
+   "description": "Tukey's all-pairs test of means (Tukey-Kramer for unequal sizes). Equivalent to `PMCMRplus::tukeyTest()` in R.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(x: Sample, g: readonly GroupLabel[], options?: GroupLevelsOptions): PMCMRResult",
+     "controls": [
+      {
+       "path": "x",
+       "widget": "numeric-vector-input",
+       "required": true,
+       "label": "Response values",
+       "help": "Numeric response values.",
+       "semanticRole": "response",
+       "acceptedScales": [
+        "continuous"
+       ]
+      },
+      {
+       "path": "g",
+       "widget": "array-input",
+       "required": true,
+       "label": "Group labels",
+       "help": "Group label for each response value."
+      },
+      {
+       "path": "options",
+       "widget": "group",
+       "label": "Options",
+       "help": "See `GroupLevelsOptions` (the order of the groups)."
+      },
+      {
+       "path": "options.levels",
+       "widget": "record-input",
+       "label": "Group order",
+       "help": "The order of the groups, `{ g: [...] }`, as R's `factor(g, levels = ...)` (values matched by their text, so `1` and\n`\"1\"` are one value; the empty string is missing): the first is the control group of the many-to-one tests\n(otherwise the first sorted label), and the order sets the pairs' direction and the order of the result. Every\nlabel must be listed (any other is an error); a listed label without observations has no group."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "twoSampleMeanEquality",
+   "description": "Sample size of the test of equality of two means (Chow, Shao and Wang 2003, sec. 3.2): n = (z_{1−α/2} + z_{1−β})² σ² (1 + k) / margin², unrounded, with `margin` the true difference μ2 − μ1.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(alpha: number, beta: number, sigma: number, k: number, margin: number): number",
+     "controls": [
+      {
+       "path": "alpha",
+       "widget": "number-input",
+       "required": true,
+       "label": "Significance level",
+       "help": "the significance level"
+      },
+      {
+       "path": "beta",
+       "widget": "number-input",
+       "required": true,
+       "label": "Type II error rate",
+       "help": "one minus the power"
+      },
+      {
+       "path": "sigma",
+       "widget": "number-input",
+       "required": true,
+       "label": "Standard deviation",
+       "help": "the pooled standard deviation"
+      },
+      {
+       "path": "k",
+       "widget": "number-input",
+       "required": true,
+       "label": "Allocation ratio",
+       "help": "the allocation ratio n1/n2"
+      },
+      {
+       "path": "margin",
+       "widget": "number-input",
+       "required": true,
+       "label": "Mean difference",
+       "help": "the true difference of the means μ2 − μ1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "twoSampleMeanEquivalence",
+   "description": "Sample size of the test of equivalence of two means (Chow, Shao and Wang 2003, sec. 3.2), H0: |margin| ≥ delta: n = (z_{1−α} + z_{1−β/2})² σ² (1 + k) / (δ − |ε|)², unrounded, with ε = `margin` the true difference μ2 − μ1 and δ = `delta` the equivalence limit (TrialSize's names).",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(alpha: number, beta: number, sigma: number, k: number, delta: number, margin: number): number",
+     "controls": [
+      {
+       "path": "alpha",
+       "widget": "number-input",
+       "required": true,
+       "label": "Significance level",
+       "help": "the significance level"
+      },
+      {
+       "path": "beta",
+       "widget": "number-input",
+       "required": true,
+       "label": "Type II error rate",
+       "help": "one minus the power"
+      },
+      {
+       "path": "sigma",
+       "widget": "number-input",
+       "required": true,
+       "label": "Pooled standard deviation",
+       "help": "the pooled standard deviation"
+      },
+      {
+       "path": "k",
+       "widget": "number-input",
+       "required": true,
+       "label": "Allocation ratio",
+       "help": "the allocation ratio n1/n2"
+      },
+      {
+       "path": "delta",
+       "widget": "number-input",
+       "required": true,
+       "label": "Equivalence limit",
+       "help": "the equivalence limit"
+      },
+      {
+       "path": "margin",
+       "widget": "number-input",
+       "required": true,
+       "label": "True mean difference",
+       "help": "the true difference of the means μ2 − μ1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "twoSampleMeanNis",
+   "description": "Sample size of the test of non-inferiority or superiority of two means (Chow, Shao and Wang 2003, sec. 3.2), H0: margin ≤ delta (delta < 0: non-inferiority, delta > 0: superiority): n = (z_{1−α} + z_{1−β})² σ² (1 + k) / (ε − δ)², unrounded, with ε = `margin` the true difference μ2 − μ1 and δ =...",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(alpha: number, beta: number, sigma: number, k: number, delta: number, margin: number): number",
+     "controls": [
+      {
+       "path": "alpha",
+       "widget": "number-input",
+       "required": true,
+       "label": "Significance level",
+       "help": "the significance level"
+      },
+      {
+       "path": "beta",
+       "widget": "number-input",
+       "required": true,
+       "label": "Beta (1 − power)",
+       "help": "one minus the power"
+      },
+      {
+       "path": "sigma",
+       "widget": "number-input",
+       "required": true,
+       "label": "Pooled standard deviation",
+       "help": "the pooled standard deviation"
+      },
+      {
+       "path": "k",
+       "widget": "number-input",
+       "required": true,
+       "label": "Allocation ratio n1/n2",
+       "help": "the allocation ratio n1/n2"
+      },
+      {
+       "path": "delta",
+       "widget": "number-input",
+       "required": true,
+       "label": "Non-inferiority or superiority margin",
+       "help": "the non-inferiority (negative) or superiority (positive) margin"
+      },
+      {
+       "path": "margin",
+       "widget": "number-input",
+       "required": true,
+       "label": "True mean difference",
+       "help": "the true difference of the means μ2 − μ1"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "twoSampleProportionEquality",
+   "description": "Sample size of the test of equality of two proportions (Chow, Shao and Wang 2003, sec. 4.2): n = (z_{1−α/2} + z_{1−β})² (p1 (1 − p1) + k p2 (1 − p2)) / (p1 − p2)², unrounded.",
+   "overloads": [
+    {
+     "id": "sig-01",
+     "signature": "(alpha: number, beta: number, p1: number, p2: number, k: number): number",
+     "controls": [
+      {
+       "path": "alpha",
+       "widget": "number-input",
+       "required": true,
+       "label": "Significance level",
+       "help": "the significance level"
+      },
+      {
+       "path": "beta",
+       "widget": "number-input",
+       "required": true,
+       "label": "Type II error rate",
+       "help": "one minus the power"
+      },
+      {
+       "path": "p1",
+       "widget": "number-input",
+       "required": true,
+       "label": "Response rate, test drug",
+       "help": "the response rate of the test drug"
+      },
+      {
+       "path": "p2",
+       "widget": "number-input",
+       "required": true,
+       "label": "Response rate, reference drug",
+       "help": "the response rate of the reference drug"
+      },
+      {
+       "path": "k",
+       "widget": "number-input",
+       "required": true,
+       "label": "Allocation ratio n1/n2",
+       "help": "the allocation ratio n1/n2"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

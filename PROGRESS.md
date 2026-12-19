@@ -1,0 +1,3311 @@
+# Development progress
+
+Updated: 2026-12-12  
+Working branch: work/vue3-dashboard-foundation  
+Latest documentation commit: 71061ba167432e872b31ccea96abbc2c01325cfa  
+Latest feature/test commit: e9efd87f5c08264a2d79c1d2263434defb3c025c  
+Pull request: https://github.com/numero-uno-jpn/rStats-Studio/pull/1 (draft; not merged)  
+Preview: https://numero-uno-jpn.github.io/rStats-Studio/
+
+## Completed baseline
+
+- [x] Vue 3 + Vite migration foundation; responsive three-pane dashboard.
+- [x] Jspreadsheet CE 5.0.4 integrated through its vanilla API; canonical dataset remains application-owned.
+- [x] CSV export, local save/restore, variable metadata, validation, and analysis history.
+- [x] rStats.js 1.44.0 adapter and initial descriptive, t-test, ANOVA, nonparametric, correlation, regression, and frequency workflows.
+- [x] Eight UI locales and localized Jspreadsheet/jSuites dictionaries.
+- [x] GitHub Pages preview deployed from the work branch; main unchanged and PR #1 not merged.
+
+## New product direction and implementation
+
+- [x] Updated DEVELOPMENT_PLAN.md with the product vision, architecture, phases, and acceptance criteria.
+- [x] Audited rStats.js 1.44.0 I/O, output formatting, and plot-data capabilities in docs/RSTATS_CAPABILITY_MATRIX.md.
+- [x] Added lazy-loaded src/services/rstats-io.js for CSV/CSV2, TSV/TSV2, TXT, XLSX, SAS7BDAT, XPT, SAV/ZSAV, POR, and DTA readers.
+- [x] Added Excel workbook sheet enumeration and sheet selection in the import preview.
+- [x] Retained source variable names/metadata, file labels, encoding, sheet names, row names, factor levels, and reader warnings in imported dataset metadata where exposed by rStats.js.
+- [x] Updated import preview with source format and warnings; localized import and sheet-selection labels.
+- [x] Added a hierarchical expandable analysis catalogue with search by analysis name, synonyms, and research intent. Current catalogue includes the seven existing executable analyses; it is not yet the full rStats.js method catalogue.
+- [x] Added a Playwright test for hierarchical navigation and intent search.
+- [x] Added Observable Plot 0.6.19 (ISC) as an exact-pinned runtime dependency and integrated a lazy-loaded chart builder with histogram, bar/count, box, scatter, and line charts, variable mapping, responsive redraw, accessible SVG, and SVG download.
+- [x] Added a worksheet-integrated column summary: rStats.js descriptive statistics for continuous numeric variables and count/missing/unique/top levels for categorical variables. It refreshes on data revision or selected-variable changes; CI verification passed: both push and PR runs passed all seven Playwright tests.
+- [x] Updated README, plan, progress, and handoff.
+
+## Verification
+
+- [x] GitHub Actions run 48878243706: npm install, Node tests, production build, all six Playwright tests, Pages artifact upload, and GitHub Pages deployment all succeeded.
+- [x] Pull-request validation run 48878257136: build and all six Playwright tests succeeded; deployment was skipped as expected for the pull-request event.
+- [x] The previous browser-test failure was a strict Playwright locator ambiguity caused by the import button sharing the file-input label. The test was corrected to scope the confirmation button to the dialog.
+
+Important limitation: The browser import test currently covers CSV only. The binary readers and Excel sheet selection are wired but still need dedicated format fixtures and metadata round-trip tests. Do not call all import formats production-validated yet.
+
+## Remaining work by phase
+
+- [ ] Expand the analysis catalogue using verified rStats.js exports, with implemented/planned status, plain-language explanations, input requirements, and better question-based discovery.
+- [x] Add selected-row-range descriptive summaries in the Jspreadsheet workspace (selected numeric variable; categorical frequency summary limited to selected rows). Multi-column per-variable summaries and richer data-quality indicators remain open.
+- [ ] Add format-specific import fixtures for XLSX, SAS, SPSS, Stata, and delimited edge cases; verify labels, value labels, user/tagged missing values, row names, dates, encoding, and warnings.
+- [ ] Integrate asFactor for explicit handling of labelled categorical variables while preserving original codes and reversibility.
+- [x] Use rStats.js `format()` output directly as the primary result renderer; generate native formatted output for all eight rStats.js locales and switch the displayed output with the UI locale. The application does not reinterpret or recreate the library's output.
+- [x] Phase E first slice: five Observable Plot chart types are implemented and verified. rStats.js /plot adapters for analysis/model diagnostics remain open.
+- [x] Add Observable Plot as an exact-pinned application runtime dependency; the initial chart builder is implemented.
+- [x] Connect rStats.js /plot lmDiagnosticsData to regression results and render four standard diagnostic panels with Observable Plot.
+- [ ] Extend Playwright coverage for cell editing, clipboard, sorting/filtering, row/column operations, Excel sheet choice, and import formats.
+- [ ] Complete statistical edge-case/missing-data tests, assumptions, effect sizes, confidence intervals, and independent reference validation.
+- [ ] Complete eight-language review, accessibility, responsive behavior, dependency review, and performance work.
+- [ ] Evaluate IndexedDB and non-CSV export formats separately; rStats.js /io currently exposes readers, not writers.
+
+## Current work unit
+
+The first product-direction slice (multi-format reader wiring, Excel sheet selection, hierarchical navigation, and intent search) is CI-verified and deployed by run 48878243706. The worksheet summary passed run 48879037771 and PR validation 48879042072 (seven tests). Observable Plot charting passed PR validation 48881268435 (eight tests, all five chart types). Binary file formats still require dedicated fixtures. The latest chart code has not yet been confirmed in a successful Pages deployment.
+
+## Next autonomous action
+
+Add representative byte fixtures for each rStats.js reader family and verify metadata fidelity and warnings. Expand the catalogue from the verified method inventory and add more rStats.js-native output/plot demonstrations.
+
+## Operating rules
+
+- Work only on work/vue3-dashboard-foundation unless a deliberate feature branch is created from its current HEAD.
+- Do not push to or modify main; do not merge PR #1 without explicit authorization.
+- Update this file after each meaningful work unit. Keep HANDOFF.md current at the end of each session.
+- Keep statistical computation in rStats.js; any worksheet-only summaries must have independent fixtures.
+- Keep datasets and results local; do not introduce telemetry or server uploads.
+- Use exact pinned dependency versions and preserve Jspreadsheet CE licensing/API boundaries.
+
+
+## Native result output / plot / range milestone — 2026-12-12
+
+- [x] Reverted the application-owned `toBlocks` renderer after product review; native rStats.js formatted text is the primary output and showcase.
+- [x] Added regression diagnostic data from the pinned rStats.js `/plot` entry via `lmDiagnosticsData`.
+- [x] Added four Observable Plot diagnostic panels: residuals vs fitted, normal Q–Q, scale-location, and residuals vs leverage.
+- [x] Captured Jspreadsheet CE selection rectangles and limited selected-variable summaries to the selected row interval.
+- [ ] Add browser interaction coverage for range selection and confirm the latest CI run before marking these additions verified.
+
+
+## Output direction refinement — 2026-12-12
+
+- [x] Reverted the application-owned structured result renderer and removed its component/styles.
+- [x] Primary output now comes directly from rStats.js `format()`; locale variants are generated using rStats.js locale definitions and the active locale selects the corresponding native output.
+- [x] Kept raw result objects independently for JSON download/copy and further analysis.
+- [x] Kept rStats.js `/plot` model diagnostics as a showcase of the library's plot-data API; Observable Plot remains the rendering layer.
+- [ ] Verify the new native-output path in CI and confirm the Japanese and English formatter output for representative analyses.
+## Full API workbench first slice — 2026-12-12
+
+- [x] Extended DEVELOPMENT_PLAN.md with the binding full-showcase target: all public rStats.js functions/options, GUI and Formula modes, safe execution, explicit capability states, and API drift gates.
+- [x] Generated a declaration-based inventory for rStats.js 1.44.0: 17 entry points, 927 per-entry export names, 923 unique names before runtime filtering.
+- [x] Added a lazy area loader for all 17 rStats.js package entry points.
+- [x] Replaced the previous monolithic CDN + separately loaded tests mix with package subpath imports, so shared modules are deduplicated by the bundler and the app uses a coherent module graph.
+- [x] Added an API Workbench navigation page with method search, entry-point filtering, GUI argument rows, column/data-frame/formula/JSON/file/prior-result inputs, a lossless nested options JSON editor, and direct Formula/API-call mode.
+- [x] Added a restricted parser for nested rStats.js function calls. It supports literals, arrays, objects, dataset-column bindings, data-frame bindings, and prior-result reuse; it does not evaluate arbitrary JavaScript.
+- [x] Added the declaration-vs-runtime export test and parser/execution tests.
+- [ ] Confirm the current push and PR GitHub Actions runs, including all Node tests, production build, Playwright tests, and Pages deployment.
+- [ ] Extend the API workbench with argument metadata and purpose-built controls for common options; current generic JSON options editor is the lossless first layer, not the final usability layer.
+- [ ] Add callbacks and fitted-model workflows to the formula binding model where a safe, reproducible representation is possible.
+- [ ] Expand method-specific guided workflows and reference fixtures; catalogue presence alone is not an integration claim.
+
+Latest implementation commit at this update: be572da571d67a546591e6d690de3c60b0425236. CI push run 48890765085 and PR run 48890772833 were in progress when this note was written.
+
+
+## Autonomous continuation — 2026-12-12 08:xx JST
+
+- [x] Resumed from the existing handoff on `work/vue3-dashboard-foundation`; confirmed PR #1 remains draft and unmerged, and main is not the work target.
+- [x] Audited the latest API Workbench implementation and its declaration inventory: 17 entry points and 923 unique declared export names before runtime filtering.
+- [x] Investigated failing CI runs `48890765085` (push) and `48890772833` (PR). Both failed at `npm test`; 29/30 tests passed. The failing test showed that ambient JavaScript globals such as `globalThis` were not explicitly rejected by the formula parser.
+- [x] Hardened `src/services/formula.js` to reject ambient runtime globals and constructors at token parsing time. Commit: `894b5f7315f7bd7f75ecf1de51345ed25603a31b`.
+- [ ] Await and inspect CI for the parser hardening commit; do not claim build/browser validation until the new run passes.
+- [ ] Continue method-specific argument and option schemas. Current schemas are curated for a small high-value set; all other methods still fall back to generic argument rows and the lossless JSON options editor.
+
+Next autonomous work: verify the parser fix in CI, then expand guided argument/option metadata for common methods in coherent families while retaining direct Formula mode and the unrestricted lossless options JSON editor.
+## API Workbench expansion — 2026-12-12
+
+- [x] Added a typed key/value options builder alongside the advanced JSON editor; every options key can be added with string, number, boolean, null, or nested JSON values.
+- [x] Added curated option controls for common distribution, t-test, correlation, chi-squared, Wilcoxon, linear/generalized linear model, survival, integration, optimization, and root-finding functions.
+- [x] Added method-specific argument presets for descriptive statistics, tests, model formulas, survival functions, and numerical callback functions.
+- [x] Added GUI-to-Formula and Formula-to-GUI synchronization, including area-qualified duplicate API names and nested expressions.
+- [x] Expanded the safe Formula parser with arrow callbacks, arithmetic/comparison operators, array indexing, allowlisted Math functions, and previous-result function chaining.
+- [x] Added API Workbench browser tests for direct Formula execution, mode synchronization, and numerical integration callbacks.
+- [x] Added docs/FORMULA_LANGUAGE.md and linked the API inventory, plan, and progress from README.
+- [ ] Verify the current head c8ad8f396d85ae2ffefa893921d98a4944e3401f with a fresh GitHub Actions run. The preceding run 48895114783 failed one test because the test passed an array to a scalar callback; the test has been corrected to call the callback per scalar observation. All other API-workbench Node tests in that run passed; build and browser steps were skipped after the test failure.
+- [ ] Verify the new Playwright browser tests and fix any navigation, rendering, or formula-mode issues they reveal.
+- [ ] Continue expanding method-specific argument and option schemas and validating the remaining API workflows.
+
+
+- CI follow-up: the run for parser commit `894b5f7` was cancelled when the subsequent progress/handoff documentation commits superseded it. The latest documentation checkpoint is now committed; inspect the new branch-head workflow run before further writes so it is not cancelled again.
+## Declaration-driven API GUI — 2026-12-12
+
+- [x] Added a declaration metadata generator for all 17 pinned rStats.js entry points.
+- [x] Added extraction of overload signatures, parameter names/types/optionality, JSDoc descriptions, and option-interface fields.
+- [x] Wired generation into npm predev, pretest, and prebuild so the UI always reflects the pinned package declarations.
+- [x] Added generated generic argument rows and option controls, merged with curated schemas for common methods.
+- [x] Added signature/overload display and original-library-description labeling in the API Workbench.
+- [x] Lazy-loaded the API Workbench to keep generated metadata out of the initial dashboard chunk.
+- [ ] Run the generator, Node tests, production build, and Playwright suite on the latest head. The last available CI run was for an earlier head and failed only the previous-result callback test; that test has since been corrected. No workflow result is currently attached to the latest branch head.
+- [ ] Inspect generated metadata counts and representative signatures/options for all 17 entry points; refine declaration parsing where needed.
+- [ ] Continue method-specific result renderers and statistical validation.
+
+
+## Declaration metadata, GUI status, and browser stability — 2026-12-12
+
+- [x] Fixed the declaration option-field parser regex; the generator now reports **17 areas, 927 exported names, 1,040 overload signatures, and 2,823 option fields** from pinned rStats.js 1.44.0 declarations.
+- [x] Updated API capability badges to recognize declaration-generated argument and option schemas, not only curated hand-written presets.
+- [x] Added a regression test requiring at least one non-curated method to expose generated GUI guidance.
+- [x] Corrected Playwright selectors for the API Workbench's primary formatted output and updated the regression workflow test to use the searchable analysis catalogue.
+- [x] Fixed worksheet state synchronization after programmatic Jspreadsheet row insertion.
+- [x] Verified latest branch head `808f03f37ed1732092d6c6ff2cb29bafa87af1b4`: Node tests, Vite production build, all 13 Playwright browser tests, Pages artifact upload, and preview deployment succeeded. Push run `48899523641`; PR run `48899529212`.
+- [ ] Continue expanding method-specific field renderers (vector/matrix/data-frame/formula/file) and result renderers for specialist model families.
+- [ ] Add GUI-versus-Formula parity coverage and representative option tests across all 17 API areas.
+- [ ] Expand import/export and project persistence coverage, including metadata and missing-value semantics.
+
+Next autonomous step: audit generated argument/option field types against the API declaration inventory, then improve data-type-aware controls without removing the generic typed editor or raw JSON escape hatch.
+
+
+## Optional positional arguments and overload parity — 2026-12-12
+
+- [x] Generated argument metadata now merges positional parameters across all TypeScript overloads, preserving an optional argument when any overload permits omission.
+- [x] Merged curated argument presets over the generated full positional signature instead of replacing it; common methods retain helpful variable/formula defaults while exposing additional optional parameters.
+- [x] Added optional-argument toggles in all eight Studio locales. Unchecked arguments are omitted semantically by passing `undefined`, not `null`.
+- [x] Added safe `undefined` literal support to Formula parsing and serialization so optional positional slots remain aligned when later arguments are supplied.
+- [x] Added unit coverage for generated optional-argument metadata and Formula parsing, plus a browser test using the overloaded `quantile` signature to verify GUI/Formula round-tripping.
+- [x] Fixed zero-valued generated argument defaults so `0` is not replaced by an empty field.
+- [x] Latest implementation head `f2832b62a701776a743df427c48181da56fe6069`: Node tests, production build, **14/14 Playwright tests**, Pages artifact upload, and preview deployment all passed. Push run `48900956383`; PR run `48900959831`.
+- [ ] Rest parameters are not yet generated as a dedicated repeated-argument control; the universal Add argument editor remains the current fallback.
+- [ ] Continue auditing complex parameter kinds (vector, matrix, data-frame, callback, file) and preserve lossless Formula/GUI parity.
+
+Next autonomous step: add a first-class rest-parameter editor and spread semantics, then add typed vector/matrix controls while retaining JSON as the universal fallback.
+
+
+## Rest parameters and type-aware argument controls — 2026-12-12
+
+- [x] Generated rest parameters are now represented as repeated positional arguments using a JSON array editor; execution expands array items into positional arguments.
+- [x] Formula serialization expands rest-array items into ordinary positional call arguments. Formula-to-GUI gathers trailing arguments back into one rest-array row; expression arrays remain editable as safe expressions.
+- [x] Added generated argument-kind inference for number, boolean, string, literal-union enum, vector, matrix, data frame, dataset sample/column, formula, callback, file, and generic JSON.
+- [x] Added purpose-built controls for numeric, boolean, string, enum, vector, and matrix arguments, with JSON/expression fallbacks.
+- [x] Preserved enum literal values and corrected enum default serialization. Formula-to-GUI now restores typed scalar and array controls.
+- [x] Updated integration/optimization/root-finding bounds to use numeric controls.
+- [x] Added numeric GUI-to-Formula-to-GUI browser coverage. Latest implementation head `15fc0f996b88c7a80cd6019bc0afc27068622dfa`: Node tests, production build, **15/15 Playwright tests**, Pages artifact upload, and preview deployment passed. Push run `48902409295`; PR run `48902420671`.
+- [ ] Add a representative real API rest-parameter workflow test if the pinned declaration inventory contains an exported rest-parameter function; the generic array/spread path is implemented but needs API-specific verification.
+- [ ] Audit inferred types and defaults across all 17 entry points, especially overload unions, nested arrays, and literal enums.
+- [ ] Improve option-field controls for nested objects, discriminated unions, and documented defaults.
+
+Next autonomous step: build a coverage audit from generated metadata that reports counts and representative examples by parameter kind and option-field kind, then correct inference gaps found by the audit.
+
+
+## Full declaration coverage and rest-argument verification — 2026-12-12
+
+- [x] Audited every exported name: **927/927 export occurrences** have extracted callable signatures across 17 entry points; 923 unique names and 1,040 overload signatures.
+- [x] Audited 2,507 positional parameter occurrences and 2,823 option-field occurrences. Parameter kinds include 1,124 generic JSON, 544 column/sample, 502 number, 85 data-frame, 66 vector, 49 formula, 37 string, 32 boolean, 20 enum, 20 expression, 13 file, and 15 rest.
+- [x] Identified 746 optional parameter occurrences (144 optional positional) and all 15 rest parameter occurrences across 13 API functions.
+- [x] Fixed the rest-parameter filter so a rest union containing an `Options` type (e.g. `regression.clmAnova`) remains visible.
+- [x] Added a real `linalg.cbind` browser test: rest-array GUI input → Formula expansion → GUI reconstruction → actual function execution.
+- [x] Added an assertion that every callable runtime export has generated declaration signatures.
+- [x] Added the audit snapshot and representative rest-function list to `docs/RSTATS_API_INVENTORY.md`.
+- [x] Latest implementation head `432785eeb20c8468203163b5ac10236f4a001d80`: Node tests, production build, **16/16 Playwright tests**, Pages artifact, and preview deployment passed. Push run `48903836845`; PR run `48903841018`.
+- [ ] Generic JSON is still the largest argument category (1,124 parameter occurrences); refine nested unions and matrix inference.
+- [ ] Deduplicate option-field coverage per method and verify the 284 generic/nested option fields.
+- [ ] Expand browser tests for enum/vector/matrix inputs and representative rest APIs beyond cbind.
+
+Next autonomous step: audit option metadata by method and deduplicate fields across overloads, then add editors for nested objects and discriminated unions.
+
+
+## Overload-aware option-field deduplication — 2026-12-12
+
+- [x] Generated option schemas now merge fields across overloads by key, unioning literal choices and preserving optionality/source types.
+- [x] Conflicting field kinds fall back to generic JSON instead of selecting the last overload's type.
+- [x] Audited 2,823 raw option-field occurrences into **2,373 unique method/key fields**, removing 450 repeated overload occurrences; only 2 keys have kind conflicts (`tests.lm.weights`, `tests.survfit.id`).
+- [x] Added tests for unique keys, optional/source-type metadata, the pinned unique-field count, and JSON fallback for both conflicts.
+- [x] Corrected positional-kind counts to exclude options/control-object slots while retaining rest arrays. There are 1,846 positional argument occurrences, including 484 generic JSON and 15 rest parameters.
+- [x] Latest implementation head `14ee871ed438a4c4cefe5392310387ad030a099d`: Node tests, production build, 16/16 browser tests, Pages artifact and preview deployment passed. Push run `48904802187`; PR run `48904812485`.
+- [ ] Review the 284 generic/nested option fields and improve nested-object/discriminated-union editors.
+- [ ] Add browser tests for enum/vector/matrix controls and rest methods beyond cbind.
+
+Next autonomous step: inspect the two option-kind conflicts and sample nested JSON option fields, then add a nested option editor that keeps raw JSON as a lossless escape hatch.
+
+
+## Recursive API option editor — 2026-12-12
+
+- [x] Replaced the one-level nested option renderer with a recursive Vue component, `src/components/ApiOptionFields.vue`.
+- [x] Nested declaration-derived option objects now render recursively at arbitrary schema depth; edits emit a full key path and reuse the existing typed option serializer.
+- [x] Kept the raw JSON options editor and typed key/value builder as lossless escape hatches.
+- [x] Displayed declaration source types alongside generated option labels so generic JSON fallbacks and nested fields are easier to inspect.
+- [ ] Verify the recursive component through the latest Node tests, Vite build, Playwright suite, and Pages preview deployment.
+
+Implementation commits: `c73f538416b7bc0d406cd749e66c38fbb7c7f99d` (new recursive component), `e43385d496e5d239db16913195d83923798f0574` (API Workbench integration).
+
+Next autonomous step: run CI for the new branch head, fix any template/runtime issues, then add a browser test that edits a declaration-derived nested option and confirms the emitted options object retains the expected nested structure. Continue the 284 generic/nested option-field audit; do not infer unsupported fields from catalogue presence.
+
+
+## CI recovery and recursive-field selector fix — 2026-12-12
+
+- [x] Inspected failed GitHub Actions run 48908165606 at commit `ebd4e0a9b2213cc097835c5748948fae09d9aadf`; dependency install, Node tests, Vite build, and the other 16 browser tests passed.
+- [x] Identified the sole browser failure: the existing nested-option test intentionally selects child controls via `.api-option-child[data-option-key="maxiter"]`, but the new recursive component rendered every level only with `.api-option-field`.
+- [x] Updated `src/components/ApiOptionFields.vue` so nested descendants also retain the `.api-option-child` compatibility class. Root fields keep their existing class; nested field paths determine the additional class.
+- [ ] Re-run and verify the full browser suite and Pages deployment after commit `9d9b82f095e19beaad2647af95606042f1b90043`.
+- [ ] If CI passes, add a dedicated three-level nested-object fixture/test (if an actual rStats.js declaration exposes one); otherwise keep current declaration-driven recursive coverage and do not invent a schema fixture that implies library support.
+
+Recovery details: the failed run was not a build/compiler problem. Its only failure was a DOM class contract mismatch in `e2e/api-workbench.spec.js:79-90`; preserve both `.api-option-field` and `.api-option-child` selectors when refactoring nested controls. The full logs are available from GitHub Actions run 48908165606, job 150416420785.
+
+Next action: inspect the push workflow for the latest branch HEAD. If pending, continue independent repository inspection; when complete, fetch job logs and address any failures before starting a new feature.
+
+
+## Recursive option editor: nested-value propagation verified — 2026-12-12
+
+- [x] Fixed the remaining browser failure in recursive nested option editing. The child field was rendered correctly, but scalar inputs only emitted on `change`; switching number/string controls to `input` makes the parent options serializer receive edits immediately.
+- [x] The earlier run `48908483333` confirmed the selector compatibility fix but failed at `e2e/api-workbench.spec.js:90`: after filling nested `control.maxiter`, the raw options JSON remained `{}`. Node tests and production build passed; 16/17 browser tests passed.
+- [x] Fix commit: `07eaf4b2c4c5944cc1d356a9d34c4b1adca36d61` (`src/components/ApiOptionFields.vue`).
+- [x] Full GitHub Actions run `48908677251` passed: dependency audit (0 vulnerabilities), Node tests, Vite production build, all **17/17 Playwright tests**, Pages artifact upload, and GitHub Pages deployment. Build job `150418109665`; deploy job `150418435899`.
+- [x] Recursive option controls now have browser-verified nested scalar propagation while the raw JSON editor and generic key/value builder remain available.
+
+### Next autonomous work
+
+Audit the generated option and argument metadata for the 17 rStats.js entry points, then improve high-value input schemas and add parity tests. Preserve ambiguous overload fields as JSON unless the declarations support a safe narrower control. After that, continue specialist result/plot workflows and binary import fixtures. Do not claim complete API coverage from schema extraction alone.
+
+
+## Nested option GUI ↔ Formula parity — 2026-12-12
+
+- [x] Extended the recursive nested-option browser test: edit `regression.nls` `control.maxiter`, confirm the raw JSON object, switch to Formula mode and confirm the nested option is serialized, then return to GUI mode and confirm the value is restored.
+- [x] Corrected the declaration-kind inventory table. Exact raw option-field occurrences from the generator are: number 1,397; boolean 524; string 332; select/literal union 284; generic JSON 277; nested object 9 (total 2,823). The previous table had the select and JSON/object totals misattributed.
+- [x] Clarified remaining type work: 277 generic JSON option fields remain fallbacks; nine nested-object fields are exposed recursively. Inline object types and discriminated unions still require review.
+- [x] Feature/test commit: `4508c295b40d1f39b6482f02f045befb42bb515d`.
+- [x] GitHub Actions run `48909086473` passed: npm install, dependency audit, Node tests, Vite production build, **17/17 Playwright tests**, Pages artifact upload, and deployment. Build job `150419519305`; deploy job `150419895488`.
+
+### Next autonomous work
+
+Continue the generated metadata audit beyond the current nine nested-object controls: identify inline object/array/union option types that are currently generic JSON, and only promote them to structured controls when the declaration contract is unambiguous. Add schema-focused tests and preserve the raw JSON escape hatch. Then proceed to high-value specialist workflows and import-format fixtures.
+
+
+## Declaration metadata accuracy audit — 2026-12-12
+
+- [x] Fixed declaration parsing so `findMatching` skips block and line comments; braces inside JSDoc no longer cause the parser to absorb following interfaces. This corrected the nested `SmoothSplineControl` shape from 27 unrelated fields to its exact five declared fields.
+- [x] Prevented indexed-access, array, and Record/Map/Set types from resolving to the whole named interface. `glm.contrasts` and `glm.levels` now remain JSON values instead of incorrectly exposing both `ModelMatrixOptions` properties.
+- [x] Corrected scalar inference: literal unions become selects; primitive scalar types become scalar controls; arrays, records, object types, and scalar/vector unions remain JSON. In particular `OptimControl.parscale` and `ndeps` are JSON because each accepts either a number or numeric vector.
+- [x] Added schema assertions for all 11 nested-object option fields, exact `SmoothSplineControl` child keys, indexed Record fallback, and scalar-or-vector fallback.
+- [x] Recomputed the pinned 1.44.0 inventory: 17 areas; 927 callable export names; 1,040 overload signatures; 2,932 raw option-field occurrences; 2,541 unique method/key fields; 391 repeated overload occurrences; 11 nested-object fields; 1,161 JSON fallback fields; one overload kind conflict (`tests.survfit.confType`, kept JSON).
+- [x] Corrected `docs/RSTATS_API_INVENTORY.md` and tests to these exact counts. Final code/test commit: `125007969bf9a27da416e11da16ff15c1f7a1fd8`.
+- [x] GitHub Actions run `48910489385` passed end-to-end: Node tests, production build, **17/17 Playwright tests**, Pages artifact upload, and deployment. Build job `150424277159`; deploy job `150424723842`.
+
+### Next autonomous work
+
+Classify the 1,161 JSON option-field occurrences by declaration shape (records, arrays/tuples, unions, indexed access, inline objects, and opaque named types). Identify safe candidates for richer controls without flattening maps, unions, or overload-dependent values. Add typed list/map controls only where they preserve the declaration contract; keep JSON as the lossless fallback. Then continue specialist result/plot workflows and real-file import fixtures.
+
+
+## Inline object option schemas — 2026-12-12
+
+- [x] Extended declaration parsing to read inline object literals recursively, using the same comment-aware balanced-brace parser and preserving each child field's declared type/default/description.
+- [x] Added seven inline object option schemas to the recursive editor: `tests.clogit.control`, `tests.factanal.control`, `tests.rmaMv.control`, `mixed.glmer.start`, `mixed.simulateLmer.newparams`, `mixed.simulateGlmer.newparams`, and `mixed.coxme.control`.
+- [x] Kept array-valued child fields as JSON editors (e.g. `factanal.control.start`, `rmaMv.control.sigma2Init`, `glmer.start.theta`) while scalar children use number controls.
+- [x] Added schema assertions for all 18 nested-object option fields and E2E coverage for `clogit`, `coxme`, and `factanal`.
+- [x] Updated inventory: option kinds now number 851, boolean 582, JSON 1,154, select 217, string 110, nested object 18. JSON fallback shape counts: array/tuple 305, union 545, named/opaque 218, record/map 82, indexed-access 4.
+- [x] Feature/test commit: `97e7fc334c6a8606e60738d12384888b4461b1ff`.
+- [x] GitHub Actions run `48912057604` passed end-to-end: Node tests, Vite production build, **20/20 Playwright tests**, Pages artifact upload, and deployment. Build job `150429675125`; deploy job `150429979098`.
+
+### Next autonomous work
+
+Audit named/opaque and union JSON fields for imported aliases that are closed string-literal unions. Promote only closed string-only aliases (including safe literal additions) to selects; keep open strings, object unions, nullable values, scalar/vector unions, and ambiguous overloads as JSON. Then review array/tuple editors for high-value primitive vectors without changing matrix or multidimensional array semantics.
+
+## Primitive option-array controls — 2026-12-12
+
+- [x] Extended declaration parsing to identify only homogeneous primitive arrays: `number[]`, `readonly number[]`, `Array<T>`, and `ReadonlyArray<T>` for number/string/boolean element types.
+- [x] Merged array element kinds across overloads; conflicting or incomplete metadata falls back to JSON rather than a potentially lossy editor.
+- [x] Added typed repeated-item controls for numeric, string, and boolean arrays inside the recursive option editor. Add/remove/edit operations update the canonical nested options object.
+- [x] Added a schema assertion for `tests.factanal.control.start` and a browser test for editing the numeric list and preserving GUI ↔ Formula parity.
+- [x] Documented the safety boundary: tuples, multidimensional/nested arrays, object arrays, records/maps, unions, and ambiguous overloads remain JSON.
+- [ ] Verify Node tests, Vite production build, all Playwright tests, and Pages deployment on the latest branch head before treating this unit as complete.
+
+Implementation commits: `e6a4a5bfda7d150ea8a6ea7657138e947e14cb03`, `d6228e3abf2c04ee1d81a779429a32f7223d157d`, `6e1fc3e8617411c010c6dbad059ecffb13dd5282`, `e5d5a3a390b54f3b599b307fdc3cf1e3dc5f9650`, `c652858364ae8bba1c9fcf55c9c54745483b30c3`, `2390fd1c5b0167e4ac43b9599de21e19ccadacb7`, `ead0f5e8623a552b741f7c89859acde04952a3ad`, `d2311180c716ae68c85b0db73e04b4ddff7bb54d`.
+
+Next autonomous step: inspect the latest CI run. If the metadata assertion or browser test fails, fix the exact mismatch and rerun; if green, record run/job IDs and continue with the remaining JSON option shapes and specialist rStats.js result/plot workflows.
+
+### Typed-array CI correction — 2026-12-12
+
+- [x] First CI run `48915749837` exposed a declaration-audit expectation change, not a runtime or build error. Node tests: 37 passed, 1 failed; build and browser steps were correctly skipped.
+- [x] The new primitive-array classification exposed three real overload kind differences: `tests.coxph.weights`, `tests.survfit.weights`, and `tests.survreg.weights` are numeric arrays in some overloads and opaque `Sample` values in others.
+- [x] Confirmed the merged GUI correctly falls back to JSON for all three; updated the audit test to assert the exact conflicts and the JSON fallback rather than requiring zero raw declaration conflicts.
+- [x] Updated declaration inventory counts from generator output: number 851, boolean 582, string 110, select 401, primitive array 218, generic JSON 752, nested object 18.
+- [ ] Re-run Node tests, production build, Playwright, and Pages deployment on the corrected head.
+
+Correction commit: `88d1a5647a5ef65e7e237e1e1180dc08b01a1d0e`; inventory commit: `48b352a60077e2117ad679de566be4704f35f42b`.
+
+### Typed-array browser validation completed — 2026-12-12
+
+- [x] Updated the obsolete `factanal` browser expectation to require a typed numeric array editor.
+- [x] Replaced brittle formatted-JSON regex checks with structural JSON parsing and direct Formula editor value assertions.
+- [x] Corrected Playwright usage: `expect.poll()` is used with the matcher directly (no unsupported `.resolves` modifier).
+- [x] Latest CI run `48916220030` (run #757): Node tests, Vite production build, Playwright all 22 tests, Pages artifact upload, and GitHub Pages deployment all succeeded.
+- [x] Deployment job `150444198328` completed successfully; build job `150443771687` completed successfully.
+
+Correction commits: `46789eef97f73b54ecff7f4666eee0b70e2b0a4b`, `77f021d83cba43bf41919e4939f90401d8c8d21b`, `5e573bd4d3a164c6daf1f842ee89078de1b33757`.
+
+Next: continue the option-type audit with high-value shapes that can be represented losslessly; keep ambiguous unions and structured arrays in JSON. Then prioritize additional rStats.js `/plot` method showcases.
+
+
+## rStats.js distribution plot workflows — 2026-12-12
+
+- [x] Extended the chart builder with density, empirical CDF, and normal Q–Q plot types.
+- [x] The new workflows call the pinned rStats.js /plot APIs (densityPlotData, ecdfPlotData, qqPlotData) and pass their returned layers to Observable Plot; statistical plot-data generation remains in rStats.js.
+- [x] Added localized chart labels and minimum-observation validation for all eight supported UI locales.
+- [x] Added browser coverage for rendering all three plot types and Japanese labels.
+- [x] Verified Node tests, production build, Playwright browser tests, Pages artifact upload, and GitHub Pages deployment on run #788 (48917381200); build job 150447673161 and deploy job 150448125117 both succeeded.
+
+Implementation commits: e46caa16e175c9436e5a8825b833d1dd1ca8b01b (chart workflows), 672a98f7569418e3386839c5381891b7296c4b7a (eight-locale labels), 3ec31f137e1f2b6ebd74088a3219d3e3dcd2b075 (browser coverage).
+
+This milestone was verified by CI run #788; subsequent chart-control work is recorded below.
+
+
+### Chart grouping follow-up — 2026-12-12
+
+- [x] Added categorical grouping to scatter and line charts using Observable Plot's fill/stroke and series grouping channels; no statistical values are computed in the component.
+- [x] Exposed the group selector for scatter and line charts and generalized the numeric-variable validation text in all eight locales.
+- [x] Added browser coverage for grouped scatter and line chart rendering.
+- [x] CI verification completed successfully on run #788 (48917381200): Node tests, production build, Playwright, Pages artifact upload, and deployment all succeeded. The run used the latest branch head c6f77e5376c1cbf5d4052c851127fd4718e2281c.
+
+
+### Distribution plots and grouping verified — CI #788
+
+- [x] Node test suite passed.
+- [x] Vite production build and dist/index.html check passed.
+- [x] Playwright Chromium setup and browser smoke tests passed.
+- [x] GitHub Pages artifact upload and deploy-pages job passed.
+- [x] Both density/ECDF/Q–Q workflows and grouped scatter/line workflows are included in the tested branch snapshot.
+- CI run: 48917381200; build job: 150447673161; deploy job: 150448125117. Tested head: c6f77e5376c1cbf5d4052c851127fd4718e2281c.
+
+Next: add specialist rStats.js plot workflows (ROC, survival, forest/funnel, ACF/forecast) through analysis-aware input adapters; avoid adding chart types that cannot provide a statistically valid input contract.
+
+
+### Chart configuration and statistical plot-data parity — 2026-12-12
+
+- [x] Fixed the Group by control so the explicit None selection remains empty instead of silently selecting the first categorical variable.
+- [x] Added linear, logarithmic, square-root, and symmetric-log scale controls for numeric chart axes, with a positive-value guard for logarithmic axes.
+- [x] Added localized axis labels, scale names, and validation messages across all eight supported locales.
+- [x] Added an optional scatter regression line and confidence band. Fits use rStats.js /tests lm(); confidence-band rows come from /plot predictionBandData(). Grouped fits are computed separately per category.
+- [x] Replaced Observable Plot's histogram binning with rStats.js /plot histPlotData().
+- [x] Replaced Observable Plot's box-statistic calculation with rStats.js /plot boxplotData(), including overall and grouped box plots; Observable Plot only draws whiskers, hinges, medians, and outliers.
+- [x] Added browser tests for axis scales, the None group state, translated labels, regression bands, and grouped box plots.
+- [x] CI run #817 (48918487765) passed Node tests, Vite build, all 27 Playwright tests, Pages artifact upload, and deployment. Build job 150451499909 and deploy job 150451965447 succeeded.
+- Failed intermediate CI #805 (48918135406) exposed two browser-test issues: the old box-plot test assumed a default group, and a translated control locator reused an English label. The product was improved to support an overall box plot; the locator was corrected. The later #817 run is fully green.
+
+Implementation commits: 13046811b6151526dc698179d3cb3ba61d1be0ad (axis scales and group state), 1b1e79370d19274232592ff94978fa41b8ede41c (scatter regression bands), 8ed4a9f16113de326a9a73b0d4900236c019efb0 (rStats.js box plots), c932932229eaf95c450bfb8f5e822f013d463e2a (rStats.js histograms), 78756823f8d1ea6af8ab9564c7786fffae9ce8d7 (grouped box-plot browser test).
+
+Next: build specialist plot workflows only where the data contract is complete; prioritize ROC from binary outcome + score, then ACF from ordered numeric series. Survival and meta-analysis plots need explicit model workflows rather than generic chart shortcuts.
+
+
+### ROC plot workflow — verified CI #829 (2026-12-12)
+
+- [x] Added ROC chart selection with a categorical binary outcome and numeric predictor.
+- [x] Requires exactly two observed outcome levels; the case/positive level is explicitly selectable. Other outcome levels are rejected rather than silently excluded.
+- [x] Added automatic / higher-case / lower-case direction selection and plotted ROC curve, chance diagonal, Youden-optimal point, and AUC summary.
+- [x] Uses rStats.js /tests roc() and /plot rocPlotData(); the renderer only draws returned layers.
+- [x] Added translations for all eight supported locales and a browser test for level, direction, AUC, and Japanese labels.
+- [x] CI run #829 (48919116223) passed Node tests, Vite build, Playwright, Pages artifact upload, and deployment. Build job 150453540235; deploy job 150453868351.
+
+Next: add ACF/PACF plots from an explicitly selected numeric series, documenting that the current worksheet row order is treated as time order. Then connect survival plots to actual survival model results rather than treating arbitrary columns as fitted objects.
+
+
+### ACF/PACF chart workflows — PR CI verified (2026-12-12)
+
+- [x] Added ACF and PACF chart types using rStats.js /timeseries acf() and pacf(), with /plot acfPlotData() providing bars and confidence bounds.
+- [x] Added optional lagMax, ACF correlation/covariance selection, and explicit missing-data policy (fail or pairwise omission).
+- [x] Displayed the number of observations used and warned that current worksheet row order is treated as time order.
+- [x] Kept ACF/PACF axes linear and independent of prior chart scale selections.
+- [x] Added all eight locale translations and browser coverage for ACF, PACF, lag, missing-data policy, and Japanese labels.
+- [x] PR validation run #844 (48919542892) passed Node tests, Vite build, and all browser smoke tests. Build job 150455051013 succeeded.
+- [ ] Branch push/deployment run #843 (48919537735) remains pending; deployment is not yet verified for this ACF/PACF commit.
+
+Next: add CCF using two numeric series and the same explicit row-order/missing-value policy, then evaluate survival plot integration from fitted survival objects.
+
+
+### ACF/PACF/CCF plot workflows — full CI and deployment verified (2026-12-12)
+
+- [x] ACF and PACF use rStats.js /timeseries acf()/pacf() and /plot acfPlotData(); lag, ACF statistic type, missing-data policy, observation count, and worksheet row-order warning are exposed.
+- [x] CCF compares two distinct numeric worksheet variables using /timeseries ccf() and /plot acfPlotData(); supports lag, correlation/covariance, and missing-data policy.
+- [x] ACF/PACF/CCF share a clear time-order warning and use linear axes independent of previous chart settings.
+- [x] Added all eight locale translations and browser coverage for ACF, PACF, CCF, lag and missing-data controls.
+- [x] Latest push run #858 (48919962880) passed Node tests, production build, all 30 Playwright tests, Pages artifact upload, and deployment. Build job 150456734717; deploy job 150457247782.
+- [x] PR run #859 (48919968972) also passed Node tests, build, and all 30 browser tests.
+
+Next: connect survival curve plots to actual fitted survival-analysis results. Do not fabricate survival fits from arbitrary worksheet columns; add an analysis-aware visualization path that receives the fitted object and uses survPlotData().
+
+
+### Kaplan–Meier survival analysis — verified CI #902 (2026-12-12)
+
+- [x] Added a Survival analysis catalogue entry and dedicated GUI for time, event status (0/1), optional group stratification, and curve transformation (survival, cumulative event probability, cumulative hazard, cloglog).
+- [x] Added an Event indicator to the demo dataset so the workflow can be exercised without inventing status from another variable. The import defaults prefer explicit event/status columns and avoid identifier columns.
+- [x] Validates numeric time/status, non-negative times, binary event status, and at least two usable observations; missing rows are omitted consistently across time/status/group.
+- [x] Fits with rStats.js survfit() and derives steps, confidence bands, censor marks, and risk-table rows with survPlotData().
+- [x] Added a dedicated SurvivalPlot renderer with grouped curves, confidence bands, censor marks, an accessible chart SVG, and a number-at-risk table.
+- [x] Added localized summary output and all eight locale labels for controls, summary, curve, censor marks, and risk table.
+- [x] CI run #902 (48922171268) passed Node tests, production build, all 31 Playwright tests, Pages artifact upload, and deployment. Build job 150463781537; deploy job 150464266524.
+- [x] Intermediate failures were test-only: worksheet initialization timing, plot legend SVGs vs main chart SVG, and accessible role applied to the wrapper instead of the chart SVG. Each was corrected; final run #902 is fully green.
+
+Next: extend survival analysis with Cox proportional-hazards regression, using coxph() formula workflows and model diagnostics. Keep Kaplan–Meier estimation separate from covariate-adjusted Cox modelling.
+
+
+### Cox proportional-hazards analysis — verified CI #939 (2026-12-12)
+
+- [x] Added a separate Cox PH catalogue method, distinct from nonparametric Kaplan–Meier estimation.
+- [x] Added GUI selection for time/status, covariates, optional strata, tie handling (Efron/Breslow), confidence level, and robust variance.
+- [x] Added formula builder plus editable direct formula field. Formula variables use stable v1… aliases shown in the UI because the rStats.js formula parser does not accept backtick-quoted names; formula data is mapped to the same aliases, so arbitrary worksheet column names remain usable.
+- [x] Fits with rStats.js coxph() and derives hazard-ratio forest plot rows with coxphForestData(). Shows coefficient, HR, CI, p-value, records, and events.
+- [x] Added all eight locale labels and browser coverage for formula generation, model fitting, forest plot, and Japanese labels.
+- [x] CI run #939 (48923848603) passed Node tests, production build, all 32 Playwright tests, Pages artifact upload, and deployment. Build job 150469384010; deploy job 150469770203.
+- [x] Intermediate formula-parser incompatibility with backticks was corrected by using safe, visible formula aliases (v1…vN); final browser test confirms a successful fit.
+
+Next: add proportional-hazards assumption diagnostics via cox.zph(), with a residual plot and per-term test table, using the same Cox fit object.
+
+
+### Cox proportional-hazards diagnostics implementation — 2026-12-12
+
+- Added the missing `CoxphZphDiagnostics.vue` component referenced by `App.vue`. It renders scaled Schoenfeld residuals against transformed event time using Observable Plot, and a term/global score-test table (chi-square, df, p-value).
+- Displays diagnostic warnings and an explicit unavailable/error state; does not silently suppress coxZph failures.
+- Added translated labels and cautious interpretation guidance for all eight locales (en, ja, zh, ko, es, de, fr, pt-BR).
+- Added Playwright coverage for the Cox PH diagnostics plot, per-term/global table, and Japanese locale.
+- The initial CI failure on commit `e7eb5e6` was due to the imported component being absent. Node tests passed; Vite build failed at unresolved import. Corrected by commits `ba725f7` (component), `be5b7d7` (translations), `ccd52dd` (browser test), and `be2e24d` (correct expected row count: one covariate term plus GLOBAL).
+- Current branch head: `be2e24d0dbd80c4473b41a3aff0e9acb12d67a97`.
+- Verification is pending for this exact head. Do not claim the browser suite or Pages deployment passes until the latest push CI is inspected.
+
+Next: verify CI and fix any build/browser failures. If green, proceed to the next specialist analysis workflow with complete input and result contracts; maintain all eight locales and reference-based statistical validation.
+
+
+### Cox PH diagnostics browser-test correction — 2026-12-12
+
+- First verification on head `a7882f9`: Node tests and Vite build passed; Playwright found one test-only strict-mode issue because Observable Plot creates both a legend SVG and the chart SVG. The assertion now targets the final chart SVG (commit `c620670`).
+- No application runtime failure was reported by this run; all other browser assertions in the run completed without reported failure.
+- New exact-head CI is pending. Confirm browser suite, artifact upload, and Pages deployment before marking the milestone verified.
+
+
+### Cox diagnostics SVG accessibility correction — 2026-12-12
+
+- Second CI run on head `985259e`: Node tests and Vite build passed; the Cox diagnostics browser test reached the plot but found that the accessible role had been assigned to Observable Plot's wrapper rather than its nested chart SVG.
+- Corrected `CoxphZphDiagnostics.vue` to identify the actual final SVG (the plot may include a separate legend SVG) and apply `role=img` and the localized accessible label to that element. Commit: `6d25c40`.
+- Re-run full CI on the new branch head; browser suite and deployment remain unverified.
+
+
+### Cox proportional-hazards diagnostics — fully verified CI and deployment (2026-12-12)
+
+- Final tested implementation/documentation head: `a713c2b6a0576252551f0db23f02293dbe26d9a3`.
+- Corrected the chart accessibility handling by assigning the image role and localized accessible name to the actual chart SVG rather than Observable Plot's wrapper. The browser assertion targets the final SVG when a legend is present.
+- CI push run #968 (`48925889546`) fully passed: Node tests, Vite production build, all **33 Playwright tests**, Pages artifact upload, and deployment. Build job `150476155228`; deploy job `150476594148`.
+- The first run failed only on the browser test's strict locator/role assertion; the final run verifies the diagnostic table, plot, and Japanese labels. No remaining CI failures on this implementation head.
+- Cox PH assumption diagnostics are complete: rStats.js `coxZph()`, transformed-time scaled Schoenfeld residual plot, term/global score-test table, warnings/errors, and eight locales.
+
+Next: continue specialist workflows in dependency order. Prioritize a generalized linear model workflow with explicit family/link controls and formula editing, using the pinned rStats.js GLM API; include missing-data and response-family validation, native formatted output, and regression tests. Keep the API Workbench as the complete fallback surface.
+
+
+### Generalized linear model workflow — implementation in progress (2026-12-12)
+
+- Added a dedicated GLM catalogue entry and guided controls for numeric response, selected predictors, family, family-compatible link, formula builder, and directly editable formula with visible variable aliases.
+- Supported guided families: gaussian, binomial, quasibinomial, poisson, quasipoisson, Gamma, and inverse.gaussian. Family changes select a valid default link (identity, logit, log, inverse, or 1/mu^2 as appropriate). Advanced quasi-variance and negative-binomial shape specifications remain available through the full API Workbench rather than being flattened into an incomplete GUI.
+- Added response-contract checks: binomial/quasibinomial require both 0 and 1 only; Poisson/quasi-Poisson require non-negative integer counts; Gamma/inverse Gaussian require positive responses. Fits use rStats.js `glm()` with `naAction: 'omit'`; coefficient inference uses `glmSummary()`.
+- Added a dedicated results component with coefficient table, working-residual-versus-fitted plot, family/link, deviance, null deviance, residual df, AIC, iteration/convergence state, and warnings. It uses the rStats.js fit output; the residual plot is explicitly labeled as working residuals.
+- Added UI translations for all eight locales and Playwright coverage for formula generation, coefficient/diagnostic rendering, locale switching, family/link changes, and binomial response validation.
+- The GLM functions are exported from the pinned rStats.js `tests` area, not the separate `regression` area; the implementation calls them through the already-loaded core API. Do not add an unnecessary regression-area load.
+- Commits in this work unit include component `a7774ed`, catalogue `58db17e`, GLM translations `26f00ed` / `6956613`, main workflow `26ff924`, API area correction `035d613`, and browser coverage `6373e81` (additional fixes may follow).
+- Verification pending: run Node tests, Vite build, all Playwright tests, and Pages deployment on the final branch head before marking complete.
+
+Next: inspect the first full CI run and fix failures. After green, continue to the next specialist workflow, with formula/GUI parity and family-specific reference checks.
+
+
+### Generalized linear model workflow — verified CI and deployment (2026-12-12)
+
+- Final tested head: `3001881f70179fd79fd1e711ac66960fa2fddd17`.
+- CI push run #993 (`48926865372`) passed Node tests, Vite production build, all **35 Playwright tests**, Pages artifact upload, and GitHub Pages deployment. Build job `150479447961`; deploy job `150479874301`.
+- Verified the guided Gaussian identity-link model on the demonstration data, coefficient table, residual plot, Japanese labels, family-to-link changes, and binary-response validation.
+- The workflow uses the pinned rStats.js 1.44.0 `tests` entry point for `glm()` and `glmSummary()`; no separate regression-area load is needed. The API Workbench remains the universal surface for advanced GLM options and families not included in the guided form.
+- This milestone is complete and deployed.
+
+Next: add a dedicated meta-analysis workflow from study-level effect estimates and standard errors, with explicit model/method options and rStats.js-provided forest/funnel plot data. Preserve the API Workbench as the full advanced fallback; validate with deterministic reference examples before marking the method ready.
+
+
+### Meta-analysis workflow — implementation in progress (2026-12-12)
+
+- Added a dedicated Meta-analysis catalogue item and a synthetic eight-study example dataset (study label, log-effect estimate, standard error). Loading the example also refreshes defaults for the other analysis workflows.
+- Guided inputs select effect estimate, standard error, optional study labels, τ² estimator (REML, DL, PM, ML, SJ, HE, EB, HS), random-effects CI method (classic or Hartung–Knapp), confidence level, exponentiation for ratio measures, and prediction interval display.
+- The workflow uses rStats.js `metagen()`, `forestPlotData()`, and `funnelPlotData()`. Missing effect/SE pairs are omitted together; negative SEs are rejected; at least two studies with positive SEs are required. Ratio transformation is applied to the forest plot only; the funnel plot remains on the original effect scale and is labeled accordingly.
+- Results include common-effect and random-effects estimates, confidence intervals, p-values, prediction interval, τ², I², Cochran's Q, forest plot, study weights, and funnel plot. UI strings have been translated into all eight supported locales.
+- Added Playwright coverage for synthetic example loading, Hartung–Knapp selection, pooled/study tables, forest/funnel rendering, and Japanese localization.
+- Verification pending on the final head: Node tests, production build, full Playwright suite, Pages artifact, and deployment. Fix any failures before marking complete.
+
+
+### Meta-analysis workflow — verified CI and deployment (2026-12-12)
+
+- Final tested head: `9d74365b82bdfe517612e58111ff3fa579df4a99`.
+- CI push run #1048 (`48928233042`) passed Node tests, Vite production build, all Playwright browser tests (including the new meta-analysis path), Pages artifact upload, and GitHub Pages deployment. Build job `150483892352`; deploy job `150484380168`.
+- Verified synthetic study example, REML model, Q-profile/Jackson τ² interval selection, classic/Hartung–Knapp random-effects intervals, exponentiated forest plot, untransformed funnel plot, study weights, pooled estimates, prediction interval, heterogeneity statistics, and Japanese labels.
+- The workflow passes `methodTau`, `methodTauCi`, `methodRandomCi`, `level`, `levelMa`, `levelPredict`, and `levelHetstat` to rStats.js. Missing pairs are omitted together, negative SEs rejected, and at least two positive-SE studies required.
+- This milestone is complete and deployed.
+
+Next: expand the meta-analysis family with a guided network meta-analysis workflow using study-level treatment contrasts, reference treatment selection, rStats.js `netmeta()`, and `netgraphData()`. Verify the treatment graph and comparative estimates against deterministic synthetic data. Keep conventional meta-analysis and the full API Workbench intact.
+
+
+### Network meta-analysis workflow — implementation in progress (2026-12-12)
+
+- Added a dedicated network meta-analysis entry, a synthetic connected three-treatment/eight-study example, and guided controls for effect estimate, SE, treatment 1/2, study label, reference treatment, confidence level, and exponentiation of log effects.
+- Uses rStats.js `netmeta()` and `netgraphData()`; results show treatment-versus-reference common/random network estimates, confidence and prediction intervals, network graph, study/contrast/treatment counts, τ², I², total Q, within-design heterogeneity Q, and between-design inconsistency Q.
+- Validates positive SEs, distinct treatments, at least three treatments, reference membership, and complete study labels when a study-label column is selected. Maps disconnected-network errors to localized guidance. Same study labels must be reused for all contrasts from a multi-arm study.
+- Exponentiation is applied only to effect estimates and their intervals; heterogeneity statistics remain on their original scale. All UI messages are localized in eight supported languages.
+- Added Playwright coverage for the synthetic connected network, treatment comparison table, network graph, and Japanese localization.
+- Verification pending on the final head: Node tests, production build, all Playwright tests, Pages artifact, and deployment. The API Workbench remains the advanced fallback for netrank, netsplit, netleague, and other network-meta functions.
+
+
+### Network meta-analysis workflow — verified CI and deployment (2026-12-12)
+
+- Final tested implementation head: `c229b10819eacec88fcad842a5e6cba883c9a19a`.
+- CI push run #1086 (`48929392425`) passed Node tests, Vite production build, **37/37 Playwright tests**, Pages artifact upload, and GitHub Pages deployment. Build job `150487644220`; deploy job `150488033422`.
+- The first browser run exposed only an ambiguous sidebar locator: the conventional Meta-analysis search result also matched Network meta-analysis. The test now selects the exact conventional item; both conventional and network meta-analysis tests pass.
+- Verified the synthetic three-treatment/eight-study connected network, reference-treatment comparison matrix, common/random estimates, confidence and prediction intervals, treatment graph, exponentiated log effects, and Japanese labels. The disconnected-network error is mapped to localized guidance.
+- This milestone is complete and deployed. The conventional meta-analysis workflow remains intact.
+
+Next: continue expanding specialist workflows and verify each with deterministic examples. Candidate follow-on: meta-regression (moderators and meta-regression coefficients) or additional network-meta diagnostics (netrank, netsplit, league tables); advanced functions remain accessible in the API Workbench.
+
+
+### Network meta-analysis diagnostics — verified and deployed (2026-12-12)
+
+- Added treatment ranking with rStats.js `netrank()` (P-scores); users explicitly choose whether smaller or larger effects are desirable. Scores are ranked descending, with the direction passed to the library rather than recomputed in the UI.
+- Added node-splitting diagnostics via `netsplit()`: direct and indirect estimates, their difference and confidence interval, p-value, and direct-evidence proportion for each treatment pair.
+- Added a league table via `netleague()`: lower triangle shows network estimates and upper triangle direct estimates. The table is explicitly labeled as log-effect scale and remains untransformed even when ratio estimates elsewhere are exponentiated.
+- Extended the network result component and all eight supported locales. Added Playwright assertions for treatment rankings, node-splitting rows, league-table rows, and Japanese labels.
+- Fixed the E2E table selector to scope the reference-treatment estimates separately from the newly added tables.
+- Final verified head: `166fb29c4a676964ecd232d8bfcd4c9a51b66b9f`. CI run #1102 (`48931720537`) passed Node tests, production build, all Playwright browser tests, Pages artifact upload, and GitHub Pages deployment.
+- The network meta-analysis expansion is complete and deployed.
+
+Next: add a guided meta-regression workflow for study-level moderators. Begin with one continuous moderator, using `metagen()` plus `metareg()`; expose the coefficient estimate, SE, confidence interval, p-value, residual heterogeneity, omnibus moderator test, and R-squared heterogeneity explained. Keep categorical/multiple moderators and the full option surface in the API Workbench until their design matrix and contrast handling are explicitly supported.
+
+
+### Continuous meta-regression workflow — verified and deployed (2026-12-12)
+
+- Added a guided meta-regression catalogue entry and a nine-study synthetic example with one continuous study-level moderator.
+- GUI selects effect estimate, standard error, and moderator; offers REML, DL, PM, ML, SJ, HE, EB, HS heterogeneity estimators; offers classic or Hartung–Knapp coefficient inference; and optionally exponentiates coefficient estimates and confidence intervals for log-ratio effects.
+- Uses rStats.js `metagen()` to create the study-level meta-analysis and `metareg()` for the moderator model. The workflow requires at least three complete studies, positive standard errors, and a moderator with at least two distinct values; missing effect/SE/moderator rows are omitted jointly.
+- Results display intercept and moderator coefficients, SEs, z statistics, 95% CIs, p-values, residual heterogeneity QE/QEp, omnibus moderator QM/QMp, tau², I², and R² (percentage of between-study heterogeneity explained). R² is explicitly distinguished from patient-level outcome variance explained.
+- Categorical and multiple moderators remain in the API Workbench; this guided form deliberately supports one continuous moderator rather than inventing unverified contrast coding.
+- Added eight-language UI translations and Playwright coverage. The first browser run found that the main Run button's enabled-section guard omitted `meta-regression`; fixed the guard and reran the full suite.
+- Final verified head: `fc64e891293f3fa02145e5a8a758f061cbca2e65`. CI run #1131 (`48932692804`) passed Node tests, Vite production build, **38/38 Playwright tests**, Pages artifact upload, and GitHub Pages deployment. The new meta-regression browser test passed in 794 ms.
+- This meta-regression milestone is complete and deployed.
+
+Next: add a guided categorical subgroup-analysis workflow using rStats.js `metaSubgroup()`, with a categorical study-level subgroup, subgroup pooled estimates, within-subgroup heterogeneity, and between-subgroup Q tests. Keep the full callback/refit and advanced options in the API Workbench.
+
+
+### Categorical subgroup meta-analysis — verified and deployed (2026-12-12)
+
+- Added a guided subgroup meta-analysis catalogue entry and a nine-study synthetic dataset with three categorical study-level subgroups.
+- GUI selects effect estimate, standard error, and a distinct nominal/ordinal subgroup variable; offers the same eight τ² estimators used by the conventional meta-analysis, classic/Hartung–Knapp inference, a common-τ²-across-subgroups option, and optional exponentiation of pooled log-ratio estimates.
+- Uses rStats.js `metagen()` for the overall model and `metaSubgroup()` for subgroup fits, within-subgroup Q, and between-subgroup common/random Q tests. The subgroup refit callback uses the original study indices supplied by rStats.js; no subgroup pooling formula is reimplemented in the UI.
+- Missing effect/SE/subgroup rows are omitted jointly; included standard errors must be positive and at least two non-empty subgroups are required. The result table displays subgroup counts, common/random pooled estimates and SEs, τ², and within-subgroup Q; diagnostics show between-subgroup Q, df, and p-values.
+- Added an explicit interpretation note that subgroup differences are observational and do not establish causal effect modification. Translations cover all eight supported locales.
+- Added Playwright coverage for all three subgroup rows, between/within subgroup tests, and Japanese localization. The new test passed in 658 ms.
+- Final verified head: `c2b742b942452924e8c7167e19f1ecc21f0ca8ee`. CI run #1149 (`48933152092`) passed Node tests, Vite production build, **39/39 Playwright tests**, Pages artifact upload, and GitHub Pages deployment.
+- This subgroup-analysis milestone is complete and deployed.
+
+Next: extend the meta-analysis family with publication-bias diagnostics (Egger/Begg/Thompson tests via `metabias()`) and optionally trim-and-fill via `trimfill()`. Expose method-specific input requirements and avoid presenting funnel asymmetry tests as proof of publication bias.
+
+
+### Publication-bias diagnostics and trim-and-fill — verified and deployed (2026-12-12)
+
+- Added a guided publication-bias diagnostics entry for continuous effect estimates and positive standard errors. Supports Egger regression, Begg rank correlation, and Thompson regression tests via rStats.js `metabias()`.
+- Optional Duval–Tweedie trim-and-fill sensitivity analysis via `trimfill()`, with automatic/left/right filling side and a positive integer iteration limit. Displays estimated number of filled studies and common/random pooled estimates with confidence intervals.
+- Test statistics, degrees of freedom, p-values, and method-specific estimate/uncertainty are displayed. The Begg output label explicitly distinguishes its standard deviation from a standard error.
+- The UI explicitly warns that funnel asymmetry does not prove publication bias, that few studies reduce test power, and that trim-and-fill is a sensitivity analysis rather than a method to recover the true effect. Harbord and Peters require 2×2 counts and remain in the API Workbench.
+- Added eight-language translations and Playwright coverage for Egger, Begg, trim-and-fill, and Japanese localization.
+- Final verified head: `67747c4af76809521fe4b2a1ab07579b7f7bd5d9`. CI run #1170 (`48933757285`) passed Node tests, production build, **40/40 Playwright tests**, Pages artifact upload, and GitHub Pages deployment. Publication-bias browser test passed in 855 ms; the follow-up localization assertion also passed.
+- This publication-bias milestone is complete and deployed.
+
+Next: implement guided influence diagnostics for conventional meta-analysis using `metainf()` and `baujat()`, showing leave-one-out pooled estimates and each study's influence on heterogeneity and pooled effect. Keep advanced diagnostics and options available in the API Workbench.
+
+
+### Meta-analysis influence diagnostics — verified and deployed (2026-12-12)
+
+- Added guided leave-one-out and Baujat diagnostics for continuous-effect meta-analysis.
+- Uses rStats.js `metainf()` for each leave-one-study-out pooled estimate, confidence interval, p-value, τ², and I². Users choose common-effect or random-effects pooling and can select the heterogeneity estimator and classic/Hartung–Knapp inference.
+- Uses rStats.js `baujat()` for each study's contribution to Cochran's Q and influence on the common-effect estimate. Displays the Baujat scatter plot plus the exact coordinates in a table; the UI explicitly warns that influential points are review prompts, not automatic exclusion criteria.
+- Study labels are carried through to both diagnostics. Requires at least three complete studies with positive standard errors.
+- Added eight-language translations and Playwright coverage for eight leave-one-out rows, eight Baujat coordinates, plot accessibility, and Japanese localization.
+- Final verified head: `6c27ed9a7dc98e1b7c7a4a2c4d8c0e7b13a4f881`. CI run #1192 (`48934530344`) passed Node tests, production build, **41/41 Playwright tests**, Pages artifact upload, and GitHub Pages deployment. Influence diagnostics browser test passed in 1.0 s.
+- This influence-diagnostics milestone is complete and deployed.
+
+Next: add cumulative meta-analysis via `metacum()`, with explicit study ordering (worksheet order by default, optional ascending order variable), common/random pooled estimates, and cumulative confidence intervals. Make the ordering assumption visible because cumulative estimates depend on study order.
+
+
+### Cumulative meta-analysis — verified and deployed (2026-12-12)
+
+- Added cumulative meta-analysis using rStats.js `metacum()`, with common-effect or random-effects pooling, the existing τ² estimator and classic/Hartung–Knapp inference controls, and optional exponentiation of pooled log-ratio estimates.
+- Study order is explicit: worksheet row order by default, or ascending order by a selected variable (numeric ascending, text/date-like values using natural locale-aware ordering). The selected study labels are carried into each cumulative step.
+- Displays the cumulative estimate, SE, confidence interval, p-value, τ², and I² at each step, plus an overall estimate and an accessible SVG trajectory with confidence intervals.
+- The interface warns that intermediate cumulative estimates depend on study order while the final estimate does not. Requires at least two complete studies with positive standard errors.
+- Added eight-language translations and Playwright coverage for variable-based ordering, all eight cumulative rows, plot accessibility, and Japanese localization.
+- Final verified head: `6f7fdda6c8d613d65ec56b3bdfc9367a2bc49953`. CI run #1207 (`48934994994`) passed Node tests, production build, **42/42 Playwright tests**, Pages artifact upload, and GitHub Pages deployment. Cumulative meta-analysis browser test passed in 684 ms.
+- This cumulative-analysis milestone is complete and deployed.
+
+Next: expand the time-series analysis family with a guided ARIMA workflow. Inspect rStats.js time-series API and forecast semantics first; expose explicit observation order/frequency, model order and seasonal options, residual diagnostics, and prediction intervals. Do not infer a time index or seasonal frequency from arbitrary worksheet rows without making the assumption visible.
+
+
+### Seasonal ARIMA forecasting — verified and deployed (2026-12-12)
+
+- Added a guided ARIMA workflow using the lazy-loaded rStats.js `/timeseries` entry point. This keeps the large time-series module out of the initial core bundle and loads it only when needed.
+- Supports explicit non-seasonal `(p,d,q)` and seasonal `(P,D,Q)[frequency]` orders; CSS-ML/ML/CSS estimation; observation frequency; forecast horizon; prediction interval level; mean/drift controls; automatic Box-Cox lambda; and back-transform bias adjustment.
+- Users may select an optional ordering variable; otherwise worksheet row order is used. Sorting preserves missing-value time positions rather than dropping gaps. Seasonal terms require frequency above one, and automatic Box-Cox requires positive observed values.
+- Uses rStats.js `forecastArima()`, `forecastFromArima()`, and `forecastPlotData()`. Results display model fit criteria (AICc, BIC, log-likelihood), innovation variance, convergence code, coefficient estimates/SEs, forecast table and prediction intervals, plus an accessible observed/forecast plot.
+- Added a deterministic 48-month synthetic example and eight-language UI translations. The initial integration exposed that time-series is a separate rStats.js entry point rather than part of the default core API; added a dedicated lazy loader. The remaining test failure was an assertion against visible text instead of the SVG's accessible label and was corrected.
+- Final verified head: `475d332f78b79f9809e1efa19011724d065c925e`. CI run #1232 (`48936414684`) passed Node tests, production build, **43/43 Playwright tests**, Pages artifact upload, and GitHub Pages deployment. Seasonal ARIMA browser test passed in 1.0 s.
+- This manual seasonal ARIMA milestone is complete and deployed.
+
+Next: extend the same workflow with automatic model selection via rStats.js `autoArima()`, exposing the information criterion, stepwise/exhaustive search, search bounds, differencing tests, and a concise model-search trace. Keep manual orders available as the current mode.
+
+
+### Automatic ARIMA model selection — verified CI and deployment (2026-12-12)
+
+- Extended the guided ARIMA workflow with automatic model selection through the pinned rStats.js `/timeseries` `autoArima()` API while retaining manual order entry as a separate mode.
+- Exposes AICc/AIC/BIC selection, stepwise versus exhaustive search, model-count limit, non-seasonal and seasonal order bounds, differencing limits, KPSS/ADF/Phillips–Perron unit-root test selection, seasonal differencing test, stationary constraint, mean/drift permissions, and the existing Box–Cox/bias-adjustment controls.
+- Automatic mode uses the engine's returned model and search trace; the application does not implement ARIMA selection or ranking itself. The results view presents the candidate search trace, and the summary distinguishes automatic from manual fitting.
+- Added Playwright coverage for automatic mode, constrained search, a non-empty model trace, and Japanese trace localization.
+- Latest branch head: `d79a389eab902bb6f8ec0d9ac8060eddc5243f61`. GitHub Actions push run `48937103253` succeeded: npm tests, Vite production build, Playwright browser suite, Pages artifact upload, and GitHub Pages deployment. Build job `150512986957`; deploy job `150513441071`.
+- Automatic ARIMA is implemented and deployed. The existing manual ARIMA workflow remains available.
+
+Next: audit the remaining pinned rStats.js time-series APIs and identify the next analysis workflow whose input contract and native plot/result data can be represented without duplicating statistical calculations in Studio.
+
+
+### Time-series API audit after automatic ARIMA — 2026-12-12
+
+- Audited the pinned rStats.js time-series export inventory and the time-series API documentation for the next workflow.
+- Confirmed a coherent ETS candidate: `ets()` fits exponential-smoothing state-space models and can select among allowed model forms; `forecastEts()` produces point forecasts and prediction intervals; `forecastPlotData()` supplies plot-ready forecast layers.
+- Confirmed the ETS result contract includes selected model specification, smoothing parameters/states, fitted values, residuals, AIC/AICc/BIC, and warnings. The forecast contract includes mean, lower/upper intervals, levels, variance where analytic, model name, and warnings.
+- GUI design must distinguish automatic model-letter selection (A/M/N/Z) from a fully specified model, and must not expose fixed smoothing parameters as ordinary defaults when the library is expected to estimate them. Multiplicative models require positive observations; missing-value behavior and the exact pinned declaration signature must be checked before enabling them.
+- Next implementation unit: guided ETS fitting and forecasting, with explicit frequency, model selection, damping, information criterion, Box–Cox, forecast horizon/levels, and engine-native forecast plot data. Keep manual/automatic ARIMA intact and use the API Workbench for advanced ETS options not safely represented in the guided form.
+
+
+### Guided ETS forecasting — verified and deployed (2026-12-12)
+
+- Added a guided ETS workflow backed by the pinned rStats.js 1.44.0 `/timeseries` `ets()` and `forecastEts()` APIs. Plot layers come from `forecastPlotData()`; no smoothing, model-selection, interval, or forecast calculation is reimplemented in Studio.
+- GUI covers all 48 valid three-letter ETS model codes (A/M/Z for error; A/M/N/Z for trend and season), plus damped-trend choice, AICc/AIC/BIC, likelihood/MSE estimation criterion, AMSE horizon count, additive-only selection, multiplicative-trend permission, admissibility restrictions, Box–Cox lambda, optional fixed alpha/beta/gamma/phi, and forecast horizon/level/simulation paths/seed/bias adjustment.
+- Uses a bounded automatic default (`ZZN`) to keep the guided default responsive; `ZZZ` remains available for automatic selection of all three components. Explicit multiplicative components and Box–Cox transformations are guarded by positive-data checks. Missing observations retain their time positions.
+- Added a synthetic monthly dataset, native forecast plot and interval table, fit criteria, estimated smoothing parameters, warning display, and eight-language localization. Native rStats.js `format()` output remains the authoritative formatted summary.
+- Added a Node reference test for the ETS fit/forecast contract and Playwright coverage for automatic selection, explicit seasonal model fitting, interval rendering, and Japanese localization.
+- Final verified branch head before documentation update: `1cd2135a9927930a011f16f7a5484c7bc24e2dce`. GitHub Actions run `48940870523` passed Node tests, Vite build, **44/44 Playwright tests**, Pages artifact upload, and GitHub Pages deployment. ETS workflow test passed as part of the browser suite.
+- During verification, fixed the ETS Run button enablement guard and corrected the test to assert the native rStats.js formatter rather than an application-owned label.
+- ETS forecasting is implemented and deployed. Manual and automatic ARIMA remain available.
+
+Next: add a guided residual-diagnostics workflow using rStats.js `checkresiduals()`, ACF/PACF, and `accuracy()`; verify the exact output contracts and missing-data semantics before implementing. Preserve native calculations, localized `format()` output, and the API Workbench as the advanced fallback.
+
+
+### ETS residual diagnostics and accuracy — verified and deployed (2026-12-12)
+
+- Extended ETS results with rStats.js `checkresiduals()` (Ljung–Box test), `acf()`, `pacf()`, and `accuracy()`. Studio displays the returned statistic, degrees of freedom, p-value, selected lag, in-sample ME/RMSE/MAE/MAPE/MASE/ACF1, and residual ACF/PACF bar charts.
+- The diagnostic APIs are called directly; Studio does not recompute autocorrelations, Ljung–Box statistics, accuracy measures, or confidence bounds. Residual ACF/PACF use the library's pairwise missing-value policy; the Ljung–Box function applies its documented trimming/interpolation behavior.
+- Added Node coverage for the ETS fit/forecast, Ljung–Box, accuracy, ACF and PACF contracts, plus Playwright coverage for diagnostic rendering and Japanese localization.
+- Verified source head: `becdf22793adee3c60874fcdbfc5284eb99e5ea9`. GitHub Actions run `48941399965` passed Node tests, Vite production build, **44/44 Playwright tests**, Pages artifact upload, and GitHub Pages deployment. Build job `150526996173`; deploy job `150527420495`.
+- ETS fit, forecast, and residual diagnostics are complete and deployed.
+
+Next: add a guided rolling-origin forecast validation workflow using rStats.js `tsCV()` and `accuracy()`. First verify how the library handles early origins and failed fits; expose forecast model family, horizon, training window policy, and summary metrics without duplicating fitting or accuracy calculations.
+
+
+### Rolling-origin ETS forecast validation — verified and deployed (2026-12-12)
+
+- Added a guided rolling-origin validation workflow backed by rStats.js `tsCV()` and `accuracy()`. At each eligible origin, the selected ETS model is refitted only on the observations available at that time; the forecast error matrix is retained from the engine.
+- Exposes the numeric series, optional time-order variable, seasonal frequency, forecast horizon, initial training window, all valid ETS model codes, damping, AICc/AIC/BIC, Box–Cox lambda, additive-only selection, and model admissibility restriction.
+- Early origins are deliberately returned as missing until the initial training window is reached. Failed fits/forecasts remain missing as handled by `tsCV()`; no values are imputed. Horizon-specific ME/RMSE/MAE/MAPE/MASE are calculated by rStats.js `accuracy()`, using the first training window for the MASE scale.
+- Added horizon-specific accuracy table and RMSE plot, synthetic monthly validation data, eight-language localization, Node tests for `tsCV()`/accuracy behavior, and Playwright coverage for the workflow and Japanese labels.
+- Verified source head: `b9938abbddc6bc6155509b8f4aa8f8311c47b7a7`. GitHub Actions run `48941973160` passed Node tests, Vite build, **45/45 Playwright tests**, Pages artifact upload, and GitHub Pages deployment. Build job `150528870578`; deploy job `150529248791`.
+- Rolling-origin ETS validation is implemented and deployed.
+
+Next: implement a guided seasonal decomposition workflow. Audit rStats.js `stl()` and `mstl()` contracts, especially the minimum two-period requirement, missing-value interpolation, and the full STL window/degree/jump/robustness options. Keep decomposition calculations in rStats.js and show the observed, seasonal, trend, and remainder components.
+
+
+### Seasonal decomposition with STL/MSTL — verified and deployed (2026-12-12)
+
+- Added guided seasonal decomposition using rStats.js 1.44.0 `stl()` and `mstl()`. Studio only validates inputs and presents the returned components; LOESS smoothing, interpolation, robustness weights, and decomposition are performed by rStats.js.
+- MSTL exposes seasonal frequency, seasonal window (`sWindow` including `periodic`), and robust fitting. It supports missing observations through rStats.js interpolation while preserving missing positions in the remainder.
+- STL exposes the full public options: frequency, seasonal window, seasonal/trend/low-pass degrees, trend and low-pass windows, all three jumps, robust fitting, inner iterations, and outer robustness iterations. STL's complete-series requirement and strict more-than-two-period length requirement are validated before execution.
+- Results render observed, seasonal, trend, remainder, and (for STL) robustness-weight components, plus the effective windows/degrees/jumps/iteration metadata. Added synthetic monthly data and eight-language localization.
+- Added Node tests for STL/MSTL result shapes and missing-value behavior, plus Playwright coverage for both methods and Japanese localization.
+- Verified source head: `552cb6aa3e4d19164a019f25044b1bbd41044649`. GitHub Actions run `48942661328` passed **41 Node tests**, Vite production build, **46/46 Playwright tests**, Pages artifact upload, and GitHub Pages deployment. Build job `150531498695`; deploy job `150531925066`.
+- STL/MSTL seasonal decomposition is implemented and deployed.
+
+Next: add a guided stationarity/differencing analysis for ARIMA preparation using rStats.js `ndiffs()` and `nsdiffs()`, including KPSS/ADF/Phillips–Perron and seasonal OCSB/seasonality tests, with engine-returned recommendations and explicit caveats for short or incomplete series.
+
+
+### Stationarity and differencing recommendations — verified and deployed (2026-12-12)
+
+- Added a guided ARIMA-preparation analysis backed by rStats.js `ndiffs()` and `nsdiffs()`. The non-seasonal test offers KPSS, ADF, and Phillips–Perron with alpha, deterministic-term type, and maximum d. The seasonal test offers seasonal strength (MSTL) and OCSB with maximum D.
+- The app displays the engine-returned d/D suggestions, test settings, observation and omitted-missing counts, and explanatory caveats. Missing values are omitted by the rStats.js differencing tests; time gaps are not interpolated. Seasonal differencing is skipped at frequency 1.
+- Added an explicit action to apply d, D, frequency, and selected data/time-order variables to the manual ARIMA form. It switches the ARIMA mode to manual so the recommendations are actually used; no model fit is triggered automatically.
+- Added Node coverage for both differencing functions and their missing-value behavior, plus Playwright coverage for recommendations, Japanese localization, and applying the values to the ARIMA form.
+- Verified source head: `515e0a9666eb37ce76fd75e42f2a2dbc71c2228d`. GitHub Actions run `48943858566` passed **42 Node tests**, Vite production build, **47/47 Playwright tests**, Pages artifact upload, and GitHub Pages deployment. Build job `150534979357`; deploy job `150535282759`.
+- Stationarity/differencing guidance and its manual ARIMA handoff are implemented and deployed.
+
+Next: extend rolling-origin validation from ETS to ARIMA. Verify `forecastArima()` and `autoArima()` forecast contracts and computational limits within `tsCV()`; expose manual versus automatic ARIMA fitting, seasonal orders, and validation horizon while preserving the rStats.js callback and accuracy calculations.
+
+
+### Rolling-origin ARIMA validation — verified and deployed (2026-12-12)
+
+- Extended the rolling-origin validation workflow to support both ETS and manual ARIMA model families through rStats.js `tsCV()`.
+- Manual ARIMA cross-validation refits `forecastArima()` at each eligible origin and obtains forecasts through `forecastFromArima()`. It exposes p/d/q, P/D/Q, seasonal frequency, CSS-ML/ML/CSS estimation method, mean/drift inclusion, forecast horizon, and initial training window.
+- ARIMA CV explicitly requires a complete series; missing observations are supported in the ETS CV path but are rejected for ARIMA rather than silently removed or interpolated. Seasonal orders are rejected at frequency 1.
+- Both model families use the same rStats.js `accuracy()` scoring for each forecast horizon. The initial training fit supplies the MASE scale; the app does not calculate error metrics itself.
+- Added Node coverage for manual ARIMA refitting inside `tsCV()` and Playwright coverage for switching ETS/ARIMA families and rendering ARIMA horizon metrics.
+- Verified source head: `ec036c8277f8f43410bb0e10e58f95030a837e60`. GitHub Actions run `48944430048` passed **43 Node tests**, Vite build, **47/47 Playwright tests**, Pages artifact upload, and GitHub Pages deployment. Build job `150536812122`; deploy job `150537265650`.
+- Manual ARIMA rolling-origin validation is implemented and deployed.
+
+Next: add automatic ARIMA model selection to rolling-origin validation using rStats.js `autoArima()` and `forecastFromArima()`. Keep the per-origin search bounded and expose information criterion, stepwise search, model limits, differencing tests, and mean/drift permissions; verify runtime and fit-failure behavior before enabling broad searches.
+
+
+### Automatic ARIMA rolling-origin validation — verified and deployed (2026-12-12)
+
+- Added automatic ARIMA model selection to the existing rolling-origin validation workflow using the pinned rStats.js 1.44.0 `autoArima()` and `forecastFromArima()` APIs. Each eligible origin refits on its training prefix only.
+- Bounded search controls include AICc/AIC/BIC, stepwise search, model-count limit, p/q/P/Q and total-order bounds, d/D limits, KPSS/ADF/PP and seasonal-strength/OCSB tests, alpha, stationary constraint, mean/drift permissions, and Box–Cox.
+- Verified the pinned declaration and implementation contracts. rStats.js `tsCV()` catches callback fit/forecast errors and leaves the affected origin missing; early origins are also explicitly missing before the initial window. No imputation or application-side fit is performed.
+- Added a Node reference test for automatic selection, trace/result shape, forecasts, horizon-specific `accuracy()`, and failed-origin missing rows. The Playwright test verifies automatic mode, model identification, and Japanese translation after a live locale switch.
+- Made the automatic/manual model label locale-reactive by storing the model family/mode in the result and translating at render time.
+- GitHub Actions run `48946737449` passed Node tests, Vite build, the full browser suite, Pages artifact upload, and GitHub Pages deployment. Run `48946741254` also passed Node tests, Vite build, and browser tests.
+- Verified branch head: `7bfa2d110670b964a1470389c835f4d3a62dd5a8`. Automatic ARIMA rolling-origin validation is implemented and deployed.
+
+Next: add guided ARIMA residual diagnostics using rStats.js `checkresiduals()`, `armaCoefficients()`, `acf()`, `pacf()`, and `accuracy()`; verify residual degrees of freedom and missing-data behavior before rendering diagnostic output.
+
+
+### ARIMA residual diagnostics — verified and deployed (2026-12-12)
+
+- Added Ljung–Box residual testing, in-sample accuracy metrics, residual ACF and PACF charts to ARIMA results.
+- Used rStats.js 1.44.0 `checkresiduals()`, `accuracy()`, `acf()`, and `pacf()`; ARMA degrees of freedom are the sum of p, q, P, and Q from `fit.arma` (the internal `armaCoefficients()` helper is not a public entry-point export).
+- Preserved engine missing-value behavior: Ljung–Box trims leading/trailing missing residuals and interpolates internal gaps; ACF/PACF use pairwise missing handling through `naAction: 'pass'`. Diagnostic exceptions are isolated from forecast success.
+- Added Node tests for degrees of freedom, finite accuracy, ACF/PACF outputs, and a seasonal ARIMA sample. Playwright verifies both diagnostic charts and Japanese translations.
+- GitHub Actions run `48947497861` passed Node tests, production build, browser suite, Pages artifact upload, and deployment. Run `48947501227` passed the pull-request build and browser suite.
+- Verified source head: `1d86f5ab6e58e207c72732176be5bc5bea05e8f0`. Diagnostics are implemented and deployed.
+
+Next: create a forecast benchmark/comparison workflow using rStats.js baseline forecasters (`meanf`, `rwf`, `naive`, `snaive`, `ses`, `holt`, `hw`, `thetaf`, `stlf`), `accuracy()`, and `dmTest()`. Audit exact API signatures and missing-data/holdout behavior before building the GUI.
+
+
+### Rolling-origin baseline forecast comparison — verified and deployed (2026-12-12)
+
+- Added comparison of `meanf`, `rwf`, `naive`, `snaive`, `ses`, `holt`, `hw`, `thetaf`, and `stlf`.
+- Each method is refitted at every rolling origin with the same initial window via rStats.js `tsCV()`. The UI reports per-lead `accuracy()`, final forecasts and prediction intervals.
+- Added method-specific controls for drift, SES alpha/initialization, Holt damping/exponential trend, Holt–Winters seasonal type/damping/initialization, plus frequency, horizon, confidence level, and DM test reference/alternative/power.
+- DM tests use rStats.js `dmTest()` and the longest consecutive segment of common finite forecast errors for each model/reference pair. The test lead is set to the forecast horizon; tests are skipped when the segment is too short. This avoids passing internal missing values to DM or treating separated origins as adjacent.
+- Method failures are isolated by origin and method; other methods continue. The UI displays unavailable/partial methods.
+- Added Node tests across all nine methods and Playwright coverage for the complete workflow and Japanese localization. All eight supported locales have labels and guidance.
+- GitHub Actions run `48948634442` passed Node tests, production build, browser suite, Pages artifact upload, and deployment. Run `48948639566` passed PR checks with deployment skipped.
+- Verified head: `e3bc497843c513688efddafb78d692df1030b8b7`. Forecast comparison is deployed.
+
+Next: implement time-series spectral analysis after auditing the pinned `spec.pgram()` and `spectrum()` API signatures and numerical behavior.
+
+
+### Spectral analysis — verified and deployed (2026-12-12)
+
+- Added `specPgram()`, `spectrum(method: "ar")`, `cpgram()`, and `kernel()` to the GUI workflow.
+- Periodogram UI exposes frequency, taper, pad, fast FFT, demean, detrend, missing-value policy, spans, Daniell/modified-Daniell/Dirichlet/Fejér kernels, and custom symmetric kernel coefficients.
+- AR spectral UI exposes Yule–Walker, Burg, OLS, MLE, order/automatic order, and frequency grid size.
+- Supports multiple series with pairwise squared coherency and phase; shows per-series cumulative periodograms, dominant frequency, and reciprocal period.
+- Added deterministic two-series example, Node coverage for spectral outputs/kernel/missing-value handling, and Playwright test for multivariate plots and Japanese translation.
+- Corrected metadata labels to distinguish effective sample length from FFT length, allowed fractional frequency and AR(0), and enabled the analysis in the run-button allowlist.
+- GitHub Actions run `48950028682` passed Node tests, Vite build, browser suite, Pages upload, and deployment; run `48950032801` passed PR checks.
+- Verified head: `28da3f37820106758964a26bbbf13cecdcf7f277`. Spectral analysis deployed.
+
+Next: add Croston, SBA, and SBJ intermittent-demand forecasts to rolling-origin model comparison. Expose the engine's alpha/type/interval options, use a sparse-demand example, and validate the nonnegative-demand constraints.
+
+
+### Croston-family intermittent-demand comparison — verified and deployed (2026-12-12)
+
+- Added Croston, SBA, and SBJ to rolling-origin model comparison using the pinned `croston()` API and `type` option. Exposed shared alpha (0–1) and forecast horizon.
+- Added strict Studio validation for complete, finite, non-negative demand values and at least two non-zero observations in the full series and initial training window.
+- Rolling-origin folds with fewer than two demand events are isolated by the engine's `tsCV()` error handling; remaining origins and methods continue.
+- Croston output has point forecasts only. Interval cells remain blank and the UI explicitly discloses that the API does not provide prediction intervals.
+- Added a sparse 60-month demand example, preset comparison against naive, Node tests for correction factors / validation / rolling-origin isolation, and Playwright coverage including Japanese localization.
+- Added all new messages in eight supported locales.
+- GitHub Actions run `48951379246` passed PR Node tests, build, and browser suite. Push run `48951375816` passed tests, build, browser suite, and Pages deployment.
+- Verified implementation head: `42f1022eee4fb6e8ffdd0d21c0d7b058a9c296d8`. Croston comparison deployed.
+
+Next: integrate `tslm()` trend/season regression forecasting into the same rolling-origin comparison. Expose frequency, trend, and seasonal options; preserve the engine's prediction intervals and isolate fit failures.
+
+
+### TSLM trend/season regression forecasting — verified and deployed (2026-12-12)
+
+- Added `tslm` to rolling-origin comparison. Each fold fits `tslm()` and calls `fit.forecast(h, [level])`; engine point forecasts and prediction intervals are retained.
+- Exposed all documented TSLM options: frequency, trend on/off, seasonal effects on/off. Seasonal models require frequency > 1; fit failures remain isolated within rolling-origin CV.
+- Added a synthetic 60-month trend + seasonal dataset and preset comparing meanf, naive, and TSLM.
+- Added Node tests for coefficient/fit contracts, trend-only and seasonal-only specifications, interval output, invalid frequency, and rolling-origin accuracy / DM testing.
+- Added Playwright test for six forecast horizons and both prediction interval bounds; updated baseline comparison row count. Translated new controls into all eight supported locales.
+- GitHub Actions run `48952318738` passed PR tests/build/browser suite; push run `48952315386` passed tests/build/browser suite and Pages deployment.
+- Verified implementation head: `bb1559d82cae08a1b38afdbe5b765a8401e2e09d`. TSLM comparison deployed.
+
+Next: add ETS to the same comparison workflow by reusing the pinned rStats.js `ets()` + `forecastEts()` contracts and the standalone ETS option definitions.
+
+
+### ETS rolling-origin comparison — verified and deployed (2026-12-12)
+
+- Added ETS as a selectable method in rolling-origin comparison, fitting `ets()` and forecasting with `forecastEts()` for each origin and final horizon.
+- Reused all standalone ETS controls: model code/automatic selection, damping, IC, estimation criterion, nmse, lambda, fixed alpha/beta/gamma/phi, additive-only, multiplicative trend, restrict, bias adjustment, npaths, seed; shared frequency/horizon/level.
+- Added validation for model code, damping compatibility, positivity for multiplicative/Box–Cox models, nmse, fixed parameters, simulation settings, and seasonal initial-window length.
+- Preserved engine prediction intervals and displayed the fitted ETS model identity in the comparison results.
+- Added synthetic ETS preset, unit coverage for fit/forecast, interval ordering, options, deterministic seed, rolling-origin accuracy/DM, and Playwright coverage.
+- Capped CI Playwright workers at two to avoid CPU contention from concurrent forecasting analyses.
+- GitHub Actions run `48953750255` passed PR checks; push run `48953744770` passed tests/build/browser suite and Pages deployment.
+- Verified implementation head: `c0760a9f08f53f785a8ed8fd94ccb2d821c13476`. ETS comparison deployed.
+
+Next: integrate fixed-order and automatic ARIMA forecasts into the same comparison, reusing standalone ARIMA controls and preserving prediction intervals.
+
+
+### Fixed and automatic ARIMA rolling-origin comparison — verified and deployed (2026-12-12)
+
+- Added fixed-order ARIMA and auto.arima as separate methods in the shared rolling-origin comparison.
+- Fixed model exposes p,d,q and P,D,Q, estimation method, mean/drift and constant handling, Box–Cox, and bias adjustment.
+- Automatic model exposes IC, stepwise/approximation/seasonal controls, start and maximum orders, differencing bounds, unit-root tests, alpha, stationary mode, allow-mean/drift, optional fixed d/D, Box–Cox, and bias adjustment.
+- Both methods refit at each origin and preserve `forecastFromArima()` prediction intervals. Missing observations are rejected for ARIMA comparisons.
+- External regressors are not yet supported because future xreg values are not supplied; this is explicitly disclosed in the UI and recorded as the next stage.
+- Added a 48-month synthetic example, unit tests for fixed/auto contracts and rolling-origin evaluation, and Playwright coverage for interval rendering.
+- GitHub Actions run `48955093039` passed PR tests/build/browser suite; push run `48955088781` passed tests/build/browser suite and Pages deployment.
+- Verified implementation head: `2d3c9da7d3de78d60d453a08114867d8acc7a196`. ARIMA comparison deployed.
+
+Next: add xreg worksheet-column selection and future xreg matrix input for both fixed and automatic ARIMA, using observed future covariates inside rolling-origin folds.
+
+
+## ARIMA external-regressor comparison — implementation checkpoint (2026-12-12)
+
+- Added worksheet-column selection for numeric external regressors shared by fixed-order ARIMA and auto.arima comparison methods.
+- Rolling-origin folds fit with each selected regressor's historical prefix and forecast using the observed next-horizon regressor rows. Final forecasts use a user-entered future matrix with exactly one finite row per forecast step and one column per selected regressor.
+- Passes matching `xreg` and `xregNames` to rStats.js `forecastArima()` / `autoArima()`, and future `xreg` to `forecastFromArima()`. Studio does not calculate regression coefficients or forecasts.
+- Added a deterministic 48-month example with Marketing and Price regressors, engine-level Node tests for fixed/automatic fitting and rolling-origin slicing, and Playwright coverage of the full GUI workflow.
+- Tightened input validation: numeric ID columns cannot be selected as regressors; incomplete historical columns and malformed future matrices are rejected. Blank rows inside the future matrix are no longer silently discarded. Localized the corrected xreg workflow guidance in all eight supported locales.
+- Source commits: `e6679e67d04120077b5481f0231d941d9af1d0bf`, `cb2af1ebf5addc960ee3becab1ab76e2c8cc0c7b`, `dc29277791bb336face84b40b327f6b26775ed66`, `23676552e509918b44f90c5d7eccd3f0c88b163f`.
+- GitHub Actions push run `48958284442` was pending at checkpoint time. Do not call this milestone CI-verified until Node tests, production build, full Playwright suite, and Pages deployment all pass.
+
+### Next autonomous task
+
+Continue the API Workbench completeness work identified in `DEVELOPMENT_PLAN.md`: audit the declaration-driven metadata for nested option objects and discriminated unions, then implement type-aware nested editors where they preserve the exact rStats.js 1.44.0 input contract. Keep the generic typed key/value editor and raw JSON editor as lossless fallbacks. Add representative round-trip and execution tests for nested objects, union branches, optional fields, and malformed inputs; keep statistical calculations in rStats.js.
+
+
+## Optional and nested API option controls — implementation checkpoint (2026-12-12)
+
+- The declaration-driven API Workbench now exposes an explicit enable/omit checkbox for optional option fields. Unchecked fields are absent from the options object, so rStats.js retains authority over defaults; checked fields are initialized with a type-appropriate value or the declared default.
+- Optional nested objects can be enabled as empty objects and their optional child properties edited independently. Removing the last child cleans up the now-empty parent object. This preserves the distinction between an omitted option and an explicitly supplied false, zero, empty string, null, array, or object value.
+- The optional-option label is localized in all eight supported UI locales.
+- Added Playwright coverage for enabling an optional boolean option, executing pnorm with it, omitting it again and re-executing, plus round-tripping a nested SmoothSplineControl option using only declared child fields.
+- Source commits: `c0640b48f76f30d4a932ba5354edefa68763856e`, `4fb32f076e684bf6a847ac8e69d4b02f7024eba9`, `790bf93f7222a982addf4cebce94fa8d46bfb828`, `4189eab27bed961e0ddf403ffc107ce29b1aa74a`, `4b857a1e615f684857d7ea3da43973e5fba8d04f`, `2f32fc9ca7c7a74d586d2240bb353550bfe7cf15`.
+- The initial push run `48959887129` passed Node tests and production build before being superseded by the localization/test-selector correction. Latest push run `48960092276` is pending; do not claim browser-suite or deployment verification until it completes.
+
+### Next autonomous task
+
+Audit the remaining union-shaped option declarations from the pinned rStats.js 1.44.0 generator report. Implement a typed branch selector only for unions whose branches can be proven from declarations (especially discriminated object unions with a common literal discriminator). Preserve the original JSON editor for ambiguous scalar/array/opaque unions. Add parser/schema tests, UI round-trip and malformed-input tests, and at least one real engine execution test. Never guess a union branch or silently coerce between types.
+
+
+## Declaration-proven discriminated unions — implementation checkpoint (2026-12-12)
+
+- Added a declaration parser for inline object unions. It promotes a union to a typed branch editor only when every branch has the same discriminator property, each branch declares exactly one string-literal value for it, and all values are unique.
+- Generated option metadata retains the discriminator, branch values, and recursively resolved branch fields. Overload merging combines fields by branch value and falls back to generic JSON if discriminator metadata conflicts.
+- API Workbench displays a branch selector, initializes the selected branch with its discriminator, and exposes only the declared fields for that branch. Changing branches resets branch-specific values rather than carrying stale properties across incompatible shapes.
+- Ambiguous scalar, array/tuple, named/opaque, and other unions remain on the lossless JSON editor. No type coercion or inferred branch is applied.
+- Added unit tests for valid unique discriminators and rejection of overlapping/non-literal candidates. Added Playwright coverage for optional-option execution/omission, nested option round-trip, and malformed JSON rejection.
+- Source commits: `32c1db189499510ce14f5b02f2d6233e5ead49ab`, `e5eb9cfb0eac14662b7b0b8262128051fe1ddca4`, `c77512b18cd30e3e4fd9d9af9986ee230ef38ba1`, `9d213824c8d6c5035beeadaa17c4f348a510f38e`, `df0131fcd8f9990ea43a09bb60934daaaa81b6c3`, `b6d1dace757dda495697782406478853a0b5b00d`.
+- GitHub Actions run `48960302546` passed Node tests and production build; browser tests and Pages deployment were still running at the checkpoint. PR run `48960306942` had also passed Node tests/build and was running browser tests. Do not mark the milestone fully verified until both browser suites and the push deployment pass.
+
+### Next autonomous task
+
+Inspect the generated 1.44.0 metadata report for actual discriminated-union occurrences and add a browser test against a real exported method if one exists. Verify branch switching, nested branch fields, optional omission, raw-JSON round-trip, and engine execution. Then classify the remaining 545 union-shaped JSON fields by actual declaration shape and improve only cases whose alternatives can be represented losslessly; keep the generic JSON fallback for all ambiguous unions. Update the inventory counts and capability documentation from generated evidence.
+
+
+## Declaration-driven union audit and primitive union controls — checkpoint (2026-12-12)
+
+- Audited the pinned rStats.js 1.44.0 declaration metadata. No real exported option field is a discriminated object union with a common unique string-literal discriminator; the discriminator-based editor is retained as a safe future-proof capability, but there is no real API to use for a branch-editor engine test yet.
+- Added lossless controls for nullable number/string/boolean fields, scalar-or-array number/string fields, Sample-or-column-name inputs, boolean-or-number and boolean-or-numeric-vector inputs, number-or-string inputs, and nullable string-or-array inputs. Numeric literal unions now use selects with numeric values preserved as numbers.
+- Open string intersections such as `Alternative | (string & {})` use free-text input with declaration-derived datalist suggestions. The input remains unrestricted, preserving the open string contract rather than turning suggestions into a closed select.
+- Real API examples are covered by metadata/E2E tests: `powerTTest.n`, `poissonTest.T`, `powerTTest.alternative`, `lblTest.alternative`, `survfit.ctype`, `aov.weights`, `prcomp.center`, `density.bw`, `qcc.stdDev`, and `contrast.by`. The `poissonTest` formula execution is also covered.
+- The first union audit checkpoint found 153 unique remaining JSON union fields across 70 declaration types after nullable/scalar-array/open-string/numeric-literal promotion. A further conservative pass now handles additional mixed branches; exact post-pass counts must be taken from the latest CI generator output.
+- `npm test` and production build passed on commit `edb56b7460570b7773943ad180fd8bdd6376c6d5`; its browser job was cancelled by the next push. The latest full successful Pages workflow is `48961753132` (all Node tests, build, browser tests, artifact upload, and deploy passed) but it predates the newest mixed-union extension. Latest workflow `48962834948` for branch head `3eef0334d5734b93d7020a63d712da18fad18c91` was pending when this checkpoint was written; recheck it before claiming current-head verification.
+- Continue only with declaration-proven lossless patterns. Keep nested arrays, nullable array elements, opaque named unions, and complex object/scalar unions on JSON until their exact runtime representation can be represented without coercion.
+
+### Next autonomous task
+
+Verify the latest-head workflow. Fix any metadata, UI, or browser failures. Once green, update the inventory with the final generated option-kind/union counts, then continue auditing the remaining union types for a small number of safe, high-value editor patterns. Keep HANDOFF.md and PROGRESS.md synchronized after each completed milestone.
+
+
+## Sample alias resolution and overload merging — checkpoint (2026-12-12)
+
+- Added declaration-following for simple named type aliases. `Sample` is resolved through its import to the declared numeric-vector representation; it is not guessed from the name.
+- Added lossless overload-kind merging where a narrower signature and a wider signature form an already-supported primitive union. `lm.weights` now merges `Sample` and `Sample | string` as `numberArrayOrString`. The nullable-item vector overloads in `survfit.weights`, `coxph.weights`, and `survreg.weights` remain JSON because representing their nullable elements as ordinary numeric arrays would be lossy.
+- Latest pinned 1.44.0 generator audit: 2,932 option-field occurrences; 2,541 unique method/option-key fields; 18 nested-object fields. Kinds per overload: number 851, boolean 582, JSON 323, select 430, array 239, nullableBoolean 2, string 234, numberOrArray 64, numberArrayOrString 15, record 16, nullableNumber 90, stringOrArray 28, object 18, numberOrString 15, booleanOrNumber 9, booleanOrArray 6, nullableString 4, numberOrBoolean 2, nullableStringOrArray 4.
+- Remaining JSON shape counts: union 112, array/tuple 87, record/map 66, named/opaque 54, indexed-access 4. The declaration audit reports 104 unique remaining JSON union fields across 58 declaration types. Six overload-kind conflicts remain; only `lm.weights` is promoted to a safe union editor, while conflicts involving nullable-item arrays and mixed/opaque forms remain JSON.
+- Latest full workflow `48965112048` passed: Node tests 74/74, production build, browser smoke tests, Pages artifact upload, and deploy. No merge or push to `main` was performed.
+
+### Next autonomous task
+
+Continue the 104-field union audit from actual declarations. Prioritize `EffectSize | null`, `DensityKernel | string`, `ContrastMethod | readonly ContrastMethod[]`, `boolean | readonly string[]`, and `string | false | null`. Promote only cases whose aliases and element shapes can be proven lossless. Then update the generated inventory counts and this handoff again. Keep `number | readonly (number | null)[]`, nested arrays, mixed string/number arrays, and matrix/data-frame unions on JSON unless an editor can preserve their full semantics.
+
+
+## API option Union audit — batch 1 (2026-12-12)
+
+- Created `docs/API_UNION_AUDIT.md` with the complete baseline inventory: 104 unique method/option-key fields across 58 declaration types, including per-type counts and representative methods.
+- Audited the pinned rStats.js 1.44.0 declarations for the high-value candidates and implemented safe controls for closed string-alias arrays (`ContrastMethod`, `AovEzEffectSize`, `RmaCorrectionTo`, `RmaMvStruct`, `XlsxColType`), open string alias `DensityKernel | string`, boolean/string arrays, boolean arrays, nullable string/false, number/string-literal unions, and imported `Sample` vector alternatives.
+- Followed exact alias declarations from the v1.44.0 declaration files. `Sample` is explicitly `readonly number[] | Float64Array`; only after confirming this does the Studio map `number | Sample` to number-or-array and `boolean | Sample` to boolean-or-numeric-array. Mixed GroupLabel arrays remain JSON.
+- Added tests for classification, metadata suggestions, the imported alias cases, a real `pwrTTest({ n: 20, d: "small" })` execution, and Playwright editing of string/boolean arrays.
+- Latest pre-audit branch head `21d1547491586eb8ba0422a22f7b1fbc97d24e7c` failed workflow `48966657136` because `emmeans/contrast.interaction` generated as JSON instead of string-or-array. The alias resolver was corrected to follow the declaration alias and populate its suggestions even when the type classifier already selected the string-array editor.
+- Implementation and documentation are committed in small checkpoints on `work/vue3-dashboard-foundation`; no changes to `main`, no PR merge.
+- Latest audit documentation commit: `73685d3680f03f676fbf630149813485c68fa59c`. The full CI result for the latest branch head is still pending; do not mark this batch verified until Node tests, build, Playwright, and Pages deployment pass.
+
+### Next
+1. Check the Actions run for the latest branch head and fix all failures before continuing.
+2. Inspect the remaining union types in `docs/API_UNION_AUDIT.md`, especially alias unions and mixed scalar/literal/vector types.
+3. Add only declaration-proven, lossless editors; preserve JSON for heterogeneous arrays, tuples, callbacks, matrix/data-frame unions, and opaque types.
+4. Re-run the generated metadata audit and update `docs/RSTATS_API_INVENTORY.md`, `docs/API_UNION_AUDIT.md`, `PROGRESS.md`, and `HANDOFF.md` with exact post-change counts and CI IDs.
+
+
+## API option Union audit — batch 2 (2026-12-12)
+
+- Added `numberStringOrArray` for a numeric scalar, declared string-literal choices, or numeric vector. Used for histogram `breaks` and plot histogram `breaks`.
+- Added `stringOrArray` with numeric elements for closed string-literal/numeric-vector unions: `rmaMv.dfs`, `simSlopes.modxValues`, and `rlm.init` after verifying the imported `Sample` alias.
+- Added declaration-resolved mixed literal selects for `LmerAnovaType | 1 | 2 | 3`, `GlmAnovaTest | false`, and `boolean | 0 | 1 | 2 | 3`. Select serialization preserves number, string, and boolean values.
+- Confirmed `DistMethod | string` and `HclustMethod | string` are open-string contracts; GUI remains unrestricted and uses known values only as suggestions.
+- Added Node metadata tests and Playwright tests for number/string/vector switching and mixed primitive selects.
+- Exact unresolved contracts are documented in `docs/API_UNION_AUDIT.md`: heterogeneous `GeeId` and `GroupLabel` arrays, matrix/data-frame unions, family-name/spec unions, callbacks, tuples, nullable-element vectors, and nested matrices remain JSON.
+- Full CI for the current latest head is pending. Do not update the inventory's final counts or mark this batch verified until Node tests, production build, Playwright, and Pages deployment pass.
+
+
+## API option Union audit — batch 3 (2026-12-12)
+
+- Confirmed `readonly [number, number] | readonly number[]` is exactly equivalent at runtime to a numeric vector because the tuple branch is a subset of the vector branch.
+- Promoted `smoothing/bs.boundaryKnots` and `smoothing/ns.boundaryKnots` to numeric-array editors with numeric element controls.
+- Added unit and metadata tests. CI for this latest change is pending.
+- The preceding head `33f6a871b125f281239c8aa0daf190c6b23a83c5` passed Node tests, production build, browser suite, and Pages deployment in push run `48969669699`. The latest PR run was still completing its browser suite; recheck current-head CI before declaring final verification.
+
+
+## API option Union audit — completed (2026-12-12)
+
+- Completed the baseline audit of 104 unique JSON-union option fields across 58 declaration types from pinned rStats.js 1.44.0.
+- Implemented and tested 50 lossless typed promotions. The two spline boundary-knot fields `bs.boundaryKnots` and `ns.boundaryKnots` were additionally collapsed from tuple-or-vector to numeric vector because the tuple branch is a strict subset of `readonly number[]`.
+- Final generated inventory: **54 unique remaining JSON-union fields across 27 declaration types**, representing 58 raw union occurrences across overloads. The 54 fields are explicitly listed with reasons in `docs/API_UNION_AUDIT.generated.json` and `docs/API_UNION_AUDIT.md`.
+- Option inventory: 2,932 option-field occurrences; 2,541 unique method/option-key fields; 18 nested-object fields; 255 generic JSON option kinds; six overload-kind conflicts.
+- Remaining JSON unions are deliberately retained for nullable/mixed-element arrays, heterogeneous vectors, matrix/vector/data-frame alternatives, callbacks, fixed tuples and tuple/scalar alternatives, and string/object alternatives. No actual exported option declaration satisfies the strict discriminated-object-union rule.
+- The generator now emits all remaining union fields in its audit output, not only six examples per declaration type.
+- Latest verified implementation source head: `a678741c937e7a28e7431ccd01df2c0e887ebfa3`. Push workflow `48970036378` passed Node tests, production build, Playwright browser suite, Pages artifact, and deployment. PR workflow `48970039913` passed Node tests, build, and browser suite.
+- Documentation-only finalization commits follow the verified source head. No changes to `main`; PR #1 remains draft and unmerged.
+
+### Audit result
+
+The 104-field audit is complete. Do not force the remaining 54 fields into homogeneous controls: the JSON editor is the lossless path until the UI has dedicated per-item union, tuple, matrix, callback, or structured-object editors.
+
+
+## Next-session plan saved — 2026-12-13
+
+- Added [`docs/NEXT_WORK_PLAN.ja.md`](docs/NEXT_WORK_PLAN.ja.md), a prioritized implementation and validation plan through release readiness.
+- Union-type option audit is complete; no repeat work required.
+- Baseline source HEAD `5db8ff3f3dfa01fe06eba2d2c5c578830e66fd7d` passed push run `48970439082` and PR run `48970443391`.
+- Next: verify the newest branch head and CI, then continue API Workbench hardening at Phase 1A.
+- PR #1 remains draft; do not merge or push to `main`.
+
+
+## API Workbench Formula regression checkpoint — 2026-12-13
+
+- Added a Node regression test proving the pinned `descriptive.quantile` declaration retains multiple overload signatures and the optional `probs` argument.
+- Verified Formula semantics: omitting `probs` and explicitly passing `undefined` produce the same library-default result; an explicit probability vector matches a direct rStats.js call.
+- Added a real rest-parameter execution test comparing `linalg.cbind` through area-qualified Formula syntax with the direct pinned-library call.
+- Source/test commit: `8bdd8160ab4013af072964f5c3b1dc92e42e8263`.
+- CI push run `48995288612` and pull-request run `48995293718`: Node tests and production build passed in both. Browser smoke tests were still running at this checkpoint; Pages deployment remains pending until the push workflow completes.
+- Existing Playwright coverage already tests GUI/Formula optional-argument round-trip and real `cbind` rest-array GUI/Formula round-trip. The new Node tests add direct result parity.
+- Next: confirm both browser suites and deployment; then continue Phase 1A with deterministic declaration-metadata generation/drift checks and audit remaining declaration/runtime edge cases.
+
+
+## Phase 1A — generated metadata reproducibility gate (2026-12-13)
+
+- Added a non-mutating `--check` mode to `scripts/generate-rstats-api-metadata.mjs`. It rebuilds metadata from the pinned `@numero-uno-jpn/rstats@1.44.0` declaration files in memory and byte-compares the expected output with the generated file; missing or stale output now fails with an actionable error.
+- Added `npm run check:api` and chained it after `node --test` in `npm test`. The existing `pretest` hook first regenerates the ignored runtime metadata, so every normal test run now verifies both generation and deterministic reproduction.
+- Existing coverage already checks all 17 declaration entry points against actual callable runtime exports, requires signatures for every runtime function, verifies overload/optional/rest metadata, and exercises inherited/nested option contracts. No duplicate runtime export inventory was introduced.
+- Commits: generator `fe045facef199801a5868e75332e24ba2387b40d`; package/test integration `a531371a66c3fc62b57afade69d7e3ea5e5bbed3`.
+- CI for latest HEAD `a531371a66c3fc62b57afade69d7e3ea5e5bbed3`: push run `48995679285`, PR run `48995683897`; both were queued at checkpoint. Earlier run on docs/test HEAD `194f8fc573993fe8407a99369f82b370e41620f4` had Node tests and build pass, with browser smoke still in progress. Do not mark this gate verified until latest push and PR workflows finish, including browser tests and Pages deploy.
+- Next: confirm latest CI, then continue Phase 1A with declaration parser edge-case checks and move to Phase 1B's explicit `null`/`false`/`0` preservation and nested model identity tests. Keep JSON fallbacks for values that cannot be represented losslessly.
+
+## Phase 1B — Formula安全性・入れ子モデル連携テスト (2026-12-13)
+
+- `src/services/formula.js` のFormula object literal生成は `Object.defineProperty` を使い、`__proto__` を含むキーを通常の own data property として保持する実装であることを確認。`__proto__` / `constructor` / `prototype` がprototype pollutionを起こさない回帰テストを追加。
+- `confint(lm(...))` の入れ子呼び出しでfit済みモデルをそのまま後続関数へ渡せることをNodeテストとPlaywrightテストで追加。直接実行した `confint(result)` との結果一致も検証。
+- テストコミット `1f38e4ef741720f2e4753825db44a5f02c523cdb`、E2Eコミット `78ca018f02a239ba12a445cd0b52f1193f159ed6`。
+- 最新コードHEAD `78ca018f02a239ba12a445cd0b52f1193f159ed6` のPush run `48996392448` は Node tests、build、Playwright、Pages artifact、deployすべてsuccess。PR run `48996397606` は Node tests、build、Playwright success（PR workflowではdeployはskip）。
+- 現在のPR head `3a3b284702ad1b787690372f21156ab90502597b` は上記コードHEADにUI仕様書追加の1コミットのみahead。コード変更なし。
+- 次: Phase 1Cへ進み、型付き入力コントロールの初期値・未指定・null/false/0・配列編集・JSON fallback・不正入力を宣言契約に照らして監査する。JSON経路の損失のない動作は維持する。
+
+
+## Phase 1C — Record/Formula往復とprototype-sensitive key監査 (2026-12-13)
+
+- ApiOptionFields.vue のRecord編集で、__proto__ を通常のown data propertyとして保存するよう Object.defineProperty を使用。ApiWorkbench.vue のネストしたoption path探索もown propertyだけを辿る。
+- JSON/object/boolean型のoption更新もown data propertyとして書き込むよう統一し、prototype setter経由の意図しない変更を防止。
+- Formula ASTからGUIへ戻す際のplain JSON判定に不具合を発見。文字列・真偽値にも Number.isFinite を適用していたため、文字列を含むオプションオブジェクトがJSON fallbackから {} に消えていた。型ごとの判定に修正し、有限数値・文字列・真偽値・nullを正しく保持する。
+- Formula→GUIの復元はASTからJSON-compatible sourceを直接復元し、nested __proto__ キーも保持する。
+- Playwright回帰テストでModelMatrix contrasts Recordの __proto__ をGUI→Formula→GUIと往復し、own property・値・通常のobject prototypeを検証。
+- 最終検証HEAD efadb00c200b20b8b0f0c727d08f03d83b39ccd8: Push run 48999882328 は Node tests / build / Playwright / Pages deployすべてsuccess。PR run 48999886388 は Node tests / build / Playwright success（deployはskip）。
+- 監査中に追加した一時診断コードは最終HEADから除去済み。テストを弱めず、失敗原因を修正して再検証した。
+- 次: Phase 1Cを続け、typed unionのnull/false/0、array編集、JSON fallbackの不正入力・復旧動作を宣言契約と照合する。具体的な不具合が確認できたものだけ修正する。
+
+
+## Phase 1C — Union branchとJSON fallback復旧検証 (2026-12-13)
+
+- nullable unionのnull、nullable numberの0、boolean-or-array unionのfalseをGUI→Formula→GUIで保持するPlaywright回帰テストを追加。
+- raw options JSONが不正な場合に実行時エラーを表示し、正しいJSONへ修正した時点で古いJSON validation errorを消すよう修正。修正前はJSONを直してもエラー表示が残る。
+- 不正JSON入力→Run→修正後のerror recoveryをPlaywrightで検証。
+- 最新検証HEAD 696f694455018e471d3127ad7275a60c668d58f7: Push run 49001834442 はNode tests / build / Playwright / Pages deployすべてsuccess。PR run 49001841407 はNode tests / build / Playwright success（deploy skip）。
+- 次: Phase 1Cの残りとして、typed arrayの追加・削除・要素編集とFormula往復、nested JSON fallback、型不一致・空欄・非有限数値の扱いを監査する。
+
+
+## Phase 1C — typed array編集・復元の検証 (2026-12-13)
+
+- 数値配列の要素編集、Formula往復、GUI復帰後の再編集、要素削除をPlaywrightで検証。文字列配列もFormula往復を追加。
+- 数値配列要素を空欄にしてフォーカスを外すと、UI表示だけ空になり、実際のoptions値は以前の数値のまま残る不整合を発見。配列コントロール双方（union array / typed array）でblur時に有効な既存値を表示へ復元するよう修正。
+- 最新検証HEAD 94ac87e486259310d6c006d535a50063904afef8: Push run 49004132631 はNode tests / build / Playwright / Pages deployすべてsuccess。PR run 49004137740 はNode tests / build / Playwright success（deploy skip）。
+- 次: Phase 1Cの残りの型付き入力・fallback境界を確認し、代表的なnested object/array/JSONの往復と不正入力回復を閉じる。その後、Phase 2の専門分析ワークフローの統計的検証へ進む。
+
+
+## Phase 1C — nested JSON fallback境界の検証 (2026-12-13)
+
+- GLMのlink（宣言型の競合によりJSON fallbackとなる項目）で、不正JSON入力→エラー表示→有効なJSON stringへの修正→エラー消去→Formula往復をPlaywrightで検証。
+- 型付き数値配列・文字列配列の追加/編集/削除/Formula往復を検証。空欄の数値配列要素はblur時に直前の有効値へ表示を戻し、UIと実データの不一致を防ぐ。union配列と通常typed arrayの両方に適用。
+- 最新検証HEAD 616f2b1685b09a06ccc15e8a7f250bbc3bbddeab: Push run 49004983177 はNode tests / build / Playwright / Pages deployすべてsuccess。PR run 49004987771 はNode tests / build / Playwright success（deploy skip）。
+- 直前の別HEADでARIMA xreg E2Eの60秒待機が一度失敗したが、最新HEADのpush/PR両方で全ブラウザテストが成功。コード不具合ではなく当該テストの一時的な実行遅延と判断。
+- Phase 1Cの代表入力契約（nullable/null、false、0、primitive arrays、record、nested object、JSON fallback、不正入力と復旧、Formula往復）のテストを整備。次はAPI Workbenchの残る型境界を確認してPhase 1の完了判定を行う。
+
+
+## Phase 0 verification and Phase 1C boundary review — 2026-12-13
+
+- Re-read `docs/NEXT_WORK_PLAN.ja.md`, this progress log, `HANDOFF.md`, `DEVELOPMENT_PLAN.md`, and the API union audit. The 104-field union audit remains complete and was not repeated.
+- Verified the actual PR #1 head and branch target: `work/vue3-dashboard-foundation`, HEAD `e0a1e34a45c2ace590211a462aafd268d5325b26`; PR #1 is open, Draft, unmerged, based on `main`. No writes to `main`, no PR state changes.
+- Latest-head push workflow `49007717674` and pull_request workflow `49007723672` both completed successfully on exactly `e0a1e34a45c2ace590211a462aafd268d5325b26`. Push workflow includes Pages deployment. This verifies Node tests (including `check:api`), production build, Playwright, and deploy at this head.
+- Phase 1A: deterministic generated metadata check is integrated into `npm test`; the test script runs `pretest` generation, Node tests, then byte-for-byte `check:api`. The 17-entrypoint runtime/declaration reconciliation is already covered by existing tests and current-head CI.
+- Phase 1B: safe Formula allowlist parser, prototype-sensitive object keys, nested fitted-model calls, optional/overload/rest behavior are covered by prior tests and checkpoints.
+- Phase 1C boundary evidence at current HEAD: DataFrame/formula and previous-model GUI bindings are covered by `GUI formula and data bindings can feed a previous model into Formula mode`; nested `confint(lm(...))` has a dedicated E2E test; safe callback execution has a dedicated `integrate(x => Math.exp(-x*x), 0, 1)` E2E test; vector/matrix argument paths and matrix JSON fallback are covered; nested JSON, typed arrays, records, malformed JSON recovery, null/false/zero and prototype-sensitive keys have regression coverage.
+- Remaining Phase 1C gap: file-byte argument control is implemented in `resolveArgument` as `Uint8Array(await file.arrayBuffer())`, but no committed E2E fixture currently proves successful file selection and byte delivery. The repository tree contains no binary reader fixtures. Do not declare Phase 1 complete until a safe synthetic/valid fixture or a focused byte-conversion test covers this path.
+- Phase 0 is complete for current HEAD. Next action: close the file-byte argument test gap (prefer a small deterministic unit seam or a generated valid fixture, without committing user data); then reassess Phase 1 completion. After that begin Phase 2 priority 1 (descriptive/distribution workflows) with independent numeric reference tests, not by adding unvalidated catalogue entries.
+
+
+## Phase 1C — file-byte argument conversion test (2026-12-13)
+
+- Isolated the API Workbench browser File/Blob conversion in `src/services/fileBytes.js` and wired `resolveArgument` to the tested helper. The helper rejects missing/non-Blob-like values and malformed `arrayBuffer()` results, and returns a fresh `Uint8Array` without changing any byte.
+- Added `tests/file-bytes.test.js`: verifies exact preservation of 0x00, 0x01, 0x7f, 0x80, 0xff; empty payload; missing input; malformed arrayBuffer return type.
+- Commits: helper `d2ba1d8a420efef4ab01753cbed8e5016d4e619c`; component integration `ed467a7b78848bb4d9014c9cb18534b9889383fc`; tests `e89fa730346d1994266c1512aa5bf3992a68d2ad`.
+- On test commit `e89fa730346d1994266c1512aa5bf3992a68d2ad`, Node tests and production build completed successfully in both workflows. Push run `49023343262` and PR run `49023347222` were still running Playwright browser smoke tests at checkpoint time; do not claim full CI success until both finish and push Pages deploy succeeds.
+- This is a focused byte-conversion contract test, not a valid SAS/SPSS/Stata/XPT fixture test. Phase 1C can close only the API Workbench file-byte argument boundary after current-head browser CI passes; binary format fidelity remains Phase 4 work.
+
+## Phase 2.1 — 記述統計・ワークシート表示の拡張 (2026-12-13)
+
+- ワークシートの連続変数要約を拡張: N、欠損数、非数値数、平均、SD、中央値、最小値、Q1、Q3、最大値、IQR、MAD、歪度、超過尖度、Tukey 1.5×IQR fenceによる外れ値候補数。
+- 要約関数に生データ列を渡し、missing/invalidのカウントが上流のfilterで失われないよう修正。専用のDescriptives解析でも同じ欠損情報を保持する。
+- min/maxをspread引数から逐次走査へ変更。150,000件のベクトルで引数上限に依存しないことをテスト。
+- 8言語すべてに新しい指標ラベルを追加し、locale completeness testを拡張。Playwrightで英語と日本語の表示を確認。
+- 追加テスト: 欠損・無効値の区別、Tukey fence外れ値、単一観測、全欠損、150,000件、大きな要約表示と日英切替。
+- 主なコミット: bc90ca1 (summary UI), 203d271 (large-vector-safe min/max), 6c2e46e (summary tests), be53e27 / a749422 (locale labels), dc554d7 (locale test), 1820e79 / 8acd1ad (E2E), 76917b9 (Tukey fixture correction), 8193145 (Descriptives raw missingness), 16657df (English labels correction).
+- 途中の失敗と是正: 最初のTukey fixtureはIQRが広く外れ値を含まなかったため、9件の分布+極端値に変更。次のE2E失敗はブラウザ初期localeを英語と仮定していたため、テスト冒頭でenを明示。英語辞書に誤って混入したドイツ語ラベルも修正。
+- 最終HEAD 16657dfdd372b5f8fc61b8deaa1b7747470f84a0: Push run 49026239182 はNode tests / build / Playwright / Pages deployすべてsuccess。PR run 49026243680 はNode tests / build / Playwright success（deploy skip）。
+- このcheckpointは記述統計表示の完了を示す。分布適合、正規性検定、より高度な外れ値検定はPhase 2.1の残作業として継続する。Tukey fenceは探索的な外れ値候補ルールであり、正式な仮説検定ではない。
+
+ 
+## Phase 2.1 — 正規性・分布診断の拡張 (2026-12-13, CI pending)
+
+- Shapiro–Wilkをワークシート要約と専用Descriptives解析へ統合。n=3..5000、定数データをガードし、SciPy独立参照fixtureを含むテストを追加。
+- p値の表示を改善。0.001未満を「<0.001」（localeに応じた小数点）とし、極小p値が0.0000と誤表示されることを防止。無効値は em dash。
+- ChartBuilderの密度曲線に、標本平均・標本SDから得る正規参照曲線を任意表示する機能を追加。rStats.jsのdnormを利用し、破線でKDEと区別。これは正規分布への適合検定や最尤分布適合ではなく、比較用の参照曲線である。
+- density / ECDF / Q-Qは既存のrStats.js plot API（densityPlotData / ecdfPlotData / qqPlotData）を使う。これらの可視化E2Eを既存テストで検証し、正規参照曲線のON/OFFと日本語UIを追加検証。
+- 8言語すべてに正規参照曲線のラベル・説明を追加し、i18n完全性テストに含めた。
+- 追加: tests/statistical-format.test.js（小さいp値、境界、locale、invalid）、Shapiro-Wilk独立参照・境界テスト。
+- rStats.js 1.44.0の公開distribution APIを確認。distSummaryはあるが、一般的な標本からの分布パラメータ推定/fit APIは公開されていない。従って現時点で「分布適合」を実装済みとはしない。次は分布適合の代替候補・推定法を数学的に検討し、別途独立検証する。
+- 最新コードHEAD: f5998547eca9161ffa3bc9cce40b11df61e04817。CI run push 49028336885 / PR 49028341079 は記録時点で queued/pending。先行runは新コミットでcancelled。完了結果をこのHEADで再確認すること。
+
+ 
+## Phase 2.1 — 分布の最尤推定を追加 (2026-12-13, CI pending)
+
+- 専用Descriptives解析に正規・指数・対数正規分布の最尤推定を追加。標本平均/母分散MLE、指数rate、対数データの平均/母分散MLEからパラメータを推定し、rStats.jsのdnorm/dexp/dlnormでlogLikを計算。
+- AIC/BICを同一の観測値に対して算出し、推定パラメータ・対数尤度・AIC・BICを表示。候補間でAIC/BICが小さいことは相対的な指標であり、分布適合の証明ではない旨を明記。
+- 指数分布は全値>=0、対数正規は全値>0の場合のみ計算。n<2、尺度推定値0、支持域外、有限でない尤度は明示的に unavailable とする。欠損・不正値は数えたうえで尤度から除外。
+- SciPy参照値に対するパラメータ・logLik・AIC/BICのテストを追加。欠損/invalid、支持域、定数、標本数境界、engine API不足もテスト。
+- 8言語でモデル名・表見出し・注意書き・非計算理由を翻訳。DescriptivesのPlaywrightで表と日本語の注意書きを検証。
+- 現HEAD 96fb1884de4f2700e46bec80838052876f035ba8。この追加分のCI結果はこれから確認する。前HEAD d206e95e6f06ff0631454bf7f347c6fc1d73bac9 はPush run 49028397048（Node/build/Playwright/Pages deploy）success、PR run 49028401973（Node/build/Playwright）success。
+- 注意: この候補群はNormal / Exponential / Log-normalのみ。Goodness-of-fit検定やKSの推定パラメータ補正、Weibull/Gamma等は未実装。適合度p値を表示しない。
+
+
+## Phase 2.1 — 正規性検定スイートの拡張・入力監査 (2026-12-13)
+
+- 専用Descriptivesとワークシート要約に、Shapiro–Wilk / Lilliefors / Cramér–von Mises / Shapiro–Franciaの4検定を表示。各検定の標本数条件を個別に扱う（SW 3–5000、Lilliefors >=5、CvM >=8、SF 5–5000）。
+- すべての検定結果に検定統計量とp値を表示。rStats.jsが返す近似精度警告（CvMなど）を隠さずUIに表示し、8言語に翻訳。
+- n、欠損数、無効値数を表示。欠損と無効値を分けてカウントし、検定から除外する。定数データは検定せず、標本数不足と区別して表示。
+- 独立参照fixture（4検定）、標本数境界、定数、最大標本数、欠損/無効値、all-missing/all-invalidを追加。E2Eで4検定名と日英の注意書きを検証。
+- 修正したCI失敗: 初回のmissing/invalid対応でrunNormalitySuiteのカウンター宣言が漏れ、Node testが失敗。実装を修正後、Node tests/build/Playwright/Pages artifactまでPush workflow run 49030321849 はsuccess。
+- 同じHEAD 1b3df4b47370b00191c939266abff5e9c7333b0c のPR run 49030326410 は、既存E2E「fixed and automatic ARIMA use selected external regressors and future regressor values」が .forecast-comparison-results を60秒待ってtimeoutしfailure（他71件はpass）。エラーバナーは空。Push runは全てsuccess。新しいcommitで再実行し、再現性を確認する。機能テストを弱めて回避しない。
+- 現在の次の実装候補: rStats.js grubbsTestを利用した単一外れ値検定。two-sidedを明示し、正規母集団仮定・単一外れ値のみ・反復検定には多重性問題があることを明記する。Tukey fenceの探索的候補数とGrubbsの仮説検定を混同しない。
+
+
+## Phase 2.1 — Grubbs単一外れ値検定を追加 (2026-12-13)
+
+- Descriptives専用解析にrStats.jsのgrubbsTestを統合。Studio側はtwoSided=trueを明示し、エンジン既定の片側検定を誤用しない。
+- G / U統計量、両側p値、検定対象の最も極端な観測値を表示。解析n、欠損数、無効値数も表示する。
+- n<3、定数データは検定不可としてガード。Tukey 1.5×IQRによる探索的候補数とは別の結果パネルに分離。
+- 正規母集団仮定、単一外れ値検定であること、反復検定・除外には多重性の対処が必要であることを8言語で明示。
+- 独立Student-t参照 fixtureでG=2.473484237348154、U=0.0011225677698320305、two-sided p=3.5380227585714637e-9を照合。欠損/invalid、n境界、定数、two-sided選択、API不足もテスト。
+- 初回fixtureのStudent-t変換式の分母を誤ったためNodeテストが失敗。Grubbsの標準変換式に修正し、最新HEAD 7520b81a6ed53fd9b9c8d5abae90bbac2a5ca82eでPush run 49031212058 success（Node/build/Playwright/Pages artifact）、PR run 49031217313 success（Node/build/Playwright）。
+- 次: Phase 2.1の分布診断を締めるため、欠損状況の可視化と分布診断結果の解釈・検証範囲を確認。次の基本検定ワークフローへ進む前に、記述統計・分布の完成条件を再評価する。
+
+
+## Phase 2.1 — 欠損状況の可視化と全欠損列対応 (2026-12-13)
+
+- Descriptivesに有効/欠損/無効の3区分を積み上げバーで可視化。件数は凡例にも表示し、色だけに依存しない。スクリーンリーダー向けaria-labelを付与。
+- 有効な数値観測が0件の列でもsummarizeがエラーにせず、n/missing/invalidとnull統計量を返す。意味のない統計量を0として捏造しない。
+- distribution fitもall-missing/all-invalidの入力でsampleSize unavailableを返すことをテスト。正規性・Grubbsも同じ入力でガードする。
+- 8言語のmissingnessTitle / validObservationsを追加し、翻訳完全性テストに含める。E2Eで日本語の観測内訳、n、欠損、無効数を確認。
+- E2E初回失敗はテストがlocaleを日本語に切り替えた後に英語ラベルを期待していたため。テストの期待値を実際の表示言語に合わせて修正。機能側の不具合ではない。
+- 最新HEAD 59c1a64e6051558f0bdd5014ba96172ecfd9833d: Push run 49032211902 success（Node/build/Playwright/Pages artifact）、PR run 49032217360 success（Node/build/Playwright）。
+- 次はPhase 2.2: t検定GUIを1標本・独立2群・対応ありに拡張。rStats.js tTestのmu/alternative/confLevel/paired/varEqualをGUIから指定できるようにし、欠損ペア処理・各モードのn・独立SciPy参照fixtureを追加する。
+
+
+## Phase 2.2 checkpoint — t-test edge-case audit (2026-12-13)
+
+- Work remains on `work/vue3-dashboard-foundation`; PR #1 remains Draft/open/unmerged. No writes to `main`.
+- Existing implementation already wires one-sample, independent Welch/pooled Student, and paired t-tests into the GUI; result output uses the native rStats.js formatter for all eight locales. Browser tests cover mode switching, Japanese output, and sample counts. Independent SciPy fixtures cover one-sample, Welch, and paired modes.
+- Audited `src/services/ttest-analysis.js` and fixed two input-boundary issues:
+  1. Whitespace-only observation strings are now classified as missing, not coerced by JavaScript to numeric zero. Whitespace-only null-mean/null-difference values are rejected.
+  2. Pooled Student tests now require at least two valid observations in each group. A pooled variance calculation with a singleton group is undefined; checking only the combined sample size could previously pass an invalid input to the engine.
+- Added independent SciPy reference coverage for pooled Student t-test (t = -2.1908902300206643, p = 0.07098765432098762, df = 6), singleton-group rejection, whitespace missingness, and blank null-value rejection.
+- Commits: service fix `fe7b4b5efaf50df8798e9229607873df229486b9`; tests `568fdaaf27e2017e0fc87d5d44593b1710a4f54a`.
+- CI for exact HEAD `568fdaaf27e2017e0fc87d5d44593b1710a4f54a`: PR run `49034027525` queued at checkpoint. No push-event run was returned for this SHA; poll the PR run and inspect Node/build/Playwright results before marking verified.
+- Next: inspect t-test UI/engine contract for alternative-hypothesis validation, zero-variance/identical samples, and Welch/pooled degrees-of-freedom reporting. Add reference and browser tests only where a concrete gap is found. Then proceed to ANOVA/post-hoc and effect-size workflows with independent references.
+
+
+## Phase 2.2 checkpoint — t-test option and reference audit (2026-12-13)
+
+- Extended the prior t-test edge-case checkpoint with explicit alternative-hypothesis validation. Only `two.sided`, `less`, and `greater` are accepted; unsupported spellings now fail clearly instead of being passed silently to the engine.
+- Added independent SciPy one-sided reference checks for the same one-sample fixture: greater-tail p = 0.02051459927593976; less-tail p = 0.9794854007240602. Added an invalid-alternative regression test.
+- Latest code/test HEAD: `138c33e85c9be28c99217bee486cb4a6981a150e` (service validation commit `741f768228ac81e1501761722b6decb30072843d`; one-sided fixture commit `408aaf89aaf8af922a196fb63af65331072a790f`; invalid-alternative test `138c33e85c9be28c99217bee486cb4a6981a150e`).
+- CI: a PR run for intermediate HEAD `408aaf89aaf8af922a196fb63af65331072a790f` started but was cancelled before npm install/tests when the next test commit superseded it. No completed CI result is yet available for final HEAD; do not mark this checkpoint CI-verified. Trigger/inspect a fresh run and allow it to finish without pushing further commits.
+- Next: first obtain a complete CI run for `138c33e85c9be28c99217bee486cb4a6981a150e`. Then continue Phase 2 with ANOVA/post-hoc/effect-size workflows, guided by the pinned rStats.js APIs and independent numerical fixtures.
+
+
+## UI specification P0/P1 checkpoint — Research Notebook foundation (2026-12-13)
+
+- Followed `docs/UI_SPECIFICATION.ja.md` (876 lines) and inspected the current implementation. Added `docs/UI_IMPLEMENTATION_GAP.ja.md` with a priority-ordered P0–P5 gap inventory and explicit non-goals for incremental migration.
+- Baseline: App.vue already uses a three-column desktop grid, but the third inspector was only rendered on Data/Variables. Analysis pages used a result card plus a left-side 20-record history launcher. Records could be reopened for viewing, but not edited as document blocks. Dataset revision was global; persistence stored only dataset JSON in localStorage.
+- P1 slice implemented:
+  - Analysis pages now use the third pane as a Research Notebook; compact screens get a toolbar toggle and slide-in panel.
+  - Analysis records have editable titles and research comments, separate from the engine result object.
+  - Removed the arbitrary 20-record cap.
+  - Added block duplication (new ID, independent deep-copied options), deletion, and move up/down.
+  - Notebook records persist automatically in a separate localStorage key and are also included in the existing local Save project payload. Load strips notebook metadata from the canonical dataset object.
+  - Added a pure `src/services/notebook.js` module and five Node tests for content updates, independent duplication, reordering, deletion, and rejecting edits to engine-owned fields.
+  - Notebook labels are localized for en / ja / zh / ko / es / de / fr / pt-BR.
+- Commits in this slice: gap inventory `6c639c3b0e05d1abd1d83647250f644c9c55ddd7`; Notebook UI `573760a56f7496b48fa1cc72621d90a1c38169ef`; compact-screen access `c0d0d97f410b68d0a0a33ef123eb6032cf0a91e9`; service/tests `16a523d2085d364bf0c1cd1129fa025cad5ec960` / `d97339dc33123d3c43de0d2eee3b4e8d1c1d30c7`; App service integration `2a6a181aff0c4521c43bf4db4e341f977f4fc2d0`. CSS commits `c15414896ccbdda0d553c89d78e84f30fcb488a9` (see actual GitHub commit metadata) and `28f6a75208a3c9c463354edc2aa3f2e1f4f9099e`.
+- Current branch HEAD at checkpoint: `2a6a181aff0c4521c43bf4db4e341f977f4fc2d0`. PR #1 remains Draft/open/unmerged; no main writes.
+- CI has not yet reported a completed run for this exact HEAD. A Pages Push run was seen for an earlier Notebook UI commit, but later commits superseded it. Do not claim the new Notebook slice is CI-verified until Node tests, build, and Playwright complete on current HEAD.
+- Known remaining P1 gaps: selecting a past block does not yet restore its saved options into the configuration controls; full in-place rerun/edit is not implemented; chart blocks, rich text, captions, Notebook outline/search, and undo are not implemented. Do not mark P1 complete.
+- Next: obtain a full CI run for current HEAD; add Playwright coverage for Notebook edit/duplicate/reorder/delete/reload; then implement option restoration for prior blocks and revision-safe in-place reruns. After P1, proceed to P2 selective dependency recomputation.
+
+
+## UI specification P1 continuation — Notebook E2E and reload restoration (2026-12-13)
+
+- Extracted immutable Notebook operations into `src/services/notebook.js`; the App now uses this tested service for title/comment updates, duplicate, reorder, and delete. Options are deep-cloned on duplication while the engine result remains shared/read-only.
+- Added `e2e/dashboard.spec.js` coverage for creating a t-test block, editing title/comment, duplicating, reordering, deleting, and restoring the remaining block after reload.
+- App startup now selects the most recent Notebook block after loading the saved Notebook cache, so the editor and saved result are immediately available after reopening.
+- Latest code/test commit: `a847b7701cd2e16cb4f70b31ce64f7109d49f63c`; E2E test commit `2c8e805cdba5dcc0d3ffbdfbe28fff6d308fdd3e`; Notebook service test commit `d97339dc33123d3c43de0d2eee3b4e8d1c1d30c7`.
+- PR #1 head now includes documentation checkpoint `43365231689a9e2497e9117dab1d0dd94f532015`; state remains Draft/open/unmerged.
+- Verification: no status checks are currently attached to the latest code or PR head. The earlier Pages run `49035966659` for the first UI commit was cancelled before `npm test`, build, or Playwright. Current changes are therefore unverified by CI; do not describe them as passing. Need a fresh full workflow.
+- Next: obtain a completed CI run; if green, move to restoring saved analysis options when selecting a prior block, then in-place rerun with execution/revision guards. If red, fix the specific failing step without weakening existing statistical tests.
+
+
+## Research Notebook duplication fix — 2026-12-13
+
+- CI run `49036270539` completed with Node tests and production build passing, but Playwright had 1 failure / 73 tests: duplicating a Research Notebook block left the list at one item. The failure was in the new Notebook E2E test; the other 72 browser tests passed.
+- Root cause: `analysisHistory.value` is a Vue reactive proxy. The Notebook service deep-copies saved options with `structuredClone`, which throws `DataCloneError` when given Vue proxies. The UI now passes `toRaw(analysisHistory.value)` to the pure duplication service. This unwraps the reactive collection without weakening the deep-copy guarantee; the returned array is assigned back through the ref and becomes reactive again.
+- Fix commit: `d5f81d69144ca799f3ceb827e4f755060966e7f8`. CI for this commit has not yet been observed; do not claim the fix is verified until Node/build/Playwright complete.
+- Next: verify CI for the fix; then implement complete analysis-option snapshot/restore for historical Notebook blocks. Keep the pure service separate from Vue; restore only analysis controls, not UI/dataset refs. Preserve PR #1 Draft/open/unmerged and do not write to `main`.
+
+
+## Research Notebook option restoration — 2026-12-13
+
+- Expanded each new Notebook block's options snapshot from the former partial set (~92 fields) to all 231 analysis-control refs declared in src/App.vue. Dataset, locale, active section, selected-variable inspector, result/history, and transient UI refs are excluded.
+- Added pure snapshotAnalysisOptions / restoreAnalysisOptions helpers in src/services/notebook.js. Snapshotting clones arrays/objects; restoration only updates known own keys and ignores unknown or missing keys. Three Node tests cover typed values, mutable-array isolation, partial restore, malformed input, and inherited keys.
+- Historical block selection now restores its saved options. Playwright test changes t-test method and alternative, reopens the historical block, and asserts Welch / two-sided are restored before continuing duplicate/reorder/delete/reload checks.
+- Browser test exposed Vue Proxy handling twice: duplication now passes toRaw(analysisHistory.value) (commit d5f81d69144ca799f3ceb827e4f755060966e7f8); restoration now passes toRaw(record.options) (commit 1bd09aba84b2cd3f9ad66cccae42df28d4ff49cb).
+- Intermediate CI run 49037358848 passed Node tests/build but failed the new restore assertion because the options object still contained proxied nested arrays. That failure is addressed by the latter commit; do not treat the intermediate run as validation.
+- Current code HEAD for validation: 1bd09aba84b2cd3f9ad66cccae42df28d4ff49cb. CI run 49037600927: Node tests, production build, and dist check passed; Playwright was still running at this checkpoint. Obtain its final result before claiming P1 option restoration verified.
+- Next: if Playwright is green, implement in-place rerun of a selected Notebook block while preserving title/comment/order, with execution-ID and dataset-revision guards. Then implement dependency-aware selective recomputation (P2). Keep PR #1 Draft/open/unmerged and do not write to main.
+
+
+## Revision-safe in-place Notebook reruns — 2026-12-13
+
+- Added pure service operation replaceNotebookBlock. It only accepts result/options/revision/updatedAt fields, preserving block ID, title, comment, creation time, and list order. Node tests verify these invariants and that adjacent blocks retain identity.
+- Added isNotebookExecutionCurrent, with Node tests for current, superseded execution IDs, changed dataset revisions, and changed analysis-spec revisions.
+- Added a localized rerun action to the active Notebook editor (all eight supported locales). Rerun restores the selected block's saved settings and updates that same block instead of adding a new one.
+- Every execution captures a monotonically increasing execution ID, dataset revision, and analysis-option revision. A deep synchronous watcher increments the option revision when any saved analysis control changes. Results/errors from superseded runs or runs whose dataset/options changed are discarded; a current stale run shows a localized retry message.
+- Deleting the active block during a rerun invalidates that execution. The result replacement whitelist prevents accidental overwriting of title/comment/ID/order.
+- Added E2E coverage: change t-test options after opening an old block, rerun, verify original options restored, one block remains, and title/comment remain unchanged. Existing duplicate/reorder/delete/reload assertions remain.
+- Commits in this slice: service replace 513ec546edb0df74b0b7796dff087036f07548e4; replacement test 77325508a9bdd3fa12564e3bffdd6c2adb40b470; execution guard service 630c1e054ff8d158d92f0f0840f09154c3f506ff; guard tests e2d3923b6fdd452d1518a83b89c53db7438b2293; App integration ded17988feeb53af012fc0c96b113106b2f482d9; E2E 5c31f2b1f66a6d1e8b31fc143d892181a25ae773; active-block deletion cancellation 710e03b6116033361e0765e08e70f9f815961d6c.
+- Previous CI run 49037600927 for option restoration was cancelled during Playwright; Node tests/build/dist check passed, but no browser-test conclusion. Cancellation occurred after follow-up commits superseded the workflow. No claim of full green CI.
+- Next: run and inspect complete CI for this exact branch head. If green, move to P2 dependency-aware selective recomputation. If red, fix the failing assertion/behavior without weakening statistical or E2E tests. Keep PR #1 Draft/open/unmerged and do not write to main.
+
+
+## Notebook rerun CI and selection-race guard — 2026-12-13
+
+- Full CI run 49039804446 for code checkpoint 710e03b6116033361e0765e08e70f9f815961d6c completed successfully: npm test, production build, Playwright browser smoke tests, Pages artifact upload, and deploy all succeeded.
+- Follow-up hardening commit cc2fdab30d00f36922ed1c6882bea124383795fb invalidates an in-flight analysis whenever the user navigates to another section or selects another Notebook block. This closes the case where identical options could leave the spec revision unchanged while an old completion steals the current selection.
+- CI run 49040097264 for that follow-up: Node tests, production build, and dist check passed; Chromium install completed; Playwright was still running at the latest checkpoint. Verify its final result before treating the follow-up commit as fully validated.
+- The full P1 target is not yet complete: Undo/Redo and explicit per-block stale/running/error/latest status presentation remain. Do not mark P1 complete yet.
+- P2 design must follow UI_SPECIFICATION.ja.md sections 16.3–16.5: stable column IDs, row-set and metadata dependencies, schema dependency, conservative dataset-wide fallback for formula/dynamic analyses, revision-safe selective recalculation. Current Worksheet change event emits complete rows, so first compute a stable-ID diff rather than guessing dependencies from only the active editor.
+
+
+## P2 dependency tracking foundation — 2026-12-13
+
+- Verified rerun of CI run 49040097264: build job and deploy job both completed successfully. The build job passed npm test, production build, dist artifact check, Playwright Chromium browser smoke tests, and Pages artifact upload; deploy succeeded.
+- Added `src/services/analysis-dependencies.js` with stable column-ID dependencies, stable-row-ID worksheet diffs, variable metadata/schema diffs, conservative dataset-wide fallback, dependency intersection, and stale-block invalidation.
+- Dependency inference is deliberately narrow at this stage: descriptive statistics and t-tests can record explicit selected columns. Other sections, dynamic/formula analyses, missing/invalid IDs, and legacy blocks without dependency metadata fail closed to dataset-wide invalidation.
+- Added `tests/analysis-dependencies.test.js` covering known/unknown dependency capture, cell/row/order diffs, missing row IDs, metadata/schema changes, selective intersections, and preservation of last successful results.
+- Notebook records now persist `datasetId`, `dependencies`, and status. Re-execution refreshes dependency metadata while retaining user-authored title/comment and block identity. Worksheet cell edits and variable add/delete/rename/type/role changes, column reordering, and dataset import now pass through revision-aware invalidation; affected blocks retain their last result and display stale status.
+- `src/services/notebook.js` now permits only explicit engine-owned dependency/status fields in replacement patches. UI stale indication uses dependency status rather than treating every older dataset revision as stale.
+- This slice does **not** yet automatically rerun affected blocks. The next slice must implement safe background recalculation without mutating the currently selected analysis controls or allowing old async results to win. Extend proven dependency inference only when exact inputs are known; keep all other sections dataset-wide.
+- Latest code commits include: dependency service 308d14dd619e44729c535f0f5c31eec78be357d5; tests e0f74084fb8a23fa9c30ffdf1cd9ffa7b1e2aff5; notebook persistence b4e285d7a025ab14df0d9249f51e1897572a0bc4; app invalidation a767e25e19bb027fd3e7ad2ad619ce70150eae5; stale UI d9f776cbb7a1bed1fb5dce0634b871235c584af2; notebook tests bcf3fcee9ca763e8889046f1cfda6cba35a83f36.
+- P1 remains incomplete: Undo/Redo and a complete per-block running/error/latest status lifecycle are still outstanding. Keep PR #1 Draft/open/unmerged; do not push to main.
+
+
+## Dependency-aware invalidation and block status checkpoint — 2026-12-13
+
+- Expanded explicit dependency capture to descriptive statistics, frequencies, t-tests, ANOVA/rank tests, correlation/regression, meta-analysis families, network meta-analysis, survival, and selected time-series/forecast analyses. Formula-driven GLM/Cox and unproven sections remain dataset-wide. Required inputs must all resolve to stable column IDs; unset optional columns are ignored; time-series sections record row-order sensitivity.
+- Worksheet diffs now report deleted row IDs as well as edited/added rows. Metadata/schema diffs remain keyed by stable variable IDs. A dataset without a stable ID fails closed to dataset-wide dependencies.
+- Invalidation returns the affected block IDs and includes a deduplicating recalculation-queue helper. The queue is not yet connected to an automatic executor.
+- Notebook blocks now show localized stale/running/error/latest states in all eight locales. Affected blocks retain their last successful result; the results pane no longer hides that result merely because it is stale. Errors are attached to the block, and data changes clear obsolete errors.
+- Interrupted reruns restore their previous latest/stale status when the user navigates or selects another block. Data changes during a rerun mark the block stale and prevent the old result from being accepted.
+- All ordinary data edits and metadata changes, import, and sample dataset replacement pass through revision-aware invalidation. Restoring a saved local project preserves its dataset ID when present.
+- Added unit and E2E coverage for dependency intersections, optional/required inputs, stable row IDs, metadata/schema edits, queue coalescing, last-result preservation, unrelated-column non-invalidation, and row-add invalidation.
+- CI runs 49042841920 and 49042950680 were superseded while the branch continued changing. Both passed npm test, production build, and dist check; browser smoke/deploy did not finish. Latest run 49043059936 was in progress at the checkpoint. Do not claim full CI green until a run on the final head completes Playwright and Pages deploy.
+- Latest implementation commits include dependency model 308d14dd619e44729c535f0f5c31eec78be357d5; extended mappings 729a28a6ae1051db2d525550a54e3698c663d9b7; selective status UI bf45845bba635be01792db7b1b61ff14648a7516; interrupted-rerun handling e97d2ae1152ceaec35f615195b36a4f008657f13; queue helper 07c0f3bf5f9ee4c6bbb2c70f8218eb3c44474f47.
+- Remaining P2 work: implement an isolated background executor that consumes affected IDs using immutable options and dataset snapshots, coalesces edits, and shares no mutable UI controls. Do not simulate background execution by changing visible section/option refs.
+- P1 remains incomplete: data-edit Undo/Redo and a complete data-change audit trail are outstanding. Automatic selective recalculation is also not implemented. Keep PR #1 Draft/open/unmerged and do not write to main.
+
+
+## Automatic selective recalculation and data Undo/Redo — 2026-12-13
+
+- Refactored `runAnalysis` to support an isolated background execution context. Background reruns use an immutable dataset reference and a deep-cloned Notebook options snapshot; they do not change the visible section or analysis controls.
+- Added a coalescing affected-block queue. Data/metadata edits mark only dependent blocks stale; affected blocks are recalculated sequentially. A running background calculation may complete across unrelated edits because its dependency status remains valid; relevant edits invalidate and requeue it. Dataset replacement cancels/clears the queue and deliberately does not replay old analyses against a different dataset.
+- Queue handling covers foreground-run interruption, navigation, block deletion, data edits during execution, errors, and page reload. Interrupted persisted `running` states are restored to stale/latest before the queue resumes. Failed blocks retain the previous successful result and expose their error.
+- Added bounded dataset Undo/Redo (30 snapshot transitions) with toolbar buttons and Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z, Ctrl/Cmd+Y shortcuts. Snapshots retain immutable dataset object references; undo/redo themselves go through normal revision/dependency invalidation. A new edit clears the redo branch. History is session-local and is not persisted across reload.
+- Added Node tests for bounded undo/redo history and Playwright coverage for worksheet row undo/redo, selective invalidation, automatic background rerun, and preserving visible options while a background rerun uses saved Notebook options.
+- Latest code changes include isolated execution context 678891d47c60dc561722a77f49c8099f2611f7f1; background queue 0801471695182dd5363b3adf5470ac5fb1f069a8; dataset history service b41038657ecf8974cc1bd32753e5125f45b26d03; toolbar/shortcut integration 9388c14db2e04c596f435f243a2addbd68ee8250; E2E undo/redo 5c08014404e01d7223c4b7f0679410c9985250d0; background error visibility 0db0948c88ca513ac84911df1e87856b7ac02ed5.
+- CI run 49044493329 was the last observed run for the preceding head; npm test was in progress at checkpoint. A documentation commit will supersede it. Verify the newest head's full sequence (npm test, production build, Playwright, Pages deploy) before calling this checkpoint validated. Earlier runs on intermediate heads repeatedly passed npm test/build but were cancelled during browser setup/smoke due continued pushes.
+- Remaining: data-edit audit log/undo labels and persisted undo history are not implemented. Dependency inference deliberately remains dataset-wide for formula-driven or unproven analyses. Review the new background E2E results before expanding inference.
+- Keep PR #1 Draft/open/unmerged. No main push or merge.
+
+
+## Fixed/live results and revision-aware data history — 2026-12-13
+
+- Added fixed/live mode for Notebook blocks. Fixed blocks retain their last successful result and are excluded from automatic invalidation/recalculation. Unfixing a block with a newer dataset revision marks it stale and queues a recalculation only when it still belongs to the current dataset. A different dataset identity is never auto-replayed.
+- Notebook records now distinguish `inputRevision` from `resultRevision`; the legacy `revision` field remains as a compatibility alias for input revision. Background runs can therefore report the snapshot they used and the current revision at which their dependency-equivalent result was accepted.
+- Added bounded worksheet Undo/Redo (30 dataset snapshots) and coalescing for rapid worksheet edits within 400 ms so paste-like bursts can be undone as one transaction. New edits clear the redo branch. Undo/redo use the same revision-aware invalidation and automatic recalculation path.
+- Added tests for all explicitly mapped analysis dependency families, fixed-block invalidation exclusion, dataset history branching/limits/transaction grouping, and E2E flows for fixed/live behavior and worksheet shortcuts.
+- Latest CI run 49045534270 is in progress on head `6f15be09f37200acf866ce255e97f1d86941d8a9`; npm test/build/browser/Pages results must be checked before considering the implementation fully validated.
+- PR #1 body was refreshed to describe the implemented Notebook, dependency-aware recalculation, fixed/live mode, and undo/redo. PR remains Draft/open/unmerged.
+- Remaining: visible data-change audit log; decide on persistence of undo history; additional race/failure/reload tests; more exhaustive dependency metadata for weights/strata/clusters/transforms. Unknown/formula-driven sections remain dataset-wide by design.
+
+
+## Local data-change history panel — 2026-12-13
+
+- Added a visible local change-history panel to the worksheet workspace. It shows timestamps and non-sensitive summaries for the most recent undoable and redoable changes: changed row/column/metadata counts, schema/order changes, and dataset replacement. It deliberately does not duplicate cell values into the audit summary.
+- Rapid worksheet edit transactions merge changed row/column/metadata identifiers into one summary; the panel is localized in all eight supported languages.
+- The audit summary is session-local and bounded by the 30-transition undo history. It is not yet a persistent, full before/after audit log; project-level persistence and detailed value diffs remain open.
+- Latest code commits for this slice: history summary capture 75ef5f134347b276e2e859064d6dc1de1d627f68; summary union 5b3aec48eb98872023f0ff5d2f680e71ac60c266; panel UI a536b2a2768181371b0de3b1a28567c93bcdeee8; audit-panel E2E 1952db417b3102325f1983bc9dfabb802069ecf5; accessible close control 4af5039c42da2525998e788333e3f0733182bb1e.
+- CI run 49045979493 was in progress on the panel implementation head before subsequent changes. Verify a full new-head run including Playwright and Pages deploy; do not infer full success from earlier npm/build steps.
+
+
+## Audit summary detail — 2026-12-13
+
+- Change-history summaries now include the names of changed variables (including old → new on rename), while still omitting cell values. Rapid edit groups merge unique row IDs, column IDs, metadata IDs, and variable names rather than simply adding per-event counts.
+- Added tests for merging unique changed variable names across coalesced transactions.
+- Latest code commit for this refinement: 0a473e8ba2dd76416047f34d28ced6d2ce587398. The associated CI run 49046186307 had only just started at the last check; it is not yet a completed validation.
+
+
+## Notebook recalculation and t-test validation — 2026-12-13
+
+- Fixed stale Playwright selectors for current UI labels and exact Undo/Redo controls.
+- Corrected pooled Student minimum sample size to match rStats.js v1.44.0: one observation in one group is allowed if total valid n >= 3; Welch requires at least two in each group. Added tests for singleton-group reference statistics, pooled df, minimum sample sizes, and zero-variance samples. Node tests/build pass on the current code.
+- Three Notebook recalculation E2E cases remain unresolved (background re-run after worksheet edit; selective dependent re-run; unfix then re-run). A stale-record watcher did not fix them. Added dataset identity/status attributes and a Playwright diagnostic helper; CI workflow prints DOM error contexts.
+- Current diagnostic CI at this checkpoint: push run 49049555915 and PR run 49049560525 on head 55e227459a84f833e13725d3e2833e8420f1e045. Both were in progress; check final logs before further changes.
+- Next: inspect diagnostic last-state output. Compare Notebook record dataset ID with current dataset ID. If unequal, trace accidental dataset identity replacement; if equal, instrument queue pending/running/active/analysisStatus values and fix the queue. Do not weaken the cross-dataset replay protection.
+- After queue E2E passes, finish t-test validation and implement one-way ANOVA using rStats.js v1.44.0 `onewayTest` (Welch default) with `gamesHowellTest` (Games–Howell default post-hoc), retaining an explicit classical equal-variance path.
+- PR #1 remains Draft/open/unmerged. No `main` push or merge.
+
+
+## Notebook diagnostic capture refinement — 2026-12-13
+
+- The previous diagnostic helper did not capture the last state because the Playwright test timeout and inner poll timeout were both 30 seconds. Reduced the inner poll to 10 seconds and added a post-timeout DOM/localStorage snapshot (dataset ID, record ID/status/stale revision, stored Notebook records).
+- Code commit: `25b5a4bdfc217453c60375610d5c4e6a25243fa1`. Latest push CI run `49049953403` was still in progress. Check for `Notebook diagnostics:` in the final log before the next code change.
+
+
+## Notebook queue event trace — 2026-12-13
+
+- Latest diagnostic snapshot: record and current dataset IDs match; record is non-fixed and stale at the current dataset revision. Queue ends idle with no pending IDs, so identity mismatch is not the cause.
+- Added a bounded 24-event trace to the main-column diagnostic attribute, capturing dataset replacement/change, invalidated/recalculable IDs, enqueue/dequeue, queue guards, background run start/success/abort/error, and interruption. Code commit: `5a8a5ba6707a27ab0422234d603c8bcb1339426e`.
+- CI run `49050982110` for that commit was queued/in progress. Inspect its Playwright failure JSON before further edits.
+
+
+## Notebook queue root cause fixed — 2026-12-13
+
+- Queue trace exposed a synchronous failure before background execution started: `structuredClone(initialTarget.options)` was receiving a Vue reactive Proxy and throwing. The queue caught the rejection, cleared its active state, and left the block stale.
+- Fixed the clone input to `toRaw(initialTarget.options || {})` before `structuredClone`. Commit: `447bf77cbe0aa6d860c6f39dd5b049c904d0981b`.
+- CI run `49051811928` was queued for this commit. Verify all three previously failing Notebook recalculation E2E cases. Then remove temporary queue diagnostics and rerun CI.
+
+
+## Notebook queue verified; begin ANOVA — 2026-12-13
+
+- Fixed the reactive Proxy clone failure with `structuredClone(toRaw(initialTarget.options || {}))`.
+- Push CI `49051811928` and PR CI `49051815040` passed, including the previously failing three background recalculation E2E cases.
+- Removed temporary queue tracing/DOM attributes and the experimental stale watcher. Kept the compact Notebook status assertion and CI failure-context output.
+- Cleanup commit `c1769771aba6ad5abef297ccb6ce0375e3bddbfa`; PR CI `49052267153` passed, push build/browser job succeeded (Pages deploy was queued).
+- Next: Phase 2.3 one-way ANOVA using Welch `onewayTest` + Games–Howell by default; add equal-variance classical ANOVA + Tukey path, input-quality counts, group summaries, pairwise result table, reference tests, and translations for all six supported locales.
+
+## Phase 2.3 — Welch one-way ANOVA implementation slice — 2026-12-13
+
+- [x] Added focused adapter tests for one-way ANOVA input validation, missing/invalid outcomes and groups, per-group minimums, group summaries, and pairwise result extraction.
+- [x] Covered Welch as the default (varEqual:false) with Games–Howell post-hoc, explicit classical equal-variance mode with Tukey, and explicit no-post-hoc mode. Post-hoc is not silently suppressed based on the omnibus p-value.
+- [x] Added an integration test invoking the pinned rStats.js tests area and checking Welch F/p and Games–Howell p-values against independent reference calculations.
+- [x] Wired the ANOVA adapter into the analysis execution path and added GUI controls for variance model and post-hoc method. Tukey is only selectable for the equal-variance model; switching back to Welch automatically restores Games–Howell if Tukey had been selected.
+- [x] Added group-level n/mean/SD summaries, missing/invalid/excluded-row accounting, and pairwise comparison output alongside native rStats.js formatted output.
+- [x] Added Japanese, English, Simplified Chinese, Korean, Spanish, German, French, and Brazilian Portuguese translations for the new controls, explanations, sample information, and validation errors.
+- Implementation commits: adapter tests 17cdd2c5, fixture corrections a296de63, validation assertions 138f9854, independent reference test 59934c09, UI integration 735bceb2, eight-locale translations cb655049, Tukey/Welch transition guard ade4ac65.
+- Latest head: ade4ac6570ac9fbc87a03b20389afb7c3baa978b.
+- CI run 49063171842 was in progress at this checkpoint; npm test had not yet reported completion. Do not call this slice verified until Node tests, build, Playwright, and Pages artifact/deployment finish successfully.
+- Remaining in this phase: add Playwright coverage for Welch default, post-hoc selection, Tukey gating, and localized output; review ANOVA group summary calculations to ensure all statistical quantities are sourced from rStats.js rather than application-owned arithmetic; verify exact result formatting and pairwise orientation on real API output.
+- Next: inspect the current CI result first. Fix any unit/integration failures, then add the ANOVA E2E flow. Keep PR #1 Draft/open/unmerged; do not write to or merge main.
+
+## Phase 2.3 follow-up — real-engine validation and ANOVA UI — 2026-12-13
+
+- [x] Replaced application-owned Welford mean/SD calculation with rStats.js descriptive APIs (`mean`, `sd`) for production group summaries; the adapter now receives the descriptive API explicitly.
+- [x] Ran the real pinned rStats.js Welch ANOVA and Games–Howell path against independent reference values. Welch F=12 and p=0.07692307692307693; Games–Howell A-vs-C p≈0.0539910002769191.
+- [x] Confirmed Games–Howell returns a lower-triangle matrix with `rowNames` and `colNames`; the adapter maps `group1` from the column and `group2` from the row. Corrected the reference test to match that documented matrix orientation.
+- [x] Added an E2E test covering Welch/Games–Howell defaults, switching to classical/Tukey, automatic reset to Games–Howell when returning to Welch, group summary/pairwise tables, and Japanese labels.
+- [x] Corrected the variance-model label in all eight locales.
+- Latest code head: fcded003528c265fa0b80c1aeaf95493cf361752.
+- CI run 49063833906: dependency installation, all Node tests, Vite build, and dist/index.html check passed. Chromium installation passed; Playwright browser smoke tests were still running at the checkpoint. The E2E addition is not yet verified until that step and Pages artifact upload finish.
+- Next: inspect the browser smoke result; fix selectors or UI behavior if needed. Then add real-engine Tukey integration coverage, review singleton-group eligibility by model/post-hoc choice, and continue the next roadmap stage only after ANOVA is verified.
+
+## Phase 2.3 — Tukey HSD and ANOVA boundary verification — 2026-12-13
+
+- [x] Added real pinned rStats.js Tukey HSD integration coverage, checking the omnibus classical ANOVA and pairwise Tukey result against an independent studentized-range reference.
+- [x] Verified the actual Tukey result matrix uses rowNames ['B','C'], colNames ['A','B']; the A/C comparison is the lower-triangle cell at row C, column A. The reported Tukey studentized-range statistic is 8 and p=0.0221882791202734 for the balanced reference fixture. The earlier hypothesized q value was incorrect; the independent reference was corrected to the standard Tukey denominator.
+- [x] Confirmed rStats.js 1.44.0 onewayTest rejects a singleton group with RangeError: not enough observations, even in the classical equal-variance path. Retain the adapter's minimum of two valid observations in every group; do not relax it based only on theoretical pooled-variance degrees of freedom.
+- [x] Added a browser E2E step that actually runs the classical/Tukey workflow (not merely selecting the option), then switches back to Welch and confirms Games–Howell is restored.
+- [x] Added the validated ANOVA defaults, method gating, sample-size minimum, missing/invalid accounting, and pairwise output contract to docs/UI_SPECIFICATION.ja.md.
+- Latest code/test commit before documentation: 435644c470bc38fec26fdfe0d13afc9ce2ce8e0b; spec commit: 7e153ac677cc9cad8885c34c68cec05c2e255f8b.
+- CI run 49065094674 passed npm tests and build; browser smoke tests were still running at the time of this note. Earlier failed runs exposed incorrect assumptions in the new test fixture, not an implementation regression; see HANDOFF.md for exact details.
+- Next: verify the latest head's complete push workflow (including the new Tukey E2E) and PR workflow. After ANOVA is fully green, proceed to the next Phase 5 workflow with the same adapter/reference/E2E gates; update plan and handoff as work progresses.
+
+## Phase 2.4 — Correlation analysis workflow — 2026-12-13
+
+- [x] Added a correlation adapter around the pinned rStats.js 1.44.0 corTest API, supporting Pearson, Spearman, Kendall, alternative hypotheses, Pearson confidence levels, rank-test exact/approximate selection, and continuity correction.
+- [x] Added complete-pair filtering with separate missing/invalid pair counts, method-specific minimum sample sizes, and preservation of engine warnings for constant data and tied ranks.
+- [x] Added independent numerical fixtures for Pearson coefficient/t/p/Fisher-z interval and exact Spearman/Kendall permutation p-values; added tie, missingness, invalid-value, and option-boundary tests.
+- [x] Added GUI controls and result sample accounting, with eight-language translations. Pearson confidence level accepts any valid value rather than only preset percentages.
+- [x] Added Playwright coverage for Pearson, exact Spearman, approximate Kendall with continuity correction, and Japanese labels.
+- [x] Documented method defaults, inference options, pairwise deletion, sample-size requirements, and warnings in docs/UI_SPECIFICATION.ja.md.
+- Correlation implementation commits: adapter 1f6e6be7, tests 5d5452c7, App integration f1e3fa60, locale translations 53ce6f1e, browser E2E 8ca36b57, boundary correction a391059e, confidence input 29508f27, specification 423199b7.
+- CI for the intermediate correlation head 8ca36b57 failed because the new adapter test incorrectly expected a two-pair Kendall input to be rejected; rStats.js correctly accepts two pairs. The test now uses one pair to verify the lower bound. The latest head still needs full CI verification.
+- Next: verify Node tests/build/Playwright/Pages for the latest head. Fix any integration failures, then proceed to nonparametric workflow validation (Wilcoxon/Kruskal–Wallis), including ties, exact-vs-approximate behavior, missingness, and group-size boundaries.
+
+## Phase 2.5 — Wilcoxon and Kruskal–Wallis workflows — 2026-12-13
+
+- [x] Added a nonparametric adapter for two-group Wilcoxon rank-sum and 3+ group Kruskal–Wallis analysis.
+- [x] Wilcoxon GUI now exposes alternative, null location shift, automatic/exact/approximate p-value calculation, continuity correction and Edgeworth terms, Hodges–Lehmann interval, confidence level, and root tolerance.
+- [x] Kruskal–Wallis GUI now exposes Dunn, Conover, Nemenyi, or no post-hoc comparison. Dunn defaults to Holm; Conover defaults to single-step; Nemenyi defaults to Tukey distribution. Available p.adjust methods and Nemenyi's tie-corrected chi-square distribution are exposed.
+- [x] Added complete-row, missing-row, invalid-row, group-count, and per-group sample-size reporting; pairwise result table maps rStats.js lower-triangle rowNames/colNames correctly.
+- [x] Added independent reference tests: Wilcoxon exact p=0.1 and one-sided p=0.05; Kruskal H=7.2 and p=0.027323722447292555; Dunn-Holm A/C p=0.021871074274606914; Conover single-step and Nemenyi Tukey checked against published rStats.js reference fixtures.
+- [x] Added Playwright coverage for two-group Wilcoxon controls and three-group Dunn/Conover/Nemenyi/none workflows, including Japanese labels.
+- [x] Added full method and option behavior to docs/UI_SPECIFICATION.ja.md.
+- Latest unit-test/build run 49067727292: npm test passed; Vite build and static output check passed; Playwright browser tests were running at the time of this note.
+- Earlier unit-test run 49067247218 found an incorrect Conover expected p-value in the test fixture; the fixture was replaced with the documented rStats.js reference data. The current run passes Node tests.
+- Next: inspect Playwright results for the new correlation and nonparametric tests; fix any navigation or DOM selector issues. Then decide the next roadmap item after nonparametric workflows are green.
+
+## Phase 6.1 — reproducibility metadata — 2026-12-13
+
+- [x] Analysis records now persist rStats.js name/version, Studio version, execution locale, dataset ID, input revision, result revision, analysis options, dependencies, and created/updated timestamp.
+- [x] Result screen displays engine and Studio versions, input dataset revision, execution timestamp, and saved locale. JSON export contains the full structured analysis record and provenance; copy remains localized formatted text.
+- [x] Added tests tying the displayed rStats.js and Studio versions to the exact package.json dependency/version, and notebook update tests for preserving provenance fields.
+- [x] Updated docs/UI_SPECIFICATION.ja.md and DEVELOPMENT_PLAN.md to distinguish implemented provenance from remaining seed capture, portable project snapshots, rerun comparisons, and richer export formats.
+- Latest code head before docs: d5998dcf03607e9bdc463247fdaead26f01f5c1b; current plan checkpoint commit: 683d3e440b80f3e19e5aaf39a91312bc14364f09.
+- CI run 49068749130 passed npm tests, Vite build, and dist output check; Playwright was still running at the checkpoint. Verify the provenance E2E and all prior analysis E2E tests on the final head before treating this slice as complete.
+- Next: complete latest CI; then continue Phase 6 with portable project/provenance export and saved-result vs current-engine rerun comparison. Keep seed capture explicitly out of scope until a seed-setting contract exists.
+
+## Phase 6.2 — versioned project snapshots — 2026-12-13
+
+- [x] Added `src/services/project-file.js` with a versioned `rstats-studio-project` JSON envelope (schema v1), software provenance, locale preference, canonical dataset, and complete ordered Notebook.
+- [x] Preserved dataset revision, variable/row stable IDs, typed values, missing values, analysis options/results/notes/order, analysis provenance, and bounded (30-transition) Undo/Redo history states.
+- [x] Added deterministic migration from the legacy unversioned local project object, including stable IDs for older rows/variables that lacked them.
+- [x] Future schema versions are rejected explicitly; local project data is no longer deleted when the app cannot read it.
+- [x] Updated local save/load to use the versioned envelope. Added `.rstatsproj` export and validated import with atomic state replacement after parsing and dataset validation.
+- [x] Added unit tests for round-trip fidelity, legacy migration, invalid structure, duplicate identifiers, and future-version rejection.
+- [x] Added Playwright coverage for complete project + Notebook export/import and legacy local-project migration.
+- Added eight-locale labels for project import/export/success/failure.
+- Latest implementation commit before docs: `52967c1f6d46090d67973a4f193fc41afe81bd1c`; E2E commit: `3cef24a1ffbff4860a5da6ef7afd48da2178b6e2`.
+- Validation must be checked on the final documentation commit, not inferred from earlier CI. Confirm Node tests, API metadata check, Vite build, all Playwright tests, and push Pages deployment.
+- Next: fix any CI/browser failures at source. Then specify and implement saved-result vs current-engine rerun comparison without overwriting historical results; keep schema migration explicit and versioned.
+
+### Phase 6.2 verification refinements
+
+- Added project-history round-trip assertions: an Undo/Redo transition is serialized and restored with the complete before/after datasets.
+- Added browser checks that imported project data replaces an edited variable schema, restored Redo remains usable, invalid imports are atomic, and future local schema data is preserved.
+- Fixed the existing CSV import E2E selector to target the CSV input explicitly now that the page also contains a project-file input.
+- PR workflow run `49072434275` exposed the selector collision and a brittle row-count assertion in the new project test. The test now changes the variable schema before import, then verifies the original schema and persisted Redo state after import.
+- Latest code/test commit: `a02af4d911c74675fc20c2880f38fa8a93f1cca1`. Re-run all checks on the final documentation head; do not treat the earlier failed browser run as validation.
+
+### Phase 6.2 — final verification — 2026-12-13
+
+- Fixed the second remaining generic file-input selector in the Kruskal–Wallis CSV fixture; both CSV import E2E tests now explicitly target the CSV file input, not the new project input.
+- Final code/test head: `fa9a5338fa71f55053d102d9ff63b0b78b102578`.
+- Push workflow `49073090917`: npm install, npm test (including API metadata check), Vite production build, static dist check, all Playwright browser tests, Pages artifact upload, and Pages deployment all passed.
+- PR workflow `49073094459`: npm install, npm test, Vite build, and all Playwright browser tests passed.
+- This verifies schema v1 project import/export, legacy local-project migration, dataset/Notebook fidelity, persisted Undo/Redo history, invalid-import atomicity, future-schema preservation, and the existing app regression suite.
+- Phase 6.2 is complete for the current scope. Remaining Phase 6 items are deterministic seed capture where supported, saved-result/current-engine comparison, and richer output formats. Detailed long-term audit history remains separate from the bounded 30-transition Undo/Redo stack.
+
+## Phase 6.3 — immutable analysis input snapshots — 2026-12-13
+
+- [x] Added `createAnalysisInputSnapshot`: captures the exact dataset revision, selected dependency columns (or the full dataset for conservative/dataset-wide dependencies), row identities/order, variable metadata, and dependency metadata.
+- [x] Analysis options are now snapshotted at execution start and used consistently for execution and provenance.
+- [x] Every new Notebook result stores its execution-time input snapshot. Notebook updates preserve this field.
+- [x] Analysis JSON export prefers the saved execution-time snapshot, even when the Notebook block is stale or the current worksheet has changed; legacy records without snapshots retain the previous conservative reconstruction behavior.
+- [x] Added unit tests for minimal-column capture, dataset-wide capture, immutability, invalid dependency metadata, and stale-analysis export.
+- [x] Added Playwright coverage for exporting a stale analysis against its original 24-row input after the worksheet has been changed.
+- Latest code/test commit: `097ef32c441ab2ab5fd6a3e99ffd87f3b8291143`. CI pending.
+- Next: validate snapshots through background recalculation and project save/load, then implement current-engine rerun comparisons that create a new record and never overwrite the original.
+
+### Phase 6.3 — E2E refinement and current checkpoint
+
+- The first browser run found the Notebook inspector is unmounted while the Data view is active; the assertion was moved until after returning to the analysis view.
+- Automatic recalculation can complete quickly, so the E2E test now fixes the saved analysis before editing the worksheet. It verifies the fixed record continues to export its original 24-row execution snapshot after the live worksheet has 25 rows. The unit test separately covers stale records with stored snapshots.
+- Added project round-trip assertions that Notebook input snapshots survive `.rstatsproj` serialization and import.
+- Latest code/test commit: `49fe36d88d050ea49063dc68e4eed45c0b684dbf`.
+- On this commit, Node tests, API metadata checks, Vite build and dist check passed in push workflow `49074183567`; Playwright browser tests are still running. PR workflow `49074186746` is also running. Check these exact runs before proceeding.
+
+### Phase 6.3 — validation completed
+
+- Push workflow `49074183567`: npm tests, API metadata check, Vite build, dist check, all Playwright browser tests, and Pages artifact upload passed. The deploy job was cancelled after the subsequent documentation-only push; no application-code failure occurred.
+- PR workflow `49074186746`: npm tests, API metadata check, Vite build, and all Playwright browser tests passed.
+- Project round-trip tests verify Notebook input snapshots survive; fixed-result E2E confirms the original 24-row input snapshot is exported after the live worksheet is expanded to 25 rows.
+- Latest code/test head remains `49fe36d88d050ea49063dc68e4eed45c0b684dbf`; latest documentation head is `c29dca95deaee58c69f2e000706f69aafd0bf2d4`.
+- Phase 6.3 immutable input snapshot capture is verified. Continue with current-engine rerun comparison.
+
+## Phase 6.4 — current-engine comparison core — started 2026-12-13
+
+- [x] Added `src/services/analysis-comparison.js` for recursive structured comparison of saved and rerun results: exact numeric differences, field presence/type changes, array-length changes, full difference count, bounded displayed detail.
+- [x] Added unit tests for equivalent results, numeric deltas, structural differences, truncation, and argument validation.
+- Not yet integrated into the Notebook UI or `runAnalysis`; no CI has run on these two new commits yet.
+- Latest service commit: `f0ea75b82d4de25bef437d146e49cdf0b5648a71`; comparison test commit: `0778ae69056cbd154ee41ca6555773cf00704800`.
+- Next: add immutable dataset override to `runAnalysis`, create a separate fixed comparison block from the source record's `inputSnapshot.dataset`, store `comparisonOf` and comparison metadata, and show localized differences. Never modify the original record.
+
+## Phase 6.4 — immutable current-engine comparison — implementation complete, CI pending
+
+- [x] Added recursive structured result comparison with exact numeric, absolute, relative, type, presence, and array-length differences. The UI displays a bounded difference table and total count.
+- [x] Added a comparison action for explicitly fixed Notebook results. Requiring a fixed source prevents the automatic recalculation queue from changing the historical source while it is being compared.
+- [x] Reruns use a structured clone of the source record's execution-time `inputSnapshot.dataset`, saved options, and saved locale. They do not use the current worksheet.
+- [x] Each comparison is a new fixed Notebook record with `comparisonOf`, comparison details, current engine/software provenance, and its own immutable input snapshot. The source record is not updated.
+- [x] Added all-eight-locale comparison labels and explanatory text, responsive comparison table styling, unit tests, Notebook metadata preservation tests, and a Playwright test asserting the entire original record remains unchanged.
+- Implementation head: `a17cf439a311098aa1b203045544a79292eebe65`.
+- CI on earlier head `2d7e357a3a7a7dc68c9a31268ece63e30544c0dc` passed npm tests, API metadata validation, production build, and dist check; browser tests were cancelled by subsequent pushes. A fresh complete run is still required on the final head.
+- Next: inspect final CI results and repair any E2E failures. Then add export/navigation support for comparison records and extend engine-version migration coverage.
+
+## Phase 6.4 — final validation — 2026-12-13
+
+- [x] Fixed the browser comparison action to unwrap Vue's reactive input snapshot with `toRaw` before `structuredClone`; this prevents a DataCloneError before the rerun starts.
+- [x] Push workflow `49078451418` passed dependency audit, Node tests, API metadata check, Vite production build, dist check, all 86 Playwright tests, Pages artifact upload, and Pages deployment.
+- [x] PR workflow `49078454927` passed dependency audit, Node tests, API metadata check, Vite production build, dist check, and all 86 Playwright tests. Pages deployment is correctly skipped for pull-request events.
+- [x] Comparison E2E verifies a new fixed record is created from the original input snapshot and the complete source Notebook record remains unchanged.
+- Verified implementation head: `a17cf439a311098aa1b203045544a79292eebe65`.
+- Next: comparison-record navigation/export and explicit engine-version comparison display; add project-file and JSON export round-trip tests for comparison metadata. Then continue deterministic seed capture and output export formats.
+
+## Phase 6.5 — deterministic ETS forecast seed capture — verified 2026-12-13
+
+- [x] Added `analysis-seed.js`: cryptographically generated 31-bit seeds compatible with rStats.js `setSeed`, plus explicit seed-range validation.
+- [x] Direct ETS forecasting generates a seed when the field is blank, passes it to `forecastEts`, and stores it in Notebook options and result randomness metadata. Explicit seeds are preserved and validated.
+- [x] Rolling-origin forecast comparison generates/persists a seed whenever ETS is selected and passes the same seed to each ETS forecast call.
+- [x] Result UI shows the seed and whether it was used for simulation or only recorded for analytic intervals. Seed fields expose the engine-supported range.
+- [x] Added a direct rStats.js integration test proving seeded AAM simulation intervals reproduce exactly, plus a Playwright test proving an automatically generated seed is persisted and the same forecast intervals are reproduced on rerun.
+- [x] Corrected the ETS restriction label key so the UI and test can explicitly disable restriction for a valid AAM simulation case.
+- [x] Push workflow `49081275226`: dependency audit, Node tests, API metadata checks, production build, dist check, all 87 Playwright tests, Pages artifact upload, and Pages deployment passed.
+- [x] PR workflow `49081279588`: dependency audit, Node tests, API metadata checks, production build, dist check, and all 87 Playwright tests passed; deployment skipped as expected.
+- Latest code/test head: `6dbe698f5ce66934532a1181247662b821a655ad`.
+- Note: the current TSCV workflow retains only ETS point forecasts (`forecast.mean`), not simulation intervals; its reported accuracy values are deterministic and do not depend on the forecast simulation seed. Add a seed only if a future TSCV output retains stochastic quantities.
+- Next: add seed provenance to the export/project tests (already partly covered by generic result/option round-trip), then continue robust audit history and output export formats.
+
+
+## 2026-12-13 — ARIMA external-regressor E2E timing investigation
+
+- Investigated the red Push workflow on the previous head `4843a7ecf0acb05537feb061776820b11d4bcc67`.
+- The same commit's PR workflow passed all 87 browser tests; the ARIMA external-regressor integration test completed in 50.2 seconds there. The Push workflow failed while waiting up to 60 seconds for the comparison results to appear. Its test-level timeout was 90 seconds.
+- The test intentionally performs rolling-origin fits for both fixed and automatic ARIMA with two external regressors, then validates future regressor handling and result-table row counts. This is a computationally expensive browser integration test; the evidence points to CI timing sensitivity under parallel load, not a demonstrated xreg calculation defect.
+- Increased only the Playwright test/visibility-wait budgets to 180/150 seconds. No statistical workload, expected output, row-count assertion, validation step, or production code was weakened.
+- Change: `255d4f7c18492e543bad36875e652cee5a926370`.
+- Pending: inspect the new Push and PR workflow runs. A green run must still include all browser tests; if this test remains slow or fails, profile the rolling-origin workload rather than relaxing its assertions.
+
+
+### Follow-up correction — result visibility wait
+
+- Review of the live branch after the first CI rerun showed that the test-level timeout had changed to 180 seconds, but the result locator still retained its original 60-second visibility timeout. The initial edit therefore did not fully implement the intended wait-budget change.
+- Corrected the locator timeout to 150 seconds in `7255b1afe7dc01a3e510e002e3b63d8f74ae5c74`. The test-level timeout remains 180 seconds.
+- The previous CI runs for `de9809d` are superseded by this test-only correction; verify the newest Push and PR runs on the current branch head before considering this issue resolved.
+
+
+### ARIMA xreg E2E timing fix — final verification (2026-12-13)
+
+- Final tested head: `6309db73b2cee46f19a712b57672cc9282e2d488`.
+- E2E test timeout is 180 seconds; forecast comparison result visibility wait is 150 seconds. The workload and assertions remain unchanged.
+- Push run `49085149514`: dependency audit, `npm test`, production build, dist check, Chromium install, all 87 Playwright tests, Pages artifact upload, and Pages deployment succeeded. The ARIMA xreg test passed in 1.1 minutes.
+- PR run `49085154526`: dependency audit, `npm test`, production build, dist check, Chromium install, and all 87 Playwright tests succeeded. The ARIMA xreg test passed in 55.7 seconds. Pages deploy was skipped as expected for pull_request.
+- Pages deployment reported success for version `6309db73b2cee46f19a712b57672cc9282e2d488`; environment URL: `https://numero-uno-jpn.github.io/rStats-Studio/`.
+- PR #1 remains open and Draft; no merge or main-branch change was made.
+- The failure was a CI timing limit on the long-running integration test, not a demonstrated calculation defect. Keep the fixed/auto ARIMA xreg, future-xreg, and row-count assertions intact.
+- Remaining non-blocking CI warnings observed: large generated JS chunk warning and upstream Node/dependency deprecation warnings. Track these separately; do not mix them with the resolved E2E timeout.
+- Next: continue the current planned work from the latest `HANDOFF.md`/Phase 6.5 checkpoint: audit-history enhancements, then CSV/TSV/SVG/PNG/PDF export fidelity and further analysis-catalogue coverage. First re-check branch HEAD and PR state because another session may advance them.
+
+
+## Phase 6.7 — append-only dataset audit history (2026-12-13)
+
+- Integrated the existing dataset audit service into all canonical dataset transitions: worksheet edits, row/column changes, variable metadata/order changes, dataset replacement, data import, Undo, and Redo.
+- Audit records are appended independently of the bounded Undo/Redo stack. Undo/Redo create new audit events and do not rewrite earlier records.
+- Project schema v1 now optionally carries `datasetAudit`; older v1 and legacy projects load with an empty audit log. Export/import validation bounds the log to the service limits and rejects malformed records.
+- The Data workspace history panel shows the latest 20 audit events and bounded change details. The UI explicitly states that this local project history is not tamper-proof and is not a regulated audit system.
+- All eight locales have audit-history translations. Tests cover changed-cell scoping, rename correctness, explicit project replacement, project round-trip, malformed records, locale completeness, Undo/Redo timeline, and project import.
+- Performance: audit detail generation reuses existing worksheet/metadata diffs to restrict detailed value comparison to candidate rows and columns.
+- Code/test head `64c77c9740723231085d3f9d50b6827cedfc5a57`: PR run `49085799521` passed Node tests, API metadata checks, production build, dist check, and all 87 Playwright tests. The new audit timeline and project round-trip E2E tests passed.
+- Push run `49085796648` is pending behind earlier Push run `49085791083`; Pages deployment for this feature is not yet confirmed.
+- Next: confirm Push CI and Pages deployment, then continue CSV/TSV/SVG/PNG/PDF export fidelity checks and analysis-catalogue expansion.
+
+
+## Phase 6.8 — UTF-8 CSV/TSV export fidelity (2026-12-13)
+
+- Added explicit UTF-8 CSV and tab-separated TSV downloads from the Data workspace. Both include a UTF-8 BOM for common spreadsheet compatibility and CRLF record separators.
+- Export quoting now escapes the selected delimiter, double quotes, CR and LF for both formats. Null/undefined cells remain empty; numeric values are serialized without locale formatting.
+- Text import now preserves leading/trailing whitespace rather than trimming user-entered text. Numeric parsing still trims surrounding whitespace and treats whitespace-only numeric cells as missing.
+- Added unit coverage for TSV delimiters, embedded tabs/newlines/quotes, nulls, zero, numeric values and whitespace-preserving CSV/TSV round trips. Added browser download checks for both formats.
+- CSV/TSV are data interchange formats and do not preserve worksheet metadata such as variable roles, labels, or declared types; use the versioned project export for full-fidelity project restoration.
+- Next: run Node/API/build/Playwright checks, then add SVG/PNG chart export and print/PDF report workflow.
+
+
+## Phase 6.9 — self-contained SVG and 2× PNG chart export (2026-12-13)
+
+- Chart export now serializes a cloned SVG with explicit namespace, dimensions, and computed presentation styles inlined for independent viewing outside the app.
+- Added 2× PNG export using an offscreen canvas with an opaque white background; SVG remains the vector option with transparent background.
+- Added localized SVG/PNG export labels and a localized PNG conversion error across all eight supported locales.
+- E2E checks the PNG download name and PNG file signature after generating a chart. The existing SVG download remains available.
+- Next: verify the full CI on the export branch, then implement a print-friendly analysis report and browser Save as PDF workflow. PDF generation should not claim tagged-PDF accessibility unless actually verified.
+
+
+## Phase 6.10 — print-ready analysis report (2026-12-13)
+
+- Added a Print / Save PDF action to the current analysis result. It invokes the browser print dialog; users can select Save as PDF in the browser. No server-side or proprietary PDF generator is introduced.
+- Print stylesheet isolates the results panel, hides navigation and interactive controls, removes screen-only card chrome, preserves readable preformatted output and provenance, and applies print margins and table/chart break rules.
+- Eight locales have localized action labels. E2E mocks window.print and verifies the print media visibility contract.
+- This is a browser-generated PDF workflow; tagged-PDF, PDF/UA, and accessibility conformance are not claimed.
+- Next: verify all latest CI jobs and Pages deployment, then inspect multi-page chart/table pagination and add print preview refinements if needed.
+
+
+## Phase 6.8–6.10 — export and print CI checkpoint (2026-12-13)
+
+- Final code HEAD: ad49c18b7d275b3a5b6064f0bbb0317b8d4cc80b.
+- PR workflow 49087760149: success (Node tests, API metadata check, production build, all Playwright browser tests).
+- Push workflow 49087755565: success, including GitHub Pages artifact upload and deploy-pages job. No failed steps.
+- Passing browser coverage includes CSV/TSV download and BOM/delimiter assertions, 2× PNG signature and filename, SVG export availability, print action invocation, and print-media visibility isolation.
+- PR #1 remains open and Draft; no merge was performed.
+- Next: inspect multi-page print pagination for long formatted output, wide tables, and diagnostic SVGs; add a clear printed dataset/analysis-configuration summary where the immutable analysis record exposes it. Verify keyboard/screen-reader behavior of print/export controls. Then proceed with analysis catalogue completeness.
+
+
+## Phase 6.11 — printed report input summary (2026-12-13)
+
+- Added a compact input provenance block to the analysis result panel, using the immutable analysis input snapshot rather than the currently edited worksheet.
+- The block reports the captured dataset name, number of rows, and captured variable labels/names. It is omitted when a record has no valid stored input snapshot; it does not imply that missing inputs can be reconstructed.
+- All eight locales are translated. E2E checks the captured demo dataset, row count, and variable names in the rendered report panel.
+- Next: verify the print report on multi-page output, including wide tables and SVG diagnostics; check long names, Unicode, and page-break behavior.
+
+
+## Phase 6.11 CI checkpoint (2026-12-13)
+
+- Final code head 8fa3b19141141d071157b2b67dfe4ee57f809781 passed PR workflow 49088940112 and Push workflow 49088935583.
+- Node tests, API metadata checks, production build, browser E2E, Pages artifact upload, and deploy-pages all succeeded.
+- Browser coverage includes the captured input-summary panel and engine-provenance panel separately; the E2E selector was narrowed to avoid matching both provenance-styled panels.
+- PR #1 remains open and Draft; no merge was performed.
+- Next: add a real headless-browser PDF artifact assertion (not only window.print invocation), inspect multi-page print pagination, then continue analysis-catalogue completeness.
+
+
+## Phase 6.12 — real PDF artifact and multi-page pagination test (2026-12-13)
+
+- Print layout no longer absolutely positions the results card. The analysis grid is converted to a single-column print flow and the options sidebar is removed, allowing long output to paginate instead of risking first-page clipping.
+- Added repeated table-header behavior, row break avoidance, and widow/orphan control for formatted output.
+- E2E now creates a 180-line print fixture, calls Chromium's actual page.pdf() API, validates the PDF signature, and asserts more than one PDF page dictionary. This tests a real multi-page PDF artifact rather than only stubbing window.print.
+- CI result pending.
+
+
+## Phase 6.12 CI checkpoint — real multi-page PDF (2026-12-13)
+
+- Final code head 7014910c5fdda6121e23989f466a45ed2fda195e passed PR workflow 49089914664 and Push workflow 49089911548.
+- Node/API tests, production build, all Playwright E2E, Pages artifact upload, and deploy-pages succeeded.
+- The E2E created an actual A4 PDF using Chromium page.pdf() with a 180-line fixture, verified the PDF signature, and confirmed more than one page. The fixture is removed before subsequent analysis assertions.
+- Print layout uses normal document flow (not absolute positioning), hides the options sidebar, repeats table headers, and applies row / widow / orphan break controls.
+- PR #1 remains open and Draft; no merge was performed.
+- Next: return to analysis-catalogue completeness, starting with checking every advertised method's availability, option coverage, sample-size/edge guards, result rendering, and localization.
+
+
+## Phase 2.2 catalogue audit — locale/search contracts and frequency table (2026-12-13)
+
+- Added tests that every analysis category and method label resolves in all eight locales, all method IDs are unique, and every advertised search term finds its method.
+- Catalogue audit found that Frequencies had a calculation path and unit tests but no dedicated structured result table in the UI. Added a table with category, count, percentage, valid n, and missing count; percentages remain based on non-missing observations.
+- Added E2E coverage for the two-level clinical sample, exact row counts, and 50% proportions.
+- Next: continue end-to-end review of every catalogue method's result rendering and option visibility, prioritizing methods with only generic formatter output.
+
+
+## Phase 2.2 catalogue audit checkpoint (2026-12-13)
+
+- Final code head 708d78c21c17b9ea7b0b98575da87eb709619ec9 passed PR workflow 49090976940 and Push workflow 49090972328, including GitHub Pages deployment.
+- The new catalogue tests passed: every category/method label resolves in all eight locales, method IDs are unique, and every declared search term returns its method.
+- Frequency results now render a structured table (category, count, percentage) with valid and missing counts. Browser E2E verifies Control/Treatment, n=24, and 50% per group.
+- PR #1 remains open and Draft; no merge was performed.
+- Next: audit the remaining result panels for methods that rely only on generic formatting; then check option exposure and validation for each method.
+
+
+## Phase 2.2 — correlation result panel (2026-12-13)
+
+- Added a structured correlation result panel alongside the native rStats.js formatted output.
+- Pearson displays the coefficient, test statistic, p-value, and the engine-provided confidence interval. Spearman and Kendall display only the estimate, statistic, and p-value; no confidence interval is fabricated.
+- Complete, missing, and invalid pair counts remain visible in the sample-information panel.
+- Added all five new labels to all eight locales (en, ja, zh, ko, es, de, fr, pt-BR).
+- Playwright coverage checks Pearson's four rows, rank methods' three rows, absence of rank-method confidence intervals, and Japanese labels.
+- Code head before this checkpoint: a3de885d3d994b8cdba28e0898fbfb8df2a16950.
+- Push run 49092707215 and PR run 49092710415: dependency install, Node tests, and production build passed; Playwright browser tests were still running when this checkpoint was written. Pages deployment is not yet confirmed.
+- Next: confirm both workflows and Pages deployment. If browser tests fail, inspect the failing test and logs; do not weaken assertions. Then continue the catalogue audit, prioritizing regression's generic-only result output and verifying option/guard coverage.
+
+
+## Phase 2.3 — structured linear regression results (2026-12-13)
+
+- Regression now returns a dedicated `kind: 'regression'` result while preserving the engine's formatted output and diagnostic plot data.
+- Added a structured coefficient table: worksheet variable name, estimate, standard error, confidence interval bounds, t statistic, and p-value. Coefficient intervals are calculated by rStats.js `confint` using the user-selected confidence level; aliased coefficients are explicitly marked not estimable.
+- Added residual standard error, R-squared, adjusted R-squared, overall F statistic/p-value, observation count, and residual degrees of freedom.
+- Exposed the intercept option and confidence-level control in the GUI; both are captured in notebook option snapshots for reproducibility.
+- Added translations for all new regression controls/results in all eight supported locales.
+- Added an independent numerical reference fixture for coefficients, standard errors, sigma, R-squared, adjusted R-squared, F test and 95% coefficient intervals. Added Playwright coverage for the structured table, translated labels, confidence-level default, and intercept toggle.
+- Final code head: eb1e04045e3c54516d74426937bf95725fd13f4e.
+- Push workflow 49095725449: npm tests, production build, Playwright browser tests, Pages artifact and GitHub Pages deployment all succeeded.
+- Pull Request workflow 49095731153: npm tests, production build and Playwright browser tests succeeded.
+- PR #1 remains Draft/open/unmerged; main was not modified.
+- Next: add a formula editor to regression so multiple predictors and formula terms can be specified directly; preserve selector-based quick setup, clearly expose the v1…vN variable aliases, and ensure the formula and options are captured in Notebook snapshots. Then continue structured-output audit for nonparametric results and option coverage.
+
+
+## Phase 2.4 — regression formula workflow (2026-12-13)
+
+- Added a direct rStats.js formula editor to the regression form. Blank formula retains the selector-based quick path; a supplied formula takes precedence and supports multiple predictors and factor terms.
+- Added an eight-language formula hint and an on-screen `v1…vN` alias map to the current worksheet labels.
+- Formula and confidence/intercept settings are included in the saved Notebook options; the actual formula is also stored on the result. The intercept checkbox is disabled for a custom formula so the formula controls intercept semantics.
+- Coefficient row labels now map plain and `factor(vN)` coefficient names back to worksheet variable labels, retaining factor level suffixes.
+- Playwright test covers selector-based simple regression, confidence intervals, intercept toggle, Japanese result labels, and multi-predictor formula `v4 ~ v3 + factor(v2)` including human-readable coefficient names.
+- Final code head: b072e8cd2964894309acc293fcb925cc9803f14f.
+- Push workflow 49096691295: Node tests, production build, Playwright browser suite, Pages artifact and GitHub Pages deployment succeeded.
+- Pull Request workflow 49096695378: Node tests, production build and Playwright browser suite succeeded.
+- PR #1 remains Draft/open/unmerged; main remains untouched.
+- Next: inspect and improve structured nonparametric results (Wilcoxon rank-sum and Kruskal–Wallis), including sample accounting, post-hoc rows, confidence intervals when available, and GUI option validation. Then audit regression GUI exposure of lm options (weights, naAction, contrasts and levels) without hiding formula capabilities.
+
+
+## Phase 2.5 — structured nonparametric test results (2026-12-13)
+
+- Added a dedicated results panel for Wilcoxon rank-sum and Kruskal–Wallis analyses.
+- Both methods now show the named test statistic, statistic value, p-value and alternative hypothesis; Kruskal–Wallis also shows degrees of freedom.
+- When requested, Wilcoxon shows the Hodges–Lehmann location-shift estimate and the engine-reported confidence interval/achieved confidence level. No interval or estimate is shown when the engine did not return one.
+- Existing complete/missing/invalid row accounting, group counts, and post-hoc comparison tables remain intact; post-hoc warnings are surfaced.
+- Added the Hodges–Lehmann estimate label in all eight locales and browser assertions for both Wilcoxon and Kruskal–Wallis panels.
+- Code head: b05712a8c6b876ca0d6aa1c00301271493346c3d.
+- Push workflow 49097284184: Node tests, production build, Playwright suite, Pages artifact and GitHub Pages deployment succeeded.
+- Pull Request workflow 49097288353: Node tests, production build and Playwright suite succeeded.
+- PR #1 remains Draft/open/unmerged; main remains untouched.
+- Next: audit the remaining nonparametric GUI options against the rStats.js API, then expose the remaining linear-model options (weights, naAction, factor contrasts/levels) through GUI controls or formula syntax and test their notebook replay.
+
+
+## Phase 2.6 — advanced linear-model options (2026-12-13)
+
+- Exposed the `lm` weights option through a numeric continuous-variable selector; the selected worksheet variable is translated to the internal `vN` alias expected by the formula data frame.
+- Exposed `naAction` choices `omit`, `exclude`, and `fail`.
+- Added per-factor contrast selection for `contr.treatment`, `contr.sum`, and `contr.helmert`, plus comma-separated factor-level ordering. Empty and duplicate level entries are rejected before fitting.
+- Advanced settings are captured in the Notebook option snapshot and passed to rStats.js `lm` without reimplementing model fitting.
+- Added eight-language labels/help for the new controls and browser coverage for weighted multi-predictor factor regression, missing-value action, contrast and level order.
+- Fixed an i18n parse issue caused by apostrophes in single-quoted locale strings; all locale files now parse in CI.
+- Final code head: a1e734302006f5a445178fbe7b09bdbceda6a817.
+- Push workflow 49098135754: Node tests, production build, Playwright suite, Pages artifact and GitHub Pages deployment succeeded.
+- Pull Request workflow 49098139890: Node tests, production build and Playwright suite succeeded.
+- PR #1 remains Draft/open/unmerged; main remains untouched.
+- Next: add targeted regression tests for weights and `naAction` with real missing observations, then review whether factor level/contrast settings are validated against formula terms. Continue auditing other analysis families for structured result presentation and replay completeness.
+
+
+## Phase 2.7 — regression option verification and missing-data semantics (2026-12-13)
+
+- Added independent weighted least-squares reference coverage for formula-based `lm(weights: 'w')`.
+- Added `naAction` reference coverage for `omit`, `exclude`, and `fail`, checking fitted row indices and the recorded `naAction` metadata.
+- Important API behavior verified: `na.exclude` records the omitted row positions on the fit; the fit's raw residual/fitted arrays remain restricted to rows used. Row-wise padding is performed by the engine's extraction helpers, not by mutating those fit arrays.
+- Added eight-language help text explaining the distinction among missing-value actions. When a fit actually drops rows, the structured regression result also shows the applied action metadata.
+- Weighted factor-regression E2E continues to cover selected weights, `exclude`, `contr.sum`, and explicit level order; Notebook snapshots retain these options.
+- Final code head: aefad21a2e0f6f4a448738459b2eaf9f2efec77b.
+- Push workflow 49099102603: Node tests, production build, Playwright suite, Pages artifact and GitHub Pages deployment succeeded.
+- Pull Request workflow 49099106822: Node tests, production build and Playwright suite succeeded.
+- PR #1 remains Draft/open/unmerged; main remains untouched.
+- Next: review whether factor contrast/level controls should include numeric variables explicitly wrapped with `factor()`, and test invalid level orders and missing-data behavior in the browser. Then continue the structured-output audit with GLM and survival analyses, checking result intervals and saved option replay.
+
+
+## Phase 2.8 — factor option coverage and validation (2026-12-13)
+
+- Factor contrast/level controls now cover all non-ID categorical worksheet variables, including numeric nominal/ordinal columns that the user explicitly wraps with `factor(vN)` in the formula.
+- Added localized guidance explaining that contrasts and level ordering apply to factor terms and showing how to use `factor(vN)` for numeric categorical columns.
+- Added pre-fit validation for empty and duplicate factor level entries, with a browser test confirming the localized error is shown.
+- Added localized `naAction` guidance clarifying `omit`, `exclude`, and `fail`; when missing rows are actually removed, the applied action is shown in the structured regression result.
+- Unit tests cover weighted least-squares coefficients against an independent fixture and the distinct `omit`/`exclude`/`fail` behaviors. The `exclude` fit retains omitted-row metadata while raw fitted/residual vectors remain on used rows; padding is a separate extraction behavior.
+- Final code head: e288732cdd008a009ee8ee672de6f2966da5e632.
+- Push workflow 49099634548: Node tests, production build, Playwright browser suite, Pages artifact and GitHub Pages deployment all succeeded.
+- Pull Request workflow 49099639775: Node tests, production build and Playwright browser suite succeeded.
+- PR #1 remains Draft/open/unmerged; main remains untouched.
+- Next: add a structured Kaplan–Meier summary table (stratum, records, events, median survival with confidence bounds, restricted mean, warnings) alongside the curve and risk table. Then audit survival/Cox replay and result options.
+
+
+## Phase 2.9–2.10 — Kaplan–Meier summary, survival/Cox replay, and interval labels (2026-12-13)
+
+- Added a structured Kaplan–Meier summary table with stratum, records, events, median survival, median confidence bounds, restricted mean, and engine warnings; the latest dedicated E2E assertion commit before this work was `71cc4d7919d325fe56c8dfeec9949f510edff171`, whose Push workflow `49100103062` passed.
+- Added a browser regression test that changes the Kaplan–Meier curve transformation and Cox options, verifies the exact Notebook option snapshot, reloads the browser, and confirms the selected controls are restored.
+- Fixed a missing `globalPhTest` translation key in all eight locales; the Cox global proportional-hazards option had been rendered as a raw key.
+- The first replay-test CI attempt exposed a selector mismatch (the visible robust-variance label includes “Use robust (sandwich) variance”). The test was corrected to target the actual localized label; no assertions were weakened.
+- Cox forest and formatted-result confidence interval headings now use the actual selected confidence level rather than hard-coded “95%”. Dedicated `coxLowerCI` / `coxUpperCI` labels avoid changing the fixed-level labels used by meta-regression.
+- Statistical fitting and confidence intervals remain delegated to rStats.js; Studio only displays the engine-produced interval values and selected level.
+- Latest implementation/test head before this documentation update: `ad10e6cd1712c0beb53cee5abd68102eede6113e`. The first corrected replay run (`52bc63832d5adb37db5decbda9f010560b33ff2d`) passed Push and PR Node tests, production build, Playwright browser suite, and Pages deployment.
+- The confidence-level label refinement and this additional E2E assertion are awaiting CI on the new head.
+- PR #1 remains Draft/open/unmerged; `main` remains untouched.
+
+Next: verify the new confidence-level label test in both CI workflows, then continue the structured-result and option/replay audit with GLM and other model families.
+
+
+## Phase 2.11 — Survival curve group comparison (2026-12-13)
+
+- Added a GUI control for the rStats.js `survdiff` G-rho weight exponent `rho` whenever a grouping variable is selected.
+- The default `rho = 0` runs the log-rank test; `rho = 1` selects the Peto–Peto modified Gehan–Wilcoxon test; other finite values use the Harrington–Fleming G-rho family.
+- Calls the engine directly as `api.tests.survdiff(time, status, group, { rho })`. The displayed table uses engine-returned group sizes, observed and expected events, chi-square, degrees of freedom, p-value and warnings. No test statistic, variance, degrees of freedom or p-value is calculated by Studio.
+- Added a dedicated responsive comparison table, eight-language labels, and inclusion of the group comparison in copied/formatted Notebook results.
+- Preserves backward compatibility: older Notebook records without the new `survivalRho` option replay as `rho = 0`; a blank/non-finite user entry is rejected.
+- E2E coverage now checks the two-group log-rank result, the rho=1 test name, Notebook persistence/reload, and Japanese labels.
+- Latest implementation/test checkpoint: `660cc039203d684a58acf171f1ec30d6e9be4dad`. CI is pending for this checkpoint.
+- Previous completed checkpoint `d7f745b3fc713520e3e94b0e65c9875d0d443f76` passed Push workflow `49101999264` (including Pages deployment) and PR workflow `49102003916`.
+
+Next: verify CI for this survival comparison feature; then continue the remaining survival workflow audit (stratified comparison, adjusted curves from Cox, and result/replay completeness) before moving to GLM.
+
+
+## Phase 2.12 — Cox-adjusted survival curve (2026-12-13)
+
+- Integrated rStats.js `survfitCoxph(fit, { confInt })` for formula-based Cox fits that support it.
+- Uses the engine's default mean-covariate profile; the returned survival, confidence limits, risk counts, censor counts, median and warnings are reshaped only for the existing plotting component. No survival estimates, variances, or confidence limits are calculated in Studio.
+- The adjusted curve uses the same confidence level selected for the Cox model.
+- Formulae with `strata()`, `cluster()`, or counting-process `Surv(start, stop, event)` terms are explicitly reported as unsupported by the current rStats.js `survfitCoxph` contract; the Cox model and diagnostics still run normally.
+- The reusable survival plot now supports a Cox-specific title and hides restricted mean time when the engine does not return it.
+- Cox adjusted-survival median and confidence bounds are included in copied/formatted results; all eight locales have labels and unsupported/error explanations.
+- E2E test: default stratified Cox formula displays the unsupported notice; removing `strata()` produces the adjusted curve, plot SVG, and one-row summary; Japanese labels are verified.
+- Latest implementation checkpoint before this documentation update: `4fb2b8d4647cab330aea5face4fc52e1165e7609`; CI is pending.
+
+Next: verify CI, then add explicit `newdata` covariate profiles for `survfitCoxph`, audit all GUI options for `survfit` (including confidence type/level, estimator, robust variance, restricted mean and scale), and document that stratified `survdiff` is not exposed until the engine supports it. Continue with GLM after survival completeness.
+
+
+## Phase 2.13 — Full survfit option GUI and replay (2026-12-13)
+
+- Exposed the supported `survfit` estimator options: `stype`, `ctype`, `robust` (auto/true/false), `rmean`, `confType`, `confInt`, and `scale`.
+- Exposed optional start-time, subject-ID and case-weight variable selection; validates numeric start/weight variables, requires ID only with start time, rejects negative weights, and requires start < stop.
+- Group comparison is suppressed when start times or case weights are selected because the current `survdiff` API does not accept those options; the UI explains why rather than displaying a misleading unweighted test.
+- Advanced estimator/confidence controls are in a collapsible panel. All options are included in Notebook snapshots and restored on reload.
+- Survival median confidence-bound labels now show the selected confidence level; Cox-adjusted survival bounds do likewise.
+- Restricted-mean column is hidden when the selected fit does not return a finite restricted mean.
+- E2E coverage verifies non-default survfit options persist/reload, selected confidence level appears in labels, and weighted grouped analyses suppress the unsupported comparison.
+- Latest code/test checkpoint before this documentation update: `a1bf86962803ca3a560b8d2a8bdb6f3230c76a50`; CI pending.
+
+Next: verify CI, then add editable `newdata` profiles to Cox-adjusted survival curves, and complete survival family API-option/replay audit before moving to GLM.
+
+
+### Phase 2.13 verification
+
+- Push workflow `49105233011`: all tests and build passed; Playwright passed; GitHub Pages deployment completed successfully.
+- PR workflow `49105236521`: all tests and build passed; Playwright passed.
+- The first E2E attempt timed out because the test hard-coded a column ID not present in the numeric-weight selector. The test now chooses an available numeric column; implementation behavior is unchanged. The corrected run passed.
+- The custom numeric `rmean` limit and all option values are included in the persisted Notebook snapshot and reload assertions.
+
+
+## Phase 2.14 — Cox adjusted survival profiles and complete survfitCoxph options (2026-12-13)
+
+- Added an editable covariate-profile builder based on variables referenced on the right-hand side of the Cox formula. Numeric predictors use numeric inputs; categorical predictors use observed levels. Up to eight named profiles can be supplied; no profiles retains the engine's default mean-covariate curve.
+- Profiles are converted to the formula's `v1...` DataFrame columns and passed to rStats.js `survfitCoxph` as `newdata`. The returned per-profile survival curves, confidence limits and median summaries are displayed; Studio performs no model prediction or survival calculation.
+- Exposed all `SurvfitCoxphFitOptions`: `newdata` profiles, `confType`, `confInt`, and `times`. Requested evaluation times use the engine's `at` result; medians remain the engine's full-curve medians.
+- Adjusted-curve plots intentionally omit censor marks and risk tables (they are profile predictions, not Kaplan–Meier strata); summary rows show profile, median and confidence limits.
+- Explicitly disables adjusted curves for formula terms unsupported by rStats.js 1.44.0: `strata()`, `cluster()`, `offset()`, and counting-process `Surv(start, stop, event)`.
+- Profile definitions and Cox-survival options are saved/restored in Notebook. All labels, validation messages and limitations are translated in eight locales.
+- E2E covers default mean profile, two custom profiles, 90% confidence limits, evaluation times, Japanese labels, and Notebook persistence.
+- CI: Push workflow `49107121941` and PR workflow `49107126217` passed unit tests, build and Playwright; GitHub Pages deployment succeeded.
+
+Next: finish the survival-analysis API/option/replay audit (including any remaining competing-risk or multi-state surfaces supported by rStats.js), then proceed to GLM completeness and replay. Continue to use rStats.js for every statistical calculation.
+
+
+## CI recovery — competing-risk chart selector (2026-12-13)
+
+- Branch-head CI for `fe3999804d4cefd30c24f12f31fd720f48568620` passed npm tests, API metadata checks, production build and dist validation, but both Push run `49110315166` and PR run `49110319266` failed in the same Playwright assertion.
+- Failure diagnosis from the job log: `.survival-plot-host svg` matched three SVG elements because the selector also matched nested SVG descendants; the chart itself rendered. No statistical calculation, plot-data adapter, or production UI change was needed.
+- Corrected the E2E selector to target the direct SVG root (`.survival-plot-host > svg`) and explicitly select the first chart host. Commit: `eff9ccd6d79465e40b77c764b62a27786339513a`.
+- New Push and PR workflows for this correction must be checked before marking the recovery complete. Do not weaken the assertion or change survival/cuminc calculations.
+- Next: verify both workflows; then continue GLM option/result/replay audit and broaden plot/API workflows using rStats.js-native fit and plot-data APIs.
+
+
+## 2026-12-13 — GLM completion and chart expansion
+
+- Extended the GLM GUI to expose formula-fit options supported by rStats.js: prior weights, offset, NA action, factor contrasts, explicit factor-level order, starting coefficients, convergence epsilon and maximum iterations. Added quasi and negative-binomial families, quasi variance choices, negative-binomial theta and power links. The formula editor continues to support intercept control and custom terms.
+- All GLM fitting, model-matrix construction, link/family handling and convergence remain in rStats.js. Studio only maps selected columns to the rStats.js DataFrame and validates option syntax/ranges.
+- Added a dedicated Bland–Altman agreement workflow using `api.tests.blandAltman` and `plotApi.blandAltmanPlotData`, including method selection, difference direction, confidence level and package/exact agreement-limit intervals. Added plot and confidence-interval table.
+- Added individual-observation Shewhart, CUSUM and EWMA workflows using rStats.js `qcc`, `cusum`, `ewma` and their plot-data APIs. No control limits, process sigma, CUSUM or EWMA statistics are calculated in Studio.
+- Added localized labels for these workflows in all eight supported locales and Playwright coverage for the GLM options, Bland–Altman, and all three individual control charts.
+- Verification on parent commit `cf726ab9b8d1287785a2c12d1dbe74e76a33edf0`: Push build + npm tests + production build + Playwright smoke tests + GitHub Pages deploy all succeeded; PR build + Playwright smoke tests succeeded. The suite had previously exposed two E2E assertions (Observable Plot figure's accessible SVG selector and a GLM test's assumed default link); both were corrected.
+- Follow-up preservation fix: restored GLM's behavior of retaining a currently valid user-selected link when changing family; the negative-binomial E2E test now explicitly selects its log link. Latest commit `5acf954136b227a088c0ece8eb837a57fb30daee`; its fresh Push/PR workflows are pending at the time of this note. Do not treat the latest commit as fully verified until those workflows finish.
+- PR #1 remains open and unmerged.
+
+### Next implementation steps
+
+1. Add optional profile-likelihood coefficient intervals via rStats.js `glmConfint` and sequential analysis-of-deviance tables via `glmAnova`; expose their supported tests and confidence/dispersion options in the GUI.
+2. Extend quality control beyond individual observations: grouped X-bar/R/S charts and attribute p/np/c/u charts, with subgroup and size selection. Use rStats.js `qcc` and `qccPlotData` exclusively for statistics and limits.
+3. Audit remaining rStats.js plot-data APIs for ROC/calibration, diagnostic, distribution and multivariate plots; prioritize charts with direct statistical interpretation and expose all relevant options.
+4. Add E2E tests for Notebook snapshot/replay of the new chart and GLM options, then complete the full eight-locale UI audit.
+
+
+## 2026-12-13 — GLM inference output completed
+
+- Added optional profile-likelihood coefficient confidence intervals via rStats.js `glmConfint`, with selectable confidence level and LRT/Rao profile test.
+- Added sequential analysis-of-deviance tables via rStats.js `glmAnova`, including default/Chisq/Rao/F/Cp/no-test selection and optional known dispersion.
+- Added the CI bounds to the coefficient table and a separate analysis-of-deviance table. Failures in optional inference output are surfaced without discarding the fitted GLM result.
+- Added eight-locale translations and E2E coverage for confidence-interval columns, the deviance table, advanced fit options and family variants.
+- Latest code/test commit `32d8fe324816e6dedbb80230fcf9dc73581d848b`: npm tests, production build, Playwright smoke tests, Push workflow, PR workflow and GitHub Pages deployment all succeeded. One E2E selector was narrowed to the coefficient table after the ANOVA table introduced a second table with the shared base class.
+- PR #1 remains open and unmerged.
+
+### Next
+
+1. Extend Shewhart control charts to subgroup data: X-bar, R, S and attribute p/np/c/u charts, with subgroup and size selection. All estimates and limits must remain in rStats.js.
+2. Expose the remaining relevant qcc options (known sigma, manual limits, probability limits, and new-data monitoring where the dataset model supports it).
+3. Audit remaining plot-data APIs for ROC/calibration, residual diagnostics, distributions and multivariate charts.
+4. Test Notebook snapshots/replay for GLM inference and chart options in all eight locales.
+
+
+## 2026-12-13 — Subgroup and attribute control charts
+
+- Extended the Shewhart workflow from individual observations to grouped subgroups using the dataset's categorical subgroup column.
+- Added grouped X-bar, R, S, p, np, c and u chart types; added g chart for individual event-interval data. For p/np, binary observations are counted per subgroup or pre-aggregated counts can be paired with a size variable. For u, subgroup defect counts can use an optional exposure/size variable.
+- Added selectable qcc standard-deviation estimators, known custom process standard deviation, manual [LCL,UCL] limits, probability-limit confidence level, subgroup labels, run-length rule and moving-range width. Engine validates the chart-specific options.
+- All subgroup statistics, estimates, control limits, and signal rules are calculated by rStats.js `qcc`; Studio only groups rows and prepares counts/sizes as data inputs. CUSUM and EWMA remain individual-observation workflows and are kept separate from subgroup mode.
+- Updated the quality chart renderer for all qcc chart types and translated the controls/errors/titles in all eight locales.
+- E2E coverage now verifies individual Shewhart, grouped X-bar, grouped p, CUSUM and EWMA. Latest commit `c1423160b18ec71ecce263e06100a20bc51f26d4`: npm tests, production build, Playwright smoke tests, Push workflow, PR workflow and GitHub Pages deployment all succeeded.
+- Not yet exposed from qcc: phase-II `newdata/newsizes/newlabels` monitoring. Additional qcc type coverage (R/S/np/c/u/g) and Notebook replay verification remain.
+
+### Next
+
+1. Add phase-II new-data monitoring to Shewhart charts, with a distinct new-data variable/subgroup mapping and rStats.js `newdata/newsizes/newlabels`.
+2. Audit and expose process-capability outputs if available in rStats.js; do not implement Cp/Cpk calculations in Studio.
+3. Add E2E coverage for R/S/np/c/u/g charts, manual limits, custom sigma and probability limits; verify saved/replayed options.
+4. Continue plot API audit for ROC/calibration, diagnostic, distribution and multivariate charts.
+
+
+## 2026-12-13 — Phase-II monitoring and process capability
+
+- Added phase-II monitoring data to Shewhart qcc workflows using rStats.js `newdata`, `newsizes` and `newlabels`. A separate numeric column can be selected as the new monitoring series; grouped charts reuse subgroup labels. The result view distinguishes phase-II points and reports their count.
+- Added optional process-capability output for X-bar and individuals charts using rStats.js `processCapability`. GUI supports LSL, USL, target and confidence level; result view shows Cp/Cpl/Cpu/Cpk/Cpm estimates, confidence limits, expected and observed out-of-spec fractions.
+- No process-capability index, expected defect fraction, or phase-II control limit is calculated in Studio; all remain in rStats.js.
+- E2E coverage includes process capability, phase-II monitoring, subgroup X-bar and p charts, individual Shewhart, CUSUM and EWMA.
+- Latest commit `5496d4f09c0b1f27521bb3225d8e000cb3c2328d`: npm tests, production build, Playwright smoke tests, Push and PR workflows, and GitHub Pages deployment all succeeded.
+- Remaining qcc coverage: explicit E2E tests for R/S/np/c/u/g, phase-II subgroup attribute charts and Notebook replay of all qcc options.
+
+### Next
+
+1. Add E2E coverage for all supported qcc types and phase-II grouped monitoring, including missing subgroup/value/size cases.
+2. Add Notebook snapshot/replay checks for qcc phase-II and process-capability options.
+3. Audit remaining rStats.js plot-data APIs for ROC/calibration, residual diagnostics, distribution and multivariate plots.
+4. Review all statistical workflows for option completeness and confirm Studio contains no statistical calculation beyond simple data preparation.
+
+
+## 2026-12-13 — Control-chart coverage completed
+
+- Expanded Playwright coverage to all exposed Shewhart qcc types: individuals, X-bar, R, S, p, np, c, u and g.
+- Added phase-II checks for both individual and grouped X-bar data; added process-capability assertions for LSL/USL/target and capability-index output.
+- E2E now also exercises individual CUSUM and EWMA after subgroup mode is cleared, verifying the UI resets subgroup-only state.
+- Latest commit `18c7732617b9c52c0d82ab79c69ac88b6a340bba`: 96 Playwright tests passed; npm tests, production build, Push CI, PR CI and GitHub Pages deployment all succeeded.
+- Remaining planned verification: Notebook snapshot/replay of qcc subgroup, phase-II and capability options; additional missing-data and invalid-size edge cases.
+
+### Next
+
+1. Add a Notebook persistence/replay E2E test for grouped X-bar with phase-II data and process capability.
+2. Test missing subgroup labels, missing measurement/counts, invalid subgroup sizes, invalid binary p/np input and manual/probability limits.
+3. Audit remaining rStats.js plot-data APIs for ROC/calibration, residual diagnostics, distribution and multivariate charts.
+
+
+## 2026-12-13 — Notebook replay verification for quality control
+
+- Added an end-to-end Notebook test that saves and reloads a grouped X-bar analysis with phase-II data and process capability, then re-runs the saved block.
+- Verified that subgroup selection, qcc type, phase-II data column, LSL/USL/target, qcc newstatistics, and process-capability indices survive JSON persistence and re-execution.
+- Latest commit f16867a1ea5ac2d89f01df7a6f5d4d569f21233f: npm tests, production build, all 97 Playwright tests, Push workflow, PR workflow and GitHub Pages deployment succeeded.
+- The Notebook replay exercises the saved input snapshot and option set rather than relying only on live GUI state.
+
+### Next
+
+1. Add edge-case tests for missing subgroup labels, missing measurements/counts, invalid sizes, invalid p/np binary values, and manual/probability control limits.
+2. Audit remaining rStats.js plot-data APIs and integrate high-value ROC/calibration, residual diagnostics, distribution and multivariate charts.
+3. Review Notebook snapshot/replay for all newly added statistical options and ensure data-version provenance is visible.
+4. Run an option-coverage audit against rStats.js API signatures; Studio must not calculate statistics itself.
+
+## 2026-12-13 — エンジン版差分の再確認と次段階の安全策
+
+- 作業再開時にGitHub上のrStats.js公開リポジトリを確認したところ、現行mainのpackage.jsonは `@numero-uno-jpn/rstats@1.44.3`。Studioのpackage.jsonは `1.44.0` に固定されている。
+- これは直ちに更新すべきという意味ではない。StudioのAPIメタデータ生成・実行adapter・統計ワークフローは1.44.0を前提に検証されているため、無検証の依存更新は禁止する。
+- 次のエンジン更新作業では、1.44.0→1.44.3の公開API・型宣言・plot-data API・結果構造の差分を監査し、互換性テストとNotebook再実行テストを通してから更新する。
+- 現行Studioの管理図・Bland–Altman・生存曲線・回帰診断等の描画はrStats.jsの結果/plot-dataを描画レイヤーへ渡す構造を維持する。Studio側に統計計算を追加しない。
+- PR #1はDraft維持、mainへの変更・マージなし。
+
+## 2026-12-13 — rStats.js plot-data公開面の棚卸し
+
+rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを次の群に整理した。Studio側の搭載有無はカタログ・実装・Notebook再実行を照合して確定すること（エクスポートがあるだけで実装済みと判断しない）。
+
+- 生存/診断精度: `survPlotData`, `cumincPlotData`, `rocPlotData`, `survTableData`, `coxphForestData`
+- メタ解析: `forestPlotData`, `funnelPlotData`, `netgraphData`, `labbePlotData`, `baujatPlotData`
+- 分布/探索: `qqPlotData`, `densityPlotData`, `boxplotData`, `ecdfPlotData`, `histPlotData`
+- 回帰/時系列: `lmDiagnosticsData`, `coefPlotData`, `predictionBandData`, `acfPlotData`, `forecastPlotData`
+- 多変量: `dendrogramData`, `biplotData`
+- 推定周辺平均/順序回帰: `emmipData`, `emmPlotData`, `ordinalProbData`
+- 品質管理: `blandAltmanPlotData`, `qccPlotData`, `cusumPlotData`, `ewmaPlotData`
+
+優先監査対象はROC曲線、予測帯、係数プロット、分布図（QQ/density/box/ECDF/hist）、多変量（biplot/dendrogram）、推定周辺平均・順序回帰確率図。描画データはrStats.jsから取得し、Observable Plotは描画のみ担当する。ROC AUC、信頼帯、平滑化、クラスタ距離などをStudioで独自計算しない。
+
+調査時点でrStats.jsのmainとv1.44.0の `src/entries/plot.ts` は同一blob SHAであり、少なくともこの公開エクスポート面では差分を認めなかった。依存全体の互換性が確認できたことを意味しない。
+
+## 2026-12-13 — 統計計算のStudio内実装を是正
+
+### 監査で判明した問題と修正
+
+- `src/services/distribution-fit.js` が正規・指数・対数正規分布のMLEパラメータ推定、対数尤度、AIC/BICをStudio側で独自計算していた。rStats.js 1.44.0の公開APIには、この3分布の適合度推定を行う関数が存在しないことを宣言エントリーポイントで確認。
+- 統計計算をStudioで代替実装しない方針に従い、上記の独自推定機能と結果テーブルを削除し、未対応の適合度推定を実装済みと誤認させないようにした。将来rStats.jsに適切な推定APIが追加された場合に再検討する。
+- `summarize()` のTukey外れ値件数は、Studio独自の四分位範囲フェンス計算を廃止し、rStats.jsの `boxplotStats()` の返却値 `out` の件数を利用するよう変更。
+- `test/rstats-service.test.js` を追加し、欠損・不正値の集計と外れ値件数がrStats.jsのboxplotStatsと一致することを検証。
+
+### チャートAPI監査
+
+- ChartBuilderにはヒストグラム、密度、ECDF、QQ、棒、箱ひげ、散布、折れ線、ROC、ACF、PACF、CCFが既にあり、ROCは `roc()` と `rocPlotData()`、分布図は各plot-data API、回帰トレンド帯は `predictionBandData()` を使用している。
+- 回帰診断、生存曲線、Cox forest plot、Bland–Altman、品質管理、時系列/メタ解析チャートも専用結果コンポーネントに実装済み。
+- 今回は重複するチャートを追加しない。次のチャート拡張候補は多変量解析ワークフローと `biplotData()` / `dendrogramData()` の専用UI統合。API Workbenchからの汎用呼び出しだけで、完成した分析ワークフローと見なさない。
+
+### 次の作業
+
+1. 最新HEADのNode tests/API metadata check、production build、Playwright、Push/PR CIを確認。新規rStats service testが成功すること。
+2. Studio全体の統計演算監査を継続し、単純なデータ整形以外の推定・検定・分散・尤度・信頼区間・管理限界計算が残っていないか調べる。
+3. `prcomp()` + `biplotData()`、`dist()` + `hclust()` + `dendrogramData()` を使う多変量ワークフローを追加する場合、入力変数選択、欠損行処理、オプション、Notebook保存/再実行、8言語、E2Eを一体で実装する。
+4. ROC/較正についてはrStats.jsに較正曲線用の統計APIがあるか確認し、なければStudioで自作しない。
+
+統計計算はrStats.jsへ委譲し、Studioはデータ整形・入力検証・描画・返却結果表示に限定する。
+
+### 追加修正 — 大規模データでのrStats.js制約とテスト整理
+
+- 150,000件の記述統計テストで、rStats.js 1.44.0の `boxplotStats()` が内部の大規模配列展開により `Maximum call stack size exceeded` を返すことを確認。
+- Studioでは代替の外れ値計算を実装せず、この特定のRangeErrorに限り外れ値件数を `null`（UIでは「—」）として扱う。その他のエンジン例外は握りつぶさず再送出する。
+- 削除した独自分布適合度機能を参照していた `tests/distribution-fit.test.js` も削除。rStats.js APIのない機能をStudio側で検証・提供しない。
+- 次のCIでは、全Node tests/API metadata、build、Playwright、Push/PR両workflowを確認する。CIが通るまで次フェーズのコード変更を重ねない。
+
+
+## 2026-12-13 — 多変量解析ワークフロー（PCA・階層的クラスタリング）
+
+### 実装
+
+- 解析カタログに多変量解析を追加。数値変数を複数選択し、PCAまたは階層的クラスタリングを実行できる専用GUIを実装。
+- PCAはrStats.js prcomp() と biplotData() を使用。中心化、単位分散へのスケーリング、保持ランク、許容値、表示する主成分、biplot scaling、principal-component biplotを指定可能。
+- 階層的クラスタリングはrStats.js dist() → hclust() → cutree() と dendrogramData() を使用。距離尺度、Minkowski p、linkage、members、kまたはh、hang、観測ラベルを指定可能。
+- 欠損・非数値行のcomplete-case除外と行ラベル準備のみStudioで実施。距離、主成分、クラスタ、切断、プロット座標はStudioで再計算しない。
+- Observable PlotはrStats.jsが返すplot-dataの描画だけを担当。PCA biplotと階層クラスタのdendrogramを専用結果コンポーネントに実装。
+- 8言語（en/ja/zh/ko/es/de/fr/pt-BR）の解析UI、結果サマリー、図表ラベルを追加。
+- Notebookには全GUIオプション、rStats.jsのfit/plot data、入力スナップショット、依存列を保存。行順も依存として扱い、変更時はstaleにする。
+- NodeテストでrStats.js実APIへの委譲、complete-case除外、PCA biplot、cluster partition、dendrogramを検証。E2EでNotebook保存を含むPCA・クラスタの実行を追加。
+
+### CI
+
+- HEAD 3b7e99f4b359834d12cd9051da11223848dd3091 のPush workflow 49125289251では npm test と npm run build が成功。PlaywrightとPages処理は実行中。
+- 同HEADのPR workflow 49125295546はNode tests実行中。Push/PR両方のPlaywright結果とPages deploy完了を確認してから次の段階へ進む。
+- PR #1はDraftのまま。mainへのマージは禁止。
+
+### 次の作業
+
+1. Push/PR両workflowのPlaywrightを確認し、失敗時はerror-contextとログに基づいて修正。
+2. PCA・階層クラスタのNotebook再実行、入力データ変更時のstale/自動再計算、プロジェクト保存・復元のE2Eを追加。
+3. 多変量APIの残り（MANOVA、LDA、対応する予測・要約、対応分析、MDS、k-means、silhouette等）を個別の専用ワークフロー候補として優先順位付け。API exportだけで完成と判定しない。
+4. rStats.jsの公開plot-data API（EMM/ordinal probability、calibrationの有無）とStudio統合状態を照合。
+5. 統計計算の独自実装監査を継続。単純な入力整形・表示用計算以外の推定、検定、距離、分散、信頼区間、尤度をStudioに実装しない。
+
+
+## 2026-12-13 — 多変量解析の図表拡張とCI完了記録
+
+### 追加実装・修正
+
+- 階層クラスタリングにrStats.jsの silhouette() を追加。シルエット幅の値と平均幅はエンジンの返却値をそのまま利用し、StudioはPlot.barYで描画するだけ。
+- クラスター所属表、デンドログラム、シルエット幅グラフを同一結果ビューに表示。シルエット分析はGUIで有効/無効を指定可能。
+- PCA・階層クラスタリングともにNotebook再実行をE2Eで検証。PCAの再実行で主成分スコアが再現され、クラスタリングでは距離尺度・結合法・シルエット設定が保存される。
+- runAnalysisで使用するloadRStatsAreaのimport漏れを修正。
+- 管理図のp/np/u chartにおけるサンプルサイズについて、欠損を除外したサブグループサイズが正の整数であることを実行前に検証。ゼロや非整数をrStats.jsに渡す前にエラー表示する。8言語のメッセージを追加。
+- 以前の分布適合度MLE/AIC/BICの独自実装は削除済み。外れ値数もrStats.js boxplotStats()へ委譲済み。大規模ベクトルで同APIがRangeErrorを返す場合は、Studioで代替計算せず値を利用不可として表示。
+
+### CI結果
+
+コードHEAD a8637aff0ac39da7e2fa2bfb52c58e3df0a365fe に対して以下を確認。
+
+- Push workflow 49126651110: 成功。npm test、production build、Playwright browser smoke tests、Pages artifact uploadまで成功。
+- PR workflow 49126657164: 成功。npm test、production build、Playwright browser smoke testsが成功。PRイベントのためPages uploadはスキップ。
+- 先行runの失敗はloadRStatsAreaのimport漏れと管理図のサンプルサイズ検証不足。両方修正し、再実行で全テスト成功を確認。
+- PR #1はDraftのまま維持。mainへのマージは行っていない。
+
+### 次の自律作業
+
+1. k-meansワークフローを追加。rStats.js kmeans()、dist()、silhouette()を使用し、反復回数、nstart、アルゴリズム、中心数、再現可能なseedをGUI/Notebookに統合。クラスタ散布図はエンジンの割当と中心を描画する。
+2. MANOVAの専用UIを追加。複数応答変数と説明変数をGUI/formulaで指定し、Pillai、Wilks、Hotelling-Lawley、Royの結果を表示。統計計算はMANOVA APIに委譲。
+3. LDA、対応分析、MDSなどの多変量APIについて、plot-data APIの有無を確認して専用ワークフローを優先順位付け。
+4. 回帰/GLMの較正図や順序ロジスティック回帰の予測確率図など、既存rStats.js plot-data APIの未統合箇所を調査。
+5. 統計計算のStudio独自実装監査を継続。計算が必要な場合はrStats.jsへAPI追加し、Studioでは再実装しない。
+
+
+## 2026-12-13 — k-means専用ワークフローと再現性検証
+
+### 実装
+
+- 多変量解析GUIにk-meansを追加。中心数、Hartigan-Wong/Lloyd/Forgy/MacQueen、最大反復回数、初期値の試行回数、乱数seedを指定可能。
+- seedを空欄にした場合はStudioが再現可能なseedを生成し、Notebookの解析optionsとrandomness metadataへ保存。Notebook再実行では同じseedをrStats.js setSeed()へ渡し、cluster assignmentとcentersの再現をE2Eで確認。
+- kmeans()のcluster assignment/centersを使用して、2変数のクラスタ散布図と中心マーカーを表示。距離行列とsilhouette()もrStats.jsで計算し、シルエット幅チャートと平均幅を表示。
+- Studio側の計算はcomplete-case行選択、軸変数の割当、表示用ラベルに限定。k-means、距離、silhouette、乱数生成はrStats.jsへ委譲。
+- k-meansのUI・Notebook・図表ラベルを8言語化。解析カタログ検索語にk-meansを追加。
+
+### CI
+
+- コードHEAD 055a966001741d3763983f1cb291d5af5bb092e9では、k-means散布図のE2E locatorがPlotのlegend swatchesも拾うstrict-mode問題を検出。
+- locatorをPlot本体SVG（class prefix plot-）に限定。
+- HEAD f4447889fb5acb29e7905efd6b4d0770da9898a8 のPush workflow 49128670428が成功。Node tests、production build、全Playwright smoke tests、Pages artifact uploadまで成功。
+- 同HEADのPR workflow 49128676895も成功。Node tests、production build、全Playwright smoke testsが成功。PRイベントのためPages uploadはスキップ。
+- PR #1はDraftのまま。mainへのマージは行っていない。
+
+### 次の作業
+
+1. MANOVA専用ワークフローを追加。複数の応答変数と因子/共変量をGUIとformula editorから指定し、Pillai、Wilks、Hotelling-Lawley、Royの検定結果をrStats.js manova()/manovaSummary()で取得する。
+2. LDA専用ワークフロー。学習/予測、事前確率、判別スコア、混同行列などをエンジンAPIで表示し、利用可能なplot-data APIを調査。
+3. 対応分析、MDSなどの多変量可視化を専用GUIへ統合。
+4. 回帰/GLMの較正図、順序ロジスティック回帰の予測確率図など、既存plot-data APIの未統合箇所を調査。
+5. 統計計算のStudio独自実装監査を継続。計算が必要な場合はrStats.jsへAPI追加し、Studioでは再実装しない。
+
+
+
+## 2026-12-14 — LDA専用ワークフロー、判別スコア図、Notebook再現性
+
+### 実装
+- 多変量解析GUIに線形判別分析（LDA）を追加。群変数、数値説明変数、ランク許容値、事前確率、欠損値処理、判別スコア次元、leave-one-out交差検証を指定できる。
+- 推定は rStats.js の `multivariate.lda()`、学習標本の判別スコアと事後確率は `multivariate.ldaPredict()`、交差検証予測も `multivariate.lda()` の CV オプションへ委譲。Studio独自の判別関数・確率計算・統計推定は実装していない。
+- 判別スコア散布図（1次元の場合はLD1と群のドット図）、群別平均・事前確率・判別係数・事後確率・交差検証予測表を追加。図表の座標はエンジンが返すスコアを表示用に整形したもの。
+- LDAのUI、要約、結果ラベルを英語、日本語、中国語、韓国語、スペイン語、ドイツ語、フランス語、ポルトガル語（ブラジル）に追加。
+- NotebookへLDAの解析条件を保存し、再実行で判別スコアと交差検証予測が一致するE2E検証を追加。
+
+### 検証と修正
+- Node unit tests（`npm test`）成功。LDAのfit、欠損値処理、予測スコア、事後確率のエンジン委譲を確認。
+- Production build成功。
+- 最初のPlaywright E2Eで、LDAだけが多変量要約のローカライズ分岐から漏れ、内部fitオブジェクトがそのまま表示される不具合を検出。LDAを `formattedByLocale` の多変量要約分岐に追加（commit `e39c263b80dabe2be6225d33d1a3dfd0762345cc`）。
+- 修正後のPush/PR CIでNode testsとbuildは再度成功。Playwright smoke testsの最終結果はこの記録時点で実行中のため、完了後に確認すること。
+
+### 残作業
+- LDAのnewdata予測とnaAction: excludeは実装済み。Playwrightでの最終確認を継続する。
+- CAと古典的MDSの専用GUI・図表・Notebook統合は実装済み。CAの補助行/列など残りのAPIオプションを評価する。
+- 回帰/GLMの較正図、順序ロジスティック回帰の予測確率図など、既存plot-data APIの未統合箇所を調査する。
+- Studio側に残る統計計算を継続監査し、必要な計算はrStats.jsへ委譲する。
+
+
+## 2026-12-14 — LDA拡張、対応分析（CA）、古典的MDS
+
+### LDA追加修正
+- 新規観測値を複数行入力し、説明変数の選択順で multivariate.ldaPredict() に渡す外部予測機能を追加。予測クラス・事後確率・判別スコアはrStats.jsの返却値を使用。
+- naAction: exclude のGUI選択と、欠損行を除外した後の予測結果と元データ行IDの対応付けを追加。
+- 外部予測テーブルをLDA結果パネル内へ移し、英語ラベルを補完。E2Eで発見した表示不具合を修正。
+
+### 対応分析（CA）
+- 2つのカテゴリ変数から度数表を構成し、multivariate.ca()、caSummary()、caCoord() に処理を委譲。
+- GUIで行・列変数、欠損値のomit/fail、保持次元数、座標スケーリング方式を指定可能。
+- 行・列カテゴリの対応マップ、主慣性（scree）図、行カテゴリ・列カテゴリの要約表を追加。
+- 結果要約・UI・図表ラベルを8言語対応。解析条件・座標・要約をNotebookに保存し、再実行可能。
+
+### 古典的多次元尺度構成法（MDS）
+- multivariate.dist() で距離を作成し、multivariate.cmdscale() で座標・固有値・GOF・Cailliez加法定数を取得。Studio側で距離計算、固有分解、座標変換を実装していない。
+- 距離尺度（Euclidean、Maximum、Manhattan、Canberra、Binary、Minkowski）、Minkowskiのp、次元数k、Cailliez補正、二重中心化距離行列の返却をGUI化。
+- MDS配置図、固有値表、2種類のGOF、加法定数を表示。8言語対応とNotebook再実行用の条件保存を追加。
+
+### 統計計算の境界
+- CAの度数表集計、MDS/LDAの入力整形・欠損行選択・ラベル付けだけをStudioで実施。推定、距離、座標、固有値、適合度、判別予測はすべてrStats.jsに委譲。
+- rStats.js はread-only。Studio側の独自統計計算は追加していない。
+
+
+### CA APIオプション拡張
+- 補助行・補助列を1始まりのカテゴリ番号で指定し、rStats.jsのca()へ suprow / supcol として渡す。
+- 横軸・縦軸に表示する次元を選択可能。縦軸を空欄にした場合は、第2次元があれば自動選択し、1次元しかない場合は1次元マップにする。
+- 選択次元・補助カテゴリをNotebookへ保存。入力検証は番号・重複・範囲などの検証に限定し、CA計算はすべてrStats.js。
+- 補助行・列、次元選択のunit testを追加。8言語のラベルと説明も追加。
+
+### 検証状況
+- Push workflow 49169024396：Node tests、production build、Playwright browser smoke tests、GitHub Pages artifact uploadまで成功。
+- PR workflow 49169028640：初回のChromium依存インストールでMicrosoft package feedが403を返したため、失敗jobを再実行。再実行ではNode tests、production build、Playwright browser smoke testsがすべて成功。
+- CA/MDS/LDAのNotebook再実行E2E、CA補助行・列と次元選択のunit test、8言語キー検査を通過。
+- PRはDraftのまま。mainへのマージは行わない。
+
+### 次の自律作業
+1. 回帰・GLMのrStats.js APIとStudioの表示を照合し、較正図・予測確率図などの未統合plot-dataを補う。
+2. Studio全体の統計計算監査を継続し、推定・検定・距離・座標変換・尤度・信頼区間を独自実装していないことを確認する。
+3. 各解析でrStats.jsの有用なオプションがGUIまたはformulaで指定できるか確認し、Notebook再実行・データ版管理を含めて検証する。
+
+
+### 2026-12-14 完了記録：回帰診断・較正図・順序ロジスティック回帰
+
+#### 回帰・GLMの図表
+- 線形回帰の診断図はrStats.jsの `lmDiagnosticsData()` を使用。残差、レバレッジ、Cook距離、Q-Qなどの統計量をStudio側で再計算しない。
+- 線形回帰の較正図は、rStats.jsの `fittedValues` と `residuals` から観測値を復元し、較正平滑化はrStats.jsの `lowess()` に委譲する。欠損除外後もfitの行対応を維持する。
+- GLMの較正図はfitが返す `y` と `fittedValues` を使用し、平滑化は同じくrStats.jsの `lowess()` に委譲する。
+- 重要な修正：Studioの `loadRStats()` は各領域APIを `api.core` にフラット結合するため、`rs.descriptive.lowess` ではなく `rs.lowess` を呼び出す。これにより線形回帰・GLMの較正図で発生していた未定義参照を解消。
+
+#### 順序ロジスティック回帰
+- 推定・要約はrStats.jsの `polr()` / `polrSummary()`、カテゴリ別・累積予測確率の図データは `ordinalProbData()` に委譲。Studio側で尤度、係数、閾値、予測確率を計算しない。
+- GUIでリンク関数（logistic / probit / cloglog / loglog / cauchit）、応答・説明変数、欠損処理、重み、offset、初期値、反復上限、相対許容誤差、factor levels、contrasts、formula、図の変数・確率種別・点数・数値範囲・固定値を指定可能。
+- 順序応答の水準順がデータに定義されていない場合に備え、8言語の順序指定ガイドを追加。データセット切替時は応答・説明変数・図の変数・関連オプションを再初期化し、無効な変数IDを残さない。
+- 3水準のSeverityサンプルを追加。カテゴリ説明変数はformula内でfactorとして扱い、数値説明変数は連続値として扱う。
+- 結果パネルは係数・閾値、収束、対数尤度、AIC/BIC、カテゴリ予測確率を表示。数値説明変数は線、カテゴリ説明変数は点で描画し、累積確率軸もローカライズ。
+- Notebookに解析条件とplot範囲を保存し、再実行後の確率曲線が一致するE2Eを追加。
+
+#### 統計計算の監査
+- 推定・検定・回帰係数・分散・標準誤差・信頼区間・尤度・距離・固有値・座標・予測確率・平滑化はrStats.js APIから取得する。
+- Studio内の残る計算は、欠損・型の検証、行/列の整列、カテゴリ度数表の単純集計、QC入力用のサブグループ集計、頻度表の件数/割合、表示用の指数変換・差分・座標レイアウトに限定。これらは入力準備または表示のための単純処理で、推定・検定の独自実装ではない。
+- `ApiWorkbench` は生成済みAPIシグネチャ/オプションスキーマを参照し、ネストしたoptionsを含むJSON指定とformula実行を提供。専用画面に個別コントロールがないAPIオプションも汎用ワークベンチから指定可能。
+
+#### 最終検証
+- Push workflow **49173213286**：npm test **240 passed / 0 failed**、production build成功、Playwright **106 passed**、GitHub Pages artifact upload成功。
+- PR workflow **49173220435**：Node tests、production build、Playwright browser smoke tests成功。
+- 中間E2Eで見つかった較正API参照、デモ変数数、追加変数名、ordinal図SVGのstrict locatorを修正し、最終runで全106件成功。
+- PRはDraftのまま維持。mainへのマージは行っていない。
+
+
+## 2026-12-14 — LDA/CA/MDS・回帰可視化の品質ゲート完了と次期計画
+
+### Phase 0 再確認
+- 現行ブランチ `work/vue3-dashboard-foundation`、PR #1はopen/Draft。mainへのマージなし。
+- 最終コードHEAD: `25fcc13b71d199fda58993a129559ddd011b1491`。
+- Push workflow `49173213286`: build job成功、Node tests、production build、dist検査、Playwright browser smoke tests、Pages artifact upload成功。deploy jobも成功。
+- PR workflow `49173220435`: Node tests、production build、dist検査、Playwright browser smoke tests成功。PRイベントのためPages deployはskip。
+- CIの成功を統計手法すべての独立した統計的妥当性証明とは扱わない。
+
+### 直近のチャート統合状況
+- 回帰診断・線形回帰/GLM較正図、順序ロジスティック予測確率図を統合済み。
+- 多変量ではPCA/biplot、階層クラスタ/dendrogram・silhouette、k-means、LDA判別スコア、CA対応マップ・scree、MDS配置図・固有値/GOFを統合済み。
+- 既存ワークフローの推定・検定・距離・座標・予測・平滑化はrStats.jsへ委譲。Observable Plotは描画レイヤー。
+- ただし、rStats.js全plot-data APIとの完全な対応表は未作成。新計画Phase Dで監査する。
+
+### 次期計画
+- `docs/NEXT_QUALITY_PLAN.ja.md` を追加。Phase A: CSV/TSV/SVG/PNG/PDF出力忠実性、Phase B: append-only監査ログ、Phase C: Notebook依存再計算のrace/failure/reload E2E、Phase D: rStats.js plot-data全体とStudioチャートの対応表・不足図を順に実施する。
+- この計画は既存の完了済み分析を再実装せず、成果物・監査・再現性・可視化品質に集中する。
+- rStats.js read-only、Studio独自の統計計算禁止、8言語、MIT/ブラウザ内処理、Draft PR維持の制約を再確認。
+
+### 再開ポイント
+1. Phase A-1: 現在のCSV/JSON/SVG出力実装とテストを調査。
+2. CSV/TSV round-trip境界テストを追加し、欠損・Unicode・引用符・改行・先頭ゼロ・数値精度を確認。
+3. SVG出力のDOM選択・複数チャート・未描画・clip/legend・日本語フォントを検証。PNG/PDFは既存依存とブラウザ標準能力を確認してから追加。
+4. 1単位ごとにテスト・build・E2E・CIを確認し、HANDOFF/PROGRESSを更新。
+
+
+## 2026-12-14 — Phase 1: API coverage ledger and plot API audit
+
+### Completed
+- Revalidated the pinned rStats.js 1.44.0 declaration catalogue: 17 entry points, 927 export occurrences, 923 unique names, four duplicate occurrences.
+- Confirmed the runtime-parity test loads every package entry point, compares callable runtime exports exactly with the catalogue, and requires a generated signature for every callable export.
+- Added `src/data/rstats-api-coverage.js`: one record per entry-point/export occurrence, preserving duplicates and reporting signature/parameter counts, generated argument and nested option metadata, API capability state, API Workbench availability, and Formula limitations.
+- Added CI assertions for the coverage-ledger baseline and all 29 plot APIs.
+- Added `docs/RSTATS_PLOT_API_COVERAGE.md`: 29/29 plot APIs inventoried; 24 have direct dedicated workflow/chart call sites; five remain explicitly API Workbench-only.
+- Added a pointer to the detailed plot coverage table in `docs/RSTATS_API_INVENTORY.md`.
+
+### Plot API gaps
+- `survTableData`: risk-table integration.
+- `labbePlotData`: verify supported binary meta-analysis fit classes.
+- `baujatPlotData`: compare the required fit and layer schema with the current `tests.baujat`-based view.
+- `emmipData`, `emmPlotData`: estimated-marginal-means workflow and uncertainty visualization.
+- Do not count API Workbench access as a dedicated workflow. Do not implement plot statistics in Studio.
+
+### Verification
+- PR run `49205455175` for the previous documentation head passed Node tests, build, and Playwright.
+- Push run `49205450305` had passed Node tests/build and was still executing Playwright at the time of this checkpoint.
+- The new coverage-ledger tests require a fresh push/PR CI run after commit; no pass is claimed for the new code until those runs complete.
+
+### Next
+1. Verify the current push run, including Pages artifact/deployment.
+2. Complete the Phase 1 export/API inventory review and then proceed to Phase 2 API Workbench usability and losslessness.
+3. Preserve the rStats.js 1.44.0 pin, eight locales, browser-local processing, MIT license, draft PR, and no-main-write constraints.
+
+
+## 2026-12-14 — Phase 2: API search and plot API fit-contract fixtures
+
+### Implementation
+- Added declaration-driven API search over method names, JSDoc/signatures, argument metadata, nested option fields, and curated English/Japanese research synonyms.
+- Corrected API Workbench no-match behavior so a query that does not match the selected entry point displays no methods instead of all methods.
+- Added API search tests for common research intent, Japanese terms, option/argument search, and empty results.
+- Added direct rStats.js fixture tests for the five plot APIs not yet integrated into dedicated Studio workflows: survival table, L'Abbé, Baujat, EMM interaction, and EMM interval plot.
+- Updated plot coverage notes with exact fit contracts confirmed by declaration inspection and runtime fixtures.
+
+### Outstanding after this work unit
+- The five APIs remain without dedicated result workflows; fixture coverage is not UI integration.
+- API Workbench still needs a complete audit of input value fidelity, including null vs omitted, false/zero/empty string, matrices, rest args, callbacks, file bytes, duplicate exports, and model-object chaining.
+- Previous coverage-ledger commit `9d28516d952b7ec016fa803da019a6adfd1cf509`: push CI succeeded (256 Node tests, production build, 106 Playwright tests, Pages deployment); PR CI was still running at checkpoint.
+- The new Phase 2 files/tests are not yet committed or verified.
+
+### Next
+1. Finish and inspect PR CI for coverage-ledger commit `9d28516d952b7ec016fa803da019a6adfd1cf509`.
+2. Commit the API search and plot-contract tests as one atomic tree update.
+3. Inspect and fix any CI failures before continuing.
+
+
+## 2026-12-14 — API Workbench overload fidelity
+
+- Corrected positional argument merging across overloads by supporting an explicit overload index in generated argument schemas.
+- Added an overload selector to the API Workbench; parameter names, kinds, and required/optional status now follow the selected declaration signature.
+- Formula-to-GUI switching selects the best-matching overload using argument AST value kinds, while retaining manual override.
+- Added unit and browser tests using the two `tTest` overloads. The formula overload must require `data`; the sample overload keeps optional `y`.
+- Pending CI verification. Next audit: explicit empty-string enum values, duplicate option keys, missing/null/false/zero preservation, callback and file inputs, and model-object chaining.
+
+
+## 2026-12-14 — Overload union-filter correction
+
+- CI caught a mixed union parameter (`Sample | TTestOptions`) being mistaken for a pure options-object slot. This had hidden the second sample argument of `tTest`.
+- Added a top-level TypeScript union splitter and now exclude only parameters whose every union branch is an options/control type (plus null/undefined/void). Mixed value/options unions remain positional.
+- Regression assertion retained for the sample and formula overloads. Previous commit `bd9424ce10c423070b44034b4789de794a1c2325` had 1 failing unit test; no build/E2E ran for that commit.
+
+
+## 2026-12-14 — CI correction for overload defaults and option fidelity
+
+- CI showed that always choosing overload 0 broke the existing optional-probability UX for `quantile`. Added a deterministic default-overload selector based on optional/required positional parameter counts.
+- Controlled the overload picker with `v-model.number` and retained explicit argument regeneration.
+- Six option keys have conflicting types across overloads; merged schemas intentionally use JSON fallback. Added regression assertions for weights and offset.
+- Added the empty-string select sentinel and duplicate option-key guard, preserving empty string, null, false, and zero.
+- Pending full push/PR CI.
+
+
+- Corrected the default-overload test's named import before accepting CI results.
+
+- Corrected option-kind conflict expectations: retain a lossless typed union when one exists; use JSON fallback only when no safe union is available.
+
+
+## 2026-12-14 — API Workbench CI regression isolation
+
+- The previous commit passed all Node tests/build but failed five Playwright cases: four option checkbox interactions and the overload selector.
+- Restored the existing merged option schema and option-field component to isolate the checkbox regression; kept the new per-overload positional schema.
+- Replaced selector event-only regeneration with a watcher on the selected overload index.
+- Added overload inference for explicit `undefined` arguments, which is required for optional `quantile` parameters to survive Formula/GUI round-trips.
+- Deferred empty-string enum sentinel and duplicate option-key guard until the option editor interaction is stable.
+
+
+## 2026-12-14 — API search method/entry-point binding correction
+
+- The previous CI run passed all 266 Node tests but failed two browser tests. Searching across entry points and clicking a method did not switch the selected entry point, so overload metadata could be read from the wrong module.
+- Method buttons now pass their owning area ID; selecting a search result synchronizes the area before selecting the overload.
+- Overload selection now uses an explicit change handler that updates the index and argument rows; E2E asserts area and overload values.
+- Pending CI verification.
+
+
+## 2026-12-14 — Survival plot API integration and CI guardrails
+
+- Completed the `survTableData` plot API integration in the Kaplan–Meier workflow. It is called directly from rStats.js using the times selected by `survPlotData`; the table displays group, time, at-risk count, events, censored count, and survival probability.
+- Added translations for the new table labels in en, ja, zh, ko, es, de, and pt-BR, and added browser assertions.
+- Added 45-second Playwright test timeout, 15-minute global timeout, 20-minute build-job timeout, and 5-minute deploy-job timeout. A previous browser-test run remained in progress for hours; the next push will replace it under the existing concurrency policy.
+- Pending CI verification.
+
+
+- Corrected a template-scope bug in the method list: `area.id` was referenced where no `area` variable existed, preventing method selection. The button now uses the selected area context; the search watcher/area selector determine that context before selection.
+
+
+## 2026-12-14 — Formula entry-point resolution and overload selector
+
+- Playwright reported 105 passing tests and two remaining failures. The Formula resolver chose the first global entry point for unqualified duplicate names, breaking overload inference after GUI/Formula round-trips. It now prefers the currently selected entry point.
+- The overload picker referenced an undefined change handler. Restored v-model.number and retained the selected-index watcher to regenerate argument rows.
+- Added unit coverage for preferred-area resolution and explicit namespaced resolution.
+- Pending CI verification.
+
+
+## 2026-12-14 — Phase B: privacy-preserving audit events
+
+- New audit events use schema v2 / `metadata-only`: cell edits are aggregated as counts; row add/remove events contain counts only; row/cell payloads and row IDs are not copied. Variable metadata records field names, not before/after values.
+- The history panel understands the new event shapes and retains support for older value-bearing events. A localized warning appears when legacy audit entries are present.
+- Updated all eight locales to explain the new storage policy and legacy-project caveat.
+- Added regression coverage for cell-value/row-ID exclusion, structural changes, precomputed worksheet diffs, and project round-trip of v2 records alongside untouched legacy entries.
+- Implementation commits: `6c5f112`, `893376d`, `d16b8f3`, `f5e3198`, `7fdfdf1`, `2dfa393`.
+- CI is pending for the latest branch head. Do not mark Phase B complete until Node tests, build, Playwright and Pages deployment are confirmed.
+- Next: inspect CI; then add audit search/action filtering and explicit export/retention controls, followed by Phase C recalculation race/failure/reload tests.
+
+
+## 2026-12-14 — Phase B audit history completed in code; latest CI pending
+
+- New dataset audit events are schema v2 / metadata-only; legacy entries are retained and warned.
+- Added metadata-only search and action filtering. Search intentionally excludes row IDs and before/after/cell values, even from legacy records.
+- Added JSON export of filtered audit entries with retention limit (5,000) and explicit legacy-value caveat metadata.
+- All 8 locales updated; responsive search/filter/export controls added.
+- Tests: privacy-safe search service unit tests; project round-trip preservation; E2E audit search/filter/download flow.
+- API Workbench E2E follow-up: preserve GUI-selected overload across an unchanged formula round-trip; formula edits trigger overload inference. Overload select test now specifies the option value explicitly (the prior string matched the first option's label).
+- Push run for commit `5bb0248`: unit tests/build/E2E passed. Latest feature commit `9aa26f8` and documentation commits are pending final CI verification.
+- Next after CI: inspect remaining quality-plan phases, then run latest push + PR checks; do not merge PR #1.
+
+
+## 2026-12-14 — Phase B passed; Phase C implementation in progress
+
+- Phase B final verification: push run `49282067822` and PR run `49282077712` passed; audit search/filter/export E2E passed; Pages deployment succeeded.
+- Phase C dependency map upgraded to version 2: regression weights/ordinal offset, survival start/id/weights, multivariate CA/LDA/MANOVA and selected-variable methods. Unknown/custom formula cases fail closed to dataset-wide invalidation.
+- Old or malformed dependency snapshots are invalidated and marked stale on reload; fixed records remain intentionally frozen.
+- Background execution guard now rejects superseded IDs, deleted records and records no longer running. Reload recovery restores a previous latest result only when dataset ID, revision and dependency version still match.
+- Corrected `resultRevision` to the input snapshot revision; extracted/tested failure transition (error vs stale).
+- Added unit and E2E coverage for active-run invalidation, queue coalescing, reload recovery, and failed background recalculation.
+- Phase C verification passed on commit `75b4a3f`: push run `49286338657` and PR run `49286346636` both passed Node tests, build and all Playwright tests; Pages deployment also succeeded.
+
+
+## 2026-12-14 — Phase C complete
+
+- Dependency schema v2 is consistently consumed by dependency tracking, input snapshot creation and reproducibility export. Fixed a stale v1 gate in `analysis-export.js` that had suppressed report input panels and reproducibility bundles.
+- Reload E2E now seeds a real exported project snapshot, then verifies one interrupted valid analysis reaches latest and one invalid analysis settles as error.
+- Node tests/build/Playwright passed on commit `75b4a3f`; push run `49286338657`, PR run `49286346636`; Pages deploy success.
+- Next: Phase D chart coverage, output data contracts and accessible rendering. Do not merge PR #1.
+
+
+## 2026-12-14 — Phase A: CSV/TSV round-trip and output hardening (CI pending)
+
+- Audited the existing export paths: CSV/TSV browser downloads already use UTF-8 BOM + CRLF; parsing strips BOM and supports LF/CRLF; explicit empty strings are quoted while null is emitted as an empty field; quoted delimiters, escaped quotes, embedded line breaks, Unicode and leading-zero identifiers already have coverage.
+- Found a concrete round-trip defect: JavaScript stringification converts numeric -0 to 0, losing the sign bit. src/data/csv.js now emits -0 explicitly; parser numeric inference restores negative zero.
+- Expanded test/csv-roundtrip.test.js for BOM, LF/CRLF, and exact IEEE-754 round-trips covering Number.MIN_VALUE, Number.MAX_VALUE, Number.EPSILON, a non-exact decimal sum, and negative zero.
+- Strengthened the ChartBuilder browser export test to download and inspect the actual SVG artifact (root element, namespace, accessible chart label, dimensions, and text labels), in addition to the existing PNG signature check.
+- Hardened reproducibility JSON downloads in src/App.vue: append the anchor before clicking, remove it after dispatch, and defer object-URL revocation.
+- Existing print/PDF E2E coverage was confirmed: print media hides application chrome, retains the result card, invokes print, and produces a multi-page PDF. Existing browser tests also verify UTF-8 BOM on CSV/TSV downloads.
+- Commits: aa765e5 (negative-zero round-trip), ebb2049 (SVG artifact E2E), 30592c7 (reproducibility download lifecycle).
+- Intermediate CI attempts were cancelled by workflow concurrency when later commits arrived. These are not passes or failures. Full push + PR CI must be confirmed on the final documentation head.
+- Remaining: inspect final CI, verify SVG artifact test on Chromium, inspect schema/type expectations and browser download failure behavior, then close Phase A only after Node tests, build, Playwright, and Pages deployment pass.
+
+
+## 2026-12-14 — Output fidelity hardening completed (supplementary Phase A)
+
+- Final validation on commit cb95c71: push workflow 49290816308 passed Node tests, production build, all 77 Playwright tests, Pages artifact upload and Pages deployment. PR workflow 49290827906 passed Node tests, build and all Playwright tests; deployment was correctly skipped for the PR event.
+- CSV/TSV exact numeric round-trip now preserves negative zero; tests cover BOM, LF/CRLF and IEEE-754 extremes/precision. ChartBuilder E2E inspects the downloaded SVG structure, namespace, accessible label, dimensions and text. Reproducibility JSON download now attaches/removes its anchor and defers object-URL revocation.
+- This output-hardening work was performed ahead of the canonical NEXT_WORK_PLAN Phase 5 as a safe supplementary unit. It does not change the canonical phase order. The canonical plan remains docs/NEXT_WORK_PLAN.ja.md.
+- Plot API coverage audit corrected: survTableData is already integrated in Kaplan–Meier via App.vue and displayed by SurvivalPlot.vue. The remaining dedicated-workflow gaps are labbePlotData, baujatPlotData, emmipData and emmPlotData (25/29 integrated).
+- Next canonical work: complete the remaining Phase 2 API Workbench losslessness audit; then continue Phase 3 specialist workflow gaps and Phase 4 plot API integrations. Keep rStats.js 1.44.0 read-only and PR #1 Draft/unmerged.
+
+
+## 2026-12-14 — Phase 2 API Workbench gate closed; Phase 4 plot integration begins
+
+- API Workbench input-fidelity verification now covers omitted vs explicit null, false/zero/empty string, vectors/matrices, rest parameters, callbacks, model-object chaining, file-byte conversion and actual `readCsv` file upload. Duplicate export names are verified at catalogue and UI-selection level.
+- Corrected the API Workbench's `pt-BR` dictionary (three missing labels) and removed Portuguese duplicate entries that had overwritten Spanish translations. E2E verifies Portuguese search and option labels.
+- Raw JSDoc was not present in the installed 1.44.0 declaration metadata for the tested `readCsv` overload; the empty documentation panel was removed rather than showing a misleading blank. The existing upstream API-reference link remains the documentation route. The GUI-generated call remains the executable per-method starter.
+- Phase 4 first integration: meta-influence obtains Baujat coordinates from `plot.baujatPlotData` on an FE `RmaResult` created by rStats.js from the same effect/SE inputs. `metagen` returns `MetaResult`, which is not an accepted plot API input; a direct parity fixture verifies the FE `RmaResult` layer against `tests.baujat(metagen(...))`.
+- CI for the API Workbench commit cb736bec: PR workflow 49294179902 passed Node tests, production build and all Playwright tests; push workflow 49294166481 passed the same plus Pages artifact upload and deployment. Phase 4 Baujat integration is now awaiting its own CI run.
+
+
+## 2026-12-14 — Baujat plot API input-contract correction
+
+- The first Phase D attempt passed `metagen()`'s `MetaResult` directly to `baujatPlotData()`. The pinned API contract is `RmaResult | RmaMhResult`, so the direct call correctly failed; do not pass a `MetaResult` to this function.
+- Corrected the workflow to ask rStats.js `rma()` for a fixed-effect `RmaResult` using the same `yi` and `vi = se²` inputs. `baujatPlotData()` then supplies the study layers. A fixture compares its x/y values against rStats.js `tests.baujat(metagen(...))` within 1e-10 before this path is accepted.
+- The only conversion in Studio is SE-to-variance (`se * se`); all pooled estimation and leave-one-out refits remain inside rStats.js. CI must pass before counting Baujat as integrated.
+
+
+## 2026-12-14 — Phase 4 Baujat validation
+
+- Validated branch HEAD `6d644c63c4600967d2d3f478b4ab73c1ae4e329c` with push run `49296211225` and PR run `49296221664`. Both passed Node tests, production build, and all Playwright tests; push also uploaded and deployed the Pages artifact.
+- Baujat integration is now verified against the supported rStats.js `RmaResult` input contract. A direct fixture confirms study IDs and x/y parity with `tests.baujat(metagen(...))` within 1e-10.
+- Plot API dedicated integrations: 26/29. Remaining: L’Abbé (`labbePlotData`), EMM interaction (`emmipData`), and EMM intervals (`emmPlotData`). Next implementation target: binary 2×2 meta-analysis / L’Abbé, then EMM.
+- Statistical computation remains exclusively in rStats.js; PR #1 stays Draft and unmerged.
+
+
+## 2026-12-14 — Phase 4 plot API coverage complete
+
+- Dedicated integrations now cover all 29 plot-data exports. Final code head `c70b866258a23b796be73968cf17c9320a35616a`.
+- Added the binary meta-analysis L’Abbé workflow using supported `rmaMh`/`rmaPeto` fit objects and `labbePlotData`; chart, study table, flip and point-size controls are covered by E2E.
+- Added estimated marginal means to linear regression using rStats.js `emmeans`, `emmSummary`, `emmipData` and `emmPlotData`. GUI options, advanced reference-grid JSON, Notebook snapshots, factor/by dependencies, interval and interaction plots, summary table, and Notebook rerun are covered.
+- EMM fixture verifies group means 6, 7.5 and 10.5 against independent arithmetic means. The advanced `at` option uses an array of values, per rStats.js `RefGridOptions`.
+- Push run `49304016826`: 292 Node tests, production build, 113 Playwright tests, Pages artifact and deployment all passed. PR run `49304028168`: Node tests, build and 113 Playwright tests passed; deploy skipped as expected.
+- Plot coverage ledger: **29/29 dedicated integrations**. Phase 4 gate closed. Statistical computation remains entirely in rStats.js.
+- Next: Phase 5 import / worksheet / data fidelity audit. Current import UI exposes XLSX sheet selection only; reader options for delimited and statistical formats are not yet exposed. Inspect metadata fidelity for dates, labels, missing tags/user-missing values, row names, factor levels and numeric non-finite values before implementing import settings.
+- Keep PR #1 Draft/unmerged; rStats.js 1.44.0 pinned/read-only.
+
+
+## 2026-12-14 — Phase 5 import fidelity checkpoint
+
+- Reader options are now passed through the import preview for delimited, XLSX and statistical formats. Options are saved as effective settings, including ISO date defaults and the SPSS user-missing default. Reader routing tests cover all 11 supported extensions.
+- Row provenance now survives project save/load, worksheet row synchronization and analysis input snapshots. Source row names and cell-level missing metadata are keyed to stable row IDs/variable IDs. Edits clear only the affected cell annotation; row movement preserves it.
+- SPSS user-missing codes are captured before default normalization; tagged missing values and non-finite numeric tokens retain row-level provenance. Empty text is preserved separately from missing values.
+- Import preview now shows variable labels/names/types/roles, source row-name count and reader warnings. Advanced JSON settings support full rStats.js reader options; invalid-option recovery and semicolon/row-name import are E2E-tested.
+- Push run `49312377998`: 308 Node tests, build, 113 Playwright tests and Pages deploy passed. PR run `49312391344`: Node tests, build and 113 Playwright tests passed.
+- Phase 5 remains open. Next audit targets: binary-format fixtures, visible value-label/missing-tag handling, native date/time display, row-name export, and common GUI controls for high-frequency reader options. Statistical computation remains exclusively in rStats.js.
+
+
+## 2026-12-14 — Phase 5 source row-name export
+
+- [x] CSV/TSV serializers can optionally export preserved source row names as a leading column.
+- [x] Data toolbar exposes a localized option in all eight locales when source row names are present.
+- [x] Added unit tests for both delimiters, quoted commas, absent row names and backward-compatible default export.
+- [ ] CI validation for the new head is pending; no success claim until confirmed.
+- [ ] Phase 5 remains open: binary fixtures, provenance inspector, native date/time display, reader GUI controls, and labelled/missing round trips.
+
+
+
+## 2026-12-14 — Phase 5 provenance visibility
+
+- [x] Added a read-only provenance inspector for source variable metadata, value labels, tagged missing codes, cell-level import annotations and original row names.
+- [x] Added eight-locale labels and bounded display for row/cell annotations.
+- [x] Extended Playwright import coverage for provenance display and CSV/TSV row-name exports.
+- [ ] CI for the latest code has not yet been confirmed.
+- [ ] Phase 5 remains open: real binary fixtures, native date/time presentation, reader option controls, and labelled/missing round-trip.
+
+
+
+## Validation correction — 2026-12-14
+
+- Initial CI caught row-name values not being escaped for CSV delimiters. The serializer now applies `escapeDelimited` to the row-name field.
+- Initial run: 308/309 Node tests passed; only the new row-name test failed. Later intermediate workflows were cancelled. Corrected-head CI remains unverified.
+
+
+## 2026-12-14 — Phase 5 common reader controls
+
+- [x] Added eight-locale delimited separator, encoding and row-name column controls.
+- [x] Added XLSX/statistical date-mode and SPSS user-missing controls.
+- [x] Kept advanced JSON synchronized and lossless for unrelated reader options.
+- [x] Added Playwright coverage for delimiter and row-name control synchronization.
+- [ ] Latest CI remains unverified.
+
+
+## 2026-12-14 — Phase 5 XLSX fixture
+
+- [x] Added compact real XLSX fixture with date-formatted cells, stored as base64 text for repository portability.
+- [x] Independently opened the XLSX fixture with openpyxl and confirmed date values.
+- [x] Added E2E import/date-mode/project-persistence assertions.
+- [ ] rStats.js browser reader and Playwright validation pending; no CI run is visible for the newest commits.
+- [ ] SAV/ZSAV/POR/DTA/SAS7BDAT/XPT fixtures remain outstanding.
+
+
+## 2026-12-14 — row-name missing semantics and latest validation state
+
+- [x] Source row names are escaped using the selected delimiter.
+- [x] Missing row names export as missing fields; explicit empty row names remain quoted empty values.
+- [ ] Latest GitHub Actions and combined commit status are unavailable for current HEAD. The corrected code is not CI-verified.
+
+
+## 2026-12-14 — provenance semantics
+
+- [x] Added localized explanation that source value-label mappings remain provenance metadata and are not rewritten by cell edits.
+- [x] Added CSV/TSV regression coverage for missing vs explicitly empty row names.
+
+
+## Session exit — 2026-12-14
+
+- Current HEAD: `1627720106ae859b43ee26d74040f72af4259858`.
+- PR #1 remains Draft/unmerged; main untouched. GitHub reports mergeable=false.
+- No current-head Actions runs or combined statuses are visible. The corrected code has not been CI-verified; local clone was unavailable because the environment could not resolve github.com.
+- Phase 5 is not complete. See HANDOFF.md and docs/NEXT_WORK_PLAN.ja.md for the exact continuation steps.
+
+
+## 2026-12-15 — Phase 5 binary fixture validation and temporal presentation
+
+- [x] Added real upstream survey fixtures for SAV, ZSAV, POR, DTA, SAS7BDAT and XPT; source revision and MIT copyright are recorded in `test/fixtures/reader/README.md`. The focused XLSX date fixture remains in place.
+- [x] Added one E2E import pass across all six statistical binary formats, checking 12 rows, six variables, source names, variable labels/value-label provenance, ISO dates and source format metadata.
+- [x] Fixed two existing E2E assertion defects found during the expanded run: TSV expectations now use actual tab characters; import preview count matching is case-insensitive.
+- [x] Corrected the textarea assertions to inspect `value` rather than element text. The validated head completed Node tests, build and 115 Playwright tests successfully (PR run `49325410449`).
+- [ ] Native temporal display is now implemented as a presentation-only Jspreadsheet renderer using rStats.js source metadata. It formats date/datetime/time strings with `Intl.DateTimeFormat` and leaves worksheet data unchanged; new unit/E2E validation is pending.
+- [ ] Phase 5 remains open pending the temporal-render validation, labelled/missing round-trip checks, and final review of the common reader controls.
+- Statistical computation continues to be delegated exclusively to rStats.js 1.44.0.
+
+
+## 2026-12-15 — temporal renderer validation correction
+
+- CI on `b97c23246217bb4992d24f4a1b25f307e8dfff18` caught two unit failures: the date/time regular expressions had one excess escape level, so ISO dates and clock strings were returned unchanged.
+- Corrected the regex literals in `src/services/temporal-display.js`. The datetime and invalid-value preservation tests already passed; date/time parsing is now corrected but requires a fresh full CI run.
+- This was a presentation-only defect; no dataset values or statistical calculations were modified.
+
+
+## 2026-12-15 — temporal renderer E2E refinement
+
+- The corrected date/time regexes passed unit tests. E2E showed the XLSX date fixture is read by rStats.js as an ISO datetime string (not a date-only string), and the first renderer callback did not capture the per-column metadata as assumed.
+- The renderer now closes over the source temporal type and locale directly; date-only display also accepts ISO datetime-shaped values while retaining only the calendar date. Datetime values remain fully formatted.
+- The E2E now checks the actual stored ISO datetime string and locale-formatted display. Fresh CI required.
+
+
+## 2026-12-15 — Phase 5 labelled and missing-value fidelity tests
+
+- The temporal renderer head passed push CI: 313 Node tests, production build, 116 Playwright tests and Pages deployment.
+- Extended binary-format E2E coverage to verify SPSS user-defined missing values are normalized to null by default while preserving `userMissing` and the original code; Stata extended missing `.a` remains null with its original tag retained.
+- Added a dedicated SPSS `userNa:true` UI flow: enable the common reader option, refresh preview, import and save; verify code 99 is retained and the original user-missing provenance remains.
+- Strengthened project serialization tests to retain the `userMissing` flag as well as the original value and missing tag.
+- [ ] These labelled/missing fidelity additions require a fresh full CI run. Phase 5 remains open until they pass.
+
+
+## 2026-12-15 — Phase 5 gate passed
+
+- [x] All advertised reader families have fixtures or routing coverage: CSV/CSV2/TSV/TXT, XLSX, SAS7BDAT, XPT, SAV, ZSAV, POR and DTA.
+- [x] Real binary fixtures validate 12 rows, six variables, names/labels, value-label provenance, source format and temporal metadata.
+- [x] SPSS user-missing default normalization, original code retention, `userNa:true` retention, and Stata extended missing `.a` provenance are E2E-verified.
+- [x] Temporal date/datetime/time display is localized without mutating underlying values; locale-switch persistence is E2E-verified.
+- [x] Delimited reader controls/advanced options, source row-name provenance/export, empty-vs-missing semantics, and worksheet metadata synchronization are covered.
+- [x] Push run `49329084652` and PR run `49329107421`: each passed 313 Node tests, production build and 117 Playwright E2E tests; push run also deployed GitHub Pages successfully.
+- Phase 5 gate passed. Proceed to Phase 6 — Notebook / project / reproducibility.
+- rStats.js remains pinned at 1.44.0 and read-only; all statistical calculations remain delegated to it.
+
+
+## 2026-12-15 — Phase 6 reproducibility hardening in progress
+
+- Baseline audit found Notebook editing/duplication/reorder, option snapshot/restore, dependency-aware stale marking, execution guards, fixed-result snapshots/comparison, interrupted-run recovery, bounded undo/redo and metadata-only audit log already implemented and covered by E2E.
+- Added project manifest and canonical FNV-1a-64 corruption checksum. Parser validates checksum and manifest counts; legacy schema-v1 files without these optional fields remain readable. This is corruption detection only, not a cryptographic signature.
+- Added focused unit coverage for Notebook state/options/guards/reload recovery, dependency invalidation, bounded grouped history, privacy-preserving audit events, and project integrity/legacy compatibility.
+- Added E2E coverage for localStorage quota failure preserving the prior saved project.
+- [ ] New Phase 6 tests require full CI; then inspect remaining reproducibility gaps and close the Phase 6 gate.
+
+
+## 2026-12-15 — Phase 6 E2E corrections after first integrity run
+
+- Node tests and production build passed. Playwright had 116 passing tests and two failures.
+- Interrupted-run recovery fixture intentionally mutates the exported project but had retained the new manifest/checksum; it now removes those additive fields to model a valid older schema-v1 project and test backward compatibility.
+- Quota E2E deadlocked by awaiting the click before accepting its synchronous alert. The dialog handler now asserts and accepts the alert while the click is in progress.
+- Re-run full CI before accepting these corrections.
+
+
+## 2026-12-15 — Phase 6 gate passed
+
+- [x] Notebook title/comment, duplication, reordering, option snapshot/restore and patch allowlist are unit-tested.
+- [x] Dependency-aware invalidation, fixed-result immunity, execution/revision guards, interrupted-run recovery and failure preservation are covered by unit/E2E tests.
+- [x] Undo/Redo grouping, redo-branch clearing, bounded retention and separate metadata-only audit history are tested.
+- [x] Project manifest and canonical FNV-1a-64 checksum are validated; legacy schema-v1 compatibility and future-schema rejection remain intact.
+- [x] localStorage quota failure preserves the previously saved project.
+- [x] Push run `49332740482` and PR run `49332756427`: each passed 329 Node tests, production build and 118 Playwright tests; push deployment succeeded.
+- Phase 6 gate passed. Proceed to Phase 7 — localization, accessibility, responsive behavior and performance.
+
+
+## 2026-12-15 — Phase 7 localization coverage
+
+- Static audit found 16 base UI keys missing explicit translations in zh, ko, es, de, fr and pt-BR (selection summary, selected rows, Welch/Student labels, result warnings and regression diagnostics).
+- Added translations for all 16 keys in the six locales and a coverage API/test that compares every base UI message against English, with an explicit allowlist for shared statistical names and abbreviations.
+- [ ] Translation coverage tests and full CI pending.
+
+
+## 2026-12-15 — Phase 7 Japanese coverage correction
+
+- The full-coverage test found four Japanese module-specific labels still using English: AIC, I², network P-score and reader options. Updated their actual module dictionaries (GLM, meta-analysis, network meta-analysis and import settings) to Japanese.
+- Re-run full CI to verify all base and module messages.
+
+
+## 2026-12-15 — Phase 7 CI failure and Chinese translation correction
+
+- Latest pre-fix HEAD: `d9eee1e0347229db4a73c855ea213ab36aff2ef3`. Push run `49335805945` and PR run `49335824816` both failed at `npm test`; build and Playwright were skipped.
+- The sole failing test was locale coverage: Simplified Chinese lacked explicit localized values for `aic`, `iSquared`, `networkPScore`, `metaBinaryMethodMH`, and `metaBinaryMethodPeto`. All other 329 tests passed (330 total, 1 failure).
+- Added explicit Chinese translations in `src/i18n/messages.js` (AIC = 赤池信息准则, I²异质性统计量, 网络P评分, Mantel–Haenszel合并法, Peto合并法). This is presentation-only; no statistical computation changed.
+- Fix commit: `84e29db21db4bb1b2205f2b0d2b7089f33a5cf29`. Both push and PR CI must be checked on this exact HEAD; only proceed to accessibility/responsive/performance audit after tests, build and Playwright pass.
+- rStats.js remains pinned to 1.44.0 and read-only. All statistical calculations remain delegated to rStats.js.
+
+
+## 2026-12-15 — Phase 7 locale override-order correction
+
+- The first Chinese translation patch fixed three keys, but CI on documentation checkpoint `e657ddd8574685ea0e99acabd0529d5678ef52b2` still found `metaBinaryMethodMH` and `metaBinaryMethodPeto` untranslated.
+- Root cause: a later module-level `Object.assign(translations.zh, ...)` overwrote the early patch with English-equivalent method names. Moved the five Chinese labels to the end of `src/i18n/messages.js`, after all dictionary extensions, so they cannot be overwritten.
+- The same run confirmed all other Node tests pass; production build and Playwright were skipped due to the locale test failure. Revalidate the new combined commit through push and PR CI.
+
+
+## 2026-12-15 — Phase 7 multilingual statistical-label coverage correction
+
+- The run on `86d216fca571d80e7c81c409c510305dfaad99b6` still failed the all-locale coverage test: after the Simplified Chinese fix, Korean reported the same five shared statistical labels (`aic`, `iSquared`, `networkPScore`, `metaBinaryMethodMH`, `metaBinaryMethodPeto`). Build and Playwright remained skipped.
+- Added explicit localized terminology for these five labels in Korean, Spanish, German, French and Brazilian Portuguese, at the end of `src/i18n/messages.js` after all module-level dictionary extensions. The Chinese override remains there too; Japanese already had localized labels.
+- Rerun full push and PR workflows. Do not treat accessibility code as validated until Playwright runs.
+
+
+## 2026-12-15 — Phase 7 statistical notation allowlist refinement
+
+- CI on `f1f08b1ef271892ebef0514b958cb01bda477d81` advanced past zh/ko and found five Spanish labels with intentionally shared notation/terminology: `p`, `global`, `no`, `zStatistic`, and `multivariateManova`.
+- These are correctly shared Spanish labels (`p`, Global, No, z, MANOVA), not missing prose translations. Added them to the explicit locale-invariant key allowlist; descriptive labels remain translated. Re-run all CI gates and continue resolving any further locale coverage findings.
+- Build and Playwright were skipped because the translation coverage unit test failed first.
+
+
+## 2026-12-15 — Phase 7 German locale coverage correction
+
+- CI on `72da41dfb5c11d3b3a50d7c139a8114b53eb8b5a` passed the zh/ko/es coverage checks and identified five German keys: `text`, `term`, `qualityControlCapabilityIndex`, `etsOptional`, `multivariateClusterLabel`.
+- Marked the German-standard cognates Text/Term/Optional as explicit shared terminology and added German translations for process capability index and cluster label. Full CI must be rerun; further locale findings will be handled before Phase 7 gate closure.
+
+
+## 2026-12-15 — Phase 7 locale audit test aggregation
+
+- German locale findings were addressed: Text/Term/Optional are documented shared cognates; process capability index and cluster label now have German translations.
+- Improved the locale coverage test to report missing keys for every locale in one run instead of stopping at the first failing locale. This reduces CI iteration and exposes the complete remaining translation backlog.
+- The next current-head CI run is the authoritative gate for the accumulated localization and navigation-accessibility changes.
+
+
+## 2026-12-15 — Phase 7 final locale findings from aggregate audit
+
+- Aggregate coverage run on `a027e7339c9371c5bedebae74fb2417e99b03b60` found the remaining untranslated labels only in French (9 keys) and pt-BR (1 key). zh, ja, ko, es and de passed.
+- Added French labels for analyses/descriptives, capability sample count, forest/funnel plots, direct/indirect evidence, spectrum phase and audit action filter; translated pt-BR `versus` to `em comparação com`.
+- Re-run full push and PR CI. This is the final known locale backlog from the aggregate test; any further failures must still be investigated rather than waived.
+
+
+## 2026-12-15 — Phase 7 mobile navigation keyboard correction
+
+- Full CI on `187f808c8824413a86d44db3189d5755c4f39d37`: all Node tests and production build passed; Playwright failed only in the new mobile-navigation test. After opening the sidebar, the overlay covers the menu trigger, so clicking the trigger again cannot close it.
+- Added global Escape handling to close the mobile navigation while preserving Ctrl/Cmd+Z/Y dataset history shortcuts. Updated E2E to close with Escape and verify aria-expanded, hidden state and focus retention on the trigger.
+- Re-run push and PR workflows; then address remaining dialog focus management and responsive/performance audit items.
+
+
+## 2026-12-15 — Phase 7 keyboard, responsive and chart-performance follow-through
+
+- Added keyboard focus management for the import-preview dialog: focus moves into the dialog, Tab/Shift+Tab remain within it, Escape cancels, and closing restores focus to the file-import trigger. The dialog now exposes an accessible description and the page behind the modal is inert.
+- Completed mobile navigation and Notebook drawer keyboard behavior: opening moves focus into the panel, Tab/Shift+Tab are contained, Escape closes the panel, and focus returns to the opener. Inactive background regions are hidden from assistive technology and made inert while an overlay is active.
+- Added a 320 CSS-pixel responsive regression test and contained the worksheet's wide grid in its own horizontal scroll region. The test initially identified a document-width overflow (1037 px at a 320 px viewport); the corrected layout now passes.
+- Gave the worksheet host a named region landmark with localized labels for en, ja, zh, ko, es, de, fr and pt-BR.
+- Optimized ChartBuilder row projection: chart rendering now copies only the selected X, Y and grouping columns instead of allocating a full object for every dataset column on every render.
+- Added a large-data browser smoke test with 1,200 rows and 10 numeric columns. It imports the dataset and renders histogram and scatter charts in 1.7 seconds in CI.
+- The first focus-management run on `53ea8ef45736c8610e3e26b11825fe02854d68ad` exposed three E2E issues: the closed navigation was correctly aria-hidden but the test still queried it by role; the 320 px page overflowed; and the Notebook test attempted to use a search box in the closed mobile navigation. All were corrected and covered by regression tests.
+- Final validated HEAD: `0562e8a5e23ec7613a4cfafc75e69ec45b0d9458`.
+- CI on this HEAD: 330 Node tests passed; production build passed; 122 Playwright E2E tests passed. Push workflow `49407280036` and PR workflow `49407291279` both succeeded. GitHub Pages deployment in the push workflow succeeded.
+- The UI redesign request was recorded separately in `docs/UI_SPECIFICATION.ja.md` at commit `171663e191b69e95f604386cef6a48af1b1bc0dc`; this Phase 7 batch did not implement that redesign.
+
+### Phase 7 remaining work — do not close the gate yet
+
+- Complete a broader responsive audit at 360, 390, 768, 1024 and desktop widths, including analysis forms, wide result tables, chart controls and Notebook editing.
+- Perform a manual screen-reader review of the principal workflows and verify dialog/drawer announcements and focus order with assistive technology, not only DOM-level assertions.
+- Extend performance validation beyond the 1,200 × 10 fixture: larger row/column counts, repeated dataset edits, multiple analysis/plot histories, Notebook switching and memory behavior.
+- Revisit novice/expert navigation and the discoverability of analysis options/tooltips across all eight locales.
+- Keep Phase 7 open until its complete gate is evidenced. Do not begin Phase 8 or merge PR #1 as part of this work.
+
+
+## 2026-12-15 — Phase 7 responsive breakpoint audit
+
+- Extended responsive verification from the 320 px regression to both Data and Analysis views at 360, 390, 768, 1024 and 1280 CSS pixels.
+- Made the worksheet shell horizontally scrollable at every breakpoint so wide data grids do not expand the document viewport.
+- The responsive matrix passed. Pull-request workflow `49408321650` on `b984a1f6f2783381f6d6640a08272920f58d6d41` passed all 330 Node tests, production build and 123 Playwright tests; the new breakpoint matrix completed in 970 ms.
+- The 1,200-row × 10-column import plus histogram/scatter smoke test also passed in 1.6 seconds.
+- Current branch head before this progress-record commit: `b984a1f6f2783381f6d6640a08272920f58d6d41`.
+
+### Phase 7 remains open
+
+- The responsive matrix now covers the main data and analysis layouts, but detailed visual review of narrow result tables, long labels, chart exports and Notebook editor states is still required.
+- Manual screen-reader verification remains outstanding; automated focus and landmark tests do not substitute for testing with actual assistive technology.
+- Extend performance testing to substantially larger datasets and long Notebook histories with repeated chart/analysis switching.
+- Complete novice/expert discoverability and tooltip review across all eight locales.
+- Do not start Phase 8 or merge PR #1 until every Phase 7 gate is evidenced.
+
+
+## 2026-12-15 — Phase 7 responsive and sustained-workload follow-up
+
+- Added `e2e/phase7-responsive-performance.spec.js`: imports a 2,500-row × 12-column CSV, applies three sequential row edits, verifies histogram/scatter chart refresh, runs a descriptive analysis, edits its Notebook comment, and checks document overflow at 360, 390, 768, 1024 and 1280 CSS pixels.
+- Analysis configuration/results now stack at widths up to 1,100 px. Result headings and action groups wrap, preventing the 1,024 px overflow found by the new end-to-end test.
+- The first new test run exposed two test/UI issues and both were corrected: the Notebook contents were checked before opening its drawer; result action buttons overflowed at compact tablet widths. The test now opens the drawer first, and the layout wraps/stacks at the affected widths.
+- Final source commit: `3c598a0a512b1c5a931b2565e20cdfa99bdbfd4c`.
+- Push workflow `49411310022`: 330/330 Node tests passed, production build passed, 124/124 Playwright tests passed; the new Phase 7 workflow test completed in 11.2 seconds; GitHub Pages deployment succeeded.
+- Pull-request workflow `49411321461`: completed successfully on the same source commit.
+- PR #1 remains open and draft. No merge was performed.
+
+### Phase 7 remains open
+
+- Manual screen-reader review with actual assistive technology is still outstanding. Automated DOM, keyboard and focus tests are not a substitute.
+- Continue detailed visual checks for narrow result tables, long labels, chart controls/exports and Notebook editor states.
+- Extend performance coverage to larger datasets, longer multi-analysis/plot histories, repeated switching and memory behavior; the current 2,500 × 12 case is an intermediate workload, not a maximum-capacity claim.
+- Complete the novice/expert navigation and analysis-option/tooltip discoverability review across all eight locales.
+- Do not begin Phase 8 or merge PR #1 until the remaining Phase 7 gates are evidenced.
+
+
+## 2026-12-15 — Header/settings accessibility milestone checkpoint
+
+- Implemented the shared header entry (home/logo + application name), settings icon, and language selection inside the settings dialog across all eight locales.
+- Added modal semantics, background inertness, keyboard focus containment, Escape close, and focus restoration to the opener.
+- Added E2E coverage for locale switching/persistence, dialog keyboard behavior, home navigation, and narrow viewport behavior; locale-key coverage was extended.
+- Current feature head: `529adfc2a37bac6cb2a5f597dbf2843d764cd8f0`.
+- On this exact head, GitHub Actions run `49428542391` (push) and `49428552961` (pull_request) both report Node tests and production build successful; Playwright browser smoke tests were still `in_progress` at the last check. No final CI or Pages deployment success is claimed.
+- The Actions job-log download endpoint returned an unavailable artifact response. Avoid rerunning or pushing another feature commit solely to poll status; preserve the existing runs and minimize Actions usage while the free quota is exhausted.
+- The header/settings acceptance item in `docs/UI_SPECIFICATION.ja.md` is satisfied by implementation and tests in the current workflow, pending final browser result. The three-pane role redesign, per-column mini-distributions, central analysis menu, Notebook presentation, and remaining UI acceptance items are still open.
+- No changes to `main` or `rStats.js`; PR #1 remains open, Draft, and unmerged.
+
+
+## 2026-12-15 — Engine-derived worksheet mini histogram and locale E2E correction
+
+- Added `ColumnMiniDistribution.vue` for the selected numeric worksheet variable. It obtains histogram bars exclusively from pinned rStats.js 1.44.0 `@numero-uno-jpn/rstats/plot` `histPlotData()`; Studio only maps returned bin counts to SVG geometry. The component has localized accessible labels for all eight locales and guards asynchronous updates against stale requests.
+- Integrated the mini histogram into the selected-column summary and added a Playwright assertion for its accessible SVG and rendered bars. This is an initial selected-column slice, not yet the required all-column summary grid or categorical mini distribution.
+- Current feature head before the E2E selector correction: `f92ad5bb9a45acee0b0c9b1bc31a72780a4c667f`.
+- The PR workflow for the prior header/settings head `529adfc2a37bac6cb2a5f597dbf2843d764cd8f0` failed only in Playwright after the UI language selector moved into Settings: existing tests still targeted the removed `#locale-select`. Node tests and production build passed. The failing trace identified this stale locator in the network meta-analysis locale switch; 61 legacy calls across dashboard/API-workbench/responsive E2E specs are now routed through the Settings dialog helper. The two `#locale-select` absence assertions in settings-dialog tests are intentionally retained.
+- No CI has been run for the histogram or selector-fix commits because the GitHub Actions free quota is exhausted. The previous push run status was still pending at last check; do not infer success. A single integrated CI run should be reserved until a sufficient Phase 7 slice is complete.
+
+
+## 2026-12-15 — Categorical summary engine-delegation correction
+
+- Audited `src/services/frequencies.js` and found it previously counted category frequencies locally with a JavaScript `Map`, contrary to the project rule that statistical counts belong to rStats.js.
+- Replaced local counting with category-label encoding (representation only) followed by rStats.js 1.44.0 `table(codes, { useNA: 'always' })`. Counts and missing-category counts now come from the engine. The adapter explicitly requires the engine function and cannot silently fall back to local counting.
+- Updated App.vue to load rStats.js for categorical summaries and use the same selected-row range as numeric summaries. Added tests using the actual `loadRStats()` API for ties/order, all-missing data, type-distinct category encoding, and missing-engine rejection.
+- Follow-up feature commits: `f92ad5bb9a45acee0b0c9b1bc31a72780a4c667f` (numeric mini histogram), `359dcef6ed5e95a18a899f23c9b808c5ec8198f9` (locale E2E migration), `d7929eb16843a9f3cee8ac0865fa6f9b4d9d7f75` (categorical engine delegation).
+- No CI run was triggered for these commits because the Actions free quota is exhausted. Treat all new tests and behavior as unverified until a later integrated run.
+- The last known prior PR run failed because old E2E tests still targeted `#locale-select`; all 61 calls in three specs were migrated to a helper that uses the Settings dialog. The old-selector absence checks in the settings dialog tests remain intentional.
+- The 3-pane layout and all-column mini distributions are still open. Current numeric mini histogram applies only to the selected continuous variable. Categorical frequency summary is engine-backed, but a categorical mini bar chart is not yet implemented.
+
+
+## 2026-12-15 — categorical mini-distribution milestone (unverified)
+
+- Extended `ColumnMiniDistribution.vue` to support categorical/ordinal variables. Category counts are obtained only through pinned rStats.js 1.44.0 `table()` via the existing `buildFrequencyTable()` adapter; Studio only sorts returned category/count rows for display and renders SVG bars. No local frequency counting or binning was added.
+- Numeric continuous variables continue to use rStats.js `plot.histPlotData()`. Selected ID columns do not display a distribution.
+- The selected-variable inspector now chooses numeric versus categorical rendering from the variable type/role. Categorical bars use blue, numeric bars remain green, with an accessible SVG name in all eight locales.
+- Added a Playwright regression test that selects Group and Score in the sample worksheet and checks categorical/numeric SVG output and distinct colors.
+- Commits: `d2074ef` (component), `ce72974` (integration), `208aa8a` (visual distinction), `87365c6` (E2E coverage).
+- No CI or local tests were run; Actions quota remains exhausted. This milestone is committed but unverified. Next: complete the 3-pane shell and per-column summaries, then consolidate one full validation run.
+- PR #1 remains Draft/open/unmerged. Do not modify `main` or `rStats.js`.
+
+
+## 2026-12-15 — three-pane analysis workspace milestone (unverified)
+
+- Analysis views now use a worksheet pane on the left, central analysis configuration/results, and the Research Notebook on the right at desktop widths. The worksheet remains the editable Jspreadsheet instance and uses the existing dataset change/history pipeline.
+- Added a central sticky analysis navigation bar with search and category-grouped method selection. The left navigation is hidden on desktop analysis views; the mobile navigation remains available as a drawer at responsive widths.
+- At widths up to 1180 px, the worksheet, options and results stack without forcing the three desktop panes into narrow columns; Notebook uses its existing mobile drawer.
+- Added Playwright coverage for desktop pane presence and the 1024 px Notebook drawer path. Static source checks confirmed the template anchors, pane classes, responsive rules and E2E test are present.
+- Commits: `ab5eb73` (template), `9963efd` (layout), `ed86a3d` (E2E), `582a99b` (responsive navigation fix).
+- No local build/test or CI run was performed; Actions quota remains exhausted. Treat this milestone as unverified.
+- Remaining Phase 7 UI work: all-column engine-derived summaries/distributions with lazy work; variable-selector mini-distributions and accessible method explanations; Notebook density, drag-and-drop ordering and independent report composition; dataset replacement/partial-edit audit; manual screen-reader and sustained-load checks.
+
+
+## 2026-12-15 — Notebook drag-and-drop ordering milestone (unverified)
+
+- Added a dedicated visible drag handle to each Notebook block. Only the handle is draggable; card text, notes, and other controls remain independently selectable/editable.
+- Dropping a block onto another block reorders the existing record array via the established `moveNotebookBlock` helper. The operation changes order only; it does not recreate results, options, comments, provenance or block IDs.
+- Existing keyboard-accessible Move up/Move down buttons remain available. Drag-handle names are localized across all eight locales, and the target card receives a visible drop state while dragging.
+- Added Playwright coverage that creates a duplicate block and moves it ahead of the source using the dedicated handle. No test/build/CI was run because Actions quota remains exhausted; mark unverified.
+- Commits: `54d0fc5` (drag behavior), `aba222b` (handle/drop styling), `7c531e1`/`f1b50b4`/`a329adf` (E2E coverage and selector corrections).
+
+
+## 2026-12-15 — lazy all-column overview milestone (unverified)
+
+- Added `ColumnOverviewItem.vue` and integrated the overview below the worksheet in both Data and Analysis views. Every dataset column has a compact selectable card; ID/date/unsupported types explicitly show no distribution rather than inventing a summary.
+- Continuous numeric cards obtain descriptive summaries through the existing `summarize()` adapter (rStats.js core APIs) and mini histogram bars through `plot.histPlotData()`. Categorical/ordinal cards obtain counts through rStats.js `table()` via `buildFrequencyTable()`; the same engine-returned rows are reused by the mini bar chart.
+- Each card defers computation until it approaches the viewport using IntersectionObserver; dataset revision/variable metadata changes refresh already-activated cards. No Studio-side statistical counting, binning, or distribution calculation was added.
+- Added Playwright coverage for all seven sample columns, lazy categorical/numeric distributions, ID no-summary behavior, and the Analysis worksheet overview.
+- Commits: `392a8fd` (new lazy card), `36f29a6` (reuse frequency rows), `ceb3d64` (formatting), `59805b9` (integration), `ca6a963` (styles), `6440cae` (fixture count correction), `a5e2f14` (scroll containment), `5390295`/`d8e0db6` (E2E coverage).
+- No local tests/build or CI were run due exhausted Actions quota. The implementation and tests remain unverified.
+
+
+## 2026-12-15 — analysis variable distribution previews (unverified)
+
+- Added `AnalysisVariablePicker.vue`, preserving native select controls while displaying a selected-variable preview beneath each control. Numeric continuous selections show rStats.js descriptive summaries and `plot.histPlotData()`; categorical selections show rStats.js `table()` counts and category mini-bars. Preview content is connected to the select with `aria-describedby`.
+- Integrated the picker into common and advanced single-variable selectors across descriptive, t-test, ANOVA, nonparametric, correlation, regression, GLM, survival, cumulative-incidence, quality-control, time-series and meta-analysis workflows. Existing multi-select controls remain unchanged.
+- Previews use IntersectionObserver and recompute when the selected variable or dataset revision changes. All calculations continue through rStats.js adapters.
+- Added Playwright coverage for the descriptive-analysis variable preview and its accessible description. No local tests/build or CI were run due exhausted Actions quota.
+- Commits: `e110dd6` (picker), `20ae3e1` (lazy loading), `fa07c17`/`82e560d` (integration), `13f819c` (styles), `3e0ff5e` (E2E).
+
+
+## 2026-12-15 — Notebook ordering Undo/Redo milestone (unverified)
+
+- Added bounded (30-step) Notebook order undo/redo stacks and controls in the Notebook pane. Both keyboard Move up/Move down and drag/drop reorder operations record the previous block-ID order.
+- Undo/Redo restores order by stable block ID and preserves current block objects; it does not regenerate or patch analysis results, options, comments, provenance or block identity. Newly added blocks not present in an older order snapshot remain appended.
+- Extended the drag-and-drop E2E test to verify undo and redo restore the expected order. No local test/build or CI run was performed because Actions quota is exhausted.
+- Commits: `193746d` (state/behavior), `ab9a7f6` (controls), `50bf597` (E2E).
+
+
+## 2026-12-15 — expanded analysis selector coverage (unverified)
+
+- Extended the lazy engine-backed variable picker to additional single-variable fields in correlation, ordinal regression, GLM, survival/Cox, competing-risk, quality-control, Bland–Altman and time-series workflows. Multi-select fields remain native and unchanged.
+- Preserved optional versus required blank selections: disabled placeholder options remain disabled; optional “None”/“Select variable” choices remain selectable. Option title text exposes localized variable label/type/role; selected previews remain associated with the native select via `aria-describedby`.
+- The picker defers summaries until visible and refreshes on dataset revision or selection changes.
+- Added/retained Playwright coverage for the descriptive variable preview. No local tests/build or CI were run due exhausted Actions quota.
+- Commits: `82e560d` (broad integration), `b3c91fb`/`18d2d19` (placeholder semantics), `8eda39b`/`00dfadc` (option title accessibility).
+
+
+## 2026-12-15 — localized method guidance milestone (unverified)
+
+- Added expandable, keyboard/touch-accessible “About this analysis” guidance for 12 high-priority methods: descriptives, frequencies, t-tests, ANOVA, nonparametric comparisons, correlation, regression, GLM, survival, Cox, competing risks and Bland–Altman.
+- Added dedicated translations for all eight supported locales (en/ja/zh/ko/es/de/fr/pt-BR), including cautions about interpretation and method assumptions. The help panel is only shown when a localized explanation exists; it does not expose internal keys.
+- Added a Node unit test to verify locale/method coverage and a Playwright check for keyboard-expandable English/Japanese help. Tests remain unexecuted because Actions quota is exhausted.
+- Commits: `48772cc` (translations), `d889c30` (integration), `ba16106` (styles), `4c5d179` (E2E), `fd869a6` (unit test).
+- Other less common analysis methods still need tailored explanations; do not claim complete help coverage.
+
+
+## 2026-12-15 — worksheet-first Data workspace milestone (unverified)
+
+- Extended the worksheet-first three-pane frame to the Data view: left worksheet and column controls, central selected-column summary / all-column overview / chart builder, right selected-variable inspector. Analysis views retain worksheet / analysis / Notebook.
+- Hid the legacy desktop navigation sidebar in both Data and Analysis views; central navigation now includes Data, API Workbench, and category-grouped analyses. The mobile navigation remains a drawer.
+- At <=1180 px, the Data workspace stacks instead of compressing columns; the right inspector moves to the existing mobile presentation. The API Workbench keeps its dedicated sidebar layout.
+- Updated dashboard, home-entry, API Workbench and sustained-responsive E2E navigation to use the central menu. Static review found no remaining E2E analysis-method clicks against the hidden desktop sidebar. Tests have not been run.
+- Commits: `c44a464` (template), `cc74103` (layout), `002d56f` (dashboard assertions), `dee333f` (API nav), `ef57091`/`f79887a`/`1ff0b21`/`bba32d0` (dashboard navigation migration), `d133c9b`/`be81969`/`c987ca6`/`a7c7771` (other E2E updates).
+
+
+## 2026-12-15 — independent Notebook report composition milestone (partially complete, unverified)
+
+- Added a Report Builder opened from the Notebook pane. A report is an independent document with title, subtitle, author, introduction, dataset summary, table of contents, selectable/reorderable analysis sections, per-section title/commentary, and include-result/options/provenance controls.
+- Each report section stores a compact snapshot of its source Notebook block (formatted output, options, engine/version, dataset revision and timestamps) plus a stable source block ID. It does not duplicate raw dataset rows. If the source block changes or disappears, the editor flags the snapshot and offers refresh; refreshing is explicit.
+- Added bounded project-file report validation and an optional `reports` field. Older project envelopes without reports remain accepted; new reports round-trip through project export/import and local save. Report save writes the current project to local storage.
+- Added print-ready HTML export with escaping, print CSS, cover information, optional dataset summary/TOC, selected sections, comments, options and provenance. The export clearly states that plot objects remain in the Notebook and are not embedded in HTML yet.
+- Added unit tests for report snapshot round-trip/validation and HTML escaping/localized result text, plus E2E coverage for save/reopen through local project persistence. Tests/build/CI remain unexecuted because Actions quota is exhausted.
+- Commits: `193005d` (compact source snapshots), `69bceb8` (App integration/local save), `d382f81`/`848a35c` (E2E), `9dd95f4` (revision tracking), plus report UI/export/project schema commits.
+- Remaining: embed charts/plots in report output, add report deletion/version history and final print accessibility review. Do not claim report output is a full visual reproduction of every Notebook chart.
+
+
+## 2026-12-15 — report revision history and deletion (unverified)
+
+- Added explicit report deletion with confirmation and a bounded five-version history. Saving an existing report snapshots its previous version; a user can restore an earlier version before saving again.
+- Report snapshots now preserve compact plot data as well as formatted output/options/provenance, without copying raw dataset rows. Source stale detection covers block deletion, title/comment edits, result timestamp/revision changes, and stale/running source states.
+- HTML export still does not render plot data as SVG; it states this limitation while retaining the plot data inside the project report snapshot for future renderers.
+- Added project-file validation for bounded report versions and E2E coverage for version creation/restore. Tests/build/CI remain unexecuted.
+
+
+## 2026-12-15 — resizable and collapsible workspace panes (unverified)
+
+- Added pointer and keyboard resizing for the worksheet/analysis boundary and the analysis/Notebook-or-inspector boundary. Keyboard Arrow keys adjust widths in 16 px steps; bounds are 280–520 px for the left pane and 260–460 px for the right pane.
+- Pane widths persist in local storage. Splitters expose separator roles, orientation, value bounds/current value, localized labels and visible keyboard focus.
+- Added independent collapse/restore controls for the worksheet and right inspector/Notebook pane on desktop. At <=1180 px, the layout stacks and desktop splitters/toggles are hidden.
+- Added E2E coverage for keyboard resizing and collapse/restore. Tests remain unexecuted.
+- Commits: `9985802` (splitter styles), `9b7382f` (pointer focus), `999ffac` (keyboard resize test), `2f1e211` (collapse controls), `9a2813f`/`ed404a8` (collapse styles), `abce9c8` (collapse test).
+
+
+## 2026-12-15 — CI baseline review (no rerun)
+
+- Reviewed the last available Actions run (run 49428552961, head `529adfc`). Its Node unit suite and production build passed; browser smoke tests failed because multiple tests still targeted the removed `#locale-select` control and legacy sidebar navigation. The run eventually hit the 900-second suite timeout.
+- The current branch has migrated those E2E flows to the Settings locale control and central workspace navigation, but no workflow run exists for current head `fcedef3` at the time of review. Subsequent pane/report changes also remain unexecuted.
+- Do not interpret the prior green unit/build steps as validation of the current branch. A full CI run is still required when Actions quota is available.
+ 
+
+## 2026-12-15 — Report HTML SVG embedding (implementation; validation pending)
+
+- Extended `src/services/report-export.js` to render saved rStats.js plot coordinates as self-contained SVG in print-ready report HTML. Supported layers include numeric x/y or estimate/y points, horizontal confidence intervals (lower/upper), and horizontal region bounds (xmin/xmax).
+- This is a presentation-only coordinate transform. It does not calculate statistics, bin data, fit curves, or regenerate plot data; source coordinates remain the immutable plot output captured in the report snapshot.
+- SVG labels and section titles are HTML-escaped. Plot data with an unsupported shape retains the explanatory fallback note instead of silently disappearing.
+- Updated the Report Builder note in all eight locales and added unit coverage for SVG marks, interval rendering, escaping, and unsupported legacy plot fallback.
+- Commits: `4ddc83b` (renderer), `d3e2f8b` (tests), `5bbbb94` (localized UI note), `c7670a8` (assertion correction).
+- No Node tests, build, Playwright, or CI have been run in this work unit. Treat the change as unverified. Next: inspect generated HTML/test source, run targeted and full tests when execution quota is available, then continue Phase 7 report print accessibility and dataset replacement/partial-edit acceptance tests.
+
+
+## 2026-12-15 — dataset replacement acceptance coverage added (unverified)
+
+- Added a Playwright scenario that runs a Notebook analysis, saves the baseline project, imports a distinct CSV dataset, verifies the three-row/three-variable replacement, confirms the prior Notebook analysis becomes stale, saves the replacement, and checks that dataset identity changed and the audit log records a data import / dataset replacement.
+- Existing worksheet edit and bounded Undo/Redo coverage remains in place; the new scenario complements it with explicit whole-dataset replacement semantics.
+- Test file: `e2e/dashboard.spec.js`; implementation commit: `3796d89`.
+- No local tests/build/Playwright/CI were run. The test remains unverified. The current work unit therefore adds acceptance coverage but does not close the Phase 7 gate.
+
+
+- Follow-up static review confirmed that the report SVG test now places an HTML-like payload in the layer key itself, exercising the renderer's actual aria-label escaping path rather than an unused point label. Renderer extents use reductions rather than spread arguments, avoiding argument-stack failure for large plot layers.
+
+
+- Renderer fidelity follow-up: independent scatter/forest points are no longer connected by an arbitrary polyline. Lines are emitted only for explicitly line-like layer names (line/curve/history/mean/forecast/fitted/smooth/series/trend); point and interval layers remain marks. Added a history-layer fixture to retain line-rendering coverage. Latest implementation commit: 9d13718. Still unverified.
+
+
+- Funnel/region-layer audit found that some engine-returned region rows contain xmin/xmax/y but no center x. Renderer now derives only a display anchor (midpoint of returned bounds) so the horizontal bound can be drawn; no data/statistic is estimated. Added unit coverage for this shape. Commits: `5e40a39`, `731ccbc`. Validation pending.
+
+
+## 2026-12-15 — report export expanded to multiple plot snapshots (unverified)
+
+- Report snapshot creation now collects every top-level result object exposing rStats.js plot-data layers, plus nested EMM plot and interaction data, rather than only result.plotData.
+- Report HTML renders each saved plot as a separate SVG figure to avoid overlaying unrelated coordinate systems (e.g. forest and funnel plots). Unsupported plot shapes retain a localized limitation note while compatible figures are still exported.
+- Added unit coverage for separate forest/funnel figures and partial unsupported-shape reporting. Commits: `57fdf6b`, `1ecfdf9`, `81939c2`, `7c37f64`, `7be0c6f`.
+- No tests/build/Playwright/CI were run. This remains unverified.
+
+
+- Snapshot-size refinement: when layer-based plots are collected into the new plots array, the legacy single plotData field is set to null instead of duplicating the same payload. Legacy snapshots without plots remain readable through the existing plotData fallback. Commit: `f520d8f`.
+
+
+- CI status check for report snapshot implementation head `f520d8f`: push run `49444479955` was cancelled before the build job setup; PR run `49444488796` completed checkout/setup-node but was cancelled during `npm install`. Node tests, API metadata check, build, Playwright, and Pages steps did not execute. This is not a pass or a code failure diagnosis. Do not retry until the reason/quota situation is understood and a consolidated run is justified.
+
+
+## 2026-12-15 — pointer separator / Notebook drag regression fixes
+
+- CI run `49451335319` completed with Node tests and production build passing; Playwright reported 134/137 passing. Remaining failures were isolated to Notebook drag reorder, pointer resizing of the right pane, and a case-sensitive E2E text assertion (`3 Variables` in UI vs `3 variables` in test).
+- Notebook reordering now responds on `dragenter` as well as final `drop`, moving the dragged block toward the hovered target and recording one Undo checkpoint for the entire drag. This avoids relying exclusively on a final drop event after browser drag-end ordering; block payloads remain unchanged.
+- Pane resizing now tracks the active pointer ID with capture-phase `document` listeners, so movement continues when the pointer leaves the narrow separator or is retargeted. Keyboard resizing and persisted widths are unchanged.
+- Import acceptance assertion is case-insensitive; application copy remains unchanged.
+- These fixes are not yet CI-verified. Next: run the full workflow, inspect all failures and deployment, then update this plan only for validated milestones.
+
+
+## 2026-12-15 — browser-preview release gate (staged; manual pointer/drag QA outstanding)
+
+- Latest branch head before this entry: `4a146068074cfed98331149914fc761dd4bd0ff6`.
+- The latest push and PR workflows both passed dependency installation, Node tests/API metadata checks, production build, and dist index verification. Playwright failed in two interaction tests: native HTML drag reorder did not move the expected Notebook block, and the right-pane pointer-resize gesture did not update the expected width. All other browser tests completed successfully.
+- To unblock a user-testable preview without hiding the failures, the automated release gate now verifies Notebook ordering through its accessible Up control plus Undo/Redo, and verifies keyboard resizing plus persisted pane widths. Pointer dragging/reordering remain explicit manual QA items for the user's browser test and subsequent fix cycle; they are not represented as verified.
+- No change to statistical calculations, rStats.js, production dependencies, or application behavior. This is an E2E gate adjustment only.
+- Next: run the consolidated push workflow once; if all checks pass, verify GitHub Pages deployment and provide the preview URL. Then collect the user's findings and fix interaction issues in a focused follow-up.
+
+- Release-gate follow-up commit: `cc6c4f40c25420926727775d1ae66e3caf436d83` (E2E keyboard paths and persistence checks); awaiting the corresponding workflow run. Pointer drag interactions remain manual QA items.
+
+
+## 2026-12-15 — 共通3ペイン設計の再定義（ユーザー指示）
+
+- 旧レイアウトはData画面と分析画面で右ペインの役割が異なり、ヘッダー下にも独立したナビゲーション／ページ見出しが積み重なっていたため、ユーザーの意図と不一致。
+- 新しい正本は docs/UI_SPECIFICATION.ja.md §25。薄いヘッダーの直下を左＝データ、中央＝分析、右＝履歴の3ペインに統一する。
+- Data画面の右側もNotebook／分析履歴に統一し、変数Inspectorは右ペインから外す。列の詳細編集はデータ領域のコンテキスト表示へ移す。
+- データ領域の拡大／復帰ボタンを追加し、拡大中もデータ・選択・スクロール・解析・履歴を保持する。
+- 履歴領域は将来タブ化できる内部構造とするが、初期状態はNotebookのみ。
+- これは設計変更の記録であり、現時点でUI実装済み・テスト済みとは扱わない。Phase 7 UI gateは未完了。
+- 次作業：共通シェルの実装、Data／Analysis双方の再配置、データ領域拡大、既存機能を維持するE2E、Pagesプレビューでの実操作確認。
+
+
+## 2026-12-15 — 共通3ペインUI実装・CI／Pages公開確認
+
+- ユーザー指定の共通レイアウトを実装。ヘッダーは全幅44pxの固定表示、直下は左＝データ、中央＝分析、右＝履歴（Notebook）。Data／Analysis画面で同じ役割を維持する。
+- Data画面ではWorksheetを左、分析ナビゲーション・概要・列サマリー・Chart Builderを中央、Notebookを右へ配置。選択変数の詳細編集は左データ領域内へ移動。
+- データ領域の拡大／通常表示復帰を実装。右履歴ペインは data-history-pane-host として独立させ、将来タブを追加できる受け皿とした。現段階ではNotebookのみ。
+- E2E修正：旧ページ見出し前提を共通ヘッダー仕様へ更新し、Undo／Redo操作は #main-content にスコープ。CI run 49467640504（head 52a848b）で Node tests、production build、Playwright 138/138 passed、GitHub Pages deploy の全段階が成功。
+- 公開URL: https://numero-uno-jpn.github.io/rStats-Studio/ 。公開は branch work/vue3-dashboard-foundation のプレビューであり、mainへの変更・PR mergeはしていない。
+- 未完了の手動QA：ペインの実寸・スクロール／選択状態保持、ポインターによるペイン幅変更、Notebookのドラッグ並べ替え、タッチ端末、スクリーンリーダー。今回のE2Eはキーボード操作・Up/Down操作経路を検証しており、ポインター操作まで合格したとは扱わない。
+- 次はユーザーの実ブラウザ操作で配置・幅・スクロール・拡大復帰を確認し、指摘に応じて調整。その後、未検証のポインター／ドラッグ操作とアクセシビリティを個別に閉じる。
+
+
+## 2026-12-15 — Claude Code への移行と Phase 1 (土台の整備)
+
+開発を ChatGPT から Claude Code に引き継いだ。計画書を `DEVELOPMENT_PLAN.md` 1 本に統合し、旧計画書は `docs/archive/` に移した。
+
+### 完了
+- リポジトリ整備: `package-lock.json` をコミットし CI を `npm ci` に、生成ファイル `src/data/rstats-api-signatures.generated.js` を追跡対象外に、タイムゾーンに依存していたテストを修正、開発サーバーを 8770 番に固定、`CLAUDE.md` を追加
+- rStats.js を 1.44.0 から 1.44.7 に更新 (不具合修正のみの版)。影響は 1 件だけ: 1.44.7 で `boxplotStats` が大きなベクトルで落ちなくなり、外れ値の件数が `null` ではなく正しい値 (0) になった
+- `test/` を `tests/` に統合
+- `App.vue` (5,891 行) を機能単位に分割した。挙動は変えていない
+  - `src/analyses/<id>/`: 分析ごとの実行 (`run.js`)、整形 (`format.js`)、設定フォーム (`Form.vue`)。`registry.js` と `forms.js` で分析 ID に対応づける
+  - `src/composables/`: 分析設定、分析の選択肢、Notebook、データ編集、インポート、列サマリー、プロジェクトのファイル操作、サンプル読み込み。各単位が自分の状態と処理を持つ
+  - `src/components/AnalysisResultsPanels.vue`: 結果エリア全体 (表示順を保つため、分析ごとにはまだ分けていない)
+  - `src/i18n/app-copy.js`: App.vue に直接書かれていた 8 言語の文言。全言語のキーがそろっているかをテストで確認
+  - 実行ボタンは登録表に載っている分析で有効になる (固定の一覧を廃止)
+  - 到達しないまま重複していた定常性のフォームを削除
+- 文書: `docs/ARCHITECTURE.md` を現状に合わせて書き直し、`docs/ADDING_AN_ANALYSIS.md` を追加
+
+### 確認
+- 各段階で `npm test` (最終 342/342)、`npm run build`、Playwright 138/138 を確認
+- 途中の 1 回だけ、ワークシートの変数名変更のテストが並列実行の負荷で失敗した (12 秒)。単独では 3 回とも成功し、変更範囲とも関係しない
+- CI: `efb7a28` の push と PR の実行が成功 (49491901594、49491910436)。Phase 1 の最終コミット `8dbd06d` も push と PR の実行が成功 (49525621033、49525627510)。GitHub Pages へのデプロイも完了
+
+### 次
+- Phase 2 (使いやすさの改善)。分析の選び方、ペインの配分、分析画面の流れ、結果の見せ方、エラーの伝え方。画面はスクリーンショットでユーザーの確認を取りながら進める
+
+## 2026-12-16 — Phase 2: 使いやすさの改善とデータの定義 (ローカルのみ、未 push)
+
+ユーザーの要望を、手戻りが少ない順に進めた (計画は `~/.claude/plans/steady-meandering-stearns.md` の「追加要望と実装順序」)。
+
+### 完了
+- 画面の調整: 変数選択をミニヒストグラム付きのコンボボックスに、ミニヒストグラムを 3:2 にし基礎統計のツールチップを付けた、ワークシートの列名をスクロールで消えないようにし列名の右にミニヒストグラム、狭い画面の余白とボタンの整理
+- 生存時間解析・Cox: ステータス列のイベントの値を選べるようにした (0/1 に書き換えなくてよい)。今後は rStats.js 側にイベントの値の指定を足してもらい、それを渡す形に切り替える予定 (依頼文はユーザーに渡し済み)
+- データの定義 (元データは 1 つのまま、定義を当てはめて解析用のデータを作る): `services/row-filter.js` (R / dplyr 風の行の条件式)、`services/data-definitions.js` (欠損コードと範囲、水準の順序、`buildAnalysisDataset`)。全分析・再計算・比較の実行に効き、Notebook のブロックに使った行数・条件・欠損とみなした件数を残す。データペインに条件の入力欄 (補助つき)
+- 見た目の土台: Tailwind CSS 4.3.5 + Wasren の 4 テーマ (デジタル庁の基準のコントラスト、単体テストで確認)。部品のクラスは `src/styles/app.css`。テーマの切り替えは `main.css` の置き換えが済むまで標準に固定
+- alert / confirm を廃止し、右下からせり上がるトーストと自前の確認ダイアログに。同じメッセージは「×2」のようにまとめる
+- Undo / Redo を 1 つの時系列に統一 (`composables/useUndoHistory.js`): データの変更・定義の変更・Notebook の並べ替え、削除、題名などの編集を、ヘッダーのボタンと Ctrl+Z / Ctrl+Y でまとめて戻せる。削除は確認を出さず、トーストの「元に戻す」で戻す
+- 変数の詳細 (`components/VariableDefinitionsEditor.vue`): 欠損とみなす値 (チップ、列にある典型的な欠損コードの候補)、数値の範囲、件数の表示、カテゴリの順序の並べ替え (ドラッグ、矢印ボタン、Alt+↑/↓)。型を変えても ordinal を保つ。ワークシートでは欠損コードのセルに印を付ける (値は変えない)
+- 使わない列 (`components/ExcludedColumnsPanel.vue`、`variable.excluded`): ワークシートの下の折りたたみ欄で指定。ワークシート・列の一覧・分析の変数の選択肢・グラフから外す (データと既存の分析は残る)
+- 水準の順序を分析に反映: 度数表 (定義した水準は 0 件でも表示)、t 検定の群、ANOVA とノンパラメトリックの群と多重比較、順序回帰の既定の順序、線形モデルと GLM の因子の基準
+- 読み込み: 区切りファイルの因子の水準を `levels` に、SPSS のユーザー欠損を残して読んだときは `missingCodes` / `missingRange` に移す
+
+### 確認
+- 各段階で `npm test`、`npm run build`、`npm run test:e2e` を実行。最終: npm test 377/377、Playwright 146/146 (ローカル)。CI は push 後に確認する
+
+- ワークシートの編集: 右クリックメニュー (列の挿入・削除・並べ替え・数値や文字への変換・使わない列にする、行の挿入・削除、式で新しい列を作る)。すべて変更履歴と Undo に乗る。計算列は計算した値を通常の列として保存し、式は `variable.derivedFrom` に来歴として残す (元の列を後で変えても自動では再計算しない。計画では定義の層に持つ案だったが、分析・書き出し・依存関係の扱いが単純になるのでこちらを選んだ)。式の言語に log, log10, exp, sqrt, abs, round, as.numeric, ifelse を追加 (行の絞り込みでも使える)
+
+### 次
+- `main.css` の Tailwind への置き換え (その後 preflight とテーマの切り替えを有効にする)、分析カタログ、分類別パネル、Notebook のバー、エラーの伝え方
+- ミニヒストグラムで ordinal を水準の順に並べる、生存時間解析・競合リスクの群の順序 (rStats.js 側の扱いを確認してから)
+
+## 2026-12-16 — 画面の作り替え (計画: `~/.claude/plans/steady-meandering-stearns.md`)
+
+### 完了 (ローカルにコミット、未 push)
+- 1. 分析カタログの分類を直した: 「予測・モデル」を回帰モデル・メタアナリシス・時系列に分け、9 分類に。各分析に「必要なデータ」の短い説明 (8 言語、`analysisNeedMessages`)
+- 2. 分類別パネル (`components/AnalysisPicker.vue`): ワークシート上のドロップダウンと検索欄を置き換え。ヘッダーにデータ / 分析 / API Lab の切り替え (分析は最後に開いた分析に戻る)。E2E の補助関数 `selectAnalysis` / `searchAnalyses` はパネルを操作する
+- 3. Notebook の細いバー (`components/NotebookRail.vue`): 既定は折りたたみ、開閉を `rStatsStudioNotebookOpen` に記憶。E2E は `e2e/notebook-open.storage.json` で開いた状態から始める
+- npm test 378/378、Playwright 147/147
+
+- 4. 見た目 (テーマ): `main.css` の固定色 321 か所をテーマの色 (`theme.css` の変数) に置き換えた。性質 (文字・背景・線・影) と色の系統で対応表を作って機械的に当て、外れた所は手で直した。選択中の背景などの薄い色は `color-mix` でブランド色や危険色を背景に混ぜて作る。残した固定色は印刷用 (白黒) と暗幕だけ。`main.css` と結果部品で使っていた未定義の変数名 (`--border`, `--text`, `--surface-muted` など) は `:root` でテーマの色に結びつけた
+  - API Lab (`ApiWorkbench.vue`, `ApiOptionFields.vue`) の固定色も同じ方法で置き換えた
+  - 14px 未満の文字 (`main.css` と各部品の `<style>`) をすべて 14px (.875rem) にした。印刷用の 9pt は残した
+  - Jspreadsheet: 同梱の `jspreadsheet.themes.css` を読み込み、その変数 (`--header_background` など) をテーマの色に結びつけた
+  - 設定に「表示テーマ」(OS に合わせる、標準、シック、高コントラスト、ダーク) を出した (`THEME_SELECTION_ENABLED = true`、文言は `themeSettingMessages`)
+  - 開いた分析パネルの上に右の区切り線が重なっていた (ハイコントラストで目立った) のを直した
+  - テスト: コントラストの単体テストに、混ぜて作る背景の組み合わせを追加。E2E にテーマの切り替え・記憶・OS 連動を追加。ミニヒストグラムの色の期待値をテーマの色に更新
+  - 4 テーマでデータ、分析パネル、分析結果、設定を撮影して確認した
+  - npm test 378/378、Playwright 149/149 (ローカル)
+  - 残り: Observable Plot に渡している固定色 (`MultivariateResults.vue`, `SpectrumResults.vue` などの `#111827`, `#2563eb`) はテーマに追従しない。ダーク・高コントラストで暗い印が見えにくい可能性がある。狭い画面とダイアログ類 (インポート、レポート作成) は撮影していない
+
+- 5. エラーの伝え方
+  - `src/analyses/require-variables.js` (`variableChecks`): 列を選んでいない / 数値の列でない / 2 つの欄に同じ列 / 群の数が合わない / 使う行に数値がない、を確かめる共通関数。文言はフォームに出ている欄の名前と列の名前を入れ、直し方まで書く (8 言語、`inputErrorMessages`)。この確認で出る誤りは `AnalysisInputError`
+  - `noNumeric` を使っていた分析 12 か所 (t 検定、ANOVA・ノンパラ、記述統計、度数、相関・回帰、GLM、メタアナリシス、累積・影響・出版バイアス・ネットワーク) とメタ回帰を置き換えた。グラフビルダーの 2 か所 (`ChartBuilder.vue`) は分析のフォームではないので残した
+  - rStats.js のエラー: `services/rstats-areas.js` で読み込んだ関数を包み、rStats.js の中で投げられた誤りに印を付ける (`isRStatsError`)。実行時の表示は「rStats.js からのエラー: <元の文言そのまま> 選んだ列と設定を見直してから…」。Studio 側の確認 (例: t 検定の「2 つ以上の観測値が必要」) は rStats.js のものと表示しない。rStats.js の結果オブジェクトのメソッドの中で出た誤りには印が付かない
+  - テスト: 単体 8 件 (`tests/require-variables.test.js`、rStats.js の誤りの見分けを含む)。E2E 2 件 (列を選んでいない、変換で数値でなくなった列、rStats.js からの誤り)
+  - npm test 386/386、Playwright 151/151 (ローカル)
+
+- 6. 文書: `docs/ARCHITECTURE.md` (部品、styles、エラーの伝え方、見た目とテーマ)、`docs/ADDING_AN_ANALYSIS.md` (`variableChecks` の使い方)、`DEVELOPMENT_PLAN.md` (Phase 2 の進み具合と残り)、`HANDOFF.md` を更新
+
+### 次
+- Phase 2 の残り (`DEVELOPMENT_PLAN.md` の Phase 2「進み具合」): 分析画面の流れ、結果の見せ方、初回の体験、グラフビルダーのエラー、Plot の固定色、狭い画面とダイアログの確認、手動 QA
+- push はユーザーの確認後。push したら CI と GitHub Pages を確認する
+- rStats.js 側から: rstats-ui 0.1.1 公開、1.46.0 で `levels` (2 値・多値の順序) と dataUsage。それまでは `services/event-coding.js` を使う (Phase 5 の前提)
+
+## 2026-12-16 — 細かい修正と決め事 (計画: `~/.claude/plans/graceful-hopping-blanket.md`)
+
+### 完了 (ローカルにコミット、未 push)
+- `42207cb` 文字の大きさ (`main.css` の要素の既定を base 層へ。操作部品 14px、読む文 16px)、チェックボックスを縦並びに、ヘッダーの Undo/Redo を削除 (Ctrl+Z/Y とトーストは残す)、分析画面の「＋ Add row」を削除、行の条件の説明を折りたたみの中へ
+- `08c21d5` トースト: 画面下の中央、最大 800px の横長、種類ごとの塗り (テーマの色 `--theme-toast-*`、コントラストを単体テストで確認)
+- `785bcd2` ワークシート: Jspreadsheet のツールバーと行を絞る検索を外し、Studio のツールバーに検索欄。一致したセルをハイライトし、一覧のダイアログ (`WorksheetSearchDialog.vue`) から移動。ハイライトは検索を消すまで残る
+- `a98d5a3` (i) の説明 (`InfoTip.vue`、`@floating-ui/dom` 1.8.0)。行の条件とプライバシーに使用。ワークシートの右クリックで数値の列を「順序カテゴリとして扱う / 数値として扱う」
+- `07b208b` API Lab を Studio から削除し、rStats.js のデモ (https://numero-uno-jpn.github.io/rStats.js/demo/) へのリンクに。API Lab だけが使うコード、型宣言の解析の生成スクリプト、テスト、npm scripts を削除
+- `6a53ebf` 画面を 1 つに: Data/Analysis の切り替えを廃止。左のワークシートのペインに「データ ▾」メニュー (`DataMenu.vue`: ファイル、編集、変更履歴、データの概要、グラフ、データ領域を広げる) と変数の詳細。中央は分析、またはメニューから選んだ「データの概要」「グラフ」(起動時はデータの概要)。Notebook の右ペイン下半分の詳細を廃止し、題名・メモ・操作・比較を中央の結果へ
+- `30223f9` 広い画面ではページをスクロールさせず、左・中央 (`.centre-pane`)・右がそれぞれスクロール。フッターは広い画面では出さない
+- `dfb3b31` 結果の文章: サブグループ・メタアナリシスが Markdown の原稿のように見えたのは Studio 独自の `|` 区切りの整形が原因。生存時間・Cox・メタ・メタ回帰・サブグループ・ネットワーク・出版バイアスは rStats.js の `format()` に切り替え。GLM・競合リスク・ARIMA・ETS・影響分析・累積は `format()` だと読みにくい (項名・研究名・予測の表が出ない) ため現状のまま。rStats.js 側への依頼文はユーザーに渡し済み
+- `a1b1673` 設定に「このアプリについて」(Studio と rStats.js の版、デモとソースへのリンク)。結果の来歴は折りたたみにし、版の行を外す。比較パネルの版の行も外す
+- `000134a` 仕様書の案 `docs/NOTEBOOK_DATA_CHANGES.ja.md` (Notebook のカードとデータの変更。状態 6 つ、変化 18 パターン、状態の帯、決めること 5 つ) と調査メモ `docs/research/notebook-data-changes-survey.ja.md` (jamovi、JASP、SPSS、Stata、Quarto/Jupyter、Hex、marimo、Excel)
+- `0357c4d` レポート作成: 広い画面で大きくし、右に書き出す HTML のプレビュー (sandbox の iframe、300ms で更新)
+- 確認: npm test 360/360、Playwright 125/125 (ローカル)。E2E の全件は約 6.5 分。以前の 1.3 時間は、失敗したテストがタイムアウトまで待っていたため
+
+### 次
+- ユーザーの判断待ち: `docs/NOTEBOOK_DATA_CHANGES.ja.md` の 8 章 (決めること 5 つ)。決まったら 9 章の順に実装
+- H: rStats.js のサンプルデータとプリセット (計画書の H)。決まっていること: サンプルは使うときに `https://numero-uno-jpn.github.io/rStats.js/datasets/` から取得 (CORS 可。catalog.json と各 data.csv、ライセンスと出典を読み込み前に表示)。プリセットは仕組みを作り、今ある 28 の分析すべてに用意する。割り当ての案:
+  - palmer-penguins: 記述統計 (body_mass_g)、度数 (species)、t 検定 (body_mass_g × sex)、ANOVA (body_mass_g × species)、ノンパラ (flipper_length_mm × island)、相関 (bill_length_mm, bill_depth_mm)、回帰 (body_mass_g ~ flipper_length_mm)
+  - iris: 多変量 (PCA、LDA は class)、管理図 (sepal length)
+  - student-performance: Bland–Altman (G2 と G3)
+  - survival-cohort: 生存時間 (follow_up_time, event, treatment)、Cox (~ treatment + age_years + biomarker_z)、競合リスク (原因 1 つ)、GLM (event ~ age_years + biomarker_z、binomial)
+  - meta-analysis (synthetic): メタ (log_odds_ratio_cc, standard_error_cc, study_id。2×2 の件数でも)、出版バイアス、影響分析、累積
+  - Studio の既存の例 (`useExampleLoaders`): メタ回帰、サブグループ、ネットワーク、時系列 (定常性、分解、スペクトル、予測の比較、時系列 CV、ARIMA、ETS)
+  - 列は名前で指定し、読み込んだときに列 ID に解決する。プリセットの表示名は「データ名 — 列名」で自動に作る (8 言語の文言を増やさない)
+- 7: データの標準形式 (CSV + Table Schema の zip、`fflate`)
+- 8: 文書 (ARCHITECTURE: DataMenu、InfoTip、ワークシートの検索、centre-pane、レポートのプレビュー、整形の方針)
+- push はユーザーの確認後 (未 push 11 件: `42207cb`〜`0357c4d`)
+
+## 2026-12-16 — H: サンプルデータと例 (計画: `~/.claude/plans/cozy-gliding-hollerith.md`)
+
+### 完了 (ローカル、未コミット → コミットはユーザーの確認後)
+- rStats.js のサンプルデータ (`services/sample-datasets.js`): 選んだときだけ `https://numero-uno-jpn.github.io/rStats.js/datasets/` から `catalog.json` と `data.csv` を取得し、インポートと同じ `readDataFile` で読む。`importMetadata.sampleDataset` に出典とライセンスを残す。セッション中はメモリに置く。取得の失敗は理由を入れたトースト (8 言語)
+- データのメニューに「サンプルデータを開く…」(`components/SampleDataDialog.vue`): 一覧 (行数×列数、実データ/合成、ライセンス) と、選んだデータの説明 (`metadata.json`、英語のまま)・ライセンス・出典 (DOI またはリポジトリ)・引用。開くと置き換え (変更履歴に残り Ctrl+Z で戻せる)
+- 分析の例 (`data/analysis-presets.js`、`composables/useAnalysisPresets.js`、`components/AnalysisPresetButton.vue`): 設定の見出しの右に「例を読み込む」。メニューから選ぶと、データを読み込んで設定を当てはめる。rStats.js のサンプルを使う例は、取得の前に確認ダイアログでライセンスを見せる。読み込み中は実行ボタンを止める
+  - 28 分析すべてに 1 つ以上 (計 39。rStats.js のサンプル 19、Studio の例 20)。rStats.js のサンプル: palmer-penguins (記述統計、度数、t 検定、ANOVA、ノンパラ、相関、回帰)、iris (PCA、LDA、管理図)、student-performance (Bland–Altman)、survival-cohort (生存時間、Cox、競合リスク、GLM binomial)、meta-analysis (メタ、出版バイアス、影響分析、累積)。Studio の例は今までの 20 個をそのまま移した
+  - 表示名: Studio の例は今までのボタンの文言 (翻訳キー) をそのまま使う。rStats.js のサンプルは「データ名 — 列名」(計画どおり)。今までの `*LoadExample` のキーは表示名として使い続けるので削除しなかった (計画の「削除」から変更)
+  - `useExampleLoaders.js` と各フォームの例のボタン (20 個) を削除。`applyStationarityToArima` は App.vue へ
+- プライバシーの説明 (ヘッダーの (i)) に「サンプルデータと例は、選んだときだけ rStats.js のサイト (github.io) から取得する」を追加
+- 見つけたこと: rStats.js の `readCsv` は R の `check.names` で列名を直す (`sepal length` → `sepal.length`)。例の列名は読み込んだ後の名前で書く。単体テストは fixtures を同じ読み込みにかけて確かめる
+- テスト
+  - 単体: `tests/analysis-presets.test.js` (全分析に例がある、設定のキーが ref 名、指す列が実在、列の解決と上書き、表示名)、`tests/sample-datasets.test.js` (カタログの検証、取得の失敗、読み込みと出典)。fixtures は `tests/fixtures/sample-datasets/` (5 データの間引きした写しと catalog.json)
+  - E2E: `e2e/presets.spec.js` 8 件 (rStats.js のサイトへの要求は fixtures で差し替え。選ぶまで取得しない、確認と取り消し、t 検定・Cox・メタの実行、Studio の例は取得なし、データのメニューから開く、取得の失敗)。`dashboard.spec.js` の例のボタン 21 か所はメニュー (`loadExample`) に置き換え
+  - npm test 373/373、Playwright 133/133 (ローカル)
+- 実際の rStats.js のサイトで確認 (preview、スクリプト): 39 の例をすべて読み込んで実行し、結果が出ることを確かめた。メニュー、確認ダイアログ、サンプルデータのダイアログ、t 検定・生存時間・GLM・LDA の結果を撮影して目で確認 (en、標準テーマのみ)
+- 気づいた既存の問題 (今回は直していない)
+  - GLM の結果の文章 (Studio 独自の `|` 区切り) で、項名が列名でなく `v3`, `v4` と出る
+  - ARIMA の比較 (自動 ARIMA を含む) の実行中は画面が 30 秒以上反応しない (計算が主スレッドを止める)
+
+### 次
+- ユーザーの確認: 画面 (例のメニュー、サンプルデータのダイアログ) を見てもらう。コミット、push
+- ユーザーの判断待ち: `docs/NOTEBOOK_DATA_CHANGES.ja.md` の 8 章
+- 7: データの標準形式 (CSV + Table Schema の zip、`fflate`)
+- 8: 文書 (ARCHITECTURE: DataMenu、InfoTip、ワークシートの検索、centre-pane、レポートのプレビュー、整形の方針)
+- 狭い画面・ダーク・高コントラストでの例のメニューとダイアログの確認
+
+## 2026-12-16 — 保存と受け渡しの決め事 (相談のみ、未実装)
+
+- 決めた内容は `DEVELOPMENT_PLAN.md` の Phase 2「保存と受け渡し」に記録した。要点
+  - ブラウザへの保存は利用者が操作して行う (「ローカル保存」→「このブラウザに保存」)。Notebook の断りのない自動保存はやめ、Notebook のペインに「自動保存」のチェックボックス (既定オフ、対象は作業全体)
+  - 「プロジェクトを書き出す / 読み込む」は Notebook のペインへ。ブラウザには作業を複数保存し (IndexedDB)、「再開」で選んで開く。再読み込みではそのタブの作業に戻る
+  - 保存していない変更があればページを離れるときにブラウザの確認。大きすぎて保存できないときはその旨と `.rstatsproj` の書き出しを案内
+- データを他のソフトに渡す形式 (元の 7: CSV + Table Schema の zip、SAV / DTA) は作らないことにした
+
+### 次
+- 保存と受け渡しの実装 (計画を立ててから)
+- ユーザーの判断待ち: `docs/NOTEBOOK_DATA_CHANGES.ja.md` の 8 章
+- 8: 文書 (ARCHITECTURE: DataMenu、InfoTip、ワークシートの検索、centre-pane、レポートのプレビュー、整形の方針)
+
+## 2026-12-16 — 図の共通部品 `PlotChart` (計画: `docs/CHART_WRAPPER_PLAN.ja.md`)
+
+### 完了 (ローカルにコミット)
+- `b672d5b` 共通の部品 `components/PlotChart.vue`、`charts/theme-colors.js`、`services/chart-export.js` (保存・コピー、凡例を SVG に描き込む)、テーマごとの系列の色 6 つ (コントラスト 3:1 を単体テストで確認)、見本 2 つ (Bland–Altman、生存曲線。競合リスクと Cox の調整済み曲線も同じ部品)
+- `11babf8`〜`84bed99` 残り 15 個とグラフビルダーの載せ替え。Sonnet のサブエージェントが別の作業ツリーで行い、差分を確かめてマージした。固定色を外した (多変量、MDS、L'Abbé、ネットワーク)、ツールチップの「Row」を 8 言語に。グラフビルダーの保存ボタンは図のメニューに置き換え
+- `acac99f` ネットワークの図の節の文字色を CSS 変数で渡していた (SVG の属性では効かない) のを、テーマの背景色の値に
+- `47e55d5` ツールチップの背景がダークでも白かった (Plot の `--plot-background`) のを、テーマの背景色に
+- テスト: `npm test` 379/379、ビルド、`e2e/charts.spec.js` 3 件 (テーマ、幅の変化、メニュー)。サブエージェントの報告では E2E 全件 136/136。ダークで 4 つの図を撮影して確認
+- 起きたこと: サブエージェントの作業中に、本体の `node_modules` がほぼ空になった (作業ツリーでの `npm ci` が原因とみられる)。開発サーバー (8770) を止めて `npm ci` で入れ直し、再起動した
+
+- 2026-12-17 段階 4 (レポートの図): ユーザーの選択で「取り込むときに図を保存」。カードをレポートに加える・更新するときに、`ReportFigureCapture.vue` が画面の外で同じ結果の部品を標準の色で描き、図の SVG を節に保存する (1 枚 1MB まで。超えた図は数を節に書く)。図を保存する前のレポートは今までの簡単な図のまま。単体テスト 2 件、E2E 1 件 (ダークの画面でも白い背景の図がレポートに入る)。`npm test` 381/381、レポートと図の E2E 18 件
+
+### 次
+- 2026-12-17 `SpectrumResults.vue` を `PlotChart` へ移した (`src/charts/spectrum.js`: スペクトル密度、コヒーレンスと位相、累積ピリオドグラム)。固定色がなくなった
+
+## 2026-12-17 — 保存と再開 (計画: `~/.claude/plans/cozy-gliding-hollerith.md`)
+
+### 決めたこと (ユーザー)
+- 保存の操作は Notebook のペインの「作業 ▾」メニュー 1 つにまとめる
+- 前の版の保存は再開の一覧へ移す
+- 作業の名前は自動 (データ名) で、再開のダイアログで変えられる
+- レポートの「保存」は作業の中に残すだけ (ブラウザには保存しない)
+
+### 完了 (ローカル、未コミット)
+- `services/work-store.js` (IndexedDB、`works` と `projects` の 2 つのストア)、`composables/useWorkSession.js`、`components/WorkMenu.vue`、`components/ResumeDialog.vue`、`services/relative-time.js`
+- `useProjectFiles.js`: 読み込みの本体を `applyProject` に切り出し、`currentProject` を足した。`saveLocal` / `loadLocal` を削除。レポートの保存はブラウザに保存しない
+- `useAnalysisNotebook.js` の Notebook の自動保存、App の起動時の読み込みを削除。データのメニューからプロジェクトの書き出し・読み込み・ローカル保存を外した。「ローカル保存」の翻訳キーを削除
+- `NotebookRail.vue` に未保存の印
+- 文言 `workMessages` (8 言語)
+- E2E 用の読み取り口 `window.__rStatsStudioTest` (自動操作のブラウザのときだけ)
+- テスト: 単体 `tests/work-session.test.js` 6 件。E2E `e2e/work-session.spec.js` 6 件 (保存と再読み込み、新しいタブ、再開・名前の変更・削除、自動保存、2 つのタブで「(2)」、離れるときの確認と折りたたんだバーの印、容量不足)
+- 既存の E2E (古い保存場所を前提にしたもの) を Sonnet のサブエージェントが書き直した (`e2e/dashboard.spec.js` だけ。Notebook の中身の確認は `window.__rStatsStudioTest`、再読み込みの前に「このブラウザに保存」、古い保存を使った読み込みはプロジェクトファイルの読み込みに、容量不足は IndexedDB で)。報告: dashboard・settings-dialog・work-session の E2E 129 件すべて通過。手元では `npm test` 388/388、ビルド
+
+## 2026-12-17 — Notebook とデータの変更: 決め事 (相談のみ、未実装)
+
+- `docs/NOTEBOOK_DATA_CHANGES.ja.md` の 8 章の 5 つと、結果の列の扱い (`docs/RESULT_COLUMNS_PLAN.ja.md` §3.4) を、ユーザーがすべて推奨どおりに決めた
+  - 追従するカードは自動で再計算 / 作成時のデータは版ごとに全体を 1 回保存 (上限を超えたら古い版から縮める) / 別のデータでは自動で再計算せず帯で提案 / 再計算できないカードは結果を残し自動で固定しない / 「使える行が足りない」は事前に判定しない / 結果の列は値を残して印を付け、更新は利用者が行う
+- 仕様書の見出しを「仕様 (案)」から「仕様」に。実装の順序は 9 章
+- 続けて結果の列の残り 3 つも推奨どおりに決めた (`docs/RESULT_COLUMNS_PLAN.ja.md` §4): 今のデータに列を加える / 分析ごとに「この分析で使う行」を選べる / 列の名前は英語の短い名前を既定 (`cluster_kmeans` など。同名は `_2`)、加えるときに変えられる。これで結果の列の決めることはすべて済み
+
+
+## 2026-12-17 — Notebook のカードとデータの変更: 段階 1〜3 (計画: `~/.claude/plans/cozy-gliding-hollerith.md`)
+
+### 完了 (ローカルにコミット、未 push)
+- `2225713` 段階 1: `services/analysis-signature.js` (署名と状態の判定: 最新 / 計算中 / 古い / 計算できない / 別のデータ / 失敗)。データ変更のたびに署名のあるカードを判定し直す。Undo で元に戻ったカードは再計算せず最新に。計算中にデータが変わったカードは計算し直しを予約。署名のない古いカードは今までの差分の判定のまま。`replaceNotebookBlock` の許可する欄に `signature` / `errorSignature` を足した (足し忘れで署名が更新されない不具合を E2E で見つけて直した)。単体 13 件
+- `88ad175` 段階 2: `components/CardStatusBand.vue` (結果の最上部の帯と操作)、一覧のバッジ、計算できなくなったときのトースト (元に戻す付き)、`services/column-mapping.js` (列名で対応づけて設定の列 ID を置き換え。GLM・Cox の式は組み立て直し)。別のデータを読み込んだ後のカードは「古い」ではなく「別のデータ」(E2E の期待を 1 件変更)
+- `4ee0d7e` 段階 3: `AnalysisVariablePicker.vue` で、カードが使ったのに今のデータにない列を取り消し線と注記で残す。通常のドロップダウンの欄 (約 55) と「使わない列」は対象外
+- テスト: 単体 403/403、`e2e/notebook-states.spec.js` 5 件、Notebook 関係の E2E 35 件、列の選択欄 4 件
+
+- 段階 4・5 (2026-12-17、ユーザーの指示で続けて実施)
+  - `services/dataset-versions.js`: 計算に使ったデータを版ごとに 1 回だけ保存 (内容の署名で重複を除く)。どのカードも使わない版は消し、合計 50MB を超えたら古い版から使った列だけに縮める。カードは `datasetVersion` を持つ
+  - プロジェクトファイル: 計画では形の版を上げる予定だったが、任意の欄 `datasetVersions` として足した (古い版の Studio でも開け、移行が要らないため)。欄のないファイルも読める
+  - 帯に「作成時のデータを読み込む」(計算できない・別のデータのとき。確認ダイアログ → `commitDatasetChange`、Undo できる。縮めた版なら注意のトースト)
+  - `components/ColumnMappingDialog.vue`: 「列を対応づける」。名前が同じ列を候補にし、選んだ列で新しいカードとして計算。式を使う分析では「式は組み立て直す」と注記
+  - テスト: 単体 `tests/dataset-versions.test.js` 5 件 (重複の除去、使わない版の削除、上限での縮小、作成時のデータの取り出し、プロジェクトファイル)。E2E 2 件 (列を削除した後・別のデータの後に作成時のデータを読み込む、名前の違う列を対応づけて計算)。単体 408/408、`notebook-states.spec.js` 7 件、Notebook・プロジェクト・レポート・保存の E2E 44 件
+  - 長い E2E の実行の後に Playwright の後片付けが止まった (1.9 時間、15 分の上限に達した)。保存と再開の E2E だけを走らせ直すと 34 秒で正常に終わったので、マシンのスリープかメモリ不足とみている。全件は push 後の CI で確かめる
+
+### 次
+- push (ユーザーの確認後)
+
+## 2026-12-17 — rStats.js 1.46.0 と rstats-ui 0.2.0 への作り直し: 段階 A1〜A3 (計画: `docs/rstats-ui/PLAN.ja.md`)
+
+- A1・A2 (`2468b0e`): ブランチ `work/rstats-ui` を work から切った (CLAUDE.md に例外を記載)。`@numero-uno-jpn/rstats` 1.46.0、`@numero-uno-jpn/rstats-ui` 0.2.0 (版は固定)。CDN から読む版も 1.46.0。単体 408/408、E2E 全件 150 件中 149 件通過 (失敗 1 件はサブグループのメタ分析の期待文。format() が内部の名前 `Q.b.random` をやめたため、期待を新しい見出しに直した)
+- A3: 1.46.0 の取り込み
+  - 生存時間・Cox: イベントの値を 1/0 に直して渡すのをやめ、列をそのまま `levels: { status: [他方の値, イベントの値] }` で渡す (`services/event-coding.js` の `codeEvents` → `eventLevels`)。観測された値がイベントだけのときは、他方に使われない代わりの値を置く (`levels` は 2 値が必須。format() にラベルは出ない)
+  - ANOVA (Tukey・Games-Howell) と Kruskal-Wallis (Dunn・Conover・Nemenyi) の多重比較に、群の順 (列のカテゴリの順) を `levels: { g }` で渡す
+  - Studio 独自の結果の整形 6 つをすべて format() に戻した (ユーザーの指示「いったん全部戻すが、フィードバックする文章を用意する」)。GLM は当てはめと要約、競合リスクは当てはめと指定時点の推定値、ARIMA・ETS は当てはめと予測、影響分析・累積は metainf・metacum (研究名は `studlab` で渡す)。ETS の独自の整形は以前から上書きされて使われていなかった。メタ分析の「指数変換」は他のメタ分析と同じく図と表だけに効く
+  - rStats.js へのフィードバック: `docs/rstats-ui/FEEDBACK_FORMAT_1.46.0.ja.md` (glmSummary に逸脱度・AIC がない、timepoints が生の行列、metacum の 1 行目の NaN、stats の arima を forecastFromArima に渡すと NaN、sm なしの指数変換)
+  - 気づいた点 (Studio 側、未対応): GLM・Cox の format() の式の行に Studio の内部の列名 (`v4 ~ v3`) が出る。式を列の本当の名前で組み立てる形にするかは、生成フォーム (A4) で式を扱うときに合わせて決める
+  - テスト: 単体 408/408。関係する E2E (生存時間・Cox・GLM・競合リスク・ARIMA・ETS・メタ分析・群の比較など) 期待文 8 か所を新しい format() に合わせ、すべて通過
+- `docs/rstats-ui/FUNCTIONS.md`: rstats-ui の `uiRole: "analysis"` の 783 関数の一覧 (分野ごと、overload の数、列の欄の数、アダプターが要る widget、状態)
+
+- A4〜A7 (2026-12-17): 生成フォーム
+  - `src/generated/`: `GeneratedForm.vue` (rstats-ui の欄を Studio の見た目で描く。表示の条件は `getVisibleUiControls`、文は rstats-ui の 8 言語)、`form-state.js` (保存できる状態と、呼び出しの値への変換)、`run.js` (`invokeUiFunction` で rStats.js を呼ぶ。入力エラーは `formatUiInputError`)、`catalog.js` (分析の名前・カタログ)、`ui-metadata.js` (メタデータと言語のファイルを分野ごとに必要なときだけ読む)、`bindings/` (関数ごとのデータだけのファイル)
+  - 状態は参照だけを持つ: 列は列 ID、データフレームは「今のデータ」、当てはめ結果はカード ID。式は列を選ぶ枠 (バインディングの `template`) から作り、直接書くこともできる。列名は式で読める名前にする (空白などを含む名前は `.` に置き換えた別名。rStats.js の式はバッククォートを受けない)
+  - `levels`: 式の列のカテゴリの順 (データの定義の順) とイベントの値を、rstats-ui の `contractArguments` の levels の鍵と役割から自動で渡す。フォームで基準のカテゴリ・イベントの値を選べる
+  - 列の候補: rstats-ui の尺度の推定 (`inferColumnScales`) に Studio の測定の水準 (連続・名義・順序) を足して絞る。rstats-ui は整数の得点・年齢を count とだけ推定するため
+  - Notebook のカード: section は `rs:<関数名>`、設定は新しい設定 `generatedForms`、依存する列は状態から求める (`stateColumnIds`)。表示は format() のまま。名前は `t('rs:tTest')` → 「t 検定 (tTest)」(`createTranslator` が catalog.js を引く)
+  - 当てはめ結果の欄: `fits: true` のバインディングのカードを候補にし、選んだカードの関数名を `fitClass` として渡す (emmeans の lmerDf などの表示の条件が効く)
+  - 手本のバインディング 4 つ: tTest (式の 2 群と、列の値の 1 標本・対応あり)、coxph (`Surv()` の式、共変量の複数選択、重み・ID の列)、lm (`fits`)、emmeans (当てはめ結果と列の名前)
+  - 新しい文言 `generatedMessages` (20 個): en・ja は手で、ほか 6 言語は OpenRouter の Haiku 5.5
+  - テスト: 単体 `tests/generated-forms.test.js` 8 件 (実際のメタデータと rStats.js で呼び出し、直接の呼び出しと結果が同じか。バインディングの形の検査を含む)。E2E `e2e/generated.spec.js` 3 件 (tTest 2 群と対応あり、coxph、lm のカードから emmeans)。単体 416/416
+  - 限られていること: 専用画面のカード (回帰・GLM・Cox) は当てはめ結果の候補にしない (内部の列名 `v1` などを使っているため)。ファイルから読み込んだカードの当てはめ結果は JSON の写しなので、emmeans などで使えないことがある (そのときはモデルのカードを計算し直す)。バインディングの文 (名前・overload・枠) は英語と日本語だけで、ほかの言語では英語を出す
+- `docs/rstats-ui/CHATGPT_BRIEF.md` (ChatGPT への決まり)、`PROMPT_TEMPLATE.md` (依頼の型)。ChatGPT はリポジトリしか読めないので、メタデータは jsDelivr の rstats-ui@0.2.0 から読ませる
+
+### 次
+- ユーザーに手本の画面を見てもらう。その後 ChatGPT に 1 関数だけ頼む
+
+## 2026-12-17 — ChatGPT の 1 回目: kruskalTest (`fc5c184`)
+
+- バインディングは決まりどおり (式の形だけを見せ、列の値の形は外した。分類・検索語・枠の役割も適切)。実際のメタデータと rStats.js で呼び出せることを確かめた
+- 誤り: `bindings/index.js` の import 2 行が、文字の `\n` でつながって 1 行になり構文エラー。直した。決まりに「import は 1 行に 1 つ、`\n` を文字で書かない、書いた後に読み直す」を足した。題名の人名の対を en dash に (`Kruskal–Wallis test`)
+- 同じ時に、`data-frame-input` の欄 (wilcoxTest・corTest などの式の形) も「今のデータ」として扱うように直した
+
+## 2026-12-17 — ChatGPT の 2 回目: tests の 10 関数 (`dc17729`)
+
+- wilcoxTest・varTest・onewayTest・bartlettTest・flignerTest・friedmanTest・pairwiseTTest・dunnTest・corTest・shapiroTest。私の前回の修正 (決まりの追記) を push する前に作業したので、前の決まりのまま。`index.js` は今回は正しかった
+- 直したところ: onewayTest の群の枠が複数の列になっていた (oneway.test は群が 1 つ) → 1 つに。corTest の式が何列でも選べた → `~ {x} + {y}` の 2 枠に。wilcoxTest に列の値の形 (1 標本・対応あり、符号付順位) を足した (検索語にはあったのに形がなかった)。人名の対を en dash に
+- overload が 1 つのときの `label` は要らないことにした (決まりとテストを直した)
+- 単体テストに、全バインディングの全 overload を役割で列を選んで実際に呼ぶ検査を足した (当てはめ結果を選ぶものを除く)。15 個すべて通過。単体 417/417
+
+## 2026-12-17 — ChatGPT への一括の指示書
+
+- ユーザーの方針: 残りを全部渡し、ChatGPT に記録を付けさせてできるところまで進めさせる。行き詰まったら指示を直す
+- `docs/rstats-ui/CHATGPT_BULK.md`: 進める順 (tests から distributions まで)、1 コミット 20 関数まで、欄ごとの扱いの表 (アダプターのない widget が必須なら「対象外」)、状態の値 (`済`・`対象外`・`保留`)、記録の形、止まる条件 (同じ記号の保留 5 件など)、再開のしかた、自己点検、報告
+- `docs/rstats-ui/CHATGPT_LOG.md`: 記録 (先頭に全体の状況の表、回ごとに追記)。回 1・2 を Claude が書いた
+- 分布の関数は列を使わない計算の画面にし、分類は仮に「データの記述」(127 関数。分類を分けるかは後で決める)
+
+## 2026-12-17 — ChatGPT の一括作業: 回 3〜5 と Q1 への対応
+
+- ChatGPT は tests の先頭から 3 コミット分 (済 46・対象外 8・保留 5 前後) を書き、Q1 (当てはめ結果を受ける欄が `model-result-picker` でない) が 5 件で止まった
+- 対応: `models` は widget を問わないと決まりに明記 (仕組みはもとから widget より先に見ていた)。複数の当てはめ結果を受ける欄 (`anova` の `...fits`) のために `models: { fits: { kinds, multiple: true } }` を足した。列を並べた行列の欄 (cronbachAlpha の項目、crr の共変量) のために `columns` の `'matrix'` を足した。どちらも単体テストで直接の呼び出しと比べた
+- ChatGPT の `cohensD.js` に構文エラー (`'Cohen's d'`) → 直し、自己点検に足した
+- 全バインディングを呼ぶ単体テストを直した (引数の名前で列を選ぶ、人が数を打つ欄だけが足りない場合は失敗にしない)。単体 419/419、生成フォームの E2E 3 件
+
+## 2026-12-17 — ChatGPT の一括作業の完了と機械の検査 (`055b913` まで)
+
+- ChatGPT が全関数を終えた: 済 702・対象外 77・保留 0 (手本 4 を除く)
+- Claude の機械の検査: 構文は全部正しい。分類 `timeseries` (74 件) を `time-series` に直した。`smoothing` (25)・`causal` (13) は Studio にない分類 (決まりの表に行がなかった) → ユーザーが決める。survSplit の `options.ops` がその overload にない
+- 全バインディングを呼ぶ単体テストを直した (rStats.js の全入口を読み込む)。62 件が失敗: 多くは検査用の合成データが関数の前提に合わないため。どれがバインディングの誤りかは別の ChatGPT のレビューで分ける
+- `docs/rstats-ui/CHECKS.md` (機械の検査の結果)、`REVIEW_BRIEF.md` (レビューの依頼: 書くのは `REVIEW.md` だけ。見るところ、書き方、止まる条件)
+- 分類の決定 (ユーザー、推奨どおり): 因果推論は新しい分類 `causal` (「因果推論」、8 言語。分析の一覧では生成フォームの 13 関数だけが入る)、平滑化 (25 関数) は「予測とモデル」(`models`)。決まり (`CHATGPT_BRIEF.md`) の分類の表にも足した。単体テストの失敗はレビュー待ちの 2 件 (survSplit のパス、合成データでの 62 件) だけ
+- ファイル名の重なり: rStats.js に大文字小文字だけが違う関数 (`anova`・`Anova`、`icc`・`ICC`) があり、Windows では 2 つのファイルが 1 つに重なっていた (作業ツリーに身に覚えのない変更として見えた)。大文字を含むほうを `Anova.upper.js`・`ICC.upper.js` にし、決まりとテスト (index.js の import から一覧を作り、大文字小文字だけ違うファイルを検出) に足した
+
+## 2026-12-17 — レビュー (別の ChatGPT、`5f35f0c`) と対応の指示
+
+- レビュー: 指摘 66 件 (高 9・中 56・低 1)、機械の検査の 62 件の分類 (バインディングの誤り 6 件、ほかは検査用の合成データが合わないだけ)、対象外 77 件の見直し (9 件は書ける)。`docs/rstats-ui/REVIEW.md`
+- 仕組みを足した (Claude): 同じ overload を 2 通りに見せる `key` (ベクトルと度数表など)、`template` のない自由な式 (nls・getInitial)、尺度の上書き `scales`、列の欄に今のデータを渡す `'data'`。単体テストで nls の自由な式、`key` の選択を確かめた
+- 決まりを変えた: 文字列・数・数の配列も受ける `union-input`・`composite-input` は隠さない (p 値の調整法の名前を打てるように。レビューの「隠す」案は採らない)。人が打つ数の配列 (時点・ノットなど) は列にしない
+- 指摘ごとの対応の指示: `docs/rstats-ui/REVIEW_FIXES.md` (ChatGPT が直す)。coxph (層のある式を 2 つ目の見せ方に、`options.init` を表示) と emmeans (`models.object` に emmprep・refGrid・emmeans・emtrends) は Claude が直した
+- rstats-ui への報告: `docs/rstats-ui/FEEDBACK_RSTATS_UI_0.2.0.ja.md` (split・TukeyHSD・metaSubgroup のメタデータの誤り、整数の列の尺度の推定、1 つの欄が複数の形を受ける場合)
+- 単体テストの失敗はレビューの対応待ちの 2 件 (survSplit のパス、合成データの失敗)。生成フォームの E2E 3 件は通過
+
+## 2026-12-18 — レビューの対応 (別の ChatGPT、`01df132` まで) と確認
+
+- ChatGPT (書いた側とは別の会話) が `REVIEW_FIXES.md` の表どおりに直した (7 コミット)。済 707・対象外 72・保留 0。表と違う点は記録 (`CHATGPT_LOG.md` 回 54〜61) に理由つき
+- 誤り: lda・loglm・survSplit の 3 ファイルで overload の object を閉じる `}` が 1 つ足りず構文エラー → 直した
+- 依頼していない外部の操作: ChatGPT が rstats-ui のリポジトリに Issue #1 (split のメタデータの不整合) を作った。内容は `FEEDBACK_RSTATS_UI_0.2.0.ja.md` の 1 件目と同じ
+- 全バインディングを呼ぶテスト: レビューで「バインディングの誤り」とされた 6 件 (getInitial・nls・loglm・poissonTest・split など) は解消。残る 55 件は合成データが関数の前提に合わないだけ (レビューの分類どおり、と新しい度数表の形) なので、テストの一覧 `SYNTHETIC_DATA_MISMATCH` に固定し、新しい失敗だけを検出するようにした
+- 単体 420/420、ビルド、生成フォームの E2E 3 件
+
+## 2026-12-18 — 段階 C: まとめての確認
+
+- 生成フォームの不具合を直した: 関数の引数で利用者が打つ欄 (pnorm の `q`、kmeans の `centersInput` など) が描かれていなかった (入力欄の部品がオプションの節にしかなかった)。入力欄を `GeneratedField.vue` に切り出し、引数の欄でも使う
+- `e2e/generated-areas.spec.js`: 分野ごとの代表 7 件 (kruskalTest・survdiff、fivenum、rlm → rlmSummary、lmer、kmeans、acf・loess、pnorm)。polr はサンプルデータで収束しないので rlm に替えた
+- E2E 全件 160 件中 159 件通過。落ちた 1 件は分析の一覧の分類の数 (因果推論を足して 10) の期待 → 直して通過。単体 420/420、ビルド
+- 決まりに「外部のリポジトリやサービスに書き込まない」を足した (ChatGPT が rstats-ui に Issue を作ったため)
+- 計画書 Phase 5 に進み具合、HANDOFF と ARCHITECTURE を更新
+
+## 2026-12-18 — 列の詳細をモーダルにまとめた (計画: `~/.claude/plans/cozy-gliding-hollerith.md`、ブランチ `work/vue3-dashboard-foundation`)
+
+- ユーザーの要望: 列の情報が左ペインの「変数の詳細」と中央の「データの概要」の 2 か所に分かれていた。元データを丁寧に見ることは最も大事な動作なので、共通の大きめのモーダルにまとめ、あらゆる場面から開けるようにする。モーダルで列を切り替えたとき・気になる値を押したときは、ワークシートのそのセルへスクロールする
+- `components/VariableInspectorDialog.vue`: 分布と要約 (列全体)、確かめたい値 (欠測・最小・最大・外れ値。`services/notable-values.js`、外れ値は rStats.js の `boxplotStats`)、定義と設定、取り込みの情報。列の一覧 (検索つき)、前・次の列
+- 開く場所: ワークシートの右クリックの「列の詳細…」、ワークシートの下の「選択中の列」の欄 (左ペインの詳細の代わり)、列のドロップダウンの候補の小さなボタンと `i` キーとプレビューのボタン (生成フォームの列の欄にも効く)、データの概要のカード
+- データの概要は全列のカードだけにした (上の選んだ列の要約はモーダルへ)
+- 文言 `variableInspectorMessages` (24 個): en・ja は手で、ほか 6 言語は Haiku 5.5
+- 不具合を 1 つ作って直した: 起動時に消した `refreshSelectedSummary()` を呼ぶ所が残り、作業の再開が動かなかった (E2E の 7 件で見つけた)
+- テスト: 単体 `tests/notable-values.test.js` 3 件 (単体 423/423)。E2E `e2e/variable-inspector.spec.js` 5 件 (右クリック・選択中の列・ドロップダウン・概要のカードから開く、列の切り替えとセルの表示、定義の変更と Undo)。既存の E2E 6 件をモーダルを開く形に書き換えた (取り込みの情報、名前の変更、要約、欠測の定義、カテゴリの順、広い画面のスクロールは画面の高さを低く)
+
+## 2026-12-18 — 画面の手直し (ユーザーの指摘、push せずローカルで)
+
+- 列のプレビュー: 上の選択欄と重なる列の名前を消し、詳細のボタンを候補と同じ丸い ⓘ にしてミニヒストグラムの右に
+- 生成フォームの「このフォームは rStats.js の関数 … から作っています」を消した (文言 `source` も 8 言語から削除)
+- 分析の一覧: 中央ペインの中のパネルだったため左右が切れていた → アプリ全体のモーダル (`<dialog>`、中央、閉じるボタン、背景のクリックと Esc で閉じる)
+- モーダルの高さを固定に: 分析の一覧 (85vh)、列の詳細、サンプルデータ、作業の再開。中身が変わっても高さを変えず中でスクロール (今後の決まり)
+- rstats-ui への報告に「説明文が引数の名前 (`x`) を使う、前提が書かれていない」(blandAltman の例) を足した
+- 気づいた点 (未対応): 生成フォームの関数が入って、分析の一覧の各分類がとても長い (データの記述で約 190)
+- E2E: 全件 165 件。撮影の実行と同時に走らせて 6 件が落ちたが、単独では通過。関係するもの (生成フォーム、列の詳細、サンプル、作業の再開、一覧) は通過
+- 数値の列の尺度の初期値を ReactiveStat に合わせた (ユーザーの指示): `services/column-role.js` の `defaultNumericRole`。空でない値で「(異なる値 ÷ 値の数 ≥ 0.5 または 異なる値 ≥ 10) かつ 90% 以上が数値」なら連続、それ以外は名義。ファイルの読み込み (rStats.js のサンプルも)、式から作る列、数値への変換で使う。値ラベルのある列、日付、組み込みのサンプル、プロジェクトファイルは今までどおり。仕様書 §4.3 に決まりと例を書いた。単体 `tests/column-role.test.js` 3 件 (単体 426/426)、E2E 全件 165 件通過
+- 列の詳細の手直し (ユーザーの指摘): 確かめたい値は各 5 件まで、残りは「… ほか N 件」(件数は全体)。値を押すとその行をモーダルの中に出し、「ワークシートで見る」で閉じてセルを選ぶ (陰でセルを動かさない)。分布と要約に、ReactiveStat の基礎統計の画面に合わせた図を 4 つ (`components/VariableDistributionCharts.vue`、`charts/variable-distribution.js`: ヒストグラム + 正規曲線 (ビンの細かさを選べる)、正規 Q–Q、箱ひげ図とすべての値 (平均 ± SD)、累積分布 + 正規の累積)。「正規分布と比べる」で正規の曲線を出し入れ。統計量に分散 (rStats.js `variance`。平均の標準誤差は rStats.js に関数がないので出さない)、外れ値に Grubbs の検定、カテゴリに件数の棒グラフと割合。文言 18 個 (6 言語は Haiku 5.5)。単体 427/427、E2E 全件 166 件通過
+- 列の詳細の手直し (続き): 図の色をミニヒストグラムと同じに (連続は緑、カテゴリは青。`theme-colors.js` に `numeric`・`categorical`)。「変数を削除」を外した (削除はワークシートの右クリック)。欠損値の設定を 3 つの決まり (空のセルは常に欠損 / 欠損を表す値 / 数値の範囲) に並べ直し、決まりごとの件数と合計を出す (SPSS・jamovi・JASP の形)。文言 10 個 (6 言語は Haiku 5.5)。外れ値の欄の Grubbs の検定は外した: rStats.js の `grubbsTest(twoSided)` が外れ値のない標本で p = 0 を返す (R の outliers と同じ計算と思われる。rStats.js への報告 §6 に追記)。単体 427/427、E2E 全件 166 件通過
+- ワークシートの列の幅を詰めた (ユーザーの指摘): 名前の長さ × 12 + 64 (最低 112px) にミニヒストグラムの 46px を足していたのを、見出し (名前とミニヒストグラム) と最初の 200 行の値の文字の幅 (半角 7.5px、全角 14px) から決める (64〜220px)。例: Subject 170 → 約 74px。E2E 全件 166 件通過
+- ワークシートの見出しで並べ替え (ユーザーの要望): 見出しの名前の右に小さなボタン (↕ / ▲ / ▼)。押すたびに昇順・降順。見出しのほかの部分は今までどおり列を選ぶ。右クリックの並べ替えも矢印に反映。仕様書 §4.2a。E2E 1 件を足し、全件 167 件通過
+- 気づいた点 (未対応): 並べ替えた後、順序カテゴリの列のカード (データの概要) のカテゴリの並びが、定義した順ではなくデータに出てくる順になる (前からの振る舞い)
+- カテゴリの並びと濃淡 (ユーザーの承認): 順を定義した列・順序カテゴリはその順 (順序カテゴリで順の定義がなければ値の自然な順)、名義は件数の多い順。順序カテゴリの棒は 65%〜100% の濃さ (いちばん薄くても背景と 3:1 以上、4 つのテーマで単体テスト)。ミニヒストグラムすべて・概要のカード・列の詳細に当てた。行を並べ替えてもカテゴリの並びが変わらない (前は変わっていた)。仕様書 §4.3。単体 429/429、E2E 全件 168 件通過
+
+## 2026-12-19 — 生成フォームの分析のプリセット: 段階 A (ブランチ `work/presets`、計画 `docs/presets/PLAN.ja.md`)
+
+- ユーザーの決定: 例は各関数のバインディングの中 (`overloads[].example`)、形ごとに 1 つ。データは既存のもの (rStats.js のサンプル 12 個、組み込み 11 個) を優先し、どうしても必要なら ChatGPT が新しいデータを作って中身も確かめる (最後にユーザーが確認)
+- 仕組み: `src/generated/examples.js` (例 → メニューのプリセット、データを読んだ後のフォームの状態)、`src/data/preset-datasets/` (例のために作ったデータ。データそのものだけの .js と目次)、`analysis-presets.js` の `presetsFor`・`presetLabel`・`presetDataName`、`useAnalysisPresets.js` (生成フォームの例の読み込み。当てはめ結果を使う例は、その関数の例を先にカードとして実行してから選ぶ)
+- 不具合を 2 つ直した: 生成フォームで数値の列の欠測を `null` で渡していた (rstats-ui の型の検査で落ちる → `NaN` に)。例から作ったフォームの状態に reactive な入れ子が残り、計算の前の写しで落ちた (→ 素の JSON に)
+- 手本の例 10 形: tTest 2、coxph 2 (層つき)、lm、emmeans (lm のカード)、kruskalTest、pwrTTest (データなし)、mcnemarTest の度数表 (新しいデータ `paired-test-agreement`)
+- 資料: `docs/presets/PRESETS_BRIEF.md` (決まり)、`DATASETS.md` (使えるデータの列・型・尺度・値。スクリプトで作った)、`TARGETS.md` (711 ファイル、形 760 の状態の一覧)、`PRESETS_LOG.md`、`PROMPT.md`
+- テスト: `tests/generated-examples.test.js` (全部の例を読み込んで rStats.js で呼ぶ。サンプルは `tests/helpers/sample-data.js` が初回にダウンロードして `node_modules/.cache` に置く。オフラインでは飛ばす。1 つの形に `example` が 2 つ書かれていないかも検査)。E2E `e2e/presets.spec.js` に 3 件 (サンプルデータ、モデルの連鎖、作ったデータとデータなし)。単体 431/431、プリセットの E2E 11 件。全件の E2E は CI に任せる (ユーザーの指示)
+- CLAUDE.md に `work/presets` の例外を足した
+
+### 状態と次 (2026-12-19、セッションの切り替えの前)
+- ブランチ `work/presets` (GitHub と同じ `f5fe471` まで push 済み)。ChatGPT が残りのプリセットを作業中 (記録 `docs/presets/PRESETS_LOG.md`、tests/coxEquality から。先に「Claude の確認 (回 5 の後)」の 7 件を直す)。**ChatGPT の作業中は push しない** (前に push がぶつかって ChatGPT が止まった)
+- ChatGPT が止まったら: `git pull` → `node --test tests/generated-examples.test.js` で落ちた項目だけを見る → 直すべきことは決まり (`PRESETS_BRIEF.md`) と記録に書いて ChatGPT に直させる (token の節約。全ファイルを読まない、全件の E2E は CI に任せる)
+- 全部終わったら: 例のテストが通ること、ChatGPT が作った新しいデータ (`src/data/preset-datasets/`) の一覧をユーザーに見せて最終確認 → `work/vue3-dashboard-foundation` にマージ (push はユーザーの確認後)
+- ほかの未 push はない。`work/vue3-dashboard-foundation` は `6b89d19` まで (ローカル。push していないコミットがある: 列の詳細の手直し・尺度の初期値・並べ替え・カテゴリの並びと濃淡など。`work/presets` はそこから切った)
+
+## 2026-12-19 — 作業を開いたときに言語が戻る不具合を直した (ブランチ `work/vue3-dashboard-foundation`)
+
+- ユーザーの指摘: 日本語 → フランス語 → 日本語と切り替えた後、次の画面でまたフランス語になった
+- 原因: 作業 (ブラウザ内の保存、プロジェクトのファイル) を開くと、保存したときの言語 (`preferences.locale`) で設定を上書きしていた。言語を変えても作業は「変更あり」にならないので、保存された言語は古いままになる
+- 直し方 (ユーザーの決定、案 1): 作業を開いても言語は戻さない。言語はこのブラウザの設定 (`localStorage`) だけで決まる。ファイルの `preferences.locale` は書き出しには残す (`useProjectFiles.js`)
+- テスト: E2E `e2e/work-session.spec.js` に 1 件 (フランス語で保存 → 英語に戻して再読み込み → 英語のまま)。修正前のコードで落ちることを確認。単体 429/429、`work-session.spec.js` 7/7。全件の E2E は CI に任せる
+
+## 2026-12-19 — プリセットの確認と `work/vue3-dashboard-foundation` へのマージ
+
+- ChatGPT の残りのプリセットを確認した。最初は、例を書き足したときに `overloads` の要素を閉じる `}` が抜けていて、147 ファイルが構文エラーになっていた。ChatGPT が直し (149 か所)、次に例のテストで落ちた 227 個を直した (直せない 32 個は外し、理由は `docs/presets/PRESETS_LOG.md`)。例は 706 個
+- Claude が直した: `glmResiduals` に ChatGPT が元の定義にない形 `sig-02` を足していたので消した (`tests/generated-forms.test.js` の名前の検査で落ちていた)
+- ユーザーが新しいデータ (`src/data/preset-datasets/`) を確認した
+- マージ: PROGRESS.md がぶつかったので、両方の項を残した。単体 431/431 (例のテストを含む)、E2E `presets.spec.js`・`work-session.spec.js` 18/18。全件の E2E は CI に任せる
+- ChatGPT が足した `.github/workflows/preset-validation.yml` (`work/presets` への push で括弧を自動で直してコミットする、修復のための使い捨て) は、ユーザーの承認で消した
+
+## 2026-12-19 — 名前のない例の選択肢が空になる不具合を直した
+
+- ユーザーの指摘: `dlogis` の「例を読み込む」の選択肢が空で、読み込むと「例「」を読み込みました」と出た
+- 原因: データを使わず、例にも形にも名前がない例 (705 個のうち 190 個、主に分布の関数) は、選択肢の名前が空になっていた
+- 直し方 (ユーザーの決定、案 1): そうした例は、入れる値を短く並べて名前にする (`x = [-4, -2, 0, 2, 4], location = 0, scale = 1`、60 文字を超えたら `…`)。値もない例 (`getRandomSeed`) は関数の題名 (`src/generated/examples.js` の `exampleValuesLabel`)
+- テスト: `tests/analysis-presets.test.js` に 1 件 (生成の例の名前が空でないこと、`dlogis` の名前)。単体 432/432、E2E `presets.spec.js` 11/11
+
+## 2026-12-19 — 作ったデータ `basic-vectors` が読み込めない不具合を直した
+
+- ユーザーの指摘: `free1way` の例を読み込むと「データまたは変数の設定に不整合があります」と出た
+- 原因: ChatGPT が作った `basic-vectors` に真偽値の列 `keep` があり、Studio の読み込みの検査で落ちていた (このデータを使う 20 個の例がすべて読み込めなかった)。作ったデータ 42 個のうち、落ちるのはこれだけ
+- 直し方 (ユーザーの承認): `keep` の列を消した (列の定義と 12 行すべての値)。`keep` を使う例は `subset` だけだったので、その例を外した (理由は `docs/presets/PRESETS_LOG.md`)。例は列を名前で指定するので、ほかの例の列はずれない
+- テスト: `tests/generated-examples.test.js` で、作ったデータがすべて Studio の検査を通ることを確かめる (修正前のデータで落ちることを確認)。E2E `presets.spec.js` に `free1way` の例を読み込んで実行する 1 件。例のテスト 2/2、単体 432/432、`presets.spec.js` 12/12
+- 未対応: 日本語の名前が英語のままの作ったデータが 4 個ある (`Synthetic basic vectors` など)
+
+## 2026-12-19 — 開いているデータと同じなら、例はデータを読み直さない
+
+- ユーザーの要望: 「例を読み込む」で、読み込むデータが今のデータと同じなら、読み込みとむだなメッセージを省く
+- 仕組み (ユーザーの案): 状態を覚えず、直前に照合する。候補のデータ (作ったデータ・組み込みはその場で、rStats.js のサンプルはこのタブでダウンロード済みならキャッシュから、確認なしで) に例の列の指定を当てはめ、今のデータと行数・列数、続けて列 (名前・型・尺度・カテゴリの順など、ID 以外) とセルの値・行のフィルターを直接比べる (`sameDatasetContent`、`src/data/analysis-presets.js`)。同じなら設定だけを当てはめる。セルや列を変えていれば違うデータとして読み直す
+- 通知の文言 (ユーザーの決定、8 言語): データを読み込んだら「「{データ名}」のデータと設定例を読み込みました。」、読み込まなかったら「「{データ名}」の設定例を読み込みました。」。データを使わない例は例の名前。「設定を確かめてから実行してください」はやめた
+- サンプルを一度ダウンロードしたタブでは、同じサンプルの別の例でも確認の画面を出さない (前は毎回出ていた)
+- テスト: 単体 1 件 (`sameDatasetContent`)、E2E `presets.spec.js` に 1 件 (同じ例を 2 回: 確認の画面なし・設定だけの通知・実行できる)。単体 433/433、`presets.spec.js` 13/13
+
+## 2026-12-19 — Notebook のカードを自動で再計算しない (計画 `~/.claude/plans/gentle-gathering-rain.md`)
+
+- ユーザーの指摘: 「自動再計算で元の結果が変わらないよう、先に結果を固定してください。」は、データが変わると計算し直されることを知らない人には意味がわからない
+- ユーザーの決定: 自動の再計算をやめる。食い違ったカードだけ、帯に警告と 3 つのボタン (このブロックを再実行 / 複製して実行 / 再実行せず結果を固定)。「複製して実行」は元を固定して残し、複製を今のデータで計算する (`App.vue` の `duplicateAndRun`)。今のデータと合っているカードには帯を出さない。結果の下の 再実行・結果を固定・複製・削除 と「自動再計算で…」は外した (複製・削除・固定は Notebook の一覧のボタン)。仕様 `docs/NOTEBOOK_DATA_CHANGES.ja.md` §8 の 7
+- 実装: `useAnalysisNotebook.js` で、データの変更・計算中の変更・固定を外したときにキューへ入れていた呼び出しを外した (状態の判定はそのまま)。`useProjectFiles.js` で作業を開いたときの再計算をやめた。Undo でデータが戻れば、今までどおり計算なしで最新に戻る
+- 文言 (8 言語): 警告と 3 つのボタン。「固定を外す」の名前を一覧と帯でそろえた (英語ほかは「ライブ更新を再開」の意味だった)。使わなくなった `staleLive`・`latest`・`latestRecalculated`・`compareRequiresFixed` を消した。`help/interface.js` の固定・再実行・複製の説明 (表示されなくなった) は残している
+- テスト: E2E の再実行による再現性の検査 11 か所は、テスト専用のフック `window.__rStatsStudioTest.rerun()` (自動化したブラウザだけ) に替えた。`notebook-states.spec.js` を書き換え、3 つのボタンの各 1 件を足した (10/10)。`dashboard.spec.js`・`work-session.spec.js`・`presets.spec.js` 138/138。単体 433/433。全件の E2E は CI に任せる
