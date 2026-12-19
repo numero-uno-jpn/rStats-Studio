@@ -5588,8 +5588,7 @@
         },
         {
           "role": "Mediator",
-          "measurement": "quantitative_continuous",
-          "notes": "The mediator variable is numeric in the current implementation."
+          "measurement": "quantitative_continuous"
         }
       ],
       "dependence": "independent",
@@ -6264,7 +6263,7 @@
       "predictors": [
         {
           "role": "Time/sample order",
-          "measurement": "time_series"
+          "measurement": "time"
         }
       ],
       "dependence": "time_ordered",
@@ -6326,7 +6325,7 @@
       "predictors": [
         {
           "role": "Ordered subgroup or observation index",
-          "measurement": "time_series"
+          "measurement": "time"
         }
       ],
       "dependence": "time_ordered",
