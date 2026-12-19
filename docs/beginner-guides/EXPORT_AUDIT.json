@@ -4308,7 +4308,8 @@
       "conceptIds": [
         "meta.random_effects",
         "meta.heterogeneity",
-        "meta.continuous"
+        "meta.continuous",
+        "meta.single-mean"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -4349,7 +4350,8 @@
       "conceptIds": [
         "meta.random_effects",
         "meta.heterogeneity",
-        "meta.incidence-rate"
+        "meta.incidence-rate",
+        "meta.single-incidence-rate"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
@@ -10257,7 +10259,7 @@
     "method": 383,
     "context_only": 146,
     "support": 394,
-    "uniqueMethodConceptIds": 156,
+    "uniqueMethodConceptIds": 158,
     "methodWithoutConceptId": 0,
     "reviewedAt": "2026-12-20",
     "note": "All exports have preliminary dispositions; semantic groupings are refined against API contracts and guide evidence."
