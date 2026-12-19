@@ -106,3 +106,13 @@
 - Authored metadata and English explanations for 7 concepts; the English dataset now contains 49 records.
 - Ran the in-session cross-file check: 49 concept records match 49 English entries; all exports, related IDs and method mappings resolve; no errors.
 - Next: author the core regression/GLM and ANOVA concepts, using the public contracts and guide chapters to distinguish response families, link scales, covariate adjustment and dependence structures.
+
+## 2026-12-20 — Step 13: core regression and model-family batch
+
+- Reviewed the public contracts and guide chapters for `lm`, `glm`, `glmNb`, `clm`, `lmer`, `glmer`, `clmm`, `geeglm`, `aovEz` and `svyglm`.
+- Authored metadata and English explanations for linear regression, ANOVA, repeated-measures ANOVA, estimated marginal means/contrasts, the GLM framework and logistic/Poisson/quasi-Poisson/Gamma families, negative-binomial regression, ordinal regression, linear/generalized/ordinal mixed models, GEE and weighted GLM.
+- Important contract-driven correction: rStats.js `svyglm` is not a general complex-survey estimator. Its documented design is `ids = ~1` with positive observation weights and an HC0 sandwich variance correction; it requires complete rows, rejects zero weights, has t tests on n-p degrees of freedom, and does not support negative-binomial/quasi families. The concept was renamed `model.weighted-glm` and its English text corrected accordingly.
+- Added implementation-specific limits for `glmer` (Laplace default; adaptive quadrature restrictions), `clmm` (factor response and quadrature restrictions), `lmer` (REML default/singular fits), GEE (sandwich SE only), and `aovEz` (Type III/GG/generalized eta-squared defaults and incomplete-cell handling).
+- Found and removed one duplicate `model.linear.regression` concept/English record created when the pilot was expanded. Re-ran uniqueness and cross-file checks after deduplication.
+- Final in-session check for this batch: 64 unique concepts and 64 English entries; every concept export maps to the audit, every related ID resolves, all method exports map to inventory IDs, and there are no errors.
+- Next: continue with other regression families (multinomial, beta, Tobit, quantile, robust, nonlinear, penalized and log-linear), then survival and meta-analysis.
