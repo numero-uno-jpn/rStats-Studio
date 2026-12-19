@@ -2047,3 +2047,10 @@
 - 依存例: emmeans 系は既存の lm・emmeans 例と palmer-penguins、emtrends と kenwardRoger は既存 lmer 例と longitudinal-mixed、emmprep は既存 rma 例と meta-analysis-variance-data を参照。
 - 迷ったこと: emtrends は sig-01・sig-03 を treatment 別の単一グリッド、sig-02 を pairwise ~ treatment の一覧として区別し、trend variable は連続時点 time とした。モデルには treatment-by-time 交互作用がないため、群別傾向の推定は同じ傾きになるが、overload の入力形を実行可能な形で示す。
 - 次: distributions/darcsine
+
+
+## 監査補正 — emmeans 例の配置
+
+- 回194の10ファイルで、example を overload 内ではなく export の直下に置いてしまった構文上の誤りを検出。元の回193時点の binding を基準に、各 example を対応する overload 内へ配置し直した。
+- 対象: contrast、emmConfint、emmprep、emmSummary、emmTest、jointTests、kenwardRoger、pairs、refGrid、regrid。emtrends は overload ごとに example を含む形で確認。
+- 回194の完了形数・対象状態に変更なし。
