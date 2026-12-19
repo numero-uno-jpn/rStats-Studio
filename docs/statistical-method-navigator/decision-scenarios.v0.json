@@ -409,6 +409,110 @@
         "select-a-test-by-p-value"
       ],
       "rationale": "Neither WMW nor Brunner–Munzel should be presented as a generic median-difference test under arbitrary unequal shapes."
+    },
+    {
+      "id": "paired-mean-difference-confirmed",
+      "purpose": "compare-paired-measurements",
+      "outcome": {
+        "columns": [
+          {
+            "id": "before",
+            "measurement": "continuous"
+          },
+          {
+            "id": "after",
+            "measurement": "continuous"
+          }
+        ]
+      },
+      "design": {
+        "dependence": "paired",
+        "pairingConfirmed": true,
+        "unitIdColumnIds": [
+          "id"
+        ]
+      },
+      "estimand": {
+        "kind": "mean-difference",
+        "description": "Mean within-person change, before minus after."
+      },
+      "expectedIncluded": [
+        "paired-t-mean-difference"
+      ],
+      "forbidden": [
+        "independent-two-sample-test",
+        "choose-based-on-normality-test-of-marginals"
+      ],
+      "rationale": "The target is the mean within-unit difference; use the paired t procedure and inspect the distribution of differences for robustness."
+    },
+    {
+      "id": "paired-pseudomedian-location-shift",
+      "purpose": "compare-paired-measurements",
+      "outcome": {
+        "columns": [
+          {
+            "id": "pre",
+            "measurement": "continuous"
+          },
+          {
+            "id": "post",
+            "measurement": "continuous"
+          }
+        ]
+      },
+      "design": {
+        "dependence": "paired",
+        "pairingConfirmed": true,
+        "unitIdColumnIds": [
+          "participant_id"
+        ]
+      },
+      "estimand": {
+        "kind": "other",
+        "description": "Pseudomedian/location shift in paired differences; symmetry model is substantively justified."
+      },
+      "distributionContext": {
+        "symmetryModelConfirmed": true
+      },
+      "expectedIncluded": [
+        "paired-wilcoxon-signed-rank"
+      ],
+      "forbidden": [
+        "call-it-generic-median-test",
+        "test-normality-of-marginal-columns"
+      ],
+      "rationale": "The target is the pseudomedian of paired differences, not the mean. Pair formula computes first column minus second."
+    },
+    {
+      "id": "paired-asymmetric-differences-median-question",
+      "purpose": "estimate",
+      "outcome": {
+        "columns": [
+          {
+            "id": "t0",
+            "measurement": "continuous"
+          },
+          {
+            "id": "t1",
+            "measurement": "continuous"
+          }
+        ]
+      },
+      "design": {
+        "dependence": "paired",
+        "pairingConfirmed": true
+      },
+      "estimand": {
+        "kind": "median-or-quantile-difference",
+        "description": "Median of paired differences; difference distribution is markedly asymmetric."
+      },
+      "expectedIncluded": [],
+      "expectedQuestion": "Do you need the median of the individual paired differences? The signed-rank procedure targets a pseudomedian and requires a different interpretation; a dedicated median/sign-based interval method may be needed.",
+      "forbidden": [
+        "treat-signed-rank-as-median-under-arbitrary-asymmetry",
+        "use-paired-t-as-median-test"
+      ],
+      "rationale": "No current method entry should be misrepresented as a general median-of-differences procedure."
     }
   ]
 }
