@@ -2572,6 +2572,332 @@
         "Stratify on a factor that violates proportional hazards when its coefficient is not of interest.",
         "Use an accelerated failure-time model if its parametric assumptions are appropriate."
       ]
+    },
+    {
+      "id": "meta.effect-size",
+      "title": "Effect sizes for meta-analysis",
+      "summary": "Converts each study's results into a comparable effect estimate and sampling variance for pooling.",
+      "question": "What effect measure can be calculated consistently across the studies, and how uncertain is each study's estimate?",
+      "whenToUse": [
+        "Use before pooling studies when raw study results must be converted to a common effect scale.",
+        "Choose the measure according to the outcome and design: mean differences, standardized mean differences, risk ratios, odds ratios, rates, proportions or correlations."
+      ],
+      "assumptions": [
+        "The same effect measure and direction must be used consistently across studies, or studies must be transformed to a common scale.",
+        "Each study contributes an estimate yi and a sampling variance vi.",
+        "The within-study variance formula must match the study design and sampling model."
+      ],
+      "interpretation": [
+        "The effect estimate yi describes the study result on the selected scale; vi describes its sampling uncertainty.",
+        "Log ratios are usually pooled on the log scale and exponentiated for interpretation on the ratio scale.",
+        "The inverse-variance weight is based on within-study variance, with between-study variance added in a random-effects model."
+      ],
+      "cautions": [
+        "Do not combine different estimands simply because their numeric values look similar.",
+        "Check which direction represents benefit or harm in every study.",
+        "For rare events, direct arm-level models may be preferable to unstable study-level log ratios."
+      ],
+      "alternatives": [
+        "Use a Mantel–Haenszel or binomial-normal method for sparse binary tables.",
+        "Use a multivariate model when a study contributes correlated outcomes."
+      ]
+    },
+    {
+      "id": "meta.random_effects",
+      "title": "Fixed/equal-effects and random-effects meta-analysis",
+      "summary": "Pools study-level effect estimates while accounting for within-study sampling error and, in a random-effects model, variation in true effects across studies.",
+      "question": "What is the average effect across studies, and how much might the true effect vary from one study to another?",
+      "whenToUse": [
+        "Use when multiple independent studies estimate a common or related effect.",
+        "Choose equal-effects when all studies are assumed to share one true effect; choose random-effects when true effects vary across studies."
+      ],
+      "assumptions": [
+        "Each study contributes an effect estimate and sampling variance.",
+        "The conventional random-effects model assumes true study effects follow a distribution, commonly normal, around a mean effect.",
+        "Studies are independent; multiple effects from one study require a multilevel/multivariate or robust approach.",
+        "The default tau-squared estimator in rma is REML."
+      ],
+      "interpretation": [
+        "The pooled estimate is the estimated mean effect across the study distribution.",
+        "Tau-squared estimates between-study variance; I-squared summarizes the share of observed variation attributed to heterogeneity under its definition.",
+        "A confidence interval describes uncertainty in the mean effect; a prediction interval describes the range expected for a new study."
+      ],
+      "cautions": [
+        "A random-effects model does not make heterogeneous studies automatically comparable.",
+        "The pooled mean can hide important differences in populations, interventions or outcomes.",
+        "A precise mean estimate does not imply that effects in new settings will be precise or similar."
+      ],
+      "alternatives": [
+        "Use multilevel or multivariate meta-analysis for dependent effects.",
+        "Use Mantel–Haenszel, Peto or binomial-normal models for sparse binary data.",
+        "Use meta-regression to examine prespecified study-level moderators."
+      ]
+    },
+    {
+      "id": "meta.moderator",
+      "title": "Meta-regression and subgroup analysis",
+      "summary": "Examines whether study-level characteristics are associated with differences in effect sizes across studies.",
+      "question": "Do effects differ systematically with study characteristics such as dose, design or population?",
+      "whenToUse": [
+        "Use when moderators are measured for each study and a scientific hypothesis explains why they may account for effect variation.",
+        "Use subgroup analysis for categorical moderators and meta-regression for continuous or multiple moderators."
+      ],
+      "assumptions": [
+        "Each moderator value must align with the corresponding study effect and variance.",
+        "The analysis is based on between-study variation and can be confounded by differences among studies.",
+        "The model inherits the tau-squared method of the parent meta-analysis."
+      ],
+      "interpretation": [
+        "A moderator coefficient describes a study-level association between the characteristic and effect size.",
+        "The meta-regression test assesses whether the moderator explains some variation in study effects.",
+        "Residual heterogeneity can remain after including moderators."
+      ],
+      "cautions": [
+        "Study-level associations do not establish individual-level effects; this is the ecological fallacy.",
+        "Meta-regression with few studies is unstable and can overfit.",
+        "Missing moderator values may cause studies to be omitted from model fitting."
+      ],
+      "alternatives": [
+        "Use individual-participant-data meta-analysis for participant-level effect modification.",
+        "Use a multilevel model when several dependent effects come from each study."
+      ]
+    },
+    {
+      "id": "meta.multilevel",
+      "title": "Three-level and multilevel meta-analysis",
+      "summary": "Models multiple effect sizes nested within studies or higher-level clusters using separate random-effect variance components.",
+      "question": "How much variation occurs between studies and within studies when each study contributes several related effect sizes?",
+      "whenToUse": [
+        "Use when a study contributes multiple effects, such as several schools within a district or several outcomes within a study.",
+        "Specify the hierarchy of the effect sizes and the levels at which true effects may vary."
+      ],
+      "assumptions": [
+        "Each effect has a sampling variance and a valid study/cluster identifier.",
+        "The nesting structure and random-effect distributions should reflect the design.",
+        "If sampling errors are correlated, a multilevel random-effects model alone may not fully represent the sampling covariance."
+      ],
+      "interpretation": [
+        "The model estimates separate variance components for the levels of the hierarchy.",
+        "A three-level model can distinguish within-study effect variation from between-study variation.",
+        "The fixed effect estimates an overall mean conditional on the model structure."
+      ],
+      "cautions": [
+        "Treating dependent effects as independent overstates the amount of information.",
+        "The number of clusters at each level limits the precision of variance-component estimates.",
+        "Use cluster-robust inference when model-based dependence assumptions are uncertain and there are enough independent clusters."
+      ],
+      "alternatives": [
+        "Use a multivariate meta-analysis when the dependence is known sampling-error correlation among outcomes.",
+        "Use robust variance estimation for inference with dependent effect sizes."
+      ]
+    },
+    {
+      "id": "meta.multivariate",
+      "title": "Multivariate meta-analysis",
+      "summary": "Pools multiple correlated outcomes or effect sizes jointly using their sampling-error covariance matrix.",
+      "question": "What are the effects across several related outcomes when the estimates from the same study are correlated?",
+      "whenToUse": [
+        "Use when each study reports multiple outcomes or effect sizes that share participants or controls.",
+        "Supply or estimate the sampling covariance matrix rather than treating outcomes as independent."
+      ],
+      "assumptions": [
+        "The covariance matrix V must be symmetric and compatible with the effect-estimate vector.",
+        "The within-study sampling covariance is distinct from the covariance of true effects across studies.",
+        "Choose a random-effects covariance structure that is identifiable from the number of studies and outcomes."
+      ],
+      "interpretation": [
+        "The model estimates outcome-specific mean effects and their covariance.",
+        "The correlation among true effects describes how study effects on different outcomes vary together.",
+        "Joint modelling can improve efficiency and avoid double-counting participants."
+      ],
+      "cautions": [
+        "An incorrect sampling covariance matrix can distort standard errors and tests.",
+        "Complex unstructured covariance models may be unstable with few studies.",
+        "Do not confuse a correlation among true effects with a correlation among sampling errors."
+      ],
+      "alternatives": [
+        "Use a multilevel meta-analysis for nested effect sizes without a fully specified multivariate outcome structure.",
+        "Use robust variance estimation when dependence is present but its covariance is not known precisely."
+      ]
+    },
+    {
+      "id": "meta.network",
+      "title": "Network meta-analysis",
+      "summary": "Combines direct and indirect treatment comparisons across a connected network of studies.",
+      "question": "How do several treatments compare when not every pair has been tested directly?",
+      "whenToUse": [
+        "Use when studies compare multiple treatments and the treatment network is connected.",
+        "Use direct and indirect evidence together when the transitivity and consistency assumptions are scientifically defensible."
+      ],
+      "assumptions": [
+        "The network must be connected and treatment contrasts consistently oriented.",
+        "Transitivity requires that effect modifiers are sufficiently comparable across treatment comparisons.",
+        "Consistency requires direct and indirect evidence to agree; multi-arm trials contribute correlated comparisons.",
+        "The reference treatment determines the sign and interpretation of relative effects."
+      ],
+      "interpretation": [
+        "A relative effect compares one treatment with another in the specified direction.",
+        "Network estimates combine direct comparisons with indirect paths through other treatments.",
+        "Treatment rankings summarize relative ordering but do not by themselves establish clinically meaningful differences."
+      ],
+      "cautions": [
+        "Disconnected subnetworks cannot be estimated as one connected network.",
+        "Inconsistency between direct and indirect evidence is distinct from heterogeneity within comparisons.",
+        "Ranking probabilities can be uncertain and should not replace effect estimates and intervals."
+      ],
+      "alternatives": [
+        "Use pairwise meta-analysis when only one treatment contrast is relevant.",
+        "Use a multilevel/multivariate meta-analysis when the same studies contribute correlated outcomes but not a treatment network."
+      ]
+    },
+    {
+      "id": "meta.sparse",
+      "title": "Meta-analysis of sparse or rare binary events",
+      "summary": "Pools rare-event study tables using Mantel–Haenszel, Peto or binomial-normal models rather than relying only on unstable study-level log ratios.",
+      "question": "What is the pooled treatment effect when many studies have very few or zero events?",
+      "whenToUse": [
+        "Use when binary outcomes are rare and study-level effect estimates may be unstable or undefined.",
+        "Choose the method according to event rarity, treatment effect size, allocation balance and the desired fixed/equal or random-effects structure."
+      ],
+      "assumptions": [
+        "The event and non-event counts for both arms must be correctly coded.",
+        "Mantel–Haenszel pools the study tables directly; Peto uses an approximation that works best under particular conditions.",
+        "Binomial-normal models the arm-level counts with study-level random effects.",
+        "Zero-event and double-zero studies are handled differently across methods; inspect the method's inclusion rules."
+      ],
+      "interpretation": [
+        "The pooled result is usually reported as a risk ratio or odds ratio after back-transformation from the log scale.",
+        "The binomial-normal model estimates a study-level random effect on the logit scale.",
+        "The method and assumptions determine how zero-event studies contribute."
+      ],
+      "cautions": [
+        "Peto's method can be biased when treatment effects are large or allocation is unbalanced.",
+        "A continuity correction can materially change rare-event results.",
+        "Different rare-event methods can yield different answers because they make different assumptions."
+      ],
+      "alternatives": [
+        "Use inverse-variance random-effects meta-analysis when study-level effect estimates are stable.",
+        "Use individual-participant data or a hierarchical model when study-level summaries are insufficient."
+      ]
+    },
+    {
+      "id": "meta.publication-bias",
+      "title": "Funnel plots and small-study effects",
+      "summary": "Explores whether study effects are related to study precision using funnel plots and statistical asymmetry tests.",
+      "question": "Are smaller or less precise studies showing systematically different effects from larger studies?",
+      "whenToUse": [
+        "Use as exploratory diagnostics when there are enough studies for funnel shape and asymmetry tests to be informative.",
+        "Combine visual inspection with rank-based or regression-based tests where appropriate."
+      ],
+      "assumptions": [
+        "Funnel asymmetry can arise from publication bias, but also from heterogeneity, study quality, chance or effect modification.",
+        "Rank and regression tests have limited power when the number of studies is small.",
+        "Trim-and-fill assumes a particular symmetry pattern and imputes hypothetical studies."
+      ],
+      "interpretation": [
+        "A symmetric funnel plot is compatible with no small-study effect but does not prove absence of publication bias.",
+        "A significant asymmetry test indicates an association between effect and precision under the test model, not the cause of that association.",
+        "Trim-and-fill produces a sensitivity estimate after adding hypothetical studies."
+      ],
+      "cautions": [
+        "Do not label funnel asymmetry as proof of publication bias.",
+        "With few studies, asymmetry tests have little power; heterogeneity can create misleading patterns.",
+        "Trim-and-fill should not be presented as a definitive correction for publication bias."
+      ],
+      "alternatives": [
+        "Use sensitivity analyses and study-quality assessment to investigate small-study effects.",
+        "Consider selection models only when their assumptions and data support them."
+      ]
+    },
+    {
+      "id": "meta.influence",
+      "title": "Influence and sensitivity diagnostics in meta-analysis",
+      "summary": "Examines how individual studies or their order of inclusion affect the pooled result and heterogeneity.",
+      "question": "Would the pooled estimate or heterogeneity change substantially if a particular study were omitted?",
+      "whenToUse": [
+        "Use leave-one-out analysis to assess the sensitivity of the pooled result to individual studies.",
+        "Use cumulative meta-analysis when the order of studies has a meaningful time or sequence interpretation.",
+        "Use a Baujat plot to identify studies contributing to heterogeneity and influence."
+      ],
+      "assumptions": [
+        "The diagnostic is based on a fitted meta-analysis or the corresponding study-level estimates and variances.",
+        "The cumulative order must be specified and scientifically meaningful.",
+        "Influence measures depend on the chosen meta-analysis model."
+      ],
+      "interpretation": [
+        "Leave-one-out results show the pooled estimate after omitting each study in turn.",
+        "Cumulative results show how the pooled estimate evolves as studies are added in the chosen order.",
+        "Baujat plots show each study's contribution to heterogeneity and change in the pooled estimate."
+      ],
+      "cautions": [
+        "A study being influential does not mean it is invalid.",
+        "Do not remove a study solely to obtain statistical significance or lower heterogeneity.",
+        "Report the original analysis and sensitivity results together."
+      ],
+      "alternatives": [
+        "Use meta-regression to explain systematic study differences.",
+        "Use robust variance methods when several effects within a study are dependent."
+      ]
+    },
+    {
+      "id": "meta.heterogeneity",
+      "title": "Heterogeneity in meta-analysis",
+      "summary": "Quantifies variation in true effects across studies and distinguishes uncertainty in the mean effect from variation expected in a new study.",
+      "question": "How much do the study effects vary beyond sampling error, and what range of effects might occur in a new study?",
+      "whenToUse": [
+        "Use alongside a pooled estimate to describe whether study results are more variable than expected from sampling error alone.",
+        "Report tau-squared, I-squared and Q where appropriate, and a prediction interval when a random-effects model supports it."
+      ],
+      "assumptions": [
+        "The heterogeneity statistics depend on the study effect scale and selected model.",
+        "Tau-squared estimates between-study variance; I-squared is a relative measure of observed variation.",
+        "Prediction intervals additionally reflect uncertainty in the estimated mean and heterogeneity."
+      ],
+      "interpretation": [
+        "Cochran's Q tests the equal-effects null but can have low power with few studies and high power with many studies.",
+        "Tau-squared is an absolute estimate of between-study variance on the effect scale.",
+        "I-squared is a proportion-like summary and should not be interpreted without considering the magnitude and context of effects.",
+        "The prediction interval estimates where the true effect of a new comparable study may lie."
+      ],
+      "cautions": [
+        "I-squared alone does not tell whether heterogeneity is clinically important.",
+        "A narrow confidence interval for the mean can coexist with a wide prediction interval.",
+        "Different tau-squared estimators can yield different results, especially with few studies."
+      ],
+      "alternatives": [
+        "Use meta-regression to investigate prespecified sources of heterogeneity.",
+        "Use multilevel or multivariate models when dependence among effect sizes contributes to variation."
+      ]
+    },
+    {
+      "id": "meta.robust",
+      "title": "Robust variance estimation for meta-analysis",
+      "summary": "Uses cluster-robust standard errors and tests when a meta-analysis contains dependent effect sizes.",
+      "question": "How uncertain are the pooled coefficients when multiple effect estimates from the same study or cluster are correlated?",
+      "whenToUse": [
+        "Use after fitting an rma or rmaMv model when several effect sizes come from the same independent study or cluster.",
+        "Provide one cluster identifier for every effect estimate used in the fitted model."
+      ],
+      "assumptions": [
+        "The cluster labels must align with the fitted effect estimates.",
+        "The default CR1 sandwich estimator treats clusters as independent.",
+        "CR2 with Satterthwaite degrees of freedom and HTZ tests is available as an alternative.",
+        "The number of independent clusters, not the number of effect sizes, governs the reliability of robust inference."
+      ],
+      "interpretation": [
+        "The robust procedure changes standard errors, confidence intervals and tests but leaves the coefficient estimates unchanged.",
+        "The default adjusted CR1 variance multiplies the sandwich estimator by n/(n-p), with n clusters and p coefficients.",
+        "The CR2 option uses Satterthwaite degrees of freedom and an HTZ test for joint coefficients."
+      ],
+      "cautions": [
+        "Few independent clusters can make robust inference unreliable.",
+        "Robust variance does not fix biased effect estimates or a wrongly specified mean model.",
+        "Do not confuse cluster-robust inference with a multilevel model that estimates random-effect variance components."
+      ],
+      "alternatives": [
+        "Use a multilevel or multivariate meta-analysis when the dependence structure can be modelled explicitly.",
+        "Use ordinary random-effects meta-analysis when each study contributes one independent effect."
+      ]
     }
   ]
 }
