@@ -359,3 +359,13 @@
 - Confirmed nonlinear least squares requires more complete observations than parameters; log-linear zero cells can be structural zeros and the default IPF tolerance is 0.1; generic MLE bounds switch to L-BFGS-B and BIC requires nobs.
 - Reviewed glmnet's decreasing lambda path and documented the unresolved penaltyFactor Infinity documentation/validation contradiction; it must not be relied on until reconciled. Projection-pursuit directions only roughly reproduce R's SMART search; free1way exact permutation is restricted to the two-group, one-block, uncensored case.
 - Next: review remaining data, descriptive and distributional concepts, then refresh the coverage snapshot and rerun the structural validator-equivalent pass.
+
+
+## 2026-12-20 — Step 40: review of post-hoc, multiplicity and equivalence methods
+
+- Reviewed all-pairs and many-to-one post-hoc procedures, generic p-value adjustment, equivalence/minimal-effect tests and Mauchly's sphericity test.
+- Clarified Dunn's stepwise p-value adjustment (not monotone like pAdjust), Conover's default studentized-range single-step method, Nemenyi's default uncorrected-for-ties Tukey method, and the sorted-first control convention for Dunnett/Steel many-to-one procedures. Added the minimum-three-group requirement for manyOneU's default single-step method.
+- Documented pAdjust's default Holm method and its n constraint (finite and at least the number of non-missing p-values).
+- Clarified Mauchly's input orientation (subjects in rows, repeated measurements in columns), M/X contrast formulas and missing/infinite-value handling.
+- The equivalence entries retain the key distinction between equivalence and minimal-effect hypotheses, the 90% dual interval at alpha .05, and the outcome-specific estimands (mean, rank location, absolute proportion difference).
+- Next: review descriptive/distribution, multivariate, quality-control and process-capability concepts; then run full structural validation and refresh the coverage snapshot.
