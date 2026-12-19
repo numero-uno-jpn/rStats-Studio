@@ -187,3 +187,13 @@ Consequences:
 - The navigator must not advertise unsupported execution.
 - Root-exported methods such as `lm`, `glm`, and `coxph` are reachable from the current root bundle, subject to browser verification.
 - For specialized regression/mixed methods, integration must deliberately load the public subpath bundle and be browser-tested. Never depend on internal source paths.
+
+
+## Dataset-first planning and power safeguards
+
+Because the navigator starts after data import, it may use the dataset profile to describe sample size, outcome distribution, missingness, and nuisance parameters. It must not use the observed effect or p-value to create a post-hoc power claim or select a more favourable method.
+
+When the user asks about a future study, the navigator must distinguish prospective power from precision-based sample size, ask for a smallest meaningful effect independently of the observed effect, and confirm whether current data are a relevant pilot. It should show sensitivity across plausible SDs, event rates, or discordant-pair probabilities.
+
+The pinned rStats.js v1.43.0 API does not provide exact power calculations for the navigator's Welch two-sample or Welch one-way defaults: its powerTTest and powerAnovaTest functions describe classical equal-variance procedures. Do not silently substitute those calculations. State the limitation or use a separately verified Welch-specific calculation/simulation.
+See [SAMPLE-SIZE-GOVERNANCE.md](SAMPLE-SIZE-GOVERNANCE.md).
