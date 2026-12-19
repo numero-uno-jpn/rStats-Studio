@@ -255,3 +255,7 @@ The first deterministic engine is implemented in navigator/decision-engine.js.
 - The UI renders recommendations and their rule reasons but does not execute a statistical method. Current method records are marked needs-integration; this status must not be interpreted as a statistical rejection.
 
 The decision-engine test module contains twelve cases. Its test bodies and the eight dataset-profile test bodies have been executed in an isolated JavaScript runtime; a real Node test-runner execution and browser end-to-end validation remain pending.
+
+## 9. Current rule coverage boundary
+
+The catalog currently contains 86 method records, but only 32 are referenced by prefer/include rules. The other 54 are knowledge-only and are not surfaced as eligible recommendations. All 32 routed methods remain needs-integration; the engine currently has zero executable method integrations. The Navigator UI reports the live routed/total count so catalog size is not mistaken for recommendation or execution coverage.
