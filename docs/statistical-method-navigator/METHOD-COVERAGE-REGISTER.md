@@ -44,7 +44,7 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 
 1. Complete mixed-model and GEE validation/integration research; then post-hoc comparisons (high-frequency novice workflows and dependence risks).
 2. Causal inference and propensity-score weighting (high risk of misinterpretation; strong need for estimand and overlap diagnostics).
-3. Missing data and multiple imputation (must ask about missingness mechanism and preserve sensitivity analysis).
+3. Missing data and multiple imputation (methodological evidence and profile/governance rules reviewed; no verified executable imputation method entry yet).
 4. Contingency tables, exact tests, post-hoc rank tests, and PCA/influence diagnostics.
 5. Competing risks, time-varying survival effects, and recurrent events.
 6. Smoothing, splines, time series, spectra/state-space, and advanced optimisation.
@@ -64,3 +64,13 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 - Confirmed `lmer`/`glmer` are exported by `@numero-uno-jpn/rstats/mixed`; `geeglm` is exported by `@numero-uno-jpn/rstats/regression`. None is loaded by the current Studio root-only import, so all remain `needs-integration`.
 - Added three prespecified scenarios distinguishing subject-specific conditional mixed-model targets from population-average GEE targets, including a case that must ask the user which estimand is intended.
 - New method count: 55. New scenario count: 76. These are knowledge/scenario records, not implementation or statistical validation.
+
+
+## Resume update (2026-12-20)
+
+- Structured knowledge currently contains **55 method entries**, including the three recently added mixed-model/GEE entries. All 55 are marked `needs-integration`; none is represented as runnable in the Studio navigator yet.
+- The scenario catalogue currently contains **76 prespecified cases** and the decision-rule set contains **13 rules**.
+- Methodological evidence has now been expanded for missing data, clustering/crossover designs, prediction-model evaluation, causal target-trial thinking, multiplicity, and longitudinal/mixed models. This does not imply that multiple imputation or causal estimation is implemented or API-verified.
+- The mixed-model public area is partially represented in the knowledge base, but browser bundle loading, API contracts, and integration tests remain open.
+- The causal public area remains without a method-knowledge entry. Research coverage is not implementation coverage.
+- The exact scenario references in the Welch two-group, paired-mean, and Welch one-way rules were corrected and are now checked against the current scenario IDs.
