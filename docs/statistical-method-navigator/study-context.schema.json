@@ -123,6 +123,9 @@
         },
         "equivalenceUpperBound": {
           "type": "number"
+        },
+        "locationShiftModelConfirmed": {
+          "type": "boolean"
         }
       },
       "required": [
