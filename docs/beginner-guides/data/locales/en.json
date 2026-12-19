@@ -3956,39 +3956,33 @@
     },
     {
       "id": "timeseries.autocorrelation",
-      "title": "Time-series dependence, stationarity and spectral diagnostics",
-      "summary": "Examines serial and cross-series dependence, white-noise behavior, unit roots, stationarity, cointegration, frequency-domain structure and selected residual properties.",
-      "question": "Does the series show serial dependence, a unit root, seasonal structure, cointegration or other departures from the assumptions of a time-series model?",
+      "title": "Autocorrelation and cross-correlation",
+      "summary": "Describes dependence across time lags within one series or between aligned series, and tests a joint white-noise null.",
+      "question": "Does the series retain serial correlation, or are two aligned series associated at particular lags?",
       "whenToUse": [
-        "Use ACF and PACF to inspect serial dependence and help identify plausible lag structures; use cross-correlation for aligned pairs of series.",
-        "Use Box-Pierce or Ljung-Box tests to assess whether autocorrelation remains up to selected lags.",
-        "Use unit-root and stationarity tests before choosing differencing or a stationary model; use spectral methods when periodic or frequency-domain structure is the focus.",
-        "Use cointegration tests only when multiple series may share a long-run equilibrium relationship."
+        "Use ACF and PACF to inspect serial dependence and help identify plausible lag structures.",
+        "Use cross-correlation for aligned pairs of series, reporting the lag convention.",
+        "Use Box-Pierce or Ljung-Box tests to assess whether autocorrelation remains up to selected lags."
       ],
       "assumptions": [
-        "Observations are correctly ordered and, where required, equally spaced; missing observations and the chosen lag convention affect the calculations.",
-        "The deterministic components (intercept, trend, seasonal terms) and lag order are appropriate for the specific stationarity or unit-root test.",
-        "The null hypotheses differ: ADF and Phillips-Perron tests have a unit-root null, KPSS has a stationarity null, and OCSB assesses a seasonal unit root.",
-        "Cointegration tests require multiple appropriately aligned series and a meaningful regression relationship; they are not tests of ordinary correlation.",
-        "Spectral estimates depend on detrending, tapering, smoothing and the frequency scale."
+        "The temporal order must be correct; equal spacing is required for standard time-series interpretation.",
+        "Cross-correlation requires two aligned series and does not establish direction or causation.",
+        "The Box-Pierce and Ljung-Box tests assess a joint white-noise null; for fitted-model residuals, choose fitdf to account for fitted parameters."
       ],
       "interpretation": [
-        "ACF describes correlation with lagged values; PACF describes the association at a lag after accounting for shorter lags; CCF describes lagged association between two series under its stated lag convention.",
-        "A significant Box-Pierce or Ljung-Box result is evidence against white-noise residuals at the tested lag range, not a complete diagnosis of the model.",
-        "A small p-value in an ADF or Phillips-Perron test is evidence against the unit-root null; a small p-value in KPSS is evidence against its stationarity null. Their conclusions are not symmetric because the nulls differ.",
-        "A periodogram or spectral density shows how variation is distributed over frequencies; peaks suggest periodic components but do not alone establish their cause."
+        "ACF describes correlation at each lag; PACF describes the additional association at a lag after accounting for shorter lags.",
+        "CCF describes lagged association between two series under the function's lag convention.",
+        "A small Box-test p-value is evidence against the white-noise null through the selected lag."
       ],
       "cautions": [
-        "Do not describe all time-series diagnostics as tests of stationarity: white-noise, unit-root, stationarity, cointegration, normality and nonlinearity tests answer different questions.",
-        "Failure to reject a unit-root or stationarity null is not proof that the corresponding model is true; test power and deterministic-term choices matter.",
-        "Choosing lags after inspecting the same data can make nominal p-values optimistic; report the lag rule and deterministic terms.",
-        "A spectral peak can arise from trend, seasonality, finite-sample variation or preprocessing choices; inspect the data and frequency units.",
-        "Jarque-Bera and runs tests have different targets from ACF-based tests and should not be used as substitutes for residual autocorrelation checks."
+        "A significant lag correlation does not by itself identify a causal or predictive relationship.",
+        "A single Box test does not establish that a model is adequate; inspect residual plots and the model context.",
+        "The lag and fitdf choices affect the test statistic and degrees of freedom."
       ],
       "alternatives": [
-        "Use an AR or ARIMA model when the goal is to model the serial dependence and generate forecasts.",
-        "Use seasonal decomposition to describe recurring components and a state-space model when latent evolving levels or trends are of interest.",
-        "For forecast evaluation, use held-out forecast errors and rolling-origin validation rather than relying only on in-sample diagnostic tests."
+        "Use unit-root and stationarity tests for a stationarity question.",
+        "Use spectral methods for frequency-domain periodic structure.",
+        "Use AR or ARIMA models when the goal is to model serial dependence and forecast."
       ]
     },
     {
@@ -4145,6 +4139,147 @@
         "Use Jonckheere–Terpstra for an ordered stochastic alternative across independent groups without a dose-versus-control step-down structure.",
         "Use Page's test for an ordered treatment trend in a complete-block design.",
         "Use an omnibus Kruskal–Wallis test when no ordered alternative is justified."
+      ]
+    },
+    {
+      "id": "timeseries.stationarity",
+      "title": "Unit-root and stationarity tests",
+      "summary": "Tests whether a time series is compatible with a unit-root or stationarity null, depending on the procedure.",
+      "question": "Is the series consistent with a unit root, level stationarity, trend stationarity or a seasonal unit root?",
+      "whenToUse": [
+        "Use ADF or Phillips–Perron for a unit-root null and KPSS for a level- or trend-stationarity null.",
+        "Use OCSB when the question concerns a seasonal unit root.",
+        "Choose deterministic terms and lag rules based on the series and the scientific model."
+      ],
+      "assumptions": [
+        "The series is ordered and its sampling interval is meaningful for the selected test.",
+        "The null hypotheses differ: ADF/PP test a unit-root null, KPSS tests a stationarity null, and OCSB tests a seasonal unit root.",
+        "Lag selection, deterministic trend/intercept and seasonal period affect the test."
+      ],
+      "interpretation": [
+        "A small ADF or PP p-value is evidence against the unit-root null.",
+        "A small KPSS p-value is evidence against the selected stationarity null.",
+        "The tests are complementary, not interchangeable; failure to reject a null does not prove it."
+      ],
+      "cautions": [
+        "Do not interpret all stationarity tests as having the same null.",
+        "Structural breaks, changing variance and seasonal structure can affect the tests.",
+        "Report deterministic terms and lag-selection rules."
+      ],
+      "alternatives": [
+        "Use ACF/PACF and plots to inspect serial dependence.",
+        "Use cointegration tests when several nonstationary series may share a long-run relationship."
+      ]
+    },
+    {
+      "id": "timeseries.cointegration",
+      "title": "Cointegration of multiple time series",
+      "summary": "Tests whether multiple time series share a stable long-run relationship despite their individual nonstationarity.",
+      "question": "Do the series move together in a way that keeps a linear combination stationary over time?",
+      "whenToUse": [
+        "Use a cointegration test when two or more aligned series may share a long-run equilibrium relationship.",
+        "Check the integration properties and deterministic specification before interpreting the result."
+      ],
+      "assumptions": [
+        "Rows are aligned time points and columns are the individual series; the current procedure accepts two to six series.",
+        "The first series is regressed on the others, with an intercept controlled by the demean option.",
+        "The test uses a residual-based Phillips–Ouliaris statistic and tabulated p-values."
+      ],
+      "interpretation": [
+        "A small p-value is evidence against the null of no cointegration under the selected specification.",
+        "Cointegration describes a long-run equilibrium relation; it is not ordinary correlation and does not establish causality."
+      ],
+      "cautions": [
+        "Misaligned time points or inappropriate deterministic terms can invalidate the result.",
+        "The number of series is limited by the implementation; report the selected lag rule.",
+        "Do not infer a causal mechanism from cointegration alone."
+      ],
+      "alternatives": [
+        "Use correlation or cross-correlation for short-run association questions.",
+        "Use an error-correction model when the long-run relation is supported and dynamic adjustment is the target."
+      ]
+    },
+    {
+      "id": "timeseries.spectral",
+      "title": "Spectral analysis and periodograms",
+      "summary": "Describes how variation in a time series is distributed over frequencies using periodograms and spectral estimates.",
+      "question": "At which frequencies does the series contain relatively strong periodic variation?",
+      "whenToUse": [
+        "Use a periodogram or spectral estimate to explore frequency-domain structure in an ordered, regularly sampled series.",
+        "Use a cumulative periodogram to compare the observed cumulative spectrum with a white-noise reference band."
+      ],
+      "assumptions": [
+        "The sampling interval and frequency are known so that the frequency axis has meaningful units.",
+        "Detrending, tapering, smoothing spans and bandwidth affect the spectral estimate and should be reported.",
+        "Multiple-series coherency and phase require aligned observations."
+      ],
+      "interpretation": [
+        "A spectral peak indicates relatively strong variation near that frequency.",
+        "A cumulative periodogram that departs from its reference band is evidence against a white-noise spectrum."
+      ],
+      "cautions": [
+        "A peak does not identify its cause; trend, seasonality and preprocessing can change the spectrum.",
+        "Do not compare spectra with different frequency units or preprocessing without accounting for those differences."
+      ],
+      "alternatives": [
+        "Use ACF/PACF for lag-domain dependence.",
+        "Use seasonal decomposition when the goal is to separate trend and seasonal components."
+      ]
+    },
+    {
+      "id": "timeseries.nonlinearity",
+      "title": "Tests for neglected nonlinearity in a time series",
+      "summary": "Tests whether a linear lag-based specification leaves evidence of nonlinear dependence.",
+      "question": "Do nonlinear combinations of lagged observations improve on a linear lag model?",
+      "whenToUse": [
+        "Use after specifying a plausible lag order when there is a substantive reason to check for neglected nonlinear dependence.",
+        "Use a fixed seed for White's randomized hidden-unit test when reproducibility is needed."
+      ],
+      "assumptions": [
+        "The series is ordered and the selected lag is appropriate.",
+        "Teraesvirta's test adds second- and third-order products of lagged values.",
+        "White's test constructs random hidden units and then uses their principal components."
+      ],
+      "interpretation": [
+        "A small p-value is evidence against the tested linear lag specification.",
+        "The result does not identify which nonlinear model should replace it."
+      ],
+      "cautions": [
+        "These are not generic tests of stationarity, white noise or normality.",
+        "White's test uses random weights; results depend on the seed or current random stream.",
+        "Lag choice and sample size affect the auxiliary regression."
+      ],
+      "alternatives": [
+        "Use ACF and Box tests for serial-correlation diagnostics.",
+        "Compare substantively motivated nonlinear models using residual diagnostics and out-of-sample performance."
+      ]
+    },
+    {
+      "id": "test.sequence-randomness",
+      "title": "Runs test for a two-valued sequence",
+      "summary": "Uses the number of runs in an ordered binary sequence to assess whether its ordering is compatible with a randomness null.",
+      "question": "Are the two categories interspersed in a way that is compatible with the test's randomness null?",
+      "whenToUse": [
+        "Use for an ordered sequence with exactly two distinct categories.",
+        "Keep the original sequence order; the test is about runs, not category frequencies alone."
+      ],
+      "assumptions": [
+        "The input contains exactly two distinct non-missing values.",
+        "The order of observations is meaningful and should not be sorted before testing.",
+        "The p-value uses a normal approximation."
+      ],
+      "interpretation": [
+        "A run is a consecutive stretch of the same category.",
+        "Too few or too many runs relative to the null expectation provide evidence against randomness in the ordering."
+      ],
+      "cautions": [
+        "The test rejects missing values and does not accept more than two categories.",
+        "It is not a universal test of independence for arbitrary time series.",
+        "The category labels do not determine the result, but the sequence order does."
+      ],
+      "alternatives": [
+        "Use ACF/Box tests for serial correlation in quantitative series.",
+        "Use a suitable categorical model when the question concerns changes in transition probabilities."
       ]
     }
   ]
