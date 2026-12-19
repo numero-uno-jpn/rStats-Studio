@@ -3163,3 +3163,12 @@
 | `causal/tableOneSmd.js` | sig-01 | 関数がデータフレーム内の `group` 列を要求するが、現行バインディングは列値ベクトルとして渡し、関数が参照する列名を作れない。 |
 | `causal/johnsonNeyman.js` / `causal/simSlopes.js` | sig-01 | 例の依存先となる共通 `lm` fit に交互作用項がなく、現行の式スロットは交互作用項を列名として解釈するため、必要な交互作用モデルを例として構成できない。 |
 
+
+
+### 追加の例の除外（入力 shape の制約）
+
+| ファイル | 形 | 除外理由 |
+|---|---|---|
+| `descriptive/pivotWider.js` | sig-01 | `options.valuesFrom` は列名配列を要求するが、現行バインディングの values control は列の実データを渡すため、要求される options shape を例から構成できない。 |
+| `multivariate/isoMDS.js` / `sammon.js` | sig-01 | 依存する `dist` の戻り値を Notebook モデルカード経由で渡すと dist クラス情報が保持されず、受け側が dist オブジェクトとして認識できない。 |
+
