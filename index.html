@@ -225,7 +225,7 @@ function bindNavigatorQuestion(question){
   }
   if(missing){$("#navQuestionError").textContent=nt("required");return;}
   const payload=composite?answer:answer.answer;
-  if(!composite&&payload===undefined){$("#navQuestionError").textContent=nt("required");return;}
+  if(!composite&&payload===undefined&&question.answerType!=="text"){$("#navQuestionError").textContent=nt("required");return;}
   commitNavigatorAnswer(question,payload);
  });
  const notSure=$("#navNotSure");
