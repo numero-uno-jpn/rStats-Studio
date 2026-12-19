@@ -320,15 +320,16 @@ const {
   saveReportDrafts, currentProject, downloadProject, importProjectFile, applyProject,
 } = useProjectFiles({
   analysisError, analysisHistory, analysisResult, analysisStatus, applyDatasetDefaults, dataset, datasetAudit,
-  datasetHistory, datasetVersions, enqueueNotebookRecalculations, locale, t,
+  datasetHistory, datasetVersions, locale, t,
 });
 // The work in this tab and its saves in this browser ("Work" menu in the Notebook pane).
 const workSession = useWorkSession({ analysisHistory, applyProject, currentProject, dataset, locale, reportDrafts, t });
 const { workId, dirty: workDirty, savedAt: workSavedAt, autosave: workAutosave, saving: workSaving, resumeOpen, works: savedWorks } = workSession;
 function exportProjectFile() { if (downloadProject()) workSession.markExported(); }
 function openProjectFile(event) { return workSession.startFromFile(() => importProjectFile(event)); }
-// Automated browsers only (Playwright sets navigator.webdriver): a read-only copy of the work for e2e checks.
-if (typeof navigator !== 'undefined' && navigator.webdriver) window.__rStatsStudioTest = { project: () => JSON.parse(JSON.stringify(currentProject())) };
+// Automated browsers only (Playwright sets navigator.webdriver): a read-only copy of the work for e2e checks, and a
+// rerun of the open card with its saved settings (the reproducibility checks; the app offers a rerun only after a data change).
+if (typeof navigator !== 'undefined' && navigator.webdriver) window.__rStatsStudioTest = { project: () => JSON.parse(JSON.stringify(currentProject())), rerun: () => rerunNotebookBlock() };
 const {
   pendingDataset, pendingImportFile, importOptionsJson, appliedImportOptionsJson, importSettingsError,
   importSettingsBusy, importOptionsDirty, importReaderLabels, parsedImportOptions, importFileExtension,
@@ -602,6 +603,11 @@ async function runCardAsNew(record, mapping = null) {
   await nextTick();
   await runAndShowResults();
 }
+// "Duplicate and run" on a card whose data changed: the card keeps its result, fixed; a new card runs on the current data.
+async function duplicateAndRun(record) {
+  if (!record.fixed) toggleNotebookFixed(record);
+  await runCardAsNew(analysisHistory.value.find((item) => item.id === record.id) || record);
+}
 // "Load the data it was made from" (docs/NOTEBOOK_DATA_CHANGES.ja.md §7.4): replaces the data through the
 // change history (Undo goes back); cards made from that data become current again.
 const canLoadCreation = computed(() => Boolean(analysisResult.value && creationDataset(analysisResult.value, datasetVersions.value)));
@@ -834,26 +840,16 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
       <div class="results-card">
         <p class="sr-only" aria-live="polite">{{ runStatusAnnouncement }}</p>
         <div class="results-heading"><div><span class="eyebrow">{{ t('output') }}</span><h2>{{ t(section) }}</h2></div><div v-if="analysisResult" class="results-actions"><button class="button button-secondary" @click="downloadResults">{{ t('download') }}</button><button class="button button-secondary" @click="copyResults">{{ t('copy') }}</button><button class="button button-secondary" @click="printResults">{{ t('printResults') }}</button></div></div>
-        <CardStatusBand v-if="analysisResult && activeCardStatus" :record="analysisResult" :status="activeCardStatus" :locale="locale" :format-date="formatDate" :can-load-creation="canLoadCreation" @load-creation="loadCreationData(analysisResult)" @map-columns="mappingRecord = analysisResult" @unfix="toggleNotebookFixed()" @new-card="runCardAsNew(analysisResult)" @compare="compareNotebookBlock()" @run-on-current="runCardAsNew(analysisResult)" @review-settings="reviewCardSettings" />
+        <CardStatusBand v-if="analysisResult && activeCardStatus" :record="analysisResult" :status="activeCardStatus" :locale="locale" :format-date="formatDate" :can-load-creation="canLoadCreation" @load-creation="loadCreationData(analysisResult)" @map-columns="mappingRecord = analysisResult" @unfix="toggleNotebookFixed()" @rerun="rerunNotebookBlock()" @fix="toggleNotebookFixed()" @duplicate-run="duplicateAndRun(analysisResult)" @new-card="runCardAsNew(analysisResult)" @compare="compareNotebookBlock()" @run-on-current="runCardAsNew(analysisResult)" @review-settings="reviewCardSettings" />
         <div v-if="analysisResult" class="notebook-editor">
           <label>{{ notebookCopy.title }}<input :value="analysisResult.title || analysisResult.label" maxlength="160" @input="updateNotebookField('title',$event.target.value)"></label>
           <details class="notebook-notes" :open="Boolean(analysisResult.comment)"><summary>{{ notebookCopy.comment }}</summary><label class="sr-only" for="notebook-comment">{{ notebookCopy.comment }}</label><textarea id="notebook-comment" :value="analysisResult.comment || ''" rows="4" :placeholder="notebookCopy.placeholder" @input="updateNotebookField('comment',$event.target.value)"></textarea></details>
           <div class="notebook-editor-actions">
-            <button type="button" class="button button-secondary" :disabled="analysisStatus==='running' || analysisResult.fixed" @click="rerunNotebookBlock()">{{ notebookCopy.rerun }}</button>
-             <InfoTip :label="interfaceTip('notebookRerun').label" :text="interfaceTip('notebookRerun').text" />
             <template v-if="analysisResult.fixed && analysisResult.inputSnapshot && analysisResult.result">
               <button v-if="analysisResult.fixed && analysisResult.inputSnapshot && analysisResult.result" type="button" class="button button-secondary" :disabled="analysisStatus==='running'" @click="compareNotebookBlock()">{{ notebookCopy.compare }}</button>
               <InfoTip :label="interfaceTip('notebookCompare').label" :text="interfaceTip('notebookCompare').text" />
              </template>
-            <template v-if="!analysisResult.comparisonOf">
-              <button type="button" class="button button-secondary" :disabled="analysisResult.status==='running' || !analysisResult.result" @click="toggleNotebookFixed()">{{ analysisResult.fixed ? notebookCopy.unfix : notebookCopy.fix }}</button>
-              <InfoTip :label="interfaceTip('notebookFixed').label" :text="interfaceTip('notebookFixed').text" />
-             </template>
-            <button type="button" class="button button-secondary" @click="duplicateNotebookBlock()">{{ notebookCopy.duplicate }}</button>
-             <InfoTip :label="interfaceTip('notebookDuplicate').label" :text="interfaceTip('notebookDuplicate').text" />
-            <button type="button" class="button button-secondary" @click="deleteNotebookBlock()">{{ notebookCopy.remove }}</button>
           </div>
-          <small v-if="analysisResult.inputSnapshot && !analysisResult.fixed" class="comparison-requires-fixed">{{ notebookCopy.compareRequiresFixed }}</small>
         </div>
         <div v-if="analysisError" class="error-banner" role="alert">{{ analysisError }}</div><div v-else-if="analysisResult?.status==='error' && analysisResult.errorMessage" class="error-banner" role="alert">{{ analysisResult.errorMessage }}</div>
         <AnalysisResultsPanels v-if="analysisResult" :analysis-result="analysisResult" :apply-stationarity-to-arima="applyStationarityToArima" :dataset="dataset" :format-date="formatDate" :format-number="formatNumber" :format-pvalue="formatPValue" :locale="locale" :notebook-copy="notebookCopy" :percentage-width="percentageWidth" :regression-coefficient-rows="regressionCoefficientRows" :t="t" />

@@ -1,6 +1,8 @@
 <script setup>
 // The line above a Notebook result saying whose data it shows (docs/NOTEBOOK_DATA_CHANGES.ja.md §7.1):
 // icon, colour and words for the card's state (services/analysis-signature.js), with what can be done.
+// A card that matches the current data shows no band (a fixed one shows only that it is fixed); nothing is
+// recalculated by itself, so a card whose data changed asks: rerun, duplicate and run, or fix without rerunning.
 import { computed } from 'vue';
 import { cardStatusMessages } from '../i18n/app-copy.js';
 
@@ -13,7 +15,7 @@ const props = defineProps({
   // The data the card was made from is available (a saved version or its input snapshot).
   canLoadCreation: { type: Boolean, default: false },
 });
-const emit = defineEmits(['unfix', 'new-card', 'compare', 'run-on-current', 'review-settings', 'load-creation', 'map-columns']);
+const emit = defineEmits(['unfix', 'rerun', 'duplicate-run', 'fix', 'new-card', 'compare', 'run-on-current', 'review-settings', 'load-creation', 'map-columns']);
 const copy = computed(() => cardStatusMessages[props.locale] || cardStatusMessages.en);
 const fill = (text, values) => text.replace(/\{(\w+)\}/g, (_, key) => values[key] ?? '');
 
@@ -29,19 +31,22 @@ const view = computed(() => {
     return { tone: 'warning', icon: '⧉', text: fill(c.otherData, { name: snapshot?.name || '—', date: props.formatDate(props.record.createdAt) }), runOnCurrent: canRunOnCurrent, loadCreation: props.canLoadCreation, mapColumns: true };
   }
   if (state === 'error') return { tone: 'error', icon: '✕', text: fill(c.error, { message: props.record.errorMessage || '' }), review: true };
-  if (state === 'stale') return fixed ? { tone: 'warning', icon: '⚠', text: c.staleFixed, newCard: true, compare: Boolean(props.record.inputSnapshot && props.record.result) } : { tone: 'info', icon: '↻', text: c.staleLive };
-  return { tone: 'ok', icon: '✓', text: props.record.recalculated ? c.latestRecalculated : c.latest };
+  if (state === 'stale') return fixed ? { tone: 'warning', icon: '⚠', text: c.staleFixed, newCard: true, compare: Boolean(props.record.inputSnapshot && props.record.result) } : { tone: 'warning', icon: '⚠', text: c.staleChanged, rerun: true, duplicateRun: true, fix: true };
+  return fixed ? { tone: 'ok', icon: '', text: '' } : null;
 });
 </script>
 
 <template>
-  <div class="card-status-band" :class="'card-status-band--' + view.tone" role="status" :aria-label="copy.bandLabel" :data-state="status.state">
-    <span class="card-status-icon" aria-hidden="true">{{ view.icon }}</span>
-    <div class="card-status-body">
+  <div v-if="view" class="card-status-band" :class="'card-status-band--' + view.tone" role="status" :aria-label="copy.bandLabel" :data-state="status.state">
+    <span v-if="view.icon" class="card-status-icon" aria-hidden="true">{{ view.icon }}</span>
+    <div v-if="view.text" class="card-status-body">
       <p class="card-status-text">{{ view.text }}</p>
       <ul v-if="view.reasons?.length" class="card-status-reasons"><li v-for="reason in view.reasons" :key="reason">{{ reason }}</li></ul>
       <p v-if="view.note" class="card-status-note">{{ view.note }}</p>
-      <div v-if="view.newCard || view.compare || view.runOnCurrent || view.review || view.loadCreation || view.mapColumns" class="card-status-actions">
+      <div v-if="view.rerun || view.newCard || view.compare || view.runOnCurrent || view.review || view.loadCreation || view.mapColumns" class="card-status-actions">
+        <button v-if="view.rerun" type="button" class="ui-button ui-button--secondary card-status-rerun" @click="emit('rerun')">{{ copy.rerun }}</button>
+        <button v-if="view.duplicateRun" type="button" class="ui-button ui-button--secondary card-status-duplicate-run" @click="emit('duplicate-run')">{{ copy.duplicateRun }}</button>
+        <button v-if="view.fix" type="button" class="ui-button ui-button--secondary card-status-fix" @click="emit('fix')">{{ copy.fixWithoutRerun }}</button>
         <button v-if="view.newCard" type="button" class="ui-button ui-button--secondary card-status-new" @click="emit('new-card')">{{ copy.newCard }}</button>
         <button v-if="view.compare" type="button" class="ui-button ui-button--secondary card-status-compare" @click="emit('compare')">{{ copy.compare }}</button>
         <button v-if="view.runOnCurrent" type="button" class="ui-button ui-button--secondary card-status-run" @click="emit('run-on-current')">{{ copy.runOnCurrent }}</button>

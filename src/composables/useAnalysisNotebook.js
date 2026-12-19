@@ -93,28 +93,26 @@ export function useAnalysisNotebook(ctx) {
   /**
    * Cards with a signature, after the data changed: each gets its state with the new data
    * (services/analysis-signature.js). Cards back to their data (Undo) become latest without a run;
-   * changed cards that are not fixed are recalculated; blocked cards and cards of other data are not.
+   * changed cards become stale and wait for the user (the band offers rerun, duplicate and run, or fix):
+   * nothing is recalculated without being asked.
    * Returns the cards that became blocked by this change (for the notice).
    */
   function reclassifyCards() {
     const newlyBlocked = [];
-    const toRun = [];
     let changed = false;
     const next = analysisHistory.value.map((block) => {
       // Fixed cards keep their stored status (their live state is shown, not stored).
       if (!block.signature || block.fixed) return block;
       // A card computing while the data change computes stale data: its run is dropped (it is no longer
-      // 'running') and the card is queued again, as before signatures.
+      // 'running') and the card waits as stale.
       if (block.status === 'running') {
         if (block.fixed || block.datasetId !== dataset.value.id) return block;
         changed = true;
-        toRun.push(block.id);
         return { ...block, status: 'stale', statusBeforeRun: null, staleRevision: dataset.value.revision, errorMessage: null };
       }
       const { state, reasons } = classifyCard(block, dataset.value);
       const status = state === 'otherData' ? block.status : state;
       if (state === 'blocked' && block.status !== 'blocked' && !block.fixed) newlyBlocked.push({ block, reasons });
-      if (state === 'stale' && !block.fixed && block.datasetId === dataset.value.id) toRun.push(block.id);
       if (status === block.status) return block;
       changed = true;
       return { ...block, status, statusBeforeRun: null, errorMessage: state === 'error' ? block.errorMessage : null, ...(state === 'stale' ? { staleRevision: dataset.value.revision } : {}) };
@@ -124,20 +122,14 @@ export function useAnalysisNotebook(ctx) {
       const selectedId = analysisResult.value?.id;
       if (selectedId) analysisResult.value = analysisHistory.value.find((block) => block.id === selectedId) || analysisResult.value;
     }
-    enqueueNotebookRecalculations(toRun);
     return { newlyBlocked };
   }
-  /** After the dataset changed: reset the queue on replacement, else queue live affected blocks. */
-  function scheduleRecalculation({ datasetReplaced, affectedIds, datasetId }) {
+  /** After the dataset changed: drop queued runs on replacement; cards take their state (nothing runs by itself). */
+  function scheduleRecalculation({ datasetReplaced }) {
     if (datasetReplaced) {
       executionState.backgroundExecutionSequence += 1;
       executionState.activeBackgroundRecordId = null;
       executionState.pendingNotebookRecalculationIds = [];
-    } else {
-      const recalculableIds = affectedIds.filter((id) =>
-        analysisHistory.value.some((record) => record.id === id && record.datasetId === datasetId && !record.fixed),
-      );
-      enqueueNotebookRecalculations(recalculableIds);
     }
     return reclassifyCards();
   }
@@ -261,7 +253,6 @@ export function useAnalysisNotebook(ctx) {
               status: 'stale', statusBeforeRun: null, staleRevision: dataset.value.revision, errorMessage: null,
             });
             analysisResult.value = analysisHistory.value.find((record) => record.id === targetRecordId) || analysisResult.value;
-            enqueueNotebookRecalculations([targetRecordId]);
           }
           void drainNotebookRecalculationQueue();
         }
@@ -461,7 +452,6 @@ export function useAnalysisNotebook(ctx) {
     if (analysisResult.value?.id === record.id) {
       analysisResult.value = analysisHistory.value.find((item) => item.id === record.id) || analysisResult.value;
     }
-    if (needsRefresh && datasetMatches) enqueueNotebookRecalculations([record.id]);
     if (recordStep) recordUndo({ domain: 'notebook', kind: 'fixed', id: record.id, label: (fixed ? notebookCopy.value.fix : notebookCopy.value.unfix) + ': ' + blockName(current) });
   }
   function updateNotebookField(field, value) {

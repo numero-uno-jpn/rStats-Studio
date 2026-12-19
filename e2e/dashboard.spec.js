@@ -220,7 +220,7 @@ test('Notebook blocks can be reordered with accessible controls and undo/redo', 
 
   const notebook = page.locator('.notebook-inspector');
   await expect(notebook.locator('.notebook-block')).toHaveCount(1);
-  await page.locator('.results-card .notebook-editor-actions').getByRole('button', { name: 'Duplicate' }).click();
+  await notebook.locator('.notebook-block.active .notebook-block-actions button[aria-label="Duplicate"]').click();
   const blocks = notebook.locator('.notebook-block');
   await expect(blocks).toHaveCount(2);
   const titles = notebook.locator('.notebook-block-open strong');
@@ -1439,8 +1439,7 @@ test('quality-control Notebook replay preserves subgroup, phase-II and capabilit
   await page.reload();
   await expect(notebook.locator('.notebook-block')).toHaveCount(1);
   await notebook.locator('.notebook-block-open').first().click();
-  const rerun = page.locator('.results-card .notebook-editor').getByRole('button', { name: 'Rerun this block' });
-  await rerun.click();
+  await page.evaluate(() => window.__rStatsStudioTest.rerun());
   await expectNotebookLatest(notebook);
   const replay = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
   expect(replay.options.qualitySubgroupVariable).toBe('group');
@@ -2168,26 +2167,25 @@ test('Research Notebook edits, duplicates, reorders, deletes, and restores block
 
   await page.locator('#method').selectOption('student');
   await page.locator('#ttest-alternative').selectOption('greater');
-  const rerun = page.locator('.results-card .notebook-editor').getByRole('button', { name: 'Rerun this block' });
-  await rerun.click();
-  await expect(rerun).toBeEnabled();
+  await page.evaluate(() => window.__rStatsStudioTest.rerun());
+  await expectNotebookLatest(notebook);
   await expect(notebook.locator('.notebook-block')).toHaveCount(1);
   await expect(title).toHaveValue('Primary outcome — Welch test');
   await expect(comment).toHaveValue('Pre-specified primary comparison. Interpret with the confidence interval.');
   await expect(page.locator('#method')).toHaveValue('welch');
   await expect(page.locator('#ttest-alternative')).toHaveValue('two.sided');
 
-  // Background recalculation must use the saved block options without
-  // overwriting the user's currently edited controls.
+  // A data change is not recalculated by itself: the card warns, and its rerun uses the saved block options.
   await page.locator('#method').selectOption('student');
   await page.locator('#ttest-alternative').selectOption('greater');
   await selectAnalysis(page, 'data');
   await dataMenu(page, 'Add row');
-  await searchAnalyses(page, 't test');
-  await selectAnalysis(page, 'ttests');
+  await notebook.locator('.notebook-block-open').first().click();
+  await expect(page.locator('.card-status-band')).toHaveAttribute('data-state', 'stale');
+  await page.locator('.card-status-band .card-status-rerun').click();
   await expectNotebookLatest(notebook);
-  await expect(page.locator('#method')).toHaveValue('student');
-  await expect(page.locator('#ttest-alternative')).toHaveValue('greater');
+  await expect(page.locator('#method')).toHaveValue('welch');
+  await expect(page.locator('#ttest-alternative')).toHaveValue('two.sided');
 
   await notebook.locator('.notebook-block-actions button[aria-label="Duplicate"]').first().click();
   await expect(notebook.locator('.notebook-block')).toHaveCount(2);
@@ -2196,8 +2194,9 @@ test('Research Notebook edits, duplicates, reorders, deletes, and restores block
   await notebook.locator('.notebook-block-actions button[aria-label="Move up"]').nth(1).click();
   await expect(notebook.locator('.notebook-block').first()).toContainText('copy');
 
-  await page.locator('.results-card .notebook-editor-actions button').filter({ hasText: 'Delete' }).click();
+  await notebook.locator('.notebook-block.active .notebook-block-actions button[aria-label="Delete"]').click();
   await expect(notebook.locator('.notebook-block')).toHaveCount(1);
+  await notebook.locator('.notebook-block-open').first().click();
   await expect(page.locator('.results-card .notebook-notes textarea')).toHaveValue(/Pre-specified primary comparison/);
 
   await saveInBrowser(page);
@@ -2209,7 +2208,7 @@ test('Research Notebook edits, duplicates, reorders, deletes, and restores block
 });
 
 
-test('dataset changes automatically recalculate only dependent Notebook analyses', async ({ page }) => {
+test('dataset changes mark only dependent Notebook analyses, which wait for a rerun', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await selectAnalysis(page, 'data');
   await searchAnalyses(page, 'descriptive');
@@ -2234,10 +2233,16 @@ test('dataset changes automatically recalculate only dependent Notebook analyses
 
   await searchAnalyses(page, 'descriptive');
   await selectAnalysis(page, 'descriptives');
+  // Nothing is recalculated by itself: the card says its result no longer matches the data.
+  await expect(notebook.locator('.notebook-stale')).toHaveCount(1);
+  await notebook.locator('.notebook-block-open').first().click();
+  const band = page.locator('.card-status-band');
+  await expect(band).toHaveAttribute('data-state', 'stale');
+  await expect(band.locator('.card-status-rerun, .card-status-duplicate-run, .card-status-fix')).toHaveCount(3);
+  await band.locator('.card-status-rerun').click();
   await expectNotebookLatest(notebook);
   await expect(notebook.locator('.notebook-stale')).toHaveCount(0);
-  await notebook.locator('.notebook-block-open').first().click();
-  await expect(page.locator('.stale-banner')).toHaveCount(0);
+  await expect(page.locator('.card-status-band')).toHaveCount(0);
   await expect(page.locator('.rstats-formatted-output')).toBeVisible();
 });
 
@@ -2305,7 +2310,7 @@ test('worksheet edits support bounded undo and redo', async ({ page }) => {
 });
 
 
-test('fixed Notebook analyses ignore edits until returned to live mode', async ({ page }) => {
+test('fixed Notebook analyses ignore edits; unfixed, they wait for a rerun', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await searchAnalyses(page, 'descriptive');
   await selectAnalysis(page, 'descriptives');
@@ -2322,7 +2327,10 @@ test('fixed Notebook analyses ignore edits until returned to live mode', async (
   await expect(notebook.locator('.notebook-fixed')).toHaveCount(1);
   await expect(notebook.locator('.notebook-stale')).toHaveCount(0);
 
-  await notebook.locator('.notebook-block-actions button[aria-label="Resume live updates"]').first().click();
+  await notebook.locator('.notebook-block-actions button[aria-label="Unfix"]').first().click();
+  await expect(notebook.locator('.notebook-stale')).toHaveCount(1);
+  await notebook.locator('.notebook-block-open').first().click();
+  await page.locator('.card-status-band .card-status-rerun').click();
   await expectNotebookLatest(notebook);
 });
 
@@ -2502,7 +2510,7 @@ test('current-engine comparison creates a new block and leaves the saved result 
   expect(comparison.comparison).toBeTruthy();
   expect(comparison.comparison.sourceEngineVersion).toBe(original.engineVersion);
   expect(comparison.comparison.currentEngineVersion).toBe(comparison.engineVersion);
-  await expect(page.locator('.results-card .notebook-editor-actions').getByRole('button', { name: 'Resume live updates' })).toHaveCount(0);
+  await expect(page.locator('.results-card .notebook-editor-actions').getByRole('button', { name: 'Unfix' })).toHaveCount(0);
 
   await page.locator('.results-card .analysis-comparison').getByRole('button', { name: 'Open source result' }).click();
   await expect(notebook.locator('.notebook-block.active .notebook-block-open strong')).toHaveText('T-tests');
@@ -2541,7 +2549,7 @@ test('ordinal logistic regression renders rStats.js category probability curves 
   expect(Math.min(...record.result.plotData.layers.curves.map((row) => row.x))).toBe(35);
   expect(Math.max(...record.result.plotData.layers.curves.map((row) => row.x))).toBe(60);
   const original = record.result.plotData.layers.curves;
-  await page.locator('.results-card .notebook-editor').getByRole('button', { name: 'Rerun this block' }).click();
+  await page.evaluate(() => window.__rStatsStudioTest.rerun());
   await expectNotebookLatest(page.locator('.notebook-inspector'));
   const replay = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
   expect(replay.result.plotData.layers.curves).toEqual(original);
@@ -2631,7 +2639,7 @@ test('ETS simulation captures an automatic seed and reproduces intervals on reru
   });
   const originalForecast = original.result.forecast;
 
-  await page.locator('.results-card .notebook-editor').getByRole('button', { name: 'Rerun this block' }).click();
+  await page.evaluate(() => window.__rStatsStudioTest.rerun());
   await expect.poll(async () => {
     const records = await page.evaluate(() => window.__rStatsStudioTest.project().notebook);
     return records[0]?.updatedAt || null;
@@ -2658,7 +2666,7 @@ test('PCA workflow uses rStats.js and stores its options in the Research Noteboo
   expect(record.result.kind).toBe('multivariate-pca');
   expect(record.result.plotData.layers.observations.length).toBeGreaterThan(1);
 
-  await page.locator('.results-card .notebook-editor').getByRole('button', { name: 'Rerun this block' }).click();
+  await page.evaluate(() => window.__rStatsStudioTest.rerun());
   await expect.poll(async () => {
     const records = await page.evaluate(() => window.__rStatsStudioTest.project().notebook);
     return records[0]?.updatedAt || null;
@@ -2720,7 +2728,7 @@ test('k-means exposes engine options, saves its random seed, and reproduces the 
   expect(record.result.plotData.layers.observations).toHaveLength(24);
   expect(record.result.plotData.layers.centers).toHaveLength(3);
 
-  await page.locator('.results-card .notebook-editor').getByRole('button', { name: 'Rerun this block' }).click();
+  await page.evaluate(() => window.__rStatsStudioTest.rerun());
   await expect.poll(async () => {
     const records = await page.evaluate(() => window.__rStatsStudioTest.project().notebook);
     return records[0]?.updatedAt || null;
@@ -2757,7 +2765,7 @@ test('classical MDS exposes distance and scaling options and replays its coordin
   expect(record.result.kind).toBe('multivariate-mds');
   expect(record.result.fit.points.values.length).toBe(record.result.nObs);
   const original = record.result.fit.points.values;
-  await page.locator('.results-card .notebook-editor').getByRole('button', { name: 'Rerun this block' }).click();
+  await page.evaluate(() => window.__rStatsStudioTest.rerun());
   await expectNotebookLatest(page.locator('.notebook-inspector'));
   const replay = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
   expect(replay.result.fit.points.values).toEqual(original);
@@ -2786,7 +2794,7 @@ test('correspondence analysis builds a contingency table, renders row/column map
   expect(record.result.coordinates.rows.values.length).toBe(2);
   expect(record.result.coordinates.columns.values.length).toBe(2);
   const originalCoordinates = record.result.coordinates;
-  await page.locator('.results-card .notebook-editor').getByRole('button', { name: 'Rerun this block' }).click();
+  await page.evaluate(() => window.__rStatsStudioTest.rerun());
   await expectNotebookLatest(page.locator('.notebook-inspector'));
   const replay = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
   expect(replay.result.coordinates.rows.values).toEqual(originalCoordinates.rows.values);
@@ -2820,7 +2828,7 @@ test('LDA exposes class and predictor controls, renders discriminant scores and 
   const originalScores = record.result.prediction.x.values;
   const originalExternalPredictions = record.result.externalPrediction.class;
 
-  await page.locator('.results-card .notebook-editor').getByRole('button', { name: 'Rerun this block' }).click();
+  await page.evaluate(() => window.__rStatsStudioTest.rerun());
   await expectNotebookLatest(page.locator('.notebook-inspector'));
   const replay = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
   expect(replay.result.kind).toBe('multivariate-lda');
@@ -2861,7 +2869,7 @@ test('MANOVA exposes response and predictor variables and renders all four engin
   const notebook = page.locator('.notebook-inspector');
   await expect(notebook.locator('.notebook-block')).toHaveCount(1);
   await notebook.locator('.notebook-block-open').first().click();
-  await page.locator('.results-card .notebook-editor').getByRole('button', { name: 'Rerun this block' }).click();
+  await page.evaluate(() => window.__rStatsStudioTest.rerun());
   await expectNotebookLatest(notebook);
 
   const replay = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
@@ -2906,7 +2914,7 @@ test('dataset audit supports metadata search, action filtering and JSON export',
 });
 
 
-test('reload recovers interrupted notebook work and records a failed recalculation', async ({ page }) => {
+test('reload keeps interrupted notebook work waiting for a rerun, and records a failed rerun', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   const projectDownloadPromise = page.waitForEvent('download');
   await workMenu(page, 'Export project (.rstatsproj)');
@@ -2965,11 +2973,19 @@ test('reload recovers interrupted notebook work and records a failed recalculati
   await saveInBrowser(page);
 
   await page.reload();
+  // Interrupted runs are not restarted by themselves: both cards wait, stale, for the user.
   await page.waitForFunction(({ goodId, badId }) => {
     const records = window.__rStatsStudioTest.project().notebook;
-    const good = records.find((record) => record.id === goodId);
-    const bad = records.find((record) => record.id === badId);
-    return good?.status === 'latest' && bad?.status === 'error';
+    return records.find((record) => record.id === goodId)?.status === 'stale' && records.find((record) => record.id === badId)?.status === 'stale';
+  }, seeded, { timeout: 30000 });
+  const notebook = page.locator('.notebook-inspector');
+  for (const index of [0, 1]) {
+    await notebook.locator('.notebook-block-open').nth(index).click();
+    await page.locator('.card-status-band .card-status-rerun').click();
+  }
+  await page.waitForFunction(({ goodId, badId }) => {
+    const records = window.__rStatsStudioTest.project().notebook;
+    return records.find((record) => record.id === goodId)?.status === 'latest' && records.find((record) => record.id === badId)?.status === 'error';
   }, seeded, { timeout: 30000 });
 
   const recovered = await page.evaluate(() => window.__rStatsStudioTest.project().notebook);
@@ -3024,7 +3040,7 @@ test('linear regression exposes EMM tables, intervals, interaction plot, and rep
   expect(record.result.emm.plotData.layers.means).toHaveLength(2);
   expect(record.result.emm.interactionData.layers.lines).toHaveLength(2);
   const originalMeans = record.result.emm.plotData.layers.means;
-  await page.locator('.results-card .notebook-editor').getByRole('button', { name: 'Rerun this block' }).click();
+  await page.evaluate(() => window.__rStatsStudioTest.rerun());
   await expectNotebookLatest(page.locator('.notebook-inspector'));
   const replay = await page.evaluate(() => window.__rStatsStudioTest.project().notebook[0]);
   expect(replay.options.regressionEmmEnabled).toBe(true);
@@ -3385,7 +3401,7 @@ test('messages appear as wide bottom-centre toasts without repeats, and a delete
   await page.getByRole('button', { name: /Run analysis/ }).click();
   const notebook = page.locator('#research-notebook');
   await expect(notebook.locator('.notebook-block')).toHaveCount(1);
-  await page.locator('.results-card .notebook-editor-actions button').filter({ hasText: 'Delete' }).click();
+  await page.locator('.notebook-block.active .notebook-block-actions button[aria-label="Delete"]').click();
   await expect(notebook.locator('.notebook-block')).toHaveCount(0);
   const deletedToast = page.locator('.app-toast').filter({ hasText: 'Deleted' });
   await deletedToast.getByRole('button', { name: 'Undo' }).click();
