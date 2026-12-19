@@ -329,3 +329,34 @@ Method distinctions:
 - The exact rStats.js v1.43.0 `corTest` API supports Pearson, Spearman, and Kendall; only Pearson returns a confidence interval in this version. The navigator must disclose that limitation rather than invent an interval for rank coefficients.
 - The method choice must follow the target (linear, monotonic, or concordance), not a normality-test gate. Do not scan all pairs of columns and show the most significant correlations as a discovery engine.
 - Exact API source: https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/cor.ts
+
+
+## 15. Binary outcomes, contingency tables, and paired categorical data
+
+### Independent categorical variables
+- Pearson's chi-square test of independence is appropriate for two nominal variables observed on independent units. The expected cell counts and residuals are diagnostic outputs; sparse cells may make the asymptotic reference distribution unreliable.
+- rStats.js `chisqTest` exposes observed/expected counts, standardized residuals, and Monte Carlo p-values. The navigator should not encode a universal “all expected counts ≥ 5” rule as a hard decision threshold.
+- A contingency-table association test does not identify causality, and post-hoc cell comparisons require a defined comparison family and multiplicity handling.
+
+### Independent 2×2 tables: sampling scheme and estimand matter
+- Fisher's exact test conditions on both margins and, for 2×2 tables, reports a conditional maximum-likelihood odds ratio and interval.
+- Boschloo's test is an unconditional exact test for two independent binomial samples; it tests equality of probabilities and reports a risk-difference estimate in the rStats.js implementation.
+- These are not interchangeable “small sample” options. Ask how the samples were generated and which effect measure is scientifically relevant (risk difference, risk ratio, odds ratio). The design may fix group sizes but not outcome margins; conditioning on both margins can be conservative.
+- Lydersen, Fagerland & Laake (2009) argue that unconditional tests and mid-p procedures deserve more use than traditional Fisher's exact test in 2×2 association testing. This is a methodological recommendation to appraise in context, not a universal rule to always use Boschloo.
+- Sources:
+  - Fisher (1922): https://doi.org/10.1111/j.2397-2335.1922.tb00768.x
+  - Agresti (1992), *A Survey of Exact Inference for Contingency Tables*: https://doi.org/10.1214/ss/1177011454
+  - Boschloo (1970): https://doi.org/10.1111/j.1467-9574.1970.tb00104.x
+  - Lydersen, Fagerland & Laake (2009): https://doi.org/10.1002/sim.3531
+  - rStats.js v1.43.0 source: `chisqTest.ts`, `fisherTest.ts`, `boschlooTest.ts`, `propTest.ts`, and `twoByTwo.ts` in https://github.com/numero-uno-jpn/rStats.js/tree/v1.43.0/src/htest
+
+### Paired binary outcomes
+- McNemar's test is for paired binary measurements and tests equality of marginal proportions. Its statistic depends on the two discordant off-diagonal cells; concordant pairs do not contribute to the test.
+- The current rStats.js `mcnemarTest` is asymptotic chi-square (with continuity correction by default for 2×2). It does not itself provide an exact p-value.
+- An exact conditional McNemar test can be computed as a binomial test on one discordant direction, (b sim Binomial(b+c, 0.5)). rStats.js has `binomTest`, so this can be implemented as a separate, clearly labelled method. Its interval is for the conditional direction probability, not the marginal risk difference.
+- Sources:
+  - McNemar (1947): https://doi.org/10.1007/BF02295996
+  - Fay (2020), *Exact McNemar's Test and Matching Confidence Intervals*: https://cran.r-project.org/web/packages/exact2x2/vignettes/exactMcNemar.pdf
+  - rStats.js v1.43.0: https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/mcnemarTest.ts and https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/binomTest.ts
+
+Important product rule: independent binary outcomes, paired binary outcomes, and multi-category paired outcomes must be separate branches in the knowledge base. A paired design cannot be repaired by choosing a different independent-samples exact test.
