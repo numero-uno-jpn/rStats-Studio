@@ -295,7 +295,8 @@
         "An effect estimate and its within-study sampling variance for each study.",
         "Study estimates must be independent for the ordinary univariate model; dependent estimates need multivariate/multilevel or robust methods.",
         "Choose an effect metric appropriate to the study design and interpret its scale correctly.",
-        "Report heterogeneity and distinguish a confidence interval for the mean effect from a prediction interval for effects in new settings."
+        "Report heterogeneity and distinguish a confidence interval for the mean effect from a prediction interval for effects in new settings.",
+        "The conventional random-effects model commonly assumes that true study effects follow a normal distribution; assess sensitivity when this assumption is doubtful or the number of studies is small."
       ]
     },
     "sourceRefs": [
@@ -359,6 +360,91 @@
     "review": {
       "status": "draft",
       "statisticalReview": "Verify defaults, sidedness and n-per-group convention for each export; keep calculator variants distinct.",
+      "languageReview": "English pilot draft."
+    }
+  },
+  {
+    "schemaVersion": "0.1.0",
+    "id": "test.t.one_sample",
+    "topic": "Group comparison",
+    "exports": [
+      "tTest"
+    ],
+    "related": [
+      "test.t_test.independent",
+      "test.t_test.paired"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independently sampled unit with one quantitative measurement.",
+      "outcome": {
+        "role": "Measured outcome in the sample",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [],
+      "dependence": "independent",
+      "design": "One sample is compared with a prespecified reference population mean.",
+      "requirements": [
+        "A quantitative outcome and a reference mean under the null hypothesis.",
+        "Observations are independent and sampled from the target population.",
+        "For small samples, the outcome distribution should be reasonably compatible with the t model; the t procedure does not require the population standard deviation to be known."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "README.md",
+        "section": "Hypothesis tests",
+        "purpose": "Public export inventory."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify one-sample formula overloads, default null value and alternative direction against API reference.",
+      "languageReview": "English pilot draft."
+    }
+  },
+  {
+    "schemaVersion": "0.1.0",
+    "id": "test.goodness-of-fit",
+    "topic": "Categorical data",
+    "exports": [
+      "chisqTest",
+      "gTest"
+    ],
+    "related": [
+      "test.contingency.independence",
+      "test.proportion.one"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independent trial assigned to one of the mutually exclusive categories, or its aggregated category count.",
+      "outcome": {
+        "role": "Observed category frequencies",
+        "measurement": "count"
+      },
+      "predictors": [
+        {
+          "role": "Category membership",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "independent",
+      "design": "Observed counts are compared with expected counts or probabilities specified by a null model.",
+      "requirements": [
+        "Non-negative observed counts for every category.",
+        "Expected probabilities must be specified or estimated under a clearly stated model and sum to one.",
+        "For the asymptotic chi-square approximation, expected counts should be sufficiently large; sparse categories may require an exact or simulation-based method.",
+        "If model parameters are estimated from the data, account for them when determining degrees of freedom."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "README.md",
+        "section": "Hypothesis tests and contingency tables",
+        "purpose": "Public export inventory."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Check chisqTest and gTest overloads, parameter-estimation df handling and exact/approximate options against API reference.",
       "languageReview": "English pilot draft."
     }
   }
