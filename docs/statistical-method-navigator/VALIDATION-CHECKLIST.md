@@ -36,7 +36,7 @@ Use the feature branch served from the repository root. Do not use the deployed 
 
 - [ ] Serve the repository root at `/` and confirm all catalog JSON requests resolve.
 - [ ] Serve the repository under a non-root path and confirm relative module/catalog paths still resolve.
-- [ ] Simulate a failed catalog fetch and confirm the UI reports a recoverable error rather than showing an empty or misleading shortlist.
+- [ ] Simulate a failed catalog fetch and confirm the UI reports a recoverable error rather than showing an empty or misleading shortlist; use the Retry control to recover after the resource becomes available.
 
 ## Statistical validation boundary
 
