@@ -515,6 +515,14 @@
             "selected-contrasts",
             "unsure"
           ]
+        },
+        "requestedRankOmnibusProcedure": {
+          "enum": [
+            "friedman",
+            "quade",
+            "either",
+            "unsure"
+          ]
         }
       }
     },
