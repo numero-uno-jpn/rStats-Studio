@@ -8,7 +8,7 @@ export default {
   },
   license: 'CC0-1.0 (synthetic, derived from synthetic rStats.js sample data)',
   made: 'The subject, treatment, and time structure comes from the synthetic longitudinal-mixed sample. Its continuous outcome was discretised at fixed quintile cut points 10.11878576, 11.91261801, 13.21290711, and 14.74752249 to form five ordered rating categories. No real subjects are represented.',
-  checked: '539 complete rows from 120 subjects; each subject has 2–5 visits. Ordered rating counts are 108, 108, 107, 108, 108 for levels 1–5. treatment is constant within subject; time is numeric.',
+  checked: '467 complete rows from 120 subjects; each subject has 2–4 visits. Ordered rating counts are 108, 108, 107, 108, 108 for levels 1–5. treatment is constant within subject; time is numeric.',
   variables: [
     { name: 'subject_id', type: 'text', role: 'nominal' },
     { name: 'treatment', type: 'integer', role: 'nominal' },
