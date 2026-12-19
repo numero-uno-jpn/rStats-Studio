@@ -3366,7 +3366,7 @@
               {
                 "not": {
                   "path": "studyContext.estimand.equivalenceMarginConfirmed",
-                  "op": "eq",
+                  "op": "exists",
                   "value": true
                 }
               },
@@ -4037,6 +4037,51 @@
       ],
       "status": "source-checked",
       "notes": "This reuses the existing symmetry confirmation question; it is not required for independent two-sample location-shift comparisons."
+    },
+    {
+      "id": "equivalence-margin-not-prespecified",
+      "version": "0.1",
+      "action": "warn",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "in",
+            "value": [
+              "equivalence-of-means",
+              "equivalence-of-proportions",
+              "equivalence-of-ratio",
+              "equivalence-location-shift"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.equivalenceMarginConfirmed",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      },
+      "reason": {
+        "en": "No defensible prespecified equivalence margin has been confirmed. Do not interpret a non-significant difference test as evidence of equivalence; define and justify the margin before proceeding.",
+        "ja": "妥当な根拠のある事前指定の同等性マージンが確認されていません。有意でない差の検定を同等性の証拠として解釈せず、先にマージンを定義・正当化してください。"
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 146,
+      "evidenceRefs": [
+        "t-tost-mean-equivalence",
+        "binom-difference-equivalence"
+      ],
+      "testCaseIds": [
+        "equivalence-margin-missing-ask"
+      ],
+      "status": "source-checked",
+      "notes": "A No answer should stop equivalence recommendations rather than repeatedly asking for the same margin."
     }
   ],
   "selectionPolicy": {
