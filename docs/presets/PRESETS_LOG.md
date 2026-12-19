@@ -6,7 +6,7 @@
 
 | 済 (形) | なし (形) | 残り (形) | 最後に書いたファイル | 次に始めるファイル |
 |---:|---:|---:|---|---|
-| 591 | 24 | 145 | sobelTest | causal/tableOneSmd |
+| 594 | 24 | 142 | weightSummary | emmeans (12) |
 
 (済は Claude が書いた手本。形は全部で 760)
 
@@ -2026,3 +2026,13 @@
 - 新しいデータ: なし (palmer-penguins の2 fitを再利用)
 - 迷ったこと: simSlopes は bill_length_mm × bill_depth_mm の interaction を含む lm fit を使い、平均±SDの単純傾斜と Johnson–Neyman 区間を出す。Sobel は同じ mediator/outcome fit の treatment・mediator 係数を参照。
 - 次: causal/tableOneSmd
+
+
+## 回 193 — causal (tableOneSmd..weightSummary)
+
+- コミット: feat: presets causal tableOneSmd..weightSummary
+- 済 (形 3): tableOneSmd sig-01、trimWeights sig-01、weightSummary sig-01
+- なし (形 0): なし
+- 新しいデータ: なし (causal-balance-study と weightit fit を再利用)
+- 迷ったこと: tableOneSmd は年齢の群間 SMD、trimWeights は weightit の両端5%を winsorize、weightSummary は未トリム weightit の群別分布・ESS を要約。
+- 次: emmeans (12)

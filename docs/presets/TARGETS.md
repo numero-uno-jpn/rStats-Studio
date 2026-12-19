@@ -615,10 +615,10 @@
 | `causal/moderatedMediation.js` | sig-01 | 済 |
 | `causal/simSlopes.js` | sig-01 | 済 |
 | `causal/sobelTest.js` | sig-01 | 済 |
-| `causal/tableOneSmd.js` | sig-01 |  |
-| `causal/trimWeights.js` | sig-01 |  |
+| `causal/tableOneSmd.js` | sig-01 | 済 |
+| `causal/trimWeights.js` | sig-01 | 済 |
 | `causal/weightit.js` | sig-01 | 済 |
-| `causal/weightSummary.js` | sig-01 |  |
+| `causal/weightSummary.js` | sig-01 | 済 |
 
 ## emmeans (12)
 
