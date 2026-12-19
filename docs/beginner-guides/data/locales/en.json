@@ -1481,7 +1481,8 @@
       "interpretation": [
         "The ANOVA table reports tests for within-subject, between-subject and interaction terms.",
         "Mauchly's test assesses sphericity; Greenhouse–Geisser or Huynh–Feldt corrections adjust degrees of freedom when needed.",
-        "Effect sizes should use the correct error stratum for each repeated-measures term."
+        "Effect sizes should use the correct error stratum for each repeated-measures term.",
+        "The aovEz defaults are Type III sums of squares, Greenhouse–Geisser correction and generalized eta squared; these can be changed by options."
       ],
       "cautions": [
         "Do not treat repeated observations as independent rows.",
@@ -1743,7 +1744,8 @@
         "Random effects represent the grouping structure and are commonly modelled with a multivariate normal distribution.",
         "Conditional residuals follow an appropriate linear-model error structure.",
         "The grouping factors and nesting/crossing must be represented correctly.",
-        "Variance components and random-effect structure must be supported by the available number of groups and observations."
+        "Variance components and random-effect structure must be supported by the available number of groups and observations.",
+        "The default fit uses REML; use maximum likelihood when comparing models with different fixed-effect structures."
       ],
       "interpretation": [
         "Fixed effects describe population-level conditional relationships under the model.",
@@ -1753,7 +1755,8 @@
       "cautions": [
         "A singular fit indicates one or more random-effect variance components are on the boundary and may signal an over-complex structure.",
         "Rows within a group are not independent.",
-        "The number of groups is important for estimating random-effect variances."
+        "The number of groups is important for estimating random-effect variances.",
+        "A variance component at the boundary of zero produces a singular fit; inspect the singularity diagnostic."
       ],
       "alternatives": [
         "Use ordinary linear regression for independent observations.",
@@ -1774,7 +1777,8 @@
         "The response family and link match the outcome.",
         "Random effects represent the grouping structure and their distributional assumptions are reasonable.",
         "Conditional on the random effects, the observations follow the specified response model.",
-        "The likelihood approximation (Laplace or adaptive quadrature) and random-effects structure affect estimation."
+        "The likelihood approximation (Laplace or adaptive quadrature) and random-effects structure affect estimation.",
+        "The default fit uses the Laplace approximation; adaptive Gauss–Hermite quadrature is limited to one scalar random-effect term and binomial/Poisson families."
       ],
       "interpretation": [
         "Fixed effects are conditional on the random effects; for a logit link they describe conditional odds ratios.",
@@ -1784,7 +1788,8 @@
       "cautions": [
         "Do not interpret conditional mixed-model coefficients as population-average effects without transformation or marginalization.",
         "Singular fits and convergence issues require attention.",
-        "The number of clusters and random-effect complexity affect reliability."
+        "The number of clusters and random-effect complexity affect reliability.",
+        "The implementation does not support negative-binomial or quasi families; Gaussian identity-link models belong to the linear mixed model."
       ],
       "alternatives": [
         "Use GEE for population-average marginal effects.",
@@ -1804,7 +1809,8 @@
       "assumptions": [
         "The response categories are correctly ordered.",
         "The cumulative-link and proportional-odds assumptions are appropriate unless extended.",
-        "Random effects capture the dependence structure and their distributional assumptions are reasonable."
+        "Random effects capture the dependence structure and their distributional assumptions are reasonable.",
+        "The response must be a factor with at least two categories carrying positive weight; the default approximation is Laplace."
       ],
       "interpretation": [
         "Fixed effects describe shifts on the latent cumulative-link scale conditional on random effects.",
@@ -1814,7 +1820,8 @@
       "cautions": [
         "Do not treat repeated ordinal ratings as independent observations.",
         "The conditional effects are not automatically population-average effects.",
-        "Sparse categories or few clusters can make estimates unstable."
+        "Sparse categories or few clusters can make estimates unstable.",
+        "Adaptive quadrature beyond the Laplace approximation is restricted to a single scalar random-effects term."
       ],
       "alternatives": [
         "Use ordinary cumulative-link regression for independent ordinal observations.",
@@ -1844,7 +1851,8 @@
       "cautions": [
         "A small number of clusters can make sandwich standard errors unreliable.",
         "GEE does not estimate subject-specific random effects.",
-        "The method requires correct cluster IDs; an incorrect ID changes the dependence structure."
+        "The method requires correct cluster IDs; an incorrect ID changes the dependence structure.",
+        "The current implementation supplies sandwich standard errors only and does not support the negative-binomial family."
       ],
       "alternatives": [
         "Use a generalized linear mixed model for subject-specific conditional effects and explicit random effects.",
@@ -1875,7 +1883,8 @@
         "Do not describe this function as a general complex-survey model for arbitrary stratification, clusters or replicate weights.",
         "Zero weights are rejected.",
         "Binomial and quasibinomial produce the same table; negative-binomial and quasi families are unavailable.",
-        "AIC is not returned."
+        "AIC is not returned.",
+        "The public contract is specifically for the simple ids = ~1 weighted design; it is not a general stratified or clustered survey analysis."
       ],
       "alternatives": [
         "Use ordinary glm for unweighted independent observations.",
