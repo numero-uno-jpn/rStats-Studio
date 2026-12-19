@@ -1555,7 +1555,6 @@
       "assumptions": [
         "The means and contrasts inherit the assumptions and covariance estimates of the fitted model.",
         "The reference grid determines the covariate settings and factor combinations being compared.",
-        "Equal, proportional, outer, cell and flat weights can produce different marginal averages.",
         "Equal averaging weights are the default; proportional, outer, cell, flat or explicit weights define different estimands."
       ],
       "interpretation": [
