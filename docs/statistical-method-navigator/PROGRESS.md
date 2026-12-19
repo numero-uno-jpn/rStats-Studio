@@ -608,3 +608,10 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Current catalog remains 86 methods, 54 rules, 25 questions, and 132 scenarios. The five Quade/Friedman integration test cases and the dataset-profile/decision-engine test suites are present in the branch, but have not been run with the Node test runner in this environment. No browser session or independent statistical simulation has been performed.
 - Commit: checklist `f741307ed6f0afb22b4335f64dd41a4fe27d8fe3`.
 - Next: run the exact Node test command in an environment with repository access; fix any failures before further recommendation expansion. Then perform the browser smoke test against this feature branch.
+
+
+### Step 41 — Validation checklist branch alignment (2026-12-20)
+- Corrected the checklist header to name `feature/statistical-method-navigator` as the sole work branch; it no longer instructs maintainers to validate against the temporary work branch that is being removed.
+- Kept the explicit restriction that deployed `main` is not evidence for feature-branch behavior. No validation item was marked complete by this documentation-only correction.
+- Checklist commit: `a73aee95c7d3f4d70aeebf3c5a15fa583f4f0a6f`.
+- Next: inspect the current integration and runtime error paths, then prioritize executable validation; the Node test runner and real-browser checks remain unverified.
