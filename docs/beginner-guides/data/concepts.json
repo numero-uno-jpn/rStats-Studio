@@ -28,7 +28,8 @@
       "requirements": [
         "One quantitative outcome per unit.",
         "A group label for each unit.",
-        "For a pooled-variance Student test, a common population variance is additionally assumed; Welch's default does not require equal variances."
+        "For a pooled-variance Student test, a common population variance is additionally assumed; Welch's default does not require equal variances.",
+        "Welch's two-sample test is the default; set varEqual=true to request the pooled-variance Student test."
       ]
     },
     "sourceRefs": [
@@ -50,7 +51,7 @@
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "Verify two-sided/default alternatives and confidence-interval details against API reference before approval.",
+      "statisticalReview": "The public tTest contract confirms Welch is the default and varEqual=true selects pooled Student; verify alternative and confidence-interval conventions for all overloads.",
       "languageReview": "English pilot draft."
     },
     "schemaVersion": "0.1.0"
@@ -4499,7 +4500,8 @@
         "Rows missing time, status, covariates, weights, strata, cluster or ID are dropped.",
         "When cluster, repeated events by ID or non-integer weights trigger robust variance, z/p/interval/Wald inference uses robust standard errors; likelihood-ratio and score tests still ignore clustering.",
         "The model supports strata and cluster terms; strata have separate baseline hazards and no coefficient.",
-        "When robust variance is triggered, se remains the model-based standard error, while robustSe is used for z, p-values, confidence intervals and Wald tests; likelihood-ratio and score tests remain model-based."
+        "When robust variance is triggered, se remains the model-based standard error, while robustSe is used for z, p-values, confidence intervals and Wald tests; likelihood-ratio and score tests remain model-based.",
+        "For a cause-specific hazard analysis with competing events, other event types may be coded as censored at their occurrence; this estimates a cause-specific hazard, not the absolute cumulative incidence."
       ]
     },
     "sourceRefs": [
@@ -4516,7 +4518,7 @@
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "Verify status coding, robust variance triggers and the different model-based se versus robust inference fields in returned output.",
+      "statisticalReview": "Verify status coding, robust variance triggers and the different model-based se versus robust inference fields; distinguish cause-specific hazards from Fine–Gray subdistribution hazards.",
       "languageReview": "English draft."
     },
     "schemaVersion": "0.1.0"
@@ -4690,7 +4692,7 @@
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "Check whether cause-specific Cox is available separately and keep its interpretation distinct from Fine-Gray.",
+      "statisticalReview": "Distinguish Aalen–Johansen cumulative incidence/Gray's test, Fine–Gray subdistribution hazards, and cause-specific Cox hazards; verify event/censor coding and censoring-weight assumptions.",
       "languageReview": "English draft."
     },
     "schemaVersion": "0.1.0"
