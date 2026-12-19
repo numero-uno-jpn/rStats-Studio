@@ -11263,6 +11263,995 @@
         "confidence": "moderate",
         "notes": "Exact API and default/varEqual behavior checked. The method is conditional on a common-variance model; the navigator should not infer that assumption from a single variance-test p-value."
       }
+    },
+    {
+      "id": "tTOST-mean-equivalence",
+      "name": {
+        "en": "Two one-sided t-tests for mean equivalence (tTOST)",
+        "ja": "平均値の同等性に対する2つの片側t検定（tTOST）"
+      },
+      "family": "equivalence-testing",
+      "intent": [
+        "show-equivalence-of-means",
+        "test-mean-difference-within-bounds"
+      ],
+      "estimand": {
+        "en": "Mean difference (one sample vs μ0, independent groups, or paired differences) constrained to prespecified lower and upper equivalence bounds.",
+        "ja": "事前指定した上下の同等性限界内に平均差（1標本、独立2群、または対応差）が収まるか。"
+      },
+      "outcomes": [
+        "continuous"
+      ],
+      "predictors": [
+        "fixed-equivalence-bounds"
+      ],
+      "design": {
+        "compatible": [
+          "one-sample-vs-reference",
+          "two-independent-groups",
+          "paired-two-conditions"
+        ],
+        "incompatible": [
+          "clustered-observations-with-unmodeled-dependence",
+          "binary-outcome"
+        ],
+        "dependence": [
+          "Independent observations for one/two-sample designs; confirmed pairs for paired design."
+        ],
+        "unitOfAnalysis": "One independent unit or one complete pair."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The target is equivalence of a mean or mean difference, not merely failure to reject a difference test.",
+          "Both lower and upper equivalence bounds are scientifically justified and prespecified.",
+          "The outcome is continuous; independent or paired structure is explicitly confirmed."
+        ],
+        "minimumData": [
+          "At least two observations per sample; bounds are required and must be ordered.",
+          "The default alpha is 0.05, so the dual confidence interval is 90%.",
+          "For two independent samples, Welch is default; varEqual:true selects pooled variance. For paired data, paired:true is required."
+        ],
+        "requiredContext": [
+          "What is the smallest effect size of interest and how were both equivalence bounds justified?",
+          "Are observations independent, paired, or one-sample?",
+          "Was the margin fixed before examining outcome data?",
+          "Is the target raw-scale difference or standardized effect?"
+        ],
+        "profileSignals": [
+          "Show the estimate, both one-sided p-values, their maximum, and the 1−2α interval relative to both bounds.",
+          "Show the margin source and units; never infer it from the observed SD or effect."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "prespecified-bounds",
+          "kind": "analysis-plan",
+          "description": "Equivalence bounds are scientifically meaningful and fixed independently of observed results.",
+          "checkLimit": "Do not choose bounds after inspecting the estimate or p-value."
+        },
+        {
+          "id": "independent-or-paired-structure",
+          "kind": "design",
+          "description": "The sample structure is correctly declared as one-sample, independent, or paired.",
+          "checkLimit": "Do not use paired:true without actual matched pairs."
+        },
+        {
+          "id": "t-model",
+          "kind": "model",
+          "description": "The t-based inference assumptions are adequate for the selected sample structure; Welch is default for independent samples.",
+          "checkLimit": "Severe skew/outliers in small samples can distort the t approximation."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Estimate, one-sided p-values, 90% CI (at alpha .05), sample sizes, and margin provenance.",
+          "use": "Check whether the entire confidence interval lies inside the equivalence region.",
+          "notFor": "A non-significant conventional difference test is not evidence of equivalence."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Raw mean difference and optional standardized mean difference (Hedges' g variants)."
+        ],
+        "uncertainty": [
+          "Both one-sided t tests must reject; the larger one-sided p-value is the TOST p-value. The 1−2α interval must lie entirely inside the equivalence bounds."
+        ],
+        "meaning": "Evidence supports that the effect is smaller than the prespecified bounds; it does not prove exact equality."
+      },
+      "alternatives": [
+        {
+          "methodId": "bootTTOST-mean-equivalence",
+          "when": "A bootstrap TOST was prespecified for the mean estimand.",
+          "estimandDifference": "bootTTOST uses resampling for p-values and raw/SMD intervals."
+        },
+        {
+          "methodId": "wilcoxTOST-location-equivalence",
+          "when": "The target is a rank-based location shift/pseudomedian rather than a mean.",
+          "estimandDifference": "wilcoxTOST is based on Wilcoxon procedures and Hodges–Lehmann location."
+        },
+        {
+          "methodId": "tost-two-sample-raw-mean-equivalence",
+          "when": "A simpler raw-difference two-sample TOST is sufficient.",
+          "estimandDifference": "tost reports raw difference equivalence without the richer standardized-effect output."
+        }
+      ],
+      "antiMisuse": [
+        "Do not treat p>0.05 in an ordinary difference test as equivalence.",
+        "Do not use default bounds without user confirmation; the scientific margin is not an API default.",
+        "Do not confuse hypothesis:'MET' (minimal-effect test) with non-inferiority.",
+        "Do not change bounds after seeing the data.",
+        "Do not interpret equivalence as exact equality."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "tests",
+        "export": "tTOST",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "tTOST(x, y?, { eqb: bounds, alpha: 0.05, paired, varEqual, mu, hypothesis: \"EQU\" }); y omitted for one sample. Bounds are required; two independent samples use Welch by default; paired:true selects paired t; default interval is 1−2α (90% at α=.05).",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/tTOST.ts"
+      },
+      "evidence": [
+        {
+          "kind": "primary-method-paper",
+          "citation": "Schuirmann, D. J. (1987). A Comparison of the Two One-Sided Tests Procedure and the Power Approach for Assessing the Equivalence of Average Bioavailability. Journal of Pharmacokinetics and Biopharmaceutics, 15(6), 657–680.",
+          "url": "https://doi.org/10.1007/BF01068419",
+          "supports": "TOST procedure and duality with the 1−2α confidence interval."
+        },
+        {
+          "kind": "method-guide",
+          "citation": "Lakens, D. (2017). Equivalence Tests: A Practical Primer for t Tests, Correlations, and Meta-Analyses. Social Psychological and Personality Science, 8(4), 355–362.",
+          "url": "https://doi.org/10.1177/1948550617697177",
+          "supports": "Prespecification of smallest effect size of interest and practical equivalence bounds."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 tTOST implementation and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/tTOST.ts",
+          "supports": "One-sample, independent, paired designs; required bounds; alpha, variance, and effect-size options."
+        },
+        {
+          "kind": "software-api",
+          "citation": "TOSTER t_TOST documentation.",
+          "url": "https://rdrr.io/cran/TOSTER/man/t_TOST.html",
+          "supports": "TOST settings, equivalence bounds, and standardized mean difference outputs."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "API behavior and TOST duality checked. The margin provenance/confirmation gate is essential; numerical R parity remains untested in the navigator."
+      }
+    },
+    {
+      "id": "tost-two-sample-raw-mean-equivalence",
+      "name": {
+        "en": "Raw-difference two-sample TOST",
+        "ja": "生の平均差に対する2標本TOST"
+      },
+      "family": "equivalence-testing",
+      "intent": [
+        "show-equivalence-of-two-means",
+        "test-two-sample-mean-difference-within-margin"
+      ],
+      "estimand": {
+        "en": "Raw mean difference between two independent or paired samples within ±epsilon.",
+        "ja": "2つの独立標本または対応標本の生の平均差が±epsilon以内か。"
+      },
+      "outcomes": [
+        "continuous"
+      ],
+      "predictors": [
+        "fixed-equivalence-margin"
+      ],
+      "design": {
+        "compatible": [
+          "two-independent-groups",
+          "paired-two-conditions"
+        ],
+        "incompatible": [
+          "one-sample-vs-reference",
+          "binary-outcome",
+          "clustered-observations-with-unmodeled-dependence"
+        ],
+        "dependence": [
+          "Independent samples by default; paired:true requires confirmed pairs."
+        ],
+        "unitOfAnalysis": "One independent observation or one matched pair."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The target is equivalence of the raw mean difference between two samples.",
+          "A positive, scientifically justified epsilon margin is prespecified.",
+          "The outcome is continuous."
+        ],
+        "minimumData": [
+          "Both samples are required; one-sample input is not supported.",
+          "epsilon defaults to 1 in the API but must be explicitly confirmed by the navigator.",
+          "Welch is default; varEqual:true selects pooled variance; paired:true selects paired t."
+        ],
+        "requiredContext": [
+          "What raw-unit difference is negligible?",
+          "Are the samples independent or paired?",
+          "Was epsilon prespecified?"
+        ],
+        "profileSignals": [
+          "Show raw mean difference, both one-sided tests, and the dual 1−2α confidence interval."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "prespecified-margin",
+          "kind": "analysis-plan",
+          "description": "The raw-unit margin is justified and prespecified.",
+          "checkLimit": "Do not use the API's epsilon default as the scientific margin."
+        },
+        {
+          "id": "t-test-structure",
+          "kind": "design",
+          "description": "The two samples are independent or correctly paired.",
+          "checkLimit": "Incorrect pairing changes the standard error and estimand."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Raw difference, 1−2α interval, sample sizes, and margin source.",
+          "use": "Verify the interval lies inside (−epsilon, epsilon).",
+          "notFor": "Do not use a non-significant difference test as a substitute."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Raw mean difference."
+        ],
+        "uncertainty": [
+          "TOST p-value is the larger one-sided p-value; the dual 1−2α interval must lie within the bounds."
+        ],
+        "meaning": "Evidence supports raw mean equivalence within epsilon."
+      },
+      "alternatives": [
+        {
+          "methodId": "tTOST-mean-equivalence",
+          "when": "One-sample equivalence or standardized mean difference output is required.",
+          "estimandDifference": "tTOST supports one sample and reports standardized effects."
+        }
+      ],
+      "antiMisuse": [
+        "Do not use for one sample.",
+        "Do not accept epsilon=1 without scientific confirmation.",
+        "Do not confuse equivalence with non-inferiority."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "tests",
+        "export": "tost",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "tost(x, y, { epsilon, alpha, confLevel, paired, varEqual }); y is required; epsilon defaults to 1 but should be explicitly supplied. alpha defaults to .05 and the dual interval is 90%.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/equivalence.ts"
+      },
+      "evidence": [
+        {
+          "kind": "primary-method-paper",
+          "citation": "Schuirmann, D. J. (1987). A Comparison of the Two One-Sided Tests Procedure and the Power Approach for Assessing the Equivalence of Average Bioavailability. Journal of Pharmacokinetics and Biopharmaceutics, 15(6), 657–680.",
+          "url": "https://doi.org/10.1007/BF01068419",
+          "supports": "TOST procedure and duality with the 1−2α confidence interval."
+        },
+        {
+          "kind": "method-guide",
+          "citation": "Lakens, D. (2017). Equivalence Tests: A Practical Primer for t Tests, Correlations, and Meta-Analyses. Social Psychological and Personality Science, 8(4), 355–362.",
+          "url": "https://doi.org/10.1177/1948550617697177",
+          "supports": "Prespecification of smallest effect size of interest and practical equivalence bounds."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 tost implementation and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/equivalence.ts",
+          "supports": "Raw mean-difference TOST, paired and pooled/Welch options, margin and interval defaults."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "The simple raw-difference API is distinct from tTOST's richer output; its default epsilon must never be treated as a user-defined margin."
+      }
+    },
+    {
+      "id": "tsumTOST-summary-statistics-equivalence",
+      "name": {
+        "en": "TOST from summary statistics (tsumTOST)",
+        "ja": "要約統計量からのTOST（tsumTOST）"
+      },
+      "family": "equivalence-testing-summary-data",
+      "intent": [
+        "test-equivalence-from-summary-statistics"
+      ],
+      "estimand": {
+        "en": "Mean difference within prespecified bounds using group means, SDs, sample sizes, and paired correlation if applicable.",
+        "ja": "群平均・標準偏差・標本数、および対応データでは相関から評価する平均差の同等性。"
+      },
+      "outcomes": [
+        "continuous"
+      ],
+      "predictors": [
+        "summary-statistics"
+      ],
+      "design": {
+        "compatible": [
+          "one-sample-summary",
+          "two-independent-groups-summary",
+          "paired-summary"
+        ],
+        "incompatible": [
+          "raw-data-only-diagnostics",
+          "binary-outcome"
+        ],
+        "dependence": [
+          "Independent or paired summary statistics; paired design requires correlation r12."
+        ],
+        "unitOfAnalysis": "Summary statistics per group or pair."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "Only summary statistics are available or raw observations cannot be accessed.",
+          "The equivalence bounds are prespecified.",
+          "Means, SDs, and sample sizes are available; paired design additionally needs the pair correlation."
+        ],
+        "minimumData": [
+          "At least two observations per sample; SDs must be positive.",
+          "For paired samples with unequal n, the implementation uses the smaller n and emits a warning."
+        ],
+        "requiredContext": [
+          "Are only summary statistics available?",
+          "What are the means, SDs, and sample sizes?",
+          "For paired data, what is the correlation of the paired measurements?"
+        ],
+        "profileSignals": [
+          "Show summary-statistic provenance and whether the paired correlation is externally reported or estimated."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "summary-statistics-valid",
+          "kind": "data",
+          "description": "Reported means, SDs, n, and paired correlation accurately summarize the target samples.",
+          "checkLimit": "Cannot inspect raw-data outliers, skew, missingness, or pairing integrity."
+        },
+        {
+          "id": "tost-bounds",
+          "kind": "analysis-plan",
+          "description": "Equivalence bounds are prespecified and justified.",
+          "checkLimit": "Do not infer bounds from summary statistics."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Reported m, SD, n, r12, and the 1−2α interval.",
+          "use": "Check inputs and paired correlation provenance.",
+          "notFor": "Do not use when raw data are available and important distributional diagnostics are needed."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Mean difference and standardized mean difference derived from summary statistics."
+        ],
+        "uncertainty": [
+          "TOST p-value and 1−2α interval using Welch/pooled/paired t formulas."
+        ],
+        "meaning": "The test has the same target as tTOST but is limited to the information contained in the supplied summaries."
+      },
+      "alternatives": [
+        {
+          "methodId": "tTOST-mean-equivalence",
+          "when": "Raw observations are available.",
+          "estimandDifference": "tTOST can inspect data and calculate diagnostics; tsumTOST cannot."
+        }
+      ],
+      "antiMisuse": [
+        "Do not fabricate paired correlation.",
+        "Do not use if summary statistics are incomplete or refer to different populations.",
+        "Do not treat summary-only inference as equivalent to raw-data diagnostics."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "tests",
+        "export": "tsumTOST",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "tsumTOST({ m1, sd1, n1, m2?, sd2?, n2?, r12? }, { eqb, alpha, paired, varEqual }); one sample when only first-sample statistics are supplied; paired requires r12. Unequal paired n uses the smaller n with a warning.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/tTOST.ts"
+      },
+      "evidence": [
+        {
+          "kind": "primary-method-paper",
+          "citation": "Schuirmann, D. J. (1987). A Comparison of the Two One-Sided Tests Procedure and the Power Approach for Assessing the Equivalence of Average Bioavailability. Journal of Pharmacokinetics and Biopharmaceutics, 15(6), 657–680.",
+          "url": "https://doi.org/10.1007/BF01068419",
+          "supports": "TOST procedure and duality with the 1−2α confidence interval."
+        },
+        {
+          "kind": "method-guide",
+          "citation": "Lakens, D. (2017). Equivalence Tests: A Practical Primer for t Tests, Correlations, and Meta-Analyses. Social Psychological and Personality Science, 8(4), 355–362.",
+          "url": "https://doi.org/10.1177/1948550617697177",
+          "supports": "Prespecification of smallest effect size of interest and practical equivalence bounds."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 tsumTOST implementation and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/tTOST.ts",
+          "supports": "Summary-statistics inputs, one/two/paired handling, and unequal paired sample warning."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "Summary-statistic API and constraints checked. Not a data-loaded workflow default; only eligible when raw data are unavailable."
+      }
+    },
+    {
+      "id": "bootTTOST-mean-equivalence",
+      "name": {
+        "en": "Bootstrap TOST for mean equivalence",
+        "ja": "平均値同等性のブートストラップTOST"
+      },
+      "family": "bootstrap-equivalence-testing",
+      "intent": [
+        "show-mean-equivalence-with-bootstrap-inference"
+      ],
+      "estimand": {
+        "en": "Mean difference within prespecified equivalence bounds, with bootstrap p-values and raw/SMD intervals.",
+        "ja": "事前指定した同等性限界内の平均差を、ブートストラップp値と生・標準化効果量の区間で評価する。"
+      },
+      "outcomes": [
+        "continuous"
+      ],
+      "predictors": [
+        "fixed-equivalence-bounds"
+      ],
+      "design": {
+        "compatible": [
+          "one-sample-vs-reference",
+          "two-independent-groups",
+          "paired-two-conditions"
+        ],
+        "incompatible": [
+          "binary-outcome",
+          "clustered-observations-with-unmodeled-dependence"
+        ],
+        "dependence": [
+          "Independent or paired structure must be correctly declared."
+        ],
+        "unitOfAnalysis": "One independent observation or matched pair."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The estimand is mean equivalence and bounds are prespecified.",
+          "Raw observations are available for resampling.",
+          "Independent, one-sample, or paired structure is confirmed."
+        ],
+        "minimumData": [
+          "The bootstrap replicate count R must be an integer from 2 to 2^24; default R=1999.",
+          "The default interval is studentized; basic and percentile intervals are alternatives.",
+          "Bootstrap resampling does not remove the need for independent sampling units."
+        ],
+        "requiredContext": [
+          "Was bootstrap TOST prespecified?",
+          "What is the resampling unit?",
+          "Are the observations independent or paired?",
+          "What are the equivalence bounds?"
+        ],
+        "profileSignals": [
+          "Show bootstrap replicate count, seed/reproducibility, valid replicates, interval method, and warnings."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "representative-independent-units",
+          "kind": "sampling",
+          "description": "Resampling units represent independent draws from the target population.",
+          "checkLimit": "Do not resample rows independently when the design is clustered or paired."
+        },
+        {
+          "id": "prespecified-bounds",
+          "kind": "analysis-plan",
+          "description": "Equivalence bounds are scientifically justified and prespecified.",
+          "checkLimit": "Bootstrap does not legitimize post-hoc margin selection."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Bootstrap distribution, valid replicate count, interval type, and seed.",
+          "use": "Assess stability and reproducibility of the bootstrap interval.",
+          "notFor": "Do not use a small number of replicates without reporting Monte Carlo uncertainty."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Raw mean difference and standardized mean difference."
+        ],
+        "uncertainty": [
+          "Bootstrap TOST p-values and 1−2α raw/SMD intervals; default R=1999."
+        ],
+        "meaning": "The test assesses mean equivalence; bootstrap calibration may differ from parametric TOST and must be prespecified."
+      },
+      "alternatives": [
+        {
+          "methodId": "tTOST-mean-equivalence",
+          "when": "Parametric t-based TOST is prespecified and its assumptions are adequate.",
+          "estimandDifference": "tTOST uses t reference distributions rather than bootstrap resampling."
+        }
+      ],
+      "antiMisuse": [
+        "Do not assume bootstrap solves dependence or biased sampling.",
+        "Do not select bootstrap only because a normality test rejects.",
+        "Do not change bounds after seeing the data.",
+        "Do not hide invalid bootstrap replicates or random seed."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "tests",
+        "export": "bootTTOST",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "bootTTOST(x, y?, { eqb, alpha, R: 1999, bootCi: \"stud\"|\"basic\"|\"perc\", paired, varEqual }); one/two/paired samples. Returns bootstrap p-values and raw/SMD intervals; setSeed controls reproducibility.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/tostExtra.ts"
+      },
+      "evidence": [
+        {
+          "kind": "primary-method-paper",
+          "citation": "Schuirmann, D. J. (1987). A Comparison of the Two One-Sided Tests Procedure and the Power Approach for Assessing the Equivalence of Average Bioavailability. Journal of Pharmacokinetics and Biopharmaceutics, 15(6), 657–680.",
+          "url": "https://doi.org/10.1007/BF01068419",
+          "supports": "TOST procedure and duality with the 1−2α confidence interval."
+        },
+        {
+          "kind": "method-guide",
+          "citation": "Lakens, D. (2017). Equivalence Tests: A Practical Primer for t Tests, Correlations, and Meta-Analyses. Social Psychological and Personality Science, 8(4), 355–362.",
+          "url": "https://doi.org/10.1177/1948550617697177",
+          "supports": "Prespecification of smallest effect size of interest and practical equivalence bounds."
+        },
+        {
+          "kind": "method-guide",
+          "citation": "Efron, B., & Tibshirani, R. J. (1993). An Introduction to the Bootstrap. Chapman & Hall/CRC.",
+          "url": "https://doi.org/10.1201/9780429246593",
+          "supports": "Bootstrap resampling and studentized/basic/percentile interval construction."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 bootTTOST implementation and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/tostExtra.ts",
+          "supports": "Bootstrap TOST design, resampling, interval options, and default replicate count."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "Exact API and bootstrap algorithm documented. The source explicitly notes a difference from TOSTER's resample studentization; parity should not be assumed."
+      }
+    },
+    {
+      "id": "logTOST-ratio-equivalence",
+      "name": {
+        "en": "Log-scale TOST for ratio equivalence",
+        "ja": "対数尺度TOSTによる比の同等性検定"
+      },
+      "family": "ratio-equivalence-testing",
+      "intent": [
+        "show-equivalence-of-geometric-mean-ratio",
+        "bioequivalence-style-ratio-test"
+      ],
+      "estimand": {
+        "en": "Ratio of geometric means (or paired geometric mean ratio) within prespecified positive lower and upper ratio bounds.",
+        "ja": "幾何平均比（または対応する幾何平均比）が事前指定した正の上下限内にあるか。"
+      },
+      "outcomes": [
+        "continuous-positive"
+      ],
+      "predictors": [
+        "two-groups-or-paired"
+      ],
+      "design": {
+        "compatible": [
+          "two-independent-groups",
+          "paired-two-conditions"
+        ],
+        "incompatible": [
+          "one-sample-vs-reference",
+          "zero-or-negative-outcomes",
+          "binary-outcome"
+        ],
+        "dependence": [
+          "Independent samples or confirmed paired observations."
+        ],
+        "unitOfAnalysis": "One independent observation or matched pair."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "All outcome values are strictly positive; zeros and negative values are invalid.",
+          "The target is a ratio of geometric means, not an arithmetic mean difference.",
+          "The ratio bounds are prespecified and positive."
+        ],
+        "minimumData": [
+          "One-sample input is not supported.",
+          "The API default eqb=1.25 implies reciprocal bounds [0.8, 1.25]; do not use without explicit scientific confirmation.",
+          "NaN values are dropped; paired rows with NaN are removed as pairs."
+        ],
+        "requiredContext": [
+          "Is a ratio estimand scientifically appropriate?",
+          "What are the lower and upper ratio bounds and their rationale?",
+          "Are samples independent or paired?"
+        ],
+        "profileSignals": [
+          "Show positivity, log-scale distributions, geometric means, ratio estimate, and ratio confidence interval."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "positive-data",
+          "kind": "measurement",
+          "description": "All observations are positive so logarithms are defined.",
+          "checkLimit": "Zero and negative values are errors, not silently corrected."
+        },
+        {
+          "id": "log-scale-t-model",
+          "kind": "model",
+          "description": "The t-based model is adequate on the log scale.",
+          "checkLimit": "Strong log-scale skew/outliers in small samples can distort inference."
+        },
+        {
+          "id": "prespecified-ratio-bounds",
+          "kind": "analysis-plan",
+          "description": "Ratio bounds are prespecified and justified.",
+          "checkLimit": "Do not infer 0.8–1.25 from the API default."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Zeros/negatives, log-scale Q–Q plot, geometric means, ratio estimate, and bounds.",
+          "use": "Verify log-scale modeling and margin interpretation.",
+          "notFor": "Do not use on an arithmetic-difference estimand."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Geometric mean ratio and its 1−2α confidence interval."
+        ],
+        "uncertainty": [
+          "TOST on log-transformed data; equivalence is shown when the ratio interval lies inside the positive bounds."
+        ],
+        "meaning": "The result concerns multiplicative equivalence, not equality of arithmetic means."
+      },
+      "alternatives": [
+        {
+          "methodId": "tTOST-mean-equivalence",
+          "when": "The target is an arithmetic mean difference rather than a ratio.",
+          "estimandDifference": "tTOST works on raw differences; logTOST works on log ratios."
+        }
+      ],
+      "antiMisuse": [
+        "Do not use for one sample.",
+        "Do not accept default 0.8–1.25 bounds without prespecification.",
+        "Do not replace zeros with arbitrary constants.",
+        "Do not interpret as non-inferiority unless the hypothesis and one-sided margin are separately defined."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "tests",
+        "export": "logTOST",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "logTOST(x, y, { eqb: ratioBounds, alpha, null: 1, paired, varEqual }); y required; positive values only; default eqb=1.25 yields [0.8,1.25]; no one-sample form.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/tostExtra.ts"
+      },
+      "evidence": [
+        {
+          "kind": "primary-method-paper",
+          "citation": "Schuirmann, D. J. (1987). A Comparison of the Two One-Sided Tests Procedure and the Power Approach for Assessing the Equivalence of Average Bioavailability. Journal of Pharmacokinetics and Biopharmaceutics, 15(6), 657–680.",
+          "url": "https://doi.org/10.1007/BF01068419",
+          "supports": "TOST procedure and duality with the 1−2α confidence interval."
+        },
+        {
+          "kind": "method-guide",
+          "citation": "Lakens, D. (2017). Equivalence Tests: A Practical Primer for t Tests, Correlations, and Meta-Analyses. Social Psychological and Personality Science, 8(4), 355–362.",
+          "url": "https://doi.org/10.1177/1948550617697177",
+          "supports": "Prespecification of smallest effect size of interest and practical equivalence bounds."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 logTOST implementation and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/tostExtra.ts",
+          "supports": "Positive-data requirement, log-scale t tests, ratio bounds, and one-sample exclusion."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "Exact API and ratio interpretation checked. Do not imply regulatory bioequivalence compliance without checking the applicable regulatory design and guidance."
+      }
+    },
+    {
+      "id": "wilcoxTOST-location-equivalence",
+      "name": {
+        "en": "Wilcoxon-based TOST for location equivalence",
+        "ja": "Wilcoxon法による位置同等性TOST"
+      },
+      "family": "rank-based-equivalence-testing",
+      "intent": [
+        "show-equivalence-of-location-shift",
+        "test-pseudomedian-within-bounds"
+      ],
+      "estimand": {
+        "en": "Two-sample location shift or one/paired-sample centre of symmetry within prespecified bounds, with Hodges–Lehmann estimate.",
+        "ja": "事前指定した限界内の2標本位置シフト、または1標本・対応標本の対称中心をHodges–Lehmann推定量で評価する。"
+      },
+      "outcomes": [
+        "continuous"
+      ],
+      "predictors": [
+        "fixed-equivalence-bounds"
+      ],
+      "design": {
+        "compatible": [
+          "one-sample-vs-reference",
+          "two-independent-groups",
+          "paired-two-conditions"
+        ],
+        "incompatible": [
+          "nominal-outcome",
+          "clustered-observations-with-unmodeled-dependence"
+        ],
+        "dependence": [
+          "Independent two-sample, one-sample, or confirmed paired structure."
+        ],
+        "unitOfAnalysis": "One independent observation or matched pair."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "The target is a rank-based location shift or centre of symmetry, not the mean.",
+          "The equivalence bounds are prespecified.",
+          "The outcome has meaningful ordered magnitudes and independent/paired structure is confirmed."
+        ],
+        "minimumData": [
+          "Bounds are required; alpha defaults to .05 and the dual interval is 1−2α.",
+          "The implementation uses Wilcoxon normal approximation with continuity correction, including when there are ties.",
+          "For one/paired samples, symmetry of differences is needed for a median/centre interpretation."
+        ],
+        "requiredContext": [
+          "Is the target a location shift/pseudomedian rather than a mean?",
+          "Is symmetry of centered differences defensible for one/paired data?",
+          "What are the equivalence bounds and their rationale?"
+        ],
+        "profileSignals": [
+          "Show centered distributions, ties, zero differences, Hodges–Lehmann estimate, and rank-based effect size."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "rank-location-model",
+          "kind": "model",
+          "description": "The Wilcoxon location-shift interpretation is appropriate; one/paired-sample centre interpretation requires symmetry.",
+          "checkLimit": "Do not call this a generic median equivalence test under arbitrary asymmetry."
+        },
+        {
+          "id": "independent-or-paired",
+          "kind": "design",
+          "description": "Observations are independent or correctly paired.",
+          "checkLimit": "Do not infer pairing from row order."
+        },
+        {
+          "id": "prespecified-bounds",
+          "kind": "analysis-plan",
+          "description": "The equivalence region is fixed independently of the observed data.",
+          "checkLimit": "Do not choose the margin after looking at the estimate."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Centered values, symmetry, ties, zeros, Hodges–Lehmann estimate, and rank-biserial effect size.",
+          "use": "Explain what the rank-based equivalence target means.",
+          "notFor": "Do not use a normality test as the only reason to choose Wilcoxon TOST."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Hodges–Lehmann location estimate and rank-based standardized effect size."
+        ],
+        "uncertainty": [
+          "Three Wilcoxon tests (central and two bounds); equivalence requires both one-sided bound tests to reject; the dual interval must lie within bounds."
+        ],
+        "meaning": "Evidence concerns a location shift/pseudomedian under the stated model, not raw means."
+      },
+      "alternatives": [
+        {
+          "methodId": "tTOST-mean-equivalence",
+          "when": "The scientific target is mean equivalence.",
+          "estimandDifference": "tTOST targets mean differences; wilcoxTOST targets rank-based location."
+        }
+      ],
+      "antiMisuse": [
+        "Do not describe as a generic median test under arbitrary asymmetry.",
+        "Do not use for nominal outcomes.",
+        "Do not use because a normality test rejects without considering the estimand.",
+        "Do not change bounds after outcome inspection."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "tests",
+        "export": "wilcoxTOST",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "wilcoxTOST(x, y?, { eqb: bounds, alpha, mu, paired, hypothesis: \"EQU\", ses: \"rb\" }); y omitted for one sample; paired:true requires y. Uses normal approximation with continuity correction and Hodges–Lehmann location interval.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/tostExtra.ts"
+      },
+      "evidence": [
+        {
+          "kind": "primary-method-paper",
+          "citation": "Schuirmann, D. J. (1987). A Comparison of the Two One-Sided Tests Procedure and the Power Approach for Assessing the Equivalence of Average Bioavailability. Journal of Pharmacokinetics and Biopharmaceutics, 15(6), 657–680.",
+          "url": "https://doi.org/10.1007/BF01068419",
+          "supports": "TOST procedure and duality with the 1−2α confidence interval."
+        },
+        {
+          "kind": "method-guide",
+          "citation": "Lakens, D. (2017). Equivalence Tests: A Practical Primer for t Tests, Correlations, and Meta-Analyses. Social Psychological and Personality Science, 8(4), 355–362.",
+          "url": "https://doi.org/10.1177/1948550617697177",
+          "supports": "Prespecification of smallest effect size of interest and practical equivalence bounds."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 wilcoxTOST implementation and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/tostExtra.ts",
+          "supports": "One/two/paired designs, normal approximation, continuity correction, Hodges–Lehmann estimates, and effect sizes."
+        },
+        {
+          "kind": "method-guide",
+          "citation": "TOSTER wilcox_TOST documentation.",
+          "url": "https://rdrr.io/cran/TOSTER/man/wilcox_TOST.html",
+          "supports": "Rank-based equivalence testing and one/two/paired variants."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "API and estimand distinctions checked. The method's location/symmetry assumptions need prominent explanation in the navigator."
+      }
+    },
+    {
+      "id": "binom-difference-equivalence",
+      "name": {
+        "en": "Two-proportion equivalence test for risk difference",
+        "ja": "2群比率差の同等性検定"
+      },
+      "family": "binary-equivalence-testing",
+      "intent": [
+        "show-equivalence-of-two-independent-proportions",
+        "test-risk-difference-within-margin"
+      ],
+      "estimand": {
+        "en": "Risk/proportion difference p1−p2 within a prespecified symmetric margin.",
+        "ja": "事前指定した対称限界内に2群のリスク・比率差p1−p2が収まるか。"
+      },
+      "outcomes": [
+        "binary"
+      ],
+      "predictors": [
+        "two-independent-groups"
+      ],
+      "design": {
+        "compatible": [
+          "two-independent-groups"
+        ],
+        "incompatible": [
+          "paired-binary-outcomes",
+          "clustered-bernoulli-trials",
+          "repeated-measures"
+        ],
+        "dependence": [
+          "Independent Bernoulli trials with a common success probability within each group."
+        ],
+        "unitOfAnalysis": "One independent Bernoulli trial."
+      },
+      "eligibility": {
+        "hardConstraints": [
+          "Two independent binary groups with explicit successes and denominators.",
+          "The target is absolute risk difference p1−p2, not risk ratio or odds ratio.",
+          "A positive equivalence margin below 1 is prespecified and justified."
+        ],
+        "minimumData": [
+          "Counts must be integers 0≤x≤n with n>0.",
+          "margin is required in (0,1); alpha defaults to .05 and the dual interval is 90%.",
+          "Default method is Miettinen–Nurminen; Farrington–Manning and Wald are alternatives."
+        ],
+        "requiredContext": [
+          "What are success counts and denominators for both groups?",
+          "What risk-difference margin is clinically acceptable and why?",
+          "Are groups independent or paired?"
+        ],
+        "profileSignals": [
+          "Show p1, p2, risk difference, score method, both one-sided p-values, and 1−2α interval."
+        ]
+      },
+      "assumptions": [
+        {
+          "id": "independent-binomial-groups",
+          "kind": "sampling",
+          "description": "Independent Bernoulli trials within each group and a common probability per group.",
+          "checkLimit": "Paired binary or clustered trials need a different method."
+        },
+        {
+          "id": "prespecified-risk-difference-margin",
+          "kind": "analysis-plan",
+          "description": "The risk-difference margin is justified and prespecified.",
+          "checkLimit": "Do not choose the margin after observing p1−p2."
+        }
+      ],
+      "diagnostics": [
+        {
+          "signal": "Success/failure counts, denominators, observed proportions, and confidence interval.",
+          "use": "Verify independent-binomial design and explain risk-difference scale.",
+          "notFor": "Do not use for paired binary outcomes or non-inferiority without a separately specified one-sided hypothesis."
+        }
+      ],
+      "interpretation": {
+        "effectMeasure": [
+          "Risk difference p1−p2."
+        ],
+        "uncertainty": [
+          "Two one-sided z tests; equivalence requires both p-values below alpha. The dual interval uses the same method and must lie inside (−margin, margin)."
+        ],
+        "meaning": "Evidence supports equivalence of the two independent proportions within the risk-difference margin."
+      },
+      "alternatives": [
+        {
+          "methodId": "one-sample-exact-binomial",
+          "when": "The scientific question concerns a single proportion versus a reference probability.",
+          "estimandDifference": "This method compares two independent proportions; one-sample exact binomial compares one probability with p0."
+        }
+      ],
+      "antiMisuse": [
+        "Do not use for paired binary data.",
+        "Do not treat a non-significant test of p1=p2 as equivalence.",
+        "Do not change the risk-difference margin after seeing the data.",
+        "Do not interpret the risk difference as a risk ratio."
+      ],
+      "implementation": {
+        "package": "@numero-uno-jpn/rstats",
+        "entry": "tests",
+        "export": "binomDiffEquivalenceTest",
+        "verifiedVersion": "1.43.0",
+        "status": "needs-integration",
+        "api": "binomDiffEquivalenceTest(x1, n1, x2, n2, { margin, alpha: 0.05, method: \"mn\" }); margin is required in (0,1); methods mn (default), mee, wald. Returns two one-sided z p-values and the dual 1−2α interval.",
+        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/equivalence.ts"
+      },
+      "evidence": [
+        {
+          "kind": "primary-method-paper",
+          "citation": "Miettinen, O., & Nurminen, M. (1985). Comparative Analysis of Two Rates. Statistics in Medicine, 4(2), 213–226.",
+          "url": "https://doi.org/10.1002/sim.4780040211",
+          "supports": "Restricted-variance score inference for differences in two binomial proportions."
+        },
+        {
+          "kind": "primary-method-paper",
+          "citation": "Farrington, C. P., & Manning, G. (1990). Test Statistics and Sample Size Formulae for Comparative Binomial Trials with Null Hypothesis of Non-zero Risk Difference or Non-unity Relative Risk. Statistics in Medicine, 9(12), 1447–1454.",
+          "url": "https://doi.org/10.1002/sim.4780091208",
+          "supports": "Score test for a specified non-zero risk difference and equivalence hypotheses."
+        },
+        {
+          "kind": "software-api",
+          "citation": "rStats.js v1.43.0 binomDiffEquivalenceTest implementation and TSDoc.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/equivalence.ts",
+          "supports": "Miettinen–Nurminen default, Farrington–Manning and Wald options, and interval duality."
+        }
+      ],
+      "review": {
+        "status": "source-checked",
+        "reviewedOn": "2026-12-20",
+        "confidence": "moderate",
+        "notes": "Primary score-test papers and exact API checked. The method is not paired-binary equivalence and not a relative-risk equivalence test."
+      }
     }
   ]
 }
