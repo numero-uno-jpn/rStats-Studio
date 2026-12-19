@@ -2,7 +2,7 @@
 
 The dataset is split into language-neutral method metadata and locale-specific explanatory text.
 
-- `concepts.json`: stable IDs, rStats.js exports, structured data contract, evidence references and review status.
+- `concepts.json`: an array of concept records, each with schemaVersion, stable ID, rStats.js exports, structured data contract, evidence references and review status.
 - `locales/en.json`: English source explanations. The other seven locale files will be added only after English review.
 - `schema/concept.schema.json`: JSON Schema for language-neutral metadata.
 - `schema/locale.schema.json`: JSON Schema for translated text.
