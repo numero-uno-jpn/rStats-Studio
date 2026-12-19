@@ -411,3 +411,7 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
   - scenario expectation: 22d17150ccffb62a50d15379ac931571e012e829
   - coverage register: 1bae0923e319b3b5b9d9dc6f84fa22d44ae24e20
 - Structural checks after the update: unique method/rule/scenario IDs; all rule-to-method, rule-to-scenario, scenario-to-method, and method-alternative references resolve. Full statistical simulation and browser integration remain outstanding.
+
+- Follow-up refinement: constrained the Quade clarification question to confirmed ordinal/continuous outcomes and confirmed outcome/group role bindings, and required an explicit requested Quade/either/unsure procedure scope. The unknown-additivity scenario carries the matching request field. The confirmed/false/unknown rule predicates now evaluate as intended.
+- Final focused validation: all 66 method records pass the method schema; all 19 rules pass the decision-rule schema; all three Quade study-context fixtures pass the study-context schema; no duplicate IDs or broken method/rule/scenario/alternative references.
+- Refinement commit: `c71f0ed174841685ca177258768fd7be7d6cb5b3`.
