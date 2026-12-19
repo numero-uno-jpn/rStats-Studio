@@ -93,3 +93,6 @@ The English dataset currently contains 42 concepts. Multiplicity is now separate
 
 
 The English dataset currently contains 49 concepts. The latest batch adds mean/ANOVA/categorical standardized effect sizes, risk/odds/proportion measures, fixed 2x2 diagnostic accuracy and time-dependent diagnostic accuracy. The API audit now treats conventional Cohen effect-size lookups as power-planning support, not observed effect estimates.
+
+
+The English dataset now has 64 unique concept records. The core model batch includes linear/ANOVA/repeated-measures models, estimated marginal means, GLM response families, negative-binomial, ordinal, mixed-effects, GEE and weighted GLM. The weighted GLM description was narrowed after checking the exact `svyglm` contract; it must not be presented as a general complex-survey estimator.
