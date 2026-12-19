@@ -126,3 +126,5 @@ The English dataset now has 122 unique concepts. Process-control coverage distin
 - The files contain **133 concept records and 133 English entries**. The additional `meta.robust` record is a navigation/overview concept and is not directly mapped to a method export.
 - Review status is **132 draft, 1 needs_statistical_review, 0 reviewed**. This is not final statistical approval: the concept groupings, method-specific data contracts, implementation limits and English explanations still require systematic review.
 - Translation remains deferred until the English coverage and statistical content have been reviewed and stabilized.
+
+- Structural validation was repeated after schema repairs: a validator-equivalent pass reported **0 errors** across concepts, English entries and export mappings. This was an in-session structural check; the actual Node.js command has not yet been run in a repository runtime.
