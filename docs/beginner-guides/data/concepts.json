@@ -7810,7 +7810,9 @@
         "The first column is regressed on the remaining columns; the intercept depends on the demean option.",
         "The series must be meaningfully aligned and their integration properties considered before interpreting the test.",
         "Cointegration is a long-run equilibrium relationship, not ordinary correlation or evidence of a causal relationship.",
-        "The test's deterministic specification, lag truncation and tabulated p-value range affect the result."
+        "The test's deterministic specification, lag truncation and tabulated p-value range affect the result.",
+        "The default demean=true includes an intercept in the first-column regression; lshort=true uses lag trunc((n−1)/100), while false uses trunc((n−1)/30).",
+        "The Phillips–Ouliaris p-value is interpolated from critical-value tables and clamped to [0.01, 0.15]; report the table-bound limitation when interpreting extreme values."
       ]
     },
     "sourceRefs": [
