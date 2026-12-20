@@ -1482,3 +1482,9 @@
 - Preserved sampling-error versus true-effect covariance; network connectedness/transitivity/consistency, tau² runtime behavior and additive-component constraints; Mantel–Haenszel/Peto common-effect methods versus GLMM raw-count likelihoods and defaults; and the exploratory interpretation, minimum study counts and limitations of asymmetry/trim-and-fill diagnostics.
 - Validated all 95 German entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
 - Result: zero structural issues. Next: translate concepts 96–100.
+## 2026-12-20 — Step 198: German translation batch 20
+
+- Translated concepts 96–100 into German: influence/sensitivity diagnostics, meta-analysis heterogeneity, robust variance estimation for meta-analysis, Bland–Altman agreement analysis, and categorical-rater agreement.
+- Preserved leave-one-out and cumulative refit defaults/order; Cochran Q, tau², I² and prediction-interval interpretations; CR1/CR2 corrections and independent-cluster requirements; Bland–Altman sign convention, agreement limits and repeated-measures confidence-interval differences; and Cohen/Fleiss kappa, Kendall W, category ordering and tie-correction behavior.
+- Validated all 100 German entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
+- Result: zero structural issues. Next: translate concepts 101–105.
