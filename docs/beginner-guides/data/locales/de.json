@@ -3026,6 +3026,185 @@
         "Verwenden Sie eine Meta-Analyse mit individuellen Teilnehmerdaten, um Effektmodifikationen auf Teilnehmerebene zu untersuchen.",
         "Verwenden Sie ein Mehrebenenmodell, wenn mehrere abhängige Effekte aus jeder Studie stammen."
       ]
+    },
+    {
+      "id": "meta.multilevel",
+      "title": "Drei- und Mehrebenen-Meta-Analyse",
+      "summary": "Modelliert mehrere Effektgrößen, die innerhalb von Studien oder übergeordneten Clustern verschachtelt sind, mithilfe getrennter Varianzkomponenten für Zufallseffekte.",
+      "question": "Wie groß ist die Variation zwischen und innerhalb von Studien, wenn jede Studie mehrere zusammenhängende Effektgrößen beiträgt?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren, wenn eine Studie mehrere Effekte beiträgt, beispielsweise mehrere Schulen innerhalb eines Bezirks oder mehrere Ergebnisse innerhalb einer Studie.",
+        "Geben Sie die Hierarchie der Effektgrößen und die Ebenen an, auf denen wahre Effekte variieren können."
+      ],
+      "assumptions": [
+        "Jeder Effekt hat eine Stichprobenvarianz und eine gültige Studien-/Clusterkennung.",
+        "Die Verschachtelungsstruktur und die Verteilungen der Zufallseffekte sollten das Studiendesign widerspiegeln.",
+        "Wenn Stichprobenfehler korreliert sind, bildet ein Mehrebenen-Random-Effects-Modell allein die Stichprobenkovarianz möglicherweise nicht vollständig ab.",
+        "Die Schnittstelle von rma.mv benötigt mehr als eine Effektschätzung sowie einen Vektor der Stichprobenvarianzen oder eine symmetrische Stichproben-Kovarianzmatrix V mit passender Dimension."
+      ],
+      "interpretation": [
+        "Das Modell schätzt getrennte Varianzkomponenten für die Ebenen der Hierarchie.",
+        "Ein Drei-Ebenen-Modell kann die Variation der Effekte innerhalb einer Studie von der Variation zwischen Studien unterscheiden.",
+        "Der feste Effekt schätzt einen Gesamtmittelwert unter Berücksichtigung der Modellstruktur."
+      ],
+      "cautions": [
+        "Wenn abhängige Effekte als unabhängig behandelt werden, wird der Informationsumfang überschätzt.",
+        "Die Anzahl der Cluster auf jeder Ebene begrenzt die Präzision der Schätzungen der Varianzkomponenten.",
+        "Verwenden Sie cluster-robuste Inferenz, wenn die modellbasierten Abhängigkeitsannahmen unsicher sind und genügend unabhängige Cluster vorliegen.",
+        "Eine Mehrebenenstruktur für Zufallseffekte ersetzt nicht automatisch eine bekannte Stichproben-Kovarianzmatrix innerhalb von Studien; geben Sie bei Bedarf beide Abhängigkeitsquellen an."
+      ],
+      "alternatives": [
+        "Verwenden Sie eine multivariate Meta-Analyse, wenn die Abhängigkeit aus bekannten Korrelationen der Stichprobenfehler zwischen Ergebnissen besteht.",
+        "Verwenden Sie eine robuste Varianzschätzung für die Inferenz bei abhängigen Effektgrößen."
+      ]
+    },
+    {
+      "id": "meta.multivariate",
+      "title": "Multivariate Meta-Analyse",
+      "summary": "Kombiniert mehrere korrelierte Ergebnisse oder Effektgrößen gemeinsam mithilfe ihrer Stichprobenfehler-Kovarianzmatrix.",
+      "question": "Wie sehen die Effekte über mehrere zusammenhängende Ergebnisse hinweg aus, wenn Schätzungen derselben Studie korreliert sind?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren, wenn jede Studie mehrere Ergebnisse oder Effektgrößen berichtet, die Teilnehmer oder Kontrollgruppen gemeinsam haben.",
+        "Geben Sie die Stichproben-Kovarianzmatrix an oder schätzen Sie sie, statt die Ergebnisse als unabhängig zu behandeln.",
+        "Verwenden Sie vcalc zur Konstruktion von V, wenn die Abhängigkeit aus gemeinsamen Teilnehmern oder Kontrollen, wiederholten Beobachtungen, mehreren Ergebnistypen, Zeitpunkten oder Subgruppen entsteht."
+      ],
+      "assumptions": [
+        "Die Kovarianzmatrix V muss symmetrisch und mit dem Vektor der Effektschätzungen kompatibel sein.",
+        "Die Stichprobenkovarianz innerhalb einer Studie ist von der Kovarianz der wahren Effekte zwischen Studien zu unterscheiden.",
+        "Wählen Sie eine Kovarianzstruktur für Zufallseffekte, die anhand der Anzahl der Studien und Ergebnisse identifizierbar ist.",
+        "Die Stichproben-Kovarianzmatrix V muss symmetrisch sein und zum Vektor der Effektschätzungen passen. Bei unabhängigen Stichprobenfehlern kann sie diagonal sein."
+      ],
+      "interpretation": [
+        "Das Modell schätzt ergebnisspezifische mittlere Effekte und deren Kovarianz.",
+        "Die Korrelation zwischen den wahren Effekten beschreibt, wie die Studieneffekte auf verschiedene Ergebnisse gemeinsam variieren.",
+        "Eine gemeinsame Modellierung kann die Effizienz verbessern und eine doppelte Zählung von Teilnehmern vermeiden.",
+        "Die Prüfung auf positive Definitheit in vcalc ist standardmäßig aktiviert; ein nicht positiv definiter Block weist darauf hin, dass die vorgeschlagene Stichproben-Kovarianzstruktur überprüft werden muss."
+      ],
+      "cautions": [
+        "Eine falsche Stichproben-Kovarianzmatrix kann Standardfehler und Tests verzerren.",
+        "Komplexe unstrukturierte Kovarianzmodelle können bei wenigen Studien instabil sein.",
+        "Verwechseln Sie eine Korrelation zwischen wahren Effekten nicht mit einer Korrelation zwischen Stichprobenfehlern.",
+        "Verwechseln Sie die Kovarianz der Stichprobenfehler (V) nicht mit der Kovarianz der wahren Effekte; sie stellen unterschiedliche Abhängigkeitsquellen dar."
+      ],
+      "alternatives": [
+        "Verwenden Sie eine Mehrebenen-Meta-Analyse für verschachtelte Effektgrößen ohne vollständig spezifizierte multivariate Ergebnisstruktur.",
+        "Verwenden Sie eine robuste Varianzschätzung, wenn eine Abhängigkeit besteht, ihre Kovarianz aber nicht genau bekannt ist."
+      ]
+    },
+    {
+      "id": "meta.network",
+      "title": "Netzwerk-Meta-Analyse",
+      "summary": "Kombiniert direkte und indirekte Behandlungsvergleiche über ein zusammenhängendes Netzwerk von Studien hinweg.",
+      "question": "Wie lassen sich mehrere Behandlungen vergleichen, wenn nicht jedes Behandlungspaar direkt untersucht wurde?",
+      "whenToUse": [
+        "Verwenden Sie die frequentistische Netzwerk-Meta-Analyse, wenn mehrere Behandlungen in einem zusammenhängenden Netzwerk randomisierter Studien verglichen werden und direkte sowie indirekte Evidenz kombiniert werden sollen.",
+        "Verwenden Sie `netmeta` für relative Behandlungseffekte und Heterogenität; verwenden Sie `decompDesign`, um Heterogenität innerhalb von Studiendesigns von Inkonsistenz zwischen Designs zu unterscheiden.",
+        "Verwenden Sie `netcomb` oder `discomb` nur dann, wenn sich eine Fragestellung zu Behandlungskombinationen sinnvoll durch additive Komponenteneffekte darstellen lässt."
+      ],
+      "assumptions": [
+        "Das Netzwerk muss für `netmeta` zusammenhängend sein; Mehrarmstudien müssen mit derselben Studienkennung und untereinander konsistenten Kontrasten dargestellt werden.",
+        "Transitivität setzt voraus, dass wichtige Effektmodifikatoren über die Behandlungsvergleiche hinweg hinreichend vergleichbar sind.",
+        "Konsistenz setzt voraus, dass direkte und indirekte Evidenz übereinstimmen; Zusammenhang allein garantiert weder Transitivität noch Konsistenz.",
+        "Studienbezogene TE-Werte müssen ein einheitliches Effektmaß und eine konsistente Orientierung von treat1 gegenüber treat2 verwenden."
+      ],
+      "interpretation": [
+        "`netmeta` schätzt alle relativen Behandlungseffekte aus dem Netzwerkgraphen. Schätzungen mit gemeinsamen Effekten verwenden inverse-Varianz-Gewichtung; Random-Effects-Schätzungen addieren tau² zu den Vergleichsvarianzen.",
+        "Wenn tau² nicht angegeben wird, wird es mit einer verallgemeinerten DerSimonian-Laird-Methode geschätzt, sofern das Netzwerk positive Q-Freiheitsgrade hat; andernfalls bleibt es null. Ein angegebener tau²-Wert wird fest vorgegeben.",
+        "`decompDesign` zerlegt das gesamte Q in Heterogenität innerhalb von Designs und Inkonsistenz zwischen Designs. Der Anteil zwischen Designs spiegelt Widersprüche zwischen Designs wider und nicht lediglich Heterogenität innerhalb eines Vergleichs.",
+        "`netcomb` zerlegt ein angepasstes Netzwerk in additive Behandlungskomponenten. `discomb` passt das additive Komponentenmodell direkt an und kann mit nicht zusammenhängenden Netzwerken umgehen, jedoch nur bei Studien mit zwei Armen.",
+        "Das additive Komponentenmodell sagt den Effekt einer Kombination als Summe ihrer Komponenteneffekte voraus; Q.additive misst die Abweichung von dieser Annahme."
+      ],
+      "cautions": [
+        "Die aktuellen Metadaten der netmeta-Optionen geben tau2 als Standardwert 0 an; zur Laufzeit wird tau² jedoch geschätzt, wenn die Option fehlt und df.Q > 0 ist. Nur wenn df.Q nicht positiv ist, wird null verwendet. Dieser Leitfaden folgt dem Laufzeitverhalten.",
+        "Ein Vorhersageintervall ist nur verfügbar, wenn df.Q mindestens 2 beträgt; andernfalls sind seine Grenzen NaN.",
+        "Das Vertauschen von treat1 und treat2 kehrt das Vorzeichen von TE um. Halten Sie die Behandlungsreihenfolge konsistent und geben Sie an, welche Richtung welche Behandlung begünstigt.",
+        "Mehrarmstudien liefern korrelierte Kontraste; sie als unabhängig zu behandeln zählt Informationen doppelt und entspricht nicht dem Netzwerkmodell.",
+        "Transitivität ist eine Annahme auf Designebene und kann nicht durch einen signifikanten oder nicht signifikanten Konsistenztest garantiert werden. Untersuchen Sie die Verteilungen der Effektmodifikatoren über die Vergleiche hinweg.",
+        "`netcomb` erfordert ein angepasstes, zusammenhängendes Netzwerk. `discomb` kann mit einem nicht zusammenhängenden Netzwerk umgehen, unterstützt aber nur Studien mit zwei Armen; nicht identifizierbare Komponenten ergeben NaN und Warnungen.",
+        "Das additive Komponentenmodell ist eine inhaltliche Annahme. Sie kann scheitern, wenn Behandlungskombinationen Synergie oder Antagonismus aufweisen; prüfen Sie Q.additive und die Identifizierbarkeit der Komponenten.",
+        "`decompDesign` benötigt positive Freiheitsgrade für einen Chi-Quadrat-p-Wert; Komponenten mit null Freiheitsgraden haben NaN-p-Werte.",
+        "Netzwerkschätzungen sind relative und keine absoluten Behandlungseffekte. Die Wahl der Referenz verändert die Darstellung, nicht die zugrunde liegende Evidenz."
+      ],
+      "alternatives": [
+        "Verwenden Sie eine paarweise Meta-Analyse, wenn nur ein Behandlungskontrast relevant ist und kein zusammenhängendes Netzwerk besteht.",
+        "Verwenden Sie eine bayesianische Netzwerk-Meta-Analyse, wenn Prior-Verteilungen oder eine vollständig bayesianische hierarchische Struktur erforderlich sind.",
+        "Verwenden Sie eine Komponenten-Netzwerk-Meta-Analyse nur, wenn die additive Zerlegung wissenschaftlich gerechtfertigt ist."
+      ]
+    },
+    {
+      "id": "meta.sparse",
+      "title": "Meta-Analyse spärlicher oder seltener binärer Ereignisse",
+      "summary": "Kombiniert spärliche binäre Vergleichsergebnisse oder Daten zu seltenen Ereignissen mithilfe von Mantel-Haenszel-, Peto- oder Binomial-Normal-Modellen.",
+      "question": "Wie groß ist der gepoolte Behandlungseffekt, wenn viele Studien nur sehr wenige oder gar keine Ereignisse aufweisen?",
+      "whenToUse": [
+        "Verwenden Sie Mantel-Haenszel- oder Peto-Verfahren für die Synthese spärlicher binärer Daten aus zwei Gruppen unter einem gemeinsamen Effekt, wenn deren Annahmen angemessen sind.",
+        "Verwenden Sie `rmaGlmm`, wenn ein binomiales/Poisson-Mischmodell gewünscht ist, das spärliche Häufigkeiten direkt behandelt und Heterogenität oder Moderatoren zwischen Studien zulässt.",
+        "Wählen Sie das Maß passend zur Fragestellung: OR, RR, RD, IRR oder ein Anteil bzw. eine Rate für eine einzelne Gruppe."
+      ],
+      "assumptions": [
+        "Die Studien sind unabhängig und verwenden einheitlich definierte Behandlungs-/Kontrollgruppen und Ergebniskodierungen.",
+        "Mantel-Haenszel- und Peto-Verfahren schätzen einen gemeinsamen Effekt; sie modellieren keine Verteilung wahrer Effekte zwischen Studien.",
+        "Petos einstufige OR-Methode eignet sich am besten für kleine Behandlungseffekte und eine einigermaßen ausgewogene Zuteilung.",
+        "Die GLMM-Annahmen hängen vom Modelltyp ab: binomiale oder Poisson-Stichprobenverteilung mit den angegebenen festen/zufälligen Studieneffekten und der Verteilung der Behandlungseffekte."
+      ],
+      "interpretation": [
+        "`rmaMh` kombiniert einen gemeinsamen Effekt mit Mantel-Haenszel-Gewichten. Es unterstützt OR/RR/RD und Ratenmaße, schätzt aber kein tau².",
+        "`rmaPeto` kombiniert ein Log-Odds-Ratio mit gemeinsamem Effekt mithilfe der Peto-Einstufen-Methode O−E/V.",
+        "`rmaGlmm` passt binomial-normalverteilte oder Poisson-normalverteilte Mischmodelle an. UM.FS verwendet feste Studieninterzepte; UM.RS verwendet zufällige Studieninterzepte; CM.EL und CM.AL sind Alternativen mit bedingter Likelihood für OR/IRR.",
+        "Bei `rmaGlmm` schätzt ML einen zufälligen Behandlungseffekt; EE beschränkt den Behandlungseffekt auf einen gemeinsamen Wert. UM.RS kann außerdem die Varianz der Studieninterzepte und die Korrelation schätzen.",
+        "Das GLMM berichtet Koeffizientenschätzungen, Heterogenitätskomponenten/-tests und I²/H²; `add`-Korrekturen beeinflussen die zusätzlichen studienbezogenen yi/vi für Diagramme und I², nicht die Likelihood der Rohhäufigkeiten."
+      ],
+      "cautions": [
+        "Bezeichnen Sie `rmaMh` oder `rmaPeto` nicht als Random-Effects-Verfahren; keines der beiden schätzt ein tau² zwischen Studien.",
+        "Peto kann verzerrt sein, wenn Behandlungseffekte groß oder die Zuteilungen deutlich unausgewogen sind; verwenden Sie unter diesen Bedingungen ein anderes Verfahren.",
+        "Der Laufzeit-Standardwert für `add` in rmaMh/rmaPeto ist 0.5 für Studienschätzungen und 0 für das gepoolte Verfahren, obwohl veraltete Vertragsmetadaten 1 angeben. Eine Option mit zwei Werten kann beide getrennt festlegen.",
+        "Für rmaMh/rmaPeto ist das Standardpaar für drop00 [true, false]: Studien ohne Information werden aus den zusätzlichen yi/vi ausgeschlossen, bleiben aber in der gepoolten Eingabe erhalten, wo sie keine Information beitragen. Geben Sie jede explizite Überschreibung mit zwei Werten an.",
+        "Die Option `correct` von `rmaMh` beeinflusst den CMH-Test; sie ist nicht dasselbe wie die gepoolte Kontinuitätskorrektur, die durch den zweiten Wert von add/to gesteuert wird.",
+        "`rmaGlmm` passt Rohhäufigkeiten an; seine add/to-Korrektur gilt nur für zusätzliche yi/vi, Diagramme und I². Interpretieren Sie sie nicht als Kontinuitätskorrektur der Modell-Likelihood.",
+        "UM.RS mit ML verwendet Laplace (nAGQ = 1); ein größer angefordertes nAGQ wird automatisch mit einer Warnung reduziert.",
+        "Die Option `btt` verwendet zur Laufzeit einsbasierte Koeffizientenpositionen, obwohl die aktuelle Vertragsbeschränkung fälschlich nullbasierte Indizes beschreibt.",
+        "GLMMs können bei wenigen Studien, Separation oder Varianzkomponenten nahe null instabil sein. Prüfen Sie Konvergenz, Standardfehler, Hessian-Diagnostik und die Sensitivität gegenüber dem Modelltyp.",
+        "RR/RD sind in rmaGlmm als experimentell gekennzeichnet; die bedingten Modelle CM.EL/CM.AL werden dafür nicht unterstützt."
+      ],
+      "alternatives": [
+        "Verwenden Sie `rma` mit logarithmierten Effektgrößen und Stichprobenvarianzen für eine konventionelle Random-Effects-Synthese mit inverser Varianzgewichtung.",
+        "Verwenden Sie exakte oder bayesianische hierarchische Modelle, wenn spärliche Daten und Vorwissen ein spezialisierteres Verfahren rechtfertigen.",
+        "Verwenden Sie ein Netzwerk-Meta-Analysemodell, wenn Studien mehrere Behandlungen statt eines gemeinsamen Behandlungs-/Kontrollvergleichs untersuchen."
+      ]
+    },
+    {
+      "id": "meta.publication-bias",
+      "title": "Funnel-Plots und Small-Study-Effekte",
+      "summary": "Untersucht mithilfe von Funnel-Plots und statistischen Asymmetrietests, ob Studieneffekte mit der Präzision der Studien zusammenhängen.",
+      "question": "Zeigen kleinere oder weniger präzise Studien systematisch andere Effekte als größere Studien?",
+      "whenToUse": [
+        "Verwenden Sie die Verfahren als explorative Diagnostik, wenn genügend Studien vorliegen, damit die Form des Funnel-Plots und Asymmetrietests aussagekräftig sind.",
+        "Kombinieren Sie die visuelle Prüfung mit rangbasierten oder regressionsbasierten Tests, sofern diese angemessen sind.",
+        "Der Helfer metabias benötigt mindestens drei Studien. Egger ist die dokumentierte Standardeinstellung für kontinuierliche Ergebnisse; geben Sie die Methode für binäre Ergebnisse ausdrücklich an."
+      ],
+      "assumptions": [
+        "Eine Asymmetrie im Funnel-Plot kann durch Publikationsbias entstehen, aber auch durch Heterogenität, Studienqualität, Zufall oder Effektmodifikation.",
+        "Rang- und Regressionstests haben bei wenigen Studien eine begrenzte Teststärke.",
+        "Trim-and-fill nimmt ein bestimmtes Symmetriemuster an und imputiert hypothetische Studien.",
+        "metabias benötigt mindestens drei Studien; trim-and-fill benötigt mindestens drei Studien mit verwendbaren Gewichten. Die Standardmethode Egger ist für kontinuierliche Ergebnisse angegeben; die Standardeinstellung für binäre Ergebnisse sollte geprüft werden.",
+        "Trim-and-fill benötigt mindestens drei Studien mit verwendbaren Gewichten, verwendet den L0-Schätzer und nutzt standardmäßig REML für die ergänzte Meta-Analyse."
+      ],
+      "interpretation": [
+        "Ein symmetrischer Funnel-Plot ist mit dem Fehlen eines Small-Study-Effekts vereinbar, beweist aber nicht das Fehlen von Publikationsbias.",
+        "Ein signifikanter Asymmetrietest zeigt unter dem Testmodell einen Zusammenhang zwischen Effekt und Präzision an, nicht jedoch die Ursache dieses Zusammenhangs.",
+        "Trim-and-fill liefert eine Sensitivitätsschätzung, nachdem hypothetische Studien hinzugefügt wurden.",
+        "Wenn keine Seite angegeben wird, wählt trim-and-fill die der Asymmetrie gegenüberliegende Seite anhand einer Egger-artigen Regression des Effekts auf den Standardfehler."
+      ],
+      "cautions": [
+        "Bezeichnen Sie eine Funnel-Asymmetrie nicht als Beweis für Publikationsbias.",
+        "Bei wenigen Studien haben Asymmetrietests eine geringe Teststärke; Heterogenität kann irreführende Muster erzeugen.",
+        "Trim-and-fill sollte nicht als definitive Korrektur für Publikationsbias dargestellt werden.",
+        "Die Egger-Standardeinstellung für kontinuierliche Ergebnisse legt die Standardmethode für binäre Ergebnisse nicht fest; geben Sie die Methode an, wenn die Wahl relevant ist."
+      ],
+      "alternatives": [
+        "Verwenden Sie Sensitivitätsanalysen und eine Bewertung der Studienqualität, um Small-Study-Effekte zu untersuchen.",
+        "Ziehen Sie Selektionsmodelle nur dann in Betracht, wenn deren Annahmen und die Daten dies unterstützen."
+      ]
     }
   ]
 }
