@@ -1113,3 +1113,10 @@
 - Compared work/beginner-guides-data with main. The branch diff contains only 16 added files under docs/beginner-guides; no files outside the designated work area are changed in the branch diff. The branch is ahead of main by 841 commits from its recorded base; this comparison is a path-scope check, not a claim that those commits are all part of the current translation work.
 - This was an in-session structural/cross-file check; the repository's dependency-free validate.mjs has not yet been extended to validate all locale files or run as a local Node process.
 - Next: begin Spanish (es) translation in batches, then German, French and Brazilian Portuguese; extend the repeatable validator and perform final locale-wide validation after all seven companion locales are complete.
+
+## 2026-12-20 — Step 145: Spanish translation batch 1
+
+- Created the Spanish locale file and translated concepts 1–5: independent two-sample t test, paired t test, contingency-table association, Kaplan–Meier survival estimation and two-group mean power/sample-size planning.
+- Preserved Welch versus pooled Student variance assumptions, paired-difference direction and formula syntax; Pearson/Fisher/Boschloo scope and expected-count caveats; Kaplan–Meier event/censor coding, counting-process risk sets and Nelson–Aalen defaults; and per-group sample-size units and power assumptions.
+- Checked JSON serialization, concept order, exact English field-key parity, non-empty required text and five-entry count. Spanish locale now contains 5 of 168 entries.
+- Next: translate concepts 6–10, covering one-sample t tests, chi-square goodness of fit, location/spread summaries, distribution shape and distribution plots.
