@@ -448,7 +448,13 @@
         "The coefficient of variation is most interpretable on a ratio scale with a non-zero mean; it can be misleading when the mean is near zero or negative.",
         "variance is the sample variance with denominator n − 1; quantile defaults to Hyndman–Fan type 7, while fivenum uses Tukey's five-number hinges.",
         "mad defaults to the median centre and multiplies the median absolute deviation by 1.4826; meanAD always omits NaN values, whereas many other summaries propagate them unless naRm is set.",
-        "cv is sample sd divided by the mean; its small-sample correction is off by default."
+        "cv is sample sd divided by the mean; its small-sample correction is off by default.",
+        "mean defaults to trim = 0 and naRm = false; trim ≥ 0.5 returns the median, while negative trim behaves like no trimming. NaN propagates unless naRm is true.",
+        "variance and sd use denominator n−1 and return NaN for fewer than two retained values; median and range propagate NaN by default. An empty range is [Infinity, −Infinity].",
+        "quantile and IQR default to Hyndman–Fan type 7; quantile defaults to probabilities [0, .25, .5, .75, 1]. fivenum always removes NaN and returns Tukey hinges, which can differ from quartiles.",
+        "geometricMean returns NaN for any negative value; zero makes the result zero unless positive infinity is also present, in which case the result is NaN. meanAD always removes NaN and defaults to the mean centre.",
+        "mad defaults to median centre and constant 1.4826; low/high affect only even sample sizes and cannot both be true. weightedMean is sum(xw)/sum(w), zero weights suppress values even if NaN/Infinite, and NaN propagates unless naRm is true.",
+        "cv is sample sd divided by mean; unbiased small-sample correction defaults false and NaN propagates unless naRm is true."
       ]
     },
     "sourceRefs": [
@@ -491,12 +497,42 @@
         "path": "spec/rstats-cs/functions/descriptive/cv.json",
         "section": "semantics",
         "purpose": "Sample standard deviation/mean and unbiased correction default."
+      },
+      {
+        "path": "spec/rstats-cs/functions/descriptive/sd.json",
+        "section": "semantics",
+        "purpose": "Sample standard deviation and n−1 denominator."
+      },
+      {
+        "path": "spec/rstats-cs/functions/descriptive/median.json",
+        "section": "semantics",
+        "purpose": "Median and NaN omission option."
+      },
+      {
+        "path": "spec/rstats-cs/functions/descriptive/range.json",
+        "section": "semantics",
+        "purpose": "Minimum/maximum and empty-range behavior."
+      },
+      {
+        "path": "spec/rstats-cs/functions/descriptive/iqr.json",
+        "section": "semantics",
+        "purpose": "IQR as type-7 quantile difference."
+      },
+      {
+        "path": "spec/rstats-cs/functions/descriptive/fivenum.json",
+        "section": "semantics",
+        "purpose": "Tukey hinges and always-omit behavior."
+      },
+      {
+        "path": "spec/rstats-cs/functions/descriptive/weighted-mean.json",
+        "section": "semantics",
+        "purpose": "Zero-weight and missing-value behavior."
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Check the definitions and defaults for variance, quantile types, MAD scaling, weighted mean and coefficient of variation before approval.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed mean/trim, variance/sd denominator and minimum n, median/range missingness, quantile/IQR type 7, Tukey hinges, geometric mean edge cases, meanAD omission, MAD scaling/low-high, weightedMean zero weights and CV correction.",
+      "languageReview": "English explanation reviewed against the verified descriptive-statistics contracts."
     },
     "schemaVersion": "0.1.0"
   },
@@ -526,7 +562,9 @@
         "Recognize that skewness and kurtosis are sensitive to extreme observations and sample size.",
         "Check the exact kurtosis convention (excess versus raw kurtosis) before comparing software output.",
         "A sample mode may be non-unique or unstable for continuous data.",
-        "The default skewness and kurtosis estimators are type 3; kurtosis is reported as excess kurtosis. Type 2 skewness needs at least three complete values and type 2 kurtosis at least four."
+        "The default skewness and kurtosis estimators are type 3; kurtosis is reported as excess kurtosis. Type 2 skewness needs at least three complete values and type 2 kurtosis at least four.",
+        "modes always removes NaN and returns all tied most-frequent values in ascending order; if every observed value is unique or input is empty, the mode and frequency are NaN.",
+        "skewness and kurtosis always remove missing values; both default to type 3, type 1 is jStat's estimator, type 2 requires at least 3 complete observations for skewness and 4 for kurtosis. Kurtosis is excess kurtosis."
       ]
     },
     "sourceRefs": [
@@ -552,9 +590,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify skewness/kurtosis estimators and mode behavior against their API contracts.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed modes tie/no-mode behavior, skewness/kurtosis type defaults, type-specific sample-size minima, missing-value removal and excess-kurtosis convention.",
+      "languageReview": "English explanation reviewed against the verified descriptive-statistics contracts."
     },
     "schemaVersion": "0.1.0"
   },
@@ -586,7 +624,10 @@
         "For kernel density estimates, bandwidth controls the degree of smoothing.",
         "The empirical CDF is a direct sample summary; a kernel density curve is smoothed and depends on its bandwidth.",
         "hist defaults to Sturges-style pretty breaks, drops all non-finite values and uses right-closed bins by default; density defaults to the nrd0 bandwidth rule and uses a binned FFT approximation.",
-        "Automatic density bandwidth selection ignores supplied weights; only nrd0 and nrd bandwidth rules are supported (ucv, bcv and sj are rejected)."
+        "Automatic density bandwidth selection ignores supplied weights; only nrd0 and nrd bandwidth rules are supported (ucv, bcv and sj are rejected).",
+        "hist drops all non-finite values, defaults to Sturges breaks and right-closed bins (a,b], and treats a numeric breaks value as a suggestion for pretty rather than an exact bin count.",
+        "ecdf drops NaN and requires at least one non-missing observation; it returns the fraction of retained values less than or equal to each query.",
+        "density defaults to bw = nrd0, Gaussian kernel, 512 grid points and cut = 3; it uses a binned FFT approximation, not exact kernel sums. Automatic bandwidth ignores supplied weights and only nrd0/nrd rules are supported."
       ]
     },
     "sourceRefs": [
@@ -604,12 +645,17 @@
         "path": "spec/rstats-cs/functions/descriptive/density.json",
         "section": "semantics",
         "purpose": "Bandwidth defaults, supported rules, automatic-weight behavior and FFT approximation."
+      },
+      {
+        "path": "spec/rstats-cs/functions/descriptive/ecdf.json",
+        "section": "semantics",
+        "purpose": "Empirical CDF definition, NaN omission and minimum input."
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify defaults and bandwidth/binning behavior for hist and density in API contracts.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed histogram breaks/bin closure/non-finite filtering, ECDF definition/minimum input, and density bandwidth/kernel/grid/cut defaults, FFT approximation and automatic-weight limitations.",
+      "languageReview": "English explanation reviewed against the verified descriptive-statistics contracts."
     },
     "schemaVersion": "0.1.0"
   },
@@ -646,7 +692,10 @@
         "For multiway tables, define the dimensions and category order.",
         "Missing categories and zero-count cells should be distinguished from categories not observed in the sample.",
         "table excludes missing values by default unless useNA is requested; xtabs drops rows missing any formula variable unless addNA is true.",
-        "tabulate truncates values toward zero and counts only integers in 1,…,nbins; it is not a general categorical frequency-table function."
+        "tabulate truncates values toward zero and counts only integers in 1,…,nbins; it is not a general categorical frequency-table function.",
+        "table excludes missing values by default; useNA = ifany/always adds a final missing-value category. Numeric values with the same 15-significant-digit text are grouped under the smallest value.",
+        "tabulate truncates values toward zero and counts only integers 1..nbins; it is not a general categorical table. Default nbins is max(1, bin) after truncation.",
+        "xtabs uses row counts when there is no left-hand side or weights, and sums a left-hand column or weights otherwise. Missing formula rows are dropped unless addNA = true; factor levels are kept unless dropUnusedLevels = true."
       ]
     },
     "sourceRefs": [
@@ -677,9 +726,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify table/xtabs handling of weights, missing values and factor levels in API contracts.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed table useNA and 15-significant-digit grouping, tabulate truncation/integer bins/default nbins, and xtabs formula weights/missingness/level ordering.",
+      "languageReview": "English explanation reviewed against the verified descriptive-statistics contracts."
     },
     "schemaVersion": "0.1.0"
   },
@@ -714,7 +763,9 @@
         "The usual 1.5-IQR whisker rule is a descriptive convention, not a formal test that an observation is erroneous.",
         "Skewed or heavy-tailed distributions can produce many flagged values without data errors.",
         "Investigate flagged observations using subject-matter and data-quality information; do not delete them automatically.",
-        "boxplotStats drops NaN values but retains infinities, which can be reported as outliers; the whisker coefficient defaults to 1.5."
+        "boxplotStats drops NaN values but retains infinities, which can be reported as outliers; the whisker coefficient defaults to 1.5.",
+        "boxplotStats defaults to coef = 1.5, doConf = true and doOut = true. Setting coef = 0 extends whiskers to the extremes so no outliers are reported.",
+        "NaN values are dropped but positive and negative infinity are retained as ordinary observations and can be flagged as outliers."
       ]
     },
     "sourceRefs": [
@@ -735,9 +786,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify boxplotStats whisker and outlier conventions in its API contract.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed boxplotStats hinge-spread coefficient, notch/outlier defaults, NaN omission and infinity retention.",
+      "languageReview": "English explanation reviewed against the verified descriptive-statistics contracts."
     },
     "schemaVersion": "0.1.0"
   },

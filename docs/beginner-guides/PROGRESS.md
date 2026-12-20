@@ -619,3 +619,9 @@
 - Cross-checked all **37** exports in `power.trial` against the reviewed dedicated concepts and the detailed equivalence/equality/NIS/superiority sections added in Steps 92–93.
 - Confirmed that all exports are covered: 26 by reviewed sub-concepts and the remaining 11 by the umbrella's documented epiR/TrialSize sections. Recorded the distinct output units and warned against transferring rounding/allocation conventions between functions.
 - Marked `power.trial` reviewed. Cumulative reviewed concepts: **108**; remaining drafts: **60**.
+
+## 2026-12-20 — Step 95: review descriptive summaries, distribution displays and frequency tables
+
+- Reviewed the public contracts for the location/spread, distribution-shape, distribution-visual, frequency-table and boxplot-statistics function families.
+- Added exact missing-value and empty-input behavior, sample-variance/quantile/MAD/CV defaults, geometric/weighted mean edge cases, mode ties, skewness/kurtosis estimators, histogram bin rules, ECDF requirements, density FFT/bandwidth/weight limitations, table/tabulate/xtabs distinctions and boxplot infinity handling.
+- Marked five concepts reviewed. Cumulative reviewed concepts: **113**; remaining drafts: **55**.

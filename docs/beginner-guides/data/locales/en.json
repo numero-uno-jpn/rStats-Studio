@@ -252,20 +252,24 @@
         "Descriptive summaries do not require a probability model, but their interpretation depends on how the sample was collected.",
         "The mean and standard deviation can be strongly affected by extreme values.",
         "The median and interquartile range are less sensitive to extreme values but describe different features of the distribution.",
-        "A geometric mean is meaningful for non-negative values; a zero makes the result zero, while any negative observation makes it undefined."
+        "A geometric mean is meaningful for non-negative values; a zero makes the result zero, while any negative observation makes it undefined.",
+        "The geometric mean rejects negative values and returns zero when any value is zero, except when positive infinity is also present. meanAD always removes NaN; weightedMean suppresses zero-weight values even if they are NaN or infinite."
       ],
       "interpretation": [
         "The mean is the arithmetic average; the median is the middle value of the ordered sample.",
         "The standard deviation describes typical dispersion around the mean; the variance is its square.",
         "The interquartile range is the difference between the 75th and 25th percentiles.",
         "A weighted mean gives observations different contributions according to their weights; explain what those weights represent.",
-        "The sample variance uses denominator n − 1; the default quantile definition is Hyndman–Fan type 7, while fivenum reports Tukey's five-number hinges."
+        "The sample variance uses denominator n − 1; the default quantile definition is Hyndman–Fan type 7, while fivenum reports Tukey's five-number hinges.",
+        "The mean defaults to no trimming; trim ≥ 0.5 returns the median. Variance and SD use n−1 and return NaN with fewer than two retained observations. The default quantile/IQR definition is Hyndman–Fan type 7; fivenum uses Tukey hinges and always removes NaN."
       ],
       "cautions": [
         "A single measure cannot describe skewness, multimodality or outliers by itself.",
         "Do not compare standard deviations across variables with very different units or scales without a suitable transformation or standardized measure.",
         "The sample variance and standard deviation use a degrees-of-freedom correction; check conventions when comparing software.",
-        "The default MAD is multiplied by 1.4826 to be consistent with the normal standard deviation; meanAD always omits missing values even when other summaries propagate them."
+        "The default MAD is multiplied by 1.4826 to be consistent with the normal standard deviation; meanAD always omits missing values even when other summaries propagate them.",
+        "MAD defaults to median centre and scale constant 1.4826; low/high affect even sample sizes only and cannot both be true. CV's small-sample correction defaults off.",
+        "Most summaries propagate NaN unless naRm is enabled; meanAD and fivenum always remove it. An empty range is [Infinity, −Infinity]."
       ],
       "alternatives": [
         "For skewed data or strong outliers, consider the median, IQR or MAD alongside the mean.",
@@ -291,12 +295,14 @@
         "Positive skewness indicates a longer or heavier right tail; negative skewness indicates a longer or heavier left tail.",
         "Excess kurtosis compares tail weight with the normal distribution under the chosen convention; it is not simply a measure of peakedness.",
         "A mode is a most frequent value, but a sample can have several modes and a continuous-data mode depends on how it is estimated.",
-        "The modes function returns every tied most-frequent value in ascending order; if every value occurs once, it returns no defined mode."
+        "The modes function returns every tied most-frequent value in ascending order; if every value occurs once, it returns no defined mode.",
+        "modes returns every tied most-frequent value in ascending order; if all values are unique or the input is empty, no mode is defined. Skewness/kurtosis default to type 3; type 1 is jStat's estimator and type 2 requires at least 3/4 complete observations respectively."
       ],
       "cautions": [
         "Do not infer normality from skewness or kurtosis alone.",
         "For continuous measurements, a mode based on exact repeated values may be uninformative.",
-        "Always check the estimator convention before comparing values from different software."
+        "Always check the estimator convention before comparing values from different software.",
+        "Kurtosis is reported as excess kurtosis. Skewness and kurtosis remove missing values before computing their sample-size requirements."
       ],
       "alternatives": [
         "Use a Q-Q plot or a formal distributional test when a specific model assumption needs assessment.",
@@ -317,18 +323,21 @@
         "These are descriptive displays of the observed sample, not tests of a population model.",
         "Histogram bin width and starting point affect the visible pattern.",
         "A kernel density estimate depends on the bandwidth and kernel; too much smoothing can hide structure and too little can create spurious peaks.",
-        "The histogram defaults to Sturges-style pretty breaks and right-closed bins; density defaults to the nrd0 bandwidth rule and uses a binned FFT approximation."
+        "The histogram defaults to Sturges-style pretty breaks and right-closed bins; density defaults to the nrd0 bandwidth rule and uses a binned FFT approximation.",
+        "The histogram drops all non-finite values and defaults to Sturges-style pretty breaks with right-closed bins. A numeric breaks value suggests a cell count rather than fixing the exact number of bins."
       ],
       "interpretation": [
         "The histogram shows counts or frequencies in bins.",
         "The ECDF is a non-decreasing step function that increases by the fraction of observations at each observed value.",
-        "A density curve is scaled so that its total area is one; its height is not the probability at a single point."
+        "A density curve is scaled so that its total area is one; its height is not the probability at a single point.",
+        "The ECDF drops NaN and requires at least one observed value; it returns the fraction of retained observations less than or equal to the query."
       ],
       "cautions": [
         "Do not compare histograms with different bin widths as if their bar heights were directly comparable.",
         "A smoothed density curve is an estimate, not the exact empirical distribution.",
         "The apparent shape can be affected by sample size, measurement resolution and rounding.",
-        "Automatic bandwidth selection in density ignores supplied weights; only the nrd0 and nrd bandwidth rules are supported."
+        "Automatic bandwidth selection in density ignores supplied weights; only the nrd0 and nrd bandwidth rules are supported.",
+        "Density defaults to nrd0 bandwidth, Gaussian kernel, 512 points and cut = 3. It uses a binned FFT approximation; automatic bandwidth selection ignores supplied weights and only nrd0/nrd are supported."
       ],
       "alternatives": [
         "Use a boxplot for a compact summary of centre, spread and potential outliers.",
@@ -353,12 +362,14 @@
       "interpretation": [
         "A count is the number of observations in a category or cell.",
         "A proportion table divides counts by a specified total or by selected marginal totals.",
-        "Marginal totals summarize counts across one or more dimensions; they can conceal differences within strata."
+        "Marginal totals summarize counts across one or more dimensions; they can conceal differences within strata.",
+        "table excludes missing values by default; useNA adds them as a final category. Numeric values with identical 15-significant-digit text are grouped under the smallest value."
       ],
       "cautions": [
         "Do not treat percentages as counts in a subsequent test.",
         "Always state whether percentages are of the whole sample, within rows, within columns or within another subgroup.",
-        "A zero count means the category was possible but not observed; a missing category may instead mean it was not represented in the data."
+        "A zero count means the category was possible but not observed; a missing category may instead mean it was not represented in the data.",
+        "tabulate truncates values toward zero and counts only integer bins 1..nbins; it is not a general categorical frequency table. xtabs drops rows with missing formula variables unless addNA is enabled and keeps unused factor levels unless dropUnusedLevels is true."
       ],
       "alternatives": [
         "For testing association between two categorical variables, use an appropriate contingency-table test.",
@@ -376,7 +387,8 @@
       ],
       "assumptions": [
         "The common 1.5-IQR rule is a descriptive convention rather than a probability-based test.",
-        "The number of flagged observations depends on distribution shape, sample size and the rule used."
+        "The number of flagged observations depends on distribution shape, sample size and the rule used.",
+        "boxplotStats defaults to coef = 1.5, doConf = true and doOut = true; coef = 0 extends whiskers to the extremes."
       ],
       "interpretation": [
         "The box spans the first to third quartile; the line marks the median.",
@@ -387,7 +399,8 @@
         "Skewed or heavy-tailed data can produce many flags even when there are no data errors.",
         "An unusual outcome value is not necessarily influential in a regression model; influence also depends on predictor values and model structure.",
         "Do not remove flagged observations without a documented scientific or data-quality reason.",
-        "boxplotStats drops NaN values but retains infinities, which can appear as outliers under its default 1.5-IQR whisker rule."
+        "boxplotStats drops NaN values but retains infinities, which can appear as outliers under its default 1.5-IQR whisker rule.",
+        "NaN values are dropped, but positive and negative infinity are retained and may be flagged as outliers."
       ],
       "alternatives": [
         "Use a formal outlier test only when its distributional assumptions and testing context are appropriate.",
