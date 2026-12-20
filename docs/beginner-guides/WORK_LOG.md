@@ -1295,3 +1295,10 @@
 - Preserved TrialSize group-1 size versus total/participants/pairs/events output conventions; pwr effect-size scales and free1way/repeated-measures caveats; local-neighborhood/span/bandwidth defaults and function-specific missing-value rules; smoothing versus exact interpolation and boundary behavior; and forecast horizon/interval defaults, training-only validation, ARIMA external regressors and model-specific limitations.
 - Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 130 of 168 entries.
 - Next: translate concepts 131–135, covering autocorrelation, autoregressive models, time-series decomposition, missing-data methods and time-series outlier cleaning.
+
+## 2026-12-20 — Step 171: Spanish translation batch 27
+
+- Translated concepts 131–135 into Spanish: ACF/PACF/CCF, autoregressive/ARIMA models, time-series decomposition, missing-data methods and time-series outlier detection/cleaning.
+- Preserved stationarity and lag conventions, Bartlett ACF-only bands and correlation-versus-covariance defaults; ARIMA order/seasonality/exogenous-regressor requirements; additive/multiplicative/STL distinctions; MCAR/MAR/MNAR, listwise/simple/multiple-imputation assumptions; and additive outlier/level-shift/temporary-change interpretations plus tsclean STL/spline defaults.
+- Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 135 of 168 entries.
+- Next: translate concepts 136–140, covering dose-control trend tests, stationarity, cointegration, spectral analysis and nonlinearity diagnostics.
