@@ -1388,6 +1388,85 @@
         }
       ],
       "stage": "adaptive"
+    },
+    {
+      "id": "ordinal-category-order-confirmation",
+      "stage": "intake",
+      "priority": 187,
+      "prompt": {
+        "en": "What is the scientifically justified order of the observed outcome categories?",
+        "ja": "観測されたアウトカムカテゴリーの、科学的に妥当な順序はどれですか？"
+      },
+      "help": {
+        "en": "Check the profile's Observed levels column. Enter every observed level exactly once from lowest to highest, separated by >. Do not use the order in which values happen to appear in the dataset. The entered sequence is checked against the observed levels before ordinal methods can be considered.",
+        "ja": "プロファイルの「観測水準」を確認してください。観測されたすべての水準を、最も低いものから高いものへ、漏れや重複なく「>」で区切って入力してください。データ内で最初に出現した順序を使ってはいけません。入力した順序は観測水準と照合され、順序尺度の手法を検討する前に確認されます。"
+      },
+      "answerType": "composite",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "fields": [
+        {
+          "id": "orderedLevelsText",
+          "label": {
+            "en": "All observed levels in their justified order (separate with >)",
+            "ja": "妥当な順序ですべての観測水準を入力（> で区切る）"
+          },
+          "type": "text",
+          "studyContextPath": "studyContext.measurementContext.orderedLevelsText",
+          "required": true,
+          "help": {
+            "en": "Example: low > medium > high. Use the exact values shown in the dataset profile.",
+            "ja": "例：低 > 中 > 高。データプロファイルに表示された値を正確に使ってください。"
+          }
+        },
+        {
+          "id": "categoryOrderConfirmed",
+          "label": {
+            "en": "Is this the scientifically justified order?",
+            "ja": "この順序は科学的に妥当であると確認できますか？"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.measurementContext.categoryOrderConfirmed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes, this order is justified",
+                "ja": "はい、この順序は妥当です"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / not sufficiently justified",
+                "ja": "いいえ・十分に根拠を確認できません"
+              }
+            }
+          ]
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "ordinal"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.measurementContext.categoryOrderConfirmed",
+              "op": "eq",
+              "value": true
+            }
+          }
+        ]
+      }
     }
   ]
 }
