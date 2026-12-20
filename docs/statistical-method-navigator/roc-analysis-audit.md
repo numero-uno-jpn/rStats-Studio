@@ -106,3 +106,15 @@ For the paired response/two-predictor form, both curves use the intersection of 
 - Runnable status: **not integrated** for both catalog methods.
 
 Next, implement and test the single-marker ROC path first, including explicit class/direction handling and missingness accounting. Only after its adapter and browser reference check pass should the paired/unpaired two-curve comparison be added.
+
+
+## Reproducibility gate for stochastic ROC comparisons
+
+A second source inspection was performed before exposing bootstrap or permutation comparisons:
+
+- `rocTest` v1.43.0 uses the shared rStats.js random stream for bootstrap resampling and Venkatraman permutations; `bootN` defaults to 2,000 and can be specified, but it is not a random seed.
+- The seed setter `setSeed` exists in `src/random/rng.ts`, but it is not exported by `src/index.ts` or `src/entries/tests.ts`. The v1.43.0 package export map also has no `./random` public subpath.
+- Therefore the Studio's pinned public root API exposes `rocTest` but does not expose a supported way to seed its RNG. Importing an internal distribution file or manipulating the library's private stream would violate the public-API-only integration boundary.
+- Bootstrap AUC comparisons, Venkatraman permutation tests, fixed-specificity/fixed-sensitivity comparisons (which also use bootstrap in this implementation), and partial-AUC comparisons remain **not offered** until a public seed API is available or the application can otherwise guarantee and record the RNG state.
+
+The verified initial comparison scope is deliberately limited to deterministic paired and unpaired DeLong AUC tests. DeLong does not consume the random stream. This is a reproducibility constraint, not an assertion that the other methods are statistically invalid.
