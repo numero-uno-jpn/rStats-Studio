@@ -1511,6 +1511,31 @@ test("synchronizes expected one-sample proportion counts from complete n and the
  const invalid=synchronizeContext({...context,estimand:{kind:"proportion-difference",referenceValue:1.2}},profile);assert.equal(invalid.primaryOutcome.expectedSuccessesAtReference,undefined);assert.equal(invalid.primaryOutcome.expectedFailuresAtReference,undefined);
 });
 
+test("synchronizes missingness and preserves event/reference choices for two-proportion equivalence",()=>{
+ const profile={rowCount:6,columns:[
+  {id:"outcome",storageType:"string",inferredMeasurement:"binary",nValid:5,nMissing:1,nUnique:2,observedLevels:["no","yes"],possibleIdentifierSignals:[],distributionSignals:[]},
+  {id:"group",storageType:"string",inferredMeasurement:"nominal",nValid:6,nMissing:0,nUnique:2,observedLevels:["A","B"],possibleIdentifierSignals:[],distributionSignals:[]}
+ ]};
+ const context={analysisPurpose:"test-hypothesis",estimand:{kind:"equivalence-of-proportions"},
+  primaryOutcome:{columnId:"outcome",measurementType:"binary",measurementTypeConfirmed:true},
+  design:{comparisonStructure:"two-independent-groups",groupColumnId:"group",dependence:"independent-units",dependenceConfirmed:true}};
+ const synced=synchronizeContext(context,profile);
+ assert.equal(synced.design.numberOfGroups,2);
+ assert.equal(synced.independentProportions.hasMissingValues,true);
+ assert.equal(synced.independentProportions.outcomeMissingCount,1);
+ assert.equal(synced.independentProportions.missingHandling,undefined);
+ const answered={...synced,independentProportions:{...synced.independentProportions,eventLevel:"yes",referenceGroupLevel:"A",independentUnitsConfirmed:true,missingHandling:"exclude-complete-cases-prespecified"}};
+ const preserved=synchronizeContext(answered,profile);
+ assert.equal(preserved.independentProportions.eventLevel,"yes");
+ assert.equal(preserved.independentProportions.referenceGroupLevel,"A");
+ assert.equal(preserved.independentProportions.independentUnitsConfirmed,true);
+ assert.equal(preserved.independentProportions.missingHandling,"exclude-complete-cases-prespecified");
+ const complete={...profile,rowCount:6,columns:profile.columns.map(column=>({...column,nValid:6,nMissing:0}))};
+ const noMissing=synchronizeContext(preserved,complete);
+ assert.equal(noMissing.independentProportions.hasMissingValues,false);
+ assert.equal(noMissing.independentProportions.missingHandling,"no-missing-values");
+});
+
 test("asks for asymptotic propTest prespecification only when both null expected counts are adequate",()=>{
  const rules=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/decision-rules.v0.json",import.meta.url),"utf8")).rules;
  const questions=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/question-catalog.v0.json",import.meta.url),"utf8")).questions.filter(x=>x.id==="one-sample-proportion-asymptotic-prespecification");
