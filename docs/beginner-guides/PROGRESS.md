@@ -925,3 +925,10 @@
 - Reviewed `simSlopes` and `johnsonNeyman` contracts and implementation.
 - Verified conditional-slope/variance formulas, model-row indexing, HC3 covariance, default mean±SD values and observed moderator range.
 - Resolved reference-distribution detail: simple slopes use t for lm/Gaussian glm and z for binomial glm; Johnson–Neyman uses t for both. Documented no-root and `allSig` semantics and the requirement to pass the original data in original row order. Marked `model.interaction-probing` reviewed; counts are now **156 reviewed, 12 draft**.
+
+
+## 2026-12-20 — Step 106: complete Shewhart-chart review
+
+- Reviewed `qcc` and `medianChart` contracts and implementations.
+- Verified nine qcc chart types, subgroup/sample-size constraints, sigma estimators, probability versus sigma limits, g-chart skew warning, seven-point run rule and missing-statistic behavior.
+- Clarified that `medianChart` is a separate ReactiveStat JIS procedure (not an R qcc function), with equal subgroup sizes 2–10 and A4/D3/D4 limits. Marked `control.shewhart` reviewed; counts are now **157 reviewed, 11 draft**.
