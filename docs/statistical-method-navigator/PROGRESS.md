@@ -1803,3 +1803,19 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Added `dunn-many-to-one-audit.md`, the pinned TSDoc fixture, and an independent SciPy 1.17.0 bivariate-normal reference. For the shared three-group example, z=(1.3416407865, 2.6832815730) and simultaneous p=(0.30272579742071715, 0.013938744281312318); independent SciPy agrees within 1e-10.
 - Commits: audit `c71e219644a8f557ad09101ec25522a3c1d567e5`; pinned fixture `8ad2ebd80764effec273cc7c5fca70544553a4f8`; independent fixture `33c710b8c77253e34bcc109150e54190496729b5`.
 - Next: build the ordinal/continuous-aware adapter using the existing Kruskal input validator, with selected-control-first synthetic labels and strict validation of the single-step result.
+
+### Step 190 — Add Dunn prespecification and omnibus gates (2026-12-21)
+- Added the rank-direction field and adaptive question, a method-specific family-prespecification ask/abstain pair, and an explicit Kruskal–Wallis omnibus-result question. Dunn is withheld if the family is not prespecified, the omnibus test was not run or did not reject, or the rank alternative is unresolved.
+- Added scenarios for missing family, missing direction, missing omnibus result, non-rejected omnibus, and not-yet-run omnibus. Confirmed ordinal category order is required for ordinal outcomes.
+- Commits: rank alternative schema/question/rules/scenarios `00e695b8701765616b7cdd21b7f4e2f72e65c5ef`, omnibus schema/question/rules/scenarios `71696b2491cc6198374c7f8e0f37901646e8688c`, `5dd89e6ffe42590243249db09505e1ca6ee60fad`, and `03e79e174bc579a399de7158e6a70a7b2e4f2089`.
+
+### Step 191 — Implement guarded Dunn adapter and result UI (2026-12-21)
+- Added `prepareDunnManyOneInputs` using the existing Kruskal input validator; it preserves confirmed ordinal coding, explicit missingness policy, group counts, and selected-control-first synthetic labels.
+- Added `executeDunnManyOne`, which delegates all ranks, tie correction, z statistics, and simultaneous p-values to `kwManyOneDunnTest`, requests `single-step`, validates the returned matrices/labels/warnings, and enforces a rejected Kruskal–Wallis omnibus result.
+- Added adapter tests for non-first control, ordinal order, alternative forwarding, single-step adjustment, tie warnings, missingness, invalid outputs, and omnibus gating. Added a bilingual result panel and a production-flow Playwright smoke test.
+- Commits: adapter `71696b2491cc6198374c7f8e0f37901646e8688c`; adapter tests `5dd89e6ffe42590243249db09505e1ca6ee60fad`; UI `03e79e174bc579a399de7158e6a70a7b2e4f2089`; browser smoke `ab8783ffa2bab9b3dd81eb2bfa5a6b25c948fe1c`.
+
+### Step 192 — Verify Dunn numerical and browser behavior (2026-12-21)
+- Node.js and Chromium passed with the test server temporarily marking Dunn executable. The browser flow confirmed family → control → Dunn procedure → rejected Kruskal omnibus → rank alternative, then executed the pinned v1.43.0 bundle.
+- The browser output matched the TSDoc example and the independent SciPy 1.17.0 reference; tie-warning and ordinal-order behavior are covered by adapter tests.
+- GitHub Actions run `50645785105` passed; production metadata verification without a test override is the next check.
