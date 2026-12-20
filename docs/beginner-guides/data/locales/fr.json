@@ -4079,6 +4079,176 @@
         "Utiliser une carte T² de Hotelling multivariée lorsque plusieurs variables de processus corrélées doivent être surveillées conjointement.",
         "Utiliser un modèle de série temporelle dédié lorsque l’autocorrélation est intrinsèque au processus et doit être explicitement modélisée."
       ]
+    },
+    {
+      "id": "control.multivariate",
+      "title": "Carte de contrôle T² de Hotelling",
+      "summary": "Surveille conjointement plusieurs variables de processus corrélées au moyen d’une distance multivariée par rapport au centre de référence.",
+      "question": "Le profil conjoint du processus s’est-il éloigné de sa référence multivariée, même si aucune variable prise isolément ne semble inhabituelle ?",
+      "whenToUse": [
+        "Utiliser la carte T² de Hotelling lorsque plusieurs variables continues corrélées du processus doivent être surveillées conjointement plutôt qu’au moyen de cartes univariées séparées.",
+        "Choisir T2 pour des sous-groupes répétés et T2.single pour une observation multivariée à chaque instant.",
+        "Utiliser les limites de prédiction de phase II pour surveiller de nouvelles observations par rapport à une référence fixe de phase I."
+      ],
+      "assumptions": [
+        "Les variables surveillées ont une structure de covariance conjointe pertinente et sont mesurées sur les mêmes unités à chaque instant.",
+        "Les données de phase I représentent un processus stable et contiennent suffisamment d’observations pour estimer une matrice de covariance définie positive.",
+        "Les limites de référence F et Beta reposent sur le modèle normal multivarié et sur le plan choisi pour la carte de sous-groupes ou d’observations individuelles."
+      ],
+      "interpretation": [
+        "Chaque statistique T² est une distance au carré, ajustée par la covariance, par rapport au centre multivarié ; les grandes valeurs indiquent un profil conjoint inhabituel du processus.",
+        "T2 utilise les moyennes de sous-groupes et la covariance intra-groupe combinée. Sa limite supérieure de phase I utilise une loi F.",
+        "T2.single utilise les observations individuelles et leur covariance autour du centre. Sa limite supérieure de phase I utilise une loi Beta.",
+        "Le niveau de confiance par défaut est (1 − 0,0027)^p. Lorsque `predLimits: true`, une limite de prédiction supplémentaire de phase II est renvoyée pour les nouvelles observations."
+      ],
+      "cautions": [
+        "La structure des données T2 est une liste de p matrices ayant des dimensions identiques pour les groupes et les observations internes ; T2.single est une matrice m × p.",
+        "La matrice de covariance doit être non singulière et définie positive. Trop peu d’observations de phase I ou des variables fortement colinéaires peuvent rendre le calcul impossible.",
+        "Les limites de phase I et de phase II utilisent des distributions de référence et des formules différentes ; ne pas les considérer comme interchangeables.",
+        "Le niveau de confiance par défaut dépend du nombre de variables surveillées. Indiquer le niveau choisi lors de la comparaison de cartes ou du signalement de signaux.",
+        "Un signal T² n’identifie pas la variable responsable. Effectuer un suivi à l’aide des contributions des variables, de graphiques de scores ou d’autres diagnostics multivariés.",
+        "La carte suppose une référence stable. Mettre à jour le centre ou la covariance après chaque signal peut masquer des changements du processus."
+      ],
+      "alternatives": [
+        "Utiliser des cartes de Shewhart séparées lorsque les variables sont indépendantes et que les décalages conjoints ne sont pas préoccupants.",
+        "Utiliser une surveillance fondée sur l’ACP lorsque de nombreuses variables corrélées peuvent être représentées par un plus petit nombre de composantes.",
+        "Utiliser une carte CUSUM ou EWMA multivariée lorsque les petits décalages multivariés persistants constituent la préoccupation principale."
+      ]
+    },
+    {
+      "id": "control.count-overdispersion",
+      "title": "Test de surdispersion pour les cartes binomiales ou de Poisson",
+      "summary": "Vérifie si les effectifs des sous-groupes varient davantage que ne le prévoit le modèle binomial ou de Poisson utilisé par une carte de contrôle.",
+      "question": "La variation des effectifs observée est-elle supérieure à la variation théorique attendue selon le processus binomial ou de Poisson ajusté ?",
+      "whenToUse": [
+        "Utiliser ce test pour vérifier si des effectifs binomiaux indépendants par sous-groupe ou des nombres d’événements de Poisson varient davantage que ne le prédit leur distribution théorique.",
+        "Utiliser le modèle binomial lorsque chaque sous-groupe possède un nombre connu d’essais ; utiliser le modèle de Poisson lorsque les observations sont des nombres d’événements sur des expositions comparables."
+      ],
+      "assumptions": [
+        "Chaque valeur x est un effectif non négatif provenant d’un sous-groupe indépendant ; au moins deux sous-groupes sont nécessaires.",
+        "Pour les données binomiales, x contient les effectifs et size les tailles correspondantes des sous-groupes, chaque effectif étant compris entre zéro et sa taille.",
+        "La variance théorique est moyenne(size) × p × (1 − p) pour le modèle binomial ou moyenne(x) pour le modèle de Poisson."
+      ],
+      "interpretation": [
+        "Le rapport compare la variance de l’échantillon (dénominateur k − 1) à la variance théorique. La statistique est ce rapport multiplié par k − 1.",
+        "La valeur p est la probabilité de queue supérieure d’une loi du khi-deux à k − 1 degrés de liberté. Une petite valeur p indique une surdispersion par rapport au modèle binomial ou de Poisson spécifié."
+      ],
+      "cautions": [
+        "Le test est unilatéral et porte sur la surdispersion ; il ne s’agit pas d’un test bilatéral de tout écart par rapport à la variance théorique.",
+        "Lorsque type est omis, l’exécution choisit le modèle binomial si size est fourni et le modèle de Poisson sinon ; les métadonnées du contrat n’indiquent pas cette valeur par défaut.",
+        "Les valeurs x manquantes se propagent en résultats NaN dans l’implémentation ; elles ne sont pas supprimées malgré l’indication actuelle du contrat.",
+        "Le calcul binomial attend des effectifs, pas des proportions, même si la description de l’argument dans le contrat mentionne les deux.",
+        "Lorsque la variance théorique est nulle (effectifs de Poisson tous nuls ou p binomial égal à 0 ou 1), le rapport et la valeur p sont indéfinis.",
+        "Avec des tailles de sous-groupes binomiaux variables, la formule utilise moyenne(size) pour la variance théorique. Une forte variation de taille peut nécessiter un modèle plus approprié.",
+        "Le test détecte une variation supplémentaire mais n’en identifie ni la cause ni le modèle. Examiner le regroupement, les tendances temporelles, les sous-groupes non modélisés et les variations d’exposition."
+      ],
+      "alternatives": [
+        "Utiliser un modèle bêta-binomial ou quasi-binomial pour une variation binomiale supplémentaire.",
+        "Utiliser un modèle binomial négatif ou quasi-Poisson pour une variation supplémentaire de Poisson.",
+        "Utiliser une stratification ou un modèle mixte lorsque la surdispersion provient d’effets connus de sous-groupe ou de cluster."
+      ]
+    },
+    {
+      "id": "quality.pareto",
+      "title": "Diagramme de Pareto des fréquences",
+      "summary": "Classe les catégories de problèmes qualité selon leur fréquence et présente leur contribution cumulée.",
+      "question": "Quelles catégories représentent la plus grande part des défauts ou problèmes observés ?",
+      "whenToUse": [
+        "Utiliser ce diagramme pour hiérarchiser l’étude des catégories de défauts ou de problèmes les plus fréquentes.",
+        "Utiliser des effectifs issus d’une période clairement définie et d’un processus déterminé."
+      ],
+      "assumptions": [
+        "Les catégories sont mutuellement exclusives ou sont comptées de manière cohérente selon une règle documentée.",
+        "Les fréquences sont comparables entre catégories et la période d’observation est représentative."
+      ],
+      "interpretation": [
+        "Les catégories sont triées de la fréquence la plus élevée à la plus faible.",
+        "La fréquence et le pourcentage cumulés indiquent à quelle vitesse les principales catégories représentent le total."
+      ],
+      "cautions": [
+        "Un diagramme de Pareto montre la fréquence, pas la gravité, le coût ni l’importance causale.",
+        "La catégorie la plus fréquente n’est pas automatiquement la meilleure cible d’amélioration si son impact ou sa possibilité de prévention est faible.",
+        "Le diagramme n’établit pas pourquoi une catégorie se produit.",
+        "Les fréquences manquantes représentées par null ou NaN apparaissent en dernier et ont des champs de pourcentage NaN ; les catégories de fréquence nulle restent visibles.",
+        "Les catégories de fréquence égale conservent leur ordre d’entrée dans l’implémentation actuelle ; il s’agit d’une convention d’affichage, pas d’un classement prioritaire pertinent.",
+        "L’implémentation n’interdit pas les fréquences négatives, mais celles-ci ne constituent pas des effectifs de catégories pertinents. Si toutes les fréquences sont nulles, les pourcentages sont indéfinis (NaN)."
+      ],
+      "alternatives": [
+        "Utiliser une analyse des causes et des effets pour identifier les mécanismes.",
+        "Utiliser des cartes de contrôle pour surveiller l’évolution du processus après une intervention."
+      ]
+    },
+    {
+      "id": "quality.process-capability",
+      "title": "Indices de capabilité du processus",
+      "summary": "Compare la dispersion estimée et le centrage d’un processus stable aux limites de spécification technique, au moyen d’indices tels que Cp, Cpk et Cpm.",
+      "question": "Quelle proportion de la distribution du processus devrait se situer entre les limites inférieure et supérieure de spécification ?",
+      "whenToUse": [
+        "Utiliser ces indices après que les cartes de contrôle indiquent que le processus est stable sur une période représentative.",
+        "Utiliser Cp pour décrire la dispersion par rapport à la largeur de spécification, Cpk pour tenir compte de la distance du centre du processus à la limite la plus proche, et Cpm lorsque l’écart à une cible compte également.",
+        "Utiliser un indice unilatéral lorsqu’une seule limite de spécification, inférieure ou supérieure, est définie."
+      ],
+      "assumptions": [
+        "Le processus est stable ; les indices de capabilité ne remplacent pas la vérification de la stabilité au cours du temps.",
+        "L’écart-type intra-processus issu de la carte Xbar ou Xbar.one constitue une estimation appropriée de la variation à court terme du processus.",
+        "Un modèle normal convient pour interpréter les proportions attendues par la fonction sous ou au-dessus des limites de spécification.",
+        "Les limites de spécification et la cible sont définies par les exigences techniques ou du client, et non déduites des limites de contrôle."
+      ],
+      "interpretation": [
+        "Cp est la largeur de spécification divisée par 2 × k × l’écart-type intra-processus ; avec la valeur usuelle k = 3, il compare la largeur de spécification à six écarts-types. Il décrit la dispersion, pas le centrage.",
+        "Cp_l et Cp_u décrivent la capabilité par rapport aux limites inférieure et supérieure. Cp_k (l’indice de type Cpk) est le plus petit des deux lorsque les deux limites existent ; un processus décentré a donc une valeur plus faible.",
+        "Cpm pénalise également l’écart entre le centre du processus et la cible.",
+        "La fonction renvoie des intervalles de confiance pour les indices, ainsi que les proportions attendues hors limites sous un modèle normal et les proportions observées hors limites dans les données de la carte fournie.",
+        "Avec uniquement une limite supérieure, Cp_u est l’indice unilatéral pertinent ; avec uniquement une limite inférieure, Cp_l est pertinent. Cp, Cp_k et Cpm sont indéfinis dans les deux cas unilatéraux."
+      ],
+      "cautions": [
+        "Un indice de capabilité ne montre pas si un processus est stable ; évaluer d’abord la stabilité à l’aide de cartes de contrôle.",
+        "Les limites de contrôle décrivent le comportement observé du processus, tandis que les limites de spécification décrivent les valeurs acceptables du produit. Elles ne sont pas interchangeables.",
+        "L’écart-type et le nombre de sigmas par défaut proviennent de la carte Xbar/Xbar.one ; les deux peuvent être remplacés. Le niveau de confiance est de 95 % par défaut.",
+        "La cible par défaut est le milieu des deux limites de spécification. Une cible située hors des limites bilatérales déclenche un avertissement.",
+        "Les proportions attendues reposent sur un modèle normal et les valeurs inférieures à 1e-4 sont rapportées comme nulles ; zéro signifie donc inférieur au seuil de rapport, et non littéralement impossible.",
+        "Les proportions observées sont des proportions empiriques dans les données de la carte et peuvent différer des proportions attendues selon le modèle.",
+        "Cette implémentation n’accepte que les cartes Xbar et Xbar.one ; elle ne fournit pas d’indices de capabilité pour tous les types de cartes de contrôle."
+      ],
+      "alternatives": [
+        "Utiliser des cartes de contrôle pour évaluer la stabilité du processus dans le temps.",
+        "Utiliser un indice de performance du processus à long terme lorsque la variation globale à long terme, plutôt que la variation intra-processus, est le dénominateur recherché."
+      ]
+    },
+    {
+      "id": "test.z",
+      "title": "Test z à un ou deux échantillons avec écarts-types de population connus",
+      "summary": "Teste une moyenne de population par rapport à une valeur de référence, ou compare deux moyennes de populations indépendantes, lorsque le ou les écarts-types de population concernés sont connus.",
+      "question": "La moyenne de population est-elle égale à la valeur de référence, ou la différence entre deux moyennes de populations indépendantes est-elle égale à la différence hypothétique ?",
+      "whenToUse": [
+        "Utiliser ce test pour un résultat quantitatif lorsque l’écart-type de population est réellement connu grâce à une information externe et que le plan porte sur un échantillon ou deux échantillons indépendants.",
+        "Utiliser la forme à un échantillon pour comparer une moyenne à une valeur de référence ; utiliser la forme à deux échantillons pour comparer des groupes indépendants avec leurs écarts-types de population connus respectifs."
+      ],
+      "assumptions": [
+        "Les observations sont échantillonnées indépendamment au sein de chaque échantillon ; dans la forme à deux échantillons, les deux groupes sont indépendants.",
+        "L’écart-type de population est connu et correctement spécifié : une valeur pour un échantillon et une valeur pour chaque groupe dans le test à deux échantillons.",
+        "La loi normale représente suffisamment bien la distribution d’échantillonnage de la statistique de test. Les populations normales donnent une loi de référence normale exacte ; pour des populations non normales, la qualité de l’approximation dépend de la taille de l’échantillon et du comportement de la distribution.",
+        "L’écart-type de population doit être connu, positif et fini : sigmaX pour un échantillon, et sigmaX et sigmaY pour deux échantillons. Chaque échantillon nécessite au moins trois observations non manquantes."
+      ],
+      "interpretation": [
+        "La statistique z exprime l’écart observé à la moyenne nulle, ou à la différence hypothétique mean(x) − mean(y), en unités de son erreur-type connue.",
+        "Dans la forme à deux échantillons, l’estimation et l’intervalle de confiance rapportés concernent mean(x) − mean(y) ; la valeur p mesure à quel point une statistique au moins aussi extrême serait inhabituelle sous l’hypothèse nulle et l’alternative spécifiée.",
+        "L’intervalle de confiance estime la moyenne de population ou la différence ; une alternative unilatérale produit un intervalle unilatéral dont une extrémité n’est pas bornée.",
+        "Par défaut, la moyenne nulle ou la différence nulle vaut zéro, l’alternative est bilatérale et le niveau de confiance est 0,95. Un intervalle unilatéral possède une extrémité ouverte à plus ou moins l’infini."
+      ],
+      "cautions": [
+        "Ne pas utiliser un test z simplement parce que l’échantillon est grand. Si l’écart-type de population est estimé à partir de l’échantillon, une procédure t est généralement appropriée.",
+        "La forme à deux échantillons suppose des groupes indépendants ; utiliser une procédure appariée pour des observations appariées ou avant-après.",
+        "L’implémentation supprime les observations NaN et exige au moins trois observations non manquantes dans chaque échantillon.",
+        "Le résultat dépend de l’écart-type de population fourni. Une valeur incorrecte peut fausser sensiblement l’erreur-type, la valeur p et l’intervalle.",
+        "Une alternative unilatérale produit un intervalle dont une extrémité ouverte est infinie ; rapporter la direction et le niveau de confiance.",
+        "Ne pas remplacer l’écart-type de population connu requis par un test z par l’écart-type de l’échantillon ; utiliser un test t lorsque l’écart-type de population est inconnu."
+      ],
+      "alternatives": [
+        "Utiliser un test t à un échantillon ou pour échantillons indépendants lorsque l’écart-type de population est inconnu et doit être estimé.",
+        "Utiliser un test t apparié pour des paires appariées ou des mesures répétées sur les mêmes unités.",
+        "Pour des résultats binaires, des effectifs, des taux ou d’autres estimands, choisir une méthode conçue pour ce résultat plutôt que de les convertir en test z de moyenne."
+      ]
     }
   ]
 }
