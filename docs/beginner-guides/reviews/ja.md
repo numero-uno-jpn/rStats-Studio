@@ -586,3 +586,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation correctly distinguishes conditional quantiles from the conditional mean, preserves the tau range and 0.5 median default, and explains coefficient interpretation across different quantiles. No correction proposed.
+
+### `model.robust`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the distinction between vertical outliers and high leverage, M versus MM estimation, the psi-function restrictions, the robust starting fit, and the limitations of robust regression. No correction proposed.
