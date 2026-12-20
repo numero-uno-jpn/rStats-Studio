@@ -1383,3 +1383,8 @@
 
 - Spanish locale now contains 75/168 concepts. Concepts 71–75 cover glmnet penalized regression, log-linear contingency-table models, Bradley–Terry comparisons, custom maximum likelihood and free1way.
 - Next batch: concepts 76–80 (projection pursuit, resistant-line regression, median polish, log-rank survival comparison and Cox proportional-hazards regression).
+
+## 2026-12-20 — Spanish localization batch 16
+
+- Spanish locale now contains 80/168 concepts. Concepts 76–80 cover projection-pursuit regression, Tukey's resistant line, median polish, log-rank tests and Cox regression.
+- Next batch: concepts 81–85 (time-dependent Cox/ROC, frailty models, competing-risks regression, Gray's test and parametric survival models).
