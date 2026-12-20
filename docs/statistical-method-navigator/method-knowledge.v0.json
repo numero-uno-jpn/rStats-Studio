@@ -10614,7 +10614,8 @@
         "requiredContext": [
           "Which group is the control?",
           "Is the target a rank/distribution comparison rather than a raw mean difference?",
-          "Was the treatment-versus-control family prespecified?"
+          "Was the treatment-versus-control family prespecified?",
+          "Which direction was prespecified for each treatment mean-rank minus control mean-rank contrast?"
         ],
         "profileSignals": [
           "Show group n, mean ranks, ties, and the number of treatment-control contrasts."
@@ -10691,7 +10692,7 @@
         "export": "kwManyOneDunnTest",
         "verifiedVersion": "1.43.0",
         "status": "needs-integration",
-        "api": "kwManyOneDunnTest(x, g, { pAdjustMethod: \"single-step\" }); the first sorted group label is the control. Default single-step p-values are exact simultaneous normal probabilities; ties generate a warning.",
+        "api": "kwManyOneDunnTest(x, g, { pAdjustMethod: \"single-step\", alternative }); alternatives are two.sided, less, and greater. The adapter maps the selected control to a synthetic group label that sorts first, because the API sorts group labels and treats the first as control. The API returns one-column z-statistic and simultaneous pValue matrices, pAdjustMethod 'single-step', and tie warnings when applicable; it returns no confidence intervals.",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/multipleComparisons.ts",
         "apiAvailability": "verified-public-export",
         "studioExecutionStatus": "not-integrated"
@@ -10718,9 +10719,9 @@
       ],
       "review": {
         "status": "source-checked",
-        "reviewedOn": "2026-12-20",
+        "reviewedOn": "2026-12-21",
         "confidence": "moderate",
-        "notes": "Exact API and default behavior checked; primary Dunn paper covers rank-sum multiple comparisons. The control-first factor ordering must be surfaced explicitly."
+        "notes": "The v1.43.0 public export, default single-step simultaneous normal inference, tie correction/warning, and result shape are source-verified. The Studio adapter must preserve confirmed ordinal category order, map the selected control to the first sorted synthetic API label, and display API warnings. Independent SciPy bivariate-normal reference fixture added; it is not an R oracle."
       }
     },
     {
