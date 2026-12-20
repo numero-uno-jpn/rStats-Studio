@@ -12,6 +12,7 @@ import {
   getCorrelationVariableCandidates,
   getCorrelationSelectedVariableCandidates,
   getCorrelationTargetOptions,
+  getCorrelationMeasurementOptions,
   getCorrelationOrdinalLevelCandidates,
   getAssociationOutcomeLevelCandidates,
   getAssociationGroupLevelCandidates,
@@ -469,6 +470,8 @@ test("routes continuous correlation by the prespecified estimand and independent
   };
   assert.equal(getAnalysisPurposeCandidates(correlationProfile).some(option => option.value === "correlation"), true);
   assert.deepEqual(getCorrelationVariableCandidates(correlationProfile).map(x => x.value), ["column:x", "column:y"]);
+  const textScaleProfile = { columns: [{ id: "column:category", name: "category", storageType: "string", inferredMeasurement: "nominal", nValid: 3, nUnique: 3, observedLevels: ["low", "medium", "high"] }] };
+  assert.deepEqual(getCorrelationMeasurementOptions(textScaleProfile, { correlation: { variableAColumnId: "column:category" } }, "A").map(x => x.value), ["ordinal", "nominal"]);
   let context = { analysisPurpose: "correlation", researchQuestion: "Is x linearly associated with y?" };
   let answered = ["analysis-purpose", "research-question"];
   let question = getNextQuestion(questions, rules, correlationProfile, context, answered);
@@ -574,6 +577,13 @@ test("abstains from ordinary correlation for dependent pairs, adjustment, or a n
     assert.equal(result.recommendations.length, 0);
     assert.equal(result.abstentions.some(x => x.id === expectedRule), true);
   }
+  const nominal = buildRecommendations(methods, rules, {
+    ...base,
+    correlation: { ...base.correlation, measurementA: "nominal", measurementAConfirmed: true,
+      independentPairsConfirmed: true, adjustmentTarget: "unadjusted", target: "linear" }
+  });
+  assert.equal(nominal.recommendations.length, 0);
+  assert.equal(nominal.abstentions.some(x => x.id === "correlation-abstain-nonquantitative-or-nominal-scale"), true);
 });
 
 test("offers agreement purpose and guides nominal Cohen kappa with paired raters", () => {
