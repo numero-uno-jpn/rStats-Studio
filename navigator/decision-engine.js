@@ -370,6 +370,29 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
   } else if (answer !== undefined && answer !== null) {
     setPath(context, question.studyContextPath, answer);
   }
+  if (question.id === "ordinal-category-order-confirmation") {
+    context.measurementContext = context.measurementContext || {};
+    const column = findColumn(profile, context.primaryOutcome?.columnId);
+    const observed = column?.observedLevels || [];
+    const entered = typeof answer?.orderedLevelsText === "string"
+      ? answer.orderedLevelsText.split(">").map(level => level.trim())
+      : [];
+    const observedByText = new Map(observed.map(level => [String(level), level]));
+    const orderIsValid = answer?.categoryOrderConfirmed === true &&
+      observed.length > 1 &&
+      entered.length === observed.length &&
+      new Set(entered).size === entered.length &&
+      entered.every(level => observedByText.has(level));
+    context.measurementContext.categoryOrderConfirmed = orderIsValid;
+    if (orderIsValid) {
+      context.measurementContext.orderedLevels = entered.map(level => observedByText.get(level));
+      context.measurementContext.categoryOrderValidationStatus = "confirmed";
+    } else {
+      delete context.measurementContext.orderedLevels;
+      context.measurementContext.categoryOrderValidationStatus =
+        answer?.categoryOrderConfirmed === true ? "does-not-match-observed-levels" : "not-confirmed";
+    }
+  }
   const answered = new Set(answeredQuestionIds);
   answered.add(question.id);
   return {
