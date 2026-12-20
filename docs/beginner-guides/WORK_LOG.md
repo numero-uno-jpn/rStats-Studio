@@ -1430,3 +1430,10 @@
 - Preserved within-subject dependence, sphericity and incomplete-cell behavior; reference-grid and averaging-weight estimands; family/link support and Gaussian default; logistic event/reference coding; and Poisson mean-variance, exposure-offset and overdispersion distinctions.
 - Validated all 55 German entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
 - Result: zero structural issues. Next: translate concepts 56–60.
+
+## 2026-12-20 — Step 190: German translation batch 12
+
+- Translated concepts 56–60: quasi-Poisson, Gamma, negative-binomial, ordinal cumulative-link and linear mixed-effects models.
+- Preserved the lack of full likelihood for quasi families; Gamma's inverse-link default; negative-binomial theta/Poisson limit and glmNb versus general glm behavior; ordered-factor and proportional-odds requirements; and random-effects structure, singular fits and REML/ML distinctions.
+- Validated all 60 German entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
+- Result: zero structural issues. Next: translate concepts 61–65.
