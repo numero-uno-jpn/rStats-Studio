@@ -3893,38 +3893,31 @@
     },
     {
       "id": "smoothing.spline-isotonic",
-      "title": "Smoothing splines, interpolation and monotone fitting",
-      "summary": "Fits smooth or constrained curves using penalized cubic splines, natural interpolation splines, isotonic regression and robust running-median smoothers.",
-      "question": "Should the data be smoothed, interpolated exactly, constrained to be monotone, or summarized by a robust local running trend?",
+      "title": "Smoothing and interpolation splines",
+      "summary": "Fits a smooth curve that balances fit and roughness, or an exact natural cubic interpolation through observed points.",
+      "question": "Should a quantitative curve be smoothed to reduce noise or interpolated exactly through the supplied points?",
       "whenToUse": [
-        "Use a cubic smoothing spline when you want a flexible curve that balances fidelity to the observations against roughness.",
-        "Use a natural cubic interpolation spline when the curve should pass through every supplied point; use its inverse only when the fitted relationship is monotone.",
-        "Use isotonic regression when theory or design justifies a non-decreasing relationship, or use running medians and Tukey smoothers for robust local trend summaries."
+        "Use a cubic smoothing spline when a flexible curve should balance fit against roughness.",
+        "Use a natural cubic interpolation spline when the curve must pass through every supplied point."
       ],
       "assumptions": [
-        "The predictor ordering and response scale are meaningful for the intended curve-fitting task.",
+        "Predictor values are quantitative and unique-x handling matches the selected function.",
         "Smoothing-spline results depend on the smoothing parameter, target degrees of freedom, weights and cross-validation criterion.",
-        "Interpolation assumes the observed points are values to be passed through, not noisy observations that should be smoothed.",
-        "Isotonic regression assumes the direction of monotonicity is justified in advance; it does not discover whether the true relationship should increase or decrease.",
-        "Running-median methods depend on the span and end rule, and their behavior near the boundaries differs from that in the interior."
+        "Interpolation assumes observed points should be passed through exactly, not treated as noisy measurements."
       ],
       "interpretation": [
-        "A smoothing spline trades residual fit against curve roughness; its effective degrees of freedom describe flexibility, not the number of scientific predictors.",
-        "A natural interpolation spline passes through the observed points, has zero second derivative at the endpoints and is linear beyond the boundary knots.",
-        "Isotonic regression returns the least-squares fit subject to the monotonicity constraint; adjacent observations may be pooled into flat fitted sections.",
-        "Running medians and Tukey smoothers summarize local levels while reducing sensitivity to isolated extreme values."
+        "A smoothing spline trades residual fit against curve roughness; effective degrees of freedom describe flexibility.",
+        "A natural interpolation spline passes through observed points, has zero second derivative at the endpoints and extends linearly beyond boundary knots."
       ],
       "cautions": [
-        "Interpolation is not denoising: passing through every noisy observation can preserve measurement noise.",
-        "A smoothing spline is not the same as a regression spline basis used as a predictor in a separate model.",
-        "Monotonicity constraints can hide real reversals if imposed without scientific justification.",
-        "Extrapolation beyond observed predictor values is especially sensitive to boundary assumptions; natural interpolation splines extend linearly.",
-        "Robust running smoothers are descriptive tools and do not, by themselves, model serial dependence or provide inferential uncertainty."
+        "Interpolation is not denoising; passing through noisy observations can preserve measurement noise.",
+        "A smoothing spline is not the same as a regression-spline basis used as a predictor in a separate model.",
+        "Extrapolation beyond observed predictor values is sensitive to boundary assumptions."
       ],
       "alternatives": [
-        "Use local regression or kernel smoothing when the amount of smoothing should adapt to local neighborhoods or bandwidth weights.",
-        "Use a parametric regression model when a scientifically interpretable functional relationship is available.",
-        "For ordered time series, consider time-series decomposition or forecasting methods that explicitly model temporal structure."
+        "Use isotonic regression when a non-decreasing relationship is justified.",
+        "Use local regression or kernel smoothing when neighborhood-based adaptation is preferred.",
+        "Use robust running medians for ordered sequences with local outliers."
       ]
     },
     {
@@ -4908,6 +4901,62 @@
       "alternatives": [
         "Use ordinary mediation when the indirect effect is not hypothesized to vary with a moderator.",
         "Use simple slopes and Johnson–Neyman analysis for a predictor-by-moderator interaction without a mediator."
+      ]
+    },
+    {
+      "id": "smoothing.isotonic",
+      "title": "Isotonic regression",
+      "summary": "Fits a least-squares non-decreasing sequence subject to an order constraint.",
+      "question": "What is the closest non-decreasing fitted sequence to the observed response values?",
+      "whenToUse": [
+        "Use when a non-decreasing relationship is justified by theory, design or a prespecified scientific constraint.",
+        "Use one response vector when observation order is the predictor, or supply an ordered x vector."
+      ],
+      "assumptions": [
+        "The monotonic direction is specified by the method; the default fit is non-decreasing.",
+        "The observations are ordered meaningfully and x/y lengths match.",
+        "Tied x values share one fitted value; missing values are not allowed."
+      ],
+      "interpretation": [
+        "The pool-adjacent-violators algorithm combines adjacent values when needed to enforce monotonicity.",
+        "Flat fitted sections indicate adjacent observations pooled by the least-squares constraint."
+      ],
+      "cautions": [
+        "Isotonic regression imposes monotonicity; it does not test whether the underlying relationship is monotone.",
+        "A constraint can hide real reversals if it is not scientifically justified.",
+        "The method does not automatically provide inferential uncertainty."
+      ],
+      "alternatives": [
+        "Use a smoothing spline when a smooth but unconstrained curve is preferred.",
+        "Use local regression when the relationship may rise and fall."
+      ]
+    },
+    {
+      "id": "smoothing.running-median",
+      "title": "Running-median smoothers",
+      "summary": "Uses moving medians or Tukey's repeated running-median procedures to summarize local levels in an ordered sequence.",
+      "question": "What local trend remains after reducing the influence of isolated extreme values?",
+      "whenToUse": [
+        "Use for robust descriptive smoothing of an ordered quantitative sequence.",
+        "Choose runmed for a moving median or Tukey smooth for repeated running-median stages and twicing."
+      ],
+      "assumptions": [
+        "The order of observations is meaningful; the methods smooth neighboring values rather than fit a regression on a numeric predictor.",
+        "The span, smoother kind and end rule determine the degree of smoothing and boundary behavior.",
+        "Missing values are handled according to the selected function's missing-value action."
+      ],
+      "interpretation": [
+        "The smoothed sequence estimates local levels while reducing sensitivity to isolated extremes.",
+        "Tukey smooth combines running-median stages and can optionally add smoothed residuals through twicing."
+      ],
+      "cautions": [
+        "These are descriptive smoothers and do not by themselves model serial dependence or provide inferential uncertainty.",
+        "A span that is too small retains noise; a span that is too large can remove meaningful local structure.",
+        "Boundary estimates depend strongly on the end rule."
+      ],
+      "alternatives": [
+        "Use local regression or kernel smoothing when the predictor-response relationship is the target.",
+        "Use a time-series model when serial dependence and forecast uncertainty must be modelled explicitly."
       ]
     }
   ]
