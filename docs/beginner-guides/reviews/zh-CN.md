@@ -10,10 +10,10 @@
 
 | Measure | Result |
 |---|---:|
-| Concepts fully reviewed | 56 / 168 |
-| Reviewed — no issue | 44 |
-| Reviewed — findings | 12 |
-| Blocked / not reviewed | 112 |
+| Concepts fully reviewed | 70 / 168 |
+| Reviewed — no issue | 57 |
+| Reviewed — findings | 13 |
+| Blocked / not reviewed | 98 |
 | Critical | 0 |
 | Major | 1 |
 | Minor | 1 |
@@ -303,10 +303,11 @@ All eight fields and every array item were compared directly with English. No co
 - `model.poisson` — reviewed, no issue
 - `model.quasi-poisson` — reviewed, no issue
 
-## Not reviewed
+## Additional reviewed concepts (IDs 57–70)
 
-The following 112 IDs remain unreviewed. No conclusion is made about them:
+All eight fields and every array item were compared directly with English.
 
+### Reviewed — no issue
 - `model.gamma`
 - `model.negative-binomial`
 - `model.ordinal`
@@ -317,10 +318,25 @@ The following 112 IDs remain unreviewed. No conclusion is made about them:
 - `model.weighted-glm`
 - `model.multinomial`
 - `model.beta`
-- `model.tobit`
 - `model.quantile`
 - `model.robust`
 - `model.nonlinear`
+
+### Finding
+
+#### `model.tobit`
+
+- **Field:** `interpretation[0]`
+- **Severity:** Major (terminology / statistical distinction)
+- **Existing:** 「系数描述潜在响应模型，而不只是观测到的截断值均值。」
+- **Recommended replacement:** 「系数描述潜在响应模型，而不只是实际观测到的删失值的均值。」
+- **Reason:** The source refers to observed clipped/censored values. The current 「截断值」 can be read as truncation, which is statistically distinct from censoring and is explicitly distinguished in the assumptions. Use 「删失值」 consistently.
+- **Issue type:** Terminology / statistical meaning.
+
+## Not reviewed
+
+The following 98 IDs remain unreviewed. No conclusion is made about them:
+
 - `model.penalized`
 - `model.loglinear`
 - `model.paired-comparison`
