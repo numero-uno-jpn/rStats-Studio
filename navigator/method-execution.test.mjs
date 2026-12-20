@@ -1389,7 +1389,7 @@ test("Kruskal-Wallis adapter delegates pooled ranks and tie correction to rStats
  fixture.args.groups.forEach((values,index)=>values.forEach(value=>{data.outcome.push(value);data.group.push(String.fromCharCode(65+index));}));
  let call;
  const expected=fixture.expected;
- const result=executeKruskalWallis(data,"outcome","group",["A","B","C","D","E"],"no-missing-values","continuous",[],false,(...args)=>{
+ const result=executeKruskalWallis(data,"outcome","group",["A","B","C","D","E"],"no-missing-values","continuous",true,[],false,(...args)=>{
   call=args;
   return {method:expected.method,statistic:expected.statistic,statisticName:"Kruskal-Wallis chi-squared",parameter:expected.df,parameterName:"df",pValue:expected.pValue,warnings:[]};
  });
@@ -1407,7 +1407,7 @@ test("Kruskal-Wallis adapter delegates pooled ranks and tie correction to rStats
 test("Kruskal-Wallis adapter maps confirmed ordinal labels to order-preserving numeric codes",()=>{
  const data={outcome:["low","medium","high","medium","high","low"],group:["A","A","B","B","C","C"]};
  let received;
- const result=executeKruskalWallis(data,"outcome","group",["A","B","C"],"no-missing-values","ordinal",
+ const result=executeKruskalWallis(data,"outcome","group",["A","B","C"],"no-missing-values","ordinal",true,
   ["low","medium","high"],true,groups=>{received=groups;return {method:"Kruskal-Wallis rank sum test",statistic:0.5,parameter:2,pValue:0.7788007830714049};});
  assert.deepEqual(received,[[1,2],[3,2],[3,1]]);
  assert.equal(result.ordinalOrderApplied,true);
@@ -1417,23 +1417,23 @@ test("Kruskal-Wallis adapter maps confirmed ordinal labels to order-preserving n
 
 test("Kruskal-Wallis adapter requires explicit missingness and a complete ordinal order",()=>{
  const data={outcome:["low","medium",null,"high","low","medium"],group:["A","A","B","B","C","C"]};
- assert.throws(()=>prepareKruskalInputs(data,"outcome","group",["A","B","C"],"no-missing-values","ordinal",["low","medium","high"],true),/prespecified complete-case/);
- const prepared=prepareKruskalInputs(data,"outcome","group",["A","B","C"],"exclude-complete-cases-prespecified","ordinal",["low","medium","high"],true);
+ assert.throws(()=>prepareKruskalInputs(data,"outcome","group",["A","B","C"],"no-missing-values","ordinal",true,["low","medium","high"],true),/prespecified complete-case/);
+ const prepared=prepareKruskalInputs(data,"outcome","group",["A","B","C"],"exclude-complete-cases-prespecified","ordinal",true,["low","medium","high"],true);
  assert.deepEqual(prepared.groups,[[1,2],[3],[1,2]]);
  assert.equal(prepared.missingRows,1);
- assert.throws(()=>prepareKruskalInputs(data,"outcome","group",["A","B","C"],"exclude-complete-cases-prespecified","ordinal",["low","medium","high"],false),/explicitly confirmed/);
- assert.throws(()=>prepareKruskalInputs(data,"outcome","group",["A","B","C"],"exclude-complete-cases-prespecified","ordinal",["low","medium","low"],true),/duplicates/);
- assert.throws(()=>prepareKruskalInputs(data,"outcome","group",["A","B","C"],"exclude-complete-cases-prespecified","ordinal",["low","high"],true),/every observed outcome category/);
+ assert.throws(()=>prepareKruskalInputs(data,"outcome","group",["A","B","C"],"exclude-complete-cases-prespecified","ordinal",true,["low","medium","high"],false),/explicitly confirmed/);
+ assert.throws(()=>prepareKruskalInputs(data,"outcome","group",["A","B","C"],"exclude-complete-cases-prespecified","ordinal",true,["low","medium","low"],true),/duplicates/);
+ assert.throws(()=>prepareKruskalInputs(data,"outcome","group",["A","B","C"],"exclude-complete-cases-prespecified","ordinal",true,["low","high"],true),/every observed outcome category/);
 });
 
 test("Kruskal-Wallis adapter rejects invalid continuous values, empty groups, and malformed API results",()=>{
  const base={outcome:[1,2,3,4,5,6],group:["A","A","B","B","C","C"]};
- assert.throws(()=>prepareKruskalInputs({outcome:[1,"2",3,4,5,6],group:base.group},"outcome","group",["A","B","C"],"no-missing-values","continuous"),/finite numeric/);
- assert.throws(()=>prepareKruskalInputs({outcome:[1,2,Infinity,4,5,6],group:base.group},"outcome","group",["A","B","C"],"no-missing-values","continuous"),/finite numeric/);
- assert.throws(()=>prepareKruskalInputs(base,"outcome","group",["A","B"],"no-missing-values","continuous"),/at least 3/);
- assert.throws(()=>prepareKruskalInputs(base,"outcome","group",["A","B","C","D"],"no-missing-values","continuous"),/at least 1 complete/);
- assert.throws(()=>executeKruskalWallis(base,"outcome","group",["A","B","C"],"no-missing-values","continuous",[],false,null),/kruskalTest export/);
- assert.throws(()=>executeKruskalWallis(base,"outcome","group",["A","B","C"],"no-missing-values","continuous",[],false,()=>({
+ assert.throws(()=>prepareKruskalInputs({outcome:[1,"2",3,4,5,6],group:base.group},"outcome","group",["A","B","C"],"no-missing-values","continuous",true,[],false),/finite numeric/);
+ assert.throws(()=>prepareKruskalInputs({outcome:[1,2,Infinity,4,5,6],group:base.group},"outcome","group",["A","B","C"],"no-missing-values","continuous",true,[],false),/finite numeric/);
+ assert.throws(()=>prepareKruskalInputs(base,"outcome","group",["A","B"],"no-missing-values","continuous",true,[],false),/at least 3/);
+ assert.throws(()=>prepareKruskalInputs(base,"outcome","group",["A","B","C","D"],"no-missing-values","continuous",true,[],false),/at least 1 complete/);
+ assert.throws(()=>executeKruskalWallis(base,"outcome","group",["A","B","C"],"no-missing-values","continuous",true,[],false,null),/kruskalTest export/);
+ assert.throws(()=>executeKruskalWallis(base,"outcome","group",["A","B","C"],"no-missing-values","continuous",true,[],false,()=>({
   method:"Kruskal-Wallis rank sum test",statistic:1,parameter:1,pValue:0.5
  })),/invalid Kruskal-Wallis result/);
 });
