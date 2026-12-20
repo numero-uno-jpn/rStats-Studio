@@ -1,0 +1,27 @@
+{
+  "source": "SciPy 1.17.0 scipy.stats.t conditional density and scipy.integrate.quad; independent bivariate-t rectangle probability",
+  "alternative": "two-sided",
+  "control": "a",
+  "treatments": ["b", "c"],
+  "data": {
+    "outcome": [1.2, 2.3, 1.8, 2.9, 3.1, 3.6, 4.0, 4.4, 5.2],
+    "group": ["a", "a", "a", "b", "b", "b", "c", "c", "c"]
+  },
+  "expected": {
+    "statistic": [3.6742346141747673, 7.3484692283495345],
+    "pValue": [0.018423785554187333, 0.0005886946524896741],
+    "degreesOfFreedom": 6,
+    "correlation": 0.5
+  },
+  "tolerance": {
+    "statisticAbsolute": 1e-10,
+    "pValueAbsolute": 1e-10,
+    "browserDisplay": 1e-6
+  },
+  "notes": [
+    "Group mean ranks are 2, 5, and 8; within-group rank residual sum of squares is 6; N-k=6.",
+    "The treatment-control t statistics are 3/sqrt(2/3) and 6/sqrt(2/3), with correlation 0.5.",
+    "The simultaneous p-values are computed by one-dimensional conditional-t integration over the bivariate-t rectangle, not copied from the rStats.js fixture.",
+    "This is an independent numerical cross-check, not an R oracle fixture."
+  ]
+}
