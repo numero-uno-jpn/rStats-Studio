@@ -568,7 +568,9 @@ async function testPairedMultiCategory(page, targetLabel, methodId, expectedStat
   await page.locator("#navQuestionForm button[type=submit]").click();
   await answerProfileOption(page, "Which is the first categorical variable", "before (");
   await answerProfileOption(page, "Which is the second, distinct categorical variable", "after (");
-  await answerQuestion(page, "How were the two categorical measurements collected", "Paired measurements on the same units");
+  await page.locator('[data-answer-field="dependence"]').selectOption({ label: "Paired measurements on the same units" });
+  await page.locator('[data-answer-field="dependenceConfirmed"]').selectOption({ label: "Yes" });
+  await page.locator("#navQuestionForm button[type=submit]").click();
   await answerQuestion(page, "Are the two selected categorical measurements matched to the same observational unit", "Yes — each row contains both measurements from the same unit");
   await answerQuestion(page, "Do both paired measurements use the same set of categories", "Yes, the same categories and meanings");
   await answerProfileOption(page, "Which selected column is the baseline", "before (");
