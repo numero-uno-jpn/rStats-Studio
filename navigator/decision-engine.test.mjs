@@ -452,6 +452,7 @@ test("offers agreement purpose and guides nominal Cohen kappa with paired raters
     return column;
   }) };
   assert.equal(getAnalysisPurposeCandidates(agreementProfile).some(x => x.value === "agreement"), true);
+  assert.equal(getNextQuestion(agreementQuestions, [], agreementProfile, { analysisPurpose: "test-hypothesis" }, []), null);
   let context = { analysisPurpose: "agreement" };
   let answered = ["analysis-purpose"];
   const raterA = getNextQuestion(agreementQuestions, [], agreementProfile, context, answered);
