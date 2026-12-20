@@ -1330,3 +1330,10 @@
 - Preserved Croston/SBA/SBJ correction formulas and final-nonzero implementation difference; rolling-origin/no-leakage evaluation and Diebold–Mariano HLN/t reference; RR/OR/RD measure and zero-event inclusion rules; MD/SMD/ROM estimands and zero-SD exclusions; and Fisher-z versus direct-COR variance/sample-size requirements.
 - Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 155 of 168 entries.
 - Next: translate concepts 156–160, covering incidence-rate meta-analysis, proportion meta-analysis, state-space time-series models, single-mean meta-analysis and single-incidence-rate meta-analysis.
+
+## 2026-12-20 — Step 176: Spanish translation batch 32
+
+- Translated concepts 156–160 into Spanish: comparative incidence-rate meta-analysis, single-proportion meta-analysis, structural/Kalman state-space time-series models, single-group mean meta-analysis and single-group incidence-rate meta-analysis.
+- Preserved person-time versus participant denominator and Mantel–Haenszel continuity rules; PLOGIT zero/all-event correction and inverse-variance versus separate GLMM implementation; filtering versus smoothing versus forecasting and StructTS/low-level Kalman input restrictions; raw versus log mean scale and zero-SD exclusion; and IR/IRLN-specific zero-count increments plus person-time denominator validation caveat.
+- Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 160 of 168 entries.
+- Next: translate concepts 161–165, covering sparse single-proportion meta-analysis, product-of-coefficients mediation, moderated mediation, isotonic regression and running-median smoothing.
