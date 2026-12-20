@@ -126,3 +126,18 @@ Use 「有意でない」 rather than 「差がない」 when describing a non-s
 | omega squared | ω二乗 |
 | epsilon squared | ε二乗 |
 | Cohen's h | Cohenのh |
+
+| risk difference | リスク差 |
+| risk ratio | リスク比 |
+| odds ratio | オッズ比 |
+| diagnostic accuracy | 診断精度 |
+| sensitivity | 感度 |
+| specificity | 特異度 |
+| positive predictive value (PPV) | 陽性的中率（PPV） |
+| negative predictive value (NPV) | 陰性的中率（NPV） |
+| likelihood ratio | 尤度比 |
+| prevalence | 有病率 |
+| time-dependent ROC | 時間依存ROC |
+| regression coefficient | 回帰係数 |
+| analysis of variance (ANOVA) | 分散分析（ANOVA） |
+| sums of squares | 平方和 |

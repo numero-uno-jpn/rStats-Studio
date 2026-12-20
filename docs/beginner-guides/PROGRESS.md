@@ -1064,3 +1064,9 @@
 
 - Added Japanese translations for Mauchly's sphericity test and standardized effect sizes for general, mean, ANOVA and categorical-proportion settings.
 - Extended the glossary for repeated-measures assumptions and effect-size notation. Japanese coverage is now **45 / 168**.
+
+
+## 2026-12-20 — Step 127: Japanese translation batch 10
+
+- Added Japanese translations for risk/odds measures, diagnostic accuracy, time-dependent diagnostic accuracy, linear regression and ANOVA.
+- Extended the glossary for diagnostic measures, regression and ANOVA terminology. Japanese coverage is now **50 / 168**.

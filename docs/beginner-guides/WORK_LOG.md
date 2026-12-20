@@ -525,3 +525,10 @@
 - Translated five concepts covering sphericity and standardized effects across mean differences, ANOVA terms and categorical proportions.
 - Preserved the distinction between sphericity and compound symmetry, pooled versus paired standardizers, partial versus non-partial ANOVA effects, and h/w probability-table effects.
 - Added Japanese terms for sphericity and effect-size notation. Japanese locale currently contains 45 of 168 entries.
+
+
+## 2026-12-20 — Step 63: Japanese translation batch 10
+
+- Translated five concepts spanning risk/odds measures, binary diagnostic accuracy, time-dependent ROC, linear regression and ANOVA.
+- Preserved case-control prevalence caveats, PPV/NPV prevalence dependence, competing-risk control definitions, regression interpretation and sums-of-squares distinctions.
+- Added Japanese terminology. Japanese locale currently contains 50 of 168 entries.
