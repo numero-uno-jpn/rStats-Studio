@@ -2202,6 +2202,168 @@
         "Utiliser une régression ordinale pour des catégories ordonnées.",
         "Utiliser une régression logistique binaire pour un résultat binaire."
       ]
+    },
+    {
+      "id": "model.beta",
+      "title": "Régression bêta",
+      "summary": "Modélise une proportion continue strictement comprise entre zéro et un, avec un paramètre de précision distinct décrivant la variabilité.",
+      "question": "Comment les prédicteurs sont-ils associés à la moyenne d'une proportion ou d'un taux continu situé strictement à l'intérieur de (0, 1) ?",
+      "whenToUse": [
+        "À utiliser pour des résultats fractionnaires continus tels que des taux ou des proportions strictement supérieurs à zéro et inférieurs à un.",
+        "Utiliser un sous-modèle de précision lorsque la variabilité évolue systématiquement avec les prédicteurs.",
+        "L'implémentation propose également des ajustements corrigés du biais et à biais réduit ; indiquer la méthode d'estimation, car elle modifie l'estimateur.",
+        "L'estimateur par défaut est le maximum de vraisemblance ; les estimateurs corrigé du biais et à biais réduit sont également disponibles et doivent être rapportés."
+      ],
+      "assumptions": [
+        "Chaque réponse doit être strictement comprise entre 0 et 1 ; l'implémentation actuelle rejette les zéros et les uns exacts.",
+        "La relation moyenne-précision de la distribution bêta convient aux données.",
+        "Le lien de la moyenne par défaut est logit ; le lien de précision est identité pour une précision constante et logarithmique lorsqu'une formule de précision est utilisée.",
+        "Le lien de la moyenne par défaut est logit. Le lien de précision est identité pour une précision constante et logarithmique lorsqu'un sous-modèle de précision est utilisé."
+      ],
+      "interpretation": [
+        "Le modèle de moyenne décrit la proportion attendue sur l'échelle de réponse après application du lien inverse.",
+        "Le paramètre de précision contrôle la concentration autour de la moyenne ; une précision plus élevée signifie une variabilité moindre pour une moyenne donnée.",
+        "Les coefficients sont exprimés sur l'échelle du lien sélectionné et ne représentent pas directement des variations en points de pourcentage."
+      ],
+      "cautions": [
+        "Ne pas utiliser ce modèle sans modification lorsque les valeurs comprennent des zéros ou des uns exacts.",
+        "Les sous-modèles de moyenne et de précision doivent utiliser des lignes compatibles.",
+        "Vérifier la convergence et les valeurs ajustées proches des bornes.",
+        "L'interface formule ne prend pas en charge les termes offset() et une réponse constante ne possède pas d'estimation finie de la précision."
+      ],
+      "alternatives": [
+        "Utiliser une régression binomiale pour des nombres de succès sur un nombre connu d'essais.",
+        "Utiliser une régression logistique pour des résultats binaires."
+      ]
+    },
+    {
+      "id": "model.tobit",
+      "title": "Régression de Tobit pour résultats censurés",
+      "summary": "Ajuste un modèle paramétrique de réponse latente lorsqu'un résultat quantitatif est censuré à des limites inférieure ou supérieure connues ; le modèle Tobit gaussien classique est utilisé par défaut.",
+      "question": "Comment les prédicteurs sont-ils associés à un résultat quantitatif sous-jacent lorsque certaines valeurs sont seulement connues comme étant au-delà d'une limite de censure ?",
+      "whenToUse": [
+        "À utiliser lorsque les observations situées à une limite connue ou au-delà sont enregistrées à cette limite plutôt qu'à leur véritable valeur.",
+        "Le modèle Tobit classique suppose une réponse latente linéaire normale avec censure à gauche en zéro par défaut.",
+        "Les limites par défaut sont left = 0 et right = Infinity. D'autres distributions d'erreur prises en charge comprennent les formes logistique, t, valeur extrême, Weibull et log-normale."
+      ],
+      "assumptions": [
+        "Dans la forme classique, la réponse latente suit un modèle de moyenne linéaire avec des erreurs normales de variance constante.",
+        "Les limites de censure sont connues et correctement spécifiées.",
+        "La censure diffère de la troncature : les unités censurées restent dans les données, mais leurs valeurs exactes ne sont pas observées.",
+        "La distribution d'erreur gaussienne est la valeur classique par défaut ; les distributions alternatives imposent d'autres hypothèses sur l'erreur latente. La loi t utilise par défaut 4 degrés de liberté."
+      ],
+      "interpretation": [
+        "Les coefficients décrivent le modèle de réponse latente, et non simplement la moyenne des valeurs observées écrêtées.",
+        "La vraisemblance combine les contributions de densité des valeurs non censurées et les probabilités de queue des valeurs censurées.",
+        "La sortie du rapport de vraisemblance peut comparer le modèle ajusté à un modèle ne contenant qu'une constante.",
+        "La statistique du rapport de vraisemblance rapportée compare le modèle ajusté au modèle avec constante seule."
+      ],
+      "cautions": [
+        "Ne pas utiliser Tobit simplement parce que le résultat est asymétrique ou contient beaucoup de zéros ; les zéros doivent représenter une censure à une limite connue.",
+        "La limite gauche par défaut est zéro ; spécifier les limites correspondant au processus de mesure.",
+        "L'interface formule actuelle ne prend pas en charge les termes offset.",
+        "Les poids de cas, s'ils sont fournis, doivent être positifs. L'interface formule ne prend pas en charge les termes offset()."
+      ],
+      "alternatives": [
+        "Utiliser un modèle hurdle ou à inflation de zéros lorsque les zéros résultent d'un processus distinct de génération des résultats.",
+        "Utiliser des méthodes de survie pour la censure des durées jusqu'à événement plutôt que de traiter le temps d'événement comme une réponse Tobit."
+      ]
+    },
+    {
+      "id": "model.quantile",
+      "title": "Régression quantile",
+      "summary": "Modélise un quantile conditionnel choisi d'une réponse quantitative plutôt que sa moyenne conditionnelle.",
+      "question": "Comment les prédicteurs sont-ils associés à la partie inférieure, médiane ou supérieure de la distribution du résultat ?",
+      "whenToUse": [
+        "À utiliser lorsque la médiane conditionnelle ou un autre quantile constitue la cible scientifique.",
+        "Ajuster plusieurs valeurs de tau pour examiner comment les associations des prédicteurs varient dans la distribution conditionnelle.",
+        "Plusieurs valeurs de tau peuvent être ajustées en un seul appel pour comparer les quantiles conditionnels."
+      ],
+      "assumptions": [
+        "La réponse est numérique et le quantile conditionnel est correctement représenté par le prédicteur linéaire sélectionné.",
+        "Tau doit être strictement compris entre zéro et un.",
+        "La matrice du plan doit être de rang complet ; l'implémentation actuelle ne prend pas en charge les termes offset.",
+        "La valeur par défaut de tau est 0.5 ; un appel sans modification estime donc la médiane conditionnelle."
+      ],
+      "interpretation": [
+        "À tau = 0.5, le modèle estime la médiane conditionnelle.",
+        "Un coefficient décrit la variation du quantile conditionnel sélectionné pour une augmentation d'une unité du prédicteur, les autres termes étant maintenus constants.",
+        "Des valeurs différentes de tau peuvent produire des coefficients différents, révélant une hétérogénéité dans la distribution du résultat."
+      ],
+      "cautions": [
+        "Les coefficients de régression quantile ne sont pas des effets sur la moyenne.",
+        "Un coefficient à un quantile donné ne décrit pas toute la distribution de la réponse.",
+        "Vérifier la taille d'échantillon et la colinéarité des prédicteurs, en particulier pour les quantiles extrêmes."
+      ],
+      "alternatives": [
+        "Utiliser une régression linéaire pour des effets sur la moyenne conditionnelle.",
+        "Utiliser une régression robuste lorsque la cible reste la moyenne conditionnelle mais qu'une résistance aux valeurs aberrantes est nécessaire."
+      ]
+    },
+    {
+      "id": "model.robust",
+      "title": "Régression robuste M et MM",
+      "summary": "Ajuste une droite ou un modèle de régression qui réduit l'influence des grands résidus par rapport aux moindres carrés ordinaires.",
+      "question": "Comment les prédicteurs sont-ils associés à un résultat quantitatif lorsque quelques grands résidus risquent de dominer l'ajustement par moindres carrés ?",
+      "whenToUse": [
+        "À utiliser lorsque la réponse contient des valeurs aberrantes verticales influentes et qu'un ajustement linéaire robuste est scientifiquement approprié.",
+        "Choisir l'estimation M ou MM et sa fonction psi en fonction de la robustesse et de l'efficacité recherchées."
+      ],
+      "assumptions": [
+        "La structure de moyenne conditionnelle reste correctement représentée par les termes du modèle.",
+        "Les procédures robustes réduisent le poids des grands résidus, mais les valeurs à fort levier dans les prédicteurs peuvent rester influentes.",
+        "L'estimation MM utilise un ajustement initial robuste et une étape M à fonction redescendante ; les options disponibles sont plus limitées que pour l'estimation M ordinaire.",
+        "L'ajustement M par défaut utilise la fonction psi de Huber ; MM exige une fonction psi de Hampel ou bisquare et n'accepte ni poids de cas ni valeur initiale fournie par l'utilisateur.",
+        "L'estimation d'échelle par défaut est la déviation absolue médiane ; l'estimation MM commence par un ajustement M robuste avant l'étape redescendante."
+      ],
+      "interpretation": [
+        "Les coefficients décrivent la relation linéaire robuste ajustée sous la fonction de perte sélectionnée.",
+        "La fonction psi détermine la contribution des résidus à l'estimation.",
+        "Le résultat n'est pas identique à un ajustement par moindres carrés, même lorsque la plupart des observations suivent un modèle d'erreurs normales."
+      ],
+      "cautions": [
+        "La régression robuste ne résout pas automatiquement les problèmes de levier, de dépendance, de non-linéarité ou de variables omises.",
+        "La méthode MM actuelle n'accepte ni poids de cas ni valeur initiale fournie par l'utilisateur.",
+        "Examiner les observations inhabituelles plutôt que de supposer qu'elles sont erronées."
+      ],
+      "alternatives": [
+        "Utiliser les moindres carrés lorsque leurs hypothèses sont appropriées et que les valeurs aberrantes ne sont pas influentes.",
+        "Utiliser la droite résistante de Tukey pour une droite robuste bivariée simple.",
+        "Utiliser la régression quantile lorsque la cible est un quantile conditionnel plutôt que la moyenne."
+      ]
+    },
+    {
+      "id": "model.nonlinear",
+      "title": "Régression non linéaire par moindres carrés",
+      "summary": "Ajuste une fonction de moyenne non linéaire spécifiée par l'utilisateur en minimisant la somme des carrés des résidus.",
+      "question": "Comment les paramètres du modèle déterminent-ils une réponse quantitative au moyen d'une fonction non linéaire ?",
+      "whenToUse": [
+        "À utiliser lorsque la théorie du domaine spécifie une fonction de moyenne non linéaire, par exemple une saturation ou une croissance exponentielle.",
+        "Utiliser des modèles auto-initiaux lorsqu'ils peuvent fournir des valeurs initiales raisonnables pour les paramètres.",
+        "Fournir des valeurs initiales pour tous les paramètres libres, sauf si un modèle SS auto-initialisant pris en charge peut les fournir. Le nombre d'observations utilisables doit dépasser le nombre de paramètres."
+      ],
+      "assumptions": [
+        "La fonction non linéaire spécifiée convient à la moyenne conditionnelle.",
+        "Les paramètres sont identifiables dans la plage de prédicteurs observée.",
+        "Les valeurs initiales sont suffisamment proches d'une région où l'optimiseur peut converger.",
+        "L'inférence usuelle par moindres carrés repose sur un modèle de variance résiduelle approprié.",
+        "L'algorithme par défaut est Gauss–Newton ; la projection variable et l'algorithme port avec contraintes de bornes sont des alternatives. Les bornes ne sont prises en charge qu'avec port."
+      ],
+      "interpretation": [
+        "Les paramètres décrivent les caractéristiques de la courbe non linéaire, telles qu'une asymptote ou un point de demi-saturation.",
+        "Les erreurs-types et les intervalles dépendent de la courbure locale de l'objectif autour de la solution ajustée.",
+        "Les prédictions reposent sur la fonction non linéaire ajustée."
+      ],
+      "cautions": [
+        "De mauvaises valeurs initiales ou une faible identifiabilité peuvent entraîner une non-convergence ou des estimations trompeuses.",
+        "Un ajustement convergé numériquement ne prouve pas que la fonction choisie est scientifiquement correcte.",
+        "L'interface formule actuelle ne prend pas en charge les termes offset.",
+        "Les poids d'observation nuls sont autorisés, les poids manquants entraînent la suppression des lignes, mais les valeurs infinies de réponse ou de prédicteur sont rejetées."
+      ],
+      "alternatives": [
+        "Utiliser une régression linéaire lorsque la relation moyenne est suffisamment linéaire.",
+        "Utiliser un modèle non linéaire généralisé ou fondé sur la vraisemblance lorsque la distribution de réponse est mal représentée par les moindres carrés."
+      ]
     }
   ]
 }
