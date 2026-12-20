@@ -1118,3 +1118,16 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves precision-versus-power distinction, absolute versus relative error, the mean-specific finite-population formula, and the rounding behavior. No correction proposed.
+
+### `power.trial.precision.proportion`
+
+**Status:** reviewed — findings.
+
+All eight fields and all array elements were checked. The translation preserves prevalence-precision versus power, the apparent-versus-true prevalence distinction, the sensitivity/specificity requirements, and the finite-population correction.
+
+**Finding 1**
+- **Field:** `interpretation[2]`
+- **Severity:** Major (mathematical mistranslation)
+- **Existing:** 「必要標本サイズはYouden指数(se+sp−1)²の二乗で調整されます。」
+- **Suggested replacement:** 「必要標本サイズはYouden指数の二乗（se+sp−1）²で調整されます。」
+- **Rationale:** The current wording says “the square of the Youden index (which is already squared),” suggesting that the squared index is squared again. The English source specifies a single squared Youden index, ((se+sp-1)^2). The replacement makes the exponent unambiguous.
