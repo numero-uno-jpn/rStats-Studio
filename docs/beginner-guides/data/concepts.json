@@ -8583,7 +8583,10 @@
         "Accuracy measures depend on the training/test split and seasonal scaling; MASE uses a training-series seasonal-naive scale and Theil's U requires a test set.",
         "Time-series cross-validation fits each origin using only the prefix available at that time and evaluates future observations; do not shuffle time points.",
         "The Diebold–Mariano test requires two comparable forecast-error sequences for the same target observations and horizon; its loss power and long-horizon variance estimator affect the result.",
-        "Forecast errors across origins are dependent; interpret test results with the horizon, overlap and sample size in mind."
+        "Forecast errors across origins are dependent; interpret test results with the horizon, overlap and sample size in mind.",
+        "tsCV defaults to h=1 and stores each origin's h-step forecast errors in that origin's row; unavailable future observations or forecasts are NaN.",
+        "The Diebold–Mariano loss differential is |e1|^power − |e2|^power with a Harvey–Leybourne–Newbold correction; the reference t distribution has n−1 degrees of freedom.",
+        "If the Diebold–Mariano variance is non-positive for h>1, the implementation warns and recomputes with h=1; a zero variance at h=1 is an error."
       ]
     },
     "sourceRefs": [
