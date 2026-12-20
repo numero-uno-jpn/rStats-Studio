@@ -575,6 +575,181 @@ export function executeBlandAltmanRegression(data, xColumn, yColumn, mode, accep
   };
 }
 
+function isMissingRepeatedValue(value) {
+  return value === null || value === undefined ||
+    (typeof value === "string" && value.trim() === "") ||
+    (typeof value === "number" && Number.isNaN(value));
+}
+
+function validateRepeatedMeasurement(value, label) {
+  if (isMissingRepeatedValue(value)) return null;
+  if (typeof value !== "number") throw new TypeError(label + " measurements must be numeric.");
+  if (!Number.isFinite(value)) throw new RangeError(label + " measurements must be finite.");
+  return value;
+}
+
+function validateSubjectId(value, label) {
+  if (isMissingRepeatedValue(value)) throw new RangeError(label + " subject IDs must be present for every included measurement.");
+  if (typeof value === "string") return value;
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  throw new TypeError(label + " subject IDs must be strings or finite numbers.");
+}
+
+/**
+ * Prepare the two distinct data structures supported by blandAltmanRepeated.
+ * Varying true values retain paired row alignment; constant true values create
+ * separate x/y replicate arrays and their corresponding subject labels.
+ */
+export function prepareBlandAltmanRepeated(data, xColumn, yColumn, subjectColumn, trueValue, ySubjectColumn = null) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    throw new TypeError("A column-oriented dataset is required.");
+  }
+  if (![xColumn, yColumn, subjectColumn].every(value => typeof value === "string" && value)) {
+    throw new TypeError("Two measurement columns and an x-side subject ID column are required.");
+  }
+  if (xColumn === yColumn) throw new Error("The two measurement methods must use different columns.");
+  const xSource = data[xColumn], ySource = data[yColumn], subjectSource = data[subjectColumn];
+  if (![xSource, ySource, subjectSource].every(Array.isArray)) {
+    throw new Error("A selected repeated-measures column is unavailable.");
+  }
+  if (xSource.length !== ySource.length || xSource.length !== subjectSource.length) {
+    throw new Error("Selected repeated-measures columns have different row counts.");
+  }
+  if (!["varying", "constant"].includes(trueValue)) {
+    throw new RangeError("Repeated Bland–Altman true-value structure must be varying or constant.");
+  }
+  if (trueValue === "varying") {
+    const prepared = prepareBlandAltmanPairs(data, xColumn, yColumn);
+    const subject = [];
+    const counts = new Map();
+    for (let i = 0; i < xSource.length; i++) {
+      if (Number.isNaN(prepared.x[i]) || Number.isNaN(prepared.y[i])) {
+        subject.push(subjectSource[i] ?? null);
+        continue;
+      }
+      const id = validateSubjectId(subjectSource[i], "x/y");
+      subject.push(id);
+      counts.set(id, (counts.get(id) || 0) + 1);
+    }
+    const repeatedSubjects = [...counts.values()].filter(count => count > 1).length;
+    if (counts.size < 2) throw new RangeError("At least two subjects with complete paired measurements are required.");
+    if (repeatedSubjects < 1) throw new RangeError("At least one subject must have repeated paired measurements.");
+    const countsBySubject = [...counts.values()];
+    return {
+      x: prepared.x, y: prepared.y, subject,
+      completePairs: prepared.completePairs, missingPairs: prepared.missingPairs,
+      totalRows: prepared.totalRows, subjectCount: counts.size, repeatedSubjects,
+      minPairsPerSubject: Math.min(...countsBySubject), maxPairsPerSubject: Math.max(...countsBySubject),
+      unbalanced: new Set(countsBySubject).size > 1
+    };
+  }
+  const ySubjectName = ySubjectColumn || subjectColumn;
+  const ySubjectSource = data[ySubjectName];
+  if (!Array.isArray(ySubjectSource) || ySubjectSource.length !== ySource.length) {
+    throw new Error("The y-side subject ID column is unavailable or has a different row count.");
+  }
+  const x = [], subject = [], y = [], ySubject = [];
+  const xCounts = new Map(), yCounts = new Map();
+  let missingX = 0, missingY = 0;
+  for (let i = 0; i < xSource.length; i++) {
+    const xv = validateRepeatedMeasurement(xSource[i], "x");
+    if (xv === null) missingX++;
+    else {
+      const id = validateSubjectId(subjectSource[i], "x");
+      x.push(xv); subject.push(id);
+      xCounts.set(id, (xCounts.get(id) || 0) + 1);
+    }
+    const yv = validateRepeatedMeasurement(ySource[i], "y");
+    if (yv === null) missingY++;
+    else {
+      const id = validateSubjectId(ySubjectSource[i], "y");
+      y.push(yv); ySubject.push(id);
+      yCounts.set(id, (yCounts.get(id) || 0) + 1);
+    }
+  }
+  const sharedSubjects = [...xCounts.keys()].filter(id => yCounts.has(id));
+  if (sharedSubjects.length < 2) {
+    throw new RangeError("At least two subjects must contribute measurements to both methods.");
+  }
+  const xRepeats = [...xCounts.values()].filter(count => count > 1).length;
+  const yRepeats = [...yCounts.values()].filter(count => count > 1).length;
+  if (xRepeats + yRepeats === 0) {
+    throw new RangeError("At least one method must have repeated measurements within subjects.");
+  }
+  const xCountsArray = [...xCounts.values()], yCountsArray = [...yCounts.values()];
+  return {
+    x, y, subject, ySubject,
+    xCount: x.length, yCount: y.length, missingX, missingY,
+    subjectCount: sharedSubjects.length, xSubjectCount: xCounts.size, ySubjectCount: yCounts.size,
+    xRepeatedSubjects: xRepeats, yRepeatedSubjects: yRepeats,
+    minXPerSubject: Math.min(...xCountsArray), maxXPerSubject: Math.max(...xCountsArray),
+    minYPerSubject: Math.min(...yCountsArray), maxYPerSubject: Math.max(...yCountsArray),
+    unbalancedX: new Set(xCountsArray).size > 1, unbalancedY: new Set(yCountsArray).size > 1,
+    ySubjectColumn: ySubjectName
+  };
+}
+
+/**
+ * Delegate repeated-measures limits and confidence intervals to rStats.js.
+ * The adapter performs only row/subject preparation and structural validation.
+ */
+export function executeBlandAltmanRepeated(data, xColumn, yColumn, subjectColumn, ySubjectColumn, options, blandAltmanRepeated) {
+  if (typeof blandAltmanRepeated !== "function") {
+    throw new TypeError("The pinned rStats.js blandAltmanRepeated export is unavailable.");
+  }
+  const trueValue = options?.trueValue;
+  if (!["varying", "constant"].includes(trueValue)) {
+    throw new RangeError("Repeated Bland–Altman true-value structure must be varying or constant.");
+  }
+  const mode = options?.mode;
+  if (mode !== 1 && mode !== 2) throw new RangeError("A confirmed difference direction is required.");
+  const acceptableDifference = options?.acceptableDifference;
+  if (!(typeof acceptableDifference === "number" && Number.isFinite(acceptableDifference) && acceptableDifference > 0)) {
+    throw new RangeError("A positive prespecified acceptable difference is required.");
+  }
+  const method = trueValue === "constant" ? "zou" : options?.method;
+  if (!["anova", "zou"].includes(method)) throw new RangeError("The varying true-value branch requires ANOVA or Zou method.");
+  const needsConfidenceInterval = trueValue === "constant" || method === "zou";
+  const confLevel = needsConfidenceInterval
+    ? (typeof options?.confLevel === "number" ? options.confLevel : Number(options?.confLevel))
+    : 0.95;
+  if (needsConfidenceInterval && ![0.9, 0.95, 0.99].includes(confLevel)) {
+    throw new RangeError("Repeated Bland–Altman confidence level must be 0.90, 0.95, or 0.99.");
+  }
+  const prepared = prepareBlandAltmanRepeated(data, xColumn, yColumn, subjectColumn, trueValue, ySubjectColumn);
+  const two = 1.96;
+  const apiOptions = { trueValue, two, mode, method, confLevel };
+  if (trueValue === "constant") apiOptions.ySubject = prepared.ySubject;
+  const result = blandAltmanRepeated(prepared.x, prepared.y, prepared.subject, apiOptions);
+  const numericFields = ["meanDiff", "sd", "lowerLimit", "upperLimit", "subjects", "two", "confLevel"];
+  if (!result || typeof result !== "object" ||
+      numericFields.some(field => typeof result[field] !== "number") ||
+      result.trueValue !== trueValue || result.method !== method ||
+      !result.components || typeof result.components !== "object" ||
+      !Array.isArray(result.warnings) || result.warnings.some(warning => typeof warning !== "string")) {
+    throw new TypeError("rStats.js blandAltmanRepeated returned an invalid result.");
+  }
+  if (trueValue === "varying") {
+    if (result.n !== prepared.completePairs ||
+        !((method === "anova" && result.lowerLimitConfInt === null && result.upperLimitConfInt === null) ||
+          (method === "zou" && Array.isArray(result.lowerLimitConfInt) && result.lowerLimitConfInt.length === 2 &&
+            Array.isArray(result.upperLimitConfInt) && result.upperLimitConfInt.length === 2))) {
+      throw new TypeError("rStats.js blandAltmanRepeated returned an invalid varying-true-value result.");
+    }
+  } else if (!Array.isArray(result.n) || result.n.length !== 2 ||
+      result.n[0] !== prepared.xCount || result.n[1] !== prepared.yCount ||
+      !Array.isArray(result.lowerLimitConfInt) || result.lowerLimitConfInt.length !== 2 ||
+      !Array.isArray(result.upperLimitConfInt) || result.upperLimitConfInt.length !== 2) {
+    throw new TypeError("rStats.js blandAltmanRepeated returned an invalid constant-true-value result.");
+  }
+  return {
+    methodId: "bland-altman-repeated-measurements",
+    xColumn, yColumn, subjectColumn, ySubjectColumn: trueValue === "constant" ? prepared.ySubjectColumn : null,
+    trueValue, method, mode, two, confLevel, acceptableDifference,
+    ...prepared, result
+  };
+}
+
 export function executeBlandAltman(data, xColumn, yColumn, mode, acceptableDifference, blandAltman) {
   if (typeof blandAltman !== "function") throw new TypeError("The pinned rStats.js blandAltman export is unavailable.");
   if (mode !== 1 && mode !== 2) throw new RangeError("A confirmed difference direction is required.");
