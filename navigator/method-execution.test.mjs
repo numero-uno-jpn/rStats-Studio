@@ -1144,3 +1144,47 @@ test("delegates independent cohort curves and unpaired DeLong test to rStats.js"
  assert.equal(rocCalls,2);assert.equal(comparisonArgs[2].paired,false);
  assert.equal(result.methodId,"compare-two-roc-curves");assert.equal(result.comparison,comparison);
 });
+
+
+test("prepares two independent Welch samples with explicit group order and complete counts",()=>{
+ const prepared=prepareWelchInputs(
+  {outcome:[1.2,3.4,2.2,5.1,2,4,6,9,11,3],group:["A","A","A","A","B","B","B","B","B","B"]},
+  "outcome","group","A","B","no-missing-values"
+ );
+ assert.deepEqual(prepared.sample1,[1.2,3.4,2.2,5.1]);
+ assert.deepEqual(prepared.sample2,[2,4,6,9,11,3]);
+ assert.equal(prepared.n1,4);assert.equal(prepared.n2,6);
+});
+
+test("Welch input preparation enforces explicit groups, numeric outcomes, and minimum sample sizes",()=>{
+ const data={outcome:[1,2,3,4,5,6],group:["A","A","A","B","B","B"]};
+ assert.throws(()=>prepareWelchInputs(data,"outcome","group","A","A","no-missing-values"),/distinct group levels/);
+ assert.throws(()=>prepareWelchInputs({...data,group:["A","A","C","B","B","B"]},"outcome","group","A","B","no-missing-values"),/confirmed levels/);
+ assert.throws(()=>prepareWelchInputs({...data,outcome:[1,2,"3",4,5,6]},"outcome","group","A","B","no-missing-values"),/finite numeric/);
+ assert.throws(()=>prepareWelchInputs({outcome:[1,2,3,4],group:["A","A","A","B"]},"outcome","group","A","B","no-missing-values"),/at least two complete/);
+});
+
+test("Welch input preparation requires prespecified complete-case handling",()=>{
+ const data={outcome:[1,2,null,4,5,6],group:["A","A","A","B","B","B"]};
+ assert.throws(()=>prepareWelchInputs(data,"outcome","group","A","B","no-missing-values"),/prespecified complete-case/);
+ const prepared=prepareWelchInputs(data,"outcome","group","A","B","exclude-complete-cases-prespecified");
+ assert.equal(prepared.missingRows,1);assert.equal(prepared.n1,2);assert.equal(prepared.n2,3);
+});
+
+test("delegates Welch calculation and verifies the result contract",()=>{
+ let callArgs;
+ const expected={method:"Welch Two Sample t-test",alternative:"two.sided",statistic:-1.708668300415771,statisticName:"t",parameter:7.5116241523196701,parameterName:"df",pValue:0.12833974147772262,confInt:[-6.7600106735059242,1.0433440068392585],confLevel:0.95,estimate:[2.975,5.833333333333333],estimateNames:["mean of x","mean of y"],stdErr:1.6728427235630305,warnings:[]};
+ const result=executeWelch(
+  {outcome:[1.2,3.4,2.2,5.1,2,4,6,9,11,3],group:["A","A","A","A","B","B","B","B","B","B"]},
+  "outcome","group","A","B","two.sided","no-missing-values",
+  (...args)=>{callArgs=args;return expected;},0.95
+ );
+ assert.equal(callArgs[2].varEqual,false);assert.equal(callArgs[2].mu,0);
+ assert.equal(result.methodId,"welch-two-independent-means");assert.equal(result.result,expected);
+});
+
+test("Welch execution rejects unprespecified alternatives and malformed results",()=>{
+ const data={outcome:[1,2,3,4,5,6],group:["A","A","A","B","B","B"]};
+ assert.throws(()=>executeWelch(data,"outcome","group","A","B","unsure","no-missing-values",()=>({})),/prespecified/);
+ assert.throws(()=>executeWelch(data,"outcome","group","A","B","two.sided","no-missing-values",()=>({estimate:[1,2]})),/invalid Welch result/);
+});
