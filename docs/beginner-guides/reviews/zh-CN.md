@@ -10,10 +10,10 @@
 
 | Measure | Result |
 |---|---:|
-| Concepts fully reviewed | 42 / 168 |
-| Reviewed — no issue | 30 |
+| Concepts fully reviewed | 56 / 168 |
+| Reviewed — no issue | 44 |
 | Reviewed — findings | 12 |
-| Blocked / not reviewed | 126 |
+| Blocked / not reviewed | 112 |
 | Critical | 0 |
 | Major | 1 |
 | Minor | 1 |
@@ -284,24 +284,29 @@ All eight fields and every array item were compared directly with English. The f
 - **Recommended replacement/addition:** 「Wald 方法在两个观察比例都位于边界（0 或 1）时方差为零，可能产生无穷统计量及 0 或 1 的 p 值；默认评分法通常更适合。该方法适用于两个独立组，不适用于配对或重复观测；这是双侧等效性程序，不是单侧非劣效性检验。」
 - **Reason:** The current cautions omit the degenerate Wald boundary behavior and the independent/two-sided design restriction.
 
+## Additional reviewed concepts (IDs 43–56)
+
+All eight fields and every array item were compared directly with English. No correction is proposed for these 14 concepts:
+
+- `effect.standardized.mean` — reviewed, no issue
+- `effect.standardized.anova` — reviewed, no issue
+- `effect.standardized.proportion` — reviewed, no issue
+- `effect.odds-risk-rate` — reviewed, no issue
+- `diagnostic.test-accuracy` — reviewed, no issue
+- `diagnostic.time-dependent` — reviewed, no issue
+- `model.linear.regression` — reviewed, no issue
+- `model.anova` — reviewed, no issue
+- `model.repeated-anova` — reviewed, no issue
+- `model.emmeans` — reviewed, no issue
+- `model.generalized-linear` — reviewed, no issue
+- `model.logistic` — reviewed, no issue
+- `model.poisson` — reviewed, no issue
+- `model.quasi-poisson` — reviewed, no issue
+
 ## Not reviewed
 
-The following 126 IDs remain unreviewed. No conclusion is made about them:
+The following 112 IDs remain unreviewed. No conclusion is made about them:
 
-- `effect.standardized.mean`
-- `effect.standardized.anova`
-- `effect.standardized.proportion`
-- `effect.odds-risk-rate`
-- `diagnostic.test-accuracy`
-- `diagnostic.time-dependent`
-- `model.linear.regression`
-- `model.anova`
-- `model.repeated-anova`
-- `model.emmeans`
-- `model.generalized-linear`
-- `model.logistic`
-- `model.poisson`
-- `model.quasi-poisson`
 - `model.gamma`
 - `model.negative-binomial`
 - `model.ordinal`
