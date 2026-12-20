@@ -3219,11 +3219,10 @@
       "id": "causal.mediation",
       "title": "Causal mediation analysis",
       "summary": "Decomposes a treatment effect into indirect effects through a mediator and direct effects not through that mediator.",
-      "question": "How much of the treatment effect operates through the mediator, and how much operates through other pathways?",
+      "question": "What are the average causal mediation effect, average direct effect and total effect under the specified treatment contrast?",
       "whenToUse": [
         "Use when the mediator is measured after treatment and a causal pathway is a prespecified scientific question.",
-        "Use the quasi-Bayesian or bootstrap mediate procedure for supported linear/binomial model combinations.",
-        "Use the moderatedMediation helper when the indirect effect is hypothesized to vary with a numeric moderator; it reports effects at low/high moderator values and an index of moderated mediation."
+        "Use the quasi-Bayesian or bootstrap mediate procedure for supported linear/binomial model combinations."
       ],
       "assumptions": [
         "Causal interpretation requires no unmeasured confounding of treatment–outcome, treatment–mediator and mediator–outcome relationships.",
@@ -3240,12 +3239,12 @@
         "The assumptions needed for causal mediation are strong and cannot be verified from the observed data alone.",
         "A significant Sobel test is not a substitute for the full causal mediation analysis.",
         "The current implementation's model restrictions limit which designs and outcomes can be analysed.",
-        "mediationMonteCarlo, moderatedMediation and sobelTest are rStats.js helpers rather than direct R functions, and they do not reproduce the full mediate simulation procedure.",
-        "The moderatedMediation helper uses Monte Carlo by default when both models are linear and delegates to mediate at the low/high moderator values otherwise; its assumptions remain causal, not merely statistical."
+        "The moderatedMediation helper uses Monte Carlo by default when both models are linear and delegates to mediate at the low/high moderator values otherwise; its assumptions remain causal, not merely statistical.",
+        "The product-of-coefficients helpers and moderated mediation have separate estimands and are documented separately."
       ],
       "alternatives": [
-        "Use a descriptive product-of-coefficients analysis only when causal identification is not claimed.",
-        "Use sensitivity analysis to assess how unmeasured mediator–outcome confounding could change the ACME."
+        "Use sensitivity analysis to assess how unmeasured mediator–outcome confounding could change the ACME.",
+        "Use the product-of-coefficients concept for a Sobel or Monte Carlo a × b calculation, with its distinct assumptions."
       ]
     },
     {
@@ -4842,6 +4841,64 @@
       "alternatives": [
         "Use inverse-variance single-proportion meta-analysis for logit, Freeman–Tukey or other supported transformations.",
         "Use comparative binary meta-analysis when each study has two arms."
+      ]
+    },
+    {
+      "id": "causal.mediation.product",
+      "title": "Product-of-coefficients mediation",
+      "summary": "Estimates an indirect effect as the product of the treatment-to-mediator and mediator-to-outcome paths, using Sobel or Monte Carlo uncertainty.",
+      "question": "What is the estimated indirect path effect a × b under the specified linear mediator and outcome models?",
+      "whenToUse": [
+        "Use for a product-of-coefficients indirect-effect calculation when the mediator and outcome paths are represented by the supported models.",
+        "Choose the Sobel normal approximation or Monte Carlo uncertainty propagation."
+      ],
+      "assumptions": [
+        "The mediator model estimates the treatment-to-mediator path a.",
+        "The outcome model estimates the mediator-to-outcome path b while adjusting for treatment.",
+        "The product a × b is the indirect-effect estimate; causal interpretation requires strong no-unmeasured-confounding assumptions.",
+        "The Monte Carlo and Sobel methods use different uncertainty approximations."
+      ],
+      "interpretation": [
+        "The product a × b summarizes the indirect path through the mediator under the fitted models.",
+        "The Sobel test uses a normal approximation; the Monte Carlo helper propagates uncertainty in the path coefficients by simulation."
+      ],
+      "cautions": [
+        "This is not the same procedure or estimand as the full mediate ACME/ADE analysis.",
+        "The calculation does not address unmeasured confounding, model misspecification or treatment-induced mediator–outcome confounding.",
+        "A significant product does not by itself establish a causal mechanism."
+      ],
+      "alternatives": [
+        "Use mediate for supported potential-outcomes ACME/ADE estimation.",
+        "Use moderated mediation when the indirect effect is hypothesized to vary with a numeric moderator."
+      ]
+    },
+    {
+      "id": "causal.moderated-mediation",
+      "title": "Moderated mediation",
+      "summary": "Estimates mediation effects at selected moderator values and an index describing how the indirect effect changes with a numeric moderator.",
+      "question": "Does the indirect effect through the mediator vary across values of a moderator?",
+      "whenToUse": [
+        "Use when a prespecified theory predicts that the mediation pathway changes with a numeric moderator.",
+        "Use the helper's low/high moderator values and index of moderated mediation to describe the conditional effects."
+      ],
+      "assumptions": [
+        "The moderator is numeric and the mediator/outcome models match the helper's supported model combinations.",
+        "The causal identification assumptions for mediation still apply at the moderator values.",
+        "The moderator values and the index's direction must be interpreted on the scale used by the helper."
+      ],
+      "interpretation": [
+        "The helper reports ACME, ADE and total effects at low and high moderator values.",
+        "The index of moderated mediation is the difference in ACME between the high and low moderator values under the helper's convention.",
+        "The default method is Monte Carlo for two linear models and otherwise delegates to mediate."
+      ],
+      "cautions": [
+        "Moderated mediation is not the same as a simple-slopes or Johnson–Neyman analysis of an outcome interaction.",
+        "The causal assumptions are strong and cannot be verified from the fitted models alone.",
+        "The low/high values and index sign convention should be reported."
+      ],
+      "alternatives": [
+        "Use ordinary mediation when the indirect effect is not hypothesized to vary with a moderator.",
+        "Use simple slopes and Johnson–Neyman analysis for a predictor-by-moderator interaction without a mediator."
       ]
     }
   ]
