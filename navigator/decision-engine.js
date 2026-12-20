@@ -126,6 +126,14 @@ export function getAssociationGroupLevelCandidates(profile, studyContext = {}) {
   }));
 }
 
+export function getAssociationPairedLevelCandidates(profile, studyContext = {}) {
+  const column = findColumn(profile, studyContext.association?.baselineColumnId || studyContext.association?.variableAColumnId);
+  return (column?.observedLevels || []).map(level => ({
+    value: String(level),
+    label: { en: String(level), ja: String(level) }
+  }));
+}
+
 export function getGroupingCandidates(profile, studyContext = {}) {
   return (profile?.columns || [])
     .filter(column => {
@@ -315,6 +323,8 @@ export function resolveOptionsSource(source, profile, studyContext = {}) {
       return getAssociationOutcomeLevelCandidates(profile, studyContext);
     case "profile.associationGroupLevels":
       return getAssociationGroupLevelCandidates(profile, studyContext);
+    case "profile.associationPairedLevels":
+      return getAssociationPairedLevelCandidates(profile, studyContext);
     case "profile.outcomeCandidates": return getOutcomeCandidates(profile);
     case "profile.groupingCandidates": return getGroupingCandidates(profile, studyContext);
     case "profile.unitIdCandidates": return getUnitIdCandidates(profile);
@@ -393,6 +403,11 @@ export function synchronizeContext(studyContext, profile) {
       context.association.outcomeColumnId = associationA.id === context.association.groupColumnId ? associationB.id : associationA.id;
     } else {
       delete context.association.outcomeColumnId;
+    }
+    if (selectedAssociationIds.has(context.association.baselineColumnId)) {
+      context.association.followUpColumnId = associationA.id === context.association.baselineColumnId ? associationB.id : associationA.id;
+    } else {
+      delete context.association.followUpColumnId;
     }
   } else if (context.association) {
     delete context.association.categoryCountA;
