@@ -4049,28 +4049,35 @@
       "summary": "Accumulates information from sequential observations to detect sustained small process shifts.",
       "question": "Has the process shifted persistently from its target, even if individual observations remain within Shewhart limits?",
       "whenToUse": [
-        "Use CUSUM when accumulating standardized deviations is useful for detecting a specified shift.",
-        "Use EWMA when a smoothed series that gives more weight to recent observations is appropriate."
+        "Use CUSUM or EWMA charts when small, sustained shifts are important and a Shewhart chart may react too slowly.",
+        "Use CUSUM when accumulating evidence of a shift in either direction is useful; use EWMA when a weighted history of recent observations is desired.",
+        "Use `ocCurves` to study the probability of not signalling after a specified process shift for supported Shewhart chart types."
       ],
       "assumptions": [
-        "The target center and process standard deviation are estimated from a stable baseline.",
-        "Observations or subgroup means are in time order.",
-        "The reference value, decision interval, lambda and control limits are selected for the shift size and false-alarm tradeoff.",
-        "The CUSUM center defaults to the Xbar or Xbar.one chart center and headStart defaults to zero. EWMA limits use each subgroup's own size, including unequal subgroup sizes."
+        "The baseline center and within-process standard deviation come from a stable process and rational subgroups.",
+        "Observations are in time order; subgroup sizes are correct and the same measurement system is used in baseline and monitoring data.",
+        "The standardization assumes the selected process standard deviation is appropriate for the monitored statistic."
       ],
       "interpretation": [
-        "CUSUM adds standardized deviations above and below the target; a cumulative sum crossing the decision interval signals.",
-        "EWMA smooths the current value with the previous EWMA; lambda controls how quickly the chart responds to recent data.",
-        "Operating-characteristic curves describe the probability of a subgroup statistic staying within limits under a shift."
+        "CUSUM accumulates standardized deviations from the target after subtracting a reference value k = seShift/2. It signals when the positive or negative cumulative sum exceeds the decision interval.",
+        "EWMA recursively combines the current observation with the previous smoothed value. Smaller lambda gives more weight to history; its control limits widen from zero toward their steady-state width.",
+        "`newdata` continues the CUSUM sums or EWMA smoothing from the end of the baseline data; it does not restart the chart.",
+        "`ewmaSmooth` only smooths values in sorted x order and returns no control limits or signals.",
+        "`ocCurves` returns beta, the probability of not signalling for one group after a specified shift. It does not return average run length."
       ],
       "cautions": [
-        "A chart's sensitivity depends on the chosen parameters and baseline estimate.",
-        "EWMA limits change with time and subgroup size.",
-        "Operating-characteristic curves are unavailable for some chart types and unequal subgroup sizes in the current implementation."
+        "CUSUM defaults to decisionInterval = 5, seShift = 1 and headStart = 0. The head start must be smaller than the decision interval; the sums are not reset after a signal.",
+        "EWMA defaults to lambda = 0.2 and nsigmas = 3. lambda = 0 is degenerate (the smoothed series stays at the center); lambda = 1 removes smoothing.",
+        "Do not mix baseline and monitoring data order or subgroup-size definitions. A missing value can propagate through the cumulative/smoothed series.",
+        "`ewmaSmooth` sorts x before smoothing; it is not a control chart and should not be confused with `ewma`.",
+        "`ocCurves` supports xbar, R, S, p, np, c and u only, and requires equal group sizes. It rejects xbar.one and g charts.",
+        "For discrete p/np/c/u OC curves, beta values are rounded by the binomial/Poisson grid; ARL calculations from these values can be meaningless.",
+        "An OC beta is a one-point non-signal probability, not a complete run-length distribution. The reciprocal 1/(1−beta) is only a simplified ARL under constant independent signal probability."
       ],
       "alternatives": [
-        "Use a Shewhart chart for large abrupt shifts and simple point-by-point monitoring.",
-        "Use Hotelling T-squared charts for multivariate process monitoring."
+        "Use Shewhart charts when large abrupt shifts are the primary concern and simplicity is important.",
+        "Use a multivariate Hotelling T² chart when several correlated process variables must be monitored together.",
+        "Use a dedicated time-series model when serial correlation is intrinsic to the process and must be modelled explicitly."
       ]
     },
     {
