@@ -1570,3 +1570,10 @@
 - Preserved conditional versus population-average estimands, Laplace/adaptive quadrature restrictions, ordinal threshold and proportional-odds interpretation, weighted-design limitations and sandwich variance details, and nominal-category/reference-level conventions.
 - Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
 - Next batch: concepts 66–70.
+
+## 2026-12-20 — German localization batch 14
+
+- German locale now contains **70/168** concepts. Concepts 66–70 cover beta, Tobit, quantile, robust M/MM and nonlinear least-squares regression.
+- Preserved beta response-boundary and precision-link requirements, Tobit censoring versus truncation, quantile versus mean estimands, robust-regression leverage limitations, and nonlinear optimizer/start-value/bounds behavior.
+- Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
+- Next batch: concepts 71–75.
