@@ -722,3 +722,10 @@
 - Reviewed the contracts and implementations of `esH`, `esW1` and `esW2`.
 - Verified the arcsine-square-root difference, goodness-of-fit discrepancy and independence-table discrepancy formulas. Clarified that probability entries are range-checked but normalization is not checked, and recorded the zero-null-probability and zero-margin cases.
 - Marked `effect.standardized.proportion` reviewed; counts are now **127 reviewed, 41 draft**.
+
+
+## 2026-12-20 — Step 77: complete ANOVA effect-size review
+
+- Reviewed `etaSquared`, `omegaSquared` and `epsilonSquared` contracts, the shared implementation, and R comparison tests for ordinary and repeated-measures ANOVA.
+- Clarified partial/non-partial formulas, generalized eta squared, repeated-measures error strata, noncentral-F intervals and dependence on the supplied sums-of-squares table.
+- Recorded the one-term ordinary-table exception: the returned value is non-partial and columns use `Omega2`/`Epsilon2` rather than partial names; this override does not apply to Error() strata or aovEz. Marked `effect.standardized.anova` reviewed; counts are now **128 reviewed, 40 draft**.
