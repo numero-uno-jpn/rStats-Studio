@@ -1720,3 +1720,10 @@
 - Preserved the phase-I/phase-II reference distributions and covariance requirements; the one-sided overdispersion null and implementation-specific missing/type behavior; Pareto frequency versus severity and zero-total edge cases; process stability versus specification limits and normal-model capability interpretation; and known population SD versus estimated sample SD, independent-group design and one-sided intervals.
 - Added five entries in exact English ID order with all required locale fields. French now contains 125/168 entries.
 - Next: translate concepts 126–130.
+
+## 2026-12-20 — Step 236: French translation batch 26
+
+- Translated concepts 126–130 into French: clinical/epidemiological trial-planning overview, classical power/sample-size calculations, local regression/kernel smoothing, smoothing/interpolation splines, and time-series forecasting models.
+- Preserved design-specific output units and allocation conventions; distinct pwr effect-size scales and free1way assumptions; local-neighborhood/span/bandwidth defaults and inferential limitations; smoothing versus exact interpolation; and time ordering, rolling-origin validation, seasonal-frequency, prediction-interval and external-regressor requirements.
+- Added five entries in exact English ID order with all required locale fields. French now contains 130/168 entries.
+- Next: translate concepts 131–135.
