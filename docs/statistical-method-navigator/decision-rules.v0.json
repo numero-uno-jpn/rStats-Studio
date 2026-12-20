@@ -5239,6 +5239,62 @@
       ],
       "status": "source-checked",
       "notes": "Wide paired records require explicit row-level confirmation; row order alone is not a matching key."
+    },
+    {
+      "id": "categorical-association-abstain-unknown-2x2-framework",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [],
+      "hardConstraint": true,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "association"
+          },
+          {
+            "path": "studyContext.association.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.association.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.categoryCountA",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.association.categoryCountB",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.association.inferenceFramework",
+            "op": "eq",
+            "value": "unknown"
+          }
+        ]
+      },
+      "reason": {
+        "en": "The 2×2 sampling scheme and inferential target are unknown. Fisher and Boschloo condition differently and must not be selected by a cell-count heuristic; clarify the design before recommending either.",
+        "ja": "2×2表の標本抽出方式と推測対象が不明です。FisherとBoschlooでは条件づけの枠組みが異なり、セル度数だけで選択してはなりません。いずれかを推薦する前に研究デザインを確認してください。"
+      },
+      "severity": "warning",
+      "priority": 205,
+      "evidenceRefs": [
+        "fisher-exact-conditional-2x2",
+        "boschloo-unconditional-two-proportions"
+      ],
+      "testCaseIds": [
+        "nominal-two-variable-2x2-framework-unknown"
+      ],
+      "status": "source-checked",
+      "notes": "An unsure answer must not silently fall through to either exact test."
     }
   ],
   "selectionPolicy": {
