@@ -1340,6 +1340,177 @@
         "Verwenden Sie McNemar-artige Verfahren, wenn binäre Ergebnisse gepaart sind.",
         "Verwenden Sie einen Nichtunterlegenheitstest, wenn nur eine Richtung eines unzulässigen Unterschieds relevant ist."
       ]
+    },
+    {
+      "id": "test.sphericity",
+      "title": "Mauchly-Test auf Sphärizität",
+      "summary": "Prüft die Sphärizitätsannahme der univariaten ANOVA mit Messwiederholung für einen Innersubjektfaktor.",
+      "question": "Sind die Varianzen aller paarweisen Differenzen zwischen den wiederholten Bedingungen gleich?",
+      "whenToUse": [
+        "Verwenden Sie den Test zur Beurteilung der Sphärizitätsannahme für einen Innersubjektfaktor in einer Analyse mit Messwiederholung, wenn mindestens drei Stufen vorliegen und das übliche multivariat normalverteilte Modell plausibel ist.",
+        "Für den üblichen Kontrastraum bei Messwiederholungen setzen Sie X: \"~1\" mit der standardmäßigen Einheitsmatrix M. Der API-Standardwert X: \"~0\" projiziert nichts heraus und prüft einen anderen Raum.",
+        "Bei komplexeren Innersubjektdesigns definieren Sie die geprüften und die Störgrößenräume ausdrücklich mit M, X und idata."
+      ],
+      "assumptions": [
+        "Jede Zeile repräsentiert eine Versuchsperson und jede Spalte eine wiederholte Messung; die Spalten müssen zum Innersubjektdesign passen.",
+        "Der Test beruht auf der Kovarianzstruktur der geprüften Kontraste unter einem multivariat normalverteilten/Wishart-Modell und verwendet eine asymptotische Chi-Quadrat-Approximation.",
+        "Wenn Gruppen zwischen Versuchspersonen angegeben werden, werden Residuen innerhalb der Gruppen gebildet; andernfalls werden sie um den Gesamtmittelwert gebildet."
+      ],
+      "interpretation": [
+        "Mauchlys W prüft, ob die Kovarianzmatrix im geprüften Kontrastraum proportional zur Einheitsmatrix ist. Dies entspricht gleichen Varianzen der paarweisen Differenzen, die durch diesen Raum dargestellt werden.",
+        "Ein kleiner p-Wert ist ein Hinweis gegen Sphärizität für den angegebenen Kontrastraum. Er prüft weder die Gleichheit der Varianzen der ursprünglichen Messwerte noch die Gleichheit ihrer Korrelationen.",
+        "Sphärizität ist eine schwächere Annahme als Compound Symmetry (Verbundsymmetrie): Compound Symmetry impliziert Sphärizität, aber nicht umgekehrt.",
+        "Das Ergebnis enthält W und einen approximativen p-Wert. Greenhouse–Geisser- oder Huynh–Feldt-Epsilon-Korrekturen werden nicht selbst ausgegeben."
+      ],
+      "cautions": [
+        "Die API verwendet standardmäßig M als Einheitsmatrix und X als \"~0\". Geben Sie für die üblichen Messwiederholungskontraste X: \"~1\" an, um den Achsenabschnitt zu entfernen. Gehen Sie nicht davon aus, dass die Standardwerte den konventionellen Innersubjekt-Kontrastraum prüfen.",
+        "Bei zwei wiederholten Bedingungen hat der übliche Kontrastraum Dimension eins und Sphärizität gilt trivialerweise; Mauchlys Test hat dann keine aussagekräftigen Freiheitsgrade.",
+        "Eine gesamte Zeile einer Versuchsperson wird ausgelassen, wenn eine wiederholte Messung fehlt; unendliche Werte in beibehaltenen Zeilen werden zurückgewiesen.",
+        "Die Residualfreiheitsgrade müssen mindestens so groß wie die geprüfte Dimension sein. Zu wenige Versuchspersonen, ein leerer Kontrastraum oder ein eindimensionaler geprüfter Raum machen den Test undefiniert oder unnötig.",
+        "Eine Zurückweisung legt nahe, dass die univariate ANOVA mit Messwiederholung ohne Korrektur der Freiheitsgrade möglicherweise angepasst werden muss. mauchlyTest berechnet jedoch weder Greenhouse–Geisser- noch Huynh–Feldt-Korrekturen.",
+        "Der Chi-Quadrat-p-Wert ist eine Approximation. Interpretieren Sie ihn zusammen mit Stichprobenumfang, Kovarianzdiagnostik und dem inhaltlichen Studiendesign."
+      ],
+      "alternatives": [
+        "Verwenden Sie einen multivariaten Ansatz für Messwiederholungen, der die univariate Sphärizitätsannahme nicht benötigt.",
+        "Verwenden Sie Greenhouse–Geisser- oder Huynh–Feldt-Korrekturen der Freiheitsgrade, wenn Sie eine univariate ANOVA mit Messwiederholung durchführen und Sphärizität fraglich ist."
+      ]
+    },
+    {
+      "id": "effect.standardized",
+      "title": "Standardisierte Effektgrößen",
+      "summary": "Drückt die Größe eines Effekts auf einer Skala aus, die eine Standardabweichung oder eine andere designspezifische Bezugsgröße verwendet.",
+      "question": "Wie groß ist der beobachtete Unterschied oder Zusammenhang relativ zu einer sinnvollen Referenzskala?",
+      "whenToUse": [
+        "Verwenden Sie Effektgrößen, um die Größe eines Unterschieds oder Zusammenhangs zusammen mit der relevanten Schätzung und ihrer Unsicherheit zu beschreiben, statt sich allein auf einen p-Wert zu verlassen.",
+        "Wählen Sie die spezialisierte Definition passend zur Zielgröße: d/g für Mittelwertunterschiede, Eta-/Omega-/Epsilon-Quadrat für ANOVA-Terme und h/w für kategoriale Anteilswerte oder Verteilungen."
+      ],
+      "assumptions": [
+        "Definitionen von Effektgrößen hängen vom Design ab. Ihre Standardisierungsnenner und Zielgrößen müssen zum Studiendesign passen.",
+        "Die ANOVA-Effektgrößen übernehmen den Quadratsummentyp und die Fehlerstrata der bereitgestellten Modell- beziehungsweise Tabellenausgabe.",
+        "Kategoriale w-Maße erfordern gültige Wahrscheinlichkeitsverteilungen. Die Eingaben müssen normiert sein, auch wenn die Funktionen die Summen nicht überprüfen."
+      ],
+      "interpretation": [
+        "Cohens d und Hedges g drücken einen Mittelwertunterschied relativ zu einer Standardabweichung aus; Hedges g enthält eine Korrektur für die Verzerrung bei kleinen Stichproben.",
+        "Eta-Quadrat, Omega-Quadrat und Epsilon-Quadrat drücken ANOVA-Terme als Varianzanteile aus, verwenden jedoch unterschiedliche Nenner und Verzerrungskorrekturen.",
+        "Cohens h drückt den Unterschied zweier Anteilswerte auf der Arcussinus-Quadratwurzel-Skala aus; w1 misst die Anpassung einer kategorialen Verteilung und w2 einen kategorialen Zusammenhang.",
+        "Diese Größen sind nicht austauschbar und nicht automatisch vergleichbar. Ihre Bedeutung hängt von Zielgröße, Nenner, Design und Kontext ab."
+      ],
+      "cautions": [
+        "Geben Sie stets den Nenner einer standardisierten Mittelwertdifferenz an und erläutern Sie, ob ein ANOVA-Ergebnis partiell, nicht-partiell oder generalisiert ist.",
+        "Berichten Sie den Effekt auf der Originalskala, wenn dies sinnvoll ist. Ein standardisierter Wert kann Einheiten und praktische Auswirkungen verdecken.",
+        "Nicht jede Funktion liefert ein Intervall: esH, esW1 und esW2 geben nur Punktschätzungen zurück, während die Funktionen für Mittelwerte und ANOVA-Effektgrößen Intervalle bereitstellen.",
+        "Eine standardisierte Effektgröße ist kein p-Wert und belegt für sich genommen weder statistische Signifikanz noch praktische Bedeutung.",
+        "Grenzwerte für kleine, mittlere und große Effekte sind grobe Konventionen und keine universellen wissenschaftlichen Schwellen."
+      ],
+      "alternatives": [
+        "Berichten Sie eine rohe Mittelwertdifferenz, Risikodifferenz, ein Risikoverhältnis oder Odds Ratio, wenn diese Skala die Forschungsfrage unmittelbar beantwortet.",
+        "Verwenden Sie das spezialisierte Konzept für Mittelwert-, ANOVA- oder kategoriale Effektgrößen, um Formeln und Annahmen im Detail nachzulesen."
+      ]
+    },
+    {
+      "id": "effect.standardized.mean",
+      "title": "Cohens d und Hedges g",
+      "summary": "Standardisiert eine Mittelwertdifferenz anhand einer festgelegten Standardabweichung; Hedges g ergänzt eine Korrektur für Verzerrungen bei kleinen Stichproben.",
+      "question": "Wie groß ist die Mittelwertdifferenz relativ zur Streuung des Merkmals?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren, um die Größe einer quantitativen Mittelwertdifferenz für ein Ein-Stichproben-, Zwei-Stichproben- oder gepaartes Design auf einer standardisierten Skala zu beschreiben.",
+        "Wählen Sie den Nenner passend zum Design und zur Forschungsfrage. Berichten Sie zusätzlich die rohe Mittelwertdifferenz und ihre Unsicherheit."
+      ],
+      "assumptions": [
+        "Bei unabhängigen Stichproben müssen die beiden Gruppen unabhängige Beobachtungen enthalten. Die Version mit gepoolter Standardabweichung setzt für ihre übliche Interpretation eine gemeinsame Varianz innerhalb der Gruppen voraus.",
+        "Bei gepaarten Daten muss jeder x-Wert dem entsprechenden y-Wert zugeordnet sein. Der Effekt wird anhand der vollständigen Differenzen innerhalb der Paare berechnet.",
+        "Das Konfidenzintervall wird unter dem entsprechenden Stichprobenmodell mithilfe einer nichtzentralen t-Verteilung bestimmt."
+      ],
+      "interpretation": [
+        "Für eine Stichprobe gilt d = (mean(x) − mu) / s, wobei mu standardmäßig null und s die Stichprobenstandardabweichung ist.",
+        "Für zwei unabhängige Stichproben ist der Zähler mean(x) − mean(y). Der Nenner ist standardmäßig die Quadratwurzel der mit Freiheitsgraden gewichteten gepoolten Varianz.",
+        "Mit pooledSd: false ist der Nenner sqrt((s1² + s2²)/2), also die Wurzel aus dem Mittel der beiden Stichprobenvarianzen. Das Intervall verwendet eine Approximation der Freiheitsgrade nach Satterthwaite.",
+        "Bei gepaarten Stichproben ist der Effekt der Mittelwert von x − y dividiert durch die Stichprobenstandardabweichung dieser Differenzen. Dieser Nenner für gepaarte Daten ist nicht die gepoolte Standardabweichung unabhängiger Stichproben.",
+        "Hedges g ist Cohens d multipliziert mit J(df), einer Korrektur für kleine Stichproben. Die Freiheitsgrade hängen vom gewählten Design und Nenner ab.",
+        "Das Vorzeichen folgt x − y (oder x − mu). Das Standardintervall von 95 % verwendet die nichtzentrale t-Verteilung; einseitige Alternativen ergeben ein an einem Ende offenes Intervall."
+      ],
+      "cautions": [
+        "Unterschiedliche Nenner für die Standardabweichung führen zu unterschiedlichen Effektgrößen. Geben Sie an, ob bei unabhängigen Stichproben der gepoolte Nenner oder die Wurzel aus dem Mittel der Gruppenvarianzen verwendet wird.",
+        "Verwenden Sie den Nenner für unabhängige Stichproben nicht bei gepaarten Daten. Das gepaarte d beruht auf der Standardabweichung der Differenzen innerhalb der Paare.",
+        "cohensD gibt standardmäßig Cohens d zurück; die Option adjust: true wendet die Hedges-Korrektur an. hedgesG wendet diese Korrektur immer an.",
+        "Für eine Berechnung mit einer Stichprobe oder gepaarten Daten sind mindestens zwei Beobachtungen erforderlich, für jede unabhängige Gruppe ebenfalls mindestens zwei. Fehlende Werte werden ausgelassen; bei gepaarten Berechnungen werden nur vollständige Paare verwendet.",
+        "Bei einer Stichprobe mit Varianz null ist das Konfidenzintervall nicht definiert. ci: null unterdrückt das Intervall; einseitige Intervalle haben ein unendliches offenes Ende.",
+        "Konventionelle Bezeichnungen wie klein, mittel und groß hängen vom Kontext ab und sollten nicht als universelle Schwellen behandelt werden."
+      ],
+      "alternatives": [
+        "Berichten Sie neben dem standardisierten Effekt die rohe Mittelwertdifferenz und ihr Konfidenzintervall.",
+        "Verwenden Sie Eta-Quadrat, Omega-Quadrat oder Epsilon-Quadrat für Effekte von ANOVA-Termen statt einer standardisierten Mittelwertdifferenz für zwei Gruppen."
+      ]
+    },
+    {
+      "id": "effect.standardized.anova",
+      "title": "Eta-Quadrat, Omega-Quadrat und Epsilon-Quadrat",
+      "summary": "Quantifiziert den Anteil der Ergebnisvariation, der mit ANOVA-Termen zusammenhängt, anhand designspezifischer Quadratsummen und Fehlerstrata.",
+      "question": "Welcher Anteil der Variation hängt unter der gewählten ANOVA-Definition mit jedem Faktor oder Modellterm zusammen?",
+      "whenToUse": [
+        "Verwenden Sie Eta-Quadrat, Omega-Quadrat oder Epsilon-Quadrat, um den Anteil der Variation zu beschreiben, der mit ANOVA-Termen zusammenhängt. Wählen Sie die partielle oder nicht-partielle Form passend zur Fragestellung und Berichtskonvention.",
+        "Verwenden Sie generalisiertes Eta-Quadrat, wenn die Unterscheidung zwischen manipulierten und beobachteten Faktoren wichtig ist, insbesondere bei Designs mit gemessenen Personenmerkmalen.",
+        "Verwenden Sie bei einer ANOVA mit Messwiederholung das unterstützte Ergebnis von Error() oder aovEz, damit jeder Term anhand des Residuals seines eigenen Stratums beurteilt wird."
+      ],
+      "assumptions": [
+        "Die Effektgröße übernimmt Design, Modell und Quadratsummendefinition der bereitgestellten ANOVA-Tabelle. Unterschiedliche Tabellen vom Typ I, II oder III können verschiedene Schätzungen ergeben.",
+        "Partielle Effektgrößen verwenden den Fehlerterm, der zum jeweiligen Effekt gehört. Terme bei Messwiederholungen müssen anhand ihrer eigenen Fehlerstrata ausgewertet werden.",
+        "Die Konfidenzintervalle verwenden unter dem ANOVA-Modell eine nichtzentrale F-Methode."
+      ],
+      "interpretation": [
+        "Eta-Quadrat ist der Anteil der Gesamtvariation, der einem Term zugeschrieben wird. Partielles Eta-Quadrat ist der Anteil der Variation des Terms plus der zugehörigen Fehlervariation.",
+        "Omega-Quadrat und Epsilon-Quadrat korrigieren die Quadratsummenschätzung um Stichprobenverzerrungen; negative Schätzungen werden auf null begrenzt.",
+        "Generalisiertes Eta-Quadrat passt den Nenner danach an, welche Faktoren beobachtet statt manipuliert sind. Es ist nur über etaSquared verfügbar.",
+        "Bei gewöhnlichen ANOVA-Tabellen mit mehreren Termen ist partial der Standard. Eine gewöhnliche Tabelle mit nur einem Term gibt immer den nicht-partiellen Wert zurück, selbst bei partial: true. Bei aov-Modellen mit Error()-Strata gilt diese Überschreibung nicht.",
+        "Ergebnisse mit Messwiederholung bewerten jeden Term anhand des Residuals seines eigenen Stratums und geben bei Error()-Anpassungen das Stratum in groups an."
+      ],
+      "cautions": [
+        "Nehmen Sie nicht an, dass jede zurückgegebene Spalte mit der Bezeichnung _partial bei einer gewöhnlichen Tabelle mit nur einem Term tatsächlich partiell ist. Für einen einzelnen Term geben omegaSquared und epsilonSquared die nicht-partiellen Werte Omega2 und Epsilon2 zurück.",
+        "Die Überschreibung für einen einzelnen Term gilt nicht für Modelle mit Error()-Strata oder für aovEz-Ergebnisse mit Messwiederholung.",
+        "generalized ist eine Option für Eta-Quadrat, nicht für Omega- oder Epsilon-Quadrat. Eine Liste beobachteter Faktornamen verändert den generalisierten Nenner.",
+        "Die Schätzungen hängen von den Quadratsummen und der Fehlerstruktur der bereitgestellten ANOVA-Tabelle ab. Berichten Sie die ANOVA-Spezifikation und die gewählte Definition der Effektgröße.",
+        "Das Standardkonfidenzintervall ist einseitig greater ([lower, 1]) und nicht zweiseitig. Setzen Sie alternative: \"two.sided\" für ein zweiseitiges Intervall oder ci: null, um das Intervall wegzulassen.",
+        "Verwenden Sie diese ANOVA-Effektgrößen nicht als Ersatz für eine rohe Mittelwertdifferenz oder eine standardisierte Mittelwertdifferenz zweier Gruppen, wenn diese die gesuchten Zielgrößen sind."
+      ],
+      "alternatives": [
+        "Berichten Sie rohe Gruppenunterschiede oder Modellkoeffizienten mit Konfidenzintervallen, wenn die Größe in Originaleinheiten wichtig ist.",
+        "Verwenden Sie Cohens d oder Hedges g für eine standardisierte Mittelwertdifferenz zwischen zwei Gruppen."
+      ]
+    },
+    {
+      "id": "effect.standardized.proportion",
+      "title": "Effektgrößen für Anteilswerte und kategoriale Tabellen",
+      "summary": "Verwendet Arcussinus- oder Chi-Quadrat-basierte Maße, um die Größe von Anteilsunterschieden oder kategorialen Zusammenhängen auszudrücken.",
+      "question": "Wie groß ist der Unterschied zwischen zwei Anteilswerten oder die Abweichung einer kategorialen Wahrscheinlichkeitstabelle von ihrem Nullmodell?",
+      "whenToUse": [
+        "Verwenden Sie Cohens h für den standardisierten Unterschied zwischen zwei binären Anteilswerten.",
+        "Verwenden Sie Cohens w1 bei einem Anpassungstest, der eine kategoriale Verteilung mit einer vorgegebenen Nullverteilung vergleicht.",
+        "Verwenden Sie Cohens w2 bei einem Zusammenhang zwischen zwei kategorialen Variablen, wenn die gemeinsame Tabelle mit der aus ihren Randverteilungen gebildeten Unabhängigkeitstabelle verglichen wird."
+      ],
+      "assumptions": [
+        "Die Eingaben müssen gültige Wahrscheinlichkeitsverteilungen darstellen und dürfen nicht lediglich aus Zahlen bestehen, die zufällig zwischen null und eins liegen.",
+        "Bei w1 müssen Null- und Alternativvektor dieselbe Kategorienreihenfolge haben und jeweils die Summe eins aufweisen.",
+        "Bei w2 muss die Matrix der gemeinsamen Zellwahrscheinlichkeiten rechteckig sein und ihre Zellen müssen sich zu eins summieren. Die Wahrscheinlichkeiten unter Unabhängigkeit sind die Produkte der Zeilen- und Spaltenrandanteile."
+      ],
+      "interpretation": [
+        "Cohens h = 2 asin(sqrt(p1)) − 2 asin(sqrt(p2)); der Wert ist vorzeichenbehaftet, sein Vorzeichen folgt also der Reihenfolge der beiden Anteilswerte.",
+        "Cohens w1 = sqrt(Σ (p1ᵢ − p0ᵢ)² / p0ᵢ) misst die Abweichung einer alternativen kategorialen Verteilung von ihrer Nullverteilung.",
+        "Cohens w2 vergleicht die gemeinsamen Zellwahrscheinlichkeiten mit den unter Unabhängigkeit erwarteten Wahrscheinlichkeiten p0ᵢⱼ = pᵢ+ p+ⱼ.",
+        "h kann positiv oder negativ sein; w1 und w2 sind nichtnegativ. Keine dieser Funktionen gibt einen p-Wert oder ein Konfidenzintervall zurück."
+      ],
+      "cautions": [
+        "Die Funktionen prüfen einzelne Einträge auf den Bereich [0, 1], kontrollieren jedoch nicht, ob die angegebenen Wahrscheinlichkeitsvektoren oder die Matrix die Summe eins haben. Normieren Sie die Eingaben vor der Verwendung.",
+        "Die drei Maße beantworten unterschiedliche Fragen und sind nicht austauschbar.",
+        "Bei w1 ist der Effekt unendlich, wenn eine Kategorie unter der Nullverteilung Wahrscheinlichkeit null, unter der Alternativverteilung jedoch eine positive Wahrscheinlichkeit hat. Sind beide null, trägt diese Kategorie nichts bei.",
+        "Bei w2 enthalten Zeilen oder Spalten mit Randwahrscheinlichkeit null keine Wahrscheinlichkeitsmasse und tragen keine Zellen zur Abweichung bei.",
+        "Eine standardisierte Effektgröße beschreibt keine Unsicherheit, sofern nicht zusätzlich eine Stichprobenanalyse oder ein Intervall bereitgestellt wird.",
+        "Übliche Schwellen für kleine, mittlere und große Effekte sind Faustregeln und keine universellen wissenschaftlichen Grenzwerte."
+      ],
+      "alternatives": [
+        "Berichten Sie für einen Vergleich auf der Originalskala die rohe Differenz der Anteilswerte.",
+        "Verwenden Sie ein Risikoverhältnis oder Odds Ratio, wenn dies die wissenschaftliche Zielgröße für ein binäres Ergebnis ist.",
+        "Verwenden Sie ein Maß für ordinalen Zusammenhang, wenn die Kategorien eine sinnvolle Reihenfolge haben und kategoriale Effektgrößen für nominale Daten nicht zur Fragestellung passen."
+      ]
     }
   ]
 }
