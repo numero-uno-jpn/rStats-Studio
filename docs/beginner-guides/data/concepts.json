@@ -4030,7 +4030,10 @@
         "Provide starting values for parameters unless a supported self-starting model can determine them.",
         "The number of observations must exceed the number of parameters.",
         "Parameters must be identifiable and the starting values should be in a region where the optimization can converge.",
-        "The current formula interface does not support offset terms; non-convergence is an error unless configured otherwise."
+        "The current formula interface does not support offset terms; non-convergence is an error unless configured otherwise.",
+        "A start value is required for every free parameter unless a supported self-starting SS model supplies it. The number of usable observations must exceed the number of parameters.",
+        "The default algorithm option uses Gauss–Newton; plinear uses variable projection, and port supports parameter bounds. Non-convergence is an error unless warnOnly is enabled.",
+        "Observation weights must be non-negative; missing weights drop their rows, and zero weights are allowed. Infinite response or predictor values are rejected."
       ]
     },
     "sourceRefs": [
@@ -4046,9 +4049,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Check supported self-starting functions and bound-constrained algorithm behavior.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed the nls formula grammar, self-starting versus explicit starts, Gauss–Newton/plinear/port algorithms, bound restriction, weights, missing/non-finite data and convergence behavior.",
+      "languageReview": "English explanation reviewed against the verified public function contract."
     },
     "schemaVersion": "0.1.0"
   },
@@ -4094,7 +4097,7 @@
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "Verify default alpha, standardization and lambda path; note the current contract's penaltyFactor Infinity inconsistency.",
+      "statisticalReview": "The public contract confirms supported response families, strictly decreasing positive lambda paths, alpha range, standardization option and maxit default. Two points remain unresolved: alpha/standardize defaults are not stated in the contract, and penaltyFactor documents Infinity as exclusion while validation rejects non-finite values. Do not infer defaults or rely on Infinity until reconciled.",
       "languageReview": "English draft."
     },
     "schemaVersion": "0.1.0"
@@ -4182,7 +4185,9 @@
         "The default logit link models the log odds of a win as the ability difference; probit and cauchit links are also available.",
         "One reference player's ability is fixed to zero for identifiability; abilities are relative, not absolute.",
         "Contest-level covariates enter through differences; player covariates can explain abilities.",
-        "Repeated contests involving the same players are not independent in the ordinary sense; the model's structure must reflect player effects where required."
+        "Repeated contests involving the same players are not independent in the ordinary sense; the model's structure must reflect player effects where required.",
+        "The default ability formula gives each player one ability, with the reference player's ability fixed at zero; the default link is logit.",
+        "When player covariates and random player effects are included, the implementation estimates the random-effect variance by penalized quasi-likelihood (PQL). Tied contests are not supported."
       ]
     },
     "sourceRefs": [
@@ -4193,9 +4198,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "The public contract confirms a binary winner/loser Bradley–Terry likelihood, reference-player ability fixed at zero, optional player covariates and PQL random player effects. Ties are not part of this interface.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed Bradley–Terry win/loss likelihood, default ~ .. abilities and logit link, reference ability, optional contest/player covariates, PQL random-player effects and tie limitation.",
+      "languageReview": "English explanation reviewed against the verified public function contract."
     },
     "schemaVersion": "0.1.0"
   },
@@ -4228,7 +4233,9 @@
         "Parameters should be identifiable and the likelihood should have a well-defined optimum in the allowed region.",
         "Bounds switch the optimizer to a bound-constrained method; fixed parameters are held at their supplied values.",
         "The covariance estimate is based on the inverse numerical Hessian at the optimum and may be unstable near boundaries or singular points.",
-        "Use profile-likelihood intervals when a symmetric Wald interval is inadequate."
+        "Use profile-likelihood intervals when a symmetric Wald interval is inadequate.",
+        "The default optimizer is BFGS; supplying lower or upper bounds switches to L-BFGS-B. Parameters listed as fixed are not optimized.",
+        "The covariance estimate is the inverse numerical Hessian; a singular Hessian is an error. The nobs option is used only for BIC and must be an integer."
       ]
     },
     "sourceRefs": [
@@ -4244,9 +4251,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify parameter bounds, Hessian singularity handling and profile-likelihood interval behavior.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed named free/fixed parameters, BFGS default, L-BFGS-B with bounds, inverse numerical Hessian, singular-Hessian error and nobs/BIC behavior.",
+      "languageReview": "English explanation reviewed against the verified public function contract."
     },
     "schemaVersion": "0.1.0"
   },
@@ -4285,7 +4292,9 @@
         "The logit-link permutation test coincides with Wilcoxon for two groups or Kruskal–Wallis for multiple groups in the corresponding unblocked design.",
         "Other links lead to different rank procedures, including van der Waerden and Savage tests.",
         "The function supports fractional weights; separation can produce infinite estimates with a warning.",
-        "Exact permutation inference is limited to the documented two-group, one-block, uncensored case."
+        "Exact permutation inference is limited to the documented two-group, one-block, uncensored case.",
+        "The default link is logit, the null shift mu is zero, exact permutation is off by default, and B = 0 requests the asymptotic permutation p-value.",
+        "Permutation p-values use the rStats.js random stream and need not match R for the same seed. Under MPL_Jeffreys, only the Wald test is available."
       ]
     },
     "sourceRefs": [
@@ -4301,9 +4310,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify link-specific estimands, block handling and exact-permutation conditions before approval.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed empirical-likelihood shift model, link and null-shift defaults, exact-permutation scope, asymptotic default, random-stream behavior and MPL_Jeffreys inference restriction.",
+      "languageReview": "English explanation reviewed against the verified public function contract."
     },
     "schemaVersion": "0.1.0"
   },
@@ -4335,7 +4344,9 @@
         "Supply a numeric predictor matrix with one row per observation and a numeric response vector of matching length.",
         "Specify the number of ridge terms; more terms increase flexibility and risk overfitting.",
         "The method searches for projection directions and smooth functions, so results can depend on optimization and data scaling.",
-        "Use held-out or cross-validation performance to assess prediction; fitted directions are not causal effects."
+        "Use held-out or cross-validation performance to assess prediction; fitted directions are not causal effects.",
+        "The default ridge-function smoother is supsmu and the default refitting level is optlevel = 2; spline smoothing uses df = 5 by default.",
+        "Weights default to equal weights and at least one weight must be positive. Directions and goodness-of-fit only approximately match R because the search implementation differs."
       ]
     },
     "sourceRefs": [
@@ -4351,9 +4362,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify default smoother, term-selection and prediction behavior from the full ppr contract.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed ridge-function representation, supsmu/optlevel defaults, spline df, equal weights, positive-weight requirement and implementation-specific differences from R.",
+      "languageReview": "English explanation reviewed against the verified public function contract."
     },
     "schemaVersion": "0.1.0"
   },
@@ -4385,7 +4396,9 @@
         "Provide at least two paired x/y observations of equal length.",
         "The method is resistant to some extreme values but does not make a linear relationship or causal interpretation valid.",
         "The slope and intercept depend on the x/y ordering and the method's repeated-median construction.",
-        "Use the line as a robust descriptive fit; inspect the data and compare with other models when needed."
+        "Use the line as a robust descriptive fit; inspect the data and compare with other models when needed.",
+        "The default iter = 1 gives the basic resistant line; larger positive integer values refine the slope and intercept.",
+        "Missing x/y pairs are omitted, but infinite y values are retained. If y is omitted, x is treated as a series with abscissas 1 through n."
       ]
     },
     "sourceRefs": [
@@ -4401,9 +4414,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify exact repeated-median construction and intercept calculation in the full contract.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed outer-third medians and repeated-median refinement, iter default, missing-pair omission, infinite-y retention and series overload.",
+      "languageReview": "English explanation reviewed against the verified public function contract."
     },
     "schemaVersion": "0.1.0"
   },
@@ -4440,7 +4453,8 @@
         "The additive representation is cell = overall + row effect + column effect + residual.",
         "The procedure iteratively removes row and column medians and is resistant to unusual cells.",
         "Missing or infinite cells are rejected by default; with naRm enabled, missing values are ignored in medians and their residuals remain missing.",
-        "This is a robust descriptive decomposition, not a test of factor effects."
+        "This is a robust descriptive decomposition, not a test of factor effects.",
+        "The default convergence tolerance is eps = 0.01 and the maximum is 10 iterations. Missing and infinite cells are rejected by default; with naRm = true, missing cells are ignored in medians and their residuals remain missing."
       ]
     },
     "sourceRefs": [
@@ -4456,9 +4470,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify the convergence criterion and exact missing-value handling; distinguish from log-linear models of counts.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed additive two-way decomposition, eps/maxiter/naRm defaults and missing/infinite-cell behavior.",
+      "languageReview": "English explanation reviewed against the verified public function contract."
     },
     "schemaVersion": "0.1.0"
   },

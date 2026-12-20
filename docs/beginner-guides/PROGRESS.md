@@ -458,3 +458,10 @@
 - Added the distinct ordinal-model level requirements and link defaults; clarified multinomial reference coding, penalty/offset behavior, beta-regression estimator and precision defaults, and Tobit's supported censoring distributions beyond the classical Gaussian default.
 - Reconfirmed that `svyglm` is a simple positive-weight `ids = ~1` design, not a general complex-survey model, and documented its HC0 × n/(n−1) covariance and t(n−p) tests.
 - Marked five concepts reviewed. Cumulative reviewed concepts: **42**; remaining drafts: **126**.
+
+## 2026-12-20 — Step 69: review nonlinear, likelihood, comparison and robust descriptive models
+
+- Reviewed the public contracts for `nls`, `btm`, `mle`, `free1way`, `ppr`, `line` and `medpolish`.
+- Added nonlinear-regression start/algorithm/weight requirements; Bradley–Terry reference and PQL details; MLE optimizer/Hessian behavior; free1way permutation defaults; projection-pursuit smoother/refitting defaults; resistant-line iteration/missing-pair behavior; and median-polish convergence/missing-cell defaults.
+- Kept `model.penalized` in draft: its public contract does not state alpha/standardize defaults, and the `penaltyFactor: Infinity` documentation conflicts with validation. Added an explicit warning rather than guessing or silently approving it.
+- Marked seven concepts reviewed. Cumulative reviewed concepts: **49**; remaining drafts: **119**.

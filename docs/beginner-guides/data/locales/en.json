@@ -2151,13 +2151,15 @@
       "question": "How do the model parameters determine a quantitative response through a nonlinear function?",
       "whenToUse": [
         "Use when subject-matter theory specifies a nonlinear mean function, such as saturation or exponential growth.",
-        "Use self-starting models when they can provide reasonable initial parameter values."
+        "Use self-starting models when they can provide reasonable initial parameter values.",
+        "Provide starting values for all free parameters unless a supported self-starting SS model can supply them. The number of usable observations must exceed the number of parameters."
       ],
       "assumptions": [
         "The specified nonlinear function is appropriate for the conditional mean.",
         "Parameters are identifiable from the observed predictor range.",
         "Starting values are sufficiently close to a region where the optimizer can converge.",
-        "The usual least-squares inference relies on an appropriate residual variance model."
+        "The usual least-squares inference relies on an appropriate residual variance model.",
+        "The default algorithm is Gauss–Newton; variable projection and the bound-constrained port algorithm are alternatives. Bounds are supported only with port."
       ],
       "interpretation": [
         "Parameters describe features of the nonlinear curve, such as an asymptote or half-saturation point.",
@@ -2167,7 +2169,8 @@
       "cautions": [
         "Poor starting values or weak identifiability can cause non-convergence or misleading estimates.",
         "A numerically converged fit does not establish that the chosen function is scientifically correct.",
-        "The current formula interface does not support offset terms."
+        "The current formula interface does not support offset terms.",
+        "Zero observation weights are allowed, missing weights remove rows, but infinite response or predictor values are rejected."
       ],
       "alternatives": [
         "Use linear regression when the mean relationship is adequately linear.",
@@ -2196,7 +2199,8 @@
       "cautions": [
         "Variable selection does not establish causality or identify a unique set of scientifically important predictors.",
         "Selecting lambda on the same data used for final performance reporting is optimistic.",
-        "Highly correlated predictors can be selected unpredictably under lasso."
+        "Highly correlated predictors can be selected unpredictably under lasso.",
+        "The public contract's penaltyFactor documentation says Infinity excludes a predictor, but its validation rejects non-finite values; do not rely on Infinity until this inconsistency is resolved. The contract also does not state defaults for alpha or standardize, so do not assume them from the prose alone."
       ],
       "alternatives": [
         "Use ordinary regression when the predictor set is small and the model is prespecified.",
@@ -2245,7 +2249,8 @@
         "Each contest records two distinct players and a winner/loser outcome; the current interface does not model tied contests.",
         "The logit link models the win probability from the difference in latent abilities; other supported links change this relationship.",
         "One reference ability is fixed to zero because only differences in ability are identifiable.",
-        "Repeated contests involving the same players can induce dependence; use the supported random-player structure when appropriate."
+        "Repeated contests involving the same players can induce dependence; use the supported random-player structure when appropriate.",
+        "The default formula gives each player an ability and fixes the reference player's ability at zero; the default link is logit. Random player effects with player covariates are fitted by PQL."
       ],
       "interpretation": [
         "The model estimates relative abilities, not absolute scores.",
@@ -2274,7 +2279,8 @@
       "assumptions": [
         "The likelihood must represent the sampling process and dependence structure correctly.",
         "Parameters must be identifiable and the optimum should be in a well-behaved region.",
-        "The covariance estimate uses the inverse numerical Hessian and can be unreliable near boundaries or singular points."
+        "The covariance estimate uses the inverse numerical Hessian and can be unreliable near boundaries or singular points.",
+        "The default optimizer is BFGS; supplying parameter bounds switches the method to L-BFGS-B. Fixed parameters are held at their supplied values."
       ],
       "interpretation": [
         "The maximum-likelihood estimate is the parameter value that maximizes the likelihood, or equivalently minimizes the negative log-likelihood.",
@@ -2284,7 +2290,8 @@
       "cautions": [
         "A numerical optimizer cannot correct an incorrect likelihood.",
         "Different starting values can reveal multiple local optima or poor identifiability.",
-        "Boundary constraints and fixed parameters change the inferential problem."
+        "Boundary constraints and fixed parameters change the inferential problem.",
+        "A singular numerical Hessian is an error. The nobs option affects BIC only and must be an integer."
       ],
       "alternatives": [
         "Use a standard model function when it already represents the likelihood and data structure.",
@@ -2298,7 +2305,8 @@
       "question": "Are the group distributions shifted relative to one another on a chosen latent link scale?",
       "whenToUse": [
         "Use for one-way group comparisons when a semiparametric shift model is more suitable than a parametric mean model.",
-        "Choose the link according to the desired rank-based or latent-scale interpretation."
+        "Choose the link according to the desired rank-based or latent-scale interpretation.",
+        "The default link is logit and the null group shift is zero. Exact permutation is available only for two groups, one block and uncensored data; it is not enabled by default."
       ],
       "assumptions": [
         "The model assumes a common underlying distribution shifted by group effects on the chosen link scale.",
@@ -2308,12 +2316,14 @@
       "interpretation": [
         "With a logit link, the permutation test corresponds to Wilcoxon for two groups or Kruskal–Wallis for multiple groups in the unblocked design.",
         "The group coefficients estimate latent-scale shifts relative to the reference group.",
-        "Other links correspond to different rank procedures, such as van der Waerden or Savage tests."
+        "Other links correspond to different rank procedures, such as van der Waerden or Savage tests.",
+        "With B = 0, the permutation p-value uses the asymptotic reference; Monte Carlo permutations use the rStats.js random stream and may differ from R for the same seed."
       ],
       "cautions": [
         "Do not describe every free1way fit as a Wilcoxon test; that equivalence is limited to the stated logit special case.",
         "Separation can produce infinite estimates with a warning.",
-        "Permutation p-values depend on the random stream and exactness conditions."
+        "Permutation p-values depend on the random stream and exactness conditions.",
+        "With MPL_Jeffreys penalization, only the Wald test is available."
       ],
       "alternatives": [
         "Use Wilcoxon or Kruskal–Wallis for the corresponding simpler rank-test question.",
@@ -2332,7 +2342,8 @@
       "assumptions": [
         "The response and predictor matrix are numeric and aligned by observation.",
         "The model assumes the response can be approximated by a sum of smooth functions of linear projections.",
-        "The directions and smooth functions are estimated iteratively and can be sensitive to scaling and optimization."
+        "The directions and smooth functions are estimated iteratively and can be sensitive to scaling and optimization.",
+        "The default ridge-function smoother is supsmu and optlevel defaults to 2. Spline smoothing uses 5 equivalent degrees of freedom by default."
       ],
       "interpretation": [
         "Each term is a smooth function of a linear combination of the predictors.",
@@ -2342,7 +2353,8 @@
       "cautions": [
         "More terms increase flexibility and can overfit.",
         "The projection directions are not necessarily unique or easy to interpret.",
-        "Rescale predictors with extreme magnitudes before fitting."
+        "Rescale predictors with extreme magnitudes before fitting.",
+        "The projection directions and goodness-of-fit only approximately match R's output because the search implementation differs; treat them as implementation-specific numerical results."
       ],
       "alternatives": [
         "Use linear regression when a linear predictor is sufficient.",
@@ -2365,12 +2377,14 @@
       ],
       "interpretation": [
         "The slope and intercept describe the robust line in the original units.",
-        "The method uses medians of ordered subsets and repeated-median ideas, so a few extreme values have less influence than in least squares."
+        "The method uses medians of ordered subsets and repeated-median ideas, so a few extreme values have less influence than in least squares.",
+        "The default iter = 1 gives the basic line through medians of the outer thirds; larger values refine the slope and intercept."
       ],
       "cautions": [
         "A resistant line is not a formal inferential model with the same standard errors as least squares.",
         "It does not protect against all high-leverage or data-quality problems.",
-        "Do not extrapolate far beyond the observed x range."
+        "Do not extrapolate far beyond the observed x range.",
+        "Missing pairs are omitted, but infinite y values are retained. If y is omitted, the input series is fitted against positions 1 through n."
       ],
       "alternatives": [
         "Use ordinary least squares when its assumptions are suitable.",
@@ -2389,7 +2403,8 @@
       "assumptions": [
         "The input is a rectangular numeric matrix.",
         "The additive decomposition is a descriptive structure; it is not an inferential ANOVA model.",
-        "The iterative median procedure stops according to a relative tolerance on the sum of absolute residuals."
+        "The iterative median procedure stops according to a relative tolerance on the sum of absolute residuals.",
+        "The default relative tolerance is eps = 0.01 and the maximum iteration count is 10."
       ],
       "interpretation": [
         "Each cell is represented as overall + row effect + column effect + residual.",
@@ -2399,7 +2414,8 @@
       "cautions": [
         "Do not interpret row or column effects as causal effects.",
         "A zero residual is not evidence of a perfect statistical model.",
-        "Missing or infinite values are rejected by default; with naRm enabled, missing residuals remain missing."
+        "Missing or infinite values are rejected by default; with naRm enabled, missing residuals remain missing.",
+        "Missing and infinite cells are rejected by default. With naRm = true, missing cells are ignored in median calculations and their residuals remain missing."
       ],
       "alternatives": [
         "Use log-linear models for count tables when the goal is to model categorical associations.",
