@@ -7034,6 +7034,151 @@
         "kendall-tau-correlation"
       ],
       "rationale": "The requested association is adjusted for a confounder. Ordinary Pearson, Spearman, and Kendall correlations are unadjusted bivariate measures; an appropriate regression or partial-association model is required."
+    },
+    {
+      "id": "independent-proportions-two-group-risk-difference",
+      "purpose": "compare-groups",
+      "outcome": {
+        "measurement": "binary",
+        "eventColumnId": "response",
+        "eventLevel": "event"
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "columnId": "group",
+        "levels": [
+          "control",
+          "treated"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "numberOfGroups": 2
+      },
+      "estimand": {
+        "kind": "proportion-difference",
+        "description": "Risk difference in event proportions, control minus treated."
+      },
+      "expectedIncluded": [
+        "independent-proportions-test"
+      ],
+      "forbidden": [
+        "risk-ratio-from-propTest",
+        "odds-ratio-from-propTest"
+      ],
+      "rationale": "The target is an asymptotic equality-of-proportions test and a two-group risk difference; the first group is explicitly ordered for the sign of p1-p2."
+    },
+    {
+      "id": "independent-proportions-dependent-units",
+      "purpose": "compare-groups",
+      "outcome": {
+        "measurement": "binary",
+        "eventColumnId": "response"
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "A",
+          "B"
+        ]
+      },
+      "design": {
+        "dependence": "paired",
+        "repeatedMeasures": true,
+        "independenceConfirmed": false
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "independent-proportions-test"
+      ],
+      "rationale": "The same units contribute more than one binary observation; independent binomial group inference is not appropriate."
+    },
+    {
+      "id": "independent-proportions-exact-required",
+      "purpose": "compare-groups",
+      "outcome": {
+        "measurement": "binary",
+        "eventColumnId": "response"
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "A",
+          "B"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true
+      },
+      "estimand": {
+        "kind": "proportion-difference",
+        "description": "Exact inference was prespecified."
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "independent-proportions-test"
+      ],
+      "rationale": "propTest is an asymptotic chi-square procedure; exact inference must use an exact method rather than silently using propTest."
+    },
+    {
+      "id": "independent-proportions-risk-ratio-target",
+      "purpose": "compare-groups",
+      "outcome": {
+        "measurement": "binary",
+        "eventColumnId": "response"
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "A",
+          "B"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true
+      },
+      "estimand": {
+        "kind": "risk-ratio",
+        "description": "Risk ratio is the prespecified effect measure."
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "risk-ratio-from-propTest"
+      ],
+      "rationale": "propTest returns a two-group risk difference interval, not a risk ratio or odds ratio."
+    },
+    {
+      "id": "independent-proportions-multigroup-pairwise",
+      "purpose": "compare-groups",
+      "outcome": {
+        "measurement": "binary",
+        "eventColumnId": "response"
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "numberOfGroups": 3
+      },
+      "estimand": {
+        "kind": "pairwise-proportion-differences",
+        "description": "All pairwise contrasts are requested."
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "unadjusted-pairwise-tests-as-primary"
+      ],
+      "rationale": "propTest provides an omnibus equality test across groups but does not produce pairwise post-hoc contrasts."
     }
   ]
 }
