@@ -1571,3 +1571,13 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - GitHub Actions run [50610959600](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50610959600) passed **209/209 Node.js tests** and the complete Chromium suite. F/df/p and group counts matched the R 4.6.2 one-factor `aov` fixture.
 - Reconciled coverage: 86 methods, 197 rules, 159 questions, 218 scenarios; 49 routed, 37 unrouted, 26 verified executions, 23 routed-but-not-executable, and 60 not executable overall. The exact verified/routed ID lists were reconciled from the live catalogs.
 - Updated `ROUTING-COVERAGE.md` and `PLAN.md`. Commits: method status `3a17eb204fb15ad875e8c60af10e05faec819f44`; execution allowlist `d9a57c94bf1d4ab60cb6b3d22739139ad474ca83`; production smoke `490143044a171a831c2770c634b310f9a3ab5fdf`; coverage counts/section `329a1a5f842a9f3e7511b14030405254803af833`; exact inventory reconciliation `a5dfb7250fd221ae000d4c570dd29f45c4d746d8`; plan `835d1b848854f6733e6c0ea9f89a3957cce3c209`.
+
+
+### Step 159 — Audit Kruskal–Wallis API and tied-data R reference (2026-12-20)
+
+- Rechecked the pinned rStats.js v1.43.0 `rankTests.ts` implementation and public tests export. Confirmed the direct grouped-sample overload `kruskalTest(groups)`, pooled ranking with average ranks for ties, tie correction, asymptotic chi-square reference with k−1 df, and absence of an exact/permutation option.
+- Confirmed the grouped-sample path drops NaN values but rejects empty groups; the Studio adapter will use explicit complete-case preparation and reject non-finite values rather than rely on implicit omission.
+- Extracted R 4.6.2 fixture case 2 into `fixtures/kruskal-wallis-rstats-1.43.0.json`: five groups (n=27/11/7/12/14) with tied observations, H=11.367442674201655, df=4, p=0.022730527861344517.
+- Added `kruskal-wallis-audit.md` and updated the method record. Confirmed ordinal labels require the existing explicit order-confirmation flow and can be mapped to increasing numeric codes without implying equal intervals.
+- The method remains `needs-integration` / `not-integrated`; adapter, UI, and browser verification are pending.
+- Commits: fixture `b946b7409ba32a1ee8f919d777b6c46012aca3b0`; audit `56ed0fb88e1ceeb7294ac2c833edf87b8a476ce9`; method evidence `201557f6e8d5b2a35274dc77ea379694adf65f1d`.
