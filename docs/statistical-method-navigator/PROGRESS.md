@@ -1098,4 +1098,13 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Imported the verified root `rs.blandAltman` export and connected the basic method to the execution adapter using the user-confirmed x−y / y−x direction.
 - Added a bilingual result panel for mean bias, both limits of agreement, confidence intervals for the mean and limits, complete/missing pair counts, and the prespecified acceptable difference.
 - The result explicitly states that the acceptable margin is interpretive context, not an inferential API argument, and does not automatically classify interchangeability.
-- UI commit: `026e407355d2bca9f224b1765e0f1f934ec91fea`. Browser smoke verification is the next required step; the method remains marked non-runnable until that passes.
+- UI commit: `026e407355d2bca9f224b1765e0f1f934ec91fea`. Browser verification passed in GitHub Actions run [50584737791](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50584737791), including both x−y and y−x directions against the published 10-pair example. The production method record is now marked `implemented` / `implemented-and-verified`; the browser test runs against that production metadata without a fixture override.
+
+
+### Step 104 — Reconcile method status and coverage documentation (2026-12-20)
+
+- Marked `bland-altman-method-agreement` as `implemented` / `implemented-and-verified` after the 83-test Node.js suite and Chromium browser smoke suite passed on the real production catalog status.
+- Extended the method metadata audit allowlist to include the newly verified method. The browser smoke test no longer modifies the catalog response.
+- Reconciled current totals across PLAN, ROUTING-COVERAGE, and METHOD-COVERAGE-REGISTER: 86 methods, 119 rules, 77 questions, 167 scenarios, 45 routed methods (52.3%), 41 unrouted, 14 verified, 31 routed-but-not-executable, and 72 non-runnable.
+- Remaining Bland–Altman variants (regression-based and repeated-measures) remain knowledge-only candidates; they were not enabled.
+- Verification: GitHub Actions run [50584737791](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50584737791) passed all 83 Node.js tests and the full Chromium browser smoke suite.
