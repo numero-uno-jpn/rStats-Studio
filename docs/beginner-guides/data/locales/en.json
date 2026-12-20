@@ -449,27 +449,29 @@
       "summary": "Measures the linear association between two variables after removing their linear relationships with one or more other variables.",
       "question": "How strongly are two variables associated after accounting for the specified covariates?",
       "whenToUse": [
-        "Use when the question concerns the association remaining after linear adjustment for measured covariates.",
-        "Specify the variables being correlated and the variables being controlled."
+        "Use when the question concerns the linear association between two quantitative variables after adjusting for other measured quantitative variables.",
+        "Include only the variables you want to condition on as additional columns; `partialR` adjusts for every column other than the selected pair."
       ],
       "assumptions": [
-        "All variables must be measured on the same observational units and aligned correctly.",
-        "The adjustment is linear in the covariates used.",
-        "Usual inferential procedures require an appropriate sampling model, often including independent observations."
+        "All columns must describe the same aligned observational units, and rows must be independent for the usual inferential interpretation.",
+        "The adjustment is linear: each selected variable is adjusted for the linear associations with all other columns.",
+        "The input matrix must be complete and finite; missing values are not automatically omitted or imputed."
       ],
       "interpretation": [
-        "The coefficient describes the association between residualized versions of the two variables after removing their linear relationships with the control variables.",
-        "Its sign and magnitude are conditional on the chosen covariates and adjustment specification."
+        "The result is the partial correlation between the selected columns after removing their linear associations with all remaining columns.",
+        "Equivalently, it is the Pearson correlation between the residuals obtained by separately regressing each selected variable on the conditioning variables.",
+        "With only two columns, there are no conditioning variables and the result is the ordinary Pearson correlation.",
+        "The coefficient ranges from −1 to 1 and describes the direction and strength of the remaining linear association."
       ],
       "cautions": [
-        "Partial correlation does not remove unmeasured confounding.",
-        "It is not automatically a causal effect, even when some covariates are controlled.",
-        "Highly correlated covariates or small samples can make the estimate unstable.",
-        "The partialR function requires a complete finite matrix and returns a coefficient only; it does not supply a p-value or confidence interval."
+        "`partialR` returns a coefficient only; it does not provide a p-value or confidence interval.",
+        "Collinear conditioning variables, a singular correlation matrix or zero-variance columns can make the calculation undefined.",
+        "The result depends on which variables are included as controls and on the linear adjustment used.",
+        "Adjusting for measured variables does not by itself remove unmeasured confounding or establish a causal effect."
       ],
       "alternatives": [
-        "Use ordinary correlation for an unadjusted pairwise association.",
-        "Use a regression model when a directional response-predictor structure, multiple predictors or covariate-specific estimates are needed."
+        "Use ordinary correlation when no adjustment variables are needed.",
+        "Use a regression model when the goal is to estimate an outcome association with covariate adjustment and obtain standard errors or confidence intervals."
       ]
     },
     {
