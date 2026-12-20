@@ -601,3 +601,9 @@
 - Clarified effect-size scales and their planning-benchmark labels, per-group/pair sample-size conventions, unequal allocation, partial-correlation constraints, repeated-measures effect type (actual between-effect default), and exact Fisher-information calculation for free1way.
 - Kept the pwr2pTest solve-one-unknown detail explicitly open because its public contract does not state the complete rule; did not infer unsupported combinations. Marked the concept reviewed with this limitation recorded.
 - Marked one concept reviewed. Cumulative reviewed concepts: **107**; remaining drafts: **61**.
+
+## 2026-12-20 — Step 92: review mean/proportion equivalence and non-inferiority trial formulas
+
+- Reviewed the public contracts for `twoSampleMeanEquivalence`, `twoSampleMeanNis`, `twoSampleProportionEquality`, `twoSampleProportionEquivalence` and `twoSampleProportionNis`.
+- Added the group-1 output convention, the distinction between assumed true differences and margins, proportion variance/effect-size separation, and the null-side warning behavior. These calculations are now documented in the umbrella trial-planning concept.
+- The umbrella `power.trial` concept remains draft because its remaining exports still need a complete audit. The reviewed-concept count is unchanged: **107 reviewed**; **61 drafts** remain.

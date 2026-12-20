@@ -7259,7 +7259,11 @@
         "For survival calculations, distinguish total participants from required events and provide the hazard ratio, event probability, accrual/follow-up assumptions, or pilot data required by the selected method.",
         "For paired binary designs, use discordant-pair probabilities; for group-sequential designs, specify information fractions and efficacy/futility boundary choices.",
         "Check each function's convention for total sample size, per-arm size, control-arm size, number of pairs, or event count. Some results are fractional and must be rounded up by the analyst.",
-        "Account separately for attrition, non-adherence, clustering, unequal follow-up, multiplicity, and operational constraints unless the chosen formula explicitly includes them."
+        "Account separately for attrition, non-adherence, clustering, unequal follow-up, multiplicity, and operational constraints unless the chosen formula explicitly includes them.",
+        "The two-sample mean and proportion equality/equivalence/non-inferiority functions return unrounded group-1 sample sizes with k = n1/n2; group 2 has n1/k. Do not treat these as total sample sizes.",
+        "For mean equivalence, delta is the equivalence margin and margin is the true mean difference; for mean NIS, delta < 0 denotes non-inferiority and delta > 0 superiority. A true difference on the null side produces a warning because no sample size reaches the target power.",
+        "For proportion equivalence/NIS, p1 and p2 enter the variance term, while delta is the true difference used in the margin formula; it is not automatically p1 − p2. The sign of the margin distinguishes non-inferiority from superiority in NIS.",
+        "The equality proportion formula returns Infinity when p1 = p2. Equivalence/NIS return a warning and an unattainable R-style value when the true difference is on the null side; these outputs must not be interpreted as valid required sample sizes."
       ]
     },
     "sourceRefs": [
@@ -7282,11 +7286,36 @@
         "path": "spec/rstats-cs/functions/hypothesis-tests/epi-sssimpleestc.json",
         "section": "semantics",
         "purpose": "Precision-based sample size for estimating a mean and finite-population correction."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/two-sample-mean-equivalence.json",
+        "section": "semantics",
+        "purpose": "Equivalence margin, true mean difference, group-1 output convention and null-side warning."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/two-sample-mean-nis.json",
+        "section": "semantics",
+        "purpose": "Non-inferiority/superiority margin sign and null-side warning."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/two-sample-proportion-equality.json",
+        "section": "semantics",
+        "purpose": "Two-proportion equality formula and allocation ratio."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/two-sample-proportion-equivalence.json",
+        "section": "semantics",
+        "purpose": "Proportion equivalence formula distinguishing true difference from p1−p2."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/two-sample-proportion-nis.json",
+        "section": "semantics",
+        "purpose": "Proportion non-inferiority/superiority formula and null-side warning."
       }
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "This is an umbrella entry spanning distinct estimands and design families; keep the function-to-concept mapping under review. Verify each function's output unit, rounding, margin direction and assumptions before marking reviewed. Do not interpret one function's conventions as applying to the entire family.",
+      "statisticalReview": "Partial review recorded in Steps 89–92: phase-II/sequential, survival, paired-binary, precision, and two-group mean/proportion margin calculators have been checked. Remaining trial exports still require a complete audit before this umbrella concept can be marked reviewed.",
       "languageReview": "English source draft; preserve the distinctions among participants, pairs, events, precision and sequential-design outputs."
     }
   },
