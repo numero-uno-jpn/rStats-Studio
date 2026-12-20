@@ -530,7 +530,7 @@ async function testSteelManyOneExecution(page){
  await answerQuestion(page,"Which rank-based treatment-versus-control procedure was prespecified?","Steel rank-sum (normal approximation)");
  await answerQuestion(page,"Which direction was prespecified for each treatment-versus-control rank comparison?","Two-sided: treatment values may rank higher or lower than control");
  await answerQuestion(page,"Are the group distributions sufficiently similar in shape and spread for a location-shift interpretation?","Yes — shapes and spreads are reasonably comparable");
- const method=page.locator("#navigatorFlow .navigator-method").filter({hasText:"Steel many-to-one rank-sum (normal approximation)"});
+ const method=page.locator("#navigatorFlow .navigator-method").filter({hasText:"Steel many-to-one rank-sum test (normal approximation)"});
  if(!(await method.isVisible().catch(()=>false))){
   const flow=await page.locator("#navigatorFlow").innerText();
   throw new Error("Steel route was not recommended after the prespecified question flow. Current navigator state:\\n"+flow);
