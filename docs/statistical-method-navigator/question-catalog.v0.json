@@ -1283,8 +1283,8 @@
         "ja": "全体比較に用いる順位に基づく検定法は、解析計画で特定されていますか？"
       },
       "help": {
-        "en": "Choose Quade or Friedman only if it was specified before inspecting the outcome. If neither was prespecified, ask to see the procedures whose design assumptions are supported. Never choose between them by the smaller observed p-value.",
-        "ja": "QuadeまたはFriedmanを選ぶのは、アウトカムを確認する前に定めていた場合に限ります。どちらも事前指定されていない場合は、研究デザイン上の仮定を満たす方法を表示します。観測p値の大小で選んではいけません。"
+        "en": "Report what was specified before inspecting the outcome, even if it may not fit the confirmed measurement scale. Selecting Quade for an ordinal outcome records an incompatible prespecified plan; the navigator will ask before any amendment. If neither was prespecified, choose either. Never choose by observed p-values.",
+        "ja": "アウトカムを確認する前に何を事前指定していたかを回答してください。確認済みの測定尺度に適合しない場合も、実際の計画内容を記録します。順序尺度でQuadeを選ぶと不適合な事前指定として扱い、計画変更の前に確認します。どちらも事前指定していない場合は「どちらも事前指定していない」を選択してください。観測p値で選んではいけません。"
       },
       "answerType": "single-select",
       "studyContextPath": "studyContext.multiplicityContext.requestedRankOmnibusProcedure",
