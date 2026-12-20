@@ -1421,3 +1421,27 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - GitHub Actions run [50601827372](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50601827372) passed Node.js tests and the complete Chromium browser smoke suite.
 - Commits: adapter `2cbc6fc107e934de7aac8dbe49efeb5a4ee9967c`; tests `1b0915a73837fe11e18e95f72f7ccd3372a4118b`.
 - The method remains non-runnable in the Navigator until its intake questions, rule gating, UI execution wiring, result rendering, and end-to-end browser scenario are complete.
+
+
+### Step 143 — Build adaptive paired-mean decision path and safety gates (2026-12-20)
+
+- Added the `compare-paired-means` purpose only when the loaded profile contains at least two usable numeric measurement candidates. Unclassified numeric columns may be offered, but the user must explicitly verify that they are measured values rather than identifiers/codes.
+- Added bilingual adaptive questions for first/second measurement columns, measurement-vs-ID confirmation, same-unit row pairing, quantitative scale, compatible construct/units, independent pairs, mean-difference estimand, causal intent, missingness policy, null difference, alternative, and confidence level.
+- Added context synchronization and dependent-answer invalidation so changing either selected column clears all downstream design and inference answers. The wide-format route does not request a long-format unit ID.
+- Tightened the paired t-test preference rule to require the complete design and inference contract. Added method-specific hard abstentions for unverified pairing, identifier/code columns, clustered pairs, incompatible/non-quantitative measurements, other estimands, causal claims, unprespecified missingness, and incomplete test specifications.
+- Added positive and negative scenario fixtures, including all-unique numeric measurement columns, to prevent profile heuristics from silently treating a measured value as an ID or vice versa.
+- The full Node.js suite passed after these changes; the paired route remains restricted to one pair per independent unit in wide format.
+
+### Step 144 — Wire paired t-test execution and verify in Chromium (2026-12-20)
+
+- Wired `executePairedMeanDifference` into the Navigator action and added a bilingual result panel with first-minus-second mean difference, CI, t, df, p-value, complete-pair count, and excluded-pair count.
+- Added an end-to-end browser smoke that imports paired data, completes the adaptive questions, runs the real pinned rStats.js `tTest` export, and checks the R 4.6.2 reference result and non-causal interpretation.
+- GitHub Actions run [50604672217](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50604672217) passed **191/191 Node.js tests** and the complete Chromium smoke suite. The browser log explicitly confirms paired t-test execution, x-minus-y orientation, t/df/p/CI values, and interpretation safeguards.
+- The method record is now `implemented` / `implemented-and-verified`. The integration audit and numerical reference are documented in `paired-mean-audit.md`.
+
+### Step 145 — Reconcile routing inventory and plan after paired t-test integration (2026-12-20)
+
+- Recomputed all four catalogs from the branch: 86 methods, 188 rules, 155 questions, and 212 scenarios.
+- Candidate-producing rules still connect 49 methods; 37 remain unrouted. The verified executable count is now 23, with 26 routed-but-not-executable methods and 63 not executable overall.
+- Updated `ROUTING-COVERAGE.md` and added the twenty-third verified execution to `PLAN.md`. The paired t-test is removed from the recommendation-only queue.
+- The catalog integrity test continues to check unique IDs, closed method/question references, scenario references, and evidence for every `implemented-and-verified` method.
