@@ -11095,6 +11095,7 @@
           "Which group is the control?",
           "Is a rank/stochastic comparison appropriate rather than a raw mean difference?",
           "Was Steel's many-to-one family prespecified?",
+          "Which direction was prespecified for each treatment-versus-control rank comparison?",
           "Are group distributions sufficiently comparable for a location-shift interpretation?"
         ],
         "profileSignals": [
@@ -11174,7 +11175,7 @@
         "export": "manyOneUTest",
         "verifiedVersion": "1.43.0",
         "status": "needs-integration",
-        "api": "manyOneUTest(x, g, { pAdjustMethod: \"single-step\" }); first sorted group label is control; default single-step requires at least three groups and computes simultaneous normal probabilities. Pairwise U statistics use midranks and tie-corrected variance.",
+        "api": "manyOneUTest(x, g, { pAdjustMethod: \"single-step\", alternative }); alternatives are two.sided, less, and greater. The adapter maps the selected control to a synthetic group label that sorts first. The API returns one-column signed z-statistic and simultaneous pValue matrices with pAdjustMethod 'single-step'; it does not return raw U statistics, tie warnings, confidence intervals, or raw-scale mean/median differences. Pairwise U variance is tie-corrected internally.",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/multipleComparisons.ts",
         "apiAvailability": "verified-public-export",
         "studioExecutionStatus": "not-integrated"
@@ -11201,9 +11202,9 @@
       ],
       "review": {
         "status": "source-checked",
-        "reviewedOn": "2026-12-20",
+        "reviewedOn": "2026-12-21",
         "confidence": "moderate",
-        "notes": "The original Steel rank-sum paper and exact rStats.js API were checked. This implementation is explicitly a normal approximation; original exact tabulated critical values and the asymptotic unbalanced-sample calibration are not claimed to be identical."
+        "notes": "Pinned rStats.js v1.43.0 public export and normal-approximation contract are source-verified. The implementation returns signed U-derived z statistics and exact simultaneous normal probabilities, applies pairwise tie correction without emitting a tie warning, and does not implement Steel's original exact critical-value tables. Independent SciPy bivariate-normal fixture added; it is not an R oracle. Distribution-shape comparability is collected to constrain location/median interpretation, not to block stochastic-rank inference."
       }
     },
     {
