@@ -360,3 +360,9 @@ Studioの設計を進める前に、rStats.js本体が提供する結果表示AP
 - [DESIGN_PROPOSAL.md](./DESIGN_PROPOSAL.md) — 設計提案にもrStats.jsとの役割分担を追記予定。
 
 現時点の推奨: rStats.jsの `toBlocks()` と `resolveText()` を優先的に利用し、StudioはHTML/UI Rendererを担当する。Blockは表示用IRで、セルの生の数値・型情報を必ずしも保持しないため、必要な箇所ではStudio側の型付きResult Modelを補完する。独自Format Engineを最初から全面実装しない。
+
+
+### HTML PoC
+
+- [format-blocks-poc.html](./format-blocks-poc.html) — rStats.js 1.43.0 の実際の分析結果を `toBlocks()` で受け取り、Studio側のHTML Rendererで表示する独立検証ページ。t検定・回帰・ANOVA・汎用オブジェクト、英語/日本語、Block JSON、`format()` テキストを比較できる。
+- [DESIGN_PROPOSAL.md §13.1](./DESIGN_PROPOSAL.md) — PoCの目的と検証範囲。
