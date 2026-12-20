@@ -1581,3 +1581,14 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Added `kruskal-wallis-audit.md` and updated the method record. Confirmed ordinal labels require the existing explicit order-confirmation flow and can be mapped to increasing numeric codes without implying equal intervals.
 - The method remains `needs-integration` / `not-integrated`; adapter, UI, and browser verification are pending.
 - Commits: fixture `b946b7409ba32a1ee8f919d777b6c46012aca3b0`; audit `56ed0fb88e1ceeb7294ac2c833edf87b8a476ce9`; method evidence `201557f6e8d5b2a35274dc77ea379694adf65f1d`.
+
+
+### Step 160 — Harden Kruskal–Wallis routing for ordinal order and missingness (2026-12-20)
+
+- Updated the Kruskal–Wallis prefer rule to require explicit measurement-scale confirmation; continuous outcomes are eligible directly, while ordinal outcomes require a validated `categoryOrderConfirmed === true` and a complete `orderedLevels` sequence.
+- Added the no-missing/prespecified-complete-case requirement and extended the shared multi-group missingness abstention to include Kruskal–Wallis. Existing ordinal-order abstention remains global.
+- Updated the positive ordinal scenario with confirmed scale/order and explicit no-missing state. Added positive cases for continuous outcomes and prespecified complete-case handling, plus abstention cases for unprespecified missingness and unconfirmed ordinal order.
+- Added decision-catalog tests and profile-first question-flow tests confirming the missingness question and the exact observed-category-order validation.
+- GitHub Actions run [50611960868](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50611960868) passed **212/212 Node.js tests** and the complete Chromium suite.
+- Reconciled inventory: 86 methods, 197 rules, 159 questions, 222 scenarios; 49 routed, 37 unrouted, 26 verified, 23 routed-but-not-executable, and 60 not executable. No duplicate IDs or unresolved rule/scenario references.
+- Updated `ROUTING-COVERAGE.md`. Commits: prefer/missingness guards `80f976bf280bd0458047b07455e61de1ffcfd518`; scenarios `b995e3da9731d0cbe9c9fb3ef15f37a348352769`; routing tests `b5db9cb01f5233eaf0e01373aa11f727ba08bd20`; explicit scenario structure `93a6230068a268e7301777d2b25e43e87e22e941`; engine tests `b13ef4069ec6ba8511f6d0f236260fd2c4e4d0a5`; test catalog loading `867984c350fb0984ee144c3acdc83f7ae4fa670c`; assertion correction `6306d3ec1cc17575122b784a1d6007e89c5a334b`; coverage `587fdc5c827e57eee890d2632c11fa128056230d`.
