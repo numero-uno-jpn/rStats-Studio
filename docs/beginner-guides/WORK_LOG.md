@@ -1031,3 +1031,11 @@
 - Preserved ICC model/type/unit and missing-data distinctions; alpha versus factor-based omega and default factor settings; Deming error-variance ratio and method-specific interval behavior; ROC case/control ordering, direction, partial-AUC specificity scale, DeLong/bootstrap and smoothing limitations; and ATT/ATC/ATE estimands, no-replacement matching and random tie handling.
 - Checked JSON serialization, unique IDs, exact English locale field-key parity, non-empty required text and concept-ID membership. Korean locale now contains 105 of 168 entries; no structural errors were found.
 - Next: translate concepts 106–110, covering propensity-score weighting, mediation, interaction/effect modification, multivariate distance and multidimensional scaling.
+
+
+## 2026-12-20 — Step 131: Korean translation batch 22
+
+- Translated concepts 106–110 into Korean: propensity-score/balancing weights, causal mediation, simple-slopes/Johnson–Neyman interaction probing, principal components analysis and Mahalanobis distance.
+- Preserved ATE/ATT/ATC/ATO target populations and method-specific support; mediation identification assumptions and current model restrictions; conditional-slope covariance, data-row alignment and t/z reference differences; covariance versus correlation PCA, divisor-n convention and orthogonal/oblique rotation; and squared-distance, inverse-covariance, positive-definiteness and finite-sample calibration limitations.
+- Checked JSON serialization, unique IDs, exact English locale field-key parity, non-empty required text and concept-ID membership. Korean locale now contains 110 of 168 entries; no structural errors were found.
+- Next: translate concepts 111–115, covering multidimensional scaling, factor analysis, discriminant analysis, canonical correlation and correspondence analysis.
