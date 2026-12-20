@@ -6680,36 +6680,66 @@
       "dependence": "independent",
       "design": "Clustering groups objects by similarity without using a labelled outcome; hierarchical, k-means and optimal one-dimensional methods use different criteria.",
       "requirements": [
-        "Scale numeric features when their units or variances differ and the distance metric would otherwise be dominated by large-scale variables.",
-        "Hierarchical clustering requires a dissimilarity structure and a linkage method; Ward linkage has a variance-minimization interpretation under Euclidean distances.",
-        "K-means requires a chosen number of clusters or initial centers and can depend on random starts; set a seed and use multiple starts.",
-        "ckmeans is an optimal one-dimensional dynamic-programming method for consecutive clusters and is deterministic; it is not general multivariate k-means.",
-        "Silhouette values assess how well objects fit their assigned cluster relative to neighboring clusters; they do not prove that clusters are real.",
-        "hclust expects a condensed dissimilarity object (for example DistResult); convert a square matrix with asDist() rather than passing it as a plain matrix.",
-        "kmeans supports Hartigan–Wong, Lloyd, Forgy and MacQueen algorithms; Hartigan–Wong requires fewer clusters than observations and can fail if a cluster becomes empty."
+        "Rows represent objects and columns represent numeric features; objects are clustered without a known outcome label. Feature scaling and the dissimilarity measure must reflect the scientific meaning of similarity.",
+        "hclust requires a condensed DistResult with n(n−1)/2 finite dissimilarities for n ≥ 2 objects. A square distance matrix must first be converted with asDist(). The default linkage is complete; the eight methods are single, complete, average, mcquitty, median, centroid, ward.D and ward.D2.",
+        "Ward's minimum-variance interpretation is associated with ward.D2, which uses squared dissimilarities in its update. The alias ward maps to ward.D and emits a warning; ward.D and ward.D2 are not interchangeable.",
+        "Centroid and median linkage can produce non-monotone merge heights (inversions); a height cut with cutree requires nondecreasing heights and can therefore fail for such trees.",
+        "kmeans minimizes within-cluster squared Euclidean distances. x must be a complete finite numeric matrix/vector; centers is either a cluster count or a matrix of distinct initial centers. Hartigan–Wong is the default, iterMax defaults to 10 and nstart defaults to 1.",
+        "nstart affects only random initialization when centers is a count; it is ignored when explicit initial centers are supplied. Hartigan–Wong requires fewer clusters than observations and can fail if a cluster becomes empty.",
+        "ckmeans is exact one-dimensional dynamic-programming clustering: each cluster consists of consecutive sorted values and the partition minimizes weighted within-cluster sum of squares. It is deterministic and is not a multivariate substitute for kmeans.",
+        "For ckmeans, a single k returns that partition; a range [kmin, kmax] chooses the k with the largest BIC (default range [1, 9]). estimateK affects only range selection; method is accepted for compatibility and does not change the clustering.",
+        "ckmeans weights y must be nonnegative and are either one common weight or one per observation. BIC is based on a normal-mixture criterion by default; BIC 3.4.12 is an alternative criterion.",
+        "silhouette requires one integer cluster code per observation and a DistResult for the same n observations. It returns null for one cluster or as many clusters as observations; a singleton cluster's silhouette width is 0.",
+        "For observation i, a(i) is its mean dissimilarity to other members of its own cluster, b(i) is the smallest mean dissimilarity to another cluster, and s(i) = (b(i) − a(i))/max(a(i), b(i)). The width lies in [−1, 1].",
+        "A width near 1 indicates the observation is much closer to its own cluster; near 0 indicates a boundary; a negative value indicates another cluster is, on average, closer. The overall avgWidth and per-cluster clusAvgWidths summarize internal separation only."
       ]
     },
     "sourceRefs": [
       {
         "path": "spec/rstats-cs/functions/multivariate/hclust.json",
         "section": "semantics",
-        "purpose": "Hierarchical clustering of a dissimilarity structure and linkage."
+        "purpose": "Condensed dissimilarity input, linkage methods and members option."
       },
       {
         "path": "spec/rstats-cs/functions/multivariate/kmeans.json",
         "section": "semantics",
-        "purpose": "K-means algorithms and initialization."
+        "purpose": "Algorithms, initial centers, nstart, iteration and Hartigan–Wong constraints."
       },
       {
         "path": "spec/rstats-cs/functions/multivariate/ckmeans.json",
         "section": "semantics",
-        "purpose": "Optimal one-dimensional clustering and BIC selection."
+        "purpose": "One-dimensional optimal clustering, weights and BIC range selection."
+      },
+      {
+        "path": "spec/rstats-cs/functions/multivariate/silhouette.json",
+        "section": "semantics",
+        "purpose": "Silhouette formula, input alignment and degenerate cluster counts."
+      },
+      {
+        "path": "src/multivariate/hclust.ts",
+        "section": "hclust/cutree",
+        "purpose": "Linkage updates, ward alias, merge heights and non-monotone height-cut limitation."
+      },
+      {
+        "path": "src/multivariate/kmeans.ts",
+        "section": "kmeans",
+        "purpose": "Euclidean squared-distance objective, initialization and algorithm-specific limits."
+      },
+      {
+        "path": "src/multivariate/ckmeans.ts",
+        "section": "ckmeans",
+        "purpose": "Dynamic-programming optimum, weights and BIC model-selection criteria."
+      },
+      {
+        "path": "src/multivariate/silhouette.ts",
+        "section": "silhouette",
+        "purpose": "Per-observation width, singleton behavior and null cases."
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify supported linkage names/defaults and silhouette input convention; emphasize ckmeans is one-dimensional.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed hclust, kmeans, ckmeans and silhouette contracts and implementations. Verified eight linkage methods/default, ward.D vs ward.D2 and alias, centroid/median inversions, kmeans Euclidean objective/initialization/nstart/Hartigan–Wong limits, deterministic 1D ckmeans and BIC/weights, and silhouette formula/degenerate cases.",
+      "languageReview": "English explanation reviewed to distinguish hierarchical, multivariate centroid and optimal one-dimensional clustering, and to interpret silhouette widths without claiming they validate real populations."
     },
     "schemaVersion": "0.1.0"
   },
