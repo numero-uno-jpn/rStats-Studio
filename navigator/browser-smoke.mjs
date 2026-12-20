@@ -33,21 +33,12 @@ async function answerQuestion(page, prompt, optionLabel) {
   await form.locator("button[type=submit]").click();
 }
 
-async function answerQuestionValue(page,prompt,value){
- await page.locator("#navigatorFlow h3").filter({hasText:prompt}).waitFor();
- const form=page.locator("#navQuestionForm"),select=form.locator("select").first();
- const values=await select.locator("option").evaluateAll(options=>options.map(option=>option.value));
- const target=String(value);
- if(!values.includes(target))throw new Error("Value not found for prompt "+prompt+": "+target+"; available: "+JSON.stringify(values));
- await select.selectOption({value:target});
- await form.locator("button[type=submit]").click();
-}
 async function answerCompositeQuestion(page,prompt,values){
  await page.locator("#navigatorFlow h3").filter({hasText:prompt}).waitFor();
  const form=page.locator("#navQuestionForm"),selects=form.locator("select");
  const count=await selects.count();
  if(count!==values.length)throw new Error("Composite field count mismatch for "+prompt+": expected "+values.length+", got "+count);
- for(let i=0;i<values.length;i++)await selects.nth(i).selectOption({value:String(values[i])});
+ for(let i=0;i<values.length;i++)await selects.nth(i).selectOption({label:values[i]});
  await form.locator("button[type=submit]").click();
 }
 async function assertQuestionOptions(page, prompt, requiredPrefixes, forbiddenSubstrings = []) {
@@ -295,17 +286,17 @@ async function testWelchOneWay(page){
  await page.locator('[data-sheet="navigator"]').click();
  await page.waitForFunction(()=>document.querySelectorAll("#profileTable table tbody tr").length===2);
  await page.locator("#navQuestionForm").waitFor();
- await answerQuestionValue(page,"What do you want to establish from this dataset","test-hypothesis");
+ await answerQuestion(page,"What do you want to establish from this dataset","Test a prespecified hypothesis");
  await page.locator("#navQuestionForm textarea").fill("Test whether the population means differ across five independent groups.");
  await page.locator("#navQuestionForm button[type=submit]").click();
  await answerProfileOption(page,"Which column is the primary outcome for this question","outcome (");
- await answerCompositeQuestion(page,"What measurement scale is scientifically appropriate for this outcome",["continuous",true]);
- await answerQuestionValue(page,"What is the comparison structure in the study","multiple-independent-groups");
+ await answerCompositeQuestion(page,"What measurement scale is scientifically appropriate for this outcome",["Continuous / interval or ratio scale","Yes"]);
+ await answerQuestion(page,"What is the comparison structure in the study","Three or more independent groups");
  await answerProfileOption(page,"Which column defines the groups or conditions to compare","group (");
- await answerQuestionValue(page,"What quantity matters scientifically","mean-difference");
- await answerCompositeQuestion(page,"How are the observations related within this study",["independent-units",true]);
- await answerQuestionValue(page,"Which comparisons are part of your research question","omnibus");
- await answerQuestionValue(page,"Is a common within-group variance assumption scientifically defensible for these independent groups",false);
+ await answerQuestion(page,"What quantity matters scientifically","Mean difference");
+ await answerCompositeQuestion(page,"How are the observations related within this study",["Independent units","Yes"]);
+ await answerQuestion(page,"Which comparisons are part of your research question","Only an overall group difference");
+ await answerQuestion(page,"Is a common within-group variance assumption scientifically defensible for these independent groups","No");
  const method=page.locator(".navigator-method").filter({hasText:"Welch one-way test of means"});
  await method.waitFor();
  const runButton=page.locator('[data-navigator-run="welch-one-way-means"]');
