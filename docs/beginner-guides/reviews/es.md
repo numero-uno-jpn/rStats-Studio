@@ -10,10 +10,10 @@
 
 | Measure | Result |
 |---|---:|
-| Concepts fully reviewed | 98 / 168 |
-| Reviewed — no issue | 92 |
+| Concepts fully reviewed | 112 / 168 |
+| Reviewed — no issue | 106 |
 | Reviewed — findings | 6 |
-| Blocked / not reviewed | 70 |
+| Blocked / not reviewed | 56 |
 | Critical | 0 |
 | Major | 12 |
 | Minor | 1 |
@@ -307,24 +307,29 @@ All eight fields and every array item were compared directly with English. No co
 - meta.heterogeneity — reviewed, no issue
 - meta.robust — reviewed, no issue
 
+## Additional reviewed concepts (IDs 99–112)
+
+All eight fields and every array item were compared directly with English. No correction is proposed for these 14 concepts:
+
+- agreement.bland-altman — reviewed, no issue
+- agreement.categorical — reviewed, no issue
+- agreement.reliability — reviewed, no issue
+- agreement.internal-consistency — reviewed, no issue
+- agreement.method-comparison — reviewed, no issue
+- diagnostic.roc — reviewed, no issue
+- causal.matching — reviewed, no issue
+- causal.weighting — reviewed, no issue
+- causal.mediation — reviewed, no issue
+- model.interaction-probing — reviewed, no issue
+- multivariate.pca — reviewed, no issue
+- multivariate.distance — reviewed, no issue
+- multivariate.cluster — reviewed, no issue
+- multivariate.mds — reviewed, no issue
+
 ## Not reviewed
 
-The following 70 IDs remain unreviewed:
+The following 56 IDs remain unreviewed:
 
-- `agreement.bland-altman`
-- `agreement.categorical`
-- `agreement.reliability`
-- `agreement.internal-consistency`
-- `agreement.method-comparison`
-- `diagnostic.roc`
-- `causal.matching`
-- `causal.weighting`
-- `causal.mediation`
-- `model.interaction-probing`
-- `multivariate.pca`
-- `multivariate.distance`
-- `multivariate.cluster`
-- `multivariate.mds`
 - `multivariate.factor-analysis`
 - `multivariate.lda`
 - `multivariate.bayes-classifier`
