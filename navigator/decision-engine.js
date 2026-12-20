@@ -148,6 +148,20 @@ export function getRocCaseLevelCandidates(profile, studyContext = {}) {
 }
 
 
+
+export function getWelchOutcomeCandidates(profile) {
+ return (profile?.columns||[]).filter(column=>isUsableColumn(column)&&column.storageType==="number"&&["continuous","positive-continuous"].includes(columnMeasurement(column))).map(column=>columnOption(column));
+}
+export function getWelchGroupCandidates(profile) {
+ return (profile?.columns||[]).filter(column=>isUsableColumn(column)&&columnMeasurement(column)==="binary"&&
+  (column.observedLevels||[]).length===2&&(column.possibleRoleSignals||[]).includes("name-suggests-group-or-condition")).map(column=>columnOption(column));
+}
+export function getWelchGroupLevelCandidates(profile,studyContext={}) {
+ const column=findColumn(profile,studyContext.welchMeanComparison?.groupColumnId);
+ if(!column||columnMeasurement(column)!=="binary")return [];
+ return (column.observedLevels||[]).map(level=>({value:String(level),label:{en:String(level),ja:String(level)}}));
+}
+
 export function getRocComparisonReferenceCandidates(profile) {
   return getDiagnosticBinaryCandidates(profile);
 }
@@ -523,6 +537,11 @@ export function getAnalysisPurposeCandidates(profile) {
     purposes.push(purposeOption("causal-effect", "Estimate a causal effect", "因果効果を推定する", "A group column alone does not establish causality; assignment, confounding, and target-trial details are required.", "群を示す列だけでは因果性は成立しません。割付、交絡、ターゲット試験の情報が必要です。"));
   }
   const rocMarkers = getRocMarkerCandidates(profile);
+  const welchOutcomes = getWelchOutcomeCandidates(profile);
+  const welchGroups = getWelchGroupCandidates(profile);
+  if (welchOutcomes.length >= 1 && welchGroups.length >= 1) {
+    purposes.push(purposeOption("compare-two-independent-means", "Compare two independent group means", "独立2群の平均値を比較する", "Estimate the mean difference between two independent groups. Welch is the default; paired, repeated, clustered, or causal questions require another route.", "独立2群の平均差を推定します。既定はWelch法です。対応あり、反復、クラスター、因果効果の問いには別の経路が必要です。"));
+  }
   if (diagnosticBinary.length >= 1 && rocMarkers.length >= 2) {
     purposes.push(purposeOption("roc-comparison", "Compare two continuous diagnostic markers", "2つの連続診断マーカーを比較する", "Compare AUCs for two markers against the same binary reference standard. Confirm whether the same subjects received both markers; the first implementation supports paired subjects only.", "同じ二値参照基準に対する2つのマーカーのAUCを比較します。同じ対象者に両マーカーを測定したか確認します。初期実装は対応ありデータのみです。"));
   }
@@ -658,6 +677,9 @@ export function getEstimandCandidates(profile, studyContext = {}) {
 export function resolveOptionsSource(source, profile, studyContext = {}) {
   switch (source) {
     case "profile.analysisPurposeCandidates": return getAnalysisPurposeCandidates(profile);
+    case "profile.welchOutcomeCandidates": return getWelchOutcomeCandidates(profile);
+    case "profile.welchGroupCandidates": return getWelchGroupCandidates(profile);
+    case "profile.welchGroupLevelCandidates": return getWelchGroupLevelCandidates(profile, studyContext);
     case "profile.rocComparisonReferenceCandidates": return getRocComparisonReferenceCandidates(profile);
     case "profile.rocComparisonMarker1Candidates": return getRocComparisonMarkerCandidates(profile, studyContext.rocComparison?.referenceStandardColumnId ? [studyContext.rocComparison.referenceStandardColumnId, studyContext.rocComparison.marker2ColumnId].filter(Boolean) : [studyContext.rocComparison?.marker2ColumnId].filter(Boolean));
     case "profile.rocComparisonMarker2Candidates": return getRocComparisonMarkerCandidates(profile, [studyContext.rocComparison?.referenceStandardColumnId, studyContext.rocComparison?.marker1ColumnId].filter(Boolean));
@@ -854,6 +876,20 @@ export function synchronizeContext(studyContext, profile) {
     else if (roc.missingHandling === "no-missing-values") delete roc.missingHandling;
   }
 
+
+  if (context.welchMeanComparison) {
+    const comparison=context.welchMeanComparison;
+    const outcome=findColumn(profile,comparison.outcomeColumnId),group=findColumn(profile,comparison.groupColumnId);
+    if(!outcome||outcome.storageType!=="number"||!["continuous","positive-continuous"].includes(columnMeasurement(outcome)))delete comparison.outcomeColumnId;
+    if(!group||columnMeasurement(group)!=="binary"||(group.observedLevels||[]).length!==2) {
+      delete comparison.groupColumnId;delete comparison.group1Level;
+    } else if(!(group.observedLevels||[]).map(String).includes(String(comparison.group1Level))) delete comparison.group1Level;
+    comparison.outcomeMissingCount=Math.max(0,Number(outcome?.nMissing??(Number(profile?.rowCount||0)-Number(outcome?.nValid||0)))||0);
+    comparison.groupMissingCount=Math.max(0,Number(group?.nMissing??(Number(profile?.rowCount||0)-Number(group?.nValid||0)))||0);
+    comparison.hasMissingValues=Boolean(comparison.outcomeMissingCount>0||comparison.groupMissingCount>0);
+    if(!comparison.hasMissingValues)comparison.missingHandling="no-missing-values";
+    else if(comparison.missingHandling==="no-missing-values")delete comparison.missingHandling;
+  }
   if (context.rocComparison) {
     const comparison = context.rocComparison;
     const reference = findColumn(profile, comparison.referenceStandardColumnId);
@@ -1259,6 +1295,46 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
   }
 
 
+
+  const welchResetIds=[];
+  if(question.id==="welch-outcome-column"){
+   context.welchMeanComparison={outcomeColumnId:answer};
+   welchResetIds.push("welch-group-column","welch-group1-level","welch-group-meaning","welch-scale-confirmation",
+    "welch-independence-confirmation","welch-mean-estimand-confirmation","welch-causal-intent","welch-null-difference",
+    "welch-alternative","welch-missing-policy","welch-confidence-level");
+  }else if(question.id==="welch-group-column"){
+   context.welchMeanComparison={...context.welchMeanComparison,groupColumnId:answer};
+   delete context.welchMeanComparison.group1Level;
+   delete context.welchMeanComparison.groupMeaning;
+   delete context.welchMeanComparison.scaleConfirmation;
+   delete context.welchMeanComparison.independenceConfirmation;
+   delete context.welchMeanComparison.meanEstimandConfirmation;
+   delete context.welchMeanComparison.causalIntent;
+   delete context.welchMeanComparison.nullDifferenceConfirmation;
+   delete context.welchMeanComparison.alternative;
+   delete context.welchMeanComparison.missingHandling;
+   delete context.welchMeanComparison.confLevel;
+   welchResetIds.push("welch-group1-level","welch-group-meaning","welch-scale-confirmation","welch-independence-confirmation",
+    "welch-mean-estimand-confirmation","welch-causal-intent","welch-null-difference","welch-alternative","welch-missing-policy","welch-confidence-level");
+  }else if(question.id==="welch-group1-level"){
+   delete context.welchMeanComparison.groupMeaning;
+   delete context.welchMeanComparison.scaleConfirmation;
+   delete context.welchMeanComparison.independenceConfirmation;
+   delete context.welchMeanComparison.meanEstimandConfirmation;
+   delete context.welchMeanComparison.causalIntent;
+   delete context.welchMeanComparison.nullDifferenceConfirmation;
+   delete context.welchMeanComparison.alternative;
+   delete context.welchMeanComparison.missingHandling;
+   delete context.welchMeanComparison.confLevel;
+   welchResetIds.push("welch-group-meaning","welch-scale-confirmation","welch-independence-confirmation","welch-mean-estimand-confirmation",
+    "welch-causal-intent","welch-null-difference","welch-alternative","welch-missing-policy","welch-confidence-level");
+  }else if(question.id==="welch-alternative"){
+   delete context.welchMeanComparison.confLevel;
+   welchResetIds.push("welch-confidence-level");
+  }else if(question.id==="welch-missing-policy"){
+   delete context.welchMeanComparison.confLevel;
+   welchResetIds.push("welch-confidence-level");
+  }
   const rocComparisonResetIds = [];
   if (question.id === "roc-comparison-reference-standard-column") {
     context.rocComparison = { referenceStandardColumnId: answer };
@@ -1397,6 +1473,7 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
   for (const id of diagnosticQuestionsToReset) answered.delete(id);
   for (const id of rocResetIds) answered.delete(id);
   for (const id of rocComparisonResetIds) answered.delete(id);
+  for (const id of welchResetIds) answered.delete(id);
   answered.add(question.id);
   return {
     studyContext: synchronizeContext(context, profile),
