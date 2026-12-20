@@ -932,3 +932,10 @@
 - Reviewed `qcc` and `medianChart` contracts and implementations.
 - Verified nine qcc chart types, subgroup/sample-size constraints, sigma estimators, probability versus sigma limits, g-chart skew warning, seven-point run rule and missing-statistic behavior.
 - Clarified that `medianChart` is a separate ReactiveStat JIS procedure (not an R qcc function), with equal subgroup sizes 2–10 and A4/D3/D4 limits. Marked `control.shewhart` reviewed; counts are now **157 reviewed, 11 draft**.
+
+
+## 2026-12-20 — Step 107: complete CUSUM/EWMA review
+
+- Reviewed `cusum`, `ewma`, `ewmaSmooth` and `ocCurves` contracts and implementations.
+- Verified CUSUM reference value/recursions/head start, EWMA time-varying variance and limits, continuation on newdata, stable sorting for ewmaSmooth, and OC beta calculations/support restrictions.
+- Clarified that ocCurves returns one-point beta rather than ARL and that discrete OC grids can make derived ARL values meaningless. Marked `control.cusum-ewma` reviewed; counts are now **158 reviewed, 10 draft**.
