@@ -7811,6 +7811,461 @@
         "bland-altman-method-agreement"
       ],
       "rationale": "The constant-bias/constant-spread assumption has not been justified."
+    },
+    {
+      "id": "cronbach-alpha-scale-items-complete",
+      "purpose": "internal-consistency",
+      "variables": [
+        {
+          "id": "item_1",
+          "measurement": "ordinal"
+        },
+        {
+          "id": "item_2",
+          "measurement": "ordinal"
+        },
+        {
+          "id": "item_3",
+          "measurement": "ordinal"
+        }
+      ],
+      "design": {
+        "dependence": "independent-units",
+        "sameRespondents": true,
+        "completeItems": true
+      },
+      "estimand": {
+        "kind": "reliability",
+        "description": "Internal consistency of a prespecified multi-item scale."
+      },
+      "studyContext": {
+        "analysisPurpose": "internal-consistency",
+        "scaleReliability": {
+          "itemColumnIds": [
+            "column:item_1",
+            "column:item_2",
+            "column:item_3"
+          ],
+          "itemCount": 3,
+          "subjectCount": 5,
+          "selectedItemsAvailable": true,
+          "numericItems": true,
+          "completeData": true,
+          "hasMissingItems": false,
+          "respondentStructureConfirmed": true,
+          "scaleDefinitionConfirmed": true,
+          "numericScoresConfirmed": true,
+          "reverseCodingStatus": "no-reverse-items"
+        }
+      },
+      "expectedIncluded": [
+        "cronbach-alpha-internal-consistency"
+      ],
+      "requiredQuestions": [
+        "Which columns contain all items in the prespecified scale?",
+        "Does each row represent one independent respondent?",
+        "Were all selected items prespecified to contribute to the same scale score?",
+        "Can the selected item scores reasonably be treated as numeric values?",
+        "What is the reverse-coding status of the selected items?"
+      ],
+      "forbidden": [
+        "automatically-drop-items-to-maximize-alpha",
+        "interpret-alpha-as-unidimensionality"
+      ],
+      "rationale": "The user-selected items form a prespecified scale, rows are independent respondents, item scores are numeric and complete, and reverse coding is resolved."
+    },
+    {
+      "id": "cronbach-alpha-missing-item-values",
+      "purpose": "internal-consistency",
+      "variables": [
+        {
+          "id": "item_1",
+          "measurement": "ordinal"
+        },
+        {
+          "id": "item_2",
+          "measurement": "ordinal"
+        },
+        {
+          "id": "item_3",
+          "measurement": "ordinal"
+        }
+      ],
+      "design": {
+        "dependence": "independent-units",
+        "sameRespondents": true,
+        "completeItems": false
+      },
+      "estimand": {
+        "kind": "reliability",
+        "description": "Internal consistency of a multi-item scale with missing item scores."
+      },
+      "studyContext": {
+        "analysisPurpose": "internal-consistency",
+        "scaleReliability": {
+          "itemColumnIds": [
+            "column:item_1",
+            "column:item_2",
+            "column:item_3"
+          ],
+          "itemCount": 3,
+          "subjectCount": 5,
+          "selectedItemsAvailable": true,
+          "numericItems": true,
+          "completeData": false,
+          "hasMissingItems": true,
+          "respondentStructureConfirmed": true,
+          "scaleDefinitionConfirmed": true,
+          "numericScoresConfirmed": true,
+          "reverseCodingStatus": "no-reverse-items"
+        }
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "cronbach-alpha-internal-consistency"
+      ],
+      "requiredQuestions": [
+        "Which columns contain all items in the prespecified scale?",
+        "Does each row represent one independent respondent?",
+        "Were all selected items prespecified to contribute to the same scale score?",
+        "Can the selected item scores reasonably be treated as numeric values?",
+        "What is the reverse-coding status of the selected items?"
+      ],
+      "rationale": "The public API requires a complete numeric matrix; missing item scores cannot be silently dropped or imputed."
+    },
+    {
+      "id": "cronbach-alpha-repeated-respondents",
+      "purpose": "internal-consistency",
+      "variables": [
+        {
+          "id": "item_1",
+          "measurement": "ordinal"
+        },
+        {
+          "id": "item_2",
+          "measurement": "ordinal"
+        },
+        {
+          "id": "item_3",
+          "measurement": "ordinal"
+        }
+      ],
+      "design": {
+        "dependence": "repeated-within-unit",
+        "sameRespondents": false
+      },
+      "estimand": {
+        "kind": "reliability",
+        "description": "Internal consistency with repeated or clustered respondents."
+      },
+      "studyContext": {
+        "analysisPurpose": "internal-consistency",
+        "scaleReliability": {
+          "itemColumnIds": [
+            "column:item_1",
+            "column:item_2",
+            "column:item_3"
+          ],
+          "itemCount": 3,
+          "subjectCount": 5,
+          "selectedItemsAvailable": true,
+          "numericItems": true,
+          "completeData": true,
+          "hasMissingItems": false,
+          "respondentStructureConfirmed": false,
+          "scaleDefinitionConfirmed": true,
+          "numericScoresConfirmed": true,
+          "reverseCodingStatus": "no-reverse-items"
+        }
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "cronbach-alpha-internal-consistency"
+      ],
+      "requiredQuestions": [
+        "Which columns contain all items in the prespecified scale?",
+        "Does each row represent one independent respondent?",
+        "Were all selected items prespecified to contribute to the same scale score?",
+        "Can the selected item scores reasonably be treated as numeric values?",
+        "What is the reverse-coding status of the selected items?"
+      ],
+      "rationale": "The current route requires one independent respondent per row; repeated or clustered observations need another model."
+    },
+    {
+      "id": "cronbach-alpha-scale-not-prespecified",
+      "purpose": "internal-consistency",
+      "variables": [
+        {
+          "id": "item_1",
+          "measurement": "ordinal"
+        },
+        {
+          "id": "item_2",
+          "measurement": "ordinal"
+        },
+        {
+          "id": "item_3",
+          "measurement": "ordinal"
+        }
+      ],
+      "design": {
+        "dependence": "independent-units",
+        "sameRespondents": true
+      },
+      "estimand": {
+        "kind": "reliability",
+        "description": "Internal consistency of an unconfirmed item set."
+      },
+      "studyContext": {
+        "analysisPurpose": "internal-consistency",
+        "scaleReliability": {
+          "itemColumnIds": [
+            "column:item_1",
+            "column:item_2",
+            "column:item_3"
+          ],
+          "itemCount": 3,
+          "subjectCount": 5,
+          "selectedItemsAvailable": true,
+          "numericItems": true,
+          "completeData": true,
+          "hasMissingItems": false,
+          "respondentStructureConfirmed": true,
+          "scaleDefinitionConfirmed": false,
+          "numericScoresConfirmed": true,
+          "reverseCodingStatus": "no-reverse-items"
+        }
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "cronbach-alpha-internal-consistency"
+      ],
+      "requiredQuestions": [
+        "Which columns contain all items in the prespecified scale?",
+        "Does each row represent one independent respondent?",
+        "Were all selected items prespecified to contribute to the same scale score?",
+        "Can the selected item scores reasonably be treated as numeric values?",
+        "What is the reverse-coding status of the selected items?"
+      ],
+      "rationale": "Alpha must not be used to decide which unrelated items belong together."
+    },
+    {
+      "id": "cronbach-alpha-numeric-spacing-not-justified",
+      "purpose": "internal-consistency",
+      "variables": [
+        {
+          "id": "item_1",
+          "measurement": "ordinal"
+        },
+        {
+          "id": "item_2",
+          "measurement": "ordinal"
+        },
+        {
+          "id": "item_3",
+          "measurement": "ordinal"
+        }
+      ],
+      "design": {
+        "dependence": "independent-units",
+        "sameRespondents": true
+      },
+      "estimand": {
+        "kind": "reliability",
+        "description": "Internal consistency when numeric score spacing is not justified."
+      },
+      "studyContext": {
+        "analysisPurpose": "internal-consistency",
+        "scaleReliability": {
+          "itemColumnIds": [
+            "column:item_1",
+            "column:item_2",
+            "column:item_3"
+          ],
+          "itemCount": 3,
+          "subjectCount": 5,
+          "selectedItemsAvailable": true,
+          "numericItems": true,
+          "completeData": true,
+          "hasMissingItems": false,
+          "respondentStructureConfirmed": true,
+          "scaleDefinitionConfirmed": true,
+          "numericScoresConfirmed": false,
+          "reverseCodingStatus": "no-reverse-items"
+        }
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "cronbach-alpha-internal-consistency"
+      ],
+      "requiredQuestions": [
+        "Which columns contain all items in the prespecified scale?",
+        "Does each row represent one independent respondent?",
+        "Were all selected items prespecified to contribute to the same scale score?",
+        "Can the selected item scores reasonably be treated as numeric values?",
+        "What is the reverse-coding status of the selected items?"
+      ],
+      "rationale": "The current API expects numeric item scores; storage as numbers alone does not justify numeric score interpretation."
+    },
+    {
+      "id": "cronbach-alpha-reverse-coding-pending",
+      "purpose": "internal-consistency",
+      "variables": [
+        {
+          "id": "item_1",
+          "measurement": "ordinal"
+        },
+        {
+          "id": "item_2",
+          "measurement": "ordinal"
+        },
+        {
+          "id": "item_3",
+          "measurement": "ordinal"
+        }
+      ],
+      "design": {
+        "dependence": "independent-units",
+        "sameRespondents": true
+      },
+      "estimand": {
+        "kind": "reliability",
+        "description": "Internal consistency with unresolved reverse-keyed items."
+      },
+      "studyContext": {
+        "analysisPurpose": "internal-consistency",
+        "scaleReliability": {
+          "itemColumnIds": [
+            "column:item_1",
+            "column:item_2",
+            "column:item_3"
+          ],
+          "itemCount": 3,
+          "subjectCount": 5,
+          "selectedItemsAvailable": true,
+          "numericItems": true,
+          "completeData": true,
+          "hasMissingItems": false,
+          "respondentStructureConfirmed": true,
+          "scaleDefinitionConfirmed": true,
+          "numericScoresConfirmed": true,
+          "reverseCodingStatus": "needs-recoding"
+        }
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "cronbach-alpha-internal-consistency"
+      ],
+      "requiredQuestions": [
+        "Which columns contain all items in the prespecified scale?",
+        "Does each row represent one independent respondent?",
+        "Were all selected items prespecified to contribute to the same scale score?",
+        "Can the selected item scores reasonably be treated as numeric values?",
+        "What is the reverse-coding status of the selected items?"
+      ],
+      "rationale": "Reverse-keyed items must be recoded according to the instrument manual before alpha is computed."
+    },
+    {
+      "id": "cronbach-alpha-item-selection-unsure",
+      "purpose": "internal-consistency",
+      "variables": [
+        {
+          "id": "item_1",
+          "measurement": "ordinal"
+        },
+        {
+          "id": "item_2",
+          "measurement": "ordinal"
+        },
+        {
+          "id": "item_3",
+          "measurement": "ordinal"
+        }
+      ],
+      "design": {
+        "dependence": "independent-units",
+        "sameRespondents": true
+      },
+      "estimand": {
+        "kind": "reliability",
+        "description": "Internal consistency with an unknown item set."
+      },
+      "studyContext": {
+        "analysisPurpose": "internal-consistency",
+        "scaleReliability": {
+          "itemColumnIds": "unsure",
+          "itemCount": 0,
+          "subjectCount": 5,
+          "selectedItemsAvailable": true,
+          "numericItems": true,
+          "completeData": true,
+          "hasMissingItems": false,
+          "respondentStructureConfirmed": true,
+          "scaleDefinitionConfirmed": true,
+          "numericScoresConfirmed": true,
+          "reverseCodingStatus": "no-reverse-items"
+        }
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "cronbach-alpha-internal-consistency"
+      ],
+      "requiredQuestions": [
+        "Which columns contain all items in the prespecified scale?",
+        "Does each row represent one independent respondent?",
+        "Were all selected items prespecified to contribute to the same scale score?",
+        "Can the selected item scores reasonably be treated as numeric values?",
+        "What is the reverse-coding status of the selected items?"
+      ],
+      "rationale": "The Navigator must not infer scale membership from names or correlations."
+    },
+    {
+      "id": "cronbach-alpha-fewer-than-two-items",
+      "purpose": "internal-consistency",
+      "variables": [
+        {
+          "id": "item_1",
+          "measurement": "ordinal"
+        }
+      ],
+      "design": {
+        "dependence": "independent-units",
+        "sameRespondents": true
+      },
+      "estimand": {
+        "kind": "reliability",
+        "description": "Internal consistency with fewer than two items."
+      },
+      "studyContext": {
+        "analysisPurpose": "internal-consistency",
+        "scaleReliability": {
+          "itemColumnIds": [
+            "column:item_1"
+          ],
+          "itemCount": 1,
+          "subjectCount": 5,
+          "selectedItemsAvailable": true,
+          "numericItems": true,
+          "completeData": true,
+          "hasMissingItems": false,
+          "respondentStructureConfirmed": true,
+          "scaleDefinitionConfirmed": true,
+          "numericScoresConfirmed": true,
+          "reverseCodingStatus": "no-reverse-items"
+        }
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "cronbach-alpha-internal-consistency"
+      ],
+      "requiredQuestions": [
+        "Which columns contain all items in the prespecified scale?",
+        "Does each row represent one independent respondent?",
+        "Were all selected items prespecified to contribute to the same scale score?",
+        "Can the selected item scores reasonably be treated as numeric values?",
+        "What is the reverse-coding status of the selected items?"
+      ],
+      "rationale": "The API requires at least two items and the Navigator enforces a minimum of two selected columns."
     }
   ]
 }
