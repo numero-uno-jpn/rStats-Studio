@@ -1772,8 +1772,8 @@
         "binary-outcome"
       ],
       "estimand": {
-        "en": "Test of equality of one or more independent binomial proportions; for two groups the effect of interest may be the risk difference.",
-        "ja": "独立した複数の二項比率の等しさを検討する。2群の場合、関心のある効果量はリスク差の場合がある。"
+        "en": "Omnibus test of equality of two or more independent binomial proportions; for exactly two groups, the reported contrast and confidence interval are the first group's proportion minus the second group's proportion.",
+        "ja": "2群以上の独立した二項比率が等しいかを検定する。ちょうど2群の場合、報告される対比と信頼区間は第1群の比率から第2群の比率を引いた差である。"
       },
       "outcomes": [
         "binary"
@@ -1805,26 +1805,28 @@
           "At least one group with a positive trial count; for comparison, at least two groups."
         ],
         "requiredContext": [
-          "User confirms the event definition and denominator for each group.",
-          "User confirms whether the target effect is risk difference, risk ratio, or odds ratio."
+          "User confirms the binary event level and the denominator/trial count for each group.",
+          "User confirms independent Bernoulli units and the asymptotic chi-square framework; exact inference is not this method.",
+          "For exactly two groups, user explicitly orders the first and second groups and confirms the risk difference as the target effect; risk ratio and odds ratio are not returned by propTest.",
+          "For more than two groups, user confirms that an omnibus equality-of-proportions test is sufficient and that pairwise contrasts are not being requested."
         ],
         "profileSignals": [
-          "Show events, non-events, denominators, observed proportions, and group-specific missingness.",
-          "Show expected counts and the approximation warning from the procedure."
+          "Show event counts, non-event counts, denominators, observed proportions, and rows excluded for missing group/outcome values.",
+          "Show the approximation warning returned by propTest. The public result does not include an expected-count table; do not calculate one locally."
         ]
       },
       "assumptions": [
         {
           "id": "independent-binomial",
           "kind": "design",
-          "description": "Each group's event count follows a binomial model with independent trials and a common probability within that group.",
-          "checkLimit": "Repeated or clustered binary outcomes require a model that handles dependence."
+          "description": "Each group consists of independent Bernoulli trials with one binary outcome per unit and a common event probability within that group.",
+          "checkLimit": "Repeated, clustered, paired, or otherwise dependent binary outcomes require a dependence-aware method."
         },
         {
           "id": "chi-square-approximation",
           "kind": "sampling",
-          "description": "The test uses a chi-square approximation; sparse expected successes/failures can make it inaccurate.",
-          "checkLimit": "Use the warning and expected counts as diagnostics; do not rely on a universal sample-size cutoff."
+          "description": "The equality test uses a chi-square approximation. The API warns when any expected success or failure count is below 5.",
+          "checkLimit": "Treat the API warning as a diagnostic; do not silently switch to an exact test or choose a method by observed p-value."
         }
       ],
       "diagnostics": [
@@ -1836,14 +1838,15 @@
       ],
       "interpretation": {
         "effectMeasure": [
-          "Observed proportion in each group.",
-          "For two groups, risk difference p1−p2."
+          "Observed event proportion in each group.",
+          "For exactly two groups, the API returns the risk difference p1−p2 and a Wald confidence interval with continuity correction.",
+          "For three or more groups, the test is omnibus and does not return pairwise contrasts or a confidence interval."
         ],
         "uncertainty": [
-          "Asymptotic chi-square p-value for equality of proportions.",
-          "The API's two-group interval is a Wald interval with continuity correction; for stronger interval choices use binomDiffCI with a prespecified method."
+          "Chi-square approximation p-value for equality of proportions.",
+          "For two groups, the default continuity correction is enabled; for more than two groups, no continuity correction is applied."
         ],
-        "meaning": "A difference in proportions does not establish causality; risk difference, risk ratio, and odds ratio are distinct effect measures."
+        "meaning": "A difference in proportions does not establish causality. propTest does not return a risk ratio or odds ratio."
       },
       "alternatives": [
         {
@@ -1869,7 +1872,7 @@
         "export": "propTest",
         "verifiedVersion": "1.43.0",
         "status": "needs-integration",
-        "api": "propTest(successes, trials) or propTest([[successes1, failures1], ...]); for two groups returns proportions and a difference interval.",
+        "api": "propTest([[successes1, failures1], [successes2, failures2], ...]); default two-sided equality test and 95% confidence level. With two groups, continuity correction defaults to true and the interval is for p1 − p2; with three or more groups, the test is omnibus.",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/propTest.ts",
         "apiAvailability": "verified-public-export",
         "studioExecutionStatus": "not-integrated"
@@ -1892,7 +1895,7 @@
         "status": "source-checked",
         "reviewedOn": "2026-12-20",
         "confidence": "moderate",
-        "notes": "API checked against v1.43.0. Must separately verify effect-size interval defaults and group-sampling assumptions for each application."
+        "notes": "Source audit against v1.43.0: propTest accepts one-sample, two-sample, and k-sample counts; this Navigator route is restricted to k >= 2 independent groups. The result returns group proportions, X-squared, df, pValue, warnings, and a confInt only for k=2. The approximation warning is emitted for expected successes or failures below 5; expected counts are not returned."
       }
     },
     {
