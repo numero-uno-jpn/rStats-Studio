@@ -1821,3 +1821,9 @@
 - Translated concepts 51–60 into Brazilian Portuguese: repeated/mixed-design ANOVA, estimated marginal means, GLMs, logistic, Poisson, quasi-Poisson, Gamma and negative-binomial regression, ordinal regression, and linear mixed-effects models.
 - Preserved subject-level dependence and sphericity; reference-grid weights and latent ordinal scale; family/link compatibility; event coding and offsets; quasi-likelihood versus full likelihood; Gamma's inverse-link default; theta estimation and Poisson limit; proportional-odds and factor-order requirements; and REML/ML and singular-fit interpretation.
 - Portuguese now contains 60/168 entries in exact English ID order. Next: translate concepts 61–70.
+
+## 2026-12-20 — Step 251: Brazilian Portuguese translation batch 7
+
+- Translated concepts 61–70 into Brazilian Portuguese: generalized linear mixed models, cumulative-link mixed models, GEE, weighted GLM, multinomial logistic regression, beta regression, Tobit, quantile regression, robust M/MM regression and nonlinear least squares.
+- Preserved conditional versus marginal estimands; proportional-odds and threshold structure; working-correlation versus random-effects distinctions; simple weighted-design HC0 correction and unsupported survey structures; reference-category coding; strict (0,1) beta response; censoring versus truncation; quantile-specific coefficients; leverage limitations; and nonlinear identifiability/initialization constraints.
+- Portuguese now contains 70/168 entries in exact English ID order. Next: translate concepts 71–80.
