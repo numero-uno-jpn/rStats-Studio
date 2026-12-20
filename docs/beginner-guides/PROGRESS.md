@@ -778,3 +778,10 @@
 - Reviewed the umbrella equivalence concept against the three specialized concept reviews and all seven function contracts.
 - Added a function/design selection guide and clarified the scale of the equivalence margin, EQU/MET decision rules and 1−2α interval duality.
 - Corrected the boundary between minimal-effect testing and non-inferiority: MET is not a non-inferiority procedure, and no dedicated non-inferiority function is included in this family. Marked `test.equivalence` reviewed; counts are now **135 reviewed, 33 draft**.
+
+
+## 2026-12-20 — Step 85: complete standardized-effect overview
+
+- Reviewed the umbrella effect-size guide against the specialized mean, ANOVA and categorical effect-size records.
+- Added a design-to-measure selection map, clarified denominator and ANOVA estimand reporting, and identified which APIs provide uncertainty intervals versus point estimates only.
+- Marked `effect.standardized` reviewed; counts are now **136 reviewed, 32 draft**.
