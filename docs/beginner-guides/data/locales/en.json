@@ -3188,7 +3188,8 @@
         "Matching uses a supplied scalar score; the function does not estimate the propensity score model.",
         "The method matches without replacement, so each comparison unit can be used only once.",
         "Causal interpretation requires conditional exchangeability given the measured covariates, positivity/overlap and correct treatment/covariate measurement.",
-        "The caliper and number of matches affect which units are retained."
+        "The caliper and number of matches affect which units are retained.",
+        "The defaults are ATT and one match per treated unit (M=1); matching is without replacement."
       ],
       "interpretation": [
         "ATT matches treated units to controls; ATC matches controls to treated units; ATE processes both groups.",
@@ -3200,8 +3201,7 @@
         "Units with fewer than the requested number of available matches are dropped.",
         "Tied candidate matches are chosen randomly; set a seed for reproducibility.",
         "Matching cannot remove bias from unmeasured confounding.",
-        "The matched sample may represent a narrower population than the original sample.",
-        "The matching function constructs pairs but does not itself estimate the treatment effect; follow with an outcome analysis that respects the matched design."
+        "The matched sample may represent a narrower population than the original sample."
       ],
       "alternatives": [
         "Use propensity-score weighting when retaining all units with appropriate weights is preferable.",
@@ -3221,7 +3221,8 @@
         "All important confounders are measured and included in the balancing model.",
         "Positivity/overlap requires a nonzero probability of either treatment across covariate patterns in the target population.",
         "The treatment and covariates are correctly coded; the current function rejects missing covariate values.",
-        "The selected method has its own balance and weight assumptions: glm uses propensity scores, CBPS balances covariates, IPT tilts weights, and EBAL minimizes entropy."
+        "The selected method has its own balance and weight assumptions: glm uses propensity scores, CBPS balances covariates, IPT tilts weights, and EBAL minimizes entropy.",
+        "The defaults are logistic-regression propensity scores (method=\"glm\") and the ATE estimand."
       ],
       "interpretation": [
         "ATE weights target the full population; ATT weights target the treated; ATC weights target the controls; ATO weights target the overlap population.",
@@ -3233,8 +3234,7 @@
         "Extreme weights indicate poor overlap and can make estimates unstable.",
         "Trimming weights changes the target population and should be justified and reported.",
         "Good balance on measured covariates does not rule out unmeasured confounding.",
-        "The implementation's IPT and EBAL methods do not support ATO; stabilization is ignored for those methods.",
-        "Weight estimation does not itself estimate the treatment effect; use a weighted outcome analysis and variance method appropriate to the design."
+        "The implementation's IPT and EBAL methods do not support ATO; stabilization is ignored for those methods."
       ],
       "alternatives": [
         "Use nearest-neighbour matching for a matched-sample design.",
@@ -3254,7 +3254,8 @@
         "Causal interpretation requires no unmeasured confounding of treatment–outcome, treatment–mediator and mediator–outcome relationships.",
         "There must be no treatment-induced confounder of the mediator–outcome relationship under the standard identification assumptions.",
         "The mediator and outcome models must be correctly specified and use the same analysis rows.",
-        "In rStats.js, the current mediate function supports lm and Gaussian or binomial logit/probit glm models, requires numeric treatment and mediator, and does not accept weights or offsets."
+        "In rStats.js, the current mediate function supports lm and Gaussian or binomial logit/probit glm models, requires numeric treatment and mediator, and does not accept weights or offsets.",
+        "The default treatment contrast is 1 versus 0, with 1,000 simulations, no bootstrap and 95% intervals; robustSE defaults to false."
       ],
       "interpretation": [
         "ACME is the average causal mediation effect; ADE is the average direct effect; tau is the total effect.",
@@ -3265,7 +3266,6 @@
         "The assumptions needed for causal mediation are strong and cannot be verified from the observed data alone.",
         "A significant Sobel test is not a substitute for the full causal mediation analysis.",
         "The current implementation's model restrictions limit which designs and outcomes can be analysed.",
-        "The moderatedMediation helper uses Monte Carlo by default when both models are linear and delegates to mediate at the low/high moderator values otherwise; its assumptions remain causal, not merely statistical.",
         "The product-of-coefficients helpers and moderated mediation have separate estimands and are documented separately."
       ],
       "alternatives": [
@@ -4908,12 +4908,12 @@
         "The outcome model estimates the mediator-to-outcome path b while adjusting for treatment.",
         "The product a × b is the indirect-effect estimate; causal interpretation requires strong no-unmeasured-confounding assumptions.",
         "The Monte Carlo and Sobel methods use different uncertainty approximations.",
-        "For the Sobel calculation, both models must contain the required treatment and mediator coefficients; its standard error is sqrt(b² sa² + a² sb²) and its z statistic is ab divided by that standard error."
+        "For the Sobel calculation, both models must contain the required treatment and mediator coefficients; its standard error is sqrt(b² sa² + a² sb²) and its z statistic is ab divided by that standard error.",
+        "The Monte Carlo helper defaults to 20,000 draws and 95% confidence intervals; both model coefficient names (treatment and mediator) are required."
       ],
       "interpretation": [
         "The product a × b summarizes the indirect path through the mediator under the fitted models.",
-        "The Sobel test uses a normal approximation; the Monte Carlo helper propagates uncertainty in the path coefficients by simulation.",
-        "The Sobel p-value uses a normal reference distribution for z; the Monte Carlo helper instead propagates uncertainty by drawing the path coefficients."
+        "The Sobel test uses a normal approximation; the Monte Carlo helper propagates uncertainty in the path coefficients by simulation."
       ],
       "cautions": [
         "This is not the same procedure or estimand as the full mediate ACME/ADE analysis.",
@@ -4943,14 +4943,12 @@
       "interpretation": [
         "The helper reports ACME, ADE and total effects at low and high moderator values.",
         "The index of moderated mediation is the difference in ACME between the high and low moderator values under the helper's convention.",
-        "The default method is Monte Carlo for two linear models and otherwise delegates to mediate.",
-        "The index of moderated mediation is the ACME at the high moderator value minus the ACME at the low value."
+        "The default method is Monte Carlo for two linear models and otherwise delegates to mediate."
       ],
       "cautions": [
         "Moderated mediation is not the same as a simple-slopes or Johnson–Neyman analysis of an outcome interaction.",
         "The causal assumptions are strong and cannot be verified from the fitted models alone.",
-        "The low/high values and index sign convention should be reported.",
-        "The default low/high values and index direction depend on the observed moderator and treatment coding; report them explicitly."
+        "The low/high values and index sign convention should be reported."
       ],
       "alternatives": [
         "Use ordinary mediation when the indirect effect is not hypothesized to vary with a moderator.",
