@@ -3618,27 +3618,35 @@
       "summary": "Explains an interaction by estimating a predictor's conditional slope at selected moderator values or across a range of moderator values.",
       "question": "At which moderator values is the predictor associated with the outcome, and how does that slope change across the moderator?",
       "whenToUse": [
-        "Use after fitting a model that contains a predictor-by-moderator interaction.",
-        "Use simple slopes at meaningful moderator values or a Johnson–Neyman interval to identify where the slope is statistically distinguishable from zero."
+        "Use simple-slopes analysis to describe how a predictor's conditional regression slope changes across values of a numeric moderator in a fitted interaction model.",
+        "Use the Johnson–Neyman procedure to identify moderator values where the conditional slope is statistically distinguishable from zero.",
+        "Use these tools after fitting an lm or supported glm with the predictor-by-moderator interaction."
       ],
       "assumptions": [
-        "The fitted lm or glm must contain the interaction coefficients required for the slope calculation.",
-        "The moderator must be numeric; the Johnson–Neyman interval uses its observed range in the model data.",
-        "HC3 robust covariance can be used for slope standard errors."
+        "The fitted model contains numeric predictor and moderator main effects and their two-way interaction.",
+        "The regression model's functional form and error assumptions are appropriate; HC3 standard errors can address heteroskedasticity in the covariance estimate but do not repair model misspecification.",
+        "The supplied data must be the original fitting data in the same row order because the model's retained row indices are used to retrieve moderator values."
       ],
       "interpretation": [
-        "At moderator value w, the conditional slope is bX + bXW times w.",
-        "The simple-slopes table reports the slope, standard error, interval and p-value at selected values.",
-        "The Johnson–Neyman bounds mark moderator values where the conditional slope changes between significant and non-significant under the chosen test."
+        "At moderator value w, the predictor's slope is b_pred + b_interaction × w. Its standard error uses the full covariance among the predictor and interaction coefficients.",
+        "By default, `simSlopes` reports the slope at the moderator mean − SD, mean and mean + SD, with 95% intervals and two-sided p-values.",
+        "Simple-slope intervals and p-values use t reference distributions for lm and Gaussian glm, and normal z reference distributions for binomial glm.",
+        "`johnsonNeyman` solves for the moderator values where the conditional slope crosses the significance boundary. It uses a t critical value on residual degrees of freedom for both lm and glm fits.",
+        "`inside` indicates whether the significant region is between the bounds or outside them; `modrange` reports the observed moderator range."
       ],
       "cautions": [
-        "The simple-slopes and Johnson–Neyman results are conditional associations, not causal effects by themselves.",
-        "The implementation uses t reference distributions for lm simple slopes and normal reference distributions for glm simple slopes; Johnson–Neyman uses t residual degrees of freedom even for glm.",
-        "The moderator values should be scientifically meaningful and within the observed data range."
+        "Use the exact data used to fit the model, in the same row order. A different row order can silently associate moderator values with the wrong fitted observations.",
+        "The default mean ± SD values are computed on the model's retained rows. Explicit moderator values may lie outside the observed range; those slopes are extrapolations.",
+        "The Johnson–Neyman region should be interpreted within the observed moderator range. Bounds outside it do not provide empirical support for extrapolation.",
+        "The implementation uses t for simple slopes in Gaussian glm but z for binomial glm; the contract currently says all glm fits use normal references. The Johnson–Neyman bounds use t for both.",
+        "If no real Johnson–Neyman bounds exist, `failed` is true and bounds are infinite. `allSig` means no bound falls within the observed moderator range; it does not alone establish that the slope is significant throughout that range.",
+        "HC3 changes the covariance estimate, not the fitted coefficients or the model's causal assumptions.",
+        "A significant conditional slope is not automatically a causal effect. Confounding, selection, measurement and design assumptions still matter."
       ],
       "alternatives": [
-        "Use estimated marginal means and contrasts for factor-by-factor interactions.",
-        "Use predicted probabilities or response-scale contrasts for binary outcomes when link-scale slopes are difficult to interpret."
+        "Use predicted-value plots across moderator values to communicate the interaction on the response scale.",
+        "Use marginal effects or contrasts when the predictor is categorical or the moderator is categorical.",
+        "Use causal moderation methods only when the study design and identification assumptions support causal interpretation."
       ]
     },
     {
