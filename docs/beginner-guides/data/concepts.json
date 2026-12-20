@@ -7026,24 +7026,34 @@
       "dependence": "paired",
       "design": "Canonical correlation analysis finds pairs of linear combinations of two variable sets that have maximal correlation with one another.",
       "requirements": [
-        "The X and Y matrices must have the same number of rows and all finite values.",
-        "Center each variable set or supply explicit centers; no centering is available but changes the meaning of the canonical correlations.",
-        "Both sets must have positive rank under the selected tolerance.",
-        "Interpret canonical correlations together with the canonical coefficients and loadings; individual coefficients can be unstable with collinear variables.",
-        "Canonical variates are linear combinations, not causal pathways."
+        "x and y are two variable sets measured on the same observations; they must have the same number of rows, at least two rows and at least one column each. All values must be finite; missing values are rejected rather than omitted.",
+        "By default, each column of x and y is centered by its sample mean. xcenter/ycenter may be false (no centering) or explicit finite vectors with one value per column. No unit-variance scaling option is applied.",
+        "Canonical correlations are the singular values of the cross-correlation between the column spaces of the centered/scaled-by-numerical-stability matrices; they are returned in descending order. The number returned is min(rank(x), rank(y)).",
+        "The ranks are determined by pivoted QR using tol = 1e−7 by default. A non-positive rank in either set is an error; collinear or near-collinear columns can be dropped from the coefficient matrices according to tol.",
+        "xcoef and ycoef are normalized canonical coefficient vectors in the original variable units. Their signs are deterministic: the largest absolute x coefficient is positive, and the paired y vector is oriented so the canonical correlation is positive. Signs are mathematically arbitrary.",
+        "If xNames/yNames are supplied, they must match the original column counts. Coefficient row names correspond to the retained pivot columns; when rank reduction occurs, not every original variable appears in the coefficient matrix.",
+        "The canonical correlations are invariant to nonsingular rescaling within each variable set, but the coefficient magnitudes depend on the variables' units and scaling.",
+        "The function returns correlations, coefficients and centers only; it does not provide p-values, confidence intervals, tests of individual canonical roots or cross-validation.",
+        "With xcenter = false or ycenter = false, the analysis uses uncentered cross-products, so means contribute to the canonical association; this is not the usual centered canonical correlation analysis.",
+        "Canonical variates are linear combinations that maximize correlation sequentially between the two sets. They are descriptive associations and do not establish causal pathways."
       ]
     },
     "sourceRefs": [
       {
         "path": "spec/rstats-cs/functions/multivariate/cancor.json",
         "section": "semantics",
-        "purpose": "Canonical correlations, centering, rank and paired signs."
+        "purpose": "Input pairing, centering, rank tolerance and canonical coefficient conventions."
+      },
+      {
+        "path": "src/multivariate/cancor.ts",
+        "section": "cancor",
+        "purpose": "QR rank reduction, SVD canonical correlations, original-scale coefficients and deterministic paired signs."
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify the exact ordering/sign conventions of canonical vectors and rank tolerance.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed cancor contract and implementation. Verified paired-row/finite-input requirements, centering defaults and explicit centers, unscaled original-unit coefficients, QR rank tolerance and pivoted column reduction, SVD ordering/number of roots, deterministic X/Y sign conventions and lack of inferential outputs.",
+      "languageReview": "English explanation reviewed to distinguish canonical correlations from ordinary pairwise correlations and to state the effect of centering, rank reduction and arbitrary coefficient signs."
     },
     "schemaVersion": "0.1.0"
   },
