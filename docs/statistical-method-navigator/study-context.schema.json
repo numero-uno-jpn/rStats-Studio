@@ -28,7 +28,8 @@
         "plan-study",
         "explore",
         "unsure",
-        "interpret-current-data"
+        "interpret-current-data",
+        "roc-analysis"
       ]
     },
     "analysisMode": {
@@ -906,6 +907,69 @@
           "type": "number",
           "exclusiveMinimum": 0,
           "exclusiveMaximum": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "rocAnalysis": {
+      "type": "object",
+      "properties": {
+        "referenceStandardColumnId": {
+          "type": "string"
+        },
+        "markerColumnId": {
+          "type": "string"
+        },
+        "referenceStandardDefinition": {
+          "type": "string"
+        },
+        "caseLevel": {
+          "type": "string"
+        },
+        "direction": {
+          "enum": [
+            "<",
+            ">",
+            "unsure"
+          ]
+        },
+        "independentSubjectsConfirmed": {
+          "enum": [
+            "independent-one-row-per-subject",
+            "repeated-or-clustered",
+            "unsure"
+          ]
+        },
+        "referenceMissingCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "markerMissingCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "missingRows": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "hasMissingValues": {
+          "type": "boolean"
+        },
+        "missingHandling": {
+          "enum": [
+            "no-missing-values",
+            "exclude-complete-pairs-prespecified",
+            "not-prespecified",
+            "unsure"
+          ]
+        },
+        "confLevel": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 1
+        },
+        "columnsDistinct": {
+          "type": "boolean"
         }
       },
       "additionalProperties": false
