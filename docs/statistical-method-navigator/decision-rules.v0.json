@@ -4194,7 +4194,6 @@
             "op": "in",
             "value": [
               "equivalence-of-means",
-              "equivalence-of-proportions",
               "equivalence-of-ratio",
               "equivalence-location-shift"
             ]
@@ -19013,6 +19012,141 @@
       ],
       "testCaseIds": [
         "proportion-equivalence-paired-design"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "binomial-equivalence-missing-policy-needs-confirmation",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "binomial-equivalence-missing-policy",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-proportions"
+          },
+          {
+            "path": "studyContext.independentProportions.hasMissingValues",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.independentProportions.missingHandling",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "Incomplete outcome or group rows require an explicit prespecified complete-case policy.",
+        "ja": "アウトカムまたは群が欠測した行には、事前指定された完全ケース方針が必要です。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 146,
+      "evidenceRefs": [
+        "binom-difference-equivalence"
+      ],
+      "testCaseIds": [
+        "proportion-equivalence-missing-policy-ask"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "binomial-equivalence-margin-needs-confirmation",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "binomial-equivalence-margin",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-proportions"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "binary"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "two-independent-groups"
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.independentProportions.eventLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.independentProportions.independentUnitsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.independentProportions.referenceGroupLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.independentProportions.missingHandling",
+            "op": "in",
+            "value": [
+              "no-missing-values",
+              "exclude-complete-cases-prespecified"
+            ]
+          },
+          {
+            "not": {
+              "path": "studyContext.estimand.equivalenceMarginConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "A positive, symmetric absolute risk-difference margin and its rationale must be prespecified before outcome inspection.",
+        "ja": "正の対称絶対リスク差マージンとその根拠を、アウトカム確認前に事前指定する必要があります。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 145,
+      "evidenceRefs": [
+        "binom-difference-equivalence"
+      ],
+      "testCaseIds": [
+        "proportion-equivalence-margin-ask"
       ],
       "status": "source-checked"
     }
