@@ -5063,6 +5063,16 @@
             "path": "studyContext.association.eventLevel",
             "op": "exists",
             "value": true
+          },
+          {
+            "path": "studyContext.association.referenceGroupLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.alternative",
+            "op": "exists",
+            "value": true
           }
         ]
       },
@@ -5444,6 +5454,160 @@
       ],
       "status": "source-checked",
       "notes": "The event level must be explicitly selected before a table is ordered for the Boschloo API."
+    },
+    {
+      "id": "categorical-association-abstain-boschloo-reference-group-unconfirmed",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [],
+      "hardConstraint": true,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "association"
+          },
+          {
+            "path": "studyContext.association.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.association.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.categoryCountA",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.association.categoryCountB",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.association.inferenceFramework",
+            "op": "eq",
+            "value": "independent-binomial-samples"
+          },
+          {
+            "path": "studyContext.association.groupColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.outcomeColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.eventLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.association.referenceGroupLevel",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "The reference group is not identified. A one-sided Boschloo alternative cannot be interpreted without an explicit first/reference group; do not infer it from row order.",
+        "ja": "基準群が特定されていません。片側Boschloo検定は第1・基準群が明示されなければ解釈できません。行順から推測してはいけません。"
+      },
+      "severity": "warning",
+      "priority": 217,
+      "evidenceRefs": [
+        "boschloo-unconditional-two-proportions"
+      ],
+      "testCaseIds": [
+        "nominal-two-variable-boschloo-binomial"
+      ],
+      "status": "source-checked",
+      "notes": "Reference group determines the orientation of a one-sided alternative."
+    },
+    {
+      "id": "categorical-association-abstain-boschloo-alternative-unconfirmed",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [],
+      "hardConstraint": true,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "association"
+          },
+          {
+            "path": "studyContext.association.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.association.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.categoryCountA",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.association.categoryCountB",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.association.inferenceFramework",
+            "op": "eq",
+            "value": "independent-binomial-samples"
+          },
+          {
+            "path": "studyContext.association.groupColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.outcomeColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.eventLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.association.alternative",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "The prespecified alternative is unknown. Do not choose a one-sided Boschloo test after inspecting the data; use a two-sided test only when that is the prespecified hypothesis.",
+        "ja": "事前に定めた対立仮説が不明です。データを確認してから片側Boschloo検定を選んではいけません。両側検定も事前に定められている場合に限って使用してください。"
+      },
+      "severity": "warning",
+      "priority": 218,
+      "evidenceRefs": [
+        "boschloo-unconditional-two-proportions"
+      ],
+      "testCaseIds": [
+        "nominal-two-variable-boschloo-binomial"
+      ],
+      "status": "source-checked",
+      "notes": "A directional alternative must be prespecified, not selected after observing the data."
     }
   ],
   "selectionPolicy": {
