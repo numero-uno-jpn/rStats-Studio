@@ -138,6 +138,7 @@ async function testPairedRocComparison(page){
  await answerQuestion(page,"Which observed reference-standard level represents a case","case");
  await answerQuestion(page,"What direction is expected for the first marker","Cases are expected to have higher values");
  await answerQuestion(page,"What direction is expected for the second marker","Cases are expected to have higher values");
+ await answerQuestion(page,"What aspect of the two ROC curves do you intend to compare","Difference in full AUC (currently supported)");
  await answerQuestion(page,"Were both markers measured on the same subjects","Yes — the same subjects received both markers");
  await answerQuestion(page,"Which confidence level was prespecified for the AUC-difference interval","95%");
  const method=page.locator(".navigator-method").filter({hasText:"Comparison of two ROC curves / AUCs"});
