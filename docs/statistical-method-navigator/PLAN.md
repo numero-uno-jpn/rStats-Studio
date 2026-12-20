@@ -257,7 +257,7 @@ The Navigator now has a dedicated, profile-driven association path for two categ
 6. For confirmed paired binary measurements, McNemar's test is the candidate.
 7. For unknown, clustered, nested, repeated, or time-dependent structures without a supported method, abstain.
 
-The method records and exact rStats.js API evidence already exist for these methods. They remain marked `not-integrated`: the current change only routes recommendations and does not execute statistical calculations. Browser smoke coverage is being added for the four supported routing paths; final CI status must be checked before treating this step as complete.
+The method records and exact rStats.js API evidence already exist for these methods. They remain marked `not-integrated`: the current change only routes recommendations and does not execute statistical calculations. Chromium browser smoke coverage for all four supported routing paths and the unknown-framework abstention passed in GitHub Actions run [50568784939](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50568784939). The routes remain recommendation-only until statistical execution is separately integrated and verified.
 
 For paired binary columns, a further gate is mandatory: the user must confirm that each row contains both measurements from the same observational unit. Row order is not accepted as a pairing key. McNemar is withheld, with a hard abstention, when row-level matching is absent or uncertain.
 
