@@ -299,7 +299,7 @@
         "status": "source-checked",
         "reviewedOn": "2026-12-20",
         "confidence": "moderate",
-        "notes": "API availability verified against v1.43.0. Pairing and causal-interpretation safeguards are explicit. Requires review of alternative methods and representative test scenarios before production recommendation."
+        "notes": "API availability verified against v1.43.0. Pairing and causal-interpretation safeguards are explicit. The detailed API, missingness, and R 4.6.2 fixture audit is in paired-mean-audit.md. Requires adapter, adaptive question path, and browser verification before production execution."
       }
     },
     {
