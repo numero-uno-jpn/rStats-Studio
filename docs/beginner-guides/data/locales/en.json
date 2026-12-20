@@ -4731,21 +4731,25 @@
       "question": "What is the average relative or absolute effect across studies with binary outcomes?",
       "whenToUse": [
         "Use when each study compares two groups on a binary event outcome.",
-        "Choose a risk ratio, odds ratio or risk difference and a pooling method that matches the event frequency and study design."
+        "Choose a risk ratio, odds ratio or risk difference and a pooling method that matches the event frequency and study design.",
+        "The default is a risk ratio pooled by Mantel–Haenszel; Peto pooling is available only for odds ratios."
       ],
       "assumptions": [
         "Each study contributes event and total counts for both arms.",
         "The effect measure and treatment/control orientation are consistent across studies.",
-        "Zero cells and double-zero studies are handled according to the selected measure and continuity-correction rules."
+        "Zero cells and double-zero studies are handled according to the selected measure and continuity-correction rules.",
+        "The default continuity increment is 0.5 for zero cells. Inclusion of zero-event or all-event studies depends on whether RR, OR or RD is selected."
       ],
       "interpretation": [
         "The pooled estimate summarizes the selected treatment effect across studies.",
-        "A random-effects model allows true effects to vary across studies; the prediction interval describes expected variation for a new study."
+        "A random-effects model allows true effects to vary across studies; the prediction interval describes expected variation for a new study.",
+        "The random-effects component is calculated from the study-level effects and variances; the default tau-squared estimator is REML."
       ],
       "cautions": [
         "Sparse and zero-event data can make inverse-variance study estimates unstable.",
         "Peto's method has conditions under which it can be biased, including large effects or unbalanced allocation.",
-        "Do not confuse an odds ratio with a risk ratio."
+        "Do not confuse an odds ratio with a risk ratio.",
+        "By default, OR drops studies with no or all events in both arms, RR drops double-zero studies, and RD retains all studies. Check the inclusion rule for the chosen measure."
       ],
       "alternatives": [
         "Use Mantel–Haenszel, Peto or binomial-normal models for sparse binary data.",
@@ -4759,12 +4763,14 @@
       "question": "What is the average effect across studies reporting a quantitative outcome?",
       "whenToUse": [
         "Use for studies that report sample sizes, means and standard deviations for treatment and control groups.",
-        "Choose mean difference when studies share a common measurement scale, standardized mean difference when scales differ, or ratio of means for positive outcomes."
+        "Choose mean difference when studies share a common measurement scale, standardized mean difference when scales differ, or ratio of means for positive outcomes.",
+        "The default effect measure is mean difference (MD); Hedges' g standardized mean difference (SMD) and log ratio of means (ROM) are alternatives."
       ],
       "assumptions": [
         "Each study's summary statistics describe comparable populations and outcome definitions.",
         "The selected effect measure and variance formula match the study design.",
-        "A zero or non-positive SD can cause a study to receive no weight under the implementation's rules."
+        "A zero or non-positive SD can cause a study to receive no weight under the implementation's rules.",
+        "The SMD uses an exact small-sample correction. ROM is computed on the log ratio scale and requires compatible positive means."
       ],
       "interpretation": [
         "The study effect is calculated from its sample summaries and then pooled with inverse-variance weights.",
@@ -4773,7 +4779,8 @@
       "cautions": [
         "Do not pool standardized and raw mean differences as if they were the same estimand.",
         "A study with an invalid or zero SD may be excluded from the pooled analysis.",
-        "The pooled estimate does not remove clinical or methodological heterogeneity."
+        "The pooled estimate does not remove clinical or methodological heterogeneity.",
+        "A study with a zero SD in either arm receives no weight; ROM studies with opposite-sign means also have no usable effect estimate."
       ],
       "alternatives": [
         "Use generic inverse-variance meta-analysis when study effects and standard errors are already available.",
@@ -4787,7 +4794,8 @@
       "question": "What is the average association across studies measuring the same pair of constructs?",
       "whenToUse": [
         "Use when each study reports a correlation coefficient and sample size for comparable variables.",
-        "Choose Fisher's z for its usual variance approximation or the direct correlation scale when required by the analysis."
+        "Choose Fisher's z for its usual variance approximation or the direct correlation scale when required by the analysis.",
+        "The default measure is Fisher's z (ZCOR), with variance 1/(n−3) and sample size greater than 3. The direct COR measure has a different variance and requires n greater than 1."
       ],
       "assumptions": [
         "The correlations represent compatible constructs and sampling designs.",
@@ -4801,7 +4809,8 @@
       "cautions": [
         "Fisher's z is infinite for correlations exactly −1 or 1; the direct correlation option has a different variance formula.",
         "Different populations, measurement reliability and range restriction can contribute to heterogeneity.",
-        "Do not interpret a pooled correlation as a causal effect."
+        "Do not interpret a pooled correlation as a causal effect.",
+        "Correlations exactly −1 or 1 are rejected with ZCOR because Fisher's z is infinite; the direct COR option has different sampling properties."
       ],
       "alternatives": [
         "Use a generic inverse-variance model when a study-level effect and SE have already been computed.",
@@ -4815,16 +4824,19 @@
       "question": "What is the average event rate or rate ratio across studies?",
       "whenToUse": [
         "Use when studies report event counts and person-time in two comparison arms.",
-        "Choose a rate ratio or rate difference and a pooling method that matches the design."
+        "Choose a rate ratio or rate difference and a pooling method that matches the design.",
+        "The default measure is the incidence-rate ratio (IRR), pooled by Mantel–Haenszel; incidence-rate difference (IRD) and inverse-variance pooling are alternatives."
       ],
       "assumptions": [
         "Event counts and person-time are correctly recorded and use consistent units.",
         "The effect measure and pooling method match the study design.",
-        "Zero-event handling and continuity increments depend on the selected rate measure."
+        "Zero-event handling and continuity increments depend on the selected rate measure.",
+        "The Mantel–Haenszel pooled comparison uses no continuity increment; the default 0.5 increment is used for zero-event study-level estimates and variances."
       ],
       "interpretation": [
         "A rate ratio compares event rates per unit person-time; a rate difference compares their absolute difference.",
-        "A single-group pooled rate summarizes events per person-time across studies."
+        "A single-group pooled rate summarizes events per person-time across studies.",
+        "The random-effects component defaults to REML. Study, pooled, prediction and heterogeneity interval levels are controlled separately."
       ],
       "cautions": [
         "A rate is not a risk or proportion; the denominator is person-time rather than number of participants.",
@@ -4843,12 +4855,14 @@
       "question": "What is the average prevalence or event proportion across studies?",
       "whenToUse": [
         "Use when each study reports an event count and denominator for one population or arm.",
-        "Choose a transformation such as logit, Freeman–Tukey, arcsine, raw or log according to the data and analysis plan."
+        "Choose a transformation such as logit, Freeman–Tukey, arcsine, raw or log according to the data and analysis plan.",
+        "The default method is inverse variance with the PLOGIT transformation; the GLMM implementation is a separate function, metapropGlmm."
       ],
       "assumptions": [
         "Each study contributes an event count and a denominator.",
         "The selected transformation and continuity-correction rules are appropriate for zero-event or all-event studies.",
-        "Studies are independent; multiple proportions from one study require a multilevel or multivariate approach."
+        "Studies are independent; multiple proportions from one study require a multilevel or multivariate approach.",
+        "For zero-event or all-event studies, PLOGIT uses (x+0.5)/(n+1). The default nullEffect is missing, so no test against a null proportion is performed."
       ],
       "interpretation": [
         "The pooled estimate is transformed back to the proportion scale when appropriate.",
@@ -4857,7 +4871,8 @@
       "cautions": [
         "A single-proportion synthesis is not a comparative treatment effect.",
         "Zero-event and all-event studies can have a strong influence on transformed estimates.",
-        "The GLMM approach is a separate method with different assumptions."
+        "The GLMM approach is a separate method with different assumptions.",
+        "Although the meta package's default method is GLMM, this rStats.js metaprop function uses inverse-variance pooling; use metapropGlmm explicitly for the GLMM approach."
       ],
       "alternatives": [
         "Use comparative binary meta-analysis when studies include treatment and control arms.",

@@ -480,3 +480,9 @@
 - Added minimum-study requirements and the continuous-outcome-only Egger default; documented trim-and-fill's L0/REML behavior, common-effect defaults for influence analyses, cumulative study-order handling, Baujat's coordinate-only output, heterogeneity interval targets and CR1/CR2 cluster-robust inference.
 - Rechecked network and sparse-event contracts but kept both concepts in draft because their public metadata contain unresolved defaults (netmeta tau-squared and Mantel–Haenszel/Peto continuity correction). Their known method distinctions and warnings were added without guessing.
 - Marked four concepts reviewed. Cumulative reviewed concepts: **57**; remaining drafts: **111**.
+
+## 2026-12-20 — Step 72: review meta-analysis wrappers for common study designs
+
+- Reviewed the public contracts for `metabin`, `metacont`, `metacor`, `metainc` and `metaprop`.
+- Clarified the binary RR/MH default and measure-specific zero-event inclusion; continuous MD/SMD/ROM behavior and no-weight cases; Fisher-z versus direct-correlation variance/sample-size requirements; incidence-rate MH versus inverse-variance pooling and zero-count correction; and single-proportion PLOGIT/inverse-variance defaults versus the separate GLMM function.
+- Marked five concepts reviewed. Cumulative reviewed concepts: **62**; remaining drafts: **106**.

@@ -8767,7 +8767,10 @@
         "Provide events and total participants in each arm for every study; define treatment/control orientation.",
         "Choose the effect measure (risk ratio, odds ratio or risk difference) and pooling method.",
         "Zero-cell and double-zero studies are handled differently by effect measure and continuity-correction options.",
-        "The random-effects component is based on the study-level effect estimates and their variances; sparse methods may be preferable when estimates are unstable."
+        "The random-effects component is based on the study-level effect estimates and their variances; sparse methods may be preferable when estimates are unstable.",
+        "The default measure is risk ratio (RR) and the default common-effect pooling is Mantel–Haenszel; Peto pooling is available only for odds ratios.",
+        "The default continuity increment is 0.5 for studies with zero cells. By default, OR excludes studies with no or all events in both arms, RR excludes double-zero studies, and RD retains all studies.",
+        "The random-effects component is fitted from the study effects and variances using metagen-style pooling, with REML as the default tau-squared estimator."
       ]
     },
     "sourceRefs": [
@@ -8778,9 +8781,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify the exact effect measure, variance formula, transformation and zero/invalid-cell behavior for metabin.",
-      "languageReview": "English source draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed metabin effect measures and defaults: RR/MH default, OR-only Peto, continuity increment, method-specific zero/all-event inclusion, and REML random-effects component.",
+      "languageReview": "English explanation reviewed against the verified public meta-analysis wrapper contract."
     }
   },
   {
@@ -8812,7 +8815,10 @@
         "Provide sample size, mean and standard deviation for each arm in every study.",
         "Choose mean difference when studies share a common measurement scale, standardized mean difference when scales differ, or ratio of means for positive outcomes.",
         "A zero standard deviation can cause a study to receive no weight; check the selected measure's rules.",
-        "The standard error and effect measure are calculated from the two-arm summaries before pooling."
+        "The standard error and effect measure are calculated from the two-arm summaries before pooling.",
+        "The default measure is mean difference (MD); alternatives are Hedges' g standardized mean difference (SMD) and log ratio of means (ROM).",
+        "A study with a zero SD in either arm receives no weight and is excluded from pooling. With ROM, means of opposite signs also produce no usable study effect.",
+        "The SMD variance uses the exact small-sample correction J; ROM is calculated on the log ratio scale."
       ]
     },
     "sourceRefs": [
@@ -8823,9 +8829,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Restricted to two-group continuous-outcome synthesis with metacont. Verify MD/SMD/ROM effect and variance formulas, including zero-SD handling.",
-      "languageReview": "English source draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed metacont MD/SMD/ROM measures, exact Hedges correction, zero-SD exclusion and opposite-sign ROM handling.",
+      "languageReview": "English explanation reviewed against the verified public meta-analysis wrapper contract."
     }
   },
   {
@@ -8852,7 +8858,9 @@
         "Provide one correlation coefficient and sample size for each study.",
         "Fisher's z (ZCOR) uses variance 1/(n−3) and cannot accept correlations exactly −1 or 1; the direct COR measure has a different variance formula.",
         "Choose one effect scale consistently and back-transform the pooled result when interpreting it as a correlation.",
-        "Studies must estimate comparable correlations from compatible variable definitions and populations."
+        "Studies must estimate comparable correlations from compatible variable definitions and populations.",
+        "The default measure is Fisher's z (ZCOR), with variance 1/(n−3) and n greater than 3. The direct COR measure uses variance (1−r²)²/(n−1) and requires n greater than 1.",
+        "With ZCOR, correlations exactly −1 or 1 are rejected because their Fisher z is infinite; the direct COR measure can be used when those boundary values occur, subject to its own model assumptions."
       ]
     },
     "sourceRefs": [
@@ -8863,9 +8871,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify the exact effect measure, variance formula, transformation and zero/invalid-cell behavior for metacor.",
-      "languageReview": "English source draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed metacor ZCOR/COR scales, their distinct variance formulas and sample-size limits, and rejection of boundary correlations under Fisher z.",
+      "languageReview": "English explanation reviewed against the verified public meta-analysis wrapper contract."
     }
   },
   {
@@ -8898,7 +8906,10 @@
         "Choose incidence-rate ratio or incidence-rate difference to match the estimand.",
         "The default Mantel–Haenszel method pools comparative rate information without continuity increments; inverse-variance pooling is also available.",
         "For study-level estimates, zero events may receive the specified increment before the effect and variance are calculated.",
-        "Check that person-time units are consistent across studies and arms."
+        "Check that person-time units are consistent across studies and arms.",
+        "The default effect measure is incidence-rate ratio (IRR) and the default pooling method is Mantel–Haenszel; inverse-variance pooling is the alternative.",
+        "The Mantel–Haenszel pooled rate comparison uses no continuity increment. The default 0.5 increment is applied to zero-event study-level estimates and their variances.",
+        "The random-effects component uses REML by default, and interval levels for study, pooled, prediction and heterogeneity results are separately controlled."
       ]
     },
     "sourceRefs": [
@@ -8909,9 +8920,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Restricted to comparative incidence-rate synthesis with metainc. Verify effect scale, MH versus inverse-variance pooling and zero-count handling.",
-      "languageReview": "English source draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed metainc IRR/IRD measures, MH/inverse pooling, distinction between MH pooling without increment and study-level zero-event increment, and REML default.",
+      "languageReview": "English explanation reviewed against the verified public meta-analysis wrapper contract."
     }
   },
   {
@@ -8938,7 +8949,9 @@
         "Provide the number of events and the denominator for each study.",
         "Choose the transformation (logit, Freeman–Tukey, arcsine, raw or log) and interpret the pooled value on the corresponding scale.",
         "Zero-event and all-event studies require transformation-specific handling and may use continuity corrections.",
-        "This is a single-proportion synthesis, not a two-arm comparative effect. The GLMM wrapper is a separate method."
+        "This is a single-proportion synthesis, not a two-arm comparative effect. The GLMM wrapper is a separate method.",
+        "The default transformation is PLOGIT and the default method is inverse variance; the default nullEffect is missing, so no null-effect test is performed.",
+        "For zero-event or all-event studies, PLOGIT replaces x/n by (x+0.5)/(n+1). The GLMM approach is a separate metapropGlmm function; it is the default method in the meta package but not in this metaprop function."
       ]
     },
     "sourceRefs": [
@@ -8949,9 +8962,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify the exact effect measure, variance formula, transformation and zero/invalid-cell behavior for metaprop.",
-      "languageReview": "English source draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed metaprop inverse-variance method, PLOGIT default, boundary correction, nullEffect no-test default and separation from metapropGlmm.",
+      "languageReview": "English explanation reviewed against the verified public meta-analysis wrapper contract."
     }
   },
   {
