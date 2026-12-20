@@ -204,3 +204,9 @@
 - Added the Sobel product standard-error formula and required coefficient inputs.
 - Added moderated-mediation defaults for low/high moderator values and treatment coding, the index sign convention ACME(high) − ACME(low), and method-specific Monte Carlo/mediate options.
 - Added the corresponding source references and refined the English explanations. All remain draft pending independent statistical review.
+
+## 2026-12-20 — Step 28: distinguish causal design tools from effect estimators
+
+- The matching and weighting descriptions could be read as if the functions themselves estimated the treatment effect.
+- Clarified that `match` constructs matched pairs and `weightit` estimates balancing weights; both require a subsequent outcome analysis to estimate the effect.
+- Reframed their guiding questions around design quality and covariate balance rather than a causal outcome estimand.
