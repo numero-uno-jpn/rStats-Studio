@@ -290,7 +290,7 @@ export function getIccRatingCandidates(profile) {
   if (!profile || (profile.rowCount ?? 0) < 2) return [];
   return (profile.columns || [])
     .filter(column => isUsableColumn(column) && column.storageType === "number" &&
-      ["continuous", "positive-continuous", "ordinal"].includes(columnMeasurement(column)))
+      ["continuous", "positive-continuous", "ordinal", "count", "unknown"].includes(columnMeasurement(column)))
     .map(column => columnOption(column));
 }
 
