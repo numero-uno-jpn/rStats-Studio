@@ -691,3 +691,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the conditional-versus-population-average distinction, Gaussian random-effects assumption, sparse versus exact Laplace approximation, monotone partial-likelihood warning, and the distinction from cluster-robust `coxph`. No correction proposed.
+
+### `model.survival.competing`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the distinction between cumulative incidence and cause-specific hazard, Fine–Gray subdistribution-hazard interpretation, censoring-weight and `cengroup` behavior, `cuminc` group/strata behavior, and the `crr` convergence warning. No correction proposed.
