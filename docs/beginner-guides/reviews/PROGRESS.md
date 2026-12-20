@@ -85,3 +85,8 @@ Review Korean, Spanish, German, French and Brazilian Portuguese independently, o
 ## Scope limitation
 
 This pass reviews translations against the English source and the repository's terminology guidance. The English source itself has not been independently audited against all external method references; possible source-content issues requiring that separate audit must not be treated as confirmed translation defects.
+
+
+- Korean checkpoint: 14 / 168 fully reviewed; 13 no issue; 1 concept with a Major finding; 154 unreviewed.
+- Report: `docs/beginner-guides/reviews/ko.md`
+- Review report commit: `3ae9599d9846a950d8b2261fc2dbe96f0f98054d`
