@@ -2093,7 +2093,7 @@
         }
       ],
       "dependence": "design_dependent",
-      "design": "Two one-sided tests assess whether a mean difference, paired mean difference or specified transformed mean effect lies within prespecified bounds.",
+      "design": "Two one-sided t procedures assess equivalence of a mean or mean difference within prespecified bounds; selected implementations also support a minimal-effect hypothesis with reversed alternatives.",
       "requirements": [
         "Specify both equivalence bounds or a symmetric margin in the outcome's units or on the stated transformed scale.",
         "Choose one-sample, independent-sample or paired analysis to match the design.",
@@ -2163,7 +2163,7 @@
         }
       ],
       "dependence": "design_dependent",
-      "design": "Two one-sided Wilcoxon procedures assess whether a rank-based location shift or symmetry centre lies within prespecified bounds.",
+      "design": "Two one-sided Wilcoxon procedures assess equivalence of a rank-based location shift or symmetry centre within prespecified bounds; the function also supports a minimal-effect hypothesis with reversed alternatives.",
       "requirements": [
         "Specify lower and upper bounds for the location shift or centre before analysis.",
         "Choose independent, paired or one-sample form to match the design.",
