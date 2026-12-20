@@ -112,6 +112,50 @@ async function testContinuousMarkerRocRouting(page){
 
 }
 
+function buildPairedRocComparisonCsv(){
+ const rows=["reference_standard,marker1,marker2"];
+ const values=[
+  ["control",1.1,1.2],["control",2.1,2.2],["control",3.1,3.2],["control",4.1,4.2],["control",5.1,5.2],["control",6.1,6.2],
+  ["case",5.5,4.5],["case",5.6,5.5],["case",6.5,6.5],["case",7.5,7.5],["case",8.5,8.5],["case",9.5,9.5]
+ ];
+ for(const row of values)rows.push(row.join(","));
+ return rows.join("\n")+"\n";
+}
+async function testPairedRocComparison(page){
+ await page.goto(baseUrl);
+ await page.locator("#csv").setInputFiles({name:"paired-roc-comparison.csv",mimeType:"text/csv",buffer:Buffer.from(buildPairedRocComparisonCsv())});
+ await page.waitForFunction(()=>document.querySelector("#dataset")?.textContent==="paired-roc-comparison.csv");
+ await page.locator('[data-sheet="navigator"]').click();
+ await page.locator("#navQuestionForm").waitFor();
+ await answerQuestion(page,"What do you want to establish","Compare two continuous diagnostic markers");
+ await page.locator("#navQuestionForm textarea").fill("Compare the discrimination of two markers against the same histopathology reference.");
+ await page.locator("#navQuestionForm button[type=submit]").click();
+ await answerProfileOption(page,"Which binary column defines the common reference standard","reference_standard (");
+ await answerProfileOption(page,"Which numeric column contains the first diagnostic marker","marker1 (");
+ await answerProfileOption(page,"Which numeric column contains the second diagnostic marker","marker2 (");
+ await page.locator("#navQuestionForm textarea").fill("Histopathology assessment within seven days of marker measurement.");
+ await page.locator("#navQuestionForm button[type=submit]").click();
+ await answerQuestion(page,"Which observed reference-standard level represents a case","case");
+ await answerQuestion(page,"What direction is expected for the first marker","Cases are expected to have higher values");
+ await answerQuestion(page,"What direction is expected for the second marker","Cases are expected to have higher values");
+ await answerQuestion(page,"Were both markers measured on the same subjects","Yes — the same subjects received both markers");
+ await answerQuestion(page,"Which confidence level was prespecified for the AUC-difference interval","95%");
+ const method=page.locator(".navigator-method").filter({hasText:"Comparison of two ROC curves / AUCs"});
+ await method.waitFor();
+ const runButton=page.locator('[data-navigator-run="compare-two-roc-curves"]');
+ await runButton.waitFor();
+ await runButton.click();
+ const rendered=page.locator("#navigatorFlow .navigator-execution-result, #navigatorFlow .navigator-error").first();
+ await rendered.waitFor();
+ const errors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
+ if(errors.length)throw new Error("Paired ROC comparison failed: "+errors.join(" | "));
+ const result=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+ for(const expected of ["0.944444","0.916667","AUC 1","AUC 2","DeLong CI","Complete paired subjects"]) {
+  if(!result.includes(expected))throw new Error("Paired ROC comparison result missing "+expected+": "+result);
+ }
+ process.stdout.write("Paired ROC comparison browser execution passed: both AUCs, AUC difference, paired DeLong inference, confidence interval, and complete-pair count.\n");
+}
+
 async function testBinaryDiagnosticAccuracy(page, samplingLabel, targetPrevalence, expectedMode) {
   await page.goto(baseUrl);
   await page.locator("#csv").setInputFiles({
@@ -1225,6 +1269,9 @@ try {
   const rocPage = await browser.newPage();
   await testContinuousMarkerRocRouting(rocPage);
   await rocPage.close();
+  const rocComparisonPage = await browser.newPage();
+  await testPairedRocComparison(rocComparisonPage);
+  await rocComparisonPage.close();
   const agreementPage = await browser.newPage();
   await testAgreementKappa(agreementPage);
   await agreementPage.close();
