@@ -1405,11 +1405,11 @@ test("Kruskal-Wallis adapter delegates pooled ranks and tie correction to rStats
 });
 
 test("Kruskal-Wallis adapter maps confirmed ordinal labels to order-preserving numeric codes",()=>{
- const data={outcome:["low","medium","high","medium","high","low"],group:["A","A","A","B","B","B"]};
+ const data={outcome:["low","medium","high","medium","high","low"],group:["A","A","B","B","C","C"]};
  let received;
  const result=executeKruskalWallis(data,"outcome","group",["A","B","C"],"no-missing-values","ordinal",
   ["low","medium","high"],true,groups=>{received=groups;return {method:"Kruskal-Wallis rank sum test",statistic:0.5,parameter:2,pValue:0.7788007830714049};});
- assert.deepEqual(received,[[1,2,3],[2,3,1],[]]);
+ assert.deepEqual(received,[[1,2],[3,2],[3,1]]);
  assert.equal(result.ordinalOrderApplied,true);
  assert.deepEqual(result.orderedLevels,["low","medium","high"]);
  assert.deepEqual(result.sparseGroupLevels,["A","B","C"]);
