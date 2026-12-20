@@ -531,7 +531,10 @@ async function testSteelManyOneExecution(page){
  await answerQuestion(page,"Which direction was prespecified for each treatment-versus-control rank comparison?","Two-sided: treatment values may rank higher or lower than control");
  await answerQuestion(page,"Are the group distributions sufficiently similar in shape and spread for a location-shift interpretation?","Yes — shapes and spreads are reasonably comparable");
  const method=page.locator("#navigatorFlow .navigator-method").filter({hasText:"Steel many-to-one rank-sum (normal approximation)"});
- await method.waitFor();
+ if(!(await method.isVisible().catch(()=>false))){
+  const flow=await page.locator("#navigatorFlow").innerText();
+  throw new Error("Steel route was not recommended after the prespecified question flow. Current navigator state:\\n"+flow);
+ }
  const runButton=page.locator('[data-navigator-run="steel-many-to-one-rank-sum"]');
  await runButton.waitFor();
  if(!(await runButton.isEnabled()))throw new Error("Steel method metadata did not enable the execution button.");
