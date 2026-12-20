@@ -1239,3 +1239,10 @@
 - Preserved common-support horizon and group-coding rules for RMST; Schoenfeld-residual diagnostic limits and robust-variance exclusion; escalc effect-measure scales, continuity-correction policy and non-finite yi/vi filtering; REML/tau-squared and confidence-versus-prediction intervals; and ecological-confounding, moderator missingness and subgroup Q-statistic interpretation.
 - Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 90 of 168 entries.
 - Next: translate concepts 91–95, covering multilevel, multivariate and network meta-analysis, sparse binary meta-analysis and publication-bias assessment.
+
+## 2026-12-20 — Step 163: Spanish translation batch 19
+
+- Translated concepts 91–95 into Spanish: three-level/multilevel meta-analysis, multivariate meta-analysis, network meta-analysis, sparse binary/rare-event meta-analysis and funnel/publication-bias diagnostics.
+- Preserved within-study sampling covariance versus true-effect covariance; V matrix and positive-definiteness requirements; network connectedness/transitivity/consistency, tau² estimation and component additivity; Mantel–Haenszel/Peto common-effect versus GLMM random-effects behavior and auxiliary continuity corrections; and funnel asymmetry versus publication-bias causation plus trim-and-fill assumptions.
+- Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 95 of 168 entries.
+- Next: translate concepts 96–100, covering influence diagnostics, heterogeneity, robust meta-analysis, Bland–Altman agreement and categorical agreement.
