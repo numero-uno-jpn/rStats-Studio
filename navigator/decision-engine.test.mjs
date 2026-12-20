@@ -1507,7 +1507,7 @@ test("one-sample binomial rejects a reference probability outside [0, 1]",()=>{
 test("synchronizes expected one-sample proportion counts from complete n and the reference probability",()=>{
  const profile={rowCount:170,columns:[{id:"column:event",storageType:"string",inferredMeasurement:"binary",nValid:170,nMissing:0,nUnique:2,observedLevels:["no","yes"],possibleIdentifierSignals:[],distributionSignals:[]}]};
  const context={estimand:{kind:"proportion-difference",referenceValue:0.183},primaryOutcome:{columnId:"column:event",measurementType:"binary",measurementTypeConfirmed:true},design:{comparisonStructure:"one-sample-vs-reference",dependence:"independent-units",dependenceConfirmed:true}};
- const synced=synchronizeContext(context,profile);assert.equal(synced.primaryOutcome.expectedSuccessesAtReference,31.11);assert.equal(synced.primaryOutcome.expectedFailuresAtReference,138.89);
+ const synced=synchronizeContext(context,profile);assert.ok(Math.abs(synced.primaryOutcome.expectedSuccessesAtReference-31.11)<1e-10);assert.ok(Math.abs(synced.primaryOutcome.expectedFailuresAtReference-138.89)<1e-10);
  const invalid=synchronizeContext({...context,estimand:{kind:"proportion-difference",referenceValue:1.2}},profile);assert.equal(invalid.primaryOutcome.expectedSuccessesAtReference,undefined);assert.equal(invalid.primaryOutcome.expectedFailuresAtReference,undefined);
 });
 
