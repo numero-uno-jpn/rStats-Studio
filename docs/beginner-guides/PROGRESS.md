@@ -425,3 +425,9 @@
 - Added the matching/weighting defaults and estimand restrictions, mediate's treatment/simulation/interval defaults, and mediationMonteCarlo's 20,000-draw default.
 - Removed duplicated or misplaced explanations so helper behavior stays in its own concept record.
 - Marked the five concepts reviewed; cumulative total is **19 reviewed**.
+
+## 2026-12-20 — Step 64: complete smoothing concept review batch
+
+- Reviewed spline smoothing/interpolation, isotonic regression and robust running-median concepts against all five relevant public function contracts.
+- Verified exact interpolation versus penalized smoothing, monotonicity constraints, span/end-rule defaults and runmed's unusual default missing-value action.
+- Marked all three concepts reviewed; cumulative total is **22 reviewed**.
