@@ -3004,6 +3004,185 @@
         "Use metaanálisis de datos de participantes individuales para modificación de efecto a nivel de participante.",
         "Use un modelo multinivel cuando cada estudio aporte varios efectos dependientes."
       ]
+    },
+    {
+      "id": "meta.multilevel",
+      "title": "Metaanálisis de tres niveles y multinivel",
+      "summary": "Modela varios tamaños del efecto anidados en estudios o conglomerados superiores mediante componentes separados de varianza de efectos aleatorios.",
+      "question": "¿Cuánta variación se produce entre estudios y dentro de los estudios cuando cada estudio aporta varios tamaños del efecto relacionados?",
+      "whenToUse": [
+        "Úselo cuando un estudio aporte varios efectos, por ejemplo, varias escuelas dentro de un distrito o varios resultados dentro de un estudio.",
+        "Especifique la jerarquía de los tamaños del efecto y los niveles en los que pueden variar los efectos verdaderos."
+      ],
+      "assumptions": [
+        "Cada efecto tiene una varianza de muestreo y un identificador válido de estudio/conglomerado.",
+        "La estructura de anidamiento y las distribuciones de efectos aleatorios deben reflejar el diseño.",
+        "Si los errores de muestreo están correlacionados, un modelo multinivel de efectos aleatorios por sí solo puede no representar toda la covarianza de muestreo.",
+        "La interfaz rma.mv necesita más de una estimación de efecto y un vector de varianzas de muestreo o una matriz de covarianza simétrica V de dimensión coincidente."
+      ],
+      "interpretation": [
+        "El modelo estima componentes de varianza separados para los niveles de la jerarquía.",
+        "Un modelo de tres niveles puede distinguir la variación de efectos dentro de los estudios de la variación entre estudios.",
+        "El efecto fijo estima una media global condicionada a la estructura del modelo."
+      ],
+      "cautions": [
+        "Tratar efectos dependientes como independientes exagera la cantidad de información.",
+        "El número de conglomerados en cada nivel limita la precisión de las estimaciones de componentes de varianza.",
+        "Use inferencia robusta por conglomerados cuando los supuestos de dependencia del modelo sean inciertos y haya suficientes conglomerados independientes.",
+        "Una estructura multinivel de efectos aleatorios no sustituye por sí sola una matriz de covarianza de muestreo conocida dentro del estudio; especifique ambas fuentes de dependencia cuando sea necesario."
+      ],
+      "alternatives": [
+        "Use metaanálisis multivariado cuando la dependencia sea una correlación conocida de errores de muestreo entre resultados.",
+        "Use estimación de varianza robusta para inferencia con tamaños del efecto dependientes."
+      ]
+    },
+    {
+      "id": "meta.multivariate",
+      "title": "Metaanálisis multivariado",
+      "summary": "Combina conjuntamente varios resultados o tamaños del efecto correlacionados mediante su matriz de covarianza de errores de muestreo.",
+      "question": "¿Cuáles son los efectos en varios resultados relacionados cuando las estimaciones de un mismo estudio están correlacionadas?",
+      "whenToUse": [
+        "Úselo cuando cada estudio informe varios resultados o tamaños del efecto que compartan participantes o controles.",
+        "Proporcione o estime la matriz de covarianza de muestreo en vez de tratar los resultados como independientes.",
+        "Use vcalc para construir V cuando la dependencia proceda de participantes o controles compartidos, observaciones repetidas, tipos de resultado, momentos o subgrupos múltiples."
+      ],
+      "assumptions": [
+        "La matriz de covarianza V debe ser simétrica y compatible con el vector de estimaciones de efecto.",
+        "La covarianza de muestreo dentro del estudio es distinta de la covarianza de los efectos verdaderos entre estudios.",
+        "Elija una estructura de covarianza de efectos aleatorios identificable con el número de estudios y resultados.",
+        "La matriz de covarianza de muestreo V debe ser simétrica y tener la misma dimensión que el vector de efectos. Puede ser diagonal cuando los errores de muestreo sean independientes."
+      ],
+      "interpretation": [
+        "El modelo estima los efectos medios específicos de cada resultado y su covarianza.",
+        "La correlación entre efectos verdaderos describe cómo varían conjuntamente los efectos de estudio en distintos resultados.",
+        "El modelado conjunto puede mejorar la eficiencia y evitar contar dos veces a los participantes.",
+        "La comprobación de definida positiva de vcalc está activada por defecto; un bloque no definido positivo indica que la estructura de covarianza de muestreo propuesta requiere revisión."
+      ],
+      "cautions": [
+        "Una matriz de covarianza de muestreo incorrecta puede distorsionar los errores estándar y las pruebas.",
+        "Los modelos de covarianza no estructurada complejos pueden ser inestables con pocos estudios.",
+        "No confunda la correlación entre efectos verdaderos con la correlación entre errores de muestreo.",
+        "No confunda la covarianza de errores de muestreo (V) con la covarianza entre los efectos verdaderos; representan fuentes distintas de dependencia."
+      ],
+      "alternatives": [
+        "Use un metaanálisis multinivel para tamaños del efecto anidados sin una estructura multivariada de resultados completamente especificada.",
+        "Use estimación de varianza robusta cuando exista dependencia pero su covarianza no se conozca con precisión."
+      ]
+    },
+    {
+      "id": "meta.network",
+      "title": "Metaanálisis en red",
+      "summary": "Combina comparaciones directas e indirectas de tratamientos a través de una red conectada de estudios.",
+      "question": "¿Cómo se comparan varios tratamientos cuando no se ha probado directamente cada par?",
+      "whenToUse": [
+        "Use metaanálisis en red frecuentista cuando varios tratamientos se comparen en una red conectada de estudios aleatorizados y se desee combinar evidencia directa e indirecta.",
+        "Use netmeta para efectos relativos y heterogeneidad; use decompDesign para examinar heterogeneidad dentro de diseños frente a inconsistencia entre diseños.",
+        "Use netcomb o discomb solo cuando una pregunta sobre combinaciones de tratamientos pueda representarse razonablemente mediante efectos aditivos de componentes."
+      ],
+      "assumptions": [
+        "La red debe estar conectada para netmeta; los estudios multibrazo deben representarse con la misma etiqueta de estudio y contrastes mutuamente coherentes.",
+        "La transitividad requiere que los modificadores de efecto importantes sean suficientemente comparables entre comparaciones de tratamientos.",
+        "La consistencia requiere que la evidencia directa e indirecta concuerde; la conectividad por sí sola no garantiza transitividad ni consistencia.",
+        "Los valores TE a nivel de estudio deben usar una medida de efecto coherente y una orientación consistente de tratamiento1 frente a tratamiento2."
+      ],
+      "interpretation": [
+        "netmeta estima todos los efectos relativos de tratamiento a partir del grafo de la red. Los estimadores de efecto común usan ponderación por inversa de varianza; los de efectos aleatorios añaden tau² a las varianzas de comparación.",
+        "Cuando se omite tau², se estima mediante un método generalizado de DerSimonian–Laird si la red tiene grados de libertad Q positivos; de lo contrario permanece en cero. Si se proporciona tau², se fija en ese valor.",
+        "decompDesign divide Q total en heterogeneidad dentro del diseño e inconsistencia entre diseños. El componente entre diseños refleja desacuerdo entre diseños, no simplemente heterogeneidad dentro de una comparación.",
+        "netcomb descompone una red ajustada en componentes aditivos de tratamiento. discomb ajusta directamente el modelo aditivo de componentes y puede manejar redes desconectadas, pero solo para estudios de dos brazos.",
+        "El modelo aditivo de componentes predice el efecto de una combinación como la suma de los efectos de sus componentes; Q.additive mide la falta de ajuste a ese supuesto."
+      ],
+      "cautions": [
+        "Los metadatos de opciones de netmeta indican tau2 predeterminado 0, pero en ejecución se estima tau² si se omite la opción y df.Q>0; solo se usa cero cuando df.Q no es positivo. Esta guía sigue el comportamiento de ejecución.",
+        "Un intervalo de predicción solo está disponible cuando df.Q es al menos 2; de lo contrario sus límites son NaN.",
+        "Invertir treat1 y treat2 invierte el signo de TE. Mantenga un orden de tratamientos coherente e indique qué dirección favorece a cada tratamiento.",
+        "Los estudios multibrazo aportan contrastes correlacionados; tratarlos como independientes cuenta dos veces la información y no equivale al modelo en red.",
+        "La transitividad es un supuesto a nivel de diseño y no queda garantizada por una prueba de consistencia significativa o no significativa. Examine la distribución de modificadores de efecto entre comparaciones.",
+        "netcomb requiere una red ajustada y conectada. discomb puede manejar una red desconectada, pero solo admite estudios de dos brazos; los componentes no identificables devuelven NaN y advertencias.",
+        "El modelo aditivo de componentes es un supuesto sustantivo. Puede fallar si las combinaciones tienen sinergia o antagonismo; inspeccione Q.additive y la identificabilidad de los componentes.",
+        "decompDesign requiere grados de libertad positivos para un valor p chi-cuadrado; los componentes con cero grados de libertad tienen valores p NaN.",
+        "Las estimaciones en red son comparativas, no efectos absolutos de tratamiento. La elección de referencia cambia la presentación, no la evidencia subyacente."
+      ],
+      "alternatives": [
+        "Use metaanálisis por pares cuando solo interese un contraste de tratamientos y no exista una red conectada.",
+        "Use metaanálisis en red bayesiano cuando se necesiten distribuciones previas o una estructura jerárquica completamente bayesiana.",
+        "Use metaanálisis en red por componentes solo cuando la descomposición aditiva esté justificada científicamente."
+      ]
+    },
+    {
+      "id": "meta.sparse",
+      "title": "Metaanálisis de eventos binarios escasos o raros",
+      "summary": "Combina resultados binarios comparativos escasos o datos de eventos raros mediante modelos Mantel–Haenszel, Peto o binomial-normal.",
+      "question": "¿Cuál es el efecto combinado cuando muchos estudios tienen muy pocos eventos o eventos nulos?",
+      "whenToUse": [
+        "Use Mantel–Haenszel o Peto para síntesis de efecto común de datos binarios escasos de dos grupos cuando sus supuestos sean apropiados.",
+        "Use rmaGlmm cuando se desee un modelo mixto binomial/Poisson que trate directamente los recuentos escasos y permita heterogeneidad entre estudios o moderadores.",
+        "Elija la medida según la pregunta: OR, RR, RD, IRR o una proporción/tasa de un solo grupo."
+      ],
+      "assumptions": [
+        "Los estudios son independientes y usan grupos de tratamiento/control y codificación de resultados definidos de manera coherente.",
+        "Los métodos Mantel–Haenszel y Peto estiman un efecto común; no modelan una distribución de efectos verdaderos entre estudios.",
+        "El método OR de un paso de Peto es más adecuado para efectos de tratamiento pequeños y asignación razonablemente equilibrada.",
+        "Los supuestos de GLMM dependen del tipo de modelo: muestreo binomial o Poisson con los efectos fijos/aleatorios de estudio y la distribución del efecto de tratamiento especificados."
+      ],
+      "interpretation": [
+        "rmaMh combina un efecto común con ponderaciones Mantel–Haenszel. Admite OR/RR/RD y medidas de tasa, pero no estima tau².",
+        "rmaPeto combina una razón de odds logarítmica de efecto común mediante el método Peto de un paso O−E/V.",
+        "rmaGlmm ajusta modelos mixtos binomial-normal o Poisson-normal. UM.FS usa interceptos fijos de estudio; UM.RS usa interceptos aleatorios; CM.EL y CM.AL son alternativas de verosimilitud condicional para OR/IRR.",
+        "Para rmaGlmm, ML estima un efecto de tratamiento aleatorio; EE restringe el efecto de tratamiento a ser común. UM.RS también puede estimar la varianza y correlación de interceptos de estudio.",
+        "GLMM informa estimaciones de coeficientes, componentes/pruebas de heterogeneidad e I²/H²; las correcciones add afectan yi/vi auxiliares a nivel de estudio para gráficos e I², no a la verosimilitud de recuentos brutos."
+      ],
+      "cautions": [
+        "No describa rmaMh ni rmaPeto como métodos de efectos aleatorios; ninguno estima tau² entre estudios.",
+        "Peto puede estar sesgado cuando los efectos de tratamiento son grandes o la asignación está muy desequilibrada; use otro método en esas condiciones.",
+        "El valor predeterminado de ejecución para add en rmaMh/rmaPeto es 0,5 para estimaciones de estudio y 0 para el método combinado, aunque los metadatos contractuales obsoletos indican 1. Una opción de dos valores puede establecer ambos por separado.",
+        "Para rmaMh/rmaPeto, el valor predeterminado de drop00 es [true, false]: los estudios sin información se excluyen de yi/vi auxiliares, pero se mantienen en la entrada combinada, donde no aportan información. Informe cualquier sobrescritura explícita de dos valores.",
+        "La opción correct de rmaMh afecta a la prueba CMH; no es lo mismo que la corrección de continuidad combinada controlada por el segundo valor de add/to.",
+        "rmaGlmm ajusta recuentos brutos; su corrección add/to solo afecta yi/vi auxiliares, gráficos e I². No la interprete como corrección de continuidad de la verosimilitud del modelo.",
+        "UM.RS con ML usa Laplace (nAGQ=1); un nAGQ mayor solicitado se reduce automáticamente con una advertencia.",
+        "La opción btt usa posiciones de coeficiente basadas en uno en ejecución, aunque la restricción contractual actual describe incorrectamente índices basados en cero.",
+        "Los GLMM pueden ser inestables con pocos estudios, separación o componentes de varianza cercanos a cero. Compruebe convergencia, errores estándar, diagnóstico del Hessiano y sensibilidad al tipo de modelo.",
+        "RR/RD están marcadas como experimentales en rmaGlmm; los modelos condicionales CM.EL/CM.AL no están admitidos para ellas."
+      ],
+      "alternatives": [
+        "Use rma con tamaños del efecto logarítmicos y varianzas de muestreo para una síntesis convencional de efectos aleatorios por inversa de varianza.",
+        "Use modelos jerárquicos exactos o bayesianos cuando los datos escasos y la información previa justifiquen un análisis más especializado.",
+        "Use un modelo de metaanálisis en red cuando los estudios comparen varios tratamientos en vez de un único contraste común tratamiento/control."
+      ]
+    },
+    {
+      "id": "meta.publication-bias",
+      "title": "Gráficos de embudo y efectos de estudios pequeños",
+      "summary": "Explora si los efectos de los estudios se relacionan con la precisión mediante gráficos de embudo y pruebas estadísticas de asimetría.",
+      "question": "¿Los estudios más pequeños o menos precisos muestran efectos sistemáticamente distintos de los estudios más grandes?",
+      "whenToUse": [
+        "Úselo como diagnóstico exploratorio cuando haya suficientes estudios para que la forma del embudo y las pruebas de asimetría sean informativas.",
+        "Combine la inspección visual con pruebas basadas en rangos o regresión cuando corresponda.",
+        "El helper metabias requiere al menos tres estudios. Egger es el valor predeterminado documentado para resultados continuos; especifique explícitamente el método para resultados binarios."
+      ],
+      "assumptions": [
+        "La asimetría del embudo puede deberse al sesgo de publicación, pero también a heterogeneidad, calidad del estudio, azar o modificación del efecto.",
+        "Las pruebas de rangos y regresión tienen potencia limitada cuando hay pocos estudios.",
+        "Trim-and-fill supone un patrón de simetría específico e imputa estudios hipotéticos.",
+        "metabias requiere al menos tres estudios; trim-and-fill requiere al menos tres estudios con ponderaciones utilizables. El método predeterminado Egger está especificado para resultados continuos, mientras que el valor predeterminado binario debe comprobarse.",
+        "Trim-and-fill requiere al menos tres estudios con pesos utilizables, usa el estimador L0 y aplica REML por defecto al metaanálisis aumentado."
+      ],
+      "interpretation": [
+        "Un gráfico de embudo simétrico es compatible con la ausencia de efectos de estudios pequeños, pero no demuestra que no haya sesgo de publicación.",
+        "Una prueba de asimetría significativa indica una asociación entre efecto y precisión bajo el modelo de prueba, no la causa de esa asociación.",
+        "Trim-and-fill produce una estimación de sensibilidad después de añadir estudios hipotéticos.",
+        "Cuando no se especifica un lado, trim-and-fill elige el lado opuesto a la asimetría según una regresión tipo Egger del efecto sobre el error estándar."
+      ],
+      "cautions": [
+        "No etiquete la asimetría del embudo como prueba de sesgo de publicación.",
+        "Con pocos estudios, las pruebas de asimetría tienen poca potencia; la heterogeneidad puede crear patrones engañosos.",
+        "Trim-and-fill no debe presentarse como una corrección definitiva del sesgo de publicación.",
+        "El valor predeterminado Egger para resultados continuos no establece el método predeterminado para resultados binarios; especifique el método cuando la elección importe."
+      ],
+      "alternatives": [
+        "Use análisis de sensibilidad y evaluación de calidad de los estudios para investigar efectos de estudios pequeños.",
+        "Considere modelos de selección solo cuando sus supuestos y los datos los respalden."
+      ]
     }
   ]
 }
