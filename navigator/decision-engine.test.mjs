@@ -684,6 +684,78 @@ test("requires an explicit first group for two-group risk difference and abstain
   assert.equal(pairwiseResult.abstentions.some(x => x.id === "independent-proportions-abstain-pairwise-multigroup"), true);
 });
 
+test("routes paired multi-category marginal homogeneity and symmetry to distinct methods", () => {
+  const questions = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/question-catalog.v0.json", import.meta.url), "utf8")).questions;
+  const rules = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/decision-rules.v0.json", import.meta.url), "utf8")).rules;
+  const methods = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/method-knowledge.v0.json", import.meta.url), "utf8")).methods;
+  const profile = {
+    rowCount: 86,
+    columns: [
+      { id: "column:before", name: "before", storageType: "string", inferredMeasurement: "nominal", nValid: 86, nUnique: 3, observedLevels: ["A", "B", "C"] },
+      { id: "column:after", name: "after", storageType: "string", inferredMeasurement: "nominal", nValid: 86, nUnique: 3, observedLevels: ["A", "B", "C"] }
+    ]
+  };
+  let context = synchronizeContext({
+    analysisPurpose: "association",
+    association: {
+      variableAColumnId: "column:before", variableBColumnId: "column:after",
+      dependence: "paired", dependenceConfirmed: true, pairedRecordsConfirmed: true
+    }
+  }, profile);
+  assert.equal(context.association.pairedCategoryLevelsMatch, true);
+  assert.equal(context.association.categoryCountA, 3);
+  let answered = ["analysis-purpose", "research-question", "association-first-variable", "association-second-variable",
+    "association-dependence-confirmation", "association-paired-records-confirmation"];
+  let question = getNextQuestion(questions, rules, profile, context, answered);
+  assert.equal(question.id, "association-paired-multicategory-alignment");
+  context = applyQuestionAnswer(context, question, true, profile, answered).studyContext;
+  answered = [...answered, question.id];
+  question = getNextQuestion(questions, rules, profile, context, answered);
+  assert.equal(question.id, "association-mcnemar-baseline-variable");
+  context = applyQuestionAnswer(context, question, "column:before", profile, answered).studyContext;
+  answered = [...answered, question.id];
+  question = getNextQuestion(questions, rules, profile, context, answered);
+  assert.equal(question.id, "association-paired-multicategory-target");
+  context = applyQuestionAnswer(context, question, "marginal-homogeneity", profile, answered).studyContext;
+  assert.deepEqual(buildRecommendations(methods, rules, context).recommendations.map(x => x.methodId), ["stuart-maxwell-marginal-homogeneity"]);
+
+  const bowker = synchronizeContext({
+    ...context, association: { ...context.association, pairedMultiCategoryTarget: "symmetry" }
+  }, profile);
+  assert.deepEqual(buildRecommendations(methods, rules, bowker).recommendations.map(x => x.methodId), ["bowker-symmetry-test"]);
+});
+
+test("abstains when paired multi-category sets, meanings, baseline, or target are unresolved", () => {
+  const rules = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/decision-rules.v0.json", import.meta.url), "utf8")).rules;
+  const methods = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/method-knowledge.v0.json", import.meta.url), "utf8")).methods;
+  const base = {
+    analysisPurpose: "association",
+    association: {
+      variableAColumnId: "column:before", variableBColumnId: "column:after",
+      dependence: "paired", dependenceConfirmed: true, pairedRecordsConfirmed: true,
+      pairedCategoriesAligned: true, baselineColumnId: "column:before",
+      pairedMultiCategoryTarget: "marginal-homogeneity"
+    }
+  };
+  const profile = { columns: [
+    { id: "column:before", name: "before", storageType: "string", inferredMeasurement: "nominal", nValid: 10, nUnique: 3, observedLevels: ["A", "B", "C"] },
+    { id: "column:after", name: "after", storageType: "string", inferredMeasurement: "nominal", nValid: 10, nUnique: 3, observedLevels: ["A", "B", "C"] }
+  ] };
+  const mismatchProfile = { columns: [profile.columns[0], { ...profile.columns[1], nUnique: 3, observedLevels: ["A", "B", "D"] }] };
+  const mismatch = synchronizeContext(base, mismatchProfile);
+  assert.equal(buildRecommendations(methods, rules, mismatch).abstentions.some(x => x.id === "categorical-association-abstain-multicategory-level-set-mismatch"), true);
+  for (const [patch, expectedRule] of [
+    [{ pairedCategoriesAligned: false }, "categorical-association-abstain-multicategory-meaning-unconfirmed"],
+    [{ baselineColumnId: undefined }, "categorical-association-abstain-multicategory-baseline-unconfirmed"],
+    [{ pairedMultiCategoryTarget: "unsure" }, "categorical-association-abstain-multicategory-target-uncertain"]
+  ]) {
+    const context = synchronizeContext({ ...base, association: { ...base.association, ...patch } }, profile);
+    const result = buildRecommendations(methods, rules, context);
+    assert.equal(result.recommendations.length, 0);
+    assert.equal(result.abstentions.some(x => x.id === expectedRule), true);
+  }
+});
+
 test("offers agreement purpose and guides nominal Cohen kappa with paired raters", () => {
   const agreementIntakeProfile = { ...associationProfile, columns: associationProfile.columns.map(column => {
     if (column.id === "column:exposure") return { ...column, id: "column:rater_a", name: "rater_a", inferredMeasurement: "nominal", observedLevels: ["low", "medium", "high"], nUnique: 3 };
