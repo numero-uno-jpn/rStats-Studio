@@ -757,3 +757,10 @@
 - Reviewed `tost`, `tTOST`, `tsumTOST`, `logTOST` and `bootTTOST` contracts and implementations.
 - Verified the two null hypotheses, maximum one-sided p-value, 1−2α dual interval, design-specific Welch/pooled/paired estimands, summary-statistic requirements, standardized-effect conventions, geometric-mean ratio bounds, EQU/MET distinction and bootstrap resampling.
 - Clarified which functions support one-sample/paired designs and that `tost` is two-sample and equivalence-only. Marked `test.equivalence.mean` reviewed; counts are now **132 reviewed, 36 draft**.
+
+
+## 2026-12-20 — Step 82: complete rank-based equivalence review
+
+- Reviewed `wilcoxTOST` and its underlying signed-rank/rank-sum implementation.
+- Clarified the rank-sum location-shift versus signed-rank symmetry-centre estimands, Hodges–Lehmann/pseudomedian estimates, normal approximation and tie handling, zero-difference difference between test and effect size, and rank-biserial/concordance/WMW-odds outputs.
+- Documented the absolute root-search tolerance and the distinct EQU/MET conclusions. Marked `test.equivalence.rank` reviewed; counts are now **133 reviewed, 35 draft**.
