@@ -426,3 +426,9 @@ All eight fields and all array elements were checked. The translation correctly 
 - **Existing:** 「独立2群の比率差にはbinomDiffCI、比率比にはbinomRatioCIを使います。」
 - **Suggested replacement:** 「独立2群の比率差にはbinomDiffCI、2群の比率の比（リスク比）にはbinomRatioCIを使います。」
 - **Rationale:** 「比率比」は日本語として不自然で、何の比かが伝わりにくい表現です。「2群の比率の比（リスク比）」とすると関数が返す対象量が明確になります。
+
+### `diagnostic.test-accuracy`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the 2×2 table orientation, conditional meanings of sensitivity/specificity and predictive values, prevalence dependence, Youden/NND caveats, method-specific interval limitations, and zero-cell behavior. No correction proposed.
