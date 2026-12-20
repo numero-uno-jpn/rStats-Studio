@@ -1218,3 +1218,10 @@
 - Preserved lasso/ridge/elastic-net alpha and lambda selection, fold leakage and lack of ordinary post-selection inference; structural versus sampling zeros and loglin/loglm degrees-of-freedom differences; reference-ability identifiability and PQL random-player option; BFGS versus bounded L-BFGS-B and numerical-Hessian caveats; and free1way's logit rank-test special cases, exact-permutation limits and Jeffreys-penalty inference restriction.
 - Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 75 of 168 entries.
 - Next: translate concepts 76–80, covering projection pursuit, resistant-line regression, median polish, log-rank survival comparison and Cox proportional-hazards regression.
+
+## 2026-12-20 — Step 160: Spanish translation batch 16
+
+- Translated concepts 76–80 into Spanish: projection-pursuit regression, Tukey's resistant line, median polish, log-rank/weighted log-rank tests and Cox proportional-hazards regression.
+- Preserved ridge-function/smoother and implementation-specific search caveats; resistant-line missing/infinite handling; medpolish additive cell decomposition and missing-value behavior; G-rho weighting of pooled survival; and Cox hazard-ratio versus risk-ratio distinction, Efron ties, robust-SE field behavior and cause-specific hazard interpretation.
+- Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 80 of 168 entries.
+- Next: translate concepts 81–85, covering time-dependent Cox/ROC, frailty models, competing-risks regression, Gray's test and parametric survival models.
