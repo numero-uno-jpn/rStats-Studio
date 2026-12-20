@@ -1418,3 +1418,8 @@
 
 - Spanish locale now contains 110/168 concepts. Concepts 106–110 cover propensity-score weighting, causal mediation, interaction probing, PCA and Mahalanobis distance.
 - Next batch: concepts 111–115 (clustering, multidimensional scaling, factor analysis, linear discriminant analysis and Bayesian classification).
+
+## 2026-12-20 — Spanish localization batch 23
+
+- Spanish locale now contains 115/168 concepts. Concepts 111–115 cover clustering, MDS, factor analysis, LDA and Naive Bayes.
+- Next batch: concepts 116–120 (canonical correlation, correspondence analysis, MANOVA, Shewhart control charts and CUSUM/EWMA charts).
