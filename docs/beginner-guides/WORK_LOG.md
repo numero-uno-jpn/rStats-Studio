@@ -1402,3 +1402,10 @@
 - Preserved the one-degree-of-freedom score-based trend interpretation, exposure-adjusted rates and exact probability ordering, family-wise error versus FDR, method-specific variance assumptions, and the distinct two-sided p-value constructions of dunnettTest and glhtDunnett.
 - Validated the accumulated 35-entry German locale against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. A terminology scan prompted a more natural German title for the many-to-one concept; after correction the scan returned no findings.
 - Result: zero structural or wording-pattern issues. Next: translate concepts 36–40.
+
+## 2026-12-20 — Step 186: German translation batch 8
+
+- Translated concepts 36–40: p-value adjustment, general equivalence and minimal-effect testing, mean TOST, rank-based TOST, and equivalence testing for two independent proportions.
+- Preserved the distinction between family-wise error and FDR; EQU, MET and non-inferiority hypotheses; the dual 1−2α interval interpretation; design-specific t/rank assumptions; and Miettinen–Nurminen, Farrington–Manning and Wald variance conventions.
+- Validated the accumulated 40-entry German locale against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. Result: zero structural issues and no placeholder/obvious wording-pattern findings.
+- Next: translate concepts 41–45.
