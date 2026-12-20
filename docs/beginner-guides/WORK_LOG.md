@@ -1797,3 +1797,9 @@
 - Translated concepts 11–20 into Brazilian Portuguese: frequency/proportion tables, exploratory outlier flags, correlation, partial correlation, ordinal association, independent Wilcoxon, Brunner–Munzel, paired Wilcoxon, Kruskal–Wallis, and Friedman/Quade.
 - Preserved denominator and missing-category handling; descriptive outlier flags versus model influence; Pearson/Spearman/Kendall estimands; partial adjustment and matrix completeness; latent-normal assumptions versus gamma concordance; and the distinct null/interpretation of independent, relative-effect, paired and blocked rank procedures.
 - Portuguese now contains 20/168 entries in exact English ID order. Next: translate concepts 21–30.
+
+## 2026-12-20 — Step 247: Brazilian Portuguese translation batch 3
+
+- Translated concepts 21–30 into Brazilian Portuguese: Jonckheere–Terpstra ordered trend, Page's blocked trend, variance-homogeneity tests, two-sample scale tests, Grubbs' single-outlier test, normality tests, Kolmogorov–Smirnov distribution tests, one-sample proportions, independent proportions, and paired categorical outcomes.
+- Preserved ordered-factor and exact/normal inference behavior; complete-block requirements; F/Bartlett/Levene/Fligner distinctions; Ansari–Bradley/Mood scale targets; Grubbs normality and endpoint conventions; test-specific sample-size limits and null hypotheses; KS parameter-estimation/tie caveats; and independent versus paired proportion designs.
+- Portuguese now contains 30/168 entries in exact English ID order. Next: translate concepts 31–40.
