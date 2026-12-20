@@ -232,6 +232,7 @@ async function testPairedMeanDifference(page){
  await page.locator("#navQuestionForm button[type=submit]").click();
  await answerProfileOption(page,"Which column contains the first measurement in each pair","before (");
  await answerProfileOption(page,"Which column contains the second measurement for the same units","after (");
+ await answerQuestion(page,"Do both selected columns contain measured values rather than identifiers","Yes, both are genuine measured values");
  await answerQuestion(page,"How are the two selected measurements related","Same unit in both columns; one pair per row");
  await answerQuestion(page,"Is the first measurement a meaningful quantitative variable","Yes, meaningful quantitative scale");
  await answerQuestion(page,"Is the second measurement also on a meaningful quantitative scale","Yes, meaningful quantitative scale");
