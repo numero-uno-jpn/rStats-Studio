@@ -490,7 +490,11 @@ export function getAnalysisPurposeCandidates(profile) {
   if (outcomes.length && distinctGroupCandidate) {
     purposes.push(purposeOption("causal-effect", "Estimate a causal effect", "因果効果を推定する", "A group column alone does not establish causality; assignment, confounding, and target-trial details are required.", "群を示す列だけでは因果性は成立しません。割付、交絡、ターゲット試験の情報が必要です。"));
   }
-  const rocMarkers = getRocMarkerCandidates(profile);\n  if (diagnosticBinary.length >= 1 && rocMarkers.length >= 1) {\n    purposes.push(purposeOption("roc-analysis", "Evaluate a continuous diagnostic marker", "連続診断マーカーを評価する", "Choose a binary reference standard and a continuous marker. The case level and expected marker direction must be prespecified; repeated or clustered subjects are not supported in this first implementation.", "二値の参照基準と連続マーカーを選択します。症例水準とマーカーの期待方向を事前に指定します。この初期実装は反復・クラスター対象には対応しません。"));\n  }\n  if (diagnosticBinary.length >= 2) {
+  const rocMarkers = getRocMarkerCandidates(profile);
+  if (diagnosticBinary.length >= 1 && rocMarkers.length >= 1) {
+    purposes.push(purposeOption("roc-analysis", "Evaluate a continuous diagnostic marker", "連続診断マーカーを評価する", "Choose a binary reference standard and a continuous marker. The case level and expected marker direction must be prespecified; repeated or clustered subjects are not supported in this first implementation.", "二値の参照基準と連続マーカーを選択します。症例水準とマーカーの期待方向を事前に指定します。この初期実装は反復・クラスター対象には対応しません。"));
+  }
+  if (diagnosticBinary.length >= 2) {
     purposes.push(purposeOption("diagnostic-accuracy", "Evaluate diagnostic accuracy", "診断精度を評価する", "The reference standard and index test roles must be identified explicitly.", "参照基準とインデックス検査の役割を明示する必要があります。"));
   }
   const categoricalRaters = (profile?.columns || []).filter(column =>
