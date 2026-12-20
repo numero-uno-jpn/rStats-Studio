@@ -4664,8 +4664,11 @@
           },
           {
             "path": "studyContext.multiplicityContext.requestedRankOmnibusProcedure",
-            "op": "eq",
-            "value": "quade"
+            "op": "in",
+            "value": [
+              "quade",
+              "unsure"
+            ]
           },
           {
             "path": "studyContext.design.additiveBlockEffectsConfirmed",
@@ -4777,8 +4780,11 @@
           },
           {
             "path": "studyContext.multiplicityContext.requestedRankOmnibusProcedure",
-            "op": "eq",
-            "value": "quade"
+            "op": "in",
+            "value": [
+              "quade",
+              "unsure"
+            ]
           },
           {
             "path": "studyContext.design.additiveBlockEffectsConfirmed",
