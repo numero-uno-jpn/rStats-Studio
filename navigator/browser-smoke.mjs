@@ -1609,6 +1609,57 @@ async function testTwoGroupProportions(page) {
   process.stdout.write("Two-group propTest browser check passed: selected first-group order and risk-difference interval displayed.\n");
 }
 
+async function testBinomDifferenceEquivalence(page){
+ const fixture=JSON.parse(await readFile(resolve(root,"fixtures/binom-diff-equivalence-scipy-1.17.0.json"),"utf8"));
+ const rows=["group,outcome"];
+ for(let i=0;i<fixture.args.group1.successes;i++)rows.push("A,yes");
+ for(let i=0;i<fixture.args.group1.denominator-fixture.args.group1.successes;i++)rows.push("A,no");
+ for(let i=0;i<fixture.args.group2.successes;i++)rows.push("B,yes");
+ for(let i=0;i<fixture.args.group2.denominator-fixture.args.group2.successes;i++)rows.push("B,no");
+ await page.goto(baseUrl);
+ await page.locator("#csv").setInputFiles({name:"risk-difference-equivalence.csv",mimeType:"text/csv",buffer:Buffer.from(rows.join("\n")+"\n")});
+ await page.waitForFunction(()=>document.querySelector("#dataset")?.textContent==="risk-difference-equivalence.csv");
+ await page.locator('[data-sheet="navigator"]').click();
+ await page.locator("#navQuestionForm").waitFor();
+ await page.waitForFunction(()=>document.querySelectorAll("#profileTable tbody tr").length===2);
+ await answerQuestion(page,"What do you want to establish from this dataset","Test a prespecified hypothesis");
+ await page.locator("#navQuestionForm textarea").fill("Establish equivalence of the absolute event-risk difference between two independent groups within the protocol-defined margin.");
+ await page.locator("#navQuestionForm button[type=submit]").click();
+ await answerProfileOption(page,"Which column is the primary outcome for this question","outcome (");
+ await answerCompositeQuestion(page,"What measurement scale is scientifically appropriate for this outcome",["Binary outcome","Yes"]);
+ await answerQuestion(page,"What quantity matters scientifically","Proportion equivalence");
+ await answerQuestion(page,"What is the comparison structure in the study","Two independent groups");
+ await answerProfileOption(page,"Which column defines the groups or conditions to compare","group (");
+ await answerCompositeQuestion(page,"How are the observations related within this study",["Independent units","Yes"]);
+ await answerQuestion(page,"Which binary outcome category is the event or success","yes");
+ await answerQuestion(page,"Does each row represent one independent Bernoulli trial, with each unit appearing in only one group","Yes");
+ await answerProfileOption(page,"Which group is group 1 (the first group) in the risk difference p₁ − p₂","A");
+ const marginPrompt="What positive, symmetric risk-difference equivalence margin was justified and prespecified";
+ await page.locator("#navigatorFlow h3").filter({hasText:marginPrompt}).waitFor();
+ const form=page.locator("#navQuestionForm"),selects=form.locator("select");
+ if(await selects.count()!==2)throw new Error("Binomial equivalence margin form did not expose confirmation and effect-scale fields.");
+ await form.locator('input[type="number"]').first().fill(String(fixture.args.margin));
+ await selects.nth(0).selectOption({label:"Yes"});
+ await form.locator('input[type="text"]').first().fill("Clinical protocol section 4.2; margin justified before outcome review.");
+ await selects.nth(1).selectOption({label:"Absolute risk / proportion difference p₁ − p₂"});
+ await form.locator("button[type=submit]").click();
+ const method=page.locator("#navigatorFlow .navigator-method").filter({hasText:"Two-proportion equivalence test for risk difference"});
+ await method.waitFor();
+ const runButton=page.locator('[data-navigator-run="binom-difference-equivalence"]');
+ await runButton.waitFor();
+ if(!(await runButton.isEnabled()))throw new Error("Binomial equivalence metadata did not enable the execution button.");
+ await runButton.click();
+ const rendered=page.locator("#navigatorFlow .navigator-execution-result, #navigatorFlow .navigator-error").first();
+ await rendered.waitFor();
+ const errors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
+ if(errors.length)throw new Error("Two-proportion equivalence browser execution failed: "+errors.join(" | "));
+ const result=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+ for(const expected of ["Equivalence supported","A · 80/100","B · 78/100","Risk difference p₁ − p₂","0.02","±0.2","TOST p-value (maximum)","0.00107414","Lower-bound z statistic","3.72277","Lower-bound p-value","0.0000985229","Upper-bound z statistic","-3.06893","Upper-bound p-value","90% confidence interval","[-0.075577, 0.115536]","Miettinen–Nurminen","Excluded rows: 0"]){
+  if(!result.includes(expected))throw new Error("Two-proportion equivalence result missing "+expected+": "+result);
+ }
+ process.stdout.write("Two-proportion risk-difference equivalence browser execution passed: both one-sided score tests, 90% dual interval, reference-group direction, and independent SciPy 1.17.0 cross-check.\n");
+}
+
 async function testPairedMultiCategory(page, targetLabel, methodId, expectedStatistic, expectedDf, expectedP) {
   const counts = [[20, 3, 2], [4, 15, 6], [1, 5, 30]];
   const levels = ["A", "B", "C"];
@@ -2147,6 +2198,9 @@ try {
   await testIndependentProportions(proportionsPage);
   await testTwoGroupProportions(proportionsPage);
   await proportionsPage.close();
+  const binomialEquivalencePage = await browser.newPage();
+  await testBinomDifferenceEquivalence(binomialEquivalencePage);
+  await binomialEquivalencePage.close();
   const pairedCategoryPage = await browser.newPage();
   await testPairedMultiCategory(pairedCategoryPage, "Marginal homogeneity (Stuart–Maxwell)", "stuart-maxwell-marginal-homogeneity", "0.305344", "2", "0.858411");
   await testPairedMultiCategory(pairedCategoryPage, "Full transition-table symmetry (Bowker)", "bowker-symmetry-test", "0.5671", "3", "0.903921");
