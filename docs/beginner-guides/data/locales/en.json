@@ -3398,30 +3398,37 @@
       "summary": "Evaluates a diagnostic marker across thresholds by plotting sensitivity against the false-positive rate and summarizing discrimination with AUC.",
       "question": "How well does the marker distinguish cases from controls across possible decision thresholds?",
       "whenToUse": [
-        "Use when a numeric or ordinal marker can be thresholded to classify a binary reference-standard outcome.",
-        "Use full AUC for overall ranking discrimination and partial AUC when only a particular false-positive-rate range matters."
+        "Use ROC analysis when a numeric or ordinal marker can be thresholded to classify a binary reference-standard outcome.",
+        "Use full AUC to summarize ranking discrimination across thresholds; use partial AUC when performance in a prespecified specificity or sensitivity range is the target.",
+        "Use a 2 × 2 diagnostic table for a single prespecified threshold, rather than relying on AUC alone."
       ],
       "assumptions": [
-        "The reference-standard case and control levels must be defined correctly.",
-        "The marker direction must be specified; automatic direction selection should be reported.",
-        "Paired AUC comparisons require measurements on the same subjects; unpaired comparisons require independent samples.",
-        "The sample should represent the population in which the diagnostic performance will be used.",
-        "The first response level is treated as control and the second as case; with automatic direction, the marker medians determine which direction is case-like."
+        "The reference-standard control and case levels must be defined correctly; specify their order explicitly when using `roc`.",
+        "The marker direction must be meaningful: `\"<\"` means cases tend to have higher values and `\">\"` means cases tend to have lower values. `\"auto\"` uses the control/case medians and can still produce AUC below 0.5.",
+        "Paired ROC comparisons require both markers on the same subjects; unpaired comparisons require independent subject samples.",
+        "The sample should represent the intended population and disease spectrum; sensitivity and specificity can vary across populations, thresholds and case mix."
       ],
       "interpretation": [
-        "AUC is the probability that a randomly selected case receives a more case-like score than a randomly selected control, with the implementation's tie convention.",
-        "Sensitivity and specificity depend on the selected threshold; AUC summarizes discrimination across thresholds.",
-        "A paired ROC test compares correlated AUC estimates; an unpaired test compares AUCs from independent samples."
+        "AUC is the probability that a randomly selected case receives a more case-like score than a randomly selected control, with tied scores contributing one half.",
+        "AUC summarizes ranking discrimination across thresholds; it does not identify a clinically useful threshold or measure calibration.",
+        "The ROC curve plots sensitivity against the false-positive rate (1 − specificity). Threshold-specific sensitivity and specificity must be read at a chosen operating point.",
+        "A partial AUC restricts the area to a specificity or sensitivity interval. The default focus is specificity; `correct: true` applies McClish standardization so the diagonal maps to 0.5 and a perfect curve to 1.",
+        "DeLong or bootstrap methods compare AUCs. Venkatraman's permutation test compares the whole curves, not just their AUC difference."
       ],
       "cautions": [
-        "AUC does not identify a clinically useful threshold or describe calibration.",
-        "A high AUC does not guarantee good positive predictive value in a low-prevalence population.",
-        "Multiclass ROC methods use different constructions from binary ROC.",
-        "The ROC response-level order matters: with more than two levels, the binary ROC function uses the first two sorted levels, so define the case/control levels explicitly."
+        "The first response level is control and the second is case; with more than two levels, `roc` uses only the first two sorted levels. Specify `levels` to avoid accidental class selection.",
+        "The automatic direction uses the medians; report the selected direction and do not assume the AUC must be at least 0.5.",
+        "`auc` partialAuc limits are on specificity by default, not false-positive rate. Convert an intended FPR interval [l, u] to specificity [1−u, 1−l], or use the sensitivity axis when appropriate.",
+        "McClish correction is defined only when the curve is not below the diagonal in the selected partial range; otherwise the function errors.",
+        "`ciAuc` uses DeLong by default for full AUC and bootstrap for partial AUC. DeLong requires at least two controls and two cases; partial AUC needs bootstrap.",
+        "`rocTest` defaults to paired when the curves share the same response. Choose paired/unpaired to match the design. Venkatraman is a two-sided whole-curve permutation test; fixed-specificity/fixed-sensitivity methods compare one operating point.",
+        "Smoothing by binormal or kernel density changes the empirical curve and may change AUC; it introduces additional model or bandwidth choices and should be reported.",
+        "AUC does not establish a useful clinical threshold, positive predictive value or calibration. Predictive values depend on prevalence."
       ],
       "alternatives": [
-        "Use a 2x2 diagnostic accuracy table for a prespecified threshold.",
-        "Use time-dependent ROC methods when the reference outcome is censored time-to-event data."
+        "Use `diagnosticTests` for a binary classification at one chosen threshold.",
+        "Use time-dependent ROC methods when outcome status is defined over follow-up with censoring.",
+        "Use decision-curve analysis or a prespecified cost/prevalence criterion when selecting a clinical threshold."
       ]
     },
     {
