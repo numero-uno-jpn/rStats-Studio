@@ -8979,6 +8979,133 @@
           }
         ]
       }
+    },
+    {
+      "id": "one-sample-t-alternative",
+      "stage": "adaptive",
+      "priority": 144,
+      "prompt": {
+        "en": "Which alternative hypothesis was specified for the population mean relative to μ₀?",
+        "ja": "μ₀に対する母平均について、どの対立仮説を事前に指定しましたか？"
+      },
+      "help": {
+        "en": "Choose the direction before examining the sample result. Two-sided tests whether the mean differs from μ₀; less/greater specify the direction of the mean relative to μ₀.",
+        "ja": "標本結果を見る前に方向を選んでください。両側は母平均がμ₀と異なるかを検定し、less/greaterはμ₀に対する方向を指定します。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.oneSampleMean.alternative",
+      "options": [
+        {
+          "value": "two.sided",
+          "label": {
+            "en": "Two-sided: mean differs from μ₀",
+            "ja": "両側：母平均はμ₀と異なる"
+          }
+        },
+        {
+          "value": "less",
+          "label": {
+            "en": "One-sided: mean is less than μ₀",
+            "ja": "片側：母平均はμ₀より小さい"
+          }
+        },
+        {
+          "value": "greater",
+          "label": {
+            "en": "One-sided: mean is greater than μ₀",
+            "ja": "片側：母平均はμ₀より大きい"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure / not prespecified",
+            "ja": "不明・事前に指定していない"
+          }
+        }
+      ],
+      "allowNotSure": false,
+      "notSureBehavior": "store-unsure"
+    },
+    {
+      "id": "one-sample-t-missing-policy",
+      "stage": "adaptive",
+      "priority": 143,
+      "prompt": {
+        "en": "The selected outcome contains missing values. Was complete-case exclusion prespecified?",
+        "ja": "選択したアウトカムに欠損があります。完全ケース除外は事前に定められていますか？"
+      },
+      "help": {
+        "en": "The one-sample t-test will use only observed values under a prespecified complete-case policy. Do not impute, replace missing values with zero, or silently exclude observations.",
+        "ja": "事前に定めた完全ケース方針のもとで観測値のみを使用します。補完、欠損値のゼロ置換、暗黙の観測除外は行いません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.oneSampleMean.missingHandling",
+      "options": [
+        {
+          "value": "exclude-complete-cases-prespecified",
+          "label": {
+            "en": "Yes — complete-case exclusion was prespecified",
+            "ja": "はい — 完全ケース除外を事前に定めた"
+          }
+        },
+        {
+          "value": "not-prespecified",
+          "label": {
+            "en": "No — it was not prespecified",
+            "ja": "いいえ — 事前に定めていない"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "わからない"
+          }
+        }
+      ],
+      "allowNotSure": false,
+      "notSureBehavior": "store-unsure"
+    },
+    {
+      "id": "one-sample-t-confidence-level",
+      "stage": "adaptive",
+      "priority": 142,
+      "prompt": {
+        "en": "Which confidence level was prespecified for the population-mean interval?",
+        "ja": "母平均の信頼区間について、どの信頼水準を事前に指定しましたか？"
+      },
+      "help": {
+        "en": "This interval is for the population mean, not a separate interval for the mean-minus-μ₀ contrast. The selected level is passed explicitly to rStats.js.",
+        "ja": "この区間は母平均の信頼区間であり、平均−μ₀の別個の信頼区間ではありません。選択した水準をrStats.jsに明示的に渡します。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.oneSampleMean.confLevel",
+      "options": [
+        {
+          "value": 0.9,
+          "label": {
+            "en": "90%",
+            "ja": "90%"
+          }
+        },
+        {
+          "value": 0.95,
+          "label": {
+            "en": "95%",
+            "ja": "95%"
+          }
+        },
+        {
+          "value": 0.99,
+          "label": {
+            "en": "99%",
+            "ja": "99%"
+          }
+        }
+      ],
+      "allowNotSure": false,
+      "notSureBehavior": "leave-unset"
     }
   ]
 }
