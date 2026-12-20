@@ -140,3 +140,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation correctly distinguishes polychoric/polyserial latent-variable correlations from Pearson correlation on observed codes, preserves the two-step and joint-ML options, the model-fit versus zero-correlation test distinction, and Goodman–Kruskal gamma's treatment of tied pairs and undefined cases. No correction proposed.
+
+### `test.rank.independent`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the distinction between the general distributional null and a location-shift/median interpretation, the conditional exact inference with ties, the Hodges–Lehmann option, and the handling of NaN and infinities. No correction proposed.
