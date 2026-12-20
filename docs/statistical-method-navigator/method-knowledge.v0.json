@@ -1995,14 +1995,14 @@
       ],
       "implementation": {
         "package": "@numero-uno-jpn/rstats",
-        "entry": "root",
+        "entry": "tests",
         "export": "mcnemarTest",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
-        "api": "mcnemarTest(before, after) or mcnemarTest([[bothNo, beforeYesAfterNo], [beforeNoAfterYes, bothYes]]); default continuity correction is true for 2×2.",
+        "status": "implemented",
+        "api": "mcnemarTest(baselineFactor, followUpFactor, { correct: true }) from the rStats.js tests entry. Both paired factors must have the same two observed category labels; incomplete pairs are omitted. The result provides the continuity-corrected McNemar chi-square statistic, df, and p-value.",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/mcnemarTest.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "implemented-and-verified"
       },
       "evidence": [
         {
@@ -2028,7 +2028,7 @@
         "status": "source-checked",
         "reviewedOn": "2026-12-20",
         "confidence": "moderate",
-        "notes": "The asymptotic API is verified. Exact McNemar is separately specified as a binomial test on discordant pairs; requires integration validation. The asymptotic mcnemarTest API will only be enabled after category-set alignment, baseline/follow-up orientation, and positive-level confirmation."
+        "notes": "The asymptotic API is verified. Exact McNemar is separately specified as a binomial test on discordant pairs; requires integration validation. The asymptotic mcnemarTest API will only be enabled after category-set alignment, baseline/follow-up orientation, and positive-level confirmation. Studio execution is gated on confirmed same-category semantics, baseline/follow-up order, and positive level; statistic and p-value are delegated to rStats.js v1.43.0."
       }
     },
     {
