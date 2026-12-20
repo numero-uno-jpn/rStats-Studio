@@ -2548,11 +2548,11 @@
         "entry": "tests",
         "export": "kappa2",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
-        "api": "kappa2(ratings, { weight: 'unweighted' | 'equal' | 'squared' }) from the rStats.js tests entry. The adapter maps the same observed categories to numeric codes; ordinal weights require a user-confirmed order.",
+        "status": "implemented",
+        "api": "kappa2(ratings, { weight: 'unweighted' | 'equal' | 'squared' }) from the rStats.js tests entry. Ratings are numeric category codes; the adapter maps identical labels, uses explicit ordinal ordering when applicable, and passes NaN for incomplete pairs.",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/agreement.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "implemented-and-verified"
       },
       "evidence": [
         {
@@ -2572,7 +2572,7 @@
         "status": "source-checked",
         "reviewedOn": "2026-12-20",
         "confidence": "moderate",
-        "notes": "Exact API and weighting options verified. Interpretation must include raw agreement and prevalence context. Studio integration rejects mismatched category sets, unconfirmed unit pairing, and invalid ordinal ordering. Weighted ordinal mappings are limited to nine categories to preserve order in the pinned API's numeric-level sorting."
+        "notes": "Exact API and weighting options verified. Interpretation must include raw agreement and prevalence context. Studio integration rejects mismatched category sets, unconfirmed unit pairing, and invalid ordinal ordering. Weighted ordinal mappings are limited to nine categories to preserve order in the pinned API's numeric-level sorting. Studio execution is gated on same-unit pairing, exact category-set alignment, category-meaning confirmation, and explicit nominal/ordinal scale. Weighted ordinal categories are limited to nine in the adapter because the pinned API sorts numeric category codes by their string representation."
       }
     },
     {
