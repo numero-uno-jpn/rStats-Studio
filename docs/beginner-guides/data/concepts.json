@@ -9155,7 +9155,7 @@
     "dataContract": {
       "observationalUnit": "One subject with a reference-standard class label and either one numeric marker or one score for each class.",
       "outcome": {
-        "role": "Reference-standard class with three or more mutually exclusive categories",
+        "role": "Reference-standard class with at least two mutually exclusive categories (three or more is the usual multiclass use case).",
         "measurement": "categorical_nominal"
       },
       "predictors": [
@@ -9167,11 +9167,13 @@
       "dependence": "independent",
       "design": "Hand–Till multiclass AUC based on pairwise class comparisons or class-specific scores.",
       "requirements": [
-        "The reference outcome has at least three classes; this is not the binary case/control ROC estimand.",
-        "With one marker, each pair of classes contributes a binary ROC curve and the multiclass AUC averages the pairwise AUCs.",
-        "With one score column per class, each pair contributes the two directional probabilities that each class receives a higher score for its own members; the AUC averages their mean.",
-        "Class order and score-column order determine the pairwise comparisons; specify the direction when class-specific scores are used.",
-        "Missing class labels or predictor values are omitted according to the function's rules."
+        "The reference outcome has at least two classes; the method also supports a two-class input, although its main purpose is multiclass discrimination.",
+        "With one numeric marker, each selected pair of classes contributes one binary ROC curve, with the first class in the pair treated as controls; the pairwise AUCs are averaged with equal weight.",
+        "With one score column per class, each selected pair contributes two directional AUCs: the own-class score for class i versus class j, and the own-class score for class j versus class i. Their mean is the pair's AUC; ties receive half credit through the underlying ROC calculation.",
+        "Class order matters. For one marker, the default levels follow the ordering used by roc; explicit levels determine pair order. For class-specific scores, the compared classes follow the matching score-column order; classes without columns and columns not matching a class are omitted with warnings.",
+        "For one marker, direction defaults to auto and is selected separately for each pair by the ROC median rule; '<' or '>' can be specified. For class-specific scores, direction defaults to '>' (the own-class score should be higher for members of that class); 'auto' is not supported and '<' uses the complementary direction.",
+        "Observations with a missing class are excluded. With one marker, missing marker values are excluded. With class-specific scores, a missing score is excluded only from the pairwise curves using that class's score column, not from every score-column comparison.",
+        "Class-specific scores are numeric scores; they need not be calibrated probabilities or sum to one. Score columns must have one value per response observation and must be named for the classes they represent."
       ]
     },
     "sourceRefs": [
@@ -9184,12 +9186,17 @@
         "path": "docs/guide/06-posthoc-agreement-diagnosis.md",
         "section": "Diagnostic accuracy",
         "purpose": "Binary ROC context and distinction from multiclass construction."
+      },
+      {
+        "path": "src/htest/multiclassRoc.ts",
+        "section": "multiclassRoc",
+        "purpose": "Hand–Till pair construction, direction defaults, class/column ordering and missing-value handling."
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify class ordering, score-matrix orientation and direction handling; do not reuse the binary case/control interpretation for multiclass AUC.",
-      "languageReview": "English source draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed the public contract and implementation. Corrected the inventory's '3+ classes' restriction: the implementation requires at least two selected classes and also accepts two-class data. Verified equal-weight averaging of pairwise AUCs for a single marker, Hand–Till averaging of both directional own-class score AUCs for score columns, half-credit for ties via roc, first-class-as-controls ordering, level/column matching and warnings, direction defaults/restrictions, and the different missing-score exclusion behavior for a score matrix.",
+      "languageReview": "Reviewed to keep the multiclass Hand–Till summary distinct from binary sensitivity/specificity and to explain marker versus class-score inputs."
     }
   },
   {

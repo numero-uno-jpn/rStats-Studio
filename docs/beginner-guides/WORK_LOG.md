@@ -420,3 +420,10 @@
 - Checked the implementation's supported chart types, option defaults and returned indices against the public contract and source formulas.
 - Verified Cp/Cp_l/Cp_u/Cp_k/Cpm definitions, the use of chart sigma and chart `nsigmas`, target defaults, one-sided specification behavior, confidence-interval constructions, and the distinct model-based expected versus empirical observed fractions outside specifications.
 - Rewrote the English explanation to distinguish capability from stability, control limits from specification limits, within-process spread from centering, and Cpk-style capability from target-sensitive Cpm. Documented the normal-model and 1e−4 reporting caveats.
+
+
+## 2026-12-20 — Step 48: multiclass ROC statistical review
+
+- Reviewed the Hand–Till pairwise construction and the implementation's two input forms: one marker and one score column per class.
+- Corrected the inventory/data-contract claim that at least three classes are required; the function supports at least two selected classes. Verified equal weighting of class pairs, two directional score AUCs per pair, tie handling, first-class/control orientation, level and column ordering, direction restrictions, warnings and per-column missing-score handling.
+- Rewrote the English entry to distinguish multiclass AUC from binary threshold metrics and from one-versus-rest averaging. Explicitly stated that score columns need not be calibrated probabilities.

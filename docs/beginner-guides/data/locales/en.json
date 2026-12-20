@@ -4874,31 +4874,36 @@
     {
       "id": "diagnostic.roc.multiclass",
       "title": "Multiclass ROC analysis",
-      "summary": "Summarizes discrimination across three or more reference classes using pairwise class comparisons.",
-      "question": "How well do a marker or class-specific scores distinguish each class from the others?",
+      "summary": "Summarizes discrimination across selected reference classes by averaging pairwise class comparisons (Hand–Till AUC).",
+      "question": "How well does a numeric marker or a set of class-specific scores distinguish the selected reference classes?",
       "whenToUse": [
-        "Use when the reference-standard outcome has three or more mutually exclusive classes.",
-        "Use one numeric marker for pairwise class ROC curves or a score column for each class when class-specific predictions are available."
+        "Use when the reference-standard outcome has two or more mutually exclusive classes; the method is intended for multiclass comparisons but also accepts two classes.",
+        "Use one numeric marker to form a ROC curve for each class pair, or provide one score column for each class when class-specific model scores are available."
       ],
       "assumptions": [
-        "The outcome classes and their order are defined explicitly.",
-        "With one marker, the Hand–Till construction averages the AUCs across class pairs.",
-        "With class-specific scores, each pair contributes both directional class-separation probabilities.",
-        "Observations are independent; missing class/score values are handled according to the function's rules."
+        "The reference classes are defined consistently, and the selected class order reflects the intended pairwise comparisons.",
+        "Each pairwise AUC compares independent observations from the two classes.",
+        "With one marker, the direction of discrimination is meaningful for each pair; the default direction is selected separately for each pair.",
+        "With class-specific scores, each score column is intended to rank its own class above the other classes when direction is '>'."
       ],
       "interpretation": [
-        "The multiclass AUC summarizes pairwise discrimination across all classes; it is not the same as one binary case/control AUC.",
-        "A higher value indicates stronger ranking discrimination under the selected construction.",
-        "Class-specific score matrices and single-marker inputs use different pairwise calculations."
+        "With one marker, the method calculates one ROC curve for each selected class pair and averages the pairwise AUCs, giving each class pair equal weight.",
+        "With class-specific scores, each pair contributes two AUCs, one using each class's own score; their mean is the pair's AUC, and the multiclass AUC averages those pair values.",
+        "A larger AUC indicates better ranking discrimination across the selected class pairs. It is not a single-threshold sensitivity or specificity.",
+        "With a score matrix, the default direction '>' means that a class's own score should tend to be higher for members of that class."
       ],
       "cautions": [
-        "Do not interpret multiclass AUC as sensitivity or specificity at a single threshold.",
-        "Do not apply the binary ROC level-order interpretation to the Hand–Till multiclass average.",
-        "Class order and score-column names/order must match the intended classes."
+        "Do not interpret the multiclass AUC as sensitivity or specificity at a single threshold, or as the accuracy of a final class assignment.",
+        "Do not assume the result is identical to a one-versus-rest AUC average; the Hand–Till method uses pairwise class comparisons.",
+        "Class order and score-column names/order affect which pairwise comparisons are included and how they are oriented.",
+        "The 'auto' direction is available only for one marker. For class-specific scores, use '>' when own-class scores should be higher or '<' for the complementary direction.",
+        "Classes without score columns and score columns that do not match a reference class are omitted with warnings; at least two matched classes are still required.",
+        "Missing class labels are excluded. With class-specific scores, a missing value in one score column affects that column's curves, not all other score-column comparisons.",
+        "Class-specific scores need not be probabilities and need not sum to one."
       ],
       "alternatives": [
-        "Use binary ROC analysis when there is one prespecified case class and one control class.",
-        "Use a confusion matrix and class-specific sensitivity/specificity when a decision threshold or predicted class is the focus."
+        "Use binary ROC analysis when one case class and one control class are the prespecified target.",
+        "Use a confusion matrix and class-specific sensitivity/specificity when the question concerns thresholded class assignments."
       ]
     },
     {

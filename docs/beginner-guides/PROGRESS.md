@@ -967,3 +967,10 @@
 - Reviewed `processCapability` and its Xbar/Xbar.one chart dependency in `src/descriptive/qccTools.ts`.
 - Verified Cp, Cp_l, Cp_u, Cp_k and Cpm formulas; chart-derived sigma/`nsigmas` defaults; target and confidence-level defaults; Chou, Bissell and Boyles confidence limits; one-sided outputs; and expected (normal-model) versus observed nonconformance fractions.
 - Clarified that the function does not assess process stability, that control limits differ from specification limits, and that expected fractions below 1e−4 are reported as zero. Marked `quality.process-capability` reviewed; counts are now **162 reviewed, 6 draft**.
+
+
+## 2026-12-20 — Step 112: complete multiclass ROC review
+
+- Reviewed `multiclassRoc` against its public contract and `src/htest/multiclassRoc.ts`.
+- Corrected a substantive scope error: two selected classes are sufficient; three or more is common but not required. Verified Hand–Till pairwise averaging, score-column orientation, class/column order, direction defaults, warning behavior and distinct missing-score handling.
+- Clarified that class scores need not be calibrated probabilities and that multiclass AUC is not a threshold-specific sensitivity, specificity or one-versus-rest average. Marked `diagnostic.roc.multiclass` reviewed; counts are now **163 reviewed, 5 draft**.
