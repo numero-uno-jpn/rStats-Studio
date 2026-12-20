@@ -16,13 +16,13 @@ All eight locale JSON files were retrieved from the assigned branch. Each contai
 | Locale | Fully reviewed | Findings | Blocked / not reviewed |
 |---|---:|---:|---:|
 | Japanese (`ja`) | 168 / 168 | 36 | 0 |
-| Simplified Chinese (`zh-CN`) | 84 / 168 | 18 | 84 |
+| Simplified Chinese (`zh-CN`) | 98 / 168 | 32 | 70 |
 | Korean (`ko`) | 0 / 168 | 0 | 168 |
 | Spanish (`es`) | 0 / 168 | 0 | 168 |
 | German (`de`) | 0 / 168 | 0 | 168 |
 | French (`fr`) | 0 / 168 | 0 | 168 |
 | Brazilian Portuguese (`pt-BR`) | 0 / 168 | 0 | 168 |
-| **Total** | **252 / 1,176** | **54** | **924** |
+| **Total** | **266 / 1,176** | **68** | **910** |
 
 Japanese (`ja`): all 168 concepts are fully reviewed. 132 have no issue and 36 concepts have findings, comprising 37 findings (0 critical, 9 major, 28 minor; 0 suggestions). The full review and proposed replacements are in `docs/beginner-guides/reviews/ja.md`. The earlier report's stale opening coverage table and “not yet reviewed” note were corrected.
 
@@ -74,3 +74,9 @@ Proceed to Simplified Chinese (`zh-CN`), reviewing all 168 concepts independentl
 - Simplified Chinese field-level findings: 47 (2 Critical, 43 Major, 2 Minor; 0 Suggestions).
 - Updated report: `docs/beginner-guides/reviews/zh-CN.md`
 - Latest report commit: `8aef6fb2e19d9e683a0142aabbdef5ab43670553`
+
+
+- Simplified Chinese checkpoint: 98 / 168 fully reviewed; 66 no issue; 32 concepts with findings; 70 unreviewed.
+- Simplified Chinese field-level findings: 65 (2 Critical, 61 Major, 2 Minor; 0 Suggestions).
+- Updated report: `docs/beginner-guides/reviews/zh-CN.md`
+- Latest report commit: `ef29d8fbf9ca8ac742c92b0dcee22f4f5478fd27`
