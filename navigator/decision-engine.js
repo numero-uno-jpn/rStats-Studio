@@ -648,6 +648,32 @@ export function synchronizeContext(studyContext, profile) {
     delete context.correlation.ordinalOrderAConfirmed;
     delete context.correlation.ordinalOrderBConfirmed;
   }
+  if (context.independentProportions) {
+    const groupColumn = findColumn(profile, context.independentProportions.groupColumnId);
+    const outcomeColumn = findColumn(profile, context.independentProportions.outcomeColumnId);
+    if (groupColumn) {
+      context.independentProportions.groupLevels = (groupColumn.observedLevels || []).map(String);
+      context.independentProportions.groupCount = context.independentProportions.groupLevels.length;
+      if (!context.independentProportions.groupLevels.includes(String(context.independentProportions.referenceGroupLevel))) {
+        delete context.independentProportions.referenceGroupLevel;
+      }
+    } else {
+      delete context.independentProportions.groupLevels;
+      delete context.independentProportions.groupCount;
+      delete context.independentProportions.referenceGroupLevel;
+    }
+    if (outcomeColumn) {
+      context.independentProportions.outcomeLevels = (outcomeColumn.observedLevels || []).map(String);
+      context.independentProportions.outcomeLevelCount = context.independentProportions.outcomeLevels.length;
+      if (!context.independentProportions.outcomeLevels.includes(String(context.independentProportions.eventLevel))) {
+        delete context.independentProportions.eventLevel;
+      }
+    } else {
+      delete context.independentProportions.outcomeLevels;
+      delete context.independentProportions.outcomeLevelCount;
+      delete context.independentProportions.eventLevel;
+    }
+  }
   const unitId = findColumn(profile, context.design?.unitIdColumnId);
   if (["paired", "repeated-within-unit"].includes(context.design?.dependence) &&
       (!unitId || !outcome || outcome.nValid !== profile.rowCount || unitId.nValid !== profile.rowCount ||
