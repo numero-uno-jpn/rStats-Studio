@@ -310,3 +310,16 @@ All eight fields and all array elements were checked. The translation correctly 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation accurately distinguishes family-wise error from FDR, preserves the dependence qualifications for BH/BY, and correctly explains how NaN values and an explicitly larger `n` affect the adjustment family. No correction proposed.
+
+### `test.equivalence`
+
+**Status:** reviewed — findings.
+
+All eight fields and all array elements were checked. The translation correctly distinguishes equivalence from minimal-effect testing and non-inferiority, preserves the direction of the combined p-value for EQU versus MET, and accurately lists the supported functions and designs.
+
+**Finding 1**
+- **Field:** `interpretation[1]`
+- **Severity:** Minor (terminology / readability)
+- **Existing:** 「双対信頼区間の信頼水準は1−2αです。」
+- **Suggested replacement:** 「TOSTに対応する信頼区間の信頼水準は1−2αです。」
+- **Rationale:** 「双対信頼区間」は日本語の初学者向け統計用語として一般的でなく、意味を取りにくい表現です。「TOSTに対応する信頼区間」とすれば、直前のTOST手順との関係が明確になります。
