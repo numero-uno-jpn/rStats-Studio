@@ -468,8 +468,12 @@ test("ROC questions are profile-driven and require explicit reference, marker, c
   let context = { analysisPurpose: "roc-analysis" };
   let answered = [];
   let question = getNextQuestion(questions, rules, rocProfile, context, answered);
+  assert.equal(question?.id, "research-question");
+  let result = applyQuestionAnswer(context, question, "Assess marker discrimination against pathology.", rocProfile, answered);
+  context = result.studyContext; answered = result.answeredQuestionIds;
+  question = getNextQuestion(questions, rules, rocProfile, context, answered);
   assert.equal(question?.id, "roc-reference-standard-column");
-  let result = applyQuestionAnswer(context, question, "column:status", rocProfile, answered);
+  result = applyQuestionAnswer(context, question, "column:status", rocProfile, answered);
   context = result.studyContext; answered = result.answeredQuestionIds;
 
   question = getNextQuestion(questions, rules, rocProfile, context, answered);
