@@ -876,7 +876,8 @@
             "op": "in",
             "value": [
               "ordinal",
-              "continuous"
+              "continuous",
+              "positive-continuous"
             ]
           },
           {
@@ -927,6 +928,14 @@
           {
             "not": {
               "all": [
+                {
+                  "path": "studyContext.primaryOutcome.measurementType",
+                  "op": "in",
+                  "value": [
+                    "continuous",
+                    "positive-continuous"
+                  ]
+                },
                 {
                   "path": "studyContext.multiplicityContext.requestedRankOmnibusProcedure",
                   "op": "eq",
@@ -1058,8 +1067,8 @@
             "path": "studyContext.primaryOutcome.measurementType",
             "op": "in",
             "value": [
-              "ordinal",
-              "continuous"
+              "continuous",
+              "positive-continuous"
             ]
           },
           {
@@ -1170,8 +1179,8 @@
             "path": "studyContext.primaryOutcome.measurementType",
             "op": "in",
             "value": [
-              "ordinal",
-              "continuous"
+              "continuous",
+              "positive-continuous"
             ]
           },
           {
@@ -1280,8 +1289,8 @@
             "path": "studyContext.primaryOutcome.measurementType",
             "op": "in",
             "value": [
-              "ordinal",
-              "continuous"
+              "continuous",
+              "positive-continuous"
             ]
           },
           {
@@ -4269,6 +4278,14 @@
             "path": "studyContext.estimand.kind",
             "op": "eq",
             "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "in",
+            "value": [
+              "continuous",
+              "positive-continuous"
+            ]
           },
           {
             "path": "studyContext.primaryOutcome.roleConfirmed",
