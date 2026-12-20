@@ -43,13 +43,13 @@ An independent calculation using average ranks for ties gives:
 |---|---:|
 | Blocks (b) | 7 |
 | Treatments (k) | 5 |
-| (A_2) | 1366.500000 |
-| (B) | 532.357143 |
-| Quade (F) | 3.829251584 |
+| A2 | 1366.500000 |
+| B | 532.357143 |
+| Quade F | 3.829251584 |
 | Degrees of freedom | (4, 24) |
-| Upper-tail (p) | 0.01518902 |
+| Upper-tail p-value | 0.01518902 |
 
-NIST reports (F=3.82925), (A_2=1366.50000), (B=532.35714), and (p=0.01518) for this same example. The independent calculation agrees to the displayed precision (the last p-value digits reflect rounding/reporting). This checks the weighted-rank construction and F-statistic arithmetic, including tied observations and tied block ranges.
+NIST reports `F=3.82925`, `A2=1366.50000`, `B=532.35714`, and `p=0.01518` for this same example. The independent calculation agrees to the displayed precision (the last p-value digits reflect rounding/reporting). This checks the weighted-rank construction and F-statistic arithmetic, including tied observations and tied block ranges.
 
 For comparison, independently ranking each row and applying the Friedman tie correction to the same matrix gives (chi^2=8.328358209), (df=4), and (p=0.08026409). The different p-values do not license selecting the smaller one: the methods have different assumptions and weighting structures, and the procedure must be chosen on design and prespecification grounds.
 
