@@ -1500,3 +1500,9 @@
 - Preserved ATE/ATT/ATC/ATO target populations and IPT/EBAL restrictions; mediation identification assumptions and supported lm/glm model paths; simple-slope t/z references, retained-row data alignment and Johnson–Neyman failure/allSig semantics; PCA divisor n, rotation behavior and covmat output restrictions; and squared Mahalanobis distance, covariance ordering/validity and estimated-parameter calibration caveats.
 - Validated all 110 German entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
 - Result: zero structural issues. Next: translate concepts 111–115.
+## 2026-12-20 — Step 201: German translation batch 23
+
+- Translated concepts 111–115 into German: cluster analysis, multidimensional scaling, maximum-likelihood factor analysis, linear discriminant analysis, and naive Bayes classification.
+- Preserved hierarchical linkage/Ward variants, k-means initialization and one-dimensional ckmeans restrictions; Euclidean/non-Euclidean MDS geometry, Cailliez correction and method-specific stress; factor-model normality, uniqueness bounds, fit degrees of freedom and scoring paths; LDA common-covariance, priors and CV return behavior; and naive Bayes conditional-independence, Laplace, unseen-level and naAction runtime semantics.
+- Validated all 115 German entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
+- Result: zero structural issues. Next: translate concepts 116–120.
