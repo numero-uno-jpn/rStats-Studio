@@ -1,5 +1,177 @@
 {
   "schemaVersion": "0.1.0",
   "locale": "fr",
-  "entries": []
+  "entries": [
+    {
+      "id": "test.t_test.independent",
+      "title": "Test t à deux échantillons indépendants",
+      "summary": "Compare les moyennes de population d'une variable quantitative dans deux groupes distincts.",
+      "question": "Quelle est l'ampleur de la différence entre les deux moyennes de groupe, et quelle est l'incertitude de cette estimation ?",
+      "whenToUse": [
+        "À utiliser lorsque chaque unité appartient à l'un de deux groupes et fournit une mesure quantitative.",
+        "Utiliser la version de Welch lorsqu'il ne faut pas supposer l'égalité des variances de population ; utiliser le test de Student à variance regroupée uniquement lorsqu'une variance commune est défendable.",
+        "La formule est y ~ g ; le premier niveau ordonné du groupe correspond à x et le second à y. La différence rapportée suit mean(x) − mean(y)."
+      ],
+      "assumptions": [
+        "Les observations sont indépendantes au sein des groupes et entre les groupes.",
+        "La variable de résultat est quantitative ; pour les petits échantillons, les distributions des groupes doivent être raisonnablement compatibles avec le modèle fondé sur la loi t.",
+        "rStats.js utilise par défaut le test de Welch à deux échantillons, qui ne suppose pas l'égalité des variances de population. Définir varEqual=true pour demander le test de Student à variance regroupée, qui suppose cette égalité.",
+        "Choisir l'alternative unilatérale à gauche, unilatérale à droite ou bilatérale en fonction d'une question scientifique définie à l'avance ; une alternative unilatérale produit un intervalle de confiance unilatéral.",
+        "La procédure de Welch est utilisée par défaut. Définir varEqual = true uniquement lorsque le modèle de Student à variance regroupée est justifié."
+      ],
+      "interpretation": [
+        "Le résultat indique la moyenne de l'échantillon dans chaque groupe ; la statistique de test et l'intervalle de confiance portent sur mean(x) − mean(y), selon l'ordre des groupes fourni.",
+        "L'intervalle de confiance donne une plage de valeurs compatibles avec la différence des moyennes de population et le modèle. S'il contient zéro, les données n'établissent pas de différence au niveau bilatéral correspondant.",
+        "Une valeur p mesure à quel point un résultat au moins aussi extrême serait inhabituel sous l'hypothèse nulle et le modèle ; ce n'est pas la probabilité que l'hypothèse nulle soit vraie."
+      ],
+      "cautions": [
+        "Ne pas utiliser le test pour groupes indépendants pour des mesures avant-après ou des paires appariées.",
+        "Un résultat non significatif ne montre pas que les moyennes sont égales.",
+        "Vérifier les unités et l'ordre des groupes avant d'interpréter le signe.",
+        "Ne pas choisir le test de Student à variance regroupée simplement parce qu'un test préliminaire des variances n'est pas significatif ; tenir compte du plan et de la robustesse de la méthode de Welch.",
+        "Ne pas choisir une alternative unilatérale après avoir observé le sens du résultat ; le sens doit être défini à l'avance.",
+        "Pour une entrée sous forme de formule, les lignes contenant des valeurs manquantes sont omises par défaut ou rejetées avec naAction = fail ; l'entrée vectorielle omet les observations NaN."
+      ],
+      "alternatives": [
+        "Pour des mesures appariées, utiliser un test t apparié sur les différences au sein de chaque paire.",
+        "Pour des résultats fortement non normaux ou ordinaux, envisager une procédure adaptée fondée sur les rangs, en vérifiant que sa question cible correspond à la question scientifique."
+      ]
+    },
+    {
+      "id": "test.t_test.paired",
+      "title": "Test t apparié",
+      "summary": "Teste la moyenne des différences au sein des paires pour une variable quantitative.",
+      "question": "Le changement moyen ou la différence appariée est-il différent de la valeur de référence, généralement zéro ?",
+      "whenToUse": [
+        "À utiliser pour des mesures avant-après sur les mêmes unités ou pour des paires appariées intentionnellement.",
+        "Réduire chaque paire à une seule différence, puis analyser ces différences.",
+        "La formule est Pair(a, b) ~ 1 ; la forme vectorielle utilise x et y avec paired = true. Les deux testent la différence moyenne x − y."
+      ],
+      "assumptions": [
+        "Les paires sont correctement constituées et indépendantes des autres paires.",
+        "Ce sont les différences, et non les deux ensembles de mesures brutes pris séparément, qui doivent être raisonnablement compatibles avec le modèle fondé sur la loi t, en particulier pour les petits échantillons.",
+        "Choisir l'alternative unilatérale à gauche, unilatérale à droite ou bilatérale selon une question scientifique définie à l'avance ; une alternative unilatérale produit un intervalle de confiance unilatéral.",
+        "Une paire comportant une valeur manquante dans l'une ou l'autre mesure est omise dans son ensemble ; l'alignement des paires doit être correct."
+      ],
+      "interpretation": [
+        "L'estimation est la moyenne des différences au sein des paires dans l'ordre choisi.",
+        "L'intervalle de confiance quantifie l'incertitude sur la différence moyenne ; la valeur p teste la valeur nulle spécifiée."
+      ],
+      "cautions": [
+        "Ne pas traiter les deux mesures d'une même paire comme des observations indépendantes.",
+        "L'appariement ne supprime ni la confusion ni les autres biais du plan d'étude.",
+        "Un résultat non significatif ne constitue pas une preuve d'équivalence.",
+        "Ne pas choisir une alternative unilatérale après avoir observé le sens du résultat ; le sens doit être défini à l'avance.",
+        "L'option paired n'est pas acceptée dans la forme formule ; utiliser plutôt la syntaxe de formule Pair(a, b)."
+      ],
+      "alternatives": [
+        "Pour deux groupes sans lien entre eux, utiliser un test à deux échantillons indépendants.",
+        "Pour des résultats ordinaux ou des distributions de différences inadaptées, envisager une procédure appariée fondée sur les rangs si son estimand convient."
+      ]
+    },
+    {
+      "id": "test.contingency.independence",
+      "title": "Test d'association dans un tableau de contingence",
+      "summary": "Évalue l'association entre deux variables catégorielles à partir des effectifs observés dans les cellules.",
+      "question": "Les distributions d'une variable catégorielle diffèrent-elles selon les catégories de l'autre variable ?",
+      "whenToUse": [
+        "À utiliser lorsque les observations sont classées selon deux variables catégorielles et que les données peuvent être résumées dans un tableau d'effectifs.",
+        "Choisir le test selon la taille du tableau, sa parcimonie et le plan d'échantillonnage.",
+        "Pour un tableau 2 × 2, le test exact de Fisher conditionne sur les marges fixes ; le test exact inconditionnel de Boschloo est une autre option 2 × 2 pour deux échantillons binomiaux indépendants.",
+        "Le test du chi-deux de Pearson est le test d'indépendance asymptotique ; Fisher conditionne sur les marges fixes, tandis que Boschloo est un test exact inconditionnel pour deux échantillons binomiaux indépendants dans un tableau 2 × 2."
+      ],
+      "assumptions": [
+        "Les tests usuels exigent des unités d'observation indépendantes.",
+        "L'approximation du chi-deux de Pearson dépend des effectifs théoriques ; les tableaux clairsemés peuvent nécessiter une procédure exacte ou une autre méthode.",
+        "La signification du test dépend de la manière dont les unités ont été échantillonnées et des marges qui sont fixes ou aléatoires.",
+        "Les effectifs théoriques de Pearson sont calculés à partir des marges ; la correction de Yates est activée par défaut, mais ne s'applique qu'aux tableaux 2 × 2. Des effectifs théoriques inférieurs à 5 déclenchent un avertissement sauf si une valeur p simulée est utilisée."
+      ],
+      "interpretation": [
+        "Le test évalue les éléments en faveur d'un rejet de l'indépendance ; à lui seul, il n'identifie pas les cellules ou catégories qui expliquent une association.",
+        "Présenter les effectifs des cellules et des proportions pertinentes par ligne ou colonne avec le test.",
+        "Pour quantifier l'ampleur de l'effet, envisager une mesure d'association appropriée ou une estimation de risque ou d'odds accompagnée d'un intervalle.",
+        "Le test exact de Fisher calcule toujours exactement les tableaux 2 × 2 et utilise par défaut un intervalle de rapport des cotes ; les tableaux plus grands utilisent un algorithme de réseau exact ou une simulation de Monte-Carlo. La méthode bilatérale par défaut de Boschloo est carrée."
+      ],
+      "cautions": [
+        "Ne pas saisir des pourcentages comme s'il s'agissait d'effectifs.",
+        "Indiquer le dénominateur de chaque proportion rapportée.",
+        "Une association globale peut différer des tendances observées au sein des strates (y compris le paradoxe de Simpson).",
+        "Le test de Boschloo est limité aux tableaux 2 × 2 ; ne pas l'appliquer à un tableau RxC plus grand.",
+        "Boschloo est limité aux données binomiales indépendantes 2 × 2 et est inconditionnel, contrairement au test de Fisher à marges fixes. Le nombre de résultats possibles est plafonné par l'implémentation.",
+        "Le test G utilise une déviance du rapport de vraisemblance ; les corrections de Williams et de Yates ont des domaines d'application différents et peuvent se comporter différemment pour les cellules clairsemées."
+      ],
+      "alternatives": [
+        "Pour un tableau 2 × 2 clairsemé, envisager le test exact de Fisher ou une autre procédure exacte appropriée.",
+        "Pour des résultats binaires appariés, utiliser plutôt une méthode pour paires appariées telle que le test de McNemar."
+      ]
+    },
+    {
+      "id": "model.survival.kaplan_meier",
+      "title": "Estimations de survie de Kaplan–Meier et du risque cumulé",
+      "summary": "Estime la survie sans événement au cours du temps à partir de données censurées à droite ou de processus de comptage, avec possibilité d'estimer le risque cumulé.",
+      "question": "Comment la probabilité de rester sans événement évolue-t-elle au cours du temps ?",
+      "whenToUse": [
+        "À utiliser pour des résultats de durée jusqu'à événement lorsque certaines unités n'ont pas connu l'événement à leur dernière observation.",
+        "Utiliser des courbes distinctes pour décrire les groupes ; un test séparé est nécessaire pour comparer formellement les groupes.",
+        "Utiliser les options de Nelson–Aalen ou de Fleming–Harrington lorsque la cible est le risque cumulé plutôt que la seule courbe de survie.",
+        "Pour des données de processus de comptage start/stop, l'ensemble à risque à t est défini par start < t ≤ stop ; id est requis pour relier les intervalles d'un même sujet."
+      ],
+      "assumptions": [
+        "La censure est non informative pour l'expérience de survie cible, éventuellement conditionnellement aux groupes ou covariables définis.",
+        "Les unités sont indépendantes avec l'estimateur ordinaire.",
+        "L'origine du temps, la définition de l'événement et le codage de la censure sont correctement spécifiés.",
+        "Par défaut, la survie de Kaplan–Meier est utilisée (stype = 1) avec le risque cumulé de Nelson–Aalen (ctype = 1). Le statut peut être codé 0/1, 1/2 ou logique, l'événement étant représenté par 1, 2 ou true."
+      ],
+      "interpretation": [
+        "La courbe estime la survie sans événement au cours du temps ; une marche apparaît aux dates d'événement, et non aux dates de censure.",
+        "Le nombre à risque, les événements et les observations censurées aident à montrer la quantité d'information qui étaye chaque partie de la courbe.",
+        "La médiane de survie est le premier instant où la courbe de survie estimée atteint ou passe sous un demi, si cela se produit.",
+        "L'implémentation peut également renvoyer des estimations du risque cumulé de Nelson–Aalen ou de Fleming–Harrington, ou une transformation exponentielle du risque cumulé."
+      ],
+      "cautions": [
+        "Les unités censurées ne sont pas considérées comme exemptes d'événement pour toujours ; elles ne contribuent à l'information que pendant la période où elles sont observées et à risque.",
+        "Ne pas confondre probabilité de survie, risque instantané et incidence cumulée en présence d'événements concurrents.",
+        "Le test du log-rank est une procédure de comparaison entre groupes, et non l'estimateur de la courbe lui-même.",
+        "Avec des données de processus de comptage start/stop, l'ensemble à risque au temps t est défini par start < t et stop >= t ; les lignes découpées et les identifiants des sujets influencent l'interprétation de la censure.",
+        "Les lignes où le temps, le statut, le groupe, l'id ou le poids manque sont supprimées. Sans id, chaque intervalle découpé se terminant sans événement est traité comme une censure."
+      ],
+      "alternatives": [
+        "Pour les associations ajustées aux covariables, envisager la régression de Cox ou un modèle paramétrique de survie approprié.",
+        "En présence de types d'événements concurrents, utiliser des méthodes d'incidence cumulée plutôt que de traiter les événements concurrents comme une censure indépendante ordinaire."
+      ]
+    },
+    {
+      "id": "power.two_group_mean",
+      "title": "Taille d'échantillon et puissance pour deux moyennes indépendantes",
+      "summary": "Calcule la taille d'échantillon nécessaire ou la puissance disponible pour une comparaison planifiée de deux moyennes de groupes indépendants.",
+      "question": "Combien d'unités par groupe faut-il pour détecter une différence moyenne donnée avec les taux d'erreur choisis ?",
+      "whenToUse": [
+        "À utiliser pendant la planification lorsque le résultat principal est quantitatif et que le plan comporte deux groupes indépendants.",
+        "Choisir la méthode de calcul correspondant au test prévu et à ses hypothèses.",
+        "powerTTest prend en charge les plans de test t à un échantillon, apparié et à deux échantillons indépendants ; il résout exactement une inconnue parmi n, delta, sd, power et sigLevel."
+      ],
+      "assumptions": [
+        "La différence moyenne anticipée et l'écart-type sont réalistes pour la population cible.",
+        "L'approximation distributionnelle, le rapport d'allocation, le caractère unilatéral ou bilatéral et les hypothèses de variance du calcul correspondent au plan d'analyse.",
+        "Les formules de base à deux groupes ne tiennent pas automatiquement compte du regroupement, des mesures répétées, de l'attrition ou de plusieurs critères principaux.",
+        "Les valeurs par défaut sont sd = 1, sigLevel = 0.05, two.sample et two.sided. n est le nombre par groupe (ou le nombre de paires pour les plans appariés)."
+      ],
+      "interpretation": [
+        "La puissance est la probabilité de rejeter l'hypothèse nulle spécifiée sous l'alternative et le modèle supposés.",
+        "La taille d'échantillon renvoyée peut être fractionnaire ; arrondir à l'entier supérieur et vérifier s'il s'agit d'une taille par groupe ou totale.",
+        "Modifier la taille d'effet, la variabilité, alpha, le rapport d'allocation ou la puissance cible modifie la taille d'échantillon requise.",
+        "twoSampleMeanEquality est une formule distincte fondée sur l'approximation normale : elle renvoie la taille non arrondie du groupe 1 pour k = n1/n2, le groupe 2 ayant une taille n1/k."
+      ],
+      "cautions": [
+        "Un calcul de taille d'échantillon dépend de ses hypothèses ; il ne garantit pas un résultat significatif.",
+        "Ne pas confondre puissance et probabilité que l'hypothèse alternative soit vraie.",
+        "Augmenter séparément l'objectif de recrutement pour tenir compte de l'attrition attendue ou des mesures inutilisables.",
+        "Une marge cible nulle conduit twoSampleMeanEquality à renvoyer Infinity. Sa marge est mu2−mu1 et son signe ne change pas le résultat, car la formule utilise la marge au carré."
+      ],
+      "alternatives": [
+        "Pour des mesures appariées, utiliser un calcul adapté à un plan apparié.",
+        "Pour des résultats binaires, des comptages, la survie, l'équivalence ou la non-infériorité, utiliser un calcul propre au plan avec la marge et l'estimand appropriés."
+      ]
+    }
+  ]
 }
