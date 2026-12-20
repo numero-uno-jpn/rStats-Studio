@@ -778,3 +778,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves connectedness, transitivity and consistency as distinct concepts; the runtime tau-squared default behavior; multi-arm correlated contrasts; the limits of `netcomb`/`discomb`; and the distinction between relative and absolute treatment effects. No correction proposed.
+
+### `meta.sparse`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves common-effect versus random-effects distinctions, Peto's limitations, the runtime defaults and stale-contract discrepancies, drop00 behavior, the difference between raw-count GLMM likelihood and auxiliary yi/vi corrections, and the btt indexing caveat. No correction proposed.
