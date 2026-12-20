@@ -85,12 +85,22 @@ const browser = await chromium.launch({ headless: true });
 let pageErrors = [];
 let consoleErrors = [];
 let failedRequests = [];
+const requestAudit = [];
+const privateSentinel = "LOCAL_ONLY_SENTINEL_20261220";
 try {
   await new Promise(resolveListen => server.listen(4173, "127.0.0.1", resolveListen));
   const page = await browser.newPage();
   page.on("pageerror", error => pageErrors.push(error.message));
   page.on("console", message => { if (message.type() === "error") consoleErrors.push(message.text()); });
   page.on("requestfailed", request => failedRequests.push(request.url() + ": " + (request.failure()?.errorText || "failed")));
+  page.on("request", request => {
+    const method = request.method().toUpperCase();
+    const url = request.url();
+    const body = request.postData() || "";
+    if (!["GET", "HEAD", "OPTIONS"].includes(method) || url.includes(privateSentinel) || body.includes(privateSentinel)) {
+      requestAudit.push(method + " " + url);
+    }
+  });
   const response = await page.goto("http://127.0.0.1:4173/", { waitUntil: "domcontentloaded" });
   if (!response?.ok()) throw new Error("Application page did not load successfully");
   await page.waitForTimeout(750);
@@ -123,7 +133,7 @@ try {
   await page.locator("#csv").setInputFiles({
     name: "browser-smoke.csv",
     mimeType: "text/csv",
-    buffer: Buffer.from("group,score\nA,10\nB,20\nA,30\n")
+    buffer: Buffer.from("group,score\n" + privateSentinel + ",10\nB,20\nA,30\n")
   });
   await page.waitForFunction(() => document.querySelector("#shape")?.textContent.includes("3 rows") && document.querySelector("#shape")?.textContent.includes("2 variables"));
   await page.locator('[data-sheet="navigator"]').click();
@@ -143,8 +153,9 @@ try {
   await page.locator("#navigatorFlow h3").filter({ hasText: "Describe the scientific question" }).waitFor();
   await page.locator("#navRestart").click();
   await page.locator("#navigatorFlow h3").filter({ hasText: "What do you want to establish" }).waitFor();
+  if (requestAudit.length) throw new Error("Dataset data appeared in an outbound request: " + requestAudit.join(" | "));
   if (pageErrors.length) throw new Error("Browser runtime errors: " + pageErrors.join(" | "));
-  process.stdout.write("Browser smoke passed: initial profile, catalog/question render, answer progression, language re-render, CSV profile refresh, cell-edit profile refresh, stale-answer reset, and Restart.\n");
+  process.stdout.write("Browser smoke passed: initial profile, catalog/question render, answer progression, language re-render, CSV profile refresh, cell-edit profile refresh, stale-answer reset, Restart, and a no-upload request audit.\n");
   const ordinalRevisionPage = await browser.newPage();
   await answerQuadeRevisionField(ordinalRevisionPage, "Ordered categories / ordinal score", true);
   await ordinalRevisionPage.close();
