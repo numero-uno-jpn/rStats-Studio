@@ -254,3 +254,10 @@
 
 - The public contracts for the listed `tost`, `tTOST`, `tsumTOST`, `logTOST`, `bootTTOST`, `wilcoxTOST` and `binomDiffEquivalenceTest` functions are equivalence procedures; none is a minimal-effect test.
 - Removed the misleading claim that the parent concept also covers testing a minimal effect outside the bounds. Kept the caution that reversing the hypotheses defines a different procedure.
+
+## 2026-12-20 — Step 35: complete time-series source provenance and lag conventions
+
+- Added the public contracts for PACF, CCF, Phillips–Perron, OCSB, cumulative periodogram, AR spectrum and spectrum dispatch to their respective concept records.
+- Made the CCF lag pairing `x[t + k]` with `y[t]` explicit.
+- Added key stationarity defaults (PP Z(alpha)/short lag; OCSB fixed lag/maxlag 0 and seasonal frequency > 1) and clarified that the cumulative-periodogram KS band is a white-noise reference, not a spectral confidence interval.
+- No concept count or API mapping changed.
