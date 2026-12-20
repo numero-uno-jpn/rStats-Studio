@@ -250,10 +250,10 @@
 
 - Final audit-count correction after the many-to-one and paired pairwise-t splits: the actual method-to-concept mapping now covers **166 unique method concept IDs** (not 165). Updated `EXPORT_AUDIT.json` and `API_COVERAGE.md` to match the recomputed set.
 
-## 2026-12-20 — Step 34: correct the equivalence-family scope
+## 2026-12-20 — Step 34: initial equivalence-family scope review (corrected in Step 40)
 
-- The public contracts for the listed `tost`, `tTOST`, `tsumTOST`, `logTOST`, `bootTTOST`, `wilcoxTOST` and `binomDiffEquivalenceTest` functions are equivalence procedures; none is a minimal-effect test.
-- Removed the misleading claim that the parent concept also covers testing a minimal effect outside the bounds. Kept the caution that reversing the hypotheses defines a different procedure.
+- The initial review incorrectly generalized from `tost` and `binomDiffEquivalenceTest` to the entire family. The later full contract review found that `tTOST`, `tsumTOST`, `logTOST`, `bootTTOST` and `wilcoxTOST` also expose a minimal-effect (MET) hypothesis mode.
+- The parent concept now distinguishes EQU (larger one-sided p-value) from MET (smaller one-sided p-value), and identifies `tost` and `binomDiffEquivalenceTest` as equivalence-only.
 
 ## 2026-12-20 — Step 35: complete time-series source provenance and lag conventions
 
@@ -284,3 +284,9 @@
 
 - Compared all **267 unique source-reference paths** used by the 168 concepts against the recursive file tree of rStats.js `main`.
 - All 267 paths exist; the Git tree response was complete (not truncated). No broken source-reference paths were found.
+
+## 2026-12-20 — Step 40: correct equivalence versus minimal-effect coverage
+
+- Re-read the complete contracts for `tTOST`, `tost`, `tsumTOST`, `logTOST`, `bootTTOST`, `wilcoxTOST` and `binomDiffEquivalenceTest`.
+- Corrected Step 34's overgeneralization: selected mean/rank procedures support `hypothesis="MET"`, while `tost` and `binomDiffEquivalenceTest` are equivalence-only.
+- Documented the difference in p-value combination (EQU uses the larger one-sided p-value; MET uses the smaller), log-ratio restrictions, and bootstrap source provenance.
