@@ -1009,3 +1009,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the smoothing-versus-exact-interpolation distinction, the natural spline endpoint and extrapolation behavior, and the warning that interpolation can retain measurement noise. No correction proposed.
+
+### `timeseries.forecast`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves time-ordered validation, forecast-horizon and interval defaults, ETS/ARIMA/STL distinctions, raw-series forecast dispatch rules, future-regressor requirements, and the limitations of in-sample diagnostics and prediction intervals. No correction proposed.
