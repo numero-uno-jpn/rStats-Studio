@@ -807,3 +807,11 @@
 - Preserved lag conventions and white-noise nulls, AR versus ARIMA scope and stability cautions, method-specific seasonal-cycle requirements, deterministic interpolation limitations, and the distinction between flagged positions and a cleaned series.
 - Checked JSON parsing, unique IDs, exact locale field keys, non-empty required text, and that all 135 Chinese IDs belong to the 168-entry English source. No structural or cross-reference errors were found.
 - Chinese locale now contains 135 of 168 entries.
+
+
+## 2026-12-20 — Step 103: Simplified Chinese translation batch 15
+
+- Translated concepts 136–140 into zh-CN, covering dose-versus-control trend tests, unit-root/stationarity tests, cointegration, spectral analysis and time-series nonlinearity tests.
+- Preserved parametric versus rank-based dose procedures and their implementation-specific defaults, opposite unit-root/stationarity nulls, residual-based cointegration scope, spectral reference-band interpretation, and randomized-test reproducibility.
+- Checked JSON parsing, unique IDs, exact locale field keys, non-empty required text, and that all 140 Chinese IDs belong to the 168-entry English source. No structural or cross-reference errors were found.
+- Chinese locale now contains 140 of 168 entries.
