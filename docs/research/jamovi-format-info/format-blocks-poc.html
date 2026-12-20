@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>rStats.js format() / toBlocks() — Studio PoC</title>
+<style>
+:root{font:15px/1.55 system-ui,-apple-system,"Segoe UI","Noto Sans JP",sans-serif;color:#20252b;background:#f3f5f7;--line:#c5cbd1;--muted:#58616a;--blue:#075b9a;--panel:#fff}
+*{box-sizing:border-box}body{margin:0}header{background:#183b5b;color:white;padding:22px max(20px,calc((100vw - 1180px)/2))}header h1{font-size:22px;margin:0 0 5px}header p{margin:0;color:#e2edf5}main{max-width:1180px;margin:22px auto;padding:0 18px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px;margin:0 0 16px}.controls{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:end}.field{display:grid;gap:5px}.field label{font-size:13px;font-weight:650}.field select,.field input{min-height:38px;border:1px solid #7e8993;border-radius:5px;background:white;padding:6px 10px;font:inherit}.check{display:flex;align-items:center;gap:7px;min-height:38px}.check input{width:17px;height:17px}button{min-height:38px;border:1px solid #075b9a;background:#075b9a;color:white;border-radius:5px;padding:7px 14px;font:inherit;font-weight:650;cursor:pointer}button.secondary{background:white;color:#183b5b;border-color:#7e8993}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #f0b429;outline-offset:2px}.status{margin-top:12px;color:var(--muted);font-size:13px}.status.error{color:#9b2020;font-weight:650}.columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}.columns .panel{min-width:0}.section-title{font-size:17px;margin:0 0 12px}.result-block{margin:0 0 17px}.result-block:last-child{margin-bottom:0}.result-block h3{font-size:15px;margin:0 0 8px}.result-block p{margin:5px 0}.result-block ul{margin:5px 0;padding-left:22px}.fields{display:grid;grid-template-columns:minmax(130px,auto) minmax(0,1fr);gap:4px 14px;max-width:680px}.fields dt{font-weight:650;color:#424c55}.fields dd{margin:0;overflow-wrap:anywhere}.table-scroll{overflow:auto;border:1px solid var(--line);border-radius:5px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:13px}th,td{padding:8px 10px;border-bottom:1px solid #d9dee3;text-align:left;vertical-align:top}thead th{background:#edf1f4;font-weight:700}tbody tr:last-child th,tbody tr:last-child td{border-bottom:0}tbody th{font-weight:600;background:#fafbfc}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f5f7;border:1px solid #d7dce1;border-radius:5px;padding:12px;max-height:440px;overflow:auto;font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}details summary{cursor:pointer;font-weight:650;margin:6px 0}.muted{color:var(--muted);font-size:13px}.dev-note{border-left:3px solid #b07a14;background:#fff8e8;padding:8px 11px}.hidden{display:none!important}@media(max-width:760px){.columns{grid-template-columns:1fr}main{margin:14px auto;padding:0 12px}.panel{padding:14px}header{padding:18px 16px}.fields{grid-template-columns:1fr;gap:2px}.fields dd{margin-bottom:8px}}
+</style>
+</head>
+<body>
+<header><h1>rStats.js result-formatting integration PoC</h1><p>Real analysis results → toBlocks() → Studio-owned semantic HTML renderer</p></header>
+<main>
+<section class="panel">
+  <div class="controls">
+    <div class="field"><label for="scenario">Result fixture</label><select id="scenario"><option value="ttest">Independent-samples t-test</option><option value="regression">Linear regression</option><option value="anova">One-way ANOVA</option><option value="generic">Generic result object</option></select></div>
+    <div class="field"><label for="locale">Result language</label><select id="locale"><option value="en">English</option><option value="ja">日本語</option></select></div>
+    <div class="field"><label for="digits">Significant digits</label><select id="digits"><option>3</option><option selected>4</option><option>6</option></select></div>
+    <label class="check"><input id="full" type="checkbox"> Show full result</label>
+    <label class="check"><input id="explain" type="checkbox"> Include explanations</label>
+    <label class="check"><input id="showDev" type="checkbox"> Show developer notes</label>
+    <button id="render">Render result</button>
+  </div>
+  <div id="status" class="status" role="status" aria-live="polite">Loading rStats.js 1.43.0…</div>
+</section>
+<div class="columns">
+  <section class="panel"><h2 class="section-title">Rendered blocks</h2><div id="rendered"><p class="muted">Waiting for the rStats.js module.</p></div></section>
+  <section class="panel"><h2 class="section-title">format() text output</h2><pre id="formatted">Waiting for the rStats.js module.</pre><h2 class="section-title" style="margin-top:18px">Block structure (JSON)</h2><pre id="json">Waiting for the rStats.js module.</pre></section>
+</div>
+<section class="panel"><h2 class="section-title">What this PoC checks</h2>
+<ul><li>Actual analysis objects from the pinned rStats.js 1.43.0 bundle, not hand-written statistical output.</li><li>All six Block variants: title, line, fields, table, list and note (where emitted by the selected result).</li><li>Locale resolution via resolveText() and localeJa().</li><li>Developer notes are hidden by default and can be shown separately.</li><li>All result text is inserted with textContent; result strings are never interpreted as HTML.</li><li>Block IR is compared with format() output. This does not assume that Block cells preserve raw numeric types.</li></ul>
+<p class="muted">This is a focused integration experiment, not a production renderer or a claim of full jamovi compatibility. The statistical library is loaded from jsDelivr; an internet connection is required.</p>
+</section>
+</main>
+<script type="module">
+import * as rs from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/rstats.js";
+import { toBlocks, format, resolveText, localeJa } from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/format.js";
+
+const $ = (id) => document.getElementById(id);
+const data = {
+  group: ["Control","Treatment","Control","Treatment","Control","Treatment","Control","Treatment","Control","Treatment","Control","Treatment"],
+  score: [18,24,16,28,21,31,19,27,14,29,22,33],
+  age: [42,51,37,46,55,39,61,48,33,57,44,52]
+};
+const locale = () => $("locale").value === "ja" ? localeJa() : undefined;
+const getResult = () => {
+  const formula = "score ~ group";
+  switch ($("scenario").value) {
+    case "ttest": return rs.tTest(formula, data);
+    case "regression": return rs.lm("score ~ age", data);
+    case "anova": return rs.aovSummary(rs.aov(formula, data));
+    case "generic": return {
+      study: "format() renderer fixture",
+      estimate: 1.234567,
+      pValue: 0.0000123,
+      groups: ["Control", "Treatment"],
+      summary: { n: 12, mean: 23.5, note: "A <tag> must remain literal text." },
+      warnings: ["Synthetic warning for renderer coverage."]
+    };
+    default: throw new Error("Unknown fixture.");
+  }
+};
+const textOf = (value, lang) => typeof value === "string" ? value : resolveText(value, lang);
+const appendText = (parent, tag, value, lang) => {
+  const node = document.createElement(tag);
+  node.textContent = textOf(value, lang);
+  parent.append(node);
+  return node;
+};
+function renderTable(parent, block, lang) {
+  const wrap = document.createElement("div"); wrap.className = "table-scroll";
+  const table = document.createElement("table");
+  const thead = document.createElement("thead"), hr = document.createElement("tr");
+  if (block.rowNames) { const blank = document.createElement("th"); blank.scope = "col"; blank.textContent = ""; hr.append(blank); }
+  for (const label of block.columns) { const th = document.createElement("th"); th.scope = "col"; th.textContent = textOf(label, lang); hr.append(th); }
+  thead.append(hr); table.append(thead);
+  const tbody = document.createElement("tbody");
+  for (let i = 0; i < block.cells.length; i++) {
+    const tr = document.createElement("tr");
+    if (block.rowNames) { const th = document.createElement("th"); th.scope = "row"; th.textContent = textOf(block.rowNames[i] ?? "", lang); tr.append(th); }
+    for (const value of block.cells[i]) { const td = document.createElement("td"); td.textContent = textOf(value, lang); tr.append(td); }
+    tbody.append(tr);
+  }
+  table.append(tbody); wrap.append(table); parent.append(wrap);
+}
+function renderBlocks(blocks, lang) {
+  const root = document.createElement("div");
+  let hiddenDeveloperNotes = 0;
+  for (const block of blocks) {
+    if (block.type === "note" && block.developer && !$("showDev").checked) { hiddenDeveloperNotes++; continue; }
+    const section = document.createElement("section"); section.className = "result-block";
+    switch (block.type) {
+      case "title": appendText(section, "h3", block.text, lang); break;
+      case "line": appendText(section, "p", block.text, lang); break;
+      case "fields": {
+        if (block.title) appendText(section, "h3", block.title, lang);
+        const dl = document.createElement("dl"); dl.className = "fields";
+        for (const row of block.rows) {
+          const dt = document.createElement("dt"), dd = document.createElement("dd");
+          dt.textContent = textOf(row.label, lang); dd.textContent = textOf(row.value, lang);
+          dl.append(dt, dd);
+        }
+        section.append(dl); break;
+      }
+      case "table": {
+        if (block.title) appendText(section, "h3", block.title, lang);
+        renderTable(section, block, lang); break;
+      }
+      case "list": {
+        appendText(section, "h3", block.title, lang);
+        const ul = document.createElement("ul");
+        for (const item of block.items) appendText(ul, "li", item, lang);
+        section.append(ul); break;
+      }
+      case "note": {
+        const p = appendText(section, "p", block.text, lang);
+        if (block.developer) section.classList.add("dev-note");
+        break;
+      }
+      default: appendText(section, "p", "Unsupported block type: " + String(block.type), lang);
+    }
+    root.append(section);
+  }
+  if (hiddenDeveloperNotes) {
+    const p = document.createElement("p"); p.className = "muted";
+    p.textContent = hiddenDeveloperNotes + " developer note(s) hidden. Enable “Show developer notes” to inspect.";
+    root.append(p);
+  }
+  return root;
+}
+function run() {
+  try {
+    const result = getResult(), lang = locale();
+    const options = { digits: Number($("digits").value), full: $("full").checked, explain: $("explain").checked };
+    const blocks = toBlocks(result, options);
+    $("rendered").replaceChildren(renderBlocks(blocks, lang));
+    $("formatted").textContent = format(result, { ...options, locale: lang });
+    $("json").textContent = JSON.stringify(blocks, null, 2);
+    $("status").className = "status";
+    $("status").textContent = "Success: " + blocks.length + " block(s) from " + $("scenario").selectedOptions[0].text + ". No result value was inserted as HTML.";
+  } catch (error) {
+    $("rendered").textContent = "";
+    $("formatted").textContent = "";
+    $("json").textContent = "";
+    $("status").className = "status error";
+    $("status").textContent = (error && error.stack) ? error.stack : String(error);
+  }
+}
+$("render").addEventListener("click", run);
+for (const id of ["scenario","locale","digits","full","explain","showDev"]) $(id).addEventListener("change", run);
+run();
+</script>
+</body>
+</html>
