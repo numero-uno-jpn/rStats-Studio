@@ -999,6 +999,165 @@
         "Use pruebas de proporciones independientes cuando se muestreen unidades distintas en cada grupo.",
         "Use un modelo logístico de medidas repetidas o un modelo categórico cuando se necesite ajustar por covariables, registros repetidos incompletos o una estructura de dependencia más compleja."
       ]
+    },
+    {
+      "id": "test.proportion.trend",
+      "title": "Prueba de tendencia para proporciones",
+      "summary": "Contrasta si la proporción binaria de éxitos cambia sistemáticamente entre grupos independientes ordenados.",
+      "question": "¿Existe una tendencia creciente o decreciente en la probabilidad de éxito entre los grupos ordenados?",
+      "whenToUse": [
+        "Úsela cuando los grupos sean independientes, tengan un orden significativo y la pregunta se refiera a una tendencia lineal de la proporción de éxitos según puntuaciones numéricas preespecificadas.",
+        "Use una prueba general de igualdad de proporciones cuando no se haya hipotetizado una tendencia ordenada o interese cualquier patrón de diferencias entre grupos."
+      ],
+      "assumptions": [
+        "Los grupos son independientes y los resultados son binarios, con una definición coherente de éxito.",
+        "El orden de los grupos y las puntuaciones numéricas que definen la tendencia están justificados científicamente y se eligen antes de examinar las proporciones observadas.",
+        "El método contrasta una tendencia lineal de un grado de libertad mediante una regresión ponderada de las proporciones de grupo sobre las puntuaciones; no contrasta todas las diferencias posibles entre grupos."
+      ],
+      "interpretation": [
+        "La prueba devuelve un estadístico chi-cuadrado de un grado de libertad para la desviación respecto de una tendencia lineal nula bajo las puntuaciones elegidas.",
+        "Un valor p pequeño es evidencia de una tendencia lineal en las proporciones, pero el estadístico devuelto es no negativo y no indica si la tendencia es creciente o decreciente.",
+        "La prueba no devuelve una pendiente con signo ni un intervalo de confianza; examine las proporciones de grupo o ajuste un modelo de regresión apropiado cuando necesite dirección y magnitud."
+      ],
+      "cautions": [
+        "No elija el orden de los grupos ni las puntuaciones después de inspeccionar las proporciones observadas.",
+        "Una tendencia significativa no implica que cada par de grupos adyacentes difiera; una prueba lineal puede no detectar diferencias no monótonas.",
+        "Las puntuaciones predeterminadas son valores igualmente espaciados 1, 2, …, k. Use puntuaciones numéricas explícitas cuando el espaciado entre dosis o grupos ordenados no sea igual.",
+        "Se requieren al menos dos puntuaciones finitas distintas. Un grupo con puntuación faltante se excluye de la regresión de tendencia, pero sus recuentos siguen contribuyendo a la proporción combinada y a los pesos.",
+        "La prueba no está definida cuando todos los grupos tienen cero éxitos o cuando todos los ensayos son éxitos."
+      ],
+      "alternatives": [
+        "Use una prueba general de proporciones de varios grupos cuando la forma de las diferencias no esté preespecificada.",
+        "Use regresión logística con una puntuación numérica ordenada cuando necesite un coeficiente de tendencia con signo, intervalo de confianza o ajuste por covariables."
+      ]
+    },
+    {
+      "id": "test.poisson.rate",
+      "title": "Prueba exacta de una tasa de eventos Poisson",
+      "summary": "Contrasta una tasa de eventos o compara dos tasas mediante recuentos de eventos y sus tiempos de exposición.",
+      "question": "¿La tasa de eventos es igual a un valor especificado o la razón de dos tasas poblacionales es igual a un valor especificado?",
+      "whenToUse": [
+        "Úsela para recuentos de eventos observados durante un tiempo-persona, área-tiempo u otra medida de exposición conocida cuando sea razonable un modelo de tasa Poisson.",
+        "Use la forma de una muestra para comparar una tasa con una tasa de referencia, o la de dos muestras para comparar tasas independientes teniendo en cuenta la exposición de cada grupo."
+      ],
+      "assumptions": [
+        "Los recuentos son independientes y siguen distribuciones Poisson bajo la hipótesis nula, con una tasa de eventos constante durante cada período de exposición indicado.",
+        "Las definiciones de evento y las unidades de exposición son coherentes entre grupos; cada base temporal es positiva y finita.",
+        "La prueba de dos tasas supone recuentos Poisson independientes de los dos grupos."
+      ],
+      "interpretation": [
+        "Para un grupo, la tasa estimada es el recuento de eventos dividido por su exposición. El intervalo exacto es el intervalo de Garwood basado en cuantiles Poisson/gamma.",
+        "Para dos grupos, la estimación es la tasa del primer grupo dividida por la del segundo. Condicionado al recuento total, la prueba se convierte en una prueba binomial exacta; su intervalo se transforma del intervalo Clopper–Pearson a la escala de razón de tasas.",
+        "El valor p bilateral usa ordenación por probabilidad y suma resultados no más probables que el recuento observado; no es simplemente el doble de la menor cola.",
+        "Las alternativas unilaterales producen intervalos unilaterales. La tasa o razón de tasas hipotetizada predeterminada es 1, y el resultado de dos tasas sigue el orden de los dos recuentos y sus tiempos de exposición."
+      ],
+      "cautions": [
+        "No compare recuentos brutos de eventos cuando los tiempos de exposición difieran; compare tasas usando los denominadores de exposición correspondientes.",
+        "Si los recuentos varían más de lo permitido por el modelo Poisson, están agrupados, son heterogéneos o proceden de una tasa cambiante, el modelo Poisson exacto puede subestimar la incertidumbre o no ser apropiado.",
+        "Para dos grupos, invertir su orden en la entrada invierte la razón de tasas.",
+        "La base temporal debe ser positiva y finita. Con dos recuentos cero, la prueba devuelve p=1 e intervalo [0,1], mientras que la razón de tasas observada no está definida."
+      ],
+      "alternatives": [
+        "Use regresión Poisson con un offset de exposición al ajustar tasas por covariables o varios predictores.",
+        "Use regresión quasi-Poisson o binomial negativa cuando haya sobredispersión en los recuentos."
+      ]
+    },
+    {
+      "id": "test.multiple-comparison",
+      "title": "Comparaciones múltiples",
+      "summary": "Planifica y evalúa una familia de contrastes relacionados controlando la probabilidad de hallazgos falsos en el conjunto.",
+      "question": "¿Qué comparaciones se realizan y qué tasa de error debe controlarse en toda la familia?",
+      "whenToUse": [
+        "Úsela cuando se examinen varias hipótesis o contrastes como una sola familia científica.",
+        "Defina la familia y el criterio de error previsto antes de observar los resultados.",
+        "Use pAdjust cuando ya tenga un vector de valores p definido; ajusta esos valores, pero no estima contrastes ni produce intervalos de confianza simultáneos."
+      ],
+      "assumptions": [
+        "La familia de comparaciones debe corresponder a la pregunta científica y al plan de análisis.",
+        "Los distintos procedimientos controlan criterios de error diferentes y dependen de supuestos distintos sobre los estadísticos de prueba.",
+        "Los procedimientos post hoc pueden basarse en modelos o rangos, ser de todos los pares o de muchos contra uno; no son intercambiables.",
+        "El método predeterminado es Holm. Los métodos disponibles incluyen Bonferroni, Holm, Hochberg, Hommel, BH/fdr, BY y none."
+      ],
+      "interpretation": [
+        "El control del error familiar limita la probabilidad de al menos un rechazo falso en la familia bajo los supuestos del procedimiento.",
+        "El control de la tasa de falsos descubrimientos se dirige a la proporción esperada de falsos descubrimientos entre las hipótesis rechazadas.",
+        "Los valores p ajustados o los intervalos simultáneos deben interpretarse en relación con la familia especificada."
+      ],
+      "cautions": [
+        "No seleccione la familia después de ver qué comparaciones son significativas.",
+        "Un ajuste por multiplicidad no corrige datos sesgados, un modelo mal especificado ni una prueba inválida.",
+        "Un procedimiento post hoc por pares y un ajuste genérico de valores p pueden dar resultados distintos porque usan información diferente.",
+        "Los valores NaN permanecen como NaN y se excluyen del tamaño familiar predeterminado. Un n proporcionado debe ser finito y al menos igual al número de valores p no NaN; Hommel requiere además un entero n no superior a 65536."
+      ],
+      "alternatives": [
+        "Use un contraste preespecificado cuando solo interesen unas pocas comparaciones científicas.",
+        "Use un modelo con contrastes planificados cuando las comparaciones estén vinculadas a una regresión o diseño factorial."
+      ]
+    },
+    {
+      "id": "test.posthoc.all-pairs",
+      "title": "Comparaciones de todos los pares de medias de grupo",
+      "summary": "Compara cada par de medias de grupos independientes mediante un procedimiento paramétrico que corresponde a los supuestos de varianza.",
+      "question": "¿Qué pares de medias de grupos independientes difieren, teniendo en cuenta la familia de comparaciones?",
+      "whenToUse": [
+        "Úsela para todas las comparaciones por pares en un diseño de varios grupos.",
+        "Elija procedimientos de varianza combinada como Tukey/Tukey–Kramer o Scheffé cuando sus supuestos sean defendibles; use Games–Howell o Tamhane T2 para varianzas desiguales."
+      ],
+      "assumptions": [
+        "Los grupos son independientes y la respuesta es cuantitativa.",
+        "Los procedimientos de varianza combinada y de varianzas desiguales usan errores estándar y distribuciones de referencia distintos.",
+        "La familia consta de todos los pares entre los grupos seleccionados.",
+        "Tukey/Tukey–Kramer usa varianza intra-grupo combinada y distribución del rango studentizado; Games–Howell usa errores estándar de Welch y grados de libertad específicos por par; Tamhane T2 usa por defecto grados de libertad de Welch–Satterthwaite."
+      ],
+      "interpretation": [
+        "Cada contraste estima la diferencia entre las medias de dos grupos.",
+        "Los valores p ajustados o intervalos simultáneos tienen en cuenta el conjunto de comparaciones por pares bajo el procedimiento elegido.",
+        "Informe la diferencia media estimada y su intervalo cuando estén disponibles.",
+        "Scheffé proporciona inferencia simultánea para todas las diferencias por pares o los contrastes proporcionados mediante una referencia F con k−1 y N−k grados de libertad."
+      ],
+      "cautions": [
+        "No aplique estos métodos a datos emparejados o por bloques.",
+        "No use un procedimiento de varianza combinada cuando sus supuestos no sean defendibles.",
+        "Una prueba global significativa no identifica qué pares difieren.",
+        "Los procedimientos exportados tienen supuestos de varianza, distribuciones de referencia y formatos de salida distintos; elija el que corresponda al diseño en vez de tratarlos como intercambiables."
+      ],
+      "alternatives": [
+        "Use métodos de todos los pares basados en rangos cuando el estimando y los supuestos requieran comparaciones por rangos.",
+        "Use un procedimiento de muchos contra uno cuando cada tratamiento se compare solo con un control común.",
+        "Use el concepto separado de pruebas t por pares cuando las comparaciones estén emparejadas por sujeto o posición."
+      ]
+    },
+    {
+      "id": "test.posthoc.many-to-one",
+      "title": "Comparaciones paramétricas de muchos tratamientos con un control",
+      "summary": "Compara cada media de tratamiento con un control común mediante inferencia simultánea de Dunnett.",
+      "question": "¿Qué medias de tratamiento difieren del control después de tener en cuenta la familia de comparaciones que comparten el control?",
+      "whenToUse": [
+        "Úsela para grupos independientes cuando cada tratamiento se compare con el mismo control y el resultado sea cuantitativo.",
+        "Use el procedimiento de Dunnett cuando sea apropiado un modelo de un factor con varianza combinada."
+      ],
+      "assumptions": [
+        "El primer nivel del grupo es el control; cada uno de los demás niveles se compara con él.",
+        "El procedimiento usa una varianza combinada estimada a partir de todos los grupos.",
+        "Los valores p son probabilidades t multivariantes simultáneas; la alternativa predeterminada es bilateral.",
+        "El primer grupo es el control, la varianza combinada usa todos los grupos y la alternativa predeterminada es bilateral."
+      ],
+      "interpretation": [
+        "Cada contraste es la media del tratamiento menos la media del control.",
+        "Los valores p simultáneos controlan el error familiar en el conjunto de comparaciones tratamiento-control.",
+        "Ambas implementaciones usan probabilidades t multivariantes exactas, pero sus valores p bilaterales difieren: dunnettTest duplica la mayor probabilidad de cola unilateral (limitada a 1), mientras que glhtDunnett usa el máximo estadístico t absoluto."
+      ],
+      "cautions": [
+        "No interprete el procedimiento como una comparación de todos los pares.",
+        "Cambiar el nivel de control cambia los contrastes y su dirección.",
+        "El supuesto de varianza combinada debe ser apropiado para los datos.",
+        "dunnettTest y glhtDunnett usan construcciones distintas de valores p simultáneos bilaterales; sus resultados pueden no ser numéricamente idénticos incluso con los mismos datos y control.",
+        "Cambiar el primer grupo cambia el control y la dirección de todos los contrastes tratamiento menos control."
+      ],
+      "alternatives": [
+        "Use métodos de muchos contra uno basados en rangos cuando sea más apropiado un estimando de rangos.",
+        "Use comparaciones de Friedman–Nemenyi de muchos contra uno para diseños repetidos de bloques completos."
+      ]
     }
   ]
 }
