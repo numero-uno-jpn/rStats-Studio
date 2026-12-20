@@ -137,6 +137,16 @@ async function testCategoricalAssociation(page, csv, dependenceLabel, frameworkL
         throw new Error("Unexpected McNemar execution result: " + resultText);
       }
       process.stdout.write("McNemar execution passed: corrected X-squared=16.81779661016949, df=1, p≈0.0000411456.\n");
+      const exactButton = page.locator('[data-navigator-run="exact-mcnemar-binomial"]');
+      await exactButton.waitFor();
+      await exactButton.click();
+      const exactText = await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+      if (!exactText.includes("0.0000371594") || !exactText.includes("86") || !exactText.includes("150") ||
+          !exactText.includes("Directional fraction among discordant pairs") ||
+          !exactText.includes("95% exact CI (conditional probability)")) {
+        throw new Error("Unexpected exact McNemar result: " + exactText);
+      }
+      process.stdout.write("Exact McNemar execution passed: p≈0.0000371594, b=86, c=150, conditional 95% exact interval.\n");
     } else if (await page.locator("#navigatorFlow [data-navigator-run]").count()) {
       throw new Error("A non-integrated method unexpectedly exposed an execution button: " + expectedMethod);
     }
