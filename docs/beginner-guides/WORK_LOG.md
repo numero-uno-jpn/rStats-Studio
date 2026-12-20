@@ -1584,3 +1584,9 @@
 - Preserved denominator and missing-category behavior; IQR outlier flags versus model-specific influence; Pearson/Spearman/Kendall inference, null-correlation and pairwise-deletion caveats; partial-correlation complete/finite matrix and collinearity requirements; and polychoric/polyserial latent-normal assumptions versus Goodman–Kruskal gamma's concordant/discordant-pair estimand.
 - Validated all 15 French entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
 - Result: zero structural issues. Next: translate concepts 16–20.
+## 2026-12-20 — Step 215: French translation batch 4
+
+- Translated concepts 16–20 into French: independent Wilcoxon rank-sum, Brunner–Munzel, paired Wilcoxon signed-rank, Kruskal–Wallis, and Friedman/Quade blocked tests.
+- Preserved rank-sum distributional versus location-shift interpretation and exact/tie handling; Brunner–Munzel relative-effect orientation, NaN handling and unclipped interval; Pratt convention and Hodges–Lehmann option; Kruskal–Wallis omnibus/chi-square interpretation and formula missingness; and Friedman/Quade complete-block, within-block ranking and post-hoc distinctions.
+- Validated all 20 French entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
+- Result: zero structural issues. Next: translate concepts 21–25.
