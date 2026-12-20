@@ -95,7 +95,7 @@ import * as rs from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/
 import * as desc from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/descriptive.js";
 import * as tests from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/tests.js";
 import { buildDatasetProfile } from "./navigator/dataset-profile.js";
-import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeCronbachAlpha } from "./navigator/method-execution.js";
+import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeCronbachAlpha, executeIcc } from "./navigator/method-execution.js";
 import { createInitialStudyContext, applyQuestionAnswer, buildNavigatorState } from "./navigator/decision-engine.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const words={
@@ -433,6 +433,27 @@ function renderCohenKappaExecutionResult(execution){
  const warnings=(result.warnings||[]).map(w=>"<div class='navigator-alert'>"+esc(typeof w==="string"?w:(w.message||JSON.stringify(w)))+"</div>").join("");
  return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · kappa2</div><h3>"+esc(title)+"</h3><div class='cards'>"+metric(kappaLabel,result.value)+metric(t("stat"),result.statistic)+metric(t("p"),result.pValue)+metric(agreementLabel,execution.observedAgreement)+metric(lang==="ja"?"完全ペア数":"Complete pairs",execution.completePairs)+metric(weightLabel,weightName)+"</div>"+(observedTable?"<h4>"+esc(lang==="ja"?"評価者間の混同行列":"Rater confusion matrix")+"</h4>"+observedTable:"")+"<p class='navigator-muted'>"+esc(note)+"</p>"+warnings+"</div>";
 }
+function renderIccExecutionResult(execution){
+ const result=execution.result||{};
+ const display=value=>Number.isNaN(value)?(lang==="ja"?"算出不可":"NA"):(value===Infinity?"∞":value===-Infinity?"−∞":fmt(value));
+ const interval="["+display(result.lbound)+", "+display(result.ubound)+"]";
+ const title=lang==="ja"?"級内相関係数（ICC）":"Intraclass correlation coefficient (ICC)";
+ const modelLine=execution.iccLabel+" — "+execution.modelLabel+", "+execution.definitionLabel;
+ const unitLabel=execution.unit==="single"?(lang==="ja"?"単一測定":"Single measurement"):(lang==="ja"?"平均測定":"Average measurement");
+ const caution=lang==="ja"
+  ?"ICCはモデル・一致性の定義・単一／平均測定に依存します。形式と信頼区間を併記し、普遍的な良否の閾値で自動分類しないでください。p値はICC=0の検定であり、絶対一致の代替評価ではありません。2つの測定法の互換性や偏り・一致限界が目的ならBland–Altman法も検討してください。"
+  :"ICC depends on the model, agreement definition, and single/average unit. Report the exact form and confidence interval; do not apply universal good/bad cutoffs. The p-value tests ICC = 0 and is not a substitute for assessing absolute agreement. For interchangeability, bias, or limits of agreement between two methods, consider Bland–Altman.";
+ const warnings=(result.warnings||[]).map(warning=>"<div class='navigator-alert'>"+esc(warning)+"</div>").join("");
+ const metrics=metric("ICC",display(result.value))+
+  metric(lang==="ja"?(execution.confLevel*100)+"% 信頼区間":(execution.confLevel*100)+"% confidence interval",interval)+
+  metric(lang==="ja"?"p値（H0: ICC=0）":"p-value (H0: ICC=0)",display(result.pValue))+
+  metric("F",display(result.Fvalue))+
+  metric("df1",display(result.df1))+
+  metric("df2",display(result.df2))+
+  metric(lang==="ja"?"対象者数":"Subjects",execution.subjectCount)+
+  metric(lang==="ja"?"評価列数":"Raters/measurement columns",execution.raterCount);
+ return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · icc</div><h3>"+esc(title)+"</h3><p class='navigator-muted'><strong>"+esc(modelLine)+"</strong></p><p class='navigator-muted'>"+esc(unitLabel)+" · "+esc(execution.ratingColumns.join(" · "))+"</p><div class='cards'>"+metrics+"</div><p class='navigator-muted'>"+esc(caution)+"</p>"+warnings+"</div>";
+}
 function renderCronbachAlphaExecutionResult(execution){
  const result=execution.result||{};
  const display=value=>Number.isFinite(value)?fmt(value):(lang==="ja"?"算出不可":"NA");
@@ -506,6 +527,10 @@ function runNavigatorMethod(methodId){
     correlation.orderedLevelsB||[],
     tests.corTest
    );
+  }else if(methodId==="intraclass-correlation-reliability"){
+   const icc=navContext.iccReliability||{};
+   const ratingColumns=(icc.ratingColumnIds||[]).map(columnName);
+   navExecutionResult=executeIcc(data,ratingColumns,{modelForm:icc.modelForm,unit:icc.unit,confLevel:icc.confLevel},rs.icc);
   }else if(methodId==="cronbach-alpha-internal-consistency"){
    const scale=navContext.scaleReliability||{};
    const itemColumns=(scale.itemColumnIds||[]).map(columnName);
@@ -593,6 +618,7 @@ function renderNavigatorResults(state){
  const pending=state.pendingAsks.filter(rule=>!state.abstentions.some(abstention=>JSON.stringify(abstention.reason)===JSON.stringify(rule.reason))).map(rule=>"<div class='navigator-alert'>"+esc(navLocal(rule.reason)||rule.id)+"</div>").join("");
  const execution=navExecutionResult?(
   navExecutionResult.methodId==="independent-proportions-test"?renderIndependentProportionsExecutionResult(navExecutionResult):
+  navExecutionResult.methodId==="intraclass-correlation-reliability"?renderIccExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="cronbach-alpha-internal-consistency"?renderCronbachAlphaExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="bland-altman-method-agreement"?renderBlandAltmanExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="fleiss-kappa-multiple-raters"?renderFleissKappaExecutionResult(navExecutionResult):
