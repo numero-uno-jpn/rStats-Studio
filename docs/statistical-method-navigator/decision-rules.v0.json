@@ -5140,6 +5140,31 @@
             "path": "studyContext.association.pairedRecordsConfirmed",
             "op": "eq",
             "value": true
+          },
+          {
+            "path": "studyContext.association.pairedCategoryLevelsMatch",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.pairedCategoriesAligned",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.baselineColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.followUpColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.positiveLevel",
+            "op": "exists",
+            "value": true
           }
         ]
       },
@@ -5608,6 +5633,250 @@
       ],
       "status": "source-checked",
       "notes": "A directional alternative must be prespecified, not selected after observing the data."
+    },
+    {
+      "id": "categorical-association-abstain-mcnemar-category-labels-mismatch",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [],
+      "hardConstraint": true,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "association"
+          },
+          {
+            "path": "studyContext.association.dependence",
+            "op": "eq",
+            "value": "paired"
+          },
+          {
+            "path": "studyContext.association.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.pairedRecordsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.categoryCountA",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.association.categoryCountB",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.association.pairedCategoryLevelsMatch",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      },
+      "reason": {
+        "en": "The paired binary columns do not contain the same two observed category labels. McNemar requires aligned categories; do not match levels by sorted position when their labels differ.",
+        "ja": "対応する2値列の観測カテゴリーが一致していません。McNemar検定にはカテゴリーの対応が必要です。ラベルが異なる場合にソート位置で対応づけてはいけません。"
+      },
+      "severity": "warning",
+      "priority": 219,
+      "evidenceRefs": [
+        "mcnemar-paired-binary"
+      ],
+      "testCaseIds": [
+        "nominal-two-variable-mcnemar-paired"
+      ],
+      "status": "source-checked",
+      "notes": "Do not infer paired category alignment, measurement order, or positive level from data ordering."
+    },
+    {
+      "id": "categorical-association-abstain-mcnemar-category-meaning-unconfirmed",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [],
+      "hardConstraint": true,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "association"
+          },
+          {
+            "path": "studyContext.association.dependence",
+            "op": "eq",
+            "value": "paired"
+          },
+          {
+            "path": "studyContext.association.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.pairedRecordsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.categoryCountA",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.association.categoryCountB",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.association.pairedCategoriesAligned",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      },
+      "reason": {
+        "en": "The user has not confirmed that the two category labels have the same meaning in both paired measurements.",
+        "ja": "対応する2つの測定列で、カテゴリーラベルが同じ意味を持つことが確認されていません。"
+      },
+      "severity": "warning",
+      "priority": 220,
+      "evidenceRefs": [
+        "mcnemar-paired-binary"
+      ],
+      "testCaseIds": [
+        "nominal-two-variable-mcnemar-paired"
+      ],
+      "status": "source-checked",
+      "notes": "Do not infer paired category alignment, measurement order, or positive level from data ordering."
+    },
+    {
+      "id": "categorical-association-abstain-mcnemar-baseline-unconfirmed",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [],
+      "hardConstraint": true,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "association"
+          },
+          {
+            "path": "studyContext.association.dependence",
+            "op": "eq",
+            "value": "paired"
+          },
+          {
+            "path": "studyContext.association.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.pairedRecordsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.categoryCountA",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.association.categoryCountB",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "not": {
+              "path": "studyContext.association.baselineColumnId",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "The baseline and follow-up columns have not been identified. Do not infer measurement order from the file's column order.",
+        "ja": "ベースライン列と追跡列が特定されていません。ファイル内の列順から測定順序を推測してはいけません。"
+      },
+      "severity": "warning",
+      "priority": 221,
+      "evidenceRefs": [
+        "mcnemar-paired-binary"
+      ],
+      "testCaseIds": [
+        "nominal-two-variable-mcnemar-paired"
+      ],
+      "status": "source-checked",
+      "notes": "Do not infer paired category alignment, measurement order, or positive level from data ordering."
+    },
+    {
+      "id": "categorical-association-abstain-mcnemar-positive-level-unconfirmed",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [],
+      "hardConstraint": true,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "association"
+          },
+          {
+            "path": "studyContext.association.dependence",
+            "op": "eq",
+            "value": "paired"
+          },
+          {
+            "path": "studyContext.association.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.pairedRecordsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.categoryCountA",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.association.categoryCountB",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "not": {
+              "path": "studyContext.association.positiveLevel",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "The positive/success category is unknown, so the direction of the paired marginal difference cannot be interpreted.",
+        "ja": "陽性・成功カテゴリーが不明なため、対応する周辺割合差の方向を解釈できません。"
+      },
+      "severity": "warning",
+      "priority": 222,
+      "evidenceRefs": [
+        "mcnemar-paired-binary"
+      ],
+      "testCaseIds": [
+        "nominal-two-variable-mcnemar-paired"
+      ],
+      "status": "source-checked",
+      "notes": "Do not infer paired category alignment, measurement order, or positive level from data ordering."
     }
   ],
   "selectionPolicy": {
