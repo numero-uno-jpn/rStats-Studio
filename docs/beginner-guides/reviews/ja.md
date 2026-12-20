@@ -838,3 +838,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the error-in-both-methods premise, the Deming error-ratio orientation, Passing–Bablok and weighted-Deming defaults, bias interpretation, bootstrap settings, and missing-pair behavior. No correction proposed.
+
+### `diagnostic.roc`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the AUC probability interpretation, partial-AUC specificity axis and McClish correction, automatic marker-direction caveat, DeLong/bootstrap requirements, paired/unpaired comparison choice, and the distinction between discrimination and calibration/predictive values. No correction proposed.
