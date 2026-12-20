@@ -225,3 +225,8 @@ This pass reviews translations against the English source and the repository's t
 - French completed: 168 / 168 fully reviewed; 165 no issue; 3 concepts with findings (1 Major, 2 Minor); 0 unreviewed.
 - Report: `docs/beginner-guides/reviews/fr.md`
 - Final French report commit: `55fce16a1cb2e69487996d8dc44d90ccd4b1290d`
+
+
+- Brazilian Portuguese checkpoint: 70 / 168 fully reviewed; 69 no issue; 1 concept with a Major finding; 98 unreviewed.
+- Report: `docs/beginner-guides/reviews/pt-BR.md`
+- Review report commit: `4f877e569f6b4d922ef0413ac0a87e35122084d4`
