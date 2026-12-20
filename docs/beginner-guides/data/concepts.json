@@ -1910,22 +1910,20 @@
     "topic": "Multiple comparisons",
     "exports": [
       "dunnettTest",
-      "glhtDunnett",
-      "manyOneUTest",
-      "kwManyOneConoverTest",
-      "kwManyOneDunnTest",
-      "frdManyOneNemenyiTest"
+      "glhtDunnett"
     ],
     "related": [
       "test.multiple-comparison",
       "test.posthoc.all-pairs",
       "test.rank.k-sample",
-      "test.rank.blocked"
+      "test.rank.blocked",
+      "test.posthoc.rank-many-to-one",
+      "test.posthoc.blocked-many-to-one"
     ],
     "dataContract": {
-      "observationalUnit": "One measured unit assigned to a control or one of several treatment groups; blocked variants also require a block identifier.",
+      "observationalUnit": "One independently sampled unit assigned to a control or one of several treatment groups.",
       "outcome": {
-        "role": "Quantitative or ordinal response",
+        "role": "Quantitative response compared through group means",
         "measurement": "quantitative_continuous"
       },
       "predictors": [
@@ -1934,32 +1932,31 @@
           "measurement": "categorical_nominal"
         }
       ],
-      "dependence": "design_dependent",
-      "design": "Compares each treatment with a common control while controlling the family of treatment-versus-control comparisons.",
+      "dependence": "independent",
+      "design": "Parametric Dunnett simultaneous comparisons of each treatment mean with a common control.",
       "requirements": [
-        "Identify the control group and its level order explicitly; in some functions the first level is the control.",
-        "Choose a parametric or rank-based procedure matching the outcome and design.",
-        "For blocked/repeated variants, preserve the block structure.",
-        "The family includes all treatment-versus-control contrasts, not all possible pairs.",
-        "Dunnett and Steel's manyOneU use the first distinct group in sorted label order as control; Dunnett uses pooled variance.",
-        "The default single-step adjustment for manyOneUTest requires at least three groups including the control; with two groups choose another adjustment."
+        "The first group level is the control; every other group is compared with it.",
+        "The procedure uses pooled variance estimated from all groups.",
+        "The p-values are simultaneous multivariate-t probabilities, controlling family-wise error across treatment-versus-control comparisons.",
+        "The default alternative is two-sided; one-sided alternatives apply the same direction to every comparison.",
+        "The contrasts are treatment minus control; changing the control level changes the comparison and its sign."
       ]
     },
     "sourceRefs": [
       {
         "path": "spec/rstats-cs/functions/hypothesis-tests/dunnett-test.json",
         "section": "semantics",
-        "purpose": "Control-first many-to-one comparison and pooled variance."
+        "purpose": "Control-first comparisons, pooled variance and exact multivariate-t p-values."
       },
       {
-        "path": "docs/r-functions.md",
-        "section": "Hypothesis tests and models",
-        "purpose": "Many-to-one rank and parametric test descriptions."
+        "path": "spec/rstats-cs/functions/hypothesis-tests/glht-dunnett.json",
+        "section": "semantics",
+        "purpose": "Dunnett contrasts from one-way ANOVA and simultaneous inference."
       }
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "Verify the exact many-to-one methods' parent designs and adjustment defaults.",
+      "statisticalReview": "Verify first-level control selection, pooled variance and alternative-specific simultaneous p-values.",
       "languageReview": "English draft."
     },
     "schemaVersion": "0.1.0"
@@ -9182,6 +9179,115 @@
     "review": {
       "status": "draft",
       "statisticalReview": "Verify span adjustments, end rules and missing-value behavior for both smoothers; keep them descriptive rather than inferential.",
+      "languageReview": "English source draft."
+    }
+  },
+  {
+    "schemaVersion": "0.1.0",
+    "id": "test.posthoc.rank-many-to-one",
+    "topic": "Multiple comparisons",
+    "exports": [
+      "manyOneUTest",
+      "kwManyOneConoverTest",
+      "kwManyOneDunnTest"
+    ],
+    "related": [
+      "test.posthoc.many-to-one",
+      "test.multiple-comparison"
+    ],
+    "dataContract": {
+      "observationalUnit": "One independently sampled unit assigned to a control or one of several treatment groups.",
+      "outcome": {
+        "role": "Quantitative or ordinal response compared through within-pair or group ranks",
+        "measurement": "quantitative_continuous",
+        "notes": "Rank procedures can accept ordinal outcomes where the function contract permits."
+      },
+      "predictors": [
+        {
+          "role": "Treatment group with a designated control level",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "independent",
+      "design": "Independent-group rank-based many-to-one comparisons against a common control using Steel, Conover or Dunn procedures.",
+      "requirements": [
+        "The control is the first group under the function's ordering convention: sorted label order for Steel's manyOneU and Conover; first appearance in g for Dunn.",
+        "Steel's manyOneU ranks each treatment-control pair separately, uses midranks and tie-corrected normal variance; its default single-step adjustment requires at least three groups.",
+        "Conover's default single-step adjustment uses simultaneous multivariate-t probabilities with N−k degrees of freedom and Dunnett correlations; with two groups the single comparison reduces to a t test.",
+        "Dunn's default single-step adjustment uses simultaneous normal probabilities; other adjustment methods apply a standard p-value adjustment to unadjusted Dunn p-values.",
+        "The family includes treatment-versus-control contrasts only, not every pair of groups."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/many-one-u-test.json",
+        "section": "semantics",
+        "purpose": "Steel many-to-one rank statistics, tie correction and single-step group-count restriction."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/kw-many-one-conover-test.json",
+        "section": "semantics",
+        "purpose": "Conover rank comparisons, single-step multivariate-t adjustment and two-group behavior."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/kw-many-one-dunn-test.json",
+        "section": "semantics",
+        "purpose": "Dunn comparisons, control ordering and p-value adjustment."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify each method's control ordering, rank statistic, tie handling and default adjustment separately.",
+      "languageReview": "English source draft."
+    }
+  },
+  {
+    "schemaVersion": "0.1.0",
+    "id": "test.posthoc.blocked-many-to-one",
+    "topic": "Multiple comparisons",
+    "exports": [
+      "frdManyOneNemenyiTest"
+    ],
+    "related": [
+      "test.posthoc.many-to-one",
+      "test.multiple-comparison"
+    ],
+    "dataContract": {
+      "observationalUnit": "One block or subject measured under each of the control and treatment conditions.",
+      "outcome": {
+        "role": "Quantitative or ordinal response ranked within each block",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Treatment condition with one designated control",
+          "measurement": "categorical_nominal"
+        },
+        {
+          "role": "Block or subject identifier",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "repeated",
+      "design": "Nemenyi many-to-one comparisons of treatment mean ranks against a control after a complete-block Friedman design.",
+      "requirements": [
+        "Each block contains one observation for every condition; the design is an unreplicated complete block.",
+        "The first group or first matrix column is the control; the other conditions are compared with it.",
+        "The statistic is z = (R̄_i − R̄_0) / sqrt(k(k + 1)/(6b)), where k is the number of groups and b the number of blocks.",
+        "The simultaneous normal probabilities use correlation 1/2; with exactly two groups the single comparison is reported as an ordinary normal test.",
+        "The long-data overload requires each group/block combination to occur exactly once."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/frd-many-one-nemenyi-test.json",
+        "section": "semantics",
+        "purpose": "Friedman many-to-one Nemenyi statistic, control column, matrix and long-data overloads."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify block completeness, control ordering, matrix/long-data forms and simultaneous normal reference.",
       "languageReview": "English source draft."
     }
   }
