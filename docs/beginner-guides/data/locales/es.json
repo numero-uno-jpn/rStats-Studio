@@ -508,6 +508,168 @@
         "Use Pearson para dos variables cuantitativas cuando el objetivo sea una asociación lineal.",
         "Use regresión ordinal cuando el objetivo sea explicar un resultado ordinal mediante predictores."
       ]
+    },
+    {
+      "id": "test.rank.independent",
+      "title": "Prueba de rangos de Wilcoxon para dos grupos independientes",
+      "summary": "Compara dos grupos independientes utilizando los rangos de las observaciones combinadas.",
+      "question": "¿Difieren las distribuciones del resultado entre los dos grupos de una manera compatible con un desplazamiento de localización?",
+      "whenToUse": [
+        "Úsela para dos grupos independientes cuando una comparación basada en rangos sea apropiada para un resultado cuantitativo u ordinal.",
+        "La prueba de rangos de Wilcoxon también se conoce como prueba de Mann–Whitney."
+      ],
+      "assumptions": [
+        "Las observaciones son independientes dentro de cada grupo y entre grupos.",
+        "La hipótesis nula general se refiere a las distribuciones; interpretar el resultado como una diferencia de medianas o un desplazamiento puro requiere distribuciones de forma similar.",
+        "Los empates y los valores cero o casi cero afectan a la distribución de referencia exacta o aproximada.",
+        "La opción exacta se selecciona automáticamente por defecto y usa cálculo exacto cuando ambas muestras tienen menos de 50 observaciones. Con empates, la inferencia exacta se condiciona a los rangos medios observados."
+      ],
+      "interpretation": [
+        "El estadístico se basa en los rangos después de combinar las dos muestras.",
+        "Un valor p pequeño es evidencia contra la igualdad de las distribuciones de los grupos bajo el modelo de prueba.",
+        "La prueba de suma de rangos no estima directamente una diferencia de medias.",
+        "Cuando confInt=true, la función también devuelve una estimación de Hodges–Lehmann y su intervalo de confianza; está desactivado por defecto."
+      ],
+      "cautions": [
+        "No use esta forma para muestras independientes con datos emparejados o antes-después.",
+        "No describa automáticamente el resultado como una diferencia de medianas si las formas o dispersiones de los grupos difieren.",
+        "En muestras pequeñas con empates, compruebe cómo el método exacto o la aproximación normal seleccionada trata los rangos empatados.",
+        "Los valores NaN se omiten, pero los infinitos se conservan y se ordenan; la corrección de continuidad está activada por defecto."
+      ],
+      "alternatives": [
+        "Para mediciones emparejadas, use el procedimiento de rangos con signo de Wilcoxon.",
+        "Para una pregunta sobre efecto relativo con formas de distribución distintas, considere la prueba de Brunner–Munzel."
+      ]
+    },
+    {
+      "id": "test.brunner-munzel",
+      "title": "Prueba de Brunner–Munzel",
+      "summary": "Compara dos muestras independientes mediante la probabilidad de que un valor de un grupo sea menor que uno del otro, asignando medio peso a los empates.",
+      "question": "¿Difiere de un medio el efecto relativo P(X < Y) + 0,5 P(X = Y)?",
+      "whenToUse": [
+        "Úsela para dos grupos independientes cuando sea apropiada una pregunta sobre probabilidad de superioridad o efecto relativo.",
+        "Es útil cuando no deben suponerse varianzas iguales ni formas de distribución idénticas."
+      ],
+      "assumptions": [
+        "Las dos muestras son independientes.",
+        "Cada muestra debe contener al menos dos observaciones no faltantes.",
+        "La prueba no requiere varianzas iguales ni formas de distribución iguales.",
+        "Cada muestra debe tener al menos dos observaciones no NaN; los NaN faltantes se eliminan antes de comprobar el tamaño muestral."
+      ],
+      "interpretation": [
+        "La estimación es el efecto relativo P(X < Y) + 0,5 P(X = Y).",
+        "Una estimación inferior a 0,5 indica que X tiende a tener observaciones mayores que Y; una superior a 0,5 indica que X tiende a tener observaciones menores que Y.",
+        "La prueba bilateral predeterminada evalúa un efecto relativo de un medio. La alternativa greater significa que X tiende a ser mayor que Y y, por tanto, corresponde a una estimación del efecto relativo inferior a un medio.",
+        "La alternativa predeterminada es bilateral. greater significa que x tiende a ser mayor que y, por lo que el efecto relativo P(X<Y)+0,5P(X=Y) es inferior a un medio."
+      ],
+      "cautions": [
+        "Esta no es la misma hipótesis nula que la igualdad de medianas o la igualdad de las distribuciones completas.",
+        "El intervalo de confianza es aproximado y no se limita forzosamente al rango de probabilidad [0, 1].",
+        "El estadístico puede no estar definido en muestras degeneradas sin variabilidad estimada.",
+        "El intervalo no se recorta a [0,1]. Si las estimaciones de varianza son cero, el estadístico, los grados de libertad o el valor p pueden ser NaN o infinitos."
+      ],
+      "alternatives": [
+        "Use Wilcoxon de suma de rangos cuando su interpretación de distribución o desplazamiento de localización corresponda a la pregunta.",
+        "Use un análisis basado en un modelo cuando se necesite ajustar por covariables o un estimando más específico."
+      ]
+    },
+    {
+      "id": "test.rank.paired",
+      "title": "Prueba de rangos con signo de Wilcoxon",
+      "summary": "Utiliza los signos y rangos de las diferencias dentro de cada par para comparar mediciones emparejadas con un desplazamiento de referencia especificado.",
+      "question": "¿La diferencia típica dentro de los pares es compatible con la localización o el desplazamiento nulo especificado?",
+      "whenToUse": [
+        "Úsela para mediciones antes-después en las mismas unidades o para pares emparejados deliberadamente.",
+        "Use la forma pareada solo cuando los dos valores de cada par estén correctamente alineados.",
+        "La forma con fórmula es Pair(a, b) ~ 1; si falta un valor de un miembro, se elimina el par completo."
+      ],
+      "assumptions": [
+        "Los pares son independientes de los demás pares.",
+        "La interpretación como desplazamiento de localización se basa en una distribución simétrica de las diferencias dentro de los pares.",
+        "Los empates y las diferencias cero afectan a la inferencia exacta y a la convención de rangos.",
+        "La implementación usa la convención de Pratt: las diferencias cero reciben rango y después se excluyen de la distribución de permutación del estadístico. La inferencia exacta con empates o ceros se condiciona a los rangos medios observados."
+      ],
+      "interpretation": [
+        "El procedimiento ordena las diferencias absolutas no nulas y utiliza sus signos.",
+        "La estimación, si se solicita, es la estimación de localización de Hodges–Lehmann para las diferencias pareadas.",
+        "El valor p contrasta el desplazamiento especificado, normalmente cero.",
+        "La estimación y el intervalo de Hodges–Lehmann solo se devuelven con confInt=true; el valor predeterminado es false."
+      ],
+      "cautions": [
+        "No analice las dos mediciones como muestras independientes.",
+        "En general, la prueba no contrasta la igualdad de medias.",
+        "Un resultado no significativo no demuestra que el cambio sea insignificante o equivalente a cero."
+      ],
+      "alternatives": [
+        "Use una prueba t pareada cuando sea apropiada la inferencia sobre la diferencia media bajo el modelo t.",
+        "Use una prueba de rangos para muestras independientes cuando las observaciones no estén emparejadas."
+      ]
+    },
+    {
+      "id": "test.rank.k-sample",
+      "title": "Prueba de Kruskal–Wallis",
+      "summary": "Compara las distribuciones de rangos de tres o más grupos independientes.",
+      "question": "¿Son iguales las distribuciones del resultado en todos los grupos?",
+      "whenToUse": [
+        "Úsela para tres o más grupos independientes cuando sea apropiada una comparación global basada en rangos.",
+        "Se utiliza a menudo con resultados ordinales o cuantitativos para los que no es adecuado un modelo ANOVA de un factor.",
+        "La forma vectorial acepta una lista de muestras o un vector de respuesta con etiquetas de grupo; la forma con fórmula es y ~ g."
+      ],
+      "assumptions": [
+        "Las observaciones son independientes entre grupos y dentro de ellos.",
+        "La hipótesis nula se refiere a la igualdad de las distribuciones de los grupos.",
+        "Interpretar el resultado como una diferencia de medianas o localizaciones requiere formas de distribución similares entre grupos.",
+        "La aproximación chi-cuadrado habitual depende de los tamaños muestrales y de la corrección por empates."
+      ],
+      "interpretation": [
+        "La prueba combina todas las observaciones, les asigna rangos y compara las sumas de rangos entre grupos.",
+        "Un valor p pequeño indica evidencia de que al menos una distribución de grupo difiere; no identifica qué grupos difieren.",
+        "Las comparaciones por pares posteriores requieren un ajuste explícito por multiplicidad.",
+        "El estadístico global se compara con una distribución chi-cuadrado con k−1 grados de libertad."
+      ],
+      "cautions": [
+        "No describa todo resultado significativo como diferencia de medianas si las dispersiones o formas de los grupos difieren.",
+        "La prueba global no indica qué pares difieren.",
+        "Use un procedimiento por bloques para observaciones repetidas o emparejadas.",
+        "Con entrada mediante fórmula, solo las variables de la fórmula determinan qué filas se omiten por valores faltantes."
+      ],
+      "alternatives": [
+        "Use ANOVA de un factor cuando sea apropiado un modelo de comparación de medias y se cumplan sus supuestos.",
+        "Use Friedman o Quade para diseños de bloques completos y repetidos.",
+        "Use una prueba de tendencia ordenada cuando el orden de los grupos sea significativo y esté especificado de antemano."
+      ]
+    },
+    {
+      "id": "test.rank.blocked",
+      "title": "Pruebas de Friedman y Quade",
+      "summary": "Compara tratamientos mediante rangos dentro de cada bloque cuando las observaciones están emparejadas o se repiten entre condiciones.",
+      "question": "¿Difieren los tratamientos después de tener en cuenta los bloques o sujetos emparejados?",
+      "whenToUse": [
+        "Úsela para un diseño de bloques completos en el que cada bloque reciba cada tratamiento una vez.",
+        "Use Friedman para una comparación basada en rangos entre bloques; Quade es otro procedimiento por bloques que pondera los bloques según su dispersión interna.",
+        "La forma matricial usa una fila por bloque y una columna por tratamiento; la forma con fórmula es y ~ w | b."
+      ],
+      "assumptions": [
+        "Los bloques son independientes entre sí.",
+        "En el diseño estándar de bloques completos sin replicación, cada bloque contiene una observación de cada tratamiento.",
+        "Las mediciones de tratamiento dentro de un bloque están emparejadas y no deben tratarse como independientes."
+      ],
+      "interpretation": [
+        "Friedman ordena los tratamientos dentro de cada bloque y combina esos rangos entre bloques.",
+        "Quade pondera además los bloques según sus diferencias internas.",
+        "Un resultado global significativo indica evidencia de diferencias entre tratamientos; las comparaciones posteriores requieren un ajuste adecuado al diseño.",
+        "Friedman usa una distribución de referencia chi-cuadrado, mientras que Quade usa un estadístico F con grados de libertad del numerador y del denominador."
+      ],
+      "cautions": [
+        "Las combinaciones tratamiento-bloque incompletas pueden invalidar el procedimiento estándar.",
+        "No sustituya Kruskal–Wallis cuando las observaciones sean repetidas o emparejadas.",
+        "La forma con fórmula y la matricial pueden tratar las celdas faltantes de manera distinta; siga el contrato de datos de la variante elegida.",
+        "La forma con fórmula debe seguir completa después de eliminar filas faltantes; cualquier celda tratamiento-bloque faltante o duplicada invalida el diseño."
+      ],
+      "alternatives": [
+        "Use Kruskal–Wallis para grupos independientes.",
+        "Use ANOVA de medidas repetidas o un modelo mixto cuando sea apropiado un modelo paramétrico de medidas repetidas."
+      ]
     }
   ]
 }
