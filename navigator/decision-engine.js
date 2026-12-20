@@ -869,6 +869,17 @@ export function synchronizeContext(studyContext, profile) {
     for (const [key, marker] of [["marker1ColumnId", marker1], ["marker2ColumnId", marker2]]) {
       if (!marker || marker.storageType !== "number" || !["continuous", "positive-continuous"].includes(columnMeasurement(marker))) delete comparison[key];
     }
+    const cohort = findColumn(profile, comparison.cohortColumnId);
+    if (!cohort || !["binary", "nominal"].includes(columnMeasurement(cohort)) || (cohort.observedLevels || []).length !== 2) {
+      delete comparison.cohortColumnId;
+      delete comparison.cohort1Level;
+      delete comparison.cohort2Level;
+    } else {
+      const cohortLevels = (cohort.observedLevels || []).map(String);
+      if (!cohortLevels.includes(String(comparison.cohort1Level))) delete comparison.cohort1Level;
+      if (!cohortLevels.includes(String(comparison.cohort2Level))) delete comparison.cohort2Level;
+      if (String(comparison.cohort1Level) === String(comparison.cohort2Level)) delete comparison.cohort2Level;
+    }
     comparison.columnsDistinct = Boolean(reference && marker1 && marker2 && new Set([reference.id, marker1.id, marker2.id]).size === 3);
     comparison.marker1MissingCount = Math.max(0, Number(marker1?.nMissing ?? (Number(profile?.rowCount || 0) - Number(marker1?.nValid || 0))) || 0);
     comparison.marker2MissingCount = Math.max(0, Number(marker2?.nMissing ?? (Number(profile?.rowCount || 0) - Number(marker2?.nValid || 0))) || 0);
