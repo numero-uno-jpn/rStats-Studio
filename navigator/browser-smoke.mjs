@@ -451,7 +451,7 @@ async function testConoverManyOneExecution(page){
  const errors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
  if(errors.length)throw new Error("Conover many-to-one browser execution failed: "+errors.join(" | "));
  const result=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
- for(const expected of ["Control: a","Kruskal–Wallis omnibus: rejected","b − a","t = 3.67423","simultaneous p = 0.0184238","c − a","t = 7.34847","simultaneous p = 0.000588695","Group sample sizes (selected control first)","single-step","df: 6","Reference: multivariate t","No tie warning was returned by rStats.js","offered only after the prespecified Kruskal–Wallis omnibus test is rejected","does not compare treatments with one another","does not return raw-scale mean/median differences or confidence intervals"]){
+ for(const expected of ["Control: a","Kruskal–Wallis omnibus: rejected","b − a","t = 3.67423","simultaneous p = 0.0184238","c − a","t = 7.34847","simultaneous p = 0.000588695","Group sample sizes (selected control first)","single-step","df: 6","Reference: multivariate t","No tie warning was returned by rStats.js","offered only after the prespecified Kruskal–Wallis omnibus test is rejected","does not compare treatments with one another","or return raw-scale mean/median differences or confidence intervals"]){
   if(!result.includes(expected))throw new Error("Conover result missing "+expected+": "+result);
  }
  const independent=JSON.parse(await readFile(resolve(root,"fixtures/conover-scipy-1.17.0.json"),"utf8"));
