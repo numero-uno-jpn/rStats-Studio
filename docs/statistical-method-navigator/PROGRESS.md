@@ -1396,3 +1396,18 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Replaced the stale `ROUTING-COVERAGE.md` inventory, including the exact runnable, recommendation-only, and unrouted method IDs and updated work priorities.
 - Latest branch head before this documentation reconciliation: `c151fbf26452ba657a1159a0aa4125093b5a2525`. The latest Node.js workflow run for that commit ([50600521063](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50600521063)) completed successfully. This run is a Node.js test workflow; it is not claimed as a new Chromium run.
 - Coverage inventory commit: `9520e68011395906d307f768347efec63f2d1002`.
+
+
+### Step 140 — Add automated catalog referential-integrity guard (2026-12-20)
+
+- Added a regression test to `navigator/decision-catalog.test.mjs` that checks unique IDs, candidate-rule method references, `ask` question references, scenario expected-method references, and consistency of the `implemented-and-verified` execution status with implementation evidence.
+- GitHub Actions run [50601608460](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50601608460) passed the complete workflow: Node.js tests, Playwright installation, Chromium installation, and the full browser smoke suite.
+- Commit: `b6999f71f0e0300b03c730e006868d67f3a1c500`.
+
+### Step 141 — Audit paired t-test public API and R reference behavior (2026-12-20)
+
+- Inspected the exact rStats.js v1.43.0 root export chain, `tTest` TSDoc/implementation, formula data preparation, package export map, and R 4.6.2 test fixture.
+- Confirmed the public vector API `tTest(x, y, { paired: true, ... })`, the tested difference orientation x−y, null mean difference, alternative and confidence-level options, complete-pair handling, minimum sample size, and constant-difference error behavior.
+- Recorded complete-pair and incomplete-pair numerical reference cases in `paired-mean-audit.md`; documented that row order alone cannot establish pairing and that the initial execution slice should abstain on unverified long-format reshaping or clustered/repeated pairs.
+- Kept the method `paired-t-mean-difference` marked `not-integrated`; source/API verification is not treated as browser execution verification.
+- Commits: audit `8d41a398720a4bd584501046e3a586aaccffee7a`; method-record cross-link `ad3de22ceb85392a3615fdacb4751cd64c33b2a8`.
