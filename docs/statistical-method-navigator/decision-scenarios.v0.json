@@ -7422,6 +7422,193 @@
         "bowker-symmetry-test"
       ],
       "rationale": "The rows do not establish a one-to-one match of the two measurements for each observational unit."
+    },
+    {
+      "id": "fleiss-kappa-three-raters-nominal-complete",
+      "purpose": "multi-rater-agreement",
+      "design": {
+        "raters": 3,
+        "subjects": 5,
+        "independentSubjects": true,
+        "completeRatings": true
+      },
+      "variables": {
+        "raterCategories": {
+          "scale": "nominal",
+          "levels": [
+            "1",
+            "2",
+            "3"
+          ],
+          "sameSet": true,
+          "sameMeaning": true
+        }
+      },
+      "expectedIncluded": [
+        "fleiss-kappa-multiple-raters"
+      ],
+      "forbidden": [
+        "cohen-kappa-two-raters"
+      ],
+      "rationale": "Three or more independent raters classify the same independent subjects using the same complete nominal category set."
+    },
+    {
+      "id": "fleiss-kappa-missing-ratings",
+      "purpose": "multi-rater-agreement",
+      "design": {
+        "raters": 3,
+        "subjects": 5,
+        "independentSubjects": true,
+        "completeRatings": false
+      },
+      "variables": {
+        "raterCategories": {
+          "scale": "nominal",
+          "levels": [
+            "1",
+            "2",
+            "3"
+          ],
+          "sameSet": true
+        }
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "fleiss-kappa-multiple-raters"
+      ],
+      "rationale": "The public API requires a complete ratings matrix and does not accept missing values."
+    },
+    {
+      "id": "fleiss-kappa-category-set-mismatch",
+      "purpose": "multi-rater-agreement",
+      "design": {
+        "raters": 3,
+        "subjects": 5,
+        "independentSubjects": true,
+        "completeRatings": true
+      },
+      "variables": {
+        "raterCategories": {
+          "scale": "nominal",
+          "sameSet": false
+        }
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "fleiss-kappa-multiple-raters"
+      ],
+      "rationale": "Rater category labels cannot be safely mapped to a common nominal category code set."
+    },
+    {
+      "id": "fleiss-kappa-ordered-scale",
+      "purpose": "multi-rater-agreement",
+      "design": {
+        "raters": 3,
+        "subjects": 5,
+        "independentSubjects": true,
+        "completeRatings": true
+      },
+      "variables": {
+        "raterCategories": {
+          "scale": "ordinal",
+          "levels": [
+            "low",
+            "medium",
+            "high"
+          ]
+        }
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "fleiss-kappa-multiple-raters"
+      ],
+      "rationale": "Fleiss kappa is nominal and has no ordinal weighting; an ordered agreement estimand requires another method."
+    },
+    {
+      "id": "fleiss-kappa-dependent-subjects",
+      "purpose": "multi-rater-agreement",
+      "design": {
+        "raters": 3,
+        "subjects": 5,
+        "independentSubjects": false,
+        "completeRatings": true
+      },
+      "variables": {
+        "raterCategories": {
+          "scale": "nominal",
+          "sameSet": true
+        }
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "fleiss-kappa-multiple-raters"
+      ],
+      "rationale": "Rows are not independent subjects or the same subject contributes repeated rows."
+    },
+    {
+      "id": "fleiss-kappa-common-category-meaning-unconfirmed",
+      "purpose": "multi-rater-agreement",
+      "design": {
+        "raters": 3,
+        "subjects": 5,
+        "independentSubjects": true,
+        "completeRatings": true
+      },
+      "variables": {
+        "raterCategories": {
+          "scale": "nominal",
+          "sameSet": true,
+          "sameMeaning": false
+        }
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "fleiss-kappa-multiple-raters"
+      ],
+      "rationale": "Identical category labels do not prove that all raters used them with the same meaning."
+    },
+    {
+      "id": "fleiss-kappa-too-few-raters",
+      "purpose": "multi-rater-agreement",
+      "design": {
+        "raters": 2,
+        "subjects": 5,
+        "independentSubjects": true,
+        "completeRatings": true
+      },
+      "variables": {
+        "raterCategories": {
+          "scale": "nominal",
+          "sameSet": true,
+          "sameMeaning": true
+        }
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "fleiss-kappa-multiple-raters"
+      ],
+      "rationale": "This Navigator route reserves Fleiss kappa for three or more raters; two-rater agreement uses the separate Cohen kappa route."
+    },
+    {
+      "id": "fleiss-kappa-uncertain-rater-selection",
+      "purpose": "multi-rater-agreement",
+      "design": {
+        "raters": null,
+        "subjects": 5,
+        "independentSubjects": true,
+        "completeRatings": true
+      },
+      "variables": {
+        "raterCategories": {
+          "scale": "nominal",
+          "sameSet": true
+        }
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "fleiss-kappa-multiple-raters"
+      ],
+      "rationale": "The selected rater columns are not known, so the rating matrix cannot be constructed."
     }
   ]
 }
