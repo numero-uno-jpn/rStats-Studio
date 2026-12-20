@@ -1501,3 +1501,14 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Added tests for profile-derived missingness, no-missing defaults, and stale-answer invalidation.
 - GitHub Actions run [50609110850](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50609110850) passed **204/204 Node.js tests** and the complete Chromium browser smoke suite.
 - The new questions are not yet exposed by adaptive ask rules; that is the next step. Commits: questions `2728552dfcb7b70a7ba9932bf3fd32c695d64fa4`; context schema `da9513950a3980235a226a1a20f40b5cdcae0c4a`; context synchronization `aac6ecc7c7a6fbe740c5555b1b7c34051fb856ad`; tests `f8d04fb563036f33ab25ad5bfd18255aef42a6a5`.
+
+
+### Step 152 — Gate one-sample t recommendations on complete design choices (2026-12-20)
+
+- Added adaptive ask rules for prespecified missingness handling, alternative hypothesis, and confidence level. The one-sample t prefer rule now requires all three in addition to the existing confirmed continuous outcome, reference value, independent units, and sample-size gate.
+- Added hard method-specific abstentions for dependent observations, unprespecified missingness, and an unresolved alternative. Existing one-sample binary and signed-rank routes are not altered.
+- Updated the positive one-sample mean scenario to include explicit scale confirmation and added boundary scenarios for prespecified missingness, unprespecified missingness, uncertain alternative, and clustered observations.
+- The first scenario run exposed a missing `measurementTypeConfirmed: true` field in the legacy positive fixture; corrected the fixture rather than weakening the existing global scale-confirmation abstention.
+- GitHub Actions run [50609447368](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50609447368) passed **206/206 Node.js tests** and the complete Chromium browser smoke suite.
+- Recomputed inventory: 86 methods, 197 rules, 159 questions, 218 scenarios; 49 routed, 37 unrouted, 24 verified, 25 routed-but-not-executable, 62 not executable. No duplicate IDs, unresolved method references, unresolved ask-question references, or unresolved scenario abstention references.
+- Updated `ROUTING-COVERAGE.md`. Commits: rules `85c3df3350e4da6a0c35196ac3c9426616f08170`; scenarios `ecb7014454f54df355c99d4617e4e449155dd773`; routing tests `e1eecd027ecf14f93cf768e766fb7207cfacd68f`; fixture correction `abfce17cb75d752552cce5d0558012f6615cb660`; coverage `8e0e5345714e6cda2f120339b9de7a29ced7089a`.
