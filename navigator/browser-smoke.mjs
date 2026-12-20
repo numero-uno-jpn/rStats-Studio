@@ -731,6 +731,7 @@ async function testOneSampleBinomialExecution(page){
  await answerQuestion(page,"Can each row be treated as an independent Bernoulli trial","Yes — independent trials with a common success probability");
  await answerQuestion(page,"Which alternative hypothesis was prespecified for the success probability relative to p₀","One-sided: p is higher than p₀");
  await answerQuestion(page,"Which confidence level was prespecified for the exact binomial interval","99%");
+ await answerQuestion(page,"Was the continuity-corrected chi-square approximation prespecified in your analysis plan or protocol","No — it was not prespecified");
  const method=page.locator("#navigatorFlow .navigator-method").filter({hasText:"Exact one-sample binomial test"});
  await method.waitFor();
  const runButton=page.locator('[data-navigator-run="one-sample-exact-binomial"]');

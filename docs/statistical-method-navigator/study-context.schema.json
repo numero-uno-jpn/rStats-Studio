@@ -1363,6 +1363,13 @@
             0.95,
             0.99
           ]
+        },
+        "asymptoticProcedurePrespecified": {
+          "enum": [
+            "yes",
+            "no",
+            "unsure"
+          ]
         }
       },
       "additionalProperties": false

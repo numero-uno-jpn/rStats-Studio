@@ -2383,6 +2383,11 @@
             "path": "studyContext.oneSampleProportion.confLevel",
             "op": "exists",
             "value": true
+          },
+          {
+            "path": "studyContext.oneSampleProportion.asymptoticProcedurePrespecified",
+            "op": "eq",
+            "value": "yes"
           }
         ]
       },
@@ -2398,7 +2403,8 @@
       ],
       "testCaseIds": [
         "one-sample-binary-adequate-approximation",
-        "one-sample-binary-positive-level-unknown"
+        "one-sample-binary-positive-level-unknown",
+        "one-sample-binary-asymptotic-not-prespecified"
       ],
       "status": "source-checked",
       "notes": "The expected-count rule is a transparent approximation gate from the API; do not choose based on observed p-values. It shares the same Bernoulli design, event, missingness, alternative, and confidence requirements as the exact method."
@@ -13743,6 +13749,139 @@
       ],
       "testCaseIds": [
         "one-sample-binary-reference-probability-out-of-range"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "one-sample-proportion-asymptotic-prespecification-needs-confirmation",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "one-sample-proportion-asymptotic-prespecification",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "proportion-difference"
+          },
+          {
+            "path": "studyContext.estimand.referenceValue",
+            "op": "gt",
+            "value": 0
+          },
+          {
+            "path": "studyContext.estimand.referenceValue",
+            "op": "lt",
+            "value": 1
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "binary"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.expectedSuccessesAtReference",
+            "op": "gte",
+            "value": 5
+          },
+          {
+            "path": "studyContext.primaryOutcome.expectedFailuresAtReference",
+            "op": "gte",
+            "value": 5
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "one-sample-vs-reference"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.measurementContext.positiveOutcomeLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.oneSampleProportion.trialModelConfirmation",
+            "op": "eq",
+            "value": "independent-common-probability"
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.oneSampleProportion.hasMissingValues",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "path": "studyContext.oneSampleProportion.missingHandling",
+                "op": "eq",
+                "value": "exclude-complete-cases-prespecified"
+              }
+            ]
+          },
+          {
+            "path": "studyContext.oneSampleProportion.alternative",
+            "op": "in",
+            "value": [
+              "two.sided",
+              "less",
+              "greater"
+            ]
+          },
+          {
+            "path": "studyContext.oneSampleProportion.confLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.oneSampleProportion.asymptoticProcedurePrespecified",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "Confirm whether the continuity-corrected chi-square procedure was specified before examining the observed outcomes. The exact binomial method remains available.",
+        "ja": "観測アウトカムを確認する前に、連続性補正付きカイ二乗近似を指定していたか確認してください。正確二項法は引き続き利用できます。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 124,
+      "evidenceRefs": [
+        "one-sample-proportion-chi-square"
+      ],
+      "testCaseIds": [
+        "one-sample-binary-asymptotic-needs-prespecification"
       ],
       "status": "source-checked"
     }

@@ -4749,7 +4749,8 @@
           "missingHandling": "no-missing-values",
           "trialModelConfirmation": "independent-common-probability",
           "alternative": "two.sided",
-          "confLevel": 0.95
+          "confLevel": 0.95,
+          "asymptoticProcedurePrespecified": "yes"
         }
       },
       "expectedIncluded": [
@@ -11867,6 +11868,164 @@
         "one-sample-proportion-chi-square"
       ],
       "rationale": "A Bernoulli success probability cannot be compared with a reference probability outside [0,1]; abstain rather than silently clamp or reinterpret the value."
+    },
+    {
+      "id": "one-sample-binary-asymptotic-not-prespecified",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "binary",
+        "nValid": 100
+      },
+      "grouping": {
+        "measurement": "fixed-reference",
+        "levels": [
+          "0.5"
+        ]
+      },
+      "design": {
+        "comparisonStructure": "one-sample-vs-reference",
+        "dependence": "independent-units",
+        "dependenceConfirmed": true,
+        "numberOfGroups": 1,
+        "sampleSize": 100
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "proportion-difference",
+          "referenceValue": 0.5,
+          "description": "Single Bernoulli probability compared with p0=0.5."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "binary",
+          "expectedSuccessesAtReference": 50,
+          "expectedFailuresAtReference": 50,
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant-or-trial",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "one-sample-vs-reference",
+          "numberOfGroups": 1,
+          "sampleSize": 100
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "measurementContext": {
+          "positiveOutcomeLevel": 1
+        },
+        "oneSampleProportion": {
+          "outcomeColumnId": "outcome",
+          "missingCount": 0,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "trialModelConfirmation": "independent-common-probability",
+          "alternative": "two.sided",
+          "confLevel": 0.95,
+          "asymptoticProcedurePrespecified": "no"
+        }
+      },
+      "expectedIncluded": [
+        "one-sample-exact-binomial"
+      ],
+      "expectedPrimary": "one-sample-exact-binomial",
+      "rationale": "Expected counts are adequate, but the asymptotic procedure was not prespecified; keep the exact binomial method and do not substitute methods after viewing outcomes.",
+      "expectedNotIncluded": [
+        "one-sample-proportion-chi-square"
+      ]
+    },
+    {
+      "id": "one-sample-binary-asymptotic-needs-prespecification",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "binary",
+        "nValid": 100
+      },
+      "grouping": {
+        "measurement": "fixed-reference",
+        "levels": [
+          "0.5"
+        ]
+      },
+      "design": {
+        "comparisonStructure": "one-sample-vs-reference",
+        "dependence": "independent-units",
+        "dependenceConfirmed": true,
+        "numberOfGroups": 1,
+        "sampleSize": 100
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "proportion-difference",
+          "referenceValue": 0.5,
+          "description": "Single Bernoulli probability compared with p0=0.5."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "binary",
+          "expectedSuccessesAtReference": 50,
+          "expectedFailuresAtReference": 50,
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant-or-trial",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "one-sample-vs-reference",
+          "numberOfGroups": 1,
+          "sampleSize": 100
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "measurementContext": {
+          "positiveOutcomeLevel": 1
+        },
+        "oneSampleProportion": {
+          "outcomeColumnId": "outcome",
+          "missingCount": 0,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "trialModelConfirmation": "independent-common-probability",
+          "alternative": "two.sided",
+          "confLevel": 0.95
+        }
+      },
+      "expectedIncluded": [],
+      "expectedPrimary": "one-sample-exact-binomial",
+      "rationale": "The exact binomial method remains available; adequate expected counts also permit the asymptotic continuity-corrected propTest as a secondary candidate.",
+      "expectedNotIncluded": [
+        "one-sample-proportion-chi-square"
+      ],
+      "expectedQuestion": "Was the continuity-corrected chi-square approximation prespecified in your analysis plan or protocol?"
     }
   ]
 }

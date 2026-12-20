@@ -1502,3 +1502,22 @@ test("one-sample binomial rejects a reference probability outside [0, 1]",()=>{
  assert.equal(result.recommendations.some(x=>["one-sample-exact-binomial","one-sample-proportion-chi-square"].includes(x.methodId)),false);
  assert.equal(result.abstentions.some(x=>x.id==="one-sample-binomial-abstain-reference-probability"),true);
 });
+
+
+test("synchronizes expected one-sample proportion counts from complete n and the reference probability",()=>{
+ const profile={rowCount:170,columns:[{id:"column:event",storageType:"string",inferredMeasurement:"binary",nValid:170,nMissing:0,nUnique:2,observedLevels:["no","yes"],possibleIdentifierSignals:[],distributionSignals:[]}]};
+ const context={estimand:{kind:"proportion-difference",referenceValue:0.183},primaryOutcome:{columnId:"column:event",measurementType:"binary",measurementTypeConfirmed:true},design:{comparisonStructure:"one-sample-vs-reference",dependence:"independent-units",dependenceConfirmed:true}};
+ const synced=synchronizeContext(context,profile);assert.equal(synced.primaryOutcome.expectedSuccessesAtReference,31.11);assert.equal(synced.primaryOutcome.expectedFailuresAtReference,138.89);
+ const invalid=synchronizeContext({...context,estimand:{kind:"proportion-difference",referenceValue:1.2}},profile);assert.equal(invalid.primaryOutcome.expectedSuccessesAtReference,undefined);assert.equal(invalid.primaryOutcome.expectedFailuresAtReference,undefined);
+});
+
+test("asks for asymptotic propTest prespecification only when both null expected counts are adequate",()=>{
+ const rules=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/decision-rules.v0.json",import.meta.url),"utf8")).rules;
+ const questions=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/question-catalog.v0.json",import.meta.url),"utf8")).questions.filter(x=>x.id==="one-sample-proportion-asymptotic-prespecification");
+ const profile={rowCount:170,columns:[{id:"column:event",storageType:"string",inferredMeasurement:"binary",nValid:170,nMissing:0,nUnique:2,observedLevels:["no","yes"],possibleIdentifierSignals:[],distributionSignals:[]}]};
+ const context={analysisPurpose:"test-hypothesis",estimand:{kind:"proportion-difference",referenceValue:0.183},primaryOutcome:{columnId:"column:event",roleConfirmed:true,measurementType:"binary",measurementTypeConfirmed:true},roleBindings:{outcomeColumnIds:["column:event"]},design:{comparisonStructure:"one-sample-vs-reference",dependence:"independent-units",dependenceConfirmed:true},measurementContext:{positiveOutcomeLevel:"yes"},oneSampleProportion:{trialModelConfirmation:"independent-common-probability",alternative:"greater",confLevel:0.99,missingHandling:"no-missing-values"}};
+ const question=getNextQuestion(questions,rules,profile,context,[]);assert.equal(question?.id,"one-sample-proportion-asymptotic-prespecification");
+ const result=applyQuestionAnswer(context,question,"no",profile,[]);assert.equal(result.studyContext.oneSampleProportion.asymptoticProcedurePrespecified,"no");
+ const sparseProfile={...profile,rowCount:8,columns:[{...profile.columns[0],nValid:8}]};const sparseContext={...context,design:{...context.design,sampleSize:8},oneSampleProportion:{...context.oneSampleProportion}};
+ const sparseQuestion=getNextQuestion(questions,rules,sparseProfile,sparseContext,[]);assert.equal(sparseQuestion,null);
+});

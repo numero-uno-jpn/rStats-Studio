@@ -9273,6 +9273,46 @@
       "notSureBehavior": "leave-unset",
       "priority": 125,
       "stage": "adaptive"
+    },
+    {
+      "id": "one-sample-proportion-asymptotic-prespecification",
+      "prompt": {
+        "en": "Was the continuity-corrected chi-square approximation prespecified in your analysis plan or protocol?",
+        "ja": "連続性補正付きカイ二乗近似を、解析計画書またはプロトコルで事前に指定しましたか？"
+      },
+      "help": {
+        "en": "This approximation is shown only when both expected counts under p₀ are at least five. If the asymptotic procedure was not prespecified, the exact binomial method remains available without substituting methods after seeing the data.",
+        "ja": "この近似法は、p₀の下で期待される成功数・失敗数がともに5以上の場合に限り表示します。近似法が事前指定されていない場合は、データを見た後に手法を切り替えず、正確二項法を利用できます。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.oneSampleProportion.asymptoticProcedurePrespecified",
+      "options": [
+        {
+          "value": "yes",
+          "label": {
+            "en": "Yes — the asymptotic procedure was prespecified",
+            "ja": "はい — 近似法を事前に指定した"
+          }
+        },
+        {
+          "value": "no",
+          "label": {
+            "en": "No — it was not prespecified",
+            "ja": "いいえ — 事前に指定していない"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "不明"
+          }
+        }
+      ],
+      "allowNotSure": false,
+      "notSureBehavior": "store-unsure",
+      "priority": 124,
+      "stage": "adaptive"
     }
   ]
 }

@@ -1176,6 +1176,15 @@ export function synchronizeContext(studyContext, profile) {
       };
       if (missingCount === 0) context.oneSampleProportion.missingHandling = "no-missing-values";
       else if (context.oneSampleProportion.missingHandling === "no-missing-values") delete context.oneSampleProportion.missingHandling;
+      const p0 = Number(context.estimand.referenceValue);
+      const n = Number(context.design?.sampleSize);
+      if (Number.isFinite(p0) && p0 > 0 && p0 < 1 && Number.isFinite(n) && n > 0) {
+        context.primaryOutcome.expectedSuccessesAtReference = n * p0;
+        context.primaryOutcome.expectedFailuresAtReference = n * (1 - p0);
+      } else {
+        delete context.primaryOutcome.expectedSuccessesAtReference;
+        delete context.primaryOutcome.expectedFailuresAtReference;
+      }
     } else {
       delete context.oneSampleProportion;
     }
@@ -1416,7 +1425,7 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
   const oneSampleMeanResetIds = [];
   const oneSampleMeanQuestions = ["one-sample-t-alternative", "one-sample-t-missing-policy", "one-sample-t-confidence-level"];
   const oneSampleProportionResetIds = [];
-  const oneSampleProportionQuestions = ["one-sample-binomial-trial-model","one-sample-binomial-missing-policy","one-sample-binomial-alternative","one-sample-binomial-confidence-level"];
+  const oneSampleProportionQuestions = ["one-sample-binomial-trial-model","one-sample-binomial-missing-policy","one-sample-binomial-alternative","one-sample-binomial-confidence-level","one-sample-proportion-asymptotic-prespecification"];
   if (question.id === "primary-outcome-column") {
     context.oneSampleProportion = {};
     oneSampleProportionResetIds.push(...oneSampleProportionQuestions);
