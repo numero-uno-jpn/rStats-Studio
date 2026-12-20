@@ -815,3 +815,11 @@
 - Preserved parametric versus rank-based dose procedures and their implementation-specific defaults, opposite unit-root/stationarity nulls, residual-based cointegration scope, spectral reference-band interpretation, and randomized-test reproducibility.
 - Checked JSON parsing, unique IDs, exact locale field keys, non-empty required text, and that all 140 Chinese IDs belong to the 168-entry English source. No structural or cross-reference errors were found.
 - Chinese locale now contains 140 of 168 entries.
+
+
+## 2026-12-20 — Step 104: Simplified Chinese translation batch 16
+
+- Translated concepts 141–145 into zh-CN, covering binary-sequence runs tests, independent-group rank post-hoc comparisons, blocked Friedman post-hoc comparisons, pairwise Wilcoxon tests and multiclass ROC analysis.
+- Preserved the runs-test conditional null and approximation limits, method-specific post-hoc statistics/tie corrections, complete-block design requirements, paired alignment and Pratt zero convention, and Hand–Till pairwise AUC rather than one-versus-rest interpretation.
+- Checked JSON parsing, unique IDs, exact locale field keys, non-empty required text, and that all 145 Chinese IDs belong to the 168-entry English source. No structural or cross-reference errors were found.
+- Chinese locale now contains 145 of 168 entries.
