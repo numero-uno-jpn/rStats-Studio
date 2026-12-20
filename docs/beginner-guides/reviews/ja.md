@@ -171,3 +171,9 @@ All eight fields and all array elements were checked. The Pratt convention, zero
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation correctly preserves the omnibus nature of the Kruskal–Wallis test, its distributional null, the similar-shape condition for a median/location interpretation, multiplicity-adjustment requirement, and the formula missing-row rule. No correction proposed.
+
+### `test.rank.blocked`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the complete-block design, within-block matching, distinction between Friedman and Quade, omnibus versus follow-up interpretation, and the requirement that formula data remain a complete non-duplicated block design after missing-row removal. No correction proposed.
