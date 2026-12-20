@@ -42,7 +42,11 @@ function reset() {
           </label>
           <div v-else class="chart-options-field">
             <span><label :for="id(field)">{{ label(field) }}</label><output v-if="field.type === 'range'" :for="id(field)">{{ modelValue[field.key] }}</output></span>
-            <select v-if="field.type === 'select'" :id="id(field)" :value="modelValue[field.key]" @change="set(field, $event.target.value)">
+            <select v-if="field.type === 'column'" :id="id(field)" :value="modelValue[field.key]" @change="set(field, $event.target.value)">
+              <option value="">{{ t('none') }}</option>
+              <option v-for="column in context.numericColumns || []" :key="column.id" :value="column.id">{{ column.label }}</option>
+            </select>
+            <select v-else-if="field.type === 'select'" :id="id(field)" :value="modelValue[field.key]" @change="set(field, $event.target.value)">
               <option v-for="choice in field.choices" :key="choice" :value="choice">{{ choiceLabel(field, choice) }}</option>
             </select>
             <input v-else-if="field.type === 'range'" :id="id(field)" type="range" :min="field.min" :max="field.max" :step="field.step" :value="modelValue[field.key]" @input="set(field, $event.target.value)">

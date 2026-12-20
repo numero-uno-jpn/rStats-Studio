@@ -25,6 +25,7 @@ export function chartBuilderSpec(Plot, context, data) {
   const opacity = o.opacity;
   let marks = [];
   let xAxis = {};
+  const extra = {};
   if (kind === 'histogram') {
     // Bars of groups: overlaid (from 0, see-through), stacked, or side by side within the cell.
     const groups = layers.groups ?? [null];
@@ -89,14 +90,21 @@ export function chartBuilderSpec(Plot, context, data) {
     ];
     xAxis = { domain: [-0.6, groups.length - 0.4], ticks: groups.map((_, index) => index), tickFormat: (index) => groups[index] ?? '' };
   } else if (kind === 'scatter') {
-    const points = Plot.dot(layers.valid, { x: data.xField, y: data.yField, tip: true, r, fillOpacity: opacity, ...(colourField ? { fill: colourField } : {}) });
-    marks = layers.bands?.length
-      ? [
-          Plot.areaY(layers.bands, { x: 'x', y1: 'confLower', y2: 'confUpper', ...(groupField ? { z: 'group' } : {}), ...(colourField ? { fill: 'group' } : { fill: 'currentColor' }), fillOpacity: 0.14 * opacity }),
-          Plot.line(layers.bands, { x: 'x', y: 'fit', strokeWidth, ...(groupField ? { z: 'group' } : {}), ...(colourField ? { stroke: 'group' } : { stroke: 'currentColor' }) }),
-          points,
-        ]
-      : [points];
+    // A numeric column can set the points' size (area) and colour (from the theme's light to its categorical colour);
+    // the colour column takes over from the groups' colours.
+    const valueColour = data.colorValueField;
+    const fill = valueColour ? { fill: valueColour } : colourField ? { fill: colourField } : {};
+    const points = Plot.dot(layers.valid, { x: data.xField, y: data.yField, tip: true, r: data.sizeField || r, fillOpacity: opacity, ...fill });
+    const byGroup = (rows) => rows?.some((row) => 'group' in row);
+    const groupStyle = (rows, channel) => (byGroup(rows) ? { z: 'group', ...(colourField && !valueColour ? { [channel]: 'group' } : { [channel]: 'currentColor' }) } : { [channel]: 'currentColor' });
+    marks = [
+      ...(layers.bands?.length && o.band ? [Plot.areaY(layers.bands, { x: 'x', y1: 'confLower', y2: 'confUpper', ...groupStyle(layers.bands, 'fill'), fillOpacity: 0.14 * opacity })] : []),
+      ...(layers.bands?.length ? [Plot.line(layers.bands, { x: 'x', y: 'fit', strokeWidth, ...groupStyle(layers.bands, 'stroke') })] : []),
+      ...(layers.smooth?.length ? [Plot.line(layers.smooth, { x: 'x', y: 'y', strokeWidth, strokeDasharray: '6,3', ...groupStyle(layers.smooth, 'stroke') })] : []),
+      points,
+    ];
+    if (data.sizeField) extra.r = { range: [2, r * 3] };
+    if (valueColour) extra.color = { type: 'linear', range: [context.colors?.orderedLow || '#bae2ff', context.colors?.categorical || '#1d4ed8'], legend: o.legend, label: data.colorLabel };
   } else if (kind === 'line') {
     marks = [
       Plot.line(layers.valid, { x: data.xField, y: data.yField, tip: true, strokeWidth, strokeOpacity: opacity, ...(groupField ? { z: groupField } : {}), ...(colourField ? { stroke: colourField } : {}) }),
@@ -112,6 +120,7 @@ export function chartBuilderSpec(Plot, context, data) {
     ...(o.title ? { title: o.title } : {}),
     style: { fontSize: o.fontSize + 'px' },
     ...(colourField ? { color: { legend: o.legend } } : {}),
+    ...extra,
     x: { label: o.xLabel || xLabel, ...(needsNumericX ? { nice: !xDomain, type: xScaleType } : {}), ...(xDomain ? { domain: xDomain, clamp: true } : {}), ...xAxis },
     y: { label: o.yLabel || yLabel, nice: !yDomain, type: yScaleType, ...(yDomain ? { domain: yDomain, clamp: true } : {}) },
     marks,

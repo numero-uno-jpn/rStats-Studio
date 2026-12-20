@@ -57,7 +57,11 @@ const optionContext = computed(() => ({
   kind: chartType.value,
   hasGroup: Boolean(groupVariable.value) && ['scatter', 'line', 'box', 'histogram'].includes(chartType.value),
   numericX: !['bar', 'box'].includes(chartType.value),
+  numericColumns: numericVariables.value.map((v) => ({ id: v.id, label: v.label || v.name })),
 }));
+// The columns chosen in the settings that set the points' size and colour (scatter plot).
+const sizeVariable = computed(() => (chartType.value === 'scatter' ? numericVariables.value.find((v) => v.id === options.value.sizeBy) : undefined));
+const colorVariable = computed(() => (chartType.value === 'scatter' ? numericVariables.value.find((v) => v.id === options.value.colorBy) : undefined));
 const responseLevels = computed(() => {
   if (!xVariable.value) return [];
   return [...new Set(props.dataset.rows.map((row) => row[xVariable.value.name]).filter((value) => value !== null && value !== undefined && value !== '').map(String))].sort();
@@ -87,6 +91,8 @@ function validRows() {
     xVariable.value?.name,
     yVariable.value?.name,
     groupVariable.value?.name,
+    sizeVariable.value?.name,
+    colorVariable.value?.name,
   ].filter(Boolean))];
   return props.dataset.rows.map((row) => {
     const item = {};
@@ -136,6 +142,8 @@ async function computeChart() {
     let xField;
     let yField;
     let groupField;
+    let sizeField;
+    let colorValueField;
     if (chartType.value === 'histogram') {
       if (!xVariable.value || !['number', 'integer'].includes(xVariable.value.type)) throw new Error(t.value('chartNeedsNumericX'));
       needsNumericX = true;
@@ -347,17 +355,31 @@ async function computeChart() {
       xScaleValues = valid.map((row) => Number(row[xVariable.value.name]));
       yScaleValues = valid.map((row) => Number(row[yVariable.value.name]));
       layers = { valid };
-      if (options.value.trend && valid.length >= 3) {
+      // Fits (rStats.js lm + predictionBandData) and smoothing curves (rStats.js lowess), for each group or for all.
+      const settings = options.value;
+      const byGroup = Boolean(groupVariable.value) && settings.fitByGroup;
+      const fitGroups = byGroup
+        ? [...new Set(valid.map((row) => row[groupVariable.value.name]).filter((value) => value !== null && value !== undefined && value !== ''))]
+        : [null];
+      const subsetOf = (group) => (byGroup ? valid.filter((row) => row[groupVariable.value.name] === group) : valid);
+      if (settings.smooth && valid.length >= 3) {
+        const api = await loadRStats();
+        layers.smooth = fitGroups.flatMap((group) => {
+          const subset = subsetOf(group);
+          if (subset.length < 3) return [];
+          const curve = api.core.lowess(subset.map((row) => Number(row[xVariable.value.name])), subset.map((row) => Number(row[yVariable.value.name])), { f: settings.smoothSpan });
+          return curve.x.map((x, index) => ({ x, y: curve.y[index], ...(byGroup ? { group } : {}) }));
+        });
+      }
+      sizeField = sizeVariable.value?.name;
+      colorValueField = colorVariable.value?.name;
+      if (settings.trend && valid.length >= 3) {
         if (!rStatsTestModule) rStatsTestModule = await loadRStatsArea('tests');
         if (!rStatsPlotModule) rStatsPlotModule = await loadRStatsPlot();
-        const groups = groupVariable.value
-          ? [...new Set(valid.map((row) => row[groupVariable.value.name]).filter((value) => value !== null && value !== undefined && value !== ''))]
-          : [null];
+        const groups = fitGroups;
         const bands = [];
         for (const group of groups) {
-          const subset = groupVariable.value
-            ? valid.filter((row) => row[groupVariable.value.name] === group)
-            : valid;
+          const subset = subsetOf(group);
           const xs = subset.map((row) => Number(row[xVariable.value.name]));
           const ys = subset.map((row) => Number(row[yVariable.value.name]));
           if (subset.length < 3 || new Set(xs).size < 2) continue;
@@ -366,7 +388,7 @@ async function computeChart() {
           const max = Math.max(...xs);
           const grid = Array.from({ length: 80 }, (_, i) => min + (max - min) * i / 79);
           const band = rStatsPlotModule.predictionBandData(fit, grid).layers.band;
-          bands.push(...band.map((point) => ({ ...point, ...(groupVariable.value ? { group } : {}) })));
+          bands.push(...band.map((point) => ({ ...point, ...(byGroup ? { group } : {}) })));
         }
         if (bands.length) layers.bands = bands;
       }
@@ -401,6 +423,9 @@ async function computeChart() {
       xField,
       yField,
       groupField,
+      sizeField,
+      colorValueField,
+      colorLabel: colorVariable.value ? colorVariable.value.label || colorVariable.value.name : undefined,
       layers,
     };
     chartStatus.value = 'ready';
@@ -412,7 +437,7 @@ async function computeChart() {
   }
 }
 
-watch(() => [props.dataset.revision, props.dataset.variables.map((v) => v.id + ':' + v.type + ':' + v.role).join('|'), chartType.value, xVariableId.value, yVariableId.value, groupVariableId.value, options.value.xScale, options.value.yScale, options.value.trend, options.value.normalReference, options.value.boxPoints, options.value.pointLayout, options.value.jitterWidth, options.value.boxMean, options.value.whisker, options.value.violin, options.value.breaks, options.value.binCount, options.value.binWidth, options.value.binStart, options.value.yValue, options.value.cumulative, options.value.normalCurve, options.value.densityCurve, positiveLevel.value, rocDirection.value, acfType.value, naAction.value, lagMax.value, props.locale], computeChart);
+watch(() => [props.dataset.revision, props.dataset.variables.map((v) => v.id + ':' + v.type + ':' + v.role).join('|'), chartType.value, xVariableId.value, yVariableId.value, groupVariableId.value, options.value.xScale, options.value.yScale, options.value.trend, options.value.normalReference, options.value.boxPoints, options.value.pointLayout, options.value.jitterWidth, options.value.boxMean, options.value.whisker, options.value.violin, options.value.breaks, options.value.binCount, options.value.binWidth, options.value.binStart, options.value.yValue, options.value.cumulative, options.value.normalCurve, options.value.densityCurve, options.value.smooth, options.value.smoothSpan, options.value.fitByGroup, options.value.sizeBy, options.value.colorBy, positiveLevel.value, rocDirection.value, acfType.value, naAction.value, lagMax.value, props.locale], computeChart);
 onMounted(computeChart);
 onBeforeUnmount(() => { computeVersion += 1; });
 </script>

@@ -24,7 +24,7 @@ test('every chart setting has a label (and labelled choices) in the eight langua
     }
   }
   for (const field of CHART_OPTIONS) {
-    if (!['text', 'number', 'range', 'select', 'checkbox'].includes(field.type)) problems.push(`${field.key}: type`);
+    if (!['text', 'number', 'range', 'select', 'checkbox', 'column'].includes(field.type)) problems.push(`${field.key}: type`);
     if (!('default' in field)) problems.push(`${field.key}: default`);
   }
   assert.deepEqual(problems, []);
@@ -133,4 +133,23 @@ test('histogram settings: groups overlaid, stacked or side by side; curves drawn
   assert.equal(dodge.x1(layers.bars[1]), 0.5);
   assert.equal(dodge.x2(layers.bars[1]), 1);
   assert.equal(chartBuilderSpec(Plot, {}, { ...base, options: {} }).marks.filter((mark) => mark.mark === 'line').length, 2);
+});
+
+test('scatter settings: smoothing curve, the band only when asked, size and colour from columns', () => {
+  const layers = {
+    valid: [{ x: 1, y: 2, s: 5, c: 1 }],
+    bands: [{ x: 1, fit: 2, confLower: 1, confUpper: 3 }],
+    smooth: [{ x: 1, y: 2 }],
+  };
+  const base = { kind: 'scatter', xLabel: 'X', yLabel: 'Y', needsNumericX: true, xScaleType: 'linear', yScaleType: 'linear', xField: 'x', yField: 'y', layers };
+  const names = (spec) => spec.marks.map((mark) => mark.mark);
+  assert.deepEqual(names(chartBuilderSpec(Plot, {}, { ...base, options: {} })), ['areaY', 'line', 'line', 'dot']);
+  assert.deepEqual(names(chartBuilderSpec(Plot, {}, { ...base, options: { band: false } })), ['line', 'line', 'dot']);
+  const spec = chartBuilderSpec(Plot, { colors: { orderedLow: '#eeeeee', categorical: '#112233' } }, { ...base, sizeField: 's', colorValueField: 'c', colorLabel: 'Score', options: {} });
+  const dots = spec.marks.find((mark) => mark.mark === 'dot').options;
+  assert.equal(dots.r, 's');
+  assert.equal(dots.fill, 'c');
+  assert.deepEqual(spec.color.range, ['#eeeeee', '#112233']);
+  assert.equal(spec.color.label, 'Score');
+  assert.deepEqual(spec.r.range, [2, 9]);
 });

@@ -1,6 +1,7 @@
 // The settings of the chart builder (components/ChartBuilder.vue), as definitions the settings panel is drawn from
 // (components/ChartOptionsPanel.vue): "how to draw" for each chart type and "appearance" common to every type.
-// Each field: key, type ('text' | 'number' | 'range' | 'select' | 'checkbox'), default, choices or min/max/step,
+// Each field: key, type ('text' | 'number' | 'range' | 'select' | 'checkbox' | 'column': a numeric column of the data,
+// from context.numericColumns), default, choices or min/max/step,
 // `label` (a key of chartOptionMessages, i18n/app-copy.js; or of the app messages with `appLabel`), and `when`
 // ({ kind, hasGroup, numericX }, settings) => whether it applies. Statistics never come from here: the values only choose what
 // rStats.js computes (a fit line, a reference curve) and how the result is drawn.
@@ -34,6 +35,12 @@ export const DRAWING_OPTIONS = [
   { key: 'notch', type: 'checkbox', default: false, label: 'notch', when: box },
   { key: 'violin', type: 'checkbox', default: false, label: 'violin', when: box },
   { key: 'trend', type: 'checkbox', default: false, appLabel: 'showLinearFit', when: ({ kind }) => kind === 'scatter' },
+  { key: 'band', type: 'checkbox', default: true, label: 'band', when: ({ kind }, options) => kind === 'scatter' && options?.trend },
+  { key: 'smooth', type: 'checkbox', default: false, label: 'smooth', when: ({ kind }) => kind === 'scatter' },
+  { key: 'smoothSpan', type: 'range', default: 0.65, min: 0.1, max: 1, step: 0.05, label: 'smoothSpan', when: ({ kind }, options) => kind === 'scatter' && options?.smooth },
+  { key: 'fitByGroup', type: 'checkbox', default: true, label: 'fitByGroup', when: ({ kind, hasGroup }, options) => kind === 'scatter' && hasGroup && (options?.trend || options?.smooth) },
+  { key: 'sizeBy', type: 'column', default: '', label: 'sizeBy', when: ({ kind }) => kind === 'scatter' },
+  { key: 'colorBy', type: 'column', default: '', label: 'colorBy', when: ({ kind }) => kind === 'scatter' },
   { key: 'normalReference', type: 'checkbox', default: true, appLabel: 'normalReferenceCurve', when: ({ kind }) => kind === 'density' },
 ];
 
@@ -75,7 +82,7 @@ export function normalizeChartOptions(saved) {
     if (value === undefined) continue;
     if (field.type === 'select' && !field.choices.includes(value)) continue;
     if (field.type === 'checkbox' && typeof value !== 'boolean') continue;
-    if (field.type === 'text' && typeof value !== 'string') continue;
+    if ((field.type === 'text' || field.type === 'column') && typeof value !== 'string') continue;
     if ((field.type === 'range' || field.type === 'number') && value !== null && !Number.isFinite(value)) continue;
     if (field.type === 'range' && (value < field.min || value > field.max)) continue;
     options[field.key] = value;

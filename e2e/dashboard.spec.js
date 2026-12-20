@@ -1065,6 +1065,26 @@ test('chart grouping can be disabled and numeric axes expose scale controls', as
 });
 
 
+test('scatter settings: a LOWESS curve, one line for all groups, size and colour from columns', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await dataMenu(page, 'Chart');
+  const chart = page.locator('.chart-builder');
+  const controls = chart.locator('.chart-controls');
+  const panel = chart.locator('.chart-options');
+  const plot = chart.locator('.chart-plot > svg, .chart-plot > figure > svg');
+  await controls.locator('select').first().selectOption('scatter');
+  await controls.locator('label').filter({ hasText: 'Group by' }).locator('select').selectOption('group');
+  await expect(plot.locator('[aria-label="line"]')).toHaveCount(0);
+  await panel.getByLabel('Smoothing curve (LOWESS)').check();
+  await expect(plot.locator('[aria-label="line"] path')).toHaveCount(2);
+  await panel.getByLabel('A line for each group').uncheck();
+  await expect(plot.locator('[aria-label="line"] path')).toHaveCount(1);
+  await panel.getByLabel('Point size from a column').selectOption({ label: 'Follow-up (months)' });
+  await expect.poll(() => plot.locator('circle').evaluateAll((circles) => new Set(circles.map((c) => c.getAttribute('r'))).size)).toBeGreaterThan(1);
+  await panel.getByLabel('Point colour from a column').selectOption({ label: 'Follow-up (months)' });
+  await expect(chart.locator('.chart-plot figure')).toContainText('Follow-up (months)');
+});
+
 test('histogram settings: bin width, groups side by side, proportions and a normal curve', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await dataMenu(page, 'Chart');
