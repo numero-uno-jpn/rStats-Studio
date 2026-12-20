@@ -518,3 +518,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation correctly preserves ordered-factor requirements, the proportional-odds assumption, the positive-coefficient direction under the stated cumulative-logit parameterization, and the different minimum-level requirements of `clm` and `polr`. No correction proposed.
+
+### `model.mixed.linear`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the fixed/random-effect distinction, nested and crossed grouping structures, REML versus ML use, singular-fit interpretation, and the absence of default p-values in the `lmer` coefficient summary. No correction proposed.
