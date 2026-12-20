@@ -394,35 +394,35 @@ try {
   const additiveRevisionPage = await browser.newPage();
   await answerQuadeRevisionField(additiveRevisionPage, "Continuous / interval or ratio scale", false);
   await additiveRevisionPage.close();
-  process.stdout.write("Quade plan-revision browser checks passed: both ineligible-plan paths retain abstention after unsure and release Friedman only after explicit amendment.\\n");
+  process.stdout.write("Quade plan-revision browser checks passed: both ineligible-plan paths retain abstention after unsure and release Friedman only after explicit amendment.\n");
   const ordinalOrderAbstentionPage = await browser.newPage();
   await answerQuadeRevisionField(ordinalOrderAbstentionPage, "Ordered categories / ordinal score", true, "unsure");
   await ordinalOrderAbstentionPage.close();
-  process.stdout.write("Ordinal category-order browser check passed: an unsure order preserves global abstention and does not release ordinal methods.\\n");
+  process.stdout.write("Ordinal category-order browser check passed: an unsure order preserves global abstention and does not release ordinal methods.\n");
   const retryPage = await browser.newPage();
   await testCatalogRetry(retryPage);
   await retryPage.close();
-  process.stdout.write("Catalog failure/retry browser check passed: a failed question-catalog request shows a recoverable error, and Retry loads the initial question.\\n");
+  process.stdout.write("Catalog failure/retry browser check passed: a failed question-catalog request shows a recoverable error, and Retry loads the initial question.\n");
   const responsivePage = await browser.newPage();
   await testResponsiveLayout(responsivePage);
   await responsivePage.close();
-  process.stdout.write("Responsive browser checks passed at 320, 390, 768, and 1440 CSS pixels with no horizontal page overflow or clipped/unlabelled initial controls.\\n");
+  process.stdout.write("Responsive browser checks passed at 320, 390, 768, and 1440 CSS pixels with no horizontal page overflow or clipped/unlabelled initial controls.\n");
   const keyboardPage = await browser.newPage();
   await testKeyboardFlow(keyboardPage);
   await keyboardPage.close();
-  process.stdout.write("Keyboard browser checks passed: skip link, navigation activation, answer selection, Continue submission, visible focus, and live-region presence.\\n");
+  process.stdout.write("Keyboard browser checks passed: skip link, navigation activation, answer selection, Continue submission, visible focus, and live-region presence.\n");
   const legacyPage = await browser.newPage();
   await testLegacyWorksheets(legacyPage);
   await legacyPage.close();
-  process.stdout.write("Legacy worksheet browser checks passed: descriptives, t-test, ANOVA, nonparametric, correlation, regression, and frequencies all rendered results without UI errors.\\n");
+  process.stdout.write("Legacy worksheet browser checks passed: descriptives, t-test, ANOVA, nonparametric, correlation, regression, and frequencies all rendered results without UI errors.\n");
   const oneSamplePage = await browser.newPage();
   await testOneSampleBinaryEventLevel(oneSamplePage);
   await oneSamplePage.close();
-  process.stdout.write("One-sample binary browser check passed: independent-unit confirmation, reference probability, observed event levels, explicit choice of 0 as success, and exact-binomial recommendation.\\n");
+  process.stdout.write("One-sample binary browser check passed: independent-unit confirmation, reference probability, observed event levels, explicit choice of 0 as success, and exact-binomial recommendation.\n");
   const binaryEventUnsurePage = await browser.newPage();
   await testOneSampleBinaryEventLevel(binaryEventUnsurePage, "unsure");
   await binaryEventUnsurePage.close();
-  process.stdout.write("One-sample binary abstention check passed: an unsure event level keeps the success definition unresolved and suppresses the proportion recommendation.\\n");
+  process.stdout.write("One-sample binary abstention check passed: an unsure event level keeps the success definition unresolved and suppresses the proportion recommendation.\n");
   const fisherAssociationPage = await browser.newPage();
   await testCategoricalAssociation(fisherAssociationPage,
     "exposure,response\nA,yes\nA,no\nA,yes\nA,no\nB,yes\nB,no\nB,yes\nB,no\n",
@@ -451,7 +451,7 @@ try {
     "Independent observational units", "Not sure / sampling scheme not established",
     null, ["Fisher", "Boschloo"]);
   await unknownFrameworkPage.close();
-  process.stdout.write("Categorical association browser checks passed: Fisher/Boschloo sampling-framework routing, general Pearson tables, paired-binary McNemar routing, and abstention for unknown 2×2 sampling.\\n");
+  process.stdout.write("Categorical association browser checks passed: Fisher/Boschloo sampling-framework routing, general Pearson tables, paired-binary McNemar routing, and abstention for unknown 2×2 sampling.\n");
 } finally {
   await browser.close();
   await new Promise(resolveClose => server.close(resolveClose));
