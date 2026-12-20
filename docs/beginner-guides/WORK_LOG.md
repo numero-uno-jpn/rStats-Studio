@@ -1225,3 +1225,10 @@
 - Preserved ridge-function/smoother and implementation-specific search caveats; resistant-line missing/infinite handling; medpolish additive cell decomposition and missing-value behavior; G-rho weighting of pooled survival; and Cox hazard-ratio versus risk-ratio distinction, Efron ties, robust-SE field behavior and cause-specific hazard interpretation.
 - Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 80 of 168 entries.
 - Next: translate concepts 81–85, covering time-dependent Cox/ROC, frailty models, competing-risks regression, Gray's test and parametric survival models.
+
+## 2026-12-20 — Step 161: Spanish translation batch 17
+
+- Translated concepts 81–85 into Spanish: time-dependent Cox models, Cox frailty/mixed effects, competing-risk cumulative incidence and Fine–Gray regression, Gray's test, and parametric survival regression.
+- Preserved counting-process (start, stop] risk-set and tmerge tie/update conventions; conditional frailty versus cluster-robust sandwich distinction; cumulative incidence versus cause-specific/subdistribution hazards and cengroup/strata roles; Gray's rho weighting; and AFT time ratios, censoring-type support and Weibull/t defaults.
+- Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 85 of 168 entries.
+- Next: translate concepts 86–90, covering restricted mean survival time, proportional-hazards diagnostics, effect-size meta-analysis, random-effects meta-analysis and meta-regression/moderator analysis.
