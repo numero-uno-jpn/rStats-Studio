@@ -778,3 +778,10 @@
 - Translated concepts 91–100 into zh-CN.
 - Preserved multilevel dependence, network assumptions, sparse binary event estimands, small-study-effect limitations, influence versus quality, heterogeneity measures, robust-cluster inference and agreement analysis targets.
 - Chinese locale now contains 100 of 168 entries.
+
+
+## 2026-12-20 — Step 99: Simplified Chinese translation batch 11
+
+- Translated concepts 101–110 into zh-CN.
+- Preserved ICC model labels, alpha limitations, Deming error-ratio assumptions, ROC discrimination versus calibration, propensity-score overlap/estimands, mediation identification, interaction conditional effects and covariance-adjusted multivariate distance.
+- Chinese locale now contains 110 of 168 entries.

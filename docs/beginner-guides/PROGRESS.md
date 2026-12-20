@@ -1282,3 +1282,9 @@
 
 - Added Chinese guidance for multilevel/multivariate/network and sparse-event meta-analysis, publication-bias diagnostics, influence and heterogeneity, robust variance estimation, Bland–Altman and categorical agreement.
 - Preserved study/effect nesting, network transitivity/consistency, rare-event zero-cell caveats, prediction intervals, robust-cluster requirements and agreement-versus-correlation distinctions. Simplified Chinese coverage is now **100 / 168**.
+
+
+## 2026-12-20 — Step 162: Simplified Chinese translation batch 11
+
+- Added Chinese guidance for ICC, internal consistency, method-comparison regression, ROC, propensity matching/weighting, causal mediation, interaction probing, PCA and Mahalanobis distance.
+- Preserved reliability model distinctions, agreement versus association, causal identification assumptions, matching/weighting target populations and multivariate distance caveats. Simplified Chinese coverage is now **110 / 168**.
