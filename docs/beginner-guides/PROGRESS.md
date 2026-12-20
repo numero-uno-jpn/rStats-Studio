@@ -1398,3 +1398,8 @@
 
 - Spanish locale now contains 90/168 concepts. Concepts 86–90 cover RMST, Cox PH diagnostics, effect-size calculation for meta-analysis, fixed/random-effects meta-analysis and meta-regression/subgroups.
 - Next batch: concepts 91–95 (multilevel, multivariate and network meta-analysis, sparse binary meta-analysis and publication-bias assessment).
+
+## 2026-12-20 — Spanish localization batch 19
+
+- Spanish locale now contains 95/168 concepts. Concepts 91–95 cover multilevel, multivariate and network meta-analysis, sparse binary meta-analysis and funnel/publication-bias diagnostics.
+- Next batch: concepts 96–100 (influence diagnostics, heterogeneity, robust meta-analysis, Bland–Altman agreement and categorical agreement).
