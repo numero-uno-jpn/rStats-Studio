@@ -694,3 +694,13 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Documentation now states that ordinal outcomes use Friedman only when no incompatible Quade plan is present, or after the user explicitly amends the plan; otherwise the navigator abstains.
 - Commits: question `6da5dc6a1359a334a3df7504c2b94f8cb47acb37`; ask/abstain rules `327ac726a90c553f19e57f51f98ba1bade84b5ec`; scenario `cd7679e78d4de27ca387658ff6587dad74312eb6`; tests `de247d5e3816fae0a667cff7ab25bd1631865237`; isolated additivity fixture `f638743267531c5e2db43c03d1dfe5a568b0ad92`.
 - Remaining: browser-test the new plan-revision interaction; broaden statistical simulations and verify actual rStats.js bundle outputs when the methods are integrated.
+
+
+### Step 51 — Explicit plan-revision gate when Quade additivity is rejected (2026-12-20)
+- Applied the same no-silent-substitution safeguard to a second Quade ineligibility path: if the user prespecified Quade but explicitly rejects the additive block-effects assumption, the navigator now asks whether to amend the plan to Friedman. Until the user explicitly chooses Friedman, Friedman is suppressed and the navigator abstains.
+- Added a bilingual plan-revision question, ask/abstain rules, updated the scenario, and added three tests covering abstention, the follow-up question, and release of Friedman only after explicit plan amendment. The ordinal-scale and additive-assumption paths are now handled separately.
+- CI run #42 passed: **31/31 Node tests**, 0 failures; Chromium browser smoke passed. Run ID `50559555728`, tested code commit `198737f2b8d204fd6d7da5d22846855ebe0cb94f`.
+- Current catalog integrity: 86 methods, 58 rules, 27 questions, 133 scenarios; no duplicate IDs and no unresolved method/question/scenario references.
+- Updated the Quade method record and statistical validation note to explain that Friedman is not an automatic substitute when a prespecified Quade procedure becomes ineligible because either measurement scale or additive-block assumption fails.
+- Commits: additivity plan-revision question `e28e1dcc845ea023f156eac7d5eb13c7df3e0b45`; ask/abstain rules `935dc58485476c3cedc2ec81bc219b659d81866e`; scenario `8c66d5a9940016817db706ba51a8ad51999a3c26`; tests `198737f2b8d204fd6d7da5d22846855ebe0cb94f`; method record `10dd7ac1a4534e6cac956bfc6ca926e6cc61a5ff`; validation note `5d5ac7d505a55ddddae09cea606517591df4d3d6`.
+- Remaining: browser-level exercise of the two new plan-revision questions; broader statistical simulation and actual method execution remain pending.
