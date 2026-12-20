@@ -16512,11 +16512,6 @@
             "value": true
           },
           {
-            "path": "studyContext.multiplicityContext.requestedRankPosthocProcedure",
-            "op": "eq",
-            "value": "nemenyi"
-          },
-          {
             "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
             "op": "eq",
             "value": true
@@ -16525,14 +16520,6 @@
             "path": "studyContext.design.blocksIndependentConfirmed",
             "op": "eq",
             "value": true
-          },
-          {
-            "path": "studyContext.multiplicityContext.requestedRankOmnibusProcedure",
-            "op": "in",
-            "value": [
-              "friedman",
-              "either"
-            ]
           },
           {
             "not": {
