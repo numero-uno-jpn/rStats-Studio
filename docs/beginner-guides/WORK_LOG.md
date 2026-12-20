@@ -879,3 +879,11 @@
 - Preserved the reference-mean estimand, goodness-of-fit versus independence distinction, software-specific summary conventions, and histogram/density/ECDF implementation behavior.
 - Checked JSON parsing, unique IDs, exact locale field keys, non-empty required text, and that all 10 Korean IDs belong to the 168-entry English source. No structural or cross-reference errors were found.
 - Korean locale now contains 10 of 168 entries.
+
+
+## 2026-12-20 — Step 112: Korean translation batch 3
+
+- Translated concepts 11–15 into Korean, covering frequency/proportion tables, exploratory outlier flags, Pearson/Spearman/Kendall correlation, partial correlation and ordinal association.
+- Preserved denominator interpretation, exploratory versus inferential outlier handling, pairwise-missingness effects on correlation matrices, linear adjustment scope, and latent bivariate-normal threshold assumptions for polychoric/polyserial correlation.
+- Checked JSON parsing, unique IDs, exact locale field keys, non-empty required text, and that all 15 Korean IDs belong to the 168-entry English source. No structural or cross-reference errors were found.
+- Korean locale now contains 15 of 168 entries.
