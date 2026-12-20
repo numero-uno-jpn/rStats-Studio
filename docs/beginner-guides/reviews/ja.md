@@ -97,3 +97,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the interpretation of skewness and excess kurtosis, the limitations of mode for continuous data, tied-mode behavior, estimator types and their minimum complete-sample requirements, and missing-value handling. No correction proposed.
+
+### `describe.distribution-visual`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation correctly retains the distinction among histogram, ECDF and kernel density estimate; histogram bin conventions and non-finite-value handling; density normalization and bandwidth limitations; and the ECDF's returned proportion. No correction proposed.
