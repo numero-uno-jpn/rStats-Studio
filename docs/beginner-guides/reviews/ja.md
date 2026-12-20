@@ -388,3 +388,9 @@ All eight fields and all array elements were checked. The translation correctly 
 - **Existing:** 「ANOVA効果量が偏、非偏、一般化のどれかを必ず示してください。」
 - **Suggested replacement:** 「ANOVA効果量が偏効果量、非偏効果量、一般化効果量のいずれに当たるかを必ず示してください。」
 - **Rationale:** 「偏、非偏、一般化」だけでは、何が偏っている／一般化されているのかが不明確です。「効果量」を補って区別を明示すると、partial/non-partial/generalized の意味が伝わりやすくなります。
+
+### `effect.standardized.mean`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the different denominators for independent and paired designs, the `pooledSd: false` formula, the Hedges correction, the noncentral-t interval, and the sample-size/missing-pair requirements. No correction proposed.
