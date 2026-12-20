@@ -1211,3 +1211,10 @@
 - Preserved strict (0,1) beta support and separate precision model; Tobit censoring versus truncation and latent-response interpretation; conditional quantile rather than mean estimand; M versus MM psi/start/weight restrictions and leverage caveat; and nonlinear starting-value, identifiability, Gauss–Newton/port bounds and offset restrictions.
 - Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 70 of 168 entries.
 - Next: translate concepts 71–75, covering penalized regression, log-linear models, paired-comparison models, maximum-likelihood estimation and the free one-way design.
+
+## 2026-12-20 — Step 159: Spanish translation batch 15
+
+- Translated concepts 71–75 into Spanish: glmnet penalized regression, log-linear contingency-table models, Bradley–Terry paired comparisons, custom maximum-likelihood estimation and the semiparametric free1way shift model.
+- Preserved lasso/ridge/elastic-net alpha and lambda selection, fold leakage and lack of ordinary post-selection inference; structural versus sampling zeros and loglin/loglm degrees-of-freedom differences; reference-ability identifiability and PQL random-player option; BFGS versus bounded L-BFGS-B and numerical-Hessian caveats; and free1way's logit rank-test special cases, exact-permutation limits and Jeffreys-penalty inference restriction.
+- Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 75 of 168 entries.
+- Next: translate concepts 76–80, covering projection pursuit, resistant-line regression, median polish, log-rank survival comparison and Cox proportional-hazards regression.
