@@ -15,7 +15,7 @@ All eight locale JSON files were retrieved from the assigned branch. Each contai
 
 | Locale | Fully reviewed | Findings | Blocked / not reviewed |
 |---|---:|---:|---:|
-| Japanese (`ja`) | 131 / 168 | 30 | 37 |
+| Japanese (`ja`) | 132 / 168 | 30 | 36 |
 | Simplified Chinese (`zh-CN`) | 0 / 168 | 0 | 168 |
 | Korean (`ko`) | 0 / 168 | 0 | 168 |
 | Spanish (`es`) | 0 / 168 | 0 | 168 |
