@@ -1220,6 +1220,19 @@ test("Dunnett adaptive intake asks for a family-level alternative only after con
  assert.equal(asks.some(rule=>rule.id==="dunnett-many-to-one-common-variance-means"),false);
 });
 
+test("Dunnett asks for family prespecification before control selection and abstains when the family was not prespecified",()=>{
+ const context={analysisPurpose:"test-hypothesis",estimand:{kind:"mean-difference"},
+  primaryOutcome:{roleConfirmed:true,measurementType:"continuous"},
+  roleBindings:{outcomeColumnIds:["outcome"],groupColumnIds:["group"]},
+  design:{comparisonStructure:"multiple-independent-groups",dependence:"independent-units",dependenceConfirmed:true,numberOfGroups:3},
+  multiplicityContext:{requestedComparisonScope:"many-to-one"}};
+ const asks=evaluateRules(rules,context);
+ assert.equal(asks.some(rule=>rule.id==="dunnett-many-to-one-family-prespec-needs-confirmation"),true);
+ const notPrespecified=recommend("dunnett-many-to-one-family-not-prespecified");
+ assert.equal(notPrespecified.recommendations.some(item=>item.methodId==="dunnett-many-to-one-means"),false);
+ assert.equal(notPrespecified.abstentions.some(item=>item.id==="dunnett-many-to-one-family-not-prespecified-abstain"),true);
+});
+
 test("Dunnett requires an explicitly prespecified treatment-minus-control alternative",()=>{
  const positive=recommend("dunnett-many-to-one-common-variance-control");
  assert.equal(positive.recommendations.some(item=>item.methodId==="dunnett-many-to-one-means"),true);
