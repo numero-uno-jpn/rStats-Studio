@@ -823,3 +823,11 @@
 - Preserved the runs-test conditional null and approximation limits, method-specific post-hoc statistics/tie corrections, complete-block design requirements, paired alignment and Pratt zero convention, and Hand–Till pairwise AUC rather than one-versus-rest interpretation.
 - Checked JSON parsing, unique IDs, exact locale field keys, non-empty required text, and that all 145 Chinese IDs belong to the 168-entry English source. No structural or cross-reference errors were found.
 - Chinese locale now contains 145 of 168 entries.
+
+
+## 2026-12-20 — Step 105: Simplified Chinese translation batch 17
+
+- Translated concepts 146–150 into zh-CN, covering precision-based sample size for means/proportions, survival/event-rate planning, paired-binary planning, and phase-II/group-sequential designs.
+- Preserved precision versus power, true versus apparent prevalence and imperfect-test correction, participants versus events and implementation-specific output conventions, discordant-pair dependence, and prespecified sequential boundaries/tie behavior.
+- Checked JSON parsing, unique IDs, exact locale field keys, non-empty required text, and that all 150 Chinese IDs belong to the 168-entry English source. No structural or cross-reference errors were found.
+- Chinese locale now contains 150 of 168 entries.
