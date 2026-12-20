@@ -418,7 +418,7 @@ async function testDunnettExecution(page){
  const rows=["outcome,group"];
  fixture.args.x.forEach((value,index)=>rows.push(String(value)+","+fixture.args.g[index]));
  await page.goto(baseUrl);
- await page.locator("#csv").setInputFiles({name:"dunnett-many-to-one.csv",mimeType:"text/csv",buffer:Buffer.from(rows.join("\\n")+"\\n")});
+ await page.locator("#csv").setInputFiles({name:"dunnett-many-to-one.csv",mimeType:"text/csv",buffer:Buffer.from(rows.join("\n")+"\n")});
  await page.waitForFunction(()=>document.querySelector("#dataset")?.textContent==="dunnett-many-to-one.csv");
  await page.locator('[data-sheet="navigator"]').click();
  await page.waitForFunction(()=>document.querySelectorAll("#profileTable table tbody tr").length===2);
