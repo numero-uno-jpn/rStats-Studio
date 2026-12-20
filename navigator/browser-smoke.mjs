@@ -68,8 +68,8 @@ function buildDiagnosticAccuracyCsv() {
 function buildContinuousRocCsv(){
  const rows=["reference,marker"];
  const values=[
-  ["control",1.2],["control",1.8],["control",2.1],["control",2.4],["control",2.8],["control",3.1],
-  ["case",3.4],["case",3.8],["case",4.2],["case",4.7],["case",5.1],["case",5.6]
+  ["control",1],["control",2],["control",3],["control",4],["control",5],["control",6],
+  ["case",5],["case",6],["case",7],["case",8],["case",9],["case",10]
  ];
  for(const row of values)rows.push(row.join(","));
  return rows.join("\n")+"\n";
@@ -95,10 +95,17 @@ async function testContinuousMarkerRocRouting(page){
  await answerQuestion(page,"Which confidence level was specified for the AUC interval","95%");
  const method=page.locator(".navigator-method").filter({hasText:"ROC curve and area under the curve"});
  await method.waitFor();
- if(await page.locator('[data-navigator-run="roc-auc-continuous-marker"]').count()) {
-  throw new Error("ROC execution must remain disabled until the result-rendering browser verification is complete.");
+ const runButton=page.locator('[data-navigator-run="roc-auc-continuous-marker"]');
+ await runButton.waitFor();
+ await runButton.click();
+ const result=page.locator("#navigatorFlow .navigator-execution-result");
+ await result.waitFor();
+ const resultText=await result.innerText();
+ for(const expected of ["0.916667","Controls","Cases","DeLong CI","ROC operating points"]) {
+  if(!resultText.includes(expected))throw new Error("Continuous ROC result is missing "+expected+": "+resultText);
  }
- process.stdout.write("Continuous-marker ROC routing browser check passed: explicit reference, marker, case level, direction, independence, and confidence level; execution remains gated.\n");
+ process.stdout.write("Continuous-marker ROC browser execution passed: rStats.js roc/auc/ciAuc, expected AUC 0.916667, DeLong interval, class counts, and operating points.\n");
+
 }
 
 async function testBinaryDiagnosticAccuracy(page, samplingLabel, targetPrevalence, expectedMode) {
