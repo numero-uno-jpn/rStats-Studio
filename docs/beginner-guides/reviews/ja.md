@@ -512,3 +512,9 @@ All eight fields and all array elements were checked. The translation correctly 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the negative-binomial variance parameterization, theta's role, the Poisson limiting case, the dedicated `glmNb` estimation behavior, and the distinction between theta handling in `glm` and `glmNb`. No correction proposed.
+
+### `model.ordinal`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation correctly preserves ordered-factor requirements, the proportional-odds assumption, the positive-coefficient direction under the stated cumulative-logit parameterization, and the different minimum-level requirements of `clm` and `polr`. No correction proposed.
