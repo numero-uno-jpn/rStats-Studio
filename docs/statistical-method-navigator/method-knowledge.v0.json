@@ -9246,7 +9246,8 @@
         "Do not infer complete blocks from row order or equal sample sizes.",
         "Do not use for incomplete blocks or multiple observations per block-treatment cell.",
         "Do not use for independent groups.",
-        "Do not use for purely ordinal outcomes with arbitrary category spacing; Quade ranks the original-data block ranges and therefore needs at least interval-scale measurement."
+        "Do not use for purely ordinal outcomes with arbitrary category spacing; Quade ranks the original-data block ranges and therefore needs at least interval-scale measurement.",
+        "Do not assume incomplete-block matrix results exactly match R stats quade.test in R 4.5.2; rStats.js recomputes the statistic and degrees of freedom using retained complete blocks, avoiding the documented R denominator inconsistency."
       ],
       "implementation": {
         "package": "@numero-uno-jpn/rstats",
@@ -9254,7 +9255,7 @@
         "export": "quadeTest",
         "verifiedVersion": "1.43.0",
         "status": "needs-integration",
-        "api": "quadeTest(y) for a blocks-by-treatments matrix, or quadeTest(\"outcome ~ treatment | block\", data). Matrix input drops incomplete rows; formula input omits rows missing outcome/treatment/block then requires each block-treatment combination exactly once. Returns Quade F statistic with df (k−1, (b−1)(k−1)).",
+        "api": "quadeTest(y) for a blocks-by-treatments matrix, or quadeTest(\"outcome ~ treatment | block\", data). Matrix input drops incomplete blocks before computing the statistic and degrees of freedom from the retained complete blocks. Formula input omits rows missing outcome/treatment/block, then requires each block-treatment combination exactly once. The matrix behavior intentionally differs from R stats quade.test in R 4.5.2 for incomplete blocks: that R version retains the original block count in parts of the statistic/df after dropping an incomplete block (documented upstream discrepancy D0280); rStats.js recalculates from complete blocks only. Returns Quade F statistic with df (k−1, (b−1)(k−1)).",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/entries/tests.ts"
       },
       "evidence": [
@@ -9287,7 +9288,7 @@
         "status": "source-checked",
         "reviewedOn": "2026-12-20",
         "confidence": "moderate",
-        "notes": "Primary Quade paper, NIST description, R documentation, and exact v1.43.0 implementation checked. NIST explicitly requires at least interval-scale data because the method ranks original-data block ranges; pure ordinal outcomes are therefore excluded and routed to Friedman. The additive block-effects assumption remains substantive. Independent reference calculation is documented separately; broader simulation and browser method execution remain pending."
+        "notes": "Primary Quade paper, NIST description, R documentation, and exact v1.43.0 implementation checked. NIST explicitly requires at least interval-scale data because the method ranks original-data block ranges; pure ordinal outcomes are therefore excluded and routed to Friedman. The additive block-effects assumption remains substantive. Independent reference calculation is documented separately; broader simulation and browser method execution remain pending. The pinned rStats.js source also documents a discrepancy with R 4.5.2 quade.test for incomplete matrix rows: R retains the original block count in some denominators/df after dropping a block, whereas rStats.js uses the retained complete-block count. Formula input requires complete block-treatment combinations."
       }
     },
     {
