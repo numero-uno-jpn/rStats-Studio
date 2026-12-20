@@ -458,6 +458,18 @@ test("offers agreement purpose and guides nominal Cohen kappa with paired raters
     if (column.id === "column:response") return { ...column, id: "column:rater_b", name: "rater_b", inferredMeasurement: "nominal", observedLevels: ["low", "medium", "high"], nUnique: 3 };
     return column;
   }) };
+  const intakeQuestions = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/question-catalog.v0.json", import.meta.url), "utf8")).questions;
+  const afterResearchQuestion = getNextQuestion(intakeQuestions, [], agreementProfile,
+    { analysisPurpose: "agreement", researchQuestion: "Assess inter-rater agreement for the same subjects." },
+    ["analysis-purpose", "research-question"]);
+  assert.equal(afterResearchQuestion.id, "agreement-rater-a-column");
+  assert.notEqual(afterResearchQuestion.id, "primary-outcome-column");
+
+  const agreementProfile = { ...associationProfile, columns: associationProfile.columns.map(column => {
+    if (column.id === "column:exposure") return { ...column, id: "column:rater_a", name: "rater_a", inferredMeasurement: "nominal", observedLevels: ["low", "medium", "high"], nUnique: 3 };
+    if (column.id === "column:response") return { ...column, id: "column:rater_b", name: "rater_b", inferredMeasurement: "nominal", observedLevels: ["low", "medium", "high"], nUnique: 3 };
+    return column;
+  }) };
   assert.equal(getAnalysisPurposeCandidates(agreementProfile).some(x => x.value === "agreement"), true);
   assert.equal(getNextQuestion(agreementQuestions, [], agreementProfile, { analysisPurpose: "test-hypothesis" }, []), null);
   let context = { analysisPurpose: "agreement" };
