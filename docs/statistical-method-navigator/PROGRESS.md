@@ -1847,3 +1847,9 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 ### Step 197 — Verify Conover source example and independent reference (2026-12-21)
 - Node.js tests passed. The first Chromium run reached the real Conover result and matched the t statistics, p-values, group counts, single-step adjustment, degrees of freedom, and multivariate-t reference; one browser assertion needed to match the UI's exact limitation wording.
 - The corrected browser assertion is included in commit `2107f5d2be184fe18ae41a1c8329c95e3271afcb`; the full Chromium rerun `50647230606` is in progress.
+
+### Step 198 — Promote Conover after production-metadata verification (2026-12-21)
+- Promoted `conover-many-to-one-after-kruskal` to `implemented-and-verified`, removed the temporary test-server metadata override, and added it to the executable-method allowlist.
+- Production-catalog Chromium verified the enabled run button and actual v1.43.0 execution; Node.js and all browser smoke paths passed in GitHub Actions run `50647489425`. The result matched the pinned TSDoc and independent SciPy conditional-t fixture, including the multivariate-t reference and df.
+- Updated the Conover audit, method evidence, and routing coverage. The navigator now has 38 implemented-and-verified methods, 11 routed-but-not-executable methods, and 48 not executable overall.
+- Commits: method metadata `96e7482fc14911b2936a0532a381e96a4dc27168`; removed override `510e8752909133c5bf3008c990f8725e68cdfbe0`; runnable allowlist `198f4f481feba6ec4a786d618747f43c6f567efa`; production verification run `50647489425`.
