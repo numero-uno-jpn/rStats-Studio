@@ -32,6 +32,12 @@ test("Quade is not recommended when additive block effects are explicitly unsupp
   assert.equal(result.recommendations.some(item => item.methodId === "friedman-complete-block-omnibus"), true);
 });
 
+test("Friedman and Quade are both excluded when the design is confirmed incomplete", () => {
+  const result = recommend("friedman-incomplete-block-confirmed");
+  assert.equal(result.recommendations.some(item => item.methodId === "friedman-complete-block-omnibus"), false);
+  assert.equal(result.recommendations.some(item => item.methodId === "quade-complete-block-weighted-rank-omnibus"), false);
+});
+
 test("Quade is excluded for a purely ordinal outcome even when additive block effects are confirmed", () => {
   const result = recommend("quade-ordinal-outcome-ineligible-use-friedman");
   assert.deepEqual(result.recommendations.map(item => item.methodId), ["friedman-complete-block-omnibus"]);
