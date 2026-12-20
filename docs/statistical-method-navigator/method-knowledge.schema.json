@@ -288,7 +288,8 @@
             "available",
             "needs-integration",
             "not-available",
-            "not-verified"
+            "not-verified",
+            "implemented"
           ]
         },
         "api": {
@@ -296,6 +297,19 @@
         },
         "verifiedSource": {
           "type": "string"
+        },
+        "apiAvailability": {
+          "enum": [
+            "verified-public-export",
+            "not-verified",
+            "not-available"
+          ]
+        },
+        "studioExecutionStatus": {
+          "enum": [
+            "not-integrated",
+            "implemented-and-verified"
+          ]
         }
       }
     },
@@ -316,7 +330,8 @@
               "primary-method-paper",
               "software-api",
               "consensus-guidance",
-              "review"
+              "review",
+              "software-reference-fixture"
             ]
           },
           "citation": {
