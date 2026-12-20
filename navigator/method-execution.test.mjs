@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareTamhaneT2Inputs, executeTamhaneT2, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareCochranQInputs, executeCochranQ, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, prepareFriedmanManyOneInputs, executeFriedmanNemenyiManyOne, prepareDunnettInputs, executeDunnett, prepareDunnManyOneInputs, executeDunnManyOne, prepareConoverManyOneInputs, executeConoverManyOne, prepareSteelManyOneInputs, executeSteelManyOne } from "./method-execution.js";
+import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, prepareBinomDifferenceEquivalenceInputs, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeBinomDifferenceEquivalence, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareTamhaneT2Inputs, executeTamhaneT2, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareCochranQInputs, executeCochranQ, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, prepareFriedmanManyOneInputs, executeFriedmanNemenyiManyOne, prepareDunnettInputs, executeDunnett, prepareDunnManyOneInputs, executeDunnManyOne, prepareConoverManyOneInputs, executeConoverManyOne, prepareSteelManyOneInputs, executeSteelManyOne } from "./method-execution.js";
 
 test("delegates contingency statistics to rStats.js and normalizes category labels and missing values", () => {
   const data = {
@@ -1335,6 +1335,50 @@ test("one-sample execution permits one-sided infinite confidence limits and reje
  assert.throws(()=>executeOneSampleTTest(data,"score",0,"two.sided","no-missing-values",fake,0.8),/confidence level/);
 });
 
+
+test("two-proportion equivalence adapter delegates Miettinen–Nurminen TOST and preserves p1 minus p2 order",()=>{
+ const fixture=JSON.parse(readFileSync(new URL("../fixtures/binom-diff-equivalence-scipy-1.17.0.json",import.meta.url),"utf8"));
+ const {group1,group2}=fixture.args,data={outcome:[...Array(group1.successes).fill("yes"),...Array(group1.denominator-group1.successes).fill("no"),...Array(group2.successes).fill("yes"),...Array(group2.denominator-group2.successes).fill("no")],
+  group:[...Array(group1.denominator).fill(group1.label),...Array(group2.denominator).fill(group2.label)]};
+ const args=[data,"group","outcome","yes",["B","A"],["no","yes"],"A","no-missing-values",true,"binary",true,
+  fixture.args.margin,true,"Clinical protocol section 4.2","proportion-difference"];
+ let call;
+ const stub=(x1,n1,x2,n2,options)=>{call={x1,n1,x2,n2,options};return {...fixture.expected,warnings:[]};};
+ const execution=executeBinomDifferenceEquivalence(...args,stub);
+ assert.deepEqual(call,{x1:80,n1:100,x2:78,n2:100,options:{margin:0.2,alpha:0.05,method:"mn"}});
+ assert.equal(execution.methodId,"binom-difference-equivalence");
+ assert.deepEqual(execution.groupLevels,["A","B"]);
+ assert.deepEqual(execution.counts.map(x=>[x.group,x.successes,x.denominator]),[["A",80,100],["B",78,100]]);
+ assert.equal(execution.result.result,"rejected");
+ assert.equal(execution.result.pValue,fixture.expected.pValue);
+ assert.deepEqual(execution.result.pValues,fixture.expected.pValues);
+ assert.deepEqual(execution.result.confInt,fixture.expected.confInt);
+});
+
+test("two-proportion equivalence excludes missing rows only under a prespecified complete-case policy",()=>{
+ const data={outcome:["yes","no","yes",null,"yes","no"],group:["A","A","A","A","B","B"]};
+ const args=[data,"group","outcome","yes",["A","B"],["no","yes"],"A","exclude-complete-cases-prespecified",true,"binary",true,0.2,true,"protocol","proportion-difference"];
+ const result={method:"mn",estimate:0,margin:0.2,alpha:0.05,statistic:[1,-1],statisticName:"z",pValues:[0.1,0.1],pValue:0.1,result:"not rejected",confInt:[-0.2,0.2],confLevel:0.9,warnings:[]};
+ const execution=executeBinomDifferenceEquivalence(...args,()=>result);
+ assert.equal(execution.missingRows,1);
+ assert.equal(execution.completeRows,5);
+ assert.throws(()=>executeBinomDifferenceEquivalence(...args.slice(0,7).concat(["no-missing-values",...args.slice(8)],()=>result),/prespecified complete-case/);
+});
+
+test("two-proportion equivalence rejects unsupported design, scale, margin, and malformed public results",()=>{
+ const data={outcome:["yes","no","yes","no"],group:["A","A","B","B"]};
+ const args=[data,"group","outcome","yes",["A","B"],["no","yes"],"A","no-missing-values",true,"binary",true,0.2,true,"protocol","proportion-difference"];
+ assert.throws(()=>prepareBinomDifferenceEquivalenceInputs(...args.slice(0,8).concat([false,...args.slice(9)])),/independent Bernoulli/);
+ assert.throws(()=>prepareBinomDifferenceEquivalenceInputs(...args.slice(0,9).concat(["ordinal",true,...args.slice(11)])),/confirmed binary/);
+ assert.throws(()=>prepareBinomDifferenceEquivalenceInputs(...args.slice(0,11).concat([1,true,"protocol","proportion-difference"])),/margin must be in/);
+ assert.throws(()=>prepareBinomDifferenceEquivalenceInputs(...args.slice(0,11).concat([0.2,false,"protocol","proportion-difference"])),/justified, prespecified/);
+ assert.throws(()=>prepareBinomDifferenceEquivalenceInputs(...args.slice(0,11).concat([0.2,true,"","proportion-difference"])),/justified, prespecified/);
+ assert.throws(()=>prepareBinomDifferenceEquivalenceInputs(...args.slice(0,13).concat(["ratio"])),/justified, prespecified/);
+ assert.throws(()=>prepareBinomDifferenceEquivalenceInputs(...args.slice(0,4).concat([["A","B","C"],...args.slice(5)])),/Exactly two independent groups/);
+ assert.throws(()=>prepareBinomDifferenceEquivalenceInputs(...args.slice(0,5).concat([["no","yes","maybe"],...args.slice(6)])),/exactly two observed binary levels/);
+ assert.throws(()=>executeBinomDifferenceEquivalence(...args,null),/binomDiffEquivalenceTest export/);
+ assert.throws(()=>executeBinomDifferenceEquivalence(...args,()=>({method:"mn",estimate:0,margin:0.2,alpha:0.05,statistic:[1,-1],statisticName:"z",pValues:[0.1,0.1],pValue:0.2,result:"not rejected",confInt:[-0.2,0.2],confLevel:0.9,warnings:[]})),/invalid risk-difference equivalence result/);
+});
 
 test("Tamhane T2 adapter delegates all-pairs Welch inference and maps the lower-triangle labels",()=>{
  const fixture=JSON.parse(readFileSync(new URL("../fixtures/tamhane-scipy-1.17.0.json",import.meta.url),"utf8"));
