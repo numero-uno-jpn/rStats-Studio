@@ -1909,10 +1909,14 @@
       "dependence": "independent",
       "design": "Tests one Poisson event rate against a hypothesized value or compares two independent Poisson rates using their exposure times.",
       "requirements": [
-        "Provide non-negative integer event counts and positive exposure/time bases.",
-        "The Poisson model assumes events arise at a constant rate over the specified exposure under the null and that counts are independent.",
-        "For two groups, r is the hypothesized rate ratio (default 1); the reported ratio and interval follow the order of the two counts and their exposure times. The time base T defaults to 1 (or [1, 1] for two counts).",
-        "If event counts are overdispersed or clustered, a simple Poisson rate test may understate uncertainty."
+        "Provide one or two nonnegative integer event counts and a positive finite exposure/time base for each count. The number of time bases must match the number of counts; T defaults to 1 for one count and [1, 1] for two counts.",
+        "The one-sample form tests a Poisson event rate per unit of exposure against r (default 1). Its estimate is count divided by exposure.",
+        "The two-sample form compares two independent Poisson rates. It tests the rate ratio against r (default 1); the estimate is (count1 / T1) / (count2 / T2), so the order of counts and exposures determines the numerator and denominator.",
+        "For two samples, conditional on the total event count, the first count follows a binomial distribution under the null with probability r T1 / (r T1 + T2). The exact binomial test supplies the p-value, and its Clopper–Pearson interval is transformed to a rate-ratio interval.",
+        "For one sample, the exact two-sided p-value sums probabilities of counts no more likely than the observed count (probability ordering), and the interval is the exact Garwood interval from Poisson/gamma quantiles. One-sided alternatives return one-sided intervals.",
+        "The hypothesized rate or rate ratio r must be nonnegative; the time bases must be positive and finite. The default alternative is two-sided.",
+        "The Poisson model assumes independent counts with a constant event rate over each exposure period. Overdispersion, clustering, heterogeneity or a changing rate can make the exact Poisson model inappropriate.",
+        "With two zero counts, the conditional test returns p = 1 and a rate-ratio interval of [0, 1]; the observed rate ratio itself is undefined."
       ]
     },
     "sourceRefs": [
@@ -1928,9 +1932,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify whether the exact conditional test assumes independent Poisson counts and confirm confidence-interval direction.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed the public poissonTest contract and implementation, plus the count/overdispersion guide. Confirmed one-sample exact Poisson/Garwood inference, two-sample conditional-binomial construction and transformed Clopper–Pearson interval, rate-ratio direction, exposure defaults/domains, probability-ordered two-sided p-value, one-sided intervals, zero-count boundary and overdispersion/constant-rate limitations.",
+      "languageReview": "English explanation reviewed to distinguish event rates from raw counts and to explain the conditional two-rate comparison."
     },
     "schemaVersion": "0.1.0"
   },
