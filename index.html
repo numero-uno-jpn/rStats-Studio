@@ -95,7 +95,7 @@ import * as rs from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/
 import * as desc from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/descriptive.js";
 import * as tests from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/tests.js";
 import { buildDatasetProfile } from "./navigator/dataset-profile.js";
-import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc } from "./navigator/method-execution.js";
+import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison } from "./navigator/method-execution.js";
 import { createInitialStudyContext, applyQuestionAnswer, buildNavigatorState } from "./navigator/decision-engine.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const words={
@@ -564,6 +564,24 @@ function renderBlandAltmanExecutionResult(execution){
 }
 
 
+
+function renderRocComparisonExecutionResult(execution){
+ const result=execution.comparison||{},estimates=result.estimate||[],ci=result.confInt||[];
+ const metricRows=metric("AUC 1",fmt(estimates[0]))+
+  metric("AUC 2",fmt(estimates[1]))+
+  metric("AUC 1 − AUC 2",fmt(estimates[0]-estimates[1]))+
+  metric("p",fmt(result.pValue))+
+  metric("Z",fmt(result.statistic))+
+  metric((execution.confLevel*100)+"% DeLong CI","["+fmt(ci[0])+", "+fmt(ci[1])+"]")+
+  metric(lang==="ja"?"完全対応対象者":"Complete paired subjects",execution.completeRows)+
+  metric(lang==="ja"?"欠測除外行":"Rows excluded for missingness",execution.missingRows);
+ const warnings=(result.warnings||[]).map(w=>"<div class='navigator-alert'>"+esc(w)+"</div>").join("");
+ const caution=lang==="ja"
+  ?"この検定はAUC 1−AUC 2を比較します。AUC差は臨床的有用性や較正の差を直接示しません。マーカーの選択は外部検証と意思決定上の影響も考慮してください。"
+  :"This test compares AUC 1 minus AUC 2. An AUC difference does not directly establish differences in clinical utility or calibration. Marker selection also requires external validation and decision-context assessment.";
+ return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · rocTest (paired DeLong)</div><h3>"+esc(lang==="ja"?"対応ありROC曲線の比較":"Paired ROC curve comparison")+"</h3><p class='navigator-muted'>"+esc(execution.marker1Column+" (ROC 1) × "+execution.marker2Column+" (ROC 2) · "+execution.referenceColumn+" ("+execution.caseLevel+")")+"</p><div class='cards'>"+metricRows+"</div><p class='navigator-muted'>"+esc(caution)+"</p>"+warnings+"</div>";
+}
+
 function renderRocExecutionResult(execution){
  const result=execution.auc||{},interval=execution.interval||{},curve=execution.curve||{};
  const ci=Array.isArray(interval.confInt)?"["+fmt(interval.confInt[0])+", "+fmt(interval.confInt[1])+"]":"—";
@@ -805,6 +823,19 @@ function runNavigatorMethod(methodId){
     controlLevel,caseLevel,roc.direction,roc.missingHandling,
     rs.roc,rs.auc,rs.ciAuc,roc.confLevel
    );
+  }else if(methodId==="compare-two-roc-curves"){
+   const comparison=navContext.rocComparison||{};
+   const referenceProfile=datasetProfile.columns.find(column=>column.id===comparison.referenceStandardColumnId);
+   if(!referenceProfile)throw new Error("The selected ROC comparison reference-standard profile is unavailable.");
+   const levels=(referenceProfile.observedLevels||[]).map(String);
+   const caseLevel=String(comparison.caseLevel??"");
+   const controlLevel=levels.find(level=>level!==caseLevel);
+   if(!controlLevel||levels.length!==2)throw new Error("Explicit binary case/control levels are required.");
+   navExecutionResult=executePairedRocComparison(
+    data,columnName(comparison.referenceStandardColumnId),columnName(comparison.marker1ColumnId),columnName(comparison.marker2ColumnId),
+    controlLevel,caseLevel,comparison.marker1Direction,comparison.marker2Direction,comparison.missingHandling,
+    rs.roc,rs.rocTest,comparison.confLevel
+   );
   }else if(methodId==="binary-diagnostic-accuracy"){
     const diagnostic=navContext.diagnosticAccuracy||{},measurement=navContext.measurementContext||{},roles=navContext.roleBindings||{};
     navExecutionResult=executeDiagnosticAccuracy(
@@ -836,6 +867,7 @@ function renderNavigatorResults(state){
  const abstentions=state.abstentions.map(rule=>"<div class='navigator-alert'>"+esc(navLocal(rule.reason)||rule.id)+"</div>").join("");
  const pending=state.pendingAsks.filter(rule=>!state.abstentions.some(abstention=>JSON.stringify(abstention.reason)===JSON.stringify(rule.reason))).map(rule=>"<div class='navigator-alert'>"+esc(navLocal(rule.reason)||rule.id)+"</div>").join("");
  const execution=navExecutionResult?(
+  navExecutionResult.methodId==="compare-two-roc-curves"?renderRocComparisonExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="roc-auc-continuous-marker"?renderRocExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="binary-diagnostic-accuracy"?renderDiagnosticAccuracyExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="independent-proportions-test"?renderIndependentProportionsExecutionResult(navExecutionResult):
