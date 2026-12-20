@@ -327,3 +327,9 @@
 
 - Reviewed the full `croston` contract and semantics.
 - Added defaults (type Croston, alpha 0.1, h 10), the SBA/SBJ correction factors, shared smoothing parameter, interval origin, minimum non-zero count and the implementation's final-nonzero-observation convention.
+
+## 2026-12-20 — Step 47: document autocorrelation test and lag defaults
+
+- Reviewed the public contracts for `Box.test`, ACF, CCF and PACF.
+- Added Box–Pierce/lag=1/fitdf=0 defaults and the lag−fitdf degrees of freedom; documented the default maximum-lag rules for ACF/PACF and CCF.
+- Added the degenerate lag behavior (zero or at least n gives NaN).
