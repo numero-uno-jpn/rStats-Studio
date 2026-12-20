@@ -440,7 +440,7 @@ async function testDunnettExecution(page){
  const errors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
  if(errors.length)throw new Error("Dunnett browser execution failed: "+errors.join(" | "));
  const result=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
- for(const expected of ["Control: a","b − a","t = 3.38537","simultaneous p = 0.0261034","c − a","t = 6.53456","simultaneous p = 0.00111113","Group sample sizes (selected control first)","Number of treatment-control contrasts","single-step","Common-variance model and independent groups: confirmed","does not compare treatments with one another","does not return confidence intervals"]){
+ for(const expected of ["Control: a","b − a","t = 3.38537","simultaneous p = 0.0261034","c − a","t = 6.53456","simultaneous p = 0.00111113","Group sample sizes (selected control first; API input order)","Number of treatment-control contrasts","single-step","Common-variance model and independent groups: confirmed","does not compare treatments with one another","does not return confidence intervals"]){
   if(!result.includes(expected))throw new Error("Dunnett result missing "+expected+": "+result);
  }
  const independent=JSON.parse(await readFile(resolve(root,"fixtures/dunnett-scipy-1.17.0.json"),"utf8"));
