@@ -5,6 +5,7 @@ on:
     branches:
       - feature/statistical-method-navigator
     paths:
+      - "index.html"
       - "navigator/**"
       - "docs/statistical-method-navigator/**"
       - "package.json"
