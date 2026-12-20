@@ -5567,7 +5567,11 @@
         "Repeated-measures variants account for multiple paired observations within subjects rather than treating all pairs as independent.",
         "Agreement limits require a distributional assumption for differences; inspect the difference distribution and outliers.",
         "The default difference is x − y; mode 2 reverses it to y − x and reverses the sign/order of the bias and limits.",
-        "The regression-based variant models bias and spread against the pair mean but does not return confidence intervals for the bias or limits; repeated-measures variants require subject identifiers and a specified within-subject structure."
+        "The regression-based variant models bias and spread against the pair mean but does not return confidence intervals for the bias or limits; repeated-measures variants require subject identifiers and a specified within-subject structure.",
+        "The ordinary two-method analysis defaults to differences x−y, two=1.96 and confLevel=0.95; NaN pairs are dropped, infinite values are rejected, and at least two complete pairs are required.",
+        "The default limits-of-agreement interval method is the package approximation; ciMethod=\"exact\" uses the noncentral-t interval and is wider for small samples.",
+        "The repeated-measures variant defaults to trueValue=\"varying\" and method=\"anova\"; ANOVA mode does not return intervals for the limits, while Zou mode and the constant-true-value model provide MOVER intervals.",
+        "The regression variant requires at least three complete pairs, models bias and spread against the pair mean, and returns no confidence intervals for the bias or limits."
       ]
     },
     "sourceRefs": [
