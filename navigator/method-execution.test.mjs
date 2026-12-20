@@ -974,7 +974,7 @@ test("rejects unresolved diagnostic design, missingness, margins, levels, and pr
     "index_test", "reference", "positive", "disease", valid, fn), /prespecified complete-pair exclusion/);
   assert.throws(() => executeDiagnosticAccuracy(data, "index_test", "reference", "positive", "disease",
     { ...valid, targetPrevalence: 1 }, fn), /strictly between 0 and 1/);
-  assert.throws(() => buildDiagnosticAccuracyTable(data, "index_test", "reference", "positive", "disease", null), /different columns|missing/);
+  assert.throws(() => buildDiagnosticAccuracyTable(data, "index_test", "index_test", "positive", "positive", null), /different columns/);
   assert.throws(() => buildDiagnosticAccuracyTable({
     index_test: ["positive", "negative", "indeterminate"], reference: ["disease", "no", "disease"]
   }, "index_test", "reference", "positive", "disease"), /exactly two observed levels/);
