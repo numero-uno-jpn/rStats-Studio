@@ -8551,23 +8551,37 @@
       "dependence": "time_ordered",
       "design": "Wald–Wolfowitz runs test for whether the ordering of two-valued observations is compatible with the test's randomness null.",
       "requirements": [
-        "The sequence must contain exactly two distinct non-missing values; labels identify the two categories but do not affect the calculation.",
-        "The order of observations must be retained; sorting the sequence invalidates the question.",
-        "The implementation rejects missing values.",
-        "The p-value uses a normal approximation; interpret it as a test of sequence ordering, not as a general test of independence for every data-generating process."
+        "The sequence must contain exactly two distinct values; the labels may be booleans, numbers or strings and do not affect the calculation beyond defining the two categories.",
+        "The original observation order is essential. Do not sort or otherwise reorder the sequence before testing.",
+        "Let n1 and n2 be the counts of the two categories and R the number of runs (maximal consecutive stretches of one category). Under random ordering conditional on n1 and n2, E(R) = 1 + 2 n1 n2 / n and Var(R) = 2 n1 n2 (2 n1 n2 − n) / [n²(n − 1)].",
+        "The statistic is z = (R − E(R)) / sqrt(Var(R)); the p-value uses the standard normal distribution. No continuity correction is applied.",
+        "alternative = less tests for fewer runs than expected (clustering); greater tests for more runs (alternation); two.sided is the default.",
+        "At least three observations are needed for a non-degenerate normal approximation. With exactly two distinct observations in a sequence of length two, the run-count variance is zero and the statistic/p-value are undefined.",
+        "Missing values (null, undefined or NaN) are rejected. The function does not omit missing observations.",
+        "The null concerns random ordering conditional on the observed category counts. The test is not a general test of independence or a comprehensive model of serial dependence."
       ]
     },
     "sourceRefs": [
       {
         "path": "spec/rstats-cs/functions/timeseries/runs-test.json",
         "section": "semantics",
-        "purpose": "Two-valued sequence requirement, missing-value behavior and normal approximation."
+        "purpose": "Two-value requirement, Wald–Wolfowitz statistic, normal approximation and alternative options."
+      },
+      {
+        "path": "src/timeseries/tseries.ts",
+        "section": "runsTest",
+        "purpose": "Exact expectation/variance formula, alternative-tail direction and no continuity correction."
+      },
+      {
+        "path": "test/tseries.test.ts",
+        "section": "runsTest",
+        "purpose": "R comparison fixtures for the runs statistic and p-values."
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify the two-category coding, continuity correction (if any) and alternative direction in the public contract.",
-      "languageReview": "English source draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed the runs-test contract, implementation and R comparison tests. Verified conditional-on-counts expectation/variance, z statistic, no continuity correction, less/greater tail direction, exact two-category requirement, missing-value rejection and the n=2 zero-variance boundary.",
+      "languageReview": "English explanation reviewed to distinguish clustering (few runs) from alternation (many runs) and to state that the null is random ordering conditional on category counts."
     },
     "schemaVersion": "0.1.0"
   },
