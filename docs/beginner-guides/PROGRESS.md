@@ -1348,3 +1348,8 @@
 
 - Spanish locale now contains 40/168 concepts. Concepts 36–40 cover p-value multiplicity adjustment, equivalence/MET overview, mean TOST, rank-based TOST and two-proportion equivalence.
 - Next batch: concepts 41–45 (sphericity, standardized effect sizes, standardized mean differences, ANOVA effect sizes and proportion effect sizes).
+
+## 2026-12-20 — Spanish localization batch 9
+
+- Spanish locale now contains 45/168 concepts. Concepts 41–45 cover Mauchly sphericity testing/corrections, standardized effect sizes, standardized mean differences, ANOVA effect sizes and proportion effect sizes.
+- Next batch: concepts 46–50 (odds/risk/rate measures, diagnostic test accuracy, time-dependent diagnostic accuracy, linear regression and ANOVA).
