@@ -1782,3 +1782,9 @@
 - Preserved lasso/ridge/elastic-net alpha and lambda selection; CV fold leakage and nested-CV requirements; structural versus sampling zeros and loglin/loglm degrees-of-freedom behavior; Bradley–Terry reference ability and PQL random effects; BFGS/L-BFGS-B bounds and Hessian inference; and free1way exact-permutation, logit special-case and MPL_Jeffreys restrictions.
 - Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
 - Next batch: concepts 76–80.
+## 2026-12-20 — French localization batch 16
+
+- French locale now contains **80/168** concepts. Concepts 76–80 cover projection-pursuit regression, Tukey's resistant line, median polish, log-rank/weighted log-rank tests, and Cox proportional-hazards regression.
+- Preserved projection-search implementation-specific results and held-out validation; resistant-line iteration and non-finite handling; median-polish convergence and missing-cell behavior; G-rho event-time weighting and independent-group requirements; and Cox Efron ties, counting-process intervals, robust versus model-based SE fields and competing-risk estimand limits.
+- Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
+- Next batch: concepts 81–85.
