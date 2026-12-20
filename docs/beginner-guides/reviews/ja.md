@@ -103,3 +103,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation correctly retains the distinction among histogram, ECDF and kernel density estimate; histogram bin conventions and non-finite-value handling; density normalization and bandwidth limitations; and the ECDF's returned proportion. No correction proposed.
+
+### `describe.frequency`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the denominator dependence of proportions, marginal-total interpretation, missing-value defaults and options, numeric grouping behavior, and the limited integer-bin semantics of `tabulate`. No correction proposed.
