@@ -7609,6 +7609,208 @@
         "fleiss-kappa-multiple-raters"
       ],
       "rationale": "The selected rater columns are not known, so the rating matrix cannot be constructed."
+    },
+    {
+      "id": "bland-altman-basic-eligible",
+      "purpose": "method-comparison-agreement",
+      "variables": {
+        "first": {
+          "measurement": "continuous",
+          "unit": "mm"
+        },
+        "second": {
+          "measurement": "continuous",
+          "unit": "mm"
+        }
+      },
+      "design": {
+        "sameQuantity": true,
+        "pairing": "one-pair-per-independent-unit",
+        "constantErrorStructure": true
+      },
+      "estimand": {
+        "differenceDirection": "first-minus-second",
+        "acceptableAbsoluteDifference": 0.5
+      },
+      "expectedIncluded": [
+        "bland-altman-method-agreement"
+      ],
+      "forbidden": [
+        "bland-altman-regression-agreement",
+        "bland-altman-repeated-measurements"
+      ],
+      "rationale": "Two methods measure the same quantity in the same units with one pair per independent subject, a prespecified margin, and a plausible constant error structure."
+    },
+    {
+      "id": "bland-altman-mode-two",
+      "purpose": "method-comparison-agreement",
+      "variables": {
+        "first": {
+          "measurement": "continuous",
+          "unit": "mm"
+        },
+        "second": {
+          "measurement": "continuous",
+          "unit": "mm"
+        }
+      },
+      "design": {
+        "sameQuantity": true,
+        "pairing": "one-pair-per-independent-unit",
+        "constantErrorStructure": true
+      },
+      "estimand": {
+        "differenceDirection": "second-minus-first",
+        "acceptableAbsoluteDifference": 0.5
+      },
+      "expectedIncluded": [
+        "bland-altman-method-agreement"
+      ],
+      "forbidden": [
+        "bland-altman-regression-agreement",
+        "bland-altman-repeated-measurements"
+      ],
+      "rationale": "The same eligible design uses the explicitly selected second-minus-first direction."
+    },
+    {
+      "id": "bland-altman-repeated-pairs",
+      "purpose": "method-comparison-agreement",
+      "variables": {
+        "first": {
+          "measurement": "continuous"
+        },
+        "second": {
+          "measurement": "continuous"
+        }
+      },
+      "design": {
+        "sameQuantity": true,
+        "pairing": "repeated-pairs-per-subject"
+      },
+      "expectedIncluded": [
+        "bland-altman-repeated-measurements"
+      ],
+      "forbidden": [
+        "bland-altman-method-agreement"
+      ],
+      "rationale": "Multiple paired readings per subject require a repeated-measures Bland–Altman method."
+    },
+    {
+      "id": "bland-altman-proportional-bias",
+      "purpose": "method-comparison-agreement",
+      "variables": {
+        "first": {
+          "measurement": "continuous"
+        },
+        "second": {
+          "measurement": "continuous"
+        }
+      },
+      "design": {
+        "sameQuantity": true,
+        "pairing": "one-pair-per-independent-unit",
+        "constantErrorStructure": false
+      },
+      "expectedIncluded": [
+        "bland-altman-regression-agreement"
+      ],
+      "forbidden": [
+        "bland-altman-method-agreement"
+      ],
+      "rationale": "Bias or spread changes with measurement magnitude, so fixed limits are not the appropriate primary summary."
+    },
+    {
+      "id": "bland-altman-independent-samples",
+      "purpose": "method-comparison-agreement",
+      "variables": {
+        "first": {
+          "measurement": "continuous"
+        },
+        "second": {
+          "measurement": "continuous"
+        }
+      },
+      "design": {
+        "sameQuantity": true,
+        "pairing": "independent-samples"
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "bland-altman-method-agreement"
+      ],
+      "rationale": "The two measurements are not paired within the same units."
+    },
+    {
+      "id": "bland-altman-different-quantity-or-units",
+      "purpose": "method-comparison-agreement",
+      "variables": {
+        "first": {
+          "measurement": "continuous",
+          "unit": "mm"
+        },
+        "second": {
+          "measurement": "continuous",
+          "unit": "kg"
+        }
+      },
+      "design": {
+        "sameQuantity": false
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "bland-altman-method-agreement"
+      ],
+      "rationale": "The two methods do not measure the same quantity in the same units."
+    },
+    {
+      "id": "bland-altman-margin-unspecified",
+      "purpose": "method-comparison-agreement",
+      "variables": {
+        "first": {
+          "measurement": "continuous"
+        },
+        "second": {
+          "measurement": "continuous"
+        }
+      },
+      "design": {
+        "sameQuantity": true,
+        "pairing": "one-pair-per-independent-unit",
+        "constantErrorStructure": true
+      },
+      "estimand": {
+        "acceptableAbsoluteDifference": null
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "bland-altman-method-agreement"
+      ],
+      "rationale": "No prespecified acceptable difference is available, so interchangeability cannot be assessed responsibly."
+    },
+    {
+      "id": "bland-altman-error-structure-uncertain",
+      "purpose": "method-comparison-agreement",
+      "variables": {
+        "first": {
+          "measurement": "continuous"
+        },
+        "second": {
+          "measurement": "continuous"
+        }
+      },
+      "design": {
+        "sameQuantity": true,
+        "pairing": "one-pair-per-independent-unit",
+        "constantErrorStructure": "unsure"
+      },
+      "estimand": {
+        "acceptableAbsoluteDifference": 0.5
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "bland-altman-method-agreement"
+      ],
+      "rationale": "The constant-bias/constant-spread assumption has not been justified."
     }
   ]
 }
