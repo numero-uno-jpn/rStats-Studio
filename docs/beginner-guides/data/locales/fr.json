@@ -3374,6 +3374,178 @@
         "Utiliser l'ICC pour des évaluations quantitatives.",
         "Utiliser l'analyse de Bland–Altman lorsque deux méthodes mesurent une quantité continue et que l'accord absolu est important."
       ]
+    },
+    {
+      "id": "agreement.reliability",
+      "title": "Coefficient de corrélation intraclasse (ICC)",
+      "summary": "Quantifie la fiabilité des évaluations quantitatives ou des mesures répétées à l'aide d'un modèle adapté au plan d'évaluation.",
+      "question": "Quelle part de la variation observée reflète les différences entre sujets plutôt que l'erreur d'évaluateur ou de mesure ?",
+      "whenToUse": [
+        "Utiliser l'ICC pour des évaluations quantitatives des mêmes sujets par plusieurs évaluateurs ou à plusieurs occasions répétées.",
+        "Choisir le modèle, la cible de cohérence/d'accord et la forme à évaluation unique/moyenne selon la question de fiabilité visée."
+      ],
+      "assumptions": [
+        "Les lignes de la matrice d'évaluations représentent les sujets et les colonnes les évaluateurs.",
+        "Le modèle à un ou deux facteurs et l'interprétation des évaluateurs comme effets fixes ou aléatoires doivent correspondre au plan d'échantillonnage.",
+        "La cohérence et l'accord absolu sont des cibles différentes ; les décalages systématiques des évaluateurs comptent comme désaccord dans le cas de l'accord absolu.",
+        "Les variantes de l'ICC ont des comportements différents face aux données manquantes ; vérifier la fonction sélectionnée et la voie d'estimation.",
+        "La fonction icc de style irr utilise par défaut un modèle à un facteur, le type cohérence, une évaluation unique et un intervalle de confiance à 95 % ; l'option type n'a d'importance que pour le modèle à deux facteurs.",
+        "La fonction ICC de style psych utilise par défaut REML (lmer=true) et des intervalles de confiance à 95 % ; elle n'accepte les évaluations manquantes que dans cette voie REML."
+      ],
+      "interpretation": [
+        "Un ICC est une mesure de rapport de variances ; sa valeur dépend du modèle, de la cible et du fait qu'il décrive une seule évaluation ou une moyenne.",
+        "Les intervalles de confiance sont importants, car les estimations de fiabilité peuvent être imprécises dans les petits échantillons.",
+        "ICC1/ICC1k sont des formes à un facteur ; ICC2/ICC2k sont des modèles à deux facteurs avec évaluateurs aléatoires et accord absolu ; ICC3/ICC3k sont des modèles à deux facteurs avec évaluateurs fixes et cohérence. Le suffixe k désigne des évaluations moyennes."
+      ],
+      "cautions": [
+        "Un ICC élevé n'établit ni la validité ni l'absence de biais systématique.",
+        "Un ICC de cohérence peut être élevé même lorsque les évaluateurs présentent un décalage systématique ; utiliser une variante d'accord absolu lorsque cela importe.",
+        "La fonction icc de style irr rejette les évaluations manquantes ; la fonction ICC de style psych ne les accepte que dans sa voie REML.",
+        "L'intervalle de la variante psych ICC2k utilise une transformation de Spearman–Brown des bornes ICC2 et diffère de l'intervalle d'accord moyen de la variante irr."
+      ],
+      "alternatives": [
+        "Utiliser le kappa catégoriel pour des évaluations nominales.",
+        "Utiliser l'analyse de Bland–Altman pour l'accord absolu entre deux méthodes de mesure continues."
+      ]
+    },
+    {
+      "id": "agreement.internal-consistency",
+      "title": "Cohérence interne d'une échelle à plusieurs items",
+      "summary": "Décrit dans quelle mesure un ensemble d'items de questionnaire ou de test varie de manière cohérente entre les répondants, à l'aide des coefficients alpha ou oméga.",
+      "question": "Dans quelle mesure les items se comportent-ils comme une échelle cohérente dans cet échantillon ?",
+      "whenToUse": [
+        "Utiliser l'alpha de Cronbach ou l'oméga de McDonald lorsque plusieurs items sont censés mesurer un construit commun.",
+        "Choisir et rapporter le coefficient et ses hypothèses de modèle ; l'oméga repose sur un modèle factoriel."
+      ],
+      "assumptions": [
+        "Les lignes représentent les répondants et les colonnes les items.",
+        "L'alpha de Cronbach résume la covariance des items et s'interprète le mieux sous une structure de facteur commun/équivalence tau appropriée.",
+        "L'oméga de McDonald dépend du modèle factoriel ajusté, du nombre de facteurs, de la rotation et des corrélations entre items.",
+        "Le traitement des données manquantes diffère entre alpha et oméga ; vérifier la fonction sélectionnée.",
+        "omega utilise par défaut trois facteurs de premier ordre, l'extraction minres, la rotation oblimin, l'option equal et flip=true ; justifier le nombre de facteurs et la rotation plutôt que de les considérer comme des valeurs universelles."
+      ],
+      "interpretation": [
+        "Alpha et oméga résument la cohérence interne, et non la stabilité test-retest ou l'accord entre évaluateurs.",
+        "Oméga total et oméga hiérarchique décrivent différentes sources de variance fiable sous le modèle factoriel."
+      ],
+      "cautions": [
+        "Un alpha élevé ne prouve ni l'unidimensionnalité ni la validité d'une échelle.",
+        "L'ajout d'items redondants peut augmenter alpha sans améliorer la qualité de mesure.",
+        "Le codage ordinal des items et le traitement des données manquantes peuvent affecter la matrice de corrélation et le coefficient.",
+        "L'alpha de Cronbach supprime les items constants avec un avertissement et exige au moins deux items non constants ; il rejette les valeurs manquantes et infinies.",
+        "La voie de corrélations complètes par paires d'oméga et sa voie utilisant une matrice de covariance fournie ont des exigences différentes concernant les entrées et les données manquantes."
+      ],
+      "alternatives": [
+        "Utiliser une analyse factorielle pour examiner la dimensionalité et la structure des items.",
+        "Utiliser l'ICC pour la fiabilité des évaluations quantitatives entre évaluateurs ou occasions."
+      ]
+    },
+    {
+      "id": "agreement.method-comparison",
+      "title": "Régression de comparaison de méthodes",
+      "summary": "Compare deux méthodes de mesure à l'aide de méthodes de régression qui tiennent compte de l'erreur dans les deux méthodes.",
+      "question": "Une méthode présente-t-elle un décalage systématique ou une échelle différente de l'autre, et quelle est l'incertitude associée à ces différences ?",
+      "whenToUse": [
+        "À utiliser lorsqu'une méthode de mesure candidate est comparée à une méthode de référence sur les mêmes échantillons ou sujets.",
+        "Choisir Deming, Deming pondérée, Passing–Bablok ou Theil–Sen selon le modèle d'erreur et les exigences de robustesse."
+      ],
+      "assumptions": [
+        "Les deux méthodes comportent une erreur de mesure ; les moindres carrés ordinaires traitent le prédicteur comme mesuré sans erreur.",
+        "La régression de Deming exige un rapport des variances d'erreur.",
+        "Passing–Bablok et Theil–Sen utilisent des constructions robustes fondées sur les rangs avec leurs propres hypothèses.",
+        "Les mesures sont appariées et utilisent des unités compatibles.",
+        "Pour la régression de Deming, le rapport des variances d'erreur est σ²(référence x) divisé par σ²(test y) dans cette fonction ; le rapport supposé doit être justifié.",
+        "Passing–Bablok est la méthode de régression par défaut ; l'intervalle par défaut est analytique, sauf pour Deming pondérée qui utilise par défaut le jackknife.",
+        "Deming et Deming pondérée utilisent par défaut errorRatio=1, selon la convention σ²(référence x)/σ²(test y) ; justifier le rapport supposé."
+      ],
+      "interpretation": [
+        "Une ordonnée à l'origine différente de zéro suggère un biais constant ; une pente différente de un suggère un biais proportionnel.",
+        "La droite de régression et ses intervalles de confiance décrivent la relation entre les méthodes.",
+        "Les hypothèses d'erreur de la méthode déterminent la pente et l'ordonnée à l'origine ajustées."
+      ],
+      "cautions": [
+        "Une forte corrélation ne prouve ni l'accord ni l'interchangeabilité.",
+        "Le rapport des variances d'erreur peut avoir une influence importante sur la régression de Deming.",
+        "Utiliser les limites d'accord de Bland–Altman pour évaluer la plage des différences individuelles, et non seulement la relation moyenne de régression.",
+        "Les intervalles bootstrap ne sont pas la valeur par défaut ; l'intervalle bootstrap par défaut est quantile avec 999 rééchantillonnages, et le bootstrap imbriqué utilise par défaut 25 rééchantillonnages internes.",
+        "Les valeurs appariées manquantes provoquent une erreur par défaut ; naRm=true est nécessaire pour supprimer les paires incomplètes."
+      ],
+      "alternatives": [
+        "Utiliser l'analyse de Bland–Altman pour le biais et les limites d'accord.",
+        "Utiliser l'ICC pour la fiabilité lorsque le plan comporte des évaluateurs ou des mesures répétées."
+      ]
+    },
+    {
+      "id": "diagnostic.roc",
+      "title": "Courbes ROC et aire sous la courbe",
+      "summary": "Évalue un marqueur diagnostique sur différents seuils en traçant la sensibilité en fonction du taux de faux positifs et en résumant la discrimination par l'AUC.",
+      "question": "Dans quelle mesure le marqueur distingue-t-il les cas des témoins pour les différents seuils de décision possibles ?",
+      "whenToUse": [
+        "Utiliser l'analyse ROC lorsqu'un marqueur numérique ou ordinal peut être seuillé pour classer un résultat binaire défini par un étalon de référence.",
+        "Utiliser l'AUC complète pour résumer la discrimination par classement sur tous les seuils ; utiliser l'AUC partielle lorsque les performances dans une plage de spécificité ou de sensibilité définie à l'avance sont la cible.",
+        "Utiliser un tableau diagnostique 2 × 2 pour un seul seuil défini à l'avance, plutôt que de s'appuyer uniquement sur l'AUC."
+      ],
+      "assumptions": [
+        "Les niveaux témoin et cas de l'étalon de référence doivent être correctement définis ; spécifier explicitement leur ordre lors de l'utilisation de `roc`.",
+        "La direction du marqueur doit être pertinente : `\"<\"` signifie que les cas tendent à avoir des valeurs plus élevées et `\">\"` que les cas tendent à avoir des valeurs plus faibles. `\"auto\"` utilise les médianes des témoins et des cas et peut tout de même produire une AUC inférieure à 0.5.",
+        "Les comparaisons ROC appariées exigent les deux marqueurs chez les mêmes sujets ; les comparaisons non appariées exigent des échantillons de sujets indépendants.",
+        "L'échantillon doit représenter la population et le spectre de maladie visés ; la sensibilité et la spécificité peuvent varier selon les populations, les seuils et la composition des cas."
+      ],
+      "interpretation": [
+        "L'AUC est la probabilité qu'un cas choisi au hasard reçoive un score davantage caractéristique des cas qu'un témoin choisi au hasard, les scores ex æquo contribuant pour moitié.",
+        "L'AUC résume la discrimination par classement sur l'ensemble des seuils ; elle n'identifie pas un seuil cliniquement utile et ne mesure pas la calibration.",
+        "La courbe ROC trace la sensibilité en fonction du taux de faux positifs (1 − spécificité). La sensibilité et la spécificité propres à un seuil doivent être lues au point de fonctionnement choisi.",
+        "Une AUC partielle limite l'aire à un intervalle de spécificité ou de sensibilité. La spécificité est la cible par défaut ; `correct: true` applique la standardisation de McClish afin que la diagonale corresponde à 0.5 et une courbe parfaite à 1.",
+        "Les méthodes de DeLong ou bootstrap comparent les AUC. Le test de permutation de Venkatraman compare les courbes entières et non uniquement la différence de leurs AUC."
+      ],
+      "cautions": [
+        "Le premier niveau de réponse est le témoin et le deuxième le cas ; avec plus de deux niveaux, `roc` n'utilise que les deux premiers niveaux triés. Spécifier `levels` pour éviter une sélection accidentelle des classes.",
+        "La direction automatique utilise les médianes ; rapporter la direction sélectionnée et ne pas supposer que l'AUC doit être au moins égale à 0.5.",
+        "Les limites de `partialAuc` dans `auc` portent par défaut sur la spécificité et non sur le taux de faux positifs. Convertir un intervalle FPR souhaité [l, u] en spécificité [1−u, 1−l], ou utiliser l'axe de sensibilité lorsque cela convient.",
+        "La correction de McClish n'est définie que lorsque la courbe ne passe pas sous la diagonale dans la plage partielle sélectionnée ; sinon la fonction renvoie une erreur.",
+        "`ciAuc` utilise DeLong par défaut pour l'AUC complète et le bootstrap pour l'AUC partielle. DeLong exige au moins deux témoins et deux cas ; l'AUC partielle nécessite le bootstrap.",
+        "`rocTest` utilise par défaut des données appariées lorsque les courbes partagent la même variable de réponse. Choisir apparié/non apparié selon le plan. Venkatraman est un test de permutation bilatéral sur la courbe entière ; les méthodes à spécificité/sensibilité fixes comparent un seul point de fonctionnement.",
+        "Le lissage par modèles binormaux ou densité à noyau modifie la courbe empirique et peut changer l'AUC ; il introduit des choix supplémentaires de modèle ou de bande passante qui doivent être rapportés.",
+        "L'AUC n'établit ni un seuil clinique utile, ni une valeur prédictive positive, ni une calibration. Les valeurs prédictives dépendent de la prévalence."
+      ],
+      "alternatives": [
+        "Utiliser `diagnosticTests` pour une classification binaire à un seuil choisi.",
+        "Utiliser des méthodes ROC dépendantes du temps lorsque le statut du résultat est défini au cours d'un suivi censuré.",
+        "Utiliser l'analyse de courbe de décision ou un critère coût/prévalence défini à l'avance pour sélectionner un seuil clinique."
+      ]
+    },
+    {
+      "id": "causal.matching",
+      "title": "Appariement par plus proche voisin",
+      "summary": "Construit un échantillon comparatif apparié en associant des unités traitées et témoins ayant des valeurs proches d'un score fourni.",
+      "question": "Quelles unités traitées et témoins peuvent être appariées selon le score, le caliper et l'estimand cible choisis ?",
+      "whenToUse": [
+        "Utiliser comme étape de planification avant l'estimation d'un effet de traitement lorsqu'un score de propension scalaire ou score d'appariement crédible est disponible.",
+        "Choisir ATT, ATC ou ATE selon la population cible."
+      ],
+      "assumptions": [
+        "L'appariement utilise un score scalaire fourni ; la fonction n'estime pas elle-même le modèle de score de propension.",
+        "La méthode apparie sans remise, de sorte que chaque unité témoin ne peut être utilisée qu'une seule fois.",
+        "Une interprétation causale exige l'échangeabilité conditionnelle sachant les covariables mesurées, la positivité/le recouvrement et une mesure correcte du traitement et des covariables.",
+        "Le caliper et le nombre d'appariements influencent les unités conservées.",
+        "Les valeurs par défaut sont ATT et un appariement par unité traitée (M=1) ; l'appariement se fait sans remise."
+      ],
+      "interpretation": [
+        "ATT apparie les unités traitées aux témoins ; ATC apparie les témoins aux unités traitées ; ATE traite les deux groupes.",
+        "Les paires renvoyées identifient les unités conservées dans l'échantillon apparié.",
+        "La qualité de l'appariement doit être évaluée à l'aide de l'équilibre des covariables après appariement, et pas seulement de la proximité des scores.",
+        "L'appariement définit un échantillon de comparaison ; une analyse du résultat reste nécessaire pour estimer l'effet du traitement."
+      ],
+      "cautions": [
+        "Les unités disposant de moins d'appariements que le nombre demandé sont supprimées.",
+        "Les candidats ex æquo sont choisis aléatoirement ; définir une graine pour assurer la reproductibilité.",
+        "L'appariement ne peut pas éliminer le biais dû à des facteurs de confusion non mesurés.",
+        "L'échantillon apparié peut représenter une population plus restreinte que l'échantillon initial."
+      ],
+      "alternatives": [
+        "Utiliser une pondération par score de propension lorsque conserver toutes les unités avec des poids appropriés est préférable.",
+        "Utiliser une expérience randomisée lorsque l'affectation du traitement peut être contrôlée."
+      ]
     }
   ]
 }
