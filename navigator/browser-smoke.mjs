@@ -30,7 +30,7 @@ async function answerQuestion(page, prompt, optionLabel) {
 async function answerProfileOption(page, prompt, prefix) {
   await page.locator("#navigatorFlow h3").filter({ hasText: prompt }).waitFor();
   const select = page.locator("#navQuestionForm select").first();
-  const value = await select.locator("option").evaluateAll(options => options.find(option => option.textContent.trim().startsWith(prefix))?.value);
+  const value = await select.locator("option").evaluateAll((options, optionPrefix) => options.find(option => option.textContent.trim().startsWith(optionPrefix))?.value, prefix);
   if (value === undefined) throw new Error("No option beginning with " + prefix + " for " + prompt);
   await select.selectOption(value);
   await page.locator("#navQuestionForm button[type=submit]").click();
