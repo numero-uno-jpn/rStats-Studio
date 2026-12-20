@@ -1752,3 +1752,9 @@
 - Preserved risk versus odds and case-control estimand distinctions; 2×2 orientation, prevalence dependence and method-specific intervals; competing-risk AUC1/AUC2 control definitions and iid requirements; regression coefficient/reference and weighted-least-squares interpretation; and ANOVA sums-of-squares types, contrast coding and repeated-measures error strata.
 - Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
 - Next batch: concepts 51–55.
+## 2026-12-20 — French localization batch 11
+
+- French locale now contains **55/168** concepts. Concepts 51–55 cover repeated/mixed-design ANOVA, estimated marginal means, generalized linear models, logistic regression, and Poisson regression.
+- Preserved within-/between-subject factor and sphericity behavior; reference-grid weights, contrast direction and ordinal latent scale; GLM family/link support and quasi-likelihood limits; logistic event/reference coding and separation; and Poisson log-offset, overdispersion and dependence requirements.
+- Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
+- Next batch: concepts 56–60.
