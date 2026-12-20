@@ -699,24 +699,28 @@
       "question": "Is the population variance comparable across the groups?",
       "whenToUse": [
         "Use when a variance-homogeneity question is relevant to the planned analysis and the selected test's assumptions match the design.",
-        "Choose the procedure based on the number of groups and the distributional assumptions that are defensible."
+        "Choose the procedure based on the number of groups and the distributional assumptions that are defensible.",
+        "Levene's test uses the median group centre by default (mean is an option); Fligner–Killeen ranks absolute deviations from group medians and is more robust to non-normality."
       ],
       "assumptions": [
         "The observations are independent within and between groups.",
         "The ordinary F variance-ratio test compares two normal populations.",
         "Bartlett's test compares two or more normal populations and is sensitive to departures from normality.",
         "Levene's test compares absolute deviations from a group centre; the rStats.js default centre is the median.",
-        "Fligner–Killeen is rank-based and more robust to non-normality than Bartlett's test."
+        "Fligner–Killeen is rank-based and more robust to non-normality than Bartlett's test.",
+        "The F test compares two normal-population variances and tests their ratio (default 1). Bartlett's test also relies on normal samples and is sensitive to non-normality."
       ],
       "interpretation": [
         "A small p-value is evidence against the specified equality-of-variance null.",
         "A non-significant result does not prove that group variances are equal.",
-        "The statistic and degrees of freedom depend on the selected test."
+        "The statistic and degrees of freedom depend on the selected test.",
+        "Fligner–Killeen uses a chi-squared reference distribution with k−1 degrees of freedom."
       ],
       "cautions": [
         "Do not choose a test solely from a preliminary normality test; consider the design and robustness of the planned analysis.",
         "A variance test is not a test of equality of means, medians or all aspects of the distributions.",
-        "A test with low power may fail to detect practically important variance differences."
+        "A test with low power may fail to detect practically important variance differences.",
+        "Bartlett drops NaN and infinite observations and requires at least two observations in every group; verify the retained sample sizes."
       ],
       "alternatives": [
         "Use Welch's two-sample or one-way methods when equal variances should not be assumed.",
@@ -736,17 +740,20 @@
         "The two samples are independent.",
         "The procedures compare exactly two samples and do not test equality of means.",
         "Ansari–Bradley is based on pooled ranks and its optional scale-ratio interval is formed with both locations taken as zero; the interval can be undefined when sample locations differ.",
-        "Mood's test uses ranks of deviations from the combined median and has its own tie and sample-size behavior."
+        "Mood's test uses ranks of deviations from the combined median and has its own tie and sample-size behavior.",
+        "Ansari–Bradley uses exact inference without ties when both samples have fewer than 50 observations; otherwise it uses a normal approximation."
       ],
       "interpretation": [
         "A small p-value is evidence against the selected test's null hypothesis of equal scale.",
         "The tests do not establish that the full distributions differ only in scale; interpret results in light of their location and shape conditions.",
-        "The optional Ansari–Bradley estimate and interval concern the ratio of scales, not a mean difference."
+        "The optional Ansari–Bradley estimate and interval concern the ratio of scales, not a mean difference.",
+        "The optional Ansari–Bradley scale-ratio estimate and interval are computed with both locations set to zero and may be undefined when group locations differ."
       ],
       "cautions": [
         "Do not use these two-sample tests as general multi-group variance tests.",
         "A scale difference is not the same as a difference in means or medians.",
-        "Check ties, sample sizes and whether a scale-ratio interval is defined."
+        "Check ties, sample sizes and whether a scale-ratio interval is defined.",
+        "Mood's test drops NaN values, averages scores for ties, requires at least three observations in total and at least one in each sample."
       ],
       "alternatives": [
         "Use Levene or Fligner–Killeen when comparing variability across two or more independent groups.",

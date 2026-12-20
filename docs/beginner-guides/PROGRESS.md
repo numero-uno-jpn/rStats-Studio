@@ -510,3 +510,9 @@
 - Reviewed the public contracts for `friedmanTest`, `quadeTest`, `jonckheereTest` and `pageTest`.
 - Distinguished Friedman chi-square and Quade F references; documented the complete unreplicated-block requirement and matrix/formula missingness differences; recorded Jonckheere variant-specific ordering, exactness and p-value behavior; and clarified Page's treatment/block ordering and complete-cell requirement.
 - Marked three concepts reviewed. Cumulative reviewed concepts: **75**; remaining drafts: **93**.
+
+## 2026-12-20 — Step 77: review variance and two-sample scale tests
+
+- Reviewed the public contracts for `varTest`, `bartlettTest`, `leveneTest`, `flignerTest`, `ansariTest` and `moodTest`.
+- Clarified the normal-population F/Bartlett assumptions, Levene median/mean centres, Fligner–Killeen rank statistic, Ansari–Bradley exactness and location-zero scale interval, and Mood's tie/minimum-sample behavior.
+- Marked two concepts reviewed. Cumulative reviewed concepts: **77**; remaining drafts: **91**.
