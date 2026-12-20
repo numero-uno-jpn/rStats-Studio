@@ -10529,11 +10529,11 @@
         "entry": "tests",
         "export": "dunnettTest",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
-        "api": "dunnettTest(x, g, { alternative: \"two.sided\" }); the first sorted group label is the control. The method pools within-group variance and returns exact multivariate-t p-values; there is no pAdjustMethod option.",
+        "status": "implemented",
+        "api": "dunnettTest(x, g, { alternative }); accepted alternatives are two.sided, less, and greater. The adapter maps the user-selected control to a synthetic group label that sorts first, because the API sorts group labels and treats the first as control. The API returns one-column statistic and simultaneous pValue matrices with pAdjustMethod 'single-step'; it has no separate adjustment option and returns no confidence intervals.",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/multipleComparisons.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "implemented-and-verified"
       },
       "evidence": [
         {
@@ -10557,9 +10557,9 @@
       ],
       "review": {
         "status": "source-checked",
-        "reviewedOn": "2026-12-20",
+        "reviewedOn": "2026-12-21",
         "confidence": "moderate",
-        "notes": "Primary paper and exact API checked. The first-sorted-group control convention is a critical integration constraint; unequal-variance alternatives are not yet catalogued."
+        "notes": "Pinned rStats.js v1.43.0 API and output shape verified. Studio execution passed the production-catalog Playwright flow against the pinned bundle, including the public TSDoc reference example and a tolerance-based independent SciPy 1.17.0 cross-check. Adapter tests cover non-alphabetical control selection, alignment, alternatives, missingness, and invalid result shapes. The independent fixture is not an R oracle; an R 4.6.2 fixture may be added separately."
       }
     },
     {
