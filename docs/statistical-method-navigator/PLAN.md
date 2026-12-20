@@ -235,13 +235,13 @@ This checkpoint supersedes the older catalog counts in the initial implementatio
 - 28 questions.
 - 133 prespecified scenarios.
 - 32 distinct methods referenced by `prefer` / `include` rules; 54 remain knowledge-only with no direct method-selection rule.
-- All 86 methods retain `implementation.studioExecutionStatus = not-integrated`; none is runnable from the Navigator.
+- 85 of 86 methods remain `not-integrated`. Pearson's chi-square independence test is the first `implemented-and-verified` runnable method; the other 85 remain gated.
 - Integrity audit: zero duplicate IDs across the four catalogs; zero unresolved method/question references in rules; all 18 `ask` rules resolve to catalog question IDs; zero unresolved method/question references in the scenario ID fields checked.
 - The scenario catalog mentions 110 distinct methods in its inclusion/exclusion/primary expectations, so scenario coverage is broader than direct recommendation-rule linkage.
 
 The last verified CI checkpoint available during this review is commit `6cdc2b1474f0b92856df0444d6672438825fcc16` (workflow run [50559949642](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50559949642)): Node tests and the Chromium browser smoke job both completed successfully. This is a recorded checkpoint, not a claim that every method's numerical implementation has been validated.
 
-The next priority remains validating the recommendation rules against the existing scenarios and adding positive, negative, and boundary coverage before enabling any statistical execution. Do not expand the runnable set until exact API contracts and numerical results are independently checked.
+Recommendation-rule validation and positive, negative, and boundary coverage remain mandatory before broadening execution. Pearson is now the only runnable method; do not expand the runnable set until each additional method's exact API contract, missing-data behavior, and numerical results are independently checked.
 
 ## Implementation update — categorical association path (2026-12-20)
 
@@ -257,7 +257,7 @@ The Navigator now has a dedicated, profile-driven association path for two categ
 6. For confirmed paired binary measurements, McNemar's test is the candidate.
 7. For unknown, clustered, nested, repeated, or time-dependent structures without a supported method, abstain.
 
-The method records and exact rStats.js API evidence already exist for these methods. They remain marked `not-integrated`: the current change only routes recommendations and does not execute statistical calculations. Chromium browser smoke coverage for all four supported routing paths and the unknown-framework abstention passed in GitHub Actions run [50568784939](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50568784939). The routes remain recommendation-only until statistical execution is separately integrated and verified.
+The method records and exact rStats.js API evidence already exist for the four methods. Pearson execution is now integrated through the pinned v1.43.0 `tests.chisqTest` export; Fisher, Boschloo, and McNemar remain recommendation-only. Chromium browser smoke coverage for the four routing paths and the unknown-framework abstention passed in GitHub Actions run [50568784939](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50568784939).
 
 For paired binary columns, a further gate is mandatory: the user must confirm that each row contains both measurements from the same observational unit. Row order is not accepted as a pairing key. McNemar is withheld, with a hard abstention, when row-level matching is absent or uncertain.
 
@@ -270,3 +270,11 @@ For a 2×2 independent table, an unknown sampling framework also triggers hard a
 For Boschloo's two-independent-binomial route, identify which selected variable defines the two groups and which binary variable is the event outcome. The method is not recommended from an unordered pair of column IDs alone; if the roles are not confirmed, abstain.
 
 For Pearson association reporting, Cramér's V must not be shown as a computed output until rStats.js provides a verified public implementation. The v1.43.0 package export map and root/tests/descriptive declaration surfaces contain no Cramér's V export. Do not introduce a duplicate handwritten Studio calculation; track this as an upstream rStats.js capability gap.
+
+### First verified execution — Pearson chi-square (2026-12-20)
+
+- Only `pearson-chi-square-independence` is currently runnable.
+- The browser adapter imports `chisqTest` from the pinned rStats.js `tests` entry and delegates the calculation; it only converts category labels to strings and missing values to `null`.
+- The browser integration displays the statistic, degrees of freedom, p-value, observed counts, and expected counts. A known 2×3 fixture is checked against X-squared = 18, df = 2, p ≈ 0.0001234098, with expected counts 12.5 and 5.
+- Pairwise missing-value handling, the 2×2 Yates-correction default, and the public result fields are delegated to rStats.js. No handwritten test statistic or p-value calculation exists in Studio.
+- The other 85 methods remain non-runnable.
