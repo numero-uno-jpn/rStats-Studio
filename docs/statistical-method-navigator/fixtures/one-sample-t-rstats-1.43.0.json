@@ -1,0 +1,51 @@
+{
+  "method": "tTest",
+  "package": "@numero-uno-jpn/rstats",
+  "packageVersion": "1.43.0",
+  "rVersion": "R version 4.6.2 (2026-10-29)",
+  "source": {
+    "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/test/fixtures/tTest.json",
+    "caseIndex": 0,
+    "generated": "2026-11-06T01:08:28+0000",
+    "note": "Exact one-sample case extracted from the upstream R-generated fixture; numeric arguments are restored from its JSON string encoding."
+  },
+  "design": "one-sample",
+  "args": {
+    "x": [
+      1.2,
+      3.4,
+      2.2,
+      5.1
+    ],
+    "alternative": "two.sided",
+    "mu": 0,
+    "confLevel": 0.95
+  },
+  "reference": {
+    "method": "One Sample t-test",
+    "statistic": 3.5457939352911922,
+    "df": 3,
+    "pValue": 0.03820522418562889,
+    "confInt": [
+      0.3048567454847017,
+      5.645143254515299
+    ],
+    "confLevel": 0.95,
+    "estimate": 2.975,
+    "nullValue": 0,
+    "stdErr": 0.839022248413791
+  },
+  "comparison": {
+    "tolerance": 1e-12,
+    "fields": [
+      "statistic",
+      "df",
+      "pValue",
+      "confInt",
+      "estimate",
+      "nullValue",
+      "stdErr"
+    ],
+    "note": "The interval is for the population mean, not a confidence interval for the p-value or a median."
+  }
+}
