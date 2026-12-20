@@ -1776,3 +1776,9 @@
 - Preserved beta open-unit response, precision links and estimator choices; Tobit censoring versus truncation and latent-error distributions; quantile-specific rather than mean effects; robust psi/MM initialization and leverage limitations; and nonlinear starting values, identifiability, algorithm and bound restrictions.
 - Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
 - Next batch: concepts 71–75.
+## 2026-12-20 — French localization batch 15
+
+- French locale now contains **75/168** concepts. Concepts 71–75 cover glmnet penalized regression, log-linear contingency-table models, Bradley–Terry paired comparisons, custom maximum likelihood, and the free1way semiparametric shift model.
+- Preserved lasso/ridge/elastic-net alpha and lambda selection; CV fold leakage and nested-CV requirements; structural versus sampling zeros and loglin/loglm degrees-of-freedom behavior; Bradley–Terry reference ability and PQL random effects; BFGS/L-BFGS-B bounds and Hessian inference; and free1way exact-permutation, logit special-case and MPL_Jeffreys restrictions.
+- Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
+- Next batch: concepts 76–80.
