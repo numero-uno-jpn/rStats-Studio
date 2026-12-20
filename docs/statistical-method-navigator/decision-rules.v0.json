@@ -3989,6 +3989,11 @@
             "value": "continuous"
           },
           {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
             "path": "studyContext.roleBindings.outcomeColumnIds",
             "op": "exists",
             "value": true
@@ -18492,6 +18497,295 @@
       ],
       "testCaseIds": [
         "steel-many-to-one-shape-interpretation-needs-confirmation"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "tamhane-t2-all-pairs-family-prespec-needs-confirmation",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "all-pairs-mean-family-prespecification",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "mean-difference"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "continuous"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.groupColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "multiple-independent-groups"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "path": "studyContext.design.commonVarianceAssumed",
+            "op": "eq",
+            "value": false
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "all-pairs"
+          },
+          {
+            "not": {
+              "path": "studyContext.multiplicityContext.primaryComparisonFamilySpecified",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "The full all-pairs mean-comparison family must be fixed before inspecting the outcome.",
+        "ja": "全ペアの平均比較ファミリーはアウトカム確認前に確定する必要があります。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 139,
+      "evidenceRefs": [
+        "tamhane-t2-all-pairs-unequal-variance-means"
+      ],
+      "testCaseIds": [
+        "tamhane-t2-family-prespec-needs-confirmation"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "tamhane-t2-all-pairs-family-not-prespecified-abstain",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "tamhane-t2-all-pairs-unequal-variance-means"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "all-pairs"
+          },
+          {
+            "path": "studyContext.multiplicityContext.primaryComparisonFamilySpecified",
+            "op": "in",
+            "value": [
+              "no",
+              "partly",
+              "unsure"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The all-pairs mean-comparison family was not fully prespecified; do not select it after reviewing observed differences or p-values.",
+        "ja": "全ペアの平均比較ファミリーが事前に完全指定されていません。観測された差やp値を見てから選択してはいけません。"
+      },
+      "severity": "error",
+      "hardConstraint": false,
+      "priority": 141,
+      "evidenceRefs": [
+        "tamhane-t2-all-pairs-unequal-variance-means"
+      ],
+      "testCaseIds": [
+        "tamhane-t2-family-not-prespecified"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "tamhane-t2-procedure-needs-confirmation",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "tamhane-t2-procedure-prespecification",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "mean-difference"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "continuous"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.groupColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "multiple-independent-groups"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "path": "studyContext.design.commonVarianceAssumed",
+            "op": "eq",
+            "value": false
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "all-pairs"
+          },
+          {
+            "path": "studyContext.multiplicityContext.primaryComparisonFamilySpecified",
+            "op": "eq",
+            "value": "yes"
+          },
+          {
+            "not": {
+              "path": "studyContext.multiplicityContext.requestedMeanPosthocProcedure",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "Confirm that Tamhane T2, rather than a different all-pairs procedure, was prespecified before outcome inspection.",
+        "ja": "別の全ペア比較法ではなくTamhane T2法をアウトカム確認前に指定していたか確認します。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 150,
+      "evidenceRefs": [
+        "tamhane-t2-all-pairs-unequal-variance-means"
+      ],
+      "testCaseIds": [
+        "tamhane-t2-procedure-needs-confirmation"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "tamhane-t2-procedure-not-prespecified-abstain",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "tamhane-t2-all-pairs-unequal-variance-means"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "all-pairs"
+          },
+          {
+            "path": "studyContext.multiplicityContext.primaryComparisonFamilySpecified",
+            "op": "eq",
+            "value": "yes"
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedMeanPosthocProcedure",
+            "op": "in",
+            "value": [
+              "not-prespecified",
+              "unsure"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "Tamhane T2 was not prespecified; do not choose it after inspecting the observed results. Compare eligible methods using their assumptions and estimands before finalizing the analysis plan.",
+        "ja": "Tamhane T2法は事前指定されていません。観測結果を見てから選択してはいけません。解析計画を確定する前に、適格な手法の仮定と推定対象を比較してください。"
+      },
+      "severity": "error",
+      "hardConstraint": false,
+      "priority": 151,
+      "evidenceRefs": [
+        "tamhane-t2-all-pairs-unequal-variance-means"
+      ],
+      "testCaseIds": [
+        "tamhane-t2-procedure-not-prespecified"
       ],
       "status": "source-checked"
     }
