@@ -1214,3 +1214,11 @@
 
 - Added Japanese translations for independent-group rank-based many-to-one, blocked Friedman–Nemenyi many-to-one, and pairwise t-test procedures.
 - Extended the glossary for control comparisons and paired/pooled-variance t tests. Japanese coverage is now **168 / 168**.
+
+
+## 2026-12-20 — Step 152: Japanese locale validation
+
+- Confirmed 168 unique concept IDs in concepts.json, en.json and ja.json; Japanese IDs have no omissions or extras.
+- Confirmed every Japanese entry has the required fields and non-empty string arrays for use cases, assumptions, interpretation, cautions and alternatives; entry key sets match English.
+- Consolidated the terminology table, removing 15 repeated English headwords while preserving the first established translation.
+- Structural validation passed. Statistical/editorial review remains an ongoing quality task before wider localization rollout.

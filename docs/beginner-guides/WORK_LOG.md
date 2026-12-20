@@ -700,3 +700,11 @@
 - Completed the final three Japanese concept entries: independent rank-based many-to-one, blocked Friedman–Nemenyi many-to-one and pairwise t tests.
 - Preserved control-group ordering conventions, simultaneous probability adjustments, complete-block requirements and paired versus pooled-variance inference.
 - Japanese locale now contains all 168 concept IDs. A separate parity/schema/quality validation pass remains before declaring the Japanese locale complete.
+
+
+## 2026-12-20 — Step 88: Japanese locale validation
+
+- Checked concept/English/Japanese ID parity: 168 unique IDs in each; no missing or extra Japanese entries.
+- Checked required fields, non-empty content arrays and exact entry-key parity with English for all 168 Japanese entries.
+- Deduplicated the glossary by case-insensitive English headword, retaining the first established Japanese equivalent. The glossary had 307 rows and 292 unique headwords after cleanup.
+- Structural validation passed. A further editorial/statistical review remains appropriate; this pass does not claim independent subject-matter certification of every translated sentence.
