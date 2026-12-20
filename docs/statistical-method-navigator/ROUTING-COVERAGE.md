@@ -10,9 +10,9 @@ The following counts were recomputed from the four versioned catalog files on th
 | Item | Current count |
 |---|---:|
 | Method knowledge records | **86** |
-| Decision rules | **191** |
-| Question catalog entries | **156** |
-| Prespecified scenarios | **214** |
+| Decision rules | **197** |
+| Question catalog entries | **159** |
+| Prespecified scenarios | **218** |
 | Candidate-producing rules (`prefer` + `include`) | **58** |
 | Methods connected to a candidate-producing rule | **49 (57.0%)** |
 | Documented methods not connected to a candidate-producing rule | **37** |
@@ -20,7 +20,7 @@ The following counts were recomputed from the four versioned catalog files on th
 | Routed but not yet executable | **25** |
 | Not yet executable in total | **62** |
 
-Decision-rule actions: 53 `prefer`, 5 `include`, 110 `abstain`, 20 `ask`, 2 `warn`, and 1 `label-exploratory`.
+Decision-rule actions: 53 `prefer`, 5 `include`, 113 `abstain`, 23 `ask`, 2 `warn`, and 1 `label-exploratory`.
 
 The coverage metric counts unique method IDs referenced by candidate-producing rules. It does **not** measure methodological correctness, completeness of a question path, API argument verification, or numerical validation. A method not connected to a candidate rule remains documented but cannot be recommended. A routed method is not thereby executable.
 
@@ -99,6 +99,14 @@ These 25 methods are connected to at least one `prefer` or `include` rule, but m
 - The adapter delegates the F statistic, numerator/denominator degrees of freedom, and p-value to the pinned rStats.js v1.43.0 `onewayTest` public export. It reports complete/excluded observations and per-group counts; it does not invent pairwise follow-up results.
 - Chromium matched the five-group R 4.6.2 fixture (F=9.6623138302, df1=4, df2=25.3930564405, p=0.0000686716203) and verified the omnibus-only interpretation.
 - GitHub Actions run [50608468034](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50608468034) passed 198/198 Node.js tests and the complete Chromium smoke suite.
+
+
+### One-sample mean route: execution preparation, not yet runnable
+
+- The existing `one-sample-t-mean-reference` candidate rule now requires an explicit reference value, independent-unit confirmation, a prespecified alternative, a confidence level, and a valid missingness state. The selected outcome's missing count is synchronized from the loaded profile.
+- Adaptive questions collect missingness handling only when the profile shows missing values, then the alternative and confidence level. Changing the outcome, comparison structure, or estimand clears downstream answers.
+- Hard abstentions withhold the one-sample t candidate for dependent observations, unprespecified missingness, or an unresolved alternative. The new positive and boundary scenarios exercise these gates.
+- The public API audit, R reference fixture, and tested adapter exist, but UI dispatch and Chromium numerical execution are still pending. `one-sample-t-test` remains `not-integrated` and is not counted among the 24 verified executions.
 
 ## Documented methods not yet routable
 
