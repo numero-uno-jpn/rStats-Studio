@@ -413,3 +413,16 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the distinct targets of Cohen's h, w1 and w2, the probability-normalization requirements, the zero-probability edge cases, and the fact that these measures do not provide inferential intervals or p-values. No correction proposed.
+
+### `effect.odds-risk-rate`
+
+**Status:** reviewed — findings.
+
+All eight fields and all array elements were checked. The translation correctly preserves the risk-difference, risk-ratio and odds-ratio estimands, the 2×2 table orientation, the case-control limitation, and the method-specific interval and p-value behavior.
+
+**Finding 1**
+- **Field:** `whenToUse[1]`
+- **Severity:** Minor (terminology / naturalness)
+- **Existing:** 「独立2群の比率差にはbinomDiffCI、比率比にはbinomRatioCIを使います。」
+- **Suggested replacement:** 「独立2群の比率差にはbinomDiffCI、2群の比率の比（リスク比）にはbinomRatioCIを使います。」
+- **Rationale:** 「比率比」は日本語として不自然で、何の比かが伝わりにくい表現です。「2群の比率の比（リスク比）」とすると関数が返す対象量が明確になります。
