@@ -10,10 +10,12 @@
 
 | Status | Count |
 |---|---:|
-| Reviewed — no issue | 1 |
-| Reviewed — findings | 0 |
-| Blocked / not reviewed | 167 |
+| Reviewed — no issue | 132 |
+| Reviewed — findings | 36 |
+| Blocked / not reviewed | 0 |
 | **Total** | **168** |
+
+All 168 concept IDs were checked against the English source. For each concept, all eight fields and every array item were reviewed. The 36 findings are itemized below; the other 132 concepts have no proposed correction.
 
 ## Reviewed concepts
 
@@ -24,14 +26,6 @@
 All eight fields were compared with the English source, including every array element. The translation preserves the independent-groups design, Welch default, pooled-variance Student option, group-order-dependent contrast `mean(x) − mean(y)`, one-/two-sided alternatives, confidence-interval interpretation, p-value meaning, missing-data behavior and cautions. Japanese terminology and phrasing are clear and appropriate for the intended audience.
 
 No correction proposed.
-
-## Findings
-
-None in the concepts fully reviewed so far.
-
-## Not yet reviewed
-
-All IDs other than `test.t_test.independent` remain unreviewed. No locale-wide quality conclusion is made.
 
 ### `test.t_test.paired`
 
@@ -1198,3 +1192,106 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the single-arm scope, PLOGIT boundary correction, missing `nullEffect` default, inverse-variance implementation versus the separate GLMM function, and the distinction from comparative treatment effects. No correction proposed.
+
+
+## Final 12 concepts completed in this review
+
+### `multivariate.correspondence`
+
+**Status:** reviewed — no issue.
+
+All eight fields and every array item were compared with English. The translation preserves the distinction between simple correspondence analysis and MCA, chi-square profile geometry, inertia, supplementary projections, complete-case handling, MCA variants and their non-comparable inertia definitions, category indexing, and the exploratory (non-hypothesis-testing) scope. No correction proposed.
+
+### `timeseries.state-space`
+
+**Status:** reviewed — findings.
+
+All eight fields and every array item were checked. The translation correctly distinguishes filtered, smoothed and forecast states; preserves the local-level, local-linear-trend and BSM structures; and accurately states variance components, initialization/missing-data restrictions and forecast-variance interpretation.
+
+**Finding 1**
+- **Field:** `question`
+- **Severity:** Minor (grammar / readability)
+- **Existing:** 「観測系列を最もよく説明し、時間とともにどのように変化する潜在水準、トレンド、季節状態は何ですか。」
+- **Suggested replacement:** 「観測系列を最もよく説明する潜在水準、トレンド、季節状態は何であり、それらは時間とともにどのように変化しますか。」
+- **Rationale:** The existing sentence combines an embedded question with 「何ですか」 and is grammatically unnatural. The replacement preserves both parts of the English question.
+
+### `meta.single-mean`
+
+**Status:** reviewed — findings.
+
+All eight fields and every array item were checked. The raw-mean/log-mean distinction, single-arm scope, zero-SD exclusion, and absence of a default null-effect test are preserved.
+
+**Finding 1**
+- **Field:** `question`
+- **Severity:** Minor (readability / terminology)
+- **Existing:** 「各研究が1群を報告する場合、研究全体の平均母平均は何ですか。」
+- **Suggested replacement:** 「各研究が1群のデータを報告している場合、研究間で統合した母平均はどの程度ですか。」
+- **Rationale:** 「平均母平均」は redundant and unnatural in Japanese. The proposed wording expresses the pooled population-mean estimand without suggesting an average of averages.
+
+### `meta.single-incidence-rate`
+
+**Status:** reviewed — no issue.
+
+All eight fields and every array item were checked. The translation preserves the single-group incidence-rate estimand, person-time denominator, transformation options, transformation-specific zero-count correction, nullEffect default and distinction from comparative rate measures. 「人時間」 is retained consistently as the person-time unit. No correction proposed.
+
+### `meta.sparse.single-proportion`
+
+**Status:** reviewed — no issue.
+
+All eight fields and every array item were checked. The translation preserves the random-intercept logistic GLMM, logit-scale variance, adaptive Gauss–Hermite quadrature default, back-transformation, heterogeneity outputs and distinction from inverse-variance methods. No correction proposed.
+
+### `causal.mediation.product`
+
+**Status:** reviewed — no issue.
+
+All eight fields and every array item were checked. The translation preserves the a × b indirect-effect definition, Sobel versus Monte Carlo uncertainty procedures, coefficient requirements and formula, and the distinction from ACME/ADE causal mediation. The limitations concerning unmeasured confounding and causal interpretation are retained. No correction proposed.
+
+### `causal.moderated-mediation`
+
+**Status:** reviewed — no issue.
+
+All eight fields and every array item were checked. The translation preserves the numeric moderator requirement, conditional ACME/ADE/total effects, default moderator and treatment values, moderated-mediation index convention, and distinction from simple-slopes/Johnson–Neyman interaction analysis. No correction proposed.
+
+### `smoothing.isotonic`
+
+**Status:** reviewed — no issue.
+
+All eight fields and every array item were checked. The translation preserves the least-squares non-decreasing constraint, ordering and tied-x requirements, pool-adjacent-violators algorithm, and the distinction between imposing monotonicity and testing it. No correction proposed.
+
+### `smoothing.running-median`
+
+**Status:** reviewed — no issue.
+
+All eight fields and every array item were checked. The translation preserves the distinction between moving median and Tukey smoothing, span and boundary behavior, the unusual +Big_alternate missing-value default, na.omit behavior, and the descriptive (non-inferential) scope. No correction proposed.
+
+### `test.posthoc.rank-many-to-one`
+
+**Status:** reviewed — findings.
+
+All eight fields and every array item were checked. The translation preserves independent-group scope, the different control-selection rules for Steel/Conover versus Dunn, the rank procedures, simultaneous probability defaults and minimum-group restrictions.
+
+**Finding 1**
+- **Field:** `assumptions[3]`
+- **Severity:** Minor (readability / terminology)
+- **Existing:** 「SteelとConoverは群ラベルをソートし、最初の群を対照群とします。Dunnはg内の最初の出現を使います。Steelは処置対対照ペアごとに中間順位と同順位補正分散を使います。」
+- **Suggested replacement:** 「SteelとConoverは群ラベルをソートし、その先頭の群を対照群とします。Dunnはgに最初に現れる群を対照群とします。Steelは処置群と対照群の各ペアについて別々に順位を付け、平均順位と同順位補正済み分散を使います。」
+- **Rationale:** 「g内の最初の出現」 does not clearly identify the first-appearing group as the control. 「中間順位」 is also less familiar than 「平均順位」 for tied ranks. The replacement makes the control rule and midrank meaning explicit.
+
+### `test.posthoc.blocked-many-to-one`
+
+**Status:** reviewed — no issue.
+
+All eight fields and every array item were checked. The translation preserves the complete-block requirement, first-treatment/first-column control, Friedman mean-rank contrast, simultaneous normal probability correlation, two-group special case and long-data uniqueness requirement. No correction proposed.
+
+### `test.posthoc.pairwise-t`
+
+**Status:** reviewed — findings.
+
+All eight fields and every array item were checked. The translation preserves independent versus paired modes, pooled-SD restriction, Holm and two-sided defaults, matrix orientation, matched-position requirement and residual-degrees-of-freedom edge cases.
+
+**Finding 1**
+- **Field:** `summary`
+- **Severity:** Minor (terminology / consistency)
+- **Existing:** 「プールした独立群分散または対応ペアを使って、Holmその他のp値調整を伴うすべてのペアt検定を行います。」
+- **Suggested replacement:** 「独立群では全群の標準偏差をプールし、対応群では対応ペアを用いて、Holm法などでp値を調整したすべてのペアt検定を行います。」
+- **Rationale:** The English summary describes pooled independent-group variance, but the method contract and the other fields specify pooled standard deviation. The existing Japanese 「分散」 can be read as variance rather than standard deviation. The replacement aligns the summary with the method's stated pooled-SD behavior.
