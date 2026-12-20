@@ -312,6 +312,80 @@ export function executeFleissKappa(data, raterColumns, categoryLevelsByColumn, k
   return { methodId: "fleiss-kappa-multiple-raters", ...prepared, result };
 }
 
+
+/**
+ * Prepare paired numeric method measurements for rStats.js blandAltman.
+ * Missing values become NaN so the public API applies its documented
+ * complete-pair omission; no differences or limits are computed here.
+ */
+export function prepareBlandAltmanPairs(data, xColumn, yColumn) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    throw new TypeError("A column-oriented dataset is required.");
+  }
+  if (typeof xColumn !== "string" || !xColumn || typeof yColumn !== "string" || !yColumn) {
+    throw new TypeError("Two measurement columns are required.");
+  }
+  if (xColumn === yColumn) throw new Error("The two measurement methods must use different columns.");
+  const xSource = data[xColumn], ySource = data[yColumn];
+  if (!Array.isArray(xSource) || !Array.isArray(ySource)) {
+    throw new Error("A selected measurement column is unavailable.");
+  }
+  if (xSource.length !== ySource.length) {
+    throw new Error("The two measurement columns have different row counts.");
+  }
+  const x = [], y = [];
+  let completePairs = 0, missingPairs = 0;
+  for (let i = 0; i < xSource.length; i++) {
+    const xv = xSource[i], yv = ySource[i];
+    const xMissing = xv === null || xv === undefined || xv === "" || Number.isNaN(xv);
+    const yMissing = yv === null || yv === undefined || yv === "" || Number.isNaN(yv);
+    if ((!xMissing && typeof xv !== "number") || (!yMissing && typeof yv !== "number")) {
+      throw new TypeError("Bland–Altman measurements must be numeric.");
+    }
+    if ((!xMissing && !Number.isFinite(xv)) || (!yMissing && !Number.isFinite(yv))) {
+      throw new RangeError("Bland–Altman measurements must not contain infinite values.");
+    }
+    if (xMissing || yMissing) {
+      x.push(NaN);
+      y.push(NaN);
+      missingPairs++;
+    } else {
+      x.push(xv);
+      y.push(yv);
+      completePairs++;
+    }
+  }
+  return { x, y, completePairs, missingPairs, totalRows: x.length };
+}
+
+/**
+ * Delegate all Bland–Altman statistics and confidence intervals to rStats.js.
+ * The acceptable margin is retained for interpretation only, not passed as an
+ * inferential API option.
+ */
+export function executeBlandAltman(data, xColumn, yColumn, mode, acceptableDifference, blandAltman) {
+  if (typeof blandAltman !== "function") throw new TypeError("The pinned rStats.js blandAltman export is unavailable.");
+  if (mode !== 1 && mode !== 2) throw new RangeError("A confirmed difference direction is required.");
+  if (!(typeof acceptableDifference === "number" && Number.isFinite(acceptableDifference) && acceptableDifference > 0)) {
+    throw new RangeError("A positive prespecified acceptable difference is required.");
+  }
+  const prepared = prepareBlandAltmanPairs(data, xColumn, yColumn);
+  const result = blandAltman(prepared.x, prepared.y, {
+    two: 1.96, mode, confLevel: 0.95, ciMethod: "exact"
+  });
+  if (!result || typeof result !== "object" || result.n !== prepared.completePairs ||
+      !Number.isFinite(result.meanDiff) || !Number.isFinite(result.lowerLimit) ||
+      !Number.isFinite(result.upperLimit) || !Array.isArray(result.means) ||
+      !Array.isArray(result.diffs)) {
+    throw new TypeError("rStats.js blandAltman returned an invalid result.");
+  }
+  return {
+    methodId: "bland-altman-method-agreement",
+    xColumn, yColumn, mode, acceptableDifference,
+    ...prepared, result
+  };
+}
+
 function correlationMissing(value) {
   return value === null || value === undefined ||
     (typeof value === "string" && value.trim() === "") ||
