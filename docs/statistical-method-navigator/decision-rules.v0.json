@@ -114,7 +114,8 @@
             "op": "in",
             "value": [
               "continuous",
-              "positive-continuous"
+              "positive-continuous",
+              "unknown"
             ]
           },
           {
