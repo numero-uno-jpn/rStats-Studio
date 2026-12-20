@@ -279,6 +279,19 @@ export function getAgreementRaterCandidates(profile, studyContext = {}) {
     .map(column => columnOption(column));
 }
 
+export function getMethodComparisonCandidates(profile) {
+  return (profile?.columns || [])
+    .filter(column => isUsableColumn(column) && column.storageType === "number" &&
+      ["continuous", "positive-continuous"].includes(columnMeasurement(column)))
+    .map(column => columnOption(column));
+}
+
+export function getMethodComparisonSecondCandidates(profile, studyContext = {}) {
+  return getMethodComparisonCandidates(profile).filter(option =>
+    option.value !== studyContext?.methodComparison?.firstColumnId
+  );
+}
+
 export function getFleissRaterCandidates(profile) {
   return (profile?.columns || [])
     .filter(column => {
@@ -339,12 +352,16 @@ export function getAnalysisPurposeCandidates(profile) {
   const groups = getGroupingCandidates(profile);
   const binary = (profile?.columns || []).filter(c => columnMeasurement(c) === "binary" && isUsableColumn(c));
   const numeric = (profile?.columns || []).filter(c => ["continuous", "positive-continuous", "count"].includes(columnMeasurement(c)) && isUsableColumn(c));
+  const methodComparisonColumns = getMethodComparisonCandidates(profile);
   const units = getUnitIdCandidates(profile);
   const purposes = [
     purposeOption("describe", "Describe a variable or the dataset", "変数・データ全体を記述する", "Summarize distributions, missingness, and data quality.", "分布、欠測、データ品質を要約します。"),
     purposeOption("interpret-current-data", "Understand the current dataset", "現在のデータを理解する", "Inspect structure, patterns, and potential data issues before choosing an inferential question.", "推測統計の課題を選ぶ前に、構造・パターン・データ上の問題を確認します。"),
     purposeOption("explore", "Explore patterns or associations", "パターン・関連を探索する", "Exploratory results must be labelled as exploratory and not presented as prespecified confirmation.", "探索的結果は探索的と明示し、事前規定された確認的結果として扱いません。")
   ];
+  if (methodComparisonColumns.length >= 2) {
+    purposes.push(purposeOption("method-comparison-agreement", "Compare two measurement methods for agreement", "2つの測定法の一致性を評価する", "Both columns must measure the same quantitative quantity on the same units. Confirm one independent pair per subject, difference direction, a prespecified acceptable difference, and whether bias/spread are stable across the range.", "同じ量的対象を同じ単位で測定した2列が必要です。対象ごとに独立した1組であること、差の方向、事前に定めた許容差、測定範囲にわたる偏り・ばらつきの安定性を確認します。"));
+  }
   if (getCategoricalAssociationCandidates(profile).length >= 2) {
     purposes.push(purposeOption("association", "Assess association between two categorical variables", "2つのカテゴリー変数の関連を評価する", "Select two distinct nominal/binary columns. The study design and sampling scheme must be confirmed before recommending an inferential method.", "名義・二値の異なる2列を選択します。推測手法の推薦前に研究デザインと標本抽出方式を確認します。"));
   }
@@ -538,6 +555,10 @@ export function resolveOptionsSource(source, profile, studyContext = {}) {
       return getAgreementCategoryCandidates(profile, studyContext);
     case "profile.fleissRaterCandidates":
       return getFleissRaterCandidates(profile);
+    case "profile.methodComparisonCandidates":
+      return getMethodComparisonCandidates(profile);
+    case "profile.methodComparisonSecondCandidates":
+      return getMethodComparisonSecondCandidates(profile, studyContext);
     case "profile.outcomeCandidates": return getOutcomeCandidates(profile);
     case "profile.groupingCandidates": return getGroupingCandidates(profile, studyContext);
     case "profile.unitIdCandidates": return getUnitIdCandidates(profile);
