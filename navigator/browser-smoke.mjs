@@ -149,6 +149,65 @@ async function testOneSampleBinaryEventLevel(page, eventLevelResponse = "0") {
   if (await methodCard.locator("a[href^='https://']").count() === 0) throw new Error("Recommendation card has no source evidence link");
   if (await methodCard.locator("button").count() !== 0) throw new Error("A method marked needs-integration exposed an executable button");
 }
+async function testNoDataCsv(page) {
+  await page.goto(baseUrl);
+  const dialogPromise = page.waitForEvent("dialog");
+  await page.locator("#csv").setInputFiles({
+    name: "header-only.csv", mimeType: "text/csv", buffer: Buffer.from("participant_id,event\n")
+  });
+  const dialog = await dialogPromise;
+  const message = dialog.message();
+  await dialog.dismiss();
+  if (!message.includes("header and at least one data row")) throw new Error("Unexpected empty-CSV validation message: " + message);
+  const shape = await page.locator("#shape").textContent();
+  const dataset = await page.locator("#dataset").textContent();
+  if (dataset !== "Clinical study sample" || !shape.includes("24 rows")) {
+    throw new Error("A header-only CSV replaced the existing dataset: " + dataset + " / " + shape);
+  }
+}
+
+async function testAllMissingOutcomeColumn(page) {
+  await page.goto(baseUrl);
+  const csv = "participant_id,empty_outcome\nP1,\nP2,\nP3,\n";
+  await page.locator("#csv").setInputFiles({
+    name: "all-missing-outcome.csv", mimeType: "text/csv", buffer: Buffer.from(csv)
+  });
+  await page.waitForFunction(() => document.querySelector("#dataset")?.textContent === "all-missing-outcome.csv", null, { timeout: 5000 });
+  await page.locator('[data-sheet="navigator"]').click();
+  await page.locator("#navQuestionForm").waitFor();
+  const purposeOptions = await page.locator("#navQuestionForm select option").allTextContents();
+  if (purposeOptions.includes("Test a prespecified hypothesis")) {
+    throw new Error("An all-missing outcome incorrectly enabled hypothesis testing: " + JSON.stringify(purposeOptions));
+  }
+  const profileText = await page.locator("#profileTable").innerText();
+  if (!profileText.includes("empty_outcome") || !profileText.includes("unknown")) {
+    throw new Error("The all-missing column was not retained as unclassified profile information: " + profileText);
+  }
+}
+
+async function testPositiveContinuousScale(page) {
+  await page.goto(baseUrl);
+  const csv = "participant_id,weight\nP1,51.2\nP2,54.8\nP3,56.1\nP4,58.4\nP5,60.3\nP6,62.7\nP7,64.2\nP8,66.9\n";
+  await page.locator("#csv").setInputFiles({
+    name: "positive-continuous.csv", mimeType: "text/csv", buffer: Buffer.from(csv)
+  });
+  await page.waitForFunction(() => document.querySelector("#dataset")?.textContent === "positive-continuous.csv", null, { timeout: 5000 });
+  await page.locator('[data-sheet="navigator"]').click();
+  await page.locator("#navQuestionForm").waitFor();
+  await answerQuestion(page, "What do you want to establish", "Test a prespecified hypothesis");
+  await page.locator("#navQuestionForm textarea").fill("Assess the prespecified change in body weight.");
+  await page.locator("#navQuestionForm button[type=submit]").click();
+  await answerProfileOption(page, "Which column is the primary outcome", "weight (");
+  await page.locator("#navigatorFlow h3").filter({ hasText: "What measurement scale" }).waitFor();
+  const measurementOptions = await page.locator('[data-answer-field="measurementType"] option').allTextContents();
+  if (!measurementOptions.includes("Strictly positive continuous; ratios are meaningful")) {
+    throw new Error("Strictly-positive continuous scale was not offered: " + JSON.stringify(measurementOptions));
+  }
+  await page.locator('[data-answer-field="measurementType"]').selectOption({ label: "Strictly positive continuous; ratios are meaningful" });
+  await page.locator('[data-answer-field="measurementTypeConfirmed"]').selectOption({ label: "Yes" });
+  await page.locator("#navQuestionForm button[type=submit]").click();
+}
+
 async function testLegacyWorksheets(page) {
   await page.goto(baseUrl);
   for (const sheet of ["descriptives", "ttests", "anova", "nonparametric", "correlation", "regression", "frequencies"]) {
@@ -426,6 +485,16 @@ try {
   await testOneSampleBinaryEventLevel(binaryEventUnsurePage, "unsure");
   await binaryEventUnsurePage.close();
   process.stdout.write("One-sample binary abstention check passed: an unsure event level keeps the success definition unresolved and suppresses the proportion recommendation.\n");
+  const noDataPage = await browser.newPage();
+  await testNoDataCsv(noDataPage);
+  await noDataPage.close();
+  const allMissingPage = await browser.newPage();
+  await testAllMissingOutcomeColumn(allMissingPage);
+  await allMissingPage.close();
+  const positiveContinuousPage = await browser.newPage();
+  await testPositiveContinuousScale(positiveContinuousPage);
+  await positiveContinuousPage.close();
+  process.stdout.write("Dataset edge-case browser checks passed: header-only CSV rejection, all-missing outcome suppression, and positive-continuous scale confirmation.\n");
   const fisherAssociationPage = await browser.newPage();
   await testCategoricalAssociation(fisherAssociationPage,
     "exposure,response\nA,yes\nA,no\nA,yes\nA,no\nB,yes\nB,no\nB,yes\nB,no\n",
