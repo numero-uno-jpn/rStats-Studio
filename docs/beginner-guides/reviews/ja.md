@@ -432,3 +432,9 @@ All eight fields and all array elements were checked. The translation correctly 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the 2×2 table orientation, conditional meanings of sensitivity/specificity and predictive values, prevalence dependence, Youden/NND caveats, method-specific interval limitations, and zero-cell behavior. No correction proposed.
+
+### `diagnostic.time-dependent`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the cumulative/dynamic case-control definitions, the different competing-risk control definitions for AUC1/AUC2, censoring-weight assumptions, iid requirements, output-scale distinctions, and status-coding details. No correction proposed.
