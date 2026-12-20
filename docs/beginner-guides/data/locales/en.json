@@ -4121,27 +4121,31 @@
       "summary": "Checks whether subgroup counts vary more than expected under the binomial or Poisson model used by a control chart.",
       "question": "Is the observed count variation larger than the theoretical variation expected from the fitted binomial or Poisson process?",
       "whenToUse": [
-        "Use before relying on binomial or Poisson control limits when extra variation is suspected.",
-        "Choose binomial for counts out of known subgroup sizes and Poisson for event counts."
+        "Use to check whether independent binomial subgroup counts or Poisson event counts vary more than their theoretical distribution predicts.",
+        "Use binomial when each subgroup has a known number of trials; use Poisson when the observations are event counts over comparable exposure."
       ],
       "assumptions": [
-        "The count distribution and subgroup sizes are correctly specified.",
-        "The theoretical variance follows the binomial or Poisson model.",
-        "The test statistic is compared with a chi-square reference on k - 1 degrees of freedom."
+        "Each x value is a nonnegative count from an independent subgroup; at least two subgroups are needed.",
+        "For binomial data, x contains counts and size contains matching subgroup sizes, with each count between zero and its size.",
+        "The theoretical variance is binomial mean(size) × p × (1 − p) or Poisson mean(x)."
       ],
       "interpretation": [
-        "The statistic scales the ratio of observed variance to theoretical variance by k - 1.",
-        "A small p-value is evidence of overdispersion relative to the chart model.",
-        "Overdispersion may reflect clustering, changing process conditions or an incorrect subgroup definition."
+        "The ratio compares the sample variance (denominator k − 1) with the theoretical variance. The statistic is this ratio multiplied by k − 1.",
+        "The p-value is the upper-tail chi-square probability on k − 1 degrees of freedom. A small p-value indicates overdispersion relative to the specified binomial or Poisson model."
       ],
       "cautions": [
-        "A non-significant result does not prove that the count model is correct.",
-        "The test does not identify the source of overdispersion.",
-        "Do not treat a count process as Poisson when its exposure or subgroup size varies without accounting for it."
+        "The test is one-sided for overdispersion; it is not a two-sided test of any departure from the theoretical variance.",
+        "When type is omitted, runtime chooses binomial if size is supplied and Poisson otherwise; the contract's default metadata does not reflect this.",
+        "Missing x values propagate to NaN results in the implementation; they are not removed despite the current contract's statement.",
+        "The binomial calculation expects counts, not proportions, even though the contract's argument description mentions both.",
+        "If the theoretical variance is zero (all-zero Poisson counts or binomial p = 0 or 1), the ratio and p-value are undefined.",
+        "With varying binomial subgroup sizes, the formula uses mean(size) for theoretical variance. Large variation in subgroup size may need a more appropriate model.",
+        "The test detects extra variation but does not identify its cause or model it. Investigate clustering, time trends, unmodelled subgroups and changing exposure."
       ],
       "alternatives": [
-        "Use a model that accounts for extra-Poisson variation or clustering.",
-        "Revisit the subgroup definition and process stratification."
+        "Use a beta-binomial or quasi-binomial model for extra-binomial variation.",
+        "Use a negative-binomial or quasi-Poisson model for extra-Poisson variation.",
+        "Use stratification or a mixed model when overdispersion arises from known subgroup or cluster effects."
       ]
     },
     {
