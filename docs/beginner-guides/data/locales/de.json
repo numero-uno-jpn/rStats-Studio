@@ -1001,6 +1001,165 @@
         "Verwenden Sie Tests für unabhängige Anteilswerte, wenn in jeder Gruppe unterschiedliche Einheiten untersucht werden.",
         "Verwenden Sie ein logistisches Modell für wiederholte Messungen oder ein kategoriales Modell, wenn Kovariatenadjustierung, unvollständige Wiederholungsdaten oder eine komplexere Abhängigkeitsstruktur berücksichtigt werden müssen."
       ]
+    },
+    {
+      "id": "test.proportion.trend",
+      "title": "Trendtest für Anteilswerte",
+      "summary": "Prüft, ob sich der Erfolgsanteil in unabhängigen Gruppen mit vorgegebener Reihenfolge systematisch verändert.",
+      "question": "Gibt es über die geordneten Gruppen hinweg einen zunehmenden oder abnehmenden Trend der Erfolgswahrscheinlichkeit?",
+      "whenToUse": [
+        "Verwenden Sie den Test, wenn die Gruppen unabhängig sind, eine sinnvolle Reihenfolge haben und ein linearer Trend des Erfolgsanteils über vorab festgelegte numerische Scores untersucht werden soll.",
+        "Verwenden Sie einen allgemeinen Test auf Gleichheit der Anteilswerte, wenn kein geordneter Trend angenommen wird oder jedes beliebige Muster von Gruppenunterschieden von Interesse ist."
+      ],
+      "assumptions": [
+        "Die Gruppen sind unabhängig und die Ergebnisse binär; die Definition eines Erfolgs ist einheitlich.",
+        "Die Gruppenreihenfolge und die numerischen Scores zur Definition des Trends sind wissenschaftlich begründet und werden vor der Betrachtung der beobachteten Anteilswerte festgelegt.",
+        "Das Verfahren prüft einen linearen Trend mit einem Freiheitsgrad mithilfe einer gewichteten Regression der Gruppenanteile auf die Scores. Es prüft nicht sämtliche möglichen Unterschiede zwischen Gruppen."
+      ],
+      "interpretation": [
+        "Der Test gibt eine Chi-Quadrat-Statistik mit einem Freiheitsgrad für die Abweichung von einem linearen Trend null unter den gewählten Scores zurück.",
+        "Ein kleiner p-Wert ist ein Hinweis auf einen linearen Trend der Anteilswerte. Die ausgegebene Statistik ist jedoch nichtnegativ und zeigt nicht, ob der Trend steigt oder fällt.",
+        "Der Test gibt weder eine vorzeichenbehaftete Steigungsschätzung noch ein Konfidenzintervall zurück. Betrachten Sie die Gruppenanteile oder passen Sie ein geeignetes Regressionsmodell an, wenn Richtung und Größe des Trends benötigt werden."
+      ],
+      "cautions": [
+        "Wählen Sie die Gruppenreihenfolge oder Scores nicht erst nach Betrachtung der beobachteten Anteilswerte aus.",
+        "Ein signifikanter Trend bedeutet nicht, dass sich jede benachbarte Gruppe unterscheidet. Ein Test auf linearen Trend kann nichtmonotone Unterschiede übersehen.",
+        "Standardmäßig werden gleichabständige Scores 1, 2, …, k verwendet. Geben Sie explizite numerische Scores an, wenn die Abstände zwischen Dosisstufen oder geordneten Gruppen nicht gleich sind.",
+        "Es sind mindestens zwei verschiedene endliche Scores erforderlich. Eine Gruppe mit fehlendem Score wird aus der Trendregression ausgeschlossen; ihre Häufigkeiten tragen jedoch weiterhin zum gepoolten Anteil und zu den Gewichten bei.",
+        "Der Test ist undefiniert, wenn alle Gruppen null Erfolge oder wenn alle Versuche Erfolge aufweisen."
+      ],
+      "alternatives": [
+        "Verwenden Sie einen allgemeinen Anteilstest für mehrere Gruppen, wenn die Form der Unterschiede nicht vorab festgelegt ist.",
+        "Verwenden Sie logistische Regression mit einem geordneten numerischen Score, wenn ein vorzeichenbehafteter Trendkoeffizient, ein Konfidenzintervall oder eine Kovariatenadjustierung benötigt wird."
+      ]
+    },
+    {
+      "id": "test.poisson.rate",
+      "title": "Exakter Test einer Poisson-Ereignisrate",
+      "summary": "Prüft eine Ereignisrate oder vergleicht zwei Ereignisraten anhand der Ereigniszahlen und der jeweiligen Expositionszeiten.",
+      "question": "Entspricht die Ereignisrate einem vorgegebenen Wert, oder entspricht das Verhältnis zweier Populationsraten einem festgelegten Wert?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren für Ereigniszahlen, die während einer bekannten Personenzeit, Flächenzeit oder einer anderen Exposition beobachtet wurden, wenn ein Poisson-Ratenmodell plausibel ist.",
+        "Verwenden Sie die Einstichprobenform, um eine Rate mit einer Referenzrate zu vergleichen, oder die Zweistichprobenform, um zwei unabhängige Raten unter Berücksichtigung der jeweiligen Exposition zu vergleichen."
+      ],
+      "assumptions": [
+        "Die Ereigniszahlen sind unabhängig und folgen unter der Nullhypothese Poisson-Verteilungen mit einer konstanten Ereignisrate während jeder angegebenen Expositionsdauer.",
+        "Ereignisdefinitionen und Expositionseinheiten sind zwischen den Gruppen einheitlich; jede Zeitbasis ist positiv und endlich.",
+        "Der Test für zwei Raten setzt unabhängige Poisson-Zählwerte aus den beiden Gruppen voraus."
+      ],
+      "interpretation": [
+        "Für eine Gruppe ist die geschätzte Rate die Ereigniszahl dividiert durch die Exposition. Das exakte Intervall ist das Garwood-Intervall auf Grundlage von Poisson-/Gamma-Quantilen.",
+        "Für zwei Gruppen ist die Schätzung die Rate der ersten Gruppe dividiert durch die Rate der zweiten Gruppe. Bedingt auf die Gesamtzahl der Ereignisse entspricht der Test einem exakten Binomialtest; das Intervall wird vom Clopper-Pearson-Intervall auf die Skala des Ratenverhältnisses transformiert.",
+        "Der zweiseitige p-Wert verwendet eine Wahrscheinlichkeitsordnung und addiert die Wahrscheinlichkeiten von Ergebnissen, die höchstens so wahrscheinlich wie die beobachtete Ereigniszahl sind. Er ist nicht einfach das Doppelte des kleineren Rand-p-Werts.",
+        "Einseitige Alternativen ergeben einseitige Intervalle. Die hypothetische Rate beziehungsweise das hypothetische Ratenverhältnis ist standardmäßig 1. Das Ergebnis für zwei Raten folgt der Reihenfolge der beiden Ereigniszahlen und Expositionszeiten."
+      ],
+      "cautions": [
+        "Vergleichen Sie keine rohen Ereigniszahlen, wenn sich die Expositionszeiten unterscheiden. Vergleichen Sie stattdessen die Raten mit den entsprechenden Expositionsnennern.",
+        "Wenn die Ereigniszahlen stärker streuen, als das Poisson-Modell erlaubt, geclustert oder heterogen sind oder aus einer zeitlich veränderlichen Rate stammen, kann das exakte Poisson-Modell die Unsicherheit unterschätzen oder ungeeignet sein.",
+        "Wenn Sie bei zwei Gruppen ihre Reihenfolge in der Eingabe vertauschen, kehrt sich das Ratenverhältnis um.",
+        "Die Zeitbasis muss positiv und endlich sein. Bei zwei Ereigniszahlen von null gibt der Test p = 1 und ein Intervall [0, 1] zurück; das beobachtete Ratenverhältnis ist undefiniert."
+      ],
+      "alternatives": [
+        "Verwenden Sie Poisson-Regression mit einem Expositions-Offset, wenn Raten für Kovariaten oder mehrere Prädiktoren adjustiert werden sollen.",
+        "Verwenden Sie Quasi-Poisson- oder negativ-binomiale Regression, wenn eine Überdispersion der Zähldaten vorliegt."
+      ]
+    },
+    {
+      "id": "test.multiple-comparison",
+      "title": "Multiple Vergleiche",
+      "summary": "Plant und bewertet eine Gruppe zusammengehöriger Kontraste und kontrolliert dabei die Wahrscheinlichkeit falscher Befunde innerhalb dieser Vergleichsfamilie.",
+      "question": "Welche Vergleiche werden durchgeführt, und welche Fehlerrate soll über alle Vergleiche hinweg kontrolliert werden?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren, wenn mehrere Hypothesen oder Kontraste als eine gemeinsame wissenschaftliche Vergleichsfamilie untersucht werden.",
+        "Legen Sie die Familie und das gewünschte Fehlerkriterium fest, bevor Sie die Ergebnisse betrachten.",
+        "Verwenden Sie pAdjust, wenn bereits ein festgelegter Vektor von p-Werten vorliegt. Die Funktion adjustiert diese Werte, schätzt jedoch keine Kontraste und erzeugt keine simultanen Konfidenzintervalle."
+      ],
+      "assumptions": [
+        "Die Vergleichsfamilie muss zur wissenschaftlichen Fragestellung und zum Analyseplan passen.",
+        "Verschiedene Verfahren kontrollieren unterschiedliche Fehlerkriterien und beruhen auf unterschiedlichen Annahmen über die Teststatistiken.",
+        "Post-hoc-Verfahren können modellbasiert, rangbasiert, auf alle Paare oder auf Vergleiche mit einer Kontrollgruppe ausgerichtet sein; sie sind nicht austauschbar.",
+        "Das Standardverfahren ist Holm. Verfügbare Verfahren sind Bonferroni, Holm, Hochberg, Hommel, BH/fdr, BY und none."
+      ],
+      "interpretation": [
+        "Die Kontrolle der familienweisen Fehlerrate begrenzt unter den Annahmen des Verfahrens die Wahrscheinlichkeit, mindestens eine falsche Nullhypothese innerhalb der Familie zu verwerfen.",
+        "Die Kontrolle der Falschentdeckungsrate (False Discovery Rate, FDR) zielt auf den erwarteten Anteil falscher Entdeckungen unter den verworfenen Hypothesen.",
+        "Adjustierte p-Werte oder simultane Konfidenzintervalle sind im Hinblick auf die festgelegte Vergleichsfamilie zu interpretieren."
+      ],
+      "cautions": [
+        "Legen Sie die Vergleichsfamilie nicht erst fest, nachdem Sie gesehen haben, welche Vergleiche signifikant sind.",
+        "Eine Korrektur für multiples Testen kann weder verzerrte Daten noch ein falsch spezifiziertes Modell oder einen ungültigen Test korrigieren.",
+        "Ein Post-hoc-Verfahren für paarweise Vergleiche und eine allgemeine p-Wert-Adjustierung können unterschiedliche Ergebnisse liefern, weil sie unterschiedliche Informationen nutzen.",
+        "NaN-Werte bleiben NaN und werden aus dem standardmäßigen Umfang der Vergleichsfamilie ausgeschlossen. Ein angegebener Wert für n muss endlich und mindestens so groß wie die Anzahl der nicht-NaN-p-Werte sein; Hommel erfordert zusätzlich eine ganzzahlige Zahl n von höchstens 65536."
+      ],
+      "alternatives": [
+        "Verwenden Sie einen vorab festgelegten Kontrast, wenn nur wenige wissenschaftlich relevante Vergleiche von Interesse sind.",
+        "Verwenden Sie ein Modell mit geplanten Kontrasten, wenn die Vergleiche zu einer Regression oder einem faktoriellen Design gehören."
+      ]
+    },
+    {
+      "id": "test.posthoc.all-pairs",
+      "title": "Paarweise Vergleiche aller Gruppenmittelwerte",
+      "summary": "Vergleicht jedes Paar unabhängiger Gruppenmittelwerte mit einem parametrischen Verfahren, das zu den Varianzannahmen passt.",
+      "question": "Welche Paare unabhängiger Gruppenmittelwerte unterscheiden sich, wenn die Vergleichsfamilie berücksichtigt wird?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren für alle paarweisen Mittelwertvergleiche in einem Design mit mehreren Gruppen.",
+        "Wählen Sie Verfahren mit gepoolter Varianz, etwa Tukey/Tukey–Kramer oder Scheffé, wenn deren Modellannahmen vertretbar sind. Bei ungleichen Varianzen kommen Games–Howell oder Tamhane T2 infrage."
+      ],
+      "assumptions": [
+        "Die Gruppen sind unabhängig und die Antwortvariable ist quantitativ.",
+        "Verfahren mit gepoolter Varianz und Verfahren für ungleiche Varianzen verwenden unterschiedliche Standardfehler und Referenzverteilungen.",
+        "Die Vergleichsfamilie umfasst alle Paare der ausgewählten Gruppen.",
+        "Tukey/Tukey–Kramer verwendet die gepoolte Varianz innerhalb der Gruppen und die Studentized-Range-Verteilung; Games–Howell verwendet Welch-Standardfehler und paarweise Freiheitsgrade; Tamhane T2 verwendet standardmäßig Freiheitsgrade nach Welch–Satterthwaite."
+      ],
+      "interpretation": [
+        "Jeder Kontrast schätzt die Differenz zwischen zwei Gruppenmittelwerten.",
+        "Adjustierte p-Werte oder simultane Intervalle berücksichtigen unter dem ausgewählten Verfahren die Menge aller paarweisen Vergleiche.",
+        "Berichten Sie, sofern verfügbar, die geschätzte Mittelwertdifferenz und das zugehörige Intervall.",
+        "Scheffé ermöglicht simultane Inferenz für alle paarweisen Differenzen oder vorgegebenen Kontraste anhand einer F-Referenzverteilung mit k−1 und N−k Freiheitsgraden."
+      ],
+      "cautions": [
+        "Wenden Sie diese Verfahren nicht auf gepaarte oder blockierte Daten an.",
+        "Verwenden Sie kein Verfahren mit gepoolter Varianz, wenn dessen Varianzannahmen nicht vertretbar sind.",
+        "Ein signifikanter Omnibustest zeigt nicht, welche Paare sich unterscheiden.",
+        "Die bereitgestellten Verfahren haben unterschiedliche Varianzannahmen, Referenzverteilungen und Ausgabeformate. Wählen Sie das zum Design passende Verfahren, statt sie als austauschbar zu behandeln."
+      ],
+      "alternatives": [
+        "Verwenden Sie rangbasierte Verfahren für alle Paare, wenn Zielgröße und Annahmen Rangvergleiche nahelegen.",
+        "Verwenden Sie ein Many-to-one-Verfahren, wenn jede Behandlung ausschließlich mit einer gemeinsamen Kontrollgruppe verglichen wird.",
+        "Verwenden Sie das separate Konzept für paarweise t-Tests, wenn die Vergleiche nach Versuchsperson oder gematchter Position gepaart sind."
+      ]
+    },
+    {
+      "id": "test.posthoc.many-to-one",
+      "title": "Parametrische Many-to-one-Vergleiche mit einer Kontrollgruppe",
+      "summary": "Vergleicht jeden Behandlungsmittelwert mit einer gemeinsamen Kontrollgruppe und verwendet dafür simultane Inferenz nach Dunnett.",
+      "question": "Welche Behandlungsmittelwerte unterscheiden sich von der Kontrolle, wenn die gemeinsame Vergleichsfamilie berücksichtigt wird?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren für unabhängige Gruppen, wenn jede Behandlung mit derselben Kontrollgruppe verglichen wird und das Ergebnis quantitativ ist.",
+        "Verwenden Sie Dunnetts Verfahren, wenn ein einfaktorielles Modell mit gepoolter Varianz angemessen ist."
+      ],
+      "assumptions": [
+        "Die erste Faktorstufe ist die Kontrollgruppe; jede weitere Stufe wird mit ihr verglichen.",
+        "Das Verfahren verwendet eine aus allen Gruppen geschätzte gepoolte Varianz.",
+        "Die p-Werte sind simultane Wahrscheinlichkeiten einer multivariaten t-Verteilung; die Standardalternative ist zweiseitig.",
+        "Die erste Gruppe ist die Kontrolle, die gepoolte Varianz wird aus allen Gruppen geschätzt und die Standardalternative ist zweiseitig."
+      ],
+      "interpretation": [
+        "Jeder Kontrast ist Behandlungsmittelwert minus Kontrollmittelwert.",
+        "Simultane p-Werte kontrollieren die familienweise Fehlerrate innerhalb der Familie der Behandlungs-Kontroll-Vergleiche.",
+        "Beide Implementierungen verwenden hier exakte multivariate t-Wahrscheinlichkeiten, unterscheiden sich jedoch bei zweiseitigen p-Werten: dunnettTest verdoppelt die maximale einseitige Randwahrscheinlichkeit (begrenzt auf 1), während glhtDunnett die maximale absolute t-Statistik verwendet."
+      ],
+      "cautions": [
+        "Interpretieren Sie das Verfahren nicht als Vergleich aller Gruppenpaare.",
+        "Eine Änderung der Kontrollstufe verändert die Kontraste und ihre Richtung.",
+        "Die Annahme einer gepoolten Varianz muss für die Daten angemessen sein.",
+        "dunnettTest und glhtDunnett verwenden unterschiedliche Konstruktionen für zweiseitige simultane p-Werte. Ihre Ergebnisse müssen daher auch bei denselben Daten und derselben Kontrolle nicht numerisch identisch sein.",
+        "Wenn Sie die erste Gruppe ändern, ändert sich die Kontrollgruppe und damit die Richtung jedes Kontrasts Behandlung minus Kontrolle."
+      ],
+      "alternatives": [
+        "Verwenden Sie rangbasierte Many-to-one-Verfahren, wenn eine rangbasierte Zielgröße geeigneter ist.",
+        "Verwenden Sie Friedman-Many-to-one-Vergleiche für vollständige Blockdesigns mit wiederholten Messungen."
+      ]
     }
   ]
 }
