@@ -1638,3 +1638,9 @@
 - Preserved canonical-rank/sign conventions; CA/MCA inertia variants, supplementary-category behavior and subset indexing; MANOVA sequential Type-I tests and SSP-rank requirements; chart-type/subgroup and JIS medianChart distinctions; and CUSUM/EWMA defaults, OC-curve scope and run-length interpretation limits.
 - Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
 - Next batch: concepts 121–125.
+## 2026-12-20 — German localization batch 25
+
+- German locale now contains **125/168** concepts. Concepts 121–125 cover Hotelling T² control charts, binomial/Poisson overdispersion tests, Pareto charts, process capability indices, and z tests with known population standard deviations.
+- Preserved T2/T2.single and Phase-I/II reference distributions; overdispersion test direction and runtime type/missing-value behavior; Pareto null/tie/negative-count conventions; Cp/Cpk/Cpm and one-sided-limit definitions; and z-test known-SD, minimum sample-size and one-sided interval requirements.
+- Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
+- Next batch: concepts 126–130.
