@@ -1650,3 +1650,9 @@
 - Preserved trial-specific output units and allocation/rounding conventions; pwr effect-size scales and method-specific solve/reference behavior; LOESS/LOWESS/ksmooth/supsmu defaults and boundary/missing-data cautions; interpolation versus denoising; and forecast validation, horizon, model-selection, regressor and interval limitations.
 - Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
 - Next batch: concepts 131–135.
+## 2026-12-20 — German localization batch 27
+
+- German locale now contains **135/168** concepts. Concepts 131–135 cover autocorrelation/cross-correlation, autoregressive models, classical/STL decomposition, missing time-series interpolation, and time-series outlier detection/replacement.
+- Preserved lag conventions and Box-test degrees of freedom; AR stationarity/order/estimation restrictions; classical/STL/MSTL cycle and missing-data requirements; deterministic interpolation uncertainty limits; and outlier flagging thresholds, seasonal-strength criteria and raw-data retention cautions.
+- Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
+- Next batch: concepts 136–140.
