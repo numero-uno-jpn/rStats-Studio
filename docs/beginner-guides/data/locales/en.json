@@ -798,27 +798,31 @@
       "summary": "Tests whether one extreme observation is inconsistent with a single normal-population model.",
       "question": "Is the most extreme observation too far from the sample mean to be compatible with the assumed normal model?",
       "whenToUse": [
-        "Use only when a single-outlier test is scientifically justified and the sample can reasonably be modelled as normal.",
-        "The rStats.js implementation supports Grubbs type 10."
+        "Use this test only when a single extreme observation is the concern and an approximately normal population is a reasonable model.",
+        "The rStats.js implementation supports Grubbs type 10, which tests one selected endpoint; it does not implement the two-outlier variants.",
+        "If either a high or a low value would count as an outlier, request `twoSided: true`; the default is a one-sided p-value."
       ],
       "assumptions": [
-        "The observations are independent and come from an approximately normal population under the null hypothesis.",
-        "The procedure tests one selected extreme observation at a time.",
-        "The tested end of the sample and one- or two-sided alternative must be interpreted as specified."
+        "The observations should be independent and come from an approximately normal population under the null hypothesis.",
+        "The test selects the observation farthest from the sample mean; the highest value is selected when the two endpoints are equally far away. `opposite: true` selects the other endpoint.",
+        "At least three finite observations are needed for a meaningful p-value. With only two observations, the implementation returns undefined statistics and a missing p-value."
       ],
       "interpretation": [
-        "The function selects the observation farthest from the sample mean and reports its standardized distance; with `opposite`, it examines the value at the other end of the sample.",
-        "A small p-value is evidence against the single normal-population null for that selected value."
+        "G is the absolute distance of the selected observation from the sample mean, measured in sample standard deviations. U is a variance-ratio statistic for the sample with and without that observation; the two statistics are mathematically linked for type 10.",
+        "The reported alternative names the selected endpoint. By default the p-value is one-sided; `twoSided: true` doubles the tail probability (up to one) to allow for an unusually high or unusually low value.",
+        "A small p-value is evidence against the single normal-population model for the selected extreme observation; it does not establish why that observation is unusual."
       ],
       "cautions": [
-        "The selected extreme value is not automatically an error; it may be a valid member of the population.",
-        "An unusual observation may be a valid member of the population rather than a data error.",
-        "A boxplot flag is not equivalent to a Grubbs test result.",
-        "At least two finite observations must remain; infinite values are rejected, and a constant sample has undefined test statistics."
+        "An extreme observation is not automatically a recording error or a value that should be deleted. Check the source and the study context before changing data.",
+        "The normal-population assumption matters: skewness, heavy tails or mixtures can produce extreme values even without a special data error.",
+        "Repeatedly removing the most extreme value and rerunning an unadjusted single-outlier test changes the overall false-positive rate.",
+        "At least three finite observations are needed for an informative test. NaN values are omitted, infinite values are rejected, and a constant sample has undefined statistics.",
+        "A boxplot flag is an exploratory rule, not the same hypothesis test."
       ],
       "alternatives": [
         "Use exploratory plots and data-quality checks before applying a formal test.",
-        "Use model-specific influence diagnostics when the concern is an observation's effect on a fitted model."
+        "Use model-specific influence diagnostics when the concern is an observation's effect on a fitted model.",
+        "For several suspected outliers or a non-normal population, choose a method designed for that setting rather than repeatedly applying this single-outlier test."
       ]
     },
     {
