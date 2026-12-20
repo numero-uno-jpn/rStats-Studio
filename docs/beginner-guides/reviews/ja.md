@@ -991,3 +991,9 @@ All eight fields and all array elements were checked. The translation preserves 
 - **Existing:** 「サポートされる式に含まれないデザインには、デザイン固有のシミュレーションまたは専門的な計画方法を使います。」
 - **Suggested replacement:** 「詳細な入力要件と解釈要件については、関連するデザイン固有の概念を参照してください。サポートされる式に含まれないデザインには、デザイン固有のシミュレーションまたは専門的な計画方法を使います。」
 - **Rationale:** The English source has two alternatives. The Japanese array omits the first item about consulting the related design-specific concepts for detailed input and interpretation requirements. The replacement restores that guidance.
+
+### `power.classical`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the method-specific effect-size scales, per-group versus total sample-size conventions, the free1way control-group sizing rule, the repeated-measures ANOVA default discrepancy, and the pwr2pTest/wpCorrelation implementation caveats. No correction proposed.
