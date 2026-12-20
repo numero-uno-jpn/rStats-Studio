@@ -95,7 +95,7 @@ import * as rs from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/
 import * as desc from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/descriptive.js";
 import * as tests from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/tests.js";
 import { buildDatasetProfile } from "./navigator/dataset-profile.js";
-import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch, executeWelchOneWay, executeClassicalOneWay, executeKruskalWallis, executePairedMeanDifference, executeOneSampleTTest, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareCochranQInputs, executeCochranQ, executeFriedmanNemenyiManyOne, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade } from "./navigator/method-execution.js";
+import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch, executeWelchOneWay, executeClassicalOneWay, executeKruskalWallis, executePairedMeanDifference, executeOneSampleTTest, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareCochranQInputs, executeCochranQ, executeFriedmanNemenyiManyOne, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, executeDunnett } from "./navigator/method-execution.js";
 import { createInitialStudyContext, applyQuestionAnswer, buildNavigatorState } from "./navigator/decision-engine.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const words={
@@ -622,6 +622,19 @@ function renderFriedmanNemenyiManyOneResult(execution){
  return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · tests.frdManyOneNemenyiTest</div><h3>"+esc(lang==="ja"?"Friedman後のNemenyi many-to-one比較":"Friedman Nemenyi many-to-one follow-up")+"</h3><p class='navigator-muted'>"+esc(execution.outcomeColumn+" · "+execution.blockColumn+" · "+execution.conditionColumn)+"</p><p class='navigator-muted'>"+esc((lang==="ja"?"対照群: ":"Control: ")+execution.controlGroupLevel)+"</p><div class='cards'>"+comparisons+"</div><p class='navigator-muted'>"+esc((lang==="ja"?"多重性調整: ":"Multiplicity adjustment: ")+r.pAdjustMethod)+"</p><p class='navigator-muted'>"+esc(caution)+"</p></div>";
 }
 
+function renderDunnettExecutionResult(execution){
+ const r=execution.result||{};
+ const comparisons=(execution.treatmentLevels||[]).map((level,index)=>metric(level+" − "+execution.controlGroupLevel,
+  "t = "+fmt(r.statistic[index][0])+" · "+(lang==="ja"?"同時p値":"simultaneous p")+" = "+fmt(r.pValue[index][0]))).join("");
+ const counts=(execution.groupCounts||[]).map(group=>metric(group.level+" n",group.n)).join("");
+ const alternative=execution.alternative==="two.sided"?(lang==="ja"?"両側":"two-sided"):execution.alternative==="greater"?(lang==="ja"?"処置群 > 対照群":"treatment > control"):(lang==="ja"?"処置群 < 対照群":"treatment < control");
+ const warnings=Array.isArray(r.warnings)&&r.warnings.length?"<p class='navigator-muted'>"+esc(r.warnings.join(" "))+"</p>":"";
+ const caution=lang==="ja"
+  ?"Dunnett法は、指定した対照群と各処置群のみを比較する、プール分散に基づく同時多重比較です。処置群同士の差は検定しません。APIは信頼区間を返しません。共通分散・独立群の仮定を確認し、観察研究の結果を因果効果と解釈しないでください。"
+  :"Dunnett's procedure performs simultaneous pooled-variance comparisons of each treatment with the selected control only; it does not compare treatments with one another. This API does not return confidence intervals. Confirm the common-variance and independent-groups assumptions, and do not interpret observational differences as causal effects.";
+ return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · tests.dunnettTest</div><h3>"+esc(lang==="ja"?"Dunnett法による対照群との平均比較":"Dunnett many-to-one comparison of means")+"</h3><p class='navigator-muted'>"+esc(execution.outcomeColumn+" ~ "+execution.groupColumn)+" · "+esc((lang==="ja"?"対照群: ":"Control: ")+execution.controlGroupLevel)+" · "+esc(alternative)+"</p><div class='cards'>"+comparisons+"</div><h4>"+esc(lang==="ja"?"解析対象数（群別）":"Analysed observations by group")+"</h4><div class='cards'>"+counts+"</div><p class='navigator-muted'>"+esc(lang==="ja"?"多重性処理: 同時多変量t推論":"Multiplicity handling: simultaneous multivariate-t inference")+"</p><p class='navigator-muted'>"+esc(caution)+"</p>"+warnings+"</div>";
+}
+
 function renderQuadeExecutionResult(execution){
  const r=execution.result||{};
  const metrics=metric("Quade F",fmt(r.statistic))+
@@ -1113,6 +1126,12 @@ function runNavigatorMethod(methodId){
     measurement.orderedLevels||[],measurement.categoryOrderConfirmed,posthoc.friedmanOmnibusRejected,
     posthoc.requestedRankPosthocProcedure,tests.frdManyOneNemenyiTest
    );
+  }else if(methodId==="dunnett-many-to-one-means"){
+   const design=navContext.design||{},multi=navContext.multiGroupComparison||{},outcome=navContext.primaryOutcome||{},posthoc=navContext.multiplicityContext||{};
+   navExecutionResult=executeDunnett(
+    data,columnName(outcome.columnId),columnName(design.groupColumnId),design.groupLevelIds||[],design.controlGroupLevel,
+    posthoc.manyToOneAlternative,multi.missingHandling,tests.dunnettTest
+   );
   }else if(methodId==="quade-complete-block-weighted-rank-omnibus"){
    const design=navContext.design||{},multi=navContext.multiGroupComparison||{},outcome=navContext.primaryOutcome||{};
    const blockColumnId=design.unitIdColumnId||(design.unitIdColumnIds||[])[0];
@@ -1241,7 +1260,7 @@ function renderNavigatorResults(state){
   navExecutionResult.methodId==="one-sample-z-test-known-sigma"?renderOneSampleZTestResult(navExecutionResult):
   navExecutionResult.methodId==="one-sample-wilcoxon-signed-rank"?renderOneSampleWilcoxonResult(navExecutionResult):
   navExecutionResult.methodId==="nemenyi-many-to-one-after-friedman"?renderFriedmanNemenyiManyOneResult(navExecutionResult):
-  navExecutionResult.methodId==="quade-complete-block-weighted-rank-omnibus"?renderQuadeExecutionResult(navExecutionResult):
+  navExecutionResult.methodId==="dunnett-many-to-one-means"?renderDunnettExecutionResult(navExecutionResult):\n  navExecutionResult.methodId==="quade-complete-block-weighted-rank-omnibus"?renderQuadeExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="friedman-complete-block-omnibus"?renderFriedmanExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="cochran-q-complete-block-binary-omnibus"?renderCochranQExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="paired-t-mean-difference"?renderPairedMeanExecutionResult(navExecutionResult):
