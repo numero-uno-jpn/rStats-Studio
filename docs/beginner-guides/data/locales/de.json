@@ -672,6 +672,166 @@
         "Verwenden Sie Kruskal-Wallis für unabhängige Gruppen.",
         "Verwenden Sie eine ANOVA mit Messwiederholung oder ein gemischtes Modell, wenn ein parametrisches Modell für wiederholte Messungen angemessen ist."
       ]
+    },
+    {
+      "id": "test.rank.trend",
+      "title": "Jonckheere-Terpstra-Test auf geordneten Trend",
+      "summary": "Prüft, ob die Verteilungen unabhängiger Gruppen einer vorab festgelegten stochastischen Ordnung folgen.",
+      "question": "Folgen die Ergebnisverteilungen über unabhängige Gruppen hinweg der angenommenen auf- oder absteigenden Reihenfolge?",
+      "whenToUse": [
+        "Verwenden Sie den Test, wenn die Gruppen unabhängig sind und ihre Reihenfolge bereits vor Betrachtung der Ergebnisse sinnvoll feststeht, beispielsweise bei steigenden Dosierungsstufen.",
+        "Wählen Sie den Jonckheere-Terpstra-Test für eine geordnete stochastische Alternative statt für einen uneingeschränkten Omnibusvergleich."
+      ],
+      "assumptions": [
+        "Die Gruppen sind unabhängig, und ihre Reihenfolge wird vorab anhand der vorgesehenen geordneten Faktorstufen festgelegt.",
+        "Die Nullhypothese betrifft die Gleichheit der Gruppenverteilungen; die Alternative ist eine stochastische Ordnung in der angegebenen Richtung.",
+        "Bindungen und Stichprobenumfang beeinflussen, ob eine exakte oder normalapproximierte Inferenz verwendet wird; die gewählte Variante beeinflusst außerdem die Konvention für zweiseitige p-Werte.",
+        "Die DescTools-Variante sortiert standardmäßig Gruppenbezeichnungen, sofern die Faktorstufen nicht die angenommene Reihenfolge festlegen. Bei bindungsfreien Daten mit höchstens 100 Beobachtungen wird exakt gerechnet; Bindungen lösen eine Normalapproximation mit Warnung aus."
+      ],
+      "interpretation": [
+        "Ein kleiner p-Wert spricht gegen die Gleichheit der Gruppenverteilungen und für die festgelegte geordnete Alternative.",
+        "Der Test schätzt weder eine lineare Steigung noch die Größe einer Dosis-Wirkungs-Beziehung; für eine Effektgrößenschätzung ist ein separates Modell erforderlich."
+      ],
+      "cautions": [
+        "Verwenden Sie einen Trendtest nicht allein deshalb, weil die beobachteten Gruppenkennzahlen zufällig geordnet sind.",
+        "Williams- und Shirley-Williams-Verfahren sind separate schrittweise Dosis-gegen-Kontrolle-Verfahren mit anderen Annahmen und Ergebnis-Konventionen.",
+        "Die clinfun-Variante verwendet eine andere Konvention für zweiseitige p-Werte, entfernt unendliche Werte und akzeptiert keine Option exact."
+      ],
+      "alternatives": [
+        "Verwenden Sie einen Omnibustest für k Gruppen, wenn keine Ordnung begründet ist.",
+        "Verwenden Sie Pages Test für einen vorab festgelegten geordneten Trend in einem vollständigen Blockdesign.",
+        "Verwenden Sie Williams oder Shirley-Williams, wenn das Studiendesign gezielt geordnete Dosen mit einer Dosis-null-Kontrolle vergleicht."
+      ]
+    },
+    {
+      "id": "test.rank.trend.blocked",
+      "title": "Pages Test mit geordneten ausgerichteten Rangsummen",
+      "summary": "Prüft einen vorab festgelegten geordneten Behandlungstrend in einem vollständigen Blockdesign anhand innerhalb der Blöcke ausgerichteter Ränge.",
+      "question": "Folgen die Behandlungen über die gepaarten Blöcke hinweg der angenommenen auf- oder absteigenden Reihenfolge?",
+      "whenToUse": [
+        "Verwenden Sie den Test, wenn jeder Block oder jede Versuchsperson genau eine Beobachtung unter jeder Behandlung beiträgt und die Behandlungsreihenfolge vorab festgelegt ist.",
+        "Die Matrixform verwendet Zeilen als Blöcke und Spalten als Behandlungen in der angenommenen Reihenfolge; die Formelnotation lautet y ~ treatment | block."
+      ],
+      "assumptions": [
+        "Die Blöcke sind voneinander unabhängig.",
+        "Jeder Block enthält genau eine Beobachtung für jede Behandlung.",
+        "Die Behandlungsreihenfolge und die Richtung der Alternative sind vorab festgelegt.",
+        "Jede Kombination aus Behandlung und Block muss genau einmal vorkommen. Formelzeilen mit fehlenden Variablen werden vor der Vollständigkeitsprüfung ausgelassen; fehlende Matrixwerte sind ein Designfehler."
+      ],
+      "interpretation": [
+        "Der Test kombiniert innerhalb der Blöcke ausgerichtete Ränge in der angenommenen Behandlungsreihenfolge.",
+        "Ein kleiner p-Wert stützt einen geordneten Trend unter der festgelegten Alternative."
+      ],
+      "cautions": [
+        "Das Standarddesign muss vollständig und nicht repliziert sein; fehlende Behandlung-Block-Zellen werden nicht akzeptiert.",
+        "Verwenden Sie den Jonckheere-Test für unabhängige Gruppen nicht bei wiederholten oder gepaarten Daten.",
+        "Nicht endliche Beobachtungen sowie fehlende Behandlungs- oder Blockkennzeichnungen werden zurückgewiesen; die Standardalternative ist zweiseitig."
+      ],
+      "alternatives": [
+        "Verwenden Sie Friedman für einen Omnibusvergleich der Behandlungen ohne festgelegte Reihenfolge.",
+        "Verwenden Sie Jonckheere-Terpstra für eine geordnete Alternative bei unabhängigen Gruppen."
+      ]
+    },
+    {
+      "id": "test.variance",
+      "title": "Tests auf Gleichheit der Gruppenvarianzen",
+      "summary": "Untersucht, ob ein quantitatives Merkmal in unabhängigen Gruppen dieselbe Varianz aufweist.",
+      "question": "Sind die Populationsvarianzen in den Gruppen vergleichbar?",
+      "whenToUse": [
+        "Verwenden Sie den Test, wenn die Homogenität der Varianzen für die geplante Analyse relevant ist und die Annahmen des ausgewählten Tests zum Design passen.",
+        "Wählen Sie das Verfahren anhand der Gruppenzahl und der vertretbaren Verteilungsannahmen.",
+        "Der Levene-Test verwendet standardmäßig den Median als Gruppenmittelpunkt (der Mittelwert ist ebenfalls möglich); Fligner-Killeen bildet Ränge der absoluten Abweichungen von den Gruppenmedianen und ist robuster gegenüber Nichtnormalität."
+      ],
+      "assumptions": [
+        "Die Beobachtungen sind innerhalb der Gruppen und zwischen den Gruppen unabhängig.",
+        "Der gewöhnliche F-Varianzquotiententest vergleicht zwei normalverteilte Populationen.",
+        "Bartletts Test vergleicht zwei oder mehr normalverteilte Populationen und reagiert empfindlich auf Abweichungen von der Normalverteilung.",
+        "Der Levene-Test vergleicht absolute Abweichungen von einem Gruppenmittelpunkt; rStats.js verwendet standardmäßig den Median.",
+        "Fligner-Killeen ist rangbasiert und robuster gegenüber Nichtnormalität als Bartletts Test.",
+        "Der F-Test vergleicht Varianzen zweier normalverteilter Populationen und prüft ihr Verhältnis (standardmäßig 1). Auch Bartletts Test setzt normalverteilte Stichproben voraus und reagiert empfindlich auf Nichtnormalität."
+      ],
+      "interpretation": [
+        "Ein kleiner p-Wert spricht gegen die festgelegte Nullhypothese gleicher Varianzen.",
+        "Ein nicht signifikantes Ergebnis beweist nicht, dass die Gruppenvarianzen gleich sind.",
+        "Teststatistik und Freiheitsgrade hängen vom gewählten Test ab.",
+        "Fligner-Killeen verwendet eine Chi-Quadrat-Referenzverteilung mit k−1 Freiheitsgraden."
+      ],
+      "cautions": [
+        "Wählen Sie einen Test nicht allein aufgrund eines vorgeschalteten Normalitätstests; berücksichtigen Sie das Design und die Robustheit der geplanten Analyse.",
+        "Ein Varianztest prüft weder die Gleichheit von Mittelwerten oder Medianen noch die Gleichheit aller Aspekte der Verteilungen.",
+        "Ein Test mit geringer Teststärke kann praktisch bedeutsame Varianzunterschiede übersehen.",
+        "Bartlett entfernt NaN- und unendliche Beobachtungen und erfordert mindestens zwei Beobachtungen in jeder Gruppe; prüfen Sie die verbleibenden Stichprobenumfänge."
+      ],
+      "alternatives": [
+        "Verwenden Sie Welch-Verfahren für zwei Stichproben oder eine einfaktorielle Analyse, wenn gleiche Varianzen nicht vorausgesetzt werden sollen.",
+        "Verwenden Sie robuste Regression oder ein Modell mit geeigneter Varianzstruktur, wenn Heteroskedastizität Teil der wissenschaftlichen Fragestellung ist."
+      ]
+    },
+    {
+      "id": "test.scale.two-sample",
+      "title": "Zweistichprobentests auf Streuung",
+      "summary": "Vergleicht die Streuung eines quantitativen Merkmals zwischen zwei unabhängigen Stichproben mit rangbasierten Verfahren zur Skalenprüfung.",
+      "question": "Unterscheiden sich zwei unabhängige Populationen hinsichtlich ihrer Skala oder Streuung unter den Annahmen des gewählten Verfahrens?",
+      "whenToUse": [
+        "Verwenden Sie den Ansari-Bradley- oder Mood-Test, wenn ein Skalenvergleich zweier Stichproben und kein Mittelwertunterschied das Ziel ist.",
+        "Wählen Sie das Verfahren unter Berücksichtigung seiner Bedingungen an Lage und Verteilung."
+      ],
+      "assumptions": [
+        "Die beiden Stichproben sind unabhängig.",
+        "Die Verfahren vergleichen genau zwei Stichproben und prüfen nicht die Gleichheit der Mittelwerte.",
+        "Ansari-Bradley basiert auf gepoolten Rängen; sein optionales Intervall für das Skalenverhältnis wird unter der Annahme berechnet, dass beide Lagen null sind. Das Intervall kann undefiniert sein, wenn sich die Stichprobenlagen unterscheiden.",
+        "Moods Test verwendet Ränge der Abweichungen vom gemeinsamen Median und hat eigene Regeln für Bindungen und Stichprobenumfang.",
+        "Ansari-Bradley verwendet bei bindungsfreien Daten und weniger als 50 Beobachtungen je Stichprobe eine exakte Inferenz; andernfalls wird eine Normalapproximation verwendet."
+      ],
+      "interpretation": [
+        "Ein kleiner p-Wert spricht gegen die Nullhypothese gleicher Skalen des gewählten Tests.",
+        "Die Tests belegen nicht, dass sich die vollständigen Verteilungen ausschließlich in ihrer Skala unterscheiden; interpretieren Sie die Ergebnisse unter Berücksichtigung der Bedingungen an Lage und Form.",
+        "Die optionale Ansari-Bradley-Schätzung und ihr Intervall betreffen das Verhältnis der Skalen und nicht eine Mittelwertdifferenz.",
+        "Die optionale Schätzung und das Intervall des Ansari-Bradley-Skalenverhältnisses werden mit beiden Lagen gleich null berechnet und können undefiniert sein, wenn sich die Gruppenlagen unterscheiden."
+      ],
+      "cautions": [
+        "Verwenden Sie diese Zweistichprobentests nicht als allgemeine Varianztests für mehrere Gruppen.",
+        "Ein Unterschied in der Streuung ist nicht dasselbe wie ein Unterschied der Mittelwerte oder Mediane.",
+        "Prüfen Sie Bindungen, Stichprobenumfänge und ob ein Intervall für das Skalenverhältnis definiert ist.",
+        "Moods Test entfernt NaN-Werte, mittelt Rangwerte bei Bindungen, erfordert insgesamt mindestens drei Beobachtungen und mindestens eine Beobachtung je Stichprobe."
+      ],
+      "alternatives": [
+        "Verwenden Sie Levene oder Fligner-Killeen, wenn die Variabilität in zwei oder mehr unabhängigen Gruppen verglichen werden soll.",
+        "Verwenden Sie Welch, wenn ein Mittelwertunterschied bei ungleichen Varianzen das wissenschaftliche Ziel ist."
+      ]
+    },
+    {
+      "id": "test.grubbs-outlier",
+      "title": "Grubbs-Test auf einen Ausreißer",
+      "summary": "Prüft, ob eine einzelne extreme Beobachtung mit einem Modell aus einer einzigen normalverteilten Population unvereinbar ist.",
+      "question": "Liegt die extremste Beobachtung so weit vom Stichprobenmittelwert entfernt, dass sie mit dem angenommenen Normalmodell nicht vereinbar ist?",
+      "whenToUse": [
+        "Verwenden Sie diesen Test nur, wenn eine einzelne extreme Beobachtung untersucht wird und eine annähernd normalverteilte Population ein plausibles Modell ist.",
+        "Die rStats.js-Implementierung unterstützt Grubbs-Typ 10, der einen ausgewählten Randwert prüft; Varianten für zwei Ausreißer sind nicht implementiert.",
+        "Wenn sowohl ein hoher als auch ein niedriger Wert als Ausreißer gelten könnte, setzen Sie twoSided: true; standardmäßig wird ein einseitiger p-Wert berechnet."
+      ],
+      "assumptions": [
+        "Die Beobachtungen sollten unabhängig sein und unter der Nullhypothese aus einer annähernd normalverteilten Population stammen.",
+        "Der Test wählt die Beobachtung mit dem größten Abstand zum Stichprobenmittelwert; bei gleich großem Abstand der beiden Randwerte wird der höchste Wert gewählt. opposite: true wählt den anderen Randwert.",
+        "Für einen aussagekräftigen p-Wert sind mindestens drei endliche Beobachtungen erforderlich. Bei nur zwei Beobachtungen gibt die Implementierung undefinierte Statistiken und einen fehlenden p-Wert zurück."
+      ],
+      "interpretation": [
+        "G ist der absolute Abstand der ausgewählten Beobachtung vom Stichprobenmittelwert, gemessen in Stichprobenstandardabweichungen. U ist eine Varianzquotienten-Statistik für die Stichprobe mit und ohne diese Beobachtung; bei Typ 10 sind beide Statistiken mathematisch miteinander verknüpft.",
+        "Die berichtete Alternative benennt den ausgewählten Randwert. Standardmäßig ist der p-Wert einseitig; twoSided: true verdoppelt die Randwahrscheinlichkeit (bis höchstens eins), um ungewöhnlich hohe oder niedrige Werte zu berücksichtigen.",
+        "Ein kleiner p-Wert spricht gegen das Modell einer einzigen normalverteilten Population für die ausgewählte extreme Beobachtung; er erklärt nicht, warum diese Beobachtung ungewöhnlich ist."
+      ],
+      "cautions": [
+        "Eine extreme Beobachtung ist nicht automatisch ein Erfassungsfehler oder ein Wert, der gelöscht werden sollte. Prüfen Sie die Quelle und den Studienkontext, bevor Sie Daten ändern.",
+        "Die Annahme einer normalverteilten Population ist wichtig: Schiefe, schwere Verteilungsschwänze oder Mischverteilungen können auch ohne besonderen Datenfehler extreme Werte erzeugen.",
+        "Wird wiederholt der jeweils extremste Wert entfernt und ein nicht adjustierter Test auf einen einzelnen Ausreißer erneut durchgeführt, verändert sich die gesamte Rate falsch positiver Ergebnisse.",
+        "Für einen aussagekräftigen Test sind mindestens drei endliche Beobachtungen erforderlich. NaN-Werte werden ausgelassen, unendliche Werte zurückgewiesen und bei einer konstanten Stichprobe sind die Statistiken undefiniert.",
+        "Eine Kennzeichnung im Boxplot ist eine explorative Regel und nicht derselbe Hypothesentest."
+      ],
+      "alternatives": [
+        "Verwenden Sie explorative Diagramme und Datenqualitätsprüfungen, bevor Sie einen formalen Test anwenden.",
+        "Untersuchen Sie modellspezifische Einflussdiagnostik, wenn es um den Einfluss einer Beobachtung auf ein angepasstes Modell geht.",
+        "Bei mehreren vermuteten Ausreißern oder einer nicht normalverteilten Population wählen Sie ein dafür entwickeltes Verfahren, statt diesen Einzel-Ausreißer-Test wiederholt anzuwenden."
+      ]
     }
   ]
 }
