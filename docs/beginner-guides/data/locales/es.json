@@ -4909,6 +4909,168 @@
         "Use análisis ROC binario cuando una clase de caso y una clase de control sean el objetivo preespecificado.",
         "Use una matriz de confusión y sensibilidad/especificidad por clase cuando la pregunta se refiera a asignaciones de clase con umbral."
       ]
+    },
+    {
+      "id": "power.trial.precision.mean",
+      "title": "Tamaño muestral para estimar una media poblacional",
+      "summary": "Calcula el tamaño muestral necesario para estimar una media poblacional con un margen de error elegido.",
+      "question": "¿Cuántas observaciones independientes se necesitan para estimar la media con la confianza y precisión elegidas?",
+      "whenToUse": [
+        "Úselo cuando el objetivo principal sea la precisión de la estimación y no una prueba de hipótesis o comparación de tratamientos.",
+        "Especifique la desviación estándar esperada, el nivel de confianza y el margen de error absoluto o relativo."
+      ],
+      "assumptions": [
+        "La desviación estándar esperada es plausible para la población objetivo.",
+        "La corrección por población finita solo se aplica cuando se conoce el tamaño poblacional y el diseño de muestreo la respalda.",
+        "El error relativo se define respecto de la media prevista; no es adecuado cuando esa media es cero.",
+        "El error predeterminado es relativo (epsilon × media prevista); elija error absoluto cuando la media prevista sea cero. El nivel de confianza predeterminado es 0,95."
+      ],
+      "interpretation": [
+        "El resultado es un tamaño muestral para la precisión del intervalo de confianza especificado, no un cálculo de potencia.",
+        "La implementación redondea hacia arriba salvo que se solicite explícitamente una salida fraccionaria.",
+        "La fórmula de población finita es específica de la función de estimación de medias.",
+        "Con población finita N, la implementación usa n = z²Nσ²/(z²σ²+(N−1)ε²). El resultado se redondea hacia arriba salvo que nfractional = true."
+      ],
+      "cautions": [
+        "No confunda un cálculo de precisión con una prueba de diferencia de medias.",
+        "El resultado no incluye automáticamente pérdidas de seguimiento ni efectos de diseño.",
+        "No sustituya la fórmula de corrección de población finita más sencilla n/(1+n/N) de la calculadora de proporciones; la calculadora de medias usa una fórmula diferente."
+      ],
+      "alternatives": [
+        "Use un cálculo de potencia de uno o dos grupos cuando el objetivo sea una prueba de hipótesis.",
+        "Use el cálculo de precisión de proporciones para prevalencia."
+      ]
+    },
+    {
+      "id": "power.trial.precision.proportion",
+      "title": "Tamaño muestral para estimar una proporción poblacional",
+      "summary": "Calcula el tamaño muestral necesario para estimar una prevalencia o proporción con un margen de error elegido.",
+      "question": "¿Cuántas observaciones independientes se necesitan para estimar la proporción con la confianza y precisión elegidas?",
+      "whenToUse": [
+        "Úselo cuando el objetivo sea estimar una prevalencia o proporción y no comparar grupos de tratamiento.",
+        "Especifique la prevalencia prevista, el nivel de confianza y el margen de error absoluto o relativo; opcionalmente tenga en cuenta una prueba diagnóstica imperfecta."
+      ],
+      "assumptions": [
+        "La muestra se extrae bajo los supuestos de muestreo de la fórmula.",
+        "Cuando se proporcionan sensibilidad y especificidad de la prueba, la corrección por prueba imperfecta depende de ambas y del índice de Youden.",
+        "La corrección por población finita solo se aplica cuando se proporciona el tamaño de la población.",
+        "El error predeterminado es relativo (epsilon × Py); use error absoluto cuando Py sea cero. Sensibilidad y especificidad son 1 por defecto y deben cumplir se + sp > 1."
+      ],
+      "interpretation": [
+        "El resultado es un tamaño muestral para la precisión de prevalencia, no potencia estadística.",
+        "La función redondea hacia arriba salvo que se solicite una salida fraccionaria.",
+        "Para una prueba imperfecta, la prevalencia aparente es Py·se + (1−Py)(1−sp), y el tamaño muestral requerido se ajusta por el cuadrado del índice de Youden (se+sp−1)²."
+      ],
+      "cautions": [
+        "No confunda prevalencia aparente con prevalencia verdadera cuando la prueba diagnóstica sea imperfecta.",
+        "El error relativo no está definido cuando la prevalencia prevista es cero; en ese caso use error absoluto.",
+        "Con población finita N, la corrección es n/(1+n/N). El resultado se redondea hacia arriba salvo que nfractional = true."
+      ],
+      "alternatives": [
+        "Use un cálculo de comparación de dos proporciones cuando compare grupos.",
+        "Use el cálculo de precisión de medias para un resultado cuantitativo."
+      ]
+    },
+    {
+      "id": "power.trial.survival",
+      "title": "Tamaño muestral y potencia para estudios de supervivencia y tasas de eventos",
+      "summary": "Planifica participantes, eventos o potencia para diseños de supervivencia exponencial, Cox y tasas epidemiológicas.",
+      "question": "¿Cuántos participantes o eventos se necesitan para la comparación de supervivencia o tasas prevista?",
+      "whenToUse": [
+        "Úselo para planificar estudios de tiempo hasta el evento, razón de riesgos o tasas de eventos cuando los supuestos de supervivencia de la función elegida correspondan al diseño.",
+        "Especifique las tasas o razones de riesgo, la probabilidad de evento, la asignación, el reclutamiento y el seguimiento según se requiera.",
+        "Las funciones Cox de igualdad/equivalencia/no inferioridad usan información de eventos de tipo Schoenfeld; numDEpi resuelve el número de eventos, no el número de participantes reclutados.",
+        "Los métodos de interacción se dirigen a dos covariables binarias en un modelo Cox; los métodos log-rank estratificados usan supervivencia exponencial con un predictor binario y alfa unilateral."
+      ],
+      "assumptions": [
+        "Las funciones de supervivencia pueden suponer tiempos de evento exponenciales o riesgos proporcionales; verifique el modelo de la función seleccionada.",
+        "La censura, el reclutamiento, el seguimiento y la probabilidad de evento afectan a la relación entre participantes y eventos.",
+        "Los diseños estratificados y de interacción requieren sus propias entradas y supuestos.",
+        "Los métodos Freedman CT y Schoenfeld/Latouche tienen entradas y estimandos distintos. Las variantes con datos piloto estiman probabilidades de evento, prevalencia/correlación de covariables o tasas de fallo a partir de esos datos."
+      ],
+      "interpretation": [
+        "Algunas funciones devuelven participantes totales, otras el tamaño muestral de un grupo o los eventos requeridos.",
+        "El resultado puede ser fraccionario; compruebe la convención exacta de redondeo.",
+        "La potencia está condicionada a la razón de riesgos/tasas y al patrón de seguimiento supuestos.",
+        "Las funciones Cox de igualdad/equivalencia/NIS devuelven tamaños muestrales totales sin redondear. En cambio, las funciones exponenciales de supervivencia de dos grupos para igualdad/equivalencia/NIS devuelven el tamaño sin redondear del grupo 2 para k = n1/n2."
+      ],
+      "cautions": [
+        "No trate los eventos requeridos como el número de participantes que hay que reclutar.",
+        "No suponga que todas las calculadoras de supervivencia devuelven el tamaño del mismo grupo.",
+        "Un cálculo básico puede no incluir pérdidas de seguimiento, falta de adherencia ni riesgos competitivos.",
+        "Las funciones de equivalencia y no inferioridad advierten cuando el efecto verdadero está del lado nulo; en ese caso, el valor devuelto no es un tamaño muestral alcanzable. Redondee hacia arriba los resultados sin redondear.",
+        "Las fórmulas exponenciales de dos grupos requieren taccrual ≤ ttotal. Su convención de salida para el grupo 2 difiere de la convención de tamaño muestral total de las funciones Cox.",
+        "La implementación de datos piloto de powerCT usa d1/n1 en el primer tiempo de evento en vez de contar las censuras en ese primer tiempo como fallos, por lo que puede diferir del resultado piloto de R."
+      ],
+      "alternatives": [
+        "Use planificación para resultados binarios emparejados cuando los resultados sean binarios y emparejados.",
+        "Use cálculos de medias/proporciones para resultados que no sean de supervivencia."
+      ]
+    },
+    {
+      "id": "power.trial.paired-binary",
+      "title": "Tamaño muestral y potencia para resultados binarios emparejados",
+      "summary": "Planifica el número de pares emparejados necesario para una comparación de tipo McNemar de respuestas binarias emparejadas.",
+      "question": "¿Cuántos pares se necesitan para detectar el desequilibrio previsto entre resultados discordantes?",
+      "whenToUse": [
+        "Úselo para resultados binarios antes-después o pares emparejados en los que cada unidad aporte dos mediciones binarias.",
+        "Especifique las probabilidades de pares discordantes o la razón y suma requeridas por la fórmula elegida.",
+        "mcnemarSampleSize usa la aproximación de Connor basada en las proporciones de pares discordantes p01 y p10; powerPaired2x2 calcula potencia exacta de McNemar y ssizePaired2x2 busca el número requerido de pares."
+      ],
+      "assumptions": [
+        "Los pares son independientes de los demás pares y los dos resultados dentro de cada par están correctamente emparejados.",
+        "El cálculo depende de los pares discordantes; los pares concordantes no determinan la comparación de McNemar.",
+        "La aproximación y la función de potencia exacta usan cálculos diferentes.",
+        "La función de potencia exacta usa probabilidades de pares discordantes pb y pc con pb + pc ≤ 1. Sus valores predeterminados son alpha 0,05, bilateral, razón de odds discordantes nula 1, strict false, método bilateral central y errbound 1e−6."
+      ],
+      "interpretation": [
+        "La unidad del tamaño muestral es el número de pares, no el número de observaciones individuales.",
+        "El resultado puede ser fraccionario y debe redondearse hacia arriba cuando corresponda.",
+        "ssizePaired2x2 devuelve el primer n = 1, 2, ... cuya potencia exacta alcanza el objetivo; no supone que la potencia sea monótona para todos los n."
+      ],
+      "cautions": [
+        "No use una fórmula de proporciones independientes para resultados emparejados.",
+        "Las proporciones marginales por sí solas son insuficientes sin la discordancia dentro de cada par.",
+        "mcnemarSampleSize devuelve un número de pares sin redondear. La búsqueda exacta de tamaño muestral usa por defecto nmax = 2000 y genera un error si el objetivo no se alcanza dentro de ese límite."
+      ],
+      "alternatives": [
+        "Use planificación de dos proporciones independientes para grupos no relacionados.",
+        "Use métodos de medidas repetidas o longitudinales cuando haya más de dos ocasiones."
+      ]
+    },
+    {
+      "id": "power.trial.phase2-sequential",
+      "title": "Diseños de fase II y ensayos secuenciales por grupos",
+      "summary": "Planifica ensayos de fase II de dos etapas, diseños de selección o ensayos secuenciales por grupos con reglas de detención preespecificadas.",
+      "question": "¿Cómo deben elegirse las evaluaciones intermedias, los límites de detención y los tamaños muestrales del estudio?",
+      "whenToUse": [
+        "Use los métodos de Simon de dos etapas para un diseño de fase II de un solo brazo con detención temprana por actividad insuficiente.",
+        "Use un diseño de selección para elegir el mejor de varios brazos, o un diseño secuencial por grupos cuando se planifiquen análisis intermedios.",
+        "El diseño binomial secuencial por grupos usa por defecto asignación igual, alpha 0,05, potencia 0,8 y corrección de continuidad CPS; la versión de supervivencia informa eventos requeridos mediante la fórmula de Schoenfeld."
+      ],
+      "assumptions": [
+        "El modelo de resultado y las probabilidades de respuesta corresponden al método de fase II o secuencial seleccionado.",
+        "Los diseños secuenciales por grupos requieren fracciones de información preespecificadas, control de alfa y cualquier límite de futilidad.",
+        "Los diseños de selección incluyen una regla para empates entre brazos.",
+        "Las fracciones de información secuenciales deben aumentar hasta 1. En diseños de supervivencia representan fracciones del total de eventos requeridos, no fracciones de participantes reclutados."
+      ],
+      "interpretation": [
+        "Un diseño de dos etapas informa tamaños muestrales por etapa y total junto con reglas de detención por respuesta.",
+        "Un diseño de selección informa la probabilidad de elegir el mejor brazo bajo las tasas de respuesta supuestas.",
+        "Un diseño secuencial por grupos informa límites de eficacia/futilidad y tamaño muestral total bajo el calendario de información especificado.",
+        "El límite de eficacia predeterminado es O'Brien–Fleming (deltaEb = 0,5); no hay límite de futilidad salvo que se proporcione deltaFb. La potencia debe superar el nivel de prueba unilateral."
+      ],
+      "cautions": [
+        "No añada análisis intermedios a un diseño de tamaño fijo sin recalcular el error de tipo I y la potencia.",
+        "La probabilidad de selección está condicionada a las tasas de respuesta supuestas y al número de brazos.",
+        "El tratamiento de empates y los límites máximos de búsqueda del tamaño muestral forman parte del diseño.",
+        "Los diseños de Simon de dos etapas y los diseños exactos de una etapa enumeran opciones enteras factibles (n, cutoff) bajo tasas de respuesta nulas/alternativas y límites de error; un límite de búsqueda puede impedir encontrar un diseño factible.",
+        "SelectionDesign calcula una probabilidad exacta mediante suma finita y resuelve empates aleatoriamente, incluido el empate de todas las respuestas cero. Su probabilidad no tiene por qué aumentar en cada n, por lo que el menor n que alcanza el objetivo se encuentra mediante búsqueda secuencial."
+      ],
+      "alternatives": [
+        "Use un diseño de tamaño fijo cuando no se planifiquen decisiones intermedias.",
+        "Use métodos de planificación de supervivencia o de medias/proporciones para sus resultados correspondientes."
+      ]
     }
   ]
 }
