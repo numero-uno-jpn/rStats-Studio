@@ -4181,31 +4181,38 @@
     {
       "id": "quality.process-capability",
       "title": "Process capability indices",
-      "summary": "Compares estimated process spread and centering with specification limits to assess how well a stable process can meet requirements.",
+      "summary": "Compares a stable process's estimated spread and centering with engineering specification limits, using indices such as Cp, Cpk and Cpm.",
       "question": "How much of the process distribution is expected to fall within the lower and upper specification limits?",
       "whenToUse": [
-        "Use after establishing that the process is statistically stable and specification limits are defined.",
-        "Choose Cp for spread relative to specification width, Cpk for spread and centering, and Cpm when a target value matters."
+        "Use after control-chart evidence indicates that the process is stable over a representative period.",
+        "Use Cp to describe spread relative to the specification width, Cpk to account for the process center's distance from the nearer limit, and Cpm when deviation from a target also matters.",
+        "Use one-sided capability when only a lower or upper specification limit is defined."
       ],
       "assumptions": [
-        "The process distribution and within-process standard deviation are estimated appropriately.",
-        "The process is stable over the period represented by the data.",
-        "Specification limits and target come from engineering or customer requirements, not from the observed control limits."
+        "The process is stable; capability indices are not a substitute for checking stability over time.",
+        "The within-process standard deviation from the Xbar or Xbar.one chart is an appropriate estimate of short-term process variation.",
+        "A normal model is appropriate when interpreting the function's expected fractions below or above specification limits.",
+        "Specification limits and the target are defined by engineering or customer requirements, not inferred from control limits."
       ],
       "interpretation": [
-        "Cp compares specification width with process spread.",
-        "Cpk also accounts for how close the process center is to the nearer specification limit.",
-        "Cpm penalizes deviation from a target value."
+        "Cp is specification width divided by 2 × k × the within-process standard deviation; with the usual k = 3 this compares the specification width with six standard deviations. It describes spread, not centering.",
+        "Cp_l and Cp_u describe capability relative to the lower and upper limits. Cp_k (the Cpk-style index) is the smaller of these when both limits exist, so an off-center process has a lower value.",
+        "Cpm also penalizes distance between the process center and the target.",
+        "The function returns confidence intervals for the indices, plus expected fractions outside the limits under a normal model and observed fractions outside the limits in the supplied chart data.",
+        "With only an upper limit, Cp_u is the meaningful one-sided index; with only a lower limit, Cp_l is meaningful. Cp, Cp_k and Cpm are undefined in either one-sided case."
       ],
       "cautions": [
-        "A high capability index does not prove the process is stable.",
-        "Control limits and specification limits answer different questions.",
-        "The function currently requires an Xbar or Xbar.one chart and has specific behavior when one specification limit is missing.",
-        "With one specification limit missing, Cp, Cpk and Cpm are undefined and only one-sided indices are meaningful; expected fractions below 1e−4 are reported as zero."
+        "A capability index does not show whether a process is stable; assess stability with control charts first.",
+        "Control limits describe the process's observed behavior, whereas specification limits describe acceptable product values. They are not interchangeable.",
+        "The default standard deviation and number of sigmas come from the Xbar/Xbar.one chart; both can be overridden. The confidence level defaults to 95%.",
+        "The default target is the midpoint of two specification limits. A target outside two-sided limits triggers a warning.",
+        "Expected fractions are based on a normal model and values below 1e-4 are reported as zero; zero therefore means below the reporting threshold, not literally impossible.",
+        "Observed fractions are empirical proportions in the chart data and can differ from model-based expected fractions.",
+        "This implementation accepts only Xbar and Xbar.one charts; it does not provide capability indices for every control-chart type."
       ],
       "alternatives": [
-        "Use control charts to assess stability over time.",
-        "Use a process performance index when long-term overall variation is the intended denominator."
+        "Use control charts to assess whether the process is stable over time.",
+        "Use a long-term process performance index when overall long-term variation, rather than within-process variation, is the intended denominator."
       ]
     },
     {

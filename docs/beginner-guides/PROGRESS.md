@@ -960,3 +960,10 @@
 - Reviewed the `paretoChart` public contract and runtime implementation in `src/descriptive/qccTools.ts`.
 - Resolved the contract/runtime discrepancy: null/NaN frequencies are retained at the end (not rejected), excluded from totals/cumulative sums, and produce NaN percentages; equal frequencies retain input order; zero-frequency categories remain visible.
 - Recorded that negative values are not rejected by the implementation but are not meaningful category counts, and all-zero totals yield undefined percentages. Marked `quality.pareto` reviewed; counts are now **161 reviewed, 7 draft**.
+
+
+## 2026-12-20 — Step 111: complete process-capability review
+
+- Reviewed `processCapability` and its Xbar/Xbar.one chart dependency in `src/descriptive/qccTools.ts`.
+- Verified Cp, Cp_l, Cp_u, Cp_k and Cpm formulas; chart-derived sigma/`nsigmas` defaults; target and confidence-level defaults; Chou, Bissell and Boyles confidence limits; one-sided outputs; and expected (normal-model) versus observed nonconformance fractions.
+- Clarified that the function does not assess process stability, that control limits differ from specification limits, and that expected fractions below 1e−4 are reported as zero. Marked `quality.process-capability` reviewed; counts are now **162 reviewed, 6 draft**.

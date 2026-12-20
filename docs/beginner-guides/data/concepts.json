@@ -7672,12 +7672,14 @@
       "dependence": "time_ordered",
       "design": "Process capability indices compare the estimated process distribution with engineering/customer specification limits.",
       "requirements": [
-        "The function requires an Xbar or Xbar.one chart as the fitted process summary.",
-        "Specify lower and upper specification limits; a missing limit produces only one-sided capability indices.",
-        "Cp describes spread relative to specification width; Cpk also accounts for centering; Cpm incorporates deviation from a target.",
-        "The process should be stable before capability indices are interpreted as predictive performance.",
-        "Control limits and specification limits are different: control limits describe process behavior, specifications describe acceptable product values.",
-        "With one specification limit missing, Cp, Cpk and Cpm are undefined and only the one-sided indices are meaningful; expected fractions below 1e−4 are reported as zero."
+        "Use an Xbar chart for subgrouped continuous measurements or an Xbar.one chart for individual measurements; other chart types are rejected.",
+        "Provide lower and upper specification limits (LSL, USL); use NaN for the absent limit in a one-sided specification. Both limits cannot be absent.",
+        "Cp compares specification width with 2 × k × the within-process standard deviation; k defaults to the chart's nsigmas (normally 3). Cp does not account for process centering.",
+        "Cp_l and Cp_u compare the process center with the lower and upper specification limits, respectively; Cp_k (the Cpk-style index) is the smaller of the two and is defined only when both limits are present.",
+        "Cpm additionally penalizes distance between the process center and a target; the target defaults to the midpoint of the two specification limits, or the sole present limit for a one-sided specification.",
+        "The standard deviation defaults to the chart's estimate and may be overridden; k may also be overridden. The confidence level defaults to 0.95 and must be between 0 and 1.",
+        "With one specification limit absent, Cp, Cp_k and Cpm are NaN; only the corresponding one-sided index is meaningful. The expected fraction outside a present limit is calculated under a normal model, while the observed fraction is counted from the chart data.",
+        "Expected fractions below 1e-4 are reported as zero. The function calculates indices; it does not test whether the process is stable."
       ]
     },
     "sourceRefs": [
@@ -7685,12 +7687,17 @@
         "path": "spec/rstats-cs/functions/descriptive/process-capability.json",
         "section": "semantics",
         "purpose": "Cp/Cpk/Cpm definitions and one-sided specification behavior."
+      },
+      {
+        "path": "src/descriptive/qccTools.ts",
+        "section": "processCapability",
+        "purpose": "Index formulas, confidence intervals, defaults, one-sided limits and expected/observed nonconformance fractions."
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify the exact Cp/Cpk/Cpm formula options and assumptions for the estimated sigma.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed the processCapability public contract and runtime formulas. Verified Cp=(USL−LSL)/(2kσ), one-sided Cp_l/Cp_u, Cp_k=min(Cp_l,Cp_u), and target-sensitive Cpm; σ and k default from the Xbar/Xbar.one chart, while the target defaults to the midpoint (or sole present limit). Checked Chou chi-square, Bissell and Boyles confidence-limit calculations, normal-model expected fractions, observed fractions, one-sided NaN outputs, and the 1e−4 display cutoff. The function rejects non-Xbar chart types and does not assess process stability.",
+      "languageReview": "Reviewed for beginner clarity; explicitly separates process stability, specification limits, control limits, capability indices and predicted nonconformance."
     },
     "schemaVersion": "0.1.0"
   },

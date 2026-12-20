@@ -413,3 +413,10 @@
 - Confirmed descending-frequency ordering with stable input-order ties; null/NaN values remain as missing rows at the end and do not contribute to the total or cumulative sums; zero counts remain; and an all-zero total makes percentages undefined.
 - Corrected the data contract and beginner cautions, and added the implementation source reference. The implementation accepts negative numbers without validation, which is now explicitly flagged rather than presented as valid count data.
 - The separate process-capability concept remains draft for its own formula/interval review.
+
+
+## 2026-12-20 — Step 47: process-capability statistical review
+
+- Checked the implementation's supported chart types, option defaults and returned indices against the public contract and source formulas.
+- Verified Cp/Cp_l/Cp_u/Cp_k/Cpm definitions, the use of chart sigma and chart `nsigmas`, target defaults, one-sided specification behavior, confidence-interval constructions, and the distinct model-based expected versus empirical observed fractions outside specifications.
+- Rewrote the English explanation to distinguish capability from stability, control limits from specification limits, within-process spread from centering, and Cpk-style capability from target-sensitive Cpm. Documented the normal-model and 1e−4 reporting caveats.
