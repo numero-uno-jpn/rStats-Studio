@@ -1384,27 +1384,33 @@
       "summary": "Standardizes a mean difference by a specified standard deviation; Hedges' g adds a small-sample bias correction.",
       "question": "How large is the mean difference relative to the variability of the outcome?",
       "whenToUse": [
-        "Use for one-sample, two-independent-sample or paired quantitative comparisons.",
-        "State whether the denominator is the pooled SD, an average of group variances, the SD of paired differences or another specified scale."
+        "Use to describe the size of a quantitative mean difference on a standardized scale for a one-sample, two-independent-sample or paired design.",
+        "Choose the denominator to match the design and research question; report the raw mean difference and its uncertainty as well."
       ],
       "assumptions": [
-        "The effect definition must match the sample design and variance convention.",
-        "For paired data, compute the effect on within-pair differences.",
-        "The confidence interval uses a noncentral-t method in the documented implementation."
+        "For independent samples, the two groups must contain independent observations. The pooled-SD version assumes a common within-group variance for its conventional interpretation.",
+        "For paired data, each x value must be matched to the corresponding y value; the effect is calculated from complete within-pair differences.",
+        "The confidence interval is obtained from a noncentral-t method under the corresponding sampling model."
       ],
       "interpretation": [
-        "Cohen's d is the mean difference divided by the selected standard deviation.",
-        "Hedges' g multiplies d by a small-sample correction based on degrees of freedom.",
-        "The sign follows the order of the samples or the direction of the paired difference."
+        "For one sample, d = (mean(x) − mu) / s, where mu defaults to zero and s is the sample standard deviation.",
+        "For two independent samples, the numerator is mean(x) − mean(y). By default, the denominator is the square root of the degrees-of-freedom-weighted pooled variance.",
+        "With `pooledSd: false`, the denominator is sqrt((s1² + s2²)/2), the root mean of the two sample variances; its interval uses a Satterthwaite degrees-of-freedom approximation.",
+        "For paired samples, the effect is the mean of x − y divided by the sample standard deviation of those differences. This paired denominator is not the independent-samples pooled SD.",
+        "Hedges' g is Cohen's d multiplied by J(df), a small-sample correction. The degrees of freedom depend on the selected design and denominator.",
+        "The sign follows x − y (or x − mu). The default 95% interval uses the noncentral t distribution; one-sided alternatives yield an interval open at one end."
       ],
       "cautions": [
-        "Different standard-deviation denominators produce different effect sizes.",
-        "Do not use a two-independent-sample denominator for paired data.",
-        "The conventional magnitude labels should not be treated as universal thresholds."
+        "Different standard-deviation denominators produce different effect sizes. State whether the independent-samples denominator is pooled or the root mean of group variances.",
+        "Do not use the independent-samples denominator for paired data; paired d is based on the SD of the within-pair differences.",
+        "`cohensD` defaults to Cohen's d; its `adjust: true` option applies the Hedges correction. `hedgesG` always applies that correction.",
+        "At least two observations are required in a one-sample or paired calculation and at least two in each independent group. Missing values are omitted; paired calculations use only complete pairs.",
+        "The confidence interval is not defined for a zero-variance sample. `ci: null` suppresses the interval; one-sided intervals have an infinite open end.",
+        "Conventional small/medium/large labels are context-dependent and should not be treated as universal thresholds."
       ],
       "alternatives": [
         "Report the raw mean difference and its confidence interval alongside the standardized effect.",
-        "Use eta/omega/epsilon squared for ANOVA terms rather than Cohen's d."
+        "Use eta-squared, omega-squared or epsilon-squared for effects associated with ANOVA terms rather than a two-group standardized mean difference."
       ]
     },
     {
