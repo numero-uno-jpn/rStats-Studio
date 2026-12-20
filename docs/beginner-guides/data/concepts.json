@@ -5356,30 +5356,44 @@
       "dependence": "study_level_dependent",
       "design": "Calculates or converts study-level effect sizes and sampling variances for pooling in a meta-analysis.",
       "requirements": [
-        "Choose an effect measure appropriate to the study design: mean difference, standardized mean difference, log risk ratio, log odds ratio, correlation, rate or proportion, among others.",
-        "Define the direction so that positive or negative values have the same substantive meaning across studies.",
-        "Retain the sampling variance/standard error for each effect estimate; meta-analysis weights depend on it.",
-        "Do not mix effect measures or scales without a justified transformation.",
-        "For sparse binary data, direct effect-size calculations can be unstable; consider a model that uses the arm-level counts.",
-        "The escalc default continuity correction adds 0.5 only to zero cells and drops double-zero/double-all-event tables; verify these settings for sparse binary data."
+        "escalc returns one study-level effect estimate yi and sampling variance vi per input row; it does not pool studies. Group 1 is compared with group 2 for all difference/ratio measures.",
+        "For 2×2 outcomes, ai/bi are group 1 events/non-events and ci/di are group 2 events/non-events. Alternatively ai, ci, n1i and n2i can be supplied and non-events are derived.",
+        "RR returns log risk ratio; OR returns log odds ratio; RD returns the raw risk difference; PETO returns Peto's log odds ratio. The direction is group 1 relative to group 2.",
+        "IRR returns log incidence-rate ratio, IRD returns the raw incidence-rate difference; inputs are event counts x1i/x2i and person-times t1i/t2i.",
+        "PLO returns logit proportion, PLN returns log proportion, PR returns raw proportion, and IRLN returns log incidence rate. Single-group proportions use xi with mi non-events or ni total; IRLN uses xi events and ti person-time.",
+        "MD returns the raw mean difference m1i − m2i with the unpooled variance sd1i²/n1i + sd2i²/n2i. SMD returns Hedges' g, using the pooled SD and small-sample J(df) correction, not uncorrected Cohen's d.",
+        "ZCOR returns Fisher's z = atanh(ri) with vi = 1/(ni − 3). When ni ≤ 3, vi is NaN and a warning is returned; correlations exactly ±1 produce infinite yi.",
+        "For MD/SMD, both group sample sizes must exceed 1 and standard deviations must be nonnegative. For ZCOR, ni must exceed 3 for a finite sampling variance.",
+        "The continuity correction add defaults to 0.5 and to defaults to only0. For every count-based measure, only0 adds the correction to all relevant cells/counts in a study if any relevant cell/count is zero; all always corrects, none never corrects, and if0all corrects every study if any study has a zero.",
+        "drop00 defaults true for 2×2 measures and marks studies with no events in both groups or no non-events in both groups as yi = vi = NaN. It does not remove rows from the result. For IRR/IRD it marks studies with zero events in both groups as NaN.",
+        "The measure union also includes IRR, IRD, PLO, PLN, PR and IRLN, although the current API contract's measure constraint lists only RR, OR, RD, MD, SMD and ZCOR. The implementation supports all 13 values.",
+        "The correction options add/to are applied by the implementation to all count-based measures, although the current contract describes them only for RR/OR/RD/PETO.",
+        "Input vectors for a measure must have equal lengths. Required arguments depend on measure; negative counts and nonpositive person-times are rejected.",
+        "The result arrays retain the input study order and length. Studies assigned NaN yi/vi by drop00 or undefined variance are not removed; filter them before passing the result to rma, which rejects non-finite yi/vi.",
+        "These study-level effects and variances are inputs to a subsequent meta-analysis; they are not pooled estimates, confidence intervals or tests of between-study heterogeneity."
       ]
     },
     "sourceRefs": [
       {
-        "path": "docs/guide/05-meta-analysis.md",
-        "section": "1. Effect sizes and the random-effects model",
-        "purpose": "escalc output yi/vi and risk-ratio example."
-      },
-      {
         "path": "spec/rstats-cs/functions/hypothesis-tests/escalc.json",
         "section": "semantics",
-        "purpose": "Study-level yi/vi outputs, measure catalogue and continuity-correction defaults."
+        "purpose": "Study-level yi/vi, measure catalogue, required inputs and continuity-correction options."
+      },
+      {
+        "path": "src/models/metaAnalysis.ts",
+        "section": "escalc/escalcCounts",
+        "purpose": "All 13 supported effect measures, variance formulas, continuity corrections, zero-cell handling and NaN behavior."
+      },
+      {
+        "path": "docs/guide/05-meta-analysis.md",
+        "section": "1. Effect sizes and the random-effects model",
+        "purpose": "escalc yi/vi output and risk-ratio example."
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "The core yi/vi role and measure-specific variance principle are clear, but the public contract's prose lists six measures while its accepted-values list contains additional measures. Keep the exact measure catalogue open until that discrepancy is reconciled.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed escalc contract, implementation and meta-analysis guide. Verified all 13 runtime measures and their estimands/variances, group orientation, Hedges correction for SMD, Fisher-z conditions, continuity-correction scope and defaults, drop00 NaN-not-drop behavior, and incompatibilities between the contract's measure/option constraints and runtime support.",
+      "languageReview": "English explanation reviewed to distinguish raw from log-transformed measures, Hedges g from Cohen d, study-level yi/vi from pooled meta-analysis, and the continuity correction's zero-cell behavior."
     },
     "schemaVersion": "0.1.0"
   },
