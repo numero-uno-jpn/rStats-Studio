@@ -1560,3 +1560,9 @@
 - Preserved person-time denominators, Mantel–Haenszel pooled versus study-level zero increments and separate interval levels; PLOGIT (x+0.5)/(n+1) boundary handling and inverse-variance default versus metapropGlmm; filtering/smoothing/forecasting state information and StructTS/Kalman missing/initial-state restrictions; MRAW/MLN scales and zero-SD exclusion; and IR/IRLN-specific zero-count correction plus unvalidated person-time denominator checks.
 - Validated all 160 German entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
 - Result: zero structural issues. Next: translate the final eight concepts 161–168, then perform a full-locale review and update completion status.
+## 2026-12-20 — Step 211: complete German localization and integrate validation
+
+- Completed German translation for concepts 161–168: single-proportion logistic mixed-model meta-analysis, product-of-coefficients mediation, moderated mediation, isotonic regression, running-median smoothing, rank-based many-to-one post-hoc comparisons, blocked Friedman many-to-one comparisons, and pairwise t tests.
+- Validated all 168 German entries against English for exact ID order, field-key parity, locale metadata, non-empty required strings/arrays and placeholder patterns. Result: zero structural issues and no placeholder/empty-field findings.
+- Added de to companionLocaleCodes in validate.mjs and updated README.md to list German as complete (168/168). The dependency-free validator was not executed in this remote-edit session; direct full-file parity checks were performed against the fetched source and translation.
+- German localization is complete. Next: begin French localization, followed by Brazilian Portuguese, preserving the same batch validation and logging discipline.
