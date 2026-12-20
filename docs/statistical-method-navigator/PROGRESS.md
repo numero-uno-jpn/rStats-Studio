@@ -864,3 +864,10 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - This is a test synchronization correction, not a change to the Navigator's recommendation logic.
 - Latest validation run for the CSV-profile wait is [50568008666](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50568008666); Node tests passed and Chromium installation/browser smoke are in progress.
 - Plan catalog-count update: `7d6d6584093d46b6fa1291a419cc68f99ee617b2`; CSV-profile wait: `f9af12d0d136d4f61d1236f45f958f291a52193f`.
+
+### Step 75 — Abstain when the 2×2 sampling framework is unknown (2026-12-20)
+- Added a hard abstention for independent 2×2 tables when the user cannot establish the sampling/inferential framework. The Navigator does not silently fall through to Fisher or Boschloo.
+- Added a matching scenario and unit test; expanded the browser flow to check the unknown-framework abstention.
+- The prior browser attempt showed that the CSV import harness was not waiting for a reliably active data sheet. The helper now explicitly activates the Data sheet before importing the file, then waits for the 8-row / 2-column shape and refreshed profile.
+- Commits: rule `557f18e62d3ccc741b779eaded46289424e77e48`; test `b19d39508a36d018dc008619c1d9181847b99912`; scenario `74ddb7e04e5102d7b550915d9ecf18d22c9fdf10`; browser import fix `74d4ec05c7f1bb862a481f4bc7dcff2a28791b99`; browser abstention check `391842016d460ef521e6c9a99e830401cacf6831`; plan `e62d15bb5732b91ec84d4bba0dfd264292807189`.
+- Validation: Node suite has passed on the previous commit; expanded Chromium suite with explicit data-sheet activation and unknown-framework assertion is pending.
