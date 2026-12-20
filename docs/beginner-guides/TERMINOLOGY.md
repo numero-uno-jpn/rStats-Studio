@@ -377,3 +377,14 @@ Use 「有意でない」 rather than 「差がない」 when describing a non-s
 | futility boundary | 無益性境界 |
 | group-sequential design | 群逐次デザイン |
 | O'Brien–Fleming boundary | O'Brien–Fleming境界 |
+
+| intermittent demand | 間欠需要 |
+| Croston method | Croston法 |
+| forecast accuracy | 予測精度 |
+| mean absolute scaled error (MASE) | 平均絶対スケール誤差（MASE） |
+| Diebold–Mariano test | Diebold–Mariano検定 |
+| binary outcome | 二値アウトカム |
+| mean difference | 平均差 |
+| standardized mean difference | 標準化平均差 |
+| ratio of means | 平均比 |
+| Fisher's z transformation | Fisherのz変換 |

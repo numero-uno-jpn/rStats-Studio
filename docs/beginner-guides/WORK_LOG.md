@@ -672,3 +672,10 @@
 - Translated five study-planning concepts covering estimation precision, survival/event counts, paired binary outcomes and sequential/Phase II designs.
 - Preserved sample-size versus power distinctions, finite-population formulas, event-versus-participant units, discordant-pair dependence, exact search behavior and prespecified sequential boundaries.
 - Added Japanese terminology. Japanese locale currently contains 150 of 168 entries.
+
+
+## 2026-12-20 — Step 84: Japanese translation batch 31
+
+- Translated five concepts covering Croston-family intermittent demand, forecast evaluation/DM testing and meta-analysis of binary, continuous and correlation outcomes.
+- Preserved Croston/SBA/SBJ formulas and implementation convention, out-of-sample validation, measure-specific zero-cell inclusion, MD/SMD/ROM estimands and Fisher-z/COR variance differences.
+- Added Japanese terminology. Japanese locale currently contains 155 of 168 entries.

@@ -1190,3 +1190,9 @@
 
 - Added Japanese translations for mean/proportion estimation precision, survival/event planning, paired-binary planning and Phase II/group-sequential designs.
 - Extended the glossary for precision margins, finite-population corrections and sequential-trial boundaries. Japanese coverage is now **150 / 168**.
+
+
+## 2026-12-20 — Step 148: Japanese translation batch 31
+
+- Added Japanese translations for intermittent-demand forecasting, forecast evaluation, binary-outcome meta-analysis, continuous-outcome meta-analysis and correlation meta-analysis.
+- Extended the glossary for intermittent demand, forecast accuracy and pooled effect measures. Japanese coverage is now **155 / 168**.
