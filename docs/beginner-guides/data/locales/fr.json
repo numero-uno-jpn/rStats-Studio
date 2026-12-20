@@ -672,6 +672,166 @@
         "Utiliser Kruskal–Wallis pour des groupes indépendants.",
         "Utiliser une ANOVA à mesures répétées ou un modèle mixte lorsqu'un modèle paramétrique à mesures répétées est approprié."
       ]
+    },
+    {
+      "id": "test.rank.trend",
+      "title": "Test de tendance ordonnée de Jonckheere–Terpstra",
+      "summary": "Teste si les distributions de groupes indépendants suivent un ordre stochastique défini à l'avance.",
+      "question": "Les distributions des résultats suivent-elles l'ordre croissant ou décroissant supposé entre les groupes indépendants ?",
+      "whenToUse": [
+        "À utiliser lorsque les groupes sont indépendants et que leur ordre est pertinent avant l'examen des résultats, par exemple des niveaux de dose croissants.",
+        "Choisir la procédure de Jonckheere–Terpstra pour une alternative stochastique ordonnée plutôt qu'une comparaison globale sans ordre."
+      ],
+      "assumptions": [
+        "Les groupes sont indépendants et leur ordre est spécifié à l'avance à l'aide des niveaux du facteur ordonné souhaité.",
+        "L'hypothèse nulle porte sur l'égalité des distributions des groupes ; l'alternative est un ordre stochastique dans le sens spécifié.",
+        "Les ex æquo et la taille de l'échantillon influencent le recours à une inférence exacte ou à une approximation normale ; la variante choisie influence également les conventions de valeur p bilatérale.",
+        "La variante DescTools par défaut trie les étiquettes des groupes sauf si levels indique l'ordre hypothétique. Elle utilise une inférence exacte en l'absence d'ex æquo et avec au plus 100 observations ; les ex æquo déclenchent une approximation normale accompagnée d'un avertissement."
+      ],
+      "interpretation": [
+        "Une faible valeur p constitue un argument contre l'égalité des distributions des groupes en faveur de l'alternative ordonnée spécifiée.",
+        "Le test n'estime ni une pente linéaire ni l'ampleur d'une réponse à la dose ; ajuster un modèle distinct si une estimation de taille d'effet est nécessaire."
+      ],
+      "cautions": [
+        "Ne pas utiliser un test de tendance simplement parce que les résumés observés des groupes semblent ordonnés.",
+        "Williams et Shirley–Williams sont des procédures distinctes de comparaison pas à pas des doses à un témoin, avec des hypothèses et des conventions de résultat différentes.",
+        "La variante clinfun utilise une autre convention de valeur p bilatérale, supprime les valeurs infinies et n'accepte pas d'option exact."
+      ],
+      "alternatives": [
+        "Utiliser un test global à k groupes lorsqu'aucun ordre n'est justifié.",
+        "Utiliser le test de Page pour une tendance ordonnée définie à l'avance dans un plan en blocs complets.",
+        "Utiliser Williams ou Shirley–Williams lorsque le plan scientifique compare spécifiquement des doses ordonnées à un témoin sans dose."
+      ]
+    },
+    {
+      "id": "test.rank.trend.blocked",
+      "title": "Test de Page des rangs alignés ordonnés",
+      "summary": "Teste une tendance ordonnée des traitements définie à l'avance dans un plan en blocs complets à l'aide de rangs alignés au sein des blocs.",
+      "question": "Les traitements suivent-ils l'ordre croissant ou décroissant supposé dans les blocs appariés ?",
+      "whenToUse": [
+        "À utiliser lorsque chaque bloc ou sujet contribue à une observation sous chaque traitement et que l'ordre des traitements est spécifié à l'avance.",
+        "La forme matricielle utilise les lignes comme blocs et les colonnes comme traitements dans l'ordre hypothétique ; la forme formule est y ~ treatment | block."
+      ],
+      "assumptions": [
+        "Les blocs sont indépendants.",
+        "Chaque bloc contient exactement une observation pour chaque traitement.",
+        "L'ordre des traitements et le sens de l'alternative sont définis à l'avance.",
+        "Chaque combinaison traitement-bloc doit apparaître exactement une fois. Les lignes de formule comportant des variables manquantes sont omises avant la vérification de complétude ; les valeurs manquantes dans la matrice constituent une erreur de plan."
+      ],
+      "interpretation": [
+        "Le test combine les rangs alignés au sein des blocs selon l'ordre hypothétique des traitements.",
+        "Une faible valeur p étaye l'existence d'une tendance ordonnée sous l'alternative spécifiée."
+      ],
+      "cautions": [
+        "Le plan standard doit être complet et sans répétition ; les cellules traitement-bloc manquantes ne sont pas acceptées.",
+        "Ne pas utiliser un test de Jonckheere pour groupes indépendants avec des données répétées ou appariées.",
+        "Les observations non finies et les étiquettes de traitement ou de bloc manquantes sont rejetées ; l'alternative par défaut est bilatérale."
+      ],
+      "alternatives": [
+        "Utiliser Friedman pour une comparaison globale des traitements sans ordre spécifié.",
+        "Utiliser Jonckheere–Terpstra pour une alternative ordonnée entre groupes indépendants."
+      ]
+    },
+    {
+      "id": "test.variance",
+      "title": "Tests d'égalité des variances entre groupes",
+      "summary": "Évalue si une variable quantitative présente la même variance dans plusieurs groupes indépendants.",
+      "question": "La variance de population est-elle comparable entre les groupes ?",
+      "whenToUse": [
+        "À utiliser lorsqu'une question d'homogénéité des variances est pertinente pour l'analyse prévue et que les hypothèses du test choisi correspondent au plan.",
+        "Choisir la procédure selon le nombre de groupes et les hypothèses distributionnelles défendables.",
+        "Le test de Levene utilise par défaut la médiane du groupe comme centre (la moyenne est une option) ; le test de Fligner–Killeen classe les écarts absolus par rapport aux médianes de groupe et est plus robuste à la non-normalité."
+      ],
+      "assumptions": [
+        "Les observations sont indépendantes au sein des groupes et entre les groupes.",
+        "Le test F ordinaire du rapport des variances compare deux populations normales.",
+        "Le test de Bartlett compare deux populations normales ou plus et est sensible aux écarts à la normalité.",
+        "Le test de Levene compare les écarts absolus à un centre de groupe ; le centre par défaut de rStats.js est la médiane.",
+        "Le test de Fligner–Killeen est fondé sur les rangs et plus robuste à la non-normalité que le test de Bartlett.",
+        "Le test F compare les variances de deux populations normales et teste leur rapport (1 par défaut). Le test de Bartlett repose également sur des échantillons normaux et est sensible à la non-normalité."
+      ],
+      "interpretation": [
+        "Une faible valeur p constitue un argument contre l'hypothèse nulle spécifiée d'égalité des variances.",
+        "Un résultat non significatif ne prouve pas que les variances des groupes sont égales.",
+        "La statistique et les degrés de liberté dépendent du test choisi.",
+        "Fligner–Killeen utilise une loi de référence du chi-deux à k−1 degrés de liberté."
+      ],
+      "cautions": [
+        "Ne pas choisir un test uniquement à partir d'un test préliminaire de normalité ; tenir compte du plan et de la robustesse de l'analyse prévue.",
+        "Un test de variance ne teste pas l'égalité des moyennes, des médianes ou de tous les aspects des distributions.",
+        "Un test peu puissant peut ne pas détecter des différences de variance importantes en pratique.",
+        "Bartlett supprime les observations NaN et infinies et exige au moins deux observations dans chaque groupe ; vérifier les tailles d'échantillon conservées."
+      ],
+      "alternatives": [
+        "Utiliser les méthodes de Welch à deux échantillons ou à un facteur lorsque l'égalité des variances ne doit pas être supposée.",
+        "Utiliser une régression robuste ou un modèle avec une structure de variance appropriée lorsque l'hétéroscédasticité fait partie du problème scientifique."
+      ]
+    },
+    {
+      "id": "test.scale.two-sample",
+      "title": "Tests de dispersion à deux échantillons",
+      "summary": "Compare la dispersion d'une variable quantitative entre deux échantillons indépendants à l'aide de procédures de dispersion fondées sur les rangs.",
+      "question": "Deux populations indépendantes diffèrent-elles par leur échelle ou leur dispersion, sous les hypothèses de la procédure choisie ?",
+      "whenToUse": [
+        "Utiliser Ansari–Bradley ou le test de Mood lorsque la cible est une comparaison de dispersion entre deux échantillons plutôt qu'une différence de moyennes.",
+        "Choisir la procédure en tenant compte de ses conditions relatives à la position et à la distribution."
+      ],
+      "assumptions": [
+        "Les deux échantillons sont indépendants.",
+        "Les procédures comparent exactement deux échantillons et ne testent pas l'égalité des moyennes.",
+        "Ansari–Bradley repose sur les rangs regroupés et son intervalle facultatif du rapport des échelles est construit avec les deux positions fixées à zéro ; l'intervalle peut être indéfini lorsque les positions des échantillons diffèrent.",
+        "Le test de Mood utilise les rangs des écarts à la médiane combinée et possède ses propres comportements en présence d'ex æquo et selon la taille de l'échantillon.",
+        "Ansari–Bradley utilise une inférence exacte sans ex æquo lorsque les deux échantillons comptent moins de 50 observations ; sinon, il utilise une approximation normale."
+      ],
+      "interpretation": [
+        "Une faible valeur p constitue un argument contre l'hypothèse nulle d'égalité des échelles du test choisi.",
+        "Les tests n'établissent pas que les distributions complètes diffèrent uniquement par leur échelle ; interpréter les résultats à la lumière des conditions relatives à leur position et à leur forme.",
+        "L'estimation et l'intervalle facultatifs d'Ansari–Bradley portent sur le rapport des échelles, et non sur une différence de moyennes.",
+        "L'estimation et l'intervalle facultatifs du rapport des échelles d'Ansari–Bradley sont calculés en fixant les deux positions à zéro et peuvent être indéfinis lorsque les positions des groupes diffèrent."
+      ],
+      "cautions": [
+        "Ne pas utiliser ces tests à deux échantillons comme tests généraux de variance pour plusieurs groupes.",
+        "Une différence d'échelle n'est pas la même chose qu'une différence de moyennes ou de médianes.",
+        "Vérifier les ex æquo, les tailles d'échantillon et la définition de l'intervalle du rapport des échelles.",
+        "Le test de Mood supprime les valeurs NaN, attribue des scores moyens aux ex æquo, exige au moins trois observations au total et au moins une dans chaque échantillon."
+      ],
+      "alternatives": [
+        "Utiliser Levene ou Fligner–Killeen pour comparer la variabilité dans deux groupes indépendants ou plus.",
+        "Utiliser le test de Welch lorsque la cible scientifique est une différence de moyennes avec variances inégales."
+      ]
+    },
+    {
+      "id": "test.grubbs-outlier",
+      "title": "Test de Grubbs pour une valeur aberrante",
+      "summary": "Teste si une observation extrême est incompatible avec un modèle de population normale unique.",
+      "question": "L'observation la plus extrême est-elle trop éloignée de la moyenne de l'échantillon pour être compatible avec le modèle normal supposé ?",
+      "whenToUse": [
+        "Utiliser ce test uniquement lorsqu'une seule observation extrême pose question et qu'une population approximativement normale constitue un modèle raisonnable.",
+        "L'implémentation de rStats.js prend en charge le type 10 de Grubbs, qui teste une extrémité sélectionnée ; elle n'implémente pas les variantes à deux valeurs aberrantes.",
+        "Si une valeur élevée ou faible peut être considérée comme aberrante, demander `twoSided: true` ; la valeur par défaut est une valeur p unilatérale."
+      ],
+      "assumptions": [
+        "Les observations doivent être indépendantes et provenir d'une population approximativement normale sous l'hypothèse nulle.",
+        "Le test sélectionne l'observation la plus éloignée de la moyenne de l'échantillon ; la valeur la plus élevée est sélectionnée lorsque les deux extrémités sont à égale distance. `opposite: true` sélectionne l'autre extrémité.",
+        "Au moins trois observations finies sont nécessaires pour obtenir une valeur p pertinente. Avec seulement deux observations, l'implémentation renvoie des statistiques indéfinies et une valeur p manquante."
+      ],
+      "interpretation": [
+        "G est la distance absolue entre l'observation sélectionnée et la moyenne de l'échantillon, exprimée en écarts-types d'échantillon. U est une statistique de rapport de variances pour l'échantillon avec et sans cette observation ; les deux statistiques sont mathématiquement liées pour le type 10.",
+        "L'alternative rapportée désigne l'extrémité sélectionnée. Par défaut, la valeur p est unilatérale ; `twoSided: true` double la probabilité de queue (jusqu'à un maximum de un) pour tenir compte d'une valeur exceptionnellement élevée ou faible.",
+        "Une faible valeur p constitue un argument contre le modèle d'une population normale unique pour l'observation extrême sélectionnée ; elle n'établit pas pourquoi cette observation est inhabituelle."
+      ],
+      "cautions": [
+        "Une observation extrême n'est pas automatiquement une erreur de saisie ni une valeur à supprimer. Vérifier la source et le contexte de l'étude avant de modifier les données.",
+        "L'hypothèse de population normale est importante : asymétrie, queues lourdes ou mélanges peuvent produire des valeurs extrêmes sans erreur particulière dans les données.",
+        "Supprimer à plusieurs reprises la valeur la plus extrême et relancer un test non ajusté de valeur aberrante unique modifie le taux global de faux positifs.",
+        "Au moins trois observations finies sont nécessaires pour un test informatif. Les valeurs NaN sont omises, les valeurs infinies sont rejetées et un échantillon constant donne des statistiques indéfinies.",
+        "Un signalement par boîte à moustaches est une règle exploratoire, et non le même test d'hypothèse."
+      ],
+      "alternatives": [
+        "Utiliser des graphiques exploratoires et des vérifications de qualité des données avant d'appliquer un test formel.",
+        "Utiliser des diagnostics d'influence propres au modèle lorsque la question porte sur l'effet d'une observation sur un modèle ajusté.",
+        "Pour plusieurs valeurs aberrantes suspectées ou une population non normale, choisir une méthode conçue pour cette situation plutôt que de répéter ce test portant sur une seule valeur."
+      ]
     }
   ]
 }
