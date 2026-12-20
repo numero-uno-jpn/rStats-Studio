@@ -30,7 +30,8 @@ Use the feature branch served from the repository root. Do not use the deployed 
 - [ ] Unsupported or non-integrated methods are never presented as executable.
 - [ ] A hard constraint produces a clear abstention rather than a forced recommendation.
 - [ ] Quade/Friedman questions ask about prespecification and additive block effects; observed p-values do not select the procedure.
-- [ ] Existing non-Navigator worksheets still work.
+- [x] Existing non-Navigator worksheets render results without UI errors: Descriptives, T-Tests, ANOVA, Nonparametric, Correlation, Regression, and Frequencies.
+- [ ] Verify numerical correctness and edge-case behavior of existing worksheet analyses (separate from Navigator QA).
 - [x] Initial Navigator controls have visible associated labels and fit without horizontal page overflow at 320, 390, 768, and 1440 CSS-pixel widths.
 - [x] Focused keyboard smoke: skip link, Navigator activation, answer selection, Continue submission, visible focus indicator, and polite live-region presence.
 - [ ] Complete keyboard-only coverage of every workflow, focus-order audit, screen-reader testing, and color-contrast certification.
@@ -183,4 +184,12 @@ No checks are marked passed in this document at creation time. Append dated reco
 - Node suite: 33 passed, 0 failed, 0 skipped.
 - Chromium keyboard smoke verified skip-link focus and activation, main-content focus, Enter activation of Navigator, ArrowDown answer selection, Tab to Continue, Enter submission, visible focus styling, and a polite live region on the question flow.
 - Not covered: every branch of the questionnaire, all worksheets, screen-reader behavior, or full WCAG conformance.
+
+### Existing worksheet browser regression — 2026-12-20
+- Branch: `feature/statistical-method-navigator`
+- Tested commit: `3c220a3112d0bdd7a4557cff2f361ca76a527d8a`
+- Workflow run: [50561852859](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50561852859) — success.
+- Node suite: 33 passed, 0 failed, 0 skipped.
+- Chromium opened and ran all seven existing analysis worksheets with the sample dataset. Every worksheet produced non-empty output and no UI error.
+- Limitation: rendering smoke only; no independent numerical validation or exhaustive edge-case comparison was performed.
 
