@@ -911,3 +911,11 @@
 - Preserved parameter-estimation calibration for normality/KS procedures, exact versus asymptotic inference, denominator requirements, omnibus versus pairwise comparisons, and symmetry versus marginal-homogeneity null hypotheses.
 - Checked JSON parsing, unique IDs, exact locale field keys, non-empty required text, and that all 30 Korean IDs belong to the 168-entry English source. No structural or cross-reference errors were found.
 - Korean locale now contains 30 of 168 entries.
+
+
+## 2026-12-20 — Step 116: Korean translation batch 7
+
+- Translated concepts 31–35 into Korean, covering proportion-trend tests, exact Poisson rate tests, multiplicity control, parametric all-pairs comparisons and Dunnett many-to-one comparisons.
+- Preserved prespecified numeric trend scores, exposure denominators, family-wise error versus false-discovery-rate targets, variance-specific post-hoc procedures, and shared-control contrast direction/default conventions.
+- Checked JSON parsing, unique IDs, exact locale field keys, non-empty required text, and that all 35 Korean IDs belong to the 168-entry English source. No structural or cross-reference errors were found.
+- Korean locale now contains 35 of 168 entries.
