@@ -715,3 +715,10 @@
 - Created locale zh-CN and translated the first 10 concepts from the English source.
 - Kept stable IDs and exact locale field structure; preserved statistical symbols, export/option names, group order, censoring and estimator conventions.
 - Chinese terminology glossary and full-locale validation will be completed in subsequent batches.
+
+
+## 2026-12-20 — Step 90: Simplified Chinese translation batch 2
+
+- Translated concepts 11–20 from the English source into zh-CN.
+- Preserved frequency denominators, outlier flag interpretation, correlation method assumptions, latent ordinal models, relative-effect direction, exact/tie handling and complete-block design requirements.
+- Chinese locale now contains 20 of 168 entries.

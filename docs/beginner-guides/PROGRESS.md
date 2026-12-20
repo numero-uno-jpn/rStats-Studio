@@ -1228,3 +1228,9 @@
 
 - Created the zh-CN locale and translated the first 10 concepts: independent/paired t tests, contingency-table independence, Kaplan–Meier, trial planning, one-sample t, goodness-of-fit, descriptive location/spread, distribution shape and distribution plots.
 - Preserved group-order direction, test assumptions, survival censoring, sample-size units and implementation-specific defaults. Simplified Chinese coverage is now **10 / 168**.
+
+
+## 2026-12-20 — Step 154: Simplified Chinese translation batch 2
+
+- Added Chinese explanations for frequency/proportion tables, exploratory outliers, Pearson/Spearman/Kendall correlation, partial and ordinal association, Wilcoxon/Brunner–Munzel rank tests, and Friedman/Quade blocked designs.
+- Preserved denominator definitions, pairwise deletion, latent-normal assumptions, relative-effect direction and block dependence. Simplified Chinese coverage is now **20 / 168**.
