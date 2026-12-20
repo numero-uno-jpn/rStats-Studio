@@ -701,3 +701,10 @@
 - Reviewed the contracts and implementations of `polychor`, `polyserial` and `goodmanKruskalGamma`.
 - Distinguished latent bivariate-normal polychoric/polyserial correlations from rank-based gamma. Clarified two-step versus joint-ML estimates, `stdErr` model-fit output, missing/category handling, correlation-bound warnings, tie exclusion and gamma's Wald interval/no-p-value behavior.
 - Added all three method-specific contracts as provenance references. Marked `association.ordinal` reviewed; counts are now **124 reviewed, 44 draft**.
+
+
+## 2026-12-20 — Step 74: complete Mauchly sphericity-test review
+
+- Reviewed the public `mauchlyTest` contract and `src/models/mauchly.ts` against the R stats reference manual.
+- Corrected a consequential default distinction: `X: "~0"` is the API default, but the conventional repeated-measures contrast test uses `X: "~1"` to remove the intercept. Documented M/X/ idata spaces, group residualization, whole-row missingness, residual-df constraints, the asymptotic chi-square approximation and the absence of GG/HF epsilon outputs.
+- Clarified that sphericity is weaker than compound symmetry and is automatic for the usual two-level contrast. Marked `test.sphericity` reviewed; counts are now **125 reviewed, 43 draft**.
