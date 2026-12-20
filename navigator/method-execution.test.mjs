@@ -1373,7 +1373,7 @@ test("two-proportion equivalence rejects unsupported design, scale, margin, and 
  assert.throws(()=>prepareBinomDifferenceEquivalenceInputs(...args.slice(0,11).concat([1,true,"protocol","proportion-difference"])),/margin must be in/);
  assert.throws(()=>prepareBinomDifferenceEquivalenceInputs(...args.slice(0,11).concat([0.2,false,"protocol","proportion-difference"])),/justified, prespecified/);
  assert.throws(()=>prepareBinomDifferenceEquivalenceInputs(...args.slice(0,11).concat([0.2,true,"","proportion-difference"])),/justified, prespecified/);
- assert.throws(()=>prepareBinomDifferenceEquivalenceInputs(...args.slice(0,13).concat(["ratio"])),/justified, prespecified/);
+ assert.throws(()=>prepareBinomDifferenceEquivalenceInputs(...args.slice(0,13).concat(["protocol","ratio"])),/justified, prespecified/);
  assert.throws(()=>prepareBinomDifferenceEquivalenceInputs(...args.slice(0,4).concat([["A","B","C"],...args.slice(5)])),/Exactly two independent groups/);
  assert.throws(()=>prepareBinomDifferenceEquivalenceInputs(...args.slice(0,5).concat([["no","yes","maybe"],...args.slice(6)])),/exactly two observed binary levels/);
  assert.throws(()=>executeBinomDifferenceEquivalence(...args,null),/binomDiffEquivalenceTest export/);
