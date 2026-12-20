@@ -7355,7 +7355,10 @@
         "Preserve chronological order and identify the observation interval, time origin and seasonal frequency; most methods assume equally spaced observations.",
         "Fit and select models using training data only. Evaluate future performance with a genuinely later test period or rolling-origin time-series cross-validation.",
         "Specify the forecast horizon and prediction-interval levels; seasonal methods also require a meaningful period and enough observed cycles.",
-        "Inspect residuals and forecast errors for remaining autocorrelation, bias, changing variance and structural changes; a good in-sample fit alone does not establish forecast accuracy."
+        "Inspect residuals and forecast errors for remaining autocorrelation, bias, changing variance and structural changes; a good in-sample fit alone does not establish forecast accuracy.",
+        "When h is omitted, forecast defaults to 10 steps for a non-seasonal series and twice the seasonal period for seasonal data; default prediction levels are 80% and 95%.",
+        "For a raw series, frequency defaults to 1; forecast dispatches to meanf for at most three observations, and to ETS or STL-plus-ETS depending on seasonal period and series length.",
+        "autoArima chooses differencing orders with ndiffs/nsdiffs, then uses stepwise AICc search by default; stepwise=false requests the broader model search, and approximation ranks CSS fits by AICc."
       ]
     },
     "sourceRefs": [
