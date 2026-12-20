@@ -1309,3 +1309,110 @@ export function executeDiagnosticAccuracy(
     result
   };
 }
+
+
+/**
+ * Validate a prespecified binary reference and continuous marker for ROC analysis.
+ * Only complete-case preparation is local; ROC/AUC inference is delegated to rStats.js.
+ */
+export function prepareRocInputs(data, referenceColumn, markerColumn, controlLevel, caseLevel, direction, missingHandling) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    throw new TypeError("A column-oriented dataset is required.");
+  }
+  if (typeof referenceColumn !== "string" || !referenceColumn ||
+      typeof markerColumn !== "string" || !markerColumn) {
+    throw new TypeError("A reference-standard column and a marker column are required.");
+  }
+  if (referenceColumn === markerColumn) throw new Error("Reference standard and marker must be different columns.");
+  const reference = data[referenceColumn], marker = data[markerColumn];
+  if (!Array.isArray(reference) || !Array.isArray(marker)) {
+    throw new Error("A selected ROC reference or marker column is unavailable.");
+  }
+  if (reference.length !== marker.length) throw new Error("Selected ROC columns have different row counts.");
+  if (controlLevel === undefined || controlLevel === null || caseLevel === undefined || caseLevel === null ||
+      String(controlLevel) === String(caseLevel)) {
+    throw new RangeError("Distinct control and case levels must be selected explicitly.");
+  }
+  if (![ "<", ">" ].includes(direction)) {
+    throw new RangeError("The expected marker direction must be selected explicitly.");
+  }
+  if (!["exclude-complete-pairs-prespecified", "no-missing-values"].includes(missingHandling)) {
+    throw new RangeError("A prespecified complete-case policy is required when preparing ROC data.");
+  }
+  const control = String(controlLevel), disease = String(caseLevel);
+  let missingRows = 0, completeRows = 0, controls = 0, cases = 0;
+  const response = [], predictor = [];
+  for (let i = 0; i < reference.length; i++) {
+    const label = factorValue(reference[i]);
+    const value = marker[i];
+    const markerMissing = value === null || value === undefined ||
+      (typeof value === "string" && value.trim() === "") ||
+      (typeof value === "number" && Number.isNaN(value));
+    if (label === null || markerMissing) {
+      missingRows++;
+      continue;
+    }
+    if (label !== control && label !== disease) {
+      throw new RangeError("Observed reference values do not match the confirmed control/case levels.");
+    }
+    if (typeof value !== "number" || !Number.isFinite(value)) {
+      throw new TypeError("The ROC marker must contain finite numeric values.");
+    }
+    response.push(label);
+    predictor.push(value);
+    if (label === control) controls++;
+    else cases++;
+    completeRows++;
+  }
+  if (missingRows > 0 && missingHandling !== "exclude-complete-pairs-prespecified") {
+    throw new RangeError("Missing reference/marker pairs require a prespecified complete-case policy.");
+  }
+  if (controls < 2 || cases < 2) {
+    throw new RangeError("At least two complete controls and two complete cases are required for DeLong inference.");
+  }
+  return {
+    response, predictor, referenceColumn, markerColumn,
+    controlLevel: control, caseLevel: disease, direction,
+    totalRows: reference.length, completeRows, missingRows, controls, cases
+  };
+}
+
+/**
+ * Execute single-marker ROC, full AUC, and DeLong confidence interval.
+ * The adapter does not calculate ROC coordinates, AUC, variance, or intervals.
+ */
+export function executeRoc(data, referenceColumn, markerColumn, controlLevel, caseLevel, direction, missingHandling, roc, auc, ciAuc, confLevel = 0.95) {
+  if (typeof roc !== "function" || typeof auc !== "function" || typeof ciAuc !== "function") {
+    throw new TypeError("The pinned rStats.js roc, auc, and ciAuc exports are required.");
+  }
+  if (![0.9, 0.95, 0.99].includes(Number(confLevel))) {
+    throw new RangeError("ROC AUC confidence level must be 0.90, 0.95, or 0.99.");
+  }
+  const prepared = prepareRocInputs(
+    data, referenceColumn, markerColumn, controlLevel, caseLevel, direction, missingHandling
+  );
+  const curve = roc(prepared.response, prepared.predictor, {
+    levels: [prepared.controlLevel, prepared.caseLevel],
+    direction: prepared.direction,
+    naRm: false
+  });
+  if (!curve || typeof curve !== "object" || !Array.isArray(curve.thresholds) ||
+      !Array.isArray(curve.sensitivities) || !Array.isArray(curve.specificities) ||
+      !Number.isFinite(curve.auc)) {
+    throw new TypeError("rStats.js roc returned an invalid curve.");
+  }
+  const area = auc(curve);
+  const interval = ciAuc(curve, { method: "delong", confLevel: Number(confLevel) });
+  if (!area || !Number.isFinite(area.auc) ||
+      !interval || !Array.isArray(interval.confInt) || interval.confInt.length !== 2 ||
+      interval.confInt.some(value => !Number.isFinite(value))) {
+    throw new TypeError("rStats.js auc or ciAuc returned an invalid result.");
+  }
+  return {
+    methodId: "roc-auc-continuous-marker",
+    ...prepared,
+    curve,
+    auc: area,
+    interval
+  };
+}
