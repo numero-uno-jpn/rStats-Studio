@@ -693,3 +693,10 @@
 - Translated five concepts covering logistic-GLMM proportion synthesis, coefficient-product and moderated mediation, isotonic regression and running-median smoothing.
 - Preserved logit-scale heterogeneity, Sobel/Monte Carlo uncertainty, causal-identification limits, monotonicity as a constraint rather than a test, and runmed's nonstandard default missing-value handling.
 - Added Japanese terminology. Japanese locale currently contains 165 of 168 entries.
+
+
+## 2026-12-20 — Step 87: Japanese translation batch 34
+
+- Completed the final three Japanese concept entries: independent rank-based many-to-one, blocked Friedman–Nemenyi many-to-one and pairwise t tests.
+- Preserved control-group ordering conventions, simultaneous probability adjustments, complete-block requirements and paired versus pooled-variance inference.
+- Japanese locale now contains all 168 concept IDs. A separate parity/schema/quality validation pass remains before declaring the Japanese locale complete.

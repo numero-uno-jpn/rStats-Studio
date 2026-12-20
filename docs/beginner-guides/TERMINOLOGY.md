@@ -407,3 +407,9 @@ Use 「有意でない」 rather than 「差がない」 when describing a non-s
 | pool-adjacent-violators algorithm | pool-adjacent-violatorsアルゴリズム |
 | running median | 移動中央値 |
 | twicing | twicing |
+
+| many-to-one comparison | 多対1比較 |
+| Steel test | Steel検定 |
+| Dunnett correlation | Dunnett相関 |
+| pooled standard deviation | プール標準偏差 |
+| paired t test | 対応のあるt検定 |

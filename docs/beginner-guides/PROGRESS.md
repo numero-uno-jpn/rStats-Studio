@@ -1208,3 +1208,9 @@
 
 - Added Japanese translations for single-proportion logistic GLMM meta-analysis, product-of-coefficients mediation, moderated mediation, isotonic regression and running-median smoothers.
 - Extended the glossary for GLMM pooling, mediation variants and shape-constrained/robust smoothing. Japanese coverage is now **165 / 168**.
+
+
+## 2026-12-20 — Step 151: Japanese translation batch 34
+
+- Added Japanese translations for independent-group rank-based many-to-one, blocked Friedman–Nemenyi many-to-one, and pairwise t-test procedures.
+- Extended the glossary for control comparisons and paired/pooled-variance t tests. Japanese coverage is now **168 / 168**.
