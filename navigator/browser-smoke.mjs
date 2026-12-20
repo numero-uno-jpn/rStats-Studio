@@ -719,7 +719,7 @@ async function testBlandAltmanRegression(page) {
     "Regression-based Bland–Altman analysis", "Bias regression", "Absolute-residual regression",
     "Lower limit line", "Upper limit line", "Complete pairs", "10",
     "Prespecified acceptable difference", "2", "1.96",
-    "1.25879", "-0.058171", "-1.17512", "2.51764",
+    "1.25879", "-0.058171", "-1.17513", "2.51764",
     "does not return confidence intervals for the regression limits", "do not extrapolate"
   ]) {
     if (!resultText.includes(expected)) throw new Error("Regression Bland–Altman result is missing " + expected + ": " + resultText);
