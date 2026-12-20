@@ -23,7 +23,10 @@ Use the feature branch served from the repository root. Do not use the deployed 
 - [x] Editing a cell refreshes the profile and clears stale answers whose meaning depended on the old dataset.
 - [x] Language-only switching preserves answers and the current question.
 - [ ] The first question is appropriate to the loaded profile; columns are offered with observed measurement/storage information.
-- [ ] Ambiguous numeric codes, ordinal order, event level, pairing, and unit identifiers require confirmation rather than being silently inferred.
+- [ ] Ambiguous numeric-code measurement type is explicitly distinguished from storage type and confirmed before analysis.
+- [x] Ordinal category order is entered by the user, checked against every observed level, and globally abstains when invalid, negative, or unsure.
+- [ ] Binary event/success level is explicitly chosen and validated against observed values.
+- [x] Pairing and repeated-unit identity are explicitly confirmed in the complete-block browser flow.
 - [ ] Dynamic options are restricted to eligible observed columns/levels.
 - [ ] Not sure/skip, Back, and Restart work and do not leave stale recommendations.
 - [ ] Recommendations show estimand, reasons, assumptions, cautions, evidence, and implementation status.
@@ -200,4 +203,13 @@ No checks are marked passed in this document at creation time. Append dated reco
 - Node suite: 33 passed, 0 failed, 0 skipped.
 - Chromium asserted the imported score column's valid/missing/unique counts and mean exactly (3 / 0 / 3 / 20), then asserted mean 50 after changing the first score from 10 to 100.
 - Scope: exact checks cover the controlled three-row fixture; they do not establish correctness of every profile statistic for all storage types or missing-data patterns.
+
+### Ordinal category-order gate regression — 2026-12-20
+- Branch: `feature/statistical-method-navigator`
+- Tested commit: `da9346176f51de7d752028057ac7b4e1b7e492ca`
+- Workflow run: [50562707925](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50562707925) — success.
+- Node suite: 34 passed, 0 failed, 0 skipped.
+- Chromium completed a valid ordinal category-order entry before the Quade plan-revision flow. A separate run chose Not sure for category order, completed the remaining design questions, and verified the final state globally abstained without ordinal method cards.
+- Unit tests verify exact matching of every observed level, preserve the user-entered order rather than first-seen order, reject incomplete lists, and globally abstain for invalid or unsure answers.
+- The Quade ordinal and non-additive hard-stop rules now suppress all recommendations until an explicit plan amendment.
 
