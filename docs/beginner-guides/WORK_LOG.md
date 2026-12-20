@@ -1141,3 +1141,10 @@
 - Preserved distributional null versus location-shift interpretation; relative-effect direction for Brunner–Munzel; Pratt zero-difference handling and Hodges–Lehmann option; k−1 chi-square omnibus reference; and complete-block requirements plus Quade's within-block weighting.
 - Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 20 of 168 entries.
 - Next: translate concepts 21–25, covering ordered rank-trend tests, blocked rank trends, variance homogeneity, two-sample scale comparison and Grubbs' outlier test.
+
+## 2026-12-20 — Step 149: Spanish translation batch 5
+
+- Translated concepts 21–25 into Spanish: Jonckheere–Terpstra ordered trend, Page's blocked ordered trend, variance-homogeneity tests, two-sample scale tests and Grubbs' single-outlier test.
+- Preserved prespecified stochastic ordering and variant-specific exact/normal conventions; complete-block and treatment-order requirements; F/Bartlett normality sensitivity versus Levene/Fligner robustness; scale-ratio interval's zero-location convention; and Grubbs type-10 endpoint selection, two-sided option and minimum finite sample size.
+- Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 25 of 168 entries.
+- Next: translate concepts 26–30, covering normality tests, equality-of-distribution tests, one-sample proportion inference, independent two-proportion comparison and paired-proportion inference.
