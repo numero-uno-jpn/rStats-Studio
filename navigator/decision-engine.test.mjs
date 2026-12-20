@@ -7,6 +7,10 @@ import {
   createInitialStudyContext,
   evaluateExpression,
   getAnalysisPurposeCandidates,
+  getDiagnosticBinaryCandidates,
+  getDiagnosticReferenceCandidates,
+  getDiagnosticIndexPositiveLevels,
+  getDiagnosticReferencePositiveLevels,
   getCategoricalAssociationCandidates,
   getSelectedAssociationVariableCandidates,
   getCorrelationVariableCandidates,
@@ -109,6 +113,56 @@ const questions = [
   { id: "study-design-dependence", stage: "intake", priority: 170, answerType: "composite", fields: [{ id: "dependence", type: "single-select", studyContextPath: "studyContext.design.dependence", required: true }, { id: "confirmed", type: "single-select", studyContextPath: "studyContext.design.dependenceConfirmed", required: true }], when: { path: "studyContext.design.groupColumnId", op: "exists", value: true } },
   { id: "multi-group-comparison-scope", stage: "adaptive", priority: 100, answerType: "single-select", studyContextPath: "studyContext.multiplicityContext.requestedComparisonScope", options: [{ value: "all-pairs", label: { en: "All pairs", ja: "全ペア" } }] }
 ];
+
+const diagnosticProfile = {
+  rowCount: 10,
+  columnCount: 4,
+  columns: [
+    { id: "column:index", name: "index_test", storageType: "string", inferredMeasurement: "binary", nValid: 9, nMissing: 1, nUnique: 2, observedLevels: ["positive", "negative"], possibleIdentifierSignals: [], distributionSignals: [] },
+    { id: "column:reference", name: "reference", storageType: "string", inferredMeasurement: "binary", nValid: 10, nMissing: 0, nUnique: 2, observedLevels: ["disease", "no-disease"], possibleIdentifierSignals: [], distributionSignals: [] },
+    { id: "column:score", name: "score", storageType: "number", inferredMeasurement: "continuous", nValid: 10, nMissing: 0, nUnique: 10, observedLevels: [], possibleIdentifierSignals: [], distributionSignals: [] },
+    { id: "column:subject", name: "subject_id", storageType: "string", inferredMeasurement: "identifier", nValid: 10, nMissing: 0, nUnique: 10, observedLevels: [], possibleIdentifierSignals: ["identifier-like-column-name"], distributionSignals: [] }
+  ],
+  dataQuality: { possibleIdColumns: ["subject_id"], possibleRepeatedUnitColumns: ["subject_id"] }
+};
+
+test("diagnostic profile candidates expose only two-level binary non-identifier columns", () => {
+  const candidates = getDiagnosticBinaryCandidates(diagnosticProfile);
+  assert.deepEqual(candidates.map(x => x.value), ["column:index", "column:reference"]);
+  assert.equal(getAnalysisPurposeCandidates(diagnosticProfile).some(x => x.value === "diagnostic-accuracy"), true);
+  const referenceCandidates = getDiagnosticReferenceCandidates(diagnosticProfile, {
+    roleBindings: { indexTestColumnId: "column:index" }
+  });
+  assert.deepEqual(referenceCandidates.map(x => x.value), ["column:reference"]);
+  assert.deepEqual(getDiagnosticIndexPositiveLevels(diagnosticProfile, {
+    roleBindings: { indexTestColumnId: "column:index" }
+  }).map(x => x.value), ["positive", "negative"]);
+  assert.deepEqual(getDiagnosticReferencePositiveLevels(diagnosticProfile, {
+    roleBindings: { referenceStandardColumnId: "column:reference" }
+  }).map(x => x.value), ["disease", "no-disease"]);
+});
+
+test("diagnostic profile synchronization derives column types and missingness without guessing positive levels", () => {
+  const context = synchronizeContext({
+    analysisPurpose: "diagnostic-accuracy",
+    roleBindings: {
+      indexTestColumnId: "column:index",
+      referenceStandardColumnId: "column:reference"
+    },
+    measurementContext: {
+      positiveIndexTestLevel: "positive",
+      positiveReferenceStandardLevel: "disease"
+    }
+  }, diagnosticProfile);
+  assert.equal(context.measurementContext.indexTestMeasurementType, "binary");
+  assert.equal(context.measurementContext.referenceStandardMeasurementType, "binary");
+  assert.equal(context.diagnosticAccuracy.indexTestMissingCount, 1);
+  assert.equal(context.diagnosticAccuracy.referenceStandardMissingCount, 0);
+  assert.equal(context.diagnosticAccuracy.hasMissingValues, true);
+  assert.equal(context.diagnosticAccuracy.columnsDistinct, true);
+  assert.equal(context.measurementContext.positiveIndexTestLevel, "positive");
+  assert.equal(context.measurementContext.positiveReferenceStandardLevel, "disease");
+});
 
 test("evaluates nested rule expressions and the supported comparison operators", () => {
   const context = { design: { n: 3, labels: ["A","B"] }, analysisPurpose: "test-hypothesis" };

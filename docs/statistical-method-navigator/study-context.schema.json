@@ -837,6 +837,75 @@
         },
         "knownPopulationSDConfirmed": {
           "type": "boolean"
+        },
+        "positiveReferenceStandardLevel": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "diagnosticAccuracy": {
+      "type": "object",
+      "properties": {
+        "columnsDistinct": {
+          "type": "boolean"
+        },
+        "hasMissingValues": {
+          "type": "boolean"
+        },
+        "indexTestMissingCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "referenceStandardMissingCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "independentSubjectsConfirmed": {
+          "enum": [
+            "independent-one-row-per-subject",
+            "repeated-or-clustered",
+            "unsure"
+          ]
+        },
+        "referenceStandardVerification": {
+          "enum": [
+            "all-participants-same-reference",
+            "partial-or-differential",
+            "unsure"
+          ]
+        },
+        "samplingFramework": {
+          "enum": [
+            "representative-or-consecutive",
+            "case-control-or-enriched",
+            "unsure"
+          ]
+        },
+        "targetPrevalence": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 1
+        },
+        "missingHandling": {
+          "enum": [
+            "exclude-complete-pairs-prespecified",
+            "not-prespecified",
+            "unsure"
+          ]
+        },
+        "intervalMethod": {
+          "enum": [
+            "exact",
+            "wilson",
+            "jeffreys",
+            "unsure"
+          ]
+        },
+        "confLevel": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 1
         }
       },
       "additionalProperties": false

@@ -91,6 +91,39 @@ export function getOutcomeCandidates(profile) {
     .map(column => columnOption(column));
 }
 
+export function getDiagnosticBinaryCandidates(profile, excludedColumnId) {
+  return (profile?.columns || [])
+    .filter(column => isUsableColumn(column) &&
+      ["number", "string"].includes(column.storageType) &&
+      columnMeasurement(column) === "binary" &&
+      (column.observedLevels || []).length === 2 &&
+      !(column.possibleIdentifierSignals || []).length &&
+      column.id !== excludedColumnId)
+    .map(column => columnOption(column));
+}
+
+export function getDiagnosticReferenceCandidates(profile, studyContext = {}) {
+  return getDiagnosticBinaryCandidates(profile, studyContext.roleBindings?.indexTestColumnId);
+}
+
+export function getDiagnosticIndexPositiveLevels(profile, studyContext = {}) {
+  const column = findColumn(profile, studyContext.roleBindings?.indexTestColumnId);
+  if (!column || columnMeasurement(column) !== "binary") return [];
+  return (column.observedLevels || []).map(level => ({
+    value: String(level),
+    label: { en: String(level), ja: String(level) }
+  }));
+}
+
+export function getDiagnosticReferencePositiveLevels(profile, studyContext = {}) {
+  const column = findColumn(profile, studyContext.roleBindings?.referenceStandardColumnId);
+  if (!column || columnMeasurement(column) !== "binary") return [];
+  return (column.observedLevels || []).map(level => ({
+    value: String(level),
+    label: { en: String(level), ja: String(level) }
+  }));
+}
+
 export function getCategoricalAssociationCandidates(profile, excludedColumnId) {
   return (profile?.columns || [])
     .filter(column => isUsableColumn(column) &&
@@ -388,6 +421,7 @@ export function getAnalysisPurposeCandidates(profile) {
   const outcomes = getOutcomeCandidates(profile);
   const groups = getGroupingCandidates(profile);
   const binary = (profile?.columns || []).filter(c => columnMeasurement(c) === "binary" && isUsableColumn(c));
+  const diagnosticBinary = getDiagnosticBinaryCandidates(profile);
   const numeric = (profile?.columns || []).filter(c => ["continuous", "positive-continuous", "count"].includes(columnMeasurement(c)) && isUsableColumn(c));
   const methodComparisonColumns = getMethodComparisonCandidates(profile);
   const cronbachItemCandidates = getCronbachItemCandidates(profile);
@@ -433,7 +467,7 @@ export function getAnalysisPurposeCandidates(profile) {
   if (outcomes.length && distinctGroupCandidate) {
     purposes.push(purposeOption("causal-effect", "Estimate a causal effect", "因果効果を推定する", "A group column alone does not establish causality; assignment, confounding, and target-trial details are required.", "群を示す列だけでは因果性は成立しません。割付、交絡、ターゲット試験の情報が必要です。"));
   }
-  if (binary.length >= 2) {
+  if (diagnosticBinary.length >= 2) {
     purposes.push(purposeOption("diagnostic-accuracy", "Evaluate diagnostic accuracy", "診断精度を評価する", "The reference standard and index test roles must be identified explicitly.", "参照基準とインデックス検査の役割を明示する必要があります。"));
   }
   const categoricalRaters = (profile?.columns || []).filter(column =>
@@ -562,6 +596,14 @@ export function getEstimandCandidates(profile, studyContext = {}) {
 export function resolveOptionsSource(source, profile, studyContext = {}) {
   switch (source) {
     case "profile.analysisPurposeCandidates": return getAnalysisPurposeCandidates(profile);
+    case "profile.diagnosticBinaryCandidates":
+      return getDiagnosticBinaryCandidates(profile, studyContext.roleBindings?.referenceStandardColumnId);
+    case "profile.diagnosticReferenceCandidates":
+      return getDiagnosticReferenceCandidates(profile, studyContext);
+    case "profile.diagnosticIndexPositiveLevels":
+      return getDiagnosticIndexPositiveLevels(profile, studyContext);
+    case "profile.diagnosticReferencePositiveLevels":
+      return getDiagnosticReferencePositiveLevels(profile, studyContext);
     case "profile.categoricalAssociationCandidates":
       return getCategoricalAssociationCandidates(profile, studyContext.association?.variableAColumnId);
     case "profile.associationSelectedVariables":
@@ -675,6 +717,45 @@ export function synchronizeContext(studyContext, profile) {
         !["paired", "repeated-within-unit"].includes(context.design.dependence) && context.design.sampleSize === undefined) {
       context.design.sampleSize = profile.rowCount;
     }
+  }
+  const diagnosticIndexTest = findColumn(profile, context.roleBindings?.indexTestColumnId);
+  const diagnosticReference = findColumn(profile, context.roleBindings?.referenceStandardColumnId);
+  if (diagnosticIndexTest || diagnosticReference || context.diagnosticAccuracy) {
+    context.diagnosticAccuracy ||= {};
+    context.measurementContext ||= {};
+    if (diagnosticIndexTest) {
+      context.measurementContext.indexTestMeasurementType = columnMeasurement(diagnosticIndexTest);
+      context.diagnosticAccuracy.indexTestMissingCount = Math.max(0,
+        Number(diagnosticIndexTest.nMissing ?? (Number(profile?.rowCount || 0) - Number(diagnosticIndexTest.nValid || 0))) || 0);
+      const levels = (diagnosticIndexTest.observedLevels || []).map(String);
+      if (!levels.includes(String(context.measurementContext.positiveIndexTestLevel)) ||
+          columnMeasurement(diagnosticIndexTest) !== "binary") {
+        delete context.measurementContext.positiveIndexTestLevel;
+      }
+    } else {
+      delete context.measurementContext.indexTestMeasurementType;
+      delete context.measurementContext.positiveIndexTestLevel;
+      delete context.diagnosticAccuracy.indexTestMissingCount;
+    }
+    if (diagnosticReference) {
+      context.measurementContext.referenceStandardMeasurementType = columnMeasurement(diagnosticReference);
+      context.diagnosticAccuracy.referenceStandardMissingCount = Math.max(0,
+        Number(diagnosticReference.nMissing ?? (Number(profile?.rowCount || 0) - Number(diagnosticReference.nValid || 0))) || 0);
+      const levels = (diagnosticReference.observedLevels || []).map(String);
+      if (!levels.includes(String(context.measurementContext.positiveReferenceStandardLevel)) ||
+          columnMeasurement(diagnosticReference) !== "binary") {
+        delete context.measurementContext.positiveReferenceStandardLevel;
+      }
+    } else {
+      delete context.measurementContext.referenceStandardMeasurementType;
+      delete context.measurementContext.positiveReferenceStandardLevel;
+      delete context.diagnosticAccuracy.referenceStandardMissingCount;
+    }
+    context.diagnosticAccuracy.columnsDistinct = Boolean(diagnosticIndexTest && diagnosticReference &&
+      diagnosticIndexTest.id !== diagnosticReference.id);
+    context.diagnosticAccuracy.hasMissingValues = Boolean(diagnosticIndexTest && diagnosticReference &&
+      (context.diagnosticAccuracy.indexTestMissingCount > 0 ||
+       context.diagnosticAccuracy.referenceStandardMissingCount > 0));
   }
   if (context.agreement?.raterAColumnId) {
     const raterA = findColumn(profile, context.agreement.raterAColumnId);
