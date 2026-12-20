@@ -960,3 +960,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the one-sided overdispersion test, the binomial count/size versus Poisson count distinction, the theoretical variance formulas, the zero-variance edge case, and the documented runtime-versus-contract behavior. No correction proposed.
+
+### `quality.pareto`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the frequency-versus-severity/cost distinction, cumulative contribution interpretation, handling of missing and zero frequencies, tie-order display behavior, and the fact that the chart does not identify causes. No correction proposed.
