@@ -771,3 +771,10 @@
 - Reviewed `binomDiffEquivalenceTest` contract and implementation.
 - Verified the absolute risk-difference bounds, both boundary nulls, maximum one-sided p-value, strict rejection rule, 1−2α dual interval and Miettinen–Nurminen/Farrington–Manning/Wald variance definitions.
 - Documented the Wald zero-variance boundary and that the procedure is for independent groups (not paired or one-sided non-inferiority). Marked `test.equivalence.proportion` reviewed; counts are now **134 reviewed, 34 draft**.
+
+
+## 2026-12-20 — Step 84: complete equivalence-framework overview
+
+- Reviewed the umbrella equivalence concept against the three specialized concept reviews and all seven function contracts.
+- Added a function/design selection guide and clarified the scale of the equivalence margin, EQU/MET decision rules and 1−2α interval duality.
+- Corrected the boundary between minimal-effect testing and non-inferiority: MET is not a non-inferiority procedure, and no dedicated non-inferiority function is included in this family. Marked `test.equivalence` reviewed; counts are now **135 reviewed, 33 draft**.
