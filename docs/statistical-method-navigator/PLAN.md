@@ -422,4 +422,14 @@ Boschloo's route requires explicit confirmation of all interpretation-defining r
 - Added hard abstentions for unknown case/direction, repeated or clustered subjects, unprespecified missingness, and an undefined reference standard. The route does not use median-based automatic direction or choose an optimal threshold.
 - Added an execution adapter and result renderer showing AUC, DeLong interval, class counts, missing-row exclusions, and threshold-specific ROC operating points. The result explicitly warns that AUC is not calibration or clinical utility.
 - Chromium verified the fixture with AUC 0.944444, the DeLong interval, class counts, and ROC operating-point table. GitHub Actions run [50597425926](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50597425926) passed all 155 Node.js tests and the complete Chromium smoke suite. Single-marker ROC/AUC is now `implemented` / `implemented-and-verified`.
-- The remaining diagnostic-accuracy implementation is paired/unpaired comparison of two ROC curves via `rocTest`.
+- Paired and unpaired DeLong comparisons of two ROC curves via `rocTest` are now implemented and verified. Further ROC comparison estimands (bootstrap, whole-curve permutation, fixed-specificity/fixed-sensitivity, and partial AUC) remain separate extensions.
+
+
+### Twentieth verified execution — paired and unpaired ROC comparison (2026-12-20)
+
+- Added a paired adapter that constructs both ROC curves from the same reference and shared complete subjects, then delegates the paired DeLong AUC comparison to `rocTest`.
+- Added an unpaired adapter that requires a two-level cohort column, explicitly assigned cohort levels, disjoint rows, marker-specific structural missingness, and independent subjects confirmed by the user. It builds the two ROC curves separately and delegates the unpaired DeLong comparison to `rocTest`.
+- Both routes require the same prespecified marker direction, a common binary reference standard, an explicit case level, and at least two controls and two cases per curve. Mixed/uncertain overlap, cohort overlap, wrong marker-to-cohort assignment, invalid missingness policy, and differing directions abstain.
+- Paired results report AUC 1, AUC 2, AUC difference, p-value, Z statistic, and DeLong confidence interval. Unpaired results report both AUCs, AUC difference, p-value, D statistic/df, and per-cohort class counts; no confidence interval is claimed for the unpaired test.
+- GitHub Actions run [50598622779](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50598622779) passed all 170 Node.js tests and Chromium smoke checks for both paired and unpaired execution.
+- Remaining ROC extensions are bootstrap comparison, whole-curve permutation, sensitivity/specificity at fixed operating points, and partial AUC. These require separate estimand questions and should not be mixed into the default AUC comparison route.
