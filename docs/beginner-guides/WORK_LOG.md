@@ -1267,3 +1267,10 @@
 - Preserved ATE/ATT/ATC/ATO target populations and IPT/EBAL restrictions; ACME/ADE/tau definitions and mediation identification assumptions; retained-row alignment, lm/GLM reference-distribution differences and Johnson–Neyman failure flags; covariance divisor n, varimax/promax and supplied-covariance behavior; and squared Mahalanobis distance, valid covariance requirements and non-exact estimated-parameter chi-square reference.
 - Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 110 of 168 entries.
 - Next: translate concepts 111–115, covering clustering, multidimensional scaling, factor analysis, linear discriminant analysis and Bayesian classification.
+
+## 2026-12-20 — Step 167: Spanish translation batch 23
+
+- Translated concepts 111–115 into Spanish: hierarchical/k-means/ckmeans clustering, classical/non-metric/Sammon MDS, maximum-likelihood factor analysis, LDA and Naive Bayes classification.
+- Preserved Ward.D2 versus ward alias behavior, ckmeans one-dimensional BIC selection and silhouette limitations; Euclidean/non-Euclidean eigenvalue and Cailliez correction interpretation; factor-model uniqueness/rotation/scoring and fit-test requirements; LDA common covariance/priors/CV return behavior; and Naive Bayes conditional independence, numeric normality, Laplace smoothing and missing/unseen-level handling.
+- Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 115 of 168 entries.
+- Next: translate concepts 116–120, covering canonical correlation, correspondence analysis, MANOVA, Shewhart control charts and CUSUM/EWMA charts.
