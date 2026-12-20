@@ -63,10 +63,11 @@ Use the feature branch served from the repository root. Do not use the deployed 
 - [x] Source-check Quade's interval-scale requirement against NIST and R documentation; keep Friedman available for ordinal-only outcomes and prevent Quade routing on those outcomes.
 - [x] Independently recompute the published NIST/Conover Quade example using midranks and compare the F statistic / p-value with the published reference. This validates the formula arithmetic, not the rStats.js executable implementation.
 
-- [ ] For each runnable method, verify the exact pinned rStats.js export and argument contract.
+- [x] Pinned public export and source-path presence verified for all 86 catalog methods at rStats.js v1.43.0; no method is currently marked runnable.
+- [ ] Complete argument-contract and parameter-semantics audit before any method is enabled for Studio execution.
 - [ ] Compare representative outputs against independent reference values, including edge cases and missing-data behavior.
-- [ ] Confirm that suitability, public API availability, and Studio execution status remain distinct.
-- [ ] Do not infer statistical correctness from catalog/schema tests or a successful browser render.
+- [x] Suitability (preferred/candidate), public API availability (verified export/version), and Studio execution status (not integrated) are displayed and gated separately.
+- [x] Statistical correctness is explicitly kept separate from catalog/schema and browser-render checks; independent numerical validation remains open.
 
 ## Execution record
 
@@ -250,4 +251,14 @@ No checks are marked passed in this document at creation time. Append dated reco
 - Workflow run: [50563707589](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50563707589) — success.
 - Node suite: 36 passed, 0 failed, 0 skipped.
 - Chromium verified that purpose options respond to the loaded dataset's available numeric/binary/group columns. Column selectors now display storage type, inferred measurement type, valid n, and level count; tested outcome, group, unit ID, and event-level lists.
+
+### Public API and Studio execution-status audit — 2026-12-20
+- Branch: `feature/statistical-method-navigator`
+- Metadata tested: 86 method records, pinned to rStats.js v1.43.0.
+- Public source tree: 45 unique pinned source paths; all exist in the tagged repository tree.
+- Public entrypoints: all declared method export symbol(s) were found in the corresponding public entry module and package export map.
+- Studio status: all 86 methods are `not-integrated`; zero are runnable.
+- Node workflow: [50564185773](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50564185773) — 37 passed, 0 failed.
+- Browser workflow: [50564157514](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50564157514) — success; verified separate API/Studio status display and no execution button.
+- Not covered: complete argument-contract review, numerical correctness, or edge-case equivalence.
 
