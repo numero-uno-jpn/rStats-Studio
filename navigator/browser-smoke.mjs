@@ -307,7 +307,7 @@ async function testWelchOneWay(page){
  const errors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
  if(errors.length)throw new Error("Welch one-way execution failed: "+errors.join(" | "));
  const result=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
- for(const expected of ["9.66231","25.3931","6.86716e-5","Numerator df","4","Groups","5","Complete cases","68","Rows excluded","0","A","8","B","20","C","7","D","18","E","15"]) {
+ for(const expected of ["9.66231","25.3931","0.0000686716","Numerator df","4","Groups","5","Complete cases","68","Rows excluded","0","A","8","B","20","C","7","D","18","E","15"]) {
   if(!result.includes(expected))throw new Error("Welch one-way result missing "+expected+": "+result);
  }
  if(!result.includes("does not identify which groups differ"))throw new Error("Welch one-way result omitted the omnibus-only interpretation: "+result);
