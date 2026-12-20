@@ -3927,29 +3927,32 @@
       "summary": "Tests group or model effects on several quantitative response variables jointly.",
       "question": "Do groups differ in their combined multivariate response profile, rather than only on one outcome at a time?",
       "whenToUse": [
-        "Use when at least two quantitative outcomes are measured on each independent subject and a joint group effect is of interest.",
-        "Use planned follow-up analyses to understand which outcomes or groups contribute to a multivariate effect."
+        "Use MANOVA when several quantitative outcomes are measured on the same independent subjects and the scientific question concerns their joint association with predictors or groups.",
+        "Use it when a multivariate response is meaningful; it can account for correlations among outcomes rather than running a separate test for each outcome."
       ],
       "assumptions": [
-        "The multivariate response is appropriately modelled with a common within-group covariance structure and multivariate residual distribution.",
-        "Observations are independent.",
-        "The current implementation uses sequential Type I sums of squares, so formula term order changes the tested hypotheses.",
-        "The response must include at least two quantitative columns.",
-        "The implementation uses sequential Type I terms and requires sufficient rank in both the model and residual matrices; missing response rows are omitted but infinite responses are rejected."
+        "The response is a vector of at least two quantitative outcomes observed on each subject.",
+        "Subjects are independent; residual vectors are approximately multivariate normal and share a common covariance structure across groups.",
+        "The mean structure is correctly specified and the residual SSP matrix has full rank."
       ],
       "interpretation": [
-        "Pillai, Wilks, Hotelling–Lawley and Roy statistics summarize the multivariate evidence in different ways.",
-        "A significant multivariate test indicates a difference in the combined response vector, not necessarily a difference in every outcome.",
-        "Follow-up univariate tests or contrasts need their own multiplicity plan."
+        "MANOVA tests each model term jointly across all response variables. It produces four complementary statistics: Pillai's trace, Wilks' lambda, Hotelling–Lawley trace and Roy's largest root.",
+        "Each statistic is converted to an approximate F statistic and p-value. Roy's F approximation is reported as an upper bound.",
+        "`manova` fits the model; `manovaSummary` returns all four test tables, the SSP matrices, generalized roots and coefficients. The intercept row is omitted unless `intercept: true` is set.",
+        "The current implementation uses sequential Type I sums of squares: each term is tested after the terms before it in the formula."
       ],
       "cautions": [
-        "MANOVA can be sensitive to outliers and covariance heterogeneity.",
-        "Sequential Type I tests depend on formula term order.",
-        "Do not interpret a significant MANOVA as showing that every response variable differs."
+        "Formula term order matters. Reordering predictors changes the sequential hypotheses and can change the MANOVA results.",
+        "Do not interpret the four statistics as four separate outcomes; they are alternative summaries of the same multivariate term effect.",
+        "The residual SSP matrix must have full rank equal to the number of response variables. Collinear outcomes or insufficient residual information can make the fit fail.",
+        "The F and p-value results are approximations under the multivariate model; check residual behavior, covariance structure and sample size.",
+        "Roy's reported F approximation is an upper bound; interpret its p-value with that qualification.",
+        "MANOVA is not equivalent to running separate ANOVAs on each outcome, and it does not identify which response drives a significant multivariate result without follow-up analyses."
       ],
       "alternatives": [
-        "Use separate ANOVAs with a multiplicity adjustment when outcomes are conceptually distinct and that plan is justified.",
-        "Use multivariate regression when quantitative predictors are central."
+        "Use separate univariate models with multiplicity control when outcomes are scientifically distinct and a joint multivariate test is not needed.",
+        "Use multivariate regression when the focus is estimating response-specific coefficients and their covariance.",
+        "Use permutation-based multivariate methods when the parametric MANOVA assumptions are not credible."
       ]
     },
     {
