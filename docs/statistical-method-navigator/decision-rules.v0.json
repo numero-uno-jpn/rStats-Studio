@@ -3047,6 +3047,15 @@
             "path": "studyContext.design.commonVarianceAssumed",
             "op": "eq",
             "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.manyToOneAlternative",
+            "op": "in",
+            "value": [
+              "two.sided",
+              "less",
+              "greater"
+            ]
           }
         ]
       },
@@ -16728,6 +16737,134 @@
       ],
       "status": "source-checked",
       "notes": "Place the confirmed control in the first matrix column; do not infer the control from label order."
+    },
+    {
+      "id": "dunnett-many-to-one-alternative-needs-confirmation",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "dunnett-many-to-one-alternative",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "mean-difference"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "continuous"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "multiple-independent-groups"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "path": "studyContext.design.controlGroupLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.commonVarianceAssumed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "many-to-one"
+          },
+          {
+            "path": "studyContext.multiplicityContext.primaryComparisonFamilySpecified",
+            "op": "eq",
+            "value": "yes"
+          },
+          {
+            "not": {
+              "path": "studyContext.multiplicityContext.manyToOneAlternative",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "Dunnett's one-sided direction must be prespecified for the complete treatment-versus-control family.",
+        "ja": "Dunnett法の片側方向は、処置群対対照群の比較ファミリー全体について事前に指定する必要があります。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 150,
+      "evidenceRefs": [
+        "dunnett-many-to-one-means"
+      ],
+      "testCaseIds": [
+        "dunnett-many-to-one-alternative-needs-confirmation"
+      ],
+      "status": "source-checked",
+      "notes": "Do not infer a directional alternative from observed treatment means or p-values."
+    },
+    {
+      "id": "dunnett-many-to-one-alternative-unsure-abstain",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "dunnett-many-to-one-means"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "many-to-one"
+          },
+          {
+            "path": "studyContext.design.commonVarianceAssumed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.manyToOneAlternative",
+            "op": "eq",
+            "value": "unsure"
+          }
+        ]
+      },
+      "reason": {
+        "en": "The direction of the treatment-versus-control hypotheses is unresolved; do not choose a direction after inspecting the outcomes.",
+        "ja": "処置群対対照群の仮説方向が未確定です。アウトカム確認後に方向を選択しないでください。"
+      },
+      "severity": "error",
+      "hardConstraint": true,
+      "priority": 151,
+      "evidenceRefs": [
+        "dunnett-many-to-one-means"
+      ],
+      "testCaseIds": [
+        "dunnett-many-to-one-alternative-unsure"
+      ],
+      "status": "source-checked",
+      "notes": "The method remains unavailable until the prespecified family-level alternative is clarified."
     }
   ],
   "selectionPolicy": {
