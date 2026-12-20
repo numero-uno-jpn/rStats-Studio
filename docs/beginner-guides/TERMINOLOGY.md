@@ -91,3 +91,15 @@ Use 「有意でない」 rather than 「差がない」 when describing a non-s
 | marginal homogeneity | 周辺同質性 |
 | symmetry test | 対称性検定 |
 | discordant pair | 不一致ペア |
+
+| trend test | トレンド検定 |
+| Poisson rate | Poisson発生率 |
+| exposure | 曝露量 |
+| rate ratio | 発生率比 |
+| multiple comparisons | 多重比較 |
+| family-wise error rate (FWER) | 家族内誤り率 |
+| false discovery rate (FDR) | 偽発見率 |
+| all-pairs comparison | 全ペア比較 |
+| many-to-one comparison | 多対1比較 |
+| control group | 対照群 |
+| simultaneous inference | 同時推測 |

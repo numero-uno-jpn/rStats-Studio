@@ -1046,3 +1046,9 @@
 
 - Added Japanese translations for normality tests, Kolmogorov–Smirnov distribution tests, one-sample and independent proportions, and paired categorical outcomes.
 - Extended the glossary for distributional tests, proportion inference and paired categorical methods. Japanese coverage is now **30 / 168**.
+
+
+## 2026-12-20 — Step 124: Japanese translation batch 7
+
+- Added Japanese translations for ordered proportion trends, exact Poisson rates, multiplicity control, all-pairs mean comparisons and Dunnett many-to-one comparisons.
+- Extended the glossary for event rates, exposure, FWER/FDR and simultaneous comparisons. Japanese coverage is now **35 / 168**.
