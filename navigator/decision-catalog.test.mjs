@@ -390,7 +390,7 @@ test("method metadata separates verified public API availability from Studio exe
   assert.ok(methods.length > 0);
   for (const method of methods) {
     assert.equal(method.implementation.apiAvailability, "verified-public-export", method.id);
-    const isIntegrated = ["pearson-chi-square-independence", "fisher-exact-conditional-2x2", "boschloo-unconditional-two-proportions", "mcnemar-paired-binary", "exact-mcnemar-binomial", "cohen-kappa-two-raters", "pearson-correlation", "spearman-rank-correlation", "kendall-tau-correlation", "independent-proportions-test", "stuart-maxwell-marginal-homogeneity", "bowker-symmetry-test", "fleiss-kappa-multiple-raters", "bland-altman-method-agreement", "cronbach-alpha-internal-consistency", "intraclass-correlation-reliability", "bland-altman-regression-agreement", "bland-altman-repeated-measurements", "binary-diagnostic-accuracy", "roc-auc-continuous-marker", "compare-two-roc-curves", "welch-two-independent-means"].includes(method.id);
+    const isIntegrated = ["pearson-chi-square-independence", "fisher-exact-conditional-2x2", "boschloo-unconditional-two-proportions", "mcnemar-paired-binary", "exact-mcnemar-binomial", "cohen-kappa-two-raters", "pearson-correlation", "spearman-rank-correlation", "kendall-tau-correlation", "independent-proportions-test", "stuart-maxwell-marginal-homogeneity", "bowker-symmetry-test", "fleiss-kappa-multiple-raters", "bland-altman-method-agreement", "cronbach-alpha-internal-consistency", "intraclass-correlation-reliability", "bland-altman-regression-agreement", "bland-altman-repeated-measurements", "binary-diagnostic-accuracy", "roc-auc-continuous-marker", "compare-two-roc-curves", "welch-two-independent-means", "paired-t-mean-difference"].includes(method.id);
     assert.equal(method.implementation.studioExecutionStatus, isIntegrated ? "implemented-and-verified" : "not-integrated", method.id);
     assert.equal(method.implementation.status, isIntegrated ? "implemented" : "needs-integration", method.id);
     assert.equal(method.implementation.verifiedVersion, "1.43.0", method.id);
@@ -881,7 +881,7 @@ function pairedMeanProfile(missingBefore=0,missingAfter=0){
  ],dataQuality:{}};
 }
 
-test("paired mean intake asks design and estimand questions before a non-runnable candidate is shown",()=>{
+test("paired mean intake asks design and estimand questions before an integrated candidate is shown",()=>{
  const profile=pairedMeanProfile();let context={},answered=[];
  const step=(id,value)=>{
   const question=getNextQuestion(questions,rules,profile,context,answered);
@@ -907,8 +907,8 @@ test("paired mean intake asks design and estimand questions before a non-runnabl
  const decision=buildRecommendations(methods,rules,context);
  const candidate=decision.recommendations.find(item=>item.methodId==="paired-t-mean-difference");
  assert.ok(candidate,"Paired candidate missing: "+JSON.stringify({context,matched:decision.matchedRules.map(rule=>rule.id),abstentions:decision.abstentions.map(rule=>rule.id)}));
- assert.equal(candidate.runnable,false);
- assert.equal(candidate.integrationStatus,"not-integrated");
+ assert.equal(candidate.runnable,true);
+ assert.equal(candidate.integrationStatus,"implemented-and-verified");
  assert.equal(decision.abstentions.some(rule=>rule.id.startsWith("paired-mean-abstain-")),false);
 });
 
