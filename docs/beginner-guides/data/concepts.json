@@ -5814,7 +5814,11 @@
         "Deming regression requires an error-variance ratio; the assumed ratio affects slope and intercept.",
         "Passing–Bablok and Theil–Sen are robust alternatives with their own assumptions and interval methods.",
         "Correlation alone measures association, not agreement or interchangeability.",
-        "For Deming regression, errorRatio is σ²(reference x)/σ²(test y) in this implementation's convention; report the assumed ratio because it affects the slope and intercept."
+        "For Deming regression, errorRatio is σ²(reference x)/σ²(test y) in this implementation's convention; report the assumed ratio because it affects the slope and intercept.",
+        "The default regression method is Passing–Bablok; the default confidence interval is analytical, except weighted Deming defaults to jackknife.",
+        "Deming and weighted Deming default to errorRatio=1, where errorRatio is σ²(reference x)/σ²(test y); justify this variance ratio.",
+        "Bootstrap intervals are opt-in; the default bootstrap interval is quantile with nsamples=999. Nested bootstrap defaults to nnested=25.",
+        "Missing pairs are rejected by default (naRm=false); set naRm=true to drop paired rows containing NaN."
       ]
     },
     "sourceRefs": [
