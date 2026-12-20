@@ -1045,3 +1045,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the zero-based flagged positions, seasonal-strength threshold and robust decomposition switch, the 3×IQR screening rule, the distinction between detection and cleaning, and the warning that automatic replacement can erase real events. No correction proposed.
+
+### `test.dose-control.trend`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the zero-dose control and ordered-dose design, Williams' parametric isotonic-mean procedure, Shirley–Williams' rank-based step-down procedure, the 10-dose and sample-size constraints, and the runtime default-method discrepancy. No correction proposed.
