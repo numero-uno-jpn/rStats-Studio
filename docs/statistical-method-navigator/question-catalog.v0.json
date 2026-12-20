@@ -1138,9 +1138,18 @@
           },
           {
             "not": {
-              "path": "studyContext.estimand.kind",
-              "op": "eq",
-              "value": "equivalence-of-proportions"
+              "all": [
+                {
+                  "path": "studyContext.estimand.kind",
+                  "op": "eq",
+                  "value": "equivalence-of-proportions"
+                },
+                {
+                  "path": "studyContext.design.comparisonStructure",
+                  "op": "eq",
+                  "value": "two-independent-groups"
+                }
+              ]
             }
           }
         ]
