@@ -2070,29 +2070,36 @@
       "summary": "Extends ordinal regression with random effects for repeated or clustered ordered categorical responses.",
       "question": "How do predictors shift ordered response categories after accounting for subject-, judge- or cluster-level differences?",
       "whenToUse": [
-        "Use when ordinal ratings or grades are repeated within subjects, judges or other clusters.",
-        "Use random intercepts or other supported random effects to represent group-level variation."
+        "Use a cumulative-link mixed model for ordered categorical outcomes measured repeatedly or clustered within judges, subjects, sites or other grouping units.",
+        "Use random intercepts to model group-level baseline differences and random slopes when the effect of a predictor is expected to vary across groups.",
+        "Use `clmmPredict` to communicate predicted category probabilities at specified covariate values."
       ],
       "assumptions": [
-        "The response categories are correctly ordered.",
-        "The cumulative-link and proportional-odds assumptions are appropriate unless extended.",
-        "Random effects capture the dependence structure and their distributional assumptions are reasonable.",
-        "The response must be a factor with at least two categories carrying positive weight; the default approximation is Laplace."
+        "The response is ordinal and its category order is substantively meaningful; set the order explicitly.",
+        "The cumulative-link model assumes a common fixed-effect slope across thresholds (proportional odds/parallel regression) unless a different model is used.",
+        "Random effects are modelled as Gaussian and represent dependence within the specified groups; enough groups and observations are needed to estimate their variance.",
+        "The fixed-effect link and threshold structure must be appropriate for the outcome scale."
       ],
       "interpretation": [
-        "Fixed effects describe shifts on the latent cumulative-link scale conditional on random effects.",
-        "Random-effect variation represents differences in how subjects or judges use the ordinal scale.",
-        "Predicted category probabilities are useful for explaining effects on the observed response scale."
+        "The model is g{P(Y ≤ j)} = θ_j − η, where θ_j are category thresholds and η contains fixed and random effects. A positive fixed-effect coefficient shifts probability toward higher response categories.",
+        "The default link is logit; probit, cauchit, complementary log-log and log-log are available. The default threshold structure is flexible; symmetric, symmetric2 and equidistant impose additional structure on the cutpoints.",
+        "`clmmSummary` reports thresholds and fixed effects with standard errors, Wald z statistics and approximate p-values, plus random-effect variance components. `clmmVcov` returns the approximate parameter covariance matrix.",
+        "`clmmPredict` returns category probabilities by default. Its default `conditional: false` sets random effects to zero; `conditional: true` uses the fitted conditional modes for known groups and zero for unseen groups.",
+        "`clmmAnova` compares nested cumulative-link models with a likelihood-ratio test."
       ],
       "cautions": [
-        "Do not treat repeated ordinal ratings as independent observations.",
-        "The conditional effects are not automatically population-average effects.",
-        "Sparse categories or few clusters can make estimates unstable.",
-        "Adaptive quadrature beyond the Laplace approximation is restricted to a single scalar random-effects term."
+        "The proportional-odds assumption concerns equal fixed-effect slopes across cumulative thresholds; it is not the same as the flexible/symmetric/equidistant threshold option.",
+        "The default nAGQ = 1 uses the Laplace approximation. Adaptive or non-adaptive Gauss–Hermite quadrature with more than one point is restricted to a single scalar random-effects term.",
+        "Population predictions at random effects zero are not marginal probabilities averaged over the random-effects distribution.",
+        "Wald p-values and the covariance matrix use a numerical Hessian approximation. A singular or non-positive-definite Hessian (convergence code 1) can indicate a variance at zero or an unidentified parameter.",
+        "Random-effect variances are difficult to estimate with few groups; boundary estimates and unstable standard errors are possible.",
+        "`clmmAnova` is a likelihood-ratio comparison of nested models. Use the same observations and compatible response and random-effects structures; do not compare non-nested models as if the test were valid.",
+        "Missing model rows are omitted by default; use `naAction: \"fail\"` to reject missing values or `\"exclude\"` to preserve positions in per-row outputs."
       ],
       "alternatives": [
-        "Use ordinary cumulative-link regression for independent ordinal observations.",
-        "Use GEE or another marginal ordinal model if population-average effects are the target."
+        "Use a cumulative-link model without random effects when observations are independent.",
+        "Use a linear mixed model only when treating the outcome as approximately continuous is defensible.",
+        "Use a multinomial mixed model when the response categories are nominal rather than ordered."
       ]
     },
     {
