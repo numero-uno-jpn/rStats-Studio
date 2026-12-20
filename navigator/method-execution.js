@@ -1519,3 +1519,45 @@ export function executeUnpairedRocComparison(data,referenceColumn,cohortColumn,m
     !Number.isFinite(comparison.pValue)||!Number.isFinite(comparison.statistic))throw new TypeError("rStats.js rocTest returned an invalid unpaired comparison.");
  return {methodId:"compare-two-roc-curves",...prepared,curve1,curve2,comparison};
 }
+
+
+/** Prepare two independent samples for the verified Welch mean-difference route. */
+export function prepareWelchInputs(data,outcomeColumn,groupColumn,group1Level,group2Level,missingHandling){
+ if(!data||typeof data!=="object"||Array.isArray(data))throw new TypeError("A column-oriented dataset is required.");
+ if(typeof outcomeColumn!=="string"||!outcomeColumn||typeof groupColumn!=="string"||!groupColumn||outcomeColumn===groupColumn)throw new Error("Distinct outcome and grouping columns are required.");
+ const outcome=data[outcomeColumn],group=data[groupColumn];
+ if(!Array.isArray(outcome)||!Array.isArray(group))throw new Error("A selected Welch outcome or grouping column is unavailable.");
+ if(outcome.length!==group.length)throw new Error("The Welch outcome and grouping columns have different row counts.");
+ if(group1Level==null||group2Level==null||String(group1Level)===String(group2Level))throw new RangeError("Two distinct group levels must be selected explicitly.");
+ if(!["exclude-complete-cases-prespecified","no-missing-values"].includes(missingHandling))throw new RangeError("A prespecified complete-case policy is required when values are missing.");
+ const level1=String(group1Level),level2=String(group2Level),sample1=[],sample2=[];
+ let missingRows=0,missingOutcome1=0,missingOutcome2=0,missingGroupRows=0;
+ const missingValue=value=>value===null||value===undefined||(typeof value==="string"&&value.trim()==="")||(typeof value==="number"&&Number.isNaN(value));
+ for(let i=0;i<outcome.length;i++){
+  const rawGroup=group[i],value=outcome[i];
+  if(missingValue(rawGroup)){missingRows++;missingGroupRows++;continue;}
+  const label=factorValue(rawGroup);
+  if(label!==level1&&label!==level2)throw new RangeError("Observed group values do not match the two confirmed levels.");
+  if(missingValue(value)){missingRows++;if(label===level1)missingOutcome1++;else missingOutcome2++;continue;}
+  if(typeof value!=="number"||!Number.isFinite(value))throw new TypeError("The selected Welch outcome must contain finite numeric values.");
+  if(label===level1)sample1.push(value);else sample2.push(value);
+ }
+ if(missingRows>0&&missingHandling!=="exclude-complete-cases-prespecified")throw new RangeError("Missing outcome/group rows require a prespecified complete-case policy.");
+ if(sample1.length<2||sample2.length<2)throw new RangeError("Welch's two-sample t-test requires at least two complete observations in each group.");
+ return {sample1,sample2,outcomeColumn,groupColumn,group1Level:level1,group2Level:level2,totalRows:outcome.length,
+  completeRows:sample1.length+sample2.length,missingRows,missingOutcome1,missingOutcome2,missingGroupRows,n1:sample1.length,n2:sample2.length};
+}
+
+/** Execute Welch's two-sample t-test; all inferential calculations are delegated to rStats.js. */
+export function executeWelch(data,outcomeColumn,groupColumn,group1Level,group2Level,alternative,missingHandling,tTest,confLevel=0.95){
+ if(typeof tTest!=="function")throw new TypeError("The pinned rStats.js tTest export is required.");
+ if(!["two.sided","less","greater"].includes(alternative))throw new RangeError("A prespecified two-sided or one-sided alternative is required.");
+ if(![0.9,0.95,0.99].includes(Number(confLevel)))throw new RangeError("Welch confidence level must be 0.90, 0.95, or 0.99.");
+ const prepared=prepareWelchInputs(data,outcomeColumn,groupColumn,group1Level,group2Level,missingHandling);
+ const result=tTest(prepared.sample1,prepared.sample2,{varEqual:false,mu:0,alternative,confLevel:Number(confLevel)});
+ if(!result||!Array.isArray(result.estimate)||result.estimate.length!==2||result.estimate.some(value=>!Number.isFinite(value))||
+  !Number.isFinite(result.statistic)||!Number.isFinite(result.parameter)||!Number.isFinite(result.pValue)||
+  result.pValue<0||result.pValue>1||!Array.isArray(result.confInt)||result.confInt.length!==2||
+  result.confInt.some(value=>Number.isNaN(value))||!Number.isFinite(result.stdErr))throw new TypeError("rStats.js tTest returned an invalid Welch result.");
+ return {methodId:"welch-two-independent-means",...prepared,alternative,confLevel:Number(confLevel),result};
+}
