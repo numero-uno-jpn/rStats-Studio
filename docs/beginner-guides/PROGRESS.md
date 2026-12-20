@@ -298,3 +298,8 @@
 - Checked the public `rlm` and `rq` contracts.
 - Added the default MAD scale estimate and robust M starting fit for MM regression, and the default `tau=0.5` for quantile regression.
 - No concept count or API mapping changed.
+
+## 2026-12-20 — Step 42: refine intermittent-demand measurement and decomposition sources
+
+- The Croston contract accepts non-negative numeric demand sizes, not only integer event counts; changed its outcome measurement from `count` to `quantitative_continuous` and clarified that integer counts are common but not required.
+- Removed a state-space/Kalman guide reference from the decomposition concept and added the specific MSTL contract. The guide reference remains on the state-space concept where it belongs.
