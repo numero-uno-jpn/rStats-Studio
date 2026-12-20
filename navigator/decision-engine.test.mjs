@@ -31,6 +31,8 @@ import {
   getOutcomeCandidates,
   getOutcomeMeasurementOptions,
   getEstimandCandidates,
+  getUnitIdCandidates,
+  getRepeatedYSubjectCandidates,
   resolveOptionsSource,
   synchronizeContext
 } from "./decision-engine.js";
@@ -1018,4 +1020,110 @@ test("synchronizes ICC rating matrix size, numeric storage, availability, and co
   }, iccProfile).iccReliability;
   assert.equal(unavailable.selectedColumnsAvailable, false);
   assert.equal(unavailable.completeData, false);
+});
+
+
+test("repeated-measures Bland–Altman asks for subject and true-value structure before estimator-specific options", () => {
+  const questions = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/question-catalog.v0.json", import.meta.url), "utf8")).questions;
+  const rules = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/decision-rules.v0.json", import.meta.url), "utf8")).rules;
+  const methods = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/method-knowledge.v0.json", import.meta.url), "utf8")).methods;
+  const profile = {
+    rowCount: 8,
+    columns: [
+      { id: "column:x", name: "x", storageType: "number", inferredMeasurement: "continuous", nValid: 8, nMissing: 0, nUnique: 8, possibleIdentifierSignals: [] },
+      { id: "column:y", name: "y", storageType: "number", inferredMeasurement: "continuous", nValid: 8, nMissing: 0, nUnique: 8, possibleIdentifierSignals: [] },
+      { id: "column:subject_id", name: "subject_id", storageType: "string", inferredMeasurement: "identifier", nValid: 8, nMissing: 0, nUnique: 4, possibleIdentifierSignals: ["identifier-like-column-name"] },
+      { id: "column:x_subject", name: "x_subject", storageType: "string", inferredMeasurement: "identifier", nValid: 8, nMissing: 0, nUnique: 4, possibleIdentifierSignals: ["identifier-like-column-name"] },
+      { id: "column:y_subject", name: "y_subject", storageType: "string", inferredMeasurement: "identifier", nValid: 8, nMissing: 0, nUnique: 4, possibleIdentifierSignals: ["identifier-like-column-name"] }
+    ],
+    dataQuality: {
+      possibleIdColumns: ["subject_id", "x_subject", "y_subject"],
+      possibleRepeatedUnitColumns: ["subject_id", "x_subject", "y_subject"]
+    }
+  };
+  assert.deepEqual(getUnitIdCandidates(profile).map(option => option.value), [
+    "column:subject_id", "column:x_subject", "column:y_subject"
+  ]);
+  assert.deepEqual(getRepeatedYSubjectCandidates(profile, {
+    methodComparison: { subjectIdColumnId: "column:x_subject" }
+  }).map(option => option.value), ["same-as-x", "column:subject_id", "column:y_subject"]);
+  assert.deepEqual(resolveOptionsSource("profile.repeatedYSubjectCandidates", profile, {
+    methodComparison: { subjectIdColumnId: "column:x_subject" }
+  }).map(option => option.value), ["same-as-x", "column:subject_id", "column:y_subject"]);
+
+  let context = { analysisPurpose: "method-comparison-agreement" };
+  let answered = ["analysis-purpose", "research-question"];
+  let question = getNextQuestion(questions, rules, profile, context, answered);
+  assert.equal(question.id, "method-comparison-first-measurement");
+  context = applyQuestionAnswer(context, question, "column:x", profile, answered).studyContext;
+  answered.push(question.id);
+  question = getNextQuestion(questions, rules, profile, context, answered);
+  assert.equal(question.id, "method-comparison-second-measurement");
+  context = applyQuestionAnswer(context, question, "column:y", profile, answered).studyContext;
+  answered.push(question.id);
+  question = getNextQuestion(questions, rules, profile, context, answered);
+  assert.equal(question.id, "method-comparison-same-quantity-confirmation");
+  context = applyQuestionAnswer(context, question, true, profile, answered).studyContext;
+  answered.push(question.id);
+  question = getNextQuestion(questions, rules, profile, context, answered);
+  assert.equal(question.id, "method-comparison-pairing-design");
+  context = applyQuestionAnswer(context, question, "repeated-pairs-per-subject", profile, answered).studyContext;
+  answered.push(question.id);
+  question = getNextQuestion(questions, rules, profile, context, answered);
+  assert.equal(question.id, "method-comparison-repeated-subject-id");
+  context = applyQuestionAnswer(context, question, "column:subject_id", profile, answered).studyContext;
+  answered.push(question.id);
+  question = getNextQuestion(questions, rules, profile, context, answered);
+  assert.equal(question.id, "method-comparison-repeated-true-value");
+  context = applyQuestionAnswer(context, question, "varying", profile, answered).studyContext;
+  answered.push(question.id);
+  question = getNextQuestion(questions, rules, profile, context, answered);
+  assert.equal(question.id, "method-comparison-difference-direction");
+  context = applyQuestionAnswer(context, question, "x-minus-y", profile, answered).studyContext;
+  answered.push(question.id);
+  question = getNextQuestion(questions, rules, profile, context, answered);
+  assert.equal(question.id, "method-comparison-acceptable-margin");
+  context = applyQuestionAnswer(context, question, 0.5, profile, answered).studyContext;
+  answered.push(question.id);
+  question = getNextQuestion(questions, rules, profile, context, answered);
+  assert.equal(question.id, "method-comparison-repeated-method");
+  context = applyQuestionAnswer(context, question, "zou", profile, answered).studyContext;
+  answered.push(question.id);
+  question = getNextQuestion(questions, rules, profile, context, answered);
+  assert.equal(question.id, "method-comparison-repeated-confidence-level");
+  context = applyQuestionAnswer(context, question, 0.95, profile, answered).studyContext;
+  context = synchronizeContext(context, profile);
+  assert.equal(context.methodComparison.subjectIdAvailable, true);
+  assert.equal(buildRecommendations(methods, rules, context).recommendations[0]?.methodId, "bland-altman-repeated-measurements");
+
+  let constant = { analysisPurpose: "method-comparison-agreement" };
+  let constantAnswered = ["analysis-purpose", "research-question"];
+  for (const [id, value] of [
+    ["method-comparison-first-measurement", "column:x"],
+    ["method-comparison-second-measurement", "column:y"],
+    ["method-comparison-same-quantity-confirmation", true],
+    ["method-comparison-pairing-design", "unpaired-replicates-per-subject"],
+    ["method-comparison-repeated-subject-id", "column:x_subject"],
+    ["method-comparison-repeated-true-value", "constant"],
+    ["method-comparison-repeated-y-subject-id", "column:y_subject"]
+  ]) {
+    question = getNextQuestion(questions, rules, profile, constant, constantAnswered);
+    assert.equal(question.id, id);
+    constant = applyQuestionAnswer(constant, question, value, profile, constantAnswered).studyContext;
+    constantAnswered.push(question.id);
+  }
+  question = getNextQuestion(questions, rules, profile, constant, constantAnswered);
+  assert.equal(question.id, "method-comparison-difference-direction");
+  constant = applyQuestionAnswer(constant, question, "y-minus-x", profile, constantAnswered).studyContext;
+  constantAnswered.push(question.id);
+  question = getNextQuestion(questions, rules, profile, constant, constantAnswered);
+  assert.equal(question.id, "method-comparison-acceptable-margin");
+  constant = applyQuestionAnswer(constant, question, 1, profile, constantAnswered).studyContext;
+  constantAnswered.push(question.id);
+  question = getNextQuestion(questions, rules, profile, constant, constantAnswered);
+  assert.equal(question.id, "method-comparison-repeated-confidence-level");
+  constant = applyQuestionAnswer(constant, question, 0.95, profile, constantAnswered).studyContext;
+  constant = synchronizeContext(constant, profile);
+  assert.equal(constant.methodComparison.ySubjectIdAvailable, true);
+  assert.equal(buildRecommendations(methods, rules, constant).recommendations[0]?.methodId, "bland-altman-repeated-measurements");
 });
