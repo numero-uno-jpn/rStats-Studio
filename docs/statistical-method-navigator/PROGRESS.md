@@ -1222,3 +1222,12 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - GitHub Actions run [50588255646](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50588255646) passed all 118 Node.js tests and the full Chromium browser smoke suite against production method metadata. Regression Bland–Altman, ICC, Cronbach alpha, basic Bland–Altman in both directions, and Cohen kappa checks passed.
 - Current catalog totals remain 86 methods, 133 rules, 88 questions, and 185 scenarios. There are 47 routed methods (54.7%), 39 unrouted methods, 17 verified executions, 30 routed-but-not-executable methods, and 69 non-runnable methods.
 - Commits: method record `732411671bcdf71bf0d7723f4e723c3aabcc68db`; allowlist `e608f4a572bab6ae1f7130a9d6c878f4886c4e8b`; production browser check `520a70407aab896a41c94d358b662964842f1657`; PLAN `ee11a78fe5c5b6b6807ea6de33ccff0750dbc15f`; routing coverage `d0e3dd3e386e2f72b477f6e99b5427bd0868ab21`; method register `3b9358bc2cac54839dc0aca449c98e6027d96a3b`.
+
+
+### Step 120 — Audit repeated-measures Bland–Altman API and R fixtures (2026-12-20)
+
+- Confirmed the public `blandAltmanRepeated` contract and its two distinct data structures:
+  - `trueValue: "varying"`: x/y are paired on each occasion, with one subject ID per pair; `method: "anova"` returns limits without confidence intervals, while `method: "zou"` returns Zou MOVER confidence intervals.
+  - `trueValue: "constant"`: the underlying true value is stable within subject; x and y replicates are grouped independently by `subject` and optional `ySubject`, so the two method arrays may have different lengths. Confidence intervals are returned for this branch with either method setting.
+- Confirmed the API supports x−y/y−x via `mode`, uses `two=1.96) by default, accepts `confLevel), reports subjects and variance components, and drops incomplete paired observations in the varying branch.
+- Inspected the R 4.6.2 `loaMore` fixture cases for varying/ANOVA, varying/Zou, and constant/unpaired-replicate designs. The constant fixture has 42 x measurements, 22 y measurements, and 12 shared subjects; the varying fixture has 10 paired observations across 4 subjects.
