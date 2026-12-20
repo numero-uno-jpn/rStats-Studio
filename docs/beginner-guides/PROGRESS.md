@@ -1428,3 +1428,8 @@
 
 - Spanish locale now contains 120/168 concepts. Concepts 116–120 cover canonical correlation, correspondence analysis, MANOVA, Shewhart and CUSUM/EWMA charts.
 - Next batch: concepts 121–125 (multivariate control charts, count overdispersion, Pareto analysis, process capability and z tests).
+
+## 2026-12-20 — Spanish localization batch 25
+
+- Spanish locale now contains 125/168 concepts. Concepts 121–125 cover Hotelling T² charts, count overdispersion, Pareto, process capability and known-SD z tests.
+- Next batch: concepts 126–130 (classical power/sample-size planning, classical power tests, LOESS/kernel smoothing, spline/isotonic smoothing and time-series forecasting).
