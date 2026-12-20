@@ -3711,29 +3711,35 @@
       "summary": "Maps pairwise dissimilarities into a low-dimensional configuration so that distances in the map represent the original dissimilarities as closely as possible.",
       "question": "Can the relationships among objects be displayed in two or three dimensions while preserving their pairwise dissimilarities?",
       "whenToUse": [
-        "Use classical MDS when the dissimilarities are metric and an eigen-decomposition is appropriate.",
-        "Use non-metric MDS when only the rank order of dissimilarities should be preserved.",
-        "Use Sammon mapping when smaller dissimilarities should receive greater weight."
+        "Use classical MDS when the dissimilarities are intended to be metric and an eigen-based embedding is useful.",
+        "Use non-metric MDS when preserving the rank order of dissimilarities is more important than matching their numeric magnitudes.",
+        "Use Sammon mapping when small dissimilarities should receive greater weight in the low-dimensional representation."
       ],
       "assumptions": [
-        "The input is a valid dissimilarity structure.",
-        "The target dimension is smaller than the number of objects.",
-        "Non-metric MDS and Sammon mapping require an initial configuration when the input has missing distances or when the algorithm needs a starting point.",
-        "Classical cmdscale defaults to two dimensions and requires k between 1 and n−1; negative eigenvalues can indicate non-Euclidean dissimilarities."
+        "The dissimilarity structure must be aligned to the same n objects, symmetric, and have a zero diagonal; method-specific requirements apply to missing and zero distances.",
+        "Classical MDS represents Euclidean distances exactly only when the input dissimilarities are Euclidean; negative eigenvalues indicate non-Euclidean structure.",
+        "Non-metric MDS and Sammon mapping are iterative and may depend on their initial configurations."
       ],
       "interpretation": [
-        "Distances between points in the map approximate the input dissimilarities.",
-        "Stress measures how much the map distorts those dissimilarities; lower stress indicates a closer representation under the chosen criterion.",
-        "The orientation, rotation and reflection of the configuration are arbitrary."
+        "Classical MDS double-centers the squared dissimilarities and embeds objects using eigenvectors scaled by the square roots of positive eigenvalues.",
+        "Negative eigenvalues indicate that the dissimilarities are not exactly Euclidean. `add: true` applies the Cailliez additive correction; `ac` reports the constant used.",
+        "Non-metric MDS replaces the numeric dissimilarities by monotone fitted disparities and minimizes Kruskal Stress-1, reported as a percentage.",
+        "Sammon mapping minimizes a stress criterion that weights squared distance errors by the inverse of each input dissimilarity, emphasizing smaller distances.",
+        "The map's orientation, rotation, reflection and translation are arbitrary. Interpret relative point distances, not the meaning of the horizontal or vertical axes."
       ],
       "cautions": [
-        "A two-dimensional map can hide structure present in higher dimensions.",
-        "Stress values are method-specific and should not be compared blindly across different definitions or data sets.",
-        "MDS is an ordination method, not a clustering algorithm."
+        "Classical MDS retains only positive eigenvalue dimensions; it can return fewer dimensions than requested and issue a warning. The GOF output gives two different positive-eigenvalue ratios.",
+        "The Cailliez option adds a constant to dissimilarities; it changes the input geometry and should be reported.",
+        "isoMDS can omit missing/infinite dissimilarities only when a finite initial configuration is supplied; zero or negative finite pair distances are rejected.",
+        "Sammon mapping requires strictly positive off-diagonal dissimilarities. Its default initial configuration is obtained from classical MDS; an explicit initial configuration must contain distinct finite points.",
+        "Stress definitions and scales differ across classical, non-metric and Sammon methods. Do not compare their stress values as if they were the same statistic.",
+        "Iterative methods can converge to local minima; try alternative initial configurations and assess stability when the map is important.",
+        "MDS is an ordination method, not a clustering algorithm. A low stress does not prove that the map preserves every relationship or that apparent groups are real."
       ],
       "alternatives": [
-        "Use cluster analysis when discrete group assignments are the target.",
-        "Use PCA when the input is a matrix of quantitative variables and variance preservation is the goal."
+        "Use PCA when the input is a matrix of quantitative features and variance preservation is the goal.",
+        "Use cluster analysis when discrete group assignments are required.",
+        "Use a graph embedding or other nonlinear manifold method when the geometry is not well represented by these MDS criteria."
       ]
     },
     {
