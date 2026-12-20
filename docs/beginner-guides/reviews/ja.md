@@ -336,3 +336,16 @@ All eight fields and all array elements were checked. The translation accurately
 - **Existing phrase:** 「双対信頼区間」
 - **Suggested replacement:** 「TOSTに対応する信頼区間」
 - **Rationale:** The same uncommon expression appears here as in `test.equivalence`. Using 「TOSTに対応する信頼区間」 consistently will make the 1−2α interval easier for beginners to understand and keep terminology consistent across the guide.
+
+### `test.equivalence.rank`
+
+**Status:** reviewed — findings.
+
+All eight fields and all array elements were checked. The translation preserves the rank-based location/centre-of-symmetry estimands, Hodges–Lehmann versus pseudomedian definitions, effect-size transformations, Pratt zero handling, and the distinction between EQU and MET.
+
+**Finding 1**
+- **Field:** `interpretation[2]`
+- **Severity:** Minor (recurring terminology / readability)
+- **Existing:** 「α=0.05では双対区間は90%で、マージン内に入る必要があります。」
+- **Suggested replacement:** 「α=0.05ではTOSTに対応する区間は90%であり、その区間全体が同等性マージン内に入る必要があります。」
+- **Rationale:** 「双対区間」は同等性検定の初学者向け説明として意味が取りにくく、前項で確認した「双対信頼区間」と同じ用語上の問題があります。区間全体がマージン内に入る条件も明示します。
