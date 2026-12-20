@@ -1855,3 +1855,43 @@ export function executeOneSampleZTest(data,outcomeColumn,referenceValue,knownPop
   throw new TypeError("rStats.js zTest returned an invalid one-sample result.");
  return {methodId:"one-sample-z-test-known-sigma",outcomeColumn,...prepared,referenceValue,knownPopulationSD,knownPopulationSDSource:knownPopulationSDSource.trim(),alternative,confLevel:Number(confLevel),result};
 }
+
+
+/** Execute the one-sample signed-rank procedure only for a confirmed symmetric location-shift estimand. */
+export function executeOneSampleWilcoxon(data,outcomeColumn,referenceValue,alternative,missingHandling,confLevel,measurementType,measurementTypeConfirmed,independentUnitsConfirmed,symmetryAssumptionConfirmed,estimandKind,wilcoxTest){
+ if(typeof wilcoxTest!=="function")throw new TypeError("The pinned rStats.js wilcoxTest export is required.");
+ if(!["continuous","positive-continuous"].includes(measurementType)||measurementTypeConfirmed!==true)throw new RangeError("A confirmed quantitative continuous outcome is required for the signed-rank procedure.");
+ if(independentUnitsConfirmed!==true)throw new RangeError("The one-sample signed-rank procedure requires independent observations.");
+ if(symmetryAssumptionConfirmed!==true)throw new RangeError("A defensible symmetry assumption for X−μ₀ must be confirmed before signed-rank inference.");
+ if(estimandKind!=="signed-rank-location-shift")throw new RangeError("The signed-rank procedure requires an explicitly selected pseudomedian/location-shift estimand.");
+ if(typeof referenceValue!=="number"||!Number.isFinite(referenceValue))throw new RangeError("The prespecified reference location μ₀ must be finite.");
+ if(!["two.sided","less","greater"].includes(alternative))throw new RangeError("A prespecified two-sided or one-sided alternative is required.");
+ if(![0.9,0.95,0.99].includes(Number(confLevel)))throw new RangeError("Signed-rank confidence level must be 0.90, 0.95, or 0.99.");
+ const prepared=prepareOneSampleTInputs(data,outcomeColumn,missingHandling);
+ const centered=prepared.sample.map(value=>value-referenceValue);
+ const positiveDifferences=centered.filter(value=>value>0).length;
+ const negativeDifferences=centered.filter(value=>value<0).length;
+ const zeroDifferences=centered.length-positiveDifferences-negativeDifferences;
+ const absoluteFrequencies=new Map();
+ for(const value of centered){const key=Math.abs(value);absoluteFrequencies.set(key,(absoluteFrequencies.get(key)||0)+1);}
+ const tiedGroups=[...absoluteFrequencies.values()].filter(count=>count>1);
+ const tiedAbsoluteDeviationGroups=tiedGroups.length;
+ const tiedAbsoluteDeviationPairs=tiedGroups.reduce((sum,count)=>sum+count*(count-1)/2,0);
+ const result=wilcoxTest(prepared.sample,{mu:referenceValue,alternative,exact:null,correct:true,confInt:true,confLevel:Number(confLevel)});
+ const ci=result?.confInt;
+ const validInterval=Array.isArray(ci)&&ci.length===2&&ci[0]<=ci[1]&&(
+  (alternative==="two.sided"&&Number.isFinite(ci[0])&&Number.isFinite(ci[1]))||
+  (alternative==="less"&&ci[0]===-Infinity&&Number.isFinite(ci[1]))||
+  (alternative==="greater"&&Number.isFinite(ci[0])&&ci[1]===Infinity)
+ );
+ const validMethod=["Wilcoxon signed rank exact test","Wilcoxon signed rank test with continuity correction","Wilcoxon signed rank test"].includes(result?.method);
+ if(!result||!validMethod||result.statisticName!=="V"||!Number.isFinite(result.statistic)||result.statistic<0||
+    !Number.isFinite(result.pValue)||result.pValue<0||result.pValue>1||!validInterval||
+    !Number.isFinite(result.confLevel)||result.confLevel<Number(confLevel)-1e-10||result.confLevel>1||
+    !Number.isFinite(result.estimate)||result.nullValue!==referenceValue||result.alternative!==alternative||
+    !Array.isArray(result.warnings)||result.warnings.length!==0)
+  throw new TypeError("rStats.js wilcoxTest returned an invalid one-sample signed-rank result.");
+ const shiftConfInt=ci.map(value=>value===Infinity||value===-Infinity?value:value-referenceValue);
+ return {methodId:"one-sample-wilcoxon-signed-rank",outcomeColumn,...prepared,referenceValue,alternative,confLevel:Number(confLevel),
+  shiftEstimate:result.estimate-referenceValue,shiftConfInt,diagnostics:{positiveDifferences,negativeDifferences,zeroDifferences,tiedAbsoluteDeviationGroups,tiedAbsoluteDeviationPairs},result};
+}

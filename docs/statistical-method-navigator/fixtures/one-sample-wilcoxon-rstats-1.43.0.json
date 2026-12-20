@@ -1,0 +1,43 @@
+{
+  "function": "wilcoxTest",
+  "r_version": "R version 4.6.2 (2026-10-29)",
+  "generated": "2026-11-06T05:50:58+0000",
+  "source": "rStats.js v1.43.0 test/fixtures/wilcoxTest.json, case index 215; numeric strings normalized to JSON numbers",
+  "args": {
+    "x": [
+      -0.04271038970999225,
+      0.5087942021120864,
+      -0.8009588802421481,
+      -0.9736648478908363,
+      0.8803218318652049,
+      -0.7766441991876016,
+      2.556754398008371,
+      -0.3514366658215771,
+      0.43107080653127344,
+      -0.8748362095691944
+    ],
+    "mu": 0,
+    "alternative": "two.sided",
+    "exact": null,
+    "correct": true,
+    "confInt": true,
+    "confLevel": 0.95
+  },
+  "expected": {
+    "method": "Wilcoxon signed rank exact test",
+    "alternative": "two.sided",
+    "statistic": 25,
+    "statisticName": "V",
+    "pValue": 0.845703125,
+    "confInt": [
+      -0.7888015397148749,
+      0.8778977588831114
+    ],
+    "confLevel": 0.951171875,
+    "estimate": -0.13392499853775763,
+    "estimateNames": "(pseudo)median",
+    "nullValue": 0,
+    "nullValueName": "location",
+    "warnings": []
+  }
+}

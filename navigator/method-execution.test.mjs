@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest } from "./method-execution.js";
+import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon } from "./method-execution.js";
 
 test("delegates contingency statistics to rStats.js and normalizes category labels and missing values", () => {
   const data = {
@@ -1537,4 +1537,27 @@ test("rejects an unconfirmed or undocumented population SD and malformed zTest r
  assert.throws(()=>run(true,"",()=>({})),/source and applicability rationale/);
  assert.throws(()=>run(true,"external source",()=>({method:"One-sample z-Test",statisticName:"z",statistic:0,pValue:1,confInt:[-Infinity,1],confLevel:0.95,estimate:2,nullValue:0,alternative:"two.sided",warnings:[]})),/invalid one-sample result/);
  assert.throws(()=>executeOneSampleZTest({outcome:[1,2]},"outcome",0,1,"two.sided","no-missing-values",0.95,"continuous",true,true,true,"external source",()=>({})),/at least three/);
+});
+
+
+test("delegates one-sample signed-rank inference and location-scale interval to wilcoxTest",()=>{
+ const fixture=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/fixtures/one-sample-wilcoxon-rstats-1.43.0.json",import.meta.url),"utf8"));
+ let call;
+ const execution=executeOneSampleWilcoxon({outcome:fixture.args.x},"outcome",fixture.args.mu,fixture.args.alternative,"no-missing-values",0.95,"continuous",true,true,true,"signed-rank-location-shift",(x,options)=>{call={x,options};return fixture.expected;});
+ assert.deepEqual(call,{x:fixture.args.x,options:{mu:0,alternative:"two.sided",exact:null,correct:true,confInt:true,confLevel:0.95}});
+ assert.equal(execution.methodId,"one-sample-wilcoxon-signed-rank");assert.equal(execution.sample.length,10);
+ assert.equal(execution.result.method,"Wilcoxon signed rank exact test");assert.equal(execution.result.statistic,25);assert.equal(execution.result.pValue,0.845703125);
+ assert.equal(execution.result.estimate,-0.13392499853775763);assert.equal(execution.result.confLevel,0.951171875);
+ assert.deepEqual(execution.result.confInt,[-0.7888015397148749,0.8778977588831114]);assert.equal(execution.shiftEstimate,-0.13392499853775763);
+ assert.equal(execution.diagnostics.positiveDifferences,4);assert.equal(execution.diagnostics.negativeDifferences,6);assert.equal(execution.diagnostics.zeroDifferences,0);
+});
+
+test("rejects unsupported signed-rank estimands, symmetry, dependence, and malformed results",()=>{
+ const fixture=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/fixtures/one-sample-wilcoxon-rstats-1.43.0.json",import.meta.url),"utf8"));
+ const run=(symmetry,independent,estimand,fn)=>executeOneSampleWilcoxon({outcome:fixture.args.x},"outcome",0,"two.sided","no-missing-values",0.95,"continuous",true,independent,symmetry,estimand,fn);
+ assert.throws(()=>run(false,true,"signed-rank-location-shift",()=>fixture.expected),/symmetry/);
+ assert.throws(()=>run(true,false,"signed-rank-location-shift",()=>fixture.expected),/independent observations/);
+ assert.throws(()=>run(true,true,"median-or-quantile-difference",()=>fixture.expected),/explicitly selected/);
+ const malformed={...fixture.expected,confInt:[-Infinity,Infinity]};
+ assert.throws(()=>run(true,true,"signed-rank-location-shift",()=>malformed),/invalid one-sample signed-rank result/);
 });
