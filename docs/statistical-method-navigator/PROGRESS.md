@@ -1778,3 +1778,21 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Commits: adapter `07d1250059eca4574dd286f5948aa8550890a138`; tests `e4a0e249dd6af37c7d25f992a29c5341c845b68b`; independent fixture `7d7e35e0592816c9ea35f993d1b8b6df943d6b09`; audit update `edaf9358d85fbec76f31964abcfced41776022fa`.
 - GitHub Actions run `50642185713` was queued for the adapter/test commit at the time of this log entry. Production UI wiring and a real pinned-bundle Chromium numerical check are still pending; Dunnett remains non-runnable.
 - Next: inspect and add the production Navigator dispatch/result view, then verify the pinned rStats.js output and edge cases in CI before changing method execution metadata.
+
+### Step 186 — Add the production Dunnett route and repair many-to-one intake order (2026-12-21)
+- Added the Dunnett branch to the Navigator execution dispatcher and a bilingual result renderer showing treatment-minus-control statistics, simultaneous p-values, selected control, control-first group counts, contrast count, single-step marker, common-variance/independence assumptions, and limits (no treatment-treatment contrasts or confidence intervals).
+- Added adaptive family-prespecification and alternative questions, method-specific abstentions for unprespecified families/unknown direction, and confirmed-scale guards. The family question is asked before control selection; the previous Nemenyi family/control/post-hoc dependency cycle was also removed.
+- Added positive, family-not-prespecified, and alternative-unknown scenarios. Reconciled the coverage inventory to 236 rules, 173 questions, 263 scenarios, 36 executable methods, 13 routed-but-not-executable methods, and 50 not executable overall.
+- Commits include UI/dispatch `0acfb874630bfad9d4c032b5bb6f71a8c0803c03`, family-order/rule fix `43ae3141b4f56f3cc80eef03fd7d21fc9526d5a4` and `42dcf957ad1bd21451b8de583672b024a40c8a5d`, plus scenario/test coverage `f8bf5bea67b4e5ae25ed3fba0c9e4d1a283193b4`, `4736a75afb9321b90c97a89b1de34ca2830f4168`, and `a977bae0e02d51c1fa5ef9b62f5876fec97eb122`.
+
+### Step 187 — Promote Dunnett to verified production execution (2026-12-21)
+- Updated the method record to `implemented` / `implemented-and-verified`, added the complete public API contract, and removed the temporary browser-test metadata override. The execution allowlist now includes Dunnett.
+- Production-catalog Chromium verified the actual method metadata and pinned rStats.js v1.43.0 bundle. The browser run matched the TSDoc example and passed the independent SciPy 1.17.0 p-value cross-check (absolute tolerance 1e-4); the UI result and control-first order were verified.
+- GitHub Actions run `50644184585` passed the Node.js suite and full Chromium smoke suite with no metadata override.
+- Commits: metadata `ef994669a5902bbdd43adb1d8ed1d0e233196903`; removal of test override `91f199818e0226103803becfbfba518dc2033737`; execution allowlist `8d4046c1fbb43a09321e9c11b7e70d4f7a00ef43`.
+
+### Step 188 — Add explicit clarification scenarios and refresh coverage audit (2026-12-21)
+- Added scenarios for the missing family-prespecification and missing alternative clarification states, and tests that each scenario resolves to the intended adaptive question without prematurely recommending Dunnett.
+- Recomputed catalog integrity: 86 methods, 236 rules, 173 questions, 263 scenarios; no duplicate IDs; no unresolved method or ask-question references; 36 legacy unresolved rule testCaseIds remain across 31 unique IDs.
+- Updated `ROUTING-COVERAGE.md`: 36 implemented-and-verified methods, 13 routed-but-not-executable, 50 not executable overall. Added the Dunnett evidence and retained the explicit caveat that the independent SciPy fixture is not an R oracle.
+- The follow-up Node.js tests passed; GitHub Actions run `50644637426` is running the complete Chromium smoke suite against the latest scenario/catalog state.
