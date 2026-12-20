@@ -522,8 +522,8 @@ test("retains constant items for the public API warning instead of silently drop
 
 test("rejects invalid, nonnumeric, nonfinite, or incomplete Cronbach item matrices", () => {
   assert.throws(() => prepareCronbachAlphaItems(null, ["itemA", "itemB"]), /column-oriented dataset/);
-  assert.throws(() => prepareCronbachAlphaItems({ itemA: [1], itemB: [2] }, ["itemA"]), /at least two distinct item columns/);
-  assert.throws(() => prepareCronbachAlphaItems({ itemA: [1], itemB: [2] }, ["itemA", "itemA"]), /at least two distinct item columns/);
+  assert.throws(() => prepareCronbachAlphaItems({ itemA: [1], itemB: [2] }, ["itemA"]), /at least two distinct item columns/i);
+  assert.throws(() => prepareCronbachAlphaItems({ itemA: [1], itemB: [2] }, ["itemA", "itemA"]), /at least two distinct item columns/i);
   assert.throws(() => prepareCronbachAlphaItems({ itemA: [1], itemB: [2] }, ["itemA", "missing"]), /unavailable/);
   assert.throws(() => prepareCronbachAlphaItems({ itemA: [1, 2], itemB: [2] }, ["itemA", "itemB"]), /different row counts/);
   assert.throws(() => prepareCronbachAlphaItems({ itemA: [1], itemB: [2] }, ["itemA", "itemB"]), /at least two respondents/);
