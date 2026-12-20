@@ -568,3 +568,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves nominal-versus-ordinal choice, reference-category coding, baseline-category logit interpretation, rare-category/separation cautions, decay-penalty caveat, and the unsupported `offset()` term. No correction proposed.
+
+### `model.beta`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the strict (0,1) response requirement, mean/precision submodel distinctions, link defaults, estimation-method reporting, and the unsupported offset/constant-response limitations. No correction proposed.
