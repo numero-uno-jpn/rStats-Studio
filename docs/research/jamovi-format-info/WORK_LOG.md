@@ -68,3 +68,12 @@
 - **実行検証の留保**: この実行環境から jsDelivr のホスト名を名前解決できず（DNS lookup failure）、CDNモジュールを取得してChromium上でページを実行するところまでは確認できていない。したがって、現時点で「ブラウザー実行済み」「API結合テスト成功」とは報告しない。ページはCDNへ接続できる通常のブラウザー環境で開いて確認する必要がある。
 - この時点で確認できたのは、GitHub上のHTML保存と参照ソース上のAPI契約まで。実ブラウザーでの表示・各分析fixtureの実行結果は未確認。
 - READMEとDESIGN_PROPOSAL.mdにPoCへのリンク・範囲を追記。
+
+## 2026-12-21 — PoC実ブラウザー実行の追加試行
+
+- HTMLの入力APIをrStats.js v1.43.0 tagの公開ファイルで再確認。`dist/rstats.js` は `dist/index.js` とは別のブラウザーbundleで、`tTest` / `lm` / `aov` / `aovSummary` を含む。`dist/entries/format.js` は `toBlocks` / `format` / `resolveText` / `localeJa` を再exportする。各関数の公開シグネチャも確認し、HTMLの呼び出し形と整合することを確認。
+- 汎用fixtureにHTML風文字列を独立プロパティとして追加し、テキスト描画検証を明確化。
+- 実行環境でCDNへアクセスを再試行したが、`cdn.jsdelivr.net` のDNS解決に失敗。Chromium自体は利用可能だが、モジュール取得ができないため実ブラウザーの統合実行には至らない。
+- GitHub Actionsでブラウザー検証する一時workflowを同ブランチに置いてpush起動を試したが、該当コミットにworkflow runが作成されなかった。恒久的なworkflowを残さないよう一時ファイルは同ブランチで削除した。
+- よって、ブラウザー実行結果は未確認のまま。確認済み事項は、HTML内module scriptの構文解析、Block 6種の分岐、`textContent`利用/`innerHTML`不使用、rStats.js v1.43.0公開ソース上のimport先・API export・関数シグネチャ。
+- 追加・変更は `jamovi-format-info` ブランチ内のみ。一時workflowも最終差分には残していない。
