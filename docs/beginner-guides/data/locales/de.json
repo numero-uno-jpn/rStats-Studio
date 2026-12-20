@@ -2860,6 +2860,172 @@
         "Verwenden Sie die Cox-Regression, wenn die Baseline-Hazard nicht parametrisch festgelegt werden soll.",
         "Verwenden Sie Kaplan-Meier-Schätzungen für nichtparametrische deskriptive Überlebenskurven."
       ]
+    },
+    {
+      "id": "model.survival.rmst",
+      "title": "Restricted Mean Survival Time (RMST)",
+      "summary": "Berechnet die Fläche unter der Überlebenskurve bis zu einem festen Zeithorizont und vergleicht diese durchschnittliche ereignisfreie Zeit zwischen zwei Behandlungsarmen.",
+      "question": "Wie viel ereignisfreie Zeit erlebt eine Gruppe durchschnittlich während der ersten tau Zeiteinheiten der Nachbeobachtung?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren, wenn ein fester Zeithorizont sinnvoll ist und eine Zusammenfassung über Überlebenswahrscheinlichkeit oder Hazard Ratio nicht ausreicht.",
+        "Legen Sie tau im Voraus fest und stellen Sie sicher, dass beide Arme bis zu diesem Zeitpunkt ausreichend lange nachbeobachtet wurden."
+      ],
+      "assumptions": [
+        "Der Zeithorizont tau liegt innerhalb des Nachbeobachtungsbereichs, der von beiden Armen abgedeckt wird.",
+        "Der Indikator für die beiden Arme ist in der Implementierung als 0/1 kodiert.",
+        "Nicht adjustierte Schätzungen verwenden Kaplan-Meier-Kurven; kovariatenadjustierte Kontraste verwenden die Schätzgleichungen von Tian, Zhao und Wei.",
+        "Die Zensierung muss für den Überlebenszeitschätzer angemessen berücksichtigt werden.",
+        "Wenn tau nicht angegeben wird, wird der größte Nachbeobachtungszeitpunkt verwendet, der von beiden Armen unterstützt wird. Ein explizites tau muss mindestens so groß wie die erste berücksichtigte Beobachtungszeit und höchstens so groß wie diese gemeinsame Obergrenze sein."
+      ],
+      "interpretation": [
+        "RMST ist die Fläche unter der Überlebenskurve von Zeit null bis tau.",
+        "Die eingeschränkte mittlere verlorene Zeit ist tau minus RMST.",
+        "Die RMST-Differenz wird in Zeiteinheiten gemessen und kann als zusätzliche ereignisfreie Zeit bis tau interpretiert werden."
+      ],
+      "cautions": [
+        "Eine Änderung von tau verändert den Estimand und kann auch das Ergebnis verändern.",
+        "Wenn die Nachbeobachtung nahe tau spärlich ist, kann die Schätzung instabil sein.",
+        "RMST ist weder dasselbe wie die mediane Überlebenszeit noch wie eine Hazard Ratio.",
+        "Beide Arm-Kodierungen 0 und 1 müssen bis tau vertreten sein. Zeilen mit fehlender Zeit, fehlendem Status, fehlendem Arm oder fehlenden Kovariaten werden ausgelassen; nicht unterstützte Statuscodes werden mit einer Warnung verworfen."
+      ],
+      "alternatives": [
+        "Verwenden Sie die Cox-Regression für eine Zusammenfassung des Effekts unter der Proportional-Hazards-Annahme.",
+        "Verwenden Sie Kaplan-Meier-Kurven zur deskriptiven Darstellung des Überlebens über die gesamte beobachtete Nachbeobachtungszeit."
+      ]
+    },
+    {
+      "id": "test.survival.ph",
+      "title": "Prüfung der Proportional-Hazards-Annahme",
+      "summary": "Verwendet skalierte Schoenfeld-Residuen, um zu prüfen, ob sich die Koeffizienten eines angepassten Cox-Modells systematisch im Zeitverlauf ändern.",
+      "question": "Gibt es Hinweise darauf, dass sich der Effekt einer Kovariate auf die Hazard während der Nachbeobachtung verändert?",
+      "whenToUse": [
+        "Verwenden Sie den Test nach der Anpassung eines Cox-Modells, wenn die Proportional-Hazards-Annahme wichtig ist.",
+        "Untersuchen Sie sowohl die Tests für einzelne Terme als auch den globalen Test und berücksichtigen Sie außerdem Residuenplots."
+      ],
+      "assumptions": [
+        "Die Diagnose verwendet die Zeilen, die im angepassten Cox-Modell beibehalten wurden.",
+        "Der Test verwendet das Score-Verfahren von Grambsch und Therneau.",
+        "Die gewählte Zeittransformation bestimmt, wie Trends der Residuen beurteilt werden.",
+        "Die standardmäßige Zeittransformation ist Kaplan-Meier; mehrspaltige Terme werden standardmäßig zu einem Test zusammengefasst und eine Zeile für den globalen Test wird aufgenommen.",
+        "Die standardmäßige Zeittransformation ist km; gruppierte Koeffizientenspalten werden zu einem Term zusammengefasst und die Zeile für den globalen Test wird standardmäßig aufgenommen."
+      ],
+      "interpretation": [
+        "Ein kleiner p-Wert für einen Term deutet darauf hin, dass sich sein Koeffizient möglicherweise im Zeitverlauf ändert.",
+        "Ein kleiner globaler p-Wert spricht gegen die Proportional-Hazards-Annahme für das Gesamtmodell.",
+        "Ein glatter Trend der skalierten Schoenfeld-Residuen kann helfen, die Richtung der zeitlichen Veränderung zu beschreiben."
+      ],
+      "cautions": [
+        "Die Diagnose passt das Cox-Modell nicht erneut an.",
+        "Robuste oder geclusterte Varianzen aus der ursprünglichen Anpassung werden in diesem Test nicht verwendet.",
+        "Ein nicht signifikanter Test beweist keine proportionalen Hazards, insbesondere bei wenigen Ereignissen.",
+        "coxZph erfordert ein CoxphResult, das seine verarbeiteten Zeilen beibehält, sowie mindestens ein Ereignis. Die robuste oder geclusterte Varianz des angepassten Modells wird nicht verwendet."
+      ],
+      "alternatives": [
+        "Passen Sie ein Modell mit zeitabhängigen Koeffizienten an, wenn sich der Effekt mit der Zeit ändert.",
+        "Stratifizieren Sie nach einem Faktor, der die Proportional-Hazards-Annahme verletzt, wenn dessen Koeffizient nicht von Interesse ist.",
+        "Verwenden Sie ein Accelerated-Failure-Time-Modell, sofern dessen parametrische Annahmen angemessen sind."
+      ]
+    },
+    {
+      "id": "meta.effect-size",
+      "title": "Effektgrößen für Meta-Analysen",
+      "summary": "Wandelt die Ergebnisse jeder Studie in eine vergleichbare Effektschätzung und Stichprobenvarianz um, die anschließend gepoolt werden können.",
+      "question": "Welches Effektmaß lässt sich über die Studien hinweg einheitlich berechnen, und wie unsicher ist die Schätzung jeder Studie?",
+      "whenToUse": [
+        "Verwenden Sie `escalc`, um Rohhäufigkeiten, Mittelwerte, Standardabweichungen, Stichprobengrößen, Personenzeiten oder Korrelationen jeder Studie vor einer Meta-Analyse in eine Effektschätzung yi und eine Stichprobenvarianz vi umzuwandeln.",
+        "Wählen Sie das Maß passend zum Ergebnis und zum Estimand: Differenzen oder Verhältnisse von Risiken, Chancen oder Raten, Anteile, Mittelwertdifferenzen, standardisierte Mittelwertdifferenzen oder Korrelationen."
+      ],
+      "assumptions": [
+        "Alle Eingaben für ein Maß beschreiben dieselbe Studienmenge in derselben Reihenfolge und haben gleich lange Vektoren.",
+        "Gruppe 1 und Gruppe 2 sind über alle Studien hinweg einheitlich definiert; ein Vertauschen der Gruppen kehrt Differenzen um und bildet bei Verhältnissen den Kehrwert.",
+        "Das gewählte Effektmaß und die Varianzformel sind für das Studiendesign und den Stichprobenprozess geeignet."
+      ],
+      "interpretation": [
+        "Die zurückgegebenen Werte yi und vi sind Größen auf Studienebene; `escalc` poolt sie nicht. Ein nachfolgendes `rma`-Modell oder ein anderes Meta-Analysemodell kombiniert sie.",
+        "RR und OR werden auf der Log-Skala zurückgegeben; IRR wird ebenfalls logarithmiert. PLO, PLN und IRLN sind Logit- bzw. Log-Transformationen. RD, IRD, MD und PR bleiben auf ihren ursprünglichen Skalen.",
+        "SMD ist Hedges' g mit Korrektur für kleine Stichproben und nicht das unkorrigierte Cohen's d. MD verwendet die nicht gepoolte Stichprobenvarianz.",
+        "ZCOR ist die Fisher-z-Transformation einer Korrelation mit Varianz 1/(n−3)."
+      ],
+      "cautions": [
+        "Die Implementierung unterstützt 13 Maße (RR, OR, RD, PETO, IRR, IRD, PLO, PLN, PR, IRLN, MD, SMD und ZCOR), aber der Einschränkungstext des aktuellen API-Vertrags listet nur sechs. Dieser Leitfaden folgt der Vereinigung der zur Laufzeit unterstützten Maße.",
+        "Die standardmäßige Kontinuitätskorrektur beträgt 0.5 mit `to: \"only0\"`; sie wird auf alle relevanten Zellen bzw. Häufigkeiten einer Studie angewendet, wenn mindestens eine davon null ist. `to: \"if0all\"` wendet sie auf jede Studie an, sobald irgendeine Studie eine Null enthält; `all` wendet sie immer und `none` niemals an.",
+        "`drop00: true` entfernt Studien nicht aus der Ausgabe; für Studien ohne Ereignisse in beiden Gruppen oder ohne Nicht-Ereignisse in beiden Gruppen wird NaN zurückgegeben. Filtern Sie nicht-endliche yi/vi-Werte vor dem Aufruf von `rma`.",
+        "Die Korrekturoptionen sind für alle häufigkeitsbasierten Maße implementiert, obwohl der aktuelle Vertrag sie nur für 2×2-Maße beschreibt.",
+        "Bei ZCOR führen Stichprobengrößen von höchstens 3 zu einer NaN-Varianz und einer Warnung; Korrelationen von exakt ±1 ergeben einen unendlichen Fisher-z-Wert.",
+        "Für MD/SMD benötigt jede Gruppe mehr als eine Beobachtung. SMD erfordert eine von null verschiedene gepoolte Standardabweichung für einen endlichen Effekt. Prüfen Sie, ob angegebene SDs tatsächlich Standardabweichungen und keine Standardfehler sind.",
+        "Eine Kontinuitätskorrektur verändert die Schätzung und Varianz der Studie. Geben Sie sie insbesondere bei spärlichen Daten an und ziehen Sie Sensitivitätsanalysen mit unterschiedlichen Korrekturregeln in Betracht.",
+        "Interpretieren Sie yi nicht als gepooltes Ergebnis und vi nicht als Konfidenzintervall; beide sind Eingangsgrößen auf Studienebene für ein späteres Modell."
+      ],
+      "alternatives": [
+        "Verwenden Sie bereits berechnete Effektgrößen yi/vi direkt mit `rma`.",
+        "Verwenden Sie generalisierte lineare gemischte Modelle für spärliche binäre oder Zähldaten, wenn eine Normalapproximation auf Studienebene fragwürdig ist.",
+        "Verwenden Sie eine multivariate Meta-Analyse, wenn mehrere korrelierte Ergebnisse je Studie gemeinsam synthetisiert werden."
+      ]
+    },
+    {
+      "id": "meta.random_effects",
+      "title": "Meta-Analyse mit gleichen Effekten und mit zufälligen Effekten",
+      "summary": "Kombiniert studienbezogene Effektschätzungen unter Berücksichtigung des Stichprobenfehlers innerhalb der Studien und – im Random-Effects-Modell – der Variation wahrer Effekte zwischen Studien.",
+      "question": "Wie groß ist der durchschnittliche Effekt über die Studien hinweg, und wie stark kann der wahre Effekt zwischen Studien variieren?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren, wenn mehrere unabhängige Studien denselben oder einen verwandten Effekt schätzen.",
+        "Wählen Sie ein Modell mit gleichen Effekten, wenn für alle Studien derselbe wahre Effekt angenommen wird; wählen Sie ein Random-Effects-Modell, wenn die wahren Effekte zwischen Studien variieren."
+      ],
+      "assumptions": [
+        "Jede Studie liefert eine Effektschätzung und eine Stichprobenvarianz.",
+        "Das übliche Random-Effects-Modell nimmt an, dass die wahren Studieneffekte einer Verteilung, häufig einer Normalverteilung, um einen mittleren Effekt folgen.",
+        "Die Studien sind unabhängig; mehrere Effekte aus einer Studie erfordern einen Mehrebenen-/multivariaten oder robusten Ansatz.",
+        "Der standardmäßige Schätzer für tau-Quadrat in rma ist REML.",
+        "Der standardmäßige Schätzer für tau-Quadrat ist REML; Koeffiziententests verwenden standardmäßig z-Tests und Konfidenzintervalle ein Niveau von 95 %. Random-Effects-Schätzer erfordern positive Stichprobenvarianzen innerhalb der Studien; Varianzen von null sind nur bei EE-/FE-Anpassungen zulässig."
+      ],
+      "interpretation": [
+        "Die gepoolte Schätzung ist der geschätzte mittlere Effekt der Studienverteilung.",
+        "Tau-Quadrat schätzt die Varianz zwischen Studien; I-Quadrat fasst gemäß seiner Definition den Anteil der beobachteten Variation zusammen, der der Heterogenität zugeschrieben wird.",
+        "Ein Konfidenzintervall beschreibt die Unsicherheit des mittleren Effekts; ein Vorhersageintervall beschreibt den für eine neue Studie erwarteten Bereich."
+      ],
+      "cautions": [
+        "Ein Random-Effects-Modell macht heterogene Studien nicht automatisch vergleichbar.",
+        "Der gepoolte Mittelwert kann wichtige Unterschiede zwischen Populationen, Interventionen oder Ergebnissen verdecken.",
+        "Eine präzise Schätzung des Mittelwerts bedeutet nicht, dass Effekte in neuen Situationen präzise oder ähnlich sein werden.",
+        "Die verfügbaren Schätzer für tau-Quadrat beruhen auf unterschiedlichen Annahmen und können sich bei wenigen Studien unterschiedlich verhalten; geben Sie den verwendeten Schätzer an."
+      ],
+      "alternatives": [
+        "Verwenden Sie eine Mehrebenen- oder multivariate Meta-Analyse für abhängige Effekte.",
+        "Verwenden Sie Mantel-Haenszel-, Peto- oder Binomial-Normal-Modelle für spärliche binäre Daten.",
+        "Verwenden Sie eine Meta-Regression, um vorab festgelegte Moderatoren auf Studienebene zu untersuchen."
+      ]
+    },
+    {
+      "id": "meta.moderator",
+      "title": "Meta-Regression und Subgruppenanalyse",
+      "summary": "Untersucht, ob Merkmale auf Studienebene mit Unterschieden der Effektschätzungen zwischen Studien zusammenhängen.",
+      "question": "Unterscheiden sich Effekte systematisch in Abhängigkeit von Studienmerkmalen wie Dosis, Studiendesign oder Population?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren, wenn Moderatoren für jede Studie gemessen wurden und eine wissenschaftliche Hypothese erklärt, warum sie zur Variation der Effekte beitragen könnten.",
+        "Verwenden Sie eine Subgruppenanalyse für kategoriale Moderatoren und eine Meta-Regression für kontinuierliche oder mehrere Moderatoren."
+      ],
+      "assumptions": [
+        "Jeder Moderatorwert muss der entsprechenden Studienwirkung und Varianz zugeordnet sein.",
+        "Die Analyse beruht auf Variation zwischen Studien und kann durch Unterschiede zwischen Studien konfundiert sein.",
+        "Das Modell übernimmt die Methode zur Schätzung von tau-Quadrat aus der übergeordneten Meta-Analyse.",
+        "Die Moderatordaten müssen in der ursprünglichen Meta-Analyse eine Zeile pro Studie enthalten. Die Anpassung übernimmt den Schätzer für tau-Quadrat aus der übergeordneten Analyse."
+      ],
+      "interpretation": [
+        "Ein Moderator-Koeffizient beschreibt einen Zusammenhang auf Studienebene zwischen dem Merkmal und der Effektgröße.",
+        "Der Meta-Regressionstest prüft, ob der Moderator einen Teil der Variation der Studieneffekte erklärt.",
+        "Auch nach Aufnahme von Moderatoren kann Heterogenität der Residuen verbleiben.",
+        "Bei der Subgruppenanalyse wird dieselbe Meta-Analyse innerhalb jeder Subgruppe erneut angepasst. Q.b vergleicht die Subgruppenschätzungen und Q.w fasst die Heterogenität innerhalb der Subgruppen zusammen; tauCommon verwendet ein gemeinsames tau-Quadrat aus einer Subgruppen-Meta-Regression."
+      ],
+      "cautions": [
+        "Zusammenhänge auf Studienebene belegen keine Effekte auf individueller Ebene; dies ist der ökologische Fehlschluss.",
+        "Eine Meta-Regression mit wenigen Studien ist instabil und kann überangepasst sein.",
+        "Fehlende Moderatorwerte können dazu führen, dass Studien bei der Modellanpassung ausgelassen werden.",
+        "Studien mit fehlenden Moderatoren oder Gewicht null werden bei der Anpassung ausgelassen; unendliche Moderatorwerte führen zu einem Fehler. Geben Sie die Zahl der beibehaltenen Studien an."
+      ],
+      "alternatives": [
+        "Verwenden Sie eine Meta-Analyse mit individuellen Teilnehmerdaten, um Effektmodifikationen auf Teilnehmerebene zu untersuchen.",
+        "Verwenden Sie ein Mehrebenenmodell, wenn mehrere abhängige Effekte aus jeder Studie stammen."
+      ]
     }
   ]
 }
