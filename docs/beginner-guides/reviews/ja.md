@@ -954,3 +954,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves T2 versus T2.single data structures, the F versus Beta phase-I limits, phase-II prediction limits, covariance positive-definiteness requirements, and the limitation that a T² signal does not identify the responsible variable. No correction proposed.
+
+### `control.count-overdispersion`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the one-sided overdispersion test, the binomial count/size versus Poisson count distinction, the theoretical variance formulas, the zero-variance edge case, and the documented runtime-versus-contract behavior. No correction proposed.
