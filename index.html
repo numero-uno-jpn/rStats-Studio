@@ -301,14 +301,15 @@ function renderBoschlooExecutionResult(execution){
  const result=execution.result||{},rowLevels=execution.rowLevels||[],colLevels=execution.colLevels||[];
  const observed=execution.table||[];
  const observedTable=observed.length?table(["",...colLevels],observed.map((row,i)=>[rowLevels[i]??String(i+1),...row])):"";
- const statisticLabel=result.statisticName||"Test statistic";
+ const statisticLabel=lang==="ja"?"検定統計量":"Test statistic";
+ const estimateLabel=result.estimateNames|| (lang==="ja"?"割合差":"Difference in proportion");
  const nuisanceLabel=lang==="ja"?"帰無仮説下の共通割合":"Common proportion under the null";
  const title=lang==="ja"?"Boschloo無条件正確検定の結果":"Boschloo unconditional exact test result";
  const observedTitle=lang==="ja"?"観測度数":"Observed counts";
  const alternativeText=execution.alternative==="less"?(lang==="ja"?"基準群のイベント割合が比較群より低い":"Event proportion lower in reference group"):(execution.alternative==="greater"?(lang==="ja"?"基準群のイベント割合が比較群より高い":"Event proportion higher in reference group"):(lang==="ja"?"両側対立仮説":"Two-sided alternative"));
  const note=lang==="ja"?"第1行は基準群、第1列はイベントカテゴリーです。":"First row is the reference group; first column is the event category.";
  const warnings=(result.warnings||[]).map(w=>"<div class='navigator-alert'>"+esc(typeof w==="string"?w:(w.message||JSON.stringify(w)))+"</div>").join("");
- return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0</div><h3>"+esc(title)+"</h3><div class='cards'>"+metric(t("p"),result.pValue)+metric(statisticLabel,result.statistic)+metric(nuisanceLabel,result.nuisanceParameter)+"</div>"+(observedTable?"<h4>"+esc(observedTitle)+"</h4>"+observedTable:"")+"<p class='navigator-muted'>"+esc(alternativeText)+". "+esc(note)+"</p>"+warnings+"</div>";
+ return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0</div><h3>"+esc(title)+"</h3><div class='cards'>"+metric(t("p"),result.pValue)+metric(statisticLabel,result.statistic)+metric(estimateLabel,result.estimate)+metric(nuisanceLabel,result.nuisanceParameter)+"</div>"+(observedTable?"<h4>"+esc(observedTitle)+"</h4>"+observedTable:"")+"<p class='navigator-muted'>"+esc(alternativeText)+". "+esc(note)+"</p>"+warnings+"</div>";
 }
 function runNavigatorMethod(methodId){
  try{
