@@ -1160,6 +1160,186 @@
         "Verwenden Sie rangbasierte Many-to-one-Verfahren, wenn eine rangbasierte Zielgröße geeigneter ist.",
         "Verwenden Sie Friedman-Many-to-one-Vergleiche für vollständige Blockdesigns mit wiederholten Messungen."
       ]
+    },
+    {
+      "id": "test.multiple-comparison-adjustment",
+      "title": "Adjustierung von p-Werten bei multiplen Vergleichen",
+      "summary": "Transformiert einen Vektor von p-Werten, um Anzahl und Struktur der Hypothesen innerhalb einer festgelegten Vergleichsfamilie zu berücksichtigen.",
+      "question": "Wie sollten die berichteten p-Werte adjustiert werden, um eine gewählte familienweise Fehlerrate oder Falschentdeckungsrate zu kontrollieren?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren, nachdem gültige p-Werte für eine klar definierte Hypothesenfamilie vorliegen.",
+        "Wählen Sie ein Verfahren zur Kontrolle der familienweisen Fehlerrate, etwa Holm, wenn jede falsche Verwerfung vermieden werden soll, oder ein FDR-Verfahren wie Benjamini–Hochberg, wenn die erwartete Falschentdeckungsrate kontrolliert werden soll.",
+        "Verwenden Sie pAdjust für einen Vektor von p-Werten aus einer vorab festgelegten Familie. Die Funktion passt weder ein Modell an noch erzeugt sie simultane Kontrastintervalle."
+      ],
+      "assumptions": [
+        "Die p-Werte müssen unter den jeweiligen Nullhypothesen gültig sein.",
+        "Die Vergleichsfamilie und ihre Größe müssen korrekt festgelegt sein.",
+        "Die Abhängigkeitsannahmen unterscheiden sich zwischen den Adjustierungsverfahren. Benjamini–Yekutieli ist konservativer und erlaubt eine breitere Abhängigkeit als Benjamini–Hochberg.",
+        "Das Standardverfahren von pAdjust ist Holm; n entspricht standardmäßig der Anzahl nicht fehlender p-Werte und darf nicht kleiner als diese Anzahl sein.",
+        "Das Standardverfahren ist Holm. Verfügbar sind Bonferroni, Holm, Hochberg, Hommel, Benjamini–Hochberg (BH oder fdr), Benjamini–Yekutieli (BY) und none."
+      ],
+      "interpretation": [
+        "Adjustierte p-Werte können unter Berücksichtigung der Vergleichsfamilie mit dem gewählten Signifikanzniveau verglichen werden.",
+        "Holm, Hochberg und Hommel kontrollieren unter ihren jeweiligen Bedingungen die familienweise Fehlerrate; BH und BY kontrollieren unter ihren Bedingungen die Falschentdeckungsrate.",
+        "Die Adjustierung verändert die zugrunde liegende Effektschätzung nicht.",
+        "NaN-Einträge bleiben an ihrer ursprünglichen Position und werden aus der standardmäßigen Familiengröße n ausgeschlossen. Ein größeres angegebenes n behandelt die Familie so, als enthielte sie zusätzliche, durch die nicht fehlenden Werte nicht repräsentierte Vergleiche."
+      ],
+      "cautions": [
+        "Adjustieren Sie keine Menge von p-Werten, die nicht der beabsichtigten wissenschaftlichen Vergleichsfamilie entspricht.",
+        "Verwechseln Sie die familienweise Fehlerrate nicht mit der Falschentdeckungsrate.",
+        "Eine Adjustierung kann weder ungültige Modellannahmen noch eine nicht berücksichtigte datengesteuerte Auswahl korrigieren.",
+        "Ein angegebenes n muss endlich und mindestens so groß wie die Anzahl der nicht-NaN-p-Werte sein. Hommel erfordert zusätzlich eine ganzzahlige Zahl n von höchstens 65536."
+      ],
+      "alternatives": [
+        "Verwenden Sie ein simultanes Post-hoc-Verfahren, wenn es Intervalle bereitstellt oder die gemeinsame Verteilung der Kontraste nutzt.",
+        "Verwenden Sie eine vorab festgelegte Kontrastfamilie, um unnötige explorative Vergleiche zu vermeiden."
+      ]
+    },
+    {
+      "id": "test.equivalence",
+      "title": "Äquivalenztests und Tests auf einen Mindesteffekt",
+      "summary": "Fasst Äquivalenzverfahren und ausgewählte Modi für Mindesteffekte zusammen, bei denen Effekte anhand vorab festgelegter unterer und oberer Grenzen geprüft werden.",
+      "question": "Liegt der Effekt innerhalb des Äquivalenzbereichs oder – sofern ein MET-Modus verfügbar ist – jenseits einer seiner Grenzen?",
+      "whenToUse": [
+        "Verwenden Sie einen Äquivalenztest, wenn die wissenschaftliche Frage lautet, ob ein Effekt klein genug ist, um innerhalb eines vorab festgelegten Bereichs praktisch vernachlässigbarer Werte zu liegen.",
+        "Verwenden Sie einen Test auf Mindesteffekt nur, wenn die Aussage geprüft werden soll, dass der Effekt außerhalb dieses Bereichs liegt. Dies ist eine andere Hypothese als Äquivalenz.",
+        "Wählen Sie die spezialisierte Methode passend zur Zielgröße und zum Design: Mittelwert, Verhältnis geometrischer Mittelwerte, rangbasierte Lage oder Anteilswert in unabhängigen Gruppen."
+      ],
+      "assumptions": [
+        "Zielgröße, Skala sowie untere und obere Grenzen müssen begründet und vor Betrachtung der Ergebnisse festgelegt werden.",
+        "Die Stichproben- und Abhängigkeitsannahmen des ausgewählten Ein-Stichproben-, unabhängigen, gepaarten, rangbasierten oder binomialen Verfahrens müssen angemessen sein.",
+        "Die Grenzen müssen in den Einheiten des Zieleffekts angegeben werden: Originaleinheiten, standardisierte Einheiten, Verhältnisskala, rangbasierte Verschiebung oder absolute Differenz von Anteilswerten."
+      ],
+      "interpretation": [
+        "Bei EQU müssen beide einseitigen Tests gegen die Randhypothesen die Nullhypothese verwerfen. Der kombinierte p-Wert ist der größere der beiden einseitigen p-Werte.",
+        "Das duale Intervall hat das Konfidenzniveau 1 − 2 alpha; bei alpha = 0.05 beträgt es 90 % und muss vollständig innerhalb des Äquivalenzbereichs liegen.",
+        "Bei MET kehren sich die Alternativen um und der kleinere einseitige p-Wert wird verwendet. Damit wird ein Effekt außerhalb der Grenzen geprüft, nicht Äquivalenz.",
+        "Die sieben Funktionen decken unterschiedliche Designs ab: tost (Mittelwerte zweier Stichproben), tTOST (Ein-Stichproben-, Zwei-Stichproben- oder gepaarte Mittelwerte), tsumTOST (zusammenfassende Statistiken), logTOST (Verhältnisse geometrischer Mittelwerte positiver Werte aus zwei unabhängigen oder gepaarten Stichproben), bootTTOST (Bootstrap-Mittelwerte), wilcoxTOST (rangbasierte Lage) und binomDiffEquivalenceTest (zwei unabhängige Anteilswerte)."
+      ],
+      "cautions": [
+        "Ein nicht signifikanter gewöhnlicher Test auf einen Unterschied weist keine Äquivalenz nach; die Nullhypothese des TOST muss verworfen werden.",
+        "Ein nicht bestandener Äquivalenztest bedeutet, dass die Daten keine Äquivalenz nachgewiesen haben. Er belegt für sich genommen keinen bedeutsamen Unterschied.",
+        "MET ist ein Test auf Mindesteffekt, kein Nichtunterlegenheits- und kein Äquivalenztest.",
+        "tost und binomDiffEquivalenceTest prüfen ausschließlich Äquivalenz. MET ist nur in tTOST, tsumTOST, logTOST, bootTTOST und wilcoxTOST verfügbar.",
+        "Bei Nichtunterlegenheit geht es um eine einseitige Fragestellung mit einer unzulässigen Richtung. Keine der aufgeführten Funktionen ist ein spezielles Nichtunterlegenheitsverfahren.",
+        "Legen Sie die Grenzen nicht erst nach Betrachtung des beobachteten Effekts oder Konfidenzintervalls fest. Dadurch würde sich die wissenschaftliche Fragestellung ändern und die beabsichtigte Entscheidungsregel ungültig."
+      ],
+      "alternatives": [
+        "Verwenden Sie einen Überlegenheitstest, wenn geprüft werden soll, ob sich ein Effekt von einem Referenzwert unterscheidet.",
+        "Verwenden Sie ein spezielles einseitiges Nichtunterlegenheitsverfahren, wenn nur eine Richtung eines unzulässigen Effekts relevant ist."
+      ]
+    },
+    {
+      "id": "test.equivalence.mean",
+      "title": "TOST für Mittelwertäquivalenz und Mindesteffekte",
+      "summary": "Verwendet zwei einseitige t-Verfahren zur Prüfung der Mittelwertäquivalenz; ausgewählte Implementierungen prüfen außerdem einen Mindesteffekt jenseits einer vorgegebenen Grenze.",
+      "question": "Liegt der mittlere Effekt vollständig innerhalb des Bereichs praktisch vernachlässigbarer Werte?",
+      "whenToUse": [
+        "Verwenden Sie einen Äquivalenztest, wenn die Forschungsfrage lautet, ob ein Effekt praktisch vernachlässigbar klein ist, und nicht nur, ob er sich von null unterscheidet.",
+        "Wählen und begründen Sie die untere und obere Äquivalenzgrenze vor der Datenanalyse. Verwenden Sie je nach Design ein Ein-Stichproben-, unabhängiges oder gepaartes Verfahren.",
+        "Verwenden Sie logTOST für ein Verhältnis geometrischer Mittelwerte positiver Daten aus zwei unabhängigen oder gepaarten Stichproben; verwenden Sie tsumTOST, wenn nur zusammenfassende Statistiken verfügbar sind."
+      ],
+      "assumptions": [
+        "Die Äquivalenzgrenzen stellen einen wissenschaftlich begründeten kleinsten relevanten Effekt dar und werden vor Betrachtung der Ergebnisse festgelegt.",
+        "Das zugrunde liegende Ein-Stichproben-, Welch-, gepoolte Student- oder gepaarte t-Modell muss für das Stichprobendesign und die Daten angemessen sein.",
+        "Für zwei unabhängige Mittelwerte ist Welch das Standardverfahren. Die gepoolte Student-Inferenz (varEqual: true) setzt eine gemeinsame Varianz voraus. Bei gepaarten Analysen müssen die Beobachtungen korrekt zugeordnet sein.",
+        "Bei logTOST müssen beide Stichproben positive Werte enthalten; die Zielgröße ist das Verhältnis geometrischer Mittelwerte und nicht das Verhältnis arithmetischer Mittelwerte.",
+        "Das Bootstrap-Resampling muss das Design bewahren: Gruppen werden getrennt oder gematchte Paare gemeinsam erneut gezogen."
+      ],
+      "interpretation": [
+        "TOST prüft zwei Nullhypothesen: Der Effekt liegt an oder unter der unteren Grenze beziehungsweise an oder über der oberen Grenze. Äquivalenz ist nur nachgewiesen, wenn beide einseitigen Tests die Nullhypothese verwerfen.",
+        "Der kombinierte Äquivalenz-p-Wert ist der größere der beiden einseitigen p-Werte. Bei alpha = 0.05 beträgt das duale Intervall 90 % und muss vollständig innerhalb der Äquivalenzgrenzen liegen.",
+        "Ein nicht signifikanter gewöhnlicher t-Test ist kein Nachweis für Äquivalenz. Das TOST-Ergebnis not rejected bedeutet, dass die Daten keine Äquivalenz nachgewiesen haben; es beweist nicht, dass ein bedeutsamer Unterschied besteht.",
+        "tost prüft ausschließlich Äquivalenz. tTOST, tsumTOST, logTOST und bootTTOST unterstützen außerdem hypothesis: \"MET\". Dabei wird auf einen Effekt außerhalb der Grenzen geprüft und die Richtung der einseitigen Alternativen umgekehrt.",
+        "tTOST kann den Roh-Effekt und eine standardisierte Mittelwertdifferenz (standardmäßig Hedges' g) ausgeben. logTOST gibt das Verhältnis geometrischer Mittelwerte aus, indem die Schätzung und das Intervall auf der Log-Skala exponentiert werden."
+      ],
+      "cautions": [
+        "Die Äquivalenzgrenzen dürfen nicht erst nach Betrachtung der Effektschätzung oder ihres Konfidenzintervalls gewählt werden.",
+        "Der Standardwert confLevel: 0.95 in tost setzt jeden einseitigen Test auf alpha = 0.05; das duale Konfidenzintervall beträgt 90 %, nicht 95 %. Bei den übrigen Verfahren ist alpha standardmäßig 0.05 und ergibt ebenfalls ein duales Intervall von 90 %.",
+        "tost erfordert zwei Stichproben und prüft ausschließlich Äquivalenz. tTOST, tsumTOST und bootTTOST unterstützen Ein-Stichproben-, unabhängige oder gepaarte Designs; logTOST unterstützt nur zwei unabhängige oder gepaarte positive Stichproben.",
+        "Bei gepaarten Daten werden unvollständige Paare entfernt. tsumTOST benötigt die Korrelation innerhalb der Paare; unterscheiden sich bei gepaarten zusammenfassenden Daten die Stichprobenumfänge, wird der kleinere Umfang verwendet und eine Warnung ausgegeben.",
+        "Bei tTOST ändert varEqual: true das Verfahren für unabhängige Stichproben zur gepoolten Student-Inferenz. Auch der Nenner des standardisierten Effekts hängt vom Design und den Optionen ab. Geben Sie an, ob die Hedges-Korrektur, Glass' Delta oder die Korrektur für Messwiederholungen verwendet wurde.",
+        "Die standardmäßigen Verhältnisgrenzen von logTOST sind 0.8 bis 1.25. Nullwerte oder negative Werte können nicht logarithmiert werden. Die Option null beeinflusst nur die zusätzliche Zeile des zweiseitigen t-Tests, nicht die Äquivalenzgrenzen oder das Verhältnisintervall.",
+        "bootTTOST verwendet standardmäßig 1999 Resamples und studentisierte Intervalle. Bootstrap-p-Werte haben eine endliche Simulationsauflösung; Replikationen mit undefinierten Statistiken werden unter Ausgabe einer Warnung ausgelassen.",
+        "Ein Test auf Mindesteffekt (MET) ist kein Äquivalenztest. Interpretieren Sie seinen kleineren p-Wert nicht als Nachweis, dass der Effekt innerhalb der Grenzen liegt."
+      ],
+      "alternatives": [
+        "Verwenden Sie einen rangbasierten TOST, wenn eine rangbasierte Zielgröße für Lage geeigneter ist als eine Mittelwertdifferenz.",
+        "Verwenden Sie bei binären Ergebnissen ein Äquivalenzverfahren für Anteilswerte.",
+        "Verwenden Sie einen Nichtunterlegenheitstest, wenn wissenschaftlich nur eine Richtung eines unzulässigen Unterschieds relevant ist."
+      ]
+    },
+    {
+      "id": "test.equivalence.rank",
+      "title": "Rangbasierter Äquivalenztest",
+      "summary": "Verwendet zwei einseitige Wilcoxon-Verfahren für rangbasierte Äquivalenz und bietet optional einen Modus für Mindesteffekte.",
+      "question": "Liegt der rangbasierte Lageeffekt vollständig innerhalb des vorab festgelegten Äquivalenzbereichs?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren, wenn eine rangbasierte Lage- oder Symmetriezentrum-Zielgröße geeigneter ist als eine Mittelwertdifferenz und die Äquivalenzgrenzen auf der ursprünglichen Messskala angegeben werden können.",
+        "Verwenden Sie die Form für unabhängige Stichproben bei einer Fragestellung zur Lageverschiebung zwischen zwei Gruppen; verwenden Sie die Ein-Stichproben- oder gepaarte Form bei einer Fragestellung zum Symmetriezentrum.",
+        "Legen Sie die untere und obere Grenze vor der Analyse fest. Verwenden Sie standardmäßig den rangbiserialen Effekt oder wählen Sie Konkordanz beziehungsweise WMW-Odds, wenn diese Skala leichter zu interpretieren ist."
+      ],
+      "assumptions": [
+        "Bei zwei unabhängigen Stichproben ist die Interpretation des Rangsummentests als Lageverschiebung am klarsten, wenn die Verteilungen ähnlich geformt sind und sich hauptsächlich durch eine Verschiebung unterscheiden.",
+        "Bei Ein-Stichproben- oder gepaarten Vorzeichen-Rang-Tests sollte die Verteilung der Beobachtungen beziehungsweise der Paardifferenzen um den Lageparameter hinreichend symmetrisch sein.",
+        "Die beiden einseitigen Tests verwenden eine Normalapproximation mit Stetigkeitskorrektur. Bindungen erhalten mittlere Ränge und eine bindungskorrigierte Varianz; die Funktion bietet keinen exakten bedingten p-Wert.",
+        "Gepaarte Beobachtungen müssen korrekt zugeordnet sein; unvollständige Paare werden ausgelassen."
+      ],
+      "interpretation": [
+        "Der Parameter ist eine rangbasierte Lageverschiebung (zwei unabhängige Stichproben) oder ein Symmetriezentrum (Ein-Stichproben-/gepaarte Analyse), nicht eine Differenz arithmetischer Mittelwerte.",
+        "Die Hodges-Lehmann-Schätzung ist bei zwei unabhängigen Stichproben der Median aller paarweisen Differenzen und bei einer Vorzeichen-Rang-Analyse der Pseudomedian (Median der Walsh-Mittelwerte).",
+        "Bei EQU müssen beide einseitigen Tests gegen die Grenzen die Nullhypothese verwerfen; der kombinierte p-Wert ist der größere der beiden p-Werte. Bei alpha = 0.05 beträgt das duale Intervall 90 % und muss innerhalb der Grenzen liegen.",
+        "Die standardmäßige Effektgröße ist die rangbiseriale Korrelation. Die Konkordanzwahrscheinlichkeit ist (rb + 1)/2; WMW-Odds sind c/(1−c), und logodds ist deren Logarithmus.",
+        "Bei MET kehren sich die Alternativen um und der kleinere einseitige p-Wert wird berichtet. Dies ist ein Hinweis auf einen Lageeffekt außerhalb der Grenzen, nicht auf Äquivalenz."
+      ],
+      "cautions": [
+        "Ein Rangsummentest prüft nicht automatisch Medianunterschiede, wenn sich die Gruppenverteilungen in Form oder Streuung unterscheiden. Die Interpretation als Lageverschiebung setzt ein Modell gleicher Form mit Verschiebung voraus.",
+        "Die Inferenz des Vorzeichen-Rang-Tests hängt von der Symmetrie der Beobachtungen oder Paardifferenzen ab. Ohne diese Bedingung prüft er im Allgemeinen nicht die Gleichheit der Mediane.",
+        "Der Test verwendet eine Normalapproximation mit Stetigkeitskorrektur und keinen exakten p-Wert. Kleine Stichproben und zahlreiche Bindungen können die Approximation beeinflussen.",
+        "Differenzen von null werden aus der Teststatistik des Vorzeichen-Rang-Tests ausgelassen, bei der Berechnung der rangbiserialen Effektgröße jedoch mit Rängen versehen (Pratt-Konvention). Die Ausgaben behandeln Nullen daher unterschiedlich.",
+        "Die Suche nach der Grenze des Lageintervalls verwendet eine absolute Toleranz von 1e−4. Skalieren Sie Messwerte neu, wenn ihre Größenordnung nahe bei oder unter 1e−4 liegt.",
+        "Das berichtete Intervall hat das Niveau 1 − 2 alpha (90 % bei alpha = 0.05). Das Standardintervall für die Effektgröße verwendet eine Fisher-z-Approximation.",
+        "MET ist ein Test auf Mindesteffekt und kein Äquivalenztest. Beschreiben Sie seinen kleineren p-Wert nicht als Beweis dafür, dass der Effekt innerhalb der Grenzen liegt."
+      ],
+      "alternatives": [
+        "Verwenden Sie einen t-basierten TOST, wenn die Äquivalenz der Mittelwerte das wissenschaftliche Ziel ist und die Annahmen des t-Modells angemessen sind.",
+        "Verwenden Sie bei binären Ergebnissen einen Äquivalenztest für Anteilswerte.",
+        "Verwenden Sie ein Permutationsverfahren oder ein robustes Lageverfahren, wenn die Annahmen zu Verschiebung oder Symmetrie nicht glaubwürdig sind."
+      ]
+    },
+    {
+      "id": "test.equivalence.proportion",
+      "title": "Äquivalenztest für zwei Anteilswerte",
+      "summary": "Prüft, ob die Differenz zweier unabhängiger Populationsanteile innerhalb einer vorab festgelegten absoluten Grenze liegt.",
+      "question": "Ist die Differenz der Erfolgswahrscheinlichkeiten klein genug, um vollständig innerhalb der Äquivalenzgrenze zu liegen?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren beim Vergleich zweier unabhängiger Gruppen mit binären Ergebnissen, wenn die Forschungsfrage lautet, ob sich ihre Populationsanteile um weniger als einen vorab festgelegten absoluten Betrag unterscheiden.",
+        "Legen Sie die akzeptable Grenze für die Risikodifferenz vor der Datenanalyse fest. Sie sollte die klinische, praktische oder wissenschaftliche Bedeutung widerspiegeln."
+      ],
+      "assumptions": [
+        "Die Gruppen sind unabhängig und jedes Ergebnis ist eine Bernoulli-Beobachtung (Erfolg/Misserfolg) mit einheitlicher Erfolgsdefinition.",
+        "Zählwerte und Nenner sind gültig: Jede Gruppe hat eine positive ganzzahlige Anzahl von Versuchen und eine ganzzahlige Erfolgszahl zwischen null und ihrem Nenner.",
+        "Die Grenze bezeichnet eine absolute Differenz der Anteilswerte, nicht ein Risikoverhältnis oder ein Odds Ratio."
+      ],
+      "interpretation": [
+        "Die Zielgröße ist p1 − p2. Die beiden Nullhypothesen lauten, dass die Differenz an oder unter der unteren Grenze beziehungsweise an oder über der oberen Grenze liegt.",
+        "Das Verfahren gibt zwei einseitige p-Werte zurück; der Äquivalenz-p-Wert ist der größere. Äquivalenz ist nur nachgewiesen, wenn beide p-Werte kleiner als alpha sind.",
+        "Das zurückgegebene Intervall ist das duale Konfidenzintervall mit Niveau 1 − 2 alpha für p1 − p2. Bei alpha = 0.05 beträgt es 90 % und muss vollständig innerhalb von (−margin, margin) liegen.",
+        "Das standardmäßige Verfahren nach Miettinen–Nurminen verwendet eine eingeschränkte Score-Varianz mit Korrektur für endliche Stichproben. Farrington–Manning verwendet die eingeschränkte Score-Varianz ohne diese Korrektur; Wald verwendet die beobachteten Anteilswerte."
+      ],
+      "cautions": [
+        "Ein nicht signifikanter gewöhnlicher Test auf Gleichheit der Anteilswerte weist keine Äquivalenz nach.",
+        "Die Grenze muss unabhängig von den beobachteten Daten begründet werden. Wird sie erst nach Betrachtung der geschätzten Differenz gewählt, ist die beabsichtigte Interpretation ungültig.",
+        "Beim Wald-Verfahren ist die Varianz null, wenn beide beobachteten Anteilswerte an den Grenzen (0 oder 1) liegen. Dadurch entstehen unendliche Teststatistiken und p-Werte von 0 oder 1. Das standardmäßige Score-Verfahren ist diesem degenerierten Randverhalten im Allgemeinen vorzuziehen.",
+        "Das Verfahren bestimmt sowohl die einseitige Varianz als auch das duale Intervall. Berichten Sie, welche Methode verwendet wurde.",
+        "Dieses Verfahren ist für zwei unabhängige Gruppen vorgesehen. Verwenden Sie ein Verfahren für gepaarte binäre Äquivalenz, wenn die Beobachtungen gematcht oder wiederholt sind.",
+        "Dies ist ein zweiseitiges Äquivalenzverfahren und kein einseitiger Nichtunterlegenheitstest."
+      ],
+      "alternatives": [
+        "Verwenden Sie propTest für eine Überlegenheits- beziehungsweise Gleichheitsfragestellung statt einer Äquivalenzfragestellung.",
+        "Verwenden Sie McNemar-artige Verfahren, wenn binäre Ergebnisse gepaart sind.",
+        "Verwenden Sie einen Nichtunterlegenheitstest, wenn nur eine Richtung eines unzulässigen Unterschieds relevant ist."
+      ]
     }
   ]
 }
