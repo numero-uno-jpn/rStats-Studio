@@ -1369,3 +1369,11 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Confirmed bootstrap and Venkatraman use the shared random stream; `bootN` is replicate count, not a seed. `setSeed` exists internally but is not available through the pinned public root or a public random subpath.
 - Deferred stochastic comparison methods (bootstrap, Venkatraman, fixed-specificity/fixed-sensitivity, partial AUC) rather than importing private files or silently using an uncontrolled seed.
 - Recorded the gate in `roc-analysis-audit.md`, `PLAN.md`, and the comparison method review notes. Deterministic paired/unpaired DeLong remains the supported verified scope.
+
+
+### Step 137 — Require explicit ROC comparison estimand (2026-12-20)
+
+- Added a bilingual question to distinguish full-AUC difference, whole-curve difference, fixed-specificity sensitivity, fixed-sensitivity specificity, and partial AUC.
+- Paired/unpaired DeLong recommendations now require explicit `auc-difference`. Unsupported estimands trigger hard abstention; downstream design questions are gated so the Navigator does not proceed as though a different estimand were an AUC comparison.
+- Added schema, context invalidation, four abstention rules, unit tests, and browser answers for both paired and unpaired flows.
+- GitHub Actions run [50599074640](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50599074640) passed **171/171 Node.js tests** and both Chromium ROC comparison execution checks.
