@@ -241,3 +241,9 @@
 - Updated English text, export mapping, source references and inventory. This prevents a paired design from being described as independent groups.
 
 - Post-change structural/cross-reference check: **168 concepts**, **168 English entries**, **168 inventory rows**, **923 export records**, **165 unique method concept IDs**; no duplicate IDs, missing translations, broken related references, unknown exports, missing inventory rows or unmapped method exports.
+
+## 2026-12-20 — Step 33: clarify pairwise Wilcoxon exact/permutation behavior
+
+- Read the full public `pairwiseWilcoxTest` contract after separating its paired/unpaired design.
+- Added the exact-p threshold, conditional permutation behavior with ties/zeros, Pratt handling for signed ranks, continuity-correction/Edgeworth scope and the meaning of the result's `method` field.
+- This closes several interpretation gaps in the pairwise rank-test explanation; no concept count changed.
