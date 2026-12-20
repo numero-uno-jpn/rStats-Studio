@@ -776,7 +776,27 @@
         "en": "For symmetric equivalence use a positive margin. For asymmetric or ratio equivalence provide both lower and upper bounds. For a two-proportion risk difference the margin must be between 0 and 1. If no defensible margin is available, do not run an equivalence test.",
         "ja": "対称同等性では正のマージンを指定します。非対称または比率の同等性では下限と上限の両方を指定します。2群比率差のマージンは0と1の間です。妥当な根拠のあるマージンがなければ同等性検定を実行しないでください。"
       },
-      "stage": "adaptive"
+      "stage": "adaptive",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "in",
+            "value": [
+              "equivalence-of-means",
+              "equivalence-of-ratio",
+              "equivalence-location-shift"
+            ]
+          },
+          {
+            "not": {
+              "path": "studyContext.estimand.equivalenceMarginConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
     },
     {
       "id": "analysis-purpose",
@@ -10389,6 +10409,377 @@
           {
             "not": {
               "path": "studyContext.multiplicityContext.requestedMeanPosthocProcedure",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "binomial-equivalence-event-level",
+      "stage": "intake",
+      "priority": 194,
+      "prompt": {
+        "en": "Which binary outcome category is the event or success?",
+        "ja": "二値アウトカムのどのカテゴリーをイベント・成功として数えますか？"
+      },
+      "help": {
+        "en": "This defines the numerator of each group's proportion. Choose the event from the study protocol, not from which choice gives a more favorable equivalence result.",
+        "ja": "各群の割合の分子となるカテゴリーを指定します。同等性の結果が有利になる選択ではなく、研究計画に基づいてイベントを選んでください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.independentProportions.eventLevel",
+      "optionsSource": "profile.binaryOutcomeLevels",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-proportions"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "binary"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "two-independent-groups"
+          },
+          {
+            "not": {
+              "path": "studyContext.independentProportions.eventLevel",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "binomial-equivalence-independent-units",
+      "stage": "intake",
+      "priority": 193,
+      "prompt": {
+        "en": "Does each row represent one independent Bernoulli trial, with each unit appearing in only one group?",
+        "ja": "各行は独立した二項試行を表し、各対象は1つの群にのみ含まれていますか？"
+      },
+      "help": {
+        "en": "Paired, repeated, clustered, or longitudinal binary outcomes are not eligible for this two-independent-proportion equivalence method.",
+        "ja": "対応あり、反復、クラスター、縦断的な二値アウトカムは、この独立2群比率同等性検定の対象外です。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.independentProportions.independentUnitsConfirmed",
+      "options": [
+        {
+          "value": true,
+          "label": {
+            "en": "Yes",
+            "ja": "はい"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No",
+            "ja": "いいえ"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "不明"
+          }
+        }
+      ],
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-proportions"
+          },
+          {
+            "path": "studyContext.independentProportions.eventLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.independentProportions.independentUnitsConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "binomial-equivalence-reference-group",
+      "stage": "intake",
+      "priority": 192,
+      "prompt": {
+        "en": "Which group is group 1 (the first group) in the risk difference p₁ − p₂?",
+        "ja": "リスク差 p₁ − p₂ の第1群（group 1）とするのはどちらですか？"
+      },
+      "help": {
+        "en": "The sign and interpretation of the risk difference and interval depend on this order. Choose the first group from the analysis plan.",
+        "ja": "リスク差と信頼区間の符号・解釈はこの順序で決まります。解析計画に基づいて第1群を選択してください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.independentProportions.referenceGroupLevel",
+      "optionsSource": "profile.selectedGroupLevels",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-proportions"
+          },
+          {
+            "path": "studyContext.independentProportions.independentUnitsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "two-independent-groups"
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "not": {
+              "path": "studyContext.independentProportions.referenceGroupLevel",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "binomial-equivalence-missing-policy",
+      "stage": "adaptive",
+      "priority": 185,
+      "prompt": {
+        "en": "The selected binary outcome or group column contains missing values. Was complete-case exclusion prespecified?",
+        "ja": "選択した二値アウトカムまたは群列に欠測があります。不完全な行の完全ケース除外は事前に定められていますか？"
+      },
+      "help": {
+        "en": "Missing outcomes are not failures. Only exclude rows missing the outcome or group under a prespecified complete-case policy, and report the number excluded.",
+        "ja": "欠測アウトカムを失敗として数えてはいけません。アウトカムまたは群が欠測した行は、事前に定めた完全ケース方針がある場合のみ除外し、除外数を報告してください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.independentProportions.missingHandling",
+      "options": [
+        {
+          "value": "exclude-complete-cases-prespecified",
+          "label": {
+            "en": "Yes — complete-case exclusion was prespecified",
+            "ja": "はい — 完全ケース除外を事前に定めた"
+          }
+        },
+        {
+          "value": "not-prespecified",
+          "label": {
+            "en": "No — it was not prespecified",
+            "ja": "いいえ — 事前に定めていない"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "不明"
+          }
+        }
+      ],
+      "allowNotSure": false,
+      "notSureBehavior": "store-unsure",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-proportions"
+          },
+          {
+            "path": "studyContext.independentProportions.hasMissingValues",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.independentProportions.missingHandling",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "binomial-equivalence-margin",
+      "stage": "adaptive",
+      "priority": 150,
+      "prompt": {
+        "en": "What positive, symmetric risk-difference equivalence margin was justified and prespecified?",
+        "ja": "根拠を確認し事前指定した、正の対称リスク差同等性マージンはいくつですか？"
+      },
+      "help": {
+        "en": "Enter epsilon for the interval (−epsilon, +epsilon). It must be strictly between 0 and 1, expressed on the absolute proportion-difference scale, and justified before examining outcomes.",
+        "ja": "区間（−epsilon, +epsilon）のepsilonを入力します。0より大きく1より小さい絶対比率差尺度の値で、アウトカム確認前に根拠とともに定めてください。"
+      },
+      "answerType": "composite",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "fields": [
+        {
+          "id": "margin",
+          "label": {
+            "en": "Symmetric risk-difference margin epsilon (0 < epsilon < 1)",
+            "ja": "対称リスク差マージン epsilon（0 < epsilon < 1）"
+          },
+          "type": "number",
+          "studyContextPath": "studyContext.estimand.equivalenceMargin",
+          "min": 1e-15,
+          "max": 0.999999999999,
+          "required": true
+        },
+        {
+          "id": "confirmed",
+          "label": {
+            "en": "Was this margin justified and prespecified?",
+            "ja": "このマージンには根拠があり、事前に指定されていますか？"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.estimand.equivalenceMarginConfirmed",
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes",
+                "ja": "はい"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No",
+                "ja": "いいえ"
+              }
+            }
+          ],
+          "required": true
+        },
+        {
+          "id": "source",
+          "label": {
+            "en": "Clinical/scientific rationale or source",
+            "ja": "臨床的・科学的根拠または出典"
+          },
+          "type": "text",
+          "studyContextPath": "studyContext.estimand.equivalenceMarginSource",
+          "required": true
+        },
+        {
+          "id": "scale",
+          "label": {
+            "en": "Effect scale",
+            "ja": "効果量の尺度"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.estimand.equivalenceScale",
+          "options": [
+            {
+              "value": "proportion-difference",
+              "label": {
+                "en": "Absolute risk / proportion difference p₁ − p₂",
+                "ja": "絶対リスク差・比率差 p₁ − p₂"
+              }
+            }
+          ],
+          "required": true
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-proportions"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "binary"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "two-independent-groups"
+          },
+          {
+            "path": "studyContext.independentProportions.independentUnitsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.independentProportions.referenceGroupLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.estimand.equivalenceMarginConfirmed",
               "op": "exists",
               "value": true
             }
