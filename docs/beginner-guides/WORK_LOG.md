@@ -1260,3 +1260,10 @@
 - Preserved ICC model/target and missingness differences between irr/psych variants; alpha versus omega factor-model assumptions and omega defaults; Deming error-variance ratio and paired-data requirements; ROC class order/direction, partial-AUC specificity scale and paired/whole-curve comparison choices; and ATT/ATC/ATE target populations, no-replacement matching and post-match balance assessment.
 - Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 105 of 168 entries.
 - Next: translate concepts 106–110, covering propensity-score weighting, mediation, interaction probing, principal component analysis and multivariate distance.
+
+## 2026-12-20 — Step 166: Spanish translation batch 22
+
+- Translated concepts 106–110 into Spanish: propensity-score/balancing weights, causal mediation, simple-slopes/Johnson–Neyman interaction probing, PCA and Mahalanobis distance.
+- Preserved ATE/ATT/ATC/ATO target populations and IPT/EBAL restrictions; ACME/ADE/tau definitions and mediation identification assumptions; retained-row alignment, lm/GLM reference-distribution differences and Johnson–Neyman failure flags; covariance divisor n, varimax/promax and supplied-covariance behavior; and squared Mahalanobis distance, valid covariance requirements and non-exact estimated-parameter chi-square reference.
+- Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 110 of 168 entries.
+- Next: translate concepts 111–115, covering clustering, multidimensional scaling, factor analysis, linear discriminant analysis and Bayesian classification.
