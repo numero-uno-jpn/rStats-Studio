@@ -1201,28 +1201,32 @@
       "summary": "Groups equivalence procedures and selected minimal-effect modes that test effects against prespecified lower and upper bounds.",
       "question": "Is the effect inside the equivalence region, or—when a MET mode is available—beyond one of its boundaries?",
       "whenToUse": [
-        "Use equivalence testing when a practically negligible range can be defined before analysis.",
-        "Use a minimal-effect test when the scientific claim is that the effect lies outside a prespecified negligible range."
+        "Use equivalence testing when the scientific question is whether an effect is small enough to fall inside a prespecified practically negligible range.",
+        "Use a minimal-effect test only when the claim is that the effect lies outside that range; this is a different hypothesis from equivalence.",
+        "Choose the specialized method according to the estimand and design: mean, geometric-mean ratio, rank-based location or independent-group proportion."
       ],
       "assumptions": [
-        "The estimand and equivalence bounds must be prespecified and scientifically justified.",
-        "Equivalence requires rejecting both one-sided null hypotheses that the effect is at or beyond either bound.",
-        "A conventional non-significant superiority test does not establish equivalence.",
-        "The procedure must match the outcome type and sampling design."
+        "The estimand, scale and lower/upper bounds must be justified and specified before examining the results.",
+        "The sampling and dependence assumptions of the selected one-sample, independent, paired, rank-based or binomial procedure must be appropriate.",
+        "The margin must be expressed in the units of the target effect: raw units, standardized units, a ratio scale, a rank-based shift or an absolute proportion difference."
       ],
       "interpretation": [
-        "For equivalence (EQU), both one-sided boundary tests must reject; the combined p-value is the larger of the two one-sided p-values.",
-        "For a minimal-effect test (MET), the alternatives are reversed and the smaller one-sided p-value is used; this is not evidence of equivalence.",
-        "The dual confidence interval for an EQU test at alpha 0.05 is 90% and must lie entirely within the equivalence bounds."
+        "For EQU, both one-sided tests must reject the boundary nulls; the combined p-value is the larger of the two one-sided p-values.",
+        "The dual interval is 1 − 2 alpha; at alpha = 0.05 it is 90% and must lie wholly inside the equivalence region.",
+        "For MET, the alternatives reverse and the smaller one-sided p-value is used; this tests for an effect outside the bounds, not for equivalence.",
+        "The seven functions cover different designs: `tost` (two-sample means), `tTOST` (one/two/paired means), `tsumTOST` (summary statistics), `logTOST` (positive two-sample/paired geometric-mean ratios), `bootTTOST` (bootstrap means), `wilcoxTOST` (rank-based location) and `binomDiffEquivalenceTest` (two independent proportions)."
       ],
       "cautions": [
-        "A non-significant ordinary superiority test does not show equivalence.",
-        "MET is available only for selected functions (tTOST, tsumTOST, logTOST, bootTTOST and wilcoxTOST); tost and binomDiffEquivalenceTest are equivalence-only.",
-        "The margin must be justified clinically or scientifically and not selected from the observed data."
+        "A non-significant ordinary difference test does not show equivalence; the TOST null must be rejected.",
+        "A failed equivalence test means the data have not demonstrated equivalence. It does not by itself establish a meaningful difference.",
+        "`MET` is a minimal-effect test, not a non-inferiority test and not an equivalence test.",
+        "`tost` and `binomDiffEquivalenceTest` are equivalence-only; MET is available only in `tTOST`, `tsumTOST`, `logTOST`, `bootTTOST` and `wilcoxTOST`.",
+        "Non-inferiority asks a one-sided question with one unacceptable direction. None of the listed functions is a dedicated non-inferiority procedure.",
+        "Do not choose bounds after inspecting the observed effect or confidence interval; doing so changes the scientific question and invalidates the intended decision rule."
       ],
       "alternatives": [
-        "Use a superiority test when the question is whether an effect differs from zero or another reference.",
-        "Use non-inferiority when only one direction of unacceptable difference matters and the margin is prespecified."
+        "Use a superiority test when the question is whether an effect differs from a reference value.",
+        "Use a dedicated one-sided non-inferiority procedure when only one direction of unacceptable effect matters."
       ]
     },
     {
