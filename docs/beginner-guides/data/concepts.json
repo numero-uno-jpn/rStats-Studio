@@ -6842,24 +6842,40 @@
       "dependence": "independent",
       "design": "Common-factor analysis models correlations among observed variables through a smaller set of latent factors and variable-specific uniqueness.",
       "requirements": [
-        "The classical maximum-likelihood factor model assumes multivariate normal observations.",
-        "Choose a number of factors q that leaves non-negative degrees of freedom; too many factors can make the model unidentified.",
-        "The default rotation is varimax; promax allows correlated factors; no rotation returns the unrotated loadings.",
-        "With a covariance-matrix input, factor scores cannot be computed unless the original data are supplied.",
-        "Factor loadings, uniquenesses and factor correlations should be interpreted together; rotation changes the axes but not the fitted common-factor space."
+        "Rows are independent observations and columns are p quantitative variables. The classical maximum-likelihood common-factor model assumes multivariate-normal observations and represents the correlation matrix as common-factor covariance plus diagonal uniquenesses.",
+        "At least three variables are required. The number q of factors must be a positive integer and leave nonnegative model degrees of freedom: df = ((p − q)² − p − q)/2. When df = 0, the likelihood-ratio model-fit statistic and p-value are NaN; a positive df is needed for the fit test.",
+        "The uniquenesses are constrained between the lower bound (0.005 by default) and 1. The likelihood criterion is optimized by L-BFGS-B; a failed optimization raises an error.",
+        "The default rotation is varimax (orthogonal); promax is oblique; none returns unrotated maximum-likelihood loadings. Rotation changes the orientation of loadings but not the fitted common-factor model.",
+        "The default scores option is none. Regression (Thomson) and Bartlett factor scores require the original data x; they cannot be computed from covmat alone.",
+        "When covmat is supplied, it must be a symmetric covariance or correlation matrix with positive diagonal and finite entries. x must be null; nObs is needed only to calculate the likelihood-ratio test statistic and p-value. Without nObs, those outputs are NaN.",
+        "The factor model fit statistic is an adjusted likelihood-ratio statistic with a chi-square reference on the model degrees of freedom; a small p-value indicates that the selected factor count/model does not adequately reproduce the observed covariance structure.",
+        "The uniqueness for each variable is the variance not explained by common factors; with the model fitted to the correlation matrix, it is on the standardized-variable scale.",
+        "Factor loadings and uniquenesses should be interpreted together. Under promax the factors may correlate, but FactanalResult does not separately return a factor-correlation matrix.",
+        "Factor scores are estimates of latent factor values, not directly observed variables. Regression scores use z R⁻¹ L; Bartlett scores use z W L (L' W L)⁻¹ with W = diag(1/uniqueness).",
+        "The optimizer starts from a default uniqueness vector or control.start; control.lower defaults to 0.005. Different starts can matter if the likelihood surface has local optima or the model is weakly identified."
       ]
     },
     "sourceRefs": [
       {
         "path": "spec/rstats-cs/functions/hypothesis-tests/factanal.json",
         "section": "semantics",
-        "purpose": "Maximum-likelihood factor model, rotation and covariance-matrix limitations."
+        "purpose": "Maximum-likelihood factor model, factor-count df, rotation, score methods and covariance-matrix limitations."
+      },
+      {
+        "path": "src/descriptive/factanal.ts",
+        "section": "factanal/factorScores",
+        "purpose": "Uniqueness constraints, L-BFGS-B likelihood, chi-square fit statistic, rotations and factor-score formulas."
+      },
+      {
+        "path": "test/factanal.test.ts",
+        "section": "R comparison fixtures",
+        "purpose": "Numerical comparisons for uniquenesses, loadings, scores and model-fit outputs."
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify factor-count feasibility, uniqueness constraints and the chi-square model-fit test.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed factanal contract, implementation and R comparison tests. Verified ML common-factor model, p≥3 and factor-count df formula, uniqueness bounds/L-BFGS-B optimization, chi-square fit statistic and nObs requirement, varimax/promax/none rotations, regression/Bartlett score formulas and covmat restrictions.",
+      "languageReview": "English explanation reviewed to distinguish common-factor analysis from PCA, explain uniquenesses and factor scores, and qualify the likelihood-ratio fit test when degrees of freedom or nObs are unavailable."
     },
     "schemaVersion": "0.1.0"
   },
