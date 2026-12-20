@@ -423,7 +423,7 @@ async function answerQuadeRevisionField(page, measurement, additive, ordinalOrde
 }
 
 async function testCorrelation(page, targetLabel, methodId, expectedEstimate, expectedP) {
-  const csv = "x,y\\n1,2\\n2,1\\n3,4\\n4,3\\n5,7\\n6,8\\n";
+  const csv = "x,y\n1,2\n2,1\n3,4\n4,3\n5,7\n6,8\n";
   await page.goto(baseUrl);
   await page.locator("#csv").setInputFiles({ name: "two-variable-correlation.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
   await page.waitForFunction(() => document.querySelector("#dataset")?.textContent === "two-variable-correlation.csv");
@@ -450,7 +450,7 @@ async function testCorrelation(page, targetLabel, methodId, expectedEstimate, ex
   if (!resultText.includes(expectedEstimate) || !resultText.includes(expectedP) || !resultText.includes("6")) {
     throw new Error("Unexpected " + methodName + " result: " + resultText);
   }
-  process.stdout.write(methodName + " execution passed: estimate=" + expectedEstimate + ", p=" + expectedP + ", complete pairs=6.\\n");
+  process.stdout.write(methodName + " execution passed: estimate=" + expectedEstimate + ", p=" + expectedP + ", complete pairs=6.\n");
 }
 
 async function testAgreementKappa(page) {
