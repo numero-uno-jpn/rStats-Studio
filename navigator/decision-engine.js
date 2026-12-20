@@ -1376,6 +1376,8 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
     }
     pairedMeanResetIds.push(...pairedMeanDownstreamQuestions.slice(1));
   } else if (question.id === "paired-mean-first-scale-confirmation") {
+    context.primaryOutcome = context.primaryOutcome || {};
+    context.primaryOutcome.measurementTypeConfirmed = answer === "meaningful-quantitative-scale";
     resetPairedMeanFields(["secondScaleConfirmation","sameConstructConfirmed","independentPairsConfirmed","causalIntent","missingHandling","nullDifference","alternative","confLevel"]);
     context.estimand = {};
     pairedMeanResetIds.push(...pairedMeanDownstreamQuestions.slice(2));
