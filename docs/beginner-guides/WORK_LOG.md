@@ -1548,3 +1548,9 @@
 - Preserved absolute versus relative precision and the distinct finite-population corrections; total participants versus required events and group-specific output conventions; discordant-pair probabilities, exact McNemar power and bounded sample-size search; and Simon two-stage/selection/group-sequential boundaries, information fractions and tie/search behavior.
 - Validated all 150 German entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
 - Result: zero structural issues. Next: translate concepts 151–155.
+## 2026-12-20 — Step 209: German translation batch 31
+
+- Translated concepts 151–155 into German: intermittent-demand forecasting, time-series forecast evaluation, comparative binary-outcome meta-analysis, two-group continuous-outcome meta-analysis, and correlation meta-analysis.
+- Preserved Croston/SBA/SBJ forecast formulas and end-of-series nonzero-demand difference from R; rolling-origin validation, overlapping multi-step errors and Harvey–Leybourne–Newbold correction; RR/OR/RD-specific zero-event inclusion and Peto assumptions; MD/SMD/ROM scales and zero-SD exclusions; and ZCOR versus direct COR variance/sample-size and ±1 correlation behavior.
+- Validated all 155 German entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
+- Result: zero structural issues. Next: translate concepts 156–160, then complete the final eight entries and perform a full-locale review.
