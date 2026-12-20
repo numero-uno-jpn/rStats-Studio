@@ -8800,6 +8800,367 @@
         "cronbach-alpha-reverse-coding-pending"
       ],
       "status": "source-checked"
+    },
+    {
+      "version": "0.1",
+      "id": "icc-prefer-supported-shrout-fleiss-form",
+      "action": "prefer",
+      "methodIds": [
+        "intraclass-correlation-reliability"
+      ],
+      "priority": 178,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "quantitative-reliability"
+          },
+          {
+            "path": "studyContext.iccReliability.ratingColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.iccReliability.raterCount",
+            "op": "gte",
+            "value": 2
+          },
+          {
+            "path": "studyContext.iccReliability.subjectCount",
+            "op": "gte",
+            "value": 2
+          },
+          {
+            "path": "studyContext.iccReliability.selectedColumnsAvailable",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.iccReliability.numericRatings",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.iccReliability.completeData",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.iccReliability.rowStructureConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.iccReliability.numericScoresConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.iccReliability.modelForm",
+            "op": "in",
+            "value": [
+              "oneway-random-agreement",
+              "twoway-random-agreement",
+              "twoway-mixed-consistency"
+            ]
+          },
+          {
+            "path": "studyContext.iccReliability.unit",
+            "op": "in",
+            "value": [
+              "single",
+              "average"
+            ]
+          },
+          {
+            "path": "studyContext.iccReliability.confLevel",
+            "op": "in",
+            "value": [
+              0.9,
+              0.95,
+              0.99
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The selected complete numeric rating matrix matches one of the six supported Shrout–Fleiss forms. The model, agreement definition, and single/average unit are explicitly selected and will be reported with the ICC estimate and confidence interval.",
+        "ja": "選択した欠損のない数値評価行列は、対応する6種類のShrout–Fleiss形式のいずれかに一致します。モデル、一致性の定義、単一／平均測定が明示的に選択され、ICC推定値と信頼区間とともに報告されます。"
+      },
+      "hardConstraint": false,
+      "evidenceRefs": [
+        "intraclass-correlation-reliability"
+      ],
+      "testCaseIds": [
+        "icc-twoway-random-single-complete",
+        "icc-oneway-random-average-complete",
+        "icc-twoway-mixed-average-complete"
+      ],
+      "status": "source-checked",
+      "notes": "Use lowercase root export icc, not uppercase ICC. Map modelForm to model/type, unit to single/average, confLevel to confLevel, and r0=0."
+    },
+    {
+      "version": "0.1",
+      "id": "icc-abstain-rating-selection-uncertain",
+      "action": "abstain",
+      "methodIds": [
+        "intraclass-correlation-reliability"
+      ],
+      "priority": 250,
+      "hardConstraint": true,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "quantitative-reliability"
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.iccReliability.ratingColumnIds",
+                "op": "eq",
+                "value": "unsure"
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.iccReliability.ratingColumnIds",
+                    "op": "exists",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.iccReliability.raterCount",
+                    "op": "lt",
+                    "value": 2
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The rating-column set is unknown or has fewer than two columns. Do not infer raters or repeated measurements from column names.",
+        "ja": "評価列が不明、または2列未満です。列名から評価者や反復測定を推測してはいけません。"
+      },
+      "evidenceRefs": [
+        "intraclass-correlation-reliability"
+      ],
+      "testCaseIds": [
+        "icc-fewer-than-two-raters"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "version": "0.1",
+      "id": "icc-abstain-incomplete-rating-matrix",
+      "action": "abstain",
+      "methodIds": [
+        "intraclass-correlation-reliability"
+      ],
+      "priority": 245,
+      "hardConstraint": true,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "quantitative-reliability"
+          },
+          {
+            "path": "studyContext.iccReliability.ratingColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.iccReliability.hasMissingRatings",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      "reason": {
+        "en": "At least one selected rating column is incomplete or unavailable. The lowercase public icc API requires a complete numeric matrix; do not impute or silently remove subjects.",
+        "ja": "選択した評価列の少なくとも1つに欠損または未解決の列があります。小文字の公開icc APIは完全な数値行列を要求するため、補完や対象者の暗黙除外をしてはいけません。"
+      },
+      "evidenceRefs": [
+        "intraclass-correlation-reliability"
+      ],
+      "testCaseIds": [
+        "icc-incomplete-ratings"
+      ],
+      "status": "source-checked",
+      "notes": "Completeness is derived from the loaded data profile."
+    },
+    {
+      "version": "0.1",
+      "id": "icc-abstain-invalid-subject-row-structure",
+      "action": "abstain",
+      "methodIds": [
+        "intraclass-correlation-reliability"
+      ],
+      "priority": 240,
+      "hardConstraint": true,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "quantitative-reliability"
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.iccReliability.rowStructureConfirmed",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "path": "studyContext.iccReliability.rowStructureConfirmed",
+                "op": "eq",
+                "value": "unsure"
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "Independent subjects and aligned rows across rating columns are not confirmed. Repeated/clustered rows or mismatched subject order are outside this route.",
+        "ja": "独立対象者と評価列間の行対応が確認されていません。反復・クラスター行や対象者順の不一致はこのルートの対象外です。"
+      },
+      "evidenceRefs": [
+        "intraclass-correlation-reliability"
+      ],
+      "testCaseIds": [
+        "icc-row-alignment-unconfirmed"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "version": "0.1",
+      "id": "icc-abstain-nonquantitative-scores",
+      "action": "abstain",
+      "methodIds": [
+        "intraclass-correlation-reliability"
+      ],
+      "priority": 235,
+      "hardConstraint": true,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "quantitative-reliability"
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.iccReliability.numericScoresConfirmed",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "path": "studyContext.iccReliability.numericScoresConfirmed",
+                "op": "eq",
+                "value": "unsure"
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The selected values are not confirmed as quantitative numeric measurements on a common scale. Use a categorical agreement method for nominal ratings instead.",
+        "ja": "選択値が共通尺度上の量的数値測定であると確認されていません。名義評価にはカテゴリ一致の方法を使用してください。"
+      },
+      "evidenceRefs": [
+        "intraclass-correlation-reliability"
+      ],
+      "testCaseIds": [
+        "icc-numeric-score-not-quantitative"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "version": "0.1",
+      "id": "icc-abstain-unsupported-model-form",
+      "action": "abstain",
+      "methodIds": [
+        "intraclass-correlation-reliability"
+      ],
+      "priority": 230,
+      "hardConstraint": true,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "quantitative-reliability"
+          },
+          {
+            "path": "studyContext.iccReliability.modelForm",
+            "op": "eq",
+            "value": "unsupported"
+          }
+        ]
+      },
+      "reason": {
+        "en": "The requested rater-sampling and agreement/consistency form is not one of the six Shrout–Fleiss forms exposed by the public icc API. Do not substitute a nearby model.",
+        "ja": "要求された評価者抽出・一致性形式は、公開icc APIが提供する6種類のShrout–Fleiss形式に含まれません。近いモデルへ自動置換してはいけません。"
+      },
+      "evidenceRefs": [
+        "intraclass-correlation-reliability"
+      ],
+      "testCaseIds": [
+        "icc-unsupported-fixed-absolute-agreement"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "version": "0.1",
+      "id": "icc-abstain-unit-or-confidence-unknown",
+      "action": "abstain",
+      "methodIds": [
+        "intraclass-correlation-reliability"
+      ],
+      "priority": 225,
+      "hardConstraint": true,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "quantitative-reliability"
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.iccReliability.unit",
+                "op": "eq",
+                "value": "unsure"
+              },
+              {
+                "path": "studyContext.iccReliability.confLevel",
+                "op": "eq",
+                "value": "unsure"
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The single-versus-average measurement target or confidence level is unresolved. These choices change the reported ICC form or interval and must not be guessed.",
+        "ja": "単一／平均測定の対象、または信頼水準が未確定です。これらは報告するICC形式や区間を変えるため、推測してはいけません。"
+      },
+      "evidenceRefs": [
+        "intraclass-correlation-reliability"
+      ],
+      "testCaseIds": [
+        "icc-unit-unsure",
+        "icc-confidence-unsure"
+      ],
+      "status": "source-checked"
     }
   ],
   "selectionPolicy": {
