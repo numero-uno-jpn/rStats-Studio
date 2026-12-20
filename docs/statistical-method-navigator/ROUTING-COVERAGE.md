@@ -16,9 +16,9 @@ The following counts were recomputed from the four versioned catalog files on th
 | Candidate-producing rules (`prefer` + `include`) | **58** |
 | Methods connected to a candidate-producing rule | **49 (57.0%)** |
 | Documented methods not connected to a candidate-producing rule | **37** |
-| Methods marked `implemented-and-verified` | **37** |
-| Routed but not yet executable | **12** |
-| Not yet executable in total | **49** |
+| Methods marked `implemented-and-verified` | **38** |
+| Routed but not yet executable | **11** |
+| Not yet executable in total | **48** |
 
 Decision-rule actions: 53 `prefer`, 5 `include`, 136 `abstain`, 51 `ask`, 2 `warn`, and 1 `label-exploratory`.
 
@@ -26,7 +26,7 @@ The coverage metric counts unique method IDs referenced by candidate-producing r
 
 ## Methods currently marked executable
 
-These 37 records have `implementation.studioExecutionStatus = implemented-and-verified` in the catalog:
+These 38 records have `implementation.studioExecutionStatus = implemented-and-verified` in the catalog:
 
 - `paired-t-mean-difference`
 - `welch-two-independent-means`
@@ -54,6 +54,7 @@ These 37 records have `implementation.studioExecutionStatus = implemented-and-ve
 - `kruskal-wallis-independent-groups`
 - `dunnett-many-to-one-means`
 - `dunn-many-to-one-after-kruskal`
+- `conover-many-to-one-after-kruskal`
 - `one-sample-t-test`
 - `one-sample-exact-binomial`
 - `one-sample-proportion-chi-square`
@@ -68,13 +69,12 @@ These 37 records have `implementation.studioExecutionStatus = implemented-and-ve
 
 ## Routed but not yet executable
 
-These 12 methods are connected to at least one `prefer` or `include` rule, but must not be presented as runnable until their exact API contracts, missing-data behavior, adapters, and browser reference results have been verified:
+These 11 methods are connected to at least one `prefer` or `include` rule, but must not be presented as runnable until their exact API contracts, missing-data behavior, adapters, and browser reference results have been verified:
 
 - `poisson-count-regression`
 - `ordinal-cumulative-link-regression`
 - `cox-proportional-hazards-regression`
 - `multinomial-logistic-regression`
-- `conover-many-to-one-after-kruskal`
 - `steel-many-to-one-rank-sum`
 - `tamhane-t2-all-pairs-unequal-variance-means`
 - `t-tost-mean-equivalence`
@@ -160,7 +160,7 @@ The following 37 method records have no candidate-producing rule. Counts and IDs
 
 The order below is a risk-aware work queue, not a promise that each method can be implemented with the pinned bundle.
 
-1. **Close the recommendation-only execution gap:** audit the 12 routed-but-not-executable methods one at a time. Start with methods already represented in existing UI flows, then verify exact public export/subpath, options/defaults, missingness, and reference outputs before enabling execution.
+1. **Close the recommendation-only execution gap:** audit the 11 routed-but-not-executable methods one at a time. Start with methods already represented in existing UI flows, then verify exact public export/subpath, options/defaults, missingness, and reference outputs before enabling execution.
 2. **Complete core regression and survival coverage:** assess multiple linear regression, logistic/negative-binomial regression, Kaplan–Meier, Cox regression, and restricted mean survival time. Require explicit estimands, predictor roles, offsets/exposure where relevant, censoring definitions, and dependence structure.
 3. **Complete rank-based comparisons and post-hoc procedures:** preserve each method's estimand, tie/exact handling, design compatibility, and prespecified comparison family. Never offer a generic rank-test substitution.
 4. **Add meta-analysis only with study-level contracts:** require one independent row per study (or a justified dependent-effects structure), effect-size/variance provenance, and explicit fixed/random/multilevel assumptions.
