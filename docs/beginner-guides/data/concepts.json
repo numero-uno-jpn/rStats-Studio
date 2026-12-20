@@ -5631,7 +5631,10 @@
         "The marginal prevalence of categories affects kappa and can produce low values even when raw agreement is high.",
         "Report the number of raters, categories, missing ratings and weighting scheme.",
         "kappa2 drops incomplete pairs; kappamFleiss requires complete finite ratings. With kappamFleiss exact=true, Conger's exact kappa is returned without the usual z test.",
-        "Kendall's W ranks each rater's ratings with average ranks for ties; tie correction is optional and defaults to false."
+        "Kendall's W ranks each rater's ratings with average ranks for ties; tie correction is optional and defaults to false.",
+        "kappa2 defaults to unweighted agreement; weighted modes use equal or squared distances. Without an explicit category order, levels are sorted as text (so \"10\" precedes \"2\"); supply levels explicitly for ordinal weights.",
+        "kappamFleiss defaults to exact=false; exact=true returns Conger's exact kappa without the usual z test.",
+        "Kendall's W uses average ranks for ties; its tie correction defaults to false."
       ]
     },
     "sourceRefs": [
