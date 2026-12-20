@@ -609,3 +609,10 @@
 - Translated five concepts covering quantitative reliability, internal consistency, measurement-method regression, diagnostic ROC and matching.
 - Preserved ICC model/target distinctions, alpha/omega assumptions, error-variance-ratio conventions, ROC class/direction/partial-AUC definitions, and the design-versus-effect-estimation distinction in matching.
 - Added Japanese terminology. Japanese locale currently contains 105 of 168 entries.
+
+
+## 2026-12-20 — Step 75: Japanese translation batch 22
+
+- Translated five concepts covering causal weighting/mediation, conditional interaction slopes, PCA and Mahalanobis distance.
+- Preserved weighting estimands and overlap assumptions, mediation identification assumptions, data-row alignment for probing, covariance-versus-correlation PCA and squared-distance semantics.
+- Added Japanese terminology. Japanese locale currently contains 110 of 168 entries.

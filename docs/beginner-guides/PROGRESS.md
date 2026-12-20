@@ -1136,3 +1136,9 @@
 
 - Added Japanese translations for ICC reliability, scale internal consistency, method-comparison regression, ROC/AUC and nearest-neighbour matching.
 - Extended the glossary for reliability, measurement comparison, diagnostic discrimination and causal matching estimands. Japanese coverage is now **105 / 168**.
+
+
+## 2026-12-20 — Step 139: Japanese translation batch 22
+
+- Added Japanese translations for propensity-score weighting, causal mediation, interaction probing, PCA and Mahalanobis distance.
+- Extended the glossary for causal estimands, interaction interpretation and multivariate methods. Japanese coverage is now **110 / 168**.

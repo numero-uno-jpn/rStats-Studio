@@ -275,3 +275,16 @@ Use 「有意でない」 rather than 「差がない」 when describing a non-s
 | propensity score | 傾向スコア |
 | matching | マッチング |
 | average treatment effect on the treated (ATT) | 処置群に対する平均処置効果（ATT） |
+
+| propensity score weighting | 傾向スコア重み付け |
+| balancing weights | バランシング重み |
+| average treatment effect (ATE) | 平均処置効果（ATE） |
+| average treatment effect on the treated (ATT) | 処置群に対する平均処置効果（ATT） |
+| causal mediation | 因果媒介 |
+| average causal mediation effect (ACME) | 平均因果媒介効果（ACME） |
+| simple slopes | 単純傾斜 |
+| Johnson–Neyman procedure | Johnson–Neyman法 |
+| principal components analysis (PCA) | 主成分分析（PCA） |
+| loading | 負荷量 |
+| score | スコア |
+| Mahalanobis distance | Mahalanobis距離 |
