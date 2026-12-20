@@ -7003,6 +7003,37 @@
         "choose-boschloo-without-binomial-sampling-design"
       ],
       "rationale": "Fisher and Boschloo use different conditioning frameworks. When the sampling scheme and inferential target are unknown, abstain rather than choose from observed cell counts."
+    },
+    {
+      "id": "correlation-with-confounder-adjustment",
+      "purpose": "correlation",
+      "variables": [
+        {
+          "id": "exposure",
+          "measurement": "continuous"
+        },
+        {
+          "id": "outcome",
+          "measurement": "continuous"
+        },
+        {
+          "id": "confounder",
+          "measurement": "continuous"
+        }
+      ],
+      "design": {
+        "independentPairs": true,
+        "confoundingAdjustmentRequired": true
+      },
+      "estimand": "adjusted association between exposure and outcome conditional on confounder",
+      "expectedIncluded": [],
+      "expectedQuestion": "Is an unadjusted, two-variable association the scientific target?",
+      "forbidden": [
+        "pearson-correlation",
+        "spearman-rank-correlation",
+        "kendall-tau-correlation"
+      ],
+      "rationale": "The requested association is adjusted for a confounder. Ordinary Pearson, Spearman, and Kendall correlations are unadjusted bivariate measures; an appropriate regression or partial-association model is required."
     }
   ]
 }
