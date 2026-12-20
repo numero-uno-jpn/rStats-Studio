@@ -155,3 +155,8 @@ This pass reviews translations against the English source and the repository's t
 - Korean completed: 168 / 168 fully reviewed; 162 no issue; 6 concepts with findings (1 Major, 5 Minor); 0 unreviewed.
 - Report: `docs/beginner-guides/reviews/ko.md`
 - Final Korean report commit: `d980e101ea75d5aafd795aa44d03aeda50c13c85`
+
+
+- Spanish checkpoint: 56 / 168 fully reviewed; 50 no issue; 6 concepts with findings (12 Major, 1 Minor; 13 field-level findings); 112 unreviewed.
+- Report: `docs/beginner-guides/reviews/es.md`
+- Review report commit: `59e1c0571ce5352cb84df02c9cdc1c9c591439ae`
