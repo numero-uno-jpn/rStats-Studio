@@ -212,3 +212,22 @@ jamoviのコード、ソース断片、独特な識別子・コメント構成�
 ## 12. この資料の位置づけ
 
 実装前の設計準備であり、アプリケーションコード、依存関係、ビルド、デプロイ設定は変更していない。実装開始時は対象ブランチを再監査してから必要な変更だけを行う。
+
+
+## 13. rStats.js format APIを踏まえた修正（2026-12-21）
+
+前提の更新: rStats.js本体には `format()` / `toBlocks()` / `resolveText()` が既にある。詳細は [RSTATS_FORMAT_RESEARCH.md](./RSTATS_FORMAT_RESEARCH.md) を参照。
+
+この節は本書§2〜§4のFormat Engine新設案を具体化・限定する。既存rStats.js機能を調べずに同等機能をStudioへ重複実装してはならない。
+
+- rStats.js `toBlocks()` を標準結果オブジェクトの共通プレゼンテーション入力として評価する。
+- `resolveText()` と `FormatLocale` を統計結果用語・ラベルの解決に利用する。
+- `format()` は詳細テキスト/Markdown出力の既定候補とする。
+- StudioはBlockをHTML/UIへ描画するRendererを主に担当する。
+- `toBlocks()` は表示用IRで、数値が文字列化済みのセルがある。ソート・数値比較・列単位精度決定・編集可能な表等に必要な生値/型が不足する場合は、Studioの型付きResult Modelを併用する。
+- Studio独自Format Engineは、rStats.jsが提供しない列単位書式、セル固有UIメタデータ等の不足部分に限定する。
+- Metric cardは現行Block型に専用表現がないため、Studio側のUIモデルに残す。
+
+実装着手前の最小PoC: t検定、回帰係数表、ANOVA表、一般オブジェクトを `toBlocks()` で取得し、BlockごとのHTML描画、ロケール切替、developer noteの非表示/展開を試す。さらに、raw resultから数値型・列書式が必要な場合にどの情報が不足するかを記録する。
+
+**本書の先行する「Format Engineを最初から新設する」記述は、この節に従って読み替える。**
