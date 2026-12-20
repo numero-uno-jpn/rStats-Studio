@@ -918,3 +918,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the common within-class covariance assumption, discriminant-direction limit, prior-probability effects, leave-one-out behavior (no reusable model), missing/newdata behavior, and the caution about interpreting posterior probabilities as population risks. No correction proposed.
+
+### `multivariate.bayes-classifier`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the conditional-independence assumption, class-specific normal/categorical likelihoods, Laplace smoothing limits, missing/unseen-level prediction behavior, runtime/API `naAction` discrepancy, and prior-probability calibration caution. No correction proposed.
