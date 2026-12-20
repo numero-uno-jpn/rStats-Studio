@@ -1458,3 +1458,8 @@
 
 - Spanish locale now contains 150/168 concepts. Concepts 146–150 cover mean/proportion precision, survival/event-rate planning, paired-binary planning and phase-II/sequential designs.
 - Next batch: concepts 151–155 (intermittent-demand forecasting, forecast evaluation, binary-outcome meta-analysis, continuous-outcome meta-analysis and correlation meta-analysis).
+
+## 2026-12-20 — Spanish localization batch 31
+
+- Spanish locale now contains 155/168 concepts. Concepts 151–155 cover intermittent-demand forecasting, forecast evaluation, binary, continuous and correlation meta-analysis.
+- Next batch: concepts 156–160 (incidence-rate meta-analysis, proportion meta-analysis, state-space models, single-mean meta-analysis and single-incidence-rate meta-analysis).
