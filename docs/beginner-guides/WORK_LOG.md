@@ -574,3 +574,10 @@
 - Translated five concepts covering projection pursuit, resistant bivariate lines, median polish, weighted log-rank tests and Cox regression.
 - Preserved predictive versus causal interpretation, median-based robustness, censoring assumptions, proportional-hazards meaning, robust variance behavior and competing-risk estimands.
 - Added Japanese terminology. Japanese locale currently contains 80 of 168 entries.
+
+
+## 2026-12-20 — Step 70: Japanese translation batch 17
+
+- Translated five concepts covering time-dependent Cox, Cox frailty, competing risks/Fine–Gray, Gray's test and parametric survival regression.
+- Preserved the distinction between time-varying covariates and coefficients, conditional versus marginal risk, cumulative incidence versus cause-specific hazards, and AFT time ratios versus Cox hazard ratios.
+- Added Japanese terminology. Japanese locale currently contains 85 of 168 entries.

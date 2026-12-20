@@ -1106,3 +1106,9 @@
 
 - Added Japanese translations for projection pursuit regression, Tukey's resistant line, median polish, log-rank tests and Cox proportional-hazards regression.
 - Extended the glossary for robust descriptive methods and survival-analysis estimands. Japanese coverage is now **80 / 168**.
+
+
+## 2026-12-20 — Step 134: Japanese translation batch 17
+
+- Added Japanese translations for time-dependent Cox models, frailty models, competing-risk cumulative incidence/Fine–Gray regression, Gray's test and parametric survival regression.
+- Extended the glossary for time-varying effects, frailty, competing risks, cumulative incidence and AFT models. Japanese coverage is now **85 / 168**.

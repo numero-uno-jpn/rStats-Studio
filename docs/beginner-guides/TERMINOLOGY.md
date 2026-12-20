@@ -212,3 +212,15 @@ Use 「有意でない」 rather than 「差がない」 when describing a non-s
 | cause-specific hazard | 原因別ハザード |
 | subdistribution hazard | サブ分布ハザード |
 | restricted mean survival time (RMST) | 制限平均生存時間（RMST） |
+
+| time-dependent covariate | 時間依存共変量 |
+| time-varying coefficient | 時間変化係数 |
+| counting-process data | 計数過程データ |
+| delayed entry | 遅延登録 |
+| frailty model | フレイルティモデル |
+| competing risks | 競合リスク |
+| cumulative incidence | 累積発生率 |
+| Fine–Gray regression | Fine–Gray回帰 |
+| Gray's test | Gray検定 |
+| Aalen–Johansen estimator | Aalen–Johansen推定量 |
+| accelerated failure-time (AFT) model | 加速故障時間（AFT）モデル |
