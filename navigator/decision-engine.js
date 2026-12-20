@@ -623,7 +623,10 @@ export function getEstimandCandidates(profile, studyContext = {}) {
 export function resolveOptionsSource(source, profile, studyContext = {}) {
   switch (source) {
     case "profile.analysisPurposeCandidates": return getAnalysisPurposeCandidates(profile);
-    case "profile.rocReferenceCandidates": return getRocReferenceCandidates(profile);\n    case "profile.rocMarkerCandidates": return getRocMarkerCandidates(profile, studyContext.rocAnalysis?.referenceStandardColumnId);\n    case "profile.rocCaseLevelCandidates": return getRocCaseLevelCandidates(profile, studyContext);\n    case "profile.diagnosticBinaryCandidates":
+    case "profile.rocReferenceCandidates": return getRocReferenceCandidates(profile);
+    case "profile.rocMarkerCandidates": return getRocMarkerCandidates(profile, studyContext.rocAnalysis?.referenceStandardColumnId);
+    case "profile.rocCaseLevelCandidates": return getRocCaseLevelCandidates(profile, studyContext);
+    case "profile.diagnosticBinaryCandidates":
       return getDiagnosticBinaryCandidates(profile, studyContext.roleBindings?.referenceStandardColumnId);
     case "profile.diagnosticReferenceCandidates":
       return getDiagnosticReferenceCandidates(profile, studyContext);
