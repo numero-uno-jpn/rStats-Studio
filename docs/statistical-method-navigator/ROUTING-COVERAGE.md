@@ -10,66 +10,67 @@ The following counts were recomputed from the four versioned catalog files on th
 | Item | Current count |
 |---|---:|
 | Method knowledge records | **86** |
-| Decision rules | **248** |
-| Question catalog entries | **175** |
-| Prespecified scenarios | **278** |
+| Decision rules | **257** |
+| Question catalog entries | **178** |
+| Prespecified scenarios | **289** |
 | Candidate-producing rules (`prefer` + `include`) | **58** |
 | Methods connected to a candidate-producing rule | **49 (57.0%)** |
 | Documented methods not connected to a candidate-producing rule | **37** |
-| Methods marked `implemented-and-verified` | **38** |
-| Routed but not yet executable | **11** |
-| Not yet executable in total | **48** |
+| Methods marked `implemented-and-verified` | **40** |
+| Routed but not yet executable | **9** |
+| Not yet executable in total | **46** |
 
-Decision-rule actions: 53 `prefer`, 5 `include`, 136 `abstain`, 51 `ask`, 2 `warn`, and 1 `label-exploratory`.
+Decision-rule actions: 53 `prefer`, 5 `include`, 140 `abstain`, 56 `ask`, 2 `warn`, and 1 `label-exploratory`.
 
 The coverage metric counts unique method IDs referenced by candidate-producing rules. It does **not** measure methodological correctness, completeness of a question path, API argument verification, or numerical validation. A method not connected to a candidate rule remains documented but cannot be recommended. A routed method is not thereby executable.
 
 ## Methods currently marked executable
 
-These 38 records have `implementation.studioExecutionStatus = implemented-and-verified` in the catalog:
-
-- `paired-t-mean-difference`
-- `welch-two-independent-means`
-- `pearson-correlation`
-- `spearman-rank-correlation`
-- `kendall-tau-correlation`
-- `pearson-chi-square-independence`
-- `fisher-exact-conditional-2x2`
-- `boschloo-unconditional-two-proportions`
-- `independent-proportions-test`
-- `mcnemar-paired-binary`
-- `exact-mcnemar-binomial`
-- `stuart-maxwell-marginal-homogeneity`
-- `bowker-symmetry-test`
-- `cohen-kappa-two-raters`
-- `fleiss-kappa-multiple-raters`
-- `intraclass-correlation-reliability`
-- `cronbach-alpha-internal-consistency`
+These 40 records have `implementation.studioExecutionStatus = implemented-and-verified` in the catalog:
+- `binary-diagnostic-accuracy`
 - `bland-altman-method-agreement`
 - `bland-altman-regression-agreement`
 - `bland-altman-repeated-measurements`
-- `binary-diagnostic-accuracy`
-- `roc-auc-continuous-marker`
+- `boschloo-unconditional-two-proportions`
+- `bowker-symmetry-test`
+- `classical-one-way-anova-equal-variance`
+- `cochran-q-complete-block-binary-omnibus`
+- `cohen-kappa-two-raters`
 - `compare-two-roc-curves`
-- `kruskal-wallis-independent-groups`
-- `dunnett-many-to-one-means`
-- `dunn-many-to-one-after-kruskal`
 - `conover-many-to-one-after-kruskal`
-- `one-sample-t-test`
+- `cronbach-alpha-internal-consistency`
+- `dunn-many-to-one-after-kruskal`
+- `dunnett-many-to-one-means`
+- `exact-mcnemar-binomial`
+- `fisher-exact-conditional-2x2`
+- `fleiss-kappa-multiple-raters`
+- `friedman-complete-block-omnibus`
+- `independent-proportions-test`
+- `intraclass-correlation-reliability`
+- `kendall-tau-correlation`
+- `kruskal-wallis-independent-groups`
+- `mcnemar-paired-binary`
+- `nemenyi-many-to-one-after-friedman`
 - `one-sample-exact-binomial`
 - `one-sample-proportion-chi-square`
-- `one-sample-z-test-known-sigma`
+- `one-sample-t-test`
 - `one-sample-wilcoxon-signed-rank`
-- `cochran-q-complete-block-binary-omnibus`
-- `friedman-complete-block-omnibus`
+- `one-sample-z-test-known-sigma`
+- `paired-t-mean-difference`
+- `pearson-chi-square-independence`
+- `pearson-correlation`
 - `quade-complete-block-weighted-rank-omnibus`
-- `nemenyi-many-to-one-after-friedman`
-- `classical-one-way-anova-equal-variance`
+- `roc-auc-continuous-marker`
+- `spearman-rank-correlation`
+- `steel-many-to-one-rank-sum`
+- `stuart-maxwell-marginal-homogeneity`
+- `tamhane-t2-all-pairs-unequal-variance-means`
 - `welch-one-way-means`
+- `welch-two-independent-means`
 
 ## Routed but not yet executable
 
-These 11 methods are connected to at least one `prefer` or `include` rule, but must not be presented as runnable until their exact API contracts, missing-data behavior, adapters, and browser reference results have been verified:
+These 9 methods are connected to at least one `prefer` or `include` rule, but must not be presented as runnable until their exact API contracts, missing-data behavior, adapters, and browser reference results have been verified:
 
 - `poisson-count-regression`
 - `ordinal-cumulative-link-regression`
@@ -160,7 +161,7 @@ The following 37 method records have no candidate-producing rule. Counts and IDs
 
 The order below is a risk-aware work queue, not a promise that each method can be implemented with the pinned bundle.
 
-1. **Close the recommendation-only execution gap:** audit the 11 routed-but-not-executable methods one at a time. Start with methods already represented in existing UI flows, then verify exact public export/subpath, options/defaults, missingness, and reference outputs before enabling execution.
+1. **Close the recommendation-only execution gap:** audit the 9 routed-but-not-executable methods one at a time. Start with methods already represented in existing UI flows, then verify exact public export/subpath, options/defaults, missingness, and reference outputs before enabling execution.
 2. **Complete core regression and survival coverage:** assess multiple linear regression, logistic/negative-binomial regression, Kaplan–Meier, Cox regression, and restricted mean survival time. Require explicit estimands, predictor roles, offsets/exposure where relevant, censoring definitions, and dependence structure.
 3. **Complete rank-based comparisons and post-hoc procedures:** preserve each method's estimand, tie/exact handling, design compatibility, and prespecified comparison family. Never offer a generic rank-test substitution.
 4. **Add meta-analysis only with study-level contracts:** require one independent row per study (or a justified dependent-effects structure), effect-size/variance provenance, and explicit fixed/random/multilevel assumptions.
@@ -265,4 +266,18 @@ Legacy scenario-reference audit: 36 unresolved rule `testCaseIds` references acr
 - The route requires a prespecified family, explicit control, Conover as the rank post-hoc procedure, a rejected Kruskal–Wallis omnibus result, and a prespecified rank direction. It re-encodes the selected control first and preserves ordinal category order.
 - Adapter tests cover control-first alignment, single-step option forwarding, multivariate-t result shape, df, tie warnings, and omnibus gating. Production-catalog Chromium passed with no metadata override in [GitHub Actions run 50647489425](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50647489425).
 - Pinned TSDoc and independent SciPy 1.17.0 conditional-t fixtures are in `docs/statistical-method-navigator/fixtures/conover-rstats-1.43.0.json` and `fixtures/conover-scipy-1.17.0.json`. The independent p-values agree within 1e-10; this is not an R oracle.
+
+
+### Steel many-to-one rank-sum — implemented and production-browser-verified
+
+- The pinned rStats.js v1.43.0 `manyOneUTest` adapter encodes the selected control first, preserves the requested treatment-control family, and validates signed z statistics plus single-step simultaneous normal probabilities.
+- Recommendation requires a prespecified comparison family, control, Steel procedure, rank direction, and an explicit distribution-shape interpretation. Comparable shapes permit a cautious location-shift interpretation; otherwise the result is described as stochastic rank superiority.
+- Chromium verified the production catalog run button, actual execution, control ordering, single-step adjustment, shape interpretation, and independent SciPy 1.17.0 bivariate-normal p-values in [GitHub Actions run 50684598524](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50684598524). The independent fixture is not an R oracle; the implementation is explicitly a normal approximation, not the original exact Steel critical-value-table procedure.
+
+### Tamhane T2 all-pairs unequal-variance means — implemented and production-browser-verified
+
+- The pinned rStats.js v1.43.0 `tests.tamhaneT2Test` adapter runs `welch: true`, validates the lower-triangular all-pairs result, maps synthetic API labels back to observed group labels, and leaves pairwise inference and Sidak adjustment in rStats.js.
+- The route now asks whether the all-pairs family and Tamhane T2 itself were prespecified. It abstains if either was selected after outcome inspection; it also requires a confirmed continuous outcome, independent groups, at least three groups, unequal-variance setting, and at least two complete observations per group.
+- The result panel displays every pair's t statistic and Sidak-adjusted p-value, group sample sizes, and the API limitations (no pair-specific df or simultaneous confidence intervals). It does not invent estimates or intervals.
+- Chromium verified the production-catalog execution and all three pairwise contrasts against an independent SciPy 1.17.0 fixture in [GitHub Actions run 50684598524](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50684598524). The pinned rStats.js repository additionally carries an R 4.6.2 / PMCMRplus 1.9.12 oracle fixture and behavior audit; details are in `tamhane-t2-all-pairs-audit.md`.
 
