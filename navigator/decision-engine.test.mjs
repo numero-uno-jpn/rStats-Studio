@@ -1,10 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
   applyQuestionAnswer,
   buildRecommendations,
   createInitialStudyContext,
   evaluateExpression,
+  getAnalysisPurposeCandidates,
+  getCategoricalAssociationCandidates,
   getGroupingCandidates,
   getNextQuestion,
   getOutcomeCandidates,
@@ -29,6 +32,27 @@ const profile = {
     possibleWideLongSignals: []
   }
 };
+
+
+
+const associationProfile = {
+  rowCount: 12,
+  columnCount: 3,
+  columns: [
+    { id: "column:exposure", name: "exposure", storageType: "string", inferredMeasurement: "binary", nValid: 12, nMissing: 0, nUnique: 2, observedLevels: ["no", "yes"], possibleRoleSignals: [], possibleIdentifierSignals: [], distributionSignals: [] },
+    { id: "column:response", name: "response", storageType: "string", inferredMeasurement: "nominal", nValid: 12, nMissing: 0, nUnique: 3, observedLevels: ["A", "B", "C"], possibleRoleSignals: [], possibleIdentifierSignals: [], distributionSignals: [] },
+    { id: "column:score", name: "score", storageType: "number", inferredMeasurement: "continuous", nValid: 12, nMissing: 0, nUnique: 12, observedLevels: [], numericSummary: { min: 1, max: 12 }, possibleRoleSignals: [], possibleIdentifierSignals: [], distributionSignals: [] }
+  ]
+};
+
+const associationQuestions = [
+  { id: "analysis-purpose", stage: "intake", priority: 200, answerType: "single-select", studyContextPath: "studyContext.analysisPurpose", optionsSource: "profile.analysisPurposeCandidates" },
+  { id: "research-question", stage: "intake", priority: 195, answerType: "text", studyContextPath: "studyContext.researchQuestion", when: { not: { path: "studyContext.researchQuestion", op: "exists", value: true } } },
+  { id: "association-first-variable", stage: "intake", priority: 189, answerType: "single-select", studyContextPath: "studyContext.association.variableAColumnId", optionsSource: "profile.categoricalAssociationCandidates", when: { all: [{ path: "studyContext.analysisPurpose", op: "eq", value: "association" }, { not: { path: "studyContext.association.variableAColumnId", op: "exists", value: true } }] } },
+  { id: "association-second-variable", stage: "intake", priority: 188, answerType: "single-select", studyContextPath: "studyContext.association.variableBColumnId", optionsSource: "profile.categoricalAssociationCandidates", when: { all: [{ path: "studyContext.association.variableAColumnId", op: "exists", value: true }, { not: { path: "studyContext.association.variableBColumnId", op: "exists", value: true } }] } },
+  { id: "association-dependence-confirmation", stage: "intake", priority: 187, answerType: "composite", fields: [{ id: "dependence", studyContextPath: "studyContext.association.dependence", required: true }, { id: "dependenceConfirmed", studyContextPath: "studyContext.association.dependenceConfirmed", required: true }], when: { all: [{ path: "studyContext.association.variableAColumnId", op: "exists", value: true }, { path: "studyContext.association.variableBColumnId", op: "exists", value: true }, { not: { path: "studyContext.association.dependenceConfirmed", op: "eq", value: true } }] } },
+  { id: "association-inference-framework", stage: "intake", priority: 186, answerType: "single-select", studyContextPath: "studyContext.association.inferenceFramework", options: [{ value: "conditional-on-both-margins" }, { value: "independent-binomial-samples" }, { value: "unknown" }], when: { all: [{ path: "studyContext.association.dependence", op: "eq", value: "independent-units" }, { path: "studyContext.association.dependenceConfirmed", op: "eq", value: true }, { path: "studyContext.association.categoryCountA", op: "eq", value: 2 }, { path: "studyContext.association.categoryCountB", op: "eq", value: 2 }, { not: { path: "studyContext.association.inferenceFramework", op: "exists", value: true } }] } }
+];
 
 const questions = [
   { id: "analysis-purpose", stage: "intake", priority: 200, answerType: "single-select", studyContextPath: "studyContext.analysisPurpose", optionsSource: "profile.analysisPurposeCandidates", allowNotSure: true, notSureBehavior: "store-unsure" },
@@ -189,3 +213,62 @@ test("abstention rules suppress otherwise preferred methods and keep methods non
   assert.equal(result.recommendations.length, 0);
   assert.equal(result.abstentions.length, 1);
 });
+
+test("offers association as a purpose only when two usable nominal/binary columns exist", () => {
+  assert.equal(getAnalysisPurposeCandidates(associationProfile).some(x => x.value === "association"), true);
+  const oneCategorical = { ...associationProfile, columns: associationProfile.columns.filter(x => x.id !== "column:response") };
+  assert.equal(getAnalysisPurposeCandidates(oneCategorical).some(x => x.value === "association"), false);
+  assert.deepEqual(getCategoricalAssociationCandidates(associationProfile).map(x => x.value), ["column:exposure", "column:response"]);
+});
+
+test("asks for two distinct categorical variables, then confirms dependence and 2x2 sampling framework", () => {
+  let context = createInitialStudyContext();
+  let answered = [];
+  let next = getNextQuestion(associationQuestions, [], associationProfile, context, answered);
+  assert.equal(next.id, "analysis-purpose");
+  let result = applyQuestionAnswer(context, next, "association", associationProfile, answered);
+  context = result.studyContext; answered = result.answeredQuestionIds;
+  next = getNextQuestion(associationQuestions, [], associationProfile, context, answered);
+  assert.equal(next.id, "research-question");
+  result = applyQuestionAnswer(context, next, "Are exposure and response category associated?", associationProfile, answered);
+  context = result.studyContext; answered = result.answeredQuestionIds;
+  next = getNextQuestion(associationQuestions, [], associationProfile, context, answered);
+  assert.equal(next.id, "association-first-variable");
+  result = applyQuestionAnswer(context, next, "column:exposure", associationProfile, answered);
+  context = result.studyContext; answered = result.answeredQuestionIds;
+  next = getNextQuestion(associationQuestions, [], associationProfile, context, answered);
+  assert.equal(next.id, "association-second-variable");
+  assert.deepEqual(next.options.map(x => x.value), ["column:response"]);
+  result = applyQuestionAnswer(context, next, "column:response", associationProfile, answered);
+  context = result.studyContext; answered = result.answeredQuestionIds;
+  assert.equal(context.association.categoryCountA, 2);
+  assert.equal(context.association.categoryCountB, 3);
+  next = getNextQuestion(associationQuestions, [], associationProfile, context, answered);
+  assert.equal(next.id, "association-dependence-confirmation");
+  result = applyQuestionAnswer(context, next, { dependence: "independent-units", dependenceConfirmed: true }, associationProfile, answered);
+  context = result.studyContext; answered = result.answeredQuestionIds;
+  assert.equal(getNextQuestion(associationQuestions, [], associationProfile, context, answered), null);
+});
+
+test("loads categorical association rules and routes 2x2 methods by design and sampling framework", () => {
+  const rules = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/decision-rules.v0.json", import.meta.url), "utf8")).rules;
+  const methods = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/method-knowledge.v0.json", import.meta.url), "utf8")).methods;
+  const context = (dependence, inferenceFramework, categoryCountA = 2, categoryCountB = 2, dependenceConfirmed = true) => ({
+    analysisPurpose: "association",
+    association: {
+      variableAColumnId: "column:a", variableBColumnId: "column:b",
+      variableMeasurementA: "binary", variableMeasurementB: "binary",
+      categoryCountA, categoryCountB, dependence, dependenceConfirmed, inferenceFramework
+    }
+  });
+  const ids = value => buildRecommendations(methods, rules, value).recommendations.map(x => x.methodId);
+  assert.deepEqual(ids(context("independent-units", "conditional-on-both-margins")), ["fisher-exact-conditional-2x2"]);
+  assert.deepEqual(ids(context("independent-units", "independent-binomial-samples")), ["boschloo-unconditional-two-proportions"]);
+  assert.deepEqual(ids(context("paired", undefined)), ["mcnemar-paired-binary"]);
+  const abstained = buildRecommendations(methods, rules, context("clustered", undefined));
+  assert.equal(abstained.recommendations.length, 0);
+  assert.equal(abstained.abstentions.some(x => x.id === "categorical-association-abstain-unknown-or-complex-dependence"), true);
+  const general = ids(context("independent-units", undefined, 2, 3));
+  assert.deepEqual(general, ["pearson-chi-square-independence"]);
+});
+
