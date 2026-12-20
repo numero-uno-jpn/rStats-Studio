@@ -3048,16 +3048,20 @@
         "Rows are subjects and columns are raters in the ratings matrix.",
         "The one-way or two-way model and fixed/random rater interpretation must match the sampling design.",
         "Consistency and absolute agreement are different targets; systematic rater offsets count against absolute agreement.",
-        "The ICC variants have different missing-data behavior; check the selected function and estimation path."
+        "The ICC variants have different missing-data behavior; check the selected function and estimation path.",
+        "The irr-style icc defaults to a one-way model, consistency type, single rating and 95% confidence interval; the type option matters only for the two-way model.",
+        "The psych-style ICC defaults to REML (lmer=true) and 95% confidence intervals; it accepts missing ratings only on this REML path."
       ],
       "interpretation": [
         "An ICC is a variance-ratio measure; its value depends on the model, target and whether it describes one rating or an average.",
-        "Confidence intervals are important because reliability estimates can be imprecise in small samples."
+        "Confidence intervals are important because reliability estimates can be imprecise in small samples.",
+        "ICC1/ICC1k are one-way forms; ICC2/ICC2k are two-way random-rater absolute-agreement forms; ICC3/ICC3k are two-way fixed-rater consistency forms. The k suffix denotes average ratings."
       ],
       "cautions": [
         "A high ICC does not establish validity or absence of systematic bias.",
         "Consistency ICC can be high even when raters have a systematic offset; use an absolute-agreement form when that matters.",
-        "The irr-style icc rejects missing ratings; the psych-style ICC accepts missing ratings only on its REML path."
+        "The irr-style icc rejects missing ratings; the psych-style ICC accepts missing ratings only on its REML path.",
+        "The psych-style ICC2k interval uses a Spearman–Brown transformation of ICC2 bounds and differs from the irr-style average-agreement interval."
       ],
       "alternatives": [
         "Use categorical kappa for nominal ratings.",
