@@ -601,6 +601,9 @@ test("paired ROC comparison intake binds two markers, explicit case/directions, 
  assert.equal(question?.id,"roc-comparison-marker2-direction");
  result=applyQuestionAnswer(context,question,"<",rocProfile,answered);context=result.studyContext;answered=result.answeredQuestionIds;
  question=getNextQuestion(questions,rules,rocProfile,context,answered);
+ assert.equal(question?.id,"roc-comparison-target");
+ result=applyQuestionAnswer(context,question,"auc-difference",rocProfile,answered);context=result.studyContext;answered=result.answeredQuestionIds;
+ question=getNextQuestion(questions,rules,rocProfile,context,answered);
  assert.equal(question?.id,"roc-comparison-subject-design");
  result=applyQuestionAnswer(context,question,"same-subjects-paired",rocProfile,answered);context=result.studyContext;answered=result.answeredQuestionIds;
  question=getNextQuestion(questions,rules,rocProfile,context,answered);
@@ -614,7 +617,7 @@ test("paired ROC comparison intake binds two markers, explicit case/directions, 
 test("ROC comparison abstains for independent cohorts, mixed pairing, and opposite directions",()=>{
  const base={analysisPurpose:"roc-comparison",rocComparison:{
   referenceStandardColumnId:"column:status",marker1ColumnId:"column:marker",marker2ColumnId:"column:marker2",
-  referenceStandardDefinition:"Pathology",caseLevel:"case",marker1Direction:"<",marker2Direction:"<",
+  referenceStandardDefinition:"Pathology",caseLevel:"case",marker1Direction:"<",marker2Direction:"<",comparisonTarget:"auc-difference",
   subjectDesign:"same-subjects-paired",hasMissingValues:false,missingHandling:"no-missing-values",confLevel:0.95,columnsDistinct:true
  }};
  for(const [patch,id] of [
@@ -680,6 +683,9 @@ test("unpaired ROC intake requires two disjoint cohorts and an explicit independ
  assert.equal(question?.id,"roc-comparison-marker2-direction");
  result=applyQuestionAnswer(context,question,"<",unpairedRocProfile,answered);context=result.studyContext;answered=result.answeredQuestionIds;
  question=getNextQuestion(questions,rules,unpairedRocProfile,context,answered);
+ assert.equal(question?.id,"roc-comparison-target");
+ result=applyQuestionAnswer(context,question,"auc-difference",unpairedRocProfile,answered);context=result.studyContext;answered=result.answeredQuestionIds;
+ question=getNextQuestion(questions,rules,unpairedRocProfile,context,answered);
  assert.equal(question?.id,"roc-comparison-subject-design");
  result=applyQuestionAnswer(context,question,"separate-independent-cohorts",unpairedRocProfile,answered);context=result.studyContext;answered=result.answeredQuestionIds;
  question=getNextQuestion(questions,rules,unpairedRocProfile,context,answered);
@@ -716,6 +722,26 @@ test("unpaired ROC route abstains when cohort independence or within-cohort miss
   [{missingHandling:"not-prespecified"},"roc-comparison-abstain-unpaired-missing-policy"]
  ]){
   const decision=buildRecommendations(methods,rules,{...base,rocComparison:{...base.rocComparison,...patch}});
+  assert.equal(decision.abstentions.some(rule=>rule.id===id),true);
+  assert.equal(decision.recommendations.some(item=>item.methodId==="compare-two-roc-curves"),false);
+ }
+});
+
+
+test("ROC comparison explicitly asks for the estimand and abstains from unsupported stochastic targets",()=>{
+ const base={analysisPurpose:"roc-comparison",rocComparison:{
+  referenceStandardColumnId:"column:status",marker1ColumnId:"column:marker",marker2ColumnId:"column:marker2",
+  referenceStandardDefinition:"Pathology",caseLevel:"case",marker1Direction:"<",marker2Direction:"<",
+  subjectDesign:"same-subjects-paired",comparisonTarget:"auc-difference",hasMissingValues:false,
+  missingHandling:"no-missing-values",confLevel:0.95,columnsDistinct:true
+ }};
+ for(const [target,id] of [
+  ["whole-curve","roc-comparison-abstain-whole-curve"],
+  ["sensitivity-at-specificity","roc-comparison-abstain-fixed-specificity"],
+  ["specificity-at-sensitivity","roc-comparison-abstain-fixed-sensitivity"],
+  ["partial-auc","roc-comparison-abstain-partial-auc"]
+ ]){
+  const decision=buildRecommendations(methods,rules,{...base,rocComparison:{...base.rocComparison,comparisonTarget:target}});
   assert.equal(decision.abstentions.some(rule=>rule.id===id),true);
   assert.equal(decision.recommendations.some(item=>item.methodId==="compare-two-roc-curves"),false);
  }
