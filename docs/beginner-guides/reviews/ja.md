@@ -912,3 +912,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the common-factor versus PCA distinction, uniqueness constraints, model-fit test requirements for covariance-matrix input, rotation behavior, factor-score methods, and the warning that factor labels are interpretations rather than observed variables. No correction proposed.
+
+### `multivariate.lda`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the common within-class covariance assumption, discriminant-direction limit, prior-probability effects, leave-one-out behavior (no reusable model), missing/newdata behavior, and the caution about interpreting posterior probabilities as population risks. No correction proposed.
