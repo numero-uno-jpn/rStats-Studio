@@ -6859,10 +6859,13 @@
       "design": {
         "dependence": "independent-units",
         "dependenceConfirmed": true,
-        "samplingScheme": "independent-binomial-samples-group-sizes-fixed"
+        "samplingScheme": "independent-binomial-samples-group-sizes-fixed",
+        "groupVariable": "group",
+        "binaryOutcome": "response"
       },
       "expectedQuestions": [
-        "association-inference-framework"
+        "association-inference-framework",
+        "association-boschloo-variable-roles"
       ],
       "expectedIncluded": [
         "boschloo-unconditional-two-proportions"
