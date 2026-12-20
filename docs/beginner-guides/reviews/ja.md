@@ -894,3 +894,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves that the function returns squared distance only, the distinction between known and sample-estimated center/covariance for chi-square calibration, the covariance-order requirement, and the need for externally supplied robust estimates. No correction proposed.
+
+### `multivariate.cluster`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the distinction between hierarchical/k-means/one-dimensional ckmeans methods, Ward.D2 versus the ward alias, initialization and scale sensitivity, BIC's heuristic role, and the limits of silhouette as an internal criterion. No correction proposed.
