@@ -123,11 +123,11 @@
         "entry": "root",
         "export": "tTest",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
+        "status": "implemented",
         "api": "tTest(\"outcome ~ group\", data); the default varEqual=false is Welch's test. The formula form compares the two levels of the grouping variable.",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/tTest.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "implemented-and-verified"
       },
       "evidence": [
         {
@@ -155,7 +155,7 @@
         "status": "source-checked",
         "reviewedOn": "2026-12-20",
         "confidence": "moderate",
-        "notes": "API availability verified against the v1.43.0 tag, which matches the Studio's pinned dependency. Method guidance is a first-pass entry; requires review of estimand-specific alternatives and scenario tests before production recommendation."
+        "notes": "v1.43.0 tTest contract audited; guarded Welch adapter and profile-first route integrated. Paired/repeated/clustered and causal questions are explicitly excluded; no variance or normality pretest branching."
       }
     },
     {
