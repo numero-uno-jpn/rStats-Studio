@@ -137,6 +137,11 @@ export function getCorrelationTargetOptions(profile, studyContext = {}) {
     label: { en: "Pairwise concordance (Kendall tau)", ja: "ペアの一致・不一致（Kendallのτ）" },
     help: { en: "Choose when the balance of concordant and discordant pairs is the target summary.", ja: "順序づけられたペアの一致と不一致のバランスを要約したい場合に選択します。" }
   });
+  options.push({
+    value: "non-monotonic",
+    label: { en: "Non-monotonic / curved pattern (not a single correlation)", ja: "非単調・曲線的な関係（単一の相関係数では要約しない）" },
+    help: { en: "A U-shaped or otherwise non-monotonic pattern needs a different descriptive or nonlinear modeling approach.", ja: "U字型などの非単調な関係には、別の記述的手法や非線形モデルが必要です。" }
+  });
   return options;
 }
 
