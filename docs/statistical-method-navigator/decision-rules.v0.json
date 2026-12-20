@@ -3208,6 +3208,11 @@
                 ]
               }
             ]
+          },
+          {
+            "path": "studyContext.multiplicityContext.kruskalOmnibusStatus",
+            "op": "eq",
+            "value": "rejected"
           }
         ]
       },
@@ -17339,6 +17344,11 @@
               "op": "exists",
               "value": true
             }
+          },
+          {
+            "path": "studyContext.multiplicityContext.kruskalOmnibusStatus",
+            "op": "eq",
+            "value": "rejected"
           }
         ]
       },
@@ -17396,6 +17406,134 @@
       ],
       "testCaseIds": [
         "dunn-many-to-one-alternative-unsure"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "dunn-kruskal-omnibus-status-needs-confirmation",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "dunn-kruskal-omnibus-status",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "multiple-independent-groups"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "many-to-one"
+          },
+          {
+            "path": "studyContext.multiplicityContext.primaryComparisonFamilySpecified",
+            "op": "eq",
+            "value": "yes"
+          },
+          {
+            "path": "studyContext.design.controlGroupLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedRankPosthocProcedure",
+            "op": "eq",
+            "value": "dunn"
+          },
+          {
+            "not": {
+              "path": "studyContext.multiplicityContext.kruskalOmnibusStatus",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "Dunn's many-to-one procedure is a follow-up after Kruskal–Wallis. Confirm that the prespecified omnibus test rejected before enabling the follow-up.",
+        "ja": "Dunnのmany-to-one法はKruskal–Wallis検定後の追跡比較です。追跡比較を有効にする前に、事前指定した包括検定が棄却されたか確認してください。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 145,
+      "evidenceRefs": [
+        "dunn-many-to-one-after-kruskal"
+      ],
+      "testCaseIds": [
+        "dunn-many-to-one-omnibus-status-needs-confirmation",
+        "dunn-many-to-one-omnibus-not-rejected",
+        "dunn-many-to-one-omnibus-not-run"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "dunn-kruskal-omnibus-not-rejected-abstain",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "dunn-many-to-one-after-kruskal"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "many-to-one"
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedRankPosthocProcedure",
+            "op": "eq",
+            "value": "dunn"
+          },
+          {
+            "path": "studyContext.multiplicityContext.kruskalOmnibusStatus",
+            "op": "in",
+            "value": [
+              "not-rejected",
+              "not-run",
+              "unsure"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The prespecified Kruskal–Wallis omnibus test has not rejected (or has not been run); do not proceed with this post-hoc Dunn route.",
+        "ja": "事前指定したKruskal–Wallis包括検定が棄却されていない、または未実施です。このDunn事後比較ルートには進めません。"
+      },
+      "severity": "error",
+      "hardConstraint": false,
+      "priority": 146,
+      "evidenceRefs": [
+        "dunn-many-to-one-after-kruskal"
+      ],
+      "testCaseIds": [
+        "dunn-many-to-one-omnibus-not-rejected",
+        "dunn-many-to-one-omnibus-not-run"
       ],
       "status": "source-checked"
     }
