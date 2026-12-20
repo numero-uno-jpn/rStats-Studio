@@ -1430,8 +1430,8 @@ test("Kruskal-Wallis adapter rejects invalid continuous values, empty groups, an
  const base={outcome:[1,2,3,4,5,6],group:["A","A","B","B","C","C"]};
  assert.throws(()=>prepareKruskalInputs({outcome:[1,"2",3,4,5,6],group:base.group},"outcome","group",["A","B","C"],"no-missing-values","continuous",true,[],false),/finite numeric/);
  assert.throws(()=>prepareKruskalInputs({outcome:[1,2,Infinity,4,5,6],group:base.group},"outcome","group",["A","B","C"],"no-missing-values","continuous",true,[],false),/finite numeric/);
- assert.throws(()=>prepareKruskalInputs(base,"outcome","group",["A","B"],"no-missing-values","continuous",true,[],false),/at least 3/);
- assert.throws(()=>prepareKruskalInputs(base,"outcome","group",["A","B","C","D"],"no-missing-values","continuous",true,[],false),/at least 1 complete/);
+ assert.throws(()=>prepareKruskalInputs(base,"outcome","group",["A","B"],"no-missing-values","continuous",true,[],false),/at least three/);
+ assert.throws(()=>prepareKruskalInputs(base,"outcome","group",["A","B","C","D"],"no-missing-values","continuous",true,[],false),/at least one complete/);
  assert.throws(()=>executeKruskalWallis(base,"outcome","group",["A","B","C"],"no-missing-values","continuous",true,[],false,null),/kruskalTest export/);
  assert.throws(()=>executeKruskalWallis(base,"outcome","group",["A","B","C"],"no-missing-values","continuous",true,[],false,()=>({
   method:"Kruskal-Wallis rank sum test",statistic:1,parameter:1,pValue:0.5
