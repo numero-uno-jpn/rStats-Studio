@@ -219,3 +219,10 @@
 - Updated English explanations, export mappings and inventory. All remain draft pending option-by-option review.
 
 - Follow-up to Step 29: added the exact `runmed` default missing-value action (`+Big_alternate`) and distinguished it from `na.omit` (which does not fill missing positions) and `fail`.
+
+## 2026-12-20 — Step 30: split many-to-one post-hoc tests by estimand and design
+
+- Reviewed the public contracts for Dunnett, glht-Dunnett, Steel manyOneU, Kruskal–Wallis Conover/Dunn and Friedman Nemenyi many-to-one methods.
+- Narrowed `test.posthoc.many-to-one` to parametric independent-group mean comparisons; added separate concepts for independent-group rank comparisons and blocked Friedman comparisons.
+- Recorded control-order conventions, pooled-variance assumptions, single-step adjustment requirements and the complete-block statistic.
+- Updated English explanations, export mappings and inventory. All remain draft pending option-by-option review.
