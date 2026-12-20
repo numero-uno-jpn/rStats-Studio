@@ -8144,11 +8144,15 @@
       "dependence": "design_dependent",
       "design": "Exploratory nonparametric smoothing using local polynomial regression, kernel-weighted local averages, LOWESS or a variable-span super smoother. The fitted curve describes a trend in the observed data and is not automatically a causal or inferential model.",
       "requirements": [
-        "Provide paired quantitative predictor and response values; for multivariable LOESS, provide the predictor matrix and consider scaling because distances define local neighbourhoods.",
-        "Choose the smoother and its tuning parameters (span/fraction, degree, kernel, bandwidth, iterations or cross-validation span) according to the intended amount of local adaptation.",
-        "Inspect the distribution and range of predictor values; sparse regions and boundary locations can produce unstable or highly local fits.",
-        "Account for missing and infinite values according to the selected function: some smoothers omit pairs, while others reject missing values.",
-        "When the predictor has tied values, check the selected smoother's tie handling; cross-validated span selection may have additional restrictions."
+        "Provide paired quantitative x/y observations. LOESS also accepts one to four quantitative predictors; with multiple predictors, distance scaling affects the local neighborhoods.",
+        "LOESS fits local polynomials (degree 0, 1 or 2; default 2) using a fraction of observations (span, default 0.75). Its default Gaussian family is least squares; the optional symmetric family uses robustifying iterations.",
+        "LOWESS uses local linear fits with a robust residual-reweighting procedure; its defaults are f=2/3, three robustifying iterations and delta=1% of the x range. Points within delta of the last fitted point are interpolated.",
+        "Kernel smoothing (ksmooth) uses a Nadaraya–Watson weighted local average. The default box kernel gives equal weight within half a bandwidth; the normal kernel uses a bandwidth-scaled normal weight with a finite cutoff.",
+        "The super smoother (supsmu) uses running lines and a variable span selected by cross-validation by default; a fixed span can be supplied. Bass controls additional smoothing when cross-validation selects the span.",
+        "Inspect predictor density and the range of x: local fits near boundaries use one-sided neighborhoods, and sparse regions can have high sensitivity to span/bandwidth choices.",
+        "Missing-value behavior differs by function: LOESS formula inputs omit incomplete rows but vector/matrix inputs reject missing or infinite values; LOWESS rejects missing y and non-finite x; ksmooth omits pairs with missing x or y; supsmu drops observations with missing or infinite x/y (and non-finite weights).",
+        "LOESS with multiple predictors normalizes each predictor by its 10%-trimmed standard deviation by default. Its interpolation surface is used only for one predictor; multiple predictors use direct evaluation.",
+        "With tied x values, supsmu orders tied observations by y and averages fitted values at each unique x. Its cross-validated span with tied x differs from R's; use a fixed span when exact R-comparable behavior is needed."
       ]
     },
     "sourceRefs": [
@@ -8171,12 +8175,32 @@
         "path": "spec/rstats-cs/functions/descriptive/lowess.json",
         "section": "semantics",
         "purpose": "LOWESS defaults and missing-value behavior."
+      },
+      {
+        "path": "src/smoothing/loess.ts",
+        "section": "loess",
+        "purpose": "Local polynomial degree/span, robust family, normalization, surface and formula missing-row behavior."
+      },
+      {
+        "path": "src/smoothing/ksmooth.ts",
+        "section": "ksmooth",
+        "purpose": "Nadaraya–Watson kernel weights, bandwidth and evaluation grid."
+      },
+      {
+        "path": "src/descriptive/lowess.ts",
+        "section": "lowess",
+        "purpose": "Robust local fitting, span, delta and missing-value behavior."
+      },
+      {
+        "path": "src/timeseries/stl.ts",
+        "section": "supsmu",
+        "purpose": "Cross-validated variable span, weights, periodicity, ties and missing-value behavior."
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Review tuning-parameter interpretation and boundary behavior for each smoother; local fits are descriptive and do not by themselves supply valid inferential uncertainty or causal interpretation.",
-      "languageReview": "English source draft; distinguish local regression from kernel regression and avoid describing a smoother as a regression model with automatically valid standard errors."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed the four implementations and their public contracts. Kept LOESS, LOWESS, Nadaraya–Watson kernel smoothing and Friedman's super smoother conceptually distinct within the shared concept. Verified LOESS local polynomial degree/span, Gaussian versus symmetric robust family, multi-predictor normalization and surface behavior; LOWESS robust iterations/delta and its stricter missing-y behavior; ksmooth box/normal kernels and default evaluation grid; and supsmu cross-validated variable spans, bass, weights, periodicity, missing-value deletion and tied-x behavior. Recorded the tied-x cross-validation discrepancy for supsmu and the fact that none of these smoothers automatically supplies valid inferential uncertainty or causal interpretation.",
+      "languageReview": "Reviewed to make the four objectives and their tuning parameters distinguishable, and to explain boundary/sparse-data sensitivity without presenting a smooth as proof of a relationship."
     }
   },
   {

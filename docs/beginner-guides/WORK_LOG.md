@@ -434,3 +434,10 @@
 - Reviewed the AR(p) model contract and each of the Yule–Walker, Burg, OLS and MLE fitting branches.
 - Verified the default method, demeaning, AIC selection, candidate-order limits, zero-order behavior, missing/infinite-value rejection and constant-series restrictions. Corrected the option interpretation: `varMethod` is used in the Burg branch, not Yule–Walker as the public option description says.
 - Updated the English guide to explain lagged self-prediction, stationarity, trend/seasonality, the limits of AIC selection and the distinction between AR and ARIMA.
+
+
+## 2026-12-20 — Step 50: local and kernel smoothing statistical review
+
+- Reviewed all four method implementations: `loess`, `lowess`, `ksmooth` and `supsmu`.
+- Verified local polynomial versus robust local linear versus Nadaraya–Watson versus running-line objectives, key defaults and tuning parameters, multi-predictor normalization, kernel evaluation behavior, boundary sensitivity, missingness rules, periodicity/weights and tied-x cross-validation behavior.
+- Updated the English explanation to distinguish these methods and to avoid treating smooth curves as inferential or causal evidence.

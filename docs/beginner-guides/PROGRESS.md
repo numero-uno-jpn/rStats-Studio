@@ -981,3 +981,10 @@
 - Reviewed `ar` and its estimator branches in `src/timeseries/statsTs.ts`.
 - Verified Yule–Walker/Burg/OLS/MLE options, AIC and order defaults, order-zero behavior, missing/constant-series restrictions, and the distinction between mean removal and differencing.
 - Found and recorded a public-contract mismatch: `varMethod` is used by Burg, not Yule–Walker. Clarified that AR is not ARIMA and that AIC selection does not replace stationarity, residual or forecast checks. Marked `timeseries.autoregressive` reviewed; counts are now **164 reviewed, 4 draft**.
+
+
+## 2026-12-20 — Step 114: complete local and kernel smoothing review
+
+- Reviewed LOESS, LOWESS, Nadaraya–Watson kernel smoothing and Friedman's super smoother against their public contracts and runtime implementations.
+- Verified each method's fitting objective, tuning defaults, boundary/local-neighborhood behavior, missing-value rules, multi-predictor normalization, kernel grid and supsmu tied-x/cross-validation limitation.
+- Clarified that the curves are exploratory descriptions, not automatic causal effects or valid inferential intervals. Marked `smoothing.loess-kernel` reviewed; counts are now **165 reviewed, 3 draft**.

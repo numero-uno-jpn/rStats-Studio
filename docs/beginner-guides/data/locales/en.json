@@ -4336,32 +4336,39 @@
     {
       "id": "smoothing.loess-kernel",
       "title": "Local regression and kernel smoothing",
-      "summary": "Explores the relationship between quantitative variables with locally weighted fits, including LOESS, LOWESS, kernel regression and variable-span super smoothing.",
+      "summary": "Explores a potentially nonlinear relationship with local polynomial fits, robust local smoothing, kernel-weighted averages or a variable-span running-line smoother.",
       "question": "What smooth trend describes the relationship between a quantitative response and one or more quantitative predictors without imposing a single global parametric form?",
       "whenToUse": [
-        "Use for exploratory trend estimation when the relationship may be nonlinear and the main goal is to describe its shape.",
-        "Choose LOESS for local polynomial fits, LOWESS for a robust local smoother, kernel regression for bandwidth-weighted local averages, or a variable-span super smoother when the degree of smoothing should adapt across the predictor range."
+        "Use for exploratory trend description when a single global straight-line or polynomial form is too restrictive.",
+        "Choose LOESS for local polynomial regression, LOWESS for a robust local linear smoother, ksmooth for kernel-weighted local averages, or supsmu when the smoothing span should adapt across x.",
+        "Use the fitted curve to understand the observed pattern; use a separate inferential or predictive model when uncertainty estimates or formal conclusions are required."
       ],
       "assumptions": [
-        "The predictor and response are measured on meaningful quantitative scales, and the local neighbourhoods used by the smoother contain enough observations to estimate a stable trend.",
-        "The chosen span, bandwidth, polynomial degree and other tuning settings are appropriate for the scale and density of the data.",
-        "For multiple predictors, distances and scaling affect which observations are local; predictors on very different scales may need careful normalization.",
-        "The fitted curve is descriptive unless a separate inferential model justifies uncertainty statements."
+        "The response and predictors are quantitative and their scales and units are meaningful for defining local neighborhoods.",
+        "Each local neighborhood contains enough observations to support the chosen fit; this is especially important near boundaries and in sparse regions.",
+        "The span or bandwidth is appropriate for the data density and the degree of detail sought.",
+        "For multiple-predictor LOESS, predictor scaling is considered because distances determine which observations are local."
       ],
       "interpretation": [
-        "The fitted values estimate a locally averaged or locally modelled response at each evaluation point.",
-        "A smaller span or bandwidth generally follows local fluctuations more closely; a larger one produces a smoother, less variable trend.",
-        "Differences in curve shape should be checked against data density, boundary behavior and tuning sensitivity rather than interpreted automatically as meaningful effects."
+        "LOESS estimates a local polynomial at each location; its degree controls whether local fits are constant, linear or quadratic.",
+        "LOWESS estimates local linear trends and can downweight observations with large residuals through robust iterations.",
+        "Kernel smoothing estimates a local weighted average; observations nearer an evaluation point receive greater weight according to the selected kernel.",
+        "Supsmu uses running lines and can choose different spans at different locations by cross-validation.",
+        "A smaller span or bandwidth generally follows more local variation; a larger one produces a smoother curve that may hide local structure.",
+        "The curve describes the conditional pattern in the observed data; it does not by itself estimate a causal effect."
       ],
       "cautions": [
-        "Local smoothers can be unstable where data are sparse and near the boundaries of the predictor range.",
-        "A smooth curve does not establish causation, and pointwise fitted values do not automatically provide valid confidence intervals or hypothesis tests.",
-        "Missing and infinite values are handled differently by the available functions; check whether the chosen method omits pairs or rejects them.",
-        "For tied predictor values, cross-validated span selection in the super smoother may not reproduce R's result; a fixed span avoids that specific limitation."
+        "Local fits can be unstable where observations are sparse and near the boundaries, where neighborhoods are necessarily one-sided.",
+        "A smooth curve does not establish causation, and fitted values do not automatically provide valid confidence intervals, hypothesis tests or out-of-sample predictive performance.",
+        "LOESS, LOWESS, ksmooth and supsmu have different missing-value rules; check the selected function before assuming incomplete rows are removed.",
+        "With multiple LOESS predictors, distances and normalization affect the local neighborhoods; predictors on very different scales can otherwise dominate.",
+        "Supsmu's cross-validated span can differ from R when x values are tied; use a fixed span for tied-x data when close R comparability is required.",
+        "LOESS defaults to a quadratic local polynomial and span 0.75; LOWESS defaults to f=2/3, three robustifying iterations and delta equal to 1% of the x range; ksmooth defaults to a box kernel and bandwidth 0.5; supsmu defaults to a cross-validated variable span.",
+        "Kernel evaluation points with no observations receiving positive weight return NaN; the default evaluation grid spans the observed x range."
       ],
       "alternatives": [
         "Use a smoothing spline when a global roughness penalty and effective degrees of freedom are more suitable.",
-        "Use a parametric regression model when the scientific question requires interpretable coefficients and its functional form is defensible.",
+        "Use a parametric regression model when interpretable coefficients and formal inference are central and its functional form is defensible.",
         "Use isotonic regression when a monotonic relationship is a justified constraint rather than merely a visual expectation."
       ]
     },
