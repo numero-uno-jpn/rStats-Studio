@@ -2746,40 +2746,45 @@
       "dependence": "independent",
       "design": "Estimates absolute and relative measures of binary event occurrence, including risk difference, risk ratio and odds ratio, with uncertainty intervals.",
       "requirements": [
-        "Define the event, non-event, exposure and reference group; for oddsRatio, rows are exposure (row 1 the reference) and columns are outcome (column 1 without the event).",
-        "binomDiffCI estimates p1 − p2 and binomRatioCI estimates p1 / p2; the order of the two groups determines the sign or direction.",
-        "The default interval methods differ: Wilson for binomCI, Agresti–Caffo for binomDiffCI, Katz log for binomRatioCI, and mid-p for oddsRatio.",
-        "Zero-cell handling depends on the selected method: for example, Katz's default risk-ratio interval uses a 0.5 adjustment in specified zero-count cases, while the odds-ratio Wald method does not apply a zero-cell correction.",
-        "Risk difference is an absolute difference in probabilities; risk ratio compares probabilities; odds ratio compares odds and is not generally the same as a risk ratio.",
-        "Predictive values and absolute risks depend on the underlying population prevalence and sampling design."
+        "For binomCI, provide integer successes x and positive integer trials n, with 0 ≤ x ≤ n. The default interval is Wilson; alternatives are Wald, Wilson with continuity correction, Agresti–Coull, Jeffreys, Clopper–Pearson exact and mid-p.",
+        "For binomDiffCI, provide independent-group counts x1/n1 and x2/n2. The estimate is p1 − p2; the default Agresti–Caffo interval adds one success and one failure to each group before forming the Wald interval. Other methods are Wald, Newcombe hybrid score, Miettinen–Nurminen and Farrington–Manning/Mee.",
+        "For binomRatioCI, provide independent-group counts x1/n1 and x2/n2. The estimate is p1/p2; the default is Katz's log interval, and Koopman's score interval is available.",
+        "For oddsRatio, provide a nonempty 2 × 2 table of nonnegative integer counts. Rows are exposure (row 1 is the reference); columns are outcome (column 1 is non-event). With cells [[a,b],[c,d]], the odds ratio is (d/c)/(b/a) = ad/(bc), comparing row 2 with row 1.",
+        "oddsRatio defaults to the median-unbiased estimate and mid-p exact interval. Alternatives are the conditional MLE/Fisher exact interval, the sample odds ratio with Woolf's Wald interval, and the sample odds ratio with a Miettinen–Nurminen score interval.",
+        "oddsRatio returns three independence p-values regardless of the interval method: two-sided mid-p, Fisher's exact, and Pearson's chi-square without continuity correction. Expected counts below 5 trigger a warning for the chi-square approximation.",
+        "Zero-cell handling is method-specific: Katz's risk-ratio interval uses 0.5 adjustments in specified cases; odds-ratio Wald applies no zero-cell correction and can return 0 or Infinity with an undefined limit; mid-p and score methods have their own boundary conventions.",
+        "For one-sided binomial intervals, sides = left returns the lower limit and fixes the upper limit at 1 (or at 1 for a risk difference); sides = right returns the upper limit and fixes the lower limit at 0 (or −1 for a risk difference). Risk-ratio one-sided limits use 0 or Infinity at the open end.",
+        "Risk difference is an absolute probability difference, risk ratio is a probability ratio, and odds ratio is a ratio of odds. Odds ratio and risk ratio are not interchangeable, especially when the event is common.",
+        "Risk difference and risk ratio require group denominators from an appropriate cohort or cross-sectional sampling design. In case-control sampling, the sampled outcome totals do not directly identify absolute risks or risk ratios; the odds ratio is the estimable association measure.",
+        "All measures are crude unless a model is used for adjustment. A matched/paired design requires methods that preserve the matching rather than these independent-group intervals."
       ]
     },
     "sourceRefs": [
       {
-        "path": "spec/rstats-cs/functions/hypothesis-tests/odds-ratio.json",
+        "path": "spec/rstats-cs/functions/hypothesis-tests/binom-ci.json",
         "section": "semantics",
-        "purpose": "2x2 table orientation and odds-ratio interval methods."
+        "purpose": "Single-proportion interval methods, sided intervals and count constraints."
       },
       {
         "path": "spec/rstats-cs/functions/hypothesis-tests/binom-diff-ci.json",
         "section": "semantics",
-        "purpose": "Risk difference interval."
+        "purpose": "Risk-difference estimand, Agresti–Caffo default and alternative score intervals."
       },
       {
         "path": "spec/rstats-cs/functions/hypothesis-tests/binom-ratio-ci.json",
         "section": "semantics",
-        "purpose": "Risk ratio interval."
+        "purpose": "Risk-ratio estimand, Katz default and Koopman score interval."
       },
       {
-        "path": "spec/rstats-cs/functions/hypothesis-tests/binom-ci.json",
+        "path": "spec/rstats-cs/functions/hypothesis-tests/odds-ratio.json",
         "section": "semantics",
-        "purpose": "Single proportion interval methods."
+        "purpose": "2×2 table orientation, odds-ratio estimators, interval methods and three p-values."
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "The public contracts confirm table orientation and different defaults: mid-p odds ratio, Wilson single-proportion interval, Agresti–Caffo risk-difference interval and Katz log risk-ratio interval. Keep rate ratios in the separate Poisson-rate concept.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed binomCI, binomDiffCI, binomRatioCI and oddsRatio contracts and implementations. Verified estimands, all default/alternative interval methods, one-sided bounds, odds-ratio orientation, mid-p/Fisher/Pearson p-value bundle, expected-count warning, zero-cell conventions and the case-control identifiability distinction.",
+      "languageReview": "English explanation reviewed to separate probability, risk and odds; clarify which group is numerator/reference; and distinguish cohort/cross-sectional from case-control interpretation."
     },
     "schemaVersion": "0.1.0"
   },
