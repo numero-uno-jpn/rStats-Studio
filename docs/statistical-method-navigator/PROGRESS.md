@@ -1832,3 +1832,18 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Added `conover-many-to-one-audit.md`, a pinned TSDoc fixture, and an independent SciPy 1.17.0 conditional-t integration fixture. The independent p-values agree with the source example within 1e-10.
 - Commits: audit `1884433b2196d54a2f6eea765311a474d96928d5`; pinned fixture `7268bbb7fe45abbe83923aa880eb2d0ae7db4025`; independent fixture `2d94fd74245a872b40cd4661835782a748d40f41`.
 - Next: reuse the confirmed rank-input/control-first adapter, add a Conover-specific result validator for multivariate-t output, and connect the existing many-to-one route.
+
+### Step 195 — Add Conover prespecification and post-omnibus gates (2026-12-21)
+- Reused the shared many-to-one rank-alternative and Kruskal–Wallis omnibus questions for both Dunn and Conover. Added Conover-specific family-prespecification, alternative, and omnibus ask/abstain rules.
+- Added scenarios for missing family, missing direction, missing omnibus result, non-rejected/not-run omnibus, and non-first-sorting control. Updated the Conover method record's required context and pinned API contract.
+- Catalog integrity after this step: 86 methods, 248 rules, 175 questions, 278 scenarios; no duplicate IDs; no unresolved method or ask-question references; 36 legacy unresolved scenario testCaseIds remain across 31 unique IDs.
+
+### Step 196 — Implement Conover multivariate-t adapter and result panel (2026-12-21)
+- Added `prepareConoverManyOneInputs` using the validated rank input path, with Conover-specific synthetic labels that force the explicitly selected control first.
+- Added `executeConoverManyOne` to delegate pooled rank residual variance, t statistics, degrees of freedom, and single-step multivariate-t probabilities to `kwManyOneConoverTest`; validates distribution, df, matrices, labels, alternatives, warnings, and the rejected-omnibus gate.
+- Added adapter tests for control-first alignment, alternative forwarding, single-step adjustment, df, tie warnings, malformed results, and omnibus gating. Added bilingual output showing t statistics, simultaneous p-values, df, multivariate-t reference, and method limitations.
+- Commits: adapter `b8b25858ee98174459da1883d28c1b380fbb41b5`; browser flow `1ab12583168bb0c88c98a6354c863191e6a08532`; df validation `b8b25858ee98174459da1883d28c1b380fbb41b5`; result distribution label `3256b7d9933f13a48763e4fafa321846c9958cf5`.
+
+### Step 197 — Verify Conover source example and independent reference (2026-12-21)
+- Node.js tests passed. The first Chromium run reached the real Conover result and matched the t statistics, p-values, group counts, single-step adjustment, degrees of freedom, and multivariate-t reference; one browser assertion needed to match the UI's exact limitation wording.
+- The corrected browser assertion is included in commit `2107f5d2be184fe18ae41a1c8329c95e3271afcb`; the full Chromium rerun `50647230606` is in progress.
