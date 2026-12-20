@@ -396,3 +396,9 @@
 
 - Reviewed the full public `mcreg` contract.
 - Added Passing–Bablok as the default method, analytical CI default (jackknife for weighted Deming), Deming errorRatio=1 convention, bootstrap defaults and missing-pair behavior.
+
+## 2026-12-20 — Step 59: verify Bland–Altman variant defaults and interval behavior
+
+- Reviewed the public contracts for ordinary, repeated-measures and regression-based Bland–Altman procedures.
+- Added the ordinary defaults (x−y, 1.96 SD, 95%, package CI), exact noncentral-t alternative, repeated-measures trueValue/method defaults and the absence/presence of limit intervals by method.
+- Added the regression variant's minimum complete-pair count and no-CI limitation.
