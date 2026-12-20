@@ -620,6 +620,7 @@ function renderOneSampleZTestResult(execution){
  const metrics=metric(lang==="ja"?"標本平均":"Sample mean",fmt(r.estimate))+
   metric(lang==="ja"?"基準平均 μ₀":"Reference mean μ₀",fmt(execution.referenceValue))+
   metric(lang==="ja"?"既知の母標準偏差 σ":"Known population SD σ",fmt(execution.knownPopulationSD))+
+  metric(lang==="ja"?"対立仮説":"Alternative",execution.alternative==="two.sided"?(lang==="ja"?"両側":"two-sided"):execution.alternative==="greater"?"μ > μ₀":"μ < μ₀")+
   metric((execution.confLevel*100)+"% CI",interval)+metric("z",fmt(r.statistic))+metric("p",fmt(r.pValue))+
   metric(lang==="ja"?"完全観測数":"Complete observations",execution.sample.length)+
   metric(lang==="ja"?"欠測除外数":"Missing observations excluded",execution.missingRows);

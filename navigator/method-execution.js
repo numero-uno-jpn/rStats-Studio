@@ -1843,11 +1843,11 @@ export function executeOneSampleZTest(data,outcomeColumn,referenceValue,knownPop
  if(prepared.sample.length<3)throw new RangeError("A one-sample z-test requires at least three complete observations.");
  const result=zTest(prepared.sample,{mu:referenceValue,sigmaX:knownPopulationSD,alternative,confLevel:Number(confLevel)});
  const ci=result?.confInt;
- const validInterval=Array.isArray(ci)&&ci.length===2&&!Number.isNaN(ci[0])&&!Number.isNaN(ci[1])&&ci[0]<=ci[1]&&
-  ci[0]!==Infinity&&ci[1]!==-Infinity&&
-  (alternative!=="two.sided"||(Number.isFinite(ci[0])&&Number.isFinite(ci[1])))&&
-  (alternative!=="less"||ci[0]===-Infinity)&&
-  (alternative!=="greater"||ci[1]===Infinity);
+ const validInterval=Array.isArray(ci)&&ci.length===2&&ci[0]<=ci[1]&&(
+  (alternative==="two.sided"&&Number.isFinite(ci[0])&&Number.isFinite(ci[1]))||
+  (alternative==="less"&&ci[0]===-Infinity&&Number.isFinite(ci[1]))||
+  (alternative==="greater"&&Number.isFinite(ci[0])&&ci[1]===Infinity)
+ );
  if(!result||result.method!=="One-sample z-Test"||result.statisticName!=="z"||!Number.isFinite(result.statistic)||
     !Number.isFinite(result.pValue)||result.pValue<0||result.pValue>1||!validInterval||
     !Number.isFinite(result.estimate)||result.nullValue!==referenceValue||result.confLevel!==Number(confLevel)||

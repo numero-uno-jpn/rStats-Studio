@@ -1522,6 +1522,15 @@ test("delegates a provenance-confirmed one-sample z-test to the public zTest API
  assert.equal(execution.result.pValue,0.569633308985211);assert.equal(execution.result.estimate,-0.1798044596847999);assert.deepEqual(execution.result.confInt,[-0.7995994919893612,0.43999057261976143]);
 });
 
+test("accepts only the correctly open one-sided z confidence interval",()=>{
+ const fixture=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/fixtures/one-sample-z-test-rstats-1.43.0.json",import.meta.url),"utf8"));
+ const oneSided={...fixture.expected,alternative:"greater",confInt:[0.1,Infinity]};
+ const execution=executeOneSampleZTest({outcome:fixture.args.x},"outcome",0,1,"greater","no-missing-values",0.95,"continuous",true,true,true,"External validation",(x,options)=>oneSided);
+ assert.equal(execution.result.confInt[0],0.1);assert.equal(execution.result.confInt[1],Infinity);
+ const invalid={...oneSided,confInt:[-Infinity,Infinity]};
+ assert.throws(()=>executeOneSampleZTest({outcome:fixture.args.x},"outcome",0,1,"greater","no-missing-values",0.95,"continuous",true,true,true,"External validation",()=>invalid),/invalid one-sample result/);
+});
+
 test("rejects an unconfirmed or undocumented population SD and malformed zTest results",()=>{
  const data={outcome:[1,2,3]};const run=(confirmed,source,fn)=>executeOneSampleZTest(data,"outcome",0,1,"two.sided","no-missing-values",0.95,"continuous",true,true,confirmed,source,fn);
  assert.throws(()=>run(false,"external source",()=>({})),/explicitly confirmed/);
