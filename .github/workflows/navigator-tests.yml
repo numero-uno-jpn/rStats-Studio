@@ -31,3 +31,9 @@ jobs:
           node-version: 22
       - name: Run navigator tests
         run: npm test
+      - name: Install Playwright for browser smoke
+        run: npm install --no-save --package-lock=false playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run browser smoke test
+        run: node navigator/browser-smoke.mjs
