@@ -10,10 +10,10 @@
 
 | Measure | Result |
 |---|---:|
-| Concepts fully reviewed | 112 / 168 |
-| Reviewed — no issue | 66 |
-| Reviewed — findings | 46 |
-| Blocked / not reviewed | 56 |
+| Concepts fully reviewed | 126 / 168 |
+| Reviewed — no issue | 77 |
+| Reviewed — findings | 49 |
+| Blocked / not reviewed | 42 |
 | Critical | 0 |
 | Major | 1 |
 | Minor | 1 |
@@ -626,24 +626,52 @@ All eight fields and every array item were compared directly with English. The c
 - **Recommended replacement/addition:** 「经典 MDS 对平方相异度进行双中心化，并使用正特征值及其平方根缩放的特征向量嵌入对象。负特征值表示输入结构并非严格欧氏；add=true 使用 Cailliez 加性校正。非度量 MDS 将原始数值相异度替换为单调拟合差异，并最小化 Kruskal Stress-1。Sammon 映射按输入相异度的倒数加权距离误差，因而更重视较小距离。」
 - **Reason:** The translation omits the defining optimization and geometry of the three MDS procedures.
 
+## Additional reviewed concepts (IDs 113–126)
+
+All eight fields and every array item were compared directly with English. Eleven concepts have no issue; three have findings.
+
+### Reviewed — no issue
+- multivariate.canonical
+- multivariate.correspondence
+- multivariate.manova
+- control.shewhart
+- control.cusum-ewma
+- control.multivariate
+- control.count-overdispersion
+- quality.pareto
+- quality.process-capability
+- test.z
+- power.trial
+
+### Findings
+
+#### multivariate.factor-analysis
+- **Field:** assumptions
+- **Severity:** Major (omission)
+- **Recommended replacement/addition:** 「经典最大似然因子模型假定观测为相互独立的多元正态样本，并用共同因子及各变量特有的独特性解释观测协方差。至少需要三个变量；因子数必须使模型自由度非负。独特性被限制为正值；数值优化可能因初始值不合适或模型识别性弱而不收敛。」
+- **Reason:** The current translation omits the required variable count, model degrees of freedom and positive uniqueness constraints.
+
+- **Field:** interpretation
+- **Severity:** Major (omission)
+- **Recommended replacement/addition:** 「似然比统计量及其卡方 p 值评估所选因子模型能否重现观察到的协方差结构；较小 p 值提示拟合不足。默认 varimax 保持因子正交；promax 允许因子相关；none 不旋转载荷。回归法（Thomson）和 Bartlett 得分用于估计每个观测的因子值，且仅在提供原始数据矩阵时可用。」
+- **Reason:** The translation omits the model-fit test and the default rotation/scoring methods.
+
+#### multivariate.lda
+- **Field:** interpretation
+- **Severity:** Major (omission)
+- **Recommended replacement/addition:** 「LDA 估计各类别均值和合并类内协方差矩阵，并结合类别先验计算后验类别概率。默认先验为训练样本中的观察类别比例；更改先验会改变后验概率，也可能改变预测类别。lda(..., CV:true) 返回留一法预测和后验概率，但不返回可复用的拟合模型；若需预测新观测，应以 CV:false 拟合后使用 ldaPredict。」
+- **Reason:** The current interpretation omits posterior probabilities, empirical prior defaults and the distinction between CV output and a reusable fitted model.
+
+#### multivariate.bayes-classifier
+- **Field:** assumptions
+- **Severity:** Major (semantic mismatch)
+- **Recommended replacement:** 「给定类别后，预测变量相互独立。数值预测变量在每个类别内服从各自的正态密度；分类预测变量服从各类别特定的水平比例。类别先验由训练数据中的类别频数估计；当前实现不提供自定义先验选项。每个类别中，每个数值预测变量至少应有两个非缺失观测，才能估计类内标准差。」
+- **Reason:** The translation introduces Bernoulli and multinomial feature likelihoods not described by the source and omits the actual class-specific normal/proportion likelihoods and prior behavior.
+
 ## Not reviewed
 
-The following 56 IDs remain unreviewed. No conclusion is made about them:
+The following 42 IDs remain unreviewed. No conclusion is made about them:
 
-- `multivariate.factor-analysis`
-- `multivariate.lda`
-- `multivariate.bayes-classifier`
-- `multivariate.canonical`
-- `multivariate.correspondence`
-- `multivariate.manova`
-- `control.shewhart`
-- `control.cusum-ewma`
-- `control.multivariate`
-- `control.count-overdispersion`
-- `quality.pareto`
-- `quality.process-capability`
-- `test.z`
-- `power.trial`
 - `power.classical`
 - `smoothing.loess-kernel`
 - `smoothing.spline-isotonic`
