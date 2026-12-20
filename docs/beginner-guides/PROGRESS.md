@@ -1112,3 +1112,9 @@
 
 - Added Japanese translations for time-dependent Cox models, frailty models, competing-risk cumulative incidence/Fine–Gray regression, Gray's test and parametric survival regression.
 - Extended the glossary for time-varying effects, frailty, competing risks, cumulative incidence and AFT models. Japanese coverage is now **85 / 168**.
+
+
+## 2026-12-20 — Step 135: Japanese translation batch 18
+
+- Added Japanese translations for RMST, proportional-hazards diagnostics, meta-analysis effect sizes, fixed/random-effects meta-analysis and meta-regression/subgroups.
+- Extended the glossary for survival estimands, heterogeneity, prediction intervals and study-level moderators. Japanese coverage is now **90 / 168**.

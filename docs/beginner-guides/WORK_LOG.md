@@ -581,3 +581,10 @@
 - Translated five concepts covering time-dependent Cox, Cox frailty, competing risks/Fine–Gray, Gray's test and parametric survival regression.
 - Preserved the distinction between time-varying covariates and coefficients, conditional versus marginal risk, cumulative incidence versus cause-specific hazards, and AFT time ratios versus Cox hazard ratios.
 - Added Japanese terminology. Japanese locale currently contains 85 of 168 entries.
+
+
+## 2026-12-20 — Step 71: Japanese translation batch 18
+
+- Translated five concepts covering restricted mean survival time, Schoenfeld-residual PH diagnostics and core meta-analysis workflows.
+- Preserved RMST horizon estimands, the scope of PH diagnostics, yi/vi study-level inputs and transformation scales, tau-squared/prediction intervals, and ecological-fallacy limitations of study-level meta-regression.
+- Added Japanese terminology. Japanese locale currently contains 90 of 168 entries.

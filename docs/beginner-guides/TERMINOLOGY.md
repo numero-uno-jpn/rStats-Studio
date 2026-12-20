@@ -224,3 +224,16 @@ Use 「有意でない」 rather than 「差がない」 when describing a non-s
 | Gray's test | Gray検定 |
 | Aalen–Johansen estimator | Aalen–Johansen推定量 |
 | accelerated failure-time (AFT) model | 加速故障時間（AFT）モデル |
+
+| restricted mean survival time (RMST) | 制限平均生存時間（RMST） |
+| proportional-hazards assumption | 比例ハザード仮定 |
+| scaled Schoenfeld residual | スケーリングSchoenfeld残差 |
+| meta-analysis | メタ分析 |
+| effect estimate | 効果推定値 |
+| sampling variance | 標本分散 |
+| heterogeneity | 異質性 |
+| between-study variance | 研究間分散 |
+| prediction interval | 予測区間 |
+| meta-regression | メタ回帰 |
+| subgroup analysis | サブグループ分析 |
+| ecological fallacy | 生態学的誤謬 |
