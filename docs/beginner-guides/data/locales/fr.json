@@ -4249,6 +4249,198 @@
         "Utiliser un test t apparié pour des paires appariées ou des mesures répétées sur les mêmes unités.",
         "Pour des résultats binaires, des effectifs, des taux ou d’autres estimands, choisir une méthode conçue pour ce résultat plutôt que de les convertir en test z de moyenne."
       ]
+    },
+    {
+      "id": "power.trial",
+      "title": "Vue d’ensemble de la planification des essais cliniques et épidémiologiques",
+      "summary": "Présente des calculs de taille d’échantillon et de puissance adaptés aux plans portant sur des moyennes, des proportions, la survie, des résultats binaires appariés et des essais en plusieurs étapes.",
+      "question": "Quel calcul adapté au plan d’étude faut-il pour déterminer le nombre de participants, de paires ou d’événements nécessaires ?",
+      "whenToUse": [
+        "Commencer par identifier l’estimand, le type de résultat et la structure de dépendance, puis choisir le calcul correspondant au plan d’étude.",
+        "Utiliser les concepts associés pour les comparaisons de moyennes ou de proportions, la précision d’estimation, la planification de la survie ou des événements, les résultats binaires appariés ou les plans de phase II et séquentiels.",
+        "Pour les calculs d’égalité, d’équivalence ou de non-infériorité des moyennes et proportions, vérifier la convention de sortie de la fonction : ces formules TrialSize renvoient une taille non arrondie du groupe 1 pour k = n1/n2, et non l’effectif total.",
+        "Les familles epiR proposent des calculs d’égalité/équivalence, de non-infériorité et de supériorité pour les proportions comme pour les moyennes ; chacune résout soit la taille totale de l’échantillon, soit la puissance."
+      ],
+      "assumptions": [
+        "L’effet supposé, le taux d’événement initial, la variabilité, le rapport d’allocation et le profil de suivi doivent être plausibles pour la population cible.",
+        "Les groupes indépendants, les observations appariées, le suivi de survie et les plans séquentiels ne sont pas interchangeables.",
+        "Chaque fonction possède sa propre unité de sortie et sa propre approximation ; examiner son contrat spécifique plutôt que de généraliser à partir d’un autre calculateur.",
+        "Pour l’équivalence, distinguer la marge d’équivalence de la différence vraie supposée. Pour la non-infériorité ou la supériorité, le signe de delta ou de la marge définit la direction testée.",
+        "Le rapport d’allocation traitement/témoin vaut 1 par défaut. Lorsque n est fourni, le groupe témoin est arrondi à l’entier supérieur et le groupe traité reçoit le reste ; nfractional = true renvoie des effectifs non arrondis."
+      ],
+      "interpretation": [
+        "La puissance est conditionnelle à l’effet et au plan supposés ; elle n’est pas la probabilité que le traitement fonctionne.",
+        "La taille d’échantillon peut désigner le nombre total de participants, l’effectif d’un bras, le nombre de paires ou le nombre d’événements requis ; vérifier toujours la convention propre à la fonction.",
+        "L’équivalence et la non-infériorité utilisent des marges qui définissent leurs hypothèses ; les calculs ordinaires d’égalité ne les remplacent pas.",
+        "Pour l’équivalence/NIS de deux proportions, p1 et p2 interviennent dans la variance, tandis que delta est la différence vraie supposée ; il ne s’agit pas automatiquement de p1 − p2."
+      ],
+      "cautions": [
+        "Ne pas comparer les sorties de familles de formules différentes comme s’il s’agissait du même calcul.",
+        "Ne pas confondre le nombre d’événements requis avec le nombre de participants requis.",
+        "Les formules élémentaires ne tiennent pas automatiquement compte de l’attrition, du regroupement, de la non-observance ou des critères multiples.",
+        "Les plans séquentiels de groupes exigent des analyses intermédiaires et des frontières définies à l’avance.",
+        "Un avertissement du côté nul signifie qu’aucune taille d’échantillon ne peut atteindre la puissance demandée avec l’effet vrai et la marge fournis. Ne pas interpréter la valeur de style R renvoyée comme une taille d’échantillon valide.",
+        "Les formules de taille pour l’égalité peuvent renvoyer Infinity lorsque la différence supposée est nulle. Les fonctions TrialSize à deux groupes pour moyennes/proportions renvoient l’effectif du groupe 1 et laissent l’arrondi à l’analyste.",
+        "L’objet d’options partagé a une valeur par défaut de type équivalence, même pour les fonctions de supériorité et de non-infériorité ; sidedTest est accepté/validé même lorsque la procédure ne l’utilise pas. Ne spécifier que les options pertinentes pour la fonction choisie.",
+        "Les 37 fonctions exportées couvrent des estimands et des unités de sortie différents (participants, effectifs par groupe, paires, événements, puissance ou précision) ; choisir le calculateur exact et ne pas transférer à une autre fonction les conventions d’arrondi ou d’allocation de l’une d’elles."
+      ],
+      "alternatives": [
+        "Utiliser les concepts détaillés propres aux plans d’étude associés pour connaître les exigences d’entrée et d’interprétation.",
+        "Pour un plan non représenté par les formules prises en charge, utiliser une simulation spécifique au plan ou une méthode de planification spécialisée."
+      ]
+    },
+    {
+      "id": "power.classical",
+      "title": "Calculs classiques de puissance et de taille d’échantillon",
+      "summary": "Calcule la puissance, la taille d’échantillon ou une autre quantité de planification pour les tests classiques de moyennes, proportions, ANOVA, corrélations, effets du khi-deux et modèles linéaires généraux.",
+      "question": "Quelle taille d’échantillon est nécessaire, ou quelle puissance est disponible, pour le test statistique prévu et l’effet supposé ?",
+      "whenToUse": [
+        "Utiliser ces calculs pour planifier une étude autour d’un test classique défini lorsque l’on peut préciser un effet plausible, une variabilité ou une probabilité d’événement.",
+        "Choisir le calcul correspondant au test : test t à un échantillon, apparié ou indépendant ; test de proportion ; ANOVA à un facteur ; corrélation ; test du khi-deux ; ou test F d’un modèle linéaire général.",
+        "Utiliser un calcul qui autorise des effectifs de groupes inégaux lorsque l’allocation prévue n’est pas équilibrée.",
+        "Utiliser le calculateur de puissance propre à free1way pour planifier une analyse de décalage unidirectionnelle semi-paramétrique avec un lien spécifié, une allocation de groupes et, le cas échéant, une structure en blocs.",
+        "Pour les moyennes, choisir le calcul correspondant à un échantillon, des groupes appariés ou indépendants ; pour les proportions, distinguer la méthode power.prop.test fondée sur l’approximation normale des méthodes h fondées sur l’arcsinus."
+      ],
+      "assumptions": [
+        "La taille d’effet, l’écart-type, les proportions, la corrélation ou les degrés de liberté du modèle représentent la population cible et l’analyse prévue.",
+        "La distribution d’échantillonnage et l’approximation du test conviennent à la taille d’échantillon et aux conditions de génération des données prévues.",
+        "L’allocation des groupes et la structure de dépendance correspondent au calcul ; les observations appariées ne peuvent pas être traitées comme des groupes indépendants.",
+        "La définition de taille d’effet propre à la méthode est utilisée de façon cohérente. Les tailles standardisées d, f, h, w et f au carré ne sont pas interchangeables.",
+        "Pour la puissance free1way, le calcul utilise l’information de Fisher attendue aux décalages vrais et probabilités de classe spécifiés ; le lien et la structure d’allocation doivent correspondre à l’analyse free1way prévue.",
+        "La famille pwr utilise différentes échelles de taille d’effet : d pour les tests de moyennes, h pour les proportions en échelle arcsinus, f pour l’ANOVA, w pour le khi-deux, f au carré pour les modèles linéaires généraux et r pour les corrélations. Les niveaux petit/moyen/grand sont des repères conventionnels de planification."
+      ],
+      "interpretation": [
+        "La puissance est la probabilité de rejeter l’hypothèse nulle spécifiée sous l’alternative et le modèle supposés ; elle est conditionnelle à ces entrées.",
+        "Une taille d’échantillon peut être indiquée par groupe ou au total. Par exemple, certaines fonctions de test t et de proportion à deux groupes renvoient l’effectif de chaque groupe, tandis que les fonctions pour tailles inégales renvoient ou résolvent l’effectif d’un groupe spécifié.",
+        "De nombreuses fonctions résolvent exactement une quantité inconnue, telle que n, la taille d’effet, la puissance ou le niveau de signification ; vérifier quel argument est considéré comme inconnu.",
+        "Les étiquettes conventionnelles petit, moyen et grand sont des repères de planification, pas des estimations empiriques ni des seuils universels.",
+        "Pour free1way, la taille d’échantillon résolue est celle du groupe témoin ; les autres groupes et blocs sont mis à l’échelle selon leurs rapports d’allocation. Avec plusieurs groupes, le test de Wald utilise une loi du khi-deux non centrale.",
+        "La méthode de puissance pour l’ANOVA à mesures répétées teste les effets inter-sujets, intra-sujets ou d’interaction avec type 0, 1 ou 2 ; type 0 (inter-sujets) est la véritable valeur par défaut, contrairement à une phrase contradictoire de l’aide."
+      ],
+      "cautions": [
+        "Des méthodes différentes peuvent renvoyer des tailles d’échantillon différentes pour une même question générale, car elles utilisent des approximations et des échelles de taille d’effet différentes.",
+        "Ne pas utiliser un calcul à deux échantillons indépendants pour des données appariées, ni une formule de plan équilibré lorsque les effectifs des groupes seront inégaux.",
+        "Une puissance calculée élevée ne signifie pas que l’hypothèse alternative est probablement vraie, et une taille prévue ne garantit pas un résultat significatif.",
+        "Les formules élémentaires ne tiennent pas automatiquement compte de l’attrition, du regroupement, des mesures répétées, des tests multiples ou d’une mauvaise spécification du modèle.",
+        "Ne pas confondre un repère conventionnel de taille d’effet avec un objectif cliniquement ou scientifiquement pertinent ; justifier l’effet à partir des connaissances du domaine.",
+        "La fonction de puissance free1way est spécifique au modèle : les alternatives unilatérales ne s’appliquent qu’à un seul décalage, et ses conventions d’allocation des groupes/blocs diffèrent des calculs ordinaires de test t à deux échantillons.",
+        "Le contrat public de pwr2pTest documente les effectifs égaux et la taille d’effet h, mais ne précise pas complètement la règle indiquant quelle quantité unique peut être omise ; ne pas supposer des combinaisons de résolution non documentées.",
+        "wpCorrelation exige n > 3 + p et sa puissance sous l’hypothèse nulle n’est pas exactement alpha. powerFree1way utilise l’information de Fisher attendue exacte, tandis que la routine R correspondante l’estime par simulation."
+      ],
+      "alternatives": [
+        "Pour l’équivalence, la non-infériorité, la survie, les résultats binaires appariés, les plans séquentiels de groupes ou les plans de phase II, utiliser les méthodes de planification spécifiques à ces plans.",
+        "Pour un objectif de largeur ou de précision d’intervalle de confiance plutôt qu’un test d’hypothèse, utiliser un calcul de taille d’échantillon pour la précision d’estimation.",
+        "Lorsque le plan cible est complexe et n’est pas représenté par une formule prise en charge, utiliser une simulation spécifique au plan ou une méthode de planification spécialisée."
+      ]
+    },
+    {
+      "id": "smoothing.loess-kernel",
+      "title": "Régression locale et lissage par noyau",
+      "summary": "Explore une relation potentiellement non linéaire à l’aide d’ajustements polynomiaux locaux, d’un lissage local robuste, de moyennes pondérées par noyau ou d’un lisseur linéaire à fenêtre variable.",
+      "question": "Quelle tendance lissée décrit la relation entre une réponse quantitative et un ou plusieurs prédicteurs quantitatifs sans imposer une unique forme paramétrique globale ?",
+      "whenToUse": [
+        "Utiliser ces méthodes pour décrire une tendance de manière exploratoire lorsqu’une droite globale ou un polynôme unique est trop restrictif.",
+        "Choisir LOESS pour une régression polynomiale locale, LOWESS pour un lisseur linéaire local robuste, ksmooth pour des moyennes locales pondérées par noyau, ou supsmu lorsque la fenêtre de lissage doit s’adapter selon x.",
+        "Utiliser la courbe ajustée pour comprendre le motif observé ; utiliser un modèle inférentiel ou prédictif distinct lorsque des estimations d’incertitude ou des conclusions formelles sont nécessaires."
+      ],
+      "assumptions": [
+        "La réponse et les prédicteurs sont quantitatifs, et leurs échelles et unités ont un sens pour définir les voisinages locaux.",
+        "Chaque voisinage local contient suffisamment d’observations pour permettre l’ajustement choisi ; c’est particulièrement important aux frontières et dans les régions peu denses.",
+        "La fenêtre ou la largeur de bande est adaptée à la densité des données et au niveau de détail recherché.",
+        "Pour LOESS à plusieurs prédicteurs, tenir compte de leur échelle, car les distances déterminent quelles observations sont locales."
+      ],
+      "interpretation": [
+        "LOESS estime un polynôme local à chaque position ; son degré détermine si les ajustements locaux sont constants, linéaires ou quadratiques.",
+        "LOWESS estime des tendances linéaires locales et peut réduire le poids des observations ayant de grands résidus au moyen d’itérations robustes.",
+        "Le lissage par noyau estime une moyenne locale pondérée ; les observations proches du point d’évaluation reçoivent un poids plus élevé selon le noyau choisi.",
+        "Supsmu utilise des droites mobiles et peut choisir différentes fenêtres selon les positions au moyen de la validation croisée.",
+        "Une fenêtre ou largeur de bande plus petite suit généralement davantage les variations locales ; une valeur plus grande produit une courbe plus lisse qui peut masquer une structure locale.",
+        "La courbe décrit le profil conditionnel dans les données observées ; elle n’est pas à elle seule une estimation d’un effet causal."
+      ],
+      "cautions": [
+        "Les ajustements locaux peuvent être instables lorsque les observations sont rares et près des frontières, où les voisinages sont nécessairement unilatéraux.",
+        "Une courbe lissée n’établit pas la causalité, et les valeurs ajustées ne fournissent pas automatiquement des intervalles de confiance valides, des tests d’hypothèse ou des performances prédictives hors échantillon.",
+        "LOESS, LOWESS, ksmooth et supsmu ont des règles différentes concernant les valeurs manquantes ; vérifier la fonction choisie avant de supposer que les lignes incomplètes sont supprimées.",
+        "Avec plusieurs prédicteurs LOESS, les distances et la normalisation déterminent les voisinages locaux ; des prédicteurs sur des échelles très différentes peuvent autrement dominer.",
+        "La fenêtre choisie par validation croisée dans supsmu peut différer de R lorsque les valeurs x sont ex æquo ; utiliser une fenêtre fixe pour les données à x ex æquo lorsque la comparabilité avec R est importante.",
+        "LOESS utilise par défaut un polynôme local quadratique et une fenêtre de 0,75 ; LOWESS utilise par défaut f=2/3, trois itérations de robustification et delta égal à 1 % de l’étendue de x ; ksmooth utilise par défaut un noyau uniforme et une largeur de bande de 0,5 ; supsmu utilise par défaut une fenêtre variable choisie par validation croisée.",
+        "Les points d’évaluation du noyau pour lesquels aucune observation ne reçoit un poids positif renvoient NaN ; la grille d’évaluation par défaut couvre l’étendue observée de x."
+      ],
+      "alternatives": [
+        "Utiliser un spline de lissage lorsqu’une pénalisation globale de la rugosité et des degrés de liberté effectifs sont plus appropriés.",
+        "Utiliser un modèle de régression paramétrique lorsque des coefficients interprétables et une inférence formelle sont essentiels et que sa forme fonctionnelle est défendable.",
+        "Utiliser la régression isotonique lorsqu’une relation monotone constitue une contrainte justifiée plutôt qu’une simple attente visuelle."
+      ]
+    },
+    {
+      "id": "smoothing.spline-isotonic",
+      "title": "Splines de lissage et d’interpolation",
+      "summary": "Ajuste une courbe lisse qui équilibre ajustement et rugosité, ou une spline d’interpolation cubique naturelle qui passe exactement par les points observés.",
+      "question": "Faut-il lisser une courbe quantitative pour réduire le bruit ou interpoler exactement les points fournis ?",
+      "whenToUse": [
+        "Utiliser une spline cubique de lissage lorsqu’une courbe flexible doit équilibrer l’ajustement et la rugosité.",
+        "Utiliser une spline d’interpolation cubique naturelle lorsque la courbe doit passer par chacun des points fournis."
+      ],
+      "assumptions": [
+        "Les valeurs du prédicteur sont quantitatives et le traitement des valeurs x dupliquées correspond à la fonction choisie.",
+        "Les résultats d’une spline de lissage dépendent du paramètre de lissage, des degrés de liberté cibles, des poids et du critère de validation croisée.",
+        "L’interpolation suppose que les points observés doivent être traversés exactement, et non considérés comme des mesures bruitées."
+      ],
+      "interpretation": [
+        "Une spline de lissage établit un compromis entre l’ajustement des résidus et la rugosité de la courbe ; les degrés de liberté effectifs décrivent sa flexibilité.",
+        "Une spline d’interpolation naturelle passe par les points observés, a une dérivée seconde nulle aux extrémités et se prolonge linéairement au-delà des nœuds de bord."
+      ],
+      "cautions": [
+        "L’interpolation n’est pas un débruitage ; passer par des observations bruitées peut conserver le bruit de mesure.",
+        "Une spline de lissage n’est pas la même chose qu’une base de spline de régression utilisée comme prédicteur dans un autre modèle.",
+        "L’extrapolation au-delà des valeurs observées du prédicteur dépend fortement des hypothèses aux frontières."
+      ],
+      "alternatives": [
+        "Utiliser la régression isotonique lorsqu’une relation non décroissante est justifiée.",
+        "Utiliser la régression locale ou le lissage par noyau lorsqu’une adaptation fondée sur le voisinage est préférée.",
+        "Utiliser des médianes mobiles robustes pour des séquences ordonnées comportant des valeurs aberrantes locales."
+      ]
+    },
+    {
+      "id": "timeseries.forecast",
+      "title": "Modèles de prévision des séries temporelles",
+      "summary": "Prévoit les valeurs futures d’une série régulièrement ordonnée à l’aide de méthodes de référence, de lissage, saisonnières, ARIMA, fondées sur la décomposition ou de régression temporelle.",
+      "question": "Quelle méthode fournit des prévisions utiles aux instants futurs, et quelle est l’incertitude de ces prévisions sur des données non utilisées pour ajuster le modèle ?",
+      "whenToUse": [
+        "Utiliser ces méthodes lorsque les observations sont recueillies à intervalles réguliers et que leur ordre chronologique, leur tendance, leur cycle saisonnier ou leur dépendance sérielle peuvent aider à prédire les valeurs futures.",
+        "Commencer par des références fondées sur la moyenne, la méthode naïve ou la méthode naïve saisonnière. Comparer les méthodes plus élaborées uniquement si elles améliorent les prévisions sur des observations ultérieures.",
+        "Choisir SES pour un niveau variable sans tendance ni saisonnalité, Holt pour une tendance, ETS/Holt–Winters pour des combinaisons de niveau/tendance/saisonnalité, ARIMA pour l’autocorrélation et les différenciations, les méthodes fondées sur STL pour l’ajustement saisonnier, Theta, ou une régression de tendance/saisonnière lorsque cette structure convient."
+      ],
+      "assumptions": [
+        "La série est correctement ordonnée et son intervalle d’observation ainsi que sa fréquence saisonnière sont spécifiés ; la plupart des méthodes supposent un espacement régulier.",
+        "Les motifs passés restent informatifs sur l’horizon de prévision. Les ruptures structurelles, interventions et changements de système de mesure peuvent rendre les motifs historiques peu fiables.",
+        "Les hypothèses du modèle choisi concernant la tendance, la saisonnalité, la dépendance des résidus, la variance et les transformations doivent être suffisamment plausibles.",
+        "L’ajustement et la sélection du modèle utilisent uniquement la période d’apprentissage ; la précision est évaluée sur des observations ultérieures ou par validation à origine glissante/en chaîne temporelle.",
+        "Les régresseurs externes utilisés par ARIMA sont disponibles (ou peuvent être prévus) pour chaque instant futur."
+      ],
+      "interpretation": [
+        "Une prévision ponctuelle est la valeur prédite par le modèle à un instant futur. Un intervalle de prédiction fournit une plage qui reflète l’incertitude de prévision selon le modèle ajusté et ses hypothèses.",
+        "L’horizon de prévision est le nombre de pas temporels futurs. Sauf remplacement, forecast() utilise 10 pas pour une série non saisonnière et deux fois la période saisonnière pour une série saisonnière ; les niveaux d’intervalle par défaut sont 80 % et 95 %.",
+        "ETS représente les composantes d’erreur, de tendance et de saisonnalité comme additives, multiplicatives ou absentes. Sa spécification automatique par défaut recherche les combinaisons autorisées et choisit selon AICc.",
+        "autoArima sélectionne les différenciations et ordres ARIMA au moyen de tests et d’une recherche selon un critère d’information ; par défaut, il utilise KPSS pour la différenciation non saisonnière, un test de force saisonnière pour la différenciation saisonnière et une recherche AICc pas à pas.",
+        "Les prévisions fondées sur STL modélisent la série corrigée de la saisonnalité puis rétablissent le dernier profil saisonnier. Les prévisions par régression de tendance extrapolent la tendance temporelle ajustée et les indicatrices saisonnières."
+      ],
+      "cautions": [
+        "Mélanger aléatoirement les instants pour une validation croisée ordinaire introduit des informations futures et détruit le plan temporel ; utiliser une validation à origine glissante ou en chaîne temporelle.",
+        "Un bon ajustement dans l’échantillon et des diagnostics de résidus ne garantissent pas de bonnes prévisions futures. Comparer les méthodes à des références simples sur une période mise de côté.",
+        "Les intervalles de prédiction peuvent être trop étroits lorsque l’incertitude de sélection du modèle, l’incertitude des paramètres, les changements structurels ou les chocs futurs inhabituels ne sont pas représentés ; la construction des intervalles diffère également selon la méthode.",
+        "Les méthodes saisonnières nécessitent une fréquence défendable et suffisamment de cycles. stlf/stlm exigent plus de deux périodes ; hw exige au moins frequency + 3 observations.",
+        "Les composantes multiplicatives ETS exigent des données positives. La saisonnalité sélectionnée automatiquement est ignorée avec un avertissement lorsque la fréquence dépasse 24.",
+        "Avec une série brute, forecast() utilise meanf pour au plus trois observations ; pour une fréquence supérieure à 12 et plus de deux périodes, il utilise STL plus ETS ; les autres séries sont prévues avec ETS.",
+        "Les modèles ARIMA avec régresseurs externes nécessitent les valeurs futures de ces régresseurs. La rétrotransformation Box–Cox peut être corrigée du biais ; vérifier si les moyennes et intervalles rapportés sont sur l’échelle d’origine ou transformée.",
+        "Les intervalles de régression habituels de tslm reposent sur les hypothèses d’erreur de la régression ; l’autocorrélation des résidus peut rendre ces intervalles peu fiables.",
+        "forecast() prend en charge un ensemble défini de types de modèles ajustés ; il ne prévoit pas automatiquement des objets de modèle arbitraires."
+      ],
+      "alternatives": [
+        "Utiliser le concept de demande intermittente pour les séries de demande clairsemées comportant de nombreuses périodes nulles.",
+        "Utiliser le concept d’évaluation des prévisions pour la précision sur données retenues, la validation croisée à origine glissante et les comparaisons de modèles.",
+        "Utiliser la décomposition des séries temporelles lorsque l’objectif immédiat est de décrire les composantes de tendance et de saisonnalité plutôt que de prévoir."
+      ]
     }
   ]
 }
