@@ -660,3 +660,10 @@
 - Reviewed the public contracts and implementations of `propTest` and `pairwisePropTest` for independent groups.
 - Clarified equality versus specified-proportion nulls, omnibus degrees of freedom, directional-alternative restrictions, continuity-correction scope, expected-count warnings, and Holm-adjusted pairwise follow-up.
 - Added the pairwise API contract as a provenance reference. Marked `test.proportion.independent` reviewed; counts are now **118 reviewed, 50 draft**.
+
+
+## 2026-12-20 — Step 68: complete proportion-trend review
+
+- Reviewed the public `propTrendTest` contract and implementation, including the weighted regression on numeric group scores, one-degree-of-freedom chi-square reference, default/equally spaced scores, missing-score behavior and degenerate all-zero/all-one cases.
+- Corrected the interpretation: the returned statistic is unsigned and the function provides neither a signed slope nor an alternative field, so its p-value does not identify increasing versus decreasing direction.
+- Marked `test.proportion.trend` reviewed; counts are now **119 reviewed, 49 draft**.
