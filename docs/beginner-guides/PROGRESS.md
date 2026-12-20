@@ -613,3 +613,9 @@
 - Reviewed the public contracts for `epiSsequb`, `epiSsequc`, `epiSsninfb`, `epiSsninfc`, `epiSssupb` and `epiSssupc`.
 - Added the mean/proportion split, equality-versus-equivalence margin convention, NIS/superiority roles, solve-n-or-power behavior, treatment/control allocation and rounding defaults. Flagged shared `type`/`sidedTest` fields that are ignored or oddly defaulted in some procedures.
 - The umbrella `power.trial` concept remains draft pending a complete audit of its remaining exports. Reviewed count remains **107**; draft count remains **61**.
+
+## 2026-12-20 — Step 94: complete the clinical-trial planning export crosswalk
+
+- Cross-checked all **37** exports in `power.trial` against the reviewed dedicated concepts and the detailed equivalence/equality/NIS/superiority sections added in Steps 92–93.
+- Confirmed that all exports are covered: 26 by reviewed sub-concepts and the remaining 11 by the umbrella's documented epiR/TrialSize sections. Recorded the distinct output units and warned against transferring rounding/allocation conventions between functions.
+- Marked `power.trial` reviewed. Cumulative reviewed concepts: **108**; remaining drafts: **60**.

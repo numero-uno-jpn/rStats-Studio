@@ -7267,7 +7267,8 @@
         "The epiR two-group equivalence/equality, non-inferiority and superiority families cover both binary proportions (b) and continuous means (c). Each solves exactly one of total n and power.",
         "The epiR functions use treatment/control allocation ratio r (default 1); when n is supplied, the control size is rounded up and the treatment group receives the remainder. By default each group size is rounded up; nfractional = true returns fractional sizes.",
         "epiSsequb/epiSsequc use delta = null for equality and a numeric delta for equivalence; epiSsninfb/epiSsninfc handle non-inferiority; epiSssupb/epiSssupc handle superiority.",
-        "The common option shape defaults alpha = 0.05 and sidedTest = 1. sidedTest is not used by equivalence/non-inferiority functions but is still validated as 1 or 2; the shared type option defaults to \"equivalence\" even on functions whose method is superiority or non-inferiority."
+        "The common option shape defaults alpha = 0.05 and sidedTest = 1. sidedTest is not used by equivalence/non-inferiority functions but is still validated as 1 or 2; the shared type option defaults to \"equivalence\" even on functions whose method is superiority or non-inferiority.",
+        "All 37 exported planning functions have been cross-checked against their dedicated sub-concepts or the umbrella's documented equivalence/NIS/superiority sections; choose by estimand, outcome scale, design and output unit rather than treating the calculators as interchangeable."
       ]
     },
     "sourceRefs": [
@@ -7348,9 +7349,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Partial review now includes epiR's two-group equivalence/equality, non-inferiority and superiority families for proportions and means. The umbrella remains draft pending review of the remaining exports and reconciliation of shared option fields that are ignored or oddly defaulted by some procedures.",
-      "languageReview": "English source draft; preserve the distinctions among participants, pairs, events, precision and sequential-design outputs."
+      "status": "reviewed",
+      "statisticalReview": "Completed an export-by-export crosswalk of all 37 functions. Twenty-six are covered by reviewed dedicated concepts (mean tests, precision, paired binary, phase II/sequential and survival); the remaining eleven two-group equivalence/equality/NIS/superiority functions are covered by the reviewed umbrella sections from Steps 92–93. Method-specific output units, rounding, margins and warnings are documented.",
+      "languageReview": "English explanation reviewed for consistency across the complete clinical-trial and epidemiological planning family."
     }
   },
   {

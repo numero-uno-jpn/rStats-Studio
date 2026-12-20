@@ -4020,7 +4020,8 @@
         "Group-sequential designs require prespecified interim looks and boundaries.",
         "A null-side warning means no sample size can reach the requested power under the supplied true effect and margin. Do not interpret the returned R-style value as a valid sample size.",
         "Equality sample-size formulas can return Infinity when the assumed difference is zero. The two-group mean/proportion TrialSize functions return group-1 size and leave rounding to the analyst.",
-        "The shared option object has a type default of equivalence even on superiority and non-inferiority functions, and sidedTest is accepted/validated even where the procedure does not use it. Specify only options meaningful to the selected function."
+        "The shared option object has a type default of equivalence even on superiority and non-inferiority functions, and sidedTest is accepted/validated even where the procedure does not use it. Specify only options meaningful to the selected function.",
+        "The 37 exported functions cover different estimands and output units (participants, group-specific sizes, pairs, events, power or precision); select the exact calculator and do not transfer one function's rounding or allocation convention to another."
       ],
       "alternatives": [
         "Use the related design-specific concepts for detailed input and interpretation requirements.",
