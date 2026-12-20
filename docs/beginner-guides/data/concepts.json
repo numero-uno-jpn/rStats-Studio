@@ -7433,40 +7433,53 @@
       "dependence": "time_ordered",
       "design": "CUSUM and EWMA charts accumulate information over time to detect sustained small shifts that may not immediately cross Shewhart limits.",
       "requirements": [
-        "CUSUM accumulates standardized deviations above and below the target; its reference value is seShift/2 and a sum beyond the decision interval signals.",
-        "EWMA recursively smooths current and past subgroup means/individual values; lambda controls the weight on the newest point.",
-        "EWMA limits vary with time and subgroup size; defaults are lambda = 0.2 and nsigmas = 3.",
-        "newdata continues the CUSUM/EWMA sequence from the end of the phase I data.",
-        "Operating-characteristic curves are available only for equal subgroup sizes and supported chart types; xbar.one and g charts are rejected.",
-        "The CUSUM center defaults to the Xbar or Xbar.one chart center; headStart defaults to zero. EWMA uses each subgroup's own size in its time-varying limits, including unequal subgroup sizes."
+        "cusum and ewma accept subgroup matrices (one row per group, xbar chart) or individual-value vectors (xbar.one chart). They use the same center and process standard-deviation estimation as qcc's xbar/xbar.one chart; they are not attribute charts.",
+        "For subgroup data, each group standard error is sd/sqrt(n_i); explicit sizes replace row lengths and should match the actual subgroup sizes. Individual observations have n_i = 1.",
+        "CUSUM standardizes each group mean/value as z_i = (x_i − center)/(sd/sqrt(n_i)). Its reference value is k = seShift/2, and the upper/lower sums update as C+ = max(0, C+prev + z_i − k) and C− = min(0, C−prev + z_i + k).",
+        "CUSUM signals when C+ or −C− exceeds decisionInterval. decisionInterval defaults to 5 standard errors, seShift to 1 standard error and headStart to 0; headStart must be in [0, decisionInterval).",
+        "CUSUM headStart initializes both one-sided sums. The function does not reset a sum after a signal; every subsequent point that remains beyond the decision interval is also listed.",
+        "EWMA starts at center and updates y_i = lambda x_i + (1 − lambda)y_(i−1). Its time-i standard deviation is sd/sqrt(n_i) × sqrt(lambda/(2 − lambda) × (1 − (1 − lambda)^(2i))).",
+        "EWMA lambda defaults to 0.2 and must be in [0, 1]; nsigmas defaults to 3. Limits are center ± nsigmas × sigma_i and are point-specific, including when subgroup sizes differ.",
+        "lambda = 1 gives no smoothing (the current point is used); lambda = 0 leaves the series at its starting center and gives zero limits. Use 0 < lambda ≤ 1 for a useful monitoring chart.",
+        "For both CUSUM and EWMA, newdata continues the accumulated sums or smoothed series from the end of data; it does not restart at the center. newsizes gives sizes for new subgroups.",
+        "ewmaSmooth is a descriptive smoother, not a control chart: it sorts x in ascending order (stable for ties), then applies z_t = lambda y_t + (1 − lambda) z_(t−1). start defaults to the first y in sorted order and no limits or signals are returned.",
+        "ocCurves returns beta, the probability that one chart statistic remains within its limits after a specified shift (type II error). It does not return ARL; 1/(1−beta) is a one-point approximation only under a constant independent signal probability.",
+        "ocCurves supports xbar, R, S, p, np, c and u charts with equal subgroup sizes only; xbar.one and g are rejected. For xbar, c is a mean shift in sigma units; for R/S, c is a ratio of the new sigma.",
+        "For p/np, ocCurves evaluates a binomial grid p = 0, 0.01, ..., 1; for c/u it evaluates Poisson count means. Discreteness causes rounded beta values and can make derived ARL values meaningless; grids exceeding 1e6 points are rejected.",
+        "CUSUM and EWMA require complete finite observations; a missing value can propagate through the cumulative or smoothed sequence rather than being safely skipped."
       ]
     },
     "sourceRefs": [
       {
         "path": "spec/rstats-cs/functions/descriptive/cusum.json",
         "section": "semantics",
-        "purpose": "CUSUM reference value, decision interval and head start."
+        "purpose": "Standardized one-sided sums, reference value, decision interval and head start."
       },
       {
         "path": "spec/rstats-cs/functions/descriptive/ewma.json",
         "section": "semantics",
-        "purpose": "EWMA smoothing parameter and time-varying limits."
+        "purpose": "Recursive smoothing, time-varying standard deviation and limits."
       },
       {
         "path": "spec/rstats-cs/functions/descriptive/oc-curves.json",
         "section": "semantics",
-        "purpose": "Operating-characteristic curve scope and equal-size restrictions."
+        "purpose": "Operating-characteristic beta curves, supported chart types and equal-size restriction."
       },
       {
-        "path": "docs/guide/06-posthoc-agreement-diagnosis.md",
-        "section": "7. Control charts",
-        "purpose": "CUSUM/EWMA phase II monitoring."
+        "path": "src/descriptive/qcc.ts",
+        "section": "cusum/ewma/ewmaSmooth",
+        "purpose": "CUSUM recursions, EWMA variance/limits, continuation on newdata and smoothing order."
+      },
+      {
+        "path": "src/descriptive/qccTools.ts",
+        "section": "ocCurves",
+        "purpose": "Beta calculations, distribution grids, supported types and discretization warnings."
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify the shift units and interpretation of nsigmas/decisionInterval; distinguish ARL from OC probability if added later.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed cusum, ewma, ewmaSmooth and ocCurves contracts and implementations. Verified standardized CUSUM recursions/reference value, headStart and signal behavior, EWMA recursion/time-varying variance/limits, continuation with newdata, stable sorting for ewmaSmooth, and OC beta definitions/support restrictions.",
+      "languageReview": "English explanation reviewed to distinguish CUSUM/EWMA control charts from simple smoothing, explain beta versus signal probability and avoid implying that OC curves return ARL."
     },
     "schemaVersion": "0.1.0"
   },
