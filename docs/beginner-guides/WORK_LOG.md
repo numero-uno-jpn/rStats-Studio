@@ -1169,3 +1169,10 @@
 - Preserved FWER versus FDR goals and method-specific dependence assumptions; EQU versus MET hypothesis direction and 1−2alpha dual intervals; design-specific mean/paired/log/bootstrap restrictions; rank-based location/symmetry estimands and Pratt zero handling; and absolute risk-difference margins with Miettinen–Nurminen/Farrington–Manning/Wald variance differences.
 - Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 40 of 168 entries.
 - Next: translate concepts 41–45, covering sphericity, standardized effect sizes, standardized mean differences, ANOVA effect sizes and proportion effect sizes.
+
+## 2026-12-20 — Step 153: Spanish translation batch 9
+
+- Translated concepts 41–45 into Spanish: Mauchly sphericity testing/corrections, standardized effect-size overview, standardized mean differences, ANOVA effect sizes and proportion effect sizes.
+- Preserved repeated-measures covariance interpretation and epsilon corrections; distinction among standardized denominators and small-sample corrections; eta-squared versus partial eta-squared/omega-squared; and risk difference, risk ratio, odds ratio and paired-data caveats.
+- Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 45 of 168 entries.
+- Next: translate concepts 46–50, covering odds/risk/rate measures, diagnostic test accuracy, time-dependent diagnostic accuracy, linear regression and ANOVA.
