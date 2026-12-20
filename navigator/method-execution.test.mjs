@@ -216,7 +216,7 @@ test("rejects invalid correlation roles, order, values, and unavailable exports"
   assert.throws(() => executeCorrelation({ x: [1], y: [1] }, "x", "x", "continuous", "continuous", "linear", [], [], fn), /distinct correlation variables/);
   assert.throws(() => executeCorrelation({ x: [1], y: [1] }, "x", "y", "continuous", "continuous", "linear", [], [], null), /corTest export/);
   assert.throws(() => executeCorrelation({ x: ["low", "high"], y: [1, 2] }, "x", "y", "ordinal", "continuous", "monotonic", ["low"], [], fn), /validated order/);
-  assert.throws(() => executeCorrelation({ x: ["low", "high"], y: [1, 2] }, "x", "y", "ordinal", "continuous", "monotonic", ["low", "high"], [], fn), /do not match/);
+  assert.throws(() => executeCorrelation({ x: ["low", "medium", "high"], y: [1, 2, 3] }, "x", "y", "ordinal", "continuous", "monotonic", ["low", "high"], [], fn), /do not match/);
   assert.throws(() => executeCorrelation({ x: [1, 2], y: [2, 3] }, "x", "y", "ordinal", "continuous", "linear", [], [], fn), /requires two quantitative/);
   assert.throws(() => executeCorrelation({ x: [1], y: [2, 3] }, "x", "y", "continuous", "continuous", "linear", [], [], fn), /different row counts/);
 });
