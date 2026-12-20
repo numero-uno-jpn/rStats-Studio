@@ -333,3 +333,9 @@
 - Reviewed the public contracts for `Box.test`, ACF, CCF and PACF.
 - Added Box–Pierce/lag=1/fitdf=0 defaults and the lag−fitdf degrees of freedom; documented the default maximum-lag rules for ACF/PACF and CCF.
 - Added the degenerate lag behavior (zero or at least n gives NaN).
+
+## 2026-12-20 — Step 48: document ADF and KPSS nulls and defaults
+
+- Reviewed the public ADF and KPSS contracts in addition to PP and OCSB.
+- Added ADF's stationary alternative, default lag formula, intercept/trend regression and p-value table bounds.
+- Added KPSS's level-stationarity null, short-lag default formula, long-lag alternative and p-value bounds; clarified the opposite null hypotheses of ADF/PP versus KPSS.
