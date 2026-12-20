@@ -4194,7 +4194,8 @@
       "assumptions": [
         "Rows are aligned time points and columns are the individual series; the current procedure accepts two to six series.",
         "The first series is regressed on the others, with an intercept controlled by the demean option.",
-        "The test uses a residual-based Phillips–Ouliaris statistic and tabulated p-values."
+        "The test uses a residual-based Phillips–Ouliaris statistic and tabulated p-values.",
+        "The default demean=true includes an intercept; the default short lag rule truncates (n−1)/100."
       ],
       "interpretation": [
         "A small p-value is evidence against the null of no cointegration under the selected specification.",
@@ -4203,7 +4204,8 @@
       "cautions": [
         "Misaligned time points or inappropriate deterministic terms can invalidate the result.",
         "The number of series is limited by the implementation; report the selected lag rule.",
-        "Do not infer a causal mechanism from cointegration alone."
+        "Do not infer a causal mechanism from cointegration alone.",
+        "The reported p-value is bounded by the Phillips–Ouliaris table range [0.01, 0.15], so extreme evidence is not resolved beyond those limits."
       ],
       "alternatives": [
         "Use correlation or cross-correlation for short-run association questions.",
