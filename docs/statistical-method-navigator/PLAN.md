@@ -383,7 +383,7 @@ Boschloo's route requires explicit confirmation of all interpretation-defining r
 - All statistics are delegated to the pinned rStats.js v1.43.0 root export `cronbachAlpha`. The result panel displays raw alpha, standardized alpha, Guttman's lambda 6, average inter-item correlation, and alpha-if-item-dropped diagnostics, alongside API warnings.
 - The result explicitly warns that alpha does not establish unidimensionality or construct validity, does not justify deleting items solely to increase alpha, and that this API returns no confidence interval.
 - Chromium verified the published five-respondent, three-item example: raw alpha = 0.935483870967742, with the remaining diagnostics and all three alpha-drop values displayed. GitHub Actions run [50585943305](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50585943305) passed all 99 Node.js tests and the full Chromium browser smoke suite using the production method metadata.
-- Cronbach's alpha is now `implemented` / `implemented-and-verified`. Remaining reliability/agreement priorities include ICC and the regression-based and repeated-measures Bland–Altman variants.
+- Cronbach's alpha is now `implemented` / `implemented-and-verified`. At this checkpoint, ICC and the regression-based and repeated-measures Bland–Altman variants remained priorities; ICC is completed in the subsequent sixteenth section below.
 
 
 ### Sixteenth verified execution — Intraclass correlation coefficient (ICC) (2026-12-20)
