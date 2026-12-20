@@ -3857,28 +3857,31 @@
       "summary": "Finds pairs of linear combinations from two variable sets that have maximal correlation with one another.",
       "question": "What is the strongest linear association between two multivariate sets of measurements?",
       "whenToUse": [
-        "Use when the same observations have two conceptually distinct sets of quantitative variables.",
-        "Use when the relationship between the sets, rather than a single response, is the target."
+        "Use canonical correlation analysis when the same observations have two conceptually distinct sets of quantitative variables and the goal is to summarize their strongest linear relationships.",
+        "Use it when neither set is naturally a single response; use multivariate regression when one set is explicitly the response and the other is the predictor set."
       ],
       "assumptions": [
-        "Both data matrices must contain the same rows and finite numeric values.",
-        "The ranks of both variable sets must be positive and sufficiently supported by the sample size.",
-        "Centering choices affect the canonical correlations and coefficients.",
-        "Collinearity can make canonical coefficients unstable."
+        "Both variable sets must be measured on the same observations, with independent rows and finite numeric values.",
+        "The method finds linear combinations; nonlinear relationships may not be represented well.",
+        "The rank of each variable set must be positive under the selected tolerance; highly collinear columns can be dropped."
       ],
       "interpretation": [
-        "Each canonical variate is a linear combination of one variable set.",
-        "The canonical correlation measures the association between paired canonical variates.",
-        "Interpret coefficients and loadings together; individual coefficients can change substantially with correlated predictors."
+        "Each canonical variate is a weighted linear combination of one variable set. The first pair maximizes their correlation; later pairs maximize the remaining association subject to orthogonality within each set.",
+        "Canonical correlations are returned from largest to smallest; the number is limited by the smaller rank of the two sets.",
+        "The coefficient signs are arbitrary. This implementation orients the largest absolute x coefficient to be positive and chooses the paired y sign to make the canonical correlation positive.",
+        "The coefficients are expressed in the original variable units. Canonical correlations are invariant to nonsingular rescaling, but coefficient magnitudes change with units."
       ],
       "cautions": [
-        "Canonical correlations are descriptive associations and do not establish causality.",
-        "Large numbers of variables relative to observations can produce unstable results.",
-        "The signs of paired canonical vectors are arbitrary."
+        "The default centers each column by its mean. Setting `xcenter: false` or `ycenter: false` uses uncentered cross-products, so the means contribute to the result; this is not the usual centered analysis.",
+        "The default rank tolerance is 1e−7. Near-collinear columns may be removed by pivoted QR; coefficient matrices then contain only retained columns, with their names identifying them.",
+        "The function returns canonical correlations and coefficients but no p-values, confidence intervals or tests of individual canonical roots.",
+        "With many variables relative to observations, sample canonical correlations can be overly optimistic. Use validation or a suitable inferential procedure outside this function.",
+        "Canonical variates are descriptive linear associations, not causal pathways. Interpret coefficient patterns with care when predictors within a set are highly correlated."
       ],
       "alternatives": [
-        "Use PCA to summarize one variable set.",
-        "Use multivariate regression when one set is explicitly the response and the other the predictors."
+        "Use PCA to summarize one variable set without relating it to another.",
+        "Use multivariate regression when one set is a response and the other is a predictor set.",
+        "Use partial least squares when prediction between two variable blocks is the main objective."
       ]
     },
     {
