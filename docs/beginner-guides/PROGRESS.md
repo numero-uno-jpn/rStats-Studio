@@ -1535,3 +1535,10 @@
 - Preserved family-wise error versus FDR, equivalence versus minimal-effect and non-inferiority hypotheses, dual 1−2α intervals, design-specific assumptions, and the distinct score/Wald methods for proportion differences.
 - Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**.
 - Next batch: concepts 41–45.
+
+## 2026-12-20 — German localization batch 9
+
+- German locale now contains **45/168** concepts. Concepts 41–45 cover Mauchly's sphericity test and standardized effect sizes overall, for means, ANOVA terms, and proportions/categorical tables.
+- Preserved the tested contrast-space/API-default distinction in Mauchly's test; the one-term ANOVA non-partial column convention; denominator and design differences for d/g; and the probability-normalization requirements for categorical w measures.
+- Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Refined the German terminology for treatment-versus-control post-hoc comparisons during the wording pass.
+- Next batch: concepts 46–50.
