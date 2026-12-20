@@ -247,3 +247,5 @@
 - Read the full public `pairwiseWilcoxTest` contract after separating its paired/unpaired design.
 - Added the exact-p threshold, conditional permutation behavior with ties/zeros, Pratt handling for signed ranks, continuity-correction/Edgeworth scope and the meaning of the result's `method` field.
 - This closes several interpretation gaps in the pairwise rank-test explanation; no concept count changed.
+
+- Final audit-count correction after the many-to-one and paired pairwise-t splits: the actual method-to-concept mapping now covers **166 unique method concept IDs** (not 165). Updated `EXPORT_AUDIT.json` and `API_COVERAGE.md` to match the recomputed set.
