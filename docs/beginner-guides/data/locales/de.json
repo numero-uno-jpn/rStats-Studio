@@ -510,6 +510,168 @@
         "Verwenden Sie Pearson-Korrelation für zwei quantitative Variablen, wenn ein linearer Zusammenhang das Ziel ist.",
         "Verwenden Sie ein ordinales Regressionsmodell, wenn eine ordinale Zielvariable durch Prädiktoren erklärt werden soll."
       ]
+    },
+    {
+      "id": "test.rank.independent",
+      "title": "Wilcoxon-Rangsummentest für zwei unabhängige Gruppen",
+      "summary": "Vergleicht zwei unabhängige Gruppen anhand der Ränge ihrer zusammengefassten Beobachtungen.",
+      "question": "Unterscheiden sich die Ergebnisverteilungen der beiden Gruppen in einer Weise, die mit einer Lageverschiebung vereinbar ist?",
+      "whenToUse": [
+        "Verwenden Sie den Test für zwei unabhängige Gruppen, wenn ein rangbasierter Vergleich für ein quantitatives oder ordinales Merkmal geeignet ist.",
+        "Der Wilcoxon-Rangsummentest ist auch als Mann-Whitney-Test bekannt."
+      ],
+      "assumptions": [
+        "Die Beobachtungen sind innerhalb der Gruppen und zwischen den Gruppen unabhängig.",
+        "Die allgemeine Nullhypothese betrifft die Verteilungen; eine Interpretation als Medianunterschied oder reine Lageverschiebung setzt ähnlich geformte Gruppenverteilungen voraus.",
+        "Bindungen sowie Null- oder nahezu Nullwerte beeinflussen die exakte oder approximative Referenzverteilung.",
+        "Die Option exact ist standardmäßig auf automatische Auswahl eingestellt und verwendet eine exakte Berechnung, wenn beide Stichproben kleiner als 50 sind. Bei Bindungen ist die exakte Inferenz bedingt auf die beobachteten mittleren Ränge."
+      ],
+      "interpretation": [
+        "Die Teststatistik basiert auf den Rängen nach dem Zusammenfassen beider Stichproben.",
+        "Ein kleiner p-Wert ist unter dem Testmodell ein Hinweis gegen die Gleichheit der Gruppenverteilungen.",
+        "Ein Rangsummentest schätzt nicht direkt einen Unterschied der Mittelwerte.",
+        "Bei confInt = true gibt die Funktion zusätzlich eine Hodges-Lehmann-Schätzung mit Konfidenzintervall zurück; standardmäßig ist dies deaktiviert."
+      ],
+      "cautions": [
+        "Verwenden Sie diese Form für unabhängige Stichproben nicht bei gepaarten oder Vorher-Nachher-Daten.",
+        "Interpretieren Sie das Ergebnis nicht automatisch als Medianunterschied, wenn sich Form oder Streuung der Gruppenverteilungen unterscheiden.",
+        "Prüfen Sie bei kleinen Stichproben mit Bindungen, wie die gewählte exakte oder normalverteilungsbasierte Approximation mit den gebundenen Rängen umgeht.",
+        "NaN-Werte werden ausgelassen, unendliche Werte bleiben erhalten und werden gerankt; die Stetigkeitskorrektur ist standardmäßig aktiviert."
+      ],
+      "alternatives": [
+        "Für gepaarte Messungen verwenden Sie den Wilcoxon-Vorzeichen-Rang-Test.",
+        "Bei einer Fragestellung zum relativen Effekt ohne Annahme gleicher Verteilungsformen kommt der Brunner-Munzel-Test infrage."
+      ]
+    },
+    {
+      "id": "test.brunner-munzel",
+      "title": "Brunner-Munzel-Test",
+      "summary": "Vergleicht zwei unabhängige Stichproben anhand der Wahrscheinlichkeit, dass ein Wert aus einer Gruppe kleiner als ein Wert aus der anderen ist; Bindungen erhalten das halbe Gewicht.",
+      "question": "Unterscheidet sich der relative Effekt P(X < Y) + 0.5 P(X = Y) von einem Halb?",
+      "whenToUse": [
+        "Verwenden Sie den Test für zwei unabhängige Gruppen, wenn eine Fragestellung zur Überlegenheitswahrscheinlichkeit oder zum relativen Effekt passt.",
+        "Er ist nützlich, wenn gleiche Varianzen oder identische Verteilungsformen nicht vorausgesetzt werden sollen."
+      ],
+      "assumptions": [
+        "Die beiden Stichproben sind unabhängig.",
+        "Jede Stichprobe muss mindestens zwei nicht fehlende Beobachtungen enthalten.",
+        "Der Test setzt weder gleiche Varianzen noch gleiche Verteilungsformen voraus.",
+        "Jede Stichprobe muss mindestens zwei Beobachtungen enthalten, die nicht NaN sind; fehlende NaN-Werte werden vor der Prüfung des Stichprobenumfangs entfernt."
+      ],
+      "interpretation": [
+        "Die Schätzung ist der relative Effekt P(X < Y) + 0.5 P(X = Y).",
+        "Ein Schätzwert unter 0.5 bedeutet, dass X tendenziell größere Beobachtungen als Y aufweist; ein Schätzwert über 0.5 bedeutet, dass X tendenziell kleinere Beobachtungen als Y aufweist.",
+        "Der standardmäßige zweiseitige Test prüft einen relativen Effekt von einem Halb. Die Alternative 'greater' bedeutet, dass X tendenziell größer als Y ist, und entspricht daher einem Schätzwert des relativen Effekts unter einem Halb.",
+        "Die Standardalternative ist zweiseitig. 'Greater' bedeutet, dass x tendenziell größer als y ist; der relative Effekt P(X<Y)+0.5P(X=Y) liegt dann unter einem Halb."
+      ],
+      "cautions": [
+        "Dies ist nicht dieselbe Nullhypothese wie die Gleichheit der Mediane oder die Gleichheit der vollständigen Verteilungen.",
+        "Das Konfidenzintervall ist eine Approximation und wird nicht zwingend auf den Wahrscheinlichkeitsbereich [0, 1] begrenzt.",
+        "Bei degenerierten Stichproben ohne geschätzte Variabilität kann die Statistik undefiniert sein.",
+        "Das Konfidenzintervall wird nicht auf [0,1] begrenzt. Bei Varianzschätzungen von null können Statistik, Freiheitsgrade oder p-Wert NaN oder unendlich sein."
+      ],
+      "alternatives": [
+        "Verwenden Sie den Wilcoxon-Rangsummentest, wenn dessen Verteilungs- bzw. Lageverschiebungsinterpretation zur Fragestellung passt.",
+        "Verwenden Sie eine modellbasierte Analyse, wenn Kovariatenadjustierung oder eine spezifischere Zielgröße erforderlich ist."
+      ]
+    },
+    {
+      "id": "test.rank.paired",
+      "title": "Wilcoxon-Vorzeichen-Rang-Test",
+      "summary": "Verwendet Vorzeichen und Ränge der Differenzen innerhalb von Paaren, um gepaarte Messungen mit einer festgelegten Referenzverschiebung zu vergleichen.",
+      "question": "Ist die typische Differenz innerhalb der Paare mit der festgelegten Null-Lage oder Verschiebung vereinbar?",
+      "whenToUse": [
+        "Verwenden Sie den Test für Vorher-Nachher-Messungen an denselben Einheiten oder für gezielt gebildete Paare.",
+        "Verwenden Sie die gepaarte Form nur, wenn die beiden Werte jedes Paares korrekt einander zugeordnet sind.",
+        "Die Formelnotation lautet Pair(a, b) ~ 1; fehlt ein Wert eines Paares, wird das gesamte Paar entfernt."
+      ],
+      "assumptions": [
+        "Die Paare sind voneinander unabhängig.",
+        "Eine Interpretation als Lageverschiebung setzt eine symmetrische Verteilung der Differenzen innerhalb der Paare voraus.",
+        "Bindungen und Differenzen von null beeinflussen die exakte Inferenz und die Rangkonvention.",
+        "Die Implementierung des Vorzeichen-Rang-Tests verwendet die Pratt-Konvention: Differenzen von null werden gerankt und anschließend aus der Permutationsverteilung der Teststatistik ausgeschlossen. Bei Bindungen oder Nullen ist die exakte Inferenz bedingt auf die beobachteten mittleren Ränge."
+      ],
+      "interpretation": [
+        "Das Verfahren bildet Ränge der Absolutbeträge der von null verschiedenen Differenzen und berücksichtigt deren Vorzeichen.",
+        "Die Schätzung ist, sofern angefordert, die Hodges-Lehmann-Lageschätzung für die gepaarten Differenzen.",
+        "Der p-Wert prüft die festgelegte Verschiebung, üblicherweise null.",
+        "Eine Hodges-Lehmann-Schätzung mit Konfidenzintervall wird nur bei confInt = true zurückgegeben; standardmäßig ist dies false."
+      ],
+      "cautions": [
+        "Analysieren Sie die beiden Messungen nicht als unabhängige Stichproben.",
+        "Der Test prüft im Allgemeinen nicht die Gleichheit der Mittelwerte.",
+        "Ein nicht signifikantes Ergebnis belegt nicht, dass die Veränderung vernachlässigbar oder äquivalent zu null ist."
+      ],
+      "alternatives": [
+        "Verwenden Sie einen gepaarten t-Test, wenn eine Inferenz über die mittlere Differenz unter dem t-Modell angemessen ist.",
+        "Verwenden Sie einen Rangtest für unabhängige Stichproben, wenn die Beobachtungen nicht gepaart sind."
+      ]
+    },
+    {
+      "id": "test.rank.k-sample",
+      "title": "Kruskal-Wallis-Test",
+      "summary": "Vergleicht die Rangverteilungen von drei oder mehr unabhängigen Gruppen.",
+      "question": "Sind die Ergebnisverteilungen in allen Gruppen gleich?",
+      "whenToUse": [
+        "Verwenden Sie den Test für drei oder mehr unabhängige Gruppen, wenn ein rangbasierter Gesamtvergleich geeignet ist.",
+        "Er wird häufig für ordinale Merkmale oder quantitative Merkmale verwendet, für die ein einfaktorielles ANOVA-Modell nicht geeignet ist.",
+        "Die Vektorform akzeptiert entweder eine Liste von Stichproben oder einen Antwortvektor mit Gruppenzuordnungen; die Formelnotation lautet y ~ g."
+      ],
+      "assumptions": [
+        "Die Beobachtungen sind innerhalb der Gruppen und zwischen den Gruppen unabhängig.",
+        "Die Nullhypothese betrifft die Gleichheit der Gruppenverteilungen.",
+        "Eine Interpretation als Unterschied der Mediane oder Lagen setzt ähnlich geformte Gruppenverteilungen voraus.",
+        "Die übliche Chi-Quadrat-Approximation hängt von den Stichprobenumfängen und der Bindungskorrektur ab."
+      ],
+      "interpretation": [
+        "Der Test fasst alle Beobachtungen zusammen, bildet Ränge und vergleicht die Rangsumme der Gruppen.",
+        "Ein kleiner p-Wert weist darauf hin, dass sich mindestens eine Gruppenverteilung unterscheidet; er zeigt nicht, welche Gruppen verschieden sind.",
+        "Für nachfolgende paarweise Vergleiche ist eine explizite Korrektur für multiples Testen erforderlich.",
+        "Die Omnibus-Teststatistik wird mit einer Chi-Quadrat-Verteilung mit k−1 Freiheitsgraden verglichen."
+      ],
+      "cautions": [
+        "Beschreiben Sie ein signifikantes Ergebnis nicht grundsätzlich als Medianunterschied, wenn sich Streuung oder Form der Gruppenverteilungen unterscheiden.",
+        "Der Omnibustest zeigt nicht, welche Gruppenpaare sich unterscheiden.",
+        "Verwenden Sie bei geblockten oder gepaarten Beobachtungen ein Verfahren für Blockdesigns.",
+        "Bei Formeleingaben bestimmen nur die in der Formel genannten Variablen, welche Zeilen wegen fehlender Werte ausgelassen werden."
+      ],
+      "alternatives": [
+        "Verwenden Sie eine einfaktorielle ANOVA, wenn ein Mittelwertvergleichsmodell mit seinen Annahmen geeignet ist.",
+        "Verwenden Sie Friedman oder Quade für vollständige Blockdesigns mit wiederholten Messungen.",
+        "Verwenden Sie einen Trendtest, wenn die Gruppenreihenfolge sinnvoll und vorab festgelegt ist."
+      ]
+    },
+    {
+      "id": "test.rank.blocked",
+      "title": "Friedman- und Quade-Tests",
+      "summary": "Vergleichen Behandlungen anhand von Rängen innerhalb jedes Blocks, wenn Beobachtungen über Bedingungen hinweg gepaart oder wiederholt gemessen sind.",
+      "question": "Unterscheiden sich die Behandlungen, wenn die gepaarten Blöcke oder Versuchspersonen berücksichtigt werden?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren für ein vollständiges Blockdesign, in dem jeder Block jede Behandlung genau einmal erhält.",
+        "Verwenden Sie Friedman für einen Rangvergleich über Blöcke hinweg; Quade ist ein weiteres Rangverfahren für Blockdesigns, das Blöcke nach ihrer Streuung innerhalb des Blocks gewichtet.",
+        "Die Matrixform verwendet eine Zeile je Block und eine Spalte je Behandlung; die Formelnotation lautet y ~ w | b."
+      ],
+      "assumptions": [
+        "Die Blöcke sind voneinander unabhängig.",
+        "Im üblichen nicht replizierten vollständigen Blockdesign enthält jeder Block eine Beobachtung für jede Behandlung.",
+        "Die Behandlungsmessungen innerhalb eines Blocks sind gepaart und dürfen nicht als unabhängig behandelt werden."
+      ],
+      "interpretation": [
+        "Friedman bildet die Ränge der Behandlungen innerhalb jedes Blocks und fasst diese Ränge über die Blöcke hinweg zusammen.",
+        "Quade gewichtet die Blöcke zusätzlich anhand ihrer Unterschiede innerhalb des jeweiligen Blocks.",
+        "Ein signifikantes Gesamtergebnis weist auf Unterschiede zwischen Behandlungen hin; nachfolgende Vergleiche benötigen eine zum Design passende Korrektur.",
+        "Friedman verwendet eine Chi-Quadrat-Referenzverteilung, während Quade eine F-Statistik mit Zähler- und Nennerfreiheitsgraden verwendet."
+      ],
+      "cautions": [
+        "Unvollständige Kombinationen aus Behandlung und Block können das Standardverfahren ungültig machen.",
+        "Ersetzen Sie Kruskal-Wallis nicht durch dieses Verfahren, wenn Beobachtungen wiederholt oder gepaart sind.",
+        "Formel- und Matrixform können fehlende Zellen unterschiedlich behandeln; beachten Sie den Datenvertrag der gewählten Eingabeform.",
+        "Nach dem Entfernen fehlender Zeilen muss die Formel-Eingabe vollständig bleiben; jede fehlende Behandlung-Block-Zelle oder doppelte Zelle macht das Design ungültig."
+      ],
+      "alternatives": [
+        "Verwenden Sie Kruskal-Wallis für unabhängige Gruppen.",
+        "Verwenden Sie eine ANOVA mit Messwiederholung oder ein gemischtes Modell, wenn ein parametrisches Modell für wiederholte Messungen angemessen ist."
+      ]
     }
   ]
 }
