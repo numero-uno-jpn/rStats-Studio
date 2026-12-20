@@ -1867,6 +1867,168 @@
         "Verwenden Sie negativ-binomiale Regression, um zusätzliche Poisson-Variation mit einem geschätzten Formparameter zu modellieren.",
         "Verwenden Sie GEE oder ein gemischtes Modell für geclusterte Zählwerte."
       ]
+    },
+    {
+      "id": "model.quasi-poisson",
+      "title": "Quasi-Poisson-Regression",
+      "summary": "Passt ein poissonartiges Mittelwertmodell an und schätzt zugleich einen Dispersionsparameter, um die Unsicherheit bei überdispersen Zähldaten zu skalieren.",
+      "question": "Wie hängen die Prädiktoren mit der mittleren Ereigniszahl zusammen, wenn die beobachtete Streuung größer ist, als das Poisson-Modell zulässt?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren, wenn die Struktur des Zählwertmittelwerts angemessen ist, die Varianz jedoch größer als der Mittelwert ist.",
+        "Verwenden Sie es, wenn eine robuste Skalierung der Standardfehler ausreicht und keine vollständige Likelihood benötigt wird.",
+        "Die Quasi-Poisson-Familie verwendet standardmäßig den Log-Link."
+      ],
+      "assumptions": [
+        "Die Mittelwertstruktur und der Link sind für die Zählvariable angemessen.",
+        "Der Dispersionsparameter fasst die zusätzliche Variation für den inferenzstatistischen Zweck ausreichend zusammen.",
+        "Die Beobachtungen sind unabhängig, sofern keine Methode verwendet wird, die Abhängigkeiten berücksichtigt."
+      ],
+      "interpretation": [
+        "Bei gleicher Modellstruktur sind die Koeffizientenschätzungen dieselben wie im entsprechenden Poisson-Modell.",
+        "Der geschätzte Dispersionsparameter skaliert die Standardfehler und verändert die für Tests verwendete Referenzverteilung.",
+        "Bei einem Log-Link können die Koeffizienten exponentiert werden und ergeben Raten- oder Zählwertverhältnisse."
+      ],
+      "cautions": [
+        "Quasi-Poisson besitzt keine vollständige Likelihood; daher sind AIC und Likelihood-Ratio-Tests nicht verfügbar.",
+        "Ein einziger Dispersionsmultiplikator erklärt weder Clusterbildung noch alle Formen zusätzlicher Poisson-Variation.",
+        "Ein großer Dispersionsschätzwert kann auf ausgelassene Prädiktoren oder eine ungeeignete Mittelwertstruktur hinweisen.",
+        "Das angepasste GLM weist AIC für Quasi-Familien als nicht verfügbar aus, weil keine vollständige Likelihood vorliegt."
+      ],
+      "alternatives": [
+        "Verwenden Sie negativ-binomiale Regression, wenn ein likelihoodbasiertes Modell für Überdispersion gewünscht ist.",
+        "Verwenden Sie GEE oder ein gemischtes Modell, wenn die zusätzliche Variation durch Cluster oder wiederholte Beobachtungen entsteht."
+      ]
+    },
+    {
+      "id": "model.gamma",
+      "title": "Gamma-Regression",
+      "summary": "Modelliert eine strikt positive stetige Zielvariable mithilfe einer Gamma-Antwortverteilung und einer festgelegten Linkfunktion.",
+      "question": "Wie hängen die Prädiktoren mit dem Erwartungswert einer positiven, rechtsschiefen stetigen Zielvariable zusammen?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren für positive stetige Messwerte wie Kosten, Dauer oder Konzentrationen, wenn eine Gamma-Mittelwert-Varianz-Struktur plausibel ist.",
+        "Wählen Sie eine Linkfunktion, häufig Log oder Invers, die zum wissenschaftlichen Zusammenhang passt.",
+        "Die Gamma-Familie verwendet in dieser Implementierung standardmäßig den inversen Link. Wählen Sie den Log-Link ausdrücklich, wenn multiplikative Effekte auf den Mittelwert untersucht werden sollen.",
+        "In dieser Implementierung ist der inverse Link der Standard der Gamma-Familie. Geben Sie den Log-Link ausdrücklich für ein Modell des Log-Mittelwerts an."
+      ],
+      "assumptions": [
+        "Die Antwortvariable ist strikt positiv und stetig.",
+        "Die bedingte Varianz folgt der Gamma-Beziehung zum Mittelwert, skaliert durch einen Dispersionsparameter.",
+        "Der lineare Prädiktor und der Link beschreiben den bedingten Mittelwert angemessen.",
+        "Die Beobachtungen sind unabhängig, sofern kein Modell verwendet wird, das Abhängigkeiten berücksichtigt."
+      ],
+      "interpretation": [
+        "Bei einem Log-Link sind exponentierte Koeffizienten multiplikative Verhältnisse der erwarteten Zielwerte.",
+        "Bei anderen Linkfunktionen haben Koeffizienten eine andere Skala und sollten ohne Begründung nicht als Verhältnisse exponentiert werden."
+      ],
+      "cautions": [
+        "Gamma-Regression ist nicht für Zählwerte oder Zielvariablen mit Nullwerten geeignet, sofern keine begründete Modellanpassung vorgenommen wird.",
+        "Prüfen Sie, ob die Varianz mit dem Mittelwert in einer Weise wächst, die mit der Gamma-Familie vereinbar ist.",
+        "Ein Modell mit normalverteilten Fehlern auf der Log-transformierten Zielvariable und ein Gamma-GLM sind unterschiedliche Modelle mit unterschiedlichen Interpretationen des Mittelwerts."
+      ],
+      "alternatives": [
+        "Verwenden Sie lognormale Regression, wenn ein Normalmodell auf der logarithmierten Zielvariable wissenschaftlich begründet ist.",
+        "Verwenden Sie ein lineares Modell, wenn die positive Zielvariable annähernd symmetrisch ist und die Residualannahmen akzeptabel sind."
+      ]
+    },
+    {
+      "id": "model.negative-binomial",
+      "title": "Negativ-binomiale Regression",
+      "summary": "Modelliert überdisperse Zählwerte mit einer Varianz, die durch einen geschätzten Formparameter größer als der Mittelwert sein darf.",
+      "question": "Wie hängen die Prädiktoren mit Ereigniszahlen oder Raten zusammen, wenn die Poisson-Varianzannahme zu restriktiv ist?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren für Zählvariablen mit zusätzlicher Poisson-Variation, nachdem Mittelwertstruktur und Abhängigkeiten geprüft wurden.",
+        "Verwenden Sie einen Offset für Personenzeit oder eine andere Exposition, wenn Raten modelliert werden.",
+        "Die allgemeine glm-Schnittstelle unterstützt ebenfalls eine negativ-binomiale Familie mit vorgegebenem theta. Die Option thetaEstimated fordert eine Maximum-Likelihood-Schätzung an."
+      ],
+      "assumptions": [
+        "Die bedingte Antwortvariable folgt einer negativ-binomialen Verteilung mit Varianz mu + mu zum Quadrat dividiert durch theta in der hier verwendeten Parametrisierung.",
+        "Das Mittelwertmodell und der Link sind angemessen.",
+        "Bei einem gewöhnlichen Regressionsmodell sind die Beobachtungen unabhängig.",
+        "Das spezielle Verfahren glmNb schätzt theta mit Maximum Likelihood und wechselt dabei zwischen Aktualisierungen der Koeffizienten und von theta. Der Standardwert für die maximale Iterationszahl beträgt 100."
+      ],
+      "interpretation": [
+        "Der Formparameter theta steuert die Überdispersion; kleinere Werte von theta erlauben eine stärkere zusätzliche Streuung.",
+        "Bei einem Log-Link sind exponentierte Koeffizienten bedingte Zählwert- oder Ratenverhältnisse.",
+        "Wenn theta gegen unendlich geht, nähert sich das negativ-binomiale Modell dem Poisson-Modell an.",
+        "Wenn keine Hinweise auf Überdispersion vorliegen, kann glmNb den Poisson-Grenzfall erreichen, der mit einer Warnung als theta = Infinity ausgegeben wird."
+      ],
+      "cautions": [
+        "Ein negativ-binomiales Modell berücksichtigt nicht automatisch Cluster oder wiederholte Beobachtungen.",
+        "Vergleichen Sie Modelle anhand von Likelihoods und AIC nur dann, wenn die angepassten Modelle und Likelihoods vergleichbar sind.",
+        "Wenn die Daten keine Überdispersion zeigen, kann sich die angepasste Likelihood dem Poisson-Grenzfall annähern.",
+        "Gehen Sie nicht davon aus, dass die allgemeine glm-Familie negative.binomial und glmNb theta identisch behandeln: glmNb schätzt theta standardmäßig, während glm einen vorgegebenen Wert verwenden oder die Schätzung ausdrücklich anfordern kann."
+      ],
+      "alternatives": [
+        "Verwenden Sie Quasi-Poisson, wenn ein mittelwertbasiertes Modell mit skalierter Dispersion ausreicht und kein likelihoodbasierter Vergleich benötigt wird.",
+        "Verwenden Sie ein gemischtes Modell oder GEE, wenn Abhängigkeiten zwischen Zählwerten die Hauptursache zusätzlicher Variation sind."
+      ]
+    },
+    {
+      "id": "model.ordinal",
+      "title": "Ordinale Regression mit kumulativen Links",
+      "summary": "Modelliert eine geordnete kategoriale Antwortvariable anhand kumulativer Wahrscheinlichkeiten und Schwellen auf einer zugrunde liegenden latenten Skala.",
+      "question": "Wie verschieben Prädiktoren die Wahrscheinlichkeit, in höhere oder niedrigere Antwortkategorien zu fallen?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren für geordnete Kategorien wie Bewertungen, Noten oder Likert-Antworten, wenn gleiche Abstände zwischen Kategorien nicht vorausgesetzt werden sollen.",
+        "Verwenden Sie ein Modell mit kumulativem Link und einer Linkfunktion wie Logit oder Probit.",
+        "Die Antwortvariable muss als geordneter Faktor und nicht als numerischer Score gespeichert sein. Die Schnittstelle clm kann zwei oder mehr beobachtete Stufen anpassen; polr benötigt mindestens drei."
+      ],
+      "assumptions": [
+        "Die Antwortstufen müssen korrekt geordnet und als Kategorien beibehalten werden, statt als gleichabständige Scores behandelt zu werden.",
+        "Das Proportional-Odds-Modell setzt einen gemeinsamen Prädiktoreffekt über alle kumulativen Schwellen hinweg voraus. Erweiterungen können nominale oder Skaleneffekte zulassen.",
+        "Link und Schwellenstruktur müssen zur Antwortvariable passen.",
+        "Der Standardlink von clm ist Logit mit flexiblen Schwellen; die Schnittstelle polr verwendet standardmäßig einen logistischen Link. clm kann nominale und Skaleneffekte aufnehmen, um die Proportional-Odds-Beschränkung zu lockern.",
+        "Die Antwortvariable muss ein Faktor sein. clm verwendet standardmäßig Logit mit flexiblen Schwellen; polr standardmäßig einen logistischen Link. Fallgewichte müssen, falls verwendet, endlich und nichtnegativ sein."
+      ],
+      "interpretation": [
+        "Schwellenparameter definieren die Trennpunkte zwischen latenten Antwortbereichen.",
+        "Bei der im Leitfaden verwendeten Parametrisierung des kumulativen Logits verschiebt ein positiver Koeffizient die Wahrscheinlichkeit in Richtung höherer Kategorien.",
+        "Vorhergesagte Kategorienwahrscheinlichkeiten sind oft leichter zu interpretieren als Koeffizienten auf der latenten Skala."
+      ],
+      "cautions": [
+        "Interpretieren Sie ordinale Codes nicht ohne Begründung als Messwerte mit gleichen Abständen.",
+        "Prüfen Sie die Proportional-Odds-Annahme. Ein einziger gemeinsamer Koeffizient kann für manche Prädiktoren ungeeignet sein.",
+        "Geben Sie die Kategorienreihenfolge ausdrücklich an, insbesondere wenn die Beschriftungen alphabetisch anders sortiert werden als in der beabsichtigten Reihenfolge.",
+        "clm und polr haben unterschiedliche Mindestanforderungen an die Anzahl der Antwortstufen. Gehen Sie nicht davon aus, dass alle Optionen und Randfälle identisch sind."
+      ],
+      "alternatives": [
+        "Verwenden Sie multinomiale Regression, wenn die Kategorien nominal statt ordinal sind.",
+        "Verwenden Sie ein Modell mit kumulativem Link und Zufallseffekten für geclusterte oder wiederholt erhobene ordinale Antworten."
+      ]
+    },
+    {
+      "id": "model.mixed.linear",
+      "title": "Lineares gemischtes Modell",
+      "summary": "Kombiniert feste Effekte mit gruppenspezifischen Zufallseffekten, um geclusterte, wiederholte oder hierarchische quantitative Daten zu modellieren.",
+      "question": "Wie hängen die Prädiktoren mit der quantitativen Zielvariable zusammen, wenn Ähnlichkeiten zwischen Beobachtungen derselben Gruppe berücksichtigt werden?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren für wiederholte Messungen, geclusterte Stichproben, verschachtelte Daten oder gekreuzte Strukturen von Versuchspersonen und Items.",
+        "Spezifizieren Sie zufällige Achsenabschnitte und Steigungen passend zum Design und zur wissenschaftlichen Fragestellung."
+      ],
+      "assumptions": [
+        "Zufallseffekte bilden die Gruppenstruktur ab und werden üblicherweise mit einer multivariaten Normalverteilung modelliert.",
+        "Bedingte Residuen folgen einer geeigneten Fehlerstruktur des linearen Modells.",
+        "Gruppierungsfaktoren sowie Verschachtelungen und Kreuzungen müssen korrekt dargestellt sein.",
+        "Varianzkomponenten und Zufallseffektstruktur müssen durch die verfügbare Anzahl von Gruppen und Beobachtungen gestützt werden.",
+        "Die Standardanpassung verwendet REML. Verwenden Sie Maximum Likelihood, wenn Modelle mit unterschiedlichen Strukturen fester Effekte verglichen werden."
+      ],
+      "interpretation": [
+        "Feste Effekte beschreiben im gemischten Modell den gemeinsamen bedingten Mittelwertzusammenhang; Zufallseffekte stellen gruppenspezifische Abweichungen von dieser Struktur dar.",
+        "Zufällige Achsenabschnitte und Steigungen beschreiben, wie sich Gruppen oder Versuchspersonen vom gemeinsamen Modell unterscheiden.",
+        "REML ist das standardmäßige Anpassungskriterium. Maximum Likelihood wird im Allgemeinen verwendet, wenn Modelle mit unterschiedlichen festen Effekten verglichen werden."
+      ],
+      "cautions": [
+        "Eine singuläre Anpassung zeigt an, dass eine oder mehrere Varianzkomponenten der Zufallseffekte am Rand des zulässigen Bereichs liegen, und kann auf eine zu komplexe Struktur hinweisen.",
+        "Die Anzahl der Gruppen ist für die Schätzung der Varianzen von Zufallseffekten wichtig.",
+        "Eine Varianzkomponente am Rand bei null führt zu einer singulären Anpassung. Prüfen Sie die Singuläritätsdiagnostik.",
+        "Die Koeffizientenzusammenfassung von lmer liefert keine p-Werte. Gehen Sie nicht davon aus, dass für jeden Koeffizienten fester Effekte standardmäßig ein Signifikanztest vorliegt.",
+        "Interpretieren Sie feste Effekte eines gemischten Modells nicht als populationsgemittelte GEE-Effekte. Zielgrößen und Abhängigkeitsmodelle unterscheiden sich."
+      ],
+      "alternatives": [
+        "Verwenden Sie gewöhnliche lineare Regression für unabhängige Beobachtungen.",
+        "Verwenden Sie GEE, wenn populationsgemittelte Effekte das Ziel sind und ein marginales Modell bevorzugt wird.",
+        "Verwenden Sie eine ANOVA mit Messwiederholung für ein balanciertes Design, wenn deren Annahmen erfüllt sind."
+      ]
     }
   ]
 }
