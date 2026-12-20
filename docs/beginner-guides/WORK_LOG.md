@@ -1572,3 +1572,9 @@
 - Preserved Welch/Student variance assumptions and mean-difference direction; paired-difference model and complete-pair omission; Pearson/Fisher/Boschloo fixed-margin/unconditional distinctions; survival censoring, counting-process risk sets and status coding; and power/sample-size units and defaults.
 - Validated the first five French entries against English for exact ID order, field-key parity and non-empty required strings/arrays. Result: zero structural issues.
 - Next: translate concepts 6–10.
+## 2026-12-20 — Step 213: French translation batch 2
+
+- Translated concepts 6–10 into French: one-sample t test, chi-square goodness of fit, location/spread summaries, distribution shape and distribution plots.
+- Preserved reference-mean interpretation versus difference intervals and one-sided alternatives; goodness-of-fit versus independence, G deviance and simulated-p-value behavior; geometric-mean nonnegative domain and zero handling; excess-kurtosis and type 1/2/3 estimator distinctions; and histogram/ECDF/density binning, non-finite-value, FFT and bandwidth defaults.
+- Validated all 10 French entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
+- Result: zero structural issues. Next: translate concepts 11–15.
