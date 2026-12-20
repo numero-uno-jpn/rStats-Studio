@@ -1445,3 +1445,11 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Candidate-producing rules still connect 49 methods; 37 remain unrouted. The verified executable count is now 23, with 26 routed-but-not-executable methods and 63 not executable overall.
 - Updated `ROUTING-COVERAGE.md` and added the twenty-third verified execution to `PLAN.md`. The paired t-test is removed from the recommendation-only queue.
 - The catalog integrity test continues to check unique IDs, closed method/question references, scenario references, and evidence for every `implemented-and-verified` method.
+
+
+### Step 146 — Finalize paired t-test verification and remove diagnostics (2026-12-20)
+
+- Removed the temporary browser-debug hook and diagnostic wrappers after the wide-pair context and question sequence were verified.
+- Restored `implementation.verifiedSource` to the catalog's required pinned-source string format, retaining the exact rStats.js v1.43.0 export chain, R fixture, Studio adapter, and browser smoke references.
+- Final clean verification run [50605030631](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50605030631) passed **191/191 Node.js tests** and the full Chromium browser smoke suite; the paired t-test reference check passed.
+- Rechecked the routing inventory: paired t-test appears in the 23 verified executable methods and no longer appears in the 26 recommendation-only methods. Catalog totals remain 86 methods, 188 rules, 155 questions, and 212 scenarios.
