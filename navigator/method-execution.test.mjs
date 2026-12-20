@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareCochranQInputs, executeCochranQ, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, prepareFriedmanManyOneInputs, executeFriedmanNemenyiManyOne, prepareDunnettInputs, executeDunnett, prepareDunnManyOneInputs, executeDunnManyOne } from "./method-execution.js";
+import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareCochranQInputs, executeCochranQ, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, prepareFriedmanManyOneInputs, executeFriedmanNemenyiManyOne, prepareDunnettInputs, executeDunnett, prepareDunnManyOneInputs, executeDunnManyOne, prepareConoverManyOneInputs, executeConoverManyOne } from "./method-execution.js";
 
 test("delegates contingency statistics to rStats.js and normalizes category labels and missing values", () => {
   const data = {
@@ -1741,4 +1741,40 @@ test("Dunn many-to-one rejects unconfirmed ordinal order, missingness, bad alter
  assert.throws(()=>executeDunnManyOne({y:[1,2,3,4,5,6,7,8,9],group:data.group},"y","group",["A","B","C"],"A","no-missing-values","continuous",true,[],false,"unsure","rejected",()=>({})),/prespecified/);
  assert.throws(()=>executeDunnManyOne({y:[1,2,3,4,5,6,7,8,9],group:data.group},"y","group",["A","B","C"],"A","no-missing-values","continuous",true,[],false,"two.sided","not-rejected",()=>({})),/requires a rejected prespecified Kruskal-Wallis omnibus test/);
  assert.throws(()=>executeDunnManyOne({y:[1,2,3,4,5,6,7,8,9],group:data.group},"y","group",["A","B","C"],"A","no-missing-values","continuous",true,[],false,"two.sided","rejected",()=>({method:"Dunn's many-to-one test",statistic:[[1],[2]],pValue:[[0.5],[0.6]],rowNames:["B","C"],colNames:["A"],pAdjustMethod:"holm",warnings:[]})),/invalid Dunn many-to-one result/);
+});
+
+
+test("Conover many-to-one uses its own selected-control-first labels and preserves group alignment",()=>{
+ const data={y:[1.2,2.3,1.8,2.9,3.1,3.6,4,4.4,5.2],group:["A","A","A","B","B","B","C","C","C"]};
+ const prepared=prepareConoverManyOneInputs(data,"y","group",["A","B","C"],"B","no-missing-values","continuous",true,[],false);
+ assert.deepEqual(prepared.treatmentLevels,["A","C"]);
+ assert.deepEqual(prepared.x,[2.9,3.1,3.6,1.2,2.3,1.8,4,4.4,5.2]);
+ assert.deepEqual(prepared.apiGroupOrder,["CONOVER_CONTROL","CONOVER_TREATMENT_0001","CONOVER_TREATMENT_0002"]);
+ assert.equal(prepared.g[0],"CONOVER_CONTROL");
+ assert.equal(prepared.g[3],"CONOVER_TREATMENT_0001");
+ assert.equal(prepared.g[6],"CONOVER_TREATMENT_0002");
+});
+
+test("Conover many-to-one delegates single-step multivariate-t inference and maps the result",()=>{
+ const data={y:[1.2,2.3,1.8,2.9,3.1,3.6,4,4.4,5.2],group:["A","A","A","B","B","B","C","C","C"]};
+ let call;
+ const result=executeConoverManyOne(data,"y","group",["A","B","C"],"B","no-missing-values","continuous",true,[],false,"greater","rejected",(x,g,options)=>{
+  call={x,g,options};
+  return {method:"Conover's many-to-one test",statistic:[[3.674234614],[7.348469228]],pValue:[[0.0184237856],[0.0005886947]],
+   rowNames:["CONOVER_TREATMENT_0001","CONOVER_TREATMENT_0002"],colNames:["CONOVER_CONTROL"],
+   pAdjustMethod:"single-step",dist:"t",parameter:[2,6],alternative:"greater",warnings:["Ties are present. Quantiles were corrected for ties."]};
+ });
+ assert.deepEqual(call.options,{pAdjustMethod:"single-step",alternative:"greater"});
+ assert.equal(call.g[0],"CONOVER_CONTROL");
+ assert.equal(result.methodId,"conover-many-to-one-after-kruskal");
+ assert.deepEqual(result.result.colNames,["B"]);
+ assert.deepEqual(result.result.rowNames,["A","C"]);
+ assert.equal(result.degreesOfFreedom,6);
+ assert.deepEqual(result.result.warnings,["Ties are present. Quantiles were corrected for ties."]);
+});
+
+test("Conover many-to-one rejects missing omnibus rejection and malformed multivariate-t output",()=>{
+ const data={y:[1,2,3,4,5,6,7,8,9],group:["A","A","A","B","B","B","C","C","C"]};
+ assert.throws(()=>executeConoverManyOne(data,"y","group",["A","B","C"],"A","no-missing-values","continuous",true,[],false,"two.sided","not-run",()=>({})),/requires a rejected prespecified Kruskal-Wallis omnibus test/);
+ assert.throws(()=>executeConoverManyOne(data,"y","group",["A","B","C"],"A","no-missing-values","continuous",true,[],false,"two.sided","rejected",()=>({method:"Conover's many-to-one test",statistic:[[1],[2]],pValue:[[0.5],[0.6]],rowNames:["B","C"],colNames:["CONOVER_CONTROL"],pAdjustMethod:"single-step",dist:"q",parameter:[2,6],alternative:"two.sided",warnings:[]})),/invalid Conover many-to-one result/);
 });
