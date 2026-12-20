@@ -1458,3 +1458,9 @@
 - Preserved lasso/ridge/elastic-net tuning and cross-validation leakage constraints; structural versus sampling zeros and model hierarchy; relative rather than absolute latent abilities; numerical optimizer/Hessian and profile-likelihood limitations; and free1way's logit special case and exact-permutation restrictions.
 - Validated all 75 German entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
 - Result: zero structural issues. Next: translate concepts 76–80.
+## 2026-12-20 — Step 194: German translation batch 16
+
+- Translated concepts 76–80 into German: projection-pursuit regression, Tukey's resistant line, median polish, log-rank/weighted log-rank tests and Cox proportional-hazards regression.
+- Preserved the ridge-function smoother and optimizer details; median-based robustness, input and missing-value behavior; G-rho weighting of event times; and Cox hazard-ratio interpretation, robust versus model-based standard errors, competing-risk estimand and prediction restrictions.
+- Validated all 80 German entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
+- Result: zero structural issues. Next: translate concepts 81–85.
