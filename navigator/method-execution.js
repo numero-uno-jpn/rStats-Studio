@@ -177,3 +177,42 @@ export function executeMcNemar(data, baselineColumn, followUpColumn, positiveLev
     result
   };
 }
+
+/**
+ * Exact conditional McNemar test: binomial inference on one direction among
+ * discordant pairs. The binomial p-value and Clopper-Pearson interval are
+ * delegated to rStats.js; concordant pairs are excluded from n.
+ */
+export function executeExactMcNemar(data, baselineColumn, followUpColumn, positiveLevel, binomTest) {
+  if (typeof binomTest !== "function") throw new TypeError("The pinned rStats.js binomTest export is unavailable.");
+  const contingency = buildContingencyTable(data, baselineColumn, followUpColumn);
+  if (contingency.rowLevels.length !== 2 || contingency.colLevels.length !== 2 ||
+      !contingency.rowLevels.every(level => contingency.colLevels.includes(level)) ||
+      !contingency.colLevels.every(level => contingency.rowLevels.includes(level))) {
+    throw new Error("Exact McNemar requires the same two observed category labels in both paired columns.");
+  }
+  if (!contingency.rowLevels.includes(positiveLevel)) {
+    throw new Error("The selected exact McNemar positive level is not observed in the paired columns.");
+  }
+  const negativeLevel = contingency.rowLevels.find(level => level !== positiveLevel);
+  const rowIndex = new Map(contingency.rowLevels.map((level, index) => [level, index]));
+  const colIndex = new Map(contingency.colLevels.map((level, index) => [level, index]));
+  const b = contingency.table[rowIndex.get(negativeLevel)][colIndex.get(positiveLevel)];
+  const c = contingency.table[rowIndex.get(positiveLevel)][colIndex.get(negativeLevel)];
+  const discordantPairs = b + c;
+  if (discordantPairs === 0) throw new RangeError("Exact McNemar is undefined when there are no discordant pairs.");
+  const result = binomTest(b, discordantPairs, { p: 0.5, alternative: "two.sided", confLevel: 0.95 });
+  if (!result || typeof result !== "object") throw new TypeError("rStats.js binomTest returned an invalid result.");
+  return {
+    methodId: "exact-mcnemar-binomial",
+    baselineColumn,
+    followUpColumn,
+    positiveLevel,
+    negativeLevel,
+    ...contingency,
+    b,
+    c,
+    discordantPairs,
+    result
+  };
+}
