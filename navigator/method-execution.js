@@ -2067,9 +2067,10 @@ export function prepareDunnManyOneInputs(data,outcomeColumn,groupColumn,groupLev
 }
 
 /** Execute Dunn's many-to-one rank comparison with the pinned simultaneous single-step normal reference. */
-export function executeDunnManyOne(data,outcomeColumn,groupColumn,groupLevels,controlGroupLevel,missingHandling,measurementType,measurementTypeConfirmed,orderedLevels,categoryOrderConfirmed,alternative,kwManyOneDunnTest){
+export function executeDunnManyOne(data,outcomeColumn,groupColumn,groupLevels,controlGroupLevel,missingHandling,measurementType,measurementTypeConfirmed,orderedLevels,categoryOrderConfirmed,alternative,kruskalOmnibusStatus,kwManyOneDunnTest){
  if(typeof kwManyOneDunnTest!=="function")throw new TypeError("The pinned rStats.js kwManyOneDunnTest export is required.");
  if(!["two.sided","less","greater"].includes(alternative))throw new RangeError("A prespecified two-sided or one-sided rank alternative is required.");
+ if(kruskalOmnibusStatus!=="rejected")throw new RangeError("Dunn many-to-one post-hoc inference requires a rejected prespecified Kruskal-Wallis omnibus test.");
  const prepared=prepareDunnManyOneInputs(data,outcomeColumn,groupColumn,groupLevels,controlGroupLevel,missingHandling,measurementType,measurementTypeConfirmed,orderedLevels,categoryOrderConfirmed);
  const apiResult=kwManyOneDunnTest(prepared.x,prepared.g,{pAdjustMethod:"single-step",alternative});
  const k=prepared.numberOfGroups;
@@ -2083,7 +2084,7 @@ export function executeDunnManyOne(data,outcomeColumn,groupColumn,groupLevels,co
   throw new TypeError("rStats.js kwManyOneDunnTest returned an invalid Dunn many-to-one result.");
  }
  const result={...apiResult,rowNames:apiResult.rowNames.map(label=>prepared.apiToUserLevel[label]),colNames:[prepared.controlGroupLevel]};
- return {methodId:"dunn-many-to-one-after-kruskal",...prepared,alternative,pAdjustMethod:"single-step",result};
+ return {methodId:"dunn-many-to-one-after-kruskal",...prepared,alternative,kruskalOmnibusStatus,pAdjustMethod:"single-step",result};
 }
 
 /** Prepare independent-group observations with the user-selected Dunnett control encoded as the first API level. */
