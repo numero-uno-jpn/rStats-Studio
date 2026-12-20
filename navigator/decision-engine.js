@@ -294,8 +294,11 @@ export function getAnalysisPurposeCandidates(profile) {
   if (getCategoricalAssociationCandidates(profile).length >= 2) {
     purposes.push(purposeOption("association", "Assess association between two categorical variables", "2つのカテゴリー変数の関連を評価する", "Select two distinct nominal/binary columns. The study design and sampling scheme must be confirmed before recommending an inferential method.", "名義・二値の異なる2列を選択します。推測手法の推薦前に研究デザインと標本抽出方式を確認します。"));
   }
-  if (getCorrelationVariableCandidates(profile).length >= 2) {
-    purposes.push(purposeOption("correlation", "Assess association between two quantitative or ordered variables", "2つの量的・順序尺度変数の関連を評価する", "Choose two distinct variables and define whether the target is linear association, monotonic rank association, or pairwise concordance. Repeated or clustered pairs and adjusted associations are not handled by ordinary correlation.", "異なる2変数を選び、線形関連・単調な順位関連・ペアの一致度のどれを評価するか定めます。反復・クラスター構造や調整済み関連は通常の相関では扱いません。"));
+  const correlationPurposeCandidates = (profile?.columns || []).filter(column =>
+    isUsableColumn(column) && ["continuous", "positive-continuous", "ordinal"].includes(columnMeasurement(column))
+  );
+  if (correlationPurposeCandidates.length >= 2) {
+    purposes.push(purposeOption("correlation", "Assess association between two quantitative or ordered variables", "2つの量的・順序尺度変数の関連を評価する", "Choose two distinct variables and confirm each measurement scale. Define whether the target is linear association, monotonic rank association, or pairwise concordance. Repeated or clustered pairs and adjusted associations are not handled by ordinary correlation.", "異なる2変数を選び、それぞれの測定尺度を確認したうえで、線形関連・単調な順位関連・ペアの一致度のどれを評価するか定めます。反復・クラスター構造や調整済み関連は通常の相関では扱いません。"));
   }
   if (outcomes.length) {
     purposes.push(purposeOption("estimate", "Estimate an effect or difference", "効果・差を推定する", "Focus on an estimand and its uncertainty, not only a p-value.", "p値だけでなく、推定対象と不確実性を重視します。"));
