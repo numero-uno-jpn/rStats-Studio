@@ -41,3 +41,18 @@
 - テスト・ビルドは実行していない（設計文書のみ）。
 - 別ブランチでVue化等が進んでいる場合、その最新構造はこの比較の対象外。実装時に対象ブランチを再監査する。
 - 精度、p値表記、コピー形式はユーザー判断待ち。設計準備のブロッカーではない。
+
+
+## 2026-12-21 — rStats.js format() 機能の調査
+
+- ユーザーから、rStats.js本体に整備済みの `format()` 機能があり、公式デモでも利用されているとの指摘を受けて調査。
+- `numero-uno-jpn/rStats.js` の `main` ブランチで公開エントリー、実装、IR、数値処理、ロケール、テスト、デモ読み込みを確認。
+- 主なAPI: `format()`（text/Markdown）、`print()`、`toBlocks()`（言語非依存Block IR）、`resolveText()`（locale辞書解決）。
+- Blockはtitle / line / fields / table / list / note。既知の結果familyと汎用shape walkerの組み合わせで結果を表示。
+- 数値は既定4有効数字、1e-4〜1e6未満は通常表記、範囲外は指数表記、整数・NaN・Infを区別。p値は別経路で1e-4未満を閾値表記。
+- ロケール辞書はlabels / messages / terms / explainを持ち、英語fallback、群名等のpattern terms、東アジア文字幅を考慮。
+- デモの `resultView.js` は任意オブジェクトSummary/JSONの独自UIであり、`format()` APIとは別経路。デモの `rformat.js` はRコード整形で、今回の統計結果formatとは別物。
+- 重要な制約: `toBlocks()` はUI向けIRだが、数値がすでに文字列化されているセルがあり、raw typed table modelの完全な代替とは限らない。
+- 設計修正: Studio独自Format Engineの全面新設を避け、まず `toBlocks()` / `resolveText()` の利用PoCを行う。StudioはHTML Rendererと不足する型付きUI情報に集中する。
+- 作成: `RSTATS_FORMAT_RESEARCH.md`; READMEへリンク追加; DESIGN_PROPOSAL.md §13へ設計修正を追記。
+- 変更対象は `jamovi-format-info` ブランチ内の `docs/research/jamovi-format-info/` のみ。rStats.js側は閲覧のみで変更していない。テストは実行していない。
