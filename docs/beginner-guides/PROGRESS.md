@@ -1794,3 +1794,9 @@
 - Preserved (start, stop] risk-set and tmerge tie/update behavior; coxme sparse approximation and exact time ties; Aalen–Johansen versus Fine–Gray subdistribution estimands and crr convergence; Gray rho weighting and strata scope; and AFT time-ratio, censoring-type and Weibull/t defaults.
 - Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
 - Next batch: concepts 86–90.
+## 2026-12-20 — French localization batch 18
+
+- French locale now contains **90/168** concepts. Concepts 86–90 cover restricted mean survival time, proportional-hazards diagnostics, effect-size calculation for meta-analysis, fixed/equal- and random-effects pooling, and meta-regression/subgroup analysis.
+- Preserved common-support tau and arm-coding requirements; cox.zph retained-row/global-test and robust-variance limits; supported escalc measures and continuity-correction/drop00 semantics; REML/within-study variance requirements and confidence versus prediction intervals; and study-level moderator alignment, ecological fallacy and subgroup Q statistics.
+- Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
+- Next batch: concepts 91–95.
