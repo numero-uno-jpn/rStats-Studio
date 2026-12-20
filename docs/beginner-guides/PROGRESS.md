@@ -386,3 +386,8 @@
 - Reviewed the full public contracts for the irr-style `icc` and psych-style `ICC`.
 - Added their distinct defaults and missing-data paths, and clarified ICC1/2/3 versus average-rating ICC1k/2k/3k.
 - Documented the psych ICC2k interval convention so it is not assumed identical to the irr-style average-agreement interval.
+
+## 2026-12-20 — Step 57: verify categorical agreement defaults
+
+- Reviewed the full public contracts for `kappa2`, `kappamFleiss` and `kendallW`.
+- Added Cohen's kappa's unweighted default and text-sorted category ordering (including the 10-before-2 edge case), Fleiss exact/Conger behavior, and Kendall W's disabled-by-default tie correction.
