@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc } from "./method-execution.js";
+import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc } from "./method-execution.js";
 
 test("delegates contingency statistics to rStats.js and normalizes category labels and missing values", () => {
   const data = {
@@ -656,4 +656,74 @@ test("rejects unsupported ICC forms, unresolved units/confidence levels, and mal
   assert.throws(() => executeIcc(data, ["raterA", "raterB"], { ...valid, confLevel: "unsure" }, () => result), /confidence level must be/);
   assert.throws(() => executeIcc(data, ["raterA", "raterB"], valid, () => ({ ...result, warnings: "warning" })), /invalid result/);
   assert.throws(() => executeIcc(data, ["raterA", "raterB"], valid, null), /icc export/);
+});
+
+
+test("regression Bland–Altman delegates mode and 1.96 multiplier with explicit complete-pair accounting", () => {
+  const data = {
+    x: [10, 12, 14, 16],
+    y: [11, 12, 15, null]
+  };
+  const mockResult = {
+    bias: { intercept: 1.2, slope: -0.05 },
+    absResidual: { intercept: 0.1, slope: 0.06 },
+    sd: { intercept: 0.1, slope: 0.06 },
+    lower: { intercept: -1, slope: -1.8 },
+    upper: { intercept: 2, slope: 2.1 },
+    means: [10.5, 12, 14.5],
+    diffs: [-1, 0, -1],
+    fitted: [0.675, 0.6, 0.475],
+    lowerLimit: [-1.2, -1.3, -1.4],
+    upperLimit: [2.1, 2.2, 2.3],
+    n: 3,
+    two: 1.96,
+    mode: 1,
+    warnings: []
+  };
+  let received;
+  const execution = executeBlandAltmanRegression(data, "x", "y", 1, 2, (x, y, options) => {
+    received = { x, y, options };
+    return mockResult;
+  });
+  assert.deepEqual(received.x, [10, 12, 14, 16]);
+  assert.deepEqual(received.y.slice(0, 3), [11, 12, 15]);
+  assert.ok(Number.isNaN(received.y[3]));
+  assert.deepEqual(received.options, { two: 1.96, mode: 1 });
+  assert.equal(execution.methodId, "bland-altman-regression-agreement");
+  assert.equal(execution.completePairs, 3);
+  assert.equal(execution.missingPairs, 1);
+  assert.equal(execution.acceptableDifference, 2);
+  assert.equal(execution.two, 1.96);
+  assert.equal(execution.result, mockResult);
+});
+
+test("regression Bland–Altman supports reversed difference direction and validates inputs/results", () => {
+  const data = { x: [1, 2, 3], y: [2, 4, 6] };
+  const result = {
+    bias: { intercept: 0, slope: 1 },
+    absResidual: { intercept: 0, slope: 0 },
+    sd: { intercept: 0, slope: 0 },
+    lower: { intercept: 0, slope: 0 },
+    upper: { intercept: 0, slope: 0 },
+    means: [1.5, 3, 4.5],
+    diffs: [-1, -2, -3],
+    fitted: [-1, -2, -3],
+    lowerLimit: [-1, -2, -3],
+    upperLimit: [-1, -2, -3],
+    n: 3,
+    two: 1.96,
+    mode: 2,
+    warnings: []
+  };
+  let received;
+  const execution = executeBlandAltmanRegression(data, "x", "y", 2, 1.5, (x, y, options) => {
+    received = { x, y, options };
+    return result;
+  });
+  assert.deepEqual(received.options, { two: 1.96, mode: 2 });
+  assert.equal(execution.mode, 2);
+  assert.throws(() => executeBlandAltmanRegression(data, "x", "y", 3, 1.5, () => result), /difference direction/);
+  assert.throws(() => executeBlandAltmanRegression(data, "x", "y", 1, 0, () => result), /positive prespecified/);
+  assert.throws(() => executeBlandAltmanRegression(data, "x", "y", 1, 1.5, null), /blandAltmanRegression export/);
+  assert.throws(() => executeBlandAltmanRegression(data, "x", "y", 1, 1.5, () => ({ ...result, upperLimit: [] })), /invalid result/);
 });
