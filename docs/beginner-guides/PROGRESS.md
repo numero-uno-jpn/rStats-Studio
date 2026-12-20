@@ -1608,3 +1608,9 @@
 - Preserved within-study sampling covariance versus true-effect covariance; network connectedness, transitivity, consistency, tau² and additive-component restrictions; Mantel–Haenszel/Peto versus GLMM estimands and runtime defaults; and the exploratory (not definitive) interpretation and sample-size limits of asymmetry diagnostics.
 - Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
 - Next batch: concepts 96–100.
+## 2026-12-20 — German localization batch 20
+
+- German locale now contains **100/168** concepts. Concepts 96–100 cover influence/sensitivity diagnostics, meta-analysis heterogeneity, robust meta-analysis variance estimation, Bland–Altman method agreement, and categorical-rater agreement.
+- Preserved leave-one-out/cumulative model defaults and study ordering; Q/tau²/I² and prediction-interval distinctions; CR1/CR2 cluster-count requirements; Bland–Altman difference direction, limits and repeated-measures variants; and chance-corrected kappa/Kendall W design, weighting and tie-handling details.
+- Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
+- Next batch: concepts 101–105.
