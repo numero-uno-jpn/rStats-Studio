@@ -645,3 +645,13 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Successful run: GitHub Actions run #2, Node v22.24.0, 25 tests, 25 passed, 0 failed, exit code 0. Run ID: `50557805836`; tested commit: `70505cc8e4c52f4b3725dbac117da0564066e71e`.
 - Commits: test entry point `2c380245d8d1320ec36ea0c8e30b753ea86f69e0`; CI workflow `2aa859942d2b9992d2d9edf098cc60cce01cb280`; fixture correction `70505cc8e4c52f4b3725dbac117da0564066e71e`.
 - This confirms the Node test-runner suite only. Browser smoke tests, static-hosting path checks, accessibility checks, and independent statistical reference/simulation checks remain pending.
+
+
+### Step 46 — Chromium browser smoke test and DOM collection-selector fix (2026-12-20)
+- Added a Playwright/Chromium smoke test served from the feature-branch working tree, and wired it after the Node suite in the branch CI workflow. The workflow path filter now includes `index.html` so application changes trigger the browser check.
+- The first real-browser run exposed a pre-existing UI blocker: collection selectors in `renderData()`, `applyLanguage()`, and `setSheet()` used the single-element helper `$()` and then called `.forEach()`. Replaced these three calls with the plural helper `$$()`; the page now initializes and switches worksheets without those exceptions.
+- Refined the smoke test to distinguish a non-empty error message from the always-present empty inline validation element, and to assert that language-only switching preserves the active question after an answer was submitted.
+- Successful CI run #13: GitHub Actions run ID `50558541733`, tested commit `f745126f05ee8b2d835349cdec8fc6960ccb2f34`; Node 22 suite passed 25/25 and Chromium browser smoke passed.
+- Browser smoke exercised: initial 24-row/5-column sample profile; catalog and first question render; submission advances to the next question; switching English → Japanese → English preserves the active question/state; importing a 3-row/2-column CSV refreshes the visible profile.
+- Browser coverage remains partial. Cell-edit reset behavior, Back/Restart, catalog-load retry under network failure, narrow viewport/accessibility, legacy worksheet regression, and explicit network-request auditing for local-only row handling remain unverified. Independent statistical reference validation also remains pending.
+- Commits include DOM selector correction `c1dca1ed7e18f0842b88e21454e94cb2733f00cb`, workflow trigger correction `b7b65c4a4d724f6572768d5f4f613a080fe6801b`, and browser regression assertions `187e3bad6f109692883dcdecbce3b9d129a2802b` / `f745126f05ee8b2d835349cdec8fc6960ccb2f34`.
