@@ -4614,26 +4614,29 @@
       "summary": "Uses the number of runs in an ordered binary sequence to assess whether its ordering is compatible with a randomness null.",
       "question": "Are the two categories interspersed in a way that is compatible with the test's randomness null?",
       "whenToUse": [
-        "Use for an ordered sequence with exactly two distinct categories.",
-        "Keep the original sequence order; the test is about runs, not category frequencies alone."
+        "Use for an ordered binary sequence when the question is whether the two categories are randomly interspersed, conditional on their observed counts.",
+        "Use the original time or sequence order; the test is not meaningful after sorting the observations."
       ],
       "assumptions": [
-        "The input contains exactly two distinct non-missing values.",
-        "The order of observations is meaningful and should not be sorted before testing.",
-        "The p-value uses a normal approximation."
+        "There are exactly two distinct categories and at least three observations.",
+        "Under the null, the ordering is random conditional on the two category counts.",
+        "The test uses a standard-normal approximation without a continuity correction."
       ],
       "interpretation": [
-        "A run is a consecutive stretch of the same category.",
-        "Too few or too many runs relative to the null expectation provide evidence against randomness in the ordering."
+        "A run is a maximal consecutive stretch of the same category. The expected number of runs is 1 + 2 n1 n2/n.",
+        "Fewer runs than expected indicate clustering of the same category; more runs indicate alternation between categories.",
+        "`alternative: \"less\"` tests for fewer runs, `\"greater\"` for more runs, and `\"two.sided\"` (the default) tests either departure."
       ],
       "cautions": [
-        "The test rejects missing values and does not accept more than two categories.",
-        "It is not a universal test of independence for arbitrary time series.",
-        "The category labels do not determine the result, but the sequence order does."
+        "The p-value is a normal approximation and can be poor for short sequences or very unbalanced category counts.",
+        "With exactly two observations and two different categories, the run-count variance is zero and the statistic/p-value are undefined.",
+        "Missing values are rejected rather than omitted; the function requires exactly two distinct values.",
+        "The test assesses random ordering conditional on category counts. It is not a general test of independence for every time-series process and does not identify the form of serial dependence.",
+        "Do not sort the sequence or discard the temporal/order information before testing."
       ],
       "alternatives": [
-        "Use ACF/Box tests for serial correlation in quantitative series.",
-        "Use a suitable categorical model when the question concerns changes in transition probabilities."
+        "Use ACF and portmanteau tests for serial correlation in quantitative time series.",
+        "Use transition-probability or categorical time-series models when the research question concerns how the next category depends on the current category."
       ]
     },
     {
