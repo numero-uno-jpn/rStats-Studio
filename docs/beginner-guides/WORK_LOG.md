@@ -1602,3 +1602,9 @@
 - Preserved test-specific n limits and calibration; KS fitted-parameter, tie and exact-work-limit caveats; exact binomial versus chi-square/Wilson one-proportion inference; multi-group omnibus versus pairwise Holm adjustment and sparse expected-count cautions; and McNemar/Bowker symmetry, Cochran Q complete-block, and Stuart–Maxwell marginal-homogeneity distinctions.
 - Validated all 30 French entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
 - Result: zero structural issues. Next: translate concepts 31–35.
+## 2026-12-20 — Step 218: French translation batch 7
+
+- Translated concepts 31–35 into French: trend test for proportions, exact Poisson-rate test, multiple comparisons, all-pairs group-mean comparisons, and parametric Dunnett many-to-one comparisons.
+- Preserved one-degree-of-freedom linear trend and default scores; Poisson exposure units, exact conditional binomial inference and rate-ratio orientation; family-wise versus false-discovery-rate criteria and Hommel constraints; pooled versus unequal-variance post-hoc references and Scheffé contrast inference; and Dunnett control ordering plus implementation-specific simultaneous two-sided p-values.
+- Validated all 35 French entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
+- Result: zero structural issues. Next: translate concepts 36–40.
