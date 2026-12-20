@@ -760,6 +760,57 @@
                 }
               }
             ]
+          },
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "test-hypothesis",
+              "estimate"
+            ]
+          },
+          {
+            "path": "studyContext.primaryOutcome.columnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "multiple-independent-groups"
+          },
+          {
+            "path": "studyContext.design.groupColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.groupColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiGroupComparison.missingHandling",
+            "op": "in",
+            "value": [
+              "no-missing-values",
+              "exclude-complete-cases-prespecified"
+            ]
           }
         ]
       },
@@ -3539,6 +3590,29 @@
             "path": "studyContext.multiplicityContext.requestedComparisonScope",
             "op": "eq",
             "value": "omnibus"
+          },
+          {
+            "path": "studyContext.primaryOutcome.columnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.groupColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiGroupComparison.missingHandling",
+            "op": "in",
+            "value": [
+              "no-missing-values",
+              "exclude-complete-cases-prespecified"
+            ]
           }
         ]
       },
@@ -12154,6 +12228,50 @@
       "evidenceRefs": [
         "paired-t-mean-difference",
         "paired-mean-audit.md"
+      ],
+      "testCaseIds": [],
+      "status": "source-checked"
+    },
+    {
+      "id": "multi-group-abstain-unprespecified-missingness",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "welch-one-way-means",
+        "classical-oneway-anova-common-variance"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "multiple-independent-groups"
+          },
+          {
+            "path": "studyContext.multiGroupComparison.hasMissingValues",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiGroupComparison.missingHandling",
+            "op": "in",
+            "value": [
+              "not-prespecified",
+              "unsure"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The selected outcome or grouping column has missing values, but complete-case exclusion was not prespecified. Do not silently omit rows.",
+        "ja": "アウトカム列または群列に欠測がありますが、完全ケース除外が事前規定されていません。暗黙に行を除外してはいけません。"
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 178,
+      "evidenceRefs": [
+        "welch-oneway-audit.md",
+        "welch-one-way-means"
       ],
       "testCaseIds": [],
       "status": "source-checked"
