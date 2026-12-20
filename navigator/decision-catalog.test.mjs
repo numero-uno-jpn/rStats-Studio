@@ -1244,6 +1244,22 @@ test("Dunnett asks for family prespecification before control selection and abst
  assert.equal(notPrespecified.abstentions.some(item=>item.id==="dunnett-many-to-one-family-not-prespecified-abstain"),true);
 });
 
+test("Dunnett clarification scenarios resolve to their exact adaptive questions",()=>{
+ for(const [scenarioId,ruleId] of [
+  ["dunnett-many-to-one-family-prespec-needs-confirmation","dunnett-many-to-one-family-prespec-needs-confirmation"],
+  ["dunnett-many-to-one-alternative-needs-confirmation","dunnett-many-to-one-alternative-needs-confirmation"]
+ ]){
+  const scenario=byScenario(scenarioId);
+  const rule=rules.find(item=>item.id===ruleId);
+  assert.ok(scenario);
+  assert.ok(rule);
+  assert.equal(evaluateRules(rules,scenario.studyContext).some(item=>item.id===ruleId),true);
+  const question=questions.find(item=>item.id===rule.questionId);
+  assert.equal(question?.prompt.en,scenario.expectedQuestion);
+  assert.equal(recommend(scenarioId).recommendations.some(item=>item.methodId==="dunnett-many-to-one-means"),false);
+ }
+});
+
 test("Dunnett requires an explicitly prespecified treatment-minus-control alternative",()=>{
  const positive=recommend("dunnett-many-to-one-common-variance-control");
  const dunnett=positive.recommendations.find(item=>item.methodId==="dunnett-many-to-one-means");
