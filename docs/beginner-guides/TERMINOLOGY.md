@@ -237,3 +237,15 @@ Use 「有意でない」 rather than 「差がない」 when describing a non-s
 | meta-regression | メタ回帰 |
 | subgroup analysis | サブグループ分析 |
 | ecological fallacy | 生態学的誤謬 |
+
+| multilevel meta-analysis | 多層メタ分析 |
+| multivariate meta-analysis | 多変量メタ分析 |
+| network meta-analysis | ネットワークメタ分析 |
+| transitivity | 推移性 |
+| consistency | 整合性 |
+| multi-arm study | 多群研究 |
+| sparse event | 疎らなイベント |
+| publication bias | 出版バイアス |
+| funnel plot | ファンネルプロット |
+| small-study effect | 小規模研究効果 |
+| trim-and-fill | trim-and-fill法 |

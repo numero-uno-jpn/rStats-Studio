@@ -588,3 +588,10 @@
 - Translated five concepts covering restricted mean survival time, Schoenfeld-residual PH diagnostics and core meta-analysis workflows.
 - Preserved RMST horizon estimands, the scope of PH diagnostics, yi/vi study-level inputs and transformation scales, tau-squared/prediction intervals, and ecological-fallacy limitations of study-level meta-regression.
 - Added Japanese terminology. Japanese locale currently contains 90 of 168 entries.
+
+
+## 2026-12-20 — Step 72: Japanese translation batch 19
+
+- Translated five concepts covering dependent-effect meta-analysis, multivariate covariance, treatment networks, rare binary events and small-study effects.
+- Preserved sampling-error versus true-effect covariance, transitivity/consistency, multi-arm correlation, Mantel–Haenszel/Peto common-effect limits, GLMM corrections, and the non-diagnostic nature of funnel asymmetry.
+- Added Japanese terminology. Japanese locale currently contains 95 of 168 entries.

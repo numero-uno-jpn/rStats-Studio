@@ -1118,3 +1118,9 @@
 
 - Added Japanese translations for RMST, proportional-hazards diagnostics, meta-analysis effect sizes, fixed/random-effects meta-analysis and meta-regression/subgroups.
 - Extended the glossary for survival estimands, heterogeneity, prediction intervals and study-level moderators. Japanese coverage is now **90 / 168**.
+
+
+## 2026-12-20 — Step 136: Japanese translation batch 19
+
+- Added Japanese translations for multilevel and multivariate meta-analysis, network meta-analysis, sparse-event meta-analysis, and funnel/small-study-effect diagnostics.
+- Extended the glossary for network assumptions, dependent effects, sparse events and publication-bias diagnostics. Japanese coverage is now **95 / 168**.
