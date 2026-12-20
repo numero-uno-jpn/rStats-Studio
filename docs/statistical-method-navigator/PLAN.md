@@ -521,3 +521,13 @@ Boschloo's route requires explicit confirmation of all interpretation-defining r
 - Production-catalog Chromium matched the R 4.6.2 fixture: 25/170 successes, p₀=0.183, greater alternative, 99% CI; X²=1.2382366514838381, df=1, p=0.86709441755184646, estimate=0.14705882352941177, interval=[0.09243856304741678, 1].
 - GitHub Actions run [50626315438](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50626315438) passed **233/233 Node.js tests** and the complete Chromium suite.
 - Method status is `implemented` / `implemented-and-verified`; source audit: `one-sample-proportion-chi-square-audit.md`; reference: `fixtures/one-sample-proportion-chi-square-rstats-1.43.0.json`.
+
+
+### Thirtieth verified execution — One-sample z-test with known population SD (2026-12-20)
+
+- Audited the pinned rStats.js v1.43.0 public `tests.zTest` export from `src/htest/aov.ts` and the R 4.6.2 case-0 fixture. The one-sample API takes `x` and explicit `mu`, `sigmaX`, `alternative`, and `confLevel` options.
+- Added an adaptive provenance question that distinguishes a genuinely known external population SD from a sample SD. A confirmed No makes the one-sample t-test eligible; a Yes requires positive finite σ and a source/applicability rationale before z-test recommendation. Outcome/scale/design/estimand changes clear the confirmation.
+- Added the guarded adapter and bilingual result panel. It requires at least three complete independent observations, validates one-sided infinite CI endpoints, and never estimates σ from the current sample.
+- Production-catalog Chromium matched the R 4.6.2 fixture: n=10, μ₀=0, σ=1, two-sided 95% CI; z=−0.5685916260598888, p=0.569633308985211, mean=−0.17980445968479991, interval=[−0.7995994919893612, 0.43999057261976143]. The browser verified both No→t fallback and Yes→z execution.
+- GitHub Actions run [50628819954](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50628819954) passed **239/239 Node.js tests** and the complete Chromium suite.
+- Method status is `implemented` / `implemented-and-verified`; source audit: `one-sample-z-test-audit.md`; fixture: `fixtures/one-sample-z-test-rstats-1.43.0.json`.

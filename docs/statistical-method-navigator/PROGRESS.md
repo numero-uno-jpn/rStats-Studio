@@ -1682,3 +1682,31 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 
 - Updated the source audit, plan, progress, and routing coverage for the 29th verified execution. Corrected the shared confidence-level prompt/help so it distinguishes Clopper–Pearson exact intervals from continuity-corrected Wilson intervals.
 - Current inventory: 86 methods, 206 rules, 164 questions, 232 scenarios; 49 routed, 37 unrouted, 29 verified executions, 20 routed-but-not-executable, and 57 not executable overall. Duplicate IDs and unresolved method/question references remain zero.
+
+
+### Step 174 — Audit and add the guarded one-sample z-test adapter (2026-12-20)
+
+- Verified the public rStats.js v1.43.0 `tests.zTest(x, { mu, sigmaX, alternative, confLevel })` export, its positive known-σ requirement, minimum n=3, one-sided interval behavior, and R 4.6.2 fixture case 0.
+- Added the adapter requiring a confirmed continuous outcome, independent observations, externally known positive finite population SD, non-empty provenance/applicability rationale, reference mean, alternative, confidence level, and missingness policy. The fixture was normalized from the exact pinned source values; no guessed sample values remain.
+- Commits: adapter/audit `c276f4d297c102bd820078beb1454b8bfd9ab63e`; source-fixture correction `41456a0e23711da983b93533d15d7076377db86b`; exact precision correction `14213d4097296bd1bcaa3eae1fdd8f54460f9f07`.
+
+### Step 175 — Add known-SD provenance intake, t fallback, and reset semantics (2026-12-20)
+
+- Added an initial known-population-SD provenance question before selecting a one-sample mean procedure. Explicit No enables the one-sample t-test; Yes requires numeric σ, external source, and confirmation before z-test eligibility.
+- Added z-specific missingness, alternative, and confidence questions; abstentions for dependent observations, unprespecified missingness, and unsure alternatives; and a minimum-complete-sample-size guard. Updated t-test rules to remain available when known SD is explicitly declined.
+- Changing the primary outcome, measurement scale, design, or estimand clears stale known-SD values/source/confirmation. Fixed `findColumn` so an absent selector cannot silently match a column whose name is also undefined.
+- Commits: rule/context `6955b779c885ba92c88e3a6edef059998008e939`; selector/test correction `0b1a1323fced68dbed06d0c429e9f86d12744663`; t fallback condition `5368913b49c52b2e69e9086d8ddb2b57aee9a817`.
+
+### Step 176 — Integrate and verify the one-sample z-test in the production Navigator (2026-12-20)
+
+- Wired the run action to `tests.zTest` and added the bilingual result panel for sample mean, μ₀, known σ, z, p-value, confidence interval, sample count, and external source disclosure. The renderer handles one-sided infinite endpoints.
+- Added a production-catalog Chromium flow that fills the external SD, confirmation, and source fields, then executes the z-test. The existing t-test browser flow now explicitly declines known σ and verifies fallback.
+- Commit: `c261ac19d540b99351d077595f750ab1bbae245d`; the subsequent precision-aligned run [50628529294](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50628529294) passed 238/238 Node.js tests and Chromium.
+
+### Step 177 — Validate one-sided interval bounds and complete the z-test scenario matrix (2026-12-20)
+
+- Tightened CI validation so two-sided intervals must be finite, less alternatives must have only a −∞ lower endpoint, and greater alternatives must have only a +∞ upper endpoint. Added unit coverage for correct and malformed one-sided intervals.
+- Reconciled z-test ask/abstain scenario references and added a hard abstention for fewer than three complete observations.
+- GitHub Actions run [50628819954](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50628819954) passed **239/239 Node.js tests** and the complete Chromium suite.
+- Commits: interval validation `346b9491458933e010d7280caa07c9b408b9dde9`; scenario matrix `ea8f96a8dc21085502d7933a228b0e5633871a4d`.
+- Current inventory: 86 methods, 214 rules, 164 questions, 240 scenarios; 49 routed, 37 unrouted, 30 verified executions, 19 routed-but-not-executable, and 56 not executable overall. Duplicate IDs and unresolved method/question references are zero; 36 legacy scenario references across 31 unique IDs remain for a separate reconciliation pass.
