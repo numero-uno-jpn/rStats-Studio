@@ -261,3 +261,9 @@
 - Made the CCF lag pairing `x[t + k]` with `y[t]` explicit.
 - Added key stationarity defaults (PP Z(alpha)/short lag; OCSB fixed lag/maxlag 0 and seasonal frequency > 1) and clarified that the cumulative-periodogram KS band is a white-noise reference, not a spectral confidence interval.
 - No concept count or API mapping changed.
+
+## 2026-12-20 — Step 36: refine PCA scaling and MANOVA rank requirements
+
+- The multivariate-analysis review found that the English PCA explanation omitted the implementation's covariance divisor and default covariance-based scaling; added both explicitly.
+- Consolidated duplicate MANOVA rank requirements while retaining the missing-row omission and infinite-response rejection rules.
+- No concept count or export mapping changed.
