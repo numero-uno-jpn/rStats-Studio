@@ -1052,3 +1052,9 @@
 
 - Added Japanese translations for ordered proportion trends, exact Poisson rates, multiplicity control, all-pairs mean comparisons and Dunnett many-to-one comparisons.
 - Extended the glossary for event rates, exposure, FWER/FDR and simultaneous comparisons. Japanese coverage is now **35 / 168**.
+
+
+## 2026-12-20 — Step 125: Japanese translation batch 8
+
+- Added Japanese translations for p-value adjustment, general equivalence/MET, mean TOST, rank-based equivalence and two-proportion equivalence.
+- Extended the glossary for equivalence margins, TOST/MET, non-inferiority, risk differences and rank-based effects. Japanese coverage is now **40 / 168**.

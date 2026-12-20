@@ -511,3 +511,10 @@
 - Translated five concepts covering proportion trends, Poisson event rates, multiplicity, all-pairs group means and treatment-versus-control comparisons.
 - Preserved the distinction between a one-degree-of-freedom trend and omnibus group differences, exact rate inference and regression alternatives, FWER and FDR, and pooled-variance versus unequal-variance post-hoc methods.
 - Added Japanese terminology. Japanese locale currently contains 35 of 168 entries.
+
+
+## 2026-12-20 — Step 61: Japanese translation batch 8
+
+- Translated five concepts covering adjusted p-values and equivalence testing across general, mean, rank and proportion estimands.
+- Preserved the distinction between equivalence and non-inferiority, TOST and MET, one-sided tests and dual intervals, and the design-specific assumptions of mean/rank/proportion procedures.
+- Added Japanese terminology. Japanese locale currently contains 40 of 168 entries.

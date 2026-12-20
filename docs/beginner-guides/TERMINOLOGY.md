@@ -103,3 +103,14 @@ Use 「有意でない」 rather than 「差がない」 when describing a non-s
 | many-to-one comparison | 多対1比較 |
 | control group | 対照群 |
 | simultaneous inference | 同時推測 |
+
+| p-value adjustment | p値調整 |
+| equivalence | 同等性 |
+| equivalence margin | 同等性マージン |
+| two one-sided tests (TOST) | 2つの片側検定（TOST） |
+| minimal-effect test (MET) | 最小効果検定（MET） |
+| non-inferiority | 非劣性 |
+| risk difference | リスク差 |
+| geometric mean ratio | 幾何平均比 |
+| rank-biserial correlation | rank-biserial相関 |
+| pseudomedian | 擬中央値 |
