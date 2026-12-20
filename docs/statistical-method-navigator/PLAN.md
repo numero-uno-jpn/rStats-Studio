@@ -441,3 +441,11 @@ Boschloo's route requires explicit confirmation of all interpretation-defining r
 - Confirmed that bootstrap and Venkatraman consume the shared random stream. Although `setSeed` exists internally, it is not exported from the public root or a public `./random` subpath in the pinned package.
 - Consequently bootstrap, permutation, fixed-specificity/fixed-sensitivity, and partial-AUC comparison routes are deferred. They must not be exposed as reproducible Navigator analyses until a supported public seed/state API is available.
 - The paired and unpaired DeLong routes remain the verified deterministic comparison scope. Audit details are in `roc-analysis-audit.md`.
+
+
+### Twenty-second verification — explicit ROC comparison estimand selection (2026-12-20)
+
+- Added an explicit question distinguishing full-AUC difference, whole-curve difference, sensitivity at fixed specificity, specificity at fixed sensitivity, and partial AUC.
+- Only full-AUC difference proceeds to the verified paired/unpaired DeLong routes. Other estimands trigger method-specific abstentions and stop the comparison question flow; the Navigator does not silently substitute an AUC test for a different scientific target.
+- The unsupported stochastic estimands remain gated by the public RNG-seed limitation documented in `roc-analysis-audit.md`.
+- GitHub Actions run [50599074640](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50599074640) passed all 171 Node.js tests and Chromium execution for paired and unpaired DeLong comparisons.
