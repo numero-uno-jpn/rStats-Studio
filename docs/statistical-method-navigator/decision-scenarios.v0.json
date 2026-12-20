@@ -6862,12 +6862,16 @@
         "samplingScheme": "independent-binomial-samples-group-sizes-fixed",
         "groupVariable": "group",
         "binaryOutcome": "response",
-        "eventLevel": "yes"
+        "eventLevel": "yes",
+        "referenceGroup": "A",
+        "alternative": "less"
       },
       "expectedQuestions": [
         "association-inference-framework",
         "association-boschloo-variable-roles",
-        "association-boschloo-event-level"
+        "association-boschloo-event-level",
+        "association-boschloo-reference-group",
+        "association-boschloo-alternative"
       ],
       "expectedIncluded": [
         "boschloo-unconditional-two-proportions"
