@@ -1173,3 +1173,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves MD/SMD/ROM distinctions, Hedges' g correction, log-ratio scale and positive-mean requirements, inverse-variance pooling, and the zero-SD/opposite-sign ROM exclusion behavior. No correction proposed.
+
+### `meta.correlation`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves Fisher-z versus direct-COR scales, the n>3 versus n>1 requirements, back-transformation for interpretation, and the rejection of exact ±1 correlations under ZCOR. No correction proposed.
