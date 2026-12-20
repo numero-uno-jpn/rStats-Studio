@@ -635,3 +635,16 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the common latent-distribution shift assumption, exact-permutation restrictions, logit special-case equivalence to Wilcoxon/Kruskal–Wallis, Monte Carlo random-stream caveat, and the MPL_Jeffreys Wald-only limitation. No correction proposed.
+
+### `model.projection-pursuit`
+
+**Status:** reviewed — findings.
+
+All eight fields and all array elements were checked. The translation preserves the sum-of-smooth-ridge-functions model, the data-driven projection interpretation, held-out prediction recommendation, and the implementation-specific difference from R.
+
+**Finding 1**
+- **Field:** `whenToUse[0]`
+- **Severity:** Minor (terminology / consistency)
+- **Existing:** 「非線形構造が少数のridge関数で表せる可能性がある、多変量の量的説明変数に使います。」
+- **Suggested replacement:** 「非線形構造が少数のリッジ関数で表せる可能性がある、多変量の量的説明変数に使います。」
+- **Rationale:** The technical term is left in English while the surrounding text is Japanese. 「リッジ関数」 is the natural Japanese transliteration and improves consistency.
