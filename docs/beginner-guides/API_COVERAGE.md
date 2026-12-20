@@ -72,7 +72,7 @@ The first pilot review exposed two important one-export/multiple-concept cases:
 - `tTest` serves one-sample, paired and independent-sample t procedures; these are distinct designs and have separate concept IDs.
 - `chisqTest` and `gTest` can be used for both goodness-of-fit and contingency-table independence questions; the export audit maps them to both concepts.
 
-The current audit maps 383 method exports to 161 unique semantic concepts (plus two support-helper concepts, including `meta.robust`). The grouping has since been refined against public API contracts to separate materially different estimands and data contracts. Remaining review must confirm overload-specific mappings, method assumptions and English explanations.
+The current audit maps 383 method exports to 163 unique semantic concepts (plus two support-helper concepts, including `meta.robust`). The grouping has since been refined against public API contracts to separate materially different estimands and data contracts. Remaining review must confirm overload-specific mappings, method assumptions and English explanations.
 
 
 ## English authoring progress
@@ -122,9 +122,9 @@ The English dataset now has 122 unique concepts. Process-control coverage distin
 ## Current coverage snapshot (2026-12-20)
 
 - All **923** public API catalogue entries have a preliminary disposition: **383 method exports**, **394 support exports** and **146 context-only exports**. No `review_required` or `excluded` entries remain in this first-pass audit.
-- The 383 method exports map to **161 unique semantic method concept IDs**. Every mapped ID has a record in `data/concepts.json` and a matching English entry in `data/locales/en.json`.
-- The files contain **163 concept records and 163 English entries**. The 161 method concept IDs are supplemented by two support-helper concepts, including `meta.robust` for `robustRma`.
-- Review status is **163 draft, 0 needs_statistical_review, 0 reviewed**. This is not final statistical approval: the concept groupings, method-specific data contracts, implementation limits and English explanations still require systematic review.
+- The 383 method exports map to **163 unique semantic method concept IDs**. Every mapped ID has a record in `data/concepts.json` and a matching English entry in `data/locales/en.json`.
+- The files contain **165 concept records and 165 English entries**. The 163 method concept IDs are supplemented by two support-helper concepts, including `meta.robust` for `robustRma`.
+- Review status is **165 draft, 0 needs_statistical_review, 0 reviewed**. This is not final statistical approval: the concept groupings, method-specific data contracts, implementation limits and English explanations still require systematic review.
 - Translation remains deferred until the English coverage and statistical content have been reviewed and stabilized.
 
-- A fresh schema-equivalent structural and cross-reference check after the variance/scale, ICC/internal-consistency, time-series, post-hoc, multiclass ROC, study-planning, meta-analysis and state-space refinements reported **0 errors** across 163 concept records, 163 English entries and 923 export records. It checked the concept/locale schemas, unique IDs, English/concept parity, one-to-one inventory rows, valid export names, method-to-concept references, related IDs, data-contract vocabularies, required English sections, audit counts and review states. The checked-in Node.js validator was corrected to match the top-level array format; the equivalent rules were run against fetched branch contents in-session, but the Node.js command itself has not yet been run in a repository runtime.
+- A fresh schema-equivalent structural and cross-reference check after the variance/scale, ICC/internal-consistency, time-series, post-hoc, multiclass ROC, study-planning, meta-analysis and state-space refinements reported **0 errors** across 165 concept records, 165 English entries and 923 export records. It checked the concept/locale schemas, unique IDs, English/concept parity, one-to-one inventory rows, valid export names, method-to-concept references, related IDs, data-contract vocabularies, required English sections, audit counts and review states. The checked-in Node.js validator was corrected to match the top-level array format; the equivalent rules were run against fetched branch contents in-session, but the Node.js command itself has not yet been run in a repository runtime.
