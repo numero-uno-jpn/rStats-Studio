@@ -407,3 +407,9 @@
 
 - Marked the five agreement concepts `agreement.bland-altman`, `agreement.categorical`, `agreement.internal-consistency`, `agreement.method-comparison` and `agreement.reliability` as reviewed after checking their full public API contracts and revising the English explanations.
 - Coverage report now shows **5 reviewed** concepts; all remaining concepts stay draft pending their own review.
+
+## 2026-12-20 — Step 61: verify decomposition, spectral and nonlinearity defaults
+
+- Reviewed the public contracts for classical decomposition, STL, periodograms, Teraesvirta and White tests.
+- Added the minimum-cycle requirements for decompose/STL, the default symmetric moving-average filter, specPgram's raw-periodogram/detrending defaults and spans precedence.
+- Added Teraesvirta and White defaults, including the randomized hidden-unit count, retained principal components and seed behavior.
