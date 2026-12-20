@@ -1664,7 +1664,9 @@
           "User confirms independent binomial sampling and group sizes fixed by design.",
           "User confirms that equality of proportions is the target; choose and report the effect measure separately.",
           "User explicitly identifies which selected variable defines the two groups and which binary variable is the event outcome.",
-          "User explicitly identifies the event/success category of the binary outcome."
+          "User explicitly identifies the event/success category of the binary outcome.",
+          "User explicitly identifies the reference (first) group, which defines the direction of a one-sided alternative.",
+          "User explicitly confirms a prespecified alternative hypothesis (two-sided, lower, or higher event proportion in the reference group)."
         ],
         "profileSignals": [
           "Show event and non-event counts per group and the risk difference.",
@@ -1755,7 +1757,7 @@
         "status": "source-checked",
         "reviewedOn": "2026-12-20",
         "confidence": "moderate",
-        "notes": "Exact API and target are verified. Needs performance/edge-case tests and review of when unconditional sampling assumptions apply. The event category is an explicit user-confirmed role because the Boschloo API treats the first outcome column as the event count."
+        "notes": "Exact API and target are verified. Needs performance/edge-case tests and review of when unconditional sampling assumptions apply. The event category is an explicit user-confirmed role because the Boschloo API treats the first outcome column as the event count. The reference group and alternative must be prespecified; no one-sided direction may be chosen after inspecting the observed table."
       }
     },
     {
