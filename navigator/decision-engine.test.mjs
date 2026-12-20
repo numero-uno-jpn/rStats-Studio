@@ -277,18 +277,21 @@ test("loads categorical association rules and routes 2x2 methods by design and s
 });
 
 test("requires explicit row-level matching before asking to use McNemar for paired binary columns", () => {
+  const pairedProfile = { ...associationProfile, columns: associationProfile.columns.map(column =>
+    column.id === "column:response" ? { ...column, nUnique: 2, observedLevels: ["no", "yes"] } : column
+  ) };
   let context = {
     analysisPurpose: "association",
     association: {
-      variableAColumnId: "column:before", variableBColumnId: "column:after",
-      categoryCountA: 2, categoryCountB: 2, dependence: "paired", dependenceConfirmed: true
+      variableAColumnId: "column:exposure", variableBColumnId: "column:response",
+      dependence: "paired", dependenceConfirmed: true
     }
   };
-  const next = getNextQuestion(associationQuestions, [], associationProfile, context, [
+  const next = getNextQuestion(associationQuestions, [], pairedProfile, context, [
     "analysis-purpose", "research-question", "association-first-variable", "association-second-variable", "association-dependence-confirmation"
   ]);
   assert.equal(next.id, "association-paired-records-confirmation");
-  const answer = applyQuestionAnswer(context, next, true, associationProfile);
+  const answer = applyQuestionAnswer(context, next, true, pairedProfile);
   assert.equal(answer.studyContext.association.pairedRecordsConfirmed, true);
 });
 
