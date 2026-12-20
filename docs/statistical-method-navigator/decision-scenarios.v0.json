@@ -6861,11 +6861,13 @@
         "dependenceConfirmed": true,
         "samplingScheme": "independent-binomial-samples-group-sizes-fixed",
         "groupVariable": "group",
-        "binaryOutcome": "response"
+        "binaryOutcome": "response",
+        "eventLevel": "yes"
       },
       "expectedQuestions": [
         "association-inference-framework",
-        "association-boschloo-variable-roles"
+        "association-boschloo-variable-roles",
+        "association-boschloo-event-level"
       ],
       "expectedIncluded": [
         "boschloo-unconditional-two-proportions"
