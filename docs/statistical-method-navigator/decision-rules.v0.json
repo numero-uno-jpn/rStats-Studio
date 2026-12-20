@@ -10051,6 +10051,298 @@
         "binary-diagnostic-case-control-no-target-prevalence"
       ],
       "status": "source-checked"
+    },
+    {
+      "id": "roc-auc-prefer-source-guarded",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "roc-auc-continuous-marker"
+      ],
+      "priority": 190,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "roc-analysis"
+          },
+          {
+            "path": "studyContext.rocAnalysis.referenceStandardColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.rocAnalysis.markerColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.rocAnalysis.columnsDistinct",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.rocAnalysis.referenceStandardDefinition",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.rocAnalysis.referenceStandardDefinition",
+            "op": "neq",
+            "value": ""
+          },
+          {
+            "path": "studyContext.rocAnalysis.caseLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.rocAnalysis.caseLevel",
+            "op": "neq",
+            "value": "unsure"
+          },
+          {
+            "path": "studyContext.rocAnalysis.direction",
+            "op": "in",
+            "value": [
+              "<",
+              ">"
+            ]
+          },
+          {
+            "path": "studyContext.rocAnalysis.independentSubjectsConfirmed",
+            "op": "eq",
+            "value": "independent-one-row-per-subject"
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.rocAnalysis.hasMissingValues",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "path": "studyContext.rocAnalysis.missingHandling",
+                "op": "eq",
+                "value": "exclude-complete-pairs-prespecified"
+              }
+            ]
+          },
+          {
+            "path": "studyContext.rocAnalysis.confLevel",
+            "op": "exists",
+            "value": true
+          }
+        ]
+      },
+      "reason": {
+        "en": "A binary reference standard, continuous marker, explicit case level and direction, independent subjects, missingness policy, and confidence level are confirmed. The method is a candidate only; Studio execution remains unavailable until browser validation is complete.",
+        "ja": "二値参照基準、連続マーカー、症例水準と方向、独立対象、欠測方針、信頼水準が確認されています。ただしブラウザー検証が完了するまでは候補提示のみで、Studioでの実行はできません。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "evidenceRefs": [
+        "roc-auc-continuous-marker",
+        "roc-analysis-audit"
+      ],
+      "testCaseIds": [
+        "roc-single-marker-eligible"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "roc-auc-abstain-unknown-direction",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "roc-auc-continuous-marker"
+      ],
+      "priority": 250,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "roc-analysis"
+          },
+          {
+            "path": "studyContext.rocAnalysis.direction",
+            "op": "eq",
+            "value": "unsure"
+          }
+        ]
+      },
+      "reason": {
+        "en": "The expected marker direction is unknown or was not prespecified. Do not use sample medians to choose a favourable direction for a confirmatory ROC analysis.",
+        "ja": "マーカーの期待方向が不明または事前に定められていません。確認的ROC解析で標本中央値から有利な方向を選んではいけません。"
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "roc-analysis-audit"
+      ],
+      "testCaseIds": [
+        "roc-direction-unknown"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "roc-auc-abstain-dependent-subjects",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "roc-auc-continuous-marker"
+      ],
+      "priority": 249,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "roc-analysis"
+          },
+          {
+            "path": "studyContext.rocAnalysis.independentSubjectsConfirmed",
+            "op": "in",
+            "value": [
+              "repeated-or-clustered",
+              "unsure"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The first ROC implementation requires independent subjects. Repeated, matched, clustered, or unresolved dependence needs a design-appropriate method.",
+        "ja": "初期のROC実装は独立対象を前提とします。反復・マッチング・クラスター構造、または依存構造が不明な場合は別の適切な方法が必要です。"
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "roc-analysis-audit"
+      ],
+      "testCaseIds": [
+        "roc-dependent-subjects-abstain"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "roc-auc-abstain-unknown-case-level",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "roc-auc-continuous-marker"
+      ],
+      "priority": 248,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "roc-analysis"
+          },
+          {
+            "path": "studyContext.rocAnalysis.caseLevel",
+            "op": "eq",
+            "value": "unsure"
+          }
+        ]
+      },
+      "reason": {
+        "en": "The case level of the binary reference standard is unresolved. Case/control orientation must be explicit.",
+        "ja": "二値参照基準の症例水準が未確定です。症例・対照の向きを明示する必要があります。"
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "roc-analysis-audit"
+      ],
+      "testCaseIds": [
+        "roc-case-level-unknown"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "roc-auc-abstain-missing-not-prespecified",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "roc-auc-continuous-marker"
+      ],
+      "priority": 247,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "roc-analysis"
+          },
+          {
+            "path": "studyContext.rocAnalysis.hasMissingValues",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.rocAnalysis.missingHandling",
+            "op": "in",
+            "value": [
+              "not-prespecified",
+              "unsure"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The selected reference/marker columns contain missing values and complete-case exclusion was not prespecified. Do not silently drop observations.",
+        "ja": "参照基準またはマーカー列に欠測があり、完全ケース除外が事前に定められていません。観測値を黙って除外してはいけません。"
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "roc-analysis-audit"
+      ],
+      "testCaseIds": [
+        "roc-missing-policy-abstain"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "roc-auc-abstain-reference-undefined",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "roc-auc-continuous-marker"
+      ],
+      "priority": 246,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "roc-analysis"
+          },
+          {
+            "not": {
+              "path": "studyContext.rocAnalysis.referenceStandardDefinition",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "The reference standard and its timing are not sufficiently described. A binary column alone does not establish a valid diagnostic target.",
+        "ja": "参照基準と評価時期の説明が不十分です。二値列があるだけでは診断対象の妥当性は確立されません。"
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "roc-analysis-audit"
+      ],
+      "testCaseIds": [
+        "roc-reference-undefined"
+      ],
+      "status": "source-checked"
     }
   ],
   "selectionPolicy": {
