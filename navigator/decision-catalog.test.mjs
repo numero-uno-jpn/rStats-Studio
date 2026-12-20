@@ -987,3 +987,22 @@ test("changing the first paired measurement clears all dependent design and infe
  assert.equal(result.answeredQuestionIds.includes("paired-mean-second-column"),false);
  assert.equal(result.answeredQuestionIds.includes("paired-mean-pairing-structure"),false);
 });
+
+
+test("paired mean positive and negative scenarios match only their prespecified method gates",()=>{
+ const ids=["paired-two-timepoints-mean-change","paired-mean-difference-confirmed","paired-mean-difference-not-paired",
+  "paired-mean-difference-clustered-abstain","paired-mean-difference-causal-abstain",
+  "paired-mean-difference-missing-not-prespecified-abstain","paired-mean-difference-incompatible-measurements-abstain",
+  "paired-mean-difference-nonquantitative-abstain","paired-mean-difference-other-estimand-abstain",
+  "paired-mean-difference-incomplete-plan-abstain"];
+ for(const id of ids){
+  const scenario=byScenario(id);
+  assert.ok(scenario?.studyContext,id+" must provide an executable study-context fixture");
+  const decision=buildRecommendations(methods,rules,scenario.studyContext);
+  const included=decision.recommendations.filter(item=>item.methodId==="paired-t-mean-difference").map(item=>item.methodId);
+  assert.deepEqual(included,scenario.expectedIncluded.includes("paired-t-mean-difference")?["paired-t-mean-difference"]:[],id+" recommendation mismatch");
+  for(const expected of scenario.expectedAbstentions||[]){
+   assert.ok(decision.abstentions.some(rule=>rule.id===expected),id+" missing abstention "+expected);
+  }
+ }
+});
