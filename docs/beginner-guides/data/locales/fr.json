@@ -4927,6 +4927,168 @@
         "Utiliser l’analyse ROC binaire lorsque la classe de cas et la classe témoin constituent la cible définie à l’avance.",
         "Utiliser une matrice de confusion et des sensibilités/spécificités propres aux classes lorsque la question concerne des affectations de classes à seuil."
       ]
+    },
+    {
+      "id": "power.trial.precision.mean",
+      "title": "Taille d’échantillon pour estimer une moyenne de population",
+      "summary": "Calcule la taille d’échantillon nécessaire pour estimer une moyenne de population avec une marge d’erreur choisie.",
+      "question": "Combien d’observations indépendantes sont nécessaires pour estimer la moyenne avec le niveau de confiance et la précision choisis ?",
+      "whenToUse": [
+        "Utiliser ce calcul lorsque l’objectif principal est la précision de l’estimation plutôt qu’un test d’hypothèse ou une comparaison de traitements.",
+        "Spécifier l’écart-type attendu, le niveau de confiance et la marge d’erreur absolue ou relative."
+      ],
+      "assumptions": [
+        "L’écart-type attendu est plausible pour la population cible.",
+        "Une correction de population finie ne s’applique que si la taille de la population est connue et si le plan d’échantillonnage le permet.",
+        "L’erreur relative est définie par rapport à la moyenne anticipée ; elle ne convient pas lorsque cette moyenne est nulle.",
+        "Par défaut, l’erreur est relative (epsilon × moyenne anticipée) ; choisir une erreur absolue lorsque la moyenne anticipée est nulle. Le niveau de confiance par défaut est 0,95."
+      ],
+      "interpretation": [
+        "Le résultat est une taille d’échantillon pour la précision de l’intervalle de confiance spécifié, et non un calcul de puissance.",
+        "L’implémentation arrondit à l’entier supérieur sauf si une sortie fractionnaire est explicitement demandée.",
+        "La formule de population finie est propre à la fonction d’estimation de moyenne.",
+        "Avec une population finie N, l’implémentation utilise n = z²Nσ²/(z²σ²+(N−1)ε²). Le résultat est arrondi à l’entier supérieur sauf si nfractional = true."
+      ],
+      "cautions": [
+        "Ne pas confondre un calcul de précision avec un test de différence entre moyennes.",
+        "Le résultat n’inclut pas automatiquement l’attrition ni les effets du plan d’échantillonnage.",
+        "Ne pas remplacer la formule par la correction simplifiée n/(1+n/N) du calculateur de proportion ; le calculateur de moyenne utilise une autre formule de population finie."
+      ],
+      "alternatives": [
+        "Utiliser un calcul de puissance à un ou deux groupes lorsque la cible est un test d’hypothèse.",
+        "Utiliser le calcul de précision d’une proportion pour une prévalence."
+      ]
+    },
+    {
+      "id": "power.trial.precision.proportion",
+      "title": "Taille d’échantillon pour estimer une proportion de population",
+      "summary": "Calcule la taille d’échantillon nécessaire pour estimer une prévalence ou une proportion avec une marge d’erreur choisie.",
+      "question": "Combien d’observations indépendantes sont nécessaires pour estimer la proportion avec le niveau de confiance et la précision choisis ?",
+      "whenToUse": [
+        "Utiliser ce calcul lorsque l’objectif est d’estimer une prévalence ou une proportion plutôt que de comparer des groupes de traitement.",
+        "Spécifier la prévalence anticipée, le niveau de confiance et la marge d’erreur absolue ou relative ; tenir éventuellement compte d’un test diagnostique imparfait."
+      ],
+      "assumptions": [
+        "L’échantillon est tiré selon les hypothèses d’échantillonnage de la formule.",
+        "Lorsque la sensibilité et la spécificité du test sont fournies, la correction liée au test imparfait dépend des deux et de leur indice de Youden.",
+        "Une correction de population finie ne s’applique que si la taille de la population est fournie.",
+        "Par défaut, l’erreur est relative (epsilon × Py) ; utiliser une erreur absolue lorsque Py vaut zéro. La sensibilité et la spécificité valent 1 par défaut et doivent vérifier se + sp > 1."
+      ],
+      "interpretation": [
+        "Le résultat est une taille d’échantillon pour la précision de la prévalence, et non une puissance statistique.",
+        "La fonction arrondit à l’entier supérieur sauf si une sortie fractionnaire est demandée.",
+        "Pour un test imparfait, la prévalence apparente est Py·se + (1−Py)(1−sp), et la taille d’échantillon nécessaire est ajustée par le carré de l’indice de Youden (se+sp−1)²."
+      ],
+      "cautions": [
+        "Ne pas confondre prévalence apparente et prévalence réelle lorsque le test diagnostique est imparfait.",
+        "L’erreur relative n’est pas définie lorsque la prévalence anticipée est nulle ; utiliser alors une erreur absolue.",
+        "Avec une population finie N, la correction est n/(1+n/N). Le résultat est arrondi à l’entier supérieur sauf si nfractional = true."
+      ],
+      "alternatives": [
+        "Utiliser un calcul de comparaison de deux proportions pour comparer des groupes.",
+        "Utiliser le calcul de précision d’une moyenne pour un résultat quantitatif."
+      ]
+    },
+    {
+      "id": "power.trial.survival",
+      "title": "Taille d’échantillon et puissance pour les études de survie et de taux d’événements",
+      "summary": "Planifie les participants, les événements ou la puissance pour des plans de survie exponentielle, de Cox et de taux épidémiologiques.",
+      "question": "Combien de participants ou d’événements sont nécessaires pour la comparaison de survie ou de taux prévue ?",
+      "whenToUse": [
+        "Utiliser ces méthodes pour planifier une étude de durée jusqu’à événement, de rapport de risques instantanés ou de taux d’événements lorsque les hypothèses de survie de la fonction choisie correspondent au plan.",
+        "Spécifier les taux ou rapports de risques instantanés, la probabilité d’événement, l’allocation, la période d’inclusion et le suivi selon les besoins.",
+        "Les fonctions Cox d’égalité/équivalence/non-infériorité utilisent une information d’événement de type Schoenfeld ; numDEpi résout le nombre d’événements, et non le nombre de participants recrutés.",
+        "Les méthodes d’interaction ciblent deux covariables binaires dans un modèle de Cox ; les méthodes du log-rank stratifié utilisent une survie exponentielle avec un prédicteur binaire et un alpha unilatéral."
+      ],
+      "assumptions": [
+        "Les fonctions de survie peuvent supposer des temps d’événement exponentiels ou des risques proportionnels ; vérifier le modèle de la fonction choisie.",
+        "La censure, la période d’inclusion, le suivi et la probabilité d’événement influencent la relation entre participants et événements.",
+        "Les plans stratifiés et les plans avec interaction ont leurs propres entrées et hypothèses.",
+        "Les méthodes Freedman CT et Schoenfeld/Latouche ont des entrées et estimands différents. Les variantes avec données pilotes estiment les probabilités d’événement, la prévalence/corrélation des covariables ou les taux de défaillance à partir des données pilotes fournies."
+      ],
+      "interpretation": [
+        "Certaines fonctions renvoient le nombre total de participants, d’autres l’effectif d’un groupe ou le nombre d’événements requis.",
+        "La sortie peut être fractionnaire ; vérifier la convention exacte d’arrondi.",
+        "La puissance est conditionnelle au rapport de risques instantanés/taux supposé et au profil de suivi.",
+        "Les fonctions Cox d’égalité/équivalence/NIS renvoient des tailles d’échantillon totales non arrondies. Les fonctions exponentielles à deux bras pour égalité/équivalence/NIS renvoient plutôt l’effectif non arrondi du groupe 2 pour k = n1/n2."
+      ],
+      "cautions": [
+        "Ne pas traiter le nombre d’événements requis comme le nombre de participants à recruter.",
+        "Ne pas supposer que tous les calculateurs de survie renvoient l’effectif du même groupe.",
+        "Un calcul élémentaire peut ne pas inclure la perte de suivi, la non-observance ou les risques concurrents.",
+        "Les fonctions d’équivalence et de non-infériorité avertissent lorsque l’effet vrai se situe du côté nul ; dans ce cas, la valeur renvoyée n’est pas une taille d’échantillon atteignable. Arrondir soi-même les sorties non arrondies à l’entier supérieur.",
+        "Les formules exponentielles à deux bras exigent taccrual ≤ ttotal. Leur convention de sortie pour le groupe 2 diffère de la convention de taille totale des fonctions Cox.",
+        "L’implémentation de powerCT avec données pilotes utilise d1/n1 au premier temps d’événement au lieu de compter les censures à ce premier temps comme des échecs ; elle peut donc différer du résultat pilote de R."
+      ],
+      "alternatives": [
+        "Utiliser la planification binaire appariée pour des résultats binaires appariés.",
+        "Utiliser les calculs de moyennes/proportions pour des critères qui ne sont pas des durées de survie."
+      ]
+    },
+    {
+      "id": "power.trial.paired-binary",
+      "title": "Taille d’échantillon et puissance pour des résultats binaires appariés",
+      "summary": "Planifie le nombre de paires appariées nécessaire pour une comparaison de type McNemar de réponses binaires appariées.",
+      "question": "Combien de paires sont nécessaires pour détecter le déséquilibre prévu entre les résultats discordants ?",
+      "whenToUse": [
+        "Utiliser ce calcul pour des résultats binaires avant-après ou des paires appariées où chaque unité contribue deux mesures binaires.",
+        "Spécifier les probabilités des deux types de paires discordantes ou le rapport et la somme exigés par la formule choisie.",
+        "mcnemarSampleSize utilise l’approximation de Connor à partir des proportions de paires discordantes p01 et p10 ; powerPaired2x2 calcule la puissance exacte de McNemar, et ssizePaired2x2 recherche le nombre de paires requis."
+      ],
+      "assumptions": [
+        "Les paires sont indépendantes des autres paires et les deux résultats au sein d’une paire sont correctement appariés.",
+        "Le calcul dépend des paires discordantes ; les paires concordantes ne déterminent pas la comparaison de McNemar.",
+        "La fonction d’approximation et la fonction de puissance exacte utilisent des calculs différents.",
+        "La fonction de puissance exacte utilise les probabilités de paires discordantes pb et pc avec pb + pc ≤ 1. Ses valeurs par défaut sont alpha 0,05, bilatéral, rapport de cotes nul des paires discordantes égal à 1, strict false, méthode bilatérale centrale et errbound 1e−6."
+      ],
+      "interpretation": [
+        "L’unité de taille d’échantillon est le nombre de paires, et non le nombre d’observations individuelles.",
+        "Le résultat peut être fractionnaire et doit être arrondi à l’entier supérieur si nécessaire.",
+        "ssizePaired2x2 renvoie le premier n = 1, 2, ... dont la puissance exacte atteint la cible ; il ne suppose pas que la puissance est monotone pour chaque n."
+      ],
+      "cautions": [
+        "Ne pas utiliser une formule de proportions indépendantes pour des résultats appariés.",
+        "Les proportions marginales seules ne suffisent pas sans la discordance au sein des paires.",
+        "mcnemarSampleSize renvoie un nombre non arrondi de paires. La recherche exacte de taille d’échantillon utilise par défaut nmax = 2000 et déclenche une erreur si la cible n’est pas atteinte dans cette limite."
+      ],
+      "alternatives": [
+        "Utiliser la planification de deux proportions indépendantes pour des groupes sans lien.",
+        "Utiliser des méthodes à mesures répétées ou longitudinales lorsqu’il y a plus de deux occasions."
+      ]
+    },
+    {
+      "id": "power.trial.phase2-sequential",
+      "title": "Plans d’essais de phase II et essais séquentiels de groupes",
+      "summary": "Planifie des essais de phase II à deux étapes, des essais de sélection randomisée ou des essais séquentiels de groupes avec règles d’arrêt prédéfinies.",
+      "question": "Comment choisir les analyses intermédiaires, les frontières d’arrêt et les tailles d’échantillon de l’étude ?",
+      "whenToUse": [
+        "Utiliser les méthodes de Simon à deux étapes pour un plan de phase II à un seul bras avec arrêt précoce en cas d’activité insuffisante.",
+        "Utiliser un plan de sélection pour choisir le meilleur de plusieurs bras, ou un plan séquentiel de groupes lorsque des analyses intermédiaires sont prévues.",
+        "Le plan séquentiel binomial de groupes utilise par défaut une allocation égale, alpha 0,05, une puissance de 0,8 et la correction de continuité CPS ; la version de survie rapporte les événements requis selon la formule de Schoenfeld."
+      ],
+      "assumptions": [
+        "Le modèle du résultat et les probabilités de réponse correspondent à la méthode de phase II ou séquentielle choisie.",
+        "Les plans séquentiels de groupes exigent des fractions d’information prédéfinies, un contrôle de alpha et toute frontière d’inutilité éventuelle.",
+        "Les plans de sélection comprennent une règle de départage entre les bras.",
+        "Les fractions d’information séquentielles doivent augmenter jusqu’à 1. Pour les plans de survie, elles représentent des fractions du nombre total d’événements requis, et non des fractions des participants recrutés."
+      ],
+      "interpretation": [
+        "Un plan à deux étapes rapporte les tailles d’échantillon par étape et au total, avec des règles d’arrêt fondées sur les réponses.",
+        "Un plan de sélection rapporte la probabilité de choisir le meilleur bras selon les taux de réponse supposés.",
+        "Un plan séquentiel de groupes rapporte les frontières d’efficacité/inutilité et la taille totale de l’échantillon selon le calendrier d’information spécifié.",
+        "La frontière d’efficacité par défaut est O’Brien–Fleming (deltaEb = 0,5) ; aucune frontière d’inutilité n’est présente sauf si deltaFb est fourni. La puissance doit dépasser le niveau de test unilatéral."
+      ],
+      "cautions": [
+        "Ne pas ajouter des analyses intermédiaires à un plan à effectif fixe sans recalculer l’erreur de type I et la puissance.",
+        "La probabilité de sélection est conditionnelle aux taux de réponse supposés et au nombre de bras.",
+        "Le traitement des égalités et les limites de recherche de la taille maximale de l’échantillon font partie du plan.",
+        "Les plans Simon à deux étapes et les plans exacts à une étape énumèrent les choix entiers faisables (n, seuil) selon les taux de réponse nuls/alternatifs et les limites d’erreur ; une limite de recherche peut empêcher de trouver un plan faisable.",
+        "SelectionDesign calcule une probabilité exacte par somme finie et départage aléatoirement les égalités, y compris lorsque toutes les réponses sont nulles. Sa probabilité n’augmente pas nécessairement à chaque n ; le plus petit n atteignant la cible est trouvé par recherche séquentielle."
+      ],
+      "alternatives": [
+        "Utiliser un plan à effectif fixe lorsqu’aucune décision intermédiaire n’est prévue.",
+        "Utiliser des méthodes de planification d’essais de survie ou de moyennes/proportions pour les critères correspondants."
+      ]
     }
   ]
 }
