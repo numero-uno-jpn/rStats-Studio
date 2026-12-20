@@ -2699,7 +2699,7 @@
       ],
       "allowNotSure": true,
       "notSureBehavior": "store-unsure",
-      "priority": 192,
+      "priority": 190,
       "stage": "intake",
       "when": {
         "all": [
@@ -2709,14 +2709,32 @@
             "value": "correlation"
           },
           {
-            "path": "studyContext.correlation.variableAColumnId",
-            "op": "exists",
+            "path": "studyContext.correlation.measurementAConfirmed",
+            "op": "eq",
             "value": true
           },
           {
-            "path": "studyContext.correlation.variableBColumnId",
-            "op": "exists",
+            "path": "studyContext.correlation.measurementBConfirmed",
+            "op": "eq",
             "value": true
+          },
+          {
+            "path": "studyContext.correlation.measurementA",
+            "op": "in",
+            "value": [
+              "continuous",
+              "positive-continuous",
+              "ordinal"
+            ]
+          },
+          {
+            "path": "studyContext.correlation.measurementB",
+            "op": "in",
+            "value": [
+              "continuous",
+              "positive-continuous",
+              "ordinal"
+            ]
           },
           {
             "not": {
@@ -2765,7 +2783,7 @@
       ],
       "allowNotSure": true,
       "notSureBehavior": "store-unsure",
-      "priority": 191,
+      "priority": 189,
       "stage": "intake",
       "when": {
         "all": [
@@ -2804,7 +2822,7 @@
       "optionsSource": "profile.correlationTargetOptions",
       "allowNotSure": true,
       "notSureBehavior": "leave-unset",
-      "priority": 190,
+      "priority": 188,
       "stage": "intake",
       "when": {
         "all": [
@@ -2817,6 +2835,16 @@
             "path": "studyContext.correlation.adjustmentTarget",
             "op": "eq",
             "value": "unadjusted"
+          },
+          {
+            "path": "studyContext.correlation.measurementAConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.correlation.measurementBConfirmed",
+            "op": "eq",
+            "value": true
           },
           {
             "not": {
@@ -2879,7 +2907,7 @@
       ],
       "allowNotSure": true,
       "notSureBehavior": "leave-unset",
-      "priority": 189,
+      "priority": 187,
       "stage": "intake",
       "when": {
         "all": [
@@ -2962,7 +2990,7 @@
       ],
       "allowNotSure": true,
       "notSureBehavior": "leave-unset",
-      "priority": 188,
+      "priority": 186,
       "stage": "intake",
       "when": {
         "all": [
@@ -2987,6 +3015,98 @@
           {
             "not": {
               "path": "studyContext.correlation.ordinalOrderBConfirmed",
+              "op": "eq",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "correlation-variable-a-measurement-confirmation",
+      "prompt": {
+        "en": "What is the measurement scale of the first variable?",
+        "ja": "第1変数の測定尺度は何ですか？"
+      },
+      "help": {
+        "en": "Confirm the scientific meaning, not just the storage type. Quantitative requires meaningful numerical differences; ordinal requires a defensible category order. Unordered nominal categories are not eligible for ordinary correlation.",
+        "ja": "保存形式ではなく科学的な意味を確認してください。量的尺度では数値の差に意味があり、順序尺度では妥当なカテゴリー順序が必要です。順序のない名義尺度は通常の相関には適しません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.correlation.measurementA",
+      "optionsSource": "profile.correlationMeasurementOptionsA",
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "priority": 192,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "correlation"
+          },
+          {
+            "path": "studyContext.correlation.variableAColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.correlation.variableBColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.correlation.measurementAConfirmed",
+              "op": "eq",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "correlation-variable-b-measurement-confirmation",
+      "prompt": {
+        "en": "What is the measurement scale of the second variable?",
+        "ja": "第2変数の測定尺度は何ですか？"
+      },
+      "help": {
+        "en": "Confirm whether numerical differences are meaningful or whether only category order is meaningful. Do not treat arbitrary numeric codes as quantitative measurements.",
+        "ja": "数値の差に意味があるのか、カテゴリーの順序だけに意味があるのかを確認してください。任意の数値コードを量的測定として扱わないでください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.correlation.measurementB",
+      "optionsSource": "profile.correlationMeasurementOptionsB",
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "priority": 191,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "correlation"
+          },
+          {
+            "path": "studyContext.correlation.measurementAConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.correlation.measurementA",
+            "op": "in",
+            "value": [
+              "continuous",
+              "positive-continuous",
+              "ordinal"
+            ]
+          },
+          {
+            "not": {
+              "path": "studyContext.correlation.measurementBConfirmed",
               "op": "eq",
               "value": true
             }
