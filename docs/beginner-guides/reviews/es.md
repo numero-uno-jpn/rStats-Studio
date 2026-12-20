@@ -10,10 +10,10 @@
 
 | Measure | Result |
 |---|---:|
-| Concepts fully reviewed | 56 / 168 |
-| Reviewed — no issue | 50 |
+| Concepts fully reviewed | 70 / 168 |
+| Reviewed — no issue | 64 |
 | Reviewed — findings | 6 |
-| Blocked / not reviewed | 112 |
+| Blocked / not reviewed | 98 |
 | Critical | 0 |
 | Major | 12 |
 | Minor | 1 |
@@ -250,121 +250,126 @@ All eight fields and every array item were compared directly with English for ea
 - model.poisson
 - model.quasi-poisson
 
+## Additional reviewed concepts (IDs 57–70)
+
+All eight fields and every array item were compared directly with English. No correction is proposed for these 14 concepts:
+
+- model.gamma — reviewed, no issue
+- model.negative-binomial — reviewed, no issue
+- model.ordinal — reviewed, no issue
+- model.mixed.linear — reviewed, no issue
+- model.mixed.generalized — reviewed, no issue
+- model.mixed.ordinal — reviewed, no issue
+- model.gee — reviewed, no issue
+- model.weighted-glm — reviewed, no issue
+- model.multinomial — reviewed, no issue
+- model.beta — reviewed, no issue
+- model.tobit — reviewed, no issue
+- model.quantile — reviewed, no issue
+- model.robust — reviewed, no issue
+- model.nonlinear — reviewed, no issue
+
 ## Not reviewed
 
-The following 112 IDs remain unreviewed:
+The following 98 IDs remain unreviewed:
 
-- model.gamma
-- model.negative-binomial
-- model.ordinal
-- model.mixed.linear
-- model.mixed.generalized
-- model.mixed.ordinal
-- model.gee
-- model.weighted-glm
-- model.multinomial
-- model.beta
-- model.tobit
-- model.quantile
-- model.robust
-- model.nonlinear
-- model.penalized
-- model.loglinear
-- model.paired-comparison
-- model.maximum-likelihood
-- model.free1way
-- model.projection-pursuit
-- model.resistant-line
-- model.medpolish
-- test.survival.log_rank
-- model.survival.cox
-- model.survival.time-dependent
-- model.survival.frailty
-- model.survival.competing
-- test.survival.gray
-- model.survival.parametric
-- model.survival.rmst
-- test.survival.ph
-- meta.effect-size
-- meta.random_effects
-- meta.moderator
-- meta.multilevel
-- meta.multivariate
-- meta.network
-- meta.sparse
-- meta.publication-bias
-- meta.influence
-- meta.heterogeneity
-- meta.robust
-- agreement.bland-altman
-- agreement.categorical
-- agreement.reliability
-- agreement.internal-consistency
-- agreement.method-comparison
-- diagnostic.roc
-- causal.matching
-- causal.weighting
-- causal.mediation
-- model.interaction-probing
-- multivariate.pca
-- multivariate.distance
-- multivariate.cluster
-- multivariate.mds
-- multivariate.factor-analysis
-- multivariate.lda
-- multivariate.bayes-classifier
-- multivariate.canonical
-- multivariate.correspondence
-- multivariate.manova
-- control.shewhart
-- control.cusum-ewma
-- control.multivariate
-- control.count-overdispersion
-- quality.pareto
-- quality.process-capability
-- test.z
-- power.trial
-- power.classical
-- smoothing.loess-kernel
-- smoothing.spline-isotonic
-- timeseries.forecast
-- timeseries.autocorrelation
-- timeseries.autoregressive
-- timeseries.decomposition
-- timeseries.missing-data
-- timeseries.outlier-cleaning
-- test.dose-control.trend
-- timeseries.stationarity
-- timeseries.cointegration
-- timeseries.spectral
-- timeseries.nonlinearity
-- test.sequence-randomness
-- test.posthoc.rank-all-pairs
-- test.posthoc.blocked-all-pairs
-- test.posthoc.pairwise-wilcox
-- diagnostic.roc.multiclass
-- power.trial.precision.mean
-- power.trial.precision.proportion
-- power.trial.survival
-- power.trial.paired-binary
-- power.trial.phase2-sequential
-- timeseries.forecast.intermittent
-- timeseries.forecast.evaluation
-- meta.binary-comparison
-- meta.continuous
-- meta.correlation
-- meta.incidence-rate
-- meta.proportion
-- timeseries.state-space
-- meta.single-mean
-- meta.single-incidence-rate
-- meta.sparse.single-proportion
-- causal.mediation.product
-- causal.moderated-mediation
-- smoothing.isotonic
-- smoothing.running-median
-- test.posthoc.rank-many-to-one
-- test.posthoc.blocked-many-to-one
-- test.posthoc.pairwise-t
+- `model.penalized`
+- `model.loglinear`
+- `model.paired-comparison`
+- `model.maximum-likelihood`
+- `model.free1way`
+- `model.projection-pursuit`
+- `model.resistant-line`
+- `model.medpolish`
+- `test.survival.log_rank`
+- `model.survival.cox`
+- `model.survival.time-dependent`
+- `model.survival.frailty`
+- `model.survival.competing`
+- `test.survival.gray`
+- `model.survival.parametric`
+- `model.survival.rmst`
+- `test.survival.ph`
+- `meta.effect-size`
+- `meta.random_effects`
+- `meta.moderator`
+- `meta.multilevel`
+- `meta.multivariate`
+- `meta.network`
+- `meta.sparse`
+- `meta.publication-bias`
+- `meta.influence`
+- `meta.heterogeneity`
+- `meta.robust`
+- `agreement.bland-altman`
+- `agreement.categorical`
+- `agreement.reliability`
+- `agreement.internal-consistency`
+- `agreement.method-comparison`
+- `diagnostic.roc`
+- `causal.matching`
+- `causal.weighting`
+- `causal.mediation`
+- `model.interaction-probing`
+- `multivariate.pca`
+- `multivariate.distance`
+- `multivariate.cluster`
+- `multivariate.mds`
+- `multivariate.factor-analysis`
+- `multivariate.lda`
+- `multivariate.bayes-classifier`
+- `multivariate.canonical`
+- `multivariate.correspondence`
+- `multivariate.manova`
+- `control.shewhart`
+- `control.cusum-ewma`
+- `control.multivariate`
+- `control.count-overdispersion`
+- `quality.pareto`
+- `quality.process-capability`
+- `test.z`
+- `power.trial`
+- `power.classical`
+- `smoothing.loess-kernel`
+- `smoothing.spline-isotonic`
+- `timeseries.forecast`
+- `timeseries.autocorrelation`
+- `timeseries.autoregressive`
+- `timeseries.decomposition`
+- `timeseries.missing-data`
+- `timeseries.outlier-cleaning`
+- `test.dose-control.trend`
+- `timeseries.stationarity`
+- `timeseries.cointegration`
+- `timeseries.spectral`
+- `timeseries.nonlinearity`
+- `test.sequence-randomness`
+- `test.posthoc.rank-all-pairs`
+- `test.posthoc.blocked-all-pairs`
+- `test.posthoc.pairwise-wilcox`
+- `diagnostic.roc.multiclass`
+- `power.trial.precision.mean`
+- `power.trial.precision.proportion`
+- `power.trial.survival`
+- `power.trial.paired-binary`
+- `power.trial.phase2-sequential`
+- `timeseries.forecast.intermittent`
+- `timeseries.forecast.evaluation`
+- `meta.binary-comparison`
+- `meta.continuous`
+- `meta.correlation`
+- `meta.incidence-rate`
+- `meta.proportion`
+- `timeseries.state-space`
+- `meta.single-mean`
+- `meta.single-incidence-rate`
+- `meta.sparse.single-proportion`
+- `causal.mediation.product`
+- `causal.moderated-mediation`
+- `smoothing.isotonic`
+- `smoothing.running-median`
+- `test.posthoc.rank-many-to-one`
+- `test.posthoc.blocked-many-to-one`
+- `test.posthoc.pairwise-t`
 
 This is a partial review, not a pass. The English source has not been independently audited against external references in this translation-only pass.
