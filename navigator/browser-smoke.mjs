@@ -62,7 +62,7 @@ function buildDiagnosticAccuracyCsv() {
   for (let i = 0; i < 202; i++) rows.push("positive,no-disease");
   for (let i = 0; i < 74; i++) rows.push("negative,disease");
   for (let i = 0; i < 640; i++) rows.push("negative,no-disease");
-  return rows.join("\\n") + "\\n";
+  return rows.join("\n") + "\n";
 }
 async function testBinaryDiagnosticAccuracy(page, samplingLabel, targetPrevalence, expectedMode) {
   await page.goto(baseUrl);
@@ -116,7 +116,7 @@ async function testBinaryDiagnosticAccuracy(page, samplingLabel, targetPrevalenc
       throw new Error("Case-control sample PPV/NPV were not suppressed: " + resultText);
     }
   }
-  process.stdout.write("Binary diagnostic accuracy browser check passed (" + expectedMode + "): R 4.6.2 2×2 reference table, sensitivity/specificity/LR/accuracy/DOR, and prevalence-aware PPV/NPV display.\\n");
+  process.stdout.write("Binary diagnostic accuracy browser check passed (" + expectedMode + "): R 4.6.2 2×2 reference table, sensitivity/specificity/LR/accuracy/DOR, and prevalence-aware PPV/NPV display.\n");
 }
 
 async function testCategoricalAssociation(page, csv, dependenceLabel, frameworkLabel, expectedMethod, forbiddenMethods = []) {
