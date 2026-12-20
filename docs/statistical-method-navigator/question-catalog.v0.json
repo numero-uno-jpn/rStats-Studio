@@ -1322,6 +1322,39 @@
         }
       ],
       "stage": "adaptive"
+    },
+    {
+      "id": "quade-ordinal-plan-revision-confirmation",
+      "prompt": {
+        "en": "Your plan names Quade, but the confirmed ordinal outcome does not support Quade's interval-scale range weighting. Do you explicitly want to amend the plan to use Friedman?",
+        "ja": "解析計画ではQuade検定が指定されていますが、確認済みの順序尺度アウトカムでは、間隔尺度を要するQuadeの範囲による重み付けを適用できません。Friedman検定を使うよう解析計画を明示的に変更しますか？"
+      },
+      "help": {
+        "en": "Do not silently replace a prespecified method. If you do not explicitly amend the plan, the navigator will pause rather than recommend a substitute.",
+        "ja": "事前指定された手法を黙って置き換えてはいけません。計画を明示的に変更しない場合、代替法を推奨せずに停止します。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.multiplicityContext.requestedRankOmnibusProcedure",
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "priority": 132,
+      "options": [
+        {
+          "value": "friedman",
+          "label": {
+            "en": "Yes — amend the plan to Friedman",
+            "ja": "はい — Friedman検定に計画を変更する"
+          }
+        },
+        {
+          "value": "quade",
+          "label": {
+            "en": "No — keep Quade prespecified and pause for review",
+            "ja": "いいえ — Quadeの事前指定を維持してレビューを依頼する"
+          }
+        }
+      ],
+      "stage": "adaptive"
     }
   ]
 }
