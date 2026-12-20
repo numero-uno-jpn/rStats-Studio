@@ -1026,3 +1026,38 @@ test("Welch one-way scenarios require confirmed roles, omnibus scope, and a comp
  assert.equal(decision.recommendations.some(item=>item.methodId==="welch-one-way-means"),false);
  assert.ok(decision.abstentions.some(rule=>rule.id==="multi-group-abstain-unprespecified-missingness"));
 });
+
+
+function welchOneWayProfile(){
+ return {rowCount:90,columns:[
+  {id:"column:outcome",name:"outcome",storageType:"number",inferredMeasurement:"continuous",nValid:90,nMissing:0,nUnique:90,observedLevels:[],possibleIdentifierSignals:[],possibleRoleSignals:[],distributionSignals:[]},
+  {id:"column:group",name:"group",storageType:"string",inferredMeasurement:"nominal",nValid:90,nMissing:0,nUnique:3,observedLevels:["A","B","C"],possibleIdentifierSignals:[],possibleRoleSignals:["name-suggests-group-or-condition"],distributionSignals:[]}
+ ],dataQuality:{}};
+}
+
+test("Welch one-way intake collects a confirmed omnibus independent-groups design",()=>{
+ const profile=welchOneWayProfile();let context={},answered=[];
+ const step=(id,value)=>{
+  const question=getNextQuestion(questions,rules,profile,context,answered);
+  assert.equal(question?.id,id);
+  const result=applyQuestionAnswer(context,question,value,profile,answered);
+  context=result.studyContext;answered=result.answeredQuestionIds;
+ };
+ step("analysis-purpose","test-hypothesis");
+ step("research-question","Test whether the population means differ across the three independent groups.");
+ step("primary-outcome-column","column:outcome");
+ step("outcome-measurement-type-confirmation",{measurementType:"continuous",measurementTypeConfirmed:true});
+ step("comparison-structure","multiple-independent-groups");
+ step("grouping-variable","column:group");
+ step("estimand-kind","mean-difference");
+ step("study-design-dependence",{dependence:"independent-units",dependenceConfirmed:true});
+ step("multi-group-comparison-scope","omnibus");
+ step("dunnett-common-variance-assumption",false);
+ assert.equal(getNextQuestion(questions,rules,profile,context,answered),null);
+ assert.equal(context.design.numberOfGroups,3);
+ assert.deepEqual(context.design.groupLevelIds,["A","B","C"]);
+ assert.equal(context.multiGroupComparison.missingHandling,"no-missing-values");
+ const decision=buildRecommendations(methods,rules,context);
+ assert.ok(decision.recommendations.some(item=>item.methodId==="welch-one-way-means"));
+ assert.equal(decision.recommendations.some(item=>item.methodId==="classical-one-way-anova-equal-variance"),false);
+});
