@@ -6,11 +6,13 @@ Branch: `feature/statistical-method-navigator`
 ## Current coverage
 
 - Method knowledge records: **86**
-- Decision rules: **59**
-- Methods connected to at least one `prefer` or `include` rule: **32 (37.2%)**
-- Documented but not connected to a recommendation rule: **54**
+- Decision rules: **92**
+- Methods connected to at least one `prefer` or `include` rule: **39 (45.3%)**
+- Documented but not connected to a recommendation rule: **47**
 - Method IDs referenced by rules but missing from the catalog: **0**
-- Methods currently marked runnable in Studio: **0** (all are `not-integrated`).
+- Methods currently marked runnable in Studio: **9 (10.5%)**
+- Routed but not yet executable: **30**
+- Not yet executable: **77**
 
 The coverage metric counts unique method IDs connected to candidate-producing rules. It does **not** measure methodological correctness, completeness of a question path, API argument verification, or numerical validation. A method not connected to a candidate rule remains documented but cannot be recommended.
 
@@ -21,11 +23,7 @@ The coverage metric counts unique method IDs connected to candidate-producing ru
 | meta-analysis | 6 | `generic-effect-size-meta-analysis`, `continuous-outcome-meta-analysis`, `binary-outcome-meta-analysis`, `single-proportion-meta-analysis`, `correlation-meta-analysis`, `incidence-rate-meta-analysis` |
 | rank-based-posthoc-comparison | 4 | `dunn-all-pairs-after-kruskal`, `conover-all-pairs-after-kruskal`, `nemenyi-all-pairs-after-kruskal`, `dscf-all-pairs-after-kruskal` |
 | study-design-planning | 4 | `prospective-power-paired-mean`, `prospective-power-two-proportions`, `prospective-power-correlation`, `exact-mcnemar-power-sample-size` |
-| correlation | 3 | `pearson-correlation`, `spearman-rank-correlation`, `kendall-tau-correlation` |
-| categorical-agreement | 2 | `cohen-kappa-two-raters`, `fleiss-kappa-multiple-raters` |
-| categorical-association | 2 | `pearson-chi-square-independence`, `fisher-exact-conditional-2x2` |
 | diagnostic-accuracy | 2 | `binary-diagnostic-accuracy`, `compare-two-roc-curves` |
-| independent-proportions | 2 | `boschloo-unconditional-two-proportions`, `independent-proportions-test` |
 | meta-analysis-diagnostic | 2 | `funnel-asymmetry-diagnostic`, `trim-and-fill-sensitivity-analysis` |
 | mixed-models | 2 | `linear-mixed-effects-model`, `generalized-linear-mixed-model` |
 | multiple-comparisons | 2 | `tukey-hsd-all-pairs`, `games-howell-all-pairs` |
@@ -34,10 +32,12 @@ The coverage metric counts unique method IDs connected to candidate-producing ru
 | quantitative-method-agreement | 2 | `bland-altman-regression-agreement`, `bland-altman-repeated-measurements` |
 | rank-based-blocked-posthoc-comparison | 2 | `conover-all-pairs-after-friedman`, `nemenyi-all-pairs-after-friedman` |
 | rank-based-two-sample-comparison | 2 | `wilcoxon-rank-sum-two-independent-groups`, `brunner-munzel-relative-effect` |
+| categorical-agreement | 1 | `fleiss-kappa-multiple-raters` |
 | count-regression | 1 | `negative-binomial-regression` |
 | equivalence-testing | 1 | `tost-two-sample-raw-mean-equivalence` |
 | equivalence-testing-summary-data | 1 | `tsum-tost-summary-statistics-equivalence` |
 | generalized-linear-model | 1 | `binary-logistic-regression` |
+| independent-proportions | 1 | `independent-proportions-test` |
 | marginal-models | 1 | `generalized-estimating-equations` |
 | meta-analysis-extension | 1 | `meta-regression-study-level-moderators` |
 | quantitative-reliability | 1 | `intraclass-correlation-reliability` |
@@ -52,22 +52,25 @@ The coverage metric counts unique method IDs connected to candidate-producing ru
 
 The sequence below is a planning order based on the profile information currently available in the Navigator. It is not a claim that the listed methods are interchangeable or already eligible.
 
-1. **Correlation (3):** select two observed variables, confirm their measurement roles and independent-pair structure, then ask whether the scientific target is linear, monotonic, or ordinal association. Do not use a normality-test p-value to select Pearson versus rank correlation.
-2. **Categorical association and independent proportions (4):** identify two categorical variables or two independent binary groups, confirm the event level where relevant, and distinguish association from a difference in proportions.
-3. **Paired categorical methods and agreement (4):** require explicit unit linkage, table structure, rater count, and the intended agreement/marginal-homogeneity estimand.
-4. **Regression and generalized linear models (3):** identify outcome family, predictors, offsets/exposure where needed, link/estimand, confounding structure, and model diagnostics before routing.
-5. **Multiple-comparison procedures (8):** route only after an eligible omnibus/design context and a prespecified comparison family are established; distinguish all-pairs from many-to-one and variance/rank assumptions.
-6. **Reliability and method agreement (5):** identify raters, items, repeated measurements, measurement scale, and the intended reliability/agreement estimand.
-7. **Survival and diagnostic accuracy (5):** require time/status/event definitions, censoring, marker/reference standard, and time-dependent structure as applicable.
+1. **Correlation (3):** complete and runnable. The route confirms both measurement scales, independent-pair structure, adjustment target, linear/monotonic/concordance estimand, and explicit order for ordinal variables. Non-monotonic patterns abstain.
+2. **Remaining independent-proportions method (1):** distinguish a difference in proportions from a general association; require group, event, reference, and sampling-framework roles.
+3. **Paired categorical and multiple-rater agreement (3):** Stuart–Maxwell, Bowker, and Fleiss kappa require exact unit linkage, table structure, rater count, and the intended marginal-homogeneity/agreement estimand.
+4. **Reliability and quantitative method agreement (4):** ICC, Cronbach alpha, and Bland–Altman variants require the correct unit/item/measurement structure and estimand.
+5. **Diagnostic accuracy (3):** identify the reference standard, index-test roles, paired versus independent markers, and time-dependent structure.
+6. **Regression and generalized linear/count models (3):** identify outcome family, predictors, offsets/exposure, link/estimand, confounding structure, and model diagnostics before routing.
+7. **Survival methods (3):** require time, event/status, censoring, and the appropriate estimand.
 8. **Meta-analysis (9):** require one row per independent study, effect-size/variance or event/exposure inputs, within-study and between-study assumptions, and study-level dependence checks.
-9. **Power and precision planning (6):** require the prespecified design, effect-size provenance, alpha/power or precision target, and the correct variance/event-rate assumptions. Loaded sample summaries alone must not be used to invent the smallest meaningful effect.
-10. **Equivalence extensions (2):** require a justified equivalence margin and scale, and distinguish raw-data from summary-data contracts.
+9. **Power and precision planning (6):** require the prespecified design, effect-size provenance, alpha/power or precision target, and correct variance/event-rate assumptions. Loaded sample summaries alone must not be used to invent the smallest meaningful effect.
+10. **Multiple-comparison and rank-based post-hoc procedures (8):** route only after an eligible omnibus/design context and a prespecified comparison family are established; distinguish all-pairs from many-to-one and variance/rank assumptions.
+11. **Equivalence extensions (2):** require a justified equivalence margin and scale, and distinguish raw-data from summary-data contracts.
+12. **Rank-based two-sample and paired comparisons (3):** distinguish estimands, tie handling, continuity/exact options, and design compatibility.
+13. **Mixed and marginal models (3):** require cluster/unit definitions, outcome family, link, and within-cluster dependence structure.
 
 ## Safety and completion rules
 
 - Do not add a generic candidate rule solely to increase the coverage percentage.
 - Each new route must collect the method's required outcome/predictor roles, measurement scale, estimand, dependence structure, and design-specific confirmations.
 - A hard constraint or unresolved essential fact must result in abstention or a pending clarification, not a forced recommendation.
-- Public API availability, suitability, and Studio execution status remain separate. All current methods are documented against the pinned rStats.js public API, but none are integrated for execution.
+- Public API availability, suitability, and Studio execution status remain separate. Nine methods are integrated and verified; the remaining 77 must stay non-runnable until their exact API contracts, missing-data behavior, and numerical results are checked.
+- Do not compute Cramér's V locally while the pinned rStats.js version lacks a verified public export; track it as an upstream capability gap.
 - Before enabling execution, independently audit exact argument/default semantics and validate numerical outputs against reference values and edge cases.
-
