@@ -51,6 +51,30 @@ async function answerProfileOption(page, prompt, prefix) {
   await select.selectOption(value);
   await page.locator("#navQuestionForm button[type=submit]").click();
 }
+
+async function testCategoricalAssociation(page, csv, dependenceLabel, frameworkLabel, expectedMethod, forbiddenMethods = []) {
+  await page.goto(baseUrl);
+  await page.locator("#csv").setInputFiles({ name: "categorical-association.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+  await page.locator('[data-sheet="navigator"]').click();
+  await page.locator("#navQuestionForm").waitFor();
+  await answerQuestion(page, "What do you want to establish", "Assess association between two categorical variables");
+  await page.locator("#navQuestionForm textarea").fill("Assess the association between exposure and response categories.");
+  await page.locator("#navQuestionForm button[type=submit]").click();
+  await answerProfileOption(page, "Which is the first categorical variable", "exposure (");
+  await answerProfileOption(page, "Which is the second, distinct categorical variable", "response (");
+  await page.locator('[data-answer-field="dependence"]').selectOption({ label: dependenceLabel });
+  await page.locator('[data-answer-field="dependenceConfirmed"]').selectOption({ label: "Yes" });
+  await page.locator("#navQuestionForm button[type=submit]").click();
+  if (frameworkLabel) {
+    await answerQuestion(page, "For this 2×2 table", frameworkLabel);
+  }
+  await page.locator("#navigatorFlow .navigator-method h4").filter({ hasText: expectedMethod }).waitFor();
+  for (const forbidden of forbiddenMethods) {
+    if (await page.locator("#navigatorFlow .navigator-method h4").filter({ hasText: forbidden }).count()) {
+      throw new Error("Unexpected categorical association recommendation: " + forbidden);
+    }
+  }
+}
 async function testOneSampleBinaryEventLevel(page, eventLevelResponse = "0") {
   await page.goto(baseUrl);
   await page.locator("#csv").setInputFiles({
@@ -377,6 +401,29 @@ try {
   await testOneSampleBinaryEventLevel(binaryEventUnsurePage, "unsure");
   await binaryEventUnsurePage.close();
   process.stdout.write("One-sample binary abstention check passed: an unsure event level keeps the success definition unresolved and suppresses the proportion recommendation.\\n");
+  const fisherAssociationPage = await browser.newPage();
+  await testCategoricalAssociation(fisherAssociationPage,
+    "exposure,response\\nA,yes\\nA,no\\nA,yes\\nA,no\\nB,yes\\nB,no\\nB,yes\\nB,no\\n",
+    "Independent observational units", "Conditional inference with both margins fixed / conditioned upon",
+    "Fisher's exact test", ["Boschloo"]);
+  await fisherAssociationPage.close();
+  const boschlooAssociationPage = await browser.newPage();
+  await testCategoricalAssociation(boschlooAssociationPage,
+    "exposure,response\\nA,yes\\nA,no\\nA,yes\\nA,no\\nB,yes\\nB,no\\nB,yes\\nB,no\\n",
+    "Independent observational units", "Two independent binomial samples; group sizes fixed by design",
+    "Boschloo's unconditional exact test", ["Fisher"]);
+  await boschlooAssociationPage.close();
+  const pearsonAssociationPage = await browser.newPage();
+  await testCategoricalAssociation(pearsonAssociationPage,
+    "exposure,response\\nA,yes\\nA,no\\nA,maybe\\nB,yes\\nB,no\\nB,maybe\\nA,yes\\nB,no\\n",
+    "Independent observational units", null, "Pearson chi-square test of independence", ["Fisher", "Boschloo"]);
+  await pearsonAssociationPage.close();
+  const mcnemarAssociationPage = await browser.newPage();
+  await testCategoricalAssociation(mcnemarAssociationPage,
+    "exposure,response\\nA,yes\\nA,no\\nA,yes\\nB,no\\nB,yes\\nB,no\\nA,yes\\nB,no\\n",
+    "Paired measurements on the same units", null, "McNemar test", ["Pearson", "Fisher"]);
+  await mcnemarAssociationPage.close();
+  process.stdout.write("Categorical association browser checks passed: Fisher vs Boschloo sampling-framework routing, general Pearson tables, and paired-binary McNemar routing.\\n");
 } finally {
   await browser.close();
   await new Promise(resolveClose => server.close(resolveClose));
