@@ -2513,6 +2513,168 @@
         "Use Wilcoxon o Kruskal–Wallis para la pregunta correspondiente más sencilla basada en rangos.",
         "Use un modelo lineal o generalizado cuando sea apropiado un modelo paramétrico de respuesta."
       ]
+    },
+    {
+      "id": "model.projection-pursuit",
+      "title": "Regresión por búsqueda de proyecciones",
+      "summary": "Modela una respuesta cuantitativa como suma de funciones suavizadas de combinaciones lineales de predictores determinadas a partir de los datos.",
+      "question": "¿Puede una combinación no lineal flexible de varios predictores explicar o predecir el resultado cuantitativo?",
+      "whenToUse": [
+        "Úsela para predictores cuantitativos multivariados cuando la estructura no lineal pueda representarse mediante un número pequeño de funciones ridge.",
+        "Especifique el número de términos y evalúe el rendimiento predictivo con datos reservados."
+      ],
+      "assumptions": [
+        "La respuesta y la matriz de predictores son numéricas y están alineadas por observación.",
+        "El modelo supone que la respuesta puede aproximarse mediante una suma de funciones suavizadas de proyecciones lineales de los predictores.",
+        "Las direcciones y funciones suavizadas se estiman iterativamente y pueden ser sensibles a la escala y a la optimización.",
+        "El suavizador predeterminado de funciones ridge es supsmu y optlevel tiene valor predeterminado 2. El suavizado por splines usa por defecto 5 grados de libertad equivalentes."
+      ],
+      "interpretation": [
+        "Cada término es una función suavizada de una combinación lineal de los predictores.",
+        "Las direcciones de proyección identifican combinaciones de predictores que contribuyen a la respuesta ajustada, no efectos causales.",
+        "El estadístico de bondad de ajuste debe interpretarse junto con el rendimiento predictivo fuera de muestra."
+      ],
+      "cautions": [
+        "Más términos aumentan la flexibilidad y pueden provocar sobreajuste.",
+        "Las direcciones de proyección no son necesariamente únicas ni fáciles de interpretar.",
+        "Reescale los predictores con magnitudes extremas antes del ajuste.",
+        "Las direcciones de proyección y la bondad de ajuste solo coinciden aproximadamente con la salida de R porque la implementación de búsqueda es distinta; trate los resultados numéricos como específicos de esta implementación."
+      ],
+      "alternatives": [
+        "Use regresión lineal cuando baste un predictor lineal.",
+        "Use splines o modelos aditivos generalizados cuando los efectos suavizados de predictores individuales sean más fáciles de interpretar."
+      ]
+    },
+    {
+      "id": "model.resistant-line",
+      "title": "Recta resistente de Tukey",
+      "summary": "Ajusta una recta bivariada robusta mediante medianas e ideas de mediana repetida en lugar de mínimos cuadrados.",
+      "question": "¿Qué tendencia lineal describe la relación entre dos variables cuantitativas resistiendo algunos puntos extremos?",
+      "whenToUse": [
+        "Úsela como recta descriptiva robusta para datos cuantitativos emparejados x/y.",
+        "Compárela con una recta de mínimos cuadrados para comprobar si las observaciones extremas afectan mucho al ajuste ordinario."
+      ],
+      "assumptions": [
+        "El método requiere valores x/y emparejados de igual longitud y al menos dos pares.",
+        "La recta resume una tendencia aproximadamente lineal; no modela una relación causal.",
+        "Su resistencia procede de una construcción basada en medianas y no de un modelo de errores normales."
+      ],
+      "interpretation": [
+        "La pendiente y el intercepto describen la recta robusta en las unidades originales.",
+        "El método usa medianas de subconjuntos ordenados e ideas de mediana repetida, por lo que unos pocos valores extremos influyen menos que en mínimos cuadrados.",
+        "El valor predeterminado iter=1 da la recta básica que pasa por medianas de los tercios extremos; valores mayores refinan la pendiente y el intercepto."
+      ],
+      "cautions": [
+        "Una recta resistente no es un modelo inferencial formal con los mismos errores estándar que mínimos cuadrados.",
+        "No protege frente a todos los problemas de alto apalancamiento o calidad de datos.",
+        "No extrapole mucho más allá del rango observado de x.",
+        "Los pares faltantes se omiten, pero se conservan los valores y infinitos. Si se omite y, la serie de entrada se ajusta frente a las posiciones 1 a n."
+      ],
+      "alternatives": [
+        "Use mínimos cuadrados ordinarios cuando sus supuestos sean adecuados.",
+        "Use regresión M robusta para un modelo multivariable en lugar de una recta bivariada sencilla."
+      ]
+    },
+    {
+      "id": "model.medpolish",
+      "title": "Pulido de medianas de una tabla bidimensional",
+      "summary": "Descompone una tabla numérica en un efecto global, efectos de fila, efectos de columna y residuos mediante medianas.",
+      "question": "¿Puede describirse el patrón de una tabla bidimensional mediante efectos aditivos de filas y columnas, reduciendo la influencia de celdas inusuales?",
+      "whenToUse": [
+        "Úselo para una descomposición descriptiva robusta de una tabla numérica bidimensional.",
+        "Úselo cuando interesen los efectos de fila y columna y sea preferible un método basado en medianas a mínimos cuadrados."
+      ],
+      "assumptions": [
+        "La entrada es una matriz numérica rectangular.",
+        "La descomposición aditiva es una estructura descriptiva; no es un modelo ANOVA inferencial.",
+        "El procedimiento iterativo de medianas se detiene según una tolerancia relativa sobre la suma de residuos absolutos.",
+        "La tolerancia relativa predeterminada es eps=0,01 y el número máximo de iteraciones es 10."
+      ],
+      "interpretation": [
+        "Cada celda se representa como efecto global + efecto de fila + efecto de columna + residuo.",
+        "Los residuos grandes identifican celdas que no explica el patrón aditivo de filas/columnas.",
+        "Las actualizaciones basadas en medianas hacen que la descomposición sea menos sensible a celdas extremas que un ajuste basado en medias."
+      ],
+      "cautions": [
+        "No interprete los efectos de fila o columna como efectos causales.",
+        "Un residuo cero no demuestra un modelo estadístico perfecto.",
+        "Los valores faltantes o infinitos se rechazan por defecto; con naRm activado, los residuos faltantes siguen siendo faltantes.",
+        "Las celdas faltantes e infinitas se rechazan por defecto. Con naRm=true, las celdas faltantes se ignoran en los cálculos de medianas y sus residuos permanecen faltantes."
+      ],
+      "alternatives": [
+        "Use modelos log-lineales para tablas de recuentos cuando el objetivo sea modelar asociaciones categóricas.",
+        "Use ANOVA para inferencia formal sobre efectos de factores bajo sus supuestos."
+      ]
+    },
+    {
+      "id": "test.survival.log_rank",
+      "title": "Pruebas log-rank y log-rank ponderadas",
+      "summary": "Compara curvas de supervivencia entre grupos independientes mediante la familia G-rho de pruebas de eventos ponderados en el tiempo.",
+      "question": "¿Tienen los grupos la misma experiencia de supervivencia libre de eventos durante el seguimiento?",
+      "whenToUse": [
+        "Use la prueba log-rank (rho=0) para comparar curvas de supervivencia cuando los grupos sean independientes.",
+        "Use otro peso G-rho cuando la pregunta científica dé mayor importancia a los tiempos de evento tempranos o tardíos."
+      ],
+      "assumptions": [
+        "Los sujetos son independientes entre grupos.",
+        "La censura es no informativa dentro de los grupos comparados.",
+        "El origen temporal y la codificación de evento/censura son coherentes.",
+        "La prueba log-rank es más sensible cuando la razón de riesgos es aproximadamente constante a lo largo del tiempo.",
+        "El valor predeterminado rho=0 es la prueba log-rank ordinaria. Otros valores rho ponderan los tiempos de evento por la estimación Kaplan–Meier agrupada justo antes del tiempo del evento elevada a rho."
+      ],
+      "interpretation": [
+        "La prueba compara eventos observados y esperados entre grupos a lo largo de los tiempos de evento.",
+        "Un valor p pequeño es evidencia de que las curvas de supervivencia difieren bajo la ponderación seleccionada.",
+        "El caso rho=0 es la prueba log-rank ordinaria; valores rho distintos de cero ponderan los tiempos de evento según la supervivencia agrupada justo antes de cada evento."
+      ],
+      "cautions": [
+        "Un resultado no significativo no demuestra que las curvas de supervivencia sean iguales.",
+        "Las curvas de supervivencia que se cruzan pueden reducir la potencia de la prueba log-rank ordinaria.",
+        "Una prueba log-rank no es un modelo de efectos de covariables ajustados.",
+        "Deben quedar al menos dos grupos después de omitir filas con tiempo, estado o grupo faltantes."
+      ],
+      "alternatives": [
+        "Use regresión de Cox para razones de riesgos ajustadas por covariables.",
+        "Use la prueba de Gray al comparar incidencia acumulada en presencia de riesgos competitivos.",
+        "Use contrastes RMST cuando se prefiera un estimando de supervivencia media en un tiempo fijo."
+      ]
+    },
+    {
+      "id": "model.survival.cox",
+      "title": "Regresión de riesgos proporcionales de Cox",
+      "summary": "Modela cómo se relacionan las covariables con el riesgo del evento sin especificar el riesgo basal.",
+      "question": "¿Cómo cambian las covariables la tasa instantánea del evento entre los sujetos que siguen en riesgo?",
+      "whenToUse": [
+        "Úsela para datos de tiempo hasta el evento censurados por la derecha cuando sea apropiado un modelo de riesgos proporcionales.",
+        "Incluya estratos para riesgos basales separados y términos de conglomerado cuando se necesite varianza robusta para observaciones agrupadas."
+      ],
+      "assumptions": [
+        "El supuesto de riesgos proporcionales significa que las razones de riesgos de las covariables son constantes en el tiempo salvo que se ajuste un efecto variable en el tiempo.",
+        "La censura es no informativa condicionada a las variables del modelo.",
+        "El método predeterminado para empates es Efron.",
+        "El modelo ordinario supone sujetos independientes; la varianza robusta tipo sándwich puede tener en cuenta la agrupación bajo sus condiciones.",
+        "El método predeterminado para empates es Efron y los tiempos de evento casi idénticos se fusionan con timefix=true. Los intervalos de proceso de conteo requieren start < stop."
+      ],
+      "interpretation": [
+        "Exponenciar un coeficiente da una razón de riesgos condicionada a los demás términos del modelo.",
+        "Una razón de riesgos compara riesgos instantáneos entre sujetos que siguen en riesgo; no es una razón de riesgos acumulados ni de probabilidades de supervivencia.",
+        "Un modelo estratificado permite que cada estrato tenga su propio riesgo basal sin estimar un coeficiente para el estrato.",
+        "La varianza robusta tipo sándwich se activa por defecto con un cluster, eventos repetidos dentro de un id o pesos no enteros. Las pruebas e intervalos robustos usan errores estándar robustos, mientras que las pruebas de razón de verosimilitudes y de puntuación ignoran la agrupación."
+      ],
+      "cautions": [
+        "Una razón de riesgos no es una diferencia directa de probabilidad de supervivencia ni de tiempo mediano de supervivencia.",
+        "La opción de varianza robusta cambia los errores estándar usados para z, p, intervalos y pruebas de Wald; las pruebas de razón de verosimilitudes y de puntuación siguen ignorando la agrupación.",
+        "La implementación elimina filas con tiempo, estado, covariables, pesos, estratos, conglomerado o ID faltantes.",
+        "Cuando se usa varianza robusta, el campo se devuelto sigue siendo el basado en el modelo; robustSe se usa para estadísticos z, valores p, intervalos de confianza y pruebas de Wald.",
+        "Cuando los eventos competitivos se censuran, el modelo de Cox estima un riesgo específico por causa; no estima directamente la probabilidad absoluta del evento en presencia de riesgos competitivos.",
+        "Los errores estándar basados en el modelo permanecen en el campo se incluso cuando la inferencia robusta está activa; los errores estándar robustos se informan por separado. Las curvas survfit predichas de un ajuste Cox no admiten estratos, conglomerados, datos de proceso de conteo ni offsets."
+      ],
+      "alternatives": [
+        "Use un modelo AFT paramétrico cuando sea apropiada una distribución paramétrica del tiempo de supervivencia.",
+        "Use regresión Fine–Gray cuando el estimando de riesgo de subdistribución sea el objetivo en presencia de riesgos competitivos.",
+        "Use un modelo de Cox con covariables dependientes del tiempo cuando las covariables o sus efectos cambien durante el seguimiento.",
+        "Use estimación de incidencia acumulada cuando el objetivo sea la probabilidad absoluta de un evento en presencia de riesgos competitivos."
+      ]
     }
   ]
 }
