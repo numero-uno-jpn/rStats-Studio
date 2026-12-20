@@ -323,3 +323,16 @@ All eight fields and all array elements were checked. The translation correctly 
 - **Existing:** 「双対信頼区間の信頼水準は1−2αです。」
 - **Suggested replacement:** 「TOSTに対応する信頼区間の信頼水準は1−2αです。」
 - **Rationale:** 「双対信頼区間」は日本語の初学者向け統計用語として一般的でなく、意味を取りにくい表現です。「TOSTに対応する信頼区間」とすれば、直前のTOST手順との関係が明確になります。
+
+### `test.equivalence.mean`
+
+**Status:** reviewed — findings.
+
+All eight fields and all array elements were checked. The translation accurately preserves the two-bound TOST logic, the 90% interval at alpha 0.05, the distinction between equivalence and MET, design-specific function support, and the specialized options and edge cases.
+
+**Finding 1**
+- **Fields:** `interpretation[1]`, `cautions[1]`
+- **Severity:** Minor (recurring terminology / readability)
+- **Existing phrase:** 「双対信頼区間」
+- **Suggested replacement:** 「TOSTに対応する信頼区間」
+- **Rationale:** The same uncommon expression appears here as in `test.equivalence`. Using 「TOSTに対応する信頼区間」 consistently will make the 1−2α interval easier for beginners to understand and keep terminology consistent across the guide.
