@@ -419,7 +419,7 @@ test("abstains from McNemar when paired category labels differ", () => {
   const profile = { ...associationProfile, columns: associationProfile.columns.map(column =>
     column.id === "column:response" ? { ...column, nUnique: 2, observedLevels: ["positive", "negative"] } : column
   ) };
-  const result = buildRecommendations(methods, rules, {
+  const mismatchContext = synchronizeContext({
     analysisPurpose: "association",
     association: {
       variableAColumnId: "column:exposure", variableBColumnId: "column:response",
@@ -427,7 +427,8 @@ test("abstains from McNemar when paired category labels differ", () => {
       pairedCategoriesAligned: true, baselineColumnId: "column:exposure",
       followUpColumnId: "column:response", positiveLevel: "yes"
     }
-  });
+  }, profile);
+  const result = buildRecommendations(methods, rules, mismatchContext);
   assert.equal(result.recommendations.length, 0);
   assert.equal(result.abstentions.some(x => x.id === "categorical-association-abstain-mcnemar-category-labels-mismatch"), true);
 });
