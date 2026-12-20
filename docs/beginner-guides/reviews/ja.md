@@ -46,3 +46,17 @@ No correction proposed.
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The Japanese text preserves the distinction between Pearson's chi-square approximation, Fisher's fixed-margin exact test and Boschloo's unconditional exact test; the 2×2 restriction; expected-count warning and Yates-correction scope; the interpretation limits of an overall association; and the implementation-specific `square` two-sided method label. No statistical or linguistic correction is needed.
+
+### `model.survival.kaplan_meier`
+
+**Status:** reviewed — findings.
+
+All eight fields and all array elements were checked. The statistical content is faithful, including right censoring, counting-process risk-set boundaries, status coding, the distinction between survival and hazard, and the limitations of the log-rank test.
+
+**Finding 1**
+- **Field:** `assumptions[0]`
+- **Severity:** Minor (terminology / readability)
+- **Existing:** 「打ち切りは、対象とする生存経験に対して非情報的である必要があります。定義した群や共変量を条件とする場合もあります。」
+- **Suggested replacement:** 「打ち切りは、対象とする生存時間に関して非情報的である必要があります。定義した群や共変量を条件とした場合に非情報的であることも含みます。」
+- **Rationale:** 「生存経験に対して非情報的」は英語の直訳調で、統計用語としてやや不自然です。「生存時間に関して非情報的」とする方が日本語の生存時間解析の文脈で明確です。意味の変更を伴う重大な誤訳ではありません。
+
