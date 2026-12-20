@@ -1134,3 +1134,10 @@
 - Preserved denominator and marginal-table interpretation; 1.5-IQR as a descriptive rule and infinity handling; Pearson linear versus rank association and pairwise missing-data caveats; linear residualization and complete-matrix requirements; and latent bivariate-normal threshold assumptions, two-step versus ML estimation, and gamma's treatment of ties.
 - Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 15 of 168 entries.
 - Next: translate concepts 16–20, covering independent rank-sum tests, Brunner–Munzel, paired rank tests, k-sample rank tests and blocked rank tests.
+
+## 2026-12-20 — Step 148: Spanish translation batch 4
+
+- Translated concepts 16–20 into Spanish: independent Wilcoxon/Mann–Whitney rank-sum, Brunner–Munzel, paired Wilcoxon signed-rank, Kruskal–Wallis and Friedman/Quade blocked tests.
+- Preserved distributional null versus location-shift interpretation; relative-effect direction for Brunner–Munzel; Pratt zero-difference handling and Hodges–Lehmann option; k−1 chi-square omnibus reference; and complete-block requirements plus Quade's within-block weighting.
+- Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 20 of 168 entries.
+- Next: translate concepts 21–25, covering ordered rank-trend tests, blocked rank trends, variance homogeneity, two-sample scale comparison and Grubbs' outlier test.
