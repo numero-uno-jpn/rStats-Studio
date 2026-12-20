@@ -9747,7 +9747,8 @@
           "Sample mean and mean difference from μ0."
         ],
         "uncertainty": [
-          "t statistic with n−1 degrees of freedom, two-sided/one-sided p-value, and confidence interval for the mean difference."
+          "t statistic with n−1 degrees of freedom and a two-sided or one-sided p-value for the prespecified null mean.",
+          "The returned confidence interval is for the population mean; report μ0 separately and do not label this interval as one for the mean-minus-μ0 contrast."
         ],
         "meaning": "Inference concerns the population mean, not the median or a general distributional difference."
       },
