@@ -951,3 +951,11 @@
 - Preserved subject-level dependence and sphericity, incomplete-cell handling and factor ordering; reference-grid estimands and averaging weights; link-scale versus response-scale interpretation; binomial event coding and separation; and Poisson exposure offsets/overdispersion.
 - Checked JSON serialization, unique IDs, exact English locale field-key parity, non-empty required text and concept-ID membership. Korean locale now contains 55 of 168 entries; no structural errors were found.
 - Next: translate concepts 56–60, covering quasi-Poisson, Gamma, negative-binomial and ordinal regression, and linear mixed-effects models.
+
+
+## 2026-12-20 — Step 121: Korean translation batch 12
+
+- Translated concepts 56–60 into Korean: quasi-Poisson, Gamma, negative-binomial, ordinal and linear mixed-effects regression.
+- Preserved quasi-likelihood limits and dispersion interpretation; positive-continuous Gamma response and inverse-link default; negative-binomial theta estimation and Poisson limit; ordered-factor/proportional-odds assumptions; and mixed-model grouping, REML/ML distinction, singular fits and absence of default coefficient p-values.
+- Checked JSON serialization, unique IDs, exact English locale field-key parity, non-empty required text and concept-ID membership. Korean locale now contains 60 of 168 entries; no structural errors were found.
+- Next: translate concepts 61–65, covering generalized mixed models, ordinal mixed models, GEE, weighted GLM and multinomial regression.
