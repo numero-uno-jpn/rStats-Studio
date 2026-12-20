@@ -59,6 +59,7 @@ The exact pinned rStats.js v1.43.0 source was inspected:
 - `src/htest/rankTests.ts`: `friedmanTest` ranks within rows and applies tie correction; `quadeTest` ranks within-block responses and original-data block ranges, constructs weighted ranks, and computes the Quade F statistic.
 - `src/entries/tests.ts`: both functions are exported from the tests entry.
 - Both methods remain marked `needs-integration` in this Studio catalog. Source inspection and an independent formula calculation do not substitute for running the actual browser bundle.
+- The pinned Quade implementation intentionally recalculates the statistic and degrees of freedom using retained complete blocks after dropping incomplete matrix rows. The rStats.js v1.43.0 differences-from-R register documents that R 4.5.2 `quade.test` retains the original block count in parts of the statistic/df after dropping an incomplete block (D0280); rStats.js avoids that denominator inconsistency. Formula input still requires every block-treatment combination exactly once.
 
 ## Changes made from this audit
 
@@ -72,4 +73,4 @@ The exact pinned rStats.js v1.43.0 source was inspected:
 
 - Run the updated Node and Chromium CI checks after these rule/catalog changes.
 - Verify actual rStats.js v1.43.0 browser outputs against the same published example when method integration is implemented.
-- Add broader edge-case/simulation checks for ties, constant block ranges, incomplete blocks, duplicate block-treatment cells, and minimum dimensions.
+- Add broader edge-case/simulation checks for ties, constant block ranges, incomplete blocks, duplicate block-treatment cells, and minimum dimensions; explicitly test the rStats.js complete-block denominator behavior on incomplete matrix input.
