@@ -10857,11 +10857,11 @@
         "entry": "tests",
         "export": "kwManyOneConoverTest",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
+        "status": "implemented",
         "api": "kwManyOneConoverTest(x, g, { pAdjustMethod: \"single-step\", alternative }); alternatives are two.sided, less, and greater. The adapter maps the selected control to a synthetic group label that sorts first. The API returns one-column t-statistic and simultaneous pValue matrices, pAdjustMethod 'single-step', dist 't', parameter [k-1, N-k], alternative, and tie warnings; it returns no confidence intervals.",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/conoverNemenyi.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "implemented-and-verified"
       },
       "evidence": [
         {
@@ -10887,7 +10887,7 @@
         "status": "source-checked",
         "reviewedOn": "2026-12-21",
         "confidence": "moderate",
-        "notes": "The v1.43.0 public export, pooled-rank residual t statistic, N-k degrees of freedom, exact single-step multivariate-t probabilities, and tie warning are source-verified. The route requires a prespecified family, explicit control, Conover procedure, rejected Kruskal–Wallis omnibus result, and prespecified rank alternative. Independent SciPy conditional-t reference fixture added; it is not an R oracle."
+        "notes": "Pinned rStats.js v1.43.0 public export and result shape are source-verified. Studio execution passed the production-flow Playwright test against the pinned bundle, including the TSDoc example and independent SciPy 1.17.0 conditional-t cross-check. The route requires a prespecified family, explicit control, Conover procedure, rejected Kruskal–Wallis omnibus result, and prespecified rank alternative. The independent fixture is not an R oracle."
       }
     },
     {
