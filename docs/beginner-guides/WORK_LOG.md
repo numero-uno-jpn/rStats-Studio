@@ -1039,3 +1039,11 @@
 - Preserved ATE/ATT/ATC/ATO target populations and method-specific support; mediation identification assumptions and current model restrictions; conditional-slope covariance, data-row alignment and t/z reference differences; covariance versus correlation PCA, divisor-n convention and orthogonal/oblique rotation; and squared-distance, inverse-covariance, positive-definiteness and finite-sample calibration limitations.
 - Checked JSON serialization, unique IDs, exact English locale field-key parity, non-empty required text and concept-ID membership. Korean locale now contains 110 of 168 entries; no structural errors were found.
 - Next: translate concepts 111–115, covering multidimensional scaling, factor analysis, discriminant analysis, canonical correlation and correspondence analysis.
+
+
+## 2026-12-20 — Step 132: Korean translation batch 23
+
+- Translated concepts 111–115 into Korean: cluster analysis, multidimensional scaling, maximum-likelihood factor analysis, linear discriminant analysis and naive Bayes classification.
+- Preserved the distinction between hierarchical/k-means/one-dimensional ckmeans; linkage and initialization limitations; classical/non-metric/Sammon stress criteria and arbitrary map orientation; factor-model versus PCA assumptions, degrees of freedom and rotation; LDA common-covariance/prior/CV behavior; and naive Bayes conditional independence, class-specific normal/categorical likelihoods, smoothing and missing-level behavior.
+- Checked JSON serialization, unique IDs, exact English locale field-key parity, non-empty required text and concept-ID membership. Korean locale now contains 115 of 168 entries; no structural errors were found.
+- Next: translate concepts 116–120, covering multivariate analysis of variance, multivariate control charts, Shewhart charts, CUSUM charts and process capability analysis.
