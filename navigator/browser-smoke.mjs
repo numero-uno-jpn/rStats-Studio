@@ -293,6 +293,7 @@ async function testOneSampleT(page){
  await answerCompositeQuestion(page,"What measurement scale is scientifically appropriate for this outcome",["Continuous / interval or ratio scale","Yes"]);
  await answerQuestion(page,"What is the comparison structure in the study","One sample versus a reference value");
  await answerQuestion(page,"What quantity matters scientifically","Mean difference");
+ await answerCompositeQuestion(page,"How are the observations related within this study",["Independent units","Yes"]);
  await page.locator("#navigatorFlow h3").filter({hasText:"What is the prespecified reference value for this one-sample hypothesis"}).waitFor();
  await page.locator('#navQuestionForm input[type="number"]').fill(String(fixture.args.mu));
  await page.locator("#navQuestionForm button[type=submit]").click();
@@ -1629,7 +1630,6 @@ async function testBinomDifferenceEquivalence(page){
  await answerQuestion(page,"What is the comparison structure in the study","Two independent groups");
  await answerProfileOption(page,"Which column defines the groups or conditions to compare","group (");
  await answerQuestion(page,"What quantity matters scientifically","Proportion equivalence");
- await answerCompositeQuestion(page,"How are the observations related within this study",["Independent units","Yes"]);
  await answerQuestion(page,"Which binary outcome category is the event or success","yes");
  await answerQuestion(page,"Does each row represent one independent Bernoulli trial, with each unit appearing in only one group","Yes");
  await answerProfileOption(page,"Which group is group 1 (the first group) in the risk difference p₁ − p₂","A");
