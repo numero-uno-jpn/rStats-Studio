@@ -6,13 +6,13 @@ Branch: `feature/statistical-method-navigator`
 ## Current coverage
 
 - Method knowledge records: **86**
-- Decision rules: **92**
-- Methods connected to at least one `prefer` or `include` rule: **39 (45.3%)**
-- Documented but not connected to a recommendation rule: **47**
+- Decision rules: **97**
+- Methods connected to at least one `prefer` or `include` rule: **40 (46.5%)**
+- Documented but not connected to a recommendation rule: **46**
 - Method IDs referenced by rules but missing from the catalog: **0**
-- Methods currently marked runnable in Studio: **9 (10.5%)**
+- Methods currently marked runnable in Studio: **10 (11.6%)**
 - Routed but not yet executable: **30**
-- Not yet executable: **77**
+- Not yet executable: **76**
 
 The coverage metric counts unique method IDs connected to candidate-producing rules. It does **not** measure methodological correctness, completeness of a question path, API argument verification, or numerical validation. A method not connected to a candidate rule remains documented but cannot be recommended.
 
@@ -37,7 +37,6 @@ The coverage metric counts unique method IDs connected to candidate-producing ru
 | equivalence-testing | 1 | `tost-two-sample-raw-mean-equivalence` |
 | equivalence-testing-summary-data | 1 | `tsum-tost-summary-statistics-equivalence` |
 | generalized-linear-model | 1 | `binary-logistic-regression` |
-| independent-proportions | 1 | `independent-proportions-test` |
 | marginal-models | 1 | `generalized-estimating-equations` |
 | meta-analysis-extension | 1 | `meta-regression-study-level-moderators` |
 | quantitative-reliability | 1 | `intraclass-correlation-reliability` |
@@ -53,8 +52,8 @@ The coverage metric counts unique method IDs connected to candidate-producing ru
 The sequence below is a planning order based on the profile information currently available in the Navigator. It is not a claim that the listed methods are interchangeable or already eligible.
 
 1. **Correlation (3):** complete and runnable. The route confirms both measurement scales, independent-pair structure, adjustment target, linear/monotonic/concordance estimand, and explicit order for ordinal variables. Non-monotonic patterns abstain.
-2. **Remaining independent-proportions method (1):** distinguish a difference in proportions from a general association; require group, event, reference, and sampling-framework roles.
-3. **Paired categorical and multiple-rater agreement (3):** Stuart–Maxwell, Bowker, and Fleiss kappa require exact unit linkage, table structure, rater count, and the intended marginal-homogeneity/agreement estimand.
+2. **Independent proportions (1):** complete and runnable through `propTest`. The route confirms the binary event, group denominators, independent Bernoulli units, asymptotic framework, two-group risk-difference orientation, or a multi-group omnibus target. Exact, risk-ratio/odds-ratio, and pairwise multi-group requests abstain.
+3. **Paired categorical and multiple-rater agreement (3):** Stuart–Maxwell, Bowker, and Fleiss kappa require exact unit linkage, square-table structure, rater count, and the intended marginal-homogeneity/symmetry/agreement estimand.
 4. **Reliability and quantitative method agreement (4):** ICC, Cronbach alpha, and Bland–Altman variants require the correct unit/item/measurement structure and estimand.
 5. **Diagnostic accuracy (3):** identify the reference standard, index-test roles, paired versus independent markers, and time-dependent structure.
 6. **Regression and generalized linear/count models (3):** identify outcome family, predictors, offsets/exposure, link/estimand, confounding structure, and model diagnostics before routing.
@@ -71,6 +70,6 @@ The sequence below is a planning order based on the profile information currentl
 - Do not add a generic candidate rule solely to increase the coverage percentage.
 - Each new route must collect the method's required outcome/predictor roles, measurement scale, estimand, dependence structure, and design-specific confirmations.
 - A hard constraint or unresolved essential fact must result in abstention or a pending clarification, not a forced recommendation.
-- Public API availability, suitability, and Studio execution status remain separate. Nine methods are integrated and verified; the remaining 77 must stay non-runnable until their exact API contracts, missing-data behavior, and numerical results are checked.
+- Public API availability, suitability, and Studio execution status remain separate. Ten methods are integrated and verified; the remaining 76 must stay non-runnable until their exact API contracts, missing-data behavior, and numerical results are checked.
 - Do not compute Cramér's V locally while the pinned rStats.js version lacks a verified public export; track it as an upstream capability gap.
 - Before enabling execution, independently audit exact argument/default semantics and validate numerical outputs against reference values and edge cases.
