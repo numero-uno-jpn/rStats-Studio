@@ -1561,3 +1561,42 @@ export function executeWelch(data,outcomeColumn,groupColumn,group1Level,group2Le
   result.confInt.some(value=>Number.isNaN(value))||!Number.isFinite(result.stdErr))throw new TypeError("rStats.js tTest returned an invalid Welch result.");
  return {methodId:"welch-two-independent-means",...prepared,alternative,confLevel:Number(confLevel),result};
 }
+
+
+/** Prepare aligned, wide-format pairs for a prespecified within-unit mean-difference analysis. */
+export function preparePairedMeanInputs(data,firstColumn,secondColumn,missingHandling){
+ if(!data||typeof data!=="object"||Array.isArray(data))throw new TypeError("A column-oriented dataset is required.");
+ if(typeof firstColumn!=="string"||!firstColumn||typeof secondColumn!=="string"||!secondColumn||firstColumn===secondColumn)throw new Error("Two distinct paired measurement columns are required.");
+ const first=data[firstColumn],second=data[secondColumn];
+ if(!Array.isArray(first)||!Array.isArray(second))throw new Error("A selected paired measurement column is unavailable.");
+ if(first.length!==second.length)throw new Error("The paired measurement columns have different row counts.");
+ if(!["no-missing-values","exclude-complete-pairs-prespecified"].includes(missingHandling))throw new RangeError("A prespecified complete-pair policy is required when values are missing.");
+ const x=[],y=[];
+ let excludedPairs=0,missingFirst=0,missingSecond=0;
+ const missingValue=value=>value===null||value===undefined||(typeof value==="string"&&value.trim()==="")||(typeof value==="number"&&Number.isNaN(value));
+ for(let i=0;i<first.length;i++){
+  const a=first[i],b=second[i],aMissing=missingValue(a),bMissing=missingValue(b);
+  if(aMissing||bMissing){excludedPairs++;if(aMissing)missingFirst++;if(bMissing)missingSecond++;continue;}
+  if(typeof a!=="number"||!Number.isFinite(a))throw new TypeError("The first paired measurement must contain finite numeric values.");
+  if(typeof b!=="number"||!Number.isFinite(b))throw new TypeError("The second paired measurement must contain finite numeric values.");
+  x.push(a);y.push(b);
+ }
+ if(excludedPairs>0&&missingHandling!=="exclude-complete-pairs-prespecified")throw new RangeError("Incomplete pairs require a prespecified complete-pair exclusion policy.");
+ if(x.length<2)throw new RangeError("A paired t-test requires at least two complete pairs.");
+ return {x,y,firstColumn,secondColumn,totalRows:first.length,completePairs:x.length,excludedPairs,missingFirst,missingSecond};
+}
+
+/** Execute a paired t-test; rStats.js performs every inferential calculation on first-minus-second differences. */
+export function executePairedMeanDifference(data,firstColumn,secondColumn,alternative,mu,missingHandling,tTest,confLevel=0.95){
+ if(typeof tTest!=="function")throw new TypeError("The pinned rStats.js tTest export is required.");
+ if(!["two.sided","less","greater"].includes(alternative))throw new RangeError("A prespecified two-sided or one-sided alternative is required.");
+ if(typeof mu!=="number"||!Number.isFinite(mu))throw new RangeError("The null mean difference must be a finite number.");
+ if(![0.9,0.95,0.99].includes(Number(confLevel)))throw new RangeError("Paired t-test confidence level must be 0.90, 0.95, or 0.99.");
+ const prepared=preparePairedMeanInputs(data,firstColumn,secondColumn,missingHandling);
+ const result=tTest(prepared.x,prepared.y,{paired:true,mu,alternative,confLevel:Number(confLevel)});
+ if(!result||typeof result.estimate!=="number"||!Number.isFinite(result.estimate)||!Number.isFinite(result.statistic)||
+    !Number.isFinite(result.parameter)||!Number.isFinite(result.pValue)||result.pValue<0||result.pValue>1||
+    !Array.isArray(result.confInt)||result.confInt.length!==2||result.confInt.some(value=>Number.isNaN(value))||
+    !Number.isFinite(result.stdErr))throw new TypeError("rStats.js tTest returned an invalid paired result.");
+ return {methodId:"paired-t-mean-difference",...prepared,alternative,mu,confLevel:Number(confLevel),result};
+}
