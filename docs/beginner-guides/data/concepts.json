@@ -8582,7 +8582,14 @@
         "Distinguish required participants from required events; event accrual depends on baseline event rates, censoring, accrual and follow-up.",
         "Cox equality/equivalence/non-inferiority functions may return total participants, whereas exponential two-survival-group functions can return the size of group 2 at the allocation ratio.",
         "Specify the hazard ratio or hazard rates, event probability, allocation ratio and accrual/follow-up assumptions required by the selected function.",
-        "Check proportional-hazards and exponential-survival assumptions where the selected calculation uses them; do not apply one function's output convention to every survival calculator."
+        "Check proportional-hazards and exponential-survival assumptions where the selected calculation uses them; do not apply one function's output convention to every survival calculator.",
+        "Cox equality/equivalence/non-inferiority calculations use Schoenfeld-type formulas and return the unrounded total sample size over both groups; the analyst must round up. Equivalence/NIS warn when the true log hazard ratio is on the null side, in which case the returned number is not a valid attainable sample size.",
+        "numDEpi returns the integer number of events required, not the number of participants; its pilot-data form estimates allocation prevalence and covariate correlation but does not take a failureFlag.",
+        "Freedman powerCT/ssizeCT use event probabilities pE and pC; pilot forms estimate them from the control life table. The first-time censoring convention in powerCT differs from R's implementation; ssizeCT returns integer sizes for both arms.",
+        "Schoenfeld/Latouche powerEpi/ssizeEpi use p, rho-squared and failure probability psi; pilot forms estimate these from x1, x2 and failureFlag. ssizeEpi returns the integer total sample size.",
+        "Interaction powerEpiInt/ssizeEpiInt support covariate specifications {p,G,rho2}, four cell proportions, or four cell counts; the sample-size function returns the ceiling of the formula.",
+        "Stratified log-rank power/ssize use exponential survival and a binary predictor; alpha is one-sided by default and the power formula is solved continuously, while ssizeStratify rounds up.",
+        "The exponential two-sample survival equality/equivalence/NIS functions include an accrual period, return the unrounded size of group 2 for k = n1/n2, and require taccrual ≤ ttotal. Equivalence/NIS warn when the true parameter lies on the null side."
       ]
     },
     "sourceRefs": [
@@ -8600,12 +8607,77 @@
         "path": "spec/rstats-cs/functions/hypothesis-tests/two-sample-survival-equality.json",
         "section": "semantics",
         "purpose": "Exponential survival calculation, accrual and group-2 output convention."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/cox-equivalence.json",
+        "section": "semantics",
+        "purpose": "Cox equivalence margin and null-side warning."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/cox-nis.json",
+        "section": "semantics",
+        "purpose": "Cox non-inferiority/superiority margin and null-side warning."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/num-d-epi.json",
+        "section": "semantics",
+        "purpose": "Schoenfeld/Latouche required event count and pilot-data form."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/power-ct.json",
+        "section": "semantics",
+        "purpose": "Freedman clinical-trial power and pilot life-table convention."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/ssize-ct.json",
+        "section": "semantics",
+        "purpose": "Freedman clinical-trial sample size and integer group outputs."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/power-epi.json",
+        "section": "semantics",
+        "purpose": "Schoenfeld/Latouche Cox power and pilot estimates."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/ssize-epi.json",
+        "section": "semantics",
+        "purpose": "Schoenfeld/Latouche total sample size and pilot estimates."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/power-epi-int.json",
+        "section": "semantics",
+        "purpose": "Cox interaction power and three covariate input forms."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/ssize-epi-int.json",
+        "section": "semantics",
+        "purpose": "Cox interaction total sample size and ceiling rule."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/power-stratify.json",
+        "section": "semantics",
+        "purpose": "Exponential stratified log-rank power formula and one-sided alpha."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/ssize-stratify.json",
+        "section": "semantics",
+        "purpose": "Stratified log-rank sample-size ceiling and output unit."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/two-sample-survival-equivalence.json",
+        "section": "semantics",
+        "purpose": "Exponential survival equivalence margin and null-side warning."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/two-sample-survival-nis.json",
+        "section": "semantics",
+        "purpose": "Exponential survival NIS margin and null-side warning."
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Review each survival/rate function separately for estimand, participant/event units, accrual assumptions and returned group-size convention.",
-      "languageReview": "English source draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed all survival-planning exports: Cox equality/equivalence/NIS, required event count, Freedman CT, Schoenfeld/Latouche Cox power/sample size, interaction power/sample size, stratified log-rank power/sample size and exponential two-arm survival equality/equivalence/NIS. Recorded output units, rounding, pilot-data forms, accrual constraints and null-side warnings.",
+      "languageReview": "English explanation reviewed against the complete set of survival-planning public contracts."
     }
   },
   {

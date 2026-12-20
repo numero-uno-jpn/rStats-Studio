@@ -4689,22 +4689,29 @@
       "question": "How many participants or events are needed for the planned survival or rate comparison?",
       "whenToUse": [
         "Use for time-to-event, hazard-ratio or event-rate study planning when the selected function's survival assumptions match the design.",
-        "Specify hazard rates or ratios, event probability, allocation, accrual and follow-up as required."
+        "Specify hazard rates or ratios, event probability, allocation, accrual and follow-up as required.",
+        "The Cox equality/equivalence/non-inferiority functions use Schoenfeld-type event information; numDEpi solves for the number of events, not the number of recruited participants.",
+        "The interaction methods target two binary covariates in a Cox model; stratified log-rank methods use exponential survival with a binary predictor and one-sided alpha."
       ],
       "assumptions": [
         "Survival functions may assume exponential event times or proportional hazards; verify the selected function's model.",
         "Censoring, accrual, follow-up and event probability affect the relationship between participants and events.",
-        "Stratified and interaction designs require their own inputs and assumptions."
+        "Stratified and interaction designs require their own inputs and assumptions.",
+        "Freedman CT and Schoenfeld/Latouche methods have different inputs and estimands. Pilot-data overloads estimate event probabilities, covariate prevalence/correlation or failure rates from the supplied pilot data."
       ],
       "interpretation": [
         "Some functions return total participants, others return one group's sample size or required events.",
         "The output may be fractional; check the exact rounding convention.",
-        "Power is conditional on the assumed hazard ratio/rates and follow-up pattern."
+        "Power is conditional on the assumed hazard ratio/rates and follow-up pattern.",
+        "Cox equality/equivalence/NIS return unrounded total sample sizes. The exponential two-arm survival equality/equivalence/NIS functions instead return the unrounded size of group 2 for k = n1/n2."
       ],
       "cautions": [
         "Do not treat required events as the number of participants to recruit.",
         "Do not assume every survival calculator returns the same group's size.",
-        "A basic calculation may not include loss to follow-up, non-adherence or competing risks."
+        "A basic calculation may not include loss to follow-up, non-adherence or competing risks.",
+        "Equivalence and non-inferiority functions warn when the true effect lies on the null side; in that case the returned value is not an attainable sample size. Round unrounded outputs up yourself.",
+        "The exponential two-arm formulas require taccrual ≤ ttotal. Their group-2 output convention differs from the total-sample-size convention of the Cox functions.",
+        "The powerCT pilot-data implementation uses d1/n1 at the first event time rather than counting first-time censorings as failures, so it can differ from R's pilot result."
       ],
       "alternatives": [
         "Use paired-binary planning for matched binary outcomes.",

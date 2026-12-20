@@ -588,3 +588,9 @@
 - Reviewed the public contracts for `gsdesignNormal`, `gsdesignBinomial`, `gsdesignSurvival`, `ph2simon`, `ph2single` and `selectionDesign`.
 - Added information-fraction/event-count rules, O'Brien–Fleming efficacy default and optional futility boundary, binomial allocation/CPS defaults, Simon exact enumeration and search limits, and randomized tie handling/non-monotone search in selection designs.
 - Marked one concept reviewed. Cumulative reviewed concepts: **105**; remaining drafts: **63**.
+
+## 2026-12-20 — Step 90: review survival and Cox trial-planning calculations
+
+- Reviewed all 15 public contracts covering Cox equality/equivalence/NIS, required event counts, Freedman CT, Schoenfeld/Latouche Cox power/sample size, Cox interaction, stratified log-rank, and exponential two-arm survival equality/equivalence/NIS.
+- Distinguished participant totals, per-arm sizes and required events; documented pilot-data estimates, first-time censor handling in powerCT, one-sided stratified alpha, accrual constraints, integer versus unrounded outputs and null-side warnings.
+- Marked one concept reviewed. Cumulative reviewed concepts: **106**; remaining drafts: **62**.
