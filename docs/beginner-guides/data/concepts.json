@@ -7393,7 +7393,8 @@
         "ACF describes correlation at successive lags; PACF describes the additional association at a lag after accounting for shorter lags.",
         "CCF requires two aligned series; report the lag convention and do not interpret association as causation.",
         "Box-Pierce and Ljung-Box tests assess a joint white-noise null through the selected lag; for fitted-model residuals, choose fitdf to account for fitted parameters.",
-        "Inspect residual plots and the model context; a single test does not establish that a time-series model is adequate."
+        "Inspect residual plots and the model context; a single test does not establish that a time-series model is adequate.",
+        "For CCF at lag k, the implementation pairs x[t + k] with y[t]; report this convention when describing the direction of a lagged association."
       ]
     },
     "sourceRefs": [
@@ -7411,6 +7412,16 @@
         "path": "docs/guide/10-spectra-state-space.md",
         "section": "4. A local level model",
         "purpose": "Ljung-Box test on fitted state-space residuals."
+      },
+      {
+        "path": "spec/rstats-cs/functions/timeseries/pacf.json",
+        "section": "semantics",
+        "purpose": "Partial autocorrelation using Durbin–Levinson recursion."
+      },
+      {
+        "path": "spec/rstats-cs/functions/timeseries/ccf.json",
+        "section": "semantics",
+        "purpose": "Cross-correlation lag convention and equal-length series requirement."
       }
     ],
     "review": {
@@ -7714,7 +7725,9 @@
         "ADF and Phillips–Perron tests have a unit-root null; KPSS has a level- or trend-stationarity null.",
         "OCSB tests for a seasonal unit root and requires a meaningful seasonal period.",
         "Choose deterministic components (intercept/trend), lag/truncation rules and seasonal settings to match the series and the specific test.",
-        "Failure to reject either null is not proof of stationarity or a unit root; compare tests with different nulls and inspect the series."
+        "Failure to reject either null is not proof of stationarity or a unit root; compare tests with different nulls and inspect the series.",
+        "Phillips–Perron defaults to the Z(alpha) statistic and short truncation lag; the long-lag option changes the Newey–West truncation rule.",
+        "OCSB defaults to fixed lag selection with maxlag 0; AIC, BIC or AICc can select among candidate lags. The seasonal frequency must exceed 1."
       ]
     },
     "sourceRefs": [
@@ -7732,6 +7745,16 @@
         "path": "docs/guide/10-spectra-state-space.md",
         "section": "ARMA processes",
         "purpose": "Time-series dependence and stationarity context."
+      },
+      {
+        "path": "spec/rstats-cs/functions/timeseries/pp-test.json",
+        "section": "semantics",
+        "purpose": "Phillips–Perron Z(alpha)/Z(t_alpha) statistics, truncation lag and p-value table."
+      },
+      {
+        "path": "spec/rstats-cs/functions/timeseries/ocsb-test.json",
+        "section": "semantics",
+        "purpose": "Seasonal unit-root regression, frequency and lag-selection methods."
       }
     ],
     "review": {
@@ -7815,7 +7838,8 @@
         "Detrending, demeaning, tapering, smoothing spans and bandwidth change the estimated spectrum and should be reported.",
         "A cumulative periodogram compares the cumulative spectral distribution with a white-noise reference band.",
         "Spectral peaks suggest periodic components but do not identify their cause; trends, seasonality and preprocessing can create or change peaks.",
-        "Multiple-series coherency and phase require aligned observations."
+        "Multiple-series coherency and phase require aligned observations.",
+        "The cumulative periodogram includes a 95% Kolmogorov–Smirnov reference band for a white-noise spectrum; the band is a diagnostic reference, not a confidence interval for the spectral density."
       ]
     },
     "sourceRefs": [
@@ -7833,6 +7857,21 @@
         "path": "spec/rstats-cs/functions/timeseries/spec-pgram.json",
         "section": "semantics",
         "purpose": "Periodogram, taper, detrending and smoothing options."
+      },
+      {
+        "path": "spec/rstats-cs/functions/timeseries/cpgram.json",
+        "section": "semantics",
+        "purpose": "Cumulative periodogram and 95% Kolmogorov–Smirnov white-noise band."
+      },
+      {
+        "path": "spec/rstats-cs/functions/timeseries/spec-ar.json",
+        "section": "semantics",
+        "purpose": "Autoregressive spectral density from a fitted AR model."
+      },
+      {
+        "path": "spec/rstats-cs/functions/timeseries/spectrum.json",
+        "section": "semantics",
+        "purpose": "Periodogram/AR dispatch and spectral density calculation."
       }
     ],
     "review": {
