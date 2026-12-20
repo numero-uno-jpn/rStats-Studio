@@ -2911,51 +2911,63 @@
       "dependence": "independent",
       "design": "Evaluates time-dependent discrimination and accuracy of a marker when event status is not fully observed at a fixed horizon.",
       "requirements": [
-        "Provide follow-up time, event indicator and marker values for each subject.",
-        "For cumulative/dynamic timeROC, cases have the event of interest strictly before t and controls remain event-free strictly beyond t; under competing-risk definition (ii), subjects with another event before t are also controls. Event-time ties at t require care.",
-        "Right censoring must be handled using the method's weighting assumptions; competing risks require the appropriate event-type definition.",
-        "Sensitivity, specificity and predictive values depend on the time horizon and case/control definition.",
-        "Censoring weights default to marginal Kaplan–Meier and may use Cox or Aalen models; iid standard errors are available only with marginal weights. timeROCCompare requires the same subjects and evaluation times for both markers.",
-        "survivalROC offers Kaplan–Meier or nearest-neighbour estimation; the default switches to nearest-neighbour when span or lambda is supplied.",
-        "The seSpPPVNPV rule is marker > cutpoint; the threshold direction and event-of-interest coding must match the clinical decision rule."
+        "The data are right-censored event times: time is observed follow-up, delta = 0 denotes censoring and positive integer delta values denote event causes; marker is the prognostic score. Larger marker values indicate an earlier event for timeROC and the rule marker > cutpoint.",
+        "timeROC evaluates cumulative/dynamic discrimination at the supplied times: cases have the event of interest before t and controls remain event-free beyond t. Times are used as supplied; the function does not add time zero.",
+        "With competing risks, timeROC returns two AUC definitions: definition (i) uses subjects with T > t as controls; definition (ii) also includes subjects who experienced a competing event before t. The AUCs can differ because the control groups differ.",
+        "Censoring weights are inverse-probability-of-censoring weights. Marginal (default) uses a Kaplan–Meier censoring model; Cox and Aalen options condition on the marker and optional otherMarkers. iid representations and standard errors are available only with marginal weighting.",
+        "timeROC drops subjects with missing time, delta, marker or otherMarkers. The iid representation is required for timeROCConfint, timeROCCompare and the AUC-curve/difference interval functions.",
+        "timeROCCompare compares AUCs at the same times in the same subjects and same competing-risk setting; the fits must retain the same subjects. adjusted = true adjusts p-values across times using the maximum of correlated normal statistics.",
+        "timeROCConfint requires iid = true and returns pointwise intervals plus a simultaneous multiplier-bootstrap band; the default confidence level is 0.95 and nSim is 2000. Its limits are expressed as percentages.",
+        "timeROCAucCurve returns AUC values and pointwise/simultaneous limits as proportions, not percentages, and does not draw a plot. For competing risks, fp selects control definition 1 or 2 (default 2).",
+        "timeROCAucDiff returns x minus y AUC differences with pointwise intervals only; it does not provide a simultaneous band or draw a plot. The two fits must refer to the same subjects and times.",
+        "seSpPPVNPV evaluates the fixed rule marker > cutpoint at each time. Sensitivity, specificity and predictive values use the timeROC censoring weights; competing risks produce two specificity and NPV definitions. iid standard errors are available only with marginal weighting.",
+        "survivalROC evaluates one prediction time using the Kaplan–Meier (KM) or nearest-neighbour estimator (NNE). NNE requires span or lambda; it uses local marker neighbourhoods. The output AUC is a trapezoidal area over the computed points.",
+        "For survivalROC, status follows Surv coding: 0/1 (1 event), 1/2 (2 event when the largest code is 2), or logical values; levels.status can explicitly specify censored/event codes. This differs from the R survivalROC package's treatment of 1/2 values.",
+        "Censoring must be independent under the chosen weighting model (marginally for KM weights, or conditionally on marker/otherMarkers for Cox/Aalen weights). A misspecified censoring model can bias the time-dependent estimates.",
+        "The time-dependent PPV/NPV depend on cumulative incidence and survival at each evaluation time; they are not the same as static PPV/NPV from a single 2 × 2 table."
       ]
     },
     "sourceRefs": [
-      {
-        "path": "docs/r-functions.md",
-        "section": "Hypothesis tests and models",
-        "purpose": "Time-dependent ROC and Se/Sp/PPV/NPV function descriptions."
-      },
-      {
-        "path": "docs/guide/04-survival.md",
-        "section": "Survival analysis",
-        "purpose": "Censoring and competing-risk context."
-      },
       {
         "path": "spec/rstats-cs/functions/hypothesis-tests/time-roc.json",
         "section": "semantics",
         "purpose": "Cumulative/dynamic cases and controls, competing-risk definitions and censoring weights."
       },
       {
-        "path": "spec/rstats-cs/functions/hypothesis-tests/se-sp-ppvnpv.json",
+        "path": "spec/rstats-cs/functions/hypothesis-tests/time-roc-compare.json",
         "section": "semantics",
-        "purpose": "Time-dependent sensitivity, specificity and predictive-value definitions."
+        "purpose": "Same-subject/time requirements and multiplicity adjustment across evaluation times."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/time-roc-confint.json",
+        "section": "semantics",
+        "purpose": "Pointwise intervals and simultaneous multiplier-bootstrap band."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/time-roc-auc-curve.json",
+        "section": "semantics",
+        "purpose": "AUC curve output scale, confidence band and competing-risk control definition."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/time-roc-auc-diff.json",
+        "section": "semantics",
+        "purpose": "Pointwise AUC difference interval and absence of simultaneous band."
       },
       {
         "path": "spec/rstats-cs/functions/hypothesis-tests/survival-roc.json",
         "section": "semantics",
-        "purpose": "Kaplan–Meier and nearest-neighbour time-dependent ROC estimators."
+        "purpose": "Single-time KM/NNE survival ROC and event-status coding."
       },
       {
-        "path": "spec/rstats-cs/functions/hypothesis-tests/time-roc-compare.json",
+        "path": "spec/rstats-cs/functions/hypothesis-tests/se-sp-ppvnpv.json",
         "section": "semantics",
-        "purpose": "Same-subject, same-time paired comparison of time-dependent AUCs."
+        "purpose": "Time-dependent threshold sensitivity, specificity and predictive values."
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "The public contracts confirm cumulative/dynamic case/control definitions, two competing-risk control definitions, marginal/Cox/Aalen censoring weights, iid availability only for marginal weights, and the same-subject/time requirement for timeROCCompare.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed timeROC, timeROCCompare, timeROCConfint, timeROCAucCurve, timeROCAucDiff, survivalROC and seSpPPVNPV contracts and implementations. Verified cumulative/dynamic case/control definitions, competing-risk control definitions, IPCW methods and iid restriction, same-subject comparisons, multiplicity adjustment, simultaneous multiplier band, output scale differences, single-time KM/NNE and status coding, and time-dependent predictive-value formulas.",
+      "languageReview": "English explanation reviewed to distinguish the two competing-risk control definitions, timeROC from single-time survivalROC, time-dependent predictive values from static values, and percentage versus proportion outputs."
     },
     "schemaVersion": "0.1.0"
   },
