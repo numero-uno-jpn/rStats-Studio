@@ -38,15 +38,27 @@ test("Friedman and Quade are both excluded when the design is confirmed incomple
   assert.equal(result.recommendations.some(item => item.methodId === "quade-complete-block-weighted-rank-omnibus"), false);
 });
 
-test("Quade is excluded for a purely ordinal outcome even when additive block effects are confirmed", () => {
+test("does not silently substitute Friedman when Quade was prespecified for an ordinal outcome", () => {
   const result = recommend("quade-ordinal-outcome-ineligible-use-friedman");
-  assert.deepEqual(result.recommendations.map(item => item.methodId), ["friedman-complete-block-omnibus"]);
+  assert.equal(result.recommendations.length, 0);
+  assert.equal(result.abstentions.some(item => item.id === "quade-prespecified-ordinal-outcome-abstain"), true);
 });
 
-test("the navigator does not ask about Quade/Friedman prespecification for a purely ordinal outcome", () => {
+test("asks for explicit plan revision when prespecified Quade is incompatible with an ordinal outcome", () => {
   const context = byScenario("quade-ordinal-outcome-ineligible-use-friedman").studyContext;
-  const question = questions.find(item => item.id === "rank-omnibus-procedure-preference");
-  assert.equal(getNextQuestion([question], rules, { columns: [] }, context), null);
+  const question = questions.find(item => item.id === "quade-ordinal-plan-revision-confirmation");
+  assert.equal(getNextQuestion([question], rules, { columns: [] }, context)?.id, question.id);
+});
+
+test("an explicit plan amendment to Friedman releases the eligible Friedman recommendation", () => {
+  const context = byScenario("quade-ordinal-outcome-ineligible-use-friedman").studyContext;
+  const amended = {
+    ...context,
+    multiplicityContext: { ...context.multiplicityContext, requestedRankOmnibusProcedure: "friedman" }
+  };
+  const result = buildRecommendations(methods, rules, amended);
+  assert.equal(result.recommendations[0]?.methodId, "friedman-complete-block-omnibus");
+  assert.equal(result.abstentions.length, 0);
 });
 
 test("the navigator asks whether a blocked-rank procedure was prespecified when the design is otherwise eligible", () => {
