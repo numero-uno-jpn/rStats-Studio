@@ -667,3 +667,11 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - CI run #19: Node.js 22 suite **27/27 passed** and Chromium smoke passed; run ID `50558775780`, tested commit `f1895f493fa43909811b9ab7aa6cdf7d13844c9e`.
 - The independent calculations validate the published formula/reference example, not actual Studio method execution. Both methods remain `needs-integration`; actual rStats.js bundle output comparison, broader tie/missingness/edge-case simulations, and browser method execution remain pending.
 - Commits: Quade method record `6729edd9aa0419ee228bc63ec800879d4adabc42`; routing rules `93aa43ed5ab82e53751e73de1fc15a61b67a2c66`; ordinal scenario `d73db8dd0ac9f0345bd9d4977b3cc48aab208a5b`; regression tests `f1895f493fa43909811b9ab7aa6cdf7d13844c9e`; statistical validation note `1ff3f484324f8d6da2f8f30ab2040a6921f92f50`.
+
+
+### Step 48 — Quade incomplete-block API behavior disclosure (2026-12-20)
+- Further inspection of the exact pinned rStats.js v1.43.0 source and `docs/differences-from-r.md` identified a documented difference from R 4.5.2 for Quade matrix input containing an incomplete block (D0280). R 4.5.2 drops the incomplete block's values but retains the original block count in parts of the statistic and degrees of freedom; rStats.js recomputes using only retained complete blocks. The rStats.js behavior avoids the documented denominator inconsistency.
+- Expanded the Quade method record and statistical validation note to disclose this behavior explicitly. Formula input still requires each block-treatment combination exactly once after missing-row handling. This is an API compatibility disclosure, not a claim that incomplete blocks are eligible for Quade.
+- CI for the current docs/catalog commit is queued: run ID `50558924684`. The previous source/rule/test commit passed Node 27/27 and Chromium smoke; this latest run will recheck the current catalog state.
+- Remaining: add dedicated edge-case tests for incomplete matrix rows, constant block ranges, and duplicate block-treatment cells; actual browser execution of Quade remains disabled until the exact integration is implemented.
+- Commits: method record `cb92fc43038758bcc677d40824c8983ed2e3043c`; validation note `10fda7f0f2e67f6d5a204fd1254d0a642bb15074`.
