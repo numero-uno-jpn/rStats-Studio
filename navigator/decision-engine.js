@@ -147,6 +147,23 @@ export function getRocCaseLevelCandidates(profile, studyContext = {}) {
   }));
 }
 
+
+export function getRocComparisonReferenceCandidates(profile) {
+  return getDiagnosticBinaryCandidates(profile);
+}
+export function getRocComparisonMarkerCandidates(profile, excludedColumnIds = []) {
+  const excluded = new Set(excludedColumnIds);
+  return (profile?.columns || []).filter(column => isUsableColumn(column) &&
+    column.storageType === "number" &&
+    ["continuous", "positive-continuous"].includes(columnMeasurement(column)) &&
+    !excluded.has(column.id)).map(column => columnOption(column));
+}
+export function getRocComparisonCaseLevelCandidates(profile, studyContext = {}) {
+  const column = findColumn(profile, studyContext.rocComparison?.referenceStandardColumnId);
+  if (!column || columnMeasurement(column) !== "binary") return [];
+  return (column.observedLevels || []).map(level => ({value:String(level),label:{en:String(level),ja:String(level)}}));
+}
+
 export function getCategoricalAssociationCandidates(profile, excludedColumnId) {
   return (profile?.columns || [])
     .filter(column => isUsableColumn(column) &&
@@ -491,7 +508,7 @@ export function getAnalysisPurposeCandidates(profile) {
     purposes.push(purposeOption("causal-effect", "Estimate a causal effect", "因果効果を推定する", "A group column alone does not establish causality; assignment, confounding, and target-trial details are required.", "群を示す列だけでは因果性は成立しません。割付、交絡、ターゲット試験の情報が必要です。"));
   }
   const rocMarkers = getRocMarkerCandidates(profile);
-  if (diagnosticBinary.length >= 1 && rocMarkers.length >= 1) {
+  if (diagnosticBinary.length >= 1 && rocMarkers.length >= 2) {\n    purposes.push(purposeOption("roc-comparison", "Compare two continuous diagnostic markers", "2つの連続診断マーカーを比較する", "Compare AUCs for two markers against the same binary reference standard. Confirm whether the same subjects received both markers; the first implementation supports paired subjects only.", "同じ二値参照基準に対する2つのマーカーのAUCを比較します。同じ対象者に両マーカーを測定したか確認します。初期実装は対応ありデータのみです。"));\n  }\n  if (diagnosticBinary.length >= 1 && rocMarkers.length >= 1) {
     purposes.push(purposeOption("roc-analysis", "Evaluate a continuous diagnostic marker", "連続診断マーカーを評価する", "Choose a binary reference standard and a continuous marker. The case level and expected marker direction must be prespecified; repeated or clustered subjects are not supported in this first implementation.", "二値の参照基準と連続マーカーを選択します。症例水準とマーカーの期待方向を事前に指定します。この初期実装は反復・クラスター対象には対応しません。"));
   }
   if (diagnosticBinary.length >= 2) {
@@ -623,7 +640,7 @@ export function getEstimandCandidates(profile, studyContext = {}) {
 export function resolveOptionsSource(source, profile, studyContext = {}) {
   switch (source) {
     case "profile.analysisPurposeCandidates": return getAnalysisPurposeCandidates(profile);
-    case "profile.rocReferenceCandidates": return getRocReferenceCandidates(profile);
+    case "profile.rocComparisonReferenceCandidates": return getRocComparisonReferenceCandidates(profile);\n    case "profile.rocComparisonMarker1Candidates": return getRocComparisonMarkerCandidates(profile, studyContext.rocComparison?.referenceStandardColumnId ? [studyContext.rocComparison.referenceStandardColumnId, studyContext.rocComparison.marker2ColumnId].filter(Boolean) : [studyContext.rocComparison?.marker2ColumnId].filter(Boolean));\n    case "profile.rocComparisonMarker2Candidates": return getRocComparisonMarkerCandidates(profile, [studyContext.rocComparison?.referenceStandardColumnId, studyContext.rocComparison?.marker1ColumnId].filter(Boolean));\n    case "profile.rocComparisonCaseLevelCandidates": return getRocComparisonCaseLevelCandidates(profile, studyContext);\n    case "profile.rocReferenceCandidates": return getRocReferenceCandidates(profile);
     case "profile.rocMarkerCandidates": return getRocMarkerCandidates(profile, studyContext.rocAnalysis?.referenceStandardColumnId);
     case "profile.rocCaseLevelCandidates": return getRocCaseLevelCandidates(profile, studyContext);
     case "profile.diagnosticBinaryCandidates":
@@ -811,6 +828,31 @@ export function synchronizeContext(studyContext, profile) {
     roc.hasMissingValues = Boolean(roc.missingRows > 0);
     if (!roc.hasMissingValues) roc.missingHandling = "no-missing-values";
     else if (roc.missingHandling === "no-missing-values") delete roc.missingHandling;
+  }
+
+  if (context.rocComparison) {
+    const comparison = context.rocComparison;
+    const reference = findColumn(profile, comparison.referenceStandardColumnId);
+    const marker1 = findColumn(profile, comparison.marker1ColumnId);
+    const marker2 = findColumn(profile, comparison.marker2ColumnId);
+    if (!reference || columnMeasurement(reference) !== "binary") {
+      delete comparison.referenceStandardColumnId;
+      delete comparison.caseLevel;
+    } else {
+      const levels = (reference.observedLevels || []).map(String);
+      if (comparison.caseLevel !== "unsure" && !levels.includes(String(comparison.caseLevel))) delete comparison.caseLevel;
+      comparison.referenceMissingCount = Math.max(0, Number(reference.nMissing ?? (Number(profile?.rowCount || 0) - Number(reference.nValid || 0))) || 0);
+    }
+    for (const [key, marker] of [["marker1ColumnId", marker1], ["marker2ColumnId", marker2]]) {
+      if (!marker || marker.storageType !== "number" || !["continuous", "positive-continuous"].includes(columnMeasurement(marker))) delete comparison[key];
+    }
+    comparison.columnsDistinct = Boolean(reference && marker1 && marker2 && new Set([reference.id, marker1.id, marker2.id]).size === 3);
+    comparison.marker1MissingCount = Math.max(0, Number(marker1?.nMissing ?? (Number(profile?.rowCount || 0) - Number(marker1?.nValid || 0))) || 0);
+    comparison.marker2MissingCount = Math.max(0, Number(marker2?.nMissing ?? (Number(profile?.rowCount || 0) - Number(marker2?.nValid || 0))) || 0);
+    comparison.missingRows = Math.max(comparison.referenceMissingCount || 0, comparison.marker1MissingCount || 0, comparison.marker2MissingCount || 0);
+    comparison.hasMissingValues = Boolean(comparison.missingRows > 0);
+    if (!comparison.hasMissingValues) comparison.missingHandling = "no-missing-values";
+    else if (comparison.missingHandling === "no-missing-values") delete comparison.missingHandling;
   }
   if (context.agreement?.raterAColumnId) {
     const raterA = findColumn(profile, context.agreement.raterAColumnId);
@@ -1181,6 +1223,68 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
     context.agreement.weight = "unweighted";
   }
 
+
+  const rocComparisonResetIds = [];
+  if (question.id === "roc-comparison-reference-standard-column") {
+    context.rocComparison = { referenceStandardColumnId: answer };
+    rocComparisonResetIds.push("roc-comparison-marker1-column", "roc-comparison-marker2-column", "roc-comparison-reference-standard-definition",
+      "roc-comparison-case-level", "roc-comparison-marker1-direction", "roc-comparison-marker2-direction",
+      "roc-comparison-subject-design", "roc-comparison-missing-policy", "roc-comparison-confidence-level");
+  } else if (question.id === "roc-comparison-marker1-column") {
+    context.rocComparison = { ...context.rocComparison, marker1ColumnId: answer };
+    delete context.rocComparison.marker2ColumnId;
+    delete context.rocComparison.marker1Direction;
+    delete context.rocComparison.marker2Direction;
+    delete context.rocComparison.subjectDesign;
+    delete context.rocComparison.missingHandling;
+    delete context.rocComparison.confLevel;
+    rocComparisonResetIds.push("roc-comparison-marker2-column", "roc-comparison-marker1-direction", "roc-comparison-marker2-direction",
+      "roc-comparison-subject-design", "roc-comparison-missing-policy", "roc-comparison-confidence-level");
+  } else if (question.id === "roc-comparison-marker2-column") {
+    delete context.rocComparison.marker1Direction;
+    delete context.rocComparison.marker2Direction;
+    delete context.rocComparison.subjectDesign;
+    delete context.rocComparison.missingHandling;
+    delete context.rocComparison.confLevel;
+    rocComparisonResetIds.push("roc-comparison-marker1-direction", "roc-comparison-marker2-direction",
+      "roc-comparison-subject-design", "roc-comparison-missing-policy", "roc-comparison-confidence-level");
+  } else if (question.id === "roc-comparison-reference-standard-definition") {
+    delete context.rocComparison.caseLevel;
+    delete context.rocComparison.marker1Direction;
+    delete context.rocComparison.marker2Direction;
+    delete context.rocComparison.subjectDesign;
+    delete context.rocComparison.missingHandling;
+    delete context.rocComparison.confLevel;
+    rocComparisonResetIds.push("roc-comparison-case-level", "roc-comparison-marker1-direction", "roc-comparison-marker2-direction",
+      "roc-comparison-subject-design", "roc-comparison-missing-policy", "roc-comparison-confidence-level");
+  } else if (question.id === "roc-comparison-case-level") {
+    delete context.rocComparison.marker1Direction;
+    delete context.rocComparison.marker2Direction;
+    delete context.rocComparison.subjectDesign;
+    delete context.rocComparison.missingHandling;
+    delete context.rocComparison.confLevel;
+    rocComparisonResetIds.push("roc-comparison-marker1-direction", "roc-comparison-marker2-direction",
+      "roc-comparison-subject-design", "roc-comparison-missing-policy", "roc-comparison-confidence-level");
+  } else if (question.id === "roc-comparison-marker1-direction") {
+    delete context.rocComparison.marker2Direction;
+    delete context.rocComparison.subjectDesign;
+    delete context.rocComparison.missingHandling;
+    delete context.rocComparison.confLevel;
+    rocComparisonResetIds.push("roc-comparison-marker2-direction", "roc-comparison-subject-design",
+      "roc-comparison-missing-policy", "roc-comparison-confidence-level");
+  } else if (question.id === "roc-comparison-marker2-direction") {
+    delete context.rocComparison.subjectDesign;
+    delete context.rocComparison.missingHandling;
+    delete context.rocComparison.confLevel;
+    rocComparisonResetIds.push("roc-comparison-subject-design", "roc-comparison-missing-policy", "roc-comparison-confidence-level");
+  } else if (question.id === "roc-comparison-subject-design") {
+    delete context.rocComparison.missingHandling;
+    delete context.rocComparison.confLevel;
+    rocComparisonResetIds.push("roc-comparison-missing-policy", "roc-comparison-confidence-level");
+  } else if (question.id === "roc-comparison-missing-policy") {
+    delete context.rocComparison.confLevel;
+    rocComparisonResetIds.push("roc-comparison-confidence-level");
+  }
   const rocResetIds = [];
   if (question.id === "roc-reference-standard-column") {
     context.rocAnalysis = { referenceStandardColumnId: answer };
@@ -1221,7 +1325,7 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
   }
   const answered = new Set(answeredQuestionIds);
   for (const id of diagnosticQuestionsToReset) answered.delete(id);
-  for (const id of rocResetIds) answered.delete(id);
+  for (const id of rocResetIds) answered.delete(id);\n  for (const id of rocComparisonResetIds) answered.delete(id);
   answered.add(question.id);
   return {
     studyContext: synchronizeContext(context, profile),
