@@ -2364,6 +2364,339 @@
         "Use regressão linear quando a relação média for adequadamente linear.",
         "Use um modelo não linear generalizado ou baseado em verossimilhança quando a distribuição da resposta não for bem representada por mínimos quadrados."
       ]
+    },
+    {
+      "id": "model.penalized",
+      "title": "Regressão penalizada com glmnet",
+      "summary": "Ajusta uma trajetória de modelos de regressão com penalidades lasso, ridge ou elastic net para reduzir coeficientes e, opcionalmente, selecionar preditores.",
+      "question": "Quais preditores ajudam na previsão quando há muitas variáveis candidatas ou variáveis correlacionadas?",
+      "whenToUse": [
+        "Use regressão penalizada quando houver muitos preditores, colinearidade substancial ou necessidade de regularizar um modelo preditivo.",
+        "Use lasso quando desejar seleção esparsa de variáveis, ridge quando preferir manter preditores correlacionados com encolhimento, e elastic net para combinar as duas penalidades.",
+        "Use `cvGlmnet` com folds fixos para escolher lambda; use `glmnetPredict` e `glmnetCoef` para examinar previsões e coeficientes ao longo da trajetória ajustada."
+      ],
+      "assumptions": [
+        "Escolha a família de acordo com a resposta: Gaussiana para resultados contínuos, binomial para resultados binários/proporções, Poisson para contagens não negativas e multinomial para resultados nominais com mais de duas classes.",
+        "Os preditores devem ser colunas numéricas finitas. A padronização fica ativada por padrão para penalizar preditores em escalas diferentes de forma comparável.",
+        "O intercepto está incluído e não é penalizado por padrão. O alpha padrão é 1 (lasso); defina alpha = 0 para ridge ou um valor intermediário para elastic net.",
+        "A validação cruzada exige foldid fixo com pelo menos três folds. A atribuição de folds deve respeitar conglomerados, medidas repetidas ou outras dependências para evitar vazamento de informação."
+      ],
+      "interpretation": [
+        "A penalidade combina componentes L1 e L2: alpha = 1 é lasso, alpha = 0 é ridge e valores intermediários são elastic net.",
+        "À medida que lambda aumenta, os coeficientes são cada vez mais reduzidos; o componente L1 pode definir alguns coeficientes exatamente como zero. A trajetória de lambda é ajustada em ordem decrescente.",
+        "`cvGlmnet` relata lambdaMin (perda média mínima na validação cruzada) e lambda1se (o maior lambda dentro de um erro-padrão do mínimo, geralmente um modelo mais simples).",
+        "`glmnetPredict` retorna o preditor linear por padrão, valores na escala da resposta com `type: \"response\"`, rótulos de classe com `type: \"class\"` para binomial/multinomial e índices de coeficientes não nulos com `type: \"nonzero\"`.",
+        "`glmnetCoef` retorna coeficientes em valores de lambda selecionados; sem s, retorna a trajetória completa. Coeficientes multinomiais são retornados separadamente para cada classe."
+      ],
+      "cautions": [
+        "O contrato atual da API omite os padrões de alpha e standardize; os padrões em execução são alpha = 1, standardize = true e intercept = true.",
+        "O contrato diz que penaltyFactor rejeita valores não finitos, mas a implementação aceita Infinity para excluir um preditor. Não confie nessa observação desatualizada do contrato.",
+        "O contrato diz que valores lambda fornecidos devem estar em ordem estritamente decrescente, mas a implementação os ordena nessa direção antes do ajuste.",
+        "A trajetória automática de lambda usa 100 valores por padrão; lambdaMinRatio é 1e−4 quando n > p e 1e−2 quando n ≤ p. dfmax, pmax, fdev e devmax podem encurtar a trajetória.",
+        "Para ajustes multinomiais, `typeMultinomial: \"grouped\"` penaliza um preditor entre classes como grupo; `\"ungrouped\"` (padrão) trata coeficientes das classes separadamente.",
+        "Os IDs de folds de validação cruzada são obrigatórios e não são gerados automaticamente. Para dados repetidos ou agrupados, coloque todas as observações de um sujeito/grupo no mesmo fold.",
+        "Validação cruzada por AUC está disponível somente para ajustes binomiais e retorna a deviance quando o tamanho médio dos folds é menor que 10 ou um fold não contém uma das classes.",
+        "lambda1se é mais regularizado que lambdaMin; é uma regra de seleção de um erro-padrão, não uma garantia de previsão ótima.",
+        "Não relate o erro CV mínimo dos mesmos folds como estimativa imparcial de desempenho final; use CV aninhada ou um conjunto de teste externo.",
+        "Coeficientes penalizados não vêm com erros-padrão ou valores p comuns não penalizados. Seleção de variáveis e encolhimento de coeficientes não devem ser apresentados como inferência confirmatória padrão."
+      ],
+      "alternatives": [
+        "Use GLM comum quando o conjunto de preditores for pequeno e a inferência de coeficientes sem penalização for o objetivo principal.",
+        "Use lasso de grupos ou outras penalidades estruturadas quando os preditores pertencerem a grupos significativos.",
+        "Use um modelo baseado em árvores ou não linear quando a relação for fortemente não linear e as interações forem centrais."
+      ]
+    },
+    {
+      "id": "model.loglinear",
+      "title": "Modelos log-lineares para tabelas de contingência",
+      "summary": "Modela contagens esperadas das células em uma tabela categórica multidimensional por meio de efeitos principais e termos de interação.",
+      "question": "Quais associações entre variáveis categóricas são necessárias para explicar as frequências observadas nas células?",
+      "whenToUse": [
+        "Use modelos log-lineares para contagens em uma tabela de contingência multidimensional quando o objetivo for descrever associações entre variáveis categóricas sem designar uma delas como resposta.",
+        "Use `loglin` quando for conveniente especificar diretamente as margens; use `loglm` quando uma fórmula for mais clara ou os dados estiverem em formato de linhas de frequências.",
+        "Use `loglmAnova` para comparar modelos log-lineares aninhados e testar um modelo ajustado contra o modelo saturado."
+      ],
+      "assumptions": [
+        "As contagens das células vêm de unidades independentes classificadas nas dimensões categóricas da tabela, sob um esquema de amostragem Poisson ou multinomial apropriado.",
+        "As margens máximas escolhidas definem um modelo hierárquico e refletem as associações de interesse.",
+        "Zeros estruturais representam combinações impossíveis; zeros amostrais são combinações possíveis que simplesmente não ocorreram."
+      ],
+      "interpretation": [
+        "As contagens esperadas ajustadas reproduzem as margens especificadas pelo modelo por meio de ajuste proporcional iterativo.",
+        "Um modelo com margens [AB][AC] inclui os termos A, AB e AC; afirma que B e C são condicionalmente independentes dado A.",
+        "A estatística de razão de verossimilhanças G² e X² de Pearson comparam contagens ajustadas com a tabela observada em relação ao modelo saturado. `loglmAnova` usa diferenças de deviance e graus de liberdade para comparar modelos aninhados.",
+        "`loglmResiduals` retorna um resíduo por célula: deviance por padrão, ou resíduos de Pearson ou de resposta."
+      ],
+      "cautions": [
+        "Um zero amostral não é automaticamente um zero estrutural. Com `loglin`, a tabela inicial padrão contém apenas uns; especifique zeros em `start` somente para células impossíveis.",
+        "Com entrada data frame em `loglm`, combinações de células ausentes nos dados são tratadas como zeros estruturais. Uma linha explicitamente presente com frequência zero é um zero amostral.",
+        "Os graus de liberdade de `loglin` não ajustam para zeros estruturais, enquanto `loglm` subtrai a quantidade de zeros estruturais. Use `loglm` quando esse ajuste for necessário.",
+        "A tolerância de convergência padrão eps = 0,1 é um limite absoluto relativamente frouxo; o limite padrão de iterações é 20 para `loglin` e 40 para `loglm`. Verifique avisos, iterações e desvio final.",
+        "A primeira linha de `loglmAnova` não tem comparação e possui valor p NaN. Forneça modelos aninhados ajustados à mesma tabela e estrutura de células.",
+        "Se alguma célula ajustada for zero, os arrays de parâmetros log-lineares de soma zero retornados são NaN.",
+        "Um teste global de ajuste significativo indica falta de ajuste em relação ao modelo saturado; não identifica qual interação é responsável sem comparações de modelos ou diagnósticos de resíduos."
+      ],
+      "alternatives": [
+        "Use regressão logística ou multinomial quando uma variável categórica for a resposta e os preditores tiverem papel explicativo definido.",
+        "Use um teste qui-quadrado de independência para uma questão focada em uma tabela bidimensional.",
+        "Use regressão de Poisson com offsets quando as contagens das células tiverem denominadores de exposição ou esforço amostral."
+      ]
+    },
+    {
+      "id": "model.paired-comparison",
+      "title": "Modelo Bradley–Terry para comparações pareadas",
+      "summary": "Modela a probabilidade de um jogador ou item vencer uma disputa pareada em função de suas habilidades latentes relativas.",
+      "question": "Quais jogadores ou itens tendem a vencer mais vezes e como suas habilidades relativas se comparam?",
+      "whenToUse": [
+        "Use para disputas repetidas por pares, escolhas de preferência ou comparações pareadas com vencedor e perdedor.",
+        "Inclua covariáveis de jogador/item quando características medidas devam explicar a habilidade."
+      ],
+      "assumptions": [
+        "Cada disputa registra dois jogadores distintos e um resultado vencedor/perdedor; a interface atual não modela empates.",
+        "A ligação logit modela a probabilidade de vitória a partir da diferença de habilidades latentes; outras ligações aceitas alteram essa relação.",
+        "Uma habilidade de referência é fixada em zero porque somente diferenças de habilidade são identificáveis.",
+        "Disputas repetidas envolvendo os mesmos jogadores podem induzir dependência; use a estrutura de jogador aleatório aceita quando apropriado.",
+        "A fórmula padrão atribui uma habilidade a cada jogador e fixa em zero a habilidade do jogador de referência; a ligação padrão é logit. Efeitos aleatórios de jogador com covariáveis de jogador são ajustados por PQL."
+      ],
+      "interpretation": [
+        "O modelo estima habilidades relativas, não pontuações absolutas.",
+        "A probabilidade de o jogador A vencer o jogador B é a ligação inversa da diferença entre suas habilidades.",
+        "Diferenças de habilidade exponenciadas são odds ratios para o resultado da disputa sob a ligação logit."
+      ],
+      "cautions": [
+        "Alterar o jogador de referência desloca a escala de habilidade relatada, mas não as diferenças de habilidade por pares.",
+        "O modelo não é um teste t pareado; o resultado é uma comparação vitória/derrota.",
+        "Redes esparsas de disputas podem tornar algumas habilidades fracamente identificadas."
+      ],
+      "alternatives": [
+        "Use um modelo logístico para resultados binários independentes com preditores comuns.",
+        "Use um método de agregação de postos quando somente uma ordenação for necessária e um modelo probabilístico de disputa não for justificado."
+      ]
+    },
+    {
+      "id": "model.maximum-likelihood",
+      "title": "Estimação de máxima verossimilhança personalizada",
+      "summary": "Estima parâmetros nomeados de um modelo minimizando uma log-verossimilhança negativa fornecida pelo usuário.",
+      "question": "Quais valores dos parâmetros tornam os dados observados mais prováveis sob o modelo que especifiquei?",
+      "whenToUse": [
+        "Use quando um modelo pronto não representar a verossimilhança exigida pelo problema científico.",
+        "Escreva uma função de log-verossimilhança e forneça valores iniciais, parâmetros fixos ou limites conforme necessário."
+      ],
+      "assumptions": [
+        "A verossimilhança deve representar corretamente o processo amostral e a estrutura de dependência.",
+        "Os parâmetros devem ser identificáveis e o ótimo deve estar em uma região bem comportada.",
+        "A estimativa de covariância usa a inversa da Hessiana numérica e pode não ser confiável perto de limites ou pontos singulares.",
+        "O otimizador padrão é BFGS; fornecer limites de parâmetros muda o método para L-BFGS-B. Parâmetros fixos permanecem nos valores fornecidos."
+      ],
+      "interpretation": [
+        "A estimativa de máxima verossimilhança é o valor do parâmetro que maximiza a verossimilhança, ou equivalentemente minimiza a log-verossimilhança negativa.",
+        "Erros-padrão são derivados da curvatura da log-verossimilhança negativa no ótimo.",
+        "Intervalos de verossimilhança perfilada podem ser assimétricos e mais informativos que intervalos de Wald."
+      ],
+      "cautions": [
+        "Um otimizador numérico não corrige uma verossimilhança incorreta.",
+        "Valores iniciais diferentes podem revelar múltiplos ótimos locais ou identificação fraca.",
+        "Restrições de fronteira e parâmetros fixos alteram o problema inferencial.",
+        "Uma Hessiana numérica singular é um erro. A opção nobs afeta somente BIC e deve ser um inteiro."
+      ],
+      "alternatives": [
+        "Use uma função de modelo padrão quando ela já representar a verossimilhança e a estrutura dos dados.",
+        "Use verossimilhança perfilada quando um intervalo de Wald for excessivamente simétrico ou instável."
+      ]
+    },
+    {
+      "id": "model.free1way",
+      "title": "free1way: modelo semiparamétrico de deslocamento",
+      "summary": "Modela distribuições de grupos como deslocamentos de uma distribuição latente comum e fornece testes de Wald, razão de verossimilhanças, escore e permutação.",
+      "question": "As distribuições dos grupos estão deslocadas umas em relação às outras em uma escala de ligação latente escolhida?",
+      "whenToUse": [
+        "Use para comparações de grupos de um fator quando um modelo semiparamétrico de deslocamento for mais adequado que um modelo paramétrico de médias.",
+        "Escolha a ligação de acordo com a interpretação desejada baseada em postos ou na escala latente.",
+        "A ligação padrão é logit e o deslocamento nulo do grupo é zero. Permutação exata está disponível somente para dois grupos, um bloco e dados não censurados; não é ativada por padrão."
+      ],
+      "assumptions": [
+        "O modelo supõe uma distribuição subjacente comum deslocada pelos efeitos de grupo na escala de ligação escolhida.",
+        "O teste de permutação tem condições específicas de exatidão; a forma exata é limitada a dois grupos, um bloco e dados não censurados.",
+        "Blocos, pesos e escolha da ligação alteram o estimando e a inferência disponível."
+      ],
+      "interpretation": [
+        "Com ligação logit, o teste de permutação corresponde a Wilcoxon para dois grupos ou Kruskal–Wallis para vários grupos no delineamento sem blocos.",
+        "Coeficientes de grupo estimam deslocamentos na escala latente em relação ao grupo de referência.",
+        "Outras ligações correspondem a diferentes procedimentos por postos, como testes de van der Waerden ou Savage.",
+        "Com B = 0, o valor p de permutação usa a referência assintótica; permutações de Monte Carlo usam o fluxo aleatório de rStats.js e podem diferir de R para a mesma semente."
+      ],
+      "cautions": [
+        "Não descreva todo ajuste free1way como teste de Wilcoxon; essa equivalência se limita ao caso especial logit indicado.",
+        "Separação pode produzir estimativas infinitas com aviso.",
+        "Valores p de permutação dependem do fluxo aleatório e das condições de exatidão.",
+        "Com penalização MPL_Jeffreys, somente o teste de Wald está disponível."
+      ],
+      "alternatives": [
+        "Use Wilcoxon ou Kruskal–Wallis para a questão correspondente de teste por postos mais simples.",
+        "Use um modelo linear ou generalizado quando um modelo paramétrico de resposta for apropriado."
+      ]
+    },
+    {
+      "id": "model.projection-pursuit",
+      "title": "Regressão por busca de projeções",
+      "summary": "Modela uma resposta quantitativa como soma de funções suaves de combinações lineares dos preditores determinadas pelos dados.",
+      "question": "Uma combinação não linear e flexível de vários preditores pode explicar ou prever o resultado quantitativo?",
+      "whenToUse": [
+        "Use para preditores quantitativos multivariados quando uma estrutura não linear puder ser representada por um pequeno número de funções ridge.",
+        "Especifique o número de termos e avalie o desempenho preditivo em dados retidos."
+      ],
+      "assumptions": [
+        "A resposta e a matriz de preditores são numéricas e estão alinhadas por observação.",
+        "O modelo supõe que a resposta pode ser aproximada por uma soma de funções suaves de projeções lineares.",
+        "Direções e funções suaves são estimadas iterativamente e podem ser sensíveis à escala e à otimização.",
+        "O suavizador padrão de funções ridge é supsmu e optlevel assume 2 por padrão. A suavização por splines usa 5 graus de liberdade equivalentes por padrão."
+      ],
+      "interpretation": [
+        "Cada termo é uma função suave de uma combinação linear dos preditores.",
+        "As direções de projeção identificam combinações de preditores que contribuem para a resposta ajustada, não efeitos causais.",
+        "A estatística de qualidade de ajuste deve ser interpretada junto com o desempenho preditivo fora da amostra."
+      ],
+      "cautions": [
+        "Mais termos aumentam a flexibilidade e podem causar sobreajuste.",
+        "As direções de projeção não são necessariamente únicas nem fáceis de interpretar.",
+        "Reescale preditores com magnitudes extremas antes do ajuste.",
+        "As direções de projeção e a qualidade de ajuste correspondem apenas aproximadamente à saída de R porque a implementação da busca é diferente; trate-as como resultados numéricos específicos da implementação."
+      ],
+      "alternatives": [
+        "Use regressão linear quando um preditor linear for suficiente.",
+        "Use splines ou modelos aditivos generalizados quando efeitos suaves de preditores individuais forem mais fáceis de interpretar."
+      ]
+    },
+    {
+      "id": "model.resistant-line",
+      "title": "Reta resistente de Tukey",
+      "summary": "Ajusta uma reta bivariada robusta usando medianas e ideias de mediana repetida em vez de mínimos quadrados.",
+      "question": "Qual tendência linear descreve a relação entre duas variáveis quantitativas resistindo a alguns pontos extremos?",
+      "whenToUse": [
+        "Use como uma reta descritiva robusta para dados quantitativos pareados x/y.",
+        "Compare-a com uma reta de mínimos quadrados para verificar se observações extremas afetam fortemente o ajuste comum."
+      ],
+      "assumptions": [
+        "O método exige valores x/y pareados de mesmo comprimento e pelo menos dois pares.",
+        "A reta resume uma tendência aproximadamente linear; não modela uma relação causal.",
+        "Sua resistência vem de uma construção baseada em medianas, não de um modelo de erros normais."
+      ],
+      "interpretation": [
+        "A inclinação e o intercepto descrevem a reta robusta nas unidades originais.",
+        "O método usa medianas de subconjuntos ordenados e ideias de mediana repetida, de modo que alguns valores extremos têm menos influência que em mínimos quadrados.",
+        "O iter = 1 padrão fornece a reta básica pelas medianas dos terços externos; valores maiores refinam a inclinação e o intercepto."
+      ],
+      "cautions": [
+        "Uma reta resistente não é um modelo inferencial formal com os mesmos erros-padrão de mínimos quadrados.",
+        "Ela não protege contra todos os problemas de alta alavancagem ou qualidade dos dados.",
+        "Não extrapole muito além da faixa observada de x.",
+        "Pares ausentes são omitidos, mas valores infinitos de y são mantidos. Se y for omitido, a série de entrada é ajustada contra as posições 1 até n."
+      ],
+      "alternatives": [
+        "Use mínimos quadrados ordinários quando suas hipóteses forem adequadas.",
+        "Use regressão M robusta para um modelo multivariável em vez de uma reta bivariada simples."
+      ]
+    },
+    {
+      "id": "model.medpolish",
+      "title": "Polimento de medianas de uma tabela bidimensional",
+      "summary": "Decompõe uma tabela numérica em efeito global, efeitos de linha, efeitos de coluna e resíduos usando medianas.",
+      "question": "O padrão de uma tabela bidimensional pode ser descrito por efeitos aditivos de linha e coluna, reduzindo a influência de células incomuns?",
+      "whenToUse": [
+        "Use para decomposição descritiva robusta de uma tabela numérica bidimensional.",
+        "Use quando os efeitos de linha e coluna forem de interesse e um método baseado em medianas for preferível a mínimos quadrados."
+      ],
+      "assumptions": [
+        "A entrada é uma matriz numérica retangular.",
+        "A decomposição aditiva é uma estrutura descritiva; não é um modelo inferencial de ANOVA.",
+        "O procedimento iterativo de medianas para conforme uma tolerância relativa na soma dos valores absolutos dos resíduos.",
+        "A tolerância relativa padrão é eps = 0,01 e a quantidade máxima de iterações é 10."
+      ],
+      "interpretation": [
+        "Cada célula é representada por efeito global + efeito de linha + efeito de coluna + resíduo.",
+        "Resíduos grandes identificam células não explicadas pelo padrão aditivo de linha/coluna.",
+        "Atualizações baseadas em medianas tornam a decomposição menos sensível a células extremas que um ajuste baseado em médias."
+      ],
+      "cautions": [
+        "Não interprete efeitos de linha ou coluna como efeitos causais.",
+        "Um resíduo zero não é evidência de um modelo estatístico perfeito.",
+        "Valores ausentes ou infinitos são rejeitados por padrão; com naRm ativado, resíduos ausentes permanecem ausentes.",
+        "Células ausentes e infinitas são rejeitadas por padrão. Com naRm = true, células ausentes são ignoradas nos cálculos de mediana e seus resíduos permanecem ausentes."
+      ],
+      "alternatives": [
+        "Use modelos log-lineares para tabelas de contagem quando o objetivo for modelar associações categóricas.",
+        "Use ANOVA para inferência formal sobre efeitos de fatores sob suas hipóteses."
+      ]
+    },
+    {
+      "id": "test.survival.log_rank",
+      "title": "Testes log-rank e log-rank ponderados",
+      "summary": "Compara curvas de sobrevivência entre grupos independentes usando a família de testes de eventos ponderados G-rho.",
+      "question": "Os grupos têm a mesma experiência de sobrevivência livre de evento durante o acompanhamento?",
+      "whenToUse": [
+        "Use o teste log-rank (rho = 0) para comparar curvas de sobrevivência quando os grupos forem independentes.",
+        "Use outro peso G-rho quando a questão científica der maior importância a tempos de evento iniciais ou tardios."
+      ],
+      "assumptions": [
+        "Os sujeitos são independentes entre grupos.",
+        "A censura é não informativa dentro dos grupos comparados.",
+        "A origem do tempo e a codificação de evento/censura são consistentes.",
+        "O teste log-rank é mais sensível quando a razão de riscos instantâneos é aproximadamente constante ao longo do tempo.",
+        "O rho = 0 padrão é o teste log-rank comum. Outros valores de rho ponderam tempos de evento pela estimativa de Kaplan–Meier combinada imediatamente antes do tempo do evento elevada a rho."
+      ],
+      "interpretation": [
+        "O teste compara eventos observados e esperados entre grupos ao longo dos tempos de evento.",
+        "Um valor p pequeno é evidência de que as curvas de sobrevivência diferem sob a ponderação selecionada.",
+        "O caso rho = 0 é o teste log-rank comum; valores rho diferentes de zero ponderam tempos de evento pela sobrevivência combinada imediatamente antes de cada evento."
+      ],
+      "cautions": [
+        "Um resultado não significativo não estabelece curvas de sobrevivência iguais.",
+        "Curvas de sobrevivência que se cruzam podem reduzir o poder do teste log-rank comum.",
+        "Um teste log-rank não é um modelo de efeitos ajustados de covariáveis.",
+        "Pelo menos dois grupos devem permanecer após a omissão de linhas com tempo, status ou grupo ausentes."
+      ],
+      "alternatives": [
+        "Use regressão de Cox para razões de riscos instantâneos ajustadas por covariáveis.",
+        "Use o teste de Gray ao comparar incidência acumulada na presença de riscos concorrentes.",
+        "Use contrastes RMST quando for preferido um estimando de sobrevivência média até um tempo fixo."
+      ]
+    },
+    {
+      "id": "model.survival.cox",
+      "title": "Regressão de riscos proporcionais de Cox",
+      "summary": "Modela como covariáveis se relacionam com o risco instantâneo do evento, deixando o risco basal sem especificação.",
+      "question": "Como as covariáveis alteram a taxa instantânea do evento entre sujeitos que ainda estão sob risco?",
+      "whenToUse": [
+        "Use para dados de tempo até evento censurados à direita quando um modelo de riscos proporcionais for apropriado.",
+        "Inclua estratos para riscos basais separados e termos de conglomerado quando for necessária variância robusta para observações agrupadas."
+      ],
+      "assumptions": [
+        "A hipótese de riscos proporcionais significa que razões de riscos instantâneos das covariáveis são constantes ao longo do tempo, salvo quando um efeito variável no tempo é ajustado.",
+        "A censura é não informativa condicionalmente às variáveis do modelo.",
+        "O método padrão para empates é Efron.",
+        "O modelo comum supõe sujeitos independentes; variância sanduíche robusta pode considerar agrupamento sob suas condições.",
+        "O método padrão para empates é Efron e tempos de evento quase idênticos são combinados por timefix = true. Intervalos de processo de contagem exigem start < stop."
+      ],
+      "interpretation": [
+        "Exponenciar um coeficiente fornece uma razão de riscos instantâneos condicional aos demais termos do modelo.",
+        "Uma razão de riscos instantâneos compara riscos instantâneos entre sujeitos ainda sob risco; não é uma razão de riscos nem uma razão de probabilidades de sobrevivência.",
+        "Um modelo estratificado permite que cada estrato tenha seu próprio risco basal sem estimar um coeficiente para o estrato.",
+        "A variância sanduíche robusta é ativada por padrão com cluster, eventos repetidos dentro de um id ou pesos não inteiros. Testes e intervalos robustos usam erros-padrão robustos, enquanto testes de razão de verossimilhanças e de escore ignoram agrupamento."
+      ],
+      "cautions": [
+        "Uma razão de riscos instantâneos não é uma diferença direta na probabilidade de sobrevivência ou no tempo mediano de sobrevivência.",
+        "A opção de variância robusta altera quais erros-padrão são usados para z, p, intervalos e testes de Wald; testes de razão de verossimilhanças e de escore continuam ignorando agrupamento.",
+        "A implementação descarta linhas com tempo, status, covariáveis, pesos, estratos, cluster ou ID ausentes.",
+        "Quando a variância robusta é usada, o campo se retornado permanece baseado no modelo; robustSe é usado para estatísticas z, valores p, intervalos de confiança e testes de Wald.",
+        "Quando eventos concorrentes são censurados, o modelo de Cox estima um risco específico da causa; não estima diretamente a probabilidade absoluta do evento na presença de riscos concorrentes.",
+        "Erros-padrão baseados no modelo permanecem no campo se mesmo quando a inferência robusta está ativa; erros-padrão robustos são relatados separadamente. Curvas survfit preditas a partir de um ajuste Cox não aceitam estratos, clusters, dados de processo de contagem nem offsets."
+      ],
+      "alternatives": [
+        "Use um modelo paramétrico AFT quando uma distribuição paramétrica de tempo de sobrevivência for apropriada.",
+        "Use regressão Fine–Gray quando o estimando de risco de subdistribuição for o alvo na presença de riscos concorrentes.",
+        "Use um modelo de Cox com efeitos dependentes do tempo quando covariáveis ou efeitos mudarem durante o acompanhamento.",
+        "Use estimação de incidência acumulada quando o alvo for a probabilidade absoluta de um evento na presença de riscos concorrentes."
+      ]
     }
   ]
 }
