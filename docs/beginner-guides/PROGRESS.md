@@ -357,3 +357,8 @@
 
 - The one-sample KS form takes a specified reference CDF, while the two-sample form takes a second quantitative sample. The previous predictor field conflated these two inputs.
 - Split them into separate optional predictor roles with appropriate measurement types; the English explanation already distinguished the two forms.
+
+## 2026-12-20 — Step 52: avoid overclaiming Pareto tie order
+
+- Checked the public `paretoChart` contract: it specifies descending frequency order but does not define a tie-break rule or zero-frequency display.
+- Replaced the open review note with that evidence boundary and added a caution not to interpret tied categories as a meaningful ranking.
