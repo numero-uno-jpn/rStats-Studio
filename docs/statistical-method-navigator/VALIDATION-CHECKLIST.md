@@ -22,7 +22,7 @@ Use the feature branch served from the repository root. Do not use the deployed 
 - [x] Browser request audit: CSV import generated no non-GET/HEAD/OPTIONS requests and the unique local-only sentinel appeared in no request URL or body.
 - [x] Editing a cell refreshes the profile and clears stale answers whose meaning depended on the old dataset.
 - [x] Language-only switching preserves answers and the current question.
-- [ ] The first question is appropriate to the loaded profile; columns are offered with observed measurement/storage information.
+- [x] First research-purpose question is filtered using the loaded profile; column options show storage type, inferred measurement type, valid count, and observed levels.
 - [x] Small-integer numeric codes remain provisionally unclassified; the UI offers unknown/continuous/nominal/ordinal interpretations and requires explicit scale confirmation.
 - [x] Ordinal category order is entered by the user, checked against every observed level, and globally abstains when invalid, negative, or unsure.
 - [x] Binary event/success level is explicitly chosen from observed values; the browser test selects 0 as success rather than assuming 1.
@@ -243,4 +243,11 @@ No checks are marked passed in this document at creation time. Append dated reco
 - Node suite: 36 passed, 0 failed, 0 skipped.
 - Chromium verified that the exact-binomial card exposes estimand, rationale, eligibility, assumptions, cautions, verified source references, and its needs-integration status, with no executable button.
 - This focused card test does not yet audit all method records or validate the statistical API output.
+
+### Profile-driven first question and storage/measurement option labels — 2026-12-20
+- Branch: `feature/statistical-method-navigator`
+- Tested commit: `6be61daade4a5334ec5fd19b3488290504cac31c`
+- Workflow run: [50563707589](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50563707589) — success.
+- Node suite: 36 passed, 0 failed, 0 skipped.
+- Chromium verified that purpose options respond to the loaded dataset's available numeric/binary/group columns. Column selectors now display storage type, inferred measurement type, valid n, and level count; tested outcome, group, unit ID, and event-level lists.
 
