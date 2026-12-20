@@ -785,3 +785,10 @@
 - Reviewed the umbrella effect-size guide against the specialized mean, ANOVA and categorical effect-size records.
 - Added a design-to-measure selection map, clarified denominator and ANOVA estimand reporting, and identified which APIs provide uncertainty intervals versus point estimates only.
 - Marked `effect.standardized` reviewed; counts are now **136 reviewed, 32 draft**.
+
+
+## 2026-12-20 — Step 86: complete time-dependent ROC review
+
+- Reviewed `timeROC`, `timeROCCompare`, `timeROCConfint`, `timeROCAucCurve`, `timeROCAucDiff`, `survivalROC` and `seSpPPVNPV` contracts and implementations.
+- Clarified cumulative/dynamic cases and controls, the two competing-risk control definitions, IPCW assumptions and iid restrictions, same-subject/time comparison rules, simultaneous multiplier bands, output scale differences, KM/NNE single-time ROC and time-dependent predictive values.
+- Marked `diagnostic.time-dependent` reviewed; counts are now **137 reviewed, 31 draft**.
