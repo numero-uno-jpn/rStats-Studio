@@ -1388,3 +1388,10 @@
 - Preserved the prespecified-order requirement, complete-block design, distinct variance-homogeneity versus two-sample scale estimands, and Grubbs' single-extreme-observation normal-population model.
 - Validated the accumulated 25-entry German locale against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. A targeted wording scan found no placeholders or split-word artifacts.
 - Result: zero structural issues. Next: translate concepts 26–30.
+
+## 2026-12-20 — Step 184: German translation batch 6
+
+- Translated concepts 26–30: normality tests, Kolmogorov–Smirnov distribution test, one-sample proportion inference, independent-proportion comparisons, and paired categorical-outcome tests.
+- Preserved the calibration distinction for normality tests with estimated parameters, KS continuity/tie requirements, exact binomial two-sided p-value definition, chi-square approximation caveats, and the different null hypotheses of Bowker symmetry and Stuart–Maxwell marginal homogeneity.
+- Validated all 30 German entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. Placeholder and obvious split-word scan also returned no findings.
+- Result: zero structural or wording-pattern issues. Next: translate concepts 31–35.
