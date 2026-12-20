@@ -1500,3 +1500,10 @@
 - Checked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English. A wording lint caught and corrected one split-word typo in the contingency-table alternative.
 - Structural checks: **0 issues** after correction.
 - Next batch: concepts 16–20 (independent rank-sum tests, Brunner–Munzel, paired rank tests, k-sample rank tests and blocked rank tests).
+
+## 2026-12-20 — German localization batch 4
+
+- German locale now contains **20/168** concepts. Concepts 16–20 cover the independent Wilcoxon rank-sum test, Brunner–Munzel test, paired Wilcoxon signed-rank test, Kruskal–Wallis test, and Friedman/Quade blocked tests.
+- Preserved the distinctions among distribution equality, relative effects, symmetric paired differences, omnibus rank comparisons and complete-block designs.
+- Rechecked exact ID order, field-key parity, required non-empty text/arrays and locale metadata against English: **0 issues**.
+- Next batch: concepts 21–25 (ordered rank trends, blocked rank trends, variance homogeneity, two-sample scale comparison and Grubbs' test).
