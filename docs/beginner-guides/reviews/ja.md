@@ -882,3 +882,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the conditional-slope formula, lm/Gaussian-glm versus binomial-glm reference distributions, Johnson–Neyman t-boundary behavior, exact-data-row-order requirement, and the caution that conditional significance is not automatically causal. No correction proposed.
+
+### `multivariate.pca`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves covariance- versus correlation-based PCA, the divisor-n default, orthogonal versus oblique rotation, arbitrary component signs, the behavior of supplied `covmat`, and the distinction from common-factor analysis. No correction proposed.
