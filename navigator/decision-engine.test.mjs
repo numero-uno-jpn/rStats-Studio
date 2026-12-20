@@ -530,9 +530,16 @@ test("requires explicit ordinal order before recommending Spearman or Kendall", 
   assert.deepEqual(buildRecommendations(methods, rules, context).recommendations.map(x => x.methodId), ["spearman-rank-correlation"]);
   const unconfirmed = synchronizeContext({
     ...context,
-    correlation: { ...context.correlation, ordinalOrderBConfirmed: false }
+    correlation: { ...context.correlation, orderedLevelsB: [] }
   }, ordinalProfile);
   const result = buildRecommendations(methods, rules, unconfirmed);
+  const numericProfile = { ...ordinalProfile, columns: ordinalProfile.columns.map(column => ({ ...column, inferredMeasurement: "continuous" })) };
+  const withoutStoredOrder = { ...context, correlation: { ...context.correlation } };
+  delete withoutStoredOrder.correlation.orderedLevelsA;
+  delete withoutStoredOrder.correlation.orderedLevelsB;
+  const numericContext = synchronizeContext(withoutStoredOrder, numericProfile);
+  const changedBackToOrdinal = synchronizeContext(numericContext, ordinalProfile);
+  assert.equal(changedBackToOrdinal.correlation.ordinalOrderAConfirmed, false);
   assert.equal(result.recommendations.length, 0);
   assert.equal(result.abstentions.some(x => x.id === "correlation-abstain-unconfirmed-ordinal-order"), true);
 });
