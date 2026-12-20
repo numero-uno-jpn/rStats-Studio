@@ -1022,7 +1022,8 @@
       ],
       "alternatives": [
         "Use rank-based all-pairs methods when the target and assumptions call for rank comparisons.",
-        "Use a many-to-one procedure when every treatment is compared only with a common control."
+        "Use a many-to-one procedure when every treatment is compared only with a common control.",
+        "Use the separate pairwise-t concept when comparisons are paired by subject or matched position."
       ]
     },
     {
@@ -5014,6 +5015,34 @@
       "alternatives": [
         "Use Friedman all-pairs Nemenyi or Conover when all treatment pairs are relevant.",
         "Use parametric Dunnett comparisons for independent groups under a suitable one-way model."
+      ]
+    },
+    {
+      "id": "test.posthoc.pairwise-t",
+      "title": "Pairwise t tests for independent or paired groups",
+      "summary": "Runs all pairwise t tests with Holm or another p-value adjustment, using pooled independent-group variance or matched pairs.",
+      "question": "Which pairs of groups differ under the independent-sample or paired-sample t test?",
+      "whenToUse": [
+        "Use when all pairwise comparisons are needed and the t-test estimand matches the design.",
+        "Set paired=true only when observations in each pair of groups are aligned by position or subject."
+      ],
+      "assumptions": [
+        "Independent mode uses a pooled standard deviation across all groups by default.",
+        "Paired mode compares matched observations within each pair and does not pool the standard deviation.",
+        "The default p-value adjustment is Holm and the default alternative is two-sided."
+      ],
+      "interpretation": [
+        "Each matrix cell contains the adjusted p-value for the corresponding pair of groups.",
+        "The row/column direction determines the sign of a one-sided alternative; the upper triangle and diagonal are NaN."
+      ],
+      "cautions": [
+        "Incorrect row ordering in paired mode creates invalid matches.",
+        "Do not use paired mode for unrelated groups or pooled SD for paired comparisons.",
+        "A non-significant pairwise result does not show equivalence."
+      ],
+      "alternatives": [
+        "Use Tukey or Games–Howell for independent all-pairs mean comparisons under their variance assumptions.",
+        "Use pairwise Wilcoxon for rank-based independent or paired comparisons."
       ]
     }
   ]
