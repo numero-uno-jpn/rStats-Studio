@@ -3993,8 +3993,8 @@
         "ja": "両方の測定法は、同じ量を同じ単位で測定していますか？"
       },
       "help": {
-        "en": "Bland–Altman agreement is not defined by correlation. The two measurements must be paired readings of the same quantity and expressed in the same units.",
-        "ja": "Bland–Altman一致性は相関で定義されません。2つの測定値は同じ量を測った対応測定値であり、同じ単位で表されている必要があります。"
+        "en": "Bland–Altman agreement requires the same underlying quantity and units. The readings may be paired on each occasion or may be unpaired replicate sets within the same subjects; the next design questions distinguish these structures.",
+        "ja": "Bland–Altman一致性には同じ対象量・同じ単位が必要です。各機会で対応する測定値、または同じ対象者内の非対応反復測定のいずれもあり得ます。後続の設計質問で区別します。"
       },
       "answerType": "single-select",
       "studyContextPath": "studyContext.methodComparison.sameQuantityConfirmed",
@@ -4050,12 +4050,12 @@
     {
       "id": "method-comparison-pairing-design",
       "prompt": {
-        "en": "How are the two measurements paired across observational units?",
-        "ja": "観測単位ごとの2つの測定値は、どのように対応していますか？"
+        "en": "How are the two methods' measurements organized across subjects and occasions?",
+        "ja": "対象者・測定機会に対して、2つの測定法の値はどのように配置されていますか？"
       },
       "help": {
-        "en": "The basic Bland–Altman method requires exactly one pair per independent unit. Multiple pairs per subject require repeated-measures Bland–Altman; independent samples are not suitable.",
-        "ja": "基本Bland–Altman法は、独立した各対象につき1組の測定値を要求します。対象ごとに複数組ある場合は反復測定版が必要で、独立標本には適しません。"
+        "en": "One pair per independent subject uses basic Bland–Altman. Repeated paired readings per subject use the varying-true-value repeated method. Unpaired replicate sets within the same subjects use the constant-true-value repeated method. Independent samples are not suitable.",
+        "ja": "独立対象者ごとに1組なら基本Bland–Altman法です。対象者内で各機会の測定値が対応する反復測定は真値変動型、同じ対象者内の非対応反復測定は真値一定型の反復測定法を使います。独立標本には適しません。"
       },
       "answerType": "single-select",
       "studyContextPath": "studyContext.methodComparison.pairingDesign",
@@ -4070,15 +4070,22 @@
         {
           "value": "repeated-pairs-per-subject",
           "label": {
-            "en": "Multiple pairs per subject",
-            "ja": "対象ごとに複数組の反復測定"
+            "en": "Repeated paired readings within subjects",
+            "ja": "対象者内で各機会の測定値が対応する反復測定"
+          }
+        },
+        {
+          "value": "unpaired-replicates-per-subject",
+          "label": {
+            "en": "Unpaired replicate sets within the same subjects",
+            "ja": "同じ対象者内の非対応反復測定"
           }
         },
         {
           "value": "independent-samples",
           "label": {
-            "en": "Independent samples; measurements are not paired",
-            "ja": "独立標本で対応していない"
+            "en": "Independent samples; measurements are not linked by subject",
+            "ja": "対象者で対応づけられていない独立標本"
           }
         },
         {
@@ -4143,7 +4150,7 @@
           }
         }
       ],
-      "priority": 190,
+      "priority": 187,
       "stage": "intake",
       "when": {
         "all": [
@@ -4154,8 +4161,12 @@
           },
           {
             "path": "studyContext.methodComparison.pairingDesign",
-            "op": "eq",
-            "value": "one-pair-per-independent-unit"
+            "op": "in",
+            "value": [
+              "one-pair-per-independent-unit",
+              "repeated-pairs-per-subject",
+              "unpaired-replicates-per-subject"
+            ]
           },
           {
             "not": {
@@ -4183,7 +4194,7 @@
       "minExclusive": true,
       "allowNotSure": true,
       "notSureBehavior": "store-unsure",
-      "priority": 189,
+      "priority": 186,
       "stage": "intake",
       "when": {
         "all": [
@@ -4244,7 +4255,7 @@
       ],
       "allowNotSure": true,
       "notSureBehavior": "store-unsure",
-      "priority": 188,
+      "priority": 185,
       "stage": "intake",
       "when": {
         "all": [
@@ -4252,6 +4263,11 @@
             "path": "studyContext.analysisPurpose",
             "op": "eq",
             "value": "method-comparison-agreement"
+          },
+          {
+            "path": "studyContext.methodComparison.pairingDesign",
+            "op": "eq",
+            "value": "one-pair-per-independent-unit"
           },
           {
             "path": "studyContext.methodComparison.acceptableDifference",
@@ -4929,6 +4945,288 @@
           {
             "not": {
               "path": "studyContext.iccReliability.confLevel",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "method-comparison-repeated-subject-id",
+      "prompt": {
+        "en": "Which column identifies the same subject across repeated measurement rows?",
+        "ja": "反復測定の各行で同じ対象者を識別する列はどれですか？"
+      },
+      "help": {
+        "en": "Choose a subject identifier, not an occasion number. The same subject label must recur across that subject's measurements.",
+        "ja": "測定機会番号ではなく対象者識別子を選択します。同じ対象者の測定行で同じラベルが繰り返される必要があります。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.methodComparison.subjectIdColumnId",
+      "optionsSource": "profile.repeatedSubjectCandidates",
+      "priority": 190,
+      "stage": "intake",
+      "allowNotSure": true,
+      "notSureValue": "unsure",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "method-comparison-agreement"
+          },
+          {
+            "path": "studyContext.methodComparison.pairingDesign",
+            "op": "in",
+            "value": [
+              "repeated-pairs-per-subject",
+              "unpaired-replicates-per-subject"
+            ]
+          },
+          {
+            "not": {
+              "path": "studyContext.methodComparison.subjectIdColumnId",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "method-comparison-repeated-true-value",
+      "prompt": {
+        "en": "Which repeated-measurement structure matches the underlying true value?",
+        "ja": "反復測定における真値の構造はどちらですか？"
+      },
+      "help": {
+        "en": "Varying: the true value may change between occasions and x/y are paired on each occasion. Constant: the true value is stable within subject and the x/y replicate sets are not paired by occasion.",
+        "ja": "変動型：機会ごとに真値が変化し得て、x/yは各機会で対応します。一定型：対象者内で真値は一定で、x/yの反復測定値は機会ごとには対応づけません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.methodComparison.trueValue",
+      "options": [
+        {
+          "value": "varying",
+          "label": {
+            "en": "Varying true value; x/y are paired on each occasion",
+            "ja": "真値変動型；x/yは各機会で対応"
+          }
+        },
+        {
+          "value": "constant",
+          "label": {
+            "en": "Constant true value; x/y replicate sets are unpaired",
+            "ja": "真値一定型；x/y反復測定値は非対応"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure / another structure",
+            "ja": "不明／別の構造"
+          }
+        }
+      ],
+      "priority": 189,
+      "stage": "intake",
+      "allowNotSure": true,
+      "notSureValue": "unsure",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "method-comparison-agreement"
+          },
+          {
+            "path": "studyContext.methodComparison.subjectIdColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.methodComparison.trueValue",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "method-comparison-repeated-y-subject-id",
+      "prompt": {
+        "en": "Which column identifies subjects for the second method's replicate measurements?",
+        "ja": "第2測定法の反復測定値について、対象者を識別する列はどれですか？"
+      },
+      "help": {
+        "en": "Choose the same x-side subject ID column if it applies to both methods, or a separate y-side ID column if the data stores the two replicate sets separately. Subject labels must match exactly across methods.",
+        "ja": "両測定法で同じID列を使う場合はx側と同じ列を選択します。反復測定値が別々に記録されている場合はy側のID列を選びます。両測定法間で対象者ラベルが完全に一致する必要があります。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.methodComparison.ySubjectColumnId",
+      "optionsSource": "profile.repeatedYSubjectCandidates",
+      "priority": 188,
+      "stage": "intake",
+      "allowNotSure": true,
+      "notSureValue": "unsure",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "method-comparison-agreement"
+          },
+          {
+            "path": "studyContext.methodComparison.trueValue",
+            "op": "eq",
+            "value": "constant"
+          },
+          {
+            "not": {
+              "path": "studyContext.methodComparison.ySubjectColumnId",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "method-comparison-repeated-method",
+      "prompt": {
+        "en": "For a varying true value, which repeated-measures limits method was prespecified?",
+        "ja": "真値変動型の場合、どの反復測定一致限界法を事前に指定しましたか？"
+      },
+      "help": {
+        "en": "ANOVA estimates limits without confidence intervals. Zou's MOVER method provides confidence intervals for the limits. This choice is used only for the varying-true-value branch.",
+        "ja": "ANOVA法は一致限界を推定しますが、その信頼区間は返しません。ZouのMOVER法は一致限界の信頼区間を返します。この選択は真値変動型にのみ適用します。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.methodComparison.repeatedMethod",
+      "options": [
+        {
+          "value": "anova",
+          "label": {
+            "en": "ANOVA limits (no confidence intervals)",
+            "ja": "ANOVA一致限界法（信頼区間なし）"
+          }
+        },
+        {
+          "value": "zou",
+          "label": {
+            "en": "Zou MOVER limits with confidence intervals",
+            "ja": "Zou MOVER一致限界法（信頼区間あり）"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "分かりません"
+          }
+        }
+      ],
+      "priority": 184,
+      "stage": "intake",
+      "allowNotSure": true,
+      "notSureValue": "unsure",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "method-comparison-agreement"
+          },
+          {
+            "path": "studyContext.methodComparison.trueValue",
+            "op": "eq",
+            "value": "varying"
+          },
+          {
+            "not": {
+              "path": "studyContext.methodComparison.repeatedMethod",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "method-comparison-repeated-confidence-level",
+      "prompt": {
+        "en": "What confidence level should be used for the repeated-measures limits of agreement intervals?",
+        "ja": "反復測定一致限界の信頼区間には、どの信頼水準を使いますか？"
+      },
+      "help": {
+        "en": "A confidence level is required for the constant-true-value branch and for the Zou MOVER method. The varying-true-value ANOVA method does not return confidence intervals.",
+        "ja": "真値一定型およびZou MOVER法では信頼水準が必要です。真値変動型のANOVA法は信頼区間を返しません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.methodComparison.repeatedConfLevel",
+      "options": [
+        {
+          "value": 0.9,
+          "label": {
+            "en": "90%",
+            "ja": "90%"
+          }
+        },
+        {
+          "value": 0.95,
+          "label": {
+            "en": "95% (default)",
+            "ja": "95%（既定）"
+          }
+        },
+        {
+          "value": 0.99,
+          "label": {
+            "en": "99%",
+            "ja": "99%"
+          }
+        }
+      ],
+      "priority": 183,
+      "stage": "intake",
+      "allowNotSure": true,
+      "notSureValue": "unsure",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "method-comparison-agreement"
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.methodComparison.trueValue",
+                "op": "eq",
+                "value": "constant"
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.methodComparison.trueValue",
+                    "op": "eq",
+                    "value": "varying"
+                  },
+                  {
+                    "path": "studyContext.methodComparison.repeatedMethod",
+                    "op": "eq",
+                    "value": "zou"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "not": {
+              "path": "studyContext.methodComparison.repeatedConfLevel",
               "op": "exists",
               "value": true
             }
