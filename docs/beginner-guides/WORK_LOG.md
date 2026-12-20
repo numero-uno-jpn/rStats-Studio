@@ -1803,3 +1803,9 @@
 - Translated concepts 21–30 into Brazilian Portuguese: Jonckheere–Terpstra ordered trend, Page's blocked trend, variance-homogeneity tests, two-sample scale tests, Grubbs' single-outlier test, normality tests, Kolmogorov–Smirnov distribution tests, one-sample proportions, independent proportions, and paired categorical outcomes.
 - Preserved ordered-factor and exact/normal inference behavior; complete-block requirements; F/Bartlett/Levene/Fligner distinctions; Ansari–Bradley/Mood scale targets; Grubbs normality and endpoint conventions; test-specific sample-size limits and null hypotheses; KS parameter-estimation/tie caveats; and independent versus paired proportion designs.
 - Portuguese now contains 30/168 entries in exact English ID order. Next: translate concepts 31–40.
+
+## 2026-12-20 — Step 248: Brazilian Portuguese translation batch 4
+
+- Translated concepts 31–40 into Brazilian Portuguese: proportion trend, exact Poisson rate, multiple-comparison framework, all-pairs mean comparisons, parametric many-to-one comparisons, generic p-value adjustment, equivalence/MET overview, mean TOST, rank-based TOST, and two-proportion equivalence.
+- Preserved ordered-score trend versus omnibus testing; event-count/person-time denominators and exact conditional inference; family-wise versus FDR criteria; pooled versus unequal-variance post-hoc methods; Dunnett shared-control conventions; EQU versus MET null/alternative direction; dual 90% intervals at alpha 0.05; and design-specific estimands and margins.
+- Portuguese now contains 40/168 entries in exact English ID order. Next: translate concepts 41–50.
