@@ -204,3 +204,16 @@ All eight fields and all array elements were checked. The translation correctly 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the assumptions and robustness differences among the F, Bartlett, Levene and Fligner–Killeen procedures, including the median-centred default and Bartlett's missing/non-finite-value handling. No correction proposed.
+
+### `test.scale.two-sample`
+
+**Status:** reviewed — findings.
+
+All eight fields and all array elements were checked. The translation correctly preserves the two-sample scope, the scale-ratio interpretation and location-zero condition for the Ansari–Bradley interval, and Mood's tie/sample-size behavior.
+
+**Finding 1**
+- **Field:** `title`
+- **Severity:** Minor (terminology / clarity)
+- **Existing:** 「2標本の尺度検定」
+- **Suggested replacement:** 「独立2標本の散布の検定」
+- **Rationale:** In Japanese, 「尺度」 can be read as a measurement scale (nominal/ordinal/interval), rather than the statistical scale/spread being compared here. 「散布」 matches the summary and makes the target of the test clearer to beginners.
