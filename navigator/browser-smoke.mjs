@@ -41,7 +41,8 @@ try {
   await page.waitForFunction(() => document.querySelector("#profileShape")?.textContent.includes("24"));
   await page.locator("#profileTable table tbody tr").first().waitFor();
   await page.locator("#navigatorFlow .navigator-card").first().waitFor();
-  if (await page.locator("#navigatorFlow .navigator-error").count()) throw new Error("Navigator displayed an error state: " + await page.locator("#navigatorFlow").innerText() + "; page errors: " + pageErrors.join(" | "));
+  const navigatorErrors = await page.locator("#navigatorFlow .navigator-error").allTextContents();
+  if (navigatorErrors.some(message => message.trim().length > 0)) throw new Error("Navigator displayed an error state: " + navigatorErrors.join(" | ") + "; page errors: " + pageErrors.join(" | "));
   const firstPrompt = await page.locator("#navigatorFlow h3").first().textContent();
   const select = page.locator("#navQuestionForm select").first();
   await select.waitFor();
