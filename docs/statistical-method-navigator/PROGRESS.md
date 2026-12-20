@@ -849,3 +849,11 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Node unit tests and the earlier browser smoke job passed on commit `6a37d5e3f6714622684caae4b1b7a28310e11ea7`; the expanded browser suite is running on commit `8cba0c4cfeff398d4036ff7cb096916fc6ea9b07` (workflow run [50567740842](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50567740842)).
 - Plan commit: `a676d3a406f88382e300d60a880500ca8e667ce5`. Browser test commit: `8cba0c4cfeff398d4036ff7cb096916fc6ea9b07`.
 - Final status: pending expanded Chromium result and catalog integrity re-check.
+
+### Step 73 — Require verifiable row-level pairs before McNemar (2026-12-20)
+- Review of the paired-binary path identified a missing prerequisite: confirming that the study is paired does not prove that the two selected columns are matched row-by-row to the same unit.
+- Added a dedicated question requiring explicit confirmation that each row contains both measurements from the same observational unit; row order alone is explicitly rejected as evidence of matching.
+- Tightened the McNemar rule to require `pairedRecordsConfirmed === true`; otherwise a hard abstention suppresses the recommendation.
+- Updated the paired scenario, unit test, and browser flow to cover the additional gate.
+- Commits: question `7f374b8a8e5c588c61b6529337ae1787ee0ae8e2`; rule `de2b4f23254eab8c023152c7bc29db20bf94f9cf`; test `801e80a2a70f6fb965c7d624e6bb83f04e197b0f`; browser `124be56f1ed4fed06810be07e315c8f1432647a4`; scenario `883d57bd1ad1c2fa2e86e6556766203319b536a2`.
+- Expanded Chromium validation is pending on the latest branch commit.
