@@ -1348,9 +1348,9 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
 
   const pairedMeanResetIds = [];
   const resetPairedMeanFields = fields => fields.forEach(field => delete context.pairedMeanComparison?.[field]);
-  const pairedMeanDownstreamFields = ["pairingStructure","firstScaleConfirmation","secondScaleConfirmation","sameConstructConfirmed","independentPairsConfirmed",
+  const pairedMeanDownstreamFields = ["measurementsAreValuesConfirmed","pairingStructure","firstScaleConfirmation","secondScaleConfirmation","sameConstructConfirmed","independentPairsConfirmed",
     "causalIntent","missingHandling","nullDifference","alternative","confLevel"];
-  const pairedMeanDownstreamQuestions = ["paired-mean-pairing-structure","paired-mean-first-scale-confirmation",
+  const pairedMeanDownstreamQuestions = ["paired-mean-measurement-values-confirmation","paired-mean-pairing-structure","paired-mean-first-scale-confirmation",
     "paired-mean-second-scale-confirmation","paired-mean-same-construct-confirmation","paired-mean-independent-pairs-confirmation","paired-mean-estimand-confirmation",
     "paired-mean-causal-intent","paired-mean-missing-policy","paired-mean-null-difference","paired-mean-alternative",
     "paired-mean-confidence-level"];
@@ -1365,6 +1365,12 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
     context.estimand = {};
     context.design = {};
     pairedMeanResetIds.push(...pairedMeanDownstreamQuestions);
+  } else if (question.id === "paired-mean-measurement-values-confirmation") {
+    resetPairedMeanFields(["pairingStructure","firstScaleConfirmation","secondScaleConfirmation","sameConstructConfirmed",
+      "independentPairsConfirmed","causalIntent","missingHandling","nullDifference","alternative","confLevel"]);
+    context.estimand = {};
+    context.design = {};
+    pairedMeanResetIds.push(...pairedMeanDownstreamQuestions.slice(1));
   } else if (question.id === "paired-mean-pairing-structure") {
     resetPairedMeanFields(["firstScaleConfirmation","secondScaleConfirmation","sameConstructConfirmed","independentPairsConfirmed","causalIntent",
       "missingHandling","nullDifference","alternative","confLevel"]);
@@ -1380,31 +1386,31 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
       context.design.pairingConfirmed = false;
       context.design.dependenceConfirmed = answer !== "unsure";
     }
-    pairedMeanResetIds.push(...pairedMeanDownstreamQuestions.slice(1));
+    pairedMeanResetIds.push(...pairedMeanDownstreamQuestions.slice(2));
   } else if (question.id === "paired-mean-first-scale-confirmation") {
     context.primaryOutcome = context.primaryOutcome || {};
     context.primaryOutcome.measurementTypeConfirmed = answer === "meaningful-quantitative-scale";
     resetPairedMeanFields(["secondScaleConfirmation","sameConstructConfirmed","independentPairsConfirmed","causalIntent","missingHandling","nullDifference","alternative","confLevel"]);
     context.estimand = {};
-    pairedMeanResetIds.push(...pairedMeanDownstreamQuestions.slice(2));
+    pairedMeanResetIds.push(...pairedMeanDownstreamQuestions.slice(3));
   } else if (question.id === "paired-mean-second-scale-confirmation") {
     resetPairedMeanFields(["sameConstructConfirmed","independentPairsConfirmed","causalIntent","missingHandling","nullDifference","alternative","confLevel"]);
     context.estimand = {};
-    pairedMeanResetIds.push(...pairedMeanDownstreamQuestions.slice(3));
+    pairedMeanResetIds.push(...pairedMeanDownstreamQuestions.slice(4));
   } else if (question.id === "paired-mean-same-construct-confirmation") {
     resetPairedMeanFields(["independentPairsConfirmed","causalIntent","missingHandling","nullDifference","alternative","confLevel"]);
     context.estimand = {};
-    pairedMeanResetIds.push(...pairedMeanDownstreamQuestions.slice(4));
+    pairedMeanResetIds.push(...pairedMeanDownstreamQuestions.slice(5));
   } else if (question.id === "paired-mean-independent-pairs-confirmation") {
     resetPairedMeanFields(["causalIntent","missingHandling","nullDifference","alternative","confLevel"]);
     context.estimand = {};
-    pairedMeanResetIds.push(...pairedMeanDownstreamQuestions.slice(5));
+    pairedMeanResetIds.push(...pairedMeanDownstreamQuestions.slice(6));
   } else if (question.id === "paired-mean-estimand-confirmation") {
     resetPairedMeanFields(["causalIntent","missingHandling","nullDifference","alternative","confLevel"]);
-    pairedMeanResetIds.push(...pairedMeanDownstreamQuestions.slice(6));
+    pairedMeanResetIds.push(...pairedMeanDownstreamQuestions.slice(7));
   } else if (question.id === "paired-mean-causal-intent") {
     resetPairedMeanFields(["missingHandling","nullDifference","alternative","confLevel"]);
-    pairedMeanResetIds.push(...pairedMeanDownstreamQuestions.slice(7));
+    pairedMeanResetIds.push(...pairedMeanDownstreamQuestions.slice(8));
   } else if (question.id === "paired-mean-null-difference") {
     resetPairedMeanFields(["alternative","confLevel"]);
     pairedMeanResetIds.push("paired-mean-alternative","paired-mean-confidence-level");
