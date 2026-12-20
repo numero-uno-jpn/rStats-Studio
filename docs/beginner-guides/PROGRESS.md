@@ -1178,3 +1178,9 @@
 
 - Added Japanese translations for Williams/Shirley–Williams dose-control tests, unit-root/stationarity tests, cointegration, spectral analysis and nonlinear time-series diagnostics.
 - Extended the glossary for ordered dose tests and frequency-domain/time-series concepts. Japanese coverage is now **140 / 168**.
+
+
+## 2026-12-20 — Step 146: Japanese translation batch 29
+
+- Added Japanese translations for the runs test, independent-group and blocked all-pairs rank post-hoc methods, pairwise Wilcoxon tests and multiclass ROC analysis.
+- Extended the glossary for sequence runs, rank post-hoc procedures and Hand–Till multiclass discrimination. Japanese coverage is now **145 / 168**.

@@ -658,3 +658,10 @@
 - Translated five concepts covering ordered dose-versus-control inference and time-series stationarity, long-run relations, frequency-domain structure and nonlinear dependence.
 - Preserved parametric versus rank-based dose procedures, opposite unit-root/stationarity nulls, cointegration table bounds, cumulative-periodogram reference-band interpretation and randomized White-test reproducibility.
 - Added Japanese terminology. Japanese locale currently contains 140 of 168 entries.
+
+
+## 2026-12-20 — Step 82: Japanese translation batch 29
+
+- Translated five concepts covering binary-sequence randomness, independent/blocked rank post-hoc procedures, pairwise Wilcoxon and multiclass ROC.
+- Preserved conditional-on-counts runs-test assumptions, method-specific post-hoc references/tie corrections, paired versus independent inference, and Hand–Till pairwise AUC rather than one-versus-rest interpretation.
+- Added Japanese terminology. Japanese locale currently contains 145 of 168 entries.

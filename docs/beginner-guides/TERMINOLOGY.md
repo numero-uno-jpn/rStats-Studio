@@ -358,3 +358,11 @@ Use 「有意でない」 rather than 「差がない」 when describing a non-s
 | coherency | コヒーレンス |
 | phase | 位相 |
 | nonlinear dependence | 非線形依存 |
+
+| runs test | ラン検定 |
+| run | ラン |
+| post-hoc comparison | 事後比較 |
+| rank-based comparison | 順位ベース比較 |
+| Friedman post-hoc test | Friedman事後検定 |
+| multiclass ROC | 多クラスROC |
+| Hand–Till AUC | Hand–Till AUC |
