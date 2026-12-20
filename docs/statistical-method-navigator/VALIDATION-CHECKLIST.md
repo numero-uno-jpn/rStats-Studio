@@ -102,5 +102,11 @@ No checks are marked passed in this document at creation time. Append dated reco
 - Added a separate question for the case where Quade was prespecified but additive block effects were explicitly rejected.
 - The navigator abstains and suppresses Friedman until the user explicitly amends the plan to Friedman; retaining Quade or choosing unsure keeps the pause.
 - Regression tests: abstention, follow-up question, and release of Friedman only after explicit amendment.
-- CI run [50559555728](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50559555728): 31 Node tests passed, 0 failed; Chromium smoke passed.
+- CI run [50559740818](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50559740818): 32 Node tests passed, 0 failed; Chromium smoke passed. The additivity-failure abstention remains active after an unsure answer.
 - Current catalog integrity: 86 methods, 58 rules, 27 questions, 133 scenarios; no duplicate IDs or unresolved references.
+
+
+### Unsure-answer abstention regression — 2026-12-20
+- Updated the Quade additivity-failure ask/abstain rules so both `quade` and `unsure` preserve the pause; only an explicit `friedman` answer releases Friedman.
+- Added a regression test for the unsure response.
+- CI run [50559740818](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50559740818): 32 tests passed, 0 failed; Chromium smoke passed.
