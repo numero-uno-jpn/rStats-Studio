@@ -4606,8 +4606,7 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "test.multiple-comparison",
-        "test.posthoc.all-pairs"
+        "test.posthoc.pairwise-t"
       ],
       "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
     },
