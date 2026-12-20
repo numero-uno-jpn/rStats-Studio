@@ -3374,6 +3374,178 @@
         "Verwenden Sie ICC für quantitative Bewertungen.",
         "Verwenden Sie die Bland-Altman-Analyse, wenn zwei Methoden eine kontinuierliche Größe messen und absolute Übereinstimmung wichtig ist."
       ]
+    },
+    {
+      "id": "agreement.reliability",
+      "title": "Intraklassen-Korrelationskoeffizient (ICC)",
+      "summary": "Quantifiziert die Zuverlässigkeit quantitativer Bewertungen oder wiederholter Messungen mithilfe eines Modells, das zum Beurteilungsdesign passt.",
+      "question": "Welcher Anteil der beobachteten Variation spiegelt Unterschiede zwischen Personen statt Beurteilenden- oder Messfehler wider?",
+      "whenToUse": [
+        "Verwenden Sie ICC für quantitative Bewertungen derselben Personen durch mehrere Beurteilende oder über wiederholte Zeitpunkte hinweg.",
+        "Wählen Sie Modell, Ziel (Konsistenz oder Übereinstimmung) und Form für Einzel- oder Mittelwertbewertungen passend zur beabsichtigten Reliabilitätsfrage."
+      ],
+      "assumptions": [
+        "Zeilen der Bewertungsmatrix repräsentieren Personen und Spalten Beurteilende.",
+        "Das Einweg- oder Zweiwegmodell und die Interpretation der Beurteilenden als feste oder zufällige Effekte müssen zum Stichprobendesign passen.",
+        "Konsistenz und absolute Übereinstimmung sind unterschiedliche Ziele; systematische Abweichungen der Beurteilenden zählen bei absoluter Übereinstimmung als Uneinigkeit.",
+        "Die ICC-Varianten unterscheiden sich im Umgang mit fehlenden Daten; prüfen Sie die ausgewählte Funktion und den Schätzpfad.",
+        "Die irr-artige icc-Funktion verwendet standardmäßig ein Einwegmodell, den Typ Konsistenz, eine Einzelbewertung und ein 95%-Konfidenzintervall; die Option type ist nur beim Zweiwegmodell relevant.",
+        "Die psych-artige ICC-Funktion verwendet standardmäßig REML (lmer=true) und 95%-Konfidenzintervalle; fehlende Bewertungen werden nur auf diesem REML-Pfad akzeptiert."
+      ],
+      "interpretation": [
+        "Ein ICC ist ein Varianzquotientenmaß; sein Wert hängt vom Modell, dem Ziel und davon ab, ob eine Einzelbewertung oder ein Mittelwert beschrieben wird.",
+        "Konfidenzintervalle sind wichtig, weil Reliabilitätsschätzungen bei kleinen Stichproben unpräzise sein können.",
+        "ICC1/ICC1k sind Einwegvarianten; ICC2/ICC2k sind Zweiwegmodelle mit zufälligen Beurteilenden und absoluter Übereinstimmung; ICC3/ICC3k sind Zweiwegmodelle mit festen Beurteilenden und Konsistenz. Das Suffix k bezeichnet Mittelwerte von Bewertungen."
+      ],
+      "cautions": [
+        "Ein hoher ICC belegt weder Validität noch das Fehlen systematischer Verzerrungen.",
+        "Ein Konsistenz-ICC kann hoch sein, obwohl Beurteilende systematisch voneinander abweichen; verwenden Sie bei entsprechender Fragestellung eine Variante für absolute Übereinstimmung.",
+        "Die irr-artige icc-Funktion weist fehlende Bewertungen zurück; die psych-artige ICC-Funktion akzeptiert fehlende Bewertungen nur auf ihrem REML-Pfad.",
+        "Das Intervall für psych-artiges ICC2k verwendet eine Spearman-Brown-Transformation der ICC2-Grenzen und unterscheidet sich vom Intervall für durchschnittliche Übereinstimmung der irr-artigen Variante."
+      ],
+      "alternatives": [
+        "Verwenden Sie Kappa für kategoriale Bewertungen.",
+        "Verwenden Sie die Bland-Altman-Analyse für absolute Übereinstimmung zwischen zwei kontinuierlichen Messmethoden."
+      ]
+    },
+    {
+      "id": "agreement.internal-consistency",
+      "title": "Interne Konsistenz einer Skala mit mehreren Items",
+      "summary": "Beschreibt, wie konsistent eine Gruppe von Fragebogen- oder Testitems bei den Befragten variiert, mithilfe von Alpha- oder Omega-Koeffizienten.",
+      "question": "Wie stark verhalten sich die Items in dieser Stichprobe wie eine zusammenhängende Skala?",
+      "whenToUse": [
+        "Verwenden Sie Cronbachs Alpha oder McDonalds Omega, wenn mehrere Items ein gemeinsames Konstrukt messen sollen.",
+        "Wählen und berichten Sie den Koeffizienten und seine Modellannahmen; Omega basiert auf einem Faktorenmodell."
+      ],
+      "assumptions": [
+        "Zeilen repräsentieren Befragte und Spalten Items.",
+        "Cronbachs Alpha fasst die Kovarianz der Items zusammen und ist unter einer geeigneten gemeinsamen Faktoren- bzw. Tau-Äquivalenzstruktur am besten interpretierbar.",
+        "McDonalds Omega hängt vom angepassten Faktorenmodell, der Faktoranzahl, der Rotation und den Itemkorrelationen ab.",
+        "Der Umgang mit fehlenden Daten unterscheidet sich zwischen Alpha und Omega; prüfen Sie die ausgewählte Funktion.",
+        "omega verwendet standardmäßig drei Faktoren erster Ordnung, minres-Extraktion, oblimin-Rotation, die Option equal und flip=true; begründen Sie Faktoranzahl und Rotation, statt sie als allgemeingültige Standardeinstellungen zu behandeln."
+      ],
+      "interpretation": [
+        "Alpha und Omega fassen die interne Konsistenz zusammen, nicht die Test-Retest-Stabilität oder die Übereinstimmung zwischen Beurteilenden.",
+        "Omega total und Omega hierarchical beschreiben unter dem Faktorenmodell unterschiedliche Quellen zuverlässiger Varianz."
+      ],
+      "cautions": [
+        "Ein hohes Alpha beweist weder Eindimensionalität noch Validität einer Skala.",
+        "Das Hinzufügen redundanter Items kann Alpha erhöhen, ohne die Messqualität zu verbessern.",
+        "Ordinale Itemkodierung und der Umgang mit fehlenden Daten können die Korrelationsmatrix und den Koeffizienten beeinflussen.",
+        "Cronbachs Alpha entfernt konstante Items mit einer Warnung und benötigt mindestens zwei nicht-konstante Items; fehlende und unendliche Werte werden zurückgewiesen.",
+        "Der Pfad mit paarweise vollständigen Korrelationen bei Omega und der Pfad mit einer bereitgestellten Kovarianzmatrix haben unterschiedliche Eingabe- und Anforderungen an fehlende Daten."
+      ],
+      "alternatives": [
+        "Verwenden Sie eine Faktorenanalyse, um Dimensionalität und Itemstruktur zu untersuchen.",
+        "Verwenden Sie ICC für die Zuverlässigkeit quantitativer Bewertungen über Beurteilende oder Zeitpunkte hinweg."
+      ]
+    },
+    {
+      "id": "agreement.method-comparison",
+      "title": "Regression für den Methodenvergleich",
+      "summary": "Vergleicht zwei Messmethoden mithilfe von Regressionsverfahren, die Messfehler in beiden Methoden berücksichtigen.",
+      "question": "Weicht eine Methode systematisch von der anderen ab oder unterscheidet sich ihre Skalierung, und wie unsicher sind diese Unterschiede?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren, wenn eine neue Messmethode anhand derselben Proben oder Personen mit einer Referenzmethode verglichen wird.",
+        "Wählen Sie Deming-, gewichtete Deming-, Passing-Bablok- oder Theil-Sen-Regression passend zum Fehlermodell und den Anforderungen an Robustheit."
+      ],
+      "assumptions": [
+        "Beide Methoden weisen Messfehler auf; gewöhnliche Kleinste-Quadrate-Regression behandelt den Prädiktor als fehlerfrei gemessen.",
+        "Die Deming-Regression benötigt ein Verhältnis der Fehlervarianzen.",
+        "Passing-Bablok und Theil-Sen verwenden robuste rangbasierte Konstruktionen mit jeweils eigenen Annahmen.",
+        "Die Messungen sind gepaart und verwenden kompatible Maßeinheiten.",
+        "Bei der Deming-Regression ist das Fehlervarianzverhältnis für diese Funktion σ²(Referenz x) geteilt durch σ²(Test y); das angenommene Verhältnis muss begründet werden.",
+        "Passing-Bablok ist die standardmäßige Regressionsmethode; das Standardintervall ist analytisch, außer bei gewichteter Deming-Regression, die standardmäßig Jackknife verwendet.",
+        "Deming- und gewichtete Deming-Regression verwenden standardmäßig errorRatio=1 mit der Konvention σ²(Referenz x)/σ²(Test y); begründen Sie das angenommene Verhältnis."
+      ],
+      "interpretation": [
+        "Ein von null verschiedener Achsenabschnitt deutet auf eine konstante Verzerrung hin; eine von eins verschiedene Steigung deutet auf eine proportionale Verzerrung hin.",
+        "Die Regressionsgerade und ihre Konfidenzintervalle beschreiben den Zusammenhang zwischen den Methoden.",
+        "Die Fehlerannahmen des Verfahrens bestimmen die geschätzte Steigung und den Achsenabschnitt."
+      ],
+      "cautions": [
+        "Eine hohe Korrelation beweist weder Übereinstimmung noch Austauschbarkeit.",
+        "Das Verhältnis der Fehlervarianzen kann die Deming-Regression wesentlich beeinflussen.",
+        "Verwenden Sie Bland-Altman-Übereinstimmungsgrenzen, um den Bereich individueller Differenzen und nicht nur den durchschnittlichen Regressionszusammenhang zu beurteilen.",
+        "Bootstrap-Intervalle sind nicht die Standardeinstellung; das Standard-Bootstrap-Intervall ist ein Quantilintervall mit 999 Wiederholungen, und der verschachtelte Bootstrap verwendet standardmäßig 25 innere Wiederholungen.",
+        "Fehlende gepaarte Werte führen standardmäßig zu einem Fehler; zum Auslassen unvollständiger Paare ist naRm=true erforderlich."
+      ],
+      "alternatives": [
+        "Verwenden Sie die Bland-Altman-Analyse für Verzerrung und Übereinstimmungsgrenzen.",
+        "Verwenden Sie ICC für Reliabilität, wenn das Design Beurteilende oder wiederholte Messungen umfasst."
+      ]
+    },
+    {
+      "id": "diagnostic.roc",
+      "title": "ROC-Kurven und Fläche unter der Kurve",
+      "summary": "Bewertet einen diagnostischen Marker über verschiedene Schwellenwerte, indem Sensitivität gegen die Falsch-Positiv-Rate aufgetragen und die Trennschärfe mit der AUC zusammengefasst wird.",
+      "question": "Wie gut unterscheidet der Marker Fälle von Kontrollen über mögliche Entscheidungsschwellen hinweg?",
+      "whenToUse": [
+        "Verwenden Sie die ROC-Analyse, wenn ein numerischer oder ordinaler Marker anhand eines binären Referenzstandards in Klassen eingeteilt werden kann.",
+        "Verwenden Sie die vollständige AUC zur Zusammenfassung der Rangtrennschärfe über alle Schwellenwerte; verwenden Sie die partielle AUC, wenn die Leistung in einem vorab festgelegten Spezifitäts- oder Sensitivitätsbereich das Ziel ist.",
+        "Verwenden Sie für einen einzelnen vorab festgelegten Schwellenwert eine diagnostische 2 × 2-Tabelle, statt sich allein auf die AUC zu verlassen."
+      ],
+      "assumptions": [
+        "Die Kontroll- und Fallstufen des Referenzstandards müssen korrekt definiert sein; geben Sie ihre Reihenfolge bei Verwendung von `roc` ausdrücklich an.",
+        "Die Richtung des Markers muss sinnvoll sein: `\"<\"` bedeutet, dass Fälle tendenziell höhere Werte haben, und `\">\"`, dass Fälle tendenziell niedrigere Werte haben. `\"auto\"` verwendet die Mediane von Kontrollen und Fällen und kann dennoch eine AUC unter 0.5 ergeben.",
+        "Gepaarte ROC-Vergleiche erfordern beide Marker bei denselben Personen; ungepaarte Vergleiche erfordern unabhängige Stichproben von Personen.",
+        "Die Stichprobe sollte die Zielpopulation und das Krankheitsspektrum repräsentieren; Sensitivität und Spezifität können zwischen Populationen, Schwellenwerten und Fallmischungen variieren."
+      ],
+      "interpretation": [
+        "Die AUC ist die Wahrscheinlichkeit, dass ein zufällig ausgewählter Fall einen stärker falltypischen Wert erhält als eine zufällig ausgewählte Kontrolle; gebundene Werte tragen jeweils zur Hälfte bei.",
+        "Die AUC fasst die Rangtrennschärfe über Schwellenwerte zusammen; sie identifiziert weder einen klinisch nützlichen Schwellenwert noch misst sie die Kalibrierung.",
+        "Die ROC-Kurve trägt die Sensitivität gegen die Falsch-Positiv-Rate (1 − Spezifität) auf. Schwellenwertspezifische Sensitivität und Spezifität müssen an einem gewählten Betriebspunkt abgelesen werden.",
+        "Eine partielle AUC beschränkt die Fläche auf ein Spezifitäts- oder Sensitivitätsintervall. Der Standardfokus ist Spezifität; `correct: true` wendet die McClish-Standardisierung an, sodass die Diagonale 0.5 und eine perfekte Kurve 1 ergibt.",
+        "DeLong- oder Bootstrap-Verfahren vergleichen AUCs. Der Permutationstest nach Venkatraman vergleicht die gesamten Kurven und nicht nur die Differenz ihrer AUCs."
+      ],
+      "cautions": [
+        "Die erste Antwortstufe ist Kontrolle und die zweite Fall; bei mehr als zwei Stufen verwendet `roc` nur die ersten beiden sortierten Stufen. Geben Sie `levels` an, um eine unbeabsichtigte Klassenauswahl zu vermeiden.",
+        "Die automatische Richtung verwendet die Mediane; berichten Sie die gewählte Richtung und nehmen Sie nicht an, dass die AUC mindestens 0.5 sein muss.",
+        "Die Grenzen von `auc` partialAuc beziehen sich standardmäßig auf die Spezifität und nicht auf die Falsch-Positiv-Rate. Wandeln Sie ein gewünschtes FPR-Intervall [l, u] in Spezifität [1−u, 1−l] um oder verwenden Sie gegebenenfalls die Sensitivitätsachse.",
+        "Die McClish-Korrektur ist nur definiert, wenn die Kurve im ausgewählten Teilbereich nicht unter der Diagonalen liegt; andernfalls gibt die Funktion einen Fehler aus.",
+        "`ciAuc` verwendet standardmäßig DeLong für die vollständige AUC und Bootstrap für die partielle AUC. DeLong benötigt mindestens zwei Kontrollen und zwei Fälle; für partielle AUC ist Bootstrap erforderlich.",
+        "`rocTest` verwendet standardmäßig gepaarte Daten, wenn die Kurven dieselbe Antwortvariable verwenden. Wählen Sie gepaart/ungepaart passend zum Design. Venkatraman ist ein zweiseitiger Permutationstest für die gesamte Kurve; Methoden mit fester Spezifität oder Sensitivität vergleichen einen einzelnen Betriebspunkt.",
+        "Glättung durch binormale Modelle oder Kerndichteschätzung verändert die empirische Kurve und kann die AUC ändern; sie bringt zusätzliche Modell- oder Bandbreitenentscheidungen mit sich und sollte berichtet werden.",
+        "Die AUC belegt weder einen klinisch nützlichen Schwellenwert noch einen positiven Vorhersagewert oder eine Kalibrierung. Vorhersagewerte hängen von der Prävalenz ab."
+      ],
+      "alternatives": [
+        "Verwenden Sie `diagnosticTests` für eine binäre Klassifikation bei einem gewählten Schwellenwert.",
+        "Verwenden Sie zeitabhängige ROC-Verfahren, wenn der Ergebnisstatus während einer zensierten Nachbeobachtung definiert wird.",
+        "Verwenden Sie eine Decision-Curve-Analyse oder ein vorab festgelegtes Kosten-/Prävalenzkriterium zur Auswahl eines klinischen Schwellenwerts."
+      ]
+    },
+    {
+      "id": "causal.matching",
+      "title": "Nearest-Neighbor-Matching",
+      "summary": "Erstellt eine gematchte Vergleichsstichprobe, indem behandelte und Vergleichseinheiten anhand ähnlicher Werte eines vorgegebenen Scores gepaart werden.",
+      "question": "Welche behandelten und Vergleichseinheiten lassen sich unter dem gewählten Score, Caliper und Ziel-Estimand matchen?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren als Designschritt vor der Schätzung eines Behandlungseffekts, wenn ein glaubwürdiger skalarer Propensity Score oder Matching-Score verfügbar ist.",
+        "Wählen Sie ATT, ATC oder ATE passend zur Zielpopulation."
+      ],
+      "assumptions": [
+        "Das Matching verwendet einen bereitgestellten skalaren Score; die Funktion schätzt das Propensity-Score-Modell nicht selbst.",
+        "Das Verfahren matcht ohne Zurücklegen, sodass jede Vergleichseinheit nur einmal verwendet werden kann.",
+        "Eine kausale Interpretation erfordert bedingte Austauschbarkeit gegeben die gemessenen Kovariaten, Positivität/Überlappung und eine korrekte Messung von Behandlung und Kovariaten.",
+        "Caliper und Anzahl der Matches beeinflussen, welche Einheiten beibehalten werden.",
+        "Die Standardeinstellungen sind ATT und ein Match pro behandelter Einheit (M=1); das Matching erfolgt ohne Zurücklegen."
+      ],
+      "interpretation": [
+        "ATT matcht behandelte Einheiten mit Kontrollen; ATC matcht Kontrollen mit behandelten Einheiten; ATE berücksichtigt beide Gruppen.",
+        "Die zurückgegebenen Paare identifizieren die Einheiten, die in der gematchten Stichprobe beibehalten werden.",
+        "Die Matchingqualität sollte anhand der Kovariatenbalance nach dem Matching und nicht nur anhand der Nähe der Scores beurteilt werden.",
+        "Matching definiert eine Vergleichsstichprobe; zur Schätzung des Behandlungseffekts ist weiterhin eine Ergebnisanalyse erforderlich."
+      ],
+      "cautions": [
+        "Einheiten mit weniger als der angeforderten Zahl verfügbarer Matches werden ausgeschlossen.",
+        "Bei gebundenen Kandidaten wird zufällig ausgewählt; setzen Sie für Reproduzierbarkeit einen Seed.",
+        "Matching kann Verzerrungen durch unbeobachtete Confounder nicht beseitigen.",
+        "Die gematchte Stichprobe kann eine engere Population repräsentieren als die ursprüngliche Stichprobe."
+      ],
+      "alternatives": [
+        "Verwenden Sie Propensity-Score-Gewichtung, wenn alle Einheiten mit geeigneten Gewichten erhalten bleiben sollen.",
+        "Verwenden Sie ein randomisiertes Experiment, wenn die Behandlungszuweisung kontrolliert werden kann."
+      ]
     }
   ]
 }
