@@ -7263,7 +7263,11 @@
         "The two-sample mean and proportion equality/equivalence/non-inferiority functions return unrounded group-1 sample sizes with k = n1/n2; group 2 has n1/k. Do not treat these as total sample sizes.",
         "For mean equivalence, delta is the equivalence margin and margin is the true mean difference; for mean NIS, delta < 0 denotes non-inferiority and delta > 0 superiority. A true difference on the null side produces a warning because no sample size reaches the target power.",
         "For proportion equivalence/NIS, p1 and p2 enter the variance term, while delta is the true difference used in the margin formula; it is not automatically p1 − p2. The sign of the margin distinguishes non-inferiority from superiority in NIS.",
-        "The equality proportion formula returns Infinity when p1 = p2. Equivalence/NIS return a warning and an unattainable R-style value when the true difference is on the null side; these outputs must not be interpreted as valid required sample sizes."
+        "The equality proportion formula returns Infinity when p1 = p2. Equivalence/NIS return a warning and an unattainable R-style value when the true difference is on the null side; these outputs must not be interpreted as valid required sample sizes.",
+        "The epiR two-group equivalence/equality, non-inferiority and superiority families cover both binary proportions (b) and continuous means (c). Each solves exactly one of total n and power.",
+        "The epiR functions use treatment/control allocation ratio r (default 1); when n is supplied, the control size is rounded up and the treatment group receives the remainder. By default each group size is rounded up; nfractional = true returns fractional sizes.",
+        "epiSsequb/epiSsequc use delta = null for equality and a numeric delta for equivalence; epiSsninfb/epiSsninfc handle non-inferiority; epiSssupb/epiSssupc handle superiority.",
+        "The common option shape defaults alpha = 0.05 and sidedTest = 1. sidedTest is not used by equivalence/non-inferiority functions but is still validated as 1 or 2; the shared type option defaults to \"equivalence\" even on functions whose method is superiority or non-inferiority."
       ]
     },
     "sourceRefs": [
@@ -7311,11 +7315,41 @@
         "path": "spec/rstats-cs/functions/hypothesis-tests/two-sample-proportion-nis.json",
         "section": "semantics",
         "purpose": "Proportion non-inferiority/superiority formula and null-side warning."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/epi-ssequb.json",
+        "section": "semantics",
+        "purpose": "Two-proportion equality/equivalence sample-size and power, allocation and rounding."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/epi-ssequc.json",
+        "section": "semantics",
+        "purpose": "Two-mean equality/equivalence sample-size and power, allocation and rounding."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/epi-ssninfb.json",
+        "section": "semantics",
+        "purpose": "Two-proportion non-inferiority sample-size and power."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/epi-ssninfc.json",
+        "section": "semantics",
+        "purpose": "Two-mean non-inferiority sample-size and power."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/epi-sssupb.json",
+        "section": "semantics",
+        "purpose": "Two-proportion superiority sample-size and power."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/epi-sssupc.json",
+        "section": "semantics",
+        "purpose": "Two-mean superiority sample-size and power."
       }
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "Partial review recorded in Steps 89–92: phase-II/sequential, survival, paired-binary, precision, and two-group mean/proportion margin calculators have been checked. Remaining trial exports still require a complete audit before this umbrella concept can be marked reviewed.",
+      "statisticalReview": "Partial review now includes epiR's two-group equivalence/equality, non-inferiority and superiority families for proportions and means. The umbrella remains draft pending review of the remaining exports and reconciliation of shared option fields that are ignored or oddly defaulted by some procedures.",
       "languageReview": "English source draft; preserve the distinctions among participants, pairs, events, precision and sequential-design outputs."
     }
   },

@@ -607,3 +607,9 @@
 - Reviewed the public contracts for `twoSampleMeanEquivalence`, `twoSampleMeanNis`, `twoSampleProportionEquality`, `twoSampleProportionEquivalence` and `twoSampleProportionNis`.
 - Added the group-1 output convention, the distinction between assumed true differences and margins, proportion variance/effect-size separation, and the null-side warning behavior. These calculations are now documented in the umbrella trial-planning concept.
 - The umbrella `power.trial` concept remains draft because its remaining exports still need a complete audit. The reviewed-concept count is unchanged: **107 reviewed**; **61 drafts** remain.
+
+## 2026-12-20 — Step 93: review epiR two-group equivalence, NIS and superiority families
+
+- Reviewed the public contracts for `epiSsequb`, `epiSsequc`, `epiSsninfb`, `epiSsninfc`, `epiSssupb` and `epiSssupc`.
+- Added the mean/proportion split, equality-versus-equivalence margin convention, NIS/superiority roles, solve-n-or-power behavior, treatment/control allocation and rounding defaults. Flagged shared `type`/`sidedTest` fields that are ignored or oddly defaulted in some procedures.
+- The umbrella `power.trial` concept remains draft pending a complete audit of its remaining exports. Reviewed count remains **107**; draft count remains **61**.

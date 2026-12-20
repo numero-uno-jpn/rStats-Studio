@@ -3997,13 +3997,15 @@
       "whenToUse": [
         "Start by identifying the estimand, outcome type and dependence structure, then choose the matching design-specific calculation.",
         "Use the related concepts for mean/proportion comparisons, estimation precision, survival/event planning, paired binary outcomes or phase II/group-sequential designs.",
-        "For mean and proportion equality/equivalence/non-inferiority calculations, check the function's output convention: these TrialSize formulas return an unrounded group-1 size for k = n1/n2, not a total sample size."
+        "For mean and proportion equality/equivalence/non-inferiority calculations, check the function's output convention: these TrialSize formulas return an unrounded group-1 size for k = n1/n2, not a total sample size.",
+        "The epiR families provide equality/equivalence, non-inferiority and superiority calculations for both proportions and means; each solves for either total sample size or power."
       ],
       "assumptions": [
         "The assumed effect, baseline event rate, variability, allocation ratio and follow-up pattern must be plausible for the target population.",
         "Independent groups, paired observations, survival follow-up and sequential designs are not interchangeable.",
         "Each function has its own output unit and approximation; inspect its specific contract rather than generalizing from another calculator.",
-        "For equivalence, distinguish the equivalence margin from the assumed true difference. For non-inferiority/superiority, the sign of delta or margin defines which direction is being tested."
+        "For equivalence, distinguish the equivalence margin from the assumed true difference. For non-inferiority/superiority, the sign of delta or margin defines which direction is being tested.",
+        "The treatment/control allocation ratio defaults to 1. With n supplied, the control group is rounded up and the treatment group receives the remainder; nfractional = true returns unrounded group sizes."
       ],
       "interpretation": [
         "Power is conditional on the assumed effect and design; it is not the probability that the treatment works.",
@@ -4017,7 +4019,8 @@
         "Basic formulas do not automatically account for attrition, clustering, non-adherence or multiple endpoints.",
         "Group-sequential designs require prespecified interim looks and boundaries.",
         "A null-side warning means no sample size can reach the requested power under the supplied true effect and margin. Do not interpret the returned R-style value as a valid sample size.",
-        "Equality sample-size formulas can return Infinity when the assumed difference is zero. The two-group mean/proportion TrialSize functions return group-1 size and leave rounding to the analyst."
+        "Equality sample-size formulas can return Infinity when the assumed difference is zero. The two-group mean/proportion TrialSize functions return group-1 size and leave rounding to the analyst.",
+        "The shared option object has a type default of equivalence even on superiority and non-inferiority functions, and sidedTest is accepted/validated even where the procedure does not use it. Specify only options meaningful to the selected function."
       ],
       "alternatives": [
         "Use the related design-specific concepts for detailed input and interpretation requirements.",
