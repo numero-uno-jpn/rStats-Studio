@@ -1416,3 +1416,48 @@ export function executeRoc(data, referenceColumn, markerColumn, controlLevel, ca
     interval
   };
 }
+
+
+/** Prepare two continuous markers measured on the same subjects for paired ROC comparison. */
+export function preparePairedRocComparisonInputs(data, referenceColumn, marker1Column, marker2Column, controlLevel, caseLevel, direction1, direction2, missingHandling) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) throw new TypeError("A column-oriented dataset is required.");
+  const names=[referenceColumn,marker1Column,marker2Column];
+  if(names.some(name=>typeof name!=="string"||!name))throw new TypeError("A reference-standard column and two marker columns are required.");
+  if(new Set(names).size!==3)throw new Error("The reference standard and two markers must be different columns.");
+  const [reference,marker1,marker2]=names.map(name=>data[name]);
+  if(![reference,marker1,marker2].every(Array.isArray))throw new Error("A selected ROC comparison column is unavailable.");
+  if(reference.length!==marker1.length||reference.length!==marker2.length)throw new Error("Selected ROC comparison columns have different row counts.");
+  if(controlLevel===undefined||controlLevel===null||caseLevel===undefined||caseLevel===null||String(controlLevel)===String(caseLevel))throw new RangeError("Distinct control and case levels must be selected explicitly.");
+  if(!["<",">"].includes(direction1)||!["<",">"].includes(direction2))throw new RangeError("The expected direction of each marker must be selected explicitly.");
+  if(direction1!==direction2)throw new RangeError("The initial paired DeLong comparison requires the same prespecified marker direction for both curves.");
+  if(!["exclude-complete-pairs-prespecified","no-missing-values"].includes(missingHandling))throw new RangeError("A prespecified complete-pair policy is required when preparing the paired ROC comparison.");
+  const control=String(controlLevel),disease=String(caseLevel),response=[],predictor1=[],predictor2=[];
+  let missingRows=0,controls=0,cases=0;
+  const missingValue=value=>value===null||value===undefined||(typeof value==="string"&&value.trim()==="")||(typeof value==="number"&&Number.isNaN(value));
+  for(let i=0;i<reference.length;i++){
+    const label=factorValue(reference[i]),v1=marker1[i],v2=marker2[i];
+    if(label===null||missingValue(v1)||missingValue(v2)){missingRows++;continue;}
+    if(label!==control&&label!==disease)throw new RangeError("Observed reference values do not match the confirmed control/case levels.");
+    if(typeof v1!=="number"||!Number.isFinite(v1)||typeof v2!=="number"||!Number.isFinite(v2))throw new TypeError("Both ROC markers must contain finite numeric values.");
+    response.push(label);predictor1.push(v1);predictor2.push(v2);
+    if(label===control)controls++;else cases++;
+  }
+  if(missingRows>0&&missingHandling!=="exclude-complete-pairs-prespecified")throw new RangeError("Missing reference/marker pairs require a prespecified complete-pair policy.");
+  if(controls<2||cases<2)throw new RangeError("At least two complete controls and two complete cases are required for paired DeLong inference.");
+  return {response,predictor1,predictor2,referenceColumn,marker1Column,marker2Column,controlLevel:control,caseLevel:disease,direction:direction1,totalRows:reference.length,completeRows:response.length,missingRows,controls,cases};
+}
+
+/** Execute paired DeLong comparison; rStats.js supplies both curves and all inference. */
+export function executePairedRocComparison(data,referenceColumn,marker1Column,marker2Column,controlLevel,caseLevel,direction1,direction2,missingHandling,roc,rocTest,confLevel=0.95){
+  if(typeof roc!=="function"||typeof rocTest!=="function")throw new TypeError("The pinned rStats.js roc and rocTest exports are required.");
+  if(![0.9,0.95,0.99].includes(Number(confLevel)))throw new RangeError("ROC comparison confidence level must be 0.90, 0.95, or 0.99.");
+  const prepared=preparePairedRocComparisonInputs(data,referenceColumn,marker1Column,marker2Column,controlLevel,caseLevel,direction1,direction2,missingHandling);
+  const options={levels:[prepared.controlLevel,prepared.caseLevel],direction:prepared.direction,naRm:false};
+  const curve1=roc(prepared.response,prepared.predictor1,options),curve2=roc(prepared.response,prepared.predictor2,options);
+  for(const curve of [curve1,curve2])if(!curve||typeof curve!=="object"||!Array.isArray(curve.thresholds)||!Number.isFinite(curve.auc))throw new TypeError("rStats.js roc returned an invalid curve.");
+  const comparison=rocTest(curve1,curve2,{method:"delong",paired:true,confLevel:Number(confLevel)});
+  if(!comparison||!Array.isArray(comparison.estimate)||comparison.estimate.length!==2||comparison.estimate.some(value=>!Number.isFinite(value))||
+     !Number.isFinite(comparison.pValue)||!Number.isFinite(comparison.statistic)||!Array.isArray(comparison.confInt)||comparison.confInt.length!==2||
+     comparison.confInt.some(value=>!Number.isFinite(value)))throw new TypeError("rStats.js rocTest returned an invalid paired comparison.");
+  return {methodId:"compare-two-roc-curves",...prepared,curve1,curve2,comparison};
+}
