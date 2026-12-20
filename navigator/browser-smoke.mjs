@@ -679,6 +679,49 @@ async function testOneSampleBinaryEventLevel(page, eventLevelResponse = "0") {
   if (await methodCard.locator("a[href^='https://']").count() === 0) throw new Error("Recommendation card has no source evidence link");
   if (await methodCard.locator("button").count() !== 0) throw new Error("A method marked needs-integration exposed an executable button");
 }
+async function beginOneSampleBinaryFlow(page,csv){
+ await page.goto(baseUrl);
+ await page.locator("#csv").setInputFiles({name:"one-sample-binary-edge.csv",mimeType:"text/csv",buffer:Buffer.from(csv)});
+ await page.locator('[data-sheet="navigator"]').click();
+ await page.locator("#navQuestionForm").waitFor();
+ await answerQuestion(page,"What do you want to establish","Test a prespecified hypothesis");
+ await page.locator("#navQuestionForm textarea").fill("Test whether the event probability differs from 0.5.");
+ await page.locator("#navQuestionForm button[type=submit]").click();
+ await answerProfileOption(page,"Which column is the primary outcome","event (");
+ await page.locator("#navigatorFlow h3").filter({hasText:"What measurement scale"}).waitFor();
+ await page.locator('[data-answer-field="measurementType"]').selectOption({label:"Binary outcome"});
+ await page.locator('[data-answer-field="measurementTypeConfirmed"]').selectOption({label:"Yes"});
+ await page.locator("#navQuestionForm button[type=submit]").click();
+ await answerQuestion(page,"What is the comparison structure","One sample versus a reference value");
+ await answerQuestion(page,"What quantity matters scientifically","Proportion / risk difference");
+ await page.locator("#navigatorFlow h3").filter({hasText:"How are the observations related within this study"}).waitFor();
+ await page.locator('[data-answer-field="dependence"]').selectOption({label:"Independent units"});
+ await page.locator('[data-answer-field="dependenceConfirmed"]').selectOption({label:"Yes"});
+ await page.locator("#navQuestionForm button[type=submit]").click();
+ await page.locator("#navigatorFlow h3").filter({hasText:"What is the prespecified reference value"}).waitFor();
+ await page.locator('#navQuestionForm input[type="number"]').fill("0.5");
+ await page.locator("#navQuestionForm button[type=submit]").click();
+ await page.locator("#navigatorFlow h3").filter({hasText:"Which observed binary value represents the event"}).waitFor();
+ await page.locator("#navQuestionForm select").first().selectOption({label:"1"});
+ await page.locator("#navQuestionForm button[type=submit]").click();
+}
+async function testOneSampleBinaryMissingPolicy(page){
+ await beginOneSampleBinaryFlow(page,"participant_id,event\nP1,0\nP2,1\nP3,\nP4,0\nP5,1\nP6,0\nP7,1\nP8,0\n");
+ await answerQuestion(page,"Can each row be treated as an independent Bernoulli trial","Yes — independent trials with a common success probability");
+ await page.locator("#navigatorFlow h3").filter({hasText:"The selected binary outcome contains missing values"}).waitFor();
+ await answerQuestion(page,"The selected binary outcome contains missing values","No — it was not prespecified");
+ await page.locator("#navigatorFlow .navigator-alert").filter({hasText:"Missing outcomes cannot be treated as failures"}).waitFor();
+ for(const method of ["Exact one-sample binomial test","One-sample proportion chi-square test"]){
+  if(await page.locator("#navigatorFlow .navigator-method h4").filter({hasText:method}).count())throw new Error("A one-sample proportion method was recommended despite unprespecified missingness: "+method);
+ }
+ if(await page.locator("#navigatorFlow [data-navigator-run]").count())throw new Error("A one-sample binomial execution button appeared despite unprespecified missingness");
+}
+async function testOneSampleBinaryDependentTrials(page){
+ await beginOneSampleBinaryFlow(page,"participant_id,event\nP1,0\nP2,1\nP3,0\nP4,0\nP5,1\nP6,0\nP7,1\nP8,0\n");
+ await answerQuestion(page,"Can each row be treated as an independent Bernoulli trial","No — trials are dependent or probabilities differ");
+ await page.locator("#navigatorFlow .navigator-alert").filter({hasText:"The observations are dependent or do not share a common success probability"}).waitFor();
+ if(await page.locator("#navigatorFlow .navigator-method h4").filter({hasText:"Exact one-sample binomial test"}).count())throw new Error("The exact binomial method was recommended for dependent or heterogeneous trials");
+}
 async function testNoDataCsv(page) {
   await page.goto(baseUrl);
   const dialogPromise = page.waitForEvent("dialog");
@@ -1476,6 +1519,13 @@ try {
   await testOneSampleBinaryEventLevel(binaryEventUnsurePage, "unsure");
   await binaryEventUnsurePage.close();
   process.stdout.write("One-sample binary abstention check passed: an unsure event level keeps the success definition unresolved and suppresses the proportion recommendation.\n");
+  const missingBinomialPage = await browser.newPage();
+  await testOneSampleBinaryMissingPolicy(missingBinomialPage);
+  await missingBinomialPage.close();
+  const dependentBinomialPage = await browser.newPage();
+  await testOneSampleBinaryDependentTrials(dependentBinomialPage);
+  await dependentBinomialPage.close();
+  process.stdout.write("One-sample binomial design gates passed: unprespecified missingness and dependent/heterogeneous trials suppress recommendations and execution.\n");
   const noDataPage = await browser.newPage();
   await testNoDataCsv(noDataPage);
   await noDataPage.close();
