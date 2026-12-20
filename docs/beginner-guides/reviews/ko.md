@@ -10,10 +10,10 @@
 
 | Measure | Result |
 |---|---:|
-| Concepts fully reviewed | 154 / 168 |
-| Reviewed — no issue | 152 |
-| Reviewed — findings | 2 |
-| Blocked / not reviewed | 14 |
+| Concepts fully reviewed | 168 / 168 |
+| Reviewed — no issue | 162 |
+| Reviewed — findings | 6 |
+| Blocked / not reviewed | 0 |
 | Critical | 0 |
 | Major | 1 |
 | Minor | 0 |
@@ -305,23 +305,63 @@ All eight fields and every array item were compared directly with English. No co
 - meta.binary-comparison — reviewed, no issue
 - meta.continuous — reviewed, no issue
 
-## Not reviewed
+## Final concepts (IDs 155–168)
 
-The following 14 IDs remain unreviewed. No conclusion is made about them:
+All eight fields and every array item were compared directly with English. Ten concepts have no issue; four have minor terminology/readability findings.
 
-- `meta.correlation`
-- `meta.incidence-rate`
-- `meta.proportion`
-- `timeseries.state-space`
-- `meta.single-mean`
-- `meta.single-incidence-rate`
-- `meta.sparse.single-proportion`
-- `causal.mediation.product`
-- `causal.moderated-mediation`
-- `smoothing.isotonic`
-- `smoothing.running-median`
-- `test.posthoc.rank-many-to-one`
-- `test.posthoc.blocked-many-to-one`
-- `test.posthoc.pairwise-t`
+### Reviewed — no issue
+- meta.correlation
+- meta.proportion
+- timeseries.state-space
+- meta.sparse.single-proportion
+- causal.mediation.product
+- causal.moderated-mediation
+- smoothing.isotonic
+- smoothing.running-median
+- test.posthoc.rank-many-to-one
+- test.posthoc.blocked-many-to-one
 
-This is a partial review, not a pass. No locale-wide quality conclusion is made at this checkpoint.
+### Findings
+
+#### meta.incidence-rate
+- **Field:** whenToUse[0]
+- **Severity:** Minor (terminology precision)
+- **Existing:** 「각 연구가 두 비교군의 사건 수와 인년을 보고할 때 사용합니다.」
+- **Recommended replacement:** 「각 연구가 두 비교군의 사건 수와 person-time(인시간)을 보고할 때 사용합니다.」
+- **Reason:** The source says person-time, which may be expressed in person-days, person-months or person-years. 「인년」 narrows the denominator to person-years without support from the English source.
+
+#### meta.single-mean
+- **Field:** question
+- **Severity:** Minor (readability)
+- **Existing:** 「각각 한 집단을 보고한 연구 전체의 평균 모집단 평균은 얼마인가요?」
+- **Recommended replacement:** 「각 연구가 단일 집단을 보고할 때 연구 간 통합 모평균은 어느 정도인가요?」
+- **Reason:** 「평균 모집단 평균」 is redundant and unnatural. The replacement expresses the pooled population-mean estimand.
+
+#### meta.single-incidence-rate
+- **Field:** summary, question, whenToUse[0]
+- **Severity:** Minor (terminology precision)
+- **Existing:** The summary, question and use condition refer to 「인년」.
+- **Recommended replacement:** 「단일 집단 연구의 사건 수와 person-time(인시간)을 결합하여 전체 발생률을 추정합니다.」 / 「연구 전체에서 person-time 단위당 평균 사건 발생률은 얼마인가요?」 / 「각 연구가 하나의 모집단 또는 군에 대한 사건 수와 person-time(인시간)을 보고할 때 사용합니다.」
+- **Reason:** The source uses the general person-time denominator. The current translation specifies person-years, which may be too narrow when the study reports another time unit.
+
+#### test.posthoc.pairwise-t
+- **Field:** summary
+- **Severity:** Minor (terminology / consistency)
+- **Existing:** 「독립 집단의 합동 분산 또는 매칭 쌍을 사용하여 Holm 또는 다른 p값 보정과 함께 모든 쌍별 t 검정을 수행합니다.」
+- **Recommended replacement:** 「독립 집단에서는 모든 집단의 표준편차를 합동하여 사용하고, 대응 집단에서는 매칭된 쌍을 사용해 Holm 또는 다른 p값 보정을 적용한 모든 쌍별 t 검정을 수행합니다.」
+- **Reason:** The summary says pooled variance, while the assumptions correctly specify pooled standard deviation. The replacement makes the method consistent and distinguishes independent from paired modes.
+
+## Final coverage
+
+| Measure | Result |
+|---|---:|
+| Concepts fully reviewed | 168 / 168 |
+| Reviewed — no issue | 162 |
+| Reviewed — findings | 6 |
+| Blocked / not reviewed | 0 |
+| Critical | 0 |
+| Major | 1 |
+| Minor | 5 |
+| Suggestion | 0 |
+
+All 168 Korean concepts are fully reviewed. No concept is blocked or unreviewed. The English source has not been independently audited against all external references; this is a translation review against the branch's English source, not a separate source-content audit.
