@@ -60,3 +60,16 @@ All eight fields and all array elements were checked. The statistical content is
 - **Suggested replacement:** 「打ち切りは、対象とする生存時間に関して非情報的である必要があります。定義した群や共変量を条件とした場合に非情報的であることも含みます。」
 - **Rationale:** 「生存経験に対して非情報的」は英語の直訳調で、統計用語としてやや不自然です。「生存時間に関して非情報的」とする方が日本語の生存時間解析の文脈で明確です。意味の変更を伴う重大な誤訳ではありません。
 
+
+### `power.two_group_mean`
+
+**Status:** reviewed — findings.
+
+All eight fields and all array elements were checked. The statistical descriptions of `powerTTest`, the per-group sample-size convention, the separate normal-approximation formula, and the zero-margin behavior are otherwise faithfully translated.
+
+**Finding 1**
+- **Field:** `question`
+- **Severity:** Major (omission affecting statistical meaning)
+- **Existing:** 「指定した有意水準と検出したい平均差を前提に、各群に何人（何単位）必要ですか。」
+- **Suggested replacement:** 「指定した平均差を、設定した有意水準と目標検出力のもとで検出するには、各群に何人（何単位）必要ですか。」
+- **Rationale:** The English source refers to the chosen error rates, which includes both the significance level and the power (equivalently, Type II error rate). The Japanese question mentions the significance level but omits the target power, a central input to sample-size planning. The proposed wording makes both planning criteria explicit.
