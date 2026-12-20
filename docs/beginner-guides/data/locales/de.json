@@ -4249,6 +4249,198 @@
         "Verwenden Sie einen gepaarten t-Test für gematchte Paare oder wiederholte Messungen derselben Einheiten.",
         "Wählen Sie für binäre Ergebnisse, Häufigkeiten, Raten oder andere Estimands ein für dieses Ergebnis entwickeltes Verfahren, statt es in einen Mittelwert-z-Test umzuwandeln."
       ]
+    },
+    {
+      "id": "power.trial",
+      "title": "Überblick zur Planung klinischer und epidemiologischer Studien",
+      "summary": "Stellt designspezifische Berechnungen von Stichprobengröße und Teststärke für Mittelwerte, Anteile, Überleben, gepaarte binäre Ergebnisse und mehrstufige Studien vor.",
+      "question": "Welche designspezifische Berechnung wird benötigt, um die Zahl der Teilnehmenden, Paare oder Ereignisse für diese Studie zu planen?",
+      "whenToUse": [
+        "Bestimmen Sie zunächst den Estimand, den Ergebnistyp und die Abhängigkeitsstruktur und wählen Sie dann die dazu passende designspezifische Berechnung.",
+        "Verwenden Sie die zugehörigen Konzepte für Mittelwert-/Anteilsvergleiche, Präzision von Schätzungen, Überlebens-/Ereignisplanung, gepaarte binäre Ergebnisse oder Phase-II-/Gruppensequenz-Designs.",
+        "Prüfen Sie bei Berechnungen zur Gleichheit, Äquivalenz oder Nichtunterlegenheit von Mittelwerten und Anteilen die Ausgabekonvention der Funktion: Diese TrialSize-Formeln geben eine ungerundete Gruppengröße für Gruppe 1 bei k = n1/n2 zurück und keine Gesamtstichprobengröße.",
+        "Die epiR-Familien bieten Berechnungen für Gleichheit/Äquivalenz, Nichtunterlegenheit und Überlegenheit sowohl für Anteile als auch für Mittelwerte; jede löst entweder die Gesamtstichprobengröße oder die Teststärke."
+      ],
+      "assumptions": [
+        "Der angenommene Effekt, die Basisereignisrate, Variabilität, Zuteilungsquote und das Nachbeobachtungsmuster müssen für die Zielpopulation plausibel sein.",
+        "Unabhängige Gruppen, gepaarte Beobachtungen, Überlebenszeit-Nachbeobachtung und sequenzielle Designs sind nicht austauschbar.",
+        "Jede Funktion hat ihre eigene Ausgabeeinheit und Approximation; prüfen Sie den spezifischen Vertrag der Funktion, statt von einem anderen Rechner zu verallgemeinern.",
+        "Unterscheiden Sie bei Äquivalenz die Äquivalenzmarge vom angenommenen wahren Unterschied. Bei Nichtunterlegenheit/Überlegenheit legt das Vorzeichen von delta oder der Marge die getestete Richtung fest.",
+        "Das Zuteilungsverhältnis zwischen Behandlung und Kontrolle ist standardmäßig 1. Bei angegebenem n wird die Kontrollgruppe aufgerundet und die Behandlungsgruppe erhält den Rest; nfractional = true gibt ungerundete Gruppengrößen zurück."
+      ],
+      "interpretation": [
+        "Die Teststärke ist bedingt auf den angenommenen Effekt und das Design; sie ist nicht die Wahrscheinlichkeit, dass die Behandlung wirkt.",
+        "Die Stichprobengröße kann die Gesamtzahl der Teilnehmenden, die Größe eines Arms, die Zahl der Paare oder die erforderliche Zahl von Ereignissen bedeuten; prüfen Sie stets die Konvention der jeweiligen Funktion.",
+        "Äquivalenz und Nichtunterlegenheit verwenden Margen, die ihre Hypothesen definieren; gewöhnliche Gleichheitsberechnungen sind kein Ersatz dafür.",
+        "Bei Äquivalenz/NIS für zwei Anteile gehen p1 und p2 in die Varianz ein, während delta der angenommene wahre Unterschied ist; er ist nicht automatisch p1 − p2."
+      ],
+      "cautions": [
+        "Vergleichen Sie Ausgaben verschiedener Formelfamilien nicht, als handele es sich um dieselbe Berechnung.",
+        "Verwechseln Sie erforderliche Ereignisse nicht mit erforderlichen Teilnehmenden.",
+        "Grundlegende Formeln berücksichtigen nicht automatisch Ausfälle, Clusterung, mangelnde Adhärenz oder mehrere Endpunkte.",
+        "Gruppensequenzielle Designs erfordern vorab festgelegte Zwischenanalysen und Grenzen.",
+        "Eine Warnung auf der Nullseite bedeutet, dass unter dem angegebenen wahren Effekt und der Marge keine Stichprobengröße die gewünschte Teststärke erreichen kann. Interpretieren Sie den zurückgegebenen R-artigen Wert nicht als gültige Stichprobengröße.",
+        "Formeln zur Stichprobengröße bei Gleichheit können Infinity zurückgeben, wenn der angenommene Unterschied null ist. Die TrialSize-Funktionen für Mittelwerte/Anteile in zwei Gruppen geben die Größe von Gruppe 1 zurück; das Runden bleibt der analysierenden Person überlassen.",
+        "Das gemeinsame Optionsobjekt hat als Typstandardwert Äquivalenz, auch bei Funktionen für Überlegenheit und Nichtunterlegenheit; sidedTest wird auch dort akzeptiert/geprüft, wo das Verfahren es nicht verwendet. Geben Sie nur Optionen an, die für die ausgewählte Funktion sinnvoll sind.",
+        "Die 37 exportierten Funktionen decken unterschiedliche Estimands und Ausgabeeinheiten ab (Teilnehmende, gruppenspezifische Größen, Paare, Ereignisse, Teststärke oder Präzision); wählen Sie den exakten Rechner und übertragen Sie Rundungs- oder Zuteilungskonventionen nicht von einer Funktion auf eine andere."
+      ],
+      "alternatives": [
+        "Verwenden Sie die zugehörigen designspezifischen Konzepte für detaillierte Anforderungen an Eingaben und Interpretation.",
+        "Verwenden Sie für ein Design, das von den unterstützten Formeln nicht abgedeckt wird, eine designspezifische Simulation oder eine spezialisierte Planungsmethode."
+      ]
+    },
+    {
+      "id": "power.classical",
+      "title": "Klassische Berechnungen von Teststärke und Stichprobengröße",
+      "summary": "Berechnet Teststärke, Stichprobengröße oder eine verwandte Planungsgröße für klassische Tests von Mittelwerten, Anteilen, ANOVA, Korrelationen, Chi-Quadrat-Effekten und allgemeinen linearen Modellen.",
+      "question": "Welche Stichprobengröße ist erforderlich oder welche Teststärke ist für den geplanten statistischen Test und den angenommenen Effekt verfügbar?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren, wenn eine Studie anhand eines festgelegten klassischen Tests geplant wird und eine plausible Effektgröße, Variabilität oder Ereigniswahrscheinlichkeit angegeben werden kann.",
+        "Wählen Sie die Berechnung passend zum Test: Einstichproben-, gepaarter oder unabhängiger t-Test; Anteilstest; einfaktorielle ANOVA; Korrelation; Chi-Quadrat-Test oder F-Test eines allgemeinen linearen Modells.",
+        "Verwenden Sie eine Berechnung, die ungleiche Gruppengrößen zulässt, wenn die geplante Zuteilung unausgewogen ist.",
+        "Verwenden Sie den spezifischen Teststärkerechner für free1way, wenn eine semiparametrische einfaktorielle Shift-Analyse mit festgelegtem Link, Gruppenzuteilung und gegebenenfalls Blockstruktur geplant wird.",
+        "Wählen Sie bei Mittelwerten die Berechnung passend zu einer Stichprobe, gepaarten oder unabhängigen Gruppen; unterscheiden Sie bei Anteilen die Normalapproximation von power.prop.test von den Arcsin-h-Verfahren."
+      ],
+      "assumptions": [
+        "Effektgröße, Standardabweichung, Anteile, Korrelation oder Modellfreiheitsgrade repräsentieren die Zielpopulation und die geplante Analyse.",
+        "Die Stichprobenverteilung und Approximation des Tests sind für die geplante Stichprobengröße und die Bedingungen des Datenerzeugungsprozesses angemessen.",
+        "Gruppenzuteilung und Abhängigkeitsstruktur entsprechen der Berechnung; gepaarte Beobachtungen dürfen nicht als unabhängige Gruppen behandelt werden.",
+        "Die verfahrensspezifische Definition der Effektgröße wird einheitlich verwendet. Standardisierte d-, f-, h-, w- und f-Quadrat-Werte sind nicht austauschbar.",
+        "Für die Teststärke von free1way verwendet die Berechnung die erwartete Fisher-Information bei den angegebenen wahren Verschiebungen und Klassenwahrscheinlichkeiten; Link und Zuteilungsstruktur müssen zur geplanten free1way-Analyse passen.",
+        "Die pwr-Familie verwendet unterschiedliche Effektgrößenskalen: d für Mittelwerttests, h für Arcsin-Anteile, f für ANOVA, w für Chi-Quadrat, f-Quadrat für allgemeine lineare Modelle und r für Korrelationen. Klein/mittel/groß sind konventionelle Planungsrichtwerte."
+      ],
+      "interpretation": [
+        "Die Teststärke ist die Wahrscheinlichkeit, die angegebene Nullhypothese unter der angenommenen Alternative und dem Modell zu verwerfen; sie hängt von diesen Eingaben ab.",
+        "Ein Ergebnis zur Stichprobengröße kann pro Gruppe oder insgesamt gelten. Einige Funktionen für t-Tests und Anteilstests mit zwei Gruppen geben beispielsweise die Größe jeder Gruppe zurück, während Funktionen für ungleiche Größen die Größe einer festgelegten Gruppe zurückgeben oder danach auflösen.",
+        "Viele Funktionen lösen genau eine nicht angegebene Größe, etwa n, Effektgröße, Teststärke oder Signifikanzniveau; prüfen Sie, welches Argument als unbekannt behandelt wird.",
+        "Konventionelle Bezeichnungen für kleine, mittlere und große Effektgrößen sind Planungsrichtwerte und keine empirischen Schätzungen oder universellen Schwellenwerte.",
+        "Bei free1way ist die gelöste Stichprobengröße die Größe der Kontrollgruppe; andere Gruppen und Blöcke werden anhand ihrer Zuteilungsquoten skaliert. Bei mehreren Gruppen verwendet der Wald-Test eine nichtzentrale Chi-Quadrat-Referenzverteilung.",
+        "Die Teststärkemethode für Messwiederholungs-ANOVA prüft Zwischen-, Innerhalb- oder Interaktionseffekte mit type 0, 1 oder 2; type 0 (zwischen) ist die tatsächliche Standardeinstellung, entgegen einem anderslautenden Satz in der Hilfe."
+      ],
+      "cautions": [
+        "Unterschiedliche Methoden können für dieselbe allgemeine Forschungsfrage unterschiedliche Stichprobengrößen liefern, weil sie verschiedene Approximationen und Effektgrößenskalen verwenden.",
+        "Verwenden Sie keine Berechnung für zwei unabhängige Stichproben bei gepaarten Daten und keine Formel für ausgeglichene Designs, wenn Gruppengrößen ungleich sein werden.",
+        "Eine hohe berechnete Teststärke bedeutet nicht, dass die Alternativhypothese wahrscheinlich wahr ist; eine geplante Stichprobengröße garantiert kein signifikantes Ergebnis.",
+        "Grundlegende Formeln berücksichtigen nicht automatisch Ausfälle, Clusterung, Messwiederholungen, multiples Testen oder Fehlspezifikation des Modells.",
+        "Verwechseln Sie einen konventionellen Richtwert für Effektgrößen nicht mit einem klinisch oder wissenschaftlich bedeutsamen Ziel; begründen Sie den Effekt anhand inhaltlicher Kenntnisse.",
+        "Die free1way-Teststärkefunktion ist modellspezifisch: Einseitige Alternativen gelten nur für eine einzelne Verschiebung, und ihre Konventionen für Gruppen-/Blockzuteilung unterscheiden sich von gewöhnlichen Zweistichproben-t-Berechnungen.",
+        "Der öffentliche Vertrag von pwr2pTest dokumentiert gleiche Gruppengrößen und die Effektgröße h, nennt aber nicht die vollständige Regel dafür, welche einzelne Größe fehlen darf; nehmen Sie keine nicht unterstützten Kombinationen zum Auflösen an.",
+        "wpCorrelation erfordert n > 3 + p und die Teststärke unter der Nullhypothese ist nicht exakt alpha. powerFree1way verwendet die exakte erwartete Fisher-Information, während die entsprechende R-Routine sie durch Simulation schätzt."
+      ],
+      "alternatives": [
+        "Verwenden Sie für Äquivalenz-, Nichtunterlegenheits-, Überlebenszeit-, gepaarte binäre, gruppensequenzielle oder Phase-II-Designs die designspezifischen Methoden der Studienplanung.",
+        "Verwenden Sie für ein Ziel der Konfidenzintervallbreite oder Präzision statt eines Hypothesentests eine Stichprobengrößenberechnung für Schätzpräzision.",
+        "Verwenden Sie bei einem komplexen Design, das von keiner unterstützten Formel abgedeckt wird, eine designspezifische Simulation oder eine spezialisierte Planungsmethode."
+      ]
+    },
+    {
+      "id": "smoothing.loess-kernel",
+      "title": "Lokale Regression und Kernel-Glättung",
+      "summary": "Untersucht einen möglicherweise nichtlinearen Zusammenhang mithilfe lokaler polynomialer Anpassungen, robuster lokaler Glättung, kernelgewichteter Mittelwerte oder eines Lauflinien-Glätters mit variabler Spannweite.",
+      "question": "Welcher geglättete Trend beschreibt den Zusammenhang zwischen einer quantitativen Antwort und einem oder mehreren quantitativen Prädiktoren, ohne eine einzige globale parametrische Form vorzugeben?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren zur explorativen Trendbeschreibung, wenn eine einzige globale Gerade oder Polynomfunktion zu restriktiv ist.",
+        "Wählen Sie LOESS für lokale polynomiale Regression, LOWESS für einen robusten lokalen linearen Glätter, ksmooth für kernelgewichtete lokale Mittelwerte oder supsmu, wenn sich die Glättungsspanne entlang von x anpassen soll.",
+        "Verwenden Sie die angepasste Kurve, um das beobachtete Muster zu verstehen; verwenden Sie ein separates Inferenz- oder Vorhersagemodell, wenn Unsicherheitsschätzungen oder formale Schlussfolgerungen erforderlich sind."
+      ],
+      "assumptions": [
+        "Antwort und Prädiktoren sind quantitativ, und ihre Skalen und Einheiten sind für die Definition lokaler Nachbarschaften sinnvoll.",
+        "Jede lokale Nachbarschaft enthält genügend Beobachtungen für die gewählte Anpassung; dies ist besonders an den Rändern und in dünn besetzten Bereichen wichtig.",
+        "Spannweite oder Bandbreite sind für die Datendichte und den gewünschten Detailgrad angemessen.",
+        "Bei LOESS mit mehreren Prädiktoren wird die Skalierung der Prädiktoren berücksichtigt, da Abstände bestimmen, welche Beobachtungen lokal sind."
+      ],
+      "interpretation": [
+        "LOESS schätzt an jeder Position ein lokales Polynom; dessen Grad bestimmt, ob lokale Anpassungen konstant, linear oder quadratisch sind.",
+        "LOWESS schätzt lokale lineare Trends und kann Beobachtungen mit großen Residuen durch robuste Iterationen geringer gewichten.",
+        "Kernel-Glättung schätzt einen lokal gewichteten Mittelwert; Beobachtungen näher an einem Auswertungspunkt erhalten entsprechend dem gewählten Kernel ein größeres Gewicht.",
+        "Supsmu verwendet Lauflinien und kann durch Kreuzvalidierung an verschiedenen Positionen unterschiedliche Spannweiten wählen.",
+        "Eine kleinere Spannweite oder Bandbreite folgt im Allgemeinen stärker lokalen Schwankungen; eine größere erzeugt eine glattere Kurve, die lokale Strukturen verbergen kann.",
+        "Die Kurve beschreibt das bedingte Muster in den beobachteten Daten; sie schätzt für sich genommen keinen kausalen Effekt."
+      ],
+      "cautions": [
+        "Lokale Anpassungen können in dünn besetzten Bereichen und nahe den Rändern instabil sein, wo Nachbarschaften zwangsläufig einseitig sind.",
+        "Eine glatte Kurve belegt keine Kausalität, und angepasste Werte liefern nicht automatisch gültige Konfidenzintervalle, Hypothesentests oder Vorhersageleistung außerhalb der Stichprobe.",
+        "LOESS, LOWESS, ksmooth und supsmu haben unterschiedliche Regeln für fehlende Werte; prüfen Sie die ausgewählte Funktion, bevor Sie annehmen, dass unvollständige Zeilen entfernt werden.",
+        "Bei mehreren LOESS-Prädiktoren beeinflussen Abstände und Normalisierung die lokalen Nachbarschaften; Prädiktoren auf sehr unterschiedlichen Skalen können sonst dominieren.",
+        "Die kreuzvalidierte Spannweite von supsmu kann sich bei gleichen x-Werten von R unterscheiden; verwenden Sie bei x-Werten mit Bindungen eine feste Spannweite, wenn eine enge R-Vergleichbarkeit erforderlich ist.",
+        "LOESS verwendet standardmäßig ein lokales quadratisches Polynom und span 0.75; LOWESS verwendet standardmäßig f=2/3, drei robuste Iterationen und delta gleich 1 % der x-Spannweite; ksmooth verwendet standardmäßig einen Box-Kernel und Bandbreite 0.5; supsmu verwendet standardmäßig eine kreuzvalidierte variable Spannweite.",
+        "Kernel-Auswertungspunkte ohne Beobachtungen mit positivem Gewicht geben NaN zurück; das standardmäßige Auswertungsraster erstreckt sich über den beobachteten x-Bereich."
+      ],
+      "alternatives": [
+        "Verwenden Sie einen Glättungsspline, wenn eine globale Rauheitsstrafe und effektive Freiheitsgrade geeigneter sind.",
+        "Verwenden Sie ein parametrisches Regressionsmodell, wenn interpretierbare Koeffizienten und formale Inferenz zentral sind und seine Funktionsform vertretbar ist.",
+        "Verwenden Sie isotone Regression, wenn eine monotone Beziehung eine begründete Einschränkung und nicht nur eine visuelle Erwartung ist."
+      ]
+    },
+    {
+      "id": "smoothing.spline-isotonic",
+      "title": "Glättungs- und Interpolationssplines",
+      "summary": "Passt eine glatte Kurve an, die Anpassung und Rauheit ausbalanciert, oder einen exakten natürlichen kubischen Interpolationsspline durch die beobachteten Punkte.",
+      "question": "Soll eine quantitative Kurve geglättet werden, um Rauschen zu reduzieren, oder exakt durch die angegebenen Punkte interpolieren?",
+      "whenToUse": [
+        "Verwenden Sie einen kubischen Glättungsspline, wenn eine flexible Kurve Anpassung und Rauheit gegeneinander abwägen soll.",
+        "Verwenden Sie einen natürlichen kubischen Interpolationsspline, wenn die Kurve durch jeden angegebenen Punkt verlaufen muss."
+      ],
+      "assumptions": [
+        "Prädiktorwerte sind quantitativ, und der Umgang mit mehrfach vorkommenden x-Werten entspricht der ausgewählten Funktion.",
+        "Ergebnisse von Glättungssplines hängen vom Glättungsparameter, den angestrebten Freiheitsgraden, Gewichten und dem Kreuzvalidierungskriterium ab.",
+        "Interpolation setzt voraus, dass die beobachteten Punkte exakt getroffen werden sollen und nicht als verrauschte Messungen behandelt werden."
+      ],
+      "interpretation": [
+        "Ein Glättungsspline wägt Residuenanpassung gegen Kurvenrauheit ab; effektive Freiheitsgrade beschreiben die Flexibilität.",
+        "Ein natürlicher Interpolationsspline verläuft durch die beobachteten Punkte, hat an den Endpunkten eine zweite Ableitung von null und setzt sich jenseits der Randknoten linear fort."
+      ],
+      "cautions": [
+        "Interpolation ist keine Entrauschung; das Durchlaufen verrauschter Beobachtungen kann Messrauschen erhalten.",
+        "Ein Glättungsspline ist nicht dasselbe wie eine Regressionsspline-Basis, die als Prädiktor in einem separaten Modell verwendet wird.",
+        "Extrapolation über die beobachteten Prädiktorwerte hinaus ist empfindlich gegenüber Randannahmen."
+      ],
+      "alternatives": [
+        "Verwenden Sie isotone Regression, wenn eine nicht abnehmende Beziehung begründet ist.",
+        "Verwenden Sie lokale Regression oder Kernel-Glättung, wenn eine Anpassung anhand von Nachbarschaften bevorzugt wird.",
+        "Verwenden Sie robuste Laufmediane für geordnete Sequenzen mit lokalen Ausreißern."
+      ]
+    },
+    {
+      "id": "timeseries.forecast",
+      "title": "Zeitreihenprognosemodelle",
+      "summary": "Prognostiziert zukünftige Werte einer regelmäßig geordneten Reihe mithilfe von Benchmark-, Glättungs-, Saison-, ARIMA-, zerlegungsbasierten oder Zeittrend-Regressionsverfahren.",
+      "question": "Welche Methode liefert für zukünftige Zeitpunkte nützliche Prognosen, und wie unsicher sind diese Prognosen bei Daten, die nicht zur Anpassung verwendet wurden?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren, wenn Beobachtungen in regelmäßigen Abständen erhoben werden und ihre chronologische Reihenfolge, ihr Trend, saisonaler Zyklus oder serielle Abhängigkeit zur Vorhersage zukünftiger Werte beitragen kann.",
+        "Beginnen Sie mit Mittelwert-, Naiv- oder saisonalen Naiv-Benchmarks. Vergleichen Sie aufwendigere Methoden nur dann, wenn sie die Prognosen bei späteren Beobachtungen verbessern.",
+        "Wählen Sie SES für ein wechselndes Niveau ohne Trend oder Saisonalität, Holt für Trend, ETS/Holt-Winters für Kombinationen aus Niveau/Trend/Saisonalität, ARIMA für Autokorrelation und Differenzierung, STL-basierte Methoden für Saisonbereinigung, Theta oder Trend-/Saisonregression, wenn diese Struktur angemessen ist."
+      ],
+      "assumptions": [
+        "Die Reihe ist korrekt geordnet, und Beobachtungsintervall sowie saisonale Frequenz sind angegeben; die meisten Methoden setzen regelmäßige Abstände voraus.",
+        "Vergangene Muster bleiben über den Prognosehorizont informativ. Strukturbrüche, Interventionen und wechselnde Messsysteme können historische Muster unzuverlässig machen.",
+        "Die Annahmen des gewählten Modells zu Trend, Saisonalität, Residuenabhängigkeit, Varianz und Transformationen sind hinreichend plausibel.",
+        "Modellanpassung und -auswahl verwenden nur den Trainingszeitraum; die Genauigkeit wird anhand späterer Beobachtungen oder durch Validierung mit fortlaufendem Prognoseursprung bzw. Vorwärtsverkettung beurteilt.",
+        "Externe Regressoren für ARIMA sind für jeden zukünftigen Zeitpunkt verfügbar oder können prognostiziert werden."
+      ],
+      "interpretation": [
+        "Eine Punktprognose ist der vom Modell vorhergesagte Wert zu einem zukünftigen Zeitpunkt. Ein Prognoseintervall gibt einen Bereich an, der die Prognoseunsicherheit unter dem angepassten Modell und seinen Annahmen widerspiegelt.",
+        "Der Prognosehorizont ist die Zahl zukünftiger Zeitschritte. Wenn nicht überschrieben, verwendet forecast() 10 Schritte für eine nicht saisonale Reihe und das Doppelte der saisonalen Periode für eine saisonale Reihe; die Standard-Intervallniveaus sind 80 % und 95 %.",
+        "ETS stellt Fehler-, Trend- und Saisonkomponenten als additiv, multiplikativ oder nicht vorhanden dar. Die automatische Standardspezifikation durchsucht zulässige Kombinationen und wählt anhand von AICc.",
+        "autoArima wählt Differenzierung und ARIMA-Ordnungen mithilfe von Tests und einer Suche nach Informationskriterien aus; standardmäßig verwendet es KPSS für nicht saisonale Differenzierung, einen Saisonalitätsstärketest für saisonale Differenzierung und eine schrittweise AICc-Suche.",
+        "STL-basierte Prognosen modellieren die saisonbereinigte Reihe und fügen anschließend das jüngste saisonale Muster wieder hinzu. Trendregressionsprognosen extrapolieren den angepassten Zeittrend und saisonale Indikatoren."
+      ],
+      "cautions": [
+        "Zufälliges Mischen von Zeitpunkten bei gewöhnlicher Kreuzvalidierung lässt Zukunftsinformation einfließen und verletzt das zeitliche Design; verwenden Sie Validierung mit fortlaufendem Prognoseursprung oder Vorwärtsverkettung.",
+        "Anpassung innerhalb der Stichprobe und Residualdiagnostik garantieren keine guten zukünftigen Prognosen. Vergleichen Sie Methoden anhand eines zurückgehaltenen Zeitraums mit einfachen Benchmarks.",
+        "Prognoseintervalle können zu eng sein, wenn Unsicherheit durch Modellauswahl, Parameterunsicherheit, Strukturänderungen oder ungewöhnliche zukünftige Schocks nicht berücksichtigt wird; auch die Intervallkonstruktion unterscheidet sich je nach Methode.",
+        "Saisonale Methoden benötigen eine begründbare Frequenz und genügend Zyklen. stlf/stlm erfordern mehr als zwei Perioden; hw benötigt mindestens frequency + 3 Beobachtungen.",
+        "Multiplikative ETS-Komponenten erfordern positive Daten. Automatisch ausgewählte Saisonalität wird mit einer Warnung ignoriert, wenn die Frequenz 24 überschreitet.",
+        "Bei einer rohen Zeitreihe verwendet forecast() meanf bei höchstens drei Beobachtungen; bei Frequenz über 12 und mehr als zwei Perioden verwendet es STL plus ETS; andere Reihen werden mit ETS prognostiziert.",
+        "ARIMA-Modelle mit externen Regressoren benötigen zukünftige Regressorwerte. Eine Box-Cox-Rücktransformation kann bias-adjustiert werden; prüfen Sie, ob berichtete Mittelwerte und Intervalle auf der Original- oder transformierten Skala liegen.",
+        "Die üblichen Regressionsintervalle von tslm beruhen auf dessen Regressionsfehlerannahmen; serielle Residuenkorrelation kann diese Intervalle unzuverlässig machen.",
+        "forecast() unterstützt eine festgelegte Menge angepasster Modelltypen; beliebige Modellobjekte werden nicht automatisch prognostiziert."
+      ],
+      "alternatives": [
+        "Verwenden Sie das Konzept für intermittierende Nachfrage bei spärlichen Nachfragereihen mit vielen Nullperioden.",
+        "Verwenden Sie das Konzept zur Prognosebewertung für zurückgehaltene Genauigkeit, Kreuzvalidierung mit fortlaufendem Prognoseursprung und Modellvergleiche.",
+        "Verwenden Sie Zeitreihenzerlegung, wenn zunächst Trend- und Saisonkomponenten beschrieben und nicht prognostiziert werden sollen."
+      ]
     }
   ]
 }
