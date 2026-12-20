@@ -7590,7 +7590,8 @@
         "Provide enough observed values to support interpolation; the seasonal method needs enough complete cycles to estimate a seasonal component.",
         "Understand that the non-seasonal method interpolates linearly, while the seasonal method estimates and retains a seasonal component before interpolating the adjusted series.",
         "Observed values are retained; only missing entries are filled.",
-        "Assess whether interpolation is defensible for the missingness pattern and scientific process; long gaps and abrupt structural changes can make interpolated values misleading."
+        "Assess whether interpolation is defensible for the missingness pattern and scientific process; long gaps and abrupt structural changes can make interpolated values misleading.",
+        "Linear interpolation is used when frequency is 1 or at most two full seasonal periods are observed; with more than two periods, a robust MSTL decomposition supplies the seasonal component before linear interpolation of the adjusted series."
       ]
     },
     "sourceRefs": [
@@ -7598,11 +7599,6 @@
         "path": "spec/rstats-cs/functions/timeseries/na-interp.json",
         "section": "semantics",
         "purpose": "Linear interpolation and seasonal MSTL-based interpolation."
-      },
-      {
-        "path": "docs/guide/14-missing-values.md",
-        "section": "Time-series missing values",
-        "purpose": "General missing-value principles; verify exact section heading when the guide is updated."
       }
     ],
     "review": {
