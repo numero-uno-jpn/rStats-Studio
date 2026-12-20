@@ -3205,6 +3205,175 @@
         "Verwenden Sie Sensitivitätsanalysen und eine Bewertung der Studienqualität, um Small-Study-Effekte zu untersuchen.",
         "Ziehen Sie Selektionsmodelle nur dann in Betracht, wenn deren Annahmen und die Daten dies unterstützen."
       ]
+    },
+    {
+      "id": "meta.influence",
+      "title": "Einfluss- und Sensitivitätsdiagnostik in der Meta-Analyse",
+      "summary": "Untersucht, wie einzelne Studien oder ihre Reihenfolge der Aufnahme das gepoolte Ergebnis und die Heterogenität beeinflussen.",
+      "question": "Würden sich die gepoolte Schätzung oder die Heterogenität wesentlich ändern, wenn eine bestimmte Studie weggelassen würde?",
+      "whenToUse": [
+        "Verwenden Sie eine Leave-one-out-Analyse, um die Empfindlichkeit des gepoolten Ergebnisses gegenüber einzelnen Studien zu beurteilen.",
+        "Verwenden Sie eine kumulative Meta-Analyse, wenn die Reihenfolge der Studien eine sinnvolle zeitliche oder sequenzielle Bedeutung hat.",
+        "Verwenden Sie ein Baujat-Diagramm, um Studien zu identifizieren, die zur Heterogenität und zum Einfluss beitragen."
+      ],
+      "assumptions": [
+        "Die Diagnose basiert auf einer angepassten Meta-Analyse oder den entsprechenden studienbezogenen Schätzungen und Varianzen.",
+        "Die kumulative Reihenfolge muss festgelegt werden und wissenschaftlich sinnvoll sein.",
+        "Einflussmaße hängen vom gewählten Meta-Analysemodell ab.",
+        "Leave-one-out- und kumulative Meta-Analysen verwenden standardmäßig das Modell mit gemeinsamem Effekt; fordern Sie das Pooling mit zufälligen Effekten ausdrücklich an, wenn dies der beabsichtigten Analyse entspricht.",
+        "Leave-one-out- und kumulative Verfahren verwenden standardmäßig das Pooling mit gemeinsamem Effekt; setzen Sie pooled = random für Schritte mit zufälligen Effekten. Die übergeordnete Methode wird bei jeder erneuten Anpassung verwendet."
+      ],
+      "interpretation": [
+        "Leave-one-out-Ergebnisse zeigen die gepoolte Schätzung, nachdem jeweils eine Studie ausgelassen wurde.",
+        "Kumulative Ergebnisse zeigen, wie sich die gepoolte Schätzung mit dem Hinzufügen von Studien in der gewählten Reihenfolge entwickelt.",
+        "Eine Baujat-Funktion gibt die Koordinaten für ein Baujat-Diagramm zurück (Beitrag zur Heterogenität und Einfluss auf die Schätzung mit gemeinsamem Effekt); die grafische Darstellung erfolgt in einem separaten Schritt.",
+        "Die kumulative Meta-Analyse folgt der Studienreihenfolge im angepassten Objekt; eine Studie ohne verwendbares Gewicht wiederholt den vorherigen Schritt, und Schritte vor der ersten verwendbaren Studie sind fehlend."
+      ],
+      "cautions": [
+        "Dass eine Studie einflussreich ist, bedeutet nicht, dass sie ungültig ist.",
+        "Entfernen Sie eine Studie nicht allein, um statistische Signifikanz oder eine geringere Heterogenität zu erreichen.",
+        "Berichten Sie die ursprüngliche Analyse und die Sensitivitätsergebnisse gemeinsam."
+      ],
+      "alternatives": [
+        "Verwenden Sie eine Meta-Regression, um systematische Unterschiede zwischen Studien zu erklären.",
+        "Verwenden Sie robuste Varianzverfahren, wenn mehrere Effekte innerhalb einer Studie voneinander abhängig sind."
+      ]
+    },
+    {
+      "id": "meta.heterogeneity",
+      "title": "Heterogenität in der Meta-Analyse",
+      "summary": "Quantifiziert die Variation wahrer Effekte zwischen Studien und unterscheidet die Unsicherheit des mittleren Effekts von der Variation, die in einer neuen Studie zu erwarten ist.",
+      "question": "Wie stark variieren die Studieneffekte über den Stichprobenfehler hinaus, und welcher Bereich von Effekten könnte in einer neuen Studie auftreten?",
+      "whenToUse": [
+        "Verwenden Sie die Kennzahlen zusammen mit einer gepoolten Schätzung, um zu beschreiben, ob die Studienergebnisse stärker variieren, als allein durch Stichprobenfehler zu erwarten wäre.",
+        "Berichten Sie gegebenenfalls tau-Quadrat, I-Quadrat und Q sowie ein Vorhersageintervall, wenn das Random-Effects-Modell dies unterstützt."
+      ],
+      "assumptions": [
+        "Die Heterogenitätsstatistiken hängen von der Skala der Studieneffekte und dem gewählten Modell ab.",
+        "Tau-Quadrat schätzt die Varianz zwischen Studien; I-Quadrat ist ein relatives Maß der beobachteten Variation.",
+        "Vorhersageintervalle berücksichtigen zusätzlich die Unsicherheit des geschätzten mittleren Effekts und der Heterogenität."
+      ],
+      "interpretation": [
+        "Cochrans Q prüft die Nullhypothese gleicher Effekte, kann aber bei wenigen Studien eine geringe und bei vielen Studien eine hohe Teststärke haben.",
+        "Tau-Quadrat ist eine absolute Schätzung der Varianz zwischen Studien auf der Skala des Effekts.",
+        "I-Quadrat ist eine anteilsartige Zusammenfassung und sollte nicht ohne Berücksichtigung der Größe und des Kontexts der Effekte interpretiert werden.",
+        "Das Vorhersageintervall schätzt, in welchem Bereich der wahre Effekt einer neuen vergleichbaren Studie liegen könnte.",
+        "Der Hilfswert für H- und I-Quadrat-Intervalle liefert Intervalle für diese Heterogenitätskennzahlen; das Intervall aus dem generalisierten Q-Verfahren zielt auf tau-Quadrat und nicht auf das Vorhersageintervall einer neuen Studie.",
+        "Der Hilfswert für H- und I-Quadrat liefert Intervalle für diese Heterogenitätskennzahlen (H ist mindestens 1); der generalisierte Q-Hilfswert liefert ein Konfidenzintervall für tau-Quadrat und kein Vorhersageintervall für eine neue Studie."
+      ],
+      "cautions": [
+        "I-Quadrat allein zeigt nicht, ob die Heterogenität klinisch bedeutsam ist.",
+        "Ein enges Konfidenzintervall für den Mittelwert kann mit einem breiten Vorhersageintervall einhergehen.",
+        "Unterschiedliche Schätzer für tau-Quadrat können insbesondere bei wenigen Studien zu unterschiedlichen Ergebnissen führen."
+      ],
+      "alternatives": [
+        "Verwenden Sie eine Meta-Regression, um vorab festgelegte Quellen der Heterogenität zu untersuchen.",
+        "Verwenden Sie Mehrebenen- oder multivariate Modelle, wenn Abhängigkeiten zwischen Effektgrößen zur Variation beitragen."
+      ]
+    },
+    {
+      "id": "meta.robust",
+      "title": "Robuste Varianzschätzung für Meta-Analysen",
+      "summary": "Verwendet cluster-robuste Standardfehler und Tests, wenn eine Meta-Analyse abhängige Effektgrößen enthält.",
+      "question": "Wie unsicher sind die gepoolten Koeffizienten, wenn mehrere Effektschätzungen derselben Studie oder desselben Clusters korreliert sind?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren nach der Anpassung eines rma- oder rmaMv-Modells, wenn mehrere Effektgrößen aus derselben unabhängigen Studie oder demselben Cluster stammen.",
+        "Geben Sie für jede im angepassten Modell verwendete Effektschätzung eine Clusterkennung an."
+      ],
+      "assumptions": [
+        "Die Clusterkennungen müssen zu den angepassten Effektschätzungen passen.",
+        "Der standardmäßige CR1-Sandwich-Schätzer behandelt Cluster als unabhängig.",
+        "CR2 mit Satterthwaite-Freiheitsgraden und HTZ-Tests ist als Alternative verfügbar.",
+        "Die Zahl der unabhängigen Cluster und nicht die Zahl der Effektgrößen bestimmt die Zuverlässigkeit der robusten Inferenz.",
+        "Die standardmäßige CR1-Korrektur multipliziert den Sandwich-Schätzer mit n/(n−p), wobei n die Zahl der unabhängigen Cluster ist. Die Clusterzahl muss größer als die Zahl der Modellkoeffizienten sein."
+      ],
+      "interpretation": [
+        "Das robuste Verfahren verändert Standardfehler, Konfidenzintervalle und Tests, lässt die Koeffizientenschätzungen aber unverändert.",
+        "Die standardmäßig adjustierte CR1-Varianz multipliziert den Sandwich-Schätzer mit n/(n-p), wobei n die Zahl der Cluster und p die Zahl der Koeffizienten ist.",
+        "Die Option CR2 verwendet Satterthwaite-Freiheitsgrade und einen HTZ-Test für gemeinsame Koeffizienten.",
+        "Bei clubSandwich = true verwendet CR2 Satterthwaite-Freiheitsgrade für Koeffizienten-t-Tests und einen HTZ-Test für gemeinsame Koeffizienten; die gewöhnliche Option adjust wird ignoriert."
+      ],
+      "cautions": [
+        "Bei wenigen unabhängigen Clustern kann die robuste Inferenz unzuverlässig sein.",
+        "Eine robuste Varianz korrigiert weder verzerrte Effektschätzungen noch ein falsch spezifiziertes Mittelwertmodell.",
+        "Verwechseln Sie cluster-robuste Inferenz nicht mit einem Mehrebenenmodell, das Varianzkomponenten von Zufallseffekten schätzt.",
+        "Für robuste Inferenz ist eine Clusterkennung für jede vom angepassten Modell verwendete Effektschätzung erforderlich; nicht übereinstimmende Kennungen machen die Berechnung ungültig."
+      ],
+      "alternatives": [
+        "Verwenden Sie eine Mehrebenen- oder multivariate Meta-Analyse, wenn sich die Abhängigkeitsstruktur explizit modellieren lässt.",
+        "Verwenden Sie eine gewöhnliche Random-Effects-Meta-Analyse, wenn jede Studie einen unabhängigen Effekt beiträgt."
+      ]
+    },
+    {
+      "id": "agreement.bland-altman",
+      "title": "Bland-Altman-Übereinstimmungsanalyse",
+      "summary": "Bewertet die Übereinstimmung zwischen zwei Messmethoden, indem gepaarte Differenzen und deren Zusammenhang mit der Messgröße untersucht werden.",
+      "question": "Wie groß sind die systematischen Unterschiede zwischen den Methoden, und wie weit können einzelne Messungen auseinanderliegen?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren, wenn zwei Methoden dieselbe kontinuierliche Größe messen und ihre Austauschbarkeit beurteilt werden soll.",
+        "Verwenden Sie Varianten für wiederholte Messungen oder Regression, wenn es mehrere Messungen pro Person gibt oder sich die Differenz mit der Größenordnung verändert."
+      ],
+      "assumptions": [
+        "Die Messungen sind an denselben Personen oder Proben gepaart.",
+        "Für die üblichen 95%-Übereinstimmungsgrenzen sollten die Differenzen annähernd normalverteilt sein.",
+        "Die mittlere Differenz ist ein sinnvolles Maß für die systematische Verzerrung.",
+        "Wiederholte Beobachtungen innerhalb einer Person erfordern ein Modell, das diese Abhängigkeit berücksichtigt.",
+        "Die gewöhnliche Analyse verwendet standardmäßig Differenzen x−y, 1.96 Standardabweichungen für die Grenzen und 95%-Konfidenzintervalle; unvollständige NaN-Paare werden ausgelassen, unendliche Werte jedoch zurückgewiesen.",
+        "Die Standardmethode für die Intervallgrenzen ist die Näherung des Pakets; die exakte Methode mit nichtzentraler t-Verteilung liefert bei kleinen Stichproben breitere Intervalle."
+      ],
+      "interpretation": [
+        "Die mittlere Differenz schätzt die durchschnittliche Verzerrung zwischen den Methoden.",
+        "Die Übereinstimmungsgrenzen schätzen einen Bereich, der unter dem Modell ungefähr 95 % der individuellen Differenzen enthält.",
+        "Eine mit dem Mittelwert zunehmende Differenz deutet auf proportionale Verzerrung hin; eine Regressionsvariante kann dieses Muster modellieren.",
+        "Die Standarddifferenz ist Methode x minus Methode y; mode 2 kehrt das Vorzeichen um und vertauscht die obere und untere Grenze.",
+        "Die Variante für wiederholte Messungen verwendet standardmäßig einen variierenden wahren Wert und die ANOVA-Methode; wählen Sie Zou oder das Modell mit konstantem wahrem Wert, wenn deren Varianzannahmen zum Design passen."
+      ],
+      "cautions": [
+        "Eine geringe durchschnittliche Verzerrung garantiert nicht, dass die individuellen Differenzen ausreichend klein sind.",
+        "Die Übereinstimmungsgrenzen müssen anhand vorab festgelegter praktischer Toleranzen beurteilt werden.",
+        "Behandeln Sie wiederholte Paare derselben Person nicht als unabhängig.",
+        "Die regressionsbasierte Bland-Altman-Variante modelliert Verzerrung und Streuung in Abhängigkeit vom Mittelwert des Paares, gibt aber keine Konfidenzintervalle für Verzerrung oder Grenzen zurück.",
+        "Die ANOVA-Methode für wiederholte Messungen gibt keine Konfidenzintervalle für die Grenzen zurück; die Varianten Zou und konstanter wahrer Wert verwenden MOVER-Intervalle.",
+        "Die regressionsbasierte Variante benötigt mindestens drei vollständige Paare und gibt keine Konfidenzintervalle für Verzerrung oder Grenzen zurück."
+      ],
+      "alternatives": [
+        "Verwenden Sie eine Regressionsanalyse zum Methodenvergleich, wenn beide Methoden Messfehler aufweisen und Verzerrungen von Steigung oder Achsenabschnitt von Interesse sind.",
+        "Verwenden Sie ICC, wenn die Zuverlässigkeit bzw. Konsistenz zwischen Beurteilenden oder wiederholten Bewertungen das Ziel ist."
+      ]
+    },
+    {
+      "id": "agreement.categorical",
+      "title": "Übereinstimmung bei kategorialen Bewertungen",
+      "summary": "Quantifiziert, wie konsistent zwei oder mehr Beurteilende dieselben Objekte kategorialen Labels oder Rangstufen zuordnen, wobei der Zufallseinfluss unter einem festgelegten Modell berücksichtigt wird.",
+      "question": "Wie stark stimmen die Beurteilenden über das Maß hinaus überein, das aufgrund ihrer Randverteilungen der Bewertungen zufällig zu erwarten wäre?",
+      "whenToUse": [
+        "Verwenden Sie Cohens Kappa für zwei Beurteilende, Fleiss' Kappa für mehrere Beurteilende gemäß dessen Design und gewichtetes Kappa, wenn die Abstände zwischen Meinungsverschiedenheiten eine Ordnung haben.",
+        "Verwenden Sie Kendalls W, wenn mehrere Beurteilende dieselben Objekte ordnen und die Konkordanz der Rangfolgen das Ziel ist."
+      ],
+      "assumptions": [
+        "Die Beurteilenden bewerten dieselben Objekte oder folgen dem vom gewählten Koeffizienten unterstützten Design.",
+        "Die Kategorien und gegebenenfalls ihre Reihenfolge werden vor der Analyse festgelegt.",
+        "Das Modell für zufällige Übereinstimmung und das Gewichtungsschema müssen zum Bewertungsdesign passen.",
+        "Fleiss' Kappa erfordert vollständige endliche Bewertungen; Cohens Kappa lässt unvollständige Paare aus. Die optionale exakte Fleiss-Variante gibt Congers exaktes Kappa ohne den üblichen z-Test zurück.",
+        "Cohens Kappa verwendet standardmäßig ungewichtete Übereinstimmung; gleiche und quadrierte Gewichte geben benachbarten Kategorien Teilpunkte. Geben Sie für ordinale Gewichte eine explizite Kategorienreihenfolge an."
+      ],
+      "interpretation": [
+        "Kappa vergleicht die beobachtete Übereinstimmung mit der Übereinstimmung, die anhand der marginalen Bewertungsanteile zufällig zu erwarten wäre.",
+        "Gewichtetes Kappa bestraft Abweichungen entsprechend der gewählten Gewichtungsmatrix.",
+        "Kendalls W fasst die Konkordanz von Rangfolgen zusammen und nicht die Übereinstimmung kategorialer Labels.",
+        "Kendalls W ordnet die Bewertungen jeder beurteilenden Person und prüft die Konkordanz; die Korrektur für Rangbindungen ist optional und standardmäßig ausgeschaltet."
+      ],
+      "cautions": [
+        "Kappa wird durch die Kategorienprävalenz und die Randverteilungen der Beurteilenden beeinflusst.",
+        "Ein hoher prozentualer Rohübereinstimmungswert kann mit einem mäßigen Kappa einhergehen.",
+        "Interpretieren Sie Kappa und Kendalls W nicht als dasselbe Reliabilitätsmaß.",
+        "Ohne explizite levels sortiert kappa2 Kategorienlabels als Text, sodass eine numerisch aussehende Kategorie \"10\" vor \"2\" steht; legen Sie die beabsichtigte Reihenfolge ausdrücklich fest.",
+        "Der exakte Fleiss-Modus gibt Congers exaktes Kappa ohne den üblichen z-Test zurück; die Korrektur für Rangbindungen bei Kendall's W ist standardmäßig ausgeschaltet."
+      ],
+      "alternatives": [
+        "Verwenden Sie ICC für quantitative Bewertungen.",
+        "Verwenden Sie die Bland-Altman-Analyse, wenn zwei Methoden eine kontinuierliche Größe messen und absolute Übereinstimmung wichtig ist."
+      ]
     }
   ]
 }
