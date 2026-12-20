@@ -2048,3 +2048,30 @@ export function executeQuade(data,outcomeColumn,blockColumn,conditionColumn,cond
   throw new TypeError("rStats.js quadeTest returned an invalid Quade result.");
  return {methodId:"quade-complete-block-weighted-rank-omnibus",...prepared,additiveBlockEffectsConfirmed:true,result};
 }
+
+
+/** Put the explicitly selected control condition in column one for rStats.js many-to-one Nemenyi. */
+export function prepareFriedmanManyOneInputs(data,outcomeColumn,blockColumn,conditionColumn,conditionLevels,controlGroupLevel,missingHandling,measurementType,measurementTypeConfirmed,orderedLevels,categoryOrderConfirmed){
+ const prepared=prepareFriedmanInputs(data,outcomeColumn,blockColumn,conditionColumn,conditionLevels,missingHandling,measurementType,measurementTypeConfirmed,orderedLevels,categoryOrderConfirmed);
+ const controlIndex=prepared.conditionLevels.indexOf(controlGroupLevel);
+ if(controlIndex<0)throw new RangeError("The explicitly selected control condition is not among the selected complete-block condition levels.");
+ const ordered=[controlGroupLevel,...prepared.conditionLevels.filter((_,i)=>i!==controlIndex)];
+ const matrix=prepared.matrix.map(row=>[row[controlIndex],...row.filter((_,i)=>i!==controlIndex)]);
+ return {...prepared,matrix,conditionLevels:ordered,controlGroupLevel,treatmentLevels:ordered.slice(1)};
+}
+
+/** Execute the prespecified Friedman Nemenyi many-to-one follow-up after a rejected omnibus test. */
+export function executeFriedmanNemenyiManyOne(data,outcomeColumn,blockColumn,conditionColumn,conditionLevels,controlGroupLevel,missingHandling,measurementType,measurementTypeConfirmed,orderedLevels,categoryOrderConfirmed,friedmanOmnibusRejected,requestedRankPosthocProcedure,frdManyOneNemenyiTest){
+ if(typeof frdManyOneNemenyiTest!=="function")throw new TypeError("The pinned rStats.js frdManyOneNemenyiTest export is required.");
+ if(friedmanOmnibusRejected!==true)throw new RangeError("The prespecified Friedman omnibus test must reject before Nemenyi post-hoc comparisons.");
+ if(requestedRankPosthocProcedure!=="nemenyi")throw new RangeError("Friedman Nemenyi many-to-one must be explicitly prespecified.");
+ const prepared=prepareFriedmanManyOneInputs(data,outcomeColumn,blockColumn,conditionColumn,conditionLevels,controlGroupLevel,missingHandling,measurementType,measurementTypeConfirmed,orderedLevels,categoryOrderConfirmed);
+ const result=frdManyOneNemenyiTest(prepared.matrix);
+ const k=prepared.conditionLevels.length;
+ const validMatrix=(matrix)=>Array.isArray(matrix)&&matrix.length===k-1&&matrix.every(row=>Array.isArray(row)&&row.length===1&&Number.isFinite(row[0]));
+ if(!result||result.method!=="Nemenyi-Wilcoxon-Wilcox-Miller many-to-one test for a two-way balanced complete block design"||
+    result.dist!=="z"||result.pAdjustMethod!=="single-step"||
+    !validMatrix(result.statistic)||!validMatrix(result.pValue)||result.pValue.some(row=>row[0]<0||row[0]>1))
+  throw new TypeError("rStats.js frdManyOneNemenyiTest returned an invalid many-to-one result.");
+ return {methodId:"nemenyi-many-to-one-after-friedman",...prepared,friedmanOmnibusRejected:true,requestedRankPosthocProcedure,result};
+}

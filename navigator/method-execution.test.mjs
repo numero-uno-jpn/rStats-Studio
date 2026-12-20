@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareCochranQInputs, executeCochranQ, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade } from "./method-execution.js";
+import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareCochranQInputs, executeCochranQ, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, prepareFriedmanManyOneInputs, executeFriedmanNemenyiManyOne } from "./method-execution.js";
 
 test("delegates contingency statistics to rStats.js and normalizes category labels and missing values", () => {
   const data = {
@@ -1631,4 +1631,29 @@ test("Quade refuses ordinal outcomes, unconfirmed assumptions, and invalid F ref
  assert.throws(()=>run("continuous",false,true),/Independent blocks/);
  assert.throws(()=>run("continuous",true,false),/Additive block effects/);
  assert.throws(()=>run("continuous",true,true,()=>({method:"Quade test",statistic:1,statisticName:"Quade F",parameter:[2,5],pValue:0.5})),/invalid Quade result/);
+});
+
+test("Friedman Nemenyi many-to-one places the explicit control first and validates adjusted z tests",()=>{
+ const data={y:[1.2,3.4,2.2,0.8,2.9,1.9,1.5,3.1,2.5,2.0,3.3,2.1,0.9,2.2,3.0],
+  b:["p1","p1","p1","p2","p2","p2","p3","p3","p3","p4","p4","p4","p5","p5","p5"],
+  c:["B","A","C","B","A","C","B","A","C","B","A","C","B","A","C"]};
+ const prepared=prepareFriedmanManyOneInputs(data,"y","b","c",["A","B","C"],"B","no-missing-values","continuous",true,[],false);
+ assert.deepEqual(prepared.conditionLevels,["B","A","C"]);
+ assert.deepEqual(prepared.matrix[0],[1.2,3.4,2.2]);
+ let received;
+ const result=executeFriedmanNemenyiManyOne(data,"y","b","c",["A","B","C"],"B","no-missing-values","continuous",true,[],false,true,"nemenyi",matrix=>{
+  received=matrix;return {method:"Nemenyi-Wilcoxon-Wilcox-Miller many-to-one test for a two-way balanced complete block design",
+   dist:"z",pAdjustMethod:"single-step",statistic:[[2.64],[1.62]],pValue:[[0.008530012672072035],[0.10423199550935365]]};
+ });
+ assert.deepEqual(received,prepared.matrix);
+ assert.deepEqual(result.treatmentLevels,["A","C"]);
+ assert.equal(result.controlGroupLevel,"B");
+ assert.equal(result.result.pValue[0][0],0.008530012672072035);
+});
+test("Friedman Nemenyi many-to-one refuses unconfirmed omnibus results and invalid result shapes",()=>{
+ const data={y:[1,2,3,2,3,1,3,1,2],b:["a","a","a","b","b","b","c","c","c"],c:["A","B","C","A","B","C","A","B","C"]};
+ const run=(rejected,procedure,fn=()=>({method:"Nemenyi-Wilcoxon-Wilcox-Miller many-to-one test for a two-way balanced complete block design",dist:"z",pAdjustMethod:"single-step",statistic:[[1],[2]],pValue:[[0.5],[0.6]]}))=>executeFriedmanNemenyiManyOne(data,"y","b","c",["A","B","C"],"A","no-missing-values","continuous",true,[],false,rejected,procedure,fn);
+ assert.throws(()=>run(false,"nemenyi"),/must reject/);
+ assert.throws(()=>run(true,"dunn"),/explicitly prespecified/);
+ assert.throws(()=>run(true,"nemenyi",()=>({method:"wrong",dist:"z",pAdjustMethod:"single-step",statistic:[[1],[2]],pValue:[[0.5],[0.6]]})),/invalid many-to-one result/);
 });
