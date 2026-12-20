@@ -317,3 +317,8 @@
 - Checked the public contracts for `accuracy`, `dmTest` and `tsCV`.
 - Added the one-step `tsCV` default and row-by-origin error layout; documented the Harvey–Leybourne–Newbold correction, loss differential and t(n−1) reference for Diebold–Mariano.
 - Added the h>1 non-positive variance fallback and h=1 zero-variance error behavior.
+
+## 2026-12-20 — Step 45: verify time-series interpolation threshold and source section
+
+- The public `naInterp` contract specifies linear interpolation for frequency 1 or at most two full periods, and robust MSTL-based seasonal adjustment only when more than two periods are observed. Added this threshold to the data contract and English explanation.
+- Checked the referenced missing-values guide and found no "Time-series missing values" section; removed that mismatched source reference rather than leaving an inaccurate section pointer.
