@@ -12444,22 +12444,29 @@
       },
       "eligibility": {
         "hardConstraints": [
-          "Two independent binary groups with explicit successes and denominators.",
-          "The target is absolute risk difference p1−p2, not risk ratio or odds ratio.",
-          "A positive equivalence margin below 1 is prespecified and justified."
+          "Exactly two independent groups; each row is one independent Bernoulli trial and each unit appears in only one group.",
+          "The outcome has exactly two observed categories; the event category and first/reference group are explicitly selected.",
+          "The estimand is the absolute risk difference p1−p2 in reference-first order, not a risk ratio or odds ratio.",
+          "A positive symmetric margin in (0,1), on the absolute proportion-difference scale, is justified and prespecified before outcome inspection.",
+          "If any outcome or group values are missing, complete-case exclusion must be prespecified; otherwise abstain."
         ],
         "minimumData": [
-          "Counts must be integers 0≤x≤n with n>0.",
-          "margin is required in (0,1); alpha defaults to .05 and the dual interval is 90%.",
-          "Default method is Miettinen–Nurminen; Farrington–Manning and Wald are alternatives."
+          "Counts must be integers 0≤x≤n with n>0 in each group.",
+          "The binary event category and p1/reference group must be selected from observed levels.",
+          "The margin is required in (0,1); alpha is fixed at .05 and the dual interval is 90%.",
+          "Studio fixes the public API method to Miettinen–Nurminen ('mn'); it does not choose Farrington–Manning or Wald after seeing data."
         ],
         "requiredContext": [
-          "What are success counts and denominators for both groups?",
-          "What risk-difference margin is clinically acceptable and why?",
-          "Are groups independent or paired?"
+          "Which binary category is the event/success?",
+          "Which group is group 1 in p1−p2?",
+          "Does each row represent one independent Bernoulli trial, with each unit in one group only?",
+          "If missing values exist, was complete-case exclusion prespecified?",
+          "What positive absolute risk-difference margin was justified and prespecified, and what is its source?"
         ],
         "profileSignals": [
-          "Show p1, p2, risk difference, score method, both one-sided p-values, and 1−2α interval."
+          "Show reference-first group order, event counts/denominators, and observed proportions.",
+          "Show p1−p2, both one-sided score z statistics and p-values, their maximum TOST p-value, the prespecified margin, and the dual 1−2α interval.",
+          "Report excluded incomplete rows and preserve the selected event and group orientation."
         ]
       },
       "assumptions": [
@@ -12538,9 +12545,9 @@
       ],
       "review": {
         "status": "source-checked",
-        "reviewedOn": "2026-12-20",
+        "reviewedOn": "2026-12-21",
         "confidence": "moderate",
-        "notes": "Primary score-test papers and exact API checked. The method is not paired-binary equivalence and not a relative-risk equivalence test."
+        "notes": "Pinned public API source and result contract checked. Studio execution is covered by Node adapter tests, a production Chromium browser flow, and an independent restricted-MLE/SciPy 1.17.0 fixture. There is no direct R counterpart for this binomial score-equivalence API; R equivalence::tost is a Welch t-test on 0/1 data and is not used as an oracle. This is not paired-binary, risk-ratio, odds-ratio, or non-inferiority equivalence."
       }
     }
   ]
