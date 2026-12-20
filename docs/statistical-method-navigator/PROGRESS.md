@@ -789,3 +789,8 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - The test deliberately selects **0** as the event/success level and verifies the exact one-sample binomial method is released. The system does not assume that 1 or the larger code is the event.
 - Added catalog regression tests for the one-sample dependence question and for the event-level options resolved from observed values.
 - Validation: GitHub Actions run [50563081464](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50563081464) passed on commit 631710ddc579db0213ef13cf44f655b9aa51e107; Node.js suite **36/36 passed**, Chromium full smoke passed.
+
+### Step 65 — Uncertain binary event-level abstention (2026-12-20)
+- Extended the one-sample binary browser scenario with a second run in which the user selects Not sure at the event/success-level question.
+- Verified that the unresolved event level remains visible as a pending issue and no one-sample proportion method is recommended. The app does not silently default to 1 or to the larger observed value.
+- Validation: GitHub Actions run [50563200934](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50563200934) passed on commit 5476bb110cf1ffdbe3d654285fdef6b9ea718b43; Node.js suite and full Chromium smoke passed, including both explicit event-level selection and Not sure abstention.
