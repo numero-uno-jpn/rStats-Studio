@@ -660,3 +660,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the additive row/column decomposition, the descriptive rather than inferential status, the relative convergence tolerance and iteration limit, and missing/infinite-cell behavior. No correction proposed.
+
+### `test.survival.log_rank`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the rho=0 ordinary log-rank case, the weighting by pooled Kaplan–Meier survival just before event times, and the sensitivity/crossing-curve cautions. No correction proposed.
