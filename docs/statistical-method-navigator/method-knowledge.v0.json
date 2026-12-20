@@ -10070,11 +10070,11 @@
         "entry": "tests",
         "export": "zTest",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
-        "api": "zTest(x, { mu: mu0, sigmaX: knownPopulationSD }); sigmaX is required and positive finite; at least three non-missing observations are required. There is no formula overload.",
+        "status": "implemented",
+        "api": "Public root tests export: zTest(x, { mu, sigmaX, alternative, confLevel }). The Navigator passes the prespecified reference mean, externally known population SD, alternative, and confidence level explicitly. It requires at least three complete independent observations, a confirmed continuous outcome, and documented external provenance for sigmaX; it never substitutes the sample SD.",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/aov.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "implemented-and-verified"
       },
       "evidence": [
         {
@@ -10088,13 +10088,19 @@
           "citation": "BSDA z.test documentation.",
           "url": "https://rdrr.io/cran/BSDA/man/z.test.html",
           "supports": "One-sample z-test API and known standard deviation requirement."
+        },
+        {
+          "kind": "software-reference-fixture",
+          "citation": "rStats.js v1.43.0 zTest fixture case index 0, generated against R 4.6.2.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/test/fixtures/zTest.json",
+          "supports": "One-sample z statistic, p-value, sample mean, null mean, and two-sided confidence interval."
         }
       ],
       "review": {
         "status": "source-checked",
         "reviewedOn": "2026-12-20",
         "confidence": "moderate",
-        "notes": "Exact API and input constraints checked. The user-facing gate must verify the external provenance of sigmaX; no runtime integration yet."
+        "notes": "Pinned rStats.js v1.43.0 zTest implementation/TSDoc and R 4.6.2 fixture case 0 were source-checked. The adaptive provenance question distinguishes an externally known population SD from a sample SD; declining the known-SD claim correctly falls back to the one-sample t-test. Production-catalog Chromium matched z, p-value, sample mean, and confidence interval."
       }
     },
     {

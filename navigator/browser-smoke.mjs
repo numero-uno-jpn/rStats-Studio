@@ -320,6 +320,48 @@ async function testOneSampleT(page){
 }
 
 
+async function testOneSampleZTestKnownSigmaExecution(page){
+ const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/one-sample-z-test-rstats-1.43.0.json"),"utf8"));
+ const csv=["score",...fixture.args.x.map(value=>String(value))].join("\n")+"\n";
+ await page.goto(baseUrl);
+ await page.locator("#csv").setInputFiles({name:"one-sample-z.csv",mimeType:"text/csv",buffer:Buffer.from(csv)});
+ await page.waitForFunction(()=>document.querySelector("#dataset")?.textContent==="one-sample-z.csv");
+ await page.locator('[data-sheet="navigator"]').click();
+ await page.locator("#navQuestionForm").waitFor();
+ await answerQuestion(page,"What do you want to establish","Test a prespecified hypothesis");
+ await page.locator("#navQuestionForm textarea").fill("Test whether the population mean differs from the prespecified reference value.");
+ await page.locator("#navQuestionForm button[type=submit]").click();
+ await answerProfileOption(page,"Which column is the primary outcome for this question","score (");
+ await answerCompositeQuestion(page,"What measurement scale is scientifically appropriate for this outcome",["Continuous / interval or ratio scale","Yes"]);
+ await answerQuestion(page,"What is the comparison structure in the study","One sample versus a reference value");
+ await answerQuestion(page,"What quantity matters scientifically","Mean difference");
+ await answerCompositeQuestion(page,"How are the observations related within this study",["Independent units","Yes"]);
+ await page.locator("#navigatorFlow h3").filter({hasText:"What is the prespecified reference value for this one-sample hypothesis"}).waitFor();
+ await page.locator('#navQuestionForm input[type="number"]').fill(String(fixture.args.mu));
+ await page.locator("#navQuestionForm button[type=submit]").click();
+ await page.locator("#navigatorFlow h3").filter({hasText:"What external source establishes that this population standard deviation is known"}).waitFor();
+ await page.locator('[data-answer-field="knownPopulationSD"]').fill(String(fixture.args.sigmaX));
+ await page.locator('[data-answer-field="knownPopulationSDConfirmed"]').selectOption({label:"Yes"});
+ await page.locator('[data-answer-field="knownPopulationSDSource"]').fill("Validated external population reference for the same measurement process");
+ await page.locator("#navQuestionForm button[type=submit]").click();
+ await answerQuestion(page,"Which alternative hypothesis was specified for the population mean relative to μ₀","Two-sided: mean differs from μ₀");
+ await answerQuestion(page,"Which confidence level was prespecified for the population-mean interval","95%");
+ const method=page.locator(".navigator-method").filter({hasText:"One-sample z-test with known population SD"});
+ await method.waitFor();
+ const runButton=page.locator('[data-navigator-run="one-sample-z-test-known-sigma"]');
+ await runButton.waitFor();
+ await runButton.click();
+ const rendered=page.locator("#navigatorFlow .navigator-execution-result, #navigatorFlow .navigator-error").first();
+ await rendered.waitFor();
+ const errors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
+ if(errors.length)throw new Error("One-sample z-test execution failed: "+errors.join(" | "));
+ const result=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+ for(const expected of ["−0.179804","0","1","95% CI","−0.799599","0.439991","−0.568592","0.569633","Complete observations","10","Missing observations excluded","0","Validated external population reference"]){
+  if(!result.includes(expected))throw new Error("One-sample z-test result missing "+expected+": "+result);
+ }
+ process.stdout.write("One-sample z-test browser execution passed: known-SD provenance, R 4.6.2 z/p/CI reference, and external-source disclosure.\n");
+}
+
 async function testKruskalWallis(page){
  const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/kruskal-wallis-rstats-1.43.0.json"),"utf8"));
  const rows=["outcome,group"];
@@ -1695,6 +1737,9 @@ try {
   const oneSampleTPage = await browser.newPage();
   await testOneSampleT(oneSampleTPage);
   await oneSampleTPage.close();
+  const oneSampleZPage = await browser.newPage();
+  await testOneSampleZTestKnownSigmaExecution(oneSampleZPage);
+  await oneSampleZPage.close();
   const pairedMeanPage = await browser.newPage();
   await testPairedMeanDifference(pairedMeanPage);
   await pairedMeanPage.close();

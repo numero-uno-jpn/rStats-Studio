@@ -95,7 +95,7 @@ import * as rs from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/
 import * as desc from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/descriptive.js";
 import * as tests from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/tests.js";
 import { buildDatasetProfile } from "./navigator/dataset-profile.js";
-import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch, executeWelchOneWay, executeClassicalOneWay, executeKruskalWallis, executePairedMeanDifference, executeOneSampleTTest, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare } from "./navigator/method-execution.js";
+import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch, executeWelchOneWay, executeClassicalOneWay, executeKruskalWallis, executePairedMeanDifference, executeOneSampleTTest, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest } from "./navigator/method-execution.js";
 import { createInitialStudyContext, applyQuestionAnswer, buildNavigatorState } from "./navigator/decision-engine.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const words={
@@ -613,6 +613,22 @@ function renderOneSampleBinomialExecutionResult(execution){
  return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · binomTest(successes, trials, { p, alternative, confLevel })</div><h3>"+esc(lang==="ja"?"1標本正確二項検定":"Exact one-sample binomial test")+"</h3><p class='navigator-muted'>"+esc(execution.outcomeColumn+" · "+(lang==="ja"?"イベント":"Event")+": "+execution.successLevel+" · "+alternativeLabel+" · H₀: p = p₀ = "+fmt(execution.referenceProbability))+"</p><div class='cards'>"+metrics+"</div><p class='navigator-muted'>"+esc(caution)+"</p></div>";
 }
 
+function renderOneSampleZTestResult(execution){
+ const r=execution.result||{},ci=r.confInt||[];
+ const bound=value=>value===Infinity?"∞":value===-Infinity?"−∞":fmt(value);
+ const interval="["+bound(ci[0])+", "+bound(ci[1])+"]";
+ const metrics=metric(lang==="ja"?"標本平均":"Sample mean",fmt(r.estimate))+
+  metric(lang==="ja"?"基準平均 μ₀":"Reference mean μ₀",fmt(execution.referenceValue))+
+  metric(lang==="ja"?"既知の母標準偏差 σ":"Known population SD σ",fmt(execution.knownPopulationSD))+
+  metric((execution.confLevel*100)+"% CI",interval)+metric("z",fmt(r.statistic))+metric("p",fmt(r.pValue))+
+  metric(lang==="ja"?"完全観測数":"Complete observations",execution.sample.length)+
+  metric(lang==="ja"?"欠測除外数":"Missing observations excluded",execution.missingRows);
+ const caution=lang==="ja"
+  ?"母標準偏差は標本から推定せず、表示された外部根拠に基づく既知値として使用しています。独立観測を前提とし、小標本では母集団の正規性が必要です。"
+  :"The population SD is treated as known from the stated external source; it is not estimated from this sample. Assumes independent observations; a normal population is needed for exact small-sample inference, while large-sample use relies on the normal approximation.";
+ return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · zTest(x, { mu, sigmaX, alternative, confLevel })</div><h3>"+esc(lang==="ja"?"1標本z検定（既知の母標準偏差）":"One-sample z-test (known population SD)")+"</h3><p class='navigator-muted'>"+esc(execution.outcomeColumn+" · "+(lang==="ja"?"母標準偏差の出典":"Known-SD source")+": "+execution.knownPopulationSDSource)+"</p><div class='cards'>"+metrics+"</div><p class='navigator-muted'>"+esc(caution)+"</p></div>";
+}
+
 function renderOneSampleProportionChiSquareResult(execution){
  const r=execution.result||{},ci=r.confInt||[];
  const interval="["+fmt(ci[0])+", "+fmt(ci[1])+"]";
@@ -984,6 +1000,15 @@ function runNavigatorMethod(methodId){
     navContext.design?.dependence==="independent-units"&&navContext.design?.dependenceConfirmed===true,
     oneSample.trialModelConfirmation,oneSample.asymptoticProcedurePrespecified,tests.propTest
    );
+  }else if(methodId==="one-sample-z-test-known-sigma"){
+   const oneSample=navContext.oneSampleMean||{};
+   navExecutionResult=executeOneSampleZTest(
+    data,columnName(navContext.primaryOutcome?.columnId),navContext.estimand?.referenceValue,
+    navContext.primaryOutcome?.knownPopulationSD,oneSample.alternative,oneSample.missingHandling,oneSample.confLevel,
+    navContext.primaryOutcome?.measurementType,navContext.primaryOutcome?.measurementTypeConfirmed,
+    navContext.design?.dependence==="independent-units"&&navContext.design?.dependenceConfirmed===true,
+    navContext.measurementContext?.knownPopulationSDConfirmed,navContext.measurementContext?.knownPopulationSDSource,tests.zTest
+   );
   }else if(methodId==="paired-t-mean-difference"){
    const comparison=navContext.pairedMeanComparison||{};
    navExecutionResult=executePairedMeanDifference(
@@ -1081,6 +1106,7 @@ function renderNavigatorResults(state){
   navExecutionResult.methodId==="one-sample-t-test"?renderOneSampleTExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="one-sample-exact-binomial"?renderOneSampleBinomialExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="one-sample-proportion-chi-square"?renderOneSampleProportionChiSquareResult(navExecutionResult):
+  navExecutionResult.methodId==="one-sample-z-test-known-sigma"?renderOneSampleZTestResult(navExecutionResult):
   navExecutionResult.methodId==="paired-t-mean-difference"?renderPairedMeanExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="kruskal-wallis-independent-groups"?renderKruskalExecutionResult(navExecutionResult):
    navExecutionResult.methodId==="classical-one-way-anova-equal-variance"?renderClassicalOneWayExecutionResult(navExecutionResult):

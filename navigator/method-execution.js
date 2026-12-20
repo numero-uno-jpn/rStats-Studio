@@ -1853,5 +1853,5 @@ export function executeOneSampleZTest(data,outcomeColumn,referenceValue,knownPop
     !Number.isFinite(result.estimate)||result.nullValue!==referenceValue||result.confLevel!==Number(confLevel)||
     result.alternative!==alternative||!Array.isArray(result.warnings)||result.warnings.length!==0)
   throw new TypeError("rStats.js zTest returned an invalid one-sample result.");
- return {methodId:"one-sample-z-test-known-sigma",...prepared,referenceValue,knownPopulationSD,knownPopulationSDSource:knownPopulationSDSource.trim(),alternative,confLevel:Number(confLevel),result};
+ return {methodId:"one-sample-z-test-known-sigma",outcomeColumn,...prepared,referenceValue,knownPopulationSD,knownPopulationSDSource:knownPopulationSDSource.trim(),alternative,confLevel:Number(confLevel),result};
 }
