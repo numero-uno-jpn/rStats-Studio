@@ -16442,6 +16442,320 @@
       ],
       "rationale": "The selected control sorts after treatment labels; the adapter must encode it first without changing user-visible group names.",
       "expectedNotIncluded": []
+    },
+    {
+      "id": "tamhane-t2-family-prespec-needs-confirmation",
+      "purpose": "posthoc-after-welch-oneway",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 80
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "numberOfGroups": 4,
+        "commonVarianceAssumed": false
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "mean-difference",
+          "description": "All pairwise raw-scale mean differences."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous"
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "multiple-independent-groups",
+          "numberOfGroups": 4,
+          "sampleSize": 80,
+          "commonVarianceAssumed": false
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "all-pairs"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        }
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "comparisonFamily": "all-pairs"
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "use-pooled-variance-tukey-when-heteroscedasticity-is-accepted",
+        "confuse-all-pairs-with-treatment-vs-control"
+      ],
+      "rationale": "The all-pairs scope and unequal-variance design are confirmed, but the full comparison family has not been recorded.",
+      "expectedQuestion": "Was this all-pairs mean-comparison family specified in the analysis plan before examining the results?"
+    },
+    {
+      "id": "tamhane-t2-family-not-prespecified",
+      "purpose": "posthoc-after-welch-oneway",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 80
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "numberOfGroups": 4,
+        "commonVarianceAssumed": false
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "mean-difference",
+          "description": "All pairwise raw-scale mean differences."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous"
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "multiple-independent-groups",
+          "numberOfGroups": 4,
+          "sampleSize": 80,
+          "commonVarianceAssumed": false
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "all-pairs",
+          "primaryComparisonFamilySpecified": "no"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        }
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "comparisonFamily": "all-pairs"
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "use-pooled-variance-tukey-when-heteroscedasticity-is-accepted",
+        "confuse-all-pairs-with-treatment-vs-control"
+      ],
+      "rationale": "The all-pairs mean-comparison family was selected after inspecting results.",
+      "expectedNotIncluded": [
+        "tamhane-t2-all-pairs-unequal-variance-means"
+      ],
+      "expectedAbstentions": [
+        "tamhane-t2-all-pairs-family-not-prespecified-abstain"
+      ]
+    },
+    {
+      "id": "tamhane-t2-procedure-needs-confirmation",
+      "purpose": "posthoc-after-welch-oneway",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 80
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "numberOfGroups": 4,
+        "commonVarianceAssumed": false
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "mean-difference",
+          "description": "All pairwise raw-scale mean differences."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous"
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "multiple-independent-groups",
+          "numberOfGroups": 4,
+          "sampleSize": 80,
+          "commonVarianceAssumed": false
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "all-pairs",
+          "primaryComparisonFamilySpecified": "yes"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        }
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "comparisonFamily": "all-pairs"
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "use-pooled-variance-tukey-when-heteroscedasticity-is-accepted",
+        "confuse-all-pairs-with-treatment-vs-control"
+      ],
+      "rationale": "The all-pairs family is prespecified, but the exact post-hoc procedure has not been recorded.",
+      "expectedQuestion": "Was Tamhane T2 prespecified for these all-pairs mean comparisons?"
+    },
+    {
+      "id": "tamhane-t2-procedure-not-prespecified",
+      "purpose": "posthoc-after-welch-oneway",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 80
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "numberOfGroups": 4,
+        "commonVarianceAssumed": false
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "mean-difference",
+          "description": "All pairwise raw-scale mean differences."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous"
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "multiple-independent-groups",
+          "numberOfGroups": 4,
+          "sampleSize": 80,
+          "commonVarianceAssumed": false
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "all-pairs",
+          "primaryComparisonFamilySpecified": "yes",
+          "requestedMeanPosthocProcedure": "not-prespecified"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        }
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "comparisonFamily": "all-pairs"
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "use-pooled-variance-tukey-when-heteroscedasticity-is-accepted",
+        "confuse-all-pairs-with-treatment-vs-control"
+      ],
+      "rationale": "No specific all-pairs procedure was prespecified; Tamhane T2 must not be selected after inspecting the results.",
+      "expectedNotIncluded": [
+        "tamhane-t2-all-pairs-unequal-variance-means"
+      ],
+      "expectedAbstentions": [
+        "tamhane-t2-procedure-not-prespecified-abstain"
+      ]
     }
   ]
 }
