@@ -455,3 +455,10 @@
 - Reviewed the detector's full sequence: initial interpolation for smoothing, robust MSTL seasonal-strength check, seasonal adjustment when strength >= 0.6, super-smoother residuals, 3×IQR fences, repeated passes and interpolation of flagged observations.
 - Verified the distinct return contracts of `tsoutliers` (zero-based indices and replacement values) and `tsclean` (new series; remaining missing values interpolated by default but retained with `replaceMissing=false`).
 - Updated beginner guidance to preserve raw data and replacement provenance, and to distinguish statistical unusualness from data error or causal explanation.
+
+
+## 2026-12-20 — Step 53: structural time-series and Kalman statistical review
+
+- Reviewed the structural equations and implementation for local level, local linear trend and basic structural seasonal models, including maximum-likelihood estimation of disturbance variances and input restrictions.
+- Reviewed Kalman filtering, fixed-interval smoothing and forecast propagation, including missing-observation handling, initialization modes, model-dimension requirements and the variance scale returned for fitted models.
+- Rewrote the English guide to distinguish filtered, smoothed and forecast states, explain variance components and avoid causal interpretation of latent states. This completes the first-pass statistical review of all 168 concepts.

@@ -5311,30 +5311,37 @@
     {
       "id": "timeseries.state-space",
       "title": "Structural time-series and Kalman state-space models",
-      "summary": "Models observations as noisy measurements of evolving latent states and uses Kalman methods to filter, smooth and forecast those states.",
+      "summary": "Represents a time series as noisy observations of evolving latent level, trend or seasonal states, estimated and updated with Kalman methods.",
       "question": "What latent level, trend or seasonal state best explains the observed series, and how does it evolve over time?",
       "whenToUse": [
-        "Use a structural model for a local level, local linear trend or seasonal state when the underlying process is expected to evolve over time.",
-        "Use filtering for real-time estimates based only on observations available so far, smoothing for retrospective estimates using the full series, and Kalman forecasting for future states."
+        "Use a structural time-series model when a changing latent level, slope or seasonal component is itself of interest, not only the forecast.",
+        "Use filtering for real-time estimates based only on observations available up to each time point, smoothing for retrospective estimates using the full observed series, and Kalman forecasting for future observations."
       ],
       "assumptions": [
-        "The chosen state transition and observation equations represent the process adequately.",
-        "The state and observation variance parameters are estimated from the observed series; inspect them and the fitted residuals.",
-        "The model's initial state and covariance must be valid; missing observations can be skipped after initialization under the supported filter."
+        "The selected state-transition and observation equations are a reasonable description of how the latent components and observations evolve.",
+        "The state disturbances and observation errors are represented by the model's variance components; StructTS estimates these by Gaussian maximum likelihood.",
+        "The initial state and covariance are appropriate. Low-level Kalman routines require mutually compatible state-space matrices and vectors.",
+        "Missing observations can be skipped by the filter after initialization, but StructTS requires the first observation to be present and at least two observations overall."
       ],
       "interpretation": [
-        "A filtered state uses observations up to the current time and is suitable for real-time updating.",
-        "A smoothed state uses the full observed series and can revise estimates for earlier times.",
-        "Forecasts begin from the current filtered state and include predicted observation/state uncertainty."
+        "The local-level model lets the underlying level change over time; the local-linear-trend model also lets the slope change; the basic structural model adds a seasonal state.",
+        "The variance coefficients describe the variability of the level, slope, seasonal and observation disturbances; they are variances, not standard deviations.",
+        "A filtered state uses observations only up to the current time and is suitable for sequential updating.",
+        "A fixed-interval smoothed state uses the full observed series and can revise estimates of earlier states. tsSmooth returns smoothed level and, when present, slope and seasonal components.",
+        "A Kalman forecast propagates the current filtered state and covariance into the future. kalmanForecast returns predicted observations and their variances, not ready-made confidence intervals."
       ],
       "cautions": [
         "Do not use smoothed historical states in a real-time prediction exercise because they incorporate future observations.",
-        "Low-level Kalman functions require a compatible model object and correctly dimensioned matrices.",
-        "A fitted state-space model does not automatically imply that the latent components have a unique scientific interpretation."
+        "Filtering, smoothing and forecasting answer different questions: current information, retrospective latent-state estimation, and future prediction.",
+        "StructTS defaults to a trend model when frequency is 1 and to a basic structural seasonal model when frequency exceeds 1. BSM requires an integer seasonal period of at least 2.",
+        "StructTS rejects a missing first observation, fewer than two observed values, infinite values and a constant series; missing observations after the first can be skipped.",
+        "Low-level Kalman functions require correctly dimensioned transition, observation and covariance matrices and compatible initial states.",
+        "kalmanForecast returns variances; for a fitted StructTS model these are on an unscaled variance basis and require the model's variance scale before constructing intervals.",
+        "A latent state is a model-based representation, not proof of a unique physical cause or mechanism."
       ],
       "alternatives": [
-        "Use classical or STL decomposition for descriptive trend/seasonal components without an explicit latent-state model.",
-        "Use ARIMA or ETS forecasting when the main objective is prediction rather than latent-state interpretation."
+        "Use classical or STL decomposition for descriptive trend and seasonal components without an explicit latent-state model.",
+        "Use ARIMA or ETS forecasting when the main objective is prediction rather than interpretation of evolving latent states."
       ]
     },
     {

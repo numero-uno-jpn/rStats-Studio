@@ -10029,12 +10029,15 @@
       "dependence": "time_ordered",
       "design": "Structural time-series model estimated by maximum likelihood and analyzed with Kalman filtering, fixed-interval smoothing and forecasting.",
       "requirements": [
-        "Specify the state structure (local level, local linear trend or seasonal model) and a meaningful observation frequency.",
-        "The structural model represents observations as noisy measurements of latent states that evolve over time; inspect the estimated state and observation variances.",
-        "Kalman filtering uses observations available up to each time; fixed-interval smoothing uses the full observed series and can revise earlier state estimates.",
-        "A Kalman forecast starts from the current filtered state and propagates both the state and its uncertainty forward.",
-        "Missing observations can be skipped by the filter after the initial state, but the model's input and initialization requirements still apply.",
-        "Low-level Kalman functions require a compatible state-space model with correctly dimensioned matrices; the StructTS convenience functions accept the corresponding fitted result."
+        "Specify the structural model: local level, local linear trend, or basic structural model (BSM) with dummy seasonality. The default is trend when frequency is 1 and BSM when frequency exceeds 1.",
+        "In the local-level model, the latent level evolves over time; the local-linear-trend model adds a changing slope; BSM adds a seasonal state. The observed value combines the relevant latent state components with observation noise.",
+        "structTS estimates non-negative disturbance variances by maximum likelihood. These coefficients are variances (level, slope, seasonal, observation/epsilon), not standard deviations.",
+        "The BSM seasonal period must be an integer of at least 2. The first observation must be present, at least two observations must be observed, infinite values and constant series are rejected; missing observations after the first can be skipped.",
+        "Kalman filtering updates the state using observations available up to the current time. kalmanRun returns filtered states and standardized innovations; missing observations are skipped while the state is propagated.",
+        "Fixed-interval smoothing uses the entire observed series and can revise earlier state estimates. kalmanSmooth returns smoothed state estimates and their covariance; tsSmooth applies this to a StructTS fit and returns named level, slope and/or seasonal states.",
+        "Kalman forecasting starts from the model's current filtered state and covariance, then propagates the state transition and process uncertainty forward. kalmanForecast returns predicted observations and variances, not prediction intervals; for a fitted StructTS model the returned unscaled variances must be multiplied by its variance scale.",
+        "Low-level Kalman functions require a compatible state-space model with correctly dimensioned transition, observation and covariance matrices, initial state and covariance. The nit option selects initialization behavior; StructTS smoothing uses prediction before each observation.",
+        "Interpret latent components in light of the model assumptions; a fitted level, slope or seasonal state is a statistical representation and does not automatically identify a unique physical or causal mechanism."
       ]
     },
     "sourceRefs": [
@@ -10067,12 +10070,22 @@
         "path": "docs/guide/10-spectra-state-space.md",
         "section": "4. A local level model: StructTS and the Kalman filter",
         "purpose": "Filtered versus smoothed states and forecast interpretation."
+      },
+      {
+        "path": "src/timeseries/structTS.ts",
+        "section": "structTS/tsSmooth",
+        "purpose": "Local-level, trend and BSM structures, variance estimation, defaults and missing-value restrictions."
+      },
+      {
+        "path": "src/timeseries/kalman.ts",
+        "section": "kalmanRun/kalmanSmooth/kalmanForecast",
+        "purpose": "Filtering, innovations, fixed-interval smoothing, forecast propagation and low-level model requirements."
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify the model-type defaults, initialization and missing-value behavior, and keep filtered, smoothed and forecast states distinct.",
-      "languageReview": "English source draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed StructTS and the low-level Kalman functions against their contracts and implementations. Verified local level, local linear trend and BSM state structures; default model selection by frequency; maximum-likelihood variance components; BSM period restrictions; first-observation and constant-series restrictions; and missing-observation propagation. Distinguished filtered states (past/current data only), fixed-interval smoothed states (all observations), and forecasts (current filtered state propagated forward). Confirmed kalmanSmooth returns state covariance, kalmanForecast returns predicted observation variances rather than intervals, and tsSmooth smooths a StructTS fit using the starting model. Clarified that StructTS coefficients are variances, not standard deviations.",
+      "languageReview": "Reviewed to explain latent states and uncertainty while preventing filtered, smoothed and forecast quantities from being conflated."
     }
   },
   {

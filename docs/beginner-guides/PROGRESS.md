@@ -1002,3 +1002,10 @@
 - Reviewed `tsoutliers` and `tsclean` against `forecastUtils.ts`, including robust MSTL seasonal-strength selection, super-smoother residuals, 3×IQR fences and iterative replacement.
 - Clarified zero-based flag indices, interpolation order, the default handling of remaining missing values, and the difference between detection output and a cleaned series.
 - Strengthened the warning that statistical flags are candidates, not proof of bad data. Marked `timeseries.outlier-cleaning` reviewed; counts are now **167 reviewed, 1 draft**.
+
+
+## 2026-12-20 — Step 117: complete structural time-series and Kalman review
+
+- Reviewed `structTS`, `kalmanRun`, `kalmanSmooth`, `kalmanForecast` and `tsSmooth` against their public contracts and implementations.
+- Verified local-level/trend/BSM structures, frequency-dependent defaults, maximum-likelihood variance components, initialization and missing-value restrictions, and the distinct filtered/smoothed/forecast state calculations.
+- Clarified that coefficients are variances, that `kalmanForecast` returns variances rather than intervals, and that `tsSmooth` is retrospective. All **168 / 168 concepts** now have a reviewed English entry.
