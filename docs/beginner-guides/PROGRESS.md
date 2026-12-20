@@ -681,3 +681,10 @@
 - Reviewed the public `ksTest` contract and implementation for one-sample CDF and two-sample empirical-CDF forms.
 - Clarified D+/D− direction, the continuous fully specified one-sample null, the estimated-parameter caveat, and the different tie behavior of one- and two-sample tests. Verified exactness thresholds, tie-aware two-sample exact calculation, asymptotic warning and one-sample exact-work limit.
 - Marked `test.distribution-equality` reviewed; counts are now **121 reviewed, 47 draft**.
+
+
+## 2026-12-20 — Step 71: complete normality-test family review
+
+- Reviewed the Shapiro–Wilk, Anderson–Darling, Cramér–von Mises, Lilliefors, Shapiro–Francia, Pearson chi-square, one-sample KS and Jarque–Bera contracts and implementations.
+- Verified method-specific sample-size and missing-value rules, fitted-parameter calibration, Pearson's degrees-of-freedom adjustment, Cramér–von Mises' lower p-value warning and Jarque–Bera's moment convention/asymptotic chi-square reference.
+- Clarified that ordinary one-sample KS is not valid with a normal CDF fitted from the same sample (use Lilliefors or another appropriate procedure). Marked `test.normality-distribution` reviewed; counts are now **122 reviewed, 46 draft**.
