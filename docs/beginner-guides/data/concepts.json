@@ -6770,35 +6770,55 @@
       "dependence": "not_applicable",
       "design": "Multidimensional scaling maps a dissimilarity matrix into a low-dimensional configuration; classical MDS preserves metric distances, non-metric MDS preserves distance ranks, and Sammon mapping emphasizes small dissimilarities.",
       "requirements": [
-        "Provide a valid dissimilarity structure with one value per object pair.",
-        "Choose the target dimension k below the number of objects; the default is two for classical MDS.",
-        "Classical MDS is based on eigen-decomposition of a centered squared-distance matrix.",
-        "Non-metric MDS requires a suitable initial configuration when dissimilarities are missing or infinite and minimizes a stress criterion.",
-        "Sammon mapping minimizes a stress function weighted by inverse input dissimilarity; it requires distinct initial coordinates.",
-        "cmdscale defaults to k = 2 and requires 1 ≤ k ≤ n − 1; negative eigenvalues can indicate that the input dissimilarities are not exactly Euclidean."
+        "Provide one symmetric dissimilarity for each pair of n ≥ 2 objects; the matrix should have a zero diagonal and nonnegative finite off-diagonal values unless the selected method explicitly supports missing distances.",
+        "Classical cmdscale uses the double-centered squared-distance matrix and its eigen-decomposition. k defaults to 2 and must be an integer from 1 to n − 1; coordinates use eigenvectors scaled by square roots of positive eigenvalues.",
+        "Negative eigenvalues indicate that the dissimilarities are not exactly Euclidean. cmdscale retains only positive dimensions and warns when fewer than k positive eigenvalues are available. add = true applies the Cailliez additive constant to make the dissimilarities Euclidean; the constant is returned as ac.",
+        "cmdscale GOF reports two ratios: retained positive eigenvalue sum divided by the sum of absolute eigenvalues, and retained positive eigenvalue sum divided by the sum of all positive eigenvalues.",
+        "isoMDS performs non-metric MDS using Kruskal Stress-1: input dissimilarity ranks are fitted by monotone disparities, and configuration distances are optimized to match those disparities. Stress is returned as a percentage.",
+        "isoMDS defaults to k = 2, maxit = 50, tol = 0.001 and Minkowski power p = 2. Missing/infinite dissimilarities can be omitted only when a finite initial configuration y is supplied; zero or negative finite pair distances are rejected.",
+        "Sammon mapping minimizes normalized Sammon stress, Σ[(δᵢⱼ − dᵢⱼ)²/δᵢⱼ] / Σδᵢⱼ, giving smaller input dissimilarities greater weight. It requires finite, symmetric, zero-diagonal dissimilarities with strictly positive off-diagonal entries.",
+        "sammon defaults to k = 2, niter = 100, magic = 0.2 and tol = 1e−4. If y is omitted, cmdscale supplies the initial configuration; an explicit y must have n rows, k columns, finite values and distinct rows.",
+        "isoMDS and sammon are iterative optimizations and can depend on their initial configurations. Their stress values use different criteria and scales and should not be compared directly.",
+        "The orientation, rotation, reflection and translation of an MDS configuration are arbitrary; interpret relative distances, not the absolute coordinate axes.",
+        "MDS is an ordination/visualization method, not a clustering algorithm. A low stress value does not prove that the map preserves every scientifically important relationship."
       ]
     },
     "sourceRefs": [
       {
         "path": "spec/rstats-cs/functions/multivariate/cmdscale.json",
         "section": "semantics",
-        "purpose": "Classical metric MDS and dimension bounds."
+        "purpose": "Classical metric MDS, dimension bounds, Cailliez correction and GOF."
       },
       {
         "path": "spec/rstats-cs/functions/multivariate/iso-mds.json",
         "section": "semantics",
-        "purpose": "Kruskal non-metric MDS and initial configuration."
+        "purpose": "Kruskal non-metric MDS, initial configuration and optimization controls."
       },
       {
         "path": "spec/rstats-cs/functions/multivariate/sammon.json",
         "section": "semantics",
-        "purpose": "Sammon stress and initial configuration."
+        "purpose": "Sammon stress, positive dissimilarity requirements and iteration controls."
+      },
+      {
+        "path": "src/multivariate/cmdscale.ts",
+        "section": "cmdscale",
+        "purpose": "Double-centering, positive eigenvalue coordinates, Cailliez constant and GOF."
+      },
+      {
+        "path": "src/multivariate/isoMDS.ts",
+        "section": "isoMDS",
+        "purpose": "Monotone disparities, Kruskal Stress-1, missing-distance handling and initial configuration."
+      },
+      {
+        "path": "src/multivariate/sammon.ts",
+        "section": "sammon",
+        "purpose": "Inverse-dissimilarity-weighted stress, input checks and convergence rule."
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify stress definitions, convergence criteria and interpretation of negative eigenvalues for classical MDS.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed cmdscale, isoMDS and sammon contracts and implementations. Verified classical double-centering/eigen coordinates, positive/negative eigenvalue handling, Cailliez correction and GOF ratios; non-metric monotone disparities and Stress-1; Sammon inverse-dissimilarity weighting, strict positive-distance requirement, initialization and 10-iteration stopping check.",
+      "languageReview": "English explanation reviewed to distinguish metric, non-metric and Sammon criteria, explain negative eigenvalues and arbitrary map orientation, and avoid comparing method-specific stress values directly."
     },
     "schemaVersion": "0.1.0"
   },
