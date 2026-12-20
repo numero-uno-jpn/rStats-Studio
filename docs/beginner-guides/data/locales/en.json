@@ -831,29 +831,34 @@
       "summary": "Assesses whether a quantitative sample is compatible with a normal-population model.",
       "question": "Is the observed sample inconsistent with the specified normal-distribution null model?",
       "whenToUse": [
-        "Use when a normality assumption is relevant to a planned model or analysis and a formal test adds useful information to graphical checks.",
-        "Choose the test with attention to its null model, sample-size range and how parameters are handled."
+        "Use a formal normality test when the normality assumption is relevant to a planned analysis and the result will inform a diagnostic assessment; pair it with a Q–Q plot and subject-matter knowledge.",
+        "Choose the procedure according to its sample-size range, treatment of estimated mean and standard deviation, and the types of departures that matter for the analysis.",
+        "Use Lilliefors rather than the ordinary one-sample KS test when testing normality after estimating the normal mean and standard deviation from the same sample."
       ],
       "assumptions": [
-        "The observations should be independent under the usual reference distribution.",
-        "Each test has its own sample-size and finite-value requirements.",
-        "Some tests account for parameters estimated from the sample; their null distributions are not interchangeable.",
-        "Sample-size limits vary by test: Shapiro–Wilk requires 3–5000 finite observations; Anderson–Darling and Cramér–von Mises require at least 8; Lilliefors at least 5; and Shapiro–Francia 5–5000."
+        "The observations should be independent under the usual reference distributions. A marginal normality test does not test serial independence or other dependence in a time series.",
+        "Each procedure has its own sample-size and finite-value requirements; NaN handling also differs for Jarque–Bera.",
+        "The normality-specific procedures account for the estimated normal mean and standard deviation through their own calibration; their p-values are not interchangeable with the ordinary one-sample KS distribution."
       ],
       "interpretation": [
-        "A small p-value is evidence against the normality null under the selected test.",
+        "A small p-value is evidence against the normality null under the selected test and its calibration.",
         "A large p-value means the test did not detect a departure; it does not prove that the population is normal.",
-        "The test statistic and p-value depend on the sample size and the kind of departure to which the test is sensitive."
+        "Shapiro–Wilk reports W; Anderson–Darling reports A; Cramér–von Mises and Shapiro–Francia report W; Lilliefors reports D; Pearson's grouped chi-square test reports P; Jarque–Bera reports a chi-square statistic based on skewness and kurtosis.",
+        "The tests have different sensitivities: Jarque–Bera focuses on skewness and kurtosis, Pearson's test depends on its class partition, and the EDF-based tests compare the sample distribution with a fitted normal model."
       ],
       "cautions": [
-        "With large samples, small and practically unimportant departures can produce small p-values.",
-        "With small samples, tests may have little power to detect important departures.",
-        "Use Q-Q plots and subject-matter knowledge alongside the formal test; do not choose an analysis solely from a normality p-value.",
-        "The Pearson normality test uses a data-dependent number of equal-probability classes; its degrees of freedom must remain positive after accounting for estimated normal parameters."
+        "With large samples, small and practically unimportant departures can produce small p-values; with small samples, tests may have little power to detect important departures.",
+        "Use Q–Q plots and subject-matter knowledge alongside the formal test; do not choose an analysis solely from a normality p-value.",
+        "The ordinary one-sample KS test is not calibrated for a normal distribution whose parameters were estimated from the same sample; use Lilliefors or another appropriate procedure.",
+        "Sample-size limits differ: Shapiro–Wilk 3–5000; Anderson–Darling and Cramér–von Mises at least 8; Lilliefors at least 5; Shapiro–Francia 5–5000. The tests omit NaN values, but Jarque–Bera rejects missing and infinite values.",
+        "Pearson's normality test uses equal-probability classes and subtracts two degrees of freedom by default for the estimated normal parameters; the selected class count must leave positive degrees of freedom.",
+        "Cramér–von Mises reports a warning when its p-value is below the lower limit of its approximation. Jarque–Bera uses an asymptotic chi-square approximation and can be affected by dependence or other departures from its sampling assumptions.",
+        "Normality of raw observations is not always the relevant assumption; many models require the conditional errors or residuals to be adequately modelled, not the response variable itself."
       ],
       "alternatives": [
-        "For a general one-sample comparison with a continuous reference CDF or a two-sample distribution comparison, use the appropriate Kolmogorov–Smirnov form.",
-        "Use robust or nonparametric methods when their estimands better match the scientific question."
+        "Use Q–Q plots and residual diagnostics to assess distributional departures in the context of the fitted model.",
+        "Use robust or nonparametric methods when their estimands and assumptions better match the scientific question.",
+        "Use a model that explicitly handles dependence or non-normal errors when the data structure requires it."
       ]
     },
     {
