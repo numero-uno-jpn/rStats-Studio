@@ -7368,6 +7368,667 @@
           }
         ]
       }
+    },
+    {
+      "id": "welch-outcome-column",
+      "stage": "intake",
+      "priority": 180,
+      "prompt": {
+        "en": "Which continuous outcome should be compared between the two groups?",
+        "ja": "2群間で比較する連続アウトカム列はどれですか？"
+      },
+      "help": {
+        "en": "Select a quantitative outcome for which a mean and mean difference are scientifically interpretable.",
+        "ja": "平均値と平均差を科学的に解釈できる量的アウトカムを選択してください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.welchMeanComparison.outcomeColumnId",
+      "optionsSource": "profile.welchOutcomeCandidates",
+      "allowNotSure": false,
+      "notSureBehavior": "leave-unset",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-two-independent-means"
+          },
+          {
+            "not": {
+              "path": "studyContext.welchMeanComparison.outcomeColumnId",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "welch-group-column",
+      "stage": "intake",
+      "priority": 179,
+      "prompt": {
+        "en": "Which binary column defines the two independent groups?",
+        "ja": "2つの独立群を定義する二値列はどれですか？"
+      },
+      "help": {
+        "en": "Choose a two-level grouping variable, not an outcome or subject identifier.",
+        "ja": "アウトカムや対象者IDではなく、2水準の群分け変数を選択してください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.welchMeanComparison.groupColumnId",
+      "optionsSource": "profile.welchGroupCandidates",
+      "allowNotSure": false,
+      "notSureBehavior": "leave-unset",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-two-independent-means"
+          },
+          {
+            "path": "studyContext.welchMeanComparison.outcomeColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.welchMeanComparison.groupColumnId",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "welch-group1-level",
+      "stage": "intake",
+      "priority": 178,
+      "prompt": {
+        "en": "Which observed group should be Group 1 in the reported difference?",
+        "ja": "報告する平均差の第1群は、どの観測水準ですか？"
+      },
+      "help": {
+        "en": "The estimand is mean(Group 1) minus mean(Group 2); the other observed level becomes Group 2.",
+        "ja": "推定対象は平均（第1群）−平均（第2群）です。もう一方の観測水準を第2群とします。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.welchMeanComparison.group1Level",
+      "optionsSource": "profile.welchGroupLevelCandidates",
+      "allowNotSure": false,
+      "notSureBehavior": "leave-unset",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-two-independent-means"
+          },
+          {
+            "path": "studyContext.welchMeanComparison.groupColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.welchMeanComparison.group1Level",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "welch-group-meaning",
+      "stage": "intake",
+      "priority": 177,
+      "prompt": {
+        "en": "What do Group 1 and Group 2 represent in the study?",
+        "ja": "研究における第1群と第2群は、それぞれ何を表しますか？"
+      },
+      "help": {
+        "en": "Describe the group definitions and how units entered each group.",
+        "ja": "群の定義と、各対象者がどのように群へ割り当てられたかを説明してください。"
+      },
+      "answerType": "text",
+      "studyContextPath": "studyContext.welchMeanComparison.groupMeaning",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-two-independent-means"
+          },
+          {
+            "path": "studyContext.welchMeanComparison.group1Level",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.welchMeanComparison.groupMeaning",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "welch-scale-confirmation",
+      "stage": "intake",
+      "priority": 176,
+      "prompt": {
+        "en": "Is the outcome measured on a meaningful quantitative scale where means and differences are interpretable?",
+        "ja": "アウトカムは、平均値と差を解釈できる意味のある量的尺度で測定されていますか？"
+      },
+      "help": {
+        "en": "Numeric storage alone is insufficient. Arbitrary codes and ordinal categories are not automatically suitable for a mean comparison.",
+        "ja": "数値として保存されているだけでは不十分です。任意のコードや順序カテゴリーが自動的に平均比較に適するわけではありません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.welchMeanComparison.scaleConfirmation",
+      "options": [
+        {
+          "value": "meaningful-quantitative-scale",
+          "label": {
+            "en": "Yes — a meaningful quantitative scale",
+            "ja": "はい — 意味のある量的尺度"
+          }
+        },
+        {
+          "value": "not-meaningful-or-ordinal",
+          "label": {
+            "en": "No — ordinal or arbitrary numeric codes",
+            "ja": "いいえ — 順序尺度または任意の数値コード"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Unsure",
+            "ja": "不明"
+          }
+        }
+      ],
+      "allowNotSure": false,
+      "notSureBehavior": "store-unsure",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-two-independent-means"
+          },
+          {
+            "path": "studyContext.welchMeanComparison.groupMeaning",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.welchMeanComparison.scaleConfirmation",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "welch-independence-confirmation",
+      "stage": "intake",
+      "priority": 175,
+      "prompt": {
+        "en": "Does each row represent one independent unit, with no pairing, repeated measures, matching, or unmodeled clustering?",
+        "ja": "各行は独立した1単位を表し、対応、反復測定、マッチング、未モデル化のクラスターはありませんか？"
+      },
+      "help": {
+        "en": "Welch's two-sample test is not a paired, repeated-measures, or cluster-adjusted test.",
+        "ja": "Welchの2標本検定は、対応あり・反復測定・クラスター調整の検定ではありません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.welchMeanComparison.independenceConfirmation",
+      "options": [
+        {
+          "value": "independent-one-row-per-unit",
+          "label": {
+            "en": "Yes — independent units, one row per unit",
+            "ja": "はい — 独立単位、1単位1行"
+          }
+        },
+        {
+          "value": "paired-repeated-or-clustered",
+          "label": {
+            "en": "No — paired, repeated, matched, or clustered",
+            "ja": "いいえ — 対応・反復・マッチング・クラスターあり"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Unsure",
+            "ja": "不明"
+          }
+        }
+      ],
+      "allowNotSure": false,
+      "notSureBehavior": "store-unsure",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-two-independent-means"
+          },
+          {
+            "path": "studyContext.welchMeanComparison.scaleConfirmation",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.welchMeanComparison.independenceConfirmation",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "welch-mean-estimand-confirmation",
+      "stage": "intake",
+      "priority": 174,
+      "prompt": {
+        "en": "Is the difference between the two population means the intended estimand?",
+        "ja": "2群の母平均の差が、意図する推定対象ですか？"
+      },
+      "help": {
+        "en": "Welch's test is not a general test of any distributional difference or of medians.",
+        "ja": "Welch検定は、あらゆる分布差や中央値差を検定する一般的な検定ではありません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.welchMeanComparison.meanEstimandConfirmation",
+      "options": [
+        {
+          "value": "mean-difference-intended",
+          "label": {
+            "en": "Yes — mean difference",
+            "ja": "はい — 平均差"
+          }
+        },
+        {
+          "value": "other-estimand",
+          "label": {
+            "en": "No — another estimand",
+            "ja": "いいえ — 別の推定対象"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Unsure",
+            "ja": "不明"
+          }
+        }
+      ],
+      "allowNotSure": false,
+      "notSureBehavior": "store-unsure",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-two-independent-means"
+          },
+          {
+            "path": "studyContext.welchMeanComparison.independenceConfirmation",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.welchMeanComparison.meanEstimandConfirmation",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "welch-causal-intent",
+      "stage": "intake",
+      "priority": 173,
+      "prompt": {
+        "en": "Is the intended conclusion a causal effect rather than a descriptive/associational mean difference?",
+        "ja": "意図する結論は、記述的・関連的な平均差ではなく因果効果ですか？"
+      },
+      "help": {
+        "en": "An unadjusted Welch test does not control confounding. Causal questions require a design-appropriate causal or adjusted model.",
+        "ja": "未調整のWelch検定は交絡を調整しません。因果の問いには研究デザインに適した因果推論または調整モデルが必要です。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.welchMeanComparison.causalIntent",
+      "options": [
+        {
+          "value": "descriptive-association",
+          "label": {
+            "en": "No — descriptive/associational comparison",
+            "ja": "いいえ — 記述的・関連的な比較"
+          }
+        },
+        {
+          "value": "causal-effect-intended",
+          "label": {
+            "en": "Yes — causal effect intended",
+            "ja": "はい — 因果効果を意図"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Unsure",
+            "ja": "不明"
+          }
+        }
+      ],
+      "allowNotSure": false,
+      "notSureBehavior": "store-unsure",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-two-independent-means"
+          },
+          {
+            "path": "studyContext.welchMeanComparison.meanEstimandConfirmation",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.welchMeanComparison.causalIntent",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "welch-null-difference",
+      "stage": "intake",
+      "priority": 172,
+      "prompt": {
+        "en": "Is the null hypothesis a zero mean difference (Group 1 minus Group 2 = 0)?",
+        "ja": "帰無仮説は平均差（第1群−第2群）が0であることですか？"
+      },
+      "help": {
+        "en": "The first release tests a zero difference. A nonzero reference difference needs a separately confirmed null value.",
+        "ja": "初期版は差が0という仮説を検定します。0以外の基準差には別途、帰無値の確認が必要です。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.welchMeanComparison.nullDifferenceConfirmation",
+      "options": [
+        {
+          "value": "zero-difference",
+          "label": {
+            "en": "Yes — zero difference",
+            "ja": "はい — 差は0"
+          }
+        },
+        {
+          "value": "nonzero-or-uncertain",
+          "label": {
+            "en": "No or unsure",
+            "ja": "いいえ・不明"
+          }
+        }
+      ],
+      "allowNotSure": false,
+      "notSureBehavior": "store-unsure",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-two-independent-means"
+          },
+          {
+            "path": "studyContext.welchMeanComparison.causalIntent",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.welchMeanComparison.nullDifferenceConfirmation",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "welch-alternative",
+      "stage": "intake",
+      "priority": 171,
+      "prompt": {
+        "en": "Which alternative hypothesis was prespecified for Group 1 minus Group 2?",
+        "ja": "第1群−第2群について、どの対立仮説を事前に定めましたか？"
+      },
+      "help": {
+        "en": "Choose a one-sided alternative only if its direction was specified before inspecting the outcome data.",
+        "ja": "片側仮説は、アウトカムデータを確認する前に方向が定められていた場合のみ選択してください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.welchMeanComparison.alternative",
+      "options": [
+        {
+          "value": "two.sided",
+          "label": {
+            "en": "Two-sided: difference is not zero",
+            "ja": "両側：差は0ではない"
+          }
+        },
+        {
+          "value": "less",
+          "label": {
+            "en": "Group 1 mean is lower than Group 2",
+            "ja": "第1群の平均が第2群より低い"
+          }
+        },
+        {
+          "value": "greater",
+          "label": {
+            "en": "Group 1 mean is higher than Group 2",
+            "ja": "第1群の平均が第2群より高い"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not prespecified / unsure",
+            "ja": "未指定・不明"
+          }
+        }
+      ],
+      "allowNotSure": false,
+      "notSureBehavior": "store-unsure",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-two-independent-means"
+          },
+          {
+            "path": "studyContext.welchMeanComparison.nullDifferenceConfirmation",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.welchMeanComparison.alternative",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "welch-missing-policy",
+      "stage": "intake",
+      "priority": 170,
+      "prompt": {
+        "en": "Missing outcome or group values are present. Is complete-case exclusion prespecified?",
+        "ja": "アウトカムまたは群変数に欠測があります。完全ケース除外は事前に定められていますか？"
+      },
+      "help": {
+        "en": "Rows missing the outcome or group are excluded. Report valid n and exclusions separately for each group.",
+        "ja": "アウトカムまたは群が欠測する行を除外します。各群の有効nと除外数を分けて報告してください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.welchMeanComparison.missingHandling",
+      "options": [
+        {
+          "value": "exclude-complete-cases-prespecified",
+          "label": {
+            "en": "Yes — complete-case exclusion is prespecified",
+            "ja": "はい — 完全ケース除外を事前に定めています"
+          }
+        },
+        {
+          "value": "not-prespecified",
+          "label": {
+            "en": "No — not prespecified",
+            "ja": "いいえ — 事前に定めていません"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Unsure",
+            "ja": "不明"
+          }
+        }
+      ],
+      "allowNotSure": false,
+      "notSureBehavior": "store-unsure",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-two-independent-means"
+          },
+          {
+            "path": "studyContext.welchMeanComparison.alternative",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.welchMeanComparison.hasMissingValues",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.welchMeanComparison.missingHandling",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "welch-confidence-level",
+      "stage": "intake",
+      "priority": 169,
+      "prompt": {
+        "en": "Which confidence level was prespecified for the mean-difference interval?",
+        "ja": "平均差の信頼区間について、どの信頼水準を事前指定しましたか？"
+      },
+      "help": {
+        "en": "This confidence interval is for mean(Group 1) minus mean(Group 2).",
+        "ja": "この信頼区間は平均（第1群）−平均（第2群）を対象とします。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.welchMeanComparison.confLevel",
+      "options": [
+        {
+          "value": 0.9,
+          "label": {
+            "en": "90%",
+            "ja": "90%"
+          }
+        },
+        {
+          "value": 0.95,
+          "label": {
+            "en": "95%",
+            "ja": "95%"
+          }
+        },
+        {
+          "value": 0.99,
+          "label": {
+            "en": "99%",
+            "ja": "99%"
+          }
+        }
+      ],
+      "allowNotSure": false,
+      "notSureBehavior": "leave-unset",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-two-independent-means"
+          },
+          {
+            "path": "studyContext.welchMeanComparison.alternative",
+            "op": "in",
+            "value": [
+              "two.sided",
+              "less",
+              "greater"
+            ]
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.welchMeanComparison.hasMissingValues",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "path": "studyContext.welchMeanComparison.missingHandling",
+                "op": "eq",
+                "value": "exclude-complete-cases-prespecified"
+              }
+            ]
+          },
+          {
+            "not": {
+              "path": "studyContext.welchMeanComparison.confLevel",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
     }
   ]
 }
