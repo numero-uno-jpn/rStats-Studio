@@ -959,3 +959,11 @@
 - Preserved quasi-likelihood limits and dispersion interpretation; positive-continuous Gamma response and inverse-link default; negative-binomial theta estimation and Poisson limit; ordered-factor/proportional-odds assumptions; and mixed-model grouping, REML/ML distinction, singular fits and absence of default coefficient p-values.
 - Checked JSON serialization, unique IDs, exact English locale field-key parity, non-empty required text and concept-ID membership. Korean locale now contains 60 of 168 entries; no structural errors were found.
 - Next: translate concepts 61–65, covering generalized mixed models, ordinal mixed models, GEE, weighted GLM and multinomial regression.
+
+
+## 2026-12-20 — Step 122: Korean translation batch 13
+
+- Translated concepts 61–65 into Korean: generalized linear mixed models, cumulative-link mixed models, GEE, weighted GLM with sandwich standard errors, and multinomial logistic regression.
+- Preserved conditional versus population-average estimands; Laplace/adaptive quadrature limits and unsupported GLMM families; ordinal thresholds, proportional odds and conditional/population predictions; GEE cluster-count and sandwich limitations; the simple ids = ~1 weighted-GLM design with HC0 × n/(n−1) and t(n−p) inference; and multinomial reference-category/penalty behavior.
+- Checked JSON serialization, unique IDs, exact English locale field-key parity, non-empty required text and concept-ID membership. Korean locale now contains 65 of 168 entries; no structural errors were found.
+- Next: translate concepts 66–70, covering Tobit, quantile regression, robust regression, nonlinear least squares and penalized regression.
