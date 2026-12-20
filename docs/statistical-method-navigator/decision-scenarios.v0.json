@@ -6661,6 +6661,87 @@
         "infer-additivity-from-profile-alone",
         "choose-quade-by-smallest-p-value"
       ]
+    },
+    {
+      "id": "quade-ordinal-outcome-ineligible-use-friedman",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "ordinal",
+        "nValid": 66
+      },
+      "grouping": {
+        "measurement": "within-unit-treatment",
+        "levels": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "design": {
+        "dependence": "paired",
+        "pairingConfirmed": true,
+        "numberOfGroups": 3,
+        "numberOfBlocks": 22,
+        "completeBlocks": true,
+        "oneObservationPerBlockTreatment": true,
+        "additiveBlockEffectsConfirmed": true
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "rank-based-comparison",
+          "description": "Omnibus within-block treatment comparison; additive block effects are considered plausible."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "ordinal",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "condition"
+          ]
+        },
+        "design": {
+          "studyType": "repeated-measures",
+          "unitOfObservation": "participant-visit",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "paired",
+          "pairingConfirmed": true,
+          "dependenceConfirmed": true,
+          "completeBlockConfirmed": true,
+          "additiveBlockEffectsConfirmed": true,
+          "numberOfGroups": 3,
+          "unitIdColumnIds": [
+            "participant_id"
+          ]
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "omnibus",
+          "primaryComparisonFamilySpecified": "yes",
+          "requestedRankOmnibusProcedure": "quade"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        }
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "comparisonFamily": "omnibus"
+      },
+      "expectedIncluded": [
+        "friedman-complete-block-omnibus"
+      ],
+      "expectedPrimary": "friedman-complete-block-omnibus",
+      "rationale": "Quade uses the original-data range within each block and requires at least interval-scale measurement. With a purely ordinal outcome whose category spacing is not meaningful, Quade is ineligible even if additive block effects are confirmed; Friedman remains eligible because it uses only within-block ranks."
     }
   ]
 }
