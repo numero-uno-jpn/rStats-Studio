@@ -1361,3 +1361,11 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Added bilingual questions, context schema, dynamic cohort/marker candidates, answer invalidation, recommendation/abstention rules, and result rendering for both designs.
 - GitHub Actions run [50598622779](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50598622779) passed **170/170 Node.js tests** and Chromium smoke checks for both paired and unpaired comparisons.
 - Plan updated. Remaining ROC extensions: bootstrap, whole-curve comparison, fixed operating-point comparison, and partial AUC.
+
+
+### Step 136 — Audit stochastic ROC comparison reproducibility (2026-12-20)
+
+- Inspected the exact v1.43.0 `rocTest` implementation, `src/index.ts`, `src/entries/tests.ts`, `src/random/rng.ts`, and package export map.
+- Confirmed bootstrap and Venkatraman use the shared random stream; `bootN` is replicate count, not a seed. `setSeed` exists internally but is not available through the pinned public root or a public random subpath.
+- Deferred stochastic comparison methods (bootstrap, Venkatraman, fixed-specificity/fixed-sensitivity, partial AUC) rather than importing private files or silently using an uncontrolled seed.
+- Recorded the gate in `roc-analysis-audit.md`, `PLAN.md`, and the comparison method review notes. Deterministic paired/unpaired DeLong remains the supported verified scope.
