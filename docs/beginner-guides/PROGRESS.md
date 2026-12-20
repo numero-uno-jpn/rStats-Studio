@@ -1473,3 +1473,11 @@
 
 - Spanish locale now contains 165/168 concepts. Concepts 161–165 cover single-proportion GLMM meta-analysis, product-of-coefficients mediation, moderated mediation, isotonic regression and running-median smoothing.
 - Next: translate the final concepts 166–168 (rank-based many-to-one post hoc, blocked many-to-one post hoc and pairwise t tests), then run complete structural and content checks.
+
+## 2026-12-20 — Spanish locale completion reconciled
+
+- Git history confirms concepts 166–168 were translated in commit `94c955f409aa2af8ca7391c19c5e75740bebc78f`; the locale now contains **168/168** entries in English ID order.
+- The Spanish completion and validator updates were committed in `29f7f1b221473be24568d585e4036013cdfc5775`, followed by the current effect-size/ANOVA explanation refinement in `3381e8f77d0b76a7110522468d141018ce3c45c4`.
+- This corrects the stale batch-33 note above; no Spanish entries were retranslated in this step.
+- Current locale status: en, ja, zh-CN, ko and es are complete (168/168 each); de, fr and pt-BR remain to be translated.
+- Next: begin German translation from the frozen English source, in small reviewable batches, preserving exact ID order and field parity.
