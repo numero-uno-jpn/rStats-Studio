@@ -448,3 +448,10 @@
 - Reviewed all 21 exports in the forecasting concept against the implementation modules for dispatch, simple methods, ETS, ARIMA, automatic ARIMA, STL and Holt–Winters.
 - Verified the raw-series dispatch rules, horizon/level defaults, method families, ETS model selection and positive-data restrictions, autoArima tests/search/approximation, Box–Cox and xreg handling, STL reseasonalization/missing-value interpolation, and regression-with-seasonal-dummies behavior.
 - Revised the English guidance to put simple benchmarks first, distinguish method objectives and interval constructions, and require forward-only evaluation rather than random cross-validation. Documented method-specific cycle/sample-size limits.
+
+
+## 2026-12-20 — Step 52: time-series outlier-cleaning statistical review
+
+- Reviewed the detector's full sequence: initial interpolation for smoothing, robust MSTL seasonal-strength check, seasonal adjustment when strength >= 0.6, super-smoother residuals, 3×IQR fences, repeated passes and interpolation of flagged observations.
+- Verified the distinct return contracts of `tsoutliers` (zero-based indices and replacement values) and `tsclean` (new series; remaining missing values interpolated by default but retained with `replaceMissing=false`).
+- Updated beginner guidance to preserve raw data and replacement provenance, and to distinguish statistical unusualness from data error or causal explanation.

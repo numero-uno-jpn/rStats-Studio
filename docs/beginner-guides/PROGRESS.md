@@ -995,3 +995,10 @@
 - Reviewed the 21 forecasting exports across dispatch, baseline methods, exponential smoothing, ARIMA, automatic ARIMA, STL-based methods, Theta and time-trend regression.
 - Verified raw-series dispatch and defaults, model-specific horizon/interval behavior, ETS component selection, autoArima differencing/search, Box–Cox and external-regressor requirements, STL missing-value interpolation, and sample-size/seasonal-frequency limits.
 - Clarified that interval construction is method-specific and conditional on the fitted model; strengthened time-ordered validation and residual-diagnostic guidance. Marked `timeseries.forecast` reviewed; counts are now **166 reviewed, 2 draft**.
+
+
+## 2026-12-20 — Step 116: complete time-series outlier-cleaning review
+
+- Reviewed `tsoutliers` and `tsclean` against `forecastUtils.ts`, including robust MSTL seasonal-strength selection, super-smoother residuals, 3×IQR fences and iterative replacement.
+- Clarified zero-based flag indices, interpolation order, the default handling of remaining missing values, and the difference between detection output and a cleaned series.
+- Strengthened the warning that statistical flags are candidates, not proof of bad data. Marked `timeseries.outlier-cleaning` reviewed; counts are now **167 reviewed, 1 draft**.

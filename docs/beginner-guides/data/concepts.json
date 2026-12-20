@@ -8642,11 +8642,14 @@
       "dependence": "time_ordered",
       "design": "Detection and replacement of unusual time-series observations using robust seasonal decomposition, smoothing and interpolation; the cleaning function can also fill missing values.",
       "requirements": [
-        "Provide a time-ordered series and the correct seasonal frequency; the seasonal decomposition used for detection requires sufficient observed cycles.",
-        "Review flagged observations in context: a statistical outlier may be a real intervention, shock, recording event or scientifically important extreme.",
-        "Understand the detection rule and replacement method. The current outlier detector uses a smoothed or seasonally adjusted remainder and an IQR-based threshold, then interpolates flagged points.",
-        "Choose the number of detection passes and whether remaining missing values should be interpolated.",
-        "Keep the original series and record every flagged/replaced point; compare analyses with and without cleaning when conclusions may depend on extremes."
+        "Provide a time-ordered numeric series and a positive seasonal frequency. Seasonal adjustment is considered only when frequency > 1 and the series is longer than two full periods; otherwise detection uses the unadjusted series.",
+        "Before each detection pass, missing values are interpolated for the purpose of estimating the smooth reference pattern. Infinite values are rejected; when missing values are present, at least two observed values are required.",
+        "The detector estimates robust MSTL seasonality when enough cycles are available. If the seasonal strength is at least 0.6, it detects unusual values in the seasonally adjusted series; otherwise it uses the original series.",
+        "A super smoother is fitted to the selected series; residuals outside Q1 − 3 × IQR or Q3 + 3 × IQR are flagged. This is an algorithmic screening rule, not a probability-based test or proof of data error.",
+        "Detection is repeated (default two passes); flags are the union across passes, and previously flagged values are interpolated before the next pass.",
+        "tsoutliers returns zero-based positions and replacement values, not a cleaned series. Replacement values are obtained by interpolation after flagged values are removed.",
+        "tsclean replaces flagged outliers and, by default, also interpolates any remaining missing values. Set replaceMissing=false to leave originally missing values as missing; detected outliers are still replaced.",
+        "Preserve the original observations and a record of the flagged positions, replacement values, frequency and iteration settings. Review each flag in scientific and operational context before adopting the cleaned series."
       ]
     },
     "sourceRefs": [
@@ -8659,12 +8662,17 @@
         "path": "spec/rstats-cs/functions/timeseries/tsclean.json",
         "section": "semantics",
         "purpose": "Combined missing-value interpolation and outlier replacement."
+      },
+      {
+        "path": "src/timeseries/forecastUtils.ts",
+        "section": "outlierPass/tsoutliers/tsclean/naInterp",
+        "purpose": "Seasonal-strength threshold, super-smoother residual IQR rule, iterative flags and interpolation/replacement order."
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Outlier flags are algorithmic candidates, not proof of data errors. Verify frequency, iteration and missing-value options; preserve the original data and document replacements.",
-      "languageReview": "English source draft; avoid wording that equates statistical outliers with erroneous observations."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed tsoutliers, tsclean, outlierPass and naInterp. Verified the robust-MSTL seasonal-strength threshold (0.6), the >2-period requirement for seasonal adjustment, super-smoother residuals and 3×IQR fences, repeated-pass union of flags, and interpolation after removing flagged values. Confirmed tsoutliers returns zero-based indices and replacement values; tsclean replaces outliers and by default interpolates remaining missing values, while replaceMissing=false preserves those missing entries. Clarified that the flags are screening candidates, not a significance test or evidence of erroneous measurements.",
+      "languageReview": "Reviewed to avoid equating an unusual observation with an error and to keep the original series, replacement record and review decision explicit."
     }
   },
   {

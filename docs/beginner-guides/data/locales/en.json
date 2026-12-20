@@ -4577,31 +4577,35 @@
     {
       "id": "timeseries.outlier-cleaning",
       "title": "Detection and replacement of time-series outliers",
-      "summary": "Flags unusual observations relative to smoothed or seasonally adjusted structure and can replace them by interpolation, optionally filling missing values as well.",
+      "summary": "Screens a time series for observations that are unusual relative to a robustly estimated smooth or seasonal pattern, and optionally replaces them by interpolation.",
       "question": "Which observations depart strongly from the estimated time-series pattern, and what would the series look like if those points were replaced?",
       "whenToUse": [
-        "Use as a screening step when isolated observations may distort seasonal decomposition, smoothing or forecasting.",
-        "Use the cleaning function when you deliberately want a series with flagged outliers replaced and missing values interpolated."
+        "Use as a diagnostic screening step when isolated observations may distort decomposition, smoothing or forecasting.",
+        "Use tsclean only when an explicitly documented cleaned series is needed; inspect the flagged positions and replacements before using it in downstream analysis."
       ],
       "assumptions": [
-        "The time index and seasonal frequency are correct, and there are enough observations for the smoothing or seasonal decomposition used by the detector.",
-        "The underlying trend and seasonal pattern provide a reasonable reference for identifying unusual deviations.",
-        "An observation that is statistically unusual is not necessarily a measurement error; subject-matter review is needed before replacement."
+        "The time order and seasonal frequency are correctly specified.",
+        "The smooth trend or seasonally adjusted pattern is a reasonable reference for identifying isolated deviations.",
+        "Observations flagged by the rule are reviewed with domain knowledge; an unusual value may be a real event rather than a recording error."
       ],
       "interpretation": [
-        "The detector returns flags and replacement values based on deviations from a smoothed or seasonally adjusted series.",
-        "The current detection procedure uses an IQR-based threshold on a residual-like series and may repeat the process over multiple passes.",
-        "The cleaned series is a transformed version of the input, not a record of the original observations."
+        "tsoutliers returns the zero-based positions of flagged observations and the interpolated replacement values; it does not return a cleaned series.",
+        "The detector uses robust seasonal decomposition when there are enough cycles and the estimated seasonal strength reaches 0.6; otherwise it smooths the original series.",
+        "Residuals from a super smoother are flagged when they fall outside Q1 − 3 × IQR or Q3 + 3 × IQR. The flags are the union across the requested passes.",
+        "tsclean replaces flagged observations and, by default, interpolates remaining missing values. It returns a new series of the same length."
       ],
       "cautions": [
-        "A real intervention, epidemic, equipment failure, policy change or other important shock may be flagged as an outlier; automatic replacement can erase the phenomenon of interest.",
-        "Replacement by interpolation reduces local extremes but does not recover the true unobserved value or represent its uncertainty.",
-        "Keep the raw data, flag list and cleaning settings; compare key results before and after cleaning.",
-        "The number of passes, seasonal frequency and missing-value options affect the resulting cleaned series."
+        "A real intervention, outbreak, equipment failure, policy change or other important shock may be flagged; automatic replacement can erase the phenomenon of interest.",
+        "The 3×IQR rule is a robust screening heuristic on smoothed residuals, not a formal hypothesis test or a calibrated probability threshold.",
+        "Replacement by interpolation does not recover the true unobserved value and does not represent uncertainty about that value.",
+        "Keep the raw data, flag list, replacement values and cleaning settings; compare key results before and after cleaning.",
+        "Seasonal adjustment is used only when frequency exceeds 1, the series is longer than two periods, and robust MSTL seasonal strength is at least 0.6.",
+        "Missing values are interpolated to estimate the smooth reference pattern. tsclean also fills remaining missing values by default; set replaceMissing=false if those original missing values should remain missing.",
+        "The number of detection passes affects the union of flagged points. Review the frequency and iteration settings rather than treating the default as universally appropriate."
       ],
       "alternatives": [
-        "Use missing-value interpolation when values are missing but no outlier detection is needed.",
-        "Use robust time-series models when extreme observations are part of the data-generating process and should not simply be replaced.",
+        "Use missing-value interpolation when values are missing but no outlier screening is required.",
+        "Use robust time-series models when extreme observations are part of the data-generating process and should remain in the analysis.",
         "Use intervention or structural-break models when unusual observations reflect meaningful changes rather than isolated errors."
       ]
     },
