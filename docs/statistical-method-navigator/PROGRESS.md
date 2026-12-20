@@ -1512,3 +1512,14 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - GitHub Actions run [50609447368](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50609447368) passed **206/206 Node.js tests** and the complete Chromium browser smoke suite.
 - Recomputed inventory: 86 methods, 197 rules, 159 questions, 218 scenarios; 49 routed, 37 unrouted, 24 verified, 25 routed-but-not-executable, 62 not executable. No duplicate IDs, unresolved method references, unresolved ask-question references, or unresolved scenario abstention references.
 - Updated `ROUTING-COVERAGE.md`. Commits: rules `85c3df3350e4da6a0c35196ac3c9426616f08170`; scenarios `ecb7014454f54df355c99d4617e4e449155dd773`; routing tests `e1eecd027ecf14f93cf768e766fb7207cfacd68f`; fixture correction `abfce17cb75d752552cce5d0558012f6615cb660`; coverage `8e0e5345714e6cda2f120339b9de7a29ced7089a`.
+
+
+### Step 153 — Integrate one-sample t execution UI and verify the R fixture in Chromium (2026-12-20)
+
+- Connected the guarded adapter to the Navigator run dispatch using the public root `rs.tTest` export and added a bilingual result panel for sample mean, population-mean confidence interval, explicit μ0, t, df, p-value, standard error, complete observations, and excluded missing observations.
+- The result panel explicitly distinguishes the confidence interval for the population mean from the mean-minus-reference contrast and warns against mechanical normality-test method switching.
+- Added a temporary test-server metadata override for `one-sample-t-test` only, allowing the run button to be exercised without prematurely marking the production catalog executable.
+- Added a Chromium flow that starts from the loaded CSV profile, confirms measurement scale and independent units, supplies μ0/alternative/confidence level, runs the public API, and compares t/df/p/CI/mean against the extracted R 4.6.2 fixture.
+- GitHub Actions run [50609780503](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50609780503) passed **206/206 Node.js tests** and the complete Chromium suite, including the new one-sample numerical execution check.
+- Production method metadata intentionally remains `not-integrated` until the fixture override is removed and the same browser test passes against the production catalog.
+- Commits: UI `a77cb08ed7287054310a0d48cc84cfa1748a6f27`; browser smoke `f2b19a3e57dda58340351af03960fd066f5530d1`; CI `50609780503`.
