@@ -94,7 +94,7 @@ import * as rs from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/
 import * as desc from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/descriptive.js";
 import * as tests from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/tests.js";
 import { buildDatasetProfile } from "./navigator/dataset-profile.js";
-import { executeBoschloo, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeIndependentProportions, executeMcNemar, executePearsonChiSquare } from "./navigator/method-execution.js";
+import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell } from "./navigator/method-execution.js";
 import { createInitialStudyContext, applyQuestionAnswer, buildNavigatorState } from "./navigator/decision-engine.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const words={
@@ -379,6 +379,22 @@ function renderCorrelationExecutionResult(execution){
   metric(completeLabel,execution.completePairs)+metric(totalLabel,execution.totalRows);
  return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · corTest</div><h3>"+esc(lang==="ja"?label.ja:label.en)+"</h3><div class='cards'>"+metrics+"</div><p class='navigator-muted'>"+esc(execution.columnA+" × "+execution.columnB)+". "+esc(missingNote)+"</p>"+warnings+"</div>";
 }
+function renderPairedMultiCategoryExecutionResult(execution){
+ const result=execution.result||{},categories=execution.categories||[],matrix=execution.table||[];
+ const bowker=execution.methodId==="bowker-symmetry-test";
+ const title=bowker?(lang==="ja"?"Bowker対称性検定の結果":"Bowker's test of symmetry result"):(lang==="ja"?"Stuart–Maxwell周辺同質性検定の結果":"Stuart–Maxwell marginal homogeneity result");
+ const header="<thead><tr><th>"+esc(lang==="ja"?"ベースライン / 追跡":"Baseline / Follow-up")+"</th>"+categories.map(x=>"<th>"+esc(x)+"</th>").join("")+"</tr></thead>";
+ const body="<tbody>"+matrix.map((row,i)=>"<tr><th>"+esc(categories[i])+"</th>"+row.map(value=>"<td>"+fmt(value)+"</td>").join("")+"</tr>").join("")+"</tbody>";
+ const note=bowker
+  ? (lang==="ja"?"Bowkerは鏡像となる非対角セルの対称性を検定します。":"Bowker tests symmetry of mirrored off-diagonal transition counts.")
+  : (lang==="ja"?"Stuart–Maxwellは行と列の周辺分布の同質性を検定し、遷移表全体の対称性は要求しません。":"Stuart–Maxwell tests marginal homogeneity; it does not require full transition-table symmetry.");
+ const caution=lang==="ja"?"漸近カイ二乗近似を使用します。疎な遷移セルでは近似が不安定になることがあります。期待度数表はAPIから返されません。":"The procedure uses an asymptotic chi-square approximation. Sparse transition cells can make the approximation unreliable. The API does not return an expected-count table.";
+ const warnings=(result.warnings||[]).map(w=>"<div class='navigator-alert'>"+esc(typeof w==="string"?w:(w.message||JSON.stringify(w)))+"</div>").join("");
+ const metrics=metric("X-squared",result.statistic)+metric("df",result.parameter)+metric(t("p"),result.pValue)+
+  metric(lang==="ja"?"完全ペア数":"Complete pairs",execution.completePairs)+
+  metric(lang==="ja"?"欠測ペア数":"Missing pairs",execution.missingPairs);
+ return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · "+(bowker?"mcnemarTest":"stuartMaxwellTest")+"</div><h3>"+esc(title)+"</h3><p class='navigator-muted'>"+esc(execution.baselineColumn+" → "+execution.followUpColumn)+"</p><div class='table-wrap'><table class='navigator-table'>"+header+body+"</table></div><div class='cards'>"+metrics+"</div><p class='navigator-muted'>"+esc(note)+"</p><p class='navigator-muted'>"+esc(caution)+"</p>"+warnings+"</div>";
+}
 function renderCohenKappaExecutionResult(execution){
  const result=execution.result||{},levels=execution.levels||[],observed=execution.table||[];
  const observedTable=observed.length?table(["",...levels],observed.map((row,i)=>[levels[i]??String(i+1),...row])):"";
@@ -420,6 +436,15 @@ function runNavigatorMethod(methodId){
     correlation.orderedLevelsB||[],
     tests.corTest
    );
+  }else if(methodId==="stuart-maxwell-marginal-homogeneity"||methodId==="bowker-symmetry-test"){
+   const association=navContext.association||{};
+   const baselineProfile=datasetProfile.columns.find(column=>column.id===association.baselineColumnId);
+   const followUpProfile=datasetProfile.columns.find(column=>column.id===association.followUpColumnId);
+   if(!baselineProfile||!followUpProfile)throw new Error("Paired categorical profiles are unavailable.");
+   const args=[data,columnName(association.baselineColumnId),columnName(association.followUpColumnId),baselineProfile.observedLevels||[],followUpProfile.observedLevels||[]];
+   navExecutionResult=methodId==="stuart-maxwell-marginal-homogeneity"
+    ?executeStuartMaxwell(...args,tests.stuartMaxwellTest)
+    :executeBowker(...args,tests.mcnemarTest);
   }else if(methodId==="cohen-kappa-two-raters"){
    navExecutionResult=executeCohenKappa(
     data,
@@ -472,6 +497,7 @@ function renderNavigatorResults(state){
  const pending=state.pendingAsks.filter(rule=>!state.abstentions.some(abstention=>JSON.stringify(abstention.reason)===JSON.stringify(rule.reason))).map(rule=>"<div class='navigator-alert'>"+esc(navLocal(rule.reason)||rule.id)+"</div>").join("");
  const execution=navExecutionResult?(
   navExecutionResult.methodId==="independent-proportions-test"?renderIndependentProportionsExecutionResult(navExecutionResult):
+  ["stuart-maxwell-marginal-homogeneity","bowker-symmetry-test"].includes(navExecutionResult.methodId)?renderPairedMultiCategoryExecutionResult(navExecutionResult):
   ["pearson-correlation","spearman-rank-correlation","kendall-tau-correlation"].includes(navExecutionResult.methodId)?renderCorrelationExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="fisher-exact-conditional-2x2"?renderFisherExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="boschloo-unconditional-two-proportions"?renderBoschlooExecutionResult(navExecutionResult):
