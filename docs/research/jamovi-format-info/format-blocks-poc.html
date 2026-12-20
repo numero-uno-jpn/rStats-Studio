@@ -52,6 +52,7 @@ const getResult = () => {
     case "anova": return rs.aovSummary(rs.aov(formula, data));
     case "generic": return {
       study: "format() renderer fixture",
+      htmlProbe: "<tag>must stay text</tag>",
       estimate: 1.234567,
       pValue: 0.0000123,
       groups: ["Control", "Treatment"],
