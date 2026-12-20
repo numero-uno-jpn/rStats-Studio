@@ -897,3 +897,10 @@
 - Reviewed `loglin`, `loglm`, `loglmAnova` and `loglmResiduals` contracts and implementation.
 - Verified maximal-margin hierarchy, conditional-independence interpretation, IPF stopping rule, sampling/structural-zero distinction, df adjustment difference between loglin and loglm, G²/Pearson outputs, nested/saturated likelihood-ratio tests and residual definitions.
 - Documented the relatively loose default eps = 0.1 and iteration limits. Marked `model.loglinear` reviewed; counts are now **152 reviewed, 16 draft**.
+
+
+## 2026-12-20 — Step 102: complete meta-analysis effect-size review
+
+- Reviewed `escalc` contract, implementation and meta-analysis guide.
+- Verified all 13 runtime measures and variance formulas, direction conventions, Hedges-g correction, Fisher-z conditions, continuity-correction behavior, and the fact that `drop00` produces NaN rows rather than removing them.
+- Recorded contract/runtime mismatches: the measure constraint lists only six of 13 supported measures, and add/to are implemented for all count measures despite narrower contract wording. Marked `meta.effect-size` reviewed; counts are now **153 reviewed, 15 draft**.
