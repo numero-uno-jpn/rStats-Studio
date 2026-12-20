@@ -1,0 +1,237 @@
+{
+  "source": {
+    "repository": "numero-uno-jpn/rStats.js",
+    "tag": "v1.43.0",
+    "upstreamFixture": "test/fixtures/tTOST.json",
+    "rOracle": "TOSTER::t_TOST",
+    "rVersion": "R version 4.6.2 (2026-10-29)",
+    "generated": "2026-11-08T20:21:12+0000"
+  },
+  "notes": [
+    "All inferential calculations are delegated to the pinned public tests.tTOST export.",
+    "Studio fixes hypothesis='EQU', eqboundType='raw', alpha=0.05, biasCorrection=true, smdCi='nct', varEqual=false, and rmCorrection=false; only one-sample, Welch independent two-sample, and paired equivalence are routed.",
+    "The API defines effect as mean(x)-mu, mean(x)-mean(y)-mu, or mean(x-y)-mu. Bounds apply to that effect. The one-sample nonzero-mu raw interval is therefore shifted relative to TOSTER's reported raw mean interval; its R-oracle p-values, estimate, SE, and SMD are still compared.",
+    "The fixture cases with bounds not straddling zero are intentionally excluded from the Studio route, even though the public API can report them with a warning."
+  ],
+  "cases": [
+    {
+      "id": "independent-welch-not-equivalent",
+      "design": "two-independent-groups",
+      "args": {
+        "x": [
+          5.1,
+          4.9,
+          5.6,
+          5.8,
+          6,
+          5.4,
+          5.2,
+          6.1
+        ],
+        "y": [
+          5.3,
+          5,
+          5.5,
+          5.7,
+          5.9,
+          5.2,
+          4.8,
+          5.6,
+          5
+        ],
+        "eqb": 0.5,
+        "varEqual": false
+      },
+      "expected": {
+        "method": "Welch Two Sample t-test",
+        "hypothesis": "EQU",
+        "lower": {
+          "t": 3.451164258947269,
+          "se": 0.1967934921978584,
+          "df": 13.816474931234248,
+          "pValue": 0.001981850174182867
+        },
+        "upper": {
+          "t": -1.6303045885824485,
+          "se": 0.1967934921978584,
+          "df": 13.816474931234248,
+          "pValue": 0.0628070753231382
+        },
+        "pValue": 0.0628070753231382,
+        "raw": {
+          "estimate": 0.17916666666666714,
+          "se": 0.1967934921978584,
+          "confInt": [
+            -0.16777332363212594,
+            0.5261066569654602
+          ],
+          "confLevel": 0.9
+        },
+        "smd": {
+          "label": "Hedges's g(av)",
+          "estimate": 0.4206210058211332,
+          "df": 14.20885389092324,
+          "confInt": [
+            -0.35731887975750026,
+            1.1841433153753693
+          ],
+          "se": 0.5263997837400923,
+          "J": 0.9461087998025538
+        },
+        "warnings": []
+      },
+      "rOracleDecision": "The equivalence test was non-significant, t(13.82) = -1.6, p = 0.06",
+      "sourceCaseIndex": 0
+    },
+    {
+      "id": "paired-equivalent",
+      "design": "paired-two-conditions",
+      "args": {
+        "x": [
+          41.9,
+          41.7,
+          50.4,
+          58,
+          50.8,
+          35.6,
+          60,
+          49.3,
+          41.6,
+          45.6,
+          62.2,
+          42,
+          34.5,
+          49,
+          62.8,
+          40.3,
+          56.5,
+          57.5,
+          54.5,
+          52.8
+        ],
+        "y": [
+          43.8,
+          44.4,
+          59.2,
+          56.4,
+          55.8,
+          37.9,
+          59.5,
+          53.6,
+          43.9,
+          44.3,
+          58.6,
+          41.1,
+          35.8,
+          52.2,
+          62.2,
+          41.5,
+          57.3,
+          58.4,
+          52.6,
+          51.6
+        ],
+        "eqb": 3,
+        "paired": true
+      },
+      "expected": {
+        "method": "Paired t-test",
+        "hypothesis": "EQU",
+        "lower": {
+          "t": 2.8960392495217637,
+          "se": 0.6370770010470933,
+          "df": 19,
+          "pValue": 0.004629453442811362
+        },
+        "upper": {
+          "t": -6.521974570061208,
+          "se": 0.6370770010470933,
+          "df": 19,
+          "pValue": 0.0000015086787345347238
+        },
+        "pValue": 0.004629453442811362,
+        "raw": {
+          "estimate": -1.155,
+          "se": 0.6370770010470933,
+          "confInt": [
+            -2.2565907459761627,
+            -0.05340925402383747
+          ],
+          "confLevel": 0.9
+        },
+        "smd": {
+          "label": "Hedges's g(z)",
+          "estimate": -0.38913987502196334,
+          "df": 19,
+          "confInt": [
+            -0.7521004950704173,
+            -0.016480508086546795
+          ],
+          "se": 0.23320908031700818,
+          "J": 0.9599103529242532
+        },
+        "warnings": []
+      },
+      "rOracleDecision": "The equivalence test was significant, t(19) = 2.9, p < 0.01",
+      "sourceCaseIndex": 33
+    },
+    {
+      "id": "one-sample-non-equivalent-nonzero-reference",
+      "design": "one-sample-vs-reference",
+      "args": {
+        "x": [
+          5.1,
+          4.9,
+          5.6,
+          5.8,
+          6,
+          5.4,
+          5.2,
+          6.1
+        ],
+        "eqb": 0.3,
+        "mu": 5.5
+      },
+      "expected": {
+        "method": "One Sample t-test",
+        "hypothesis": "EQU",
+        "lower": {
+          "t": 37.73421682602132,
+          "se": 0.15403791277289028,
+          "df": 7,
+          "pValue": 1.1939092969027248e-9
+        },
+        "upper": {
+          "t": 33.83907186333525,
+          "se": 0.15403791277289028,
+          "df": 7,
+          "pValue": 0.9999999974497598
+        },
+        "pValue": 0.9999999974497598,
+        "raw": {
+          "estimate": 0.012500000000000176,
+          "se": 0.15403791277289028,
+          "confInt": [
+            5.220663066087762,
+            5.804336933912238
+          ],
+          "confLevel": 0.9
+        },
+        "smd": {
+          "label": "Hedges's g",
+          "estimate": 0.025482943118482794,
+          "df": 7,
+          "confInt": [
+            -0.49205348292170065,
+            0.5412376116379579
+          ],
+          "se": 0.3536107835945812,
+          "J": 0.8882029076727512
+        },
+        "warnings": []
+      },
+      "rOracleDecision": "The equivalence test was non-significant, t(7) = 33.84, p = 1",
+      "sourceCaseIndex": 47
+    }
+  ]
+}
