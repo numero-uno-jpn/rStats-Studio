@@ -1281,3 +1281,10 @@
 - Preserved centered versus uncentered cross-products and rank-tolerance behavior; simple CA/MCA geometry and adjusted/indicator/Burt inertia distinctions; MANOVA four-statistic and sequential Type I sums-of-squares behavior; chart-type-specific subgroup/opportunity requirements and ReactiveStat medianChart/JIS distinction; and CUSUM/EWMA continuation, parameter defaults and OC beta versus ARL interpretation.
 - Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 120 of 168 entries.
 - Next: translate concepts 121–125, covering multivariate control charts, count overdispersion, Pareto analysis, process capability and z tests.
+
+## 2026-12-20 — Step 169: Spanish translation batch 25
+
+- Translated concepts 121–125 into Spanish: Hotelling T² multivariate control charts, binomial/Poisson count overdispersion testing, Pareto charts, process capability indices and known-SD z tests.
+- Preserved T2 subgroup versus individual data shapes and F/Beta Phase-I limits; one-sided upper-tail overdispersion and runtime binomial/Poisson selection; Pareto count-versus-impact caveats and zero/negative frequencies; Cp/Cpk/Cpm definitions, within-process sigma and one-sided limits; and known population-SD requirements plus one-sided interval behavior for z tests.
+- Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 125 of 168 entries.
+- Next: translate concepts 126–130, covering classical power/sample-size planning, classical power tests, LOESS/kernel smoothing, spline/isotonic smoothing and time-series forecasting.
