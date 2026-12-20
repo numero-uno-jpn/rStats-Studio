@@ -1069,3 +1069,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the frequency-domain purpose, the cumulative-periodogram white-noise reference band, the distinction between that band and a confidence interval, and the `specPgram` detrending/demeaning and spans/kernel defaults. No correction proposed.
+
+### `timeseries.nonlinearity`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the tested linear-lag null, Teraesvirta's second-/third-order lag products, White's randomized hidden-unit/PCA construction and defaults, and the need for a fixed seed for reproducibility. No correction proposed.
