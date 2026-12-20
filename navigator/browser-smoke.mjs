@@ -37,6 +37,40 @@ async function answerProfileOption(page, prompt, prefix) {
   await select.selectOption(value);
   await page.locator("#navQuestionForm button[type=submit]").click();
 }
+async function testKeyboardFlow(page) {
+  await page.goto(baseUrl);
+  await page.keyboard.press("Tab");
+  const skipLink = await page.evaluate(() => ({
+    className: document.activeElement?.className,
+    text: document.activeElement?.textContent?.trim()
+  }));
+  if (!String(skipLink.className).includes("skip-link")) throw new Error("The first keyboard Tab did not focus the skip link");
+  await page.keyboard.press("Enter");
+  if (await page.evaluate(() => document.activeElement?.id) !== "main-content") {
+    throw new Error("The skip link did not move focus to the main content");
+  }
+  const navigatorButton = page.locator('[data-sheet="navigator"]');
+  await navigatorButton.focus();
+  await page.keyboard.press("Enter");
+  await page.locator("#navQuestionForm").waitFor();
+  if (await page.locator("#navigatorFlow").getAttribute("aria-live") !== "polite") {
+    throw new Error("Navigator question changes are not exposed through a polite live region");
+  }
+  const select = page.locator("#navQuestionForm select").first();
+  await select.focus();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Tab");
+  const focused = await page.evaluate(() => ({
+    tag: document.activeElement?.tagName,
+    type: document.activeElement?.getAttribute("type"),
+    outlineStyle: getComputedStyle(document.activeElement).outlineStyle,
+    outlineWidth: getComputedStyle(document.activeElement).outlineWidth
+  }));
+  if (focused.tag !== "BUTTON" || focused.type !== "submit") throw new Error("Tab did not move from the answer control to Continue");
+  if (focused.outlineStyle === "none" || focused.outlineWidth === "0px") throw new Error("Keyboard focus is not visibly indicated on Continue");
+  await page.keyboard.press("Enter");
+  await page.locator("#navigatorFlow h3").filter({ hasText: "Describe the scientific question" }).waitFor();
+}
 async function testResponsiveLayout(page) {
   for (const viewport of [{ width: 320, height: 640 }, { width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1440, height: 900 }]) {
     await page.setViewportSize(viewport);
@@ -210,6 +244,10 @@ try {
   await testResponsiveLayout(responsivePage);
   await responsivePage.close();
   process.stdout.write("Responsive browser checks passed at 320, 390, 768, and 1440 CSS pixels with no horizontal page overflow or clipped/unlabelled initial controls.\\n");
+  const keyboardPage = await browser.newPage();
+  await testKeyboardFlow(keyboardPage);
+  await keyboardPage.close();
+  process.stdout.write("Keyboard browser checks passed: skip link, navigation activation, answer selection, Continue submission, visible focus, and live-region presence.\\n");
 } finally {
   await browser.close();
   await new Promise(resolveClose => server.close(resolveClose));
