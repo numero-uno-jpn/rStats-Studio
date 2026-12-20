@@ -98,6 +98,10 @@ async function testContinuousMarkerRocRouting(page){
  const runButton=page.locator('[data-navigator-run="roc-auc-continuous-marker"]');
  await runButton.waitFor();
  await runButton.click();
+ const rendered=page.locator("#navigatorFlow .navigator-execution-result, #navigatorFlow .navigator-error").first();
+ await rendered.waitFor();
+ const executionErrors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
+ if(executionErrors.length)throw new Error("Continuous ROC execution failed: "+executionErrors.join(" | "));
  const result=page.locator("#navigatorFlow .navigator-execution-result");
  await result.waitFor();
  const resultText=await result.innerText();
