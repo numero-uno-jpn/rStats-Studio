@@ -281,7 +281,10 @@
         "Specify the target mean difference and standard deviation (or standardized effect).",
         "Specify type I error rate, desired power, sidedness and allocation ratio.",
         "State whether the calculation uses a noncentral-t method or a normal approximation; methods can yield different sample sizes.",
-        "Account separately for attrition, clustering, repeated measures or other design effects not included in the formula."
+        "Account separately for attrition, clustering, repeated measures or other design effects not included in the formula.",
+        "powerTTest solves exactly one unknown among n, delta, sd, power and sigLevel; n is per group (or number of pairs for paired type), and defaults are sd = 1, sigLevel = 0.05, type = two.sample and alternative = two.sided.",
+        "powerTTest supports one.sample, paired and two.sample t-test designs. A two-sided strict option counts rejection probability in the wrong direction; it does not apply to one-sided tests.",
+        "twoSampleMeanEquality uses a normal-quantile formula and returns the unrounded size of group 1 for k = n1/n2; group 2 has size n1/k. Its margin is mu2−mu1 and a zero margin returns Infinity."
       ]
     },
     "sourceRefs": [
@@ -292,9 +295,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify defaults, sidedness and n-per-group convention for each export; keep calculator variants distinct.",
-      "languageReview": "English pilot draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed powerTTest one/paired/two-sample design and solve-one-unknown rule, defaults, strict two-sided option, and twoSampleMeanEquality's normal formula and group-size ratio convention.",
+      "languageReview": "English explanation reviewed against the verified study-planning contracts."
     },
     "schemaVersion": "0.1.0"
   },
@@ -8461,7 +8464,10 @@
       "requirements": [
         "Specify the expected standard deviation, confidence level and absolute or relative margin of error.",
         "A finite population size N changes the formula; the implementation uses the finite-population formula documented for epiSssimpleestc.",
-        "With relative error, the anticipated mean must be non-zero; with absolute error, the margin is expressed in the outcome's units."
+        "With relative error, the anticipated mean must be non-zero; with absolute error, the margin is expressed in the outcome's units.",
+        "The default error is relative, so the absolute margin is epsilon × xbar; xbar must be non-zero. Absolute error uses epsilon directly in outcome units.",
+        "The default confidence level is 0.95 and N defaults to infinity. With finite N the function uses n = z²Nσ²/(z²σ²+(N−1)ε²), not the alternative correction formula shown in the help.",
+        "The result is rounded up by default; nfractional = true returns the unrounded value."
       ]
     },
     "sourceRefs": [
@@ -8477,9 +8483,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify the absolute/relative error convention, finite-population formula and rounding behavior against the function contract.",
-      "languageReview": "English source draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed epiSssimpleestc relative/absolute error, normal quantile, finite-population formula (distinct from proportion correction), and rounding behavior.",
+      "languageReview": "English explanation reviewed against the verified study-planning contracts."
     }
   },
   {
@@ -8506,7 +8512,10 @@
         "Specify anticipated true prevalence, confidence level and absolute or relative margin of error.",
         "When sensitivity and specificity are supplied, the formula adjusts apparent prevalence and divides by the squared Youden index; require sensitivity plus specificity greater than one.",
         "A finite population size N applies the implementation's finite-population correction.",
-        "With relative error, prevalence must be non-zero; absolute error is needed when anticipated prevalence is zero."
+        "With relative error, prevalence must be non-zero; absolute error is needed when anticipated prevalence is zero.",
+        "The default error is relative, so the absolute margin is epsilon × Py; Py = 0 requires absolute error. Sensitivity and specificity default to 1 and must satisfy se + sp > 1.",
+        "With an imperfect test, apparent prevalence is Py·se + (1−Py)(1−sp), and the required sample size is adjusted by (se+sp−1)².",
+        "The finite-population correction is n/(1+n/N) when N is supplied. The result is rounded up by default; nfractional = true preserves the fractional value."
       ]
     },
     "sourceRefs": [
@@ -8517,9 +8526,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify the imperfect-test correction, error scale and finite-population adjustment; do not confuse prevalence precision with power for a treatment comparison.",
-      "languageReview": "English source draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed epiSssimpleestb prevalence/test-accuracy formula, sensitivity/specificity restriction, relative/absolute error, finite-population correction and rounding behavior.",
+      "languageReview": "English explanation reviewed against the verified study-planning contracts."
     }
   },
   {

@@ -147,22 +147,26 @@
       "question": "How many units per group are needed to detect a specified mean difference with the chosen error rates?",
       "whenToUse": [
         "Use during planning when the primary outcome is quantitative and the design has two independent groups.",
-        "Choose the calculation method to match the planned test and its assumptions."
+        "Choose the calculation method to match the planned test and its assumptions.",
+        "powerTTest supports one-sample, paired and two-independent-sample t-test designs; it solves exactly one unknown among n, delta, sd, power and sigLevel."
       ],
       "assumptions": [
         "The anticipated mean difference and standard deviation are realistic for the target population.",
         "The calculation's distributional approximation, allocation ratio, sidedness and variance assumptions match the analysis plan.",
-        "The basic two-group formulas do not automatically account for clustering, repeated measures, attrition or multiple primary outcomes."
+        "The basic two-group formulas do not automatically account for clustering, repeated measures, attrition or multiple primary outcomes.",
+        "The defaults are sd = 1, sigLevel = 0.05, two.sample and two.sided. n is per group (or number of pairs for paired designs)."
       ],
       "interpretation": [
         "Power is the probability of rejecting the specified null under the assumed alternative and model.",
         "The returned sample size may be fractional; round up to a whole number and verify whether it is per group or total.",
-        "Changing the effect size, variability, alpha, allocation ratio or target power changes the required sample size."
+        "Changing the effect size, variability, alpha, allocation ratio or target power changes the required sample size.",
+        "twoSampleMeanEquality is a separate normal-approximation formula: it returns the unrounded size of group 1 for k = n1/n2, with group 2 sized n1/k."
       ],
       "cautions": [
         "A sample-size calculation is conditional on its assumptions, not a guarantee of a significant result.",
         "Do not confuse power with the probability that the alternative hypothesis is true.",
-        "Inflate the recruitment target separately for expected attrition or unusable measurements."
+        "Inflate the recruitment target separately for expected attrition or unusable measurements.",
+        "A zero target margin makes twoSampleMeanEquality return Infinity. Its margin is mu2−mu1, and the sign does not change the result because the formula uses the squared margin."
       ],
       "alternatives": [
         "For paired measurements, use a paired-design calculation.",
@@ -4629,16 +4633,19 @@
       "assumptions": [
         "The expected standard deviation is plausible for the target population.",
         "A finite-population correction applies only when the population size is known and the sampling design supports it.",
-        "Relative error is defined relative to the anticipated mean; it is unsuitable when that mean is zero."
+        "Relative error is defined relative to the anticipated mean; it is unsuitable when that mean is zero.",
+        "The default error is relative (epsilon × anticipated mean); choose absolute error when the anticipated mean is zero. The default confidence level is 0.95."
       ],
       "interpretation": [
         "The result is a sample size for the specified confidence-interval precision, not a power calculation.",
         "The implementation rounds up unless fractional output is explicitly requested.",
-        "The finite-population formula is specific to the mean-estimation function."
+        "The finite-population formula is specific to the mean-estimation function.",
+        "With finite population N, the implementation uses n = z²Nσ²/(z²σ²+(N−1)ε²). The result is rounded up unless nfractional = true."
       ],
       "cautions": [
         "Do not confuse a precision calculation with a test of a mean difference.",
-        "The result does not automatically include attrition or design effects."
+        "The result does not automatically include attrition or design effects.",
+        "Do not substitute the simpler n/(1+n/N) correction from the proportion calculator; the mean calculator uses a different finite-population formula."
       ],
       "alternatives": [
         "Use a one-/two-group power calculation when the target is a hypothesis test.",
@@ -4657,15 +4664,18 @@
       "assumptions": [
         "The sample is drawn using the sampling assumptions of the formula.",
         "When test sensitivity and specificity are supplied, the imperfect-test correction depends on both and on their Youden index.",
-        "A finite-population correction applies only when a population size is supplied."
+        "A finite-population correction applies only when a population size is supplied.",
+        "The default error is relative (epsilon × Py); use absolute error when Py is zero. Sensitivity and specificity default to 1 and must satisfy se + sp > 1."
       ],
       "interpretation": [
         "The result is a sample size for prevalence precision, not statistical power.",
-        "The function rounds up unless fractional output is requested."
+        "The function rounds up unless fractional output is requested.",
+        "For an imperfect test, apparent prevalence is Py·se + (1−Py)(1−sp), and the required sample size is adjusted by the squared Youden index (se+sp−1)²."
       ],
       "cautions": [
         "Do not confuse apparent prevalence with true prevalence when the diagnostic test is imperfect.",
-        "Relative error is not defined when anticipated prevalence is zero; use absolute error in that case."
+        "Relative error is not defined when anticipated prevalence is zero; use absolute error in that case.",
+        "With finite population N, the correction is n/(1+n/N). The result is rounded up unless nfractional = true."
       ],
       "alternatives": [
         "Use a two-proportion comparison calculation when comparing groups.",

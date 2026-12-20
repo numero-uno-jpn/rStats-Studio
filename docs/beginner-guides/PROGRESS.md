@@ -570,3 +570,9 @@
 - Reviewed the public contracts for `survreg` and `rmst2`.
 - Added censoring/distribution defaults, t-family degrees of freedom, interval-data requirements, positive weights and strata/scale restrictions; clarified RMST/RMTL estimands, default common follow-up horizon, explicit tau bounds and arm/status data handling.
 - Marked two concepts reviewed. Cumulative reviewed concepts: **100**; remaining drafts: **68**.
+
+## 2026-12-20 — Step 87: review mean-test and precision-based study planning
+
+- Reviewed the public contracts for `powerTTest`, `twoSampleMeanEquality`, `epiSssimpleestc` and `epiSssimpleestb`.
+- Clarified the t-test power solve-one-unknown rule and design types, the distinct normal-approximation mean-equality formula and allocation convention, and the different finite-population corrections for mean versus proportion precision; documented imperfect-test sensitivity/specificity and rounding defaults.
+- Marked three concepts reviewed. Cumulative reviewed concepts: **103**; remaining drafts: **65**.
