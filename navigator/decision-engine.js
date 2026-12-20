@@ -158,9 +158,13 @@ export function getWelchGroupCandidates(profile) {
   (column.observedLevels||[]).every(level=>Number(column.categoryCounts?.[JSON.stringify(level)]||0)>=2)).map(column=>columnOption(column));
 }
 export function getPairedMeanColumnCandidates(profile, excludedColumnId) {
- return (profile?.columns||[]).filter(column=>isUsableColumn(column)&&column.storageType==="number"&&
-  ["continuous","positive-continuous","unknown"].includes(columnMeasurement(column))&&
-  !(column.possibleIdentifierSignals||[]).length&&column.id!==excludedColumnId).map(column=>columnOption(column));
+ return (profile?.columns||[]).filter(column=>{
+  const signals=column.possibleIdentifierSignals||[];
+  const explicitIdentifier=signals.includes("identifier-like-column-name")||signals.includes("repeated-identifier-values");
+  return isUsableColumn(column)&&column.storageType==="number"&&
+   ["continuous","positive-continuous","unknown"].includes(columnMeasurement(column))&&
+   !explicitIdentifier&&column.id!==excludedColumnId;
+ }).map(column=>columnOption(column));
 }
 
 export function getWelchGroupLevelCandidates(profile,studyContext={}) {
