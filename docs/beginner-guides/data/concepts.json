@@ -1727,30 +1727,37 @@
       "dependence": "independent",
       "design": "Compares one or more independent population proportions using successes and denominators.",
       "requirements": [
-        "Provide successes and total trials for each group, or a table of successes and failures.",
+        "Provide integer success counts and total trial counts for each group, or rows containing [successes, failures]. Use the same definition of success in every group.",
         "Groups consist of independent observational units; matched or repeated binary outcomes require a paired procedure.",
-        "The chi-square approximation can be unreliable when expected counts are small; inspect warnings and consider an exact method.",
-        "For multiple groups, the omnibus equality test and subsequent pairwise comparisons are separate inferential steps.",
-        "pairwisePropTest adjusts the pairwise p-values for multiplicity; its default adjustment is Holm.",
-        "For propTest, directional alternatives are available only for one or two groups when no null proportions p are supplied; tests with more groups are two-sided."
+        "With multiple groups and no supplied p vector, propTest tests equality of the population proportions using the pooled proportion. With p supplied, it tests the group proportions against the specified values; the p vector must have one value per original group.",
+        "The multi-group propTest uses a Pearson chi-square statistic with k − 1 degrees of freedom for equality, or k degrees of freedom for k specified proportions. Directional alternatives are available only for one or two groups without supplied p; the multi-group test is two-sided.",
+        "The continuity correction applies only to one- or two-group propTest forms; it is not applied to the omnibus multi-group test.",
+        "Expected success or failure counts below 5 trigger a warning that the chi-square approximation may be incorrect.",
+        "pairwisePropTest performs a separate two-group equality test for each pair, applies the continuity correction by default, and adjusts the resulting p-values using Holm's method by default. Groups with missing success or trial counts are dropped before the comparisons.",
+        "The omnibus test and pairwise tests answer different stages of the question. Pairwise adjusted p-values should be interpreted as one family of comparisons, not as unadjusted independent tests."
       ]
     },
     "sourceRefs": [
       {
         "path": "spec/rstats-cs/functions/hypothesis-tests/prop-test.json",
         "section": "semantics",
-        "purpose": "One- and multi-group proportion tests, expected-count warning and continuity correction."
+        "purpose": "One- and multi-group proportion tests, degrees of freedom, expected-count warning and continuity-correction scope."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/pairwise-prop-test.json",
+        "section": "semantics",
+        "purpose": "Pairwise two-group comparisons, Holm adjustment default and missing-group handling."
       },
       {
         "path": "docs/r-functions.md",
         "section": "Hypothesis tests and models",
-        "purpose": "Pairwise proportion test description."
+        "purpose": "Public function overview and method family context."
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "The contracts confirm the omnibus propTest and pairwisePropTest are separate steps; pairwisePropTest defaults to Holm adjustment. Review the remaining contrast and expected-count conventions before approval.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed propTest and pairwisePropTest contracts and implementations. Verified equality versus supplied-proportion nulls, df, alternative restrictions, continuity-correction scope, expected-count warning, pairwise two-group construction, Holm default and missing-group omission.",
+      "languageReview": "English explanation reviewed to distinguish omnibus inference from multiplicity-adjusted pairwise follow-up and to clarify the null hypothesis."
     },
     "schemaVersion": "0.1.0"
   },
