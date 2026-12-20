@@ -11746,20 +11746,29 @@
         "paired-t-mean-difference"
       ],
       "when": {
-        "any": [
+        "all": [
           {
-            "path": "studyContext.pairedMeanComparison.pairingStructure",
-            "op": "in",
-            "value": [
-              "independent-units",
-              "repeated-or-clustered",
-              "unsure"
-            ]
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-paired-means"
           },
           {
-            "path": "studyContext.design.pairingConfirmed",
-            "op": "eq",
-            "value": false
+            "any": [
+              {
+                "path": "studyContext.pairedMeanComparison.pairingStructure",
+                "op": "in",
+                "value": [
+                  "independent-units",
+                  "repeated-or-clustered",
+                  "unsure"
+                ]
+              },
+              {
+                "path": "studyContext.design.pairingConfirmed",
+                "op": "eq",
+                "value": false
+              }
+            ]
           }
         ]
       },
@@ -11785,11 +11794,20 @@
         "paired-t-mean-difference"
       ],
       "when": {
-        "path": "studyContext.pairedMeanComparison.independentPairsConfirmed",
-        "op": "in",
-        "value": [
-          false,
-          "unsure"
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-paired-means"
+          },
+          {
+            "path": "studyContext.pairedMeanComparison.independentPairsConfirmed",
+            "op": "in",
+            "value": [
+              false,
+              "unsure"
+            ]
+          }
         ]
       },
       "reason": {
@@ -11814,11 +11832,20 @@
         "paired-t-mean-difference"
       ],
       "when": {
-        "path": "studyContext.pairedMeanComparison.firstScaleConfirmation",
-        "op": "in",
-        "value": [
-          "not-meaningful-or-ordinal",
-          "unsure"
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-paired-means"
+          },
+          {
+            "path": "studyContext.pairedMeanComparison.firstScaleConfirmation",
+            "op": "in",
+            "value": [
+              "not-meaningful-or-ordinal",
+              "unsure"
+            ]
+          }
         ]
       },
       "reason": {
@@ -11843,11 +11870,20 @@
         "paired-t-mean-difference"
       ],
       "when": {
-        "path": "studyContext.pairedMeanComparison.secondScaleConfirmation",
-        "op": "in",
-        "value": [
-          "not-meaningful-or-ordinal",
-          "unsure"
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-paired-means"
+          },
+          {
+            "path": "studyContext.pairedMeanComparison.secondScaleConfirmation",
+            "op": "in",
+            "value": [
+              "not-meaningful-or-ordinal",
+              "unsure"
+            ]
+          }
         ]
       },
       "reason": {
@@ -11872,11 +11908,20 @@
         "paired-t-mean-difference"
       ],
       "when": {
-        "path": "studyContext.estimand.kind",
-        "op": "in",
-        "value": [
-          "other",
-          "unsure"
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-paired-means"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "in",
+            "value": [
+              "other",
+              "unsure"
+            ]
+          }
         ]
       },
       "reason": {
@@ -11901,11 +11946,20 @@
         "paired-t-mean-difference"
       ],
       "when": {
-        "path": "studyContext.pairedMeanComparison.causalIntent",
-        "op": "in",
-        "value": [
-          "causal-effect-intended",
-          "unsure"
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-paired-means"
+          },
+          {
+            "path": "studyContext.pairedMeanComparison.causalIntent",
+            "op": "in",
+            "value": [
+              "causal-effect-intended",
+              "unsure"
+            ]
+          }
         ]
       },
       "reason": {
@@ -11932,16 +11986,25 @@
       "when": {
         "all": [
           {
-            "path": "studyContext.pairedMeanComparison.hasMissingValues",
+            "path": "studyContext.analysisPurpose",
             "op": "eq",
-            "value": true
+            "value": "compare-paired-means"
           },
           {
-            "path": "studyContext.pairedMeanComparison.missingHandling",
-            "op": "in",
-            "value": [
-              "not-prespecified",
-              "unsure"
+            "all": [
+              {
+                "path": "studyContext.pairedMeanComparison.hasMissingValues",
+                "op": "eq",
+                "value": true
+              },
+              {
+                "path": "studyContext.pairedMeanComparison.missingHandling",
+                "op": "in",
+                "value": [
+                  "not-prespecified",
+                  "unsure"
+                ]
+              }
             ]
           }
         ]
@@ -11968,25 +12031,34 @@
         "paired-t-mean-difference"
       ],
       "when": {
-        "any": [
+        "all": [
           {
-            "not": {
-              "path": "studyContext.pairedMeanComparison.nullDifference",
-              "op": "exists",
-              "value": true
-            }
-          },
-          {
-            "path": "studyContext.pairedMeanComparison.alternative",
+            "path": "studyContext.analysisPurpose",
             "op": "eq",
-            "value": "unsure"
+            "value": "compare-paired-means"
           },
           {
-            "not": {
-              "path": "studyContext.pairedMeanComparison.confLevel",
-              "op": "exists",
-              "value": true
-            }
+            "any": [
+              {
+                "not": {
+                  "path": "studyContext.pairedMeanComparison.nullDifference",
+                  "op": "exists",
+                  "value": true
+                }
+              },
+              {
+                "path": "studyContext.pairedMeanComparison.alternative",
+                "op": "eq",
+                "value": "unsure"
+              },
+              {
+                "not": {
+                  "path": "studyContext.pairedMeanComparison.confLevel",
+                  "op": "exists",
+                  "value": true
+                }
+              }
+            ]
           }
         ]
       },
@@ -12012,11 +12084,20 @@
         "paired-t-mean-difference"
       ],
       "when": {
-        "path": "studyContext.pairedMeanComparison.sameConstructConfirmed",
-        "op": "in",
-        "value": [
-          false,
-          "unsure"
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-paired-means"
+          },
+          {
+            "path": "studyContext.pairedMeanComparison.sameConstructConfirmed",
+            "op": "in",
+            "value": [
+              false,
+              "unsure"
+            ]
+          }
         ]
       },
       "reason": {
