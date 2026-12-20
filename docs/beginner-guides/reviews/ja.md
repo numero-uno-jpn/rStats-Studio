@@ -1027,3 +1027,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the AR(p) lag interpretation, stationarity and residual assumptions, the fact that mean-centering does not detrend, AIC's candidate-order limitation, and the Burg-only use of `varMethod`. No correction proposed.
+
+### `timeseries.decomposition`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the classical/STL/MSTL distinctions, complete-cycle requirements, robust STL behavior, the role of the remainder, and the limitation that interpolating missing values is not a missing-data model. No correction proposed.
