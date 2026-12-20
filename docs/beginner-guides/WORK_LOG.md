@@ -1288,3 +1288,10 @@
 - Preserved T2 subgroup versus individual data shapes and F/Beta Phase-I limits; one-sided upper-tail overdispersion and runtime binomial/Poisson selection; Pareto count-versus-impact caveats and zero/negative frequencies; Cp/Cpk/Cpm definitions, within-process sigma and one-sided limits; and known population-SD requirements plus one-sided interval behavior for z tests.
 - Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 125 of 168 entries.
 - Next: translate concepts 126–130, covering classical power/sample-size planning, classical power tests, LOESS/kernel smoothing, spline/isotonic smoothing and time-series forecasting.
+
+## 2026-12-20 — Step 170: Spanish translation batch 26
+
+- Translated concepts 126–130 into Spanish: clinical/epidemiological trial-planning overview, classical power/sample-size calculations, LOESS/LOWESS/kernel smoothing, smoothing/interpolation splines and time-series forecasting.
+- Preserved TrialSize group-1 size versus total/participants/pairs/events output conventions; pwr effect-size scales and free1way/repeated-measures caveats; local-neighborhood/span/bandwidth defaults and function-specific missing-value rules; smoothing versus exact interpolation and boundary behavior; and forecast horizon/interval defaults, training-only validation, ARIMA external regressors and model-specific limitations.
+- Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 130 of 168 entries.
+- Next: translate concepts 131–135, covering autocorrelation, autoregressive models, time-series decomposition, missing-data methods and time-series outlier cleaning.
