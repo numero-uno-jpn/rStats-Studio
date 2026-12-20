@@ -556,7 +556,7 @@ async function testPairedMultiCategory(page, targetLabel, methodId, expectedStat
       for (let n = 0; n < counts[i][j]; n++) rows.push(levels[i] + "," + levels[j]);
     }
   }
-  const csv = rows.join("\\n") + "\\n";
+  const csv = rows.join("\n") + "\n";
   await page.goto(baseUrl);
   await page.locator("#csv").setInputFiles({ name: "paired-multicategory.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
   await page.waitForFunction(() => document.querySelector("#dataset")?.textContent === "paired-multicategory.csv");
@@ -584,7 +584,7 @@ async function testPairedMultiCategory(page, targetLabel, methodId, expectedStat
   if (!resultText.includes("X-squared") || !resultText.includes("df") || !resultText.includes("A")) {
     throw new Error("Missing transition-table details for " + methodId + ": " + resultText);
   }
-  process.stdout.write(methodId + " browser check passed: statistic=" + expectedStatistic + ", df=" + expectedDf + ", p=" + expectedP + ".\\n");
+  process.stdout.write(methodId + " browser check passed: statistic=" + expectedStatistic + ", df=" + expectedDf + ", p=" + expectedP + ".\n");
 }
 
 async function testAgreementKappa(page) {
