@@ -242,3 +242,19 @@ This checkpoint supersedes the older catalog counts in the initial implementatio
 The last verified CI checkpoint available during this review is commit `6cdc2b1474f0b92856df0444d6672438825fcc16` (workflow run [50559949642](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50559949642)): Node tests and the Chromium browser smoke job both completed successfully. This is a recorded checkpoint, not a claim that every method's numerical implementation has been validated.
 
 The next priority remains validating the recommendation rules against the existing scenarios and adding positive, negative, and boundary coverage before enabling any statistical execution. Do not expand the runnable set until exact API contracts and numerical results are independently checked.
+
+## Implementation update — categorical association path (2026-12-20)
+
+The Navigator now has a dedicated, profile-driven association path for two categorical variables. It is intentionally separate from the single-outcome / group-comparison path:
+
+1. Offer the association purpose only when the loaded profile contains at least two usable nominal/binary columns.
+2. Ask for two distinct columns in sequence; the second list excludes the first selection.
+3. Confirm the observational dependence structure from the study design rather than inferring independence from row-level profile statistics.
+4. For an independent 2×2 table, ask which sampling/inferential framework applies:
+   - Conditional inference on both margins → Fisher's exact test.
+   - Two independent binomial samples with group sizes fixed by design → Boschloo's unconditional exact test.
+5. For independent tables beyond 2×2, Pearson's chi-square test is a candidate; inspect expected counts and do not apply a universal cutoff.
+6. For confirmed paired binary measurements, McNemar's test is the candidate.
+7. For unknown, clustered, nested, repeated, or time-dependent structures without a supported method, abstain.
+
+The method records and exact rStats.js API evidence already exist for these methods. They remain marked `not-integrated`: the current change only routes recommendations and does not execute statistical calculations. Browser smoke coverage is being added for the four supported routing paths; final CI status must be checked before treating this step as complete.
