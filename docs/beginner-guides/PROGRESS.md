@@ -1148,3 +1148,9 @@
 
 - Added Japanese translations for cluster analysis, multidimensional scaling, maximum-likelihood factor analysis, LDA and naive Bayes classification.
 - Extended the glossary for clustering, ordination, latent factors and classification. Japanese coverage is now **115 / 168**.
+
+
+## 2026-12-20 — Step 141: Japanese translation batch 24
+
+- Added Japanese translations for canonical correlation, correspondence/MCA, MANOVA, Shewhart charts and CUSUM/EWMA charts.
+- Extended the glossary for multivariate association, process monitoring and sequential shift detection. Japanese coverage is now **120 / 168**.

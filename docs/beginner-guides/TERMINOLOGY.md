@@ -300,3 +300,15 @@ Use 「有意でない」 rather than 「差がない」 when describing a non-s
 | discriminant analysis | 判別分析 |
 | linear discriminant analysis (LDA) | 線形判別分析（LDA） |
 | naive Bayes | ナイーブベイズ |
+
+| canonical correlation analysis | 正準相関分析 |
+| correspondence analysis | 対応分析 |
+| multiple correspondence analysis | 多重対応分析 |
+| multivariate analysis of variance (MANOVA) | 多変量分散分析（MANOVA） |
+| statistical process control (SPC) | 統計的工程管理（SPC） |
+| control chart | 管理図 |
+| control limits | 管理限界 |
+| common-cause variation | 共通原因変動 |
+| special-cause variation | 特殊原因変動 |
+| cumulative sum (CUSUM) | 累積和（CUSUM） |
+| exponentially weighted moving average (EWMA) | 指数加重移動平均（EWMA） |

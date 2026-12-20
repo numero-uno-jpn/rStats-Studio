@@ -623,3 +623,10 @@
 - Translated five concepts covering hierarchical/k-means/one-dimensional clustering, classical/non-metric/Sammon MDS, factor analysis, LDA and naive Bayes.
 - Preserved Euclidean/scale assumptions, MDS stress and orientation caveats, factor-analysis versus PCA distinction, common-covariance LDA, and naive Bayes conditional-independence limitations.
 - Added Japanese terminology. Japanese locale currently contains 115 of 168 entries.
+
+
+## 2026-12-20 — Step 77: Japanese translation batch 24
+
+- Translated five concepts covering canonical correlation, categorical correspondence maps, MANOVA, Shewhart control charts and cumulative-sum/EWMA monitoring.
+- Preserved paired variable-block requirements, MCA inertia distinctions, sequential Type I MANOVA, chart-specific data assumptions and OC-beta versus average-run-length limitations.
+- Added Japanese terminology. Japanese locale currently contains 120 of 168 entries.
