@@ -1344,3 +1344,11 @@
 - Preserved logit-scale random-intercept variance and GLMM versus inverse-variance distinction; a×b/Sobel standard error and Monte Carlo simulation defaults; conditional ACME/ADE and moderator default values; non-decreasing pool-adjacent-violators interpretation; and runmed +Big_alternate missing-value default versus na.omit behavior.
 - Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 165 of 168 entries.
 - Next: translate the final concepts 166–168, covering rank-based many-to-one post hoc comparisons, blocked many-to-one comparisons and pairwise t tests. Then perform full locale parity/content checks and fix any translation issues found.
+
+## 2026-12-20 — Step 178: reconcile Spanish completion and subsequent review
+
+- Verified the branch commit history rather than relying on the stale progress tail. Commit `94c955f` added Spanish concepts 166–168; `29f7f1b` marked the locale complete and enabled it in the validator.
+- Confirmed `data/locales/es.json` contains 168 entries and its final IDs match the English source: `test.posthoc.rank-many-to-one`, `test.posthoc.blocked-many-to-one` and `test.posthoc.pairwise-t`.
+- Confirmed the latest branch commit `3381e8f` refines Spanish explanations of effect sizes, Welch/Student inference and Mauchly's sphericity test. No additional Spanish translation was needed.
+- Corrected the progress record in this step; no locale data was changed.
+- Next: start German localization from the reviewed English source. Keep the English IDs and field structure unchanged and validate each batch before committing.
