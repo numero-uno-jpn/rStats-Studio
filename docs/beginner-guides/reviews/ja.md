@@ -808,3 +808,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the cluster-label alignment requirement, CR1 n/(n−p) adjustment, CR2/Satterthwaite/HTZ alternatives, the fact that robust inference leaves coefficients unchanged, and the distinction from random-effects variance modelling. No correction proposed.
+
+### `agreement.bland-altman`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves paired-difference direction, the assumptions behind the usual limits of agreement, the distinction between average bias and individual agreement, and the interval limitations of the regression and repeated-measures variants. No correction proposed.
