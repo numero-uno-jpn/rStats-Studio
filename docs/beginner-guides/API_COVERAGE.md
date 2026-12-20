@@ -56,7 +56,7 @@ All 923 catalogue entries now have a preliminary disposition and every method ca
 
 | Disposition | Count | Meaning at this stage |
 |---|---:|---|
-| method | 383 | Public exports mapped to 166 unique semantic method concepts. This count is exports, not distinct methods. |
+| method | 383 | Public exports mapped to 167 unique semantic method concepts. This count is exports, not distinct methods. |
 | support | 394 | Data, model-post-fit, diagnostics, plotting, import, formatting, matrix, basis-construction or other support operations. |
 | context_only | 146 | Distribution and numerical primitives or auxiliary calculations referenced only when they help explain a method. |
 | review_required | 0 | No export is left unclassified in this first pass. |
@@ -72,7 +72,7 @@ The first pilot review exposed two important one-export/multiple-concept cases:
 - `tTest` serves one-sample, paired and independent-sample t procedures; these are distinct designs and have separate concept IDs.
 - `chisqTest` and `gTest` can be used for both goodness-of-fit and contingency-table independence questions; the export audit maps them to both concepts.
 
-The current audit maps 383 method exports to 166 unique semantic concepts (plus two support-helper concepts, including `meta.robust`). The grouping has since been refined against public API contracts to separate materially different estimands and data contracts. Remaining review must confirm overload-specific mappings, method assumptions and English explanations.
+The current audit maps 383 method exports to 167 unique semantic concepts (plus two support-helper concepts, including `meta.robust`). The grouping has since been refined against public API contracts to separate materially different estimands and data contracts. Remaining review must confirm overload-specific mappings, method assumptions and English explanations.
 
 
 ## English authoring progress
@@ -122,8 +122,8 @@ The English dataset now has 122 unique concepts. Process-control coverage distin
 ## Current coverage snapshot (2026-12-20)
 
 - All **923** public API catalogue entries have a preliminary disposition: **383 method exports**, **394 support exports** and **146 context-only exports**. No `review_required` or `excluded` entries remain in this first-pass audit.
-- The 383 method exports map to **166 unique semantic method concept IDs**. Every mapped ID has a record in `data/concepts.json` and a matching English entry in `data/locales/en.json`.
-- The files contain **168 concept records and 168 English entries**. The 166 method concept IDs are supplemented by two support-helper concepts, including `meta.robust` for `robustRma`.
+- The 383 method exports map to **167 unique semantic method concept IDs**. Every mapped ID has a record in `data/concepts.json` and a matching English entry in `data/locales/en.json`.
+- The files contain **168 concept records and 168 English entries**. The 167 method concept IDs are supplemented by one support-helper concept, `meta.robust` for `robustRma`.
 - Review status is **168 draft, 0 needs_statistical_review, 0 reviewed**. This is not final statistical approval: the concept groupings, method-specific data contracts, implementation limits and English explanations still require systematic review.
 - Translation remains deferred until the English coverage and statistical content have been reviewed and stabilized.
 
