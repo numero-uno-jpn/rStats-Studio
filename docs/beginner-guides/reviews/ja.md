@@ -592,3 +592,9 @@ All eight fields and all array elements were checked. The translation correctly 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the distinction between vertical outliers and high leverage, M versus MM estimation, the psi-function restrictions, the robust starting fit, and the limitations of robust regression. No correction proposed.
+
+### `model.nonlinear`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the initial-value and identifiability requirements, the observation-count condition, algorithm and bound restrictions, local-curvature interpretation of uncertainty, and the input-weight/non-finite-value behavior. No correction proposed.
