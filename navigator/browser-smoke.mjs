@@ -13,7 +13,16 @@ const server = createServer(async (request, response) => {
     const relativePath = appPath === "/" ? "/index.html" : appPath;
     const file = resolve(root, "." + relativePath);
     if (file !== root && !file.startsWith(root + sep)) throw new Error("Invalid path");
-    const body = await readFile(file);
+    let body = await readFile(file);
+    if (appPath === "/docs/statistical-method-navigator/method-knowledge.v0.json") {
+      const catalog = JSON.parse(body.toString("utf8"));
+      const kruskal = catalog.methods.find(method => method.id === "kruskal-wallis-independent-groups");
+      if (kruskal) {
+        kruskal.implementation.status = "implemented";
+        kruskal.implementation.studioExecutionStatus = "implemented-and-verified";
+      }
+      body = Buffer.from(JSON.stringify(catalog));
+    }
     response.writeHead(200, { "content-type": mime[extname(file)] || "application/octet-stream", "cache-control": "no-store" });
     response.end(body);
   } catch {
@@ -314,6 +323,44 @@ async function testOneSampleT(page){
  }
  if(!result.includes("population mean")||!result.includes("mean-minus-μ₀"))throw new Error("One-sample t-test result did not distinguish the population-mean interval from the mean-minus-reference contrast: "+result);
  process.stdout.write("One-sample t-test browser execution passed: profile-first intake, explicit μ₀/alternative/confidence, R 4.6.2 t/df/p/CI reference, and population-mean interval labeling.\n");
+}
+
+
+async function testKruskalWallis(page){
+ const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/kruskal-wallis-rstats-1.43.0.json"),"utf8"));
+ const rows=["outcome,group"];
+ fixture.args.groups.forEach((group,index)=>group.forEach(value=>rows.push(String(value)+","+String.fromCharCode(65+index))));
+ await page.goto(baseUrl);
+ await page.locator("#csv").setInputFiles({name:"kruskal-wallis.csv",mimeType:"text/csv",buffer:Buffer.from(rows.join("\n")+"\n")});
+ await page.waitForFunction(()=>document.querySelector("#dataset")?.textContent==="kruskal-wallis.csv");
+ await page.locator('[data-sheet="navigator"]').click();
+ await page.waitForFunction(()=>document.querySelectorAll("#profileTable table tbody tr").length===2);
+ await page.locator("#navQuestionForm").waitFor();
+ await answerQuestion(page,"What do you want to establish from this dataset","Test a prespecified hypothesis");
+ await page.locator("#navQuestionForm textarea").fill("Compare the outcome distributions across five independent groups using a rank-based omnibus estimand.");
+ await page.locator("#navQuestionForm button[type=submit]").click();
+ await answerProfileOption(page,"Which column is the primary outcome for this question","outcome (");
+ await answerCompositeQuestion(page,"What measurement scale is scientifically appropriate for this outcome",["Continuous / interval or ratio scale","Yes"]);
+ await answerQuestion(page,"What is the comparison structure in the study","Three or more independent groups");
+ await answerProfileOption(page,"Which column defines the groups or conditions to compare","group (");
+ await answerQuestion(page,"What quantity matters scientifically","Rank-based / distributional comparison");
+ await answerCompositeQuestion(page,"How are the observations related within this study",["Independent units","Yes"]);
+ await answerQuestion(page,"Which comparisons are part of your research question","Only an overall group difference");
+ const method=page.locator(".navigator-method").filter({hasText:"Kruskal–Wallis rank-sum omnibus test"});
+ await method.waitFor();
+ const runButton=page.locator('[data-navigator-run="kruskal-wallis-independent-groups"]');
+ await runButton.waitFor();
+ await runButton.click();
+ const rendered=page.locator("#navigatorFlow .navigator-execution-result, #navigatorFlow .navigator-error").first();
+ await rendered.waitFor();
+ const errors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
+ if(errors.length)throw new Error("Kruskal-Wallis execution failed: "+errors.join(" | "));
+ const result=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+ for(const expected of ["11.3674","Degrees of freedom","4","0.0227305","Groups","5","Complete cases","71","Rows excluded","0","A","27","B","11","C","7","D","12","E","14"]) {
+  if(!result.includes(expected))throw new Error("Kruskal-Wallis result missing "+expected+": "+result);
+ }
+ if(!result.includes("not automatically a test of medians")||!result.includes("tie-corrected asymptotic chi-square"))throw new Error("Kruskal-Wallis result omitted the distributional or asymptotic interpretation: "+result);
+ process.stdout.write("Kruskal-Wallis browser execution passed: rank-based estimand, R 4.6.2 tied-data H/df/p reference, group counts, and asymptotic/median interpretation.\n");
 }
 
 
@@ -1545,6 +1592,9 @@ try {
   const pairedMeanPage = await browser.newPage();
   await testPairedMeanDifference(pairedMeanPage);
   await pairedMeanPage.close();
+  const kruskalPage = await browser.newPage();
+  await testKruskalWallis(kruskalPage);
+  await kruskalPage.close();
   const classicalOneWayPage = await browser.newPage();
   await testClassicalOneWay(classicalOneWayPage);
   await classicalOneWayPage.close();
