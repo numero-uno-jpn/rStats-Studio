@@ -1680,3 +1680,9 @@
 - Preserved Croston/SBA/SBJ rate formulas and terminal-demand implementation difference; rolling-origin validation and Diebold–Mariano horizon correction; measure-specific zero-event inclusion and Peto limitations; MD/SMD/ROM scale and zero-SD handling; and Fisher-z/COR sample-size and boundary-correlation behavior.
 - Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
 - Next: translate concepts 156–160, then complete the final eight entries and perform a full-locale review.
+## 2026-12-20 — German localization batch 32
+
+- German locale now contains **160/168** concepts. Concepts 156–160 cover comparative incidence-rate meta-analysis, single-proportion meta-analysis, structural/Kalman state-space time-series models, single-group mean meta-analysis, and single-group incidence-rate meta-analysis.
+- Preserved person-time denominators and Mantel–Haenszel versus study-level continuity increments; PLOGIT boundary correction and inverse-variance versus separate GLMM implementation; filtering/smoothing/forecasting distinctions and StructTS/Kalman input restrictions; raw versus log mean scales and zero-SD exclusions; and IR/IRLN-specific zero-count increments plus person-time validation caveats.
+- Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
+- Next: translate the final eight concepts 161–168, then perform a full-locale review and update completion status.
