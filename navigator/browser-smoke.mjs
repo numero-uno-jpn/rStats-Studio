@@ -535,7 +535,7 @@ async function testTwoGroupProportions(page) {
   await answerQuestion(page, "Does each row represent one independent Bernoulli trial", "Yes");
   await answerQuestion(page, "Which inferential framework was prespecified", "Asymptotic chi-square test of equality of proportions");
   await answerQuestion(page, "Which group should be first in the two-group contrast", "treated");
-  await answerQuestion(page, "Is the risk difference the intended two-group effect measure", "Yes, risk difference");
+  await answerQuestion(page, "Is the risk difference the intended two-group effect measure", "Yes, risk difference (first group minus second)");
   await page.locator("#navigatorFlow .navigator-method h4").filter({ hasText: "Test of independent proportions" }).waitFor();
   await page.locator('[data-navigator-run="independent-proportions-test"]').click();
   const resultText = await page.locator("#navigatorFlow .navigator-execution-result").innerText();
