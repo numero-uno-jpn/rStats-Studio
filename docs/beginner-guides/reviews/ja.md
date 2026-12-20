@@ -580,3 +580,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the distinction between censoring and truncation, latent-response interpretation, density versus tail-probability likelihood contributions, default censoring limits and error distribution, and the unsupported offset behavior. No correction proposed.
+
+### `model.quantile`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation correctly distinguishes conditional quantiles from the conditional mean, preserves the tau range and 0.5 median default, and explains coefficient interpretation across different quantiles. No correction proposed.
