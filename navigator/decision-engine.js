@@ -185,6 +185,46 @@ export function getCorrelationTargetOptions(profile, studyContext = {}) {
   return options;
 }
 
+const INDEPENDENT_PROPORTIONS_GROUP_TYPES = new Set(["nominal", "binary", "ordinal", "count"]);
+
+export function getIndependentProportionsGroupCandidates(profile, excludedColumnId) {
+  return (profile?.columns || [])
+    .filter(column => isUsableColumn(column) &&
+      ["number", "string"].includes(column.storageType) &&
+      INDEPENDENT_PROPORTIONS_GROUP_TYPES.has(columnMeasurement(column)) &&
+      (column.observedLevels || []).length >= 2 &&
+      column.id !== excludedColumnId)
+    .map(column => columnOption(column));
+}
+
+export function getIndependentProportionsOutcomeCandidates(profile, studyContext = {}) {
+  const excluded = studyContext.independentProportions?.groupColumnId;
+  return (profile?.columns || [])
+    .filter(column => isUsableColumn(column) &&
+      ["number", "string"].includes(column.storageType) &&
+      (column.observedLevels || []).length === 2 &&
+      column.id !== excluded)
+    .map(column => columnOption(column));
+}
+
+export function getIndependentProportionsEventLevelCandidates(profile, studyContext = {}) {
+  const column = findColumn(profile, studyContext.independentProportions?.outcomeColumnId);
+  if ((column?.observedLevels || []).length !== 2) return [];
+  return column.observedLevels.map(level => ({
+    value: String(level),
+    label: { en: String(level), ja: String(level) }
+  }));
+}
+
+export function getIndependentProportionsReferenceGroupCandidates(profile, studyContext = {}) {
+  const column = findColumn(profile, studyContext.independentProportions?.groupColumnId);
+  if ((column?.observedLevels || []).length !== 2) return [];
+  return column.observedLevels.map(level => ({
+    value: String(level),
+    label: { en: String(level), ja: String(level) }
+  }));
+}
+
 export function getCorrelationOrdinalLevelCandidates(profile, studyContext = {}, variable = "A") {
   const id = variable === "B"
     ? studyContext.correlation?.variableBColumnId
@@ -293,6 +333,11 @@ export function getAnalysisPurposeCandidates(profile) {
   ];
   if (getCategoricalAssociationCandidates(profile).length >= 2) {
     purposes.push(purposeOption("association", "Assess association between two categorical variables", "2つのカテゴリー変数の関連を評価する", "Select two distinct nominal/binary columns. The study design and sampling scheme must be confirmed before recommending an inferential method.", "名義・二値の異なる2列を選択します。推測手法の推薦前に研究デザインと標本抽出方式を確認します。"));
+  }
+  const proportionGroups = getIndependentProportionsGroupCandidates(profile);
+  const proportionOutcomes = getIndependentProportionsOutcomeCandidates(profile);
+  if (proportionGroups.some(group => proportionOutcomes.some(outcome => outcome.value !== group.value))) {
+    purposes.push(purposeOption("independent-proportions", "Compare event proportions across independent groups", "独立した群間でイベント割合を比較する", "Choose a categorical group and a binary event outcome. Confirm independent Bernoulli units and the asymptotic chi-square framework. This is not a paired or repeated-measures analysis.", "カテゴリーの群変数と二値イベントアウトカムを選択します。独立した二項試行と漸近カイ二乗法の前提を確認します。対応あり・反復測定の解析ではありません。"));
   }
   const correlationPurposeCandidates = (profile?.columns || []).filter(column =>
     isUsableColumn(column) && CORRELATION_CANDIDATE_MEASUREMENTS.has(columnMeasurement(column)) &&
@@ -462,6 +507,14 @@ export function resolveOptionsSource(source, profile, studyContext = {}) {
       return getCorrelationOrdinalLevelCandidates(profile, studyContext, "A");
     case "profile.correlationOrdinalLevelsB":
       return getCorrelationOrdinalLevelCandidates(profile, studyContext, "B");
+    case "profile.independentProportionsGroupCandidates":
+      return getIndependentProportionsGroupCandidates(profile, studyContext.independentProportions?.outcomeColumnId);
+    case "profile.independentProportionsOutcomeCandidates":
+      return getIndependentProportionsOutcomeCandidates(profile, studyContext);
+    case "profile.independentProportionsEventLevels":
+      return getIndependentProportionsEventLevelCandidates(profile, studyContext);
+    case "profile.independentProportionsReferenceGroups":
+      return getIndependentProportionsReferenceGroupCandidates(profile, studyContext);
     case "profile.agreementRaterCandidates":
       return getAgreementRaterCandidates(profile, studyContext);
     case "profile.agreementCategoryCandidates":
