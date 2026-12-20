@@ -10,10 +10,10 @@
 
 | Measure | Result |
 |---|---:|
-| Concepts fully reviewed | 126 / 168 |
-| Reviewed — no issue | 124 |
+| Concepts fully reviewed | 140 / 168 |
+| Reviewed — no issue | 138 |
 | Reviewed — findings | 2 |
-| Blocked / not reviewed | 42 |
+| Blocked / not reviewed | 28 |
 | Critical | 0 |
 | Major | 1 |
 | Minor | 0 |
@@ -248,24 +248,29 @@ All eight fields and every array item were compared directly with English. No co
 - test.z — reviewed, no issue
 - power.trial — reviewed, no issue
 
+## Additional reviewed concepts (IDs 127–140)
+
+All eight fields and every array item were compared directly with English. No correction is proposed for these 14 concepts:
+
+- power.classical — reviewed, no issue
+- smoothing.loess-kernel — reviewed, no issue
+- smoothing.spline-isotonic — reviewed, no issue
+- timeseries.forecast — reviewed, no issue
+- timeseries.autocorrelation — reviewed, no issue
+- timeseries.autoregressive — reviewed, no issue
+- timeseries.decomposition — reviewed, no issue
+- timeseries.missing-data — reviewed, no issue
+- timeseries.outlier-cleaning — reviewed, no issue
+- test.dose-control.trend — reviewed, no issue
+- timeseries.stationarity — reviewed, no issue
+- timeseries.cointegration — reviewed, no issue
+- timeseries.spectral — reviewed, no issue
+- timeseries.nonlinearity — reviewed, no issue
+
 ## Not reviewed
 
-The following 42 IDs remain unreviewed. No conclusion is made about them:
+The following 28 IDs remain unreviewed. No conclusion is made about them:
 
-- `power.classical`
-- `smoothing.loess-kernel`
-- `smoothing.spline-isotonic`
-- `timeseries.forecast`
-- `timeseries.autocorrelation`
-- `timeseries.autoregressive`
-- `timeseries.decomposition`
-- `timeseries.missing-data`
-- `timeseries.outlier-cleaning`
-- `test.dose-control.trend`
-- `timeseries.stationarity`
-- `timeseries.cointegration`
-- `timeseries.spectral`
-- `timeseries.nonlinearity`
 - `test.sequence-randomness`
 - `test.posthoc.rank-all-pairs`
 - `test.posthoc.blocked-all-pairs`
