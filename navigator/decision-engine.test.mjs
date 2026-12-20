@@ -304,7 +304,12 @@ test("loads categorical association rules and routes 2x2 methods by design and s
   const unknownFramework = buildRecommendations(methods, rules, context("independent-units", "unknown"));
   assert.equal(unknownFramework.recommendations.length, 0);
   assert.equal(unknownFramework.abstentions.some(x => x.id === "categorical-association-abstain-unknown-2x2-framework"), true);
-  assert.deepEqual(ids({ ...context("paired", undefined), association: { ...context("paired", undefined).association, pairedRecordsConfirmed: true } }), ["mcnemar-paired-binary"]);
+  const confirmedMcNemar = context("paired", undefined);
+  Object.assign(confirmedMcNemar.association, {
+    pairedRecordsConfirmed: true, pairedCategoryLevelsMatch: true, pairedCategoriesAligned: true,
+    baselineColumnId: "column:a", followUpColumnId: "column:b", positiveLevel: "yes"
+  });
+  assert.deepEqual(ids(confirmedMcNemar), ["mcnemar-paired-binary"]);
   const unverifiedPairing = buildRecommendations(methods, rules, context("paired", undefined));
   assert.equal(unverifiedPairing.recommendations.length, 0);
   assert.equal(unverifiedPairing.abstentions.some(x => x.id === "categorical-association-abstain-unverified-pairing"), true);
@@ -376,6 +381,8 @@ test("asks which binary variable defines groups before recommending Boschloo", (
 });
 
 test("requires aligned paired categories, baseline/follow-up roles, and positive level before McNemar", () => {
+  const rules = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/decision-rules.v0.json", import.meta.url), "utf8")).rules;
+  const methods = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/method-knowledge.v0.json", import.meta.url), "utf8")).methods;
   const pairedProfile = { ...associationProfile, columns: associationProfile.columns.map(column => {
     if (column.id === "column:exposure") return { ...column, nUnique: 2, observedLevels: ["no", "yes"] };
     if (column.id === "column:response") return { ...column, nUnique: 2, observedLevels: ["no", "yes"] };
@@ -406,6 +413,8 @@ test("requires aligned paired categories, baseline/follow-up roles, and positive
 });
 
 test("abstains from McNemar when paired category labels differ", () => {
+  const rules = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/decision-rules.v0.json", import.meta.url), "utf8")).rules;
+  const methods = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/method-knowledge.v0.json", import.meta.url), "utf8")).methods;
   const profile = { ...associationProfile, columns: associationProfile.columns.map(column =>
     column.id === "column:response" ? { ...column, nUnique: 2, observedLevels: ["positive", "negative"] } : column
   ) };
