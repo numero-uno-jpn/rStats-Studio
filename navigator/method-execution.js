@@ -1563,16 +1563,16 @@ export function executeWelch(data,outcomeColumn,groupColumn,group1Level,group2Le
 }
 
 
-/** Prepare complete observations for a prespecified Welch one-way omnibus comparison. */
-export function prepareWelchOneWayInputs(data,outcomeColumn,groupColumn,groupLevels,missingHandling){
+/** Shared complete-case preparation for one-way omnibus mean comparisons. */
+function prepareOneWayMeansInputs(data,outcomeColumn,groupColumn,groupLevels,missingHandling,methodName){
  if(!data||typeof data!=="object"||Array.isArray(data))throw new TypeError("A column-oriented dataset is required.");
  if(typeof outcomeColumn!=="string"||!outcomeColumn||typeof groupColumn!=="string"||!groupColumn||outcomeColumn===groupColumn)throw new Error("Distinct outcome and grouping columns are required.");
  const outcome=data[outcomeColumn],group=data[groupColumn];
- if(!Array.isArray(outcome)||!Array.isArray(group))throw new Error("A selected Welch one-way outcome or grouping column is unavailable.");
- if(outcome.length!==group.length)throw new Error("The Welch one-way outcome and grouping columns have different row counts.");
+ if(!Array.isArray(outcome)||!Array.isArray(group))throw new Error("A selected "+methodName+" outcome or grouping column is unavailable.");
+ if(outcome.length!==group.length)throw new Error("The "+methodName+" outcome and grouping columns have different row counts.");
  if(!Array.isArray(groupLevels))throw new TypeError("The profile-confirmed group levels are required.");
  const levels=groupLevels.map(value=>String(value));
- if(levels.length<3||new Set(levels).size!==levels.length)throw new RangeError("Welch one-way ANOVA requires at least three distinct confirmed groups.");
+ if(levels.length<3||new Set(levels).size!==levels.length)throw new RangeError(methodName+" ANOVA requires at least three distinct confirmed groups.");
  if(!["no-missing-values","exclude-complete-cases-prespecified"].includes(missingHandling))throw new RangeError("A prespecified complete-case policy is required when values are missing.");
  const grouped=levels.map(()=>[]),counts=levels.map(level=>({level,n:0}));
  let missingRows=0,missingOutcomeRows=0,missingGroupRows=0,completeRows=0;
@@ -1585,7 +1585,7 @@ export function prepareWelchOneWayInputs(data,outcomeColumn,groupColumn,groupLev
    missingRows++;missingOutcomeRows++;continue;
   }
   const value=typeof raw==="number"?raw:Number(raw);
-  if(!Number.isFinite(value))throw new TypeError("The selected Welch one-way outcome must contain finite numeric values.");
+  if(!Number.isFinite(value))throw new TypeError("The selected "+methodName+" outcome must contain finite numeric values.");
   grouped[groupIndex].push(value);counts[groupIndex].n++;completeRows++;
  }
  if(missingRows>0&&missingHandling!=="exclude-complete-cases-prespecified")throw new RangeError("Missing outcome/group rows require a prespecified complete-case policy.");
@@ -1593,6 +1593,14 @@ export function prepareWelchOneWayInputs(data,outcomeColumn,groupColumn,groupLev
  if(insufficient.length)throw new RangeError("Every confirmed group must have at least two complete observations.");
  return {groups:grouped,groupCounts:counts,outcomeColumn,groupColumn,groupLevels:levels,totalRows:outcome.length,
   completeRows,missingRows,missingOutcomeRows,missingGroupRows,numberOfGroups:levels.length};
+}
+
+export function prepareWelchOneWayInputs(data,outcomeColumn,groupColumn,groupLevels,missingHandling){
+ return prepareOneWayMeansInputs(data,outcomeColumn,groupColumn,groupLevels,missingHandling,"Welch one-way");
+}
+
+export function prepareClassicalOneWayInputs(data,outcomeColumn,groupColumn,groupLevels,missingHandling){
+ return prepareOneWayMeansInputs(data,outcomeColumn,groupColumn,groupLevels,missingHandling,"classical one-way");
 }
 
 /** Execute Welch's one-way omnibus test; inference is delegated to rStats.js onewayTest. */
@@ -1606,6 +1614,24 @@ export function executeWelchOneWay(data,outcomeColumn,groupColumn,groupLevels,mi
   throw new TypeError("rStats.js onewayTest returned an invalid Welch one-way result.");
  }
  return {methodId:"welch-one-way-means",...prepared,result};
+}
+
+/** Execute classical one-way ANOVA only after explicit acceptance of a common within-group variance model. */
+export function executeClassicalOneWay(data,outcomeColumn,groupColumn,groupLevels,missingHandling,commonVarianceAssumed,onewayTest){
+ if(typeof onewayTest!=="function")throw new TypeError("The pinned rStats.js onewayTest export is required.");
+ if(commonVarianceAssumed!==true)throw new RangeError("Classical one-way ANOVA requires explicit acceptance of a common within-group variance model.");
+ const prepared=prepareClassicalOneWayInputs(data,outcomeColumn,groupColumn,groupLevels,missingHandling);
+ const result=onewayTest(prepared.groups,{varEqual:true});
+ const residualDf=prepared.completeRows-prepared.numberOfGroups;
+ if(!result||result.method!=="One-way analysis of means"||!Number.isFinite(result.statistic)||result.statistic<0||
+  !Array.isArray(result.parameter)||result.parameter.length!==2||
+  result.parameter.some(value=>!Number.isFinite(value)||value<=0)||
+  Math.abs(result.parameter[0]-(prepared.numberOfGroups-1))>1e-10||
+  Math.abs(result.parameter[1]-residualDf)>1e-10||
+  !Number.isFinite(result.pValue)||result.pValue<0||result.pValue>1){
+  throw new TypeError("rStats.js onewayTest returned an invalid classical one-way ANOVA result.");
+ }
+ return {methodId:"classical-one-way-anova-equal-variance",...prepared,commonVarianceAssumed:true,result};
 }
 
 
