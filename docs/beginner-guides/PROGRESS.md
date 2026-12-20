@@ -1549,3 +1549,10 @@
 - Preserved the distinction between risks and odds (including case-control limitations), sensitivity/specificity versus prevalence-dependent predictive values, time-dependent control definitions under competing risks, and ANOVA sums-of-squares/error-stratum conventions.
 - Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
 - Next batch: concepts 51–55.
+
+## 2026-12-20 — German localization batch 11
+
+- German locale now contains **55/168** concepts. Concepts 51–55 cover repeated-measures/mixed-design ANOVA, estimated marginal means and contrasts, generalized linear models, logistic regression and Poisson regression.
+- Preserved subject-level dependence and sphericity, reference-grid/weight choices, GLM family-link compatibility and Gaussian default, binary event coding, and Poisson exposure offsets/overdispersion.
+- Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
+- Next batch: concepts 56–60.
