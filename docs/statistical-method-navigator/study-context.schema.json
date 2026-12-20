@@ -29,7 +29,8 @@
         "explore",
         "unsure",
         "interpret-current-data",
-        "roc-analysis"
+        "roc-analysis",
+        "roc-comparison"
       ]
     },
     "analysisMode": {
@@ -945,6 +946,83 @@
           "minimum": 0
         },
         "markerMissingCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "missingRows": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "hasMissingValues": {
+          "type": "boolean"
+        },
+        "missingHandling": {
+          "enum": [
+            "no-missing-values",
+            "exclude-complete-pairs-prespecified",
+            "not-prespecified",
+            "unsure"
+          ]
+        },
+        "confLevel": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 1
+        },
+        "columnsDistinct": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "rocComparison": {
+      "type": "object",
+      "properties": {
+        "referenceStandardColumnId": {
+          "type": "string"
+        },
+        "marker1ColumnId": {
+          "type": "string"
+        },
+        "marker2ColumnId": {
+          "type": "string"
+        },
+        "referenceStandardDefinition": {
+          "type": "string"
+        },
+        "caseLevel": {
+          "type": "string"
+        },
+        "marker1Direction": {
+          "enum": [
+            "<",
+            ">",
+            "unsure"
+          ]
+        },
+        "marker2Direction": {
+          "enum": [
+            "<",
+            ">",
+            "unsure"
+          ]
+        },
+        "subjectDesign": {
+          "enum": [
+            "same-subjects-paired",
+            "separate-independent-cohorts",
+            "mixed-or-uncertain"
+          ]
+        },
+        "referenceMissingCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "marker1MissingCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "marker2MissingCount": {
           "type": "integer",
           "minimum": 0
         },
