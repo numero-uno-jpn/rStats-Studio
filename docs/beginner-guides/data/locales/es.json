@@ -830,6 +830,175 @@
         "Use diagnósticos de influencia específicos del modelo cuando preocupe el efecto de una observación sobre un modelo ajustado.",
         "Para varios posibles valores atípicos o una población no normal, elija un método diseñado para esa situación en vez de repetir esta prueba de un solo valor."
       ]
+    },
+    {
+      "id": "test.normality-distribution",
+      "title": "Pruebas de normalidad",
+      "summary": "Evalúa si una muestra cuantitativa es compatible con un modelo de población normal.",
+      "question": "¿La muestra observada es incompatible con el modelo nulo de distribución normal especificado?",
+      "whenToUse": [
+        "Use una prueba formal de normalidad cuando el supuesto de normalidad sea relevante para el análisis previsto y el resultado contribuya al diagnóstico; acompáñela de un gráfico Q–Q y conocimiento del área.",
+        "Elija el procedimiento según su rango de tamaño muestral, el tratamiento de la media y desviación estándar estimadas y los tipos de desviación importantes para el análisis.",
+        "Use Lilliefors en vez de la prueba KS ordinaria de una muestra cuando contraste normalidad después de estimar la media y desviación estándar normales con la misma muestra."
+      ],
+      "assumptions": [
+        "Las observaciones deben ser independientes bajo las distribuciones de referencia habituales. Una prueba de normalidad marginal no contrasta independencia serial ni otras dependencias de una serie temporal.",
+        "Cada procedimiento tiene requisitos propios de tamaño muestral y valores finitos; el tratamiento de NaN también difiere para Jarque–Bera.",
+        "Los procedimientos específicos de normalidad calibran sus valores p teniendo en cuenta la estimación de la media y desviación estándar normales; no son intercambiables con la distribución KS ordinaria de una muestra."
+      ],
+      "interpretation": [
+        "Un valor p pequeño es evidencia contra la hipótesis nula de normalidad bajo la prueba y calibración seleccionadas.",
+        "Un valor p grande significa que la prueba no detectó una desviación; no demuestra que la población sea normal.",
+        "Shapiro–Wilk informa W; Anderson–Darling informa A; Cramér–von Mises y Shapiro–Francia informan W; Lilliefors informa D; la prueba chi-cuadrado agrupada de Pearson informa P; Jarque–Bera informa un estadístico chi-cuadrado basado en asimetría y curtosis.",
+        "Las pruebas tienen sensibilidades distintas: Jarque–Bera se centra en asimetría y curtosis, Pearson depende de la partición en clases y las pruebas basadas en la función de distribución empírica comparan la muestra con un modelo normal ajustado."
+      ],
+      "cautions": [
+        "Con muestras grandes, desviaciones pequeñas y poco importantes pueden producir valores p pequeños; con muestras pequeñas, las pruebas pueden tener poca potencia para detectar desviaciones importantes.",
+        "Use gráficos Q–Q y conocimiento sustantivo junto con la prueba formal; no elija un análisis únicamente a partir de un valor p de normalidad.",
+        "La prueba KS ordinaria de una muestra no está calibrada para una distribución normal cuyos parámetros se estimaron con la misma muestra; use Lilliefors u otro procedimiento adecuado.",
+        "Los límites de tamaño muestral difieren: Shapiro–Wilk 3–5000; Anderson–Darling y Cramér–von Mises al menos 8; Lilliefors al menos 5; Shapiro–Francia 5–5000. Las pruebas omiten NaN, pero Jarque–Bera rechaza valores faltantes e infinitos.",
+        "La prueba de normalidad de Pearson usa clases de igual probabilidad y resta por defecto dos grados de libertad por los parámetros normales estimados; el número de clases debe dejar grados de libertad positivos.",
+        "Cramér–von Mises advierte cuando el valor p queda por debajo del límite inferior de su aproximación. Jarque–Bera usa una aproximación chi-cuadrado asintótica y puede verse afectada por dependencia u otras desviaciones de sus supuestos de muestreo.",
+        "La normalidad de las observaciones originales no siempre es el supuesto pertinente; muchos modelos requieren que los errores condicionales o residuos estén bien modelados, no que la variable de respuesta sea normal."
+      ],
+      "alternatives": [
+        "Use gráficos Q–Q y diagnósticos de residuos para evaluar desviaciones en el contexto del modelo ajustado.",
+        "Use métodos robustos o no paramétricos cuando sus estimandos y supuestos correspondan mejor a la pregunta científica.",
+        "Use un modelo que trate explícitamente la dependencia o los errores no normales cuando la estructura de los datos lo requiera."
+      ]
+    },
+    {
+      "id": "test.distribution-equality",
+      "title": "Prueba de distribución de Kolmogorov–Smirnov",
+      "summary": "Compara una función de distribución empírica con una CDF de referencia continua o compara las distribuciones empíricas de dos muestras independientes.",
+      "question": "¿Difiere la distribución muestral del modelo continuo especificado, o proceden las dos muestras independientes de la misma distribución?",
+      "whenToUse": [
+        "Use la forma de una muestra para comparar una muestra cuantitativa con una CDF continua de referencia completamente especificada.",
+        "Use la forma de dos muestras para comparar las distribuciones de dos muestras cuantitativas independientes sin especificar una distribución paramétrica."
+      ],
+      "assumptions": [
+        "La CDF de referencia de una muestra debe ser continua y estar especificada bajo el modelo nulo; la prueba ordinaria generalmente no es válida si sus parámetros se estiman con la misma muestra.",
+        "Las dos muestras deben ser independientes para la prueba de dos muestras.",
+        "La calibración clásica de una muestra supone una distribución continua, por lo que los empates en la muestra son problemáticos. El cálculo exacto de dos muestras puede tener en cuenta empates, pero la aproximación asintótica con empates es aproximada."
+      ],
+      "interpretation": [
+        "El estadístico es la mayor distancia vertical entre las CDF empíricas pertinentes y la CDF de referencia, o entre las dos CDF empíricas.",
+        "El estadístico bilateral D es la máxima diferencia absoluta. En dos muestras, D+ significa que la CDF de x está por encima de la de y, y D− que está por debajo; las direcciones de una muestra se definen respecto de la CDF nula proporcionada.",
+        "Un valor p pequeño es evidencia contra el modelo nulo de distribución especificado, pero no identifica qué característica de la distribución causa la discrepancia."
+      ],
+      "cautions": [
+        "La prueba KS ordinaria de una muestra no es automáticamente válida cuando los parámetros de la distribución de referencia se estiman con la misma muestra; use una prueba con corrección apropiada por estimación de parámetros.",
+        "La prueba no contrasta específicamente igualdad de medias o varianzas; responde a la mayor diferencia entre CDF.",
+        "Los empates en una muestra generan una advertencia porque la calibración clásica para un nulo continuo no es apropiada. En dos muestras, los valores p exactos pueden tener en cuenta empates; con el método asintótico y empates, el resultado lleva una advertencia de aproximación.",
+        "Por defecto, los valores p exactos se usan en una muestra solo cuando n<100 y no hay empates, y en dos muestras cuando m×n<10000. El cálculo exacto explícito para una prueba bilateral de una muestra puede superar el límite de trabajo de la implementación.",
+        "En la forma con fórmula, el primer nivel del grupo es x por defecto; establezca explícitamente el orden de niveles cuando importe la dirección de la comparación."
+      ],
+      "alternatives": [
+        "Use una prueba específica de normalidad cuando la pregunta sea la compatibilidad con una población normal y se traten adecuadamente los parámetros estimados.",
+        "Use una comparación basada en modelos cuando se necesite ajustar por covariables."
+      ]
+    },
+    {
+      "id": "test.proportion.one",
+      "title": "Prueba de una muestra para una proporción",
+      "summary": "Contrasta una probabilidad poblacional de éxito frente a un valor especificado usando resultados binarios de ensayos.",
+      "question": "¿Difiere la probabilidad poblacional de éxito de la proporción nula especificada de antemano?",
+      "whenToUse": [
+        "Úsela cuando cada ensayo independiente tenga un resultado binario de éxito/fracaso y el objetivo sea una sola probabilidad poblacional de éxito.",
+        "Use binomTest para inferencia binomial exacta con un intervalo de Clopper–Pearson.",
+        "Use propTest de un grupo para la aproximación chi-cuadrado; aplica por defecto la corrección de continuidad de Yates y devuelve un intervalo de Wilson con esa corrección."
+      ],
+      "assumptions": [
+        "Los ensayos son independientes y comparten una probabilidad de éxito bajo el modelo binomial.",
+        "El número de éxitos y el total de ensayos están correctamente especificados, y la categoría de éxito se define de manera coherente.",
+        "propTest de un grupo se basa en una aproximación chi-cuadrado; los recuentos esperados pequeños de éxitos o fracasos hacen que la aproximación sea menos fiable."
+      ],
+      "interpretation": [
+        "La estimación es la proporción observada de éxitos.",
+        "binomTest calcula un valor p exacto y un intervalo de Clopper–Pearson. Su valor p bilateral suma las probabilidades de resultados no más probables que el observado; no es simplemente el doble de la menor cola unilateral.",
+        "propTest de un grupo usa por defecto una aproximación chi-cuadrado con corrección de continuidad y devuelve un intervalo de Wilson con corrección de continuidad.",
+        "Las alternativas unilaterales producen intervalos unilaterales. El intervalo y el valor p describen la incertidumbre bajo el procedimiento especificado; no son la probabilidad de que el nulo sea verdadero."
+      ],
+      "cautions": [
+        "Una proporción no tiene sentido sin su denominador; informe siempre los éxitos y el total de ensayos.",
+        "binomTest permite una probabilidad nula entre 0 y 1, mientras que la probabilidad nula de propTest debe estar estrictamente entre 0 y 1.",
+        "La aproximación chi-cuadrado puede ser inexacta cuando un recuento esperado de éxitos o fracasos es inferior a 5; revise la advertencia y considere inferencia exacta.",
+        "Un resultado no significativo no demuestra que la proporción poblacional sea igual al valor nulo.",
+        "Ambos procedimientos usan 0,5 como proporción nula predeterminada en la forma de una muestra cuando se omite; proporcione explícitamente el valor de referencia previsto si es distinto."
+      ],
+      "alternatives": [
+        "Use un procedimiento de dos o varios grupos para comparar proporciones independientes.",
+        "Use McNemar para resultados binarios emparejados."
+      ]
+    },
+    {
+      "id": "test.proportion.independent",
+      "title": "Comparación de proporciones independientes",
+      "summary": "Compara probabilidades de éxito entre dos o más grupos independientes mediante sus recuentos de éxitos y denominadores.",
+      "question": "¿Son iguales las proporciones poblacionales entre los grupos independientes o difieren de los valores especificados?",
+      "whenToUse": [
+        "Úsela cuando unidades distintas e independientes aporten un resultado binario a cada grupo.",
+        "Use propTest para una comparación global de las proporciones de dos o más grupos. Con más de dos grupos, contrasta la igualdad de proporciones o, si se proporciona un vector de referencia, la proporción especificada de cada grupo.",
+        "Use pairwisePropTest después de una comparación de varios grupos cuando necesite todas las comparaciones por pares con valores p ajustados."
+      ],
+      "assumptions": [
+        "Las unidades de observación son independientes dentro de los grupos y entre ellos.",
+        "Cada grupo tiene un número definido de éxitos y ensayos totales, con la misma definición de éxito en todos los grupos.",
+        "La aproximación chi-cuadrado depende de los recuentos esperados de éxitos y fracasos; los recuentos pequeños pueden hacerla poco fiable."
+      ],
+      "interpretation": [
+        "propTest compara los recuentos observados con los esperados bajo proporciones iguales (usando la proporción combinada) o bajo las proporciones de grupo especificadas.",
+        "Para una prueba de igualdad entre k grupos, la prueba chi-cuadrado global tiene k−1 grados de libertad. Un resultado significativo indica que no todas las proporciones son iguales, pero no identifica qué grupos difieren.",
+        "pairwisePropTest realiza una prueba de dos grupos para cada par y ajusta los valores p; el ajuste predeterminado es el método de Holm.",
+        "La prueba global de varios grupos es bilateral. Las alternativas direccionales solo están disponibles para uno o dos grupos cuando no se proporciona un vector de proporciones de referencia."
+      ],
+      "cautions": [
+        "No use pruebas para grupos independientes en mediciones antes-después de las mismas unidades.",
+        "Informe el numerador y el denominador, no solo un porcentaje.",
+        "La corrección de continuidad se aplica por defecto a propTest de uno y dos grupos y a cada comparación por pares, pero no a la prueba global de varios grupos.",
+        "Los recuentos esperados inferiores a 5 generan una advertencia sobre la aproximación chi-cuadrado; para tablas 2×2 escasas de dos grupos, considere una prueba exacta adecuada.",
+        "Un resultado significativo no describe por sí solo la magnitud ni la importancia práctica de la diferencia; considere informar diferencias e intervalos cuando estén disponibles.",
+        "Las comparaciones por pares generan multiplicidad; no interprete valores p por pares sin ajustar como si fueran una única prueba preespecificada."
+      ],
+      "alternatives": [
+        "Use McNemar para resultados binarios emparejados en dos condiciones.",
+        "Use Cochran Q para resultados binarios repetidos en varias condiciones.",
+        "Use regresión logística cuando se necesite ajuste por covariables o un modelo más complejo."
+      ]
+    },
+    {
+      "id": "test.proportion.paired",
+      "title": "Pruebas para resultados categóricos emparejados",
+      "summary": "Contrasta cambios u homogeneidad marginal en resultados categóricos medidos repetidamente en las mismas unidades o en pares emparejados.",
+      "question": "¿Cambian los resultados categóricos emparejados entre las condiciones o los momentos?",
+      "whenToUse": [
+        "Use McNemar para resultados binarios emparejados en dos condiciones. Para más de dos categorías, su forma de tabla cuadrada contrasta la simetría de la tabla de transición (prueba generalizada de Bowker).",
+        "Use Cochran Q para resultados binarios medidos en las mismas unidades en varias condiciones, organizados como una matriz de bloques completos.",
+        "Use Stuart–Maxwell para homogeneidad marginal cuando las mismas unidades se clasifican en más de dos categorías en dos ocasiones o condiciones."
+      ],
+      "assumptions": [
+        "Las mediciones de una misma unidad deben estar correctamente vinculadas; las unidades o bloques diferentes son independientes.",
+        "McNemar/Bowker y Stuart–Maxwell requieren que las categorías de filas y columnas se refieran al mismo conjunto de categorías y en el mismo orden.",
+        "Cochran Q requiere respuestas binarias para cada condición en cada bloque retenido; se omite un bloque si le falta cualquier respuesta.",
+        "Los valores p informados usan distribuciones de referencia chi-cuadrado asintóticas, por lo que las transiciones discordantes escasas pueden debilitar la aproximación."
+      ],
+      "interpretation": [
+        "La prueba McNemar 2×2 evalúa la simetría de los dos recuentos discordantes; los pares concordantes no contribuyen al estadístico. La corrección de continuidad está activada por defecto y solo se aplica a tablas 2×2.",
+        "Para más de dos categorías, la forma de tabla cuadrada de mcnemarTest es la prueba de simetría de Bowker, con r(r−1)/2 grados de libertad y sin corrección de continuidad.",
+        "Cochran Q es la prueba de Friedman aplicada a una matriz binaria de bloque por condición, con tratamiento de empates; sus grados de libertad chi-cuadrado son el número de condiciones menos uno.",
+        "Stuart–Maxwell contrasta si las proporciones marginales de categorías son iguales entre clasificaciones emparejadas. Se eliminan las categorías sin transiciones observadas fuera de la diagonal y los grados de libertad son el número de categorías restantes menos uno."
+      ],
+      "cautions": [
+        "No trate las mediciones repetidas como grupos independientes.",
+        "Con tres o más categorías, simetría y homogeneidad marginal no son la misma hipótesis nula: la simetría es más fuerte. Elija Bowker o Stuart–Maxwell según la pregunta de investigación.",
+        "Stuart–Maxwell no puede calcularse cuando las categorías de transición restantes forman grupos desconectados, porque la matriz de covarianza es singular.",
+        "Los recuentos discordantes escasos pueden hacer poco fiable la aproximación chi-cuadrado asintótica.",
+        "Cochran Q elimina un bloque completo si falta alguna condición; no usa las respuestas parciales de ese bloque."
+      ],
+      "alternatives": [
+        "Use pruebas de proporciones independientes cuando se muestreen unidades distintas en cada grupo.",
+        "Use un modelo logístico de medidas repetidas o un modelo categórico cuando se necesite ajustar por covariables, registros repetidos incompletos o una estructura de dependencia más compleja."
+      ]
     }
   ]
 }
