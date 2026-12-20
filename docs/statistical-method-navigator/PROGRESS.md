@@ -936,3 +936,11 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Fisher's numerical browser reference and the prior Pearson numerical reference both passed in workflow [50570150737](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50570150737).
 - Updated `PLAN.md` to distinguish the two integrated methods from the still recommendation-only Boschloo and McNemar paths.
 - Plan reconciliation commit: `50b90b65392a6acc60bc08f862906f30619a63b9`.
+
+### Step 84 — Require an explicit event level for Boschloo (2026-12-20)
+- Audited the rStats.js v1.43.0 Boschloo API: its 2×2 input treats the first outcome column as the event count. The selected group variable alone is therefore insufficient to orient the table safely.
+- Added a profile-derived event/success-level question after group/outcome role selection. The question offers only observed levels from the selected binary outcome.
+- Boschloo's recommendation now requires the event level; a hard abstention prevents fallback to the sorted first category when the level is unknown.
+- Updated the Boschloo method knowledge and scenario; added engine tests for level candidates, answer binding, and abstention when the event level is missing. Browser smoke now answers both group and event-role questions.
+- Catalog counts: 86 methods, 68 rules, 35 questions, 138 scenarios. Pearson and Fisher remain the only runnable methods; Boschloo remains recommendation-only pending independent numerical verification and execution tests.
+- Commits: engine `8dc1338f30ee3e479e652da4c7ac7956440b7fba`; question `c641aadb1d32b092980ef61b1df22a26523d10ce`; rules `d92b7dfb7220fa2641e93ea224625098910264c2`; method record `46490973904f5cdade417ed09cad7b3935b5a5a9`; scenario `a55ada016339f8518383b1e485b2b9e529317ea0`; tests `66c81cbd732ee2baff50fabd80f31dbacbd287c4`; browser `2e03d5c7d5d3302df78b30a9723cd956b58497b1`; plan `1eb44db1177253eb2b08c6b115915de089effc27`.
