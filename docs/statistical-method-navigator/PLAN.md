@@ -235,13 +235,13 @@ This checkpoint supersedes the older catalog counts in the initial implementatio
 - 28 questions.
 - 133 prespecified scenarios.
 - 32 distinct methods referenced by `prefer` / `include` rules; 54 remain knowledge-only with no direct method-selection rule.
-- 71 of 86 methods remain `not-integrated`. Fifteen are `implemented-and-verified`: Pearson, Spearman, Kendall, independent proportions, Pearson chi-square, Fisher, Boschloo, asymptotic and exact conditional McNemar, Stuart–Maxwell, Bowker, Cohen's kappa, Fleiss kappa, basic Bland–Altman, and Cronbach's alpha. The remaining 71 stay gated.
+- 70 of 86 methods remain `not-integrated`. Sixteen are `implemented-and-verified`: Pearson, Spearman, Kendall, independent proportions, Pearson chi-square, Fisher, Boschloo, asymptotic and exact conditional McNemar, Stuart–Maxwell, Bowker, Cohen's kappa, Fleiss kappa, basic Bland–Altman, Cronbach's alpha, and ICC. The remaining 70 stay gated.
 - Integrity audit: zero duplicate IDs across the four catalogs; zero unresolved method/question references in rules; all 18 `ask` rules resolve to catalog question IDs; zero unresolved method/question references in the scenario ID fields checked.
 - The scenario catalog mentions 110 distinct methods in its inclusion/exclusion/primary expectations, so scenario coverage is broader than direct recommendation-rule linkage.
 
-The latest verified CI checkpoint is commit `e42f817aa8ea3231a191d4e2263fdd5e9cb4e342` (workflow run [50585943305](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50585943305)): all 99 Node.js tests and the full Chromium browser smoke suite passed, including Cronbach's alpha against the production method metadata. This does not imply that every catalogued method has been numerically validated.
+The latest verified CI checkpoint is commit `9544ec5e138a50388fbde7c4e030bb9f140c2830` (workflow run [50587035448](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50587035448)): all 114 Node.js tests and the full Chromium browser smoke suite passed, including ICC and Cronbach's alpha against production method metadata. This does not imply that every catalogued method has been numerically validated.
 
-Recommendation-rule validation and positive, negative, and boundary coverage remain mandatory before broadening execution. Fifteen methods are now runnable: Pearson, Spearman, Kendall, independent proportions (propTest), Stuart–Maxwell, Bowker, Fleiss kappa, Pearson chi-square, Fisher, Boschloo, asymptotic McNemar, exact conditional McNemar, Cohen's kappa, basic Bland–Altman, and Cronbach's alpha. Do not expand the runnable set until each additional method's exact API contract, missing-data behavior, and numerical results are independently checked.
+Recommendation-rule validation and positive, negative, and boundary coverage remain mandatory before broadening execution. Sixteen methods are now runnable: Pearson, Spearman, Kendall, independent proportions (propTest), Stuart–Maxwell, Bowker, Fleiss kappa, Pearson chi-square, Fisher, Boschloo, asymptotic McNemar, exact conditional McNemar, Cohen's kappa, basic Bland–Altman, Cronbach's alpha, and ICC. Do not expand the runnable set until each additional method's exact API contract, missing-data behavior, and numerical results are independently checked.
 
 ## Implementation update — categorical association path (2026-12-20)
 
@@ -333,9 +333,9 @@ Boschloo's route requires explicit confirmation of all interpretation-defining r
 
 ### Current implementation snapshot (2026-12-20)
 
-- Catalog totals: 86 methods, 126 decision rules, 82 questions, and 175 scenarios.
-- 46 methods are connected to at least one candidate-producing rule (53.5%); 40 methods remain documented but unroutable.
-- Fifteen methods are `implemented-and-verified`; 31 routed methods remain recommendation-only; 71 methods remain non-runnable.
+- Catalog totals: 86 methods, 133 decision rules, 88 questions, and 185 scenarios.
+- 47 methods are connected to at least one candidate-producing rule (54.7%); 39 methods remain documented but unroutable.
+- Sixteen methods are `implemented-and-verified`; 31 routed methods remain recommendation-only; 70 methods remain non-runnable.
 - The current routing inventory and next priorities are maintained in `ROUTING-COVERAGE.md`; the detailed source and implementation audit is maintained in `METHOD-COVERAGE-REGISTER.md`.
 
 
@@ -384,3 +384,14 @@ Boschloo's route requires explicit confirmation of all interpretation-defining r
 - The result explicitly warns that alpha does not establish unidimensionality or construct validity, does not justify deleting items solely to increase alpha, and that this API returns no confidence interval.
 - Chromium verified the published five-respondent, three-item example: raw alpha = 0.935483870967742, with the remaining diagnostics and all three alpha-drop values displayed. GitHub Actions run [50585943305](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50585943305) passed all 99 Node.js tests and the full Chromium browser smoke suite using the production method metadata.
 - Cronbach's alpha is now `implemented` / `implemented-and-verified`. Remaining reliability/agreement priorities include ICC and the regression-based and repeated-measures Bland–Altman variants.
+
+
+### Sixteenth verified execution — Intraclass correlation coefficient (ICC) (2026-12-20)
+
+- Added a quantitative-reliability purpose available when the loaded profile contains at least two usable numeric rating columns. The user selects the rating columns and confirms independent subject rows, aligned measurements, and quantitative score interpretation.
+- Added explicit model-form selection for the six supported Shrout–Fleiss variants: ICC(1,1)/(1,k) one-way random absolute agreement; ICC(2,1)/(2,k) two-way random absolute agreement; ICC(3,1)/(3,k) two-way mixed consistency. Unsupported fixed-rater absolute-agreement and random-rater consistency combinations abstain rather than being substituted.
+- Added single-versus-average measurement and 90%, 95%, or 99% confidence-level questions. The API null reference is fixed at r0=0; the selected model, unit, and confidence level are displayed with the result.
+- The adapter preserves the selected subject-by-rater matrix and delegates all inference to the lowercase rStats.js v1.43.0 root export `icc`. It rejects incomplete, nonnumeric, unbalanced, or insufficient matrices; it does not impute or calculate statistics locally.
+- Chromium verified the six-subject, four-rater R reference fixture for ICC(2,1): estimate 0.289764, 95% CI approximately [0.018787, 0.761084], F=11.0272, df1=5, df2=15, p=0.000134567. The result panel reports the exact ICC form and warns against universal cutoffs; it directs measurement-interchangeability questions toward Bland–Altman.
+- GitHub Actions run [50587035448](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50587035448) passed all 114 Node.js tests and the full Chromium browser smoke suite using production method metadata. ICC is now `implemented` / `implemented-and-verified`.
+- Remaining reliability/agreement priorities are regression-based and repeated-measures Bland–Altman.
