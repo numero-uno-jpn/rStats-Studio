@@ -32,6 +32,24 @@ async function answerQuestion(page, prompt, optionLabel) {
   await select.selectOption({ label: optionLabel });
   await form.locator("button[type=submit]").click();
 }
+
+async function answerQuestionValue(page,prompt,value){
+ await page.locator("#navigatorFlow h3").filter({hasText:prompt}).waitFor();
+ const form=page.locator("#navQuestionForm"),select=form.locator("select").first();
+ const values=await select.locator("option").evaluateAll(options=>options.map(option=>option.value));
+ const target=String(value);
+ if(!values.includes(target))throw new Error("Value not found for prompt "+prompt+": "+target+"; available: "+JSON.stringify(values));
+ await select.selectOption({value:target});
+ await form.locator("button[type=submit]").click();
+}
+async function answerCompositeQuestion(page,prompt,values){
+ await page.locator("#navigatorFlow h3").filter({hasText:prompt}).waitFor();
+ const form=page.locator("#navQuestionForm"),selects=form.locator("select");
+ const count=await selects.count();
+ if(count!==values.length)throw new Error("Composite field count mismatch for "+prompt+": expected "+values.length+", got "+count);
+ for(let i=0;i<values.length;i++)await selects.nth(i).selectOption({value:String(values[i])});
+ await form.locator("button[type=submit]").click();
+}
 async function assertQuestionOptions(page, prompt, requiredPrefixes, forbiddenSubstrings = []) {
   await page.locator("#navigatorFlow h3").filter({ hasText: prompt }).waitFor();
   const labels = await page.locator("#navQuestionForm select").first().locator("option").allTextContents();
@@ -219,6 +237,13 @@ function buildPairedMeanCsv(){
  return "before,after\n1.2,2\n3.4,4\n2.2,6\n5.1,9\n";
 }
 
+async function buildWelchOneWayCsv(){
+ const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/welch-oneway-rstats-1.43.0.json"),"utf8"));
+ const rows=["outcome,group"];
+ fixture.args.groups.forEach((values,index)=>values.forEach(value=>rows.push(value+","+String.fromCharCode(65+index))));
+ return rows.join("\n")+"\n";
+}
+
 async function testPairedMeanDifference(page){
  await page.goto(baseUrl);
  await page.locator("#csv").setInputFiles({name:"paired-mean.csv",mimeType:"text/csv",buffer:Buffer.from(buildPairedMeanCsv())});
@@ -259,6 +284,43 @@ async function testPairedMeanDifference(page){
  }
  if(!result.includes("first − second")||!result.includes("H₀"))throw new Error("Paired t-test result omitted the difference orientation or null hypothesis: "+result);
  process.stdout.write("Paired t-test browser execution passed: complete-pair alignment, x-minus-y orientation, R 4.6.2 t/df/p/CI reference, and non-causal interpretation.\n");
+}
+
+
+async function testWelchOneWay(page){
+ const csv=await buildWelchOneWayCsv();
+ await page.goto(baseUrl);
+ await page.locator("#csv").setInputFiles({name:"welch-oneway.csv",mimeType:"text/csv",buffer:Buffer.from(csv)});
+ await page.waitForFunction(()=>document.querySelector("#dataset")?.textContent==="welch-oneway.csv");
+ await page.locator('[data-sheet="navigator"]').click();
+ await page.waitForFunction(()=>document.querySelectorAll("#profileTable table tbody tr").length===2);
+ await page.locator("#navQuestionForm").waitFor();
+ await answerQuestionValue(page,"What do you want to establish from this dataset","test-hypothesis");
+ await page.locator("#navQuestionForm textarea").fill("Test whether the population means differ across five independent groups.");
+ await page.locator("#navQuestionForm button[type=submit]").click();
+ await answerProfileOption(page,"Which column is the primary outcome for this question","outcome (");
+ await answerCompositeQuestion(page,"What measurement scale is scientifically appropriate for this outcome",["continuous",true]);
+ await answerQuestionValue(page,"What is the comparison structure in the study","multiple-independent-groups");
+ await answerProfileOption(page,"Which column defines the groups or conditions to compare","group (");
+ await answerQuestionValue(page,"What quantity matters scientifically","mean-difference");
+ await answerCompositeQuestion(page,"How are the observations related within this study",["independent-units",true]);
+ await answerQuestionValue(page,"Which comparisons are part of your research question","omnibus");
+ await answerQuestionValue(page,"Is a common within-group variance assumption scientifically defensible for these independent groups",false);
+ const method=page.locator(".navigator-method").filter({hasText:"Welch one-way test of means"});
+ await method.waitFor();
+ const runButton=page.locator('[data-navigator-run="welch-one-way-means"]');
+ await runButton.waitFor();
+ await runButton.click();
+ const rendered=page.locator("#navigatorFlow .navigator-execution-result, #navigatorFlow .navigator-error").first();
+ await rendered.waitFor();
+ const errors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
+ if(errors.length)throw new Error("Welch one-way execution failed: "+errors.join(" | "));
+ const result=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+ for(const expected of ["9.66231","25.3931","6.86716e-5","Numerator df","4","Groups","5","Complete cases","68","Rows excluded","0","A","8","B","20","C","7","D","18","E","15"]) {
+  if(!result.includes(expected))throw new Error("Welch one-way result missing "+expected+": "+result);
+ }
+ if(!result.includes("does not identify which groups differ"))throw new Error("Welch one-way result omitted the omnibus-only interpretation: "+result);
+ process.stdout.write("Welch one-way browser execution passed: five-group R 4.6.2 F/df/p reference, group counts, and omnibus-only interpretation.\n");
 }
 
 async function testWelchIndependentMeans(page){
@@ -1411,6 +1473,9 @@ try {
   const pairedMeanPage = await browser.newPage();
   await testPairedMeanDifference(pairedMeanPage);
   await pairedMeanPage.close();
+  const welchOneWayPage = await browser.newPage();
+  await testWelchOneWay(welchOneWayPage);
+  await welchOneWayPage.close();
   const welchPage = await browser.newPage();
   await testWelchIndependentMeans(welchPage);
   await welchPage.close();
