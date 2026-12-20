@@ -1433,3 +1433,8 @@
 
 - Spanish locale now contains 125/168 concepts. Concepts 121–125 cover Hotelling T² charts, count overdispersion, Pareto, process capability and known-SD z tests.
 - Next batch: concepts 126–130 (classical power/sample-size planning, classical power tests, LOESS/kernel smoothing, spline/isotonic smoothing and time-series forecasting).
+
+## 2026-12-20 — Spanish localization batch 26
+
+- Spanish locale now contains 130/168 concepts. Concepts 126–130 cover trial planning, classical power/sample size, LOESS/kernel smoothing, splines and time-series forecasting.
+- Next batch: concepts 131–135 (autocorrelation, autoregressive models, time-series decomposition, missing-data methods and time-series outlier cleaning).
