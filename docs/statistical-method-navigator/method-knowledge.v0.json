@@ -10776,8 +10776,11 @@
         ],
         "requiredContext": [
           "Which group is the control?",
-          "Is Conover's rank-residual method prespecified?",
-          "Was the comparison family defined before outcome inspection?"
+          "Is the target a rank/distribution comparison rather than a raw mean difference?",
+          "Was the treatment-versus-control family prespecified?",
+          "Was Conover's rank-residual procedure prespecified?",
+          "Was the prespecified Kruskal–Wallis omnibus test rejected?",
+          "Which direction was prespecified for each treatment mean-rank minus control mean-rank contrast?"
         ],
         "profileSignals": [
           "Show group n, pooled mean ranks, ties, residual rank variation, and the number of comparisons."
@@ -10855,7 +10858,7 @@
         "export": "kwManyOneConoverTest",
         "verifiedVersion": "1.43.0",
         "status": "needs-integration",
-        "api": "kwManyOneConoverTest(x, g, { pAdjustMethod: \"single-step\" }); the first sorted group label is the control. Default p-values are exact simultaneous multivariate-t probabilities with N−k df; ties generate a warning.",
+        "api": "kwManyOneConoverTest(x, g, { pAdjustMethod: \"single-step\", alternative }); alternatives are two.sided, less, and greater. The adapter maps the selected control to a synthetic group label that sorts first. The API returns one-column t-statistic and simultaneous pValue matrices, pAdjustMethod 'single-step', dist 't', parameter [k-1, N-k], alternative, and tie warnings; it returns no confidence intervals.",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/conoverNemenyi.ts",
         "apiAvailability": "verified-public-export",
         "studioExecutionStatus": "not-integrated"
@@ -10882,9 +10885,9 @@
       ],
       "review": {
         "status": "source-checked",
-        "reviewedOn": "2026-12-20",
+        "reviewedOn": "2026-12-21",
         "confidence": "moderate",
-        "notes": "Exact API/default and control-first convention checked. The Conover book is cited for the method family; exact many-to-one derivation is verified from implementation and manual."
+        "notes": "The v1.43.0 public export, pooled-rank residual t statistic, N-k degrees of freedom, exact single-step multivariate-t probabilities, and tie warning are source-verified. The route requires a prespecified family, explicit control, Conover procedure, rejected Kruskal–Wallis omnibus result, and prespecified rank alternative. Independent SciPy conditional-t reference fixture added; it is not an R oracle."
       }
     },
     {
