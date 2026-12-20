@@ -1250,6 +1250,31 @@
           ]
         }
       }
+    },
+    "multiGroupComparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "outcomeMissingCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "groupMissingCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "hasMissingValues": {
+          "type": "boolean"
+        },
+        "missingHandling": {
+          "enum": [
+            "no-missing-values",
+            "exclude-complete-cases-prespecified",
+            "not-prespecified",
+            "unsure"
+          ]
+        }
+      }
     }
   },
   "additionalProperties": false
