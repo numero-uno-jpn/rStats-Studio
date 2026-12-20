@@ -649,7 +649,7 @@ async function testBlandAltman(page, directionLabel, expectedMean, expectedLower
   await answerProfileOption(page, "Which quantitative column contains measurements from the first method", "methodA (");
   await answerProfileOption(page, "Which different quantitative column contains measurements from the second method", "methodB (");
   await answerQuestion(page, "Do both methods measure the same underlying quantity in the same units", "Yes");
-  await answerQuestion(page, "How are the two measurements paired across observational units", "One pair per independent unit");
+  await answerQuestion(page, "How are the two methods' measurements organized across subjects and occasions", "One pair per independent unit");
   await answerQuestion(page, "Which direction should the method differences use", directionLabel);
   const margin = page.locator("#navQuestionForm input[type=number]").first();
   await margin.fill("0.75");
@@ -695,7 +695,7 @@ async function testBlandAltmanRegression(page) {
   await answerProfileOption(page, "Which quantitative column contains measurements from the first method", "x");
   await answerProfileOption(page, "Which different quantitative column contains measurements from the second method", "y");
   await answerQuestion(page, "Do both methods measure the same underlying quantity", "Yes");
-  await answerQuestion(page, "How are the two measurements paired across observational units", "One pair per independent unit");
+  await answerQuestion(page, "How are the two methods' measurements organized across subjects and occasions", "One pair per independent unit");
   await answerQuestion(page, "Which direction should the method differences use", "First method minus second method (x − y)");
   await page.locator("#navigatorFlow h3").filter({ hasText: "What is the prespecified maximum acceptable absolute difference" }).waitFor();
   await page.locator("#navQuestionForm input[type=number]").fill("2");
