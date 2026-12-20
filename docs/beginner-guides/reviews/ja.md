@@ -654,3 +654,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the median-based construction, robust descriptive rather than inferential role, resistance limitations, extrapolation caution, and the special behavior when `y` is omitted. No correction proposed.
+
+### `model.medpolish`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the additive row/column decomposition, the descriptive rather than inferential status, the relative convergence tolerance and iteration limit, and missing/infinite-cell behavior. No correction proposed.
