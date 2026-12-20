@@ -109,10 +109,10 @@ test("records an ordinal outcome's prespecified Quade plan and asks for explicit
   context.design.comparisonStructure = "complete-block";
   context.measurementContext = { ...(context.measurementContext || {}), categoryOrderConfirmed: true, orderedLevels: [1, 2, 3, 4, 5] };
 
-  const preference = getNextQuestion(questions, rules, { columns: [] }, context);
+  const preference = getNextQuestion(questions, rules, { columns: [] }, context, ["ordinal-category-order-confirmation"]);
   assert.equal(preference?.id, "rank-omnibus-procedure-preference");
 
-  const answered = applyQuestionAnswer(context, preference, "quade", { columns: [] });
+  const answered = applyQuestionAnswer(context, preference, "quade", { columns: [] }, ["ordinal-category-order-confirmation"]);
   const revision = getNextQuestion(questions, rules, { columns: [] }, answered.studyContext, answered.answeredQuestionIds);
   assert.equal(revision?.id, "quade-ordinal-plan-revision-confirmation");
 
