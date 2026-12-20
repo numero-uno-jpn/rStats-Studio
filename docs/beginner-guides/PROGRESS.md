@@ -1288,3 +1288,9 @@
 
 - Added Chinese guidance for ICC, internal consistency, method-comparison regression, ROC, propensity matching/weighting, causal mediation, interaction probing, PCA and Mahalanobis distance.
 - Preserved reliability model distinctions, agreement versus association, causal identification assumptions, matching/weighting target populations and multivariate distance caveats. Simplified Chinese coverage is now **110 / 168**.
+
+
+## 2026-12-20 — Step 163: Simplified Chinese translation batch 12
+
+- Added Chinese guidance for clustering, MDS, factor analysis, LDA, Naive Bayes, canonical correlation, correspondence/MCA, MANOVA, Shewhart and CUSUM/EWMA charts.
+- Preserved exploratory versus inferential scope, latent-model assumptions, rank/scale distinctions, MANOVA term ordering and chart-specific control-limit/run-rule behavior. Simplified Chinese coverage is now **120 / 168**.

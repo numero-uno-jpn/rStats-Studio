@@ -785,3 +785,10 @@
 - Translated concepts 101–110 into zh-CN.
 - Preserved ICC model labels, alpha limitations, Deming error-ratio assumptions, ROC discrimination versus calibration, propensity-score overlap/estimands, mediation identification, interaction conditional effects and covariance-adjusted multivariate distance.
 - Chinese locale now contains 110 of 168 entries.
+
+
+## 2026-12-20 — Step 100: Simplified Chinese translation batch 12
+
+- Translated concepts 111–120 into zh-CN.
+- Preserved distance/scale dependence, MDS coordinate indeterminacy, factor/PCA distinction, LDA covariance assumptions, canonical variable sign convention, MCA inertia variants, sequential Type I MANOVA and Shewhart/CUSUM implementation-specific limits.
+- Chinese locale now contains 120 of 168 entries.
