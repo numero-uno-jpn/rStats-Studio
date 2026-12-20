@@ -3938,18 +3938,21 @@
         "The series is in chronological order and its sampling interval and seasonal frequency are correctly specified; many methods assume regular spacing.",
         "The past contains information relevant to the forecast horizon. Structural breaks, interventions or changing measurement systems can make historical patterns unreliable.",
         "The model's assumptions about trend, seasonality, residual dependence, variance and forecast errors are sufficiently plausible.",
-        "Forecast evaluation uses data not used to fit or select the model, preferably a later test period or rolling-origin cross-validation."
+        "Forecast evaluation uses data not used to fit or select the model, preferably a later test period or rolling-origin cross-validation.",
+        "autoArima selects d and seasonal D using unit-root tests, then performs a stepwise AICc search by default; stepwise=false requests a broader search."
       ],
       "interpretation": [
         "A point forecast is the model's predicted value at a future time; prediction intervals describe uncertainty under the fitted model and its assumptions.",
-        "Forecast horizon, interval level and output scale depend on the fitted model and options."
+        "Forecast horizon, interval level and output scale depend on the fitted model and options.",
+        "When forecast() is called without a horizon, h defaults to 10 for non-seasonal data and twice the seasonal period for seasonal data; default prediction levels are 80% and 95%."
       ],
       "cautions": [
         "Randomly shuffling time points for ordinary cross-validation leaks future information and breaks the temporal design; use rolling-origin or forward-chaining validation.",
         "In-sample fit and residual diagnostics do not guarantee good future forecasts. Compare against simple benchmarks on a held-out period.",
         "Prediction intervals may be too narrow when model uncertainty, parameter uncertainty, structural changes or unusual future shocks are not represented.",
         "Seasonal methods need a defensible frequency and enough cycles; an incorrect period can produce misleading forecasts.",
-        "Check whether sample-size outputs, forecast horizons and accuracy metrics are on the original or transformed scale, especially with Box-Cox transformations."
+        "Check whether sample-size outputs, forecast horizons and accuracy metrics are on the original or transformed scale, especially with Box-Cox transformations.",
+        "For a raw series, forecast() dispatches by frequency and length: very short series use a mean forecast, while seasonal series may use ETS or STL-plus-ETS. Do not assume every raw-series call fits ARIMA."
       ],
       "alternatives": [
         "Use the intermittent-demand concept for sparse demand series with many zero periods.",
