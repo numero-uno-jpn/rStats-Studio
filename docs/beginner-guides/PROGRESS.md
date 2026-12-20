@@ -1770,3 +1770,9 @@
 - Preserved conditional versus marginal estimands; clmm threshold/link, prediction and nested-model comparison behavior; GEE working-correlation and cluster-count requirements; weighted-design ids=~1, positive weights, HC0 finite-sample multiplier and family support; and multinomial reference-level, penalty and offset limitations.
 - Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
 - Next batch: concepts 66–70.
+## 2026-12-20 — French localization batch 14
+
+- French locale now contains **70/168** concepts. Concepts 66–70 cover beta, Tobit, quantile, robust M/MM, and nonlinear least-squares regression.
+- Preserved beta open-unit response, precision links and estimator choices; Tobit censoring versus truncation and latent-error distributions; quantile-specific rather than mean effects; robust psi/MM initialization and leverage limitations; and nonlinear starting values, identifiability, algorithm and bound restrictions.
+- Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
+- Next batch: concepts 71–75.
