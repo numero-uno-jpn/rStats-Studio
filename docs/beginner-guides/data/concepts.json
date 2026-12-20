@@ -7535,11 +7535,6 @@
     },
     "sourceRefs": [
       {
-        "path": "docs/guide/10-spectra-state-space.md",
-        "section": "4. A local level model: StructTS and the Kalman filter",
-        "purpose": "Filtered versus smoothed state estimates and Kalman forecasting."
-      },
-      {
         "path": "spec/rstats-cs/functions/timeseries/decompose.json",
         "section": "semantics",
         "purpose": "Classical seasonal decomposition and minimum complete periods."
@@ -7548,6 +7543,11 @@
         "path": "spec/rstats-cs/functions/timeseries/stl.json",
         "section": "semantics",
         "purpose": "STL decomposition and robustness settings."
+      },
+      {
+        "path": "spec/rstats-cs/functions/timeseries/mstl.json",
+        "section": "semantics",
+        "purpose": "MSTL seasonal period, STL window, non-seasonal trend and missing-value behavior."
       }
     ],
     "review": {
@@ -8512,8 +8512,9 @@
     "dataContract": {
       "observationalUnit": "One equally spaced time period with a non-negative demand quantity.",
       "outcome": {
-        "role": "Intermittent demand amount per period",
-        "measurement": "count"
+        "role": "Non-negative demand quantity per period, often a count but not restricted to integer values",
+        "measurement": "quantitative_continuous",
+        "notes": "The method accepts numeric non-negative demand sizes with many zero periods."
       },
       "predictors": [
         {
