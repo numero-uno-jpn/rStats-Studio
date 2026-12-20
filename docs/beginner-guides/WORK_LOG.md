@@ -1148,3 +1148,10 @@
 - Preserved prespecified stochastic ordering and variant-specific exact/normal conventions; complete-block and treatment-order requirements; F/Bartlett normality sensitivity versus Levene/Fligner robustness; scale-ratio interval's zero-location convention; and Grubbs type-10 endpoint selection, two-sided option and minimum finite sample size.
 - Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 25 of 168 entries.
 - Next: translate concepts 26–30, covering normality tests, equality-of-distribution tests, one-sample proportion inference, independent two-proportion comparison and paired-proportion inference.
+
+## 2026-12-20 — Step 150: Spanish translation batch 6
+
+- Translated concepts 26–30 into Spanish: normality tests, Kolmogorov–Smirnov distribution comparison, one-sample proportion inference, independent proportion comparisons and paired categorical-outcome tests.
+- Preserved normality-test-specific sample limits and parameter-estimation calibration; one-/two-sample KS continuity/tie and exact-computation caveats; exact binomial versus Yates-corrected chi-square/Wilson inference; omnibus k−1 degrees of freedom and pairwise Holm adjustment; and McNemar/Bowker/Cochran Q/Stuart–Maxwell null-hypothesis distinctions and complete-block/missing-cell handling.
+- Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 30 of 168 entries.
+- Next: translate concepts 31–35, covering ordered proportion trends, Poisson rates, multiple-comparison adjustment, all-pairs post-hoc procedures and many-to-one post-hoc comparisons.
