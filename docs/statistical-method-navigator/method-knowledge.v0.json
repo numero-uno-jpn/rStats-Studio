@@ -3684,11 +3684,11 @@
         "entry": "root",
         "export": "roc",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
+        "status": "implemented",
         "api": "roc(\"reference ~ marker\", data, { levels: [\"control\", \"case\"], direction: \"<\" }); auc(curve); ciAuc(curve, { method: \"delong\" });",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/roc.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "implemented-and-verified"
       },
       "evidence": [
         {
@@ -3714,7 +3714,7 @@
         "status": "source-checked",
         "reviewedOn": "2026-12-20",
         "confidence": "moderate",
-        "notes": "API details checked. Direction and threshold selection need strong confirmatory/exploratory safeguards."
+        "notes": "Source contract audited; guarded adapter, decision routing, and browser execution are covered by the Navigator CI suite."
       }
     },
     {
