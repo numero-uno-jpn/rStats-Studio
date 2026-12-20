@@ -1095,3 +1095,11 @@
 - Preserved the GLMM logit random-intercept and adaptive-quadrature interpretation; a/b path coefficient roles, Sobel variance and Monte Carlo defaults; low/high moderator values and index sign convention; monotonicity as a shape constraint rather than a test; and runmed's unusual +Big_alternate missing-value default versus na.omit/fail.
 - Checked JSON serialization, unique IDs, exact English locale field-key parity, non-empty required text and concept-ID membership. Korean locale now contains 165 of 168 entries; no structural errors were found.
 - Next: translate the final three concepts 166–168: rank-based many-to-one comparisons, blocked Friedman many-to-one Nemenyi comparisons, and pairwise t tests.
+
+
+## 2026-12-20 — Step 143: Korean translation batch 34 (final concepts)
+
+- Translated the final concepts 166–168 into Korean: rank-based many-to-one comparisons, Friedman many-to-one Nemenyi comparisons, and pairwise t tests.
+- Preserved control-group ordering differences across Steel/Conover versus Dunn; single-step normal versus multivariate-t/Dunnett adjustment; complete unreplicated block requirements and the Nemenyi statistic; and independent versus position-matched paired t-test variance, Holm adjustment, matrix triangle and residual-degrees-of-freedom behavior.
+- Checked JSON serialization, unique IDs, exact English locale field-key parity, non-empty required text and concept-ID membership. Korean locale now contains 168 of 168 entries; translation coverage is complete, pending a full cross-file validation pass.
+- Next: run full locale integrity checks against concepts.json and en.json, inspect the final branch diff and verify no files outside the designated branch were changed.
