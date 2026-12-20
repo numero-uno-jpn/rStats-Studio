@@ -446,10 +446,18 @@ async function testDunnettExecution(page){
  const errors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
  if(errors.length)throw new Error("Dunnett browser execution failed: "+errors.join(" | "));
  const result=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
- for(const expected of ["Control: a","b − a","t = 3.38537","simultaneous p = 0.0261034","c − a","t = 6.53456","simultaneous p = 0.00111113","Analysed observations by group","single-step","does not compare treatments with one another","does not return confidence intervals"]){
+ for(const expected of ["Control: a","b − a","t = 3.38537","simultaneous p = 0.0261034","c − a","t = 6.53456","simultaneous p = 0.00111113","Analysed observations by group","single-step","Common-variance model and independent groups: confirmed","does not compare treatments with one another","does not return confidence intervals"]){
   if(!result.includes(expected))throw new Error("Dunnett result missing "+expected+": "+result);
  }
- process.stdout.write("Dunnett browser execution passed: pinned rStats.js v1.43.0 simultaneous p-values, selected control, contrast order, counts, and pooled-variance interpretation.\\n");
+ const independent=JSON.parse(await readFile(resolve(root,"fixtures/dunnett-scipy-1.17.0.json"),"utf8"));
+ const observed=[...result.matchAll(/t = ([0-9.]+) · simultaneous p = ([0-9.]+)/g)];
+ if(observed.length!==2)throw new Error("Dunnett result did not render exactly two treatment-control contrasts: "+result);
+ observed.forEach((match,index)=>{
+  const statistic=Number(match[1]),pValue=Number(match[2]);
+  if(Math.abs(statistic-independent.expected.statistic[index])>1e-5)throw new Error("Dunnett statistic differs from the independent SciPy reference for contrast "+index);
+  if(Math.abs(pValue-independent.expected.pValue[index])>independent.tolerance.pValueAbsolute)throw new Error("Dunnett simultaneous p-value differs from the independent SciPy reference beyond tolerance for contrast "+index);
+ });
+ process.stdout.write("Dunnett browser execution passed: pinned rStats.js v1.43.0 values, independent SciPy cross-check, control order, counts, and assumption display.\\n");
 }
 
 async function testQuadeExecution(page){
