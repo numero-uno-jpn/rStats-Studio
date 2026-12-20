@@ -481,3 +481,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves factor-response event coding, binomial link options, log-odds and conditional odds-ratio interpretation, separation cautions, and the distinction between odds ratios and risk ratios. No correction proposed.
+
+### `model.poisson`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the Poisson mean-variance assumption, offset interpretation, log-link coefficient interpretation, prior-weight and missing-row behavior, and the distinctions among quasi-Poisson, negative-binomial and dependence-aware alternatives. No correction proposed.
