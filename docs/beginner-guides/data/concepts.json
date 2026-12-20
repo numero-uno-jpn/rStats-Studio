@@ -7358,7 +7358,8 @@
         "Inspect residuals and forecast errors for remaining autocorrelation, bias, changing variance and structural changes; a good in-sample fit alone does not establish forecast accuracy.",
         "When h is omitted, forecast defaults to 10 steps for a non-seasonal series and twice the seasonal period for seasonal data; default prediction levels are 80% and 95%.",
         "For a raw series, frequency defaults to 1; forecast dispatches to meanf for at most three observations, and to ETS or STL-plus-ETS depending on seasonal period and series length.",
-        "autoArima chooses differencing orders with ndiffs/nsdiffs, then uses stepwise AICc search by default; stepwise=false requests the broader model search, and approximation ranks CSS fits by AICc."
+        "autoArima chooses differencing orders with ndiffs/nsdiffs, then uses stepwise AICc search by default; stepwise=false requests the broader model search, and approximation ranks CSS fits by AICc.",
+        "For a raw series with frequency at least 13 and more than two seasonal periods, the default dispatch uses STL-plus-ETS; otherwise seasonal series use ETS, while series of at most three observations use meanf."
       ]
     },
     "sourceRefs": [
