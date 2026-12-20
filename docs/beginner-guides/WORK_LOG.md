@@ -1578,3 +1578,9 @@
 - Preserved reference-mean interpretation versus difference intervals and one-sided alternatives; goodness-of-fit versus independence, G deviance and simulated-p-value behavior; geometric-mean nonnegative domain and zero handling; excess-kurtosis and type 1/2/3 estimator distinctions; and histogram/ECDF/density binning, non-finite-value, FFT and bandwidth defaults.
 - Validated all 10 French entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
 - Result: zero structural issues. Next: translate concepts 11–15.
+## 2026-12-20 — Step 214: French translation batch 3
+
+- Translated concepts 11–15 into French: frequency/proportion tables, exploratory outlier flags, correlation, partial correlation, and ordinal association.
+- Preserved denominator and missing-category behavior; IQR outlier flags versus model-specific influence; Pearson/Spearman/Kendall inference, null-correlation and pairwise-deletion caveats; partial-correlation complete/finite matrix and collinearity requirements; and polychoric/polyserial latent-normal assumptions versus Goodman–Kruskal gamma's concordant/discordant-pair estimand.
+- Validated all 15 French entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
+- Result: zero structural issues. Next: translate concepts 16–20.
