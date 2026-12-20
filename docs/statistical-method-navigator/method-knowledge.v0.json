@@ -3834,7 +3834,7 @@
         "status": "source-checked",
         "reviewedOn": "2026-12-20",
         "confidence": "moderate",
-        "notes": "Paired DeLong route integrated; unpaired independent-cohort route remains separately gated pending implementation."
+        "notes": "Paired and unpaired DeLong AUC comparisons are implemented and browser-verified. Bootstrap, Venkatraman, fixed-operating-point, and partial-AUC comparisons are deliberately not offered because the pinned public API does not expose setSeed for reproducible RNG control."
       }
     },
     {
