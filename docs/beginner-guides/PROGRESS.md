@@ -1556,3 +1556,10 @@
 - Preserved subject-level dependence and sphericity, reference-grid/weight choices, GLM family-link compatibility and Gaussian default, binary event coding, and Poisson exposure offsets/overdispersion.
 - Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
 - Next batch: concepts 56–60.
+
+## 2026-12-20 — German localization batch 12
+
+- German locale now contains **60/168** concepts. Concepts 56–60 cover quasi-Poisson, Gamma, negative-binomial, ordinal cumulative-link and linear mixed-effects models.
+- Preserved quasi-likelihood versus full likelihood, Gamma's inverse-link default, theta estimation and Poisson-limit behavior, proportional-odds/category-order requirements, and random-effects/REML interpretation.
+- Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
+- Next batch: concepts 61–65.
