@@ -728,3 +728,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the scaled Schoenfeld residual diagnostic, term/global test interpretation, default Kaplan–Meier time transform and grouped-term behavior, and the requirement that the fitted Cox result retain processed rows and events. No correction proposed.
+
+### `meta.effect-size`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the study-level nature of yi/vi, log-scale versus original-scale measures, Hedges' g and unpooled MD variance, the full runtime-supported measure list, continuity-correction options, and the edge cases for drop00 and ZCOR. No correction proposed.
