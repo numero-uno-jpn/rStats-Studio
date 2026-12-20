@@ -1131,3 +1131,9 @@ All eight fields and all array elements were checked. The translation preserves 
 - **Existing:** 「必要標本サイズはYouden指数(se+sp−1)²の二乗で調整されます。」
 - **Suggested replacement:** 「必要標本サイズはYouden指数の二乗（se+sp−1）²で調整されます。」
 - **Rationale:** The current wording says “the square of the Youden index (which is already squared),” suggesting that the squared index is squared again. The English source specifies a single squared Youden index, ((se+sp-1)^2). The replacement makes the exponent unambiguous.
+
+### `power.trial.survival`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves participants-versus-events distinctions, the Cox/Schoenfeld event-information convention, exponential two-arm group-2 sizing, null-side warnings for equivalence/NIS, and the implementation-specific powerCT pilot-data behavior. No correction proposed.
