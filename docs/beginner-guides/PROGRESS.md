@@ -1584,3 +1584,9 @@
 - Preserved penalty/fold-selection and leakage considerations, structural versus sampling zeros, latent ability identifiability, optimizer/Hessian limitations, and the restricted exact-permutation conditions for free1way.
 - Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
 - Next batch: concepts 76–80.
+## 2026-12-20 — German localization batch 16
+
+- German locale now contains **80/168** concepts. Concepts 76–80 cover projection-pursuit regression, Tukey's resistant line, median polish, weighted/log-rank survival tests and Cox proportional-hazards regression.
+- Preserved the ridge-function/smoother defaults and implementation-specific R differences; median-based robustness and missing/infinite-value behavior; G-rho event-time weighting; and Cox hazard-ratio, robust-variance, competing-risk and prediction limitations.
+- Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
+- Next batch: concepts 81–85.
