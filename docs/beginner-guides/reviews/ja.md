@@ -930,3 +930,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the two-set linear-combination objective, the rank-based number of canonical pairs, arbitrary sign orientation, the centering default, and the distinction between descriptive association and causation. No correction proposed.
+
+### `multivariate.manova`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the joint multivariate hypothesis, four alternative test statistics, Roy's upper-bound F approximation, sequential Type I term-order dependence, and the residual SSP full-rank requirement. No correction proposed.
