@@ -1125,7 +1125,7 @@ test("unpaired ROC comparison rejects overlapping markers, wrong cohort assignme
 });
 
 test("unpaired ROC comparison requires prespecified missingness and two cases and controls per cohort",()=>{
- const data={status:["control","case","control","case","control","case","control","case"],cohort:["A","A","A","A","B","B","B","B"],m1:[1.1,4.1,2.1,null,null,null,null,null],m2:[null,null,null,null,1.2,3.9,2.2,4.9]};
+ const data={status:["control","case","control","case","control","case","control","case","control","case","control","case"],cohort:["A","A","A","A","A","A","B","B","B","B","B","B"],m1:[1.1,4.1,2.1,null,3.1,5.1,null,null,null,null,null,null],m2:[null,null,null,null,null,null,1.2,3.9,2.2,4.9,3.2,5.9]};
  assert.throws(()=>prepareUnpairedRocComparisonInputs(data,"status","cohort","m1","m2","control","case","A","B","<","<","no-missing-values"),/prespecified within-cohort/);
  const prepared=prepareUnpairedRocComparisonInputs(data,"status","cohort","m1","m2","control","case","A","B","<","<","exclude-complete-pairs-prespecified");
  assert.equal(prepared.missingRows1,1);assert.equal(prepared.missingRows2,0);
