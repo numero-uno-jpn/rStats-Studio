@@ -81,6 +81,9 @@ async function testCategoricalAssociation(page, csv, dependenceLabel, frameworkL
   await page.locator("#navQuestionForm button[type=submit]").click();
   if (dependenceLabel === "Paired measurements on the same units") {
     await answerQuestion(page, "Are the two selected binary measurements", "Yes — each row contains both measurements from the same unit");
+    await answerQuestion(page, "Do both paired measurements use the same two categories", "Yes, same categories and meanings");
+    await answerProfileOption(page, "Which selected column is the baseline", "exposure (");
+    await answerProfileOption(page, "Which category represents the positive", "yes");
   }
   if (frameworkLabel) {
     await answerQuestion(page, "For this 2×2 table", frameworkLabel);
@@ -124,6 +127,16 @@ async function testCategoricalAssociation(page, csv, dependenceLabel, frameworkL
         throw new Error("Unexpected Boschloo execution result: " + resultText);
       }
       process.stdout.write("Boschloo execution passed: one-sided p=0.020694732666015625 for the reference table [[3,7],[8,2]].\n");
+    } else if (expectedMethod.startsWith("McNemar")) {
+      const runButton = page.locator('[data-navigator-run="mcnemar-paired-binary"]');
+      await runButton.waitFor();
+      await runButton.click();
+      const resultText = await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+      if (!resultText.includes("16.8178") || !resultText.includes("0.0000411456") ||
+          !resultText.includes("236") || !resultText.includes("Observed counts")) {
+        throw new Error("Unexpected McNemar execution result: " + resultText);
+      }
+      process.stdout.write("McNemar execution passed: corrected X-squared=16.81779661016949, df=1, p≈0.0000411456.\n");
     } else if (await page.locator("#navigatorFlow [data-navigator-run]").count()) {
       throw new Error("A non-integrated method unexpectedly exposed an execution button: " + expectedMethod);
     }
@@ -563,8 +576,12 @@ try {
     "Independent observational units", null, "Pearson chi-square test of independence", ["Fisher", "Boschloo"]);
   await pearsonAssociationPage.close();
   const mcnemarAssociationPage = await browser.newPage();
-  await testCategoricalAssociation(mcnemarAssociationPage,
-    "exposure,response\nA,yes\nA,no\nA,yes\nB,no\nB,yes\nB,no\nA,yes\nB,no\n",
+  const mcnemarRows = ["exposure,response"];
+  for (let i = 0; i < 794; i++) mcnemarRows.push("no,no");
+  for (let i = 0; i < 86; i++) mcnemarRows.push("no,yes");
+  for (let i = 0; i < 150; i++) mcnemarRows.push("yes,no");
+  for (let i = 0; i < 570; i++) mcnemarRows.push("yes,yes");
+  await testCategoricalAssociation(mcnemarAssociationPage, mcnemarRows.join("\n") + "\n",
     "Paired measurements on the same units", null, "McNemar test", ["Pearson", "Fisher"]);
   await mcnemarAssociationPage.close();
   const unknownFrameworkPage = await browser.newPage();
