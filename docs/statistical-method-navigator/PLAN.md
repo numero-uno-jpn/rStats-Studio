@@ -235,13 +235,13 @@ This checkpoint supersedes the older catalog counts in the initial implementatio
 - 28 questions.
 - 133 prespecified scenarios.
 - 32 distinct methods referenced by `prefer` / `include` rules; 54 remain knowledge-only with no direct method-selection rule.
-- 72 of 86 methods remain `not-integrated`. Fourteen are `implemented-and-verified`: Pearson, Spearman, Kendall, independent proportions, Pearson chi-square, Fisher, Boschloo, asymptotic and exact conditional McNemar, Stuart–Maxwell, Bowker, Cohen's kappa, Fleiss kappa, and basic Bland–Altman. The remaining 72 stay gated.
+- 71 of 86 methods remain `not-integrated`. Fifteen are `implemented-and-verified`: Pearson, Spearman, Kendall, independent proportions, Pearson chi-square, Fisher, Boschloo, asymptotic and exact conditional McNemar, Stuart–Maxwell, Bowker, Cohen's kappa, Fleiss kappa, basic Bland–Altman, and Cronbach's alpha. The remaining 71 stay gated.
 - Integrity audit: zero duplicate IDs across the four catalogs; zero unresolved method/question references in rules; all 18 `ask` rules resolve to catalog question IDs; zero unresolved method/question references in the scenario ID fields checked.
 - The scenario catalog mentions 110 distinct methods in its inclusion/exclusion/primary expectations, so scenario coverage is broader than direct recommendation-rule linkage.
 
-The latest verified CI checkpoint is commit `3729d6aa23bb39c67856ae289c149108b00cdbc1` (workflow run [50584737791](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50584737791)): all Node.js tests and the full Chromium browser smoke suite passed. This does not imply that every catalogued method has been numerically validated.
+The latest verified CI checkpoint is commit `e42f817aa8ea3231a191d4e2263fdd5e9cb4e342` (workflow run [50585943305](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50585943305)): all 99 Node.js tests and the full Chromium browser smoke suite passed, including Cronbach's alpha against the production method metadata. This does not imply that every catalogued method has been numerically validated.
 
-Recommendation-rule validation and positive, negative, and boundary coverage remain mandatory before broadening execution. Fourteen methods are now runnable: Pearson, Spearman, Kendall, independent proportions (propTest), Stuart–Maxwell, Bowker, Fleiss kappa, Pearson chi-square, Fisher, Boschloo, asymptotic McNemar, exact conditional McNemar, Cohen's kappa, and basic Bland–Altman. Do not expand the runnable set until each additional method's exact API contract, missing-data behavior, and numerical results are independently checked.
+Recommendation-rule validation and positive, negative, and boundary coverage remain mandatory before broadening execution. Fifteen methods are now runnable: Pearson, Spearman, Kendall, independent proportions (propTest), Stuart–Maxwell, Bowker, Fleiss kappa, Pearson chi-square, Fisher, Boschloo, asymptotic McNemar, exact conditional McNemar, Cohen's kappa, basic Bland–Altman, and Cronbach's alpha. Do not expand the runnable set until each additional method's exact API contract, missing-data behavior, and numerical results are independently checked.
 
 ## Implementation update — categorical association path (2026-12-20)
 
@@ -333,9 +333,9 @@ Boschloo's route requires explicit confirmation of all interpretation-defining r
 
 ### Current implementation snapshot (2026-12-20)
 
-- Catalog totals: 86 methods, 119 decision rules, 77 questions, and 167 scenarios.
-- 45 methods are connected to at least one candidate-producing rule (52.3%); 41 methods remain documented but unroutable.
-- Fourteen methods are `implemented-and-verified`; 31 routed methods remain recommendation-only; 72 methods remain non-runnable.
+- Catalog totals: 86 methods, 126 decision rules, 82 questions, and 175 scenarios.
+- 46 methods are connected to at least one candidate-producing rule (53.5%); 40 methods remain documented but unroutable.
+- Fifteen methods are `implemented-and-verified`; 31 routed methods remain recommendation-only; 71 methods remain non-runnable.
 - The current routing inventory and next priorities are maintained in `ROUTING-COVERAGE.md`; the detailed source and implementation audit is maintained in `METHOD-COVERAGE-REGISTER.md`.
 
 
@@ -373,3 +373,14 @@ Boschloo's route requires explicit confirmation of all interpretation-defining r
 - The result panel reports bias, both limits, confidence intervals for the mean and each limit, complete/missing pair counts, and the prespecified margin. It explicitly avoids automatically declaring interchangeability.
 - Chromium checks verified both x−y and y−x directions against the published rStats.js example. GitHub Actions run [50584737791](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50584737791) passed all Node.js tests and the full browser smoke suite.
 - Basic Bland–Altman is now `implemented` / `implemented-and-verified`. Regression-based and repeated-measures Bland–Altman remain documented candidates and are not executable.
+
+
+### Fifteenth verified execution — Cronbach's alpha and item diagnostics (2026-12-20)
+
+- Added a profile-first internal-consistency purpose. The Navigator exposes numeric scale-item candidates (including constant items for explicit review) and asks the user to select all prespecified items.
+- Added guards for one independent respondent per row, prespecified scale membership, numeric score interpretation, and completed reverse coding. Profile-derived completeness prevents silent row deletion or imputation; unknown item sets, incomplete items, repeated respondents, unjustified numeric spacing, and unresolved reverse coding abstain.
+- The adapter preserves user item order and constructs only the complete respondent-by-item matrix. It performs no scoring transformation, reverse coding, imputation, item deletion, or statistical calculation.
+- All statistics are delegated to the pinned rStats.js v1.43.0 root export `cronbachAlpha`. The result panel displays raw alpha, standardized alpha, Guttman's lambda 6, average inter-item correlation, and alpha-if-item-dropped diagnostics, alongside API warnings.
+- The result explicitly warns that alpha does not establish unidimensionality or construct validity, does not justify deleting items solely to increase alpha, and that this API returns no confidence interval.
+- Chromium verified the published five-respondent, three-item example: raw alpha = 0.935483870967742, with the remaining diagnostics and all three alpha-drop values displayed. GitHub Actions run [50585943305](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50585943305) passed all 99 Node.js tests and the full Chromium browser smoke suite using the production method metadata.
+- Cronbach's alpha is now `implemented` / `implemented-and-verified`. Remaining reliability/agreement priorities include ICC and the regression-based and repeated-measures Bland–Altman variants.
