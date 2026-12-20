@@ -4059,7 +4059,7 @@
       "question": "What plausible values can be inserted at known missing time points so that a time-series procedure can be applied?",
       "whenToUse": [
         "Use when the time grid is known and regular but some quantitative observations are missing.",
-        "Use linear interpolation for non-seasonal series or short seasonal series; use the seasonal procedure when there are enough cycles to estimate a seasonal component."
+        "The function uses linear interpolation when frequency is 1 or at most two full seasonal periods are observed; with more than two periods it uses a robust MSTL-based seasonal adjustment before linear interpolation."
       ],
       "assumptions": [
         "The missing positions are known on a regular time index; interpolation does not repair unknown or irregular observation times.",
