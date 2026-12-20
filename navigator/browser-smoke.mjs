@@ -624,6 +624,15 @@ async function testFleissKappa(page) {
 }
 
 async function testBlandAltman(page, directionLabel, expectedMean, expectedLower, expectedUpper) {
+  await page.route("**/method-knowledge.v0.json", async route => {
+    const response = await route.fetch();
+    const catalog = await response.json();
+    const method = catalog.methods.find(item => item.id === "bland-altman-method-agreement");
+    if (!method) throw new Error("Bland–Altman method record is missing from the test catalog.");
+    method.implementation.status = "implemented";
+    method.implementation.studioExecutionStatus = "implemented-and-verified";
+    await route.fulfill({ response, body: JSON.stringify(catalog) });
+  });
   const csv = [
     "methodA,methodB",
     "10.1,10.6",
