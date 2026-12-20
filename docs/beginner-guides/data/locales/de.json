@@ -172,6 +172,177 @@
         "Für gepaarte Messungen verwenden Sie eine Berechnung für ein gepaartes Design.",
         "Bei binären, Zähl-, Überlebenszeit-, Äquivalenz- oder Nichtunterlegenheitsendpunkten verwenden Sie eine designspezifische Berechnung mit der passenden Marge und Zielgröße."
       ]
+    },
+    {
+      "id": "test.t.one_sample",
+      "title": "t-Test für eine Stichprobe",
+      "summary": "Vergleicht den Mittelwert einer quantitativen Stichprobe mit einem festgelegten Referenzwert.",
+      "question": "Unterscheidet sich der Populationsmittelwert von dem in der Nullhypothese angegebenen Wert?",
+      "whenToUse": [
+        "Verwenden Sie den Test, wenn eine Stichprobe vorliegt und die wissenschaftliche Frage ihren Populationsmittelwert im Vergleich zu einem bedeutsamen Referenzwert betrifft.",
+        "Die Populationsstandardabweichung wird aus der Stichprobe geschätzt; deshalb wird die t-Verteilung verwendet.",
+        "Die Formelnotation lautet y ~ 1; in der Vektorform werden die Stichprobenwerte direkt angegeben."
+      ],
+      "assumptions": [
+        "Die Beobachtungen sind unabhängig und repräsentativ für die Zielpopulation.",
+        "Bei kleinen Stichproben sollte die Verteilung des Merkmals nicht stark vom t-Modell abweichen; große Ausreißer können den Mittelwert und den Test stark beeinflussen.",
+        "Der Referenzwert sowie die ein- oder zweiseitige Alternative sollten festgelegt sein, bevor das Ergebnis interpretiert wird.",
+        "Wählen Sie die linksseitige, rechtsseitige oder zweiseitige Alternative passend zu einer vorab festgelegten wissenschaftlichen Fragestellung; eine einseitige Alternative führt zu einem einseitigen Konfidenzintervall.",
+        "Der Standardwert des Nullmittelwerts ist null, die Standardalternative ist zweiseitig und das Standard-Konfidenzniveau beträgt 0.95."
+      ],
+      "interpretation": [
+        "Die Schätzung ist der Stichprobenmittelwert. Der Nullwert ist der Referenzmittelwert, gegen den dieser Stichprobenmittelwert geprüft wird.",
+        "Das Konfidenzintervall beschreibt die Unsicherheit des Populationsmittelwerts selbst; es ist kein Konfidenzintervall für die Differenz zum Referenzwert. Die Teststatistik vergleicht den geschätzten Mittelwert mit diesem Referenzwert.",
+        "Der p-Wert wird unter der Nullhypothese und dem Modell berechnet; er ist nicht die Wahrscheinlichkeit, dass die Nullhypothese wahr ist."
+      ],
+      "cautions": [
+        "Verwenden Sie dieses Verfahren nicht für gepaarte Vorher-Nachher-Messungen, ohne zuvor die Differenzen innerhalb der Paare zu bilden.",
+        "Ein nicht signifikantes Ergebnis belegt nicht, dass der Populationsmittelwert dem Referenzwert entspricht.",
+        "Legen Sie eine einseitige Alternative nicht erst nach Kenntnis der beobachteten Richtung fest; die Richtung muss vorab bestimmt werden.",
+        "NaN-Werte in Vektoren werden ausgelassen; Formelzeilen mit fehlenden Ergebniswerten werden standardmäßig ausgelassen oder mit naAction = fail zurückgewiesen."
+      ],
+      "alternatives": [
+        "Für zwei unabhängige Gruppen verwenden Sie ein Verfahren für zwei Stichproben.",
+        "Für gepaarte Messungen verwenden Sie einen gepaarten t-Test auf den Differenzen."
+      ]
+    },
+    {
+      "id": "test.goodness-of-fit",
+      "title": "Chi-Quadrat-Anpassungstest",
+      "summary": "Vergleicht beobachtete Häufigkeiten in Kategorien mit den Häufigkeiten, die unter einem vorgegebenen Wahrscheinlichkeitsmodell erwartet werden.",
+      "question": "Sind die beobachteten Kategoriehäufigkeiten mit den im Nullmodell angegebenen Wahrscheinlichkeiten vereinbar?",
+      "whenToUse": [
+        "Verwenden Sie den Test für Häufigkeiten in sich gegenseitig ausschließenden Kategorien, wenn sich erwartete Wahrscheinlichkeiten aus einem sinnvollen Nullmodell angeben lassen.",
+        "Verwenden Sie einen separaten Unabhängigkeitstest, wenn die Fragestellung den Zusammenhang zwischen zwei kategorialen Variablen betrifft.",
+        "Bei einem Häufigkeitsvektor verwendet Pearsons Chi-Quadrat-Anpassungstest gleiche erwartete Wahrscheinlichkeiten, wenn p nicht angegeben ist; geben Sie p an, um eine bestimmte Verteilung zu prüfen."
+      ],
+      "assumptions": [
+        "Jeder Versuch fällt in genau eine Kategorie, und die Versuche sind unter dem Stichprobenmodell unabhängig.",
+        "Die erwarteten Wahrscheinlichkeiten sind korrekt festgelegt; werden sie aus den Daten geschätzt, müssen die Freiheitsgrade die geschätzten Parameter berücksichtigen.",
+        "Die übliche Chi-Quadrat-Approximation erfordert hinreichend große erwartete Häufigkeiten."
+      ],
+      "interpretation": [
+        "Die Teststatistik fasst die Abweichung zwischen beobachteten und erwarteten Häufigkeiten über alle Kategorien zusammen.",
+        "Ein signifikantes Ergebnis zeigt, dass das Gesamtmuster nicht mit dem Nullmodell vereinbar ist; es zeigt für sich genommen jedoch nicht, welche Kategorien am stärksten dazu beitragen.",
+        "Berichten Sie die beobachteten und erwarteten Häufigkeiten und nicht nur das Testergebnis.",
+        "Sowohl Pearsons Anpassungstest als auch der G-Anpassungstest verwenden k−1 Freiheitsgrade für k Kategorien; die G-Statistik ist eine Likelihood-Ratio-Devianz."
+      ],
+      "cautions": [
+        "Verwechseln Sie den Anpassungstest nicht mit einem Unabhängigkeitstest für eine zweidimensionale Tabelle.",
+        "Das Zusammenlegen von Kategorien verändert die Fragestellung und sollte inhaltlich begründet sein.",
+        "Bei kleinen erwarteten Häufigkeiten kann der asymptotische p-Wert unzuverlässig sein.",
+        "Der simulierte p-Wert von Pearson verwendet standardmäßig 2000 Wiederholungen. Die Option nMinus1 ist für Kontingenztafeln vorgesehen, nicht für Anpassungstests."
+      ],
+      "alternatives": [
+        "Bei dünn besetzten Daten kommt ein exakter oder Monte-Carlo-Anpassungstest infrage, sofern verfügbar.",
+        "Für den Zusammenhang zwischen zwei kategorialen Variablen verwenden Sie einen Unabhängigkeitstest für Kontingenztafeln."
+      ]
+    },
+    {
+      "id": "describe.location-spread",
+      "title": "Lagemaße und Streuungsmaße",
+      "summary": "Beschreibt Zentrum und Variabilität eines quantitativen Merkmals mit Kennzahlen wie Mittelwert, Median, Standardabweichung und Interquartilsabstand.",
+      "question": "Welche Werte sind typisch, und wie stark streuen die Beobachtungen?",
+      "whenToUse": [
+        "Verwenden Sie diese Kennzahlen, um ein quantitatives Merkmal zu beschreiben, bevor Sie ein Inferenzmodell auswählen.",
+        "Wählen Sie ein Maß, das zur Form der Verteilung und zur wissenschaftlichen Bedeutung der Skala passt.",
+        "Geben Sie zusammen mit der Zusammenfassung den Stichprobenumfang und die Einheiten an."
+      ],
+      "assumptions": [
+        "Deskriptive Kennzahlen erfordern kein Wahrscheinlichkeitsmodell; ihre Interpretation hängt jedoch davon ab, wie die Stichprobe erhoben wurde.",
+        "Mittelwert und Standardabweichung können stark durch Extremwerte beeinflusst werden.",
+        "Median und Interquartilsabstand reagieren weniger empfindlich auf Extremwerte, beschreiben aber andere Eigenschaften der Verteilung.",
+        "Ein geometrisches Mittel ist für nichtnegative Werte sinnvoll; ein Nullwert führt zum Ergebnis null, während jeder negative Messwert es undefiniert macht.",
+        "Das geometrische Mittel weist negative Werte zurück und gibt null zurück, wenn ein Wert null ist, außer wenn zugleich positive Unendlichkeit vorkommt. meanAD entfernt NaN immer; weightedMean unterdrückt Werte mit Gewicht null, selbst wenn diese NaN oder unendlich sind."
+      ],
+      "interpretation": [
+        "Der Mittelwert ist das arithmetische Mittel; der Median ist der mittlere Wert der geordneten Stichprobe.",
+        "Die Standardabweichung beschreibt die typische Streuung um den Mittelwert; die Varianz ist ihr Quadrat.",
+        "Der Interquartilsabstand ist die Differenz zwischen dem 75. und dem 25. Perzentil.",
+        "Bei einem gewichteten Mittelwert gehen Beobachtungen entsprechend ihren Gewichten unterschiedlich stark ein; erläutern Sie, wofür die Gewichte stehen.",
+        "Die Stichprobenvarianz verwendet den Nenner n − 1; die standardmäßige Quantilsdefinition ist Hyndman–Fan Typ 7, während fivenum die Tukey-Fünfzahl-Hinges zurückgibt.",
+        "Für den Mittelwert ist standardmäßig kein Trimmen aktiviert; trim ≥ 0.5 gibt den Median zurück. Varianz und Standardabweichung verwenden n−1 und liefern bei weniger als zwei berücksichtigten Beobachtungen NaN. Die Standarddefinition für Quantile/IQR ist Hyndman–Fan Typ 7; fivenum verwendet Tukey-Hinges und entfernt NaN immer."
+      ],
+      "cautions": [
+        "Ein einzelnes Maß kann Schiefe, Mehrgipfligkeit oder Ausreißer nicht allein beschreiben.",
+        "Vergleichen Sie Standardabweichungen verschiedener Variablen mit sehr unterschiedlichen Einheiten oder Skalen nicht ohne geeignete Transformation oder standardisiertes Maß.",
+        "Stichprobenvarianz und -standardabweichung verwenden eine Freiheitsgradkorrektur; prüfen Sie die Konventionen beim Vergleich verschiedener Software.",
+        "Der standardmäßige MAD wird mit 1.4826 multipliziert, damit er bei Normalverteilung der Standardabweichung entspricht; meanAD lässt fehlende Werte immer aus, auch wenn andere Kennzahlen sie fortschreiben.",
+        "MAD verwendet standardmäßig den Median als Zentrum und die Skalierungskonstante 1.4826; low/high wirken sich nur bei geradem Stichprobenumfang aus und können nicht beide wahr sein. Die Kleinstichprobenkorrektur von CV ist standardmäßig deaktiviert.",
+        "Die meisten Kennzahlen geben NaN weiter, sofern naRm nicht aktiviert ist; meanAD und fivenum entfernen fehlende Werte immer. Ein leerer Wertebereich ist [Infinity, −Infinity]."
+      ],
+      "alternatives": [
+        "Bei schiefen Daten oder starken Ausreißern sollten Sie neben dem Mittelwert auch Median, IQR oder MAD betrachten.",
+        "Verwenden Sie Verteilungsdiagramme und Kennzahlen zur Verteilungsform, um Eigenschaften zu erkennen, die ein Paar aus Lage- und Streuungsmaß verbergen kann."
+      ]
+    },
+    {
+      "id": "describe.distribution-shape",
+      "title": "Beschreibung der Verteilungsform",
+      "summary": "Beschreibt mit Kennzahlen wie Schiefe, Kurtosis und Modalwerten die Asymmetrie, das Gewicht der Verteilungsschwänze und Anzahl oder Lage häufiger Werte.",
+      "question": "Ist die Verteilung symmetrisch oder schief, schwer- oder leichtschwänzig, und weist sie einen oder mehrere häufige Gipfel auf?",
+      "whenToUse": [
+        "Verwenden Sie diese Maße ergänzend zu einem Histogramm, einer Dichteschätzung oder einer empirischen Verteilungsdarstellung.",
+        "Sie können Eigenschaften sichtbar machen, die die Auswahl oder Interpretation eines statistischen Modells beeinflussen."
+      ],
+      "assumptions": [
+        "Die Kennzahlen beschreiben die beobachtete Stichprobe und belegen nicht, dass eine bestimmte theoretische Verteilung die Daten erzeugt hat.",
+        "Schiefe und Kurtosis können stark von Extrembeobachtungen beeinflusst werden.",
+        "Es gibt unterschiedliche Softwarekonventionen für Stichprobenkorrekturen und dafür, ob Kurtosis als Exzess-Kurtosis angegeben wird.",
+        "Die standardmäßigen Schiefe- und Kurtosis-Schätzer sind vom Typ 3; Kurtosis wird als Exzess-Kurtosis angegeben. Schätzer vom Typ 2 erfordern Mindestgrößen vollständiger Stichproben."
+      ],
+      "interpretation": [
+        "Positive Schiefe weist auf einen längeren oder schwereren rechten Verteilungsschwanz hin; negative Schiefe auf einen längeren oder schwereren linken Schwanz.",
+        "Die Exzess-Kurtosis vergleicht das Gewicht der Verteilungsschwänze unter der gewählten Konvention mit der Normalverteilung; sie ist nicht einfach ein Maß für die Gipfligkeit.",
+        "Ein Modalwert ist ein am häufigsten vorkommender Wert; eine Stichprobe kann mehrere Modalwerte haben, und bei stetigen Daten hängt der Modalwert davon ab, wie er geschätzt wird.",
+        "Die Funktion modes gibt alle gleich häufigsten Werte in aufsteigender Reihenfolge zurück; tritt jeder Wert genau einmal auf, ist kein Modalwert definiert.",
+        "modes gibt alle gleich häufigsten Werte in aufsteigender Reihenfolge zurück; sind alle Werte eindeutig oder ist die Eingabe leer, ist kein Modalwert definiert. Schiefe/Kurtosis verwenden standardmäßig Typ 3; Typ 1 ist der Schätzer von jStat und Typ 2 erfordert mindestens 3 bzw. 4 vollständige Beobachtungen."
+      ],
+      "cautions": [
+        "Leiten Sie Normalverteilung nicht allein aus Schiefe oder Kurtosis ab.",
+        "Bei stetigen Messungen kann ein Modalwert, der auf exakt wiederholten Werten beruht, wenig aussagekräftig sein.",
+        "Prüfen Sie stets die Schätzerkonvention, bevor Sie Werte aus unterschiedlicher Software vergleichen.",
+        "Kurtosis wird als Exzess-Kurtosis angegeben. Schiefe und Kurtosis entfernen fehlende Werte vor der Prüfung der erforderlichen Stichprobengröße."
+      ],
+      "alternatives": [
+        "Verwenden Sie einen Q-Q-Plot oder einen formalen Verteilungstest, wenn eine bestimmte Modellannahme geprüft werden muss.",
+        "Verwenden Sie eine Dichteschätzung, um mögliche mehrere Gipfel zu untersuchen; beachten Sie dabei, dass die Bandbreite das Erscheinungsbild beeinflusst."
+      ]
+    },
+    {
+      "id": "describe.distribution-visual",
+      "title": "Diagramme einer Stichprobenverteilung",
+      "summary": "Stellt eine quantitative Stichprobe mit einem Histogramm, einer empirischen Verteilungsfunktion oder einer geglätteten Dichteschätzung dar.",
+      "question": "Wie sieht die beobachtete Verteilung über den Wertebereich hinweg aus?",
+      "whenToUse": [
+        "Verwenden Sie ein Histogramm, um Häufigkeiten in Werteintervallen zu untersuchen.",
+        "Verwenden Sie eine empirische Verteilungsfunktion, um den Anteil der Beobachtungen zu jedem Wert oder darunter abzulesen.",
+        "Verwenden Sie eine Kerndichteschätzung, um eine geglättete Darstellung der Verteilung zu erkunden."
+      ],
+      "assumptions": [
+        "Diese Darstellungen beschreiben die beobachtete Stichprobe und sind keine Tests eines Populationsmodells.",
+        "Klassenbreite und Startpunkt des Histogramms beeinflussen das sichtbare Muster.",
+        "Eine Kerndichteschätzung hängt von Bandbreite und Kern ab; zu starke Glättung kann Strukturen verbergen, zu geringe Glättung kann künstliche Gipfel erzeugen.",
+        "Das Histogramm verwendet standardmäßig Sturges-artige, gefällige Klassengrenzen und rechtsgeschlossene Klassen; die Dichte verwendet standardmäßig die Bandbreitenregel nrd0 und eine gebinnte FFT-Approximation.",
+        "Das Histogramm entfernt alle nicht endlichen Werte und verwendet standardmäßig Sturges-artige, gefällige Klassengrenzen mit rechtsgeschlossenen Klassen. Ein numerischer Wert für breaks schlägt eine Klassenanzahl vor, statt die genaue Zahl der Klassen festzulegen."
+      ],
+      "interpretation": [
+        "Das Histogramm zeigt Häufigkeiten oder relative Häufigkeiten in Klassen.",
+        "Die ECDF ist eine nicht fallende Treppenfunktion, die bei jedem beobachteten Wert um den Anteil der Beobachtungen ansteigt.",
+        "Eine Dichtekurve ist so skaliert, dass ihre Gesamtfläche eins beträgt; ihre Höhe ist nicht die Wahrscheinlichkeit an einem einzelnen Punkt.",
+        "Die ECDF entfernt NaN, benötigt mindestens einen beobachteten Wert und gibt den Anteil der berücksichtigten Beobachtungen zurück, der kleiner oder gleich dem Abfragewert ist."
+      ],
+      "cautions": [
+        "Vergleichen Sie Histogramme mit unterschiedlichen Klassenbreiten nicht so, als wären ihre Balkenhöhen direkt vergleichbar.",
+        "Eine geglättete Dichtekurve ist eine Schätzung und nicht die exakte empirische Verteilung.",
+        "Das scheinbare Verteilungsmuster kann durch Stichprobengröße, Messauflösung und Rundung beeinflusst werden.",
+        "Die automatische Bandbreitenwahl der Dichte berücksichtigt angegebene Gewichte nicht; unterstützt werden nur die Bandbreitenregeln nrd0 und nrd.",
+        "Die Dichte verwendet standardmäßig Bandbreite nrd0, den Gauß-Kern, 512 Auswertungspunkte und cut = 3. Sie nutzt eine gebinnte FFT-Approximation; die automatische Bandbreitenwahl ignoriert angegebene Gewichte und unterstützt nur nrd0/nrd."
+      ],
+      "alternatives": [
+        "Verwenden Sie einen Boxplot für eine kompakte Zusammenfassung von Zentrum, Streuung und möglichen Ausreißern.",
+        "Verwenden Sie einen Q-Q-Plot, wenn Sie eine Stichprobe mit einer bestimmten Referenzverteilung vergleichen möchten."
+      ]
     }
   ]
 }
