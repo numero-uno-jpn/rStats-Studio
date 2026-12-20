@@ -1246,3 +1246,9 @@
 
 - Added Chinese explanations for proportion trends, exact Poisson rates, multiple-comparison procedures, all-pairs and many-to-one mean comparisons, p-value adjustment, and mean/rank/proportion equivalence methods.
 - Preserved rate denominators, comparison-family definitions, shared-control dependence, equivalence margins and TOST logic. Simplified Chinese coverage is now **40 / 168**.
+
+
+## 2026-12-20 — Step 156: Simplified Chinese translation batch 5
+
+- Added Chinese explanations for Mauchly sphericity, standardized effects (mean, ANOVA and categorical), risk/odds measures, diagnostic accuracy, time-dependent ROC, linear regression and ANOVA.
+- Preserved contrast-space definitions, effect-size denominators, case-control prevalence limits, censoring/control definitions and sums-of-squares distinctions. Simplified Chinese coverage is now **50 / 168**.

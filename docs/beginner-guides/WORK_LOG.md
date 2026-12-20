@@ -736,3 +736,10 @@
 - Translated concepts 31–40 into zh-CN.
 - Preserved ordered proportion trend, exact Poisson rate interpretation, FWER/FDR distinctions, pairwise versus shared-control comparison, and equivalence/minimal-effect null structures across means, ranks and proportions.
 - Chinese locale now contains 40 of 168 entries.
+
+
+## 2026-12-20 — Step 93: Simplified Chinese translation batch 5
+
+- Translated concepts 41–50 into zh-CN.
+- Preserved Mauchly contrast-space defaults, partial/non-partial ANOVA effect sizes, risk versus odds estimands, target-prevalence predictive values, competing-risk timeROC control definitions, regression reference levels and ANOVA sums-of-squares types.
+- Chinese locale now contains 50 of 168 entries.
