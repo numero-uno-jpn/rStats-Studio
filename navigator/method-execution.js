@@ -1609,8 +1609,9 @@ export function prepareClassicalOneWayInputs(data,outcomeColumn,groupColumn,grou
 }
 
 /** Prepare numeric or explicitly ordered ordinal observations for Kruskal-Wallis. */
-export function prepareKruskalInputs(data,outcomeColumn,groupColumn,groupLevels,missingHandling,measurementType,orderedLevels,categoryOrderConfirmed){
+export function prepareKruskalInputs(data,outcomeColumn,groupColumn,groupLevels,missingHandling,measurementType,measurementTypeConfirmed,orderedLevels,categoryOrderConfirmed){
  const outcome=data?.[outcomeColumn];
+ if(measurementTypeConfirmed!==true)throw new RangeError("Kruskal-Wallis requires explicit measurement-scale confirmation.");
  let normalizeOutcome,ordinalOrderApplied=false,validatedOrder=[];
  if(measurementType==="continuous"){
   normalizeOutcome=raw=>{
@@ -1670,9 +1671,9 @@ export function executeClassicalOneWay(data,outcomeColumn,groupColumn,groupLevel
 }
 
 /** Execute the tie-corrected asymptotic Kruskal-Wallis omnibus test via rStats.js. */
-export function executeKruskalWallis(data,outcomeColumn,groupColumn,groupLevels,missingHandling,measurementType,orderedLevels,categoryOrderConfirmed,kruskalTest){
+export function executeKruskalWallis(data,outcomeColumn,groupColumn,groupLevels,missingHandling,measurementType,measurementTypeConfirmed,orderedLevels,categoryOrderConfirmed,kruskalTest){
  if(typeof kruskalTest!=="function")throw new TypeError("The pinned rStats.js kruskalTest export is required.");
- const prepared=prepareKruskalInputs(data,outcomeColumn,groupColumn,groupLevels,missingHandling,measurementType,orderedLevels,categoryOrderConfirmed);
+ const prepared=prepareKruskalInputs(data,outcomeColumn,groupColumn,groupLevels,missingHandling,measurementType,measurementTypeConfirmed,orderedLevels,categoryOrderConfirmed);
  const result=kruskalTest(prepared.groups);
  if(!result||result.method!=="Kruskal-Wallis rank sum test"||!Number.isFinite(result.statistic)||result.statistic<0||
   !Number.isFinite(result.parameter)||result.parameter!==prepared.numberOfGroups-1||
