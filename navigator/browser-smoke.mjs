@@ -670,15 +670,6 @@ async function testBlandAltman(page, directionLabel, expectedMean, expectedLower
 }
 
 async function testCronbachAlpha(page) {
-  await page.route("**/method-knowledge.v0.json", async route => {
-    const response = await route.fetch();
-    const catalog = await response.json();
-    const method = catalog.methods.find(item => item.id === "cronbach-alpha-internal-consistency");
-    if (!method) throw new Error("Cronbach alpha method record is missing from the test catalog.");
-    method.implementation.status = "implemented";
-    method.implementation.studioExecutionStatus = "implemented-and-verified";
-    await route.fulfill({ response, body: JSON.stringify(catalog) });
-  });
   const csv = [
     "itemA,itemB,itemC",
     "1,2,2",
