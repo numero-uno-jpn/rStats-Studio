@@ -95,7 +95,7 @@ import * as rs from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/
 import * as desc from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/descriptive.js";
 import * as tests from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/tests.js";
 import { buildDatasetProfile } from "./navigator/dataset-profile.js";
-import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeCronbachAlpha, executeIcc } from "./navigator/method-execution.js";
+import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc } from "./navigator/method-execution.js";
 import { createInitialStudyContext, applyQuestionAnswer, buildNavigatorState } from "./navigator/decision-engine.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const words={
@@ -562,6 +562,74 @@ function renderBlandAltmanExecutionResult(execution){
   metric(lang==="ja"?"事前許容差（絶対値）":"Prespecified acceptable absolute difference",execution.acceptableDifference);
  return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · blandAltman (ciMethod: exact)</div><h3>"+esc(title)+"</h3><p class='navigator-muted'>"+esc(execution.xColumn+" × "+execution.yColumn+" · "+(lang==="ja"?directionJa:direction))+"</p><div class='cards'>"+metrics+"</div><p class='navigator-muted'>"+esc(marginNote)+"</p><p class='navigator-muted'>"+esc(missingNote)+"</p>"+pairTable+warnings+"</div>";
 }
+
+function renderDiagnosticAccuracyExecutionResult(execution){
+ const result=execution.result||{};
+ const display=value=>typeof value!=="number"?"—":(Number.isNaN(value)?(lang==="ja"?"算出不可":"NA"):(value===Infinity?"∞":(value===-Infinity?"−∞":fmt(value))));
+ const interval=measure=>measure&&Array.isArray(measure.confInt)
+  ?display(measure.estimate)+" ["+display(measure.confInt[0])+" – "+display(measure.confInt[1])+"]"
+  :display(measure?.estimate);
+ const title=lang==="ja"?"二値診断検査の診断精度":"Binary diagnostic accuracy";
+ const sampleMode=execution.predictiveValueMode==="sample-prevalence";
+ const targetMode=execution.predictiveValueMode==="target-prevalence";
+ const caseControl=execution.samplingFramework==="case-control-or-enriched";
+ let metrics=
+  metric(lang==="ja"?"感度":"Sensitivity",interval(result.sensitivity))+
+  metric(lang==="ja"?"特異度":"Specificity",interval(result.specificity))+
+  metric(lang==="ja"?"陽性尤度比":"Positive likelihood ratio",interval(result.lrPos))+
+  metric(lang==="ja"?"陰性尤度比":"Negative likelihood ratio",interval(result.lrNeg))+
+  metric(caseControl?(lang==="ja"?"標本内正診率":"Sample accuracy (case-control mix)"):(lang==="ja"?"正診率":"Accuracy"),interval(result.accuracy))+
+  metric(lang==="ja"?"診断オッズ比":"Diagnostic odds ratio",interval(result.diagnosticOR));
+ if(sampleMode){
+  metrics+=metric(lang==="ja"?"陽性予測値（標本有病率）":"PPV (sample prevalence)",interval(result.ppv))+
+   metric(lang==="ja"?"陰性予測値（標本有病率）":"NPV (sample prevalence)",interval(result.npv));
+ }else if(targetMode){
+  metrics+=metric(lang==="ja"?"陽性予測値（対象有病率）":"PPV at target prevalence",display(result.ppvAtPrevalence))+
+   metric(lang==="ja"?"陰性予測値（対象有病率）":"NPV at target prevalence",display(result.npvAtPrevalence))+
+   metric(lang==="ja"?"指定した対象有病率":"Specified target prevalence",display(execution.targetPrevalence));
+ }
+ metrics+=metric(caseControl?(lang==="ja"?"標本内有病割合":"Sample case fraction (not population prevalence)"):(lang==="ja"?"標本有病率":"Sample prevalence"),interval(result.prevalence))+
+  metric(lang==="ja"?"見かけの陽性率":"Apparent prevalence",interval(result.apparentPrevalence));
+ const rows=[
+  [lang==="ja"?"インデックス検査陽性":"Index test positive",execution.table[0][0],execution.table[0][1],execution.rowTotals[0]],
+  [lang==="ja"?"インデックス検査陰性":"Index test negative",execution.table[1][0],execution.table[1][1],execution.rowTotals[1]]
+ ];
+ const contingency=table(
+  [lang==="ja"?"検査結果":"Index test",lang==="ja"?"参照基準陽性":"Reference positive",lang==="ja"?"参照基準陰性":"Reference negative",lang==="ja"?"行合計":"Row total"],
+  rows
+ );
+ const secondary=table(
+  [lang==="ja"?"補助指標":"Secondary measure",lang==="ja"?"推定値と区間":"Estimate and interval"],
+  [
+   [lang==="ja"?"Youden指数":"Youden index",interval(result.youden)],
+   [lang==="ja"?"診断必要数（NND）":"Number needed to diagnose (NND)",interval(result.nnd)]
+  ]
+ );
+ const notes=[];
+ if(execution.predictiveValueMode==="suppressed"){
+  notes.push(lang==="ja"
+   ?"症例対照・濃縮標本のため、標本有病率に依存するPPV/NPVは表示していません。対象集団の有病率を指定すると、対象有病率に基づく点推定を表示できます。"
+   :"PPV/NPV are suppressed because case-control/enriched sampling does not preserve target-population prevalence. Supply an external target prevalence to obtain prevalence-adjusted point estimates.");
+ }else if(targetMode){
+  notes.push(lang==="ja"
+   ?"対象有病率に基づくPPV/NPVは点推定のみです。rStats.jsはこれらの値の信頼区間を返しません。"
+   :"Target-prevalence PPV/NPV are point estimates only; rStats.js does not return confidence intervals for them.");
+ }else{
+  notes.push(lang==="ja"
+   ?"PPV/NPVは標本有病率に基づきます。対象集団を代表する標本である場合に限り、母集団の予測値として解釈してください。"
+   :"PPV/NPV use the sample prevalence. Interpret them as target-population predictive values only if the sample represents that population.");
+ }
+ if(execution.missingPairs>0)notes.push((lang==="ja"?"欠測により除外した行数: ":"Rows excluded for missing test/reference results: ")+execution.missingPairs+" ("+execution.missingIndexTest+" index-test missing; "+execution.missingReferenceStandard+" reference-standard missing).");
+ if(execution.zeroCellCount>0)notes.push(lang==="ja"
+  ?"ゼロセルがあります。連続性補正は行っていません。尤度比・診断オッズ比が無限大になったり、区間端点が算出不能（NA）になったりする場合があります。"
+  :"One or more cells are zero. No continuity correction was applied; likelihood ratios or the diagnostic odds ratio may be infinite and interval endpoints may be undefined (NA).");
+ notes.push(lang==="ja"
+  ?"割合の区間は"+execution.intervalMethod+"法、尤度比の区間はSimelらの対数法、診断オッズ比の区間はWoolf法です。Youden指数・NNDの区間は端点から構成され、被覆率は保証されていません。"
+  :"Proportion intervals use "+execution.intervalMethod+"; likelihood-ratio intervals use the Simel log method; the diagnostic-odds-ratio interval uses Woolf's method. Youden/NND endpoint-derived intervals have no stated coverage guarantee.");
+ const warnings=(result.warnings||[]).map(warning=>"<div class='navigator-alert'>"+esc(warning)+"</div>").join("");
+ return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · diagnosticTests ("+esc(execution.intervalMethod)+")</div><h3>"+esc(title)+"</h3><p class='navigator-muted'>"+esc(execution.indexTestColumn+" ("+execution.positiveIndexLevel+") × "+execution.referenceStandardColumn+" ("+execution.positiveReferenceLevel+")")+"</p><p class='navigator-muted'>"+esc(execution.referenceStandardDescription)+"</p><div class='cards'>"+metrics+"</div><h4>"+esc(lang==="ja"?"2×2分割表":"2×2 contingency table")+"</h4>"+contingency+"<h4>"+esc(lang==="ja"?"補助指標":"Secondary measures")+"</h4>"+secondary+"<p class='navigator-muted'>"+esc((lang==="ja"?"完全ペア数: ":"Complete pairs: ")+execution.completePairs+" / "+execution.totalRows+" · "+(lang==="ja"?"信頼水準: ":"Confidence level: ")+display(execution.confLevel))+"</p>"+notes.map(note=>"<p class='navigator-muted'>"+esc(note)+"</p>").join("")+warnings+"</div>";
+}
+
 function runNavigatorMethod(methodId){
  try{
   const a=navContext.association?.variableAColumnId,b=navContext.association?.variableBColumnId;
@@ -699,7 +767,27 @@ function runNavigatorMethod(methodId){
     String(navContext.association?.positiveLevel??""),
     tests.binomTest
    );
-  }else return;
+  }else if(methodId==="binary-diagnostic-accuracy"){
+    const diagnostic=navContext.diagnosticAccuracy||{},measurement=navContext.measurementContext||{},roles=navContext.roleBindings||{};
+    navExecutionResult=executeDiagnosticAccuracy(
+     data,
+     columnName(roles.indexTestColumnId),
+     columnName(roles.referenceStandardColumnId),
+     measurement.positiveIndexTestLevel,
+     measurement.positiveReferenceStandardLevel,
+     {
+      independentSubjectsConfirmed:diagnostic.independentSubjectsConfirmed,
+      referenceStandardVerification:diagnostic.referenceStandardVerification,
+      referenceStandardDescription:measurement.referenceStandardDescription,
+      samplingFramework:diagnostic.samplingFramework,
+      targetPrevalence:diagnostic.targetPrevalence,
+      missingHandling:diagnostic.missingHandling,
+      intervalMethod:diagnostic.intervalMethod,
+      confLevel:diagnostic.confLevel
+     },
+     tests.diagnosticTests
+    );
+   }else return;
   navExecutionError=null;
  }catch(error){navExecutionResult=null;navExecutionError=error?.message||String(error);}
  renderNavigatorFlow();
@@ -710,6 +798,7 @@ function renderNavigatorResults(state){
  const abstentions=state.abstentions.map(rule=>"<div class='navigator-alert'>"+esc(navLocal(rule.reason)||rule.id)+"</div>").join("");
  const pending=state.pendingAsks.filter(rule=>!state.abstentions.some(abstention=>JSON.stringify(abstention.reason)===JSON.stringify(rule.reason))).map(rule=>"<div class='navigator-alert'>"+esc(navLocal(rule.reason)||rule.id)+"</div>").join("");
  const execution=navExecutionResult?(
+  navExecutionResult.methodId==="binary-diagnostic-accuracy"?renderDiagnosticAccuracyExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="independent-proportions-test"?renderIndependentProportionsExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="intraclass-correlation-reliability"?renderIccExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="cronbach-alpha-internal-consistency"?renderCronbachAlphaExecutionResult(navExecutionResult):

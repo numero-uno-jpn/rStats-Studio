@@ -55,6 +55,70 @@ async function answerProfileOption(page, prompt, prefix) {
   await page.locator("#navQuestionForm button[type=submit]").click();
 }
 
+
+function buildDiagnosticAccuracyCsv() {
+  const rows = ["index_test,reference_standard"];
+  for (let i = 0; i < 670; i++) rows.push("positive,disease");
+  for (let i = 0; i < 202; i++) rows.push("positive,no-disease");
+  for (let i = 0; i < 74; i++) rows.push("negative,disease");
+  for (let i = 0; i < 640; i++) rows.push("negative,no-disease");
+  return rows.join("\\n") + "\\n";
+}
+async function testBinaryDiagnosticAccuracy(page, samplingLabel, targetPrevalence, expectedMode) {
+  await page.goto(baseUrl);
+  await page.locator("#csv").setInputFiles({
+    name: "diagnostic-accuracy.csv", mimeType: "text/csv",
+    buffer: Buffer.from(buildDiagnosticAccuracyCsv())
+  });
+  await page.waitForFunction(() => document.querySelector("#dataset")?.textContent === "diagnostic-accuracy.csv");
+  await page.locator('[data-sheet="navigator"]').click();
+  await page.locator("#navQuestionForm").waitFor();
+  await page.waitForFunction(() => document.querySelectorAll("#profileTable tbody tr").length === 2);
+  await answerQuestion(page, "What do you want to establish", "Evaluate diagnostic accuracy");
+  await page.locator("#navQuestionForm textarea").fill("Evaluate a binary index test against the reference standard.");
+  await page.locator("#navQuestionForm button[type=submit]").click();
+  await answerProfileOption(page, "Which binary column contains the result of the index test being evaluated", "index_test (");
+  await answerProfileOption(page, "Which binary column records the reference-standard classification", "reference_standard (");
+  await page.locator("#navigatorFlow h3").filter({hasText:"Briefly describe the reference standard"}).waitFor();
+  await page.locator("#navQuestionForm textarea").fill("Histopathology reviewed by two pathologists.");
+  await page.locator("#navQuestionForm button[type=submit]").click();
+  await answerQuestion(page, "Which observed level means that the index test is positive", "positive");
+  await answerQuestion(page, "Which observed level means that the reference standard is positive", "disease");
+  await answerQuestion(page, "Does each row represent one different independent subject with both test results recorded", "Yes — one row per independent subject");
+  await answerQuestion(page, "Did every included subject receive the same reference standard", "Yes — all included subjects received the same reference standard");
+  await answerQuestion(page, "How was the study sample selected", samplingLabel);
+  if (targetPrevalence === "unknown") {
+    await page.locator("#navNotSure").click();
+  } else if (typeof targetPrevalence === "number") {
+    await page.locator("#navQuestionForm input[type=number]").fill(String(targetPrevalence));
+    await page.locator("#navQuestionForm button[type=submit]").click();
+  }
+  await answerQuestion(page, "Which interval method was prespecified for proportions", "Exact (Clopper–Pearson; default)");
+  await answerQuestion(page, "Which confidence level should be used", "95% (default)");
+  const runButton = page.locator('[data-navigator-run="binary-diagnostic-accuracy"]');
+  await runButton.waitFor();
+  await runButton.click();
+  const resultText = await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+  for (const value of ["0.900538", "0.760095", "3.75373", "0.130855", "0.825977", "28.6861", "2×2 contingency table"]) {
+    if (!resultText.includes(value)) throw new Error("Diagnostic accuracy result is missing " + value + ": " + resultText);
+  }
+  if (expectedMode === "sample-prevalence") {
+    if (!resultText.includes("PPV (sample prevalence)") || !resultText.includes("0.768349") || !resultText.includes("0.896359")) {
+      throw new Error("Representative-sample PPV/NPV were not rendered: " + resultText);
+    }
+  } else if (expectedMode === "target-prevalence") {
+    if (!resultText.includes("PPV at target prevalence") || !resultText.includes("NPV at target prevalence") ||
+        !resultText.includes("0.294") || resultText.includes("0.768349")) {
+      throw new Error("Target-prevalence PPV/NPV were not rendered or sample values leaked: " + resultText);
+    }
+  } else if (expectedMode === "suppressed") {
+    if (!resultText.includes("PPV/NPV are suppressed") || resultText.includes("0.768349") || resultText.includes("0.896359")) {
+      throw new Error("Case-control sample PPV/NPV were not suppressed: " + resultText);
+    }
+  }
+  process.stdout.write("Binary diagnostic accuracy browser check passed (" + expectedMode + "): R 4.6.2 2×2 reference table, sensitivity/specificity/LR/accuracy/DOR, and prevalence-aware PPV/NPV display.\\n");
+}
+
 async function testCategoricalAssociation(page, csv, dependenceLabel, frameworkLabel, expectedMethod, forbiddenMethods = []) {
   let importDialog = null;
   page.on("dialog", async dialog => { importDialog = dialog.message(); await dialog.dismiss(); });
@@ -1102,6 +1166,14 @@ try {
   const cronbachPage = await browser.newPage();
   await testCronbachAlpha(cronbachPage);
   await cronbachPage.close();
+  const diagnosticAccuracyPage = await browser.newPage();
+  await testBinaryDiagnosticAccuracy(diagnosticAccuracyPage,
+    "Consecutive or representative sample from the target clinical population", undefined, "sample-prevalence");
+  await testBinaryDiagnosticAccuracy(diagnosticAccuracyPage,
+    "Case-control or enriched sample selected by disease status", 0.1, "target-prevalence");
+  await testBinaryDiagnosticAccuracy(diagnosticAccuracyPage,
+    "Case-control or enriched sample selected by disease status", "unknown", "suppressed");
+  await diagnosticAccuracyPage.close();
   const agreementPage = await browser.newPage();
   await testAgreementKappa(agreementPage);
   await agreementPage.close();
