@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, preparePairedMeanInputs, executePairedMeanDifference } from "./method-execution.js";
 
 test("delegates contingency statistics to rStats.js and normalizes category labels and missing values", () => {
@@ -1273,4 +1274,15 @@ test("Welch one-way adapter rejects fewer than three groups, sparse groups, and 
 
 test("Welch one-way adapter validates the rStats.js result shape",()=>{
  assert.throws(()=>executeWelchOneWay({outcome:[1,2,3,4,5,6],group:["A","A","B","B","C","C"]},"outcome","group",["A","B","C"],"no-missing-values",()=>({statistic:1,parameter:[2,3],pValue:1.2})),/invalid Welch one-way result/);
+});
+
+
+test("Welch one-way adapter preserves the pinned five-group rStats.js fixture",()=>{
+ const fixture=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/fixtures/welch-oneway-rstats-1.43.0.json",import.meta.url),"utf8"));
+ const data={outcome:[],group:[]};
+ fixture.args.groups.forEach((values,index)=>values.forEach(value=>{data.outcome.push(value);data.group.push(String.fromCharCode(65+index));}));
+ const prepared=prepareWelchOneWayInputs(data,"outcome","group",["A","B","C","D","E"],"no-missing-values");
+ assert.deepEqual(prepared.groups,fixture.args.groups);
+ assert.deepEqual(prepared.groupCounts.map(x=>x.n),fixture.args.groups.map(x=>x.length));
+ assert.equal(prepared.completeRows,68);
 });
