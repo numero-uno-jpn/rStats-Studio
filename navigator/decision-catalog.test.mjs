@@ -46,7 +46,7 @@ test("Cronbach scale questions are asked in profile-first order after purpose an
       { id: "column:item_2", name: "item_2", storageType: "number", inferredMeasurement: "ordinal", nValid: 5, nMissing: 0, nUnique: 5, observedLevels: [1, 2, 3, 4, 5], possibleIdentifierSignals: [], distributionSignals: [] }
     ]
   };
-  const context = { analysisPurpose: "internal-consistency" };
+  let context = { analysisPurpose: "internal-consistency" };
   const answered = ["analysis-purpose", "research-question"];
   let question = getNextQuestion(questions, rules, scaleProfile, context, answered);
   assert.equal(question?.id, "scale-reliability-item-columns");
