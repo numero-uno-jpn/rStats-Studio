@@ -997,3 +997,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the method-specific effect-size scales, per-group versus total sample-size conventions, the free1way control-group sizing rule, the repeated-measures ANOVA default discrepancy, and the pwr2pTest/wpCorrelation implementation caveats. No correction proposed.
+
+### `smoothing.loess-kernel`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the distinctions among LOESS, LOWESS, kernel smoothing and supsmu, the span/bandwidth trade-offs, boundary and sparse-region cautions, method-specific missing-data behavior, and the default settings. No correction proposed.
