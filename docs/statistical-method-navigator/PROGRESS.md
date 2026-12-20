@@ -1523,3 +1523,13 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - GitHub Actions run [50609780503](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50609780503) passed **206/206 Node.js tests** and the complete Chromium suite, including the new one-sample numerical execution check.
 - Production method metadata intentionally remains `not-integrated` until the fixture override is removed and the same browser test passes against the production catalog.
 - Commits: UI `a77cb08ed7287054310a0d48cc84cfa1748a6f27`; browser smoke `f2b19a3e57dda58340351af03960fd066f5530d1`; CI `50609780503`.
+
+
+### Step 154 — Verify one-sample t against production metadata and reconcile execution status (2026-12-20)
+
+- Promoted `one-sample-t-test` to `implemented` / `implemented-and-verified` only after the temporary browser metadata override was removed.
+- Extended the method metadata schema to include the execution-status fields and the software-reference-fixture evidence kind used by the catalog; corrected the method record to describe the returned confidence interval as an interval for the population mean.
+- Added the method to the verified-execution audit allowlist, removed the smoke-server override, and reran the full Chromium suite against the production method catalog.
+- GitHub Actions run [50610005748](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50610005748) passed **206/206 Node.js tests** and the complete Chromium suite. The one-sample R 4.6.2 numerical check passed with the production run button enabled.
+- Reconciled coverage: 86 methods, 197 rules, 159 questions, 218 scenarios; 49 routed, 37 unrouted, 25 verified executions, 24 routed-but-not-executable, and 61 not executable overall.
+- Updated `ROUTING-COVERAGE.md` and `PLAN.md`. Commits: method status `a61d448efe0c5396f24d85ba927126e3953036f0`; schema `0e587997b7bcca713c19d8150b860fb7cade2fe8`; execution allowlist `bf148964b7154ab8796f8823eeb47bf7113f7971`; production smoke `e13d03f2c5cf18ef7122f879098a31221a4cf64f`; coverage `b497bfb3261759f61cd8fa776055c0252c04365d`; plan `ba8ffecc1691839eb664e9cf9ff4d0852c4243ac`.
