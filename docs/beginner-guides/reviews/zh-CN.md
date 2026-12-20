@@ -10,10 +10,10 @@
 
 | Measure | Result |
 |---|---:|
-| Concepts fully reviewed | 140 / 168 |
-| Reviewed — no issue | 91 |
-| Reviewed — findings | 49 |
-| Blocked / not reviewed | 28 |
+| Concepts fully reviewed | 168 / 168 |
+| Reviewed — no issue | 118 |
+| Reviewed — findings | 50 |
+| Blocked / not reviewed | 0 |
 | Critical | 0 |
 | Major | 1 |
 | Minor | 1 |
@@ -687,37 +687,61 @@ All eight fields and every array item were compared directly with English. No co
 - timeseries.spectral — reviewed, no issue
 - timeseries.nonlinearity — reviewed, no issue
 
-## Not reviewed
+## Final concepts (IDs 141–168)
 
-The following 28 IDs remain unreviewed. No conclusion is made about them:
+All eight fields and every array item were compared directly with English.
 
-- `test.sequence-randomness`
-- `test.posthoc.rank-all-pairs`
-- `test.posthoc.blocked-all-pairs`
-- `test.posthoc.pairwise-wilcox`
-- `diagnostic.roc.multiclass`
-- `power.trial.precision.mean`
-- `power.trial.precision.proportion`
-- `power.trial.survival`
-- `power.trial.paired-binary`
-- `power.trial.phase2-sequential`
-- `timeseries.forecast.intermittent`
-- `timeseries.forecast.evaluation`
-- `meta.binary-comparison`
-- `meta.continuous`
-- `meta.correlation`
-- `meta.incidence-rate`
-- `meta.proportion`
-- `timeseries.state-space`
-- `meta.single-mean`
-- `meta.single-incidence-rate`
-- `meta.sparse.single-proportion`
-- `causal.mediation.product`
-- `causal.moderated-mediation`
-- `smoothing.isotonic`
-- `smoothing.running-median`
-- `test.posthoc.rank-many-to-one`
-- `test.posthoc.blocked-many-to-one`
-- `test.posthoc.pairwise-t`
+### Reviewed — no issue
+- test.sequence-randomness
+- test.posthoc.rank-all-pairs
+- test.posthoc.blocked-all-pairs
+- test.posthoc.pairwise-wilcox
+- diagnostic.roc.multiclass
+- power.trial.precision.mean
+- power.trial.precision.proportion
+- power.trial.survival
+- power.trial.paired-binary
+- power.trial.phase2-sequential
+- timeseries.forecast.intermittent
+- timeseries.forecast.evaluation
+- meta.binary-comparison
+- meta.continuous
+- meta.correlation
+- meta.incidence-rate
+- meta.proportion
+- timeseries.state-space
+- meta.single-mean
+- meta.single-incidence-rate
+- meta.sparse.single-proportion
+- causal.mediation.product
+- causal.moderated-mediation
+- smoothing.isotonic
+- smoothing.running-median
+- test.posthoc.rank-many-to-one
+- test.posthoc.blocked-many-to-one
 
-No locale-wide quality conclusion is made at this checkpoint. This is a partial review, not a pass.
+### Finding
+
+#### test.posthoc.pairwise-t
+- **Field:** summary
+- **Severity:** Minor (terminology / consistency)
+- **Existing:** 「使用 Holm 或其他 p 值调整，运行所有组对的 t 检验；独立组使用合并方差，配对组使用匹配观测。」
+- **Recommended replacement:** 「使用 Holm 或其他 p 值调整，运行所有组对的 t 检验；独立组使用跨组汇总的合并标准差，配对组使用匹配观测。」
+- **Reason:** The summary says pooled variance, while the assumptions correctly specify pooled standard deviation. This is a variance-versus-standard-deviation terminology inconsistency.
+- **Issue type:** Terminology / consistency.
+
+## Final coverage
+
+| Measure | Result |
+|---|---:|
+| Concepts fully reviewed | 168 / 168 |
+| Reviewed — no issue | 118 |
+| Reviewed — findings | 50 |
+| Blocked / not reviewed | 0 |
+| Critical | 2 |
+| Major | 66 |
+| Minor | 3 |
+| Suggestion | 0 |
+
+All 168 IDs are fully reviewed. No concept is blocked or unreviewed. The report contains 84 field-level findings in total. No separate English-source defect has been established in this translation-only pass; the English source has not been independently audited against external references. This locale is not marked as passed because substantive translation findings remain.
+
