@@ -1368,3 +1368,8 @@
 
 - Spanish locale now contains 60/168 concepts. Concepts 56–60 cover quasi-Poisson, Gamma, negative-binomial, ordinal cumulative-link and linear mixed-effects regression.
 - Next batch: concepts 61–65 (generalized mixed models, ordinal mixed models, GEE, weighted GLMs and multinomial regression).
+
+## 2026-12-20 — Spanish localization batch 13
+
+- Spanish locale now contains 65/168 concepts. Concepts 61–65 cover generalized linear mixed models, cumulative-link mixed models, GEE, weighted GLMs and multinomial regression.
+- Next batch: concepts 66–70 (beta regression, Tobit/censored regression, quantile regression, robust regression and nonlinear regression).
