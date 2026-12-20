@@ -9496,7 +9496,10 @@
         "Steel's manyOneU ranks each treatment-control pair separately, uses midranks and tie-corrected normal variance; its default single-step adjustment requires at least three groups.",
         "Conover's default single-step adjustment uses simultaneous multivariate-t probabilities with N−k degrees of freedom and Dunnett correlations; with two groups the single comparison reduces to a t test.",
         "Dunn's default single-step adjustment uses simultaneous normal probabilities; other adjustment methods apply a standard p-value adjustment to unadjusted Dunn p-values.",
-        "The family includes treatment-versus-control contrasts only, not every pair of groups."
+        "The family includes treatment-versus-control contrasts only, not every pair of groups.",
+        "Steel's manyOneU ranks each treatment-control pair separately using midranks and tie-corrected variance; the first sorted group is the control and the statistic is positive when a treatment ranks higher.",
+        "Steel and Dunn default to single-step simultaneous normal probabilities; Steel requires at least three groups for that default. Conover defaults to simultaneous multivariate-t probabilities with N−k degrees of freedom and Dunnett correlations.",
+        "Steel and Conover order groups by sorted labels, while Dunn uses first appearance in g. The first group is the control in every case."
       ]
     },
     "sourceRefs": [
@@ -9517,9 +9520,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify each method's control ordering, rank statistic, tie handling and default adjustment separately.",
-      "languageReview": "English source draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed Steel manyOneU, Conover and Dunn many-to-one contracts: control ordering differences, pairwise ranks/tie correction, single-step simultaneous normal or multivariate-t inference, and minimum-group restriction.",
+      "languageReview": "English explanation reviewed against the verified many-to-one and pairwise comparison contracts."
     }
   },
   {
@@ -9556,7 +9559,10 @@
         "The first group or first matrix column is the control; the other conditions are compared with it.",
         "The statistic is z = (R̄_i − R̄_0) / sqrt(k(k + 1)/(6b)), where k is the number of groups and b the number of blocks.",
         "The simultaneous normal probabilities use correlation 1/2; with exactly two groups the single comparison is reported as an ordinary normal test.",
-        "The long-data overload requires each group/block combination to occur exactly once."
+        "The long-data overload requires each group/block combination to occur exactly once.",
+        "The first treatment or first matrix column is the control, and every block must contain exactly one observation for each condition.",
+        "The statistic is z = (R̄i−R̄0)/sqrt(k(k+1)/(6b)); simultaneous normal probabilities use correlation 1/2. With exactly two groups, the single comparison is an ordinary normal test.",
+        "The long-data form requires each group/block combination exactly once."
       ]
     },
     "sourceRefs": [
@@ -9567,9 +9573,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify block completeness, control ordering, matrix/long-data forms and simultaneous normal reference.",
-      "languageReview": "English source draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed Friedman Nemenyi many-to-one statistic, first-column/first-level control, complete block requirement, simultaneous normal correlation and two-group special case.",
+      "languageReview": "English explanation reviewed against the verified many-to-one and pairwise comparison contracts."
     }
   },
   {
@@ -9603,7 +9609,10 @@
         "With paired=true, each pair of groups is matched by position; observations must be aligned in the same order and pooled SD is not allowed.",
         "The default p-value adjustment is Holm; choose the adjustment method to match the planned family of comparisons.",
         "The default alternative is two-sided; one-sided alternatives apply the selected direction to each comparison.",
-        "The result is a square p-value matrix indexed by group; entries on and above the diagonal are NaN."
+        "The result is a square p-value matrix indexed by group; entries on and above the diagonal are NaN.",
+        "The defaults are paired = false, pooled standard deviation across all groups, Holm adjustment and two-sided alternatives.",
+        "With paired = true, groups are matched by position and pooled standard deviation is not allowed; observations must be aligned in the same order.",
+        "The result is a square p-value matrix with the diagonal and upper triangle missing. One observation per group leaves no residual degrees of freedom, and zero pooled within-group variance is an error."
       ]
     },
     "sourceRefs": [
@@ -9614,9 +9623,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify pairwise alignment by position, pooled-SD restrictions, p-value matrix orientation and alternative direction.",
-      "languageReview": "English source draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed pairwiseTTest independent/paired behavior, pooled-SD restriction, Holm default, two-sided default, p-value matrix orientation and residual-variance edge cases.",
+      "languageReview": "English explanation reviewed against the verified many-to-one and pairwise comparison contracts."
     }
   }
 ]

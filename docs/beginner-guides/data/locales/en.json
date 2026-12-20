@@ -5192,16 +5192,19 @@
       "assumptions": [
         "Groups are independent and the outcome is quantitative or ordinal where supported.",
         "The control is selected by the function's group-ordering convention; check sorted-label versus first-appearance order.",
-        "Steel, Conover and Dunn use different rank statistics and default single-step adjustments."
+        "Steel, Conover and Dunn use different rank statistics and default single-step adjustments.",
+        "Steel and Conover sort group labels and use the first as control; Dunn uses first appearance in g. Steel ranks each treatment-control pair separately with midranks and tie-corrected variance."
       ],
       "interpretation": [
         "Each comparison is treatment versus control; the statistic's sign or direction depends on the procedure's ordering convention.",
-        "Single-step p-values account for dependence among comparisons that share the control."
+        "Single-step p-values account for dependence among comparisons that share the control.",
+        "Steel and Dunn default to simultaneous normal probabilities; Conover defaults to simultaneous multivariate-t probabilities with N−k degrees of freedom and Dunnett correlations."
       ],
       "cautions": [
         "The default single-step method for manyOneU requires at least three groups.",
         "Do not use these independent-group methods for repeated or blocked observations.",
-        "The first group is the control; reorder or relabel groups deliberately before analysis."
+        "The first group is the control; reorder or relabel groups deliberately before analysis.",
+        "Steel's default single-step adjustment requires at least three groups including the control; supply another adjustment when only two groups are present."
       ],
       "alternatives": [
         "Use Dunnett's test for parametric mean comparisons.",
@@ -5220,11 +5223,13 @@
       "assumptions": [
         "Blocks are independent; observations within each block are ranked together.",
         "The first treatment or first matrix column is the control.",
-        "The method uses simultaneous normal probabilities with correlation one-half."
+        "The method uses simultaneous normal probabilities with correlation one-half.",
+        "The first treatment level or first matrix column is the control, and every block must contain exactly one observation for each treatment."
       ],
       "interpretation": [
         "The statistic compares each treatment's mean rank with the control's mean rank.",
-        "The p-values account for the family of treatment-versus-control comparisons."
+        "The p-values account for the family of treatment-versus-control comparisons.",
+        "The statistic is z = (R̄i−R̄0)/sqrt(k(k+1)/(6b)); simultaneous normal probabilities use correlation 1/2. With two groups, the single comparison is an ordinary normal test."
       ],
       "cautions": [
         "Do not use independent-group many-to-one procedures for repeated or blocked data.",
@@ -5248,16 +5253,19 @@
       "assumptions": [
         "Independent mode uses a pooled standard deviation across all groups by default.",
         "Paired mode compares matched observations within each pair and does not pool the standard deviation.",
-        "The default p-value adjustment is Holm and the default alternative is two-sided."
+        "The default p-value adjustment is Holm and the default alternative is two-sided.",
+        "The defaults are independent groups, pooled standard deviation across all groups, Holm adjustment and two-sided alternatives. With paired = true, groups are matched by position and SD pooling is not allowed."
       ],
       "interpretation": [
         "Each matrix cell contains the adjusted p-value for the corresponding pair of groups.",
-        "The row/column direction determines the sign of a one-sided alternative; the upper triangle and diagonal are NaN."
+        "The row/column direction determines the sign of a one-sided alternative; the upper triangle and diagonal are NaN.",
+        "The result is a square p-value matrix with missing entries on and above the diagonal."
       ],
       "cautions": [
         "Incorrect row ordering in paired mode creates invalid matches.",
         "Do not use paired mode for unrelated groups or pooled SD for paired comparisons.",
-        "A non-significant pairwise result does not show equivalence."
+        "A non-significant pairwise result does not show equivalence.",
+        "The data must be aligned by position for paired comparisons. One observation per group leaves no residual degrees of freedom, and zero pooled within-group variance is an error."
       ],
       "alternatives": [
         "Use Tukey or Games–Howell for independent all-pairs mean comparisons under their variance assumptions.",

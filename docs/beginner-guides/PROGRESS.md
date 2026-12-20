@@ -534,3 +534,9 @@
 - Reviewed the public contracts for DSCF, Conover, Dunn, Nemenyi, Friedman post-hoc Conover/Nemenyi and `pairwiseWilcoxTest`.
 - Recorded each procedure's statistic and reference distribution, Conover single-step versus adjusted-t behavior, Dunn's Holm default, Nemenyi tie-correction distinction, complete-block requirements, and pairwise Wilcoxon adjustment/exactness/Pratt behavior.
 - Marked three concepts reviewed. Cumulative reviewed concepts: **84**; remaining drafts: **84**.
+
+## 2026-12-20 — Step 81: review rank-based many-to-one and pairwise t procedures
+
+- Reviewed the public contracts for Steel, Conover and Dunn many-to-one tests, Friedman Nemenyi many-to-one comparisons, and `pairwiseTTest`.
+- Clarified method-specific control ordering, rank statistics and tie handling, single-step simultaneous normal/multivariate-t references, complete-block requirements, and pairwise t pooled-SD versus matched-position behavior.
+- Marked three concepts reviewed. Cumulative reviewed concepts: **87**; remaining drafts: **81**.
