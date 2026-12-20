@@ -5227,6 +5227,166 @@
         "Use un modelo de inversa de varianza genérica cuando ya se haya calculado un efecto y un error estándar a nivel de estudio.",
         "Use metaanálisis multivariado cuando los estudios aporten varias correlaciones relacionadas."
       ]
+    },
+    {
+      "id": "meta.incidence-rate",
+      "title": "Metaanálisis de tasas de incidencia comparativas",
+      "summary": "Combina tasas de eventos comparativas de estudios con dos grupos mediante razones o diferencias de tasas.",
+      "question": "¿Cuál es la tasa de eventos o la razón de tasas promedio entre estudios?",
+      "whenToUse": [
+        "Úselo cuando los estudios informen recuentos de eventos y tiempo-persona en dos grupos de comparación.",
+        "Elija una razón de tasas o una diferencia de tasas y un método de combinación que correspondan al diseño.",
+        "La medida predeterminada es la razón de tasas de incidencia (IRR), combinada mediante Mantel–Haenszel; la diferencia de tasas de incidencia (IRD) y la combinación por inversa de varianza son alternativas."
+      ],
+      "assumptions": [
+        "Los recuentos de eventos y el tiempo-persona están registrados correctamente y usan unidades coherentes.",
+        "La medida de efecto y el método de combinación corresponden al diseño del estudio.",
+        "El tratamiento de eventos cero y los incrementos de continuidad dependen de la medida de tasa seleccionada.",
+        "La comparación combinada de Mantel–Haenszel no usa incremento de continuidad; el incremento predeterminado de 0,5 se usa para estimaciones y varianzas a nivel de estudio con eventos cero."
+      ],
+      "interpretation": [
+        "Una razón de tasas compara tasas de eventos por unidad de tiempo-persona; una diferencia de tasas compara su diferencia absoluta.",
+        "Una tasa combinada de un solo grupo resume eventos por tiempo-persona entre estudios.",
+        "El componente de efectos aleatorios usa REML por defecto. Los niveles de intervalo de estudio, combinado, de predicción y de heterogeneidad se controlan por separado."
+      ],
+      "cautions": [
+        "Una tasa no es un riesgo ni una proporción; el denominador es tiempo-persona, no número de participantes.",
+        "No mezcle unidades de tiempo-persona sin conversión.",
+        "Los estudios con cero eventos pueden tratarse de manera diferente según la transformación seleccionada."
+      ],
+      "alternatives": [
+        "Use metaanálisis de resultados binarios cuando el resultado sea una proporción de eventos por participante durante un período fijo.",
+        "Use metaanálisis de inversa de varianza genérica cuando ya estén disponibles los efectos y errores estándar de las tasas."
+      ]
+    },
+    {
+      "id": "meta.proportion",
+      "title": "Metaanálisis de proporciones de un solo grupo",
+      "summary": "Combina proporciones de eventos de estudios con un único grupo mediante una transformación seleccionada.",
+      "question": "¿Cuál es la prevalencia o proporción de eventos promedio entre estudios?",
+      "whenToUse": [
+        "Úselo cuando cada estudio informe un recuento de eventos y un denominador para una población o grupo.",
+        "Elija una transformación como logit, Freeman–Tukey, arcoseno, escala original o logaritmo según los datos y el plan de análisis.",
+        "El método predeterminado es inversa de varianza con transformación PLOGIT; la implementación GLMM es una función separada, metapropGlmm."
+      ],
+      "assumptions": [
+        "Cada estudio aporta un recuento de eventos y un denominador.",
+        "La transformación seleccionada y las reglas de corrección de continuidad son apropiadas para estudios con cero eventos o todos los eventos.",
+        "Los estudios son independientes; varias proporciones de un mismo estudio requieren un enfoque multinivel o multivariado.",
+        "Para estudios con cero eventos o todos los eventos, PLOGIT usa (x+0,5)/(n+1). El valor predeterminado de nullEffect es faltante, por lo que no se realiza ninguna prueba frente a una proporción nula."
+      ],
+      "interpretation": [
+        "La estimación combinada se vuelve a transformar a la escala de proporción cuando corresponde.",
+        "La transformación afecta a las varianzas de estudio y al tratamiento de proporciones en los límites."
+      ],
+      "cautions": [
+        "Una síntesis de una sola proporción no es un efecto comparativo de tratamiento.",
+        "Los estudios con cero eventos o todos los eventos pueden influir mucho en las estimaciones transformadas.",
+        "El enfoque GLMM es un método separado con supuestos distintos.",
+        "Aunque el método predeterminado del paquete meta es GLMM, esta función metaprop de rStats.js usa combinación por inversa de varianza; use metapropGlmm explícitamente para el enfoque GLMM."
+      ],
+      "alternatives": [
+        "Use metaanálisis binario comparativo cuando los estudios incluyan grupos de tratamiento y control.",
+        "Use estimación basada en precisión cuando el objetivo sea planificar un nuevo estudio de prevalencia."
+      ]
+    },
+    {
+      "id": "timeseries.state-space",
+      "title": "Modelos estructurales de series temporales y espacio de estados de Kalman",
+      "summary": "Representa una serie temporal como observaciones ruidosas de estados latentes cambiantes de nivel, tendencia o estacionalidad, estimados y actualizados mediante métodos de Kalman.",
+      "question": "¿Qué estado latente de nivel, tendencia o estacionalidad explica mejor la serie observada y cómo evoluciona con el tiempo?",
+      "whenToUse": [
+        "Use un modelo estructural de series temporales cuando interese el propio cambio del nivel, pendiente o componente estacional latente, y no solo el pronóstico.",
+        "Use filtrado para estimaciones en tiempo real basadas únicamente en observaciones disponibles hasta cada momento, suavizado para estimaciones retrospectivas que usan toda la serie observada y pronóstico de Kalman para observaciones futuras."
+      ],
+      "assumptions": [
+        "Las ecuaciones de transición de estado y de observación seleccionadas describen razonablemente cómo evolucionan los componentes latentes y las observaciones.",
+        "Las perturbaciones de estado y los errores de observación están representados por los componentes de varianza del modelo; StructTS los estima mediante máxima verosimilitud gaussiana.",
+        "El estado y la covarianza iniciales son apropiados. Las rutinas de bajo nivel de Kalman requieren matrices y vectores de estado mutuamente compatibles.",
+        "El filtro puede omitir observaciones faltantes después de la inicialización, pero StructTS requiere que la primera observación esté presente y al menos dos observaciones en total."
+      ],
+      "interpretation": [
+        "El modelo de nivel local permite que el nivel subyacente cambie con el tiempo; el modelo de tendencia lineal local también permite cambiar la pendiente; el modelo estructural básico añade un estado estacional.",
+        "Los coeficientes de varianza describen la variabilidad de las perturbaciones de nivel, pendiente, estacionalidad y observación; son varianzas, no desviaciones estándar.",
+        "Un estado filtrado usa observaciones solo hasta el momento actual y es adecuado para actualizaciones secuenciales.",
+        "Un estado suavizado de intervalo fijo usa toda la serie observada y puede revisar estimaciones de estados anteriores. tsSmooth devuelve componentes suavizados de nivel y, cuando existen, de pendiente y estacionalidad.",
+        "Un pronóstico de Kalman propaga al futuro el estado filtrado y su covarianza actuales. kalmanForecast devuelve observaciones predichas y sus varianzas, no intervalos de confianza listos para usar."
+      ],
+      "cautions": [
+        "No use estados históricos suavizados en un ejercicio de predicción en tiempo real porque incorporan observaciones futuras.",
+        "Filtrado, suavizado y pronóstico responden a preguntas diferentes: información actual, estimación retrospectiva del estado latente y predicción futura.",
+        "StructTS usa por defecto un modelo de tendencia cuando la frecuencia es 1 y un modelo estacional estructural básico cuando la frecuencia supera 1. BSM requiere un período estacional entero de al menos 2.",
+        "StructTS rechaza una primera observación faltante, menos de dos valores observados, valores infinitos y una serie constante; las observaciones faltantes posteriores a la primera pueden omitirse.",
+        "Las funciones Kalman de bajo nivel requieren matrices de transición, observación y covarianza con dimensiones correctas y estados iniciales compatibles.",
+        "kalmanForecast devuelve varianzas; para un modelo StructTS ajustado, estas están en una base de varianza no escalada y requieren la escala de varianza del modelo antes de construir intervalos.",
+        "Un estado latente es una representación basada en el modelo, no una prueba de una causa o mecanismo físico único."
+      ],
+      "alternatives": [
+        "Use descomposición clásica o STL para componentes descriptivos de tendencia y estacionalidad sin un modelo explícito de estados latentes.",
+        "Use pronósticos ARIMA o ETS cuando el objetivo principal sea la predicción y no la interpretación de estados latentes cambiantes."
+      ]
+    },
+    {
+      "id": "meta.single-mean",
+      "title": "Metaanálisis de medias de un solo grupo",
+      "summary": "Combina medias de una sola población entre estudios usando escalas de efecto de media original o logarítmica.",
+      "question": "¿Cuál es la media poblacional promedio entre estudios que informan cada uno un solo grupo?",
+      "whenToUse": [
+        "Úselo cuando cada estudio informe tamaño muestral, media y desviación estándar de un solo grupo, sin contraste tratamiento/control.",
+        "Elija media original o logarítmica según la escala del resultado y si se requieren valores positivos.",
+        "La escala de efecto predeterminada es la media original (MRAW); la media logarítmica (MLN) está disponible cuando una escala multiplicativa sea más apropiada."
+      ],
+      "assumptions": [
+        "Los estudios estiman una media poblacional comparable con unidades de medición compatibles.",
+        "Cada estudio aporta n, media y DE.",
+        "Una DE cero no recibe peso según las reglas de la implementación.",
+        "Una desviación estándar cero hace que el estudio no reciba peso y se excluya de la combinación. Las medias deben ser finitas y las desviaciones estándar finitas y no negativas."
+      ],
+      "interpretation": [
+        "La estimación combinada resume una media de un solo grupo entre estudios.",
+        "La escala original o logarítmica seleccionada determina el cálculo del efecto y la varianza."
+      ],
+      "cautions": [
+        "Esto no es un metaanálisis de una diferencia de medias entre tratamiento y control.",
+        "Una DE cero puede excluir un estudio del resultado combinado.",
+        "La configuración predeterminada de efecto nulo no realiza una prueba frente a un valor de referencia.",
+        "El valor predeterminado de nullEffect es faltante, por lo que no se realiza una prueba de efecto nulo salvo que se proporcione una media nula en la escala de los datos."
+      ],
+      "alternatives": [
+        "Use metaanálisis de resultados continuos de dos grupos para estudios comparativos.",
+        "Use combinación por inversa de varianza genérica cuando los efectos y errores estándar de los estudios ya estén disponibles."
+      ]
+    },
+    {
+      "id": "meta.single-incidence-rate",
+      "title": "Metaanálisis de tasas de incidencia de un solo grupo",
+      "summary": "Combina recuentos de eventos y tiempo-persona de estudios de un solo grupo para estimar una tasa de incidencia global.",
+      "question": "¿Cuál es la tasa promedio de eventos por unidad de tiempo-persona entre estudios?",
+      "whenToUse": [
+        "Úselo cuando cada estudio informe recuentos de eventos y tiempo-persona para una población o grupo.",
+        "Elija una transformación que corresponda a la escala de tasa deseada y trate adecuadamente los recuentos cero.",
+        "La escala predeterminada es la tasa logarítmica (IRLN); las escalas de tasa original (IR), raíz cuadrada de tasa (IRS) y Freeman–Tukey (IRFT) son alternativas."
+      ],
+      "assumptions": [
+        "Los recuentos de eventos y el tiempo-persona están registrados correctamente y usan unidades coherentes.",
+        "La transformación y la corrección de recuentos cero son apropiadas para los estudios.",
+        "Los estudios son independientes y estiman tasas subyacentes comparables.",
+        "El incremento predeterminado de 0,5 se aplica solo a recuentos de eventos cero para IR e IRLN. El valor predeterminado de nullEffect es faltante, por lo que no se realiza ninguna prueba frente a una tasa nula."
+      ],
+      "interpretation": [
+        "La estimación combinada es una tasa de incidencia por unidad de tiempo-persona después de cualquier retrans formación necesaria.",
+        "La transformación seleccionada cambia las varianzas de estudio y el tratamiento de eventos cero."
+      ],
+      "cautions": [
+        "Una tasa de un solo grupo no es una razón ni una diferencia de tasas comparativa.",
+        "El denominador es tiempo-persona; no lo sustituya por el número de participantes.",
+        "Los incrementos para recuentos cero dependen de la transformación.",
+        "El contrato público comprueba los recuentos de eventos, pero no valida los valores de tiempo-persona; compruebe que los denominadores sean finitos, positivos y usen unidades coherentes antes del análisis."
+      ],
+      "alternatives": [
+        "Use metaanálisis comparativo de tasas de incidencia cuando cada estudio tenga dos grupos.",
+        "Use metaanálisis de resultados binarios cuando el resultado sea una proporción de eventos en un período fijo."
+      ]
     }
   ]
 }
