@@ -652,6 +652,9 @@
             "either",
             "unsure"
           ]
+        },
+        "friedmanOmnibusRejected": {
+          "type": "boolean"
         }
       }
     },

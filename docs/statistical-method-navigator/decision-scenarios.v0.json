@@ -5436,12 +5436,20 @@
             "participant_id"
           ],
           "controlGroupLevel": "00-Control",
-          "blocksIndependentConfirmed": true
+          "blocksIndependentConfirmed": true,
+          "groupLevelIds": [
+            "00-Control",
+            "01-A",
+            "02-B",
+            "03-C"
+          ]
         },
         "multiplicityContext": {
           "requestedComparisonScope": "many-to-one",
           "primaryComparisonFamilySpecified": "yes",
-          "requestedRankPosthocProcedure": "nemenyi"
+          "requestedRankPosthocProcedure": "nemenyi",
+          "requestedRankOmnibusProcedure": "friedman",
+          "friedmanOmnibusRejected": true
         },
         "analysisPlan": {
           "hypothesisTiming": "specified-before-outcome-inspection",
@@ -13742,6 +13750,208 @@
       ],
       "rationale": "Complete blocks and independent blocks are confirmed, but the primary comparison scope is unknown.",
       "expectedQuestion": "What is the primary comparison target across these related conditions?"
+    },
+    {
+      "id": "friedman-nemenyi-omnibus-result-unknown",
+      "purpose": "posthoc-after-friedman",
+      "outcome": {
+        "measurement": "ordinal",
+        "nValid": 96
+      },
+      "grouping": {
+        "measurement": "within-unit-treatment",
+        "levels": [
+          "00-Control",
+          "01-A",
+          "02-B",
+          "03-C"
+        ]
+      },
+      "design": {
+        "dependence": "paired",
+        "pairingConfirmed": true,
+        "numberOfGroups": 4,
+        "numberOfBlocks": 24,
+        "completeBlocks": true,
+        "oneObservationPerBlockTreatment": true,
+        "controlGroup": "Control"
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "rank-based-comparison",
+          "description": "Prespecified treatment-versus-control comparison family."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "ordinal",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "repeated-measures",
+          "unitOfObservation": "participant-condition",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "paired",
+          "dependenceConfirmed": true,
+          "numberOfGroups": 4,
+          "comparisonStructure": "complete-block",
+          "sampleSize": 96,
+          "pairingConfirmed": true,
+          "completeBlockConfirmed": true,
+          "unitIdColumnIds": [
+            "participant_id"
+          ],
+          "controlGroupLevel": "00-Control",
+          "blocksIndependentConfirmed": true,
+          "groupLevelIds": [
+            "00-Control",
+            "01-A",
+            "02-B",
+            "03-C"
+          ]
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "many-to-one",
+          "primaryComparisonFamilySpecified": "yes",
+          "requestedRankPosthocProcedure": "nemenyi",
+          "requestedRankOmnibusProcedure": "friedman"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "measurementContext": {
+          "categoryOrderConfirmed": true,
+          "orderedLevels": [
+            "low",
+            "medium",
+            "high"
+          ]
+        }
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "comparisonFamily": "treatment-vs-control"
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "run-nemenyi-before-omnibus-rejection-confirmed"
+      ],
+      "rationale": "The planned Nemenyi family is otherwise eligible, but the actual Friedman omnibus result is unknown.",
+      "expectedQuestion": "Did the prespecified Friedman omnibus test reject its null hypothesis at the prespecified significance level?"
+    },
+    {
+      "id": "friedman-nemenyi-omnibus-not-significant",
+      "purpose": "posthoc-after-friedman",
+      "outcome": {
+        "measurement": "ordinal",
+        "nValid": 96
+      },
+      "grouping": {
+        "measurement": "within-unit-treatment",
+        "levels": [
+          "00-Control",
+          "01-A",
+          "02-B",
+          "03-C"
+        ]
+      },
+      "design": {
+        "dependence": "paired",
+        "pairingConfirmed": true,
+        "numberOfGroups": 4,
+        "numberOfBlocks": 24,
+        "completeBlocks": true,
+        "oneObservationPerBlockTreatment": true,
+        "controlGroup": "Control"
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "rank-based-comparison",
+          "description": "Prespecified treatment-versus-control comparison family."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "ordinal",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "repeated-measures",
+          "unitOfObservation": "participant-condition",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "paired",
+          "dependenceConfirmed": true,
+          "numberOfGroups": 4,
+          "comparisonStructure": "complete-block",
+          "sampleSize": 96,
+          "pairingConfirmed": true,
+          "completeBlockConfirmed": true,
+          "unitIdColumnIds": [
+            "participant_id"
+          ],
+          "controlGroupLevel": "00-Control",
+          "blocksIndependentConfirmed": true,
+          "groupLevelIds": [
+            "00-Control",
+            "01-A",
+            "02-B",
+            "03-C"
+          ]
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "many-to-one",
+          "primaryComparisonFamilySpecified": "yes",
+          "requestedRankPosthocProcedure": "nemenyi",
+          "requestedRankOmnibusProcedure": "friedman",
+          "friedmanOmnibusRejected": false
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "measurementContext": {
+          "categoryOrderConfirmed": true,
+          "orderedLevels": [
+            "low",
+            "medium",
+            "high"
+          ]
+        }
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "comparisonFamily": "treatment-vs-control"
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "nemenyi-many-to-one-after-friedman"
+      ],
+      "rationale": "The prespecified Friedman omnibus test did not reject, so the planned Nemenyi post-hoc family must not run."
     }
   ]
 }

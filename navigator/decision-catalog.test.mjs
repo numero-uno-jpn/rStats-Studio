@@ -1180,3 +1180,14 @@ test("Friedman and Quade require independent blocks and an explicit omnibus scop
  dependent.design.blocksIndependentConfirmed=false;
  assert.equal(buildRecommendations(methods,rules,dependent).recommendations.some(item=>item.methodId==="friedman-complete-block-omnibus"),false);
 });
+
+test("Friedman Nemenyi many-to-one requires a rejected omnibus result",()=>{
+ const positive=recommend("friedman-nemenyi-many-to-one-control");
+ assert.equal(positive.recommendations.some(item=>item.methodId==="nemenyi-many-to-one-after-friedman"),true);
+ const unknown=byScenario("friedman-nemenyi-omnibus-result-unknown");
+ const answered=questions.map(question=>question.id).filter(id=>id!=="friedman-omnibus-result-confirmation");
+ const next=getNextQuestion(questions,rules,{rowCount:96,columns:[]},unknown.studyContext,answered);
+ assert.equal(next?.id,"friedman-omnibus-result-confirmation");
+ const negative=buildRecommendations(methods,rules,byScenario("friedman-nemenyi-omnibus-not-significant").studyContext);
+ assert.equal(negative.recommendations.some(item=>item.methodId==="nemenyi-many-to-one-after-friedman"),false);
+});

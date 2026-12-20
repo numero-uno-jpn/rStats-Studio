@@ -9495,8 +9495,8 @@
         "ja": "これらの対応条件間で、主たる比較対象は何ですか？"
       },
       "help": {
-        "en": "An omnibus procedure tests an overall difference across three or more related conditions. If specific pairs are the primary target, a separate prespecified paired follow-up procedure is needed.",
-        "ja": "包括的検定は3条件以上の対応条件全体の差を検定します。特定のペアが主目的の場合は、別途、事前指定した対応ありの比較手順が必要です。"
+        "en": "Choose the primary family. For treatment-versus-control follow-up after Friedman, the omnibus Friedman test is run first; the many-to-one procedure is a separate prespecified follow-up.",
+        "ja": "主たる比較ファミリーを選択してください。Friedman検定後に処置群対対照群の比較を行う場合、まず包括的なFriedman検定を実施し、多対一手順は別途事前指定した追跡比較として扱います。"
       },
       "answerType": "single-select",
       "studyContextPath": "studyContext.multiplicityContext.requestedComparisonScope",
@@ -9524,6 +9524,13 @@
             "en": "Not sure yet",
             "ja": "まだ決めていない"
           }
+        },
+        {
+          "value": "many-to-one",
+          "label": {
+            "en": "An overall Friedman test, then each treatment versus one control",
+            "ja": "Friedman検定後に各処置群を1つの対照群と比較する"
+          }
         }
       ],
       "stage": "adaptive",
@@ -9550,6 +9557,86 @@
               "op": "exists",
               "value": true
             }
+          }
+        ]
+      }
+    },
+    {
+      "id": "friedman-many-to-one-posthoc-procedure",
+      "prompt": {
+        "en": "Which treatment-versus-control follow-up procedure was prespecified after Friedman?",
+        "ja": "Friedman検定後の処置群対対照群の追跡比較法として、何を事前に定めましたか？"
+      },
+      "help": {
+        "en": "For the complete-block design, this registered many-to-one procedure is Nemenyi–Wilcoxon–Wilcox–Miller. Do not substitute an independent-group Dunn or Conover method, and do not choose by observed p-values.",
+        "ja": "完全ブロック計画で登録済みの多対一手順はNemenyi–Wilcoxon–Wilcox–Miller法です。独立群用のDunn法・Conover法で代用したり、観測p値で選択したりしないでください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.multiplicityContext.requestedRankPosthocProcedure",
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "priority": 136,
+      "options": [
+        {
+          "value": "nemenyi",
+          "label": {
+            "en": "Friedman Nemenyi many-to-one",
+            "ja": "Friedman後のNemenyi many-to-one法"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure; explain the requirements",
+            "ja": "未定。要件の説明を希望する"
+          }
+        }
+      ],
+      "stage": "adaptive"
+    },
+    {
+      "id": "friedman-omnibus-result-confirmation",
+      "prompt": {
+        "en": "Did the prespecified Friedman omnibus test reject its null hypothesis at the prespecified significance level?",
+        "ja": "事前指定した有意水準で、Friedman包括的検定は帰無仮説を棄却しましたか？"
+      },
+      "help": {
+        "en": "A planned post-hoc family should only proceed after the Friedman omnibus test rejects. Confirm the result from the actual prespecified Friedman analysis; do not infer it from the follow-up data or choose the threshold after seeing the result.",
+        "ja": "事前指定した事後比較は、Friedman包括的検定で帰無仮説が棄却された後にのみ進めます。実際に実施した事前指定のFriedman検定結果を確認してください。追跡比較のデータから推測したり、結果を見てから有意水準を選んだりしてはいけません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.multiplicityContext.friedmanOmnibusRejected",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 133,
+      "options": [
+        {
+          "value": true,
+          "label": {
+            "en": "Yes — the omnibus null was rejected",
+            "ja": "はい — 包括的検定で帰無仮説を棄却した"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No — the omnibus null was not rejected",
+            "ja": "いいえ — 包括的検定で帰無仮説を棄却できなかった"
+          }
+        }
+      ],
+      "stage": "adaptive",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "many-to-one"
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedRankPosthocProcedure",
+            "op": "eq",
+            "value": "nemenyi"
           }
         ]
       }
