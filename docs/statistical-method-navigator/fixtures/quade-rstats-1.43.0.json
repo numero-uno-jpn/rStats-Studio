@@ -1,0 +1,48 @@
+{
+  "source": "rStats.js v1.43.0 quadeTest TSDoc example, cross-checked against the pinned public implementation.",
+  "sourceUrl": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/rankTests.ts",
+  "args": {
+    "matrix": [
+      [
+        5.4,
+        5.5,
+        5.55
+      ],
+      [
+        5.85,
+        5.7,
+        5.75
+      ],
+      [
+        5.2,
+        5.6,
+        5.5
+      ],
+      [
+        5.55,
+        5.5,
+        5.4
+      ],
+      [
+        5.9,
+        5.85,
+        5.7
+      ]
+    ]
+  },
+  "expected": {
+    "method": "Quade test",
+    "statistic": 0.20634920634920637,
+    "statisticName": "Quade F",
+    "parameter": [
+      2,
+      8
+    ],
+    "pValue": 0.8177464498805584
+  },
+  "notes": [
+    "Blocks are rows and treatments are columns.",
+    "The method uses the ranks of block response ranges to weight within-block treatment ranks.",
+    "The additive block-effects assumption is substantive; it is not verified by the observed ranks."
+  ]
+}

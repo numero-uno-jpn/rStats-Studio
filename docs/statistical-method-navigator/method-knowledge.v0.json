@@ -9452,11 +9452,11 @@
         "entry": "tests",
         "export": "quadeTest",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
-        "api": "quadeTest(y) for a blocks-by-treatments matrix, or quadeTest(\"outcome ~ treatment | block\", data). Matrix input drops incomplete blocks before computing the statistic and degrees of freedom from the retained complete blocks. Formula input omits rows missing outcome/treatment/block, then requires each block-treatment combination exactly once. The matrix behavior intentionally differs from R stats quade.test in R 4.5.2 for incomplete blocks: that R version retains the original block count in parts of the statistic/df after dropping an incomplete block (documented upstream discrepancy D0280); rStats.js recalculates from complete blocks only. Returns Quade F statistic with df (k−1, (b−1)(k−1)).",
+        "status": "implemented",
+        "api": "The navigator constructs a blocks-by-conditions matrix from explicitly selected outcome, block-ID, and condition columns. It requires a confirmed interval-scale outcome, at least three conditions and two complete blocks, independent blocks, and a scientifically confirmed additive block-effects assumption. Duplicate cells and unsupported values are rejected; incomplete blocks are excluded only under a prespecified policy. The adapter calls quadeTest(matrix), which returns an approximate F statistic with df (k−1, (b−1)(k−1)). The rStats.js matrix implementation recalculates from retained complete blocks; this intentionally differs from the documented R 4.5.2 incomplete-block denominator behavior.",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/entries/tests.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "implemented-and-verified"
       },
       "evidence": [
         {
