@@ -919,3 +919,11 @@
 - Preserved prespecified numeric trend scores, exposure denominators, family-wise error versus false-discovery-rate targets, variance-specific post-hoc procedures, and shared-control contrast direction/default conventions.
 - Checked JSON parsing, unique IDs, exact locale field keys, non-empty required text, and that all 35 Korean IDs belong to the 168-entry English source. No structural or cross-reference errors were found.
 - Korean locale now contains 35 of 168 entries.
+
+
+## 2026-12-20 — Step 117: Korean translation batch 8
+
+- Translated concepts 36–40 into Korean, covering generic p-value adjustment, the equivalence/MET framework, mean TOST, rank-based TOST and independent-proportion equivalence.
+- Preserved family-wise versus false-discovery-rate targets, EQU versus MET null directions, dual 1−2α intervals, estimand-specific assumptions, and the distinction between equivalence and non-inferiority.
+- Checked JSON parsing, unique IDs, exact locale field keys, non-empty required text, and that all 40 Korean IDs belong to the 168-entry English source. No structural or cross-reference errors were found.
+- Korean locale now contains 40 of 168 entries.
