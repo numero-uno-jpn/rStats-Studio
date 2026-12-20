@@ -1079,3 +1079,11 @@
 - Preserved Croston/SBA/SBJ corrections and final-observation convention; rolling-origin validation, horizon-dependent Diebold–Mariano variance behavior and benchmark scaling; binary measure-specific zero-cell inclusion and REML pooling; MD/SMD/ROM scale and zero-SD exclusion; and Fisher-z versus direct-correlation variance/boundary handling.
 - Checked JSON serialization, unique IDs, exact English locale field-key parity, non-empty required text and concept-ID membership. Korean locale now contains 155 of 168 entries; no structural errors were found.
 - Next: translate concepts 156–160, covering comparative incidence-rate meta-analysis, single-proportion meta-analysis, structural state-space/Kalman methods, single-mean meta-analysis and single-incidence-rate meta-analysis.
+
+
+## 2026-12-20 — Step 141: Korean translation batch 32
+
+- Translated concepts 156–160 into Korean: comparative incidence-rate meta-analysis, single-proportion meta-analysis, structural time-series/Kalman state-space methods, single-group mean meta-analysis and single-group incidence-rate meta-analysis.
+- Preserved person-time versus participant denominators and Mantel–Haenszel versus study-level continuity increments; PLOGIT versus separate GLMM behavior; filtering versus smoothing versus forecasting and StructTS initialization/variance-scale details; raw versus log mean scale and zero-SD exclusion; and single-group rate transformations, zero-count corrections and person-time validation.
+- Checked JSON serialization, unique IDs, exact English locale field-key parity, non-empty required text and concept-ID membership. Korean locale now contains 160 of 168 entries; no structural errors were found.
+- Next: translate concepts 161–165, covering GLMM meta-analysis of single proportions, product-of-coefficients mediation, moderated mediation, isotonic regression and running-median/Tukey smoothing.
