@@ -232,6 +232,85 @@ export function executeBowker(data, baselineColumn, followUpColumn, baselineLeve
   return { methodId: "bowker-symmetry-test", baselineColumn, followUpColumn, ...prepared, result };
 }
 
+
+/**
+ * Convert complete nominal ratings from 3+ rater columns into the numeric
+ * subject-by-rater matrix required by rStats.js kappamFleiss.
+ */
+export function buildFleissRatingsMatrix(data, raterColumns, categoryLevelsByColumn) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    throw new TypeError("A column-oriented dataset is required.");
+  }
+  if (!Array.isArray(raterColumns) || raterColumns.length < 3 ||
+      new Set(raterColumns).size !== raterColumns.length ||
+      raterColumns.some(name => typeof name !== "string" || !name)) {
+    throw new RangeError("At least three distinct rater columns are required.");
+  }
+  if (!Array.isArray(categoryLevelsByColumn) || categoryLevelsByColumn.length !== raterColumns.length) {
+    throw new RangeError("Category-level metadata is required for every rater column.");
+  }
+  const columns = raterColumns.map(name => data[name]);
+  if (columns.some(column => !Array.isArray(column))) {
+    throw new Error("A selected rater column is unavailable.");
+  }
+  const subjectCount = columns[0].length;
+  if (columns.some(column => column.length !== subjectCount)) {
+    throw new Error("Selected rater columns have different subject counts.");
+  }
+  if (subjectCount < 2) throw new RangeError("At least two subjects are required.");
+  const categories = categoryLevelsByColumn[0].map(String);
+  if (categories.length < 2 || new Set(categories).size !== categories.length) {
+    throw new RangeError("At least two distinct nominal categories are required.");
+  }
+  const categorySet = new Set(categories);
+  for (const levels of categoryLevelsByColumn) {
+    const normalized = (levels || []).map(String);
+    if (normalized.length !== categories.length ||
+        normalized.some(level => !categorySet.has(level)) ||
+        categories.some(level => !normalized.includes(level))) {
+      throw new RangeError("All selected raters must use the same observed category set.");
+    }
+  }
+  const categoryIndex = new Map(categories.map((category, index) => [category, index]));
+  const matrix = Array.from({ length: subjectCount }, () => new Array(raterColumns.length));
+  for (let subject = 0; subject < subjectCount; subject++) {
+    for (let rater = 0; rater < raterColumns.length; rater++) {
+      const rating = factorValue(columns[rater][subject]);
+      if (rating === null) {
+        throw new RangeError("Fleiss kappa requires complete ratings; missing values are not allowed.");
+      }
+      const code = categoryIndex.get(rating);
+      if (code === undefined) {
+        throw new RangeError("An observed rating does not match the confirmed nominal category set.");
+      }
+      matrix[subject][rater] = code;
+    }
+  }
+  return {
+    matrix,
+    raterColumns: [...raterColumns],
+    categoryLevels: categories,
+    subjectCount,
+    raterCount: raterColumns.length,
+    categoryCount: categories.length
+  };
+}
+
+/**
+ * Execute Fleiss' nominal kappa and its z test using rStats.js kappamFleiss.
+ * The adapter only validates and codes labels; it performs no agreement math.
+ */
+export function executeFleissKappa(data, raterColumns, categoryLevelsByColumn, kappamFleiss) {
+  if (typeof kappamFleiss !== "function") throw new TypeError("The pinned rStats.js kappamFleiss export is unavailable.");
+  const prepared = buildFleissRatingsMatrix(data, raterColumns, categoryLevelsByColumn);
+  const result = kappamFleiss(prepared.matrix, { exact: false });
+  if (!result || !Number.isFinite(result.value) ||
+      !Number.isFinite(result.statistic) || !Number.isFinite(result.pValue)) {
+    throw new RangeError("Fleiss kappa or its z test is undefined for this ratings matrix.");
+  }
+  return { methodId: "fleiss-kappa-multiple-raters", ...prepared, result };
+}
+
 function correlationMissing(value) {
   return value === null || value === undefined ||
     (typeof value === "string" && value.trim() === "") ||
