@@ -83,6 +83,34 @@ test("uncertain Bland–Altman error structure does not trigger a global abstent
   assert.equal(result.abstentions.some(item => item.id === "method-comparison-abstain-nonconstant-error-structure"), true);
 });
 
+test("repeated-measures Bland–Altman routes only supported subject and true-value structures", () => {
+  for (const scenarioId of [
+    "bland-altman-repeated-varying-anova",
+    "bland-altman-repeated-varying-zou",
+    "bland-altman-repeated-constant-unpaired"
+  ]) {
+    const result = recommend(scenarioId);
+    assert.equal(result.recommendations.some(item => item.methodId === "bland-altman-repeated-measurements"), true, scenarioId);
+    assert.equal(result.recommendations.some(item => item.methodId === "bland-altman-method-agreement"), false, scenarioId);
+    assert.equal(result.recommendations.find(item => item.methodId === "bland-altman-repeated-measurements")?.runnable, false, scenarioId);
+  }
+});
+
+test("repeated-measures Bland–Altman abstains for missing subject, unresolved model, and mismatched design", () => {
+  for (const [scenarioId, ruleId] of [
+    ["bland-altman-repeated-no-subject-id", "method-comparison-abstain-repeated-without-subject-id"],
+    ["bland-altman-repeated-true-value-unknown", "method-comparison-abstain-repeated-true-value-unknown"],
+    ["bland-altman-repeated-y-subject-unknown", "method-comparison-abstain-repeated-y-subject-unknown"],
+    ["bland-altman-repeated-method-unknown", "method-comparison-abstain-repeated-method-unknown"],
+    ["bland-altman-repeated-confidence-unknown", "method-comparison-abstain-repeated-confidence-unknown"],
+    ["bland-altman-repeated-design-mismatch", "method-comparison-abstain-repeated-design-mismatch"]
+  ]) {
+    const result = recommend(scenarioId);
+    assert.equal(result.recommendations.length, 0, scenarioId);
+    assert.equal(result.abstentions.some(item => item.id === ruleId), true, scenarioId);
+  }
+});
+
 test("ICC recommends only a supported model form with explicit single-or-average and confidence choices", () => {
   const result = recommend("icc-twoway-random-single-complete");
   assert.equal(result.recommendations[0]?.methodId, "intraclass-correlation-reliability");
