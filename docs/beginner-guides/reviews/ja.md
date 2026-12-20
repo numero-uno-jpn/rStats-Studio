@@ -784,3 +784,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves common-effect versus random-effects distinctions, Peto's limitations, the runtime defaults and stale-contract discrepancies, drop00 behavior, the difference between raw-count GLMM likelihood and auxiliary yi/vi corrections, and the btt indexing caveat. No correction proposed.
+
+### `meta.publication-bias`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the distinction between funnel asymmetry and publication bias, the low power of tests with few studies, trim-and-fill assumptions and L0/REML defaults, and the binary-outcome method caveat. No correction proposed.
