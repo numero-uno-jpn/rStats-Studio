@@ -1580,14 +1580,14 @@
       ],
       "implementation": {
         "package": "@numero-uno-jpn/rstats",
-        "entry": "root",
+        "entry": "tests",
         "export": "fisherTest",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
-        "api": "fisherTest([[a,b],[c,d]], options); returns conditional odds-ratio estimate and confidence interval for 2×2 tables.",
+        "status": "implemented",
+        "api": "fisherTest(contingencyTable, { alternative: 'two.sided', confInt: true, confLevel: 0.95 }) from the rStats.js tests entry. The 2×2 test is exact conditional inference with fixed margins; it returns the two-sided p-value, conditional MLE odds ratio, and confidence interval.",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/fisherTest.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "implemented-and-verified"
       },
       "evidence": [
         {
@@ -1613,7 +1613,7 @@
         "status": "source-checked",
         "reviewedOn": "2026-12-20",
         "confidence": "moderate",
-        "notes": "Conditional estimand and API are source-checked. Sampling-scheme interpretation requires expert review for each applied context."
+        "notes": "Conditional estimand and API are source-checked. Sampling-scheme interpretation requires expert review for each applied context. Studio execution uses a category-count table prepared from complete pairs; all exact inference, conditional odds-ratio estimation, and confidence limits are delegated to rStats.js v1.43.0."
       }
     },
     {
