@@ -1160,6 +1160,186 @@
         "Utiliser des méthodes de comparaisons multiples à un témoin fondées sur les rangs lorsqu'un estimand de rang est plus approprié.",
         "Utiliser les comparaisons de Friedman–Nemenyi à un témoin pour des plans répétés en blocs complets."
       ]
+    },
+    {
+      "id": "test.multiple-comparison-adjustment",
+      "title": "Ajustement des valeurs p pour comparaisons multiples",
+      "summary": "Transforme un vecteur de valeurs p pour tenir compte du nombre et de la structure des hypothèses dans une famille de comparaisons définie.",
+      "question": "Comment ajuster les valeurs p rapportées pour contrôler un taux d'erreur familial ou un taux de fausses découvertes choisi ?",
+      "whenToUse": [
+        "À utiliser après avoir obtenu des valeurs p valides pour une famille d'hypothèses clairement définie.",
+        "Choisir une méthode de contrôle du risque familial telle que Holm lorsque tout rejet erroné doit être contrôlé, ou une méthode de contrôle du taux de fausses découvertes telle que Benjamini–Hochberg lorsque le contrôle de la proportion attendue de fausses découvertes convient.",
+        "Utiliser pAdjust après avoir obtenu un vecteur de valeurs p issu d'une famille définie à l'avance ; la fonction n'ajuste pas de modèle et ne génère pas d'intervalles simultanés pour les contrastes."
+      ],
+      "assumptions": [
+        "Les valeurs p doivent être valides sous leurs hypothèses nulles respectives.",
+        "La famille de comparaisons et sa taille doivent être correctement spécifiées.",
+        "Les hypothèses de dépendance diffèrent selon les procédures d'ajustement ; Benjamini–Yekutieli est plus conservatrice et accepte une dépendance plus générale que Benjamini–Hochberg.",
+        "La méthode pAdjust par défaut est Holm ; n correspond par défaut au nombre de valeurs p non manquantes et ne peut pas être inférieur à ce nombre.",
+        "La méthode par défaut est Holm. Les méthodes disponibles sont Bonferroni, Holm, Hochberg, Hommel, Benjamini–Hochberg (BH ou fdr), Benjamini–Yekutieli (BY) et none."
+      ],
+      "interpretation": [
+        "Les valeurs p ajustées peuvent être comparées au niveau de signification choisi en tenant compte de la famille.",
+        "Holm, Hochberg et Hommel contrôlent le risque familial sous leurs conditions ; BH et BY contrôlent le taux de fausses découvertes sous leurs conditions.",
+        "L'ajustement ne modifie pas l'estimation de l'effet sous-jacent.",
+        "Les entrées NaN restent à leur position d'origine et sont exclues de la taille de famille n par défaut. Fournir un n plus grand revient à considérer que la famille contient des comparaisons supplémentaires qui ne sont pas représentées par les valeurs non manquantes."
+      ],
+      "cautions": [
+        "Ne pas ajuster un ensemble de valeurs p qui ne correspond pas à la famille scientifique visée.",
+        "Ne pas confondre le risque familial et le taux de fausses découvertes.",
+        "L'ajustement ne peut pas réparer des hypothèses de modèle invalides ni une sélection dépendante des données qui n'a pas été prise en compte.",
+        "Un n fourni doit être fini et au moins égal au nombre de valeurs p non-NaN. Hommel exige en outre un n entier inférieur ou égal à 65536."
+      ],
+      "alternatives": [
+        "Utiliser une procédure post-hoc simultanée lorsqu'elle fournit des intervalles ou exploite la distribution conjointe des contrastes.",
+        "Utiliser une famille de contrastes définie à l'avance pour éviter des comparaisons exploratoires inutiles."
+      ]
+    },
+    {
+      "id": "test.equivalence",
+      "title": "Tests d'équivalence et d'effet minimal",
+      "summary": "Regroupe les procédures d'équivalence et certains modes d'effet minimal qui testent les effets par rapport à des bornes inférieure et supérieure définies à l'avance.",
+      "question": "L'effet se situe-t-il dans la région d'équivalence ou, lorsqu'un mode MET est disponible, au-delà de l'une de ses limites ?",
+      "whenToUse": [
+        "Utiliser un test d'équivalence lorsque la question scientifique est de savoir si un effet est suffisamment faible pour se situer dans une plage prédéfinie comme pratiquement négligeable.",
+        "Utiliser un test d'effet minimal uniquement lorsque l'affirmation porte sur un effet situé hors de cette plage ; il s'agit d'une hypothèse différente de l'équivalence.",
+        "Choisir la méthode spécialisée selon l'estimand et le plan : moyenne, rapport de moyennes géométriques, position fondée sur les rangs ou proportion de groupes indépendants."
+      ],
+      "assumptions": [
+        "L'estimand, l'échelle et les bornes inférieure/supérieure doivent être justifiés et spécifiés avant l'examen des résultats.",
+        "Les hypothèses d'échantillonnage et de dépendance de la procédure à un échantillon, indépendante, appariée, fondée sur les rangs ou binomiale choisie doivent être appropriées.",
+        "La marge doit être exprimée dans les unités de l'effet cible : unités brutes, unités standardisées, échelle de rapport, décalage fondé sur les rangs ou différence absolue de proportions."
+      ],
+      "interpretation": [
+        "Pour EQU, les deux tests unilatéraux doivent rejeter les hypothèses nulles aux bornes ; la valeur p combinée est la plus grande des deux valeurs p unilatérales.",
+        "L'intervalle dual est de 1 − 2 alpha ; pour alpha = 0.05, il est de 90 % et doit se trouver entièrement à l'intérieur de la région d'équivalence.",
+        "Pour MET, les alternatives sont inversées et la plus petite valeur p unilatérale est utilisée ; cela teste un effet situé hors des bornes, et non l'équivalence.",
+        "Les sept fonctions couvrent différents plans : `tost` (moyennes à deux échantillons), `tTOST` (moyennes à un/deux échantillons ou appariées), `tsumTOST` (statistiques récapitulatives), `logTOST` (rapports de moyennes géométriques positives à deux échantillons ou appariées), `bootTTOST` (moyennes par bootstrap), `wilcoxTOST` (position fondée sur les rangs) et `binomDiffEquivalenceTest` (deux proportions indépendantes)."
+      ],
+      "cautions": [
+        "Un test ordinaire de différence non significatif ne montre pas l'équivalence ; l'hypothèse nulle de TOST doit être rejetée.",
+        "L'échec d'un test d'équivalence signifie que les données n'ont pas démontré l'équivalence. Il n'établit pas à lui seul une différence importante.",
+        "`MET` est un test d'effet minimal, et non un test de non-infériorité ni un test d'équivalence.",
+        "`tost` et `binomDiffEquivalenceTest` sont réservés à l'équivalence ; MET n'est disponible que dans `tTOST`, `tsumTOST`, `logTOST`, `bootTTOST` et `wilcoxTOST`.",
+        "La non-infériorité pose une question unilatérale avec une seule direction inacceptable. Aucune des fonctions listées n'est une procédure dédiée à la non-infériorité.",
+        "Ne pas choisir les bornes après avoir examiné l'effet observé ou l'intervalle de confiance ; cela modifie la question scientifique et invalide la règle de décision prévue."
+      ],
+      "alternatives": [
+        "Utiliser un test de supériorité lorsque la question est de savoir si un effet diffère d'une valeur de référence.",
+        "Utiliser une procédure unilatérale dédiée à la non-infériorité lorsque seule une direction d'effet inacceptable importe."
+      ]
+    },
+    {
+      "id": "test.equivalence.mean",
+      "title": "TOST d'équivalence des moyennes et tests d'effet minimal",
+      "summary": "Utilise deux procédures t unilatérales pour l'équivalence des moyennes ; certaines implémentations testent également un effet minimal au-delà d'une borne définie à l'avance.",
+      "question": "L'effet moyen se situe-t-il entièrement dans l'intervalle de valeurs considérées comme pratiquement négligeables ?",
+      "whenToUse": [
+        "Utiliser un test d'équivalence lorsque la question de recherche est de savoir si un effet est suffisamment faible pour être pratiquement négligeable, et non simplement s'il diffère de zéro.",
+        "Choisir et justifier les bornes d'équivalence inférieure et supérieure avant d'analyser les données. Utiliser une procédure à un échantillon, à échantillons indépendants ou appariée selon le plan.",
+        "Utiliser `logTOST` pour un rapport de moyennes géométriques issu de données positives dans deux échantillons indépendants ou appariés ; utiliser `tsumTOST` lorsque seules des statistiques récapitulatives sont disponibles."
+      ],
+      "assumptions": [
+        "Les bornes d'équivalence représentent le plus petit effet d'intérêt justifié scientifiquement et sont spécifiées avant l'examen des résultats.",
+        "Le modèle t sous-jacent à un échantillon, Welch, Student à variance regroupée ou apparié doit convenir au plan d'échantillonnage et aux données.",
+        "Pour deux moyennes indépendantes, Welch est utilisé par défaut ; l'inférence de Student à variance regroupée (`varEqual: true`) suppose une variance commune. Les analyses appariées exigent des observations correctement appariées.",
+        "Pour `logTOST`, les deux échantillons doivent être positifs et l'estimand est le rapport des moyennes géométriques, et non celui des moyennes arithmétiques.",
+        "Le rééchantillonnage bootstrap doit préserver le plan : les groupes sont rééchantillonnés séparément ou les paires appariées sont rééchantillonnées ensemble."
+      ],
+      "interpretation": [
+        "TOST teste deux hypothèses nulles : l'effet est inférieur ou égal à la borne inférieure, et l'effet est supérieur ou égal à la borne supérieure. L'équivalence n'est démontrée que si les deux tests unilatéraux rejettent.",
+        "La valeur p combinée d'équivalence est la plus grande des deux valeurs p unilatérales. Pour alpha = 0.05, l'intervalle dual est de 90 % et doit se trouver entièrement dans les bornes d'équivalence.",
+        "Un test t ordinaire non significatif n'est pas une preuve d'équivalence. Un résultat TOST `not rejected` signifie que les données n'ont pas démontré l'équivalence ; il ne prouve pas qu'une différence importante existe.",
+        "`tost` teste uniquement l'équivalence. `tTOST`, `tsumTOST`, `logTOST` et `bootTTOST` prennent aussi en charge `hypothesis: \"MET\"`, qui teste un effet hors des bornes et inverse les alternatives unilatérales.",
+        "`tTOST` peut rapporter l'effet brut et une différence moyenne standardisée (g de Hedges par défaut). `logTOST` rapporte le rapport des moyennes géométriques après exponentiation de l'estimation et de l'intervalle sur l'échelle logarithmique."
+      ],
+      "cautions": [
+        "Les bornes d'équivalence ne doivent pas être choisies après avoir observé l'effet estimé ou son intervalle de confiance.",
+        "La valeur par défaut `confLevel: 0.95` dans `tost` fixe chaque test unilatéral à alpha = 0.05 ; son intervalle de confiance dual est de 90 %, et non de 95 %. Dans les autres procédures, alpha vaut 0.05 par défaut et donne également un intervalle dual de 90 %.",
+        "`tost` exige deux échantillons et est réservé à l'équivalence. `tTOST`, `tsumTOST` et `bootTTOST` prennent en charge les plans à un échantillon, indépendants ou appariés ; `logTOST` prend uniquement en charge deux échantillons positifs indépendants ou appariés.",
+        "Pour les données appariées, les paires incomplètes sont supprimées. `tsumTOST` exige la corrélation appariée ; si les tailles d'échantillon des résumés appariés diffèrent, la plus petite est utilisée et un avertissement est émis.",
+        "Dans `tTOST`, `varEqual: true` remplace la procédure à échantillons indépendants par l'inférence de Student à variance regroupée. Le dénominateur de l'effet standardisé dépend également du plan et des options ; préciser si la correction de Hedges, le delta de Glass ou la correction pour mesures répétées a été utilisé.",
+        "Les bornes de rapport par défaut de `logTOST` sont de 0.8 à 1.25. Les observations nulles ou négatives ne peuvent pas être logarithmées ; son option `null` ne concerne que la ligne supplémentaire du test t bilatéral, et non les bornes d'équivalence ou l'intervalle du rapport.",
+        "`bootTTOST` utilise par défaut 1999 rééchantillonnages et des intervalles studentisés. Les valeurs p bootstrap ont une résolution de simulation finie, et les réplications dont les statistiques sont indéfinies sont omises avec un avertissement.",
+        "Un test d'effet minimal (`MET`) n'est pas un test d'équivalence. Ne pas interpréter sa plus petite valeur p comme une preuve que l'effet se situe à l'intérieur des bornes."
+      ],
+      "alternatives": [
+        "Utiliser un TOST fondé sur les rangs lorsque l'estimand de rang/position convient mieux qu'une différence de moyennes.",
+        "Utiliser une procédure d'équivalence de proportions pour des résultats binaires.",
+        "Utiliser un test de non-infériorité lorsque seule une direction de différence inacceptable est pertinente scientifiquement."
+      ]
+    },
+    {
+      "id": "test.equivalence.rank",
+      "title": "Test d'équivalence fondé sur les rangs",
+      "summary": "Utilise deux procédures de Wilcoxon unilatérales pour l'équivalence fondée sur les rangs, avec un mode facultatif d'effet minimal.",
+      "question": "L'effet de position fondé sur les rangs se situe-t-il entièrement dans la plage d'équivalence définie à l'avance ?",
+      "whenToUse": [
+        "À utiliser lorsqu'un estimand de position ou de centre de symétrie fondé sur les rangs convient mieux qu'une différence de moyennes, et que les bornes d'équivalence peuvent être exprimées sur l'échelle de mesure d'origine.",
+        "Utiliser la forme à échantillons indépendants pour une question de décalage de position entre deux groupes ; utiliser la forme à un échantillon ou appariée pour une question de centre de symétrie.",
+        "Spécifier les bornes inférieure et supérieure avant l'analyse ; utiliser l'effet par défaut de corrélation bisérielle de rang ou choisir la concordance/les odds de WMW lorsque cette échelle est plus facile à interpréter."
+      ],
+      "assumptions": [
+        "Pour deux échantillons indépendants, l'interprétation du test de somme des rangs en termes de décalage de position est la plus claire lorsque les distributions ont des formes similaires et diffèrent principalement par un décalage.",
+        "Pour les tests de rangs signés à un échantillon ou appariés, la distribution des observations ou des différences appariées doit être raisonnablement symétrique autour du paramètre de position.",
+        "Les deux tests unilatéraux utilisent une approximation normale avec correction de continuité. Les ex æquo reçoivent des rangs moyens et une variance corrigée pour les ex æquo ; la fonction ne propose pas de valeur p conditionnelle exacte.",
+        "Les observations appariées doivent être correctement associées ; les paires incomplètes sont omises."
+      ],
+      "interpretation": [
+        "Le paramètre est un décalage de position fondé sur les rangs (deux échantillons indépendants) ou un centre de symétrie (un échantillon/échantillons appariés), et non une différence de moyennes arithmétiques.",
+        "L'estimation de Hodges–Lehmann est la médiane de toutes les différences par paires pour deux échantillons indépendants et la pseudomédiane (médiane des moyennes de Walsh) pour une analyse des rangs signés.",
+        "Pour EQU, les deux tests unilatéraux aux bornes doivent rejeter ; la valeur p combinée est la plus grande des deux valeurs p. Pour alpha = 0.05, l'intervalle dual est de 90 % et doit rester dans les bornes.",
+        "La taille d'effet par défaut est la corrélation bisérielle de rang. La probabilité de concordance est (rb + 1)/2 ; les odds WMW sont c/(1−c), et logodds est leur logarithme.",
+        "Pour MET, les alternatives sont inversées et la plus petite valeur p unilatérale est rapportée ; il s'agit d'un argument en faveur d'un effet de position hors des bornes, et non d'une preuve d'équivalence."
+      ],
+      "cautions": [
+        "Un test de somme des rangs n'est pas automatiquement un test des médianes lorsque les distributions des groupes ont des formes ou dispersions différentes ; l'interprétation en termes de décalage de position exige un modèle de décalage à forme commune.",
+        "L'inférence des rangs signés dépend de la symétrie des observations ou des différences appariées ; elle ne teste généralement pas l'égalité des médianes sans cette condition.",
+        "Le test utilise une approximation normale avec correction de continuité, et non une valeur p exacte. Les petits échantillons et les nombreux ex æquo peuvent affecter l'approximation.",
+        "Les différences nulles sont omises de la statistique de test des rangs signés, mais reçoivent des rangs dans le calcul de la taille d'effet bisérielle de rang (convention de Pratt) ; ces sorties utilisent donc des traitements différents des zéros.",
+        "La recherche de racine pour l'intervalle de position utilise une tolérance absolue de 1e−4 ; redimensionner les mesures dont les amplitudes sont proches de 1e−4 ou inférieures.",
+        "L'intervalle rapporté est de 1 − 2 alpha (90 % pour alpha = 0.05). L'intervalle de taille d'effet par défaut utilise une approximation de Fisher-z.",
+        "MET est un test d'effet minimal, et non un test d'équivalence. Ne pas décrire sa plus petite valeur p comme une preuve que l'effet se situe dans les bornes."
+      ],
+      "alternatives": [
+        "Utiliser un TOST fondé sur la loi t lorsque l'équivalence des moyennes est la cible scientifique et que les hypothèses du modèle t sont appropriées.",
+        "Utiliser un test d'équivalence de proportions pour des résultats binaires.",
+        "Utiliser une procédure de permutation ou de position robuste si les hypothèses de décalage/symétrie ne sont pas crédibles."
+      ]
+    },
+    {
+      "id": "test.equivalence.proportion",
+      "title": "Test d'équivalence de deux proportions",
+      "summary": "Teste si la différence entre deux proportions de population indépendantes se situe dans une marge absolue définie à l'avance.",
+      "question": "La différence des probabilités de succès est-elle suffisamment faible pour se situer entièrement dans la marge d'équivalence ?",
+      "whenToUse": [
+        "À utiliser pour comparer deux groupes indépendants avec des résultats binaires lorsque la question de recherche est de savoir si leurs probabilités de succès dans la population diffèrent de moins qu'une marge absolue définie à l'avance.",
+        "Choisir la marge acceptable de différence de risque avant l'analyse des données ; elle doit refléter l'importance clinique, pratique ou scientifique."
+      ],
+      "assumptions": [
+        "Les groupes sont indépendants et chaque résultat est une observation de Bernoulli succès/échec avec une définition cohérente du succès.",
+        "Les effectifs et dénominateurs sont valides : chaque groupe a un nombre entier positif d'essais et un nombre entier de succès compris entre zéro et le dénominateur.",
+        "La marge est une différence absolue de proportions, et non un rapport de risques ou un rapport des cotes."
+      ],
+      "interpretation": [
+        "L'estimand est p1 − p2. Les deux hypothèses nulles sont que la différence est inférieure ou égale à la borne inférieure, ou supérieure ou égale à la borne supérieure.",
+        "La méthode renvoie deux valeurs p unilatérales ; la valeur p d'équivalence est la plus grande. L'équivalence n'est démontrée que si les deux valeurs p sont inférieures à alpha.",
+        "L'intervalle renvoyé est l'intervalle de confiance dual 1 − 2 alpha pour p1 − p2. Pour alpha = 0.05, il est de 90 % ; il doit être entièrement contenu dans (−margin, margin).",
+        "La méthode Miettinen–Nurminen par défaut utilise une variance de score contrainte avec sa correction pour petit échantillon. Farrington–Manning utilise la variance de score contrainte sans cette correction ; Wald utilise les proportions observées."
+      ],
+      "cautions": [
+        "Un test ordinaire non significatif d'égalité des proportions n'établit pas l'équivalence.",
+        "La marge doit être justifiée indépendamment des données observées ; la choisir après avoir vu la différence estimée invalide l'interprétation prévue.",
+        "La méthode de Wald a une variance nulle lorsque les deux proportions observées sont aux bornes (0 ou 1), ce qui produit des statistiques de test infinies et des valeurs p de 0 ou 1. La méthode de score par défaut est généralement préférable à ce comportement dégénéré aux bornes.",
+        "La méthode détermine à la fois la variance unilatérale et l'intervalle dual. Rapporter la méthode utilisée.",
+        "Cette procédure concerne deux groupes indépendants. Utiliser une méthode d'équivalence binaire appariée lorsque les observations sont appariées ou répétées.",
+        "Il s'agit d'une procédure d'équivalence bilatérale, et non d'un test unilatéral de non-infériorité."
+      ],
+      "alternatives": [
+        "Utiliser `propTest` pour une question de supériorité/égalité plutôt qu'une question d'équivalence.",
+        "Utiliser des méthodes de type McNemar lorsque les résultats binaires sont appariés.",
+        "Utiliser une procédure de non-infériorité lorsque seule une direction de différence inacceptable importe."
+      ]
     }
   ]
 }
