@@ -9247,7 +9247,8 @@
         "Do not use for incomplete blocks or multiple observations per block-treatment cell.",
         "Do not use for independent groups.",
         "Do not use for purely ordinal outcomes with arbitrary category spacing; Quade ranks the original-data block ranges and therefore needs at least interval-scale measurement.",
-        "Do not assume incomplete-block matrix results exactly match R stats quade.test in R 4.5.2; rStats.js recomputes the statistic and degrees of freedom using retained complete blocks, avoiding the documented R denominator inconsistency."
+        "Do not assume incomplete-block matrix results exactly match R stats quade.test in R 4.5.2; rStats.js recomputes the statistic and degrees of freedom using retained complete blocks, avoiding the documented R denominator inconsistency.",
+        "If Quade was prespecified but the confirmed outcome is only ordinal, do not silently substitute Friedman; request explicit plan revision or abstain for review."
       ],
       "implementation": {
         "package": "@numero-uno-jpn/rstats",
@@ -9288,7 +9289,7 @@
         "status": "source-checked",
         "reviewedOn": "2026-12-20",
         "confidence": "moderate",
-        "notes": "Primary Quade paper, NIST description, R documentation, and exact v1.43.0 implementation checked. NIST explicitly requires at least interval-scale data because the method ranks original-data block ranges; pure ordinal outcomes are therefore excluded and routed to Friedman. The additive block-effects assumption remains substantive. Independent reference calculation is documented separately; broader simulation and browser method execution remain pending. The pinned rStats.js source also documents a discrepancy with R 4.5.2 quade.test for incomplete matrix rows: R retains the original block count in some denominators/df after dropping a block, whereas rStats.js uses the retained complete-block count. Formula input requires complete block-treatment combinations."
+        "notes": "Primary Quade paper, NIST description, R documentation, and exact v1.43.0 implementation checked. NIST explicitly requires at least interval-scale data because the method ranks original-data block ranges; pure ordinal outcomes are therefore excluded and routed to Friedman. The additive block-effects assumption remains substantive. Independent reference calculation is documented separately; broader simulation and browser method execution remain pending. The pinned rStats.js source also documents a discrepancy with R 4.5.2 quade.test for incomplete matrix rows: R retains the original block count in some denominators/df after dropping a block, whereas rStats.js uses the retained complete-block count. Formula input requires complete block-treatment combinations. If Quade was prespecified for an ordinal outcome, the navigator now abstains from silently substituting Friedman and asks for explicit plan revision."
       }
     },
     {
