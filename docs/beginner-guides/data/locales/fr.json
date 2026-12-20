@@ -561,8 +561,7 @@
       "interpretation": [
         "L'estimation est l'effet relatif P(X < Y) + 0.5 P(X = Y).",
         "Une estimation inférieure à 0.5 indique que X tend à prendre des valeurs plus grandes que Y ; une estimation supérieure à 0.5 indique que X tend à prendre des valeurs plus petites que Y.",
-        "Le test bilatéral par défaut évalue un effet relatif égal à un demi. L'alternative 'greater' signifie que X tend à être supérieur à Y et correspond donc à une estimation de l'effet relatif inférieure à un demi.",
-        "L'alternative par défaut est bilatérale. 'Greater' signifie que x tend à être supérieur à y, de sorte que l'estimation de l'effet relatif P(X<Y)+0.5P(X=Y) est inférieure à un demi."
+        "Le test bilatéral par défaut évalue un effet relatif égal à un demi. L'alternative 'greater' signifie que X tend à être supérieur à Y et correspond donc à une estimation de l'effet relatif inférieure à un demi."
       ],
       "cautions": [
         "L'hypothèse nulle n'est pas la même que l'égalité des médianes ou l'égalité des distributions complètes.",
@@ -2217,8 +2216,7 @@
       "assumptions": [
         "Chaque réponse doit être strictement comprise entre 0 et 1 ; l'implémentation actuelle rejette les zéros et les uns exacts.",
         "La relation moyenne-précision de la distribution bêta convient aux données.",
-        "Le lien de la moyenne par défaut est logit ; le lien de précision est identité pour une précision constante et logarithmique lorsqu'une formule de précision est utilisée.",
-        "Le lien de la moyenne par défaut est logit. Le lien de précision est identité pour une précision constante et logarithmique lorsqu'un sous-modèle de précision est utilisé."
+        "Le lien de la moyenne par défaut est logit ; le lien de précision est identité pour une précision constante et logarithmique lorsqu'une formule de précision est utilisée."
       ],
       "interpretation": [
         "Le modèle de moyenne décrit la proportion attendue sur l'échelle de réponse après application du lien inverse.",
@@ -2819,7 +2817,6 @@
       ],
       "cautions": [
         "Le test de Gray n'est pas le test du log-rank ordinaire pour la survie globale.",
-        "Sans variable de groupe, les courbes d'incidence cumulée sont renvoyées mais aucun test de Gray n'est calculé.",
         "La définition des événements concurrents et de la cause d'intérêt détermine la question testée.",
         "L'option strata modifie l'ajustement du test de Gray mais pas les courbes d'incidence cumulée ; sans variable de groupe, aucun test de Gray n'est calculé."
       ],
@@ -2906,8 +2903,7 @@
         "Le diagnostic utilise les lignes conservées par le modèle de Cox ajusté.",
         "Le test utilise la procédure de score de Grambsch et Therneau.",
         "La transformation temporelle choisie détermine la manière dont les tendances des résidus sont évaluées.",
-        "La transformation temporelle par défaut est Kaplan–Meier ; les colonnes de coefficients multiples sont regroupées en un seul test par défaut et une ligne de test global est incluse.",
-        "La transformation temporelle par défaut est km ; les colonnes de coefficients regroupées sont fusionnées en un terme et la ligne de test global est incluse par défaut."
+        "La transformation temporelle par défaut est Kaplan–Meier ; les colonnes de coefficients multiples sont regroupées en un seul test par défaut et une ligne de test global est incluse."
       ],
       "interpretation": [
         "Une faible valeur p pour un terme suggère que son coefficient peut varier au cours du temps.",
