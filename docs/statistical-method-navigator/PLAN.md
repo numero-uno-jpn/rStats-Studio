@@ -241,7 +241,7 @@ This checkpoint supersedes the older catalog counts in the initial implementatio
 
 The last verified CI checkpoint available during this review is commit `6cdc2b1474f0b92856df0444d6672438825fcc16` (workflow run [50559949642](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50559949642)): Node tests and the Chromium browser smoke job both completed successfully. This is a recorded checkpoint, not a claim that every method's numerical implementation has been validated.
 
-Recommendation-rule validation and positive, negative, and boundary coverage remain mandatory before broadening execution. Nine methods are now runnable: Pearson, Spearman, Kendall, Pearson chi-square, Fisher, Boschloo, asymptotic McNemar, exact conditional McNemar, and Cohen's kappa. Do not expand the runnable set until each additional method's exact API contract, missing-data behavior, and numerical results are independently checked.
+Recommendation-rule validation and positive, negative, and boundary coverage remain mandatory before broadening execution. Ten methods are now runnable: Pearson, Spearman, Kendall, independent proportions (propTest), Pearson chi-square, Fisher, Boschloo, asymptotic McNemar, exact conditional McNemar, and Cohen's kappa. Do not expand the runnable set until each additional method's exact API contract, missing-data behavior, and numerical results are independently checked.
 
 ## Implementation update — categorical association path (2026-12-20)
 
@@ -333,7 +333,16 @@ Boschloo's route requires explicit confirmation of all interpretation-defining r
 
 ### Current implementation snapshot (2026-12-20)
 
-- Catalog totals: 86 methods, 92 decision rules, 56 questions, and 139 scenarios.
-- 39 methods are connected to at least one candidate-producing rule (45.3%); 47 methods remain documented but unroutable.
-- Nine methods are `implemented-and-verified`; 30 routed methods remain recommendation-only; 77 methods remain non-runnable.
+- Catalog totals: 86 methods, 97 decision rules, 64 questions, and 144 scenarios.
+- 40 methods are connected to at least one candidate-producing rule (46.5%); 46 methods remain documented but unroutable.
+- Ten methods are `implemented-and-verified`; 30 routed methods remain recommendation-only; 76 methods remain non-runnable.
 - The current routing inventory and next priorities are maintained in `ROUTING-COVERAGE.md`; the detailed source and implementation audit is maintained in `METHOD-COVERAGE-REGISTER.md`.
+
+
+### Tenth verified execution — independent proportions (2026-12-20)
+
+- Added a profile-first route for independent groups with a binary outcome. The user confirms group and outcome columns, event level, independent Bernoulli units, and the asymptotic chi-square framework.
+- For two groups, the first group is explicitly selected and the target must be the risk difference p1 − p2. For three or more groups, the route requires an omnibus equality-of-proportions target. Exact inference, risk-ratio/odds-ratio targets, dependent units, and pairwise multi-group requests abstain.
+- Execution aggregates group-specific successes/failures and missingness, then delegates all inference to rStats.js v1.43.0 `tests.propTest`. The API approximation warning is shown; expected counts are not calculated locally.
+- Browser verification: three groups produced proportions 0.5, 0.25, 0.75, X-squared = 2, df = 2, p = 0.367879, with the approximation warning. The two-group flow verified that selecting treated first reverses the risk-difference orientation and displays the corresponding interval.
+- GitHub Actions run [50579442715](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50579442715) passed all 71 Node.js tests and the full Chromium browser smoke suite.
