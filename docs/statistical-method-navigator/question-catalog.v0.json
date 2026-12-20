@@ -9810,8 +9810,8 @@
       "stage": "adaptive",
       "priority": 150,
       "prompt": {
-        "en": "Which direction was prespecified for each treatment mean rank minus the control mean rank?",
-        "ja": "各処置群の平均順位−対照群の平均順位について、どの方向を事前に指定しましたか？"
+        "en": "Which direction was prespecified for each treatment-versus-control rank comparison?",
+        "ja": "処置群対対照群の順位比較について、どの方向を事前に指定しましたか？"
       },
       "help": {
         "en": "Choose a one-sided direction only if it was specified before examining the outcome data. The direction applies to every treatment-versus-control rank contrast in this family.",
@@ -9825,22 +9825,22 @@
         {
           "value": "two.sided",
           "label": {
-            "en": "Two-sided: treatment mean ranks may be higher or lower",
-            "ja": "両側：処置群の平均順位は高い場合も低い場合もある"
+            "en": "Two-sided: treatment values may rank higher or lower than control",
+            "ja": "両側：処置群の値は対照群より順位が高い場合も低い場合もある"
           }
         },
         {
           "value": "greater",
           "label": {
-            "en": "Greater: every treatment mean rank is hypothesized to be higher than control",
-            "ja": "大：すべての処置群の平均順位が対照群より高いと仮定"
+            "en": "Greater: treatment values are hypothesized to rank higher than control",
+            "ja": "大：処置群の値が対照群より高い順位になると仮定"
           }
         },
         {
           "value": "less",
           "label": {
-            "en": "Less: every treatment mean rank is hypothesized to be lower than control",
-            "ja": "小：すべての処置群の平均順位が対照群より低いと仮定"
+            "en": "Less: treatment values are hypothesized to rank lower than control",
+            "ja": "小：処置群の値が対照群より低い順位になると仮定"
           }
         },
         {
@@ -9948,7 +9948,8 @@
             "op": "in",
             "value": [
               "dunn",
-              "conover"
+              "conover",
+              "steel"
             ]
           },
           {
@@ -10050,6 +10051,91 @@
           {
             "not": {
               "path": "studyContext.multiplicityContext.kruskalOmnibusStatus",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "steel-distribution-shape-interpretation",
+      "stage": "adaptive",
+      "priority": 155,
+      "prompt": {
+        "en": "Are the group distributions sufficiently similar in shape and spread for a location-shift interpretation?",
+        "ja": "位置のずれ（中央値差）として解釈できる程度に、群間で分布の形と広がりは十分似ていますか？"
+      },
+      "help": {
+        "en": "Steel's pairwise U comparisons test stochastic/rank ordering. A pure location or median-shift interpretation requires comparable distribution shapes; if shapes differ or are unclear, interpret only as stochastic superiority.",
+        "ja": "SteelのペアごとのU比較は確率的優越・順位を検定します。純粋な位置・中央値のずれとして解釈するには分布形状の比較可能性が必要です。形が異なる、または不明なら確率的優越としてのみ解釈してください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.multiplicityContext.steelDistributionShapesComparable",
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "options": [
+        {
+          "value": "yes",
+          "label": {
+            "en": "Yes — shapes and spreads are reasonably comparable",
+            "ja": "はい — 分布の形と広がりはおおむね比較可能"
+          }
+        },
+        {
+          "value": "no",
+          "label": {
+            "en": "No — shapes or spreads differ materially",
+            "ja": "いいえ — 分布の形または広がりが大きく異なる"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Unsure",
+            "ja": "不明"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "many-to-one"
+          },
+          {
+            "path": "studyContext.multiplicityContext.primaryComparisonFamilySpecified",
+            "op": "eq",
+            "value": "yes"
+          },
+          {
+            "path": "studyContext.design.controlGroupLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedRankPosthocProcedure",
+            "op": "eq",
+            "value": "steel"
+          },
+          {
+            "path": "studyContext.multiplicityContext.manyToOneRankAlternative",
+            "op": "in",
+            "value": [
+              "two.sided",
+              "greater",
+              "less"
+            ]
+          },
+          {
+            "not": {
+              "path": "studyContext.multiplicityContext.steelDistributionShapesComparable",
               "op": "exists",
               "value": true
             }
