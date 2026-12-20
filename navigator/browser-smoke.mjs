@@ -293,7 +293,6 @@ async function testOneSampleT(page){
  await answerCompositeQuestion(page,"What measurement scale is scientifically appropriate for this outcome",["Continuous / interval or ratio scale","Yes"]);
  await answerQuestion(page,"What is the comparison structure in the study","One sample versus a reference value");
  await answerQuestion(page,"What quantity matters scientifically","Mean difference");
- await answerCompositeQuestion(page,"How are the observations related within this study",["Independent units","Yes"]);
  await page.locator("#navigatorFlow h3").filter({hasText:"What is the prespecified reference value for this one-sample hypothesis"}).waitFor();
  await page.locator('#navQuestionForm input[type="number"]').fill(String(fixture.args.mu));
  await page.locator("#navQuestionForm button[type=submit]").click();
