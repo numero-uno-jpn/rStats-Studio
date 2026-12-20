@@ -1109,3 +1109,20 @@ test("one-sample t adaptive intake asks missingness, alternative, and confidence
  assert.equal(getNextQuestion(questions,rules,profile,context,answered),null);
  assert.ok(buildRecommendations(methods,rules,context).recommendations.some(x=>x.methodId==="one-sample-t-test"));
 });
+
+
+test("Kruskal-Wallis routing requires confirmed ordinal order and prespecified missingness",()=>{
+ for(const id of ["kruskal-wallis-independent-ordinal-three-groups","kruskal-wallis-independent-missing-prespecified","kruskal-wallis-independent-continuous-omnibus"]){
+  const scenario=byScenario(id);
+  assert.ok(buildRecommendations(methods,rules,scenario.studyContext).recommendations.some(x=>x.methodId==="kruskal-wallis-independent-groups"),id);
+ }
+ for(const [id,ruleId] of [
+  ["kruskal-wallis-independent-missing-not-prespecified","multi-group-abstain-unprespecified-missingness"],
+  ["kruskal-wallis-ordinal-order-unconfirmed","ordinal-category-order-not-confirmed-abstain"]
+ ]){
+  const scenario=byScenario(id);
+  const decision=buildRecommendations(methods,rules,scenario.studyContext);
+  assert.equal(decision.recommendations.some(x=>x.methodId==="kruskal-wallis-independent-groups"),false,id);
+  assert.ok(decision.abstentions.some(x=>x.id===ruleId),id+" should trigger "+ruleId);
+ }
+});
