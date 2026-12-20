@@ -118,7 +118,40 @@
         "independent-two-sample-test",
         "normality-test-on-each-marginal-column"
       ],
-      "rationale": "The relevant distribution for t-based inference is the within-pair difference; missing pairs reduce the analysis n."
+      "rationale": "The relevant distribution for t-based inference is the within-pair difference; missing pairs reduce the analysis n.",
+      "studyContext": {
+        "analysisPurpose": "compare-paired-means",
+        "researchQuestion": "Estimate the prespecified mean within-unit difference, first measurement minus second.",
+        "primaryOutcome": {
+          "columnId": "column:before",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "pairedMeanComparison": {
+          "secondColumnId": "column:after",
+          "pairingStructure": "same-unit-one-pair-per-row",
+          "firstScaleConfirmation": "meaningful-quantitative-scale",
+          "secondScaleConfirmation": "meaningful-quantitative-scale",
+          "sameConstructConfirmed": true,
+          "independentPairsConfirmed": true,
+          "causalIntent": "descriptive-association",
+          "hasMissingValues": true,
+          "missingHandling": "exclude-complete-pairs-prespecified",
+          "nullDifference": 0,
+          "alternative": "two.sided",
+          "confLevel": 0.95
+        },
+        "estimand": {
+          "kind": "mean-difference"
+        },
+        "design": {
+          "dependence": "paired",
+          "pairingConfirmed": true,
+          "dependenceConfirmed": true
+        }
+      },
+      "expectedAbstentions": []
     },
     {
       "id": "two-columns-not-confirmed-paired",
@@ -443,7 +476,40 @@
         "independent-two-sample-test",
         "choose-based-on-normality-test-of-marginals"
       ],
-      "rationale": "The target is the mean within-unit difference; use the paired t procedure and inspect the distribution of differences for robustness."
+      "rationale": "The target is the mean within-unit difference; use the paired t procedure and inspect the distribution of differences for robustness.",
+      "studyContext": {
+        "analysisPurpose": "compare-paired-means",
+        "researchQuestion": "Estimate the prespecified mean within-unit difference, first measurement minus second.",
+        "primaryOutcome": {
+          "columnId": "column:before",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "pairedMeanComparison": {
+          "secondColumnId": "column:after",
+          "pairingStructure": "same-unit-one-pair-per-row",
+          "firstScaleConfirmation": "meaningful-quantitative-scale",
+          "secondScaleConfirmation": "meaningful-quantitative-scale",
+          "sameConstructConfirmed": true,
+          "independentPairsConfirmed": true,
+          "causalIntent": "descriptive-association",
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "nullDifference": 0,
+          "alternative": "two.sided",
+          "confLevel": 0.95
+        },
+        "estimand": {
+          "kind": "mean-difference"
+        },
+        "design": {
+          "dependence": "paired",
+          "pairingConfirmed": true,
+          "dependenceConfirmed": true
+        }
+      },
+      "expectedAbstentions": []
     },
     {
       "id": "paired-pseudomedian-location-shift",
@@ -9920,6 +9986,356 @@
       "expectedAbstained": [
         "diagnostic-accuracy-abstain-positive-level"
       ]
+    },
+    {
+      "id": "paired-mean-difference-not-paired",
+      "purpose": "compare-paired-measurements",
+      "expectedIncluded": [],
+      "expectedAbstentions": [
+        "paired-mean-abstain-unverified-pairing"
+      ],
+      "forbidden": [
+        "paired-t-mean-difference"
+      ],
+      "rationale": "Equal row counts do not establish pairing.",
+      "studyContext": {
+        "analysisPurpose": "compare-paired-means",
+        "researchQuestion": "Estimate the prespecified mean within-unit difference, first measurement minus second.",
+        "primaryOutcome": {
+          "columnId": "column:before",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "pairedMeanComparison": {
+          "secondColumnId": "column:after",
+          "pairingStructure": "independent-units",
+          "firstScaleConfirmation": "meaningful-quantitative-scale",
+          "secondScaleConfirmation": "meaningful-quantitative-scale",
+          "sameConstructConfirmed": true,
+          "independentPairsConfirmed": true,
+          "causalIntent": "descriptive-association",
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "nullDifference": 0,
+          "alternative": "two.sided",
+          "confLevel": 0.95
+        },
+        "estimand": {
+          "kind": "mean-difference"
+        },
+        "design": {
+          "dependence": "independent-units",
+          "pairingConfirmed": false,
+          "dependenceConfirmed": true
+        }
+      }
+    },
+    {
+      "id": "paired-mean-difference-clustered-abstain",
+      "purpose": "compare-paired-measurements",
+      "expectedIncluded": [],
+      "expectedAbstentions": [
+        "paired-mean-abstain-dependent-pairs"
+      ],
+      "forbidden": [
+        "paired-t-mean-difference"
+      ],
+      "rationale": "Pairs are not independent across units.",
+      "studyContext": {
+        "analysisPurpose": "compare-paired-means",
+        "researchQuestion": "Estimate the prespecified mean within-unit difference, first measurement minus second.",
+        "primaryOutcome": {
+          "columnId": "column:before",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "pairedMeanComparison": {
+          "secondColumnId": "column:after",
+          "pairingStructure": "same-unit-one-pair-per-row",
+          "firstScaleConfirmation": "meaningful-quantitative-scale",
+          "secondScaleConfirmation": "meaningful-quantitative-scale",
+          "sameConstructConfirmed": true,
+          "independentPairsConfirmed": false,
+          "causalIntent": "descriptive-association",
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "nullDifference": 0,
+          "alternative": "two.sided",
+          "confLevel": 0.95
+        },
+        "estimand": {
+          "kind": "mean-difference"
+        },
+        "design": {
+          "dependence": "paired",
+          "pairingConfirmed": true,
+          "dependenceConfirmed": true
+        }
+      }
+    },
+    {
+      "id": "paired-mean-difference-causal-abstain",
+      "purpose": "compare-paired-measurements",
+      "expectedIncluded": [],
+      "expectedAbstentions": [
+        "paired-mean-abstain-causal-claim"
+      ],
+      "forbidden": [
+        "paired-t-mean-difference"
+      ],
+      "rationale": "A single-group paired difference does not identify a causal intervention effect.",
+      "studyContext": {
+        "analysisPurpose": "compare-paired-means",
+        "researchQuestion": "Estimate the prespecified mean within-unit difference, first measurement minus second.",
+        "primaryOutcome": {
+          "columnId": "column:before",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "pairedMeanComparison": {
+          "secondColumnId": "column:after",
+          "pairingStructure": "same-unit-one-pair-per-row",
+          "firstScaleConfirmation": "meaningful-quantitative-scale",
+          "secondScaleConfirmation": "meaningful-quantitative-scale",
+          "sameConstructConfirmed": true,
+          "independentPairsConfirmed": true,
+          "causalIntent": "causal-effect-intended",
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "nullDifference": 0,
+          "alternative": "two.sided",
+          "confLevel": 0.95
+        },
+        "estimand": {
+          "kind": "mean-difference"
+        },
+        "design": {
+          "dependence": "paired",
+          "pairingConfirmed": true,
+          "dependenceConfirmed": true
+        }
+      }
+    },
+    {
+      "id": "paired-mean-difference-missing-not-prespecified-abstain",
+      "purpose": "compare-paired-measurements",
+      "expectedIncluded": [],
+      "expectedAbstentions": [
+        "paired-mean-abstain-missing-policy"
+      ],
+      "forbidden": [
+        "paired-t-mean-difference"
+      ],
+      "rationale": "Incomplete-pair exclusion was not prespecified.",
+      "studyContext": {
+        "analysisPurpose": "compare-paired-means",
+        "researchQuestion": "Estimate the prespecified mean within-unit difference, first measurement minus second.",
+        "primaryOutcome": {
+          "columnId": "column:before",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "pairedMeanComparison": {
+          "secondColumnId": "column:after",
+          "pairingStructure": "same-unit-one-pair-per-row",
+          "firstScaleConfirmation": "meaningful-quantitative-scale",
+          "secondScaleConfirmation": "meaningful-quantitative-scale",
+          "sameConstructConfirmed": true,
+          "independentPairsConfirmed": true,
+          "causalIntent": "descriptive-association",
+          "hasMissingValues": true,
+          "missingHandling": "not-prespecified",
+          "nullDifference": 0,
+          "alternative": "two.sided",
+          "confLevel": 0.95
+        },
+        "estimand": {
+          "kind": "mean-difference"
+        },
+        "design": {
+          "dependence": "paired",
+          "pairingConfirmed": true,
+          "dependenceConfirmed": true
+        }
+      }
+    },
+    {
+      "id": "paired-mean-difference-incompatible-measurements-abstain",
+      "purpose": "compare-paired-measurements",
+      "expectedIncluded": [],
+      "expectedAbstentions": [
+        "paired-mean-abstain-incompatible-measurements"
+      ],
+      "forbidden": [
+        "paired-t-mean-difference"
+      ],
+      "rationale": "The two columns do not have a coherent same-construct difference.",
+      "studyContext": {
+        "analysisPurpose": "compare-paired-means",
+        "researchQuestion": "Estimate the prespecified mean within-unit difference, first measurement minus second.",
+        "primaryOutcome": {
+          "columnId": "column:before",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "pairedMeanComparison": {
+          "secondColumnId": "column:after",
+          "pairingStructure": "same-unit-one-pair-per-row",
+          "firstScaleConfirmation": "meaningful-quantitative-scale",
+          "secondScaleConfirmation": "meaningful-quantitative-scale",
+          "sameConstructConfirmed": false,
+          "independentPairsConfirmed": true,
+          "causalIntent": "descriptive-association",
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "nullDifference": 0,
+          "alternative": "two.sided",
+          "confLevel": 0.95
+        },
+        "estimand": {
+          "kind": "mean-difference"
+        },
+        "design": {
+          "dependence": "paired",
+          "pairingConfirmed": true,
+          "dependenceConfirmed": true
+        }
+      }
+    },
+    {
+      "id": "paired-mean-difference-nonquantitative-abstain",
+      "purpose": "compare-paired-measurements",
+      "expectedIncluded": [],
+      "expectedAbstentions": [
+        "paired-mean-abstain-second-scale"
+      ],
+      "forbidden": [
+        "paired-t-mean-difference"
+      ],
+      "rationale": "The second measurement is ordinal or otherwise not a meaningful quantitative scale.",
+      "studyContext": {
+        "analysisPurpose": "compare-paired-means",
+        "researchQuestion": "Estimate the prespecified mean within-unit difference, first measurement minus second.",
+        "primaryOutcome": {
+          "columnId": "column:before",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "pairedMeanComparison": {
+          "secondColumnId": "column:after",
+          "pairingStructure": "same-unit-one-pair-per-row",
+          "firstScaleConfirmation": "meaningful-quantitative-scale",
+          "secondScaleConfirmation": "not-meaningful-or-ordinal",
+          "sameConstructConfirmed": true,
+          "independentPairsConfirmed": true,
+          "causalIntent": "descriptive-association",
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "nullDifference": 0,
+          "alternative": "two.sided",
+          "confLevel": 0.95
+        },
+        "estimand": {
+          "kind": "mean-difference"
+        },
+        "design": {
+          "dependence": "paired",
+          "pairingConfirmed": true,
+          "dependenceConfirmed": true
+        }
+      }
+    },
+    {
+      "id": "paired-mean-difference-other-estimand-abstain",
+      "purpose": "compare-paired-measurements",
+      "expectedIncluded": [],
+      "expectedAbstentions": [
+        "paired-mean-abstain-other-estimand"
+      ],
+      "forbidden": [
+        "paired-t-mean-difference"
+      ],
+      "rationale": "The target is not the mean of within-pair differences.",
+      "studyContext": {
+        "analysisPurpose": "compare-paired-means",
+        "researchQuestion": "Estimate the prespecified mean within-unit difference, first measurement minus second.",
+        "primaryOutcome": {
+          "columnId": "column:before",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "pairedMeanComparison": {
+          "secondColumnId": "column:after",
+          "pairingStructure": "same-unit-one-pair-per-row",
+          "firstScaleConfirmation": "meaningful-quantitative-scale",
+          "secondScaleConfirmation": "meaningful-quantitative-scale",
+          "sameConstructConfirmed": true,
+          "independentPairsConfirmed": true,
+          "causalIntent": "descriptive-association",
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "nullDifference": 0,
+          "alternative": "two.sided",
+          "confLevel": 0.95
+        },
+        "estimand": {
+          "kind": "other"
+        },
+        "design": {
+          "dependence": "paired",
+          "pairingConfirmed": true,
+          "dependenceConfirmed": true
+        }
+      }
+    },
+    {
+      "id": "paired-mean-difference-incomplete-plan-abstain",
+      "purpose": "compare-paired-measurements",
+      "expectedIncluded": [],
+      "expectedAbstentions": [
+        "paired-mean-abstain-incomplete-inference-plan"
+      ],
+      "forbidden": [
+        "paired-t-mean-difference"
+      ],
+      "rationale": "The null mean difference, alternative, or confidence level is not specified.",
+      "studyContext": {
+        "analysisPurpose": "compare-paired-means",
+        "researchQuestion": "Estimate the prespecified mean within-unit difference, first measurement minus second.",
+        "primaryOutcome": {
+          "columnId": "column:before",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "pairedMeanComparison": {
+          "secondColumnId": "column:after",
+          "pairingStructure": "same-unit-one-pair-per-row",
+          "firstScaleConfirmation": "meaningful-quantitative-scale",
+          "secondScaleConfirmation": "meaningful-quantitative-scale",
+          "sameConstructConfirmed": true,
+          "independentPairsConfirmed": true,
+          "causalIntent": "descriptive-association",
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "alternative": "unsure"
+        },
+        "estimand": {
+          "kind": "mean-difference"
+        },
+        "design": {
+          "dependence": "paired",
+          "pairingConfirmed": true,
+          "dependenceConfirmed": true
+        }
+      }
     }
   ]
 }
