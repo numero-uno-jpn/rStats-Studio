@@ -1940,6 +1940,126 @@
           }
         ]
       }
+    },
+    {
+      "id": "association-boschloo-reference-group",
+      "prompt": {
+        "en": "Which group is the reference (first) group for this comparison?",
+        "ja": "この比較で基準（第1）群とするのはどちらですか？"
+      },
+      "help": {
+        "en": "The Boschloo API treats the first row as group 1. This choice fixes the direction used by a one-sided alternative; select the reference group from the study protocol, not from the observed event rate.",
+        "ja": "Boschloo APIでは第1行を第1群として扱います。この選択が片側仮説の方向を定めます。観測されたイベント率ではなく研究計画に基づいて基準群を選んでください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.association.referenceGroupLevel",
+      "optionsSource": "profile.associationGroupLevels",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 183,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "association"
+          },
+          {
+            "path": "studyContext.association.inferenceFramework",
+            "op": "eq",
+            "value": "independent-binomial-samples"
+          },
+          {
+            "path": "studyContext.association.groupColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.outcomeColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.eventLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.association.referenceGroupLevel",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "association-boschloo-alternative",
+      "prompt": {
+        "en": "What alternative hypothesis was prespecified for the event proportion in the reference group?",
+        "ja": "基準群のイベント割合について、事前に定めた対立仮説はどれですか？"
+      },
+      "help": {
+        "en": "The direction is defined relative to the reference group selected above. Choose the protocol's prespecified alternative. If the direction was not prespecified or is unknown, do not use a one-sided test.",
+        "ja": "方向は上で選択した基準群に対して定義されます。研究計画で事前に定めた対立仮説を選択してください。方向が事前規定されていない、または不明な場合は片側検定を使用しないでください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.association.alternative",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 182,
+      "stage": "intake",
+      "options": [
+        {
+          "value": "two.sided",
+          "label": {
+            "en": "Different from the comparison group (two-sided)",
+            "ja": "比較群と異なる（両側）"
+          }
+        },
+        {
+          "value": "less",
+          "label": {
+            "en": "Lower than the comparison group",
+            "ja": "比較群より低い"
+          }
+        },
+        {
+          "value": "greater",
+          "label": {
+            "en": "Higher than the comparison group",
+            "ja": "比較群より高い"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "association"
+          },
+          {
+            "path": "studyContext.association.inferenceFramework",
+            "op": "eq",
+            "value": "independent-binomial-samples"
+          },
+          {
+            "path": "studyContext.association.referenceGroupLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.association.alternative",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
     }
   ]
 }
