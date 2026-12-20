@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman } from "./method-execution.js";
+import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, prepareCronbachAlphaItems, executeCronbachAlpha } from "./method-execution.js";
 
 test("delegates contingency statistics to rStats.js and normalizes category labels and missing values", () => {
   const data = {
@@ -489,4 +489,93 @@ test("requires an explicit difference direction, positive margin, and valid publ
   assert.throws(() => executeBlandAltman(data, "methodA", "methodB", 1, 0, () => validResult), /positive prespecified/);
   assert.throws(() => executeBlandAltman(data, "methodA", "methodB", 1, 1, null), /blandAltman export/);
   assert.throws(() => executeBlandAltman(data, "methodA", "methodB", 1, 1, () => ({ ...validResult, n: 1 })), /invalid result/);
+});
+
+
+test("prepares a complete respondent-by-item matrix in the user's selected item order", () => {
+  const data = {
+    itemA: [1, 2, 3, 4, 2],
+    itemB: [2, 3, 3, 5, 2],
+    itemC: [2, 3, 4, 4, 3]
+  };
+  const prepared = prepareCronbachAlphaItems(data, ["itemA", "itemB", "itemC"]);
+  assert.deepEqual(prepared.matrix, [
+    [1, 2, 2],
+    [2, 3, 3],
+    [3, 3, 4],
+    [4, 5, 4],
+    [2, 2, 3]
+  ]);
+  assert.deepEqual(prepared.itemColumns, ["itemA", "itemB", "itemC"]);
+  assert.equal(prepared.subjectCount, 5);
+  assert.equal(prepared.itemCount, 3);
+  assert.deepEqual(data.itemA, [1, 2, 3, 4, 2]);
+});
+
+test("retains constant items for the public API warning instead of silently dropping them", () => {
+  const prepared = prepareCronbachAlphaItems({
+    itemA: [1, 2, 3],
+    constantItem: [1, 1, 1]
+  }, ["itemA", "constantItem"]);
+  assert.deepEqual(prepared.matrix, [[1, 1], [2, 1], [3, 1]]);
+});
+
+test("rejects invalid, nonnumeric, nonfinite, or incomplete Cronbach item matrices", () => {
+  assert.throws(() => prepareCronbachAlphaItems(null, ["itemA", "itemB"]), /column-oriented dataset/);
+  assert.throws(() => prepareCronbachAlphaItems({ itemA: [1], itemB: [2] }, ["itemA"]), /at least two distinct item columns/);
+  assert.throws(() => prepareCronbachAlphaItems({ itemA: [1], itemB: [2] }, ["itemA", "itemA"]), /at least two distinct item columns/);
+  assert.throws(() => prepareCronbachAlphaItems({ itemA: [1], itemB: [2] }, ["itemA", "missing"]), /unavailable/);
+  assert.throws(() => prepareCronbachAlphaItems({ itemA: [1, 2], itemB: [2] }, ["itemA", "itemB"]), /different row counts/);
+  assert.throws(() => prepareCronbachAlphaItems({ itemA: [1], itemB: [2] }, ["itemA", "itemB"]), /at least two respondents/);
+  for (const missing of [null, undefined, "", "   ", NaN]) {
+    assert.throws(() => prepareCronbachAlphaItems({ itemA: [1, missing], itemB: [2, 3] }, ["itemA", "itemB"]), /complete item scores/);
+  }
+  assert.throws(() => prepareCronbachAlphaItems({ itemA: [1, "2"], itemB: [2, 3] }, ["itemA", "itemB"]), /must be numeric/);
+  assert.throws(() => prepareCronbachAlphaItems({ itemA: [1, Infinity], itemB: [2, 3] }, ["itemA", "itemB"]), /finite numbers/);
+});
+
+test("delegates Cronbach alpha and all item diagnostics to rStats.js without local calculations", () => {
+  const data = {
+    itemA: [1, 2, 3, 4, 2],
+    itemB: [2, 3, 3, 5, 2],
+    itemC: [2, 3, 4, 4, 3]
+  };
+  const expected = {
+    rawAlpha: 0.935483870967742,
+    stdAlpha: 0.94,
+    G6: 0.91,
+    averageR: 0.82,
+    alphaDrop: [0.88, 0.90, 0.93],
+    warnings: []
+  };
+  let received;
+  const execution = executeCronbachAlpha(data, ["itemA", "itemB", "itemC"], matrix => {
+    received = matrix;
+    return expected;
+  });
+  assert.deepEqual(received, [
+    [1, 2, 2],
+    [2, 3, 3],
+    [3, 3, 4],
+    [4, 5, 4],
+    [2, 2, 3]
+  ]);
+  assert.equal(execution.methodId, "cronbach-alpha-internal-consistency");
+  assert.deepEqual(execution.itemColumns, ["itemA", "itemB", "itemC"]);
+  assert.equal(execution.subjectCount, 5);
+  assert.equal(execution.itemCount, 3);
+  assert.equal(execution.result, expected);
+});
+
+test("validates the Cronbach alpha public result shape while allowing undefined single-item alpha-drop values", () => {
+  const data = { itemA: [1, 2, 3], itemB: [2, 3, 4] };
+  const result = {
+    rawAlpha: 0.9, stdAlpha: 0.9, G6: 0.9, averageR: 0.8,
+    alphaDrop: [NaN, NaN], warnings: ["An item warning"]
+  };
+  const execution = executeCronbachAlpha(data, ["itemA", "itemB"], () => result);
+  assert.equal(execution.result, result);
+  assert.throws(() => executeCronbachAlpha(data, ["itemA", "itemB"], () => ({ ...result, alphaDrop: [0.8] })), /invalid result/);
+  assert.throws(() => executeCronbachAlpha(data, ["itemA", "itemB"], () => ({ ...result, warnings: "warning" })), /invalid result/);
+  assert.throws(() => executeCronbachAlpha(data, ["itemA", "itemB"], null), /cronbachAlpha export/);
 });
