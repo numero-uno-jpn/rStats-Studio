@@ -2665,11 +2665,14 @@
       "dependence": "design_dependent",
       "design": "Standardized effect-size measures for differences in proportions, goodness-of-fit and categorical association.",
       "requirements": [
-        "Cohen's h is the difference between the arcsine-square-root transformed proportions.",
-        "Cohen's w for goodness-of-fit compares observed and null category probabilities; w for association compares a joint probability table with independence.",
-        "Use the effect-size definition corresponding to the planned test and design.",
-        "Conventional small/medium/large reference values are heuristics, not universal thresholds.",
-        "The current functions validate each supplied probability entry against [0, 1] but do not check that p0, p1 or the table cells sum to one; callers must supply valid normalized probabilities."
+        "Cohen's h compares two binary proportions: h = 2 asin(sqrt(p1)) − 2 asin(sqrt(p2)). Each proportion must be in [0, 1]; h is signed and follows p1 − p2.",
+        "Cohen's w1 is for goodness-of-fit: w = sqrt(Σ (p1ᵢ − p0ᵢ)² / p0ᵢ), where p0 is the null category distribution and p1 is the observed or alternative distribution. The two vectors must have the same length.",
+        "Cohen's w2 is for association in a two-way table: p0ᵢⱼ = pᵢ+ p+ⱼ (the independence table formed from the joint probability table's margins), and w = sqrt(Σ (pᵢⱼ − p0ᵢⱼ)² / p0ᵢⱼ). The input must be a nonempty rectangular matrix.",
+        "Every supplied probability entry must lie in [0, 1], but the functions do not verify that probability vectors or tables are normalized. For the formulas to represent probability distributions, p0 and p1 must each sum to one for w1, and all cells must sum to one for w2.",
+        "For w1, a category with p0 = p1 = 0 contributes nothing; p0 = 0 with p1 > 0 yields an infinite effect because the alternative assigns mass to an impossible null category.",
+        "For w2, all-zero rows or columns contribute no cells; positive row and column margins define the independence probabilities.",
+        "h is signed; w1 and w2 are nonnegative. These are effect-size measures, not hypothesis tests, p-values or confidence intervals.",
+        "Choose h, w1 or w2 to match the target design: two proportions, one categorical distribution against a null, or association between two categorical variables."
       ]
     },
     "sourceRefs": [
@@ -2690,9 +2693,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Check input probability normalization requirements and conventions; contract notes some functions validate each entry but not total sums.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed esH, esW1 and esW2 contracts and implementations. Verified arcsine-square-root h, goodness-of-fit w1 and independence w2 formulas, range/shape validation, lack of normalization checks, zero-null-probability behavior, zero-margin handling and signed versus nonnegative outputs.",
+      "languageReview": "English explanation reviewed to make the three distinct estimands explicit and to state that callers must normalize probability inputs."
     },
     "schemaVersion": "0.1.0"
   },
