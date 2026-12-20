@@ -10,10 +10,10 @@
 
 | Measure | Result |
 |---|---:|
-| Concepts fully reviewed | 14 / 168 |
-| Reviewed — no issue | 12 |
+| Concepts fully reviewed | 28 / 168 |
+| Reviewed — no issue | 26 |
 | Reviewed — findings | 2 |
-| Blocked / not reviewed | 154 |
+| Blocked / not reviewed | 140 |
 | Critical | 0 |
 | Major | 1 |
 | Minor | 1 |
@@ -77,24 +77,29 @@ The following 12 entries preserve the source meaning, statistical conditions, de
 - `describe.outliers`
 - `association.partial-correlation`
 
+## Additional reviewed concepts (IDs 15–28)
+
+All eight fields and every array item were compared with English. No translation correction is proposed for these entries:
+
+- `association.ordinal` — reviewed, no issue
+- `test.rank.independent` — reviewed, no issue
+- `test.brunner-munzel` — reviewed, no issue
+- `test.rank.paired` — reviewed, no issue
+- `test.rank.k-sample` — reviewed, no issue
+- `test.rank.blocked` — reviewed, no issue
+- `test.rank.trend` — reviewed, no issue
+- `test.rank.trend.blocked` — reviewed, no issue
+- `test.variance` — reviewed, no issue
+- `test.scale.two-sample` — reviewed, no issue
+- `test.grubbs-outlier` — reviewed, no issue
+- `test.normality-distribution` — reviewed, no issue
+- `test.distribution-equality` — reviewed, no issue
+- `test.proportion.one` — reviewed, no issue
+
 ## Not reviewed
 
-The following 154 IDs remain unreviewed. No conclusion is made about them:
+The following 140 IDs remain unreviewed. No conclusion is made about them:
 
-- `association.ordinal`
-- `test.rank.independent`
-- `test.brunner-munzel`
-- `test.rank.paired`
-- `test.rank.k-sample`
-- `test.rank.blocked`
-- `test.rank.trend`
-- `test.rank.trend.blocked`
-- `test.variance`
-- `test.scale.two-sample`
-- `test.grubbs-outlier`
-- `test.normality-distribution`
-- `test.distribution-equality`
-- `test.proportion.one`
 - `test.proportion.independent`
 - `test.proportion.paired`
 - `test.proportion.trend`
