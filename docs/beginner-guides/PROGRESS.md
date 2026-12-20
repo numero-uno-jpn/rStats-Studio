@@ -322,3 +322,8 @@
 
 - The public `naInterp` contract specifies linear interpolation for frequency 1 or at most two full periods, and robust MSTL-based seasonal adjustment only when more than two periods are observed. Added this threshold to the data contract and English explanation.
 - Checked the referenced missing-values guide and found no "Time-series missing values" section; removed that mismatched source reference rather than leaving an inaccurate section pointer.
+
+## 2026-12-20 — Step 46: document Croston defaults and final-observation convention
+
+- Reviewed the full `croston` contract and semantics.
+- Added defaults (type Croston, alpha 0.1, h 10), the SBA/SBJ correction factors, shared smoothing parameter, interval origin, minimum non-zero count and the implementation's final-nonzero-observation convention.
