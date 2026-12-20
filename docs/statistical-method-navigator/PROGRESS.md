@@ -1315,3 +1315,11 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Added tests for boolean categories, numeric NaN missing values, role-change invalidation, explicit role selection, and early stopping when the positive category is unresolved.
 - GitHub Actions run [50594351902](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50594351902) passed all 146 Node.js tests and the complete Chromium browser smoke suite.
 - Commit: `c344c5bb1b355ac556866945d3d79acadff79887`; test correction: `ff659aaeec0597987be00b1054bb758e632a11a5`.
+
+
+### Step 130 — Audit continuous-marker ROC and two-curve comparison APIs (2026-12-20)
+
+- Inspected the exact rStats.js v1.43.0 public source and tests for `roc`, `auc`, `ciAuc`, and `rocTest`; recorded confirmed signatures, class ordering, direction, missingness, pairing, method-specific estimands, and minimum class counts.
+- Documented safeguards against median-driven automatic direction, silent complete-case deletion, post-hoc threshold selection, inappropriate paired/unpaired inference, and conflating AUC difference with whole-curve or operating-point comparisons.
+- Added `roc-analysis-audit.md`. Both catalog methods remain non-runnable pending question/rule design, adapters, R reference fixtures, and Chromium verification.
+- Commit: `2fea87520fad011ad7165a62f738d9e204be0f73`.
