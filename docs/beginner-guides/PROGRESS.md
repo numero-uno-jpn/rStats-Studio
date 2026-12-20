@@ -904,3 +904,10 @@
 - Reviewed `escalc` contract, implementation and meta-analysis guide.
 - Verified all 13 runtime measures and variance formulas, direction conventions, Hedges-g correction, Fisher-z conditions, continuity-correction behavior, and the fact that `drop00` produces NaN rows rather than removing them.
 - Recorded contract/runtime mismatches: the measure constraint lists only six of 13 supported measures, and add/to are implemented for all count measures despite narrower contract wording. Marked `meta.effect-size` reviewed; counts are now **153 reviewed, 15 draft**.
+
+
+## 2026-12-20 — Step 103: complete sparse meta-analysis review
+
+- Reviewed `rmaMh`, `rmaPeto` and `rmaGlmm` contracts and implementations.
+- Clarified common-effect MH/Peto versus GLMM random effects; UM.FS/UM.RS/CM.EL/CM.AL and ML/EE; quadrature restrictions; raw-count likelihood versus auxiliary continuity-corrected yi/vi; and model-specific uninformative-study handling.
+- Recorded contract/runtime mismatches: add default metadata (1 vs runtime 0.5) and btt index constraint (zero-based vs runtime one-based). Marked `meta.sparse` reviewed; counts are now **154 reviewed, 14 draft**.
