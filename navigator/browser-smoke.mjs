@@ -547,6 +547,46 @@ async function testTwoGroupProportions(page) {
   process.stdout.write("Two-group propTest browser check passed: selected first-group order and risk-difference interval displayed.\n");
 }
 
+async function testPairedMultiCategory(page, targetLabel, methodId, expectedStatistic, expectedDf, expectedP) {
+  const counts = [[20, 3, 2], [4, 15, 6], [1, 5, 30]];
+  const levels = ["A", "B", "C"];
+  const rows = ["before,after"];
+  for (let i = 0; i < counts.length; i++) {
+    for (let j = 0; j < counts[i].length; j++) {
+      for (let n = 0; n < counts[i][j]; n++) rows.push(levels[i] + "," + levels[j]);
+    }
+  }
+  const csv = rows.join("\\n") + "\\n";
+  await page.goto(baseUrl);
+  await page.locator("#csv").setInputFiles({ name: "paired-multicategory.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+  await page.waitForFunction(() => document.querySelector("#dataset")?.textContent === "paired-multicategory.csv");
+  await page.locator('[data-sheet="navigator"]').click();
+  await page.locator("#navQuestionForm").waitFor();
+  await page.waitForFunction(() => document.querySelectorAll("#profileTable tbody tr").length === 2);
+  await answerQuestion(page, "What do you want to establish", "Assess association between two categorical variables");
+  await page.locator("#navQuestionForm textarea").fill("Compare paired three-category classifications before and after.");
+  await page.locator("#navQuestionForm button[type=submit]").click();
+  await answerProfileOption(page, "Which is the first categorical variable", "before (");
+  await answerProfileOption(page, "Which is the second, distinct categorical variable", "after (");
+  await answerQuestion(page, "How were the two categorical measurements collected", "Paired measurements on the same units");
+  await answerQuestion(page, "Are the two selected categorical measurements matched to the same observational unit", "Yes — each row contains both measurements from the same unit");
+  await answerQuestion(page, "Do both paired measurements use the same set of categories", "Yes, the same categories and meanings");
+  await answerProfileOption(page, "Which selected column is the baseline", "before (");
+  await answerQuestion(page, "Which null hypothesis is the scientific target", targetLabel);
+  const methodLabel = methodId === "stuart-maxwell-marginal-homogeneity" ? "Stuart–Maxwell" : "Bowker test of symmetry";
+  await page.locator("#navigatorFlow .navigator-method h4").filter({ hasText: methodLabel }).waitFor();
+  await page.locator('[data-navigator-run="' + methodId + '"]').click();
+  const resultText = await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+  if (!resultText.includes(expectedStatistic) || !resultText.includes(expectedP) ||
+      !resultText.includes("Complete pairs") || !resultText.includes("86")) {
+    throw new Error("Unexpected " + methodId + " result: " + resultText);
+  }
+  if (!resultText.includes("X-squared") || !resultText.includes("df") || !resultText.includes("A")) {
+    throw new Error("Missing transition-table details for " + methodId + ": " + resultText);
+  }
+  process.stdout.write(methodId + " browser check passed: statistic=" + expectedStatistic + ", df=" + expectedDf + ", p=" + expectedP + ".\\n");
+}
+
 async function testAgreementKappa(page) {
   const csv = "raterA,raterB\nlow,low\nmedium,medium\nhigh,medium\nlow,low\nmedium,high\nhigh,high\n";
   await page.goto(baseUrl);
@@ -765,6 +805,10 @@ try {
   await testIndependentProportions(proportionsPage);
   await testTwoGroupProportions(proportionsPage);
   await proportionsPage.close();
+  const pairedCategoryPage = await browser.newPage();
+  await testPairedMultiCategory(pairedCategoryPage, "Marginal homogeneity (Stuart–Maxwell)", "stuart-maxwell-marginal-homogeneity", "0.305344", "2", "0.858411");
+  await testPairedMultiCategory(pairedCategoryPage, "Full transition-table symmetry (Bowker)", "bowker-symmetry-test", "0.5671", "3", "0.903921");
+  await pairedCategoryPage.close();
   const agreementPage = await browser.newPage();
   await testAgreementKappa(agreementPage);
   await agreementPage.close();
