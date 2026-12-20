@@ -1873,7 +1873,7 @@ export function executeOneSampleWilcoxon(data,outcomeColumn,referenceValue,alter
  const negativeDifferences=centered.filter(value=>value<0).length;
  const zeroDifferences=centered.length-positiveDifferences-negativeDifferences;
  const absoluteFrequencies=new Map();
- for(const value of centered){const key=Math.abs(value);absoluteFrequencies.set(key,(absoluteFrequencies.get(key)||0)+1);}
+ for(const value of centered){if(value===0)continue;const key=Math.abs(value);absoluteFrequencies.set(key,(absoluteFrequencies.get(key)||0)+1);}
  const tiedGroups=[...absoluteFrequencies.values()].filter(count=>count>1);
  const tiedAbsoluteDeviationGroups=tiedGroups.length;
  const tiedAbsoluteDeviationPairs=tiedGroups.reduce((sum,count)=>sum+count*(count-1)/2,0);
