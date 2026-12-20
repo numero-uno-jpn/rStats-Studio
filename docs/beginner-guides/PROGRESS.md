@@ -1453,3 +1453,8 @@
 
 - Spanish locale now contains 145/168 concepts. Concepts 141–145 cover runs randomness, rank post hoc comparisons, pairwise Wilcoxon and multiclass ROC.
 - Next batch: concepts 146–150 (mean/proportion precision planning, survival planning, paired-binary planning and phase-II/group-sequential planning).
+
+## 2026-12-20 — Spanish localization batch 30
+
+- Spanish locale now contains 150/168 concepts. Concepts 146–150 cover mean/proportion precision, survival/event-rate planning, paired-binary planning and phase-II/sequential designs.
+- Next batch: concepts 151–155 (intermittent-demand forecasting, forecast evaluation, binary-outcome meta-analysis, continuous-outcome meta-analysis and correlation meta-analysis).
