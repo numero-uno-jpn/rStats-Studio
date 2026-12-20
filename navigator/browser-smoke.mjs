@@ -435,6 +435,8 @@ async function testCorrelation(page, targetLabel, methodId, expectedEstimate, ex
   await page.locator("#navQuestionForm button[type=submit]").click();
   await answerProfileOption(page, "Which is the first variable in the association", "x (");
   await answerProfileOption(page, "Which is the second variable", "y (");
+  await answerQuestion(page, "What is the measurement scale of the first variable", "Quantitative measurement (interval / ratio scale)");
+  await answerQuestion(page, "What is the measurement scale of the second variable", "Quantitative measurement (interval / ratio scale)");
   await answerQuestion(page, "Does each row represent one distinct, independent unit", "Yes, one independent pair per unit");
   await answerQuestion(page, "Is an unadjusted, two-variable association", "Yes, unadjusted association");
   await answerQuestion(page, "Which form of association is the scientific target", targetLabel);
