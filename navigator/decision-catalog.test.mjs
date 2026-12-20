@@ -69,6 +69,20 @@ test("Cronbach scale questions are asked in profile-first order after purpose an
   assert.equal(question?.id, "scale-reliability-reverse-coding-status");
 });
 
+test("nonconstant Bland–Altman error structure excludes fixed limits but preserves the regression candidate", () => {
+  const result = recommend("bland-altman-proportional-bias");
+  assert.equal(result.recommendations.some(item => item.methodId === "bland-altman-regression-agreement"), true);
+  assert.equal(result.recommendations.some(item => item.methodId === "bland-altman-method-agreement"), false);
+  assert.equal(result.recommendations.find(item => item.methodId === "bland-altman-regression-agreement")?.runnable, false);
+  assert.equal(result.abstentions.some(item => item.id === "method-comparison-abstain-nonconstant-error-structure"), true);
+});
+
+test("uncertain Bland–Altman error structure does not trigger a global abstention", () => {
+  const result = recommend("bland-altman-error-structure-uncertain");
+  assert.equal(result.recommendations.length, 0);
+  assert.equal(result.abstentions.some(item => item.id === "method-comparison-abstain-nonconstant-error-structure"), true);
+});
+
 test("ICC recommends only a supported model form with explicit single-or-average and confidence choices", () => {
   const result = recommend("icc-twoway-random-single-complete");
   assert.equal(result.recommendations[0]?.methodId, "intraclass-correlation-reliability");
