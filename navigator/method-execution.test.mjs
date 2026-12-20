@@ -1120,7 +1120,7 @@ test("prepares disjoint independent ROC cohorts with separate class counts",()=>
 test("unpaired ROC comparison rejects overlapping markers, wrong cohort assignment, and invalid directions",()=>{
  const data={status:["control","case","control","case","control","case","control","case"],cohort:["A","A","A","A","B","B","B","B"],m1:[1,4,2,5,null,null,null,null],m2:[null,null,null,null,1,4,2,5]};
  assert.throws(()=>prepareUnpairedRocComparisonInputs({...data,m2:[1,4,2,5,1,4,2,5]},"status","cohort","m1","m2","control","case","A","B","<","<","no-missing-values"),/overlap/);
- assert.throws(()=>prepareUnpairedRocComparisonInputs({...data,m2:[null,null,null,null,1,4,2,5],m1:[1,4,2,5,1,4,2,5]},"status","cohort","m1","m2","control","case","A","B","<","<","no-missing-values"),/second marker must be missing/);
+ assert.throws(()=>prepareUnpairedRocComparisonInputs({...data,m1:[null,null,null,null,null,null,null,null],m2:[1,4,2,5,1,4,2,5]},"status","cohort","m1","m2","control","case","A","B","<","<","no-missing-values"),/second marker must be missing/);
  assert.throws(()=>prepareUnpairedRocComparisonInputs(data,"status","cohort","m1","m2","control","case","A","B","<",">","no-missing-values"),/same prespecified marker direction/);
 });
 
