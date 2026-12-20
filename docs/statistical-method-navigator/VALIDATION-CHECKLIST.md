@@ -50,7 +50,7 @@ Use the feature branch served from the repository root. Do not use the deployed 
 
 - [x] Serve the repository root at `/` and confirm all catalog JSON requests resolve (browser smoke run 50560975428).
 - [x] Serve the repository under `/rStats-Studio/` and confirm relative module/catalog paths still resolve (browser smoke run 50561220874).
-- [ ] Simulate a failed catalog fetch and confirm the UI reports a recoverable error rather than showing an empty or misleading shortlist; use the Retry control to recover after the resource becomes available.
+- [x] Simulate a failed question-catalog fetch; verify a recoverable error is shown without a question/shortlist, then remove the failure and use Retry to recover.
 
 ## Statistical validation boundary
 
@@ -157,4 +157,11 @@ No checks are marked passed in this document at creation time. Append dated reco
 - Chromium served the app under `/rStats-Studio/`; the initial Navigator question appeared, so relative JavaScript modules and all three catalog JSON resources loaded. The full smoke sequence, including CSV import and both Quade plan-revision cases, passed.
 - Root-path smoke had already passed on commit `13fdf18e56263465cdd31f6abe097f528b97c13f` in run [50560975428](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50560975428).
 - Not tested: simulated catalog-load failure and successful Retry recovery.
+
+### Catalog failure and Retry recovery — 2026-12-20
+- Branch: `feature/statistical-method-navigator`
+- Tested commit: `244e137694c115bcea3e59882ccf954fc7f766aa`
+- Workflow run: [50561363665](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50561363665) — success.
+- Chromium intercepted and aborted the question-catalog JSON request. The UI showed a recoverable error and did not render a question form. After removing the route failure, the Retry control loaded the catalog and restored the first question.
+- The same run passed the existing root/subpath, CSV import/edit/reset, request-audit, and Quade plan-revision smoke cases.
 
