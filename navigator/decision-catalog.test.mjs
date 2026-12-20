@@ -876,8 +876,8 @@ test("versioned navigator catalogs have unique IDs and closed cross-catalog refe
 
 function pairedMeanProfile(missingBefore=0,missingAfter=0){
  return {rowCount:8,columns:[
-  {id:"column:before",name:"before",storageType:"number",inferredMeasurement:"continuous",nValid:8-missingBefore,nMissing:missingBefore,nUnique:7,observedLevels:[1,2,3,4,5,6,7],possibleIdentifierSignals:[],possibleRoleSignals:[],distributionSignals:[]},
-  {id:"column:after",name:"after",storageType:"number",inferredMeasurement:"continuous",nValid:8-missingAfter,nMissing:missingAfter,nUnique:7,observedLevels:[2,3,4,5,6,7,8],possibleIdentifierSignals:[],possibleRoleSignals:[],distributionSignals:[]}
+  {id:"column:before",name:"before",storageType:"number",inferredMeasurement:"continuous",nValid:8-missingBefore,nMissing:missingBefore,nUnique:7,observedLevels:[1,2,3,4,5,6,7],possibleIdentifierSignals:["all-present-values-unique"],possibleRoleSignals:[],distributionSignals:[]},
+  {id:"column:after",name:"after",storageType:"number",inferredMeasurement:"continuous",nValid:8-missingAfter,nMissing:missingAfter,nUnique:7,observedLevels:[2,3,4,5,6,7,8],possibleIdentifierSignals:["all-present-values-unique"],possibleRoleSignals:[],distributionSignals:[]}
  ],dataQuality:{}};
 }
 
