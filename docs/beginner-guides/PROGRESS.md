@@ -813,3 +813,10 @@
 - Reviewed the `mahalanobis` contract, implementation and multivariate guide.
 - Clarified squared-distance output, row/vector conventions, centring and inverse-covariance options, caller-supplied positive-definite covariance, and the distinction between known population parameters and same-sample estimated parameters for chi-square calibration.
 - Documented that robust estimation and outlier cutoffs are not performed by this function. Marked `multivariate.distance` reviewed; counts are now **140 reviewed, 28 draft**.
+
+
+## 2026-12-20 — Step 90: complete PCA and rotation review
+
+- Reviewed `princomp`, `varimax` and `promax` contracts and implementation.
+- Verified divisor-n covariance, correlation scaling, sample/variable and constant-column constraints, covmat/no-scores behavior, loading sign convention, score calculation, Kaiser normalization and promax power.
+- Clarified orthogonal versus oblique rotation and the distinction between PCA (total variance) and common-factor analysis (latent shared variance). Marked `multivariate.pca` reviewed; counts are now **141 reviewed, 27 draft**.
