@@ -623,3 +623,9 @@ All eight fields and all array elements were checked. The translation correctly 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the win/loss-only interface, latent relative-ability interpretation, reference-ability constraint, logit odds-ratio meaning, and the use of random-player effects for repeated contests. No correction proposed.
+
+### `model.maximum-likelihood`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the negative-log-likelihood optimization target, identifiability and Hessian caveats, BFGS/L-BFGS-B switch, fixed-parameter behavior, and the distinction between profile-likelihood and Wald intervals. No correction proposed.
