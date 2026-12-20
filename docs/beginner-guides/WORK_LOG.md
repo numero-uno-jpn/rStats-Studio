@@ -1674,3 +1674,9 @@
 - Preserved common follow-up support for tau and 0/1 arm coding; cox.zph processed-row, event, global-test and robust-variance restrictions; escalc's 13 runtime measures, log-scale transformations, continuity-correction policies and drop00 NaN behavior; REML default, positive within-study variances and confidence versus prediction intervals; and study-level moderator alignment, ecological-fallacy limits, subgroup Q.b/Q.w and tauCommon behavior.
 - Validated all 90 French entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
 - Result: zero structural issues. Next: translate concepts 91–95.
+## 2026-12-20 — Step 229: French translation batch 19
+
+- Translated concepts 91–95 into French: three-level/multilevel meta-analysis, multivariate meta-analysis, network meta-analysis, sparse/rare-event meta-analysis, and funnel plots/small-study-effect diagnostics.
+- Preserved nested variance components versus within-study sampling covariance; V versus true-effect covariance and vcalc positive-definiteness; network connectedness, transitivity/consistency, tau² runtime default, multi-arm dependence and additive component-model restrictions; Mantel–Haenszel/Peto common-effect versus GLMM estimands and add/drop00 behavior; and metabias minimum-study requirements, binary-method default caution and trim-and-fill L0/REML assumptions.
+- Validated all 95 French entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
+- Result: zero structural issues. Next: translate concepts 96–100.
