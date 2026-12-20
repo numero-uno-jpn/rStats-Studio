@@ -318,6 +318,79 @@ export function executeFleissKappa(data, raterColumns, categoryLevelsByColumn, k
  * Missing values become NaN so the public API applies its documented
  * complete-pair omission; no differences or limits are computed here.
  */
+/**
+ * Prepare a complete respondent-by-item matrix for rStats.js cronbachAlpha.
+ * Item order is exactly the user's selected order. No score coercion,
+ * reverse coding, imputation, or item deletion is performed.
+ */
+export function prepareCronbachAlphaItems(data, itemColumns) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    throw new TypeError("A column-oriented dataset is required.");
+  }
+  if (!Array.isArray(itemColumns) || itemColumns.length < 2 ||
+      itemColumns.some(name => typeof name !== "string" || !name) ||
+      new Set(itemColumns).size !== itemColumns.length) {
+    throw new RangeError("At least two distinct item columns are required.");
+  }
+  const columns = itemColumns.map(name => data[name]);
+  if (columns.some(column => !Array.isArray(column))) {
+    throw new Error("A selected scale item column is unavailable.");
+  }
+  const subjectCount = columns[0].length;
+  if (subjectCount < 2) throw new RangeError("At least two respondents are required.");
+  if (columns.some(column => column.length !== subjectCount)) {
+    throw new Error("Selected scale item columns have different row counts.");
+  }
+  const matrix = Array.from({ length: subjectCount }, (_, row) =>
+    columns.map(column => {
+      const value = column[row];
+      if (value === null || value === undefined ||
+          (typeof value === "string" && value.trim() === "") ||
+          (typeof value === "number" && Number.isNaN(value))) {
+        throw new RangeError("Cronbach alpha requires complete item scores; missing values are not allowed.");
+      }
+      if (typeof value !== "number") {
+        throw new TypeError("All Cronbach alpha item scores must be numeric.");
+      }
+      if (!Number.isFinite(value)) {
+        throw new RangeError("Cronbach alpha item scores must be finite numbers.");
+      }
+      return value;
+    })
+  );
+  return {
+    matrix,
+    itemColumns: [...itemColumns],
+    subjectCount,
+    itemCount: itemColumns.length
+  };
+}
+
+/**
+ * Delegate every internal-consistency statistic to the pinned rStats.js
+ * cronbachAlpha export. The adapter only validates and arranges the matrix.
+ */
+export function executeCronbachAlpha(data, itemColumns, cronbachAlpha) {
+  if (typeof cronbachAlpha !== "function") {
+    throw new TypeError("The pinned rStats.js cronbachAlpha export is unavailable.");
+  }
+  const prepared = prepareCronbachAlphaItems(data, itemColumns);
+  const result = cronbachAlpha(prepared.matrix);
+  const numericFields = ["rawAlpha", "stdAlpha", "G6", "averageR"];
+  if (!result || typeof result !== "object" ||
+      numericFields.some(field => typeof result[field] !== "number" || result[field] === Infinity || result[field] === -Infinity) ||
+      !Array.isArray(result.alphaDrop) || result.alphaDrop.length !== prepared.itemCount ||
+      result.alphaDrop.some(value => typeof value !== "number" || value === Infinity || value === -Infinity) ||
+      !Array.isArray(result.warnings) || result.warnings.some(warning => typeof warning !== "string")) {
+    throw new TypeError("rStats.js cronbachAlpha returned an invalid result.");
+  }
+  return {
+    methodId: "cronbach-alpha-internal-consistency",
+    ...prepared,
+    result
+  };
+}
+
 export function prepareBlandAltmanPairs(data, xColumn, yColumn) {
   if (!data || typeof data !== "object" || Array.isArray(data)) {
     throw new TypeError("A column-oriented dataset is required.");
