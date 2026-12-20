@@ -679,7 +679,7 @@ async function testOneSampleBinaryEventLevel(page, eventLevelResponse = "0") {
   if (await methodCard.locator("a[href^='https://']").count() === 0) throw new Error("Recommendation card has no source evidence link");
   if (await methodCard.locator("button").count() !== 1) throw new Error("The verified one-sample binomial method did not expose exactly one run button");
 }
-async function beginOneSampleBinaryFlow(page,csv,successLevel="1"){
+async function beginOneSampleBinaryFlow(page,csv,successLevel="1",referenceValue="0.5"){
  await page.goto(baseUrl);
  await page.locator("#csv").setInputFiles({name:"one-sample-binary-edge.csv",mimeType:"text/csv",buffer:Buffer.from(csv)});
  await page.locator('[data-sheet="navigator"]').click();
@@ -699,7 +699,7 @@ async function beginOneSampleBinaryFlow(page,csv,successLevel="1"){
  await page.locator('[data-answer-field="dependenceConfirmed"]').selectOption({label:"Yes"});
  await page.locator("#navQuestionForm button[type=submit]").click();
  await page.locator("#navigatorFlow h3").filter({hasText:"What is the prespecified reference value"}).waitFor();
- await page.locator('#navQuestionForm input[type="number"]').fill("0.5");
+ await page.locator('#navQuestionForm input[type="number"]').fill(String(referenceValue));
  await page.locator("#navQuestionForm button[type=submit]").click();
  await page.locator("#navigatorFlow h3").filter({hasText:"Which observed binary value represents the event"}).waitFor();
  await page.locator("#navQuestionForm select").first().selectOption({label:successLevel});
@@ -747,6 +747,32 @@ async function testOneSampleBinomialExecution(page){
  }
  if(!result.includes("independent Bernoulli trials with a common success probability"))throw new Error("Exact binomial result omitted its Bernoulli design limitation: "+result);
  process.stdout.write("Exact one-sample binomial browser execution passed: R 4.6.2 exact p-value/Clopper–Pearson interval, p0/alternative/confidence, counts, and missingness display.\n");
+}
+
+async function testOneSampleProportionChiSquareExecution(page){
+ const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/one-sample-proportion-chi-square-rstats-1.43.0.json"),"utf8"));
+ const rows=["participant_id,event"];
+ for(let i=0;i<fixture.args.successes;i++)rows.push("P"+String(i+1)+",event");
+ for(let i=0;i<fixture.args.trials-fixture.args.successes;i++)rows.push("P"+String(fixture.args.successes+i+1)+",no-event");
+ await beginOneSampleBinaryFlow(page,rows.join("\n")+"\n","event","0.183");
+ await answerQuestion(page,"Can each row be treated as an independent Bernoulli trial","Yes — independent trials with a common success probability");
+ await answerQuestion(page,"Which alternative hypothesis was prespecified for the success probability relative to p₀","One-sided: p is higher than p₀");
+ await answerQuestion(page,"Which confidence level was prespecified for the exact binomial interval","99%");
+ await answerQuestion(page,"Was the continuity-corrected chi-square approximation prespecified in your analysis plan or protocol","Yes — the asymptotic procedure was prespecified");
+ const method=page.locator("#navigatorFlow .navigator-method").filter({hasText:"One-sample proportion test (continuity-corrected chi-square)"});
+ await method.waitFor();
+ const runButton=page.locator('[data-navigator-run="one-sample-proportion-chi-square"]');
+ await runButton.waitFor();
+ await runButton.click();
+ const rendered=page.locator("#navigatorFlow .navigator-execution-result, #navigatorFlow .navigator-error").first();
+ await rendered.waitFor();
+ const errors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
+ if(errors.length)throw new Error("One-sample propTest execution failed: "+errors.join(" | "));
+ const result=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+ for(const expected of ["25","145","170","0.147059","0.183","1.23824","0.867094","0.0924386","31.11","138.89","Expected successes under p₀","Expected failures under p₀","Missing trials excluded","0","Yates' continuity correction","continuity-corrected Wilson"]){
+  if(!result.includes(expected))throw new Error("One-sample propTest result missing "+expected+": "+result);
+ }
+ process.stdout.write("One-sample propTest browser execution passed: R 4.6.2 X-squared/df/p/Wilson interval, continuity correction, expected counts, and explicit prespecification.\n");
 }
 
 async function testNoDataCsv(page) {
@@ -1545,6 +1571,9 @@ try {
   const binomialExecutionPage = await browser.newPage();
   await testOneSampleBinomialExecution(binomialExecutionPage);
   await binomialExecutionPage.close();
+  const propTestExecutionPage = await browser.newPage();
+  await testOneSampleProportionChiSquareExecution(propTestExecutionPage);
+  await propTestExecutionPage.close();
   const binaryEventUnsurePage = await browser.newPage();
   await testOneSampleBinaryEventLevel(binaryEventUnsurePage, "unsure");
   await binaryEventUnsurePage.close();
