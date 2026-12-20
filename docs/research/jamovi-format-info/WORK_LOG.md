@@ -56,3 +56,15 @@
 - 設計修正: Studio独自Format Engineの全面新設を避け、まず `toBlocks()` / `resolveText()` の利用PoCを行う。StudioはHTML Rendererと不足する型付きUI情報に集中する。
 - 作成: `RSTATS_FORMAT_RESEARCH.md`; READMEへリンク追加; DESIGN_PROPOSAL.md §13へ設計修正を追記。
 - 変更対象は `jamovi-format-info` ブランチ内の `docs/research/jamovi-format-info/` のみ。rStats.js側は閲覧のみで変更していない。テストは実行していない。
+
+
+## 2026-12-21 — rStats.js format Block HTML PoC
+
+- 対象ブランチ: `jamovi-format-info`。この作業でも他ブランチ・rStats.js本体・Studioの既存アプリコードには書き込まない。
+- 追加: `format-blocks-poc.html`。独立ページとして、Studioと同じ rStats.js 1.43.0 を読み込み、t検定・線形回帰・一元配置ANOVA・汎用オブジェクトを `toBlocks()` に渡す。
+- RendererはBlockの6種類（title / line / fields / table / list / note）を扱い、DOM APIと `textContent` でテキストとして描画する。英語/日本語の切替、桁数、full、explain、developer note表示、Block JSON、`format()` テキスト出力を用意。
+- rStats.jsのAPI入口は v1.43.0 tag の `src/entries/format.ts` で確認。format entryは `format` / `toBlocks` / `resolveText` / `localeJa` をexportする。Blockの型定義は同tagの `src/format/ir.ts` で確認。
+- セキュリティ上の設計: 結果文字列をHTMLとして挿入しない。PoCの汎用fixtureにはHTML風文字列を含め、テキストとして扱う前提を明示。
+- **実行検証の留保**: この実行環境から jsDelivr のホスト名を名前解決できず（DNS lookup failure）、CDNモジュールを取得してChromium上でページを実行するところまでは確認できていない。したがって、現時点で「ブラウザー実行済み」「API結合テスト成功」とは報告しない。ページはCDNへ接続できる通常のブラウザー環境で開いて確認する必要がある。
+- この時点で確認できたのは、GitHub上のHTML保存と参照ソース上のAPI契約まで。実ブラウザーでの表示・各分析fixtureの実行結果は未確認。
+- READMEとDESIGN_PROPOSAL.mdにPoCへのリンク・範囲を追記。
