@@ -863,3 +863,16 @@ All eight fields and all array elements were checked. The translation preserves 
 - **Existing:** 「IPTは重みの傾斜」
 - **Suggested replacement:** 「IPTは逆確率傾斜」
 - **Rationale:** “IPT” is the inverse probability tilting method. 「重みの傾斜」 is an awkward literal rendering and does not identify the established method concept. 「逆確率傾斜」 is more precise and concise.
+
+### `causal.mediation`
+
+**Status:** reviewed — findings.
+
+All eight fields and all array elements were checked. The translation preserves the ACME/ADE/total-effect definitions, the no-unmeasured-confounding and no-treatment-induced mediator–outcome confounding assumptions, the implementation's model restrictions, and the default simulation settings.
+
+**Finding 1**
+- **Fields:** `whenToUse[1]`, `interpretation[2]`
+- **Severity:** Minor (terminology / consistency)
+- **Existing:** 「準Bayes」
+- **Suggested replacement:** 「準ベイズ」
+- **Rationale:** The established Japanese rendering of “quasi-Bayesian” is 「準ベイズ」. The current mixed-script spelling is understandable but inconsistent with the otherwise Japanese prose.
