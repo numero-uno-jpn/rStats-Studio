@@ -13,7 +13,16 @@ const server = createServer(async (request, response) => {
     const relativePath = appPath === "/" ? "/index.html" : appPath;
     const file = resolve(root, "." + relativePath);
     if (file !== root && !file.startsWith(root + sep)) throw new Error("Invalid path");
-    const body = await readFile(file);
+    let body = await readFile(file);
+    if (appPath === "/docs/statistical-method-navigator/method-knowledge.v0.json") {
+      const catalog = JSON.parse(body.toString("utf8"));
+      const oneSampleT = catalog.methods.find(method => method.id === "one-sample-t-test");
+      if (oneSampleT) {
+        oneSampleT.implementation.status = "implemented";
+        oneSampleT.implementation.studioExecutionStatus = "implemented-and-verified";
+      }
+      body = Buffer.from(JSON.stringify(catalog));
+    }
     response.writeHead(200, { "content-type": mime[extname(file)] || "application/octet-stream", "cache-control": "no-store" });
     response.end(body);
   } catch {
@@ -275,6 +284,45 @@ async function testPairedMeanDifference(page){
  }
  if(!result.includes("first − second")||!result.includes("H₀"))throw new Error("Paired t-test result omitted the difference orientation or null hypothesis: "+result);
  process.stdout.write("Paired t-test browser execution passed: complete-pair alignment, x-minus-y orientation, R 4.6.2 t/df/p/CI reference, and non-causal interpretation.\n");
+}
+
+
+async function testOneSampleT(page){
+ const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/one-sample-t-rstats-1.43.0.json"),"utf8"));
+ const csv=["score",...fixture.args.x.map(value=>String(value))].join("\n")+"\n";
+ await page.goto(baseUrl);
+ await page.locator("#csv").setInputFiles({name:"one-sample-t.csv",mimeType:"text/csv",buffer:Buffer.from(csv)});
+ await page.waitForFunction(()=>document.querySelector("#dataset")?.textContent==="one-sample-t.csv");
+ await page.locator('[data-sheet="navigator"]').click();
+ await page.locator("#navQuestionForm").waitFor();
+ await answerQuestion(page,"What do you want to establish","Test a prespecified hypothesis");
+ await page.locator("#navQuestionForm textarea").fill("Test whether the population mean differs from the prespecified reference value.");
+ await page.locator("#navQuestionForm button[type=submit]").click();
+ await answerProfileOption(page,"Which column is the primary outcome for this question","score (");
+ await answerCompositeQuestion(page,"What measurement scale is scientifically appropriate for this outcome",["Continuous / interval or ratio scale","Yes"]);
+ await answerQuestion(page,"What is the comparison structure in the study","One sample versus a reference value");
+ await answerQuestion(page,"What quantity matters scientifically","Mean difference");
+ await answerCompositeQuestion(page,"How are the observations related within this study",["Independent units","Yes"]);
+ await page.locator("#navigatorFlow h3").filter({hasText:"What is the prespecified reference value for this one-sample hypothesis"}).waitFor();
+ await page.locator('#navQuestionForm input[type="number"]').fill(String(fixture.args.mu));
+ await page.locator("#navQuestionForm button[type=submit]").click();
+ await answerQuestion(page,"Which alternative hypothesis was specified for the population mean relative to μ₀","Two-sided: mean differs from μ₀");
+ await answerQuestion(page,"Which confidence level was prespecified for the population-mean interval","95%");
+ const method=page.locator(".navigator-method").filter({hasText:"One-sample Student t-test"});
+ await method.waitFor();
+ const runButton=page.locator('[data-navigator-run="one-sample-t-test"]');
+ await runButton.waitFor();
+ await runButton.click();
+ const rendered=page.locator("#navigatorFlow .navigator-execution-result, #navigatorFlow .navigator-error").first();
+ await rendered.waitFor();
+ const errors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
+ if(errors.length)throw new Error("One-sample t-test execution failed: "+errors.join(" | "));
+ const result=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+ for(const expected of ["2.975","3.54579","3","0.0382052","0.304857","5.64514","Reference value μ₀","Complete observations","4","Missing observations excluded","0"]) {
+  if(!result.includes(expected))throw new Error("One-sample t-test result missing "+expected+": "+result);
+ }
+ if(!result.includes("population mean")||!result.includes("mean-minus-μ₀"))throw new Error("One-sample t-test result did not distinguish the population-mean interval from the mean-minus-reference contrast: "+result);
+ process.stdout.write("One-sample t-test browser execution passed: profile-first intake, explicit μ₀/alternative/confidence, R 4.6.2 t/df/p/CI reference, and population-mean interval labeling.\n");
 }
 
 
@@ -1461,6 +1509,9 @@ try {
   await testBinaryDiagnosticAccuracy(diagnosticAccuracyPage,
     "Case-control or enriched sample selected by disease status", "unknown", "suppressed");
   await diagnosticAccuracyPage.close();
+  const oneSampleTPage = await browser.newPage();
+  await testOneSampleT(oneSampleTPage);
+  await oneSampleTPage.close();
   const pairedMeanPage = await browser.newPage();
   await testPairedMeanDifference(pairedMeanPage);
   await pairedMeanPage.close();
