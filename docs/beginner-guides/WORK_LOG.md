@@ -602,3 +602,10 @@
 - Translated five concepts covering influence/sensitivity diagnostics, heterogeneity, robust meta-analysis inference, continuous-method agreement and categorical-rater agreement.
 - Preserved common-effect defaults for leave-one-out/cumulative analyses, Q/tau²/I² versus prediction intervals, cluster-count requirements, repeated-measure dependence and kappa/Kendall-W distinctions.
 - Added Japanese terminology. Japanese locale currently contains 100 of 168 entries.
+
+
+## 2026-12-20 — Step 74: Japanese translation batch 21
+
+- Translated five concepts covering quantitative reliability, internal consistency, measurement-method regression, diagnostic ROC and matching.
+- Preserved ICC model/target distinctions, alpha/omega assumptions, error-variance-ratio conventions, ROC class/direction/partial-AUC definitions, and the design-versus-effect-estimation distinction in matching.
+- Added Japanese terminology. Japanese locale currently contains 105 of 168 entries.

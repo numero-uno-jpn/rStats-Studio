@@ -1130,3 +1130,9 @@
 
 - Added Japanese translations for meta-analysis influence and heterogeneity, robust variance estimation, Bland–Altman agreement and categorical-rater agreement.
 - Extended the glossary for influence diagnostics, agreement limits and reliability coefficients. Japanese coverage is now **100 / 168**.
+
+
+## 2026-12-20 — Step 138: Japanese translation batch 21
+
+- Added Japanese translations for ICC reliability, scale internal consistency, method-comparison regression, ROC/AUC and nearest-neighbour matching.
+- Extended the glossary for reliability, measurement comparison, diagnostic discrimination and causal matching estimands. Japanese coverage is now **105 / 168**.

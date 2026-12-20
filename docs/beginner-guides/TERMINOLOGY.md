@@ -261,3 +261,17 @@ Use 「有意でない」 rather than 「差がない」 when describing a non-s
 | Cohen's kappa | Cohenのκ |
 | Fleiss' kappa | Fleissのκ |
 | Kendall's W | KendallのW |
+
+| intraclass correlation coefficient (ICC) | 級内相関係数（ICC） |
+| internal consistency | 内的一貫性 |
+| Cronbach's alpha | Cronbachのα |
+| McDonald's omega | McDonaldのω |
+| measurement error | 測定誤差 |
+| method comparison | 測定方法比較 |
+| Deming regression | Deming回帰 |
+| Passing–Bablok regression | Passing–Bablok回帰 |
+| receiver operating characteristic (ROC) | 受信者動作特性（ROC） |
+| area under the curve (AUC) | 曲線下面積（AUC） |
+| propensity score | 傾向スコア |
+| matching | マッチング |
+| average treatment effect on the treated (ATT) | 処置群に対する平均処置効果（ATT） |
