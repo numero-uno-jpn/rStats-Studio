@@ -1183,3 +1183,10 @@
 - Preserved risk difference versus risk ratio versus odds ratio and case-control limitations; 2×2 diagnostic table orientation and prevalence-dependent predictive values; cumulative/dynamic AUC case/control definitions and competing-risk alternatives; conditional coefficient interpretation and weighted-least-squares limits; and Type I/II/III sums-of-squares, Welch one-way default and repeated-measures error-stratum distinctions.
 - Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 50 of 168 entries.
 - Next: translate concepts 51–55, covering repeated-measures ANOVA, estimated marginal means/contrasts, generalized linear models, logistic regression and Poisson regression.
+
+## 2026-12-20 — Step 155: Spanish translation batch 11
+
+- Translated concepts 51–55 into Spanish: repeated-measures/mixed-design ANOVA, estimated marginal means and contrasts, generalized linear models, logistic regression and Poisson regression.
+- Preserved within-subject ID linking, duplicate-cell averaging and incomplete-subject removal; reference-grid averaging weights and Kenward–Roger defaults; Gaussian identity GLM default and quasi-likelihood limitations; binomial event/reference coding and separation; and Poisson mean-variance, offset and overdispersion interpretation.
+- Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 55 of 168 entries.
+- Next: translate concepts 56–60, covering quasi-Poisson, Gamma regression, negative-binomial regression, ordinal regression and linear mixed models.
