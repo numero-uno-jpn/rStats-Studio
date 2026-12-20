@@ -1055,3 +1055,11 @@
 - Preserved subgroup versus individual chart input structures, Phase I/II limit formulas and variable-dependent default confidence level; overdispersion test direction, runtime type selection and count-versus-proportion contract discrepancy; Pareto missing/zero/tie behavior; Cp/Cpk/Cpm distinctions and one-sided specification handling; and known-population-SD requirements, independent-sample assumptions and one-sided interval endpoints.
 - Checked JSON serialization, unique IDs, exact English locale field-key parity, non-empty required text and concept-ID membership. Korean locale now contains 125 of 168 entries; no structural errors were found.
 - Next: translate concepts 126–130, covering clinical-trial sample-size/power planning, classical power analysis, LOESS/kernel smoothing, smoothing splines and time-series forecasting.
+
+
+## 2026-12-20 — Step 135: Korean translation batch 26
+
+- Translated concepts 126–130 into Korean: clinical-trial/epidemiologic sample-size and power planning, classical power analysis, LOESS/kernel smoothing, smoothing/interpolation splines, and time-series forecasting.
+- Preserved estimand/design selection and per-arm versus total sample-size conventions; epiR allocation/rounding and equality/equivalence/NIS margin sign; classical test-specific effect-size scales and solve-one-unknown restrictions; smoother-specific local span/kernel and missing-value behavior; spline flexibility versus exact interpolation; and forecast horizon, seasonality, chronological validation, ETS/ARIMA selection, exogenous-regressor and interval limitations.
+- Checked JSON serialization, unique IDs, exact English locale field-key parity, non-empty required text and concept-ID membership. Korean locale now contains 130 of 168 entries; no structural errors were found.
+- Next: translate concepts 131–135, covering time-series autocorrelation diagnostics, autoregressive models, time-series decomposition, missing-value interpolation and outlier detection/cleaning.
