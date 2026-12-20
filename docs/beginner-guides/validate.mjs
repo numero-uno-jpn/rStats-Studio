@@ -34,7 +34,7 @@ const unique = (values, label) => {
   if (new Set(values).size !== values.length) fail(`${label}: duplicate values`);
 };
 
-const companionLocaleCodes = ["ja", "zh-CN", "ko", "es", "de"];
+const companionLocaleCodes = ["ja", "zh-CN", "ko", "es", "de", "fr"];
 const [conceptSchema, localeSchema, conceptsFile, englishFile, audit, inventoryText, ...companionLocales] =
   await Promise.all([
     readJson("./schema/concept.schema.json"),
