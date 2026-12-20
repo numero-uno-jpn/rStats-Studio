@@ -461,3 +461,13 @@ Boschloo's route requires explicit confirmation of all interpretation-defining r
 - The result panel reports first-minus-second mean difference, confidence interval, t statistic, df, p-value, complete pairs, and excluded pairs, with explicit non-causal and difference-distribution cautions.
 - Chromium verified the pinned R 4.6.2 reference fixture: mean difference -2.275, t=-2.7732883774, df=3, p=0.0693778274, 95% CI [-5.1725266281, 0.6225266281]. GitHub Actions run [50605030631](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50605030631) passed **191/191 Node.js tests** and the complete Chromium smoke suite.
 - `paired-t-mean-difference` is now `implemented` / `implemented-and-verified`; see `paired-mean-audit.md` and the refreshed `ROUTING-COVERAGE.md`.
+
+
+### Twenty-fourth verified execution — Welch one-way test of means (2026-12-20)
+
+- Audited the pinned rStats.js v1.43.0 `onewayTest` public export, overloads, `varEqual` and `naAction` defaults, minimum per-group sample sizes, formula/vector missingness behavior, and F/df/p result contract. The Navigator uses the vector/group form and explicitly sets `varEqual: false`.
+- Added a profile-aware route for one continuous outcome and one grouping column with at least three independent groups. The intake confirms the mean omnibus estimand, independent units, unequal-variance procedure, and prespecified missingness policy; unresolved design facts abstain.
+- Added an adapter and result panel that delegate all inferential calculations to `onewayTest`, report complete/excluded observations and group counts, and state that an omnibus result does not identify differing pairs. No post-hoc procedure is inferred or run.
+- Chromium matched the pinned R 4.6.2 five-group fixture: F=9.6623138302, numerator df=4, denominator df=25.3930564405, p=0.0000686716203. The browser smoke verifies group counts and the omnibus-only interpretation.
+- GitHub Actions run [50608468034](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50608468034) passed **198/198 Node.js tests** and the complete Chromium browser smoke suite.
+- The method is now `implemented` / `implemented-and-verified`; source audit: `welch-oneway-audit.md`.
