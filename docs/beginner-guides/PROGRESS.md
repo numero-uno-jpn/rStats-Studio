@@ -1596,3 +1596,9 @@
 - Preserved start/stop interval and tmerge tie/update rules; conditional random-effect interpretation and coxme approximation/convergence caveats; Aalen–Johansen versus Fine–Gray estimands and censoring-weight defaults; Gray-test weighting/strata behavior; and parametric distribution, censoring and AFT interpretation restrictions.
 - Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
 - Next batch: concepts 86–90.
+## 2026-12-20 — German localization batch 18
+
+- German locale now contains **90/168** concepts. Concepts 86–90 cover restricted mean survival time, proportional-hazards diagnostics, meta-analysis effect-size calculation, equal-/random-effects meta-analysis, and meta-regression/subgroup analysis.
+- Preserved the common-support tau requirement and arm coding for RMST; Schoenfeld-residual diagnostics and robust-variance exclusions; study-level yi/vi scales, correction/drop00 behavior and ZCOR/SMD edge cases; tau-squared estimators and prediction-interval distinction; and ecological-fallacy, moderator alignment and subgroup heterogeneity details.
+- Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
+- Next batch: concepts 91–95.
