@@ -348,3 +348,15 @@ jamovi の仕様調査を Studio の現行プロトタイプと照合した結�
 結論: Result Model / Format Engine / HTML Renderer を共通化する価値がある。分析固有の統計値抽出は各分析アダプターに残し、表示とコピー/エクスポートを分離する。初期版では機能を絞り、jamovi のコードは転載せず Studio 独自の契約と実装を作る。
 
 このブランチの作業は設計文書の追加に限定しており、アプリケーションコードは変更していない。
+
+
+---
+
+## 12. rStats.js 本体の `format()` 機能調査
+
+Studioの設計を進める前に、rStats.js本体が提供する結果表示APIを調査した。jamovi調査で提案したStudio独自Format Engineは、既存APIとの責務重複を避けるため再検討が必要である。
+
+- [RSTATS_FORMAT_RESEARCH.md](./RSTATS_FORMAT_RESEARCH.md) — `format()`、`toBlocks()`、`resolveText()`、数値表記、ロケール、結果形状の認識、Studioへの統合案。
+- [DESIGN_PROPOSAL.md](./DESIGN_PROPOSAL.md) — 設計提案にもrStats.jsとの役割分担を追記予定。
+
+現時点の推奨: rStats.jsの `toBlocks()` と `resolveText()` を優先的に利用し、StudioはHTML/UI Rendererを担当する。Blockは表示用IRで、セルの生の数値・型情報を必ずしも保持しないため、必要な箇所ではStudio側の型付きResult Modelを補完する。独自Format Engineを最初から全面実装しない。
