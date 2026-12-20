@@ -3374,6 +3374,350 @@
         "Use ICC para avaliações quantitativas.",
         "Use análise Bland–Altman quando dois métodos medirem uma quantidade contínua e a concordância absoluta for importante."
       ]
+    },
+    {
+      "id": "agreement.reliability",
+      "title": "Coeficiente de correlação intraclasse (ICC)",
+      "summary": "Quantifica a confiabilidade de avaliações quantitativas ou medidas repetidas usando um modelo compatível com o delineamento dos avaliadores.",
+      "question": "Quanto da variação observada reflete diferenças entre sujeitos, em vez de erro de avaliador ou medição?",
+      "whenToUse": [
+        "Use ICC para avaliações quantitativas dos mesmos sujeitos por vários avaliadores ou em ocasiões repetidas.",
+        "Escolha o modelo, o alvo de consistência/concordância e a forma de avaliação única/média de acordo com a questão de confiabilidade."
+      ],
+      "assumptions": [
+        "Linhas representam sujeitos e colunas representam avaliadores na matriz de avaliações.",
+        "A interpretação de avaliadores fixos/aleatórios e o modelo de uma ou duas vias devem corresponder ao delineamento amostral.",
+        "Consistência e concordância absoluta são alvos diferentes; deslocamentos sistemáticos entre avaliadores contam contra a concordância absoluta.",
+        "As variantes de ICC têm comportamentos diferentes para dados ausentes; verifique a função e o caminho de estimação selecionados.",
+        "O icc no estilo irr usa por padrão modelo de uma via, tipo consistência, avaliação única e intervalo de confiança de 95%; type só importa para o modelo de duas vias.",
+        "O ICC no estilo psych usa por padrão REML (lmer=true) e intervalos de 95%; aceita avaliações ausentes somente nesse caminho REML."
+      ],
+      "interpretation": [
+        "ICC é uma medida de razão de variâncias; seu valor depende do modelo, alvo e se descreve uma avaliação ou a média de avaliações.",
+        "Intervalos de confiança são importantes porque estimativas de confiabilidade podem ser imprecisas em amostras pequenas.",
+        "ICC1/ICC1k são formas de uma via; ICC2/ICC2k são formas de duas vias com avaliadores aleatórios e concordância absoluta; ICC3/ICC3k são formas de duas vias com avaliadores fixos e consistência. O sufixo k indica avaliações médias."
+      ],
+      "cautions": [
+        "Um ICC alto não estabelece validade nem ausência de viés sistemático.",
+        "ICC de consistência pode ser alto mesmo quando avaliadores têm deslocamentos sistemáticos; use uma forma de concordância absoluta quando isso importar.",
+        "O icc no estilo irr rejeita avaliações ausentes; o ICC no estilo psych aceita ausências somente no caminho REML.",
+        "O intervalo de ICC2k no estilo psych usa transformação de Spearman–Brown dos limites de ICC2 e difere do intervalo de concordância média no estilo irr."
+      ],
+      "alternatives": [
+        "Use kappa categórico para avaliações nominais.",
+        "Use análise Bland–Altman para concordância absoluta entre dois métodos de medição contínua."
+      ]
+    },
+    {
+      "id": "agreement.internal-consistency",
+      "title": "Consistência interna de uma escala com vários itens",
+      "summary": "Descreve quão consistentemente um conjunto de itens de questionário ou teste varia entre respondentes, usando coeficientes alfa ou ômega.",
+      "question": "Em que medida os itens se comportam como uma escala coerente nesta amostra?",
+      "whenToUse": [
+        "Use alfa de Cronbach ou ômega de McDonald quando vários itens pretendem medir um construto comum.",
+        "Escolha e relate o coeficiente e suas hipóteses de modelo; ômega baseia-se em um modelo fatorial."
+      ],
+      "assumptions": [
+        "Linhas representam respondentes e colunas representam itens.",
+        "Alfa de Cronbach resume covariância entre itens e é mais interpretável sob uma estrutura apropriada de fator comum/tau-equivalência.",
+        "Ômega de McDonald depende do modelo fatorial ajustado, número de fatores, rotação e correlações entre itens.",
+        "O tratamento de dados ausentes difere entre alfa e ômega; verifique a função escolhida.",
+        "Ômega usa por padrão três fatores de primeira ordem, extração minres, rotação oblimin, opção equal e flip=true; justifique o número de fatores e a rotação em vez de tratá-los como padrões universais."
+      ],
+      "interpretation": [
+        "Alfa e ômega resumem consistência interna, não estabilidade teste-reteste nem concordância entre avaliadores.",
+        "Ômega total e ômega hierárquico descrevem fontes diferentes de variância confiável sob o modelo fatorial."
+      ],
+      "cautions": [
+        "Um alfa alto não prova que a escala seja unidimensional ou válida.",
+        "Adicionar itens redundantes pode elevar alfa sem melhorar a qualidade da medição.",
+        "Codificação ordinal dos itens e tratamento de dados ausentes podem afetar a matriz de correlações e o coeficiente.",
+        "Alfa de Cronbach remove itens constantes com aviso e exige pelo menos dois itens não constantes; rejeita valores ausentes e infinitos.",
+        "O caminho de correlação completa por pares de ômega e o caminho com matriz de covariância fornecida têm requisitos diferentes de entrada e dados ausentes."
+      ],
+      "alternatives": [
+        "Use análise fatorial para examinar dimensionalidade e estrutura dos itens.",
+        "Use ICC para confiabilidade de avaliações quantitativas entre avaliadores ou ocasiões."
+      ]
+    },
+    {
+      "id": "agreement.method-comparison",
+      "title": "Regressão para comparação de métodos",
+      "summary": "Compara dois métodos de medição usando abordagens de regressão que consideram erro em ambos os métodos.",
+      "question": "Um método apresenta deslocamento sistemático ou escala diferente do outro, e quanta incerteza existe nessas diferenças?",
+      "whenToUse": [
+        "Use quando um método candidato for comparado com um método de referência nas mesmas amostras ou sujeitos.",
+        "Escolha Deming, Deming ponderada, Passing–Bablok ou Theil–Sen conforme o modelo de erro e os requisitos de robustez."
+      ],
+      "assumptions": [
+        "Ambos os métodos têm erro de medição; mínimos quadrados ordinários tratam o preditor como medido sem erro.",
+        "Regressão de Deming exige uma razão entre variâncias de erro.",
+        "Passing–Bablok e Theil–Sen usam construções robustas baseadas em postos e têm suas próprias hipóteses.",
+        "As medidas são pareadas e usam unidades compatíveis.",
+        "Para Deming, a razão de variâncias de erro é sigma² do método de referência x dividida por sigma² do método de teste y nesta função; a razão assumida deve ser justificada.",
+        "Passing–Bablok é o método de regressão padrão; o intervalo padrão é analítico, exceto que Deming ponderada usa jackknife por padrão.",
+        "Deming e Deming ponderada usam errorRatio=1 por padrão, com convenção sigma²(reference x)/sigma²(test y); justifique a razão assumida."
+      ],
+      "interpretation": [
+        "Intercepto diferente de zero sugere viés constante; inclinação diferente de um sugere viés proporcional.",
+        "A reta de regressão e seus intervalos de confiança descrevem a relação entre métodos.",
+        "As hipóteses de erro do método determinam a inclinação e o intercepto ajustados."
+      ],
+      "cautions": [
+        "Correlação alta não prova concordância nem intercambialidade.",
+        "A razão de variâncias de erro pode afetar substancialmente a regressão de Deming.",
+        "Use limites de concordância de Bland–Altman para avaliar a faixa das diferenças individuais, não apenas a relação média de regressão.",
+        "Intervalos bootstrap não são o padrão; o padrão bootstrap é quantil com 999 reamostragens, e bootstrap aninhado usa 25 reamostragens internas por padrão.",
+        "Valores pareados ausentes são erros por padrão; naRm=true é necessário para remover pares incompletos."
+      ],
+      "alternatives": [
+        "Use análise Bland–Altman para viés e limites de concordância.",
+        "Use ICC para confiabilidade quando o delineamento envolver avaliadores ou medidas repetidas."
+      ]
+    },
+    {
+      "id": "diagnostic.roc",
+      "title": "Curvas ROC e área sob a curva",
+      "summary": "Avalia um marcador diagnóstico em vários limiares, traçando sensibilidade contra taxa de falsos positivos e resumindo a discriminação pela AUC.",
+      "question": "Quão bem o marcador distingue casos de controles em possíveis limiares de decisão?",
+      "whenToUse": [
+        "Use análise ROC quando um marcador numérico ou ordinal puder ser transformado em limiar para classificar um resultado binário de referência.",
+        "Use AUC completa para resumir discriminação por ordenação entre limiares; use AUC parcial quando o desempenho em uma faixa de especificidade ou sensibilidade predefinida for o alvo.",
+        "Use uma tabela diagnóstica 2×2 para um único limiar predefinido, em vez de depender apenas da AUC."
+      ],
+      "assumptions": [
+        "Os níveis de controle e caso do padrão de referência devem ser definidos corretamente; especifique sua ordem explicitamente ao usar `roc`.",
+        "A direção do marcador deve fazer sentido: `\"<\"` significa que casos tendem a ter valores maiores e `\">\"` significa que casos tendem a ter valores menores. `\"auto\"` usa medianas de controle/caso e ainda pode produzir AUC abaixo de 0,5.",
+        "Comparações ROC pareadas exigem ambos os marcadores nos mesmos sujeitos; comparações não pareadas exigem amostras independentes.",
+        "A amostra deve representar a população e o espectro da doença pretendidos; sensibilidade e especificidade podem variar entre populações, limiares e composição dos casos."
+      ],
+      "interpretation": [
+        "AUC é a probabilidade de um caso escolhido ao acaso receber uma pontuação mais semelhante a caso que um controle escolhido ao acaso, atribuindo metade do peso a empates.",
+        "AUC resume discriminação por ordenação entre limiares; não identifica um limiar clinicamente útil nem mede calibração.",
+        "A curva ROC traça sensibilidade contra taxa de falsos positivos (1 − especificidade). Sensibilidade e especificidade específicas de um limiar devem ser lidas em um ponto operacional escolhido.",
+        "AUC parcial restringe a área a um intervalo de especificidade ou sensibilidade. O foco padrão é especificidade; `correct: true` aplica padronização de McClish para que a diagonal corresponda a 0,5 e uma curva perfeita a 1.",
+        "Métodos DeLong ou bootstrap comparam AUCs. O teste de permutação de Venkatraman compara as curvas inteiras, não apenas a diferença de AUC."
+      ],
+      "cautions": [
+        "O primeiro nível da resposta é controle e o segundo é caso; com mais de dois níveis, `roc` usa somente os dois primeiros níveis ordenados. Especifique `levels` para evitar seleção acidental.",
+        "A direção automática usa as medianas; relate a direção selecionada e não suponha que a AUC precise ser pelo menos 0,5.",
+        "Os limites de partialAuc de `auc` são de especificidade por padrão, não de taxa de falsos positivos. Converta um intervalo FPR [l,u] para especificidade [1−u,1−l], ou use o eixo de sensibilidade quando apropriado.",
+        "A correção de McClish é definida somente quando a curva não fica abaixo da diagonal na faixa parcial selecionada; caso contrário, a função gera erro.",
+        "`ciAuc` usa DeLong por padrão para AUC completa e bootstrap para AUC parcial. DeLong exige pelo menos dois controles e dois casos; AUC parcial precisa de bootstrap.",
+        "`rocTest` assume pareamento por padrão quando as curvas compartilham a mesma resposta. Escolha paired/unpaired de acordo com o delineamento. Venkatraman é um teste bilateral por permutação da curva inteira; métodos de especificidade/sensibilidade fixa comparam um ponto operacional.",
+        "Suavização binormal ou por densidade kernel altera a curva empírica e pode alterar a AUC; introduz escolhas adicionais de modelo ou largura de banda e deve ser relatada.",
+        "AUC não estabelece limiar clínico útil, valor preditivo positivo nem calibração. Valores preditivos dependem da prevalência."
+      ],
+      "alternatives": [
+        "Use `diagnosticTests` para classificação binária em um limiar escolhido.",
+        "Use métodos ROC dependentes do tempo quando o estado do resultado for definido durante acompanhamento com censura.",
+        "Use análise de curva de decisão ou critério predefinido de custo/prevalência ao selecionar um limiar clínico."
+      ]
+    },
+    {
+      "id": "causal.matching",
+      "title": "Pareamento por vizinho mais próximo",
+      "summary": "Constrói uma amostra de comparação pareada associando unidades tratadas e de comparação com valores semelhantes de um escore fornecido.",
+      "question": "Quais unidades tratadas e de comparação podem ser pareadas sob o escore, caliper e estimando-alvo escolhidos?",
+      "whenToUse": [
+        "Use como etapa de delineamento antes de estimar efeito de tratamento quando houver um escore de propensão ou escore de pareamento escalar plausível.",
+        "Escolha ATT, ATC ou ATE de acordo com a população-alvo."
+      ],
+      "assumptions": [
+        "O pareamento usa um escore escalar fornecido; a função não estima o modelo de escore de propensão.",
+        "O método pareia sem reposição, portanto cada unidade de comparação pode ser usada somente uma vez.",
+        "Interpretação causal exige permutabilidade condicional dadas as covariáveis medidas, positividade/sobreposição e medição correta de tratamento/covariáveis.",
+        "Caliper e número de pareamentos afetam quais unidades são retidas.",
+        "Os padrões são ATT e um pareamento por unidade tratada (M=1); o pareamento é sem reposição."
+      ],
+      "interpretation": [
+        "ATT pareia unidades tratadas a controles; ATC pareia controles a unidades tratadas; ATE processa ambos os grupos.",
+        "Os pares retornados identificam as unidades retidas na amostra pareada.",
+        "A qualidade do pareamento deve ser avaliada pelo equilíbrio das covariáveis após o pareamento, não apenas pela proximidade dos escores.",
+        "O pareamento define uma amostra de comparação; ainda é necessária uma análise de desfecho para estimar o efeito do tratamento."
+      ],
+      "cautions": [
+        "Unidades com menos pareamentos disponíveis que o número solicitado são descartadas.",
+        "Pares candidatos empatados são escolhidos aleatoriamente; defina uma semente para reprodutibilidade.",
+        "Pareamento não remove viés por confundimento não medido.",
+        "A amostra pareada pode representar uma população mais restrita que a amostra original."
+      ],
+      "alternatives": [
+        "Use ponderação por escore de propensão quando for preferível manter todas as unidades com pesos apropriados.",
+        "Use experimento randomizado quando a atribuição do tratamento puder ser controlada."
+      ]
+    },
+    {
+      "id": "causal.weighting",
+      "title": "Escore de propensão e pesos de balanceamento",
+      "summary": "Estima pesos que equilibram covariáveis medidas antes do tratamento entre grupos para uma população-alvo especificada.",
+      "question": "Os pesos estimados criam uma pseudopopulação equilibrada para o estimando de efeito de tratamento selecionado?",
+      "whenToUse": [
+        "Use para tratamento binário quando o estimando-alvo for ATE, ATT, ATC ou efeito na população de sobreposição.",
+        "Escolha o método de ponderação e o estimando antes de examinar diferenças de desfecho."
+      ],
+      "assumptions": [
+        "Todos os confundidores importantes são medidos e incluídos no modelo de balanceamento.",
+        "Positividade/sobreposição exige probabilidade não nula de receber qualquer tratamento entre padrões de covariáveis da população-alvo.",
+        "Tratamento e covariáveis são codificados corretamente; a função atual rejeita valores ausentes nas covariáveis.",
+        "Cada método tem suas próprias hipóteses de balanceamento e pesos: glm usa escores de propensão, CBPS equilibra covariáveis, IPT inclina pesos e EBAL minimiza entropia.",
+        "Os padrões são escores de propensão por regressão logística (method=\"glm\") e estimando ATE."
+      ],
+      "interpretation": [
+        "Pesos ATE têm como alvo a população completa; ATT tem como alvo os tratados; ATC tem como alvo controles; ATO tem como alvo a população de sobreposição.",
+        "Após ponderar, compare o equilíbrio das covariáveis entre grupos usando diferenças padronizadas e outros diagnósticos.",
+        "A análise de desfecho ponderada deve usar pesos e método de variância adequados ao estimando e delineamento.",
+        "A função de ponderação retorna pesos; uma análise separada de desfecho ponderado é necessária para estimar o efeito do tratamento."
+      ],
+      "cautions": [
+        "Pesos extremos indicam baixa sobreposição e podem tornar estimativas instáveis.",
+        "Aparar pesos altera a população-alvo e deve ser justificado e relatado.",
+        "Bom equilíbrio em covariáveis medidas não descarta confundimento não medido.",
+        "Os métodos IPT e EBAL da implementação não oferecem suporte a ATO; a estabilização é ignorada nesses métodos."
+      ],
+      "alternatives": [
+        "Use pareamento por vizinho mais próximo para construir uma amostra pareada.",
+        "Use ajuste por regressão ou métodos duplamente robustos quando disponíveis e justificados."
+      ]
+    },
+    {
+      "id": "causal.mediation",
+      "title": "Análise de mediação causal",
+      "summary": "Decompõe um efeito de tratamento em efeitos indiretos que passam por um mediador e efeitos diretos que não passam por esse mediador.",
+      "question": "Quais são o efeito médio de mediação causal, o efeito direto médio e o efeito total para o contraste de tratamento especificado?",
+      "whenToUse": [
+        "Use quando o mediador é medido após o tratamento e um caminho causal for uma questão científica definida previamente.",
+        "Use o procedimento quasi-Bayesiano ou bootstrap de mediate para combinações de modelos lineares/binomiais suportadas."
+      ],
+      "assumptions": [
+        "A interpretação causal exige ausência de confundimento não medido das relações tratamento–desfecho, tratamento–mediador e mediador–desfecho.",
+        "Sob hipóteses usuais de identificação, não deve haver confundidor da relação mediador–desfecho induzido pelo tratamento.",
+        "Os modelos do mediador e do desfecho devem estar corretamente especificados e usar as mesmas linhas de análise.",
+        "Em rStats.js, a função mediate atual oferece suporte a lm e modelos glm Gaussianos ou binomiais logit/probit, exige tratamento e mediador numéricos e não aceita pesos ou offsets.",
+        "O contraste de tratamento padrão é 1 versus 0, com 1.000 simulações, sem bootstrap e intervalos de 95%; robustSE tem padrão false."
+      ],
+      "interpretation": [
+        "ACME é o efeito médio de mediação causal; ADE é o efeito direto médio; tau é o efeito total.",
+        "A proporção mediada é uma razão que envolve efeitos indireto e total e pode ser instável quando o efeito total está próximo de zero.",
+        "O método quasi-Bayesiano padrão simula parâmetros dos modelos; bootstrap é uma alternativa."
+      ],
+      "cautions": [
+        "As hipóteses necessárias à mediação causal são fortes e não podem ser verificadas somente com dados observados.",
+        "Um teste de Sobel significativo não substitui a análise completa de mediação causal.",
+        "As restrições de modelos da implementação atual limitam delineamentos e desfechos que podem ser analisados.",
+        "Os auxiliares de produto de coeficientes e a mediação moderada têm estimandos distintos e são documentados separadamente."
+      ],
+      "alternatives": [
+        "Use análise de sensibilidade para avaliar como confundimento não medido entre mediador e desfecho pode alterar o ACME.",
+        "Use o conceito de produto de coeficientes para cálculo a × b de Sobel ou Monte Carlo, considerando suas hipóteses distintas."
+      ]
+    },
+    {
+      "id": "model.interaction-probing",
+      "title": "Inclinações simples e análise de Johnson–Neyman",
+      "summary": "Explica uma interação estimando a inclinação condicional de um preditor em valores escolhidos do moderador ou em toda uma faixa de valores.",
+      "question": "Em quais valores do moderador o preditor está associado ao desfecho, e como essa inclinação muda ao longo do moderador?",
+      "whenToUse": [
+        "Use análise de inclinações simples para descrever como a inclinação de regressão condicional de um preditor varia conforme valores de um moderador numérico em um modelo de interação ajustado.",
+        "Use o procedimento de Johnson–Neyman para identificar valores do moderador nos quais a inclinação condicional é estatisticamente diferente de zero.",
+        "Use essas ferramentas após ajustar um lm ou glm suportado com a interação entre preditor e moderador."
+      ],
+      "assumptions": [
+        "O modelo ajustado contém efeitos principais numéricos do preditor e moderador e sua interação de duas vias.",
+        "A forma funcional e as hipóteses de erro do modelo de regressão devem ser apropriadas; erros-padrão HC3 podem corrigir a estimativa de covariância sob heterocedasticidade, mas não corrigem especificação incorreta.",
+        "Os dados fornecidos devem ser exatamente os dados usados no ajuste, na mesma ordem de linhas, pois os índices de linhas retidas são usados para recuperar valores do moderador."
+      ],
+      "interpretation": [
+        "No valor w do moderador, a inclinação do preditor é b_pred + b_interaction × w. Seu erro-padrão usa a covariância completa entre coeficientes do preditor e da interação.",
+        "Por padrão, `simSlopes` relata inclinação na média do moderador − DP, média e média + DP, com intervalos de 95% e valores p bilaterais.",
+        "Intervalos e valores p de inclinações simples usam referência t para lm e glm Gaussianos, e referência normal z para glm binomial.",
+        "`johnsonNeyman` calcula valores do moderador nos quais a inclinação condicional cruza o limite de significância. Usa valor crítico t com graus de liberdade residuais tanto para ajustes lm quanto glm.",
+        "`inside` indica se a região significativa está entre os limites ou fora deles; `modrange` relata a faixa observada do moderador."
+      ],
+      "cautions": [
+        "Use os dados exatos do ajuste, na mesma ordem de linhas. Uma ordem diferente pode associar silenciosamente valores do moderador às observações ajustadas erradas.",
+        "Os valores padrão média ± DP são calculados nas linhas retidas pelo modelo. Valores explícitos do moderador podem estar fora da faixa observada; essas inclinações são extrapolações.",
+        "A região de Johnson–Neyman deve ser interpretada dentro da faixa observada do moderador. Limites fora dela não fornecem suporte empírico para extrapolação.",
+        "A implementação usa t para inclinações simples em glm Gaussianos, mas z para glm binomiais; o contrato atualmente diz que todos os ajustes glm usam referência normal. Os limites de Johnson–Neyman usam t em ambos.",
+        "Se não houver limites reais de Johnson–Neyman, `failed` será true e os limites serão infinitos. `allSig` significa que nenhum limite está na faixa observada do moderador; isso não prova sozinho que a inclinação seja significativa em toda essa faixa.",
+        "HC3 altera a estimativa de covariância, não os coeficientes ajustados nem as hipóteses causais do modelo.",
+        "Uma inclinação condicional significativa não é automaticamente um efeito causal. Hipóteses de confundimento, seleção, medição e delineamento continuam importantes."
+      ],
+      "alternatives": [
+        "Use gráficos de valores preditos ao longo dos valores do moderador para comunicar a interação na escala da resposta.",
+        "Use efeitos marginais ou contrastes quando o preditor ou moderador for categórico.",
+        "Use métodos de moderação causal somente quando o delineamento e as hipóteses de identificação sustentarem interpretação causal."
+      ]
+    },
+    {
+      "id": "multivariate.pca",
+      "title": "Análise de componentes principais (ACP)",
+      "summary": "Substitui variáveis quantitativas correlacionadas por componentes ortogonais que capturam, em sequência, o máximo possível da variância total.",
+      "question": "Os principais padrões entre muitas variáveis correlacionadas podem ser resumidos por um número menor de componentes?",
+      "whenToUse": [
+        "Use ACP para resumir variáveis quantitativas correlacionadas com um conjunto menor de componentes lineares que capture a variância total.",
+        "Use ACP baseada em covariância quando as escalas originais forem comparáveis e significativas; use ACP baseada em correlação quando as variáveis devam contribuir em escala padronizada.",
+        "Use rotações varimax ou promax somente após decidir que girar os eixos das cargas melhorará a interpretação; prefira análise fatorial comum quando o objetivo for fatores latentes compartilhados."
+      ],
+      "assumptions": [
+        "A entrada é uma matriz numérica completa e finita, com observações em linhas e variáveis em colunas; o número de observações deve ser pelo menos igual ao número de variáveis.",
+        "ACP é uma transformação linear descritiva e não exige normalidade multivariada apenas para calcular componentes.",
+        "A matriz de covariância deve ser semidefinida positiva. Com cor = true, cada variável deve ter variância diferente de zero.",
+        "A covariância usa divisor n por padrão (não n − 1); a escolha entre matriz de covariância e correlação altera os componentes."
+      ],
+      "interpretation": [
+        "O primeiro componente é a combinação linear de comprimento unitário com maior variância; cada componente posterior captura a maior variância restante sob restrição de ortogonalidade.",
+        "Cargas descrevem a contribuição de cada variável original para um componente. Escores são as coordenadas das observações nos componentes.",
+        "Desvios-padrão dos componentes são raízes quadradas dos autovalores; seus quadrados são variâncias dos componentes. `princompSummary` fornece proporções e proporções acumuladas da variância total.",
+        "Os sinais dos componentes são arbitrários. rStats.js orienta cada coluna de cargas de modo que seu elemento de maior valor absoluto seja positivo, mas outro software pode retornar o sinal oposto.",
+        "Varimax gira cargas mantendo eixos ortogonais, com normalização de Kaiser por padrão. Promax começa com varimax normalizada e aplica uma rotação oblíqua com m = 4 por padrão."
+      ],
+      "cautions": [
+        "ACP baseada em covariância é sensível às unidades e escalas de medição; ACP baseada em correlação padroniza variáveis e pode alterar o peso substantivo de variáveis de baixa variância.",
+        "A matriz de covariância usa divisor n; seus autovalores podem diferir dos de softwares que usam n − 1.",
+        "Quando uma matriz de covariância é fornecida por `covmat`, a função não retorna centro, tamanho amostral nem escores. Se x e covmat forem fornecidos juntos, x será ignorado com aviso.",
+        "Varimax mantém eixos rotacionados ortogonais; promax permite eixos correlacionados. Cargas rotacionadas alteram a orientação e a ordenação original das variâncias dos componentes não descreve mais os eixos rotacionados.",
+        "ACP explica variância total e não é igual à análise fatorial comum, que modela variância compartilhada por fatores latentes.",
+        "Uma porcentagem alta de variância acumulada não garante interpretação científica nem bom desempenho preditivo; examine cargas, estabilidade e uso pretendido."
+      ],
+      "alternatives": [
+        "Use análise fatorial comum quando o objetivo for modelar fatores comuns latentes em vez de resumir variância total.",
+        "Use análise de correspondência para tabelas de contingência categóricas.",
+        "Use redução de dimensionalidade supervisionada quando o alvo for prever um desfecho especificado."
+      ]
+    },
+    {
+      "id": "multivariate.distance",
+      "title": "Distância de Mahalanobis",
+      "summary": "Mede o quão incomum é uma observação multivariada em relação a um centro, considerando escalas e correlações entre variáveis.",
+      "question": "A que distância uma observação está do centro multivariado após considerar a covariância entre variáveis?",
+      "whenToUse": [
+        "Use a distância de Mahalanobis ao quadrado para medir quão incomum é uma observação multivariada em relação a um centro especificado, considerando escalas e correlações.",
+        "Use estimativas robustas de centro e covariância quando contaminação ou valores atípicos puderem distorcer média e covariância comuns; calcule-as separadamente e passe-as a `mahalanobis`."
+      ],
+      "assumptions": [
+        "As variáveis devem ser numéricas e alinhadas na mesma ordem nas observações, no centro e na matriz de covariância.",
+        "A matriz de covariância deve ser simétrica e definida positiva para que sua inversa defina uma métrica de distância válida.",
+        "Uma referência qui-quadrado com p graus de liberdade é exata quando o centro e a covariância populacionais são conhecidos sob normalidade multivariada; não é automaticamente exata quando ambos são estimados na mesma amostra."
+      ],
+      "interpretation": [
+        "A função retorna distância de Mahalanobis ao quadrado: D² = (x − center)' Σ⁻¹ (x − center). Valores maiores indicam maior distância do centro, considerando a covariância.",
+        "Uma entrada vetorial representa uma observação; uma entrada matricial retorna uma distância ao quadrado para cada linha.",
+        "`center: false` omite centralização e calcula x' Σ⁻¹ x. Por padrão, `cov` é invertida internamente; com `inverted: true`, a matriz fornecida é usada diretamente como Σ⁻¹.",
+        "A função retorna somente distâncias. Não calcula valores p, limites qui-quadrado nem sinalizadores de valores atípicos."
+      ],
+      "cautions": [
+        "A matriz de covariância deve usar a mesma ordem de variáveis das colunas de x. Reordenar ou redimensionar variáveis exige alteração correspondente na matriz.",
+        "A função não estima centro ou covariância nem os torna robustos. A detecção robusta de valores atípicos multivariados exige estimativa robusta de centro/covariância fornecida pelo usuário.",
+        "Uma matriz de covariância singular gera erro quando a função precisa invertê-la. A implementação não verifica completamente simetria ou definição positiva; o usuário deve fornecer matriz válida (ou sua inversa).",
+        "Não trate um limite qui-quadrado como exato quando centro e covariância são estimados nas mesmas observações; use calibração apropriada para amostra finita e delineamento.",
+        "Observações incompletas ou não finitas não são omitidas automaticamente; prepare entradas completas e compatíveis antes do cálculo.",
+        "Uma distância alta é um sinal diagnóstico, não prova de observação errada. Investigue o padrão multivariado e o contexto gerador dos dados antes de excluir um caso."
+      ],
+      "alternatives": [
+        "Use distâncias multivariadas robustas quando média/covariância comuns forem sensíveis à contaminação.",
+        "Use diagnósticos univariados quando a preocupação for um valor extremo em uma variável, e não uma combinação multivariada."
+      ]
     }
   ]
 }
