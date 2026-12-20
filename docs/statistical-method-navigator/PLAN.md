@@ -260,3 +260,7 @@ The Navigator now has a dedicated, profile-driven association path for two categ
 The method records and exact rStats.js API evidence already exist for these methods. They remain marked `not-integrated`: the current change only routes recommendations and does not execute statistical calculations. Browser smoke coverage is being added for the four supported routing paths; final CI status must be checked before treating this step as complete.
 
 For paired binary columns, a further gate is mandatory: the user must confirm that each row contains both measurements from the same observational unit. Row order is not accepted as a pairing key. McNemar is withheld, with a hard abstention, when row-level matching is absent or uncertain.
+
+### Catalog counts after categorical-association work (2026-12-20)
+
+The current branch catalogs contain 86 methods, 65 decision rules, 33 questions, and 137 scenarios. The five new questions and six new rules are dedicated to the categorical-association route and its dependence/sampling guards. All newly routed methods remain recommendation-only because their Studio execution status is still `not-integrated`.
