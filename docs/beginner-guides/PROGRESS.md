@@ -486,3 +486,9 @@
 - Reviewed the public contracts for `metabin`, `metacont`, `metacor`, `metainc` and `metaprop`.
 - Clarified the binary RR/MH default and measure-specific zero-event inclusion; continuous MD/SMD/ROM behavior and no-weight cases; Fisher-z versus direct-correlation variance/sample-size requirements; incidence-rate MH versus inverse-variance pooling and zero-count correction; and single-proportion PLOGIT/inverse-variance defaults versus the separate GLMM function.
 - Marked five concepts reviewed. Cumulative reviewed concepts: **62**; remaining drafts: **106**.
+
+## 2026-12-20 — Step 73: review single-group mean, rate and proportion meta-analysis
+
+- Reviewed the public contracts for `metamean`, `metarate` and `metapropGlmm`.
+- Added raw/log mean scales and zero-SD exclusion; single-rate transformations, zero-count correction scope and the missing time-denominator validation; and the single-proportion random-intercept logistic GLMM, quadrature default, common-effect comparator and heterogeneity tests.
+- Marked three concepts reviewed. Cumulative reviewed concepts: **65**; remaining drafts: **103**.

@@ -9070,7 +9070,10 @@
         "Choose the raw-mean or log-mean effect scale to match the outcome and its positivity.",
         "A zero standard deviation causes the study to receive no weight under the implementation's rules.",
         "The null-effect option is distinct from the pooled estimate; by default no null-effect test is performed.",
-        "Studies should estimate a comparable population mean and use compatible measurement units."
+        "Studies should estimate a comparable population mean and use compatible measurement units.",
+        "The default effect measure is the raw mean (MRAW); the log mean (MLN) is an alternative with variance sd²/(n·mean²).",
+        "A study with standard deviation zero receives no weight and is excluded from pooling; means must be finite and standard deviations finite and non-negative.",
+        "The default nullEffect is missing, so no common- or random-effect null test is performed unless a data-scale null mean is supplied."
       ]
     },
     "sourceRefs": [
@@ -9081,9 +9084,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify raw/log mean effect and variance formulas, null-effect behavior and zero-SD exclusion.",
-      "languageReview": "English source draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed metamean raw/log mean scales, variance formulas, zero-SD no-weight behavior, finite input requirements, nullEffect no-test default and REML random-effects default.",
+      "languageReview": "English explanation reviewed against the verified public single-group meta-analysis contract."
     }
   },
   {
@@ -9112,7 +9115,10 @@
         "Choose a transformation such as log rate, raw rate, square-root or Freeman–Tukey to match the analysis.",
         "Zero-count increments depend on the selected transformation; do not assume every method uses the same correction.",
         "Check that exposure units are consistent across studies.",
-        "This is a single-group rate synthesis, not a comparative incidence-rate ratio or difference."
+        "This is a single-group rate synthesis, not a comparative incidence-rate ratio or difference.",
+        "The default effect measure is the log incidence rate (IRLN); alternatives are raw rate (IR), square-root rate (IRS) and Freeman–Tukey rate (IRFT).",
+        "The default 0.5 increment is added to zero event counts only for IR and IRLN. The default nullEffect is missing, so no null-rate test is performed unless specified.",
+        "The public contract checks event counts for finite non-negative values but does not validate the time denominator; verify that all person-time values are positive and use consistent units before fitting."
       ]
     },
     "sourceRefs": [
@@ -9123,9 +9129,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify transformation-specific zero-count correction, variance formula and person-time validation.",
-      "languageReview": "English source draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed metarate's four transformations, zero-count correction scope, nullEffect no-test default and the public contract's missing validation for time denominators.",
+      "languageReview": "English explanation reviewed against the verified public single-group meta-analysis contract."
     }
   },
   {
@@ -9154,7 +9160,10 @@
         "The random-effects model uses a study-level random intercept on the logit scale; the common-effect model uses a logistic model without a study term.",
         "The method is fixed to the GLMM approach; inverse-variance transformations such as logit or Freeman–Tukey are separate methods.",
         "The pooled estimate, prediction interval and heterogeneity summaries are on model-specific scales and should be interpreted accordingly.",
-        "Studies are independent; multiple correlated proportions from one study require a multilevel or multivariate model."
+        "Studies are independent; multiple correlated proportions from one study require a multilevel or multivariate model.",
+        "The model is a random-intercept logistic GLMM for event counts out of study sample sizes; it requires at least two studies and uses seven-point adaptive Gauss–Hermite quadrature by default.",
+        "The common-effect estimate comes from a logistic model without a study term; the random-effects estimate uses a study random intercept. The method is fixed to GLMM rather than selecting a tau-squared estimator.",
+        "The heterogeneity output includes a Wald test of equal study effects and a likelihood-ratio/deviance statistic; H and I-squared are derived from the Wald Q."
       ]
     },
     "sourceRefs": [
@@ -9165,9 +9174,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify random-intercept model fitting, logit-scale interpretation, prediction interval and heterogeneity test definitions.",
-      "languageReview": "English source draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed metapropGlmm random-intercept logistic formulation, common-effect comparator, nAGQ default, minimum study count and heterogeneity tests.",
+      "languageReview": "English explanation reviewed against the verified public single-group meta-analysis contract."
     }
   },
   {

@@ -4915,12 +4915,14 @@
       "question": "What is the average population mean across studies that each report one group?",
       "whenToUse": [
         "Use when each study reports a single-group sample size, mean and standard deviation, without a treatment/control contrast.",
-        "Choose raw or log mean according to the outcome scale and whether positive values are required."
+        "Choose raw or log mean according to the outcome scale and whether positive values are required.",
+        "The default effect scale is the raw mean (MRAW); a log mean (MLN) is available when a multiplicative scale is more appropriate."
       ],
       "assumptions": [
         "Studies estimate a comparable population mean with compatible measurement units.",
         "Each study contributes n, mean and SD.",
-        "A zero SD receives no weight under the implementation's rules."
+        "A zero SD receives no weight under the implementation's rules.",
+        "A zero standard deviation gives the study no weight and excludes it from pooling. Means must be finite and standard deviations finite and non-negative."
       ],
       "interpretation": [
         "The pooled estimate summarizes a single-group mean across studies.",
@@ -4929,7 +4931,8 @@
       "cautions": [
         "This is not a meta-analysis of a treatment-control mean difference.",
         "A zero SD can exclude a study from the pooled result.",
-        "The default null-effect setting does not perform a test against a reference value."
+        "The default null-effect setting does not perform a test against a reference value.",
+        "The default nullEffect is missing, so no null-effect test is performed unless a data-scale null mean is supplied."
       ],
       "alternatives": [
         "Use two-group continuous meta-analysis for comparative studies.",
@@ -4943,12 +4946,14 @@
       "question": "What is the average event rate per unit of person-time across studies?",
       "whenToUse": [
         "Use when each study reports event counts and person-time for one population or arm.",
-        "Choose a transformation that matches the desired rate scale and handles zero counts appropriately."
+        "Choose a transformation that matches the desired rate scale and handles zero counts appropriately.",
+        "The default scale is the log rate (IRLN); raw rate (IR), square-root rate (IRS) and Freeman–Tukey (IRFT) scales are alternatives."
       ],
       "assumptions": [
         "Event counts and person-time are correctly recorded and use consistent units.",
         "The transformation and zero-count correction are appropriate for the studies.",
-        "Studies are independent and estimate comparable underlying rates."
+        "Studies are independent and estimate comparable underlying rates.",
+        "The default 0.5 increment is applied to zero event counts only for IR and IRLN. The default nullEffect is missing, so no null-rate test is performed."
       ],
       "interpretation": [
         "The pooled estimate is an incidence rate per unit person-time after any required back-transformation.",
@@ -4957,7 +4962,8 @@
       "cautions": [
         "A single-group rate is not a comparative rate ratio or difference.",
         "Person-time is the denominator; do not substitute participant count.",
-        "Zero-count increments are transformation-specific."
+        "Zero-count increments are transformation-specific.",
+        "The public contract checks event counts but does not validate person-time values; check that denominators are finite, positive and in consistent units before analysis."
       ],
       "alternatives": [
         "Use comparative incidence-rate meta-analysis when each study has two arms.",
@@ -4967,26 +4973,30 @@
     {
       "id": "meta.sparse.single-proportion",
       "title": "Single-proportion meta-analysis with a logistic mixed model",
-      "summary": "Pools single-group proportions using a random-intercept logistic model across studies.",
+      "summary": "Pools single-study proportions using a random-intercept logistic generalized linear mixed model.",
       "question": "What is the average single-group event proportion when study-level variation is modeled on the logit scale?",
       "whenToUse": [
         "Use when each study reports a single event count and denominator and a random-intercept logistic model is desired.",
-        "Use the inverse-variance proportion methods for a different transformation-based approach."
+        "Use the inverse-variance proportion methods for a different transformation-based approach.",
+        "Use the GLMM method when a single-proportion synthesis is desired with a study-level random intercept; at least two studies are required."
       ],
       "assumptions": [
         "Each study contributes an event count and denominator for one population.",
         "The random-effects model includes a study-level random intercept on the logit scale.",
-        "Studies are independent and estimate comparable proportions."
+        "Studies are independent and estimate comparable proportions.",
+        "The random-effects fit is a logistic GLMM with a study random intercept and seven-point adaptive Gauss–Hermite quadrature by default; the common-effect comparator is a logistic model without a study term."
       ],
       "interpretation": [
         "The pooled proportion is obtained by back-transforming the estimated logit-scale intercept.",
         "The random-effects variance describes between-study variation on the logit scale.",
-        "The common-effect model and heterogeneity tests are defined by the GLMM implementation."
+        "The common-effect model and heterogeneity tests are defined by the GLMM implementation.",
+        "The heterogeneity output includes a Wald test of equal study effects and a likelihood-ratio/deviance statistic; H and I-squared are derived from the Wald Q."
       ],
       "cautions": [
         "This is a single-group proportion synthesis, not a treatment-control comparison.",
         "Do not interpret the logit-scale variance as a variance on the proportion scale.",
-        "The model and its prediction interval differ from inverse-variance proportion methods."
+        "The model and its prediction interval differ from inverse-variance proportion methods.",
+        "This function fixes the GLMM method and does not expose the tau-squared estimator options used by inverse-variance meta-analysis."
       ],
       "alternatives": [
         "Use inverse-variance single-proportion meta-analysis for logit, Freeman–Tukey or other supported transformations.",
