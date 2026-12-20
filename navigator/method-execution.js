@@ -543,6 +543,38 @@ export function prepareBlandAltmanPairs(data, xColumn, yColumn) {
  * The acceptable margin is retained for interpretation only, not passed as an
  * inferential API option.
  */
+/**
+ * Execute regression-based Bland–Altman limits. The API itself fits the bias
+ * and absolute-residual regressions; this adapter only prepares paired arrays.
+ */
+export function executeBlandAltmanRegression(data, xColumn, yColumn, mode, acceptableDifference, blandAltmanRegression) {
+  if (typeof blandAltmanRegression !== "function") {
+    throw new TypeError("The pinned rStats.js blandAltmanRegression export is unavailable.");
+  }
+  if (mode !== 1 && mode !== 2) throw new RangeError("A confirmed difference direction is required.");
+  if (!(typeof acceptableDifference === "number" && Number.isFinite(acceptableDifference) && acceptableDifference > 0)) {
+    throw new RangeError("A positive prespecified acceptable difference is required.");
+  }
+  const prepared = prepareBlandAltmanPairs(data, xColumn, yColumn);
+  const two = 1.96;
+  const result = blandAltmanRegression(prepared.x, prepared.y, { two, mode });
+  const lineFields = ["bias", "absResidual", "sd", "lower", "upper"];
+  const validLine = line => line && typeof line === "object" &&
+    typeof line.intercept === "number" && typeof line.slope === "number";
+  const arrays = ["means", "diffs", "fitted", "lowerLimit", "upperLimit"];
+  if (!result || typeof result !== "object" || result.n !== prepared.completePairs ||
+      arrays.some(field => !Array.isArray(result[field]) || result[field].length !== prepared.completePairs) ||
+      lineFields.some(field => !validLine(result[field])) ||
+      !Array.isArray(result.warnings) || result.warnings.some(warning => typeof warning !== "string")) {
+    throw new TypeError("rStats.js blandAltmanRegression returned an invalid result.");
+  }
+  return {
+    methodId: "bland-altman-regression-agreement",
+    xColumn, yColumn, mode, acceptableDifference, two,
+    ...prepared, result
+  };
+}
+
 export function executeBlandAltman(data, xColumn, yColumn, mode, acceptableDifference, blandAltman) {
   if (typeof blandAltman !== "function") throw new TypeError("The pinned rStats.js blandAltman export is unavailable.");
   if (mode !== 1 && mode !== 2) throw new RangeError("A confirmed difference direction is required.");
