@@ -506,3 +506,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation correctly preserves the strictly positive continuous outcome requirement, Gamma mean-variance relationship, inverse-link default, explicit log-link choice for multiplicative effects, and the distinction from a log-normal model. No correction proposed.
+
+### `model.negative-binomial`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the negative-binomial variance parameterization, theta's role, the Poisson limiting case, the dedicated `glmNb` estimation behavior, and the distinction between theta handling in `glm` and `glmNb`. No correction proposed.
