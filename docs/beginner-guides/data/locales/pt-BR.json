@@ -1340,6 +1340,366 @@
         "Use métodos do tipo McNemar quando os resultados binários forem pareados.",
         "Use um procedimento de não inferioridade quando apenas uma direção de diferença inaceitável importar."
       ]
+    },
+    {
+      "id": "test.sphericity",
+      "title": "Teste de esfericidade de Mauchly",
+      "summary": "Avalia a hipótese de esfericidade usada pela ANOVA univariada de medidas repetidas para um fator intrassujeitos.",
+      "question": "As variâncias de todas as diferenças pareadas entre condições repetidas são iguais?",
+      "whenToUse": [
+        "Use para avaliar a hipótese de esfericidade de um fator intrassujeitos em uma análise de medidas repetidas quando há pelo menos três níveis e o modelo normal multivariado usual é plausível.",
+        "Para o espaço de contrastes usual de medidas repetidas, defina `X: \"~1\"` com a matriz identidade `M` padrão; o padrão da API `X: \"~0\"` não projeta nada e testa um espaço diferente.",
+        "Para delineamentos intrassujeitos mais complexos, defina explicitamente os espaços testado e de incômodo com `M`, `X` e `idata`."
+      ],
+      "assumptions": [
+        "Cada linha representa um sujeito e cada coluna uma medida repetida, com colunas alinhadas ao delineamento intrassujeitos.",
+        "O teste baseia-se na estrutura de covariância dos contrastes testados sob um modelo normal multivariado/Wishart e usa uma aproximação qui-quadrado assintótica.",
+        "Se grupos entre sujeitos forem fornecidos, os resíduos são formados dentro dos grupos; caso contrário, são formados em torno da média global."
+      ],
+      "interpretation": [
+        "W de Mauchly avalia se a matriz de covariância no espaço de contrastes testado é proporcional à identidade. Isso equivale a variâncias iguais para as diferenças pareadas representadas por esse espaço.",
+        "Um valor p pequeno é evidência contra a esfericidade para o espaço de contrastes especificado; não testa igualdade das variâncias ou correlações das medidas originais.",
+        "Esfericidade é mais fraca que simetria composta: simetria composta implica esfericidade, mas o inverso não precisa ocorrer.",
+        "O resultado contém W e um valor p aproximado. Não retorna por si só correções de epsilon de Greenhouse–Geisser ou Huynh–Feldt."
+      ],
+      "cautions": [
+        "A API usa por padrão `M` como identidade e `X` como `\"~0\"`. Para os contrastes usuais de medidas repetidas, especifique `X: \"~1\"` para remover o intercepto; não suponha que os padrões testem o espaço convencional de contrastes intrassujeitos.",
+        "Com duas condições repetidas, o espaço usual de contrastes tem dimensão um e a esfericidade vale trivialmente; o teste de Mauchly não tem graus de liberdade informativos.",
+        "Uma linha inteira do sujeito é omitida se qualquer medida repetida estiver ausente; valores infinitos nas linhas retidas são rejeitados.",
+        "Os graus de liberdade residuais devem ser pelo menos a dimensão testada. Poucos sujeitos, espaço de contrastes vazio ou espaço testado unidimensional tornam o teste indefinido ou desnecessário.",
+        "Uma rejeição sugere que a ANOVA univariada de medidas repetidas sem correção pode precisar de correção dos graus de liberdade, mas `mauchlyTest` não calcula correções de Greenhouse–Geisser ou Huynh–Feldt.",
+        "O valor p qui-quadrado é aproximado; interprete-o junto com o tamanho amostral, diagnósticos de covariância e delineamento substantivo."
+      ],
+      "alternatives": [
+        "Use uma abordagem multivariada de medidas repetidas que não exija a hipótese univariada de esfericidade.",
+        "Use correções de graus de liberdade de Greenhouse–Geisser ou Huynh–Feldt ao realizar ANOVA univariada de medidas repetidas quando a esfericidade for duvidosa."
+      ]
+    },
+    {
+      "id": "effect.standardized",
+      "title": "Tamanhos de efeito padronizados",
+      "summary": "Expressa a magnitude de um efeito em uma escala que usa um desvio-padrão ou outra quantidade de referência específica do delineamento.",
+      "question": "Qual é o tamanho da diferença ou associação observada em relação a uma escala de referência significativa?",
+      "whenToUse": [
+        "Use tamanhos de efeito para descrever a magnitude de uma diferença ou associação junto com a estimativa e sua incerteza, em vez de depender apenas de um valor p.",
+        "Escolha a definição especializada correspondente ao estimando: d/g para diferenças de médias, eta/omega/epsilon ao quadrado para termos de ANOVA e h/w para proporções ou distribuições categóricas."
+      ],
+      "assumptions": [
+        "As definições de tamanho de efeito são específicas do delineamento; seus denominadores de padronização e estimandos devem ser apropriados ao estudo.",
+        "Os tamanhos de efeito de ANOVA herdam o tipo de soma de quadrados e os estratos de erro da tabela/modelo fornecido.",
+        "As entradas categóricas w exigem distribuições de probabilidade válidas; as entradas devem ser normalizadas mesmo que as funções não verifiquem as somas."
+      ],
+      "interpretation": [
+        "d de Cohen e g de Hedges expressam uma diferença de médias em relação a um desvio-padrão; g de Hedges aplica uma correção de viés para pequenas amostras.",
+        "Eta ao quadrado, omega ao quadrado e epsilon ao quadrado expressam efeitos de termos de ANOVA como proporções de variância sob diferentes definições de denominador e correção de viés.",
+        "h de Cohen expressa uma diferença entre duas proporções na escala arco-seno da raiz quadrada; w1 mede aderência de uma distribuição categórica e w2 associação categórica.",
+        "Essas quantidades não são intercambiáveis nem automaticamente comparáveis. Seu significado depende do estimando, denominador, delineamento e contexto."
+      ],
+      "cautions": [
+        "Sempre informe o denominador usado para uma diferença média padronizada e se um resultado de ANOVA é parcial, não parcial ou generalizado.",
+        "Relate o efeito na escala original quando ele for significativo; um valor padronizado pode ocultar as unidades e o impacto prático.",
+        "Nem toda função retorna um intervalo: esH, esW1 e esW2 retornam somente estimativas pontuais, enquanto as funções de efeito para médias e ANOVA fornecem intervalos.",
+        "Um tamanho de efeito padronizado não é um valor p e não estabelece, por si só, significância estatística ou importância prática.",
+        "Limites de pequeno/médio/grande são convenções aproximadas, não limiares científicos universais."
+      ],
+      "alternatives": [
+        "Relate diferença bruta de médias, diferença de riscos, razão de riscos ou odds ratio quando essa escala responder diretamente à questão de pesquisa.",
+        "Use o conceito especializado de tamanho de efeito para médias, ANOVA ou dados categóricos para consultar a fórmula e as hipóteses detalhadas."
+      ]
+    },
+    {
+      "id": "effect.standardized.mean",
+      "title": "d de Cohen e g de Hedges",
+      "summary": "Padroniza uma diferença de médias por um desvio-padrão especificado; g de Hedges acrescenta uma correção de viés para pequenas amostras.",
+      "question": "Qual é o tamanho da diferença de médias em relação à variabilidade do resultado?",
+      "whenToUse": [
+        "Use para descrever o tamanho de uma diferença de médias quantitativas em escala padronizada em um delineamento de uma amostra, duas amostras independentes ou pareado.",
+        "Escolha o denominador correspondente ao delineamento e à questão de pesquisa; relate também a diferença bruta de médias e sua incerteza."
+      ],
+      "assumptions": [
+        "Para amostras independentes, os dois grupos devem conter observações independentes. A versão com DP combinado supõe variância comum intragrupo para sua interpretação convencional.",
+        "Para dados pareados, cada valor x deve corresponder ao valor y pareado; o efeito é calculado a partir das diferenças completas dentro dos pares.",
+        "O intervalo de confiança é obtido por um método t não central sob o modelo amostral correspondente."
+      ],
+      "interpretation": [
+        "Para uma amostra, d = (mean(x) − mu) / s, em que mu assume zero por padrão e s é o desvio-padrão amostral.",
+        "Para duas amostras independentes, o numerador é mean(x) − mean(y). Por padrão, o denominador é a raiz da variância combinada ponderada pelos graus de liberdade.",
+        "Com `pooledSd: false`, o denominador é sqrt((s1² + s2²)/2), a raiz da média das duas variâncias amostrais; seu intervalo usa uma aproximação de graus de liberdade de Satterthwaite.",
+        "Para amostras pareadas, o efeito é a média de x − y dividida pelo desvio-padrão amostral dessas diferenças. Esse denominador pareado não é o DP combinado de amostras independentes.",
+        "g de Hedges é d de Cohen multiplicado por J(df), uma correção para pequenas amostras. Os graus de liberdade dependem do delineamento e do denominador selecionados.",
+        "O sinal segue x − y (ou x − mu). O intervalo padrão de 95% usa a distribuição t não central; alternativas unilaterais produzem um intervalo aberto em uma extremidade."
+      ],
+      "cautions": [
+        "Denominadores de desvio-padrão diferentes produzem tamanhos de efeito diferentes. Informe se o denominador de amostras independentes é combinado ou a raiz da média das variâncias dos grupos.",
+        "Não use o denominador de amostras independentes para dados pareados; d pareado baseia-se no DP das diferenças dentro dos pares.",
+        "`cohensD` usa d de Cohen por padrão; sua opção `adjust: true` aplica a correção de Hedges. `hedgesG` sempre aplica essa correção.",
+        "São necessárias pelo menos duas observações em um cálculo de uma amostra ou pareado e pelo menos duas em cada grupo independente. Valores ausentes são omitidos; cálculos pareados usam apenas pares completos.",
+        "O intervalo de confiança não é definido para uma amostra com variância zero. `ci: null` suprime o intervalo; intervalos unilaterais têm uma extremidade aberta infinita.",
+        "Rótulos convencionais de pequeno/médio/grande dependem do contexto e não devem ser tratados como limiares universais."
+      ],
+      "alternatives": [
+        "Relate a diferença bruta de médias e seu intervalo de confiança junto com o efeito padronizado.",
+        "Use eta ao quadrado, omega ao quadrado ou epsilon ao quadrado para efeitos associados a termos de ANOVA, em vez de uma diferença média padronizada entre dois grupos."
+      ]
+    },
+    {
+      "id": "effect.standardized.anova",
+      "title": "Eta ao quadrado, omega ao quadrado e epsilon ao quadrado",
+      "summary": "Quantifica a parcela da variação do resultado associada a termos de ANOVA usando somas de quadrados e estratos de erro específicos do delineamento.",
+      "question": "Quanta variação está associada a cada fator ou termo do modelo sob a definição de ANOVA escolhida?",
+      "whenToUse": [
+        "Use eta ao quadrado, omega ao quadrado ou epsilon ao quadrado para descrever a proporção de variação associada a termos de ANOVA; escolha a forma parcial ou não parcial conforme a questão e a convenção de relato.",
+        "Use eta ao quadrado generalizado quando for importante distinguir fatores manipulados de fatores observados, especialmente em delineamentos com características medidas dos sujeitos.",
+        "Para ANOVA de medidas repetidas, use o resultado Error() ou aovEz suportado para que cada termo seja avaliado contra o resíduo de seu próprio estrato."
+      ],
+      "assumptions": [
+        "O tamanho de efeito herda o delineamento, o modelo e as definições de soma de quadrados da tabela ANOVA fornecida; diferentes tabelas dos tipos I, II ou III podem produzir estimativas diferentes.",
+        "Tamanhos de efeito parciais usam o termo de erro associado ao efeito-alvo; termos de medidas repetidas devem ser avaliados contra seus próprios estratos de erro.",
+        "Os intervalos de confiança usam um método F não central sob o modelo ANOVA."
+      ],
+      "interpretation": [
+        "Eta ao quadrado é a proporção da variação total atribuída a um termo; eta ao quadrado parcial é a proporção da variação do termo mais seu erro associado.",
+        "Omega ao quadrado e epsilon ao quadrado ajustam a estimativa de soma de quadrados para viés amostral; estimativas negativas são truncadas em zero.",
+        "Eta ao quadrado generalizado ajusta o denominador conforme os fatores sejam observados em vez de manipulados. Está disponível somente por `etaSquared`.",
+        "Para tabelas ANOVA comuns com vários termos, parcial é o padrão. Uma tabela comum de um único termo sempre retorna o valor não parcial, mesmo quando `partial: true`; para modelos aov com estratos Error(), essa substituição não se aplica.",
+        "Resultados de medidas repetidas avaliam cada termo contra o resíduo de seu próprio estrato e relatam o estrato em `groups` para ajustes Error()."
+      ],
+      "cautions": [
+        "Não suponha que toda coluna retornada com rótulo `_partial` seja parcial em uma tabela comum de um único termo. Para um único termo, `omegaSquared` e `epsilonSquared` retornam `Omega2` e `Epsilon2`; o valor é não parcial.",
+        "A substituição para um termo único não se aplica a modelos com estratos Error() nem a resultados aovEz de medidas repetidas.",
+        "`generalized` é uma opção de eta ao quadrado, não de omega ou epsilon ao quadrado. Uma lista de nomes de fatores observados altera o denominador generalizado.",
+        "As estimativas dependem das somas de quadrados e da estrutura de erro da tabela ANOVA fornecida; relate a especificação ANOVA e a definição escolhida do tamanho de efeito.",
+        "O intervalo de confiança padrão é unilateral maior ([lower, 1]), não bilateral. Defina `alternative: \"two.sided\"` para solicitar um intervalo bilateral; use `ci: null` para omiti-lo.",
+        "Não use esses tamanhos de efeito de ANOVA como substitutos de uma diferença bruta de médias ou de uma diferença média padronizada entre dois grupos quando esses forem os estimandos-alvo."
+      ],
+      "alternatives": [
+        "Relate diferenças brutas entre grupos ou coeficientes do modelo com intervalos de confiança quando a magnitude nas unidades originais for importante.",
+        "Use d de Cohen ou g de Hedges para uma diferença média padronizada entre dois grupos."
+      ]
+    },
+    {
+      "id": "effect.standardized.proportion",
+      "title": "Tamanhos de efeito para proporções e tabelas categóricas",
+      "summary": "Usa medidas baseadas em arco-seno ou qui-quadrado para expressar a magnitude de diferenças de proporções ou associação categórica.",
+      "question": "Qual é o tamanho da diferença entre duas proporções ou do desvio de uma tabela de probabilidades categóricas em relação ao modelo nulo?",
+      "whenToUse": [
+        "Use h de Cohen para a diferença padronizada entre duas proporções binárias.",
+        "Use w1 de Cohen para um delineamento de aderência que compara uma distribuição categórica com uma distribuição nula especificada.",
+        "Use w2 de Cohen para um delineamento de associação categórica bidimensional, comparando a tabela conjunta com a tabela de independência formada pelas margens."
+      ],
+      "assumptions": [
+        "As entradas devem representar distribuições de probabilidade válidas, não apenas números entre zero e um.",
+        "Para w1, os vetores de probabilidade nula e alternativa devem ter a mesma ordem de categorias e cada um deve somar um.",
+        "Para w2, a matriz de probabilidades conjuntas das células deve ser retangular e suas células devem somar um; as probabilidades de independência são os produtos das margens de linha e coluna."
+      ],
+      "interpretation": [
+        "h de Cohen = 2 asin(sqrt(p1)) − 2 asin(sqrt(p2)); tem sinal, portanto seu sinal segue a ordem das duas proporções.",
+        "w1 de Cohen = sqrt(Σ (p1ᵢ − p0ᵢ)² / p0ᵢ) mede a discrepância entre uma distribuição categórica alternativa e sua distribuição nula.",
+        "w2 de Cohen compara as probabilidades conjuntas das células com as probabilidades esperadas sob independência, p0ᵢⱼ = pᵢ+ p+ⱼ.",
+        "h pode ser positivo ou negativo; w1 e w2 são não negativos. Nenhuma dessas funções retorna valor p ou intervalo de confiança."
+      ],
+      "cautions": [
+        "As funções validam entradas individuais em [0, 1], mas não verificam se os vetores ou a matriz de probabilidades fornecidos somam um. Normalize as entradas antes de usá-las.",
+        "As três medidas respondem a perguntas diferentes e não são intercambiáveis.",
+        "Para w1, se uma categoria tiver probabilidade nula zero, mas probabilidade alternativa positiva, o efeito é infinito; se ambas forem zero, a categoria não contribui.",
+        "Para w2, linhas ou colunas com margem zero não contêm massa de probabilidade e não contribuem com células para a discrepância.",
+        "Um tamanho de efeito padronizado não mostra incerteza sem uma análise amostral ou intervalo separado.",
+        "Limiares convencionais de pequeno/médio/grande são heurísticas, não limites científicos universais."
+      ],
+      "alternatives": [
+        "Relate a diferença bruta de proporções para uma comparação na escala original.",
+        "Use razão de riscos ou odds ratio quando esse for o estimando científico para um resultado binário.",
+        "Use uma medida de associação ordinal quando a ordenação das categorias for significativa e tamanhos de efeito de tabelas nominais não corresponderem à questão."
+      ]
+    },
+    {
+      "id": "effect.odds-risk-rate",
+      "title": "Diferenças de risco, razões de risco e odds ratios",
+      "summary": "Mede diferenças absolutas e relativas na ocorrência de eventos binários entre grupos usando proporções ou uma tabela 2 por 2.",
+      "question": "Quanto a probabilidade do evento difere entre grupos, em uma escala absoluta ou relativa?",
+      "whenToUse": [
+        "Use diferença de risco quando o alvo for a diferença absoluta nas probabilidades de evento; use razão de riscos para comparar probabilidades multiplicativamente; use odds ratio para comparar odds.",
+        "Use `binomCI` para uma probabilidade, `binomDiffCI` para a diferença entre duas proporções independentes e `binomRatioCI` para sua razão.",
+        "Use `oddsRatio` para uma tabela 2 × 2 de exposição por desfecho binário, inclusive delineamentos caso-controle nos quais um odds ratio é estimável."
+      ],
+      "assumptions": [
+        "Defina o evento, não evento, exposição e grupo de referência antes de construir as contagens.",
+        "Os intervalos de proporções de dois grupos supõem grupos independentes e exigem denominadores válidos.",
+        "Para `oddsRatio`, as linhas representam exposição (linha 1 como referência) e as colunas representam desfecho (coluna 1 como não evento); a razão relatada compara a exposição da linha 2 com a referência da linha 1.",
+        "Diferença de risco e razão de riscos exigem um delineamento amostral que identifique os riscos dos grupos. Em amostragem caso-controle, as frações de amostragem baseadas no desfecho não identificam riscos absolutos ou uma razão de riscos sem informação populacional adicional."
+      ],
+      "interpretation": [
+        "Diferença de risco = p1 − p2 e é medida em pontos de probabilidade; razão de riscos = p1/p2; odds ratio = [p1/(1−p1)]/[p2/(1−p2)].",
+        "Os intervalos padrão são Wilson para uma proporção, Agresti–Caffo para diferença de risco, log de Katz para razão de riscos e mid-p para odds ratio.",
+        "`oddsRatio` retorna um valor p exato mid-p, o valor p exato de Fisher e o valor p qui-quadrado de Pearson sem correção de continuidade, independentemente do método de intervalo selecionado.",
+        "Um odds ratio igual a 1 indica odds iguais; uma razão de riscos igual a 1 indica riscos iguais; uma diferença de risco igual a 0 indica riscos iguais. As medidas têm escalas e interpretações diferentes."
+      ],
+      "cautions": [
+        "Odds são p/(1−p), não p. Um odds ratio geralmente não é igual a uma razão de riscos, especialmente quando o evento é comum.",
+        "Para `oddsRatio`, [[a,b],[c,d]] usa linhas como exposição (linha 1 referência) e colunas como desfecho (coluna 1 não evento); a estimativa ad/(bc) compara a linha 2 com a linha 1.",
+        "O tratamento padrão de células zero difere por método. O intervalo de razão de riscos de Katz usa ajustes especificados de 0,5; Wald para odds ratio não aplica correção e pode retornar 0 ou Infinity com limite de confiança indefinido.",
+        "O valor p qui-quadrado de Pearson de `oddsRatio` é uma aproximação e avisa quando uma contagem esperada é menor que 5; valores de Fisher exato e mid-p também são retornados.",
+        "Em estudos caso-controle, não interprete a fração amostral de casos como risco populacional nem calcule uma razão de riscos a partir dos denominadores amostrais dos grupos.",
+        "Os métodos padrão não são as melhores escolhas universais para todos os tamanhos amostrais ou delineamentos; relate o método usado, especialmente com células esparsas ou zero.",
+        "Essas são medidas não ajustadas. Use um modelo de regressão apropriado para ajuste de confundidores; dados pareados exigem métodos que considerem o pareamento."
+      ],
+      "alternatives": [
+        "Use regressão logística para odds ratios ajustados.",
+        "Use um modelo log-binomial ou de Poisson modificado para razões de risco ajustadas quando apropriado.",
+        "Use métodos para pares correspondentes ou regressão logística condicional para delineamentos pareados."
+      ]
+    },
+    {
+      "id": "diagnostic.test-accuracy",
+      "title": "Acurácia de testes diagnósticos",
+      "summary": "Resume o quanto a classificação binária de um teste concorda com um padrão de referência usando sensibilidade, especificidade e medidas relacionadas.",
+      "question": "Entre sujeitos com e sem a condição segundo o padrão de referência, com que frequência o teste os classifica corretamente?",
+      "whenToUse": [
+        "Use com um resultado binário do teste índice e um padrão de referência binário definido independentemente, resumidos em uma tabela 2 × 2.",
+        "Relate sensibilidade e especificidade para descrever o desempenho condicionado ao estado da doença segundo a referência; relate valores preditivos somente considerando a população-alvo e sua prevalência.",
+        "Quando a amostra do estudo tiver prevalência artificial da doença (por exemplo, amostragem caso-controle), forneça uma prevalência apropriada da população-alvo para calcular VPP e VPN nessa prevalência."
+      ],
+      "assumptions": [
+        "As linhas da tabela são teste positivo/negativo e as colunas são doença presente/ausente: [[TP, FP], [FN, TN]].",
+        "O padrão de referência deve classificar o estado da doença independentemente do teste índice, e a verificação não deve se limitar a um grupo de resultados do teste.",
+        "A amostra deve representar o espectro da doença e o contexto de testagem pretendidos; sensibilidade e especificidade podem variar com limiar, população e composição dos casos.",
+        "VPP e VPN da tabela amostral representam valores preditivos da população-alvo somente quando a prevalência amostral é representativa."
+      ],
+      "interpretation": [
+        "Sensibilidade = TP/(TP+FN): entre pessoas com a condição, a proporção que testa positivo. Especificidade = TN/(FP+TN): entre pessoas sem a condição, a proporção que testa negativo.",
+        "VPP = TP/(TP+FP): entre testes positivos, a proporção com a condição. VPN = TN/(FN+TN): entre testes negativos, a proporção sem a condição.",
+        "LR+ = sensibilidade/(1−especificidade) e LR− = (1−sensibilidade)/especificidade descrevem como um resultado positivo ou negativo altera as odds da doença. A razão de chances diagnóstica é LR+/LR−.",
+        "Acurácia é a proporção classificada corretamente. Prevalência verdadeira é a fração positiva pela referência; prevalência aparente é a fração positiva no teste.",
+        "O índice de Youden é sensibilidade + especificidade − 1; o número necessário para diagnosticar é seu recíproco. Valores próximos de zero tornam NND instável.",
+        "Se uma prevalência-alvo for fornecida, VPP e VPN são recalculados pelo teorema de Bayes nessa prevalência; são estimativas pontuais sem intervalos."
+      ],
+      "cautions": [
+        "A opção method (`exact`, `wilson` ou `jeffreys`) aplica-se somente aos intervalos das proporções. Intervalos de razões de verossimilhança usam uma aproximação logarítmica e o intervalo do odds ratio diagnóstico usa o método de Woolf; escolher `exact` não torna todos os intervalos exatos.",
+        "O intervalo de Youden é formado combinando extremos dos intervalos de sensibilidade e especificidade e não tem garantia de cobertura declarada. NND é obtido pelo recíproco desses extremos e pode ser instável ou ilimitado perto de Youden = 0.",
+        "Células zero podem produzir razões de verossimilhança ou odds ratios diagnósticos infinitos e limites de confiança indefinidos; não é adicionada correção para células zero. Um total zero de linha ou coluna é rejeitado.",
+        "Valores preditivos dependem da prevalência. Em amostragem caso-controle ou estratificada pelo desfecho, VPP e VPN amostrais não são valores preditivos populacionais; use uma prevalência-alvo defensável.",
+        "Acurácia pode parecer alta quando a condição é rara ou as classes são desequilibradas; examine sensibilidade, especificidade e consequências de falsos positivos e falsos negativos.",
+        "Um padrão de referência ruim ou dependente, verificação parcial, diferenças de espectro ou mudanças de limiar podem enviesar as estimativas de acurácia.",
+        "`diagnosticTests` retorna estimativas e intervalos, não valores p de testes de hipótese."
+      ],
+      "alternatives": [
+        "Use análise ROC quando um marcador contínuo tiver vários limiares possíveis.",
+        "Use métodos de acurácia diagnóstica ou ROC dependentes do tempo quando o estado da doença for definido durante o acompanhamento com censura.",
+        "Use um modelo de regressão quando as medidas de acurácia precisarem ser ajustadas por características dos pacientes ou pelo contexto do teste."
+      ]
+    },
+    {
+      "id": "diagnostic.time-dependent",
+      "title": "Acurácia diagnóstica dependente do tempo",
+      "summary": "Avalia a discriminação de marcadores e a acurácia diagnóstica em tempos de acompanhamento especificados quando os resultados podem ser censurados ou concorrentes.",
+      "question": "Quão bem um marcador distingue sujeitos que apresentam o evento até determinado tempo daqueles que permanecem livres do evento segundo a definição escolhida?",
+      "whenToUse": [
+        "Use métodos ROC dependentes do tempo quando o desfecho for uma variável de tempo até evento com censura à direita e o marcador pretender prever quando o evento ocorrerá.",
+        "Use `timeROC` para estimativas de AUC/ROC em vários tempos de avaliação e `survivalROC` para um único tempo de previsão com estimativa KM ou de vizinhos mais próximos.",
+        "Use `seSpPPVNPV` para avaliar sensibilidade, especificidade e valores preditivos em um ponto de corte predefinido do marcador e do tempo."
+      ],
+      "assumptions": [
+        "Tempos de acompanhamento observados, indicadores de censura, causas de eventos e valores do marcador devem estar corretamente alinhados para cada sujeito.",
+        "A censura deve ser independente sob o modelo de ponderação selecionado: marginalmente para os pesos Kaplan–Meier padrão ou condicionalmente ao marcador e às covariáveis opcionais para pesos Cox/Aalen.",
+        "Valores maiores do marcador indicam tempos de evento mais precoces para `timeROC`; a regra de limiar fixo em `seSpPPVNPV` é marcador > ponto de corte.",
+        "Para riscos concorrentes, especifique o evento de interesse e compreenda quais sujeitos com evento concorrente são contados como controles."
+      ],
+      "interpretation": [
+        "`timeROC` usa uma definição cumulativa/dinâmica: casos já tiveram o evento de interesse antes do tempo t, e controles permanecem livres de evento além de t.",
+        "Com riscos concorrentes, AUC1 usa somente sujeitos livres de evento além de t como controles; AUC2 também inclui sujeitos que tiveram um evento concorrente antes de t. São estimandos diferentes.",
+        "Pesos de censura corrigem a observação incompleta do estado do evento. Os pesos Kaplan–Meier marginais padrão estão disponíveis para erros-padrão iid; pesos condicionais Cox/Aalen não fornecem a representação iid nesta implementação.",
+        "`timeROCCompare` compara AUCs de dois marcadores nos mesmos tempos e sujeitos; sua opção adjusted considera testes em vários tempos.",
+        "`timeROCConfint` retorna intervalos pontuais e uma banda simultânea de bootstrap multiplicador em porcentagens. `timeROCAucCurve` retorna os valores correspondentes como proporções e não desenha um gráfico.",
+        "`timeROCAucDiff` retorna diferenças de AUC x menos y com intervalos pontuais apenas; não retorna uma banda simultânea.",
+        "`survivalROC` estima uma curva ROC em um tempo de previsão usando estimativa Kaplan–Meier ou de vizinhos mais próximos.",
+        "`seSpPPVNPV` avalia um limiar fixo do marcador ao longo do tempo. Seus valores preditivos dependem da incidência acumulada e da sobrevivência em cada tempo, e riscos concorrentes produzem definições alternativas de especificidade/VPN."
+      ],
+      "cautions": [
+        "A direção do marcador não é inferida automaticamente por `timeROC`: valores maiores são considerados preditores de eventos mais precoces. Inverta ou transforme o marcador se a direção científica for oposta.",
+        "AUC1 e AUC2 para riscos concorrentes usam definições diferentes de controle; informe qual definição está sendo interpretada.",
+        "`timeROCConfint`, `timeROCCompare` e as funções de curva/diferença de AUC exigem ajustes calculados com `iid: true`, disponível somente com pesos marginais de censura.",
+        "Dois ajustes timeROC só podem ser comparados quando usam os mesmos sujeitos, tempos de avaliação e configuração de riscos concorrentes, e retêm os mesmos sujeitos após a omissão de valores ausentes.",
+        "`timeROCConfint` expressa limites como porcentagens, enquanto `timeROCAucCurve` os expressa como proporções. Verifique a escala de saída antes de plotar ou comparar.",
+        "`timeROCAucDiff` fornece intervalos pontuais, não uma banda de confiança simultânea entre tempos.",
+        "`survivalROC` usa codificação de status no estilo Surv; com codificação 1/2, 2 é o evento quando 2 é o maior código. Defina `levels.status` explicitamente quando a codificação for ambígua.",
+        "Os modelos marginais e condicionais de censura são hipóteses, não garantias automáticas; um modelo de censura inadequado pode enviesar as estimativas.",
+        "VPP e VPN dependentes do tempo não são valores preditivos estáticos de uma tabela 2 × 2 e variam com o risco do evento e o tempo de acompanhamento."
+      ],
+      "alternatives": [
+        "Use análise ROC binária comum quando cada sujeito tiver um resultado de referência binário totalmente observado em um horizonte fixo.",
+        "Use um modelo de sobrevivência com covariáveis dependentes do tempo ou métodos de predição dinâmica quando o alvo for uma probabilidade de sobrevivência completa, e não uma medida de discriminação em um tempo específico."
+      ]
+    },
+    {
+      "id": "model.linear.regression",
+      "title": "Regressão linear",
+      "summary": "Modela o valor esperado de um resultado quantitativo como função linear de um ou mais preditores.",
+      "question": "Como o resultado esperado está associado a cada preditor após considerar os demais termos do modelo?",
+      "whenToUse": [
+        "Use quando a resposta é quantitativa e um modelo de média condicional linear é apropriado ou uma aproximação útil.",
+        "Inclua fatores, interações e transformações justificadas para representar o delineamento e a questão científica.",
+        "Um ajuste ponderado está disponível quando a análise exige mínimos quadrados ponderados; verifique o significado dos pesos no delineamento do estudo."
+      ],
+      "assumptions": [
+        "A média condicional é representada adequadamente pelos termos selecionados do modelo.",
+        "Erros-padrão convencionais dependem de uma estrutura residual apropriada, incluindo independência e variância constante, salvo quando se usa um método robusto.",
+        "Em amostras pequenas, hipóteses distributivas dos resíduos podem afetar testes e intervalos.",
+        "Para preditores categóricos, os contrastes de tratamento padrão usam o primeiro nível do fator como referência; o significado dos coeficientes muda com a ordem dos níveis e os contrastes escolhidos."
+      ],
+      "interpretation": [
+        "Um coeficiente angular é a mudança esperada na resposta para um aumento de uma unidade no preditor, mantendo fixos os demais preditores incluídos.",
+        "Um coeficiente de fator compara seu nível com o nível de referência sob os contrastes selecionados.",
+        "Intervalos de confiança descrevem a incerteza dos coeficientes ou previsões; exponenciação ou outras transformações alteram a interpretação.",
+        "Com intercepto, ele é a resposta esperada em zero para preditores quantitativos e nos níveis de referência para fatores; isso pode não ter significado científico se zero estiver fora da faixa observada."
+      ],
+      "cautions": [
+        "O ajuste por regressão descreve associação condicional e não estabelece causalidade por si só.",
+        "Extrapolação além da faixa observada dos preditores pode não ser confiável.",
+        "Interações alteram o significado dos coeficientes de efeitos principais; interprete-os em valores especificados das variáveis que interagem.",
+        "A opção weights define mínimos quadrados ponderados; não suponha que forneça automaticamente inferência de pesquisa amostral, probabilidade inversa ou robusta por conglomerado."
+      ],
+      "alternatives": [
+        "Use um modelo linear generalizado para respostas binárias, de contagem ou outras respostas não gaussianas.",
+        "Use um modelo misto ou GEE para observações repetidas ou agrupadas.",
+        "Use regressão robusta quando valores atípicos ou erros de caudas pesadas tornarem inadequada a inferência por mínimos quadrados."
+      ]
+    },
+    {
+      "id": "model.anova",
+      "title": "Análise de variância (ANOVA)",
+      "summary": "Testa efeitos de fatores e interações sobre um resultado quantitativo comparando a variação explicada pelos termos do modelo com a variação residual.",
+      "question": "Os efeitos de grupo ou fator explicam diferenças sistemáticas na média da resposta?",
+      "whenToUse": [
+        "Use ANOVA de um fator para comparar médias entre grupos independentes.",
+        "Use ANOVA fatorial quando vários fatores categóricos e suas interações fizerem parte do delineamento.",
+        "Use ANCOVA quando uma covariável quantitativa precisar ser incluída no modelo de média.",
+        "Use aov para ajustar um modelo ANOVA; sua forma de um fator aceita amostras separadas ou uma fórmula, e uma fórmula pode incluir um termo Error() para estratos de erro separados."
+      ],
+      "assumptions": [
+        "As observações são independentes na ANOVA comum entre sujeitos.",
+        "A variância residual do modelo é representada adequadamente; testes convencionais supõem variância comum entre grupos.",
+        "A estrutura da média condicional e as interações devem corresponder ao delineamento.",
+        "Somas de quadrados dos tipos I, II e III testam hipóteses diferentes em delineamentos desbalanceados.",
+        "O auxiliar de um fator usa por padrão o teste de Welch para variâncias desiguais; o teste F clássico com variância combinada é selecionado explicitamente. A forma aov baseada em fórmula também pode especificar um termo Error() para estratos de erro separados."
+      ],
+      "interpretation": [
+        "Um teste F para um termo avalia se esse termo explica variação além do termo de erro especificado e dos demais termos do modelo.",
+        "Um teste significativo de fator indica evidência de algumas diferenças de médias, não informa quais grupos diferem.",
+        "Uma interação significativa significa que o efeito de um fator depende do nível de outro fator.",
+        "Somas de quadrados tipo I são sequenciais e dependem da ordem dos termos. Tipo II segue a marginalidade; tipo III testa cada termo após os demais e depende da codificação dos contrastes."
+      ],
+      "cautions": [
+        "Não trate um teste F omnibus significativo como identificação dos pares que diferem.",
+        "Informe o tipo de soma de quadrados e a codificação dos contrastes, especialmente em delineamentos desbalanceados.",
+        "Use um modelo de medidas repetidas ou misto quando linhas do mesmo sujeito forem dependentes.",
+        "anova(fit) fornece somas de quadrados sequenciais tipo I; o auxiliar Anova usa tipo II por padrão e aceita tipo III. Testes tipo III dependem da codificação dos contrastes, geralmente contr.sum.",
+        "Para comparar vários modelos ajustados, use ajustes baseados nas mesmas linhas, resposta e pesos. A forma aov com múltiplos estratos não aceita pesos."
+      ],
+      "alternatives": [
+        "Use Kruskal–Wallis para uma comparação omnibus baseada em postos entre grupos independentes quando seu estimando for apropriado.",
+        "Use um modelo misto ou de medidas repetidas para fatores intrassujeitos.",
+        "Use contrastes planejados ou comparações post-hoc ajustadas para responder a questões específicas de acompanhamento."
+      ]
     }
   ]
 }
