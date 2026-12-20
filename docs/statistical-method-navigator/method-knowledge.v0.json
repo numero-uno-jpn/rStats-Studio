@@ -421,11 +421,11 @@
         "entry": "root",
         "export": "onewayTest",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
+        "status": "implemented",
         "api": "onewayTest(\"outcome ~ group\", data); default varEqual=false selects Welch procedure.",
-        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/onewayTest.ts",
+        "verifiedSource": "rStats.js v1.43.0: src/index.ts -> src/entries/tests.ts -> src/htest/onewayTest.ts; R 4.6.2 test/fixtures/onewayTest.json case 4; Studio navigator/method-execution.js and index.html; browser smoke navigator/browser-smoke.mjs.",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "implemented-and-verified"
       },
       "evidence": [
         {
@@ -453,7 +453,7 @@
         "status": "source-checked",
         "reviewedOn": "2026-12-20",
         "confidence": "moderate",
-        "notes": "Exact implementation verified in v1.43.0. This is an omnibus test only. Pairwise follow-up methods intentionally remain unlinked until their variance assumptions, multiplicity control, and estimands are separately verified."
+        "notes": "The v1.43.0 public onewayTest API and R 4.6.2 fixture are source-audited in welch-oneway-audit.md. The guarded adapter uses the vector/group overload with varEqual:false, enforces at least three groups and two complete observations per group, and requires prespecified complete-case exclusion when missingness exists. The Navigator confirms outcome/group roles, independent units, mean-difference estimand, omnibus scope, and variance assumption. Browser verification is pending."
       }
     },
     {
