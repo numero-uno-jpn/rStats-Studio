@@ -267,3 +267,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the distinctions among McNemar/Bowker symmetry, Stuart–Maxwell marginal homogeneity and Cochran's Q; it also correctly states the stronger symmetry null, category alignment requirements, and whole-block exclusion for missing Cochran responses. No correction proposed.
+
+### `test.proportion.trend`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation correctly preserves the prespecified score/order requirement, the one-degree-of-freedom linear-trend target, the nonnegative statistic's inability to indicate direction, and the unusual missing-score behavior in which counts still contribute to pooled quantities. No correction proposed.
