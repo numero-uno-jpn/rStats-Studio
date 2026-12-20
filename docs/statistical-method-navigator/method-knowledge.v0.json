@@ -1940,7 +1940,10 @@
         ],
         "requiredContext": [
           "User confirms the same units were measured twice or both diagnostic methods were applied to each unit.",
-          "User confirms the two binary categories and which direction is positive."
+          "User confirms the two binary categories and which direction is positive.",
+          "The two selected binary columns have exactly the same two observed category labels, with the same meaning in both measurements.",
+          "User explicitly identifies which selected column is baseline and which is follow-up.",
+          "User explicitly confirms the positive/success category used to interpret the direction of the marginal difference."
         ],
         "profileSignals": [
           "Show the 2×2 paired table, both concordant cells, both discordant cells, and the total number of discordant pairs."
@@ -2025,7 +2028,7 @@
         "status": "source-checked",
         "reviewedOn": "2026-12-20",
         "confidence": "moderate",
-        "notes": "The asymptotic API is verified. Exact McNemar is separately specified as a binomial test on discordant pairs; requires integration validation."
+        "notes": "The asymptotic API is verified. Exact McNemar is separately specified as a binomial test on discordant pairs; requires integration validation. The asymptotic mcnemarTest API will only be enabled after category-set alignment, baseline/follow-up orientation, and positive-level confirmation."
       }
     },
     {
