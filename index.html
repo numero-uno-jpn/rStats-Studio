@@ -95,7 +95,7 @@ import * as rs from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/
 import * as desc from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/descriptive.js";
 import * as tests from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/tests.js";
 import { buildDatasetProfile } from "./navigator/dataset-profile.js";
-import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch, executeWelchOneWay, executeClassicalOneWay, executeKruskalWallis, executePairedMeanDifference, executeOneSampleTTest, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareCochranQInputs, executeCochranQ, executeFriedmanNemenyiManyOne, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, executeDunnett, executeDunnManyOne, executeConoverManyOne } from "./navigator/method-execution.js";
+import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch, executeWelchOneWay, executeClassicalOneWay, executeKruskalWallis, executePairedMeanDifference, executeOneSampleTTest, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareCochranQInputs, executeCochranQ, executeFriedmanNemenyiManyOne, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, executeDunnett, executeDunnManyOne, executeConoverManyOne, executeSteelManyOne } from "./navigator/method-execution.js";
 import { createInitialStudyContext, applyQuestionAnswer, buildNavigatorState } from "./navigator/decision-engine.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const words={
@@ -620,6 +620,24 @@ function renderFriedmanNemenyiManyOneResult(execution){
   ?"Friedman包括的検定で帰無仮説が棄却された後にのみ実施する、両側single-step同時正規推論です。対照群との比較のみを行い、処置群同士の比較は行いません。"
   :"Two-sided single-step simultaneous normal inference, allowed only after a rejected Friedman omnibus test. It compares each treatment with the control only; no treatment-versus-treatment contrasts are included.";
  return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · tests.frdManyOneNemenyiTest</div><h3>"+esc(lang==="ja"?"Friedman後のNemenyi many-to-one比較":"Friedman Nemenyi many-to-one follow-up")+"</h3><p class='navigator-muted'>"+esc(execution.outcomeColumn+" · "+execution.blockColumn+" · "+execution.conditionColumn)+"</p><p class='navigator-muted'>"+esc((lang==="ja"?"対照群: ":"Control: ")+execution.controlGroupLevel)+"</p><div class='cards'>"+comparisons+"</div><p class='navigator-muted'>"+esc((lang==="ja"?"多重性調整: ":"Multiplicity adjustment: ")+r.pAdjustMethod)+"</p><p class='navigator-muted'>"+esc(caution)+"</p></div>";
+}
+
+function renderSteelManyOneExecutionResult(execution){
+ const r=execution.result||{};
+ const comparisons=(execution.treatmentLevels||[]).map((level,index)=>metric(level+" − "+execution.controlGroupLevel,
+  "z = "+fmt(r.statistic[index][0])+" · "+(lang==="ja"?"同時p値":"simultaneous p")+" = "+fmt(r.pValue[index][0]))).join("");
+ const countByLevel=new Map((execution.groupCounts||[]).map(group=>[group.level,group.n]));
+ const counts=[execution.controlGroupLevel,...(execution.treatmentLevels||[])].map(level=>metric(level+" n",countByLevel.get(level))).join("")+metric(lang==="ja"?"処置群対対照群の比較数":"Number of treatment-control contrasts",(execution.treatmentLevels||[]).length);
+ const alternative=execution.alternative==="two.sided"?(lang==="ja"?"両側":"two-sided"):execution.alternative==="greater"?(lang==="ja"?"処置群が高順位":"treatment ranks higher"):(lang==="ja"?"処置群が低順位":"treatment ranks lower");
+ const ordinal=execution.ordinalOrderApplied?(lang==="ja"?"順序尺度の確認済みカテゴリ順: "+execution.orderedLevels.join(" < "):"Confirmed ordinal order: "+execution.orderedLevels.join(" < ")):(lang==="ja"?"連続値をそのまま順位化":"Continuous values ranked directly");
+ const shape=execution.distributionShapesComparable==="yes"?(lang==="ja"?"分布形状の比較可能性: 確認済み":"Distribution-shape comparability: confirmed"):
+  execution.distributionShapesComparable==="no"?(lang==="ja"?"分布形状の比較可能性: 確認できない":"Distribution-shape comparability: not confirmed"):(lang==="ja"?"分布形状の比較可能性: 不明":"Distribution-shape comparability: unknown");
+ const shapeCaution=execution.distributionShapesComparable==="yes"?(lang==="ja"?"分布形状が比較可能なら位置のずれとして解釈できる場合があります。":"A location-shift interpretation may be plausible when distribution shapes are comparable."):(lang==="ja"?"中央値差として解釈せず、確率的順位優越として解釈してください。":"Interpret as stochastic rank superiority, not as a pure median shift.");
+ const sparse=(execution.sparseGroupLevels||[]).length?"<p class='navigator-muted'>"+esc((lang==="ja"?"標本数が少ない群: ":"Groups with n < 5: ")+execution.sparseGroupLevels.join(", "))+"</p>":"";
+ const caution=lang==="ja"
+  ?"Steel法は各処置群と対照群を別々に順位化するMann–Whitney U検定の正規近似です。元のSteel厳密臨界値表を用いる方法ではありません。APIはU統計量から得たz統計量とsingle-step同時正規p値を返しますが、生のU値や信頼区間は返しません。処置群同士は比較しません。群間の標本数の大きな不均衡は近似の較正に影響する可能性があります。"
+  :"Steel's procedure is a normal approximation to separate treatment-control Mann–Whitney U comparisons; it is not the original exact Steel critical-value-table procedure. The API returns signed U-derived z statistics and single-step simultaneous normal p-values, not raw U values or confidence intervals. It does not compare treatments with one another. Severe group-size imbalance may affect calibration.";
+ return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · tests.manyOneUTest</div><h3>"+esc(lang==="ja"?"Steelのmany-to-one順位和比較（正規近似）":"Steel many-to-one rank-sum (normal approximation)")+"</h3><p class='navigator-muted'>"+esc((lang==="ja"?"対照群: ":"Control: ")+execution.controlGroupLevel)+" · "+esc(alternative)+"</p><p class='navigator-muted'>"+esc(lang==="ja"?"比較ファミリー: 各処置群 対 選択した対照群":"Comparison family: each treatment versus the selected control")+"</p><p class='navigator-muted'>"+esc(ordinal)+"</p><p class='navigator-muted'>"+esc(shape)+" — "+esc(shapeCaution)+"</p><div class='cards'>"+comparisons+"</div><h4>"+esc(lang==="ja"?"群別解析対象数（対照群を先頭に表示）":"Group sample sizes (selected control first)")+"</h4><div class='cards'>"+counts+"</div><p class='navigator-muted'>"+esc((lang==="ja"?"多重性調整: ":"Multiplicity adjustment: ")+r.pAdjustMethod)+"</p><p class='navigator-muted'>"+esc(lang==="ja"?"同順位の補正分散はAPI内部で適用されます。APIから同順位警告は返されません。":"Tie-corrected variance is applied internally; the API does not return a tie warning.")+"</p><p class='navigator-muted'>"+esc(caution)+"</p>"+sparse+"</div>";
 }
 
 function renderConoverManyOneExecutionResult(execution){
@@ -1159,6 +1177,13 @@ function runNavigatorMethod(methodId){
     measurement.orderedLevels||[],measurement.categoryOrderConfirmed,posthoc.friedmanOmnibusRejected,
     posthoc.requestedRankPosthocProcedure,tests.frdManyOneNemenyiTest
    );
+  }else if(methodId==="steel-many-to-one-rank-sum"){
+   const design=navContext.design||{},multi=navContext.multiGroupComparison||{},outcome=navContext.primaryOutcome||{},measurement=navContext.measurementContext||{},posthoc=navContext.multiplicityContext||{};
+   navExecutionResult=executeSteelManyOne(
+    data,columnName(outcome.columnId),columnName(design.groupColumnId),design.groupLevelIds||[],design.controlGroupLevel,
+    multi.missingHandling,outcome.measurementType,outcome.measurementTypeConfirmed,measurement.orderedLevels||[],measurement.categoryOrderConfirmed,
+    posthoc.manyToOneRankAlternative,posthoc.steelDistributionShapesComparable,tests.manyOneUTest
+   );
   }else if(methodId==="conover-many-to-one-after-kruskal"){
    const design=navContext.design||{},multi=navContext.multiGroupComparison||{},outcome=navContext.primaryOutcome||{},measurement=navContext.measurementContext||{},posthoc=navContext.multiplicityContext||{};
    navExecutionResult=executeConoverManyOne(
@@ -1307,6 +1332,7 @@ function renderNavigatorResults(state){
   navExecutionResult.methodId==="one-sample-z-test-known-sigma"?renderOneSampleZTestResult(navExecutionResult):
   navExecutionResult.methodId==="one-sample-wilcoxon-signed-rank"?renderOneSampleWilcoxonResult(navExecutionResult):
   navExecutionResult.methodId==="nemenyi-many-to-one-after-friedman"?renderFriedmanNemenyiManyOneResult(navExecutionResult):
+  navExecutionResult.methodId==="steel-many-to-one-rank-sum"?renderSteelManyOneExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="conover-many-to-one-after-kruskal"?renderConoverManyOneExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="dunn-many-to-one-after-kruskal"?renderDunnManyOneExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="dunnett-many-to-one-means"?renderDunnettExecutionResult(navExecutionResult):
