@@ -18,7 +18,7 @@ const recommend = id => buildRecommendations(methods, rules, byScenario(id).stud
 test("Cronbach alpha is preferred only for a complete, prespecified, independently sampled numeric scale", () => {
   const result = recommend("cronbach-alpha-scale-items-complete");
   assert.equal(result.recommendations[0]?.methodId, "cronbach-alpha-internal-consistency");
-  assert.equal(result.recommendations[0]?.runnable, false);
+  assert.equal(result.recommendations[0]?.runnable, true);
   assert.equal(result.abstentions.length, 0);
 });
 
