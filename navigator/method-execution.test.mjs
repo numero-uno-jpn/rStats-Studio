@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, preparePairedMeanInputs, executePairedMeanDifference } from "./method-execution.js";
+import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest } from "./method-execution.js";
 
 test("delegates contingency statistics to rStats.js and normalizes category labels and missing values", () => {
   const data = {
@@ -1285,4 +1285,52 @@ test("Welch one-way adapter preserves the pinned five-group rStats.js fixture",(
  assert.deepEqual(prepared.groups,fixture.args.groups.map(group=>group.map(Number)));
  assert.deepEqual(prepared.groupCounts.map(x=>x.n),fixture.args.groups.map(x=>x.length));
  assert.equal(prepared.completeRows,68);
+});
+
+
+test("prepares one-sample observations with explicit missingness accounting",()=>{
+ const data={score:[1.2,3.4,null,2.2,"",5.1,NaN]};
+ assert.throws(()=>prepareOneSampleTInputs(data,"score","no-missing-values"),/prespecified complete-case/);
+ const prepared=prepareOneSampleTInputs(data,"score","exclude-complete-cases-prespecified");
+ assert.deepEqual(prepared.sample,[1.2,3.4,2.2,5.1]);
+ assert.equal(prepared.totalRows,7);assert.equal(prepared.completeRows,4);assert.equal(prepared.missingRows,3);
+ assert.deepEqual(data.score,[1.2,3.4,null,2.2,"",5.1,NaN]);
+});
+
+test("one-sample input preparation rejects invalid columns, non-finite values, and insufficient samples",()=>{
+ assert.throws(()=>prepareOneSampleTInputs(null,"score","no-missing-values"),/column-oriented dataset/);
+ assert.throws(()=>prepareOneSampleTInputs({},"score","no-missing-values"),/unavailable/);
+ assert.throws(()=>prepareOneSampleTInputs({score:[1,2]},"","no-missing-values"),/outcome column/);
+ assert.throws(()=>prepareOneSampleTInputs({score:[1,"2",3]},"score","no-missing-values"),/finite numeric/);
+ assert.throws(()=>prepareOneSampleTInputs({score:[1,2,Infinity]},"score","no-missing-values"),/finite numeric/);
+ assert.throws(()=>prepareOneSampleTInputs({score:[1,null]},"score","exclude-complete-cases-prespecified"),/at least two complete/);
+ assert.throws(()=>prepareOneSampleTInputs({score:[1,2]},"score","unsure"),/prespecified complete-case/);
+});
+
+test("delegates one-sample t inference to rStats.js with explicit reference and verifies the R fixture",()=>{
+ const fixture=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/fixtures/one-sample-t-rstats-1.43.0.json",import.meta.url),"utf8"));
+ const {args,reference}=fixture;
+ let callArgs;
+ const expected={method:reference.method,alternative:args.alternative,statistic:reference.statistic,statisticName:"t",parameter:reference.df,parameterName:"df",
+  pValue:reference.pValue,confInt:reference.confInt,confLevel:reference.confLevel,estimate:reference.estimate,estimateNames:"mean of x",
+  nullValue:reference.nullValue,nullValueName:"mean",stdErr:reference.stdErr,warnings:[]};
+ const result=executeOneSampleTTest({score:args.x},"score",args.mu,args.alternative,"no-missing-values",(...values)=>{callArgs=values;return expected;},args.confLevel);
+ assert.deepEqual(callArgs[0],args.x);
+ assert.deepEqual(callArgs[1],{mu:args.mu,alternative:args.alternative,confLevel:args.confLevel});
+ assert.equal(result.methodId,"one-sample-t-test");assert.equal(result.result,expected);
+ assert.equal(result.completeRows,4);assert.equal(result.referenceValue,0);
+});
+
+test("one-sample execution permits one-sided infinite confidence limits and rejects incomplete specifications",()=>{
+ const data={score:[1,2,3]};
+ const expected={method:"One Sample t-test",alternative:"greater",statistic:3,statisticName:"t",parameter:2,parameterName:"df",
+  pValue:0.05,confInt:[1,Infinity],confLevel:0.95,estimate:2,estimateNames:"mean of x",nullValue:0,nullValueName:"mean",stdErr:0.5,warnings:[]};
+ const fake=(sample,options)=>{assert.deepEqual(options,{mu:0,alternative:"greater",confLevel:0.95});return expected;};
+ const result=executeOneSampleTTest(data,"score",0,"greater","no-missing-values",fake);
+ assert.equal(result.result.confInt[1],Infinity);
+ assert.throws(()=>executeOneSampleTTest(data,"score",NaN,"greater","no-missing-values",fake),/finite number/);
+ assert.throws(()=>executeOneSampleTTest(data,"score",0,"unsure","no-missing-values",fake),/prespecified/);
+ assert.throws(()=>executeOneSampleTTest(data,"score",0,"two.sided","no-missing-values",null),/tTest export/);
+ assert.throws(()=>executeOneSampleTTest(data,"score",0,"two.sided","no-missing-values",()=>({estimate:2})),/invalid one-sample result/);
+ assert.throws(()=>executeOneSampleTTest(data,"score",0,"two.sided","no-missing-values",fake,0.8),/confidence level/);
 });
