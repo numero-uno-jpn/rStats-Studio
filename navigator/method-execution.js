@@ -162,6 +162,52 @@ export function executeIndependentProportions(
 }
 
 
+/** Prepare two independent binary groups for a prespecified absolute risk-difference equivalence test. */
+export function prepareBinomDifferenceEquivalenceInputs(
+ data,groupColumn,outcomeColumn,eventLevel,groupLevels,outcomeLevels,referenceGroupLevel,
+ missingHandling,independentUnitsConfirmed,measurementType,measurementTypeConfirmed,
+ margin,marginConfirmed,marginSource,equivalenceScale
+){
+ if(measurementType!=="binary"||measurementTypeConfirmed!==true)throw new RangeError("A scientifically confirmed binary outcome is required.");
+ if(independentUnitsConfirmed!==true)throw new RangeError("Two independent Bernoulli samples must be explicitly confirmed.");
+ if(!Array.isArray(groupLevels)||groupLevels.length!==2)throw new RangeError("Exactly two independent groups are required.");
+ if(!Array.isArray(outcomeLevels)||outcomeLevels.length!==2)throw new RangeError("The outcome must have exactly two observed binary levels.");
+ if(typeof margin!=="number"||!Number.isFinite(margin)||!(margin>0&&margin<1))throw new RangeError("The risk-difference equivalence margin must be in (0, 1).");
+ if(marginConfirmed!==true||typeof marginSource!=="string"||marginSource.trim()===""||equivalenceScale!=="proportion-difference")
+  throw new RangeError("A justified, prespecified absolute risk-difference margin and its source are required.");
+ if(!["no-missing-values","exclude-complete-cases-prespecified"].includes(missingHandling))
+  throw new RangeError("Missing rows require an explicit prespecified complete-case policy.");
+ const prepared=buildIndependentProportionsTable(data,groupColumn,outcomeColumn,eventLevel,groupLevels,outcomeLevels,referenceGroupLevel);
+ if(prepared.missingRows>0&&missingHandling!=="exclude-complete-cases-prespecified")
+  throw new RangeError("Incomplete rows may be excluded only under a prespecified complete-case policy.");
+ const counts=prepared.groupSummaries.map(group=>({group:group.group,successes:group.successes,failures:group.failures,denominator:group.denominator,proportion:group.successes/group.denominator}));
+ return {...prepared,counts,margin,marginConfirmed,marginSource:marginSource.trim(),equivalenceScale,missingHandling,independentUnitsConfirmed:true};
+}
+
+/** Execute the Miettinen–Nurminen two-proportion TOST; all inferential calculations remain in rStats.js. */
+export function executeBinomDifferenceEquivalence(
+ data,groupColumn,outcomeColumn,eventLevel,groupLevels,outcomeLevels,referenceGroupLevel,
+ missingHandling,independentUnitsConfirmed,measurementType,measurementTypeConfirmed,
+ margin,marginConfirmed,marginSource,equivalenceScale,binomDiffEquivalenceTest
+){
+ if(typeof binomDiffEquivalenceTest!=="function")throw new TypeError("The pinned rStats.js binomDiffEquivalenceTest export is required.");
+ const prepared=prepareBinomDifferenceEquivalenceInputs(data,groupColumn,outcomeColumn,eventLevel,groupLevels,outcomeLevels,referenceGroupLevel,
+  missingHandling,independentUnitsConfirmed,measurementType,measurementTypeConfirmed,margin,marginConfirmed,marginSource,equivalenceScale);
+ const first=prepared.counts[0],second=prepared.counts[1];
+ const result=binomDiffEquivalenceTest(first.successes,first.denominator,second.successes,second.denominator,{margin,alpha:0.05,method:"mn"});
+ const validPair=value=>Array.isArray(value)&&value.length===2&&value.every(Number.isFinite);
+ if(!result||result.method!=="mn"||result.statisticName!=="z"||!validPair(result.statistic)||!validPair(result.pValues)||
+  result.pValues.some(value=>value<0||value>1)||!Number.isFinite(result.pValue)||result.pValue<0||result.pValue>1||
+  Math.abs(result.pValue-Math.max(...result.pValues))>1e-12||!["rejected","not rejected"].includes(result.result)||
+  !validPair(result.confInt)||!(result.confInt[0]<result.confInt[1])||result.confInt[0]<-1||result.confInt[1]>1||
+  result.confLevel!==0.9||result.alpha!==0.05||result.margin!==margin||
+  !Number.isFinite(result.estimate)||Math.abs(result.estimate-(first.proportion-second.proportion))>1e-12||
+  !Array.isArray(result.warnings)||result.warnings.some(value=>typeof value!=="string")){
+  throw new TypeError("rStats.js binomDiffEquivalenceTest returned an invalid risk-difference equivalence result.");
+ }
+ return {methodId:"binom-difference-equivalence",groupColumn,outcomeColumn,...prepared,result};
+}
+
 /**
  * Build a square transition table from two paired categorical columns.
  * Category labels must match exactly; no sorted-position relabeling is allowed.
