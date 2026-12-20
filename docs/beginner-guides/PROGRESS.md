@@ -1413,3 +1413,8 @@
 
 - Spanish locale now contains 105/168 concepts. Concepts 101–105 cover ICC/reliability, internal consistency, method-comparison regression, ROC/AUC and nearest-neighbour matching.
 - Next batch: concepts 106–110 (propensity-score weighting, mediation, interaction probing, PCA and multivariate distance).
+
+## 2026-12-20 — Spanish localization batch 22
+
+- Spanish locale now contains 110/168 concepts. Concepts 106–110 cover propensity-score weighting, causal mediation, interaction probing, PCA and Mahalanobis distance.
+- Next batch: concepts 111–115 (clustering, multidimensional scaling, factor analysis, linear discriminant analysis and Bayesian classification).
