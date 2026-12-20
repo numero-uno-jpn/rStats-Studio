@@ -743,3 +743,10 @@
 - Translated concepts 41–50 into zh-CN.
 - Preserved Mauchly contrast-space defaults, partial/non-partial ANOVA effect sizes, risk versus odds estimands, target-prevalence predictive values, competing-risk timeROC control definitions, regression reference levels and ANOVA sums-of-squares types.
 - Chinese locale now contains 50 of 168 entries.
+
+
+## 2026-12-20 — Step 94: Simplified Chinese translation batch 6
+
+- Translated concepts 51–60 into zh-CN.
+- Preserved repeated-measures completeness and sphericity, EMM averaging weights, GLM family/link assumptions, count dispersion and exposure offsets, Gamma link default, negative-binomial theta behavior, ordinal response ordering and mixed-model inference distinctions.
+- Chinese locale now contains 60 of 168 entries.
