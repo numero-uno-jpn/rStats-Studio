@@ -29,3 +29,17 @@ Use these terms consistently in `data/locales/ja.json`. Preserve stable concept 
 | variance | 分散 |
 
 Use 「有意でない」 rather than 「差がない」 when describing a non-significant result. Translate "does not establish" as 「…を示す十分な証拠は得られていない」, not as proof of no effect.
+
+| one-sample t-test | 一標本t検定 |
+| goodness-of-fit test | 適合度検定 |
+| location | 位置（中心） |
+| spread | 散布（ばらつき） |
+| skewness | 歪度 |
+| kurtosis | 尖度 |
+| excess kurtosis | 過剰尖度 |
+| mode | 最頻値 |
+| empirical CDF (ECDF) | 経験累積分布関数（ECDF） |
+| kernel density estimate | カーネル密度推定 |
+| histogram bin | ヒストグラムのビン |
+| interquartile range (IQR) | 四分位範囲（IQR） |
+| median absolute deviation (MAD) | 中央絶対偏差（MAD） |

@@ -469,3 +469,10 @@
 - Completed the first-pass statistical review of all 168 concepts and validated the English locale against concept IDs and required text fields. The cross-reference pass found no duplicate IDs, broken related IDs or unknown exports.
 - Began Stage 5 with Japanese, preserving concept IDs, field semantics, formulas, option names and export names. Translated the first five entries (independent t-test, paired t-test, contingency-table association, Kaplan–Meier, and two-group mean power/sample size).
 - Added a Japanese terminology guide for recurring statistical terms. The Japanese file is a work-in-progress batch and is not yet at full 168-entry parity.
+
+
+## 2026-12-20 — Step 55: Japanese translation batch 2
+
+- Translated five additional concepts, preserving the English distinctions between test target, estimator convention, degrees of freedom, and plotting parameters.
+- Added consistent Japanese terms for one-sample t-test, goodness of fit, location/spread, skewness/kurtosis, ECDF, kernel density and IQR/MAD.
+- Checked IDs and all required locale fields for this batch; Japanese locale currently contains 10 of 168 entries.

@@ -1016,3 +1016,9 @@
 - Confirmed all 168 concept records have `review.status = reviewed` and exactly 168 English entries with matching IDs.
 - Ran a structural/cross-reference validation pass: 923 export-audit entries, no duplicate IDs, no broken related IDs, no unknown exports, and no missing required English fields (0 errors).
 - Froze English as the source locale and began Japanese translation with the first five concepts. Added a Japanese terminology guide; locale parity remains intentionally incomplete until all 168 entries are translated.
+
+
+## 2026-12-20 — Step 119: Japanese translation batch 2
+
+- Added Japanese translations for one-sample t-test, chi-square goodness-of-fit, location/spread summaries, distribution shape and distribution plots.
+- Extended the terminology guide for estimator names and distribution-plot terminology. Japanese coverage is now **10 / 168**; parity is still in progress.
