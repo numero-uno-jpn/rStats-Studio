@@ -975,3 +975,11 @@
 - Preserved strict beta-response boundaries and mean/precision links; Tobit censoring versus truncation and latent-error distributions; conditional quantile versus mean estimands; M/MM psi, leverage and option restrictions; and nonlinear parameter starts, identifiability, optimizer/bounds and weight behavior.
 - Checked JSON serialization, unique IDs, exact English locale field-key parity, non-empty required text and concept-ID membership. Korean locale now contains 70 of 168 entries; no structural errors were found.
 - Next: translate concepts 71–75, covering penalized regression, log-linear models, Bradley–Terry models, custom maximum-likelihood models and free1way.
+
+
+## 2026-12-20 — Step 124: Korean translation batch 15
+
+- Translated concepts 71–75 into Korean: penalized glmnet regression, log-linear contingency-table models, Bradley–Terry paired comparisons, custom maximum-likelihood estimation and free1way.
+- Preserved family/response constraints and elastic-net lambda/fold behavior; structural versus sampling zeros and hierarchical margins; relative ability identification and unsupported ties; numerical-Hessian/profile-likelihood limitations; and free1way's link-specific rank-test equivalence, exact-permutation restrictions and random-stream behavior.
+- Checked JSON serialization, unique IDs, exact English locale field-key parity, non-empty required text and concept-ID membership. Korean locale now contains 75 of 168 entries; no structural errors were found.
+- Next: translate concepts 76–80, covering projection-pursuit regression, Tukey's resistant line, median polish, Kaplan–Meier survival estimation and log-rank tests.
