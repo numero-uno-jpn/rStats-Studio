@@ -124,7 +124,7 @@ The English dataset now has 122 unique concepts. Process-control coverage distin
 - All **923** public API catalogue entries have a preliminary disposition: **383 method exports**, **394 support exports** and **146 context-only exports**. No `review_required` or `excluded` entries remain in this first-pass audit.
 - The 383 method exports map to **167 unique semantic method concept IDs**. Every mapped ID has a record in `data/concepts.json` and a matching English entry in `data/locales/en.json`.
 - The files contain **168 concept records and 168 English entries**. The 167 method concept IDs are supplemented by one support-helper concept, `meta.robust` for `robustRma`.
-- Review status is **15 draft, 0 needs_statistical_review, 153 reviewed**. This is not final statistical approval: the concept groupings, method-specific data contracts, implementation limits and English explanations still require systematic review.
+- Review status is **14 draft, 0 needs_statistical_review, 154 reviewed**. This is not final statistical approval: the concept groupings, method-specific data contracts, implementation limits and English explanations still require systematic review.
 - Translation remains deferred until the English coverage and statistical content have been reviewed and stabilized.
 
 - A fresh schema-equivalent structural and cross-reference check after the variance/scale, ICC/internal-consistency, time-series, post-hoc, multiclass ROC, study-planning, meta-analysis and state-space refinements reported **0 errors** across 168 concept records, 168 English entries and 923 export records. It checked the concept/locale schemas, unique IDs, English/concept parity, one-to-one inventory rows, valid export names, method-to-concept references, related IDs, data-contract vocabularies, required English sections, audit counts and review states. The checked-in Node.js validator was corrected to match the top-level array format; the equivalent rules were run against fetched branch contents in-session, but the Node.js command itself has not yet been run in a repository runtime.
@@ -248,3 +248,6 @@ After Step 101, `model.loglinear` is included in the reviewed count (152 reviewe
 
 
 After Step 102, `meta.effect-size` is included in the reviewed count (153 reviewed, 15 draft); concept and API coverage counts are unchanged.
+
+
+After Step 103, `meta.sparse` is included in the reviewed count (154 reviewed, 14 draft); concept and API coverage counts are unchanged.
