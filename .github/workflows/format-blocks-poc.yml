@@ -1,0 +1,68 @@
+name: format-blocks-poc-browser
+on:
+  push:
+    branches:
+      - jamovi-format-info
+    paths:
+      - 'docs/research/jamovi-format-info/format-blocks-poc.html'
+      - '.github/workflows/format-blocks-poc.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: |
+          npm init -y
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Serve PoC
+        run: |
+          python3 -m http.server 4173 --directory docs/research/jamovi-format-info > /tmp/poc-http.log 2>&1 &
+          echo $! > /tmp/poc-http.pid
+      - name: Run browser scenarios
+        run: |
+          cat > /tmp/poc-test.mjs <<'EOF'
+          import { chromium } from 'playwright';
+          const browser = await chromium.launch({ headless: true });
+          const page = await browser.newPage();
+          const errors = [];
+          page.on('pageerror', e => errors.push('pageerror: ' + e.message));
+          page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+          await page.goto('http://127.0.0.1:4173/format-blocks-poc.html', { waitUntil: 'networkidle', timeout: 90000 });
+          const status = () => page.locator('#status').innerText();
+          await page.waitForFunction(() => document.querySelector('#status').textContent.startsWith('Success:'), null, { timeout: 90000 });
+          const scenarios = ['ttest', 'regression', 'anova', 'generic'];
+          for (const scenario of scenarios) {
+            await page.locator('#scenario').selectOption(scenario);
+            await page.waitForFunction(() => document.querySelector('#status').textContent.startsWith('Success:'), null, { timeout: 30000 });
+            const message = await status();
+            console.log(scenario + ': ' + message);
+            if (!message.startsWith('Success:')) throw new Error(scenario + ' failed: ' + message);
+            const blocks = JSON.parse(await page.locator('#json').innerText());
+            if (!Array.isArray(blocks) || blocks.length === 0) throw new Error(scenario + ' returned no blocks');
+            if (!await page.locator('#rendered').innerText()) throw new Error(scenario + ' rendered no visible text');
+          }
+          await page.locator('#locale').selectOption('ja');
+          await page.waitForFunction(() => document.querySelector('#status').textContent.startsWith('Success:'));
+          console.log('Japanese locale: ' + await status());
+          await page.locator('#showDev').check();
+          await page.locator('#explain').check();
+          await page.locator('#full').check();
+          await page.locator('#digits').selectOption('6');
+          await page.locator('#scenario').selectOption('generic');
+          await page.waitForFunction(() => document.querySelector('#status').textContent.startsWith('Success:'));
+          const rendered = await page.locator('#rendered').innerText();
+          if (!rendered.includes('<tag>')) throw new Error('HTML-like fixture text missing; text-safe rendering check failed');
+          if (await page.locator('#rendered script').count()) throw new Error('Injected script element found');
+          if (errors.length) throw new Error(errors.join('\n'));
+          console.log('Controls and text-safe rendering: PASS');
+          await browser.close();
+          EOF
+          node /tmp/poc-test.mjs
