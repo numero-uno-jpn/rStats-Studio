@@ -363,6 +363,50 @@ async function testOneSampleZTestKnownSigmaExecution(page){
 }
 
 
+async function testFriedmanNemenyiManyOneExecution(page){
+ const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/friedman-nemenyi-many-to-one-rstats-1.43.0.json"),"utf8"));
+ const rows=["participant_id,condition,outcome"];
+ fixture.args.matrix.forEach((values,index)=>values.forEach((value,j)=>rows.push("P"+(index+1)+","+["00-Control","01-A","02-B"][j]+","+value)));
+ const csv=rows.join("\n")+"\n";
+ await page.goto(baseUrl);
+ await page.locator("#csv").setInputFiles({name:"friedman-nemenyi-many-to-one.csv",mimeType:"text/csv",buffer:Buffer.from(csv)});
+ await page.waitForFunction(()=>document.querySelector("#dataset")?.textContent==="friedman-nemenyi-many-to-one.csv");
+ await page.locator('[data-sheet="navigator"]').click();
+ await page.locator("#navQuestionForm").waitFor();
+ await answerQuestion(page,"What do you want to establish","Test a prespecified hypothesis");
+ await page.locator("#navQuestionForm textarea").fill("Compare each treatment with the prespecified control after a significant Friedman omnibus test.");
+ await page.locator("#navQuestionForm button[type=submit]").click();
+ await answerProfileOption(page,"Which column is the primary outcome","outcome (");
+ await answerCompositeQuestion(page,"What measurement scale is scientifically appropriate for this outcome",["Continuous / interval or ratio scale","Yes"]);
+ await answerProfileOption(page,"What is the comparison structure in the study","Three or more conditions in complete blocks");
+ await answerProfileOption(page,"Which column defines the groups or conditions to compare","condition (");
+ await answerQuestion(page,"What quantity matters scientifically","Rank-based / distributional comparison");
+ await answerCompositeQuestion(page,"How are the observations related within this study",["Paired observations","Yes"]);
+ await answerQuestion(page,"Are the paired observations genuinely linked to the same unit","Yes, the same units are linked");
+ await answerProfileOption(page,"Which column identifies the paired or repeated unit","participant_id (");
+ await answerQuestion(page,"Does every participant/block have exactly one non-missing observation under every condition","Yes");
+ await answerQuestion(page,"Are different participants/blocks independent of one another","Yes");
+ await answerQuestion(page,"What is the primary comparison target across these related conditions","An overall Friedman test, then each treatment versus one control");
+ await answerQuestion(page,"Which group is the control/reference group for the planned treatment-versus-control comparisons","00-Control");
+ await answerQuestion(page,"Was this treatment-versus-control comparison family specified in the analysis plan before examining the results","Yes — specified before examining results");
+ await answerQuestion(page,"Has your analysis plan specified a particular rank-based procedure for the overall comparison","Friedman was prespecified");
+ await answerQuestion(page,"Which treatment-versus-control follow-up procedure was prespecified after Friedman","Friedman Nemenyi many-to-one");
+ await answerQuestion(page,"Did the prespecified Friedman omnibus test reject its null hypothesis at the prespecified significance level","Yes — the omnibus null was rejected");
+ const method=page.locator("#navigatorFlow .navigator-method").filter({hasText:"Nemenyi–Wilcoxon–Wilcox–Miller many-to-one test after Friedman"});
+ await method.waitFor();
+ const runButton=page.locator('[data-navigator-run="nemenyi-many-to-one-after-friedman"]');
+ await runButton.waitFor();await runButton.click();
+ const rendered=page.locator("#navigatorFlow .navigator-execution-result, #navigatorFlow .navigator-error").first();
+ await rendered.waitFor();
+ const errors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
+ if(errors.length)throw new Error("Friedman Nemenyi many-to-one browser execution failed: "+errors.join(" | "));
+ const result=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+ for(const expected of ["00-Control","01-A vs 00-Control","02-B vs 00-Control","0.00853","0.104232","single-step","Two-sided single-step"]){
+  if(!result.includes(expected))throw new Error("Friedman Nemenyi result missing "+expected+": "+result);
+ }
+ process.stdout.write("Friedman Nemenyi many-to-one browser execution passed: rStats.js v1.43.0 TSDoc p-values, explicit control-first ordering, single-step adjustment, and post-omnibus gate.\n");
+}
+
 async function testQuadeExecution(page){
  const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/quade-rstats-1.43.0.json"),"utf8"));
  const rows=["participant_id,condition,outcome"];
@@ -1905,6 +1949,9 @@ try {
   const oneSampleWilcoxonPage = await browser.newPage();
   await testOneSampleWilcoxonExecution(oneSampleWilcoxonPage);
   await oneSampleWilcoxonPage.close();
+  const nemenyiPage = await browser.newPage();
+  await testFriedmanNemenyiManyOneExecution(nemenyiPage);
+  await nemenyiPage.close();
   const quadePage = await browser.newPage();
   await testQuadeExecution(quadePage);
   await quadePage.close();

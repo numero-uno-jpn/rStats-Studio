@@ -11004,11 +11004,11 @@
         "entry": "tests",
         "export": "frdManyOneNemenyiTest",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
-        "api": "frdManyOneNemenyiTest(y) for a blocks-by-treatments matrix (first column is control), or frdManyOneNemenyiTest(y, groups, blocks) for long data (first sorted group label is control). Every block-treatment combination must occur exactly once; default is two-sided single-step simultaneous normal inference.",
+        "status": "implemented",
+        "api": "The navigator constructs a complete blocks-by-conditions matrix from explicit outcome, block-ID, and condition columns, then moves the explicitly selected control condition to column one before calling frdManyOneNemenyiTest(matrix). It requires confirmed interval/ordinal measurement and ordinal order when applicable, at least three conditions and two complete blocks, independent blocks, a fully prespecified many-to-one family, a prespecified Nemenyi procedure, and a rejected Friedman omnibus test. The public API returns two-sided single-step simultaneous normal z statistics and adjusted p-values for each treatment versus the control only.",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/conoverNemenyi.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "implemented-and-verified"
       },
       "evidence": [
         {

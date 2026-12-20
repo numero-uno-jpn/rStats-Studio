@@ -95,7 +95,7 @@ import * as rs from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/
 import * as desc from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/descriptive.js";
 import * as tests from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/tests.js";
 import { buildDatasetProfile } from "./navigator/dataset-profile.js";
-import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch, executeWelchOneWay, executeClassicalOneWay, executeKruskalWallis, executePairedMeanDifference, executeOneSampleTTest, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareCochranQInputs, executeCochranQ, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade } from "./navigator/method-execution.js";
+import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch, executeWelchOneWay, executeClassicalOneWay, executeKruskalWallis, executePairedMeanDifference, executeOneSampleTTest, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareCochranQInputs, executeCochranQ, executeFriedmanNemenyiManyOne, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade } from "./navigator/method-execution.js";
 import { createInitialStudyContext, applyQuestionAnswer, buildNavigatorState } from "./navigator/decision-engine.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const words={
@@ -613,6 +613,15 @@ function renderOneSampleBinomialExecutionResult(execution){
  return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · binomTest(successes, trials, { p, alternative, confLevel })</div><h3>"+esc(lang==="ja"?"1標本正確二項検定":"Exact one-sample binomial test")+"</h3><p class='navigator-muted'>"+esc(execution.outcomeColumn+" · "+(lang==="ja"?"イベント":"Event")+": "+execution.successLevel+" · "+alternativeLabel+" · H₀: p = p₀ = "+fmt(execution.referenceProbability))+"</p><div class='cards'>"+metrics+"</div><p class='navigator-muted'>"+esc(caution)+"</p></div>";
 }
 
+function renderFriedmanNemenyiManyOneResult(execution){
+ const r=execution.result||{};
+ const comparisons=execution.treatmentLevels.map((level,index)=>metric(level+" vs "+execution.controlGroupLevel,"z = "+fmt(r.statistic[index][0])+" · p = "+fmt(r.pValue[index][0]))).join("");
+ const caution=lang==="ja"
+  ?"Friedman包括的検定で帰無仮説が棄却された後にのみ実施する、両側single-step同時正規推論です。対照群との比較のみを行い、処置群同士の比較は行いません。"
+  :"Two-sided single-step simultaneous normal inference, allowed only after a rejected Friedman omnibus test. It compares each treatment with the control only; no treatment-versus-treatment contrasts are included.";
+ return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · tests.frdManyOneNemenyiTest</div><h3>"+esc(lang==="ja"?"Friedman後のNemenyi many-to-one比較":"Friedman Nemenyi many-to-one follow-up")+"</h3><p class='navigator-muted'>"+esc(execution.outcomeColumn+" · "+execution.blockColumn+" · "+execution.conditionColumn)+"</p><p class='navigator-muted'>"+esc((lang==="ja"?"対照群: ":"Control: ")+execution.controlGroupLevel)+"</p><div class='cards'>"+comparisons+"</div><p class='navigator-muted'>"+esc((lang==="ja"?"多重性調整: ":"Multiplicity adjustment: ")+r.pAdjustMethod)+"</p><p class='navigator-muted'>"+esc(caution)+"</p></div>";
+}
+
 function renderQuadeExecutionResult(execution){
  const r=execution.result||{};
  const metrics=metric("Quade F",fmt(r.statistic))+
@@ -1094,6 +1103,16 @@ function runNavigatorMethod(methodId){
     navContext.design?.dependence==="independent-units"&&navContext.design?.dependenceConfirmed===true,
     navContext.measurementContext?.symmetryAssumptionConfirmed,navContext.estimand?.kind,tests.wilcoxTest
    );
+  }else if(methodId==="nemenyi-many-to-one-after-friedman"){
+   const design=navContext.design||{},multi=navContext.multiGroupComparison||{},outcome=navContext.primaryOutcome||{},measurement=navContext.measurementContext||{},posthoc=navContext.multiplicityContext||{};
+   const blockColumnId=design.unitIdColumnId||(design.unitIdColumnIds||[])[0];
+   const missingPolicy=multi.missingHandling==="exclude-complete-cases-prespecified"?"exclude-incomplete-blocks-prespecified":"no-missing-values";
+   navExecutionResult=executeFriedmanNemenyiManyOne(
+    data,columnName(outcome.columnId),columnName(blockColumnId),columnName(design.groupColumnId),
+    design.groupLevelIds||[],design.controlGroupLevel,missingPolicy,outcome.measurementType,outcome.measurementTypeConfirmed,
+    measurement.orderedLevels||[],measurement.categoryOrderConfirmed,posthoc.friedmanOmnibusRejected,
+    posthoc.requestedRankPosthocProcedure,tests.frdManyOneNemenyiTest
+   );
   }else if(methodId==="quade-complete-block-weighted-rank-omnibus"){
    const design=navContext.design||{},multi=navContext.multiGroupComparison||{},outcome=navContext.primaryOutcome||{};
    const blockColumnId=design.unitIdColumnId||(design.unitIdColumnIds||[])[0];
@@ -1221,6 +1240,7 @@ function renderNavigatorResults(state){
   navExecutionResult.methodId==="one-sample-proportion-chi-square"?renderOneSampleProportionChiSquareResult(navExecutionResult):
   navExecutionResult.methodId==="one-sample-z-test-known-sigma"?renderOneSampleZTestResult(navExecutionResult):
   navExecutionResult.methodId==="one-sample-wilcoxon-signed-rank"?renderOneSampleWilcoxonResult(navExecutionResult):
+  navExecutionResult.methodId==="nemenyi-many-to-one-after-friedman"?renderFriedmanNemenyiManyOneResult(navExecutionResult):
   navExecutionResult.methodId==="quade-complete-block-weighted-rank-omnibus"?renderQuadeExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="friedman-complete-block-omnibus"?renderFriedmanExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="cochran-q-complete-block-binary-omnibus"?renderCochranQExecutionResult(navExecutionResult):

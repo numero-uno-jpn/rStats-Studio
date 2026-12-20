@@ -1,0 +1,50 @@
+{
+  "source": "rStats.js v1.43.0 frdManyOneNemenyiTest TSDoc example, cross-checked against the pinned public implementation.",
+  "sourceUrl": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/conoverNemenyi.ts",
+  "args": {
+    "matrix": [
+      [
+        1.2,
+        3.4,
+        2.2
+      ],
+      [
+        0.8,
+        2.9,
+        1.9
+      ],
+      [
+        1.5,
+        3.1,
+        2.5
+      ],
+      [
+        2,
+        3.3,
+        2.1
+      ],
+      [
+        0.9,
+        2.2,
+        3
+      ]
+    ]
+  },
+  "expected": {
+    "pValue": [
+      [
+        0.008530012672072035
+      ],
+      [
+        0.10423199550935365
+      ]
+    ],
+    "dist": "z",
+    "pAdjustMethod": "single-step"
+  },
+  "notes": [
+    "First matrix column is the control condition.",
+    "Only treatment-versus-control comparisons are returned.",
+    "The procedure is gated on a rejected Friedman omnibus test and a fully prespecified many-to-one family."
+  ]
+}
