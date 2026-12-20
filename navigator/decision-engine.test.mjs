@@ -1181,3 +1181,41 @@ test("repeated-measures Bland–Altman asks for subject and true-value structure
   assert.equal(constant.methodComparison.ySubjectIdAvailable, true);
   assert.equal(buildRecommendations(methods, rules, constant).recommendations[0]?.methodId, "bland-altman-repeated-measurements");
 });
+
+test("asks profile-driven diagnostic accuracy questions and gates optional prevalence/missing handling", () => {
+  const catalog = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/question-catalog.v0.json", import.meta.url), "utf8"));
+  const allQuestions = catalog.questions;
+  let context = createInitialStudyContext();
+  let answered = [];
+  const answer = (expectedId, value) => {
+    const next = getNextQuestion(allQuestions, [], diagnosticProfile, context, answered);
+    assert.equal(next?.id, expectedId);
+    const applied = applyQuestionAnswer(context, next, value, diagnosticProfile, answered);
+    context = applied.studyContext;
+    answered = applied.answeredQuestionIds;
+    return next;
+  };
+
+  answer("analysis-purpose", "diagnostic-accuracy");
+  answer("research-question", "Evaluate the binary index test against the reference standard.");
+  answer("diagnostic-index-test-column", "column:index");
+  const reference = answer("diagnostic-reference-standard-column", "column:reference");
+  assert.deepEqual(reference.options.map(option => option.value), ["column:reference"]);
+  answer("diagnostic-index-positive-level", "positive");
+  answer("diagnostic-reference-positive-level", "disease");
+  answer("diagnostic-independent-subjects-confirmation", "independent-one-row-per-subject");
+  answer("diagnostic-reference-standard-verification", "all-participants-same-reference");
+  answer("diagnostic-sampling-framework", "case-control-or-enriched");
+  answer("diagnostic-target-prevalence", 0.1);
+  answer("diagnostic-missing-pair-handling", "exclude-complete-pairs-prespecified");
+  answer("diagnostic-interval-method", "exact");
+  answer("diagnostic-confidence-level", 0.95);
+
+  assert.equal(context.roleBindings.indexTestColumnId, "column:index");
+  assert.equal(context.roleBindings.referenceStandardColumnId, "column:reference");
+  assert.equal(context.measurementContext.positiveIndexTestLevel, "positive");
+  assert.equal(context.measurementContext.positiveReferenceStandardLevel, "disease");
+  assert.equal(context.diagnosticAccuracy.targetPrevalence, 0.1);
+  assert.equal(context.diagnosticAccuracy.missingHandling, "exclude-complete-pairs-prespecified");
+  assert.equal(context.primaryOutcome?.columnId, undefined);
+});

@@ -770,7 +770,6 @@
               "test-hypothesis",
               "predict",
               "causal-effect",
-              "diagnostic-accuracy",
               "explore",
               "interpret-current-data"
             ]
@@ -5227,6 +5226,545 @@
           {
             "not": {
               "path": "studyContext.methodComparison.repeatedConfLevel",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "diagnostic-index-test-column",
+      "stage": "intake",
+      "priority": 189,
+      "prompt": {
+        "en": "Which binary column contains the result of the index test being evaluated?",
+        "ja": "評価対象のインデックス検査の結果が記録されている二値列はどれですか？"
+      },
+      "help": {
+        "en": "Choose the test whose ability to classify the target condition is being evaluated. Do not select the reference-standard column here.",
+        "ja": "対象の状態を分類する性能を評価する検査を選択します。ここでは参照基準の列を選ばないでください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.roleBindings.indexTestColumnId",
+      "optionsSource": "profile.diagnosticBinaryCandidates",
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "diagnostic-accuracy"
+          },
+          {
+            "not": {
+              "path": "studyContext.roleBindings.indexTestColumnId",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "diagnostic-reference-standard-column",
+      "stage": "intake",
+      "priority": 188,
+      "prompt": {
+        "en": "Which binary column records the reference-standard classification?",
+        "ja": "参照基準による分類結果が記録されている二値列はどれですか？"
+      },
+      "help": {
+        "en": "The reference standard defines the target disease or condition for this analysis. It may be imperfect; the Navigator cannot establish its validity.",
+        "ja": "参照基準はこの解析で対象とする疾患・状態を定義します。参照基準自体が不完全な場合もあり、ナビゲーターが妥当性を証明することはできません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.roleBindings.referenceStandardColumnId",
+      "optionsSource": "profile.diagnosticReferenceCandidates",
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "diagnostic-accuracy"
+          },
+          {
+            "path": "studyContext.roleBindings.indexTestColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.roleBindings.referenceStandardColumnId",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "diagnostic-index-positive-level",
+      "stage": "intake",
+      "priority": 187,
+      "prompt": {
+        "en": "Which observed level means that the index test is positive?",
+        "ja": "インデックス検査が陽性であることを示す観測水準はどれですか？"
+      },
+      "help": {
+        "en": "Select the positive result explicitly. The other observed level is treated as negative; do not infer positivity from level order or coding.",
+        "ja": "陽性結果を明示的に選択してください。もう一方の観測水準を陰性として扱います。水準の並び順や数値コードから陽性を推測しません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.measurementContext.positiveIndexTestLevel",
+      "optionsSource": "profile.diagnosticIndexPositiveLevels",
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "diagnostic-accuracy"
+          },
+          {
+            "path": "studyContext.measurementContext.indexTestMeasurementType",
+            "op": "eq",
+            "value": "binary"
+          },
+          {
+            "not": {
+              "path": "studyContext.measurementContext.positiveIndexTestLevel",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "diagnostic-reference-positive-level",
+      "stage": "intake",
+      "priority": 186,
+      "prompt": {
+        "en": "Which observed level means that the reference standard is positive?",
+        "ja": "参照基準が陽性であることを示す観測水準はどれですか？"
+      },
+      "help": {
+        "en": "Select the reference-standard positive category explicitly. The other observed level is treated as reference-negative.",
+        "ja": "参照基準の陽性カテゴリーを明示的に選択してください。もう一方の観測水準を参照基準陰性として扱います。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.measurementContext.positiveReferenceStandardLevel",
+      "optionsSource": "profile.diagnosticReferencePositiveLevels",
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "diagnostic-accuracy"
+          },
+          {
+            "path": "studyContext.measurementContext.referenceStandardMeasurementType",
+            "op": "eq",
+            "value": "binary"
+          },
+          {
+            "not": {
+              "path": "studyContext.measurementContext.positiveReferenceStandardLevel",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "diagnostic-independent-subjects-confirmation",
+      "stage": "intake",
+      "priority": 185,
+      "prompt": {
+        "en": "Does each row represent one different independent subject with both test results recorded?",
+        "ja": "各行は異なる独立した対象者1人を表し、その人の両方の検査結果が記録されていますか？"
+      },
+      "help": {
+        "en": "The 2×2 table requires one index-test/reference-standard pair per independent subject. Repeated, matched-across-rows, or clustered subjects are not supported by this route.",
+        "ja": "2×2表には、独立した対象者ごとにインデックス検査と参照基準の1組が必要です。行をまたぐ反復・マッチング・クラスター構造にはこの経路は対応しません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.diagnosticAccuracy.independentSubjectsConfirmed",
+      "options": [
+        {
+          "value": "independent-one-row-per-subject",
+          "label": {
+            "en": "Yes — one row per independent subject",
+            "ja": "はい — 独立した対象者1人につき1行です"
+          }
+        },
+        {
+          "value": "repeated-or-clustered",
+          "label": {
+            "en": "No — subjects are repeated, matched across rows, or clustered",
+            "ja": "いいえ — 対象者が反復・行間マッチング・クラスター化されています"
+          }
+        }
+      ],
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "diagnostic-accuracy"
+          },
+          {
+            "path": "studyContext.measurementContext.positiveIndexTestLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.measurementContext.positiveReferenceStandardLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.diagnosticAccuracy.independentSubjectsConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "diagnostic-reference-standard-verification",
+      "stage": "intake",
+      "priority": 184,
+      "prompt": {
+        "en": "Did every included subject receive the same reference standard, regardless of the index-test result?",
+        "ja": "インデックス検査の結果にかかわらず、解析対象者全員に同じ参照基準が適用されましたか？"
+      },
+      "help": {
+        "en": "Partial or differential verification can bias sensitivity and specificity. If only selected subjects received the reference standard, this 2×2 analysis is not sufficient.",
+        "ja": "一部の対象者だけに参照基準を適用した場合や、インデックス検査結果によって異なる参照基準を使った場合、感度・特異度にバイアスが生じ得ます。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.diagnosticAccuracy.referenceStandardVerification",
+      "options": [
+        {
+          "value": "all-participants-same-reference",
+          "label": {
+            "en": "Yes — all included subjects received the same reference standard",
+            "ja": "はい — 解析対象者全員に同じ参照基準を適用しました"
+          }
+        },
+        {
+          "value": "partial-or-differential",
+          "label": {
+            "en": "No — verification was partial or differed by index-test result",
+            "ja": "いいえ — 一部のみ、または検査結果により異なる参照基準でした"
+          }
+        }
+      ],
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "diagnostic-accuracy"
+          },
+          {
+            "path": "studyContext.diagnosticAccuracy.independentSubjectsConfirmed",
+            "op": "eq",
+            "value": "independent-one-row-per-subject"
+          },
+          {
+            "not": {
+              "path": "studyContext.diagnosticAccuracy.referenceStandardVerification",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "diagnostic-sampling-framework",
+      "stage": "intake",
+      "priority": 183,
+      "prompt": {
+        "en": "How was the study sample selected?",
+        "ja": "研究対象者はどのように抽出されましたか？"
+      },
+      "help": {
+        "en": "A consecutive or representative sample can support sample-prevalence predictive values when it reflects the target population. Case-control or enriched sampling does not preserve target prevalence; population PPV/NPV then require an external prevalence.",
+        "ja": "連続登録・代表性のある標本では、対象集団を反映する場合に標本有病率に基づく予測値を検討できます。症例対照・疾患割合を増やした抽出では対象集団の有病率が保たれないため、母集団のPPV/NPVには外部有病率が必要です。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.diagnosticAccuracy.samplingFramework",
+      "options": [
+        {
+          "value": "representative-or-consecutive",
+          "label": {
+            "en": "Consecutive or representative sample from the target clinical population",
+            "ja": "対象臨床集団からの連続登録・代表性のある標本"
+          }
+        },
+        {
+          "value": "case-control-or-enriched",
+          "label": {
+            "en": "Case-control or enriched sample selected by disease status",
+            "ja": "疾患状態に基づく症例対照・疾患割合を増やした標本"
+          }
+        }
+      ],
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "diagnostic-accuracy"
+          },
+          {
+            "path": "studyContext.diagnosticAccuracy.referenceStandardVerification",
+            "op": "eq",
+            "value": "all-participants-same-reference"
+          },
+          {
+            "not": {
+              "path": "studyContext.diagnosticAccuracy.samplingFramework",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "diagnostic-target-prevalence",
+      "stage": "intake",
+      "priority": 182,
+      "prompt": {
+        "en": "What is the prevalence in the intended target population?",
+        "ja": "対象とする母集団における有病率はいくつですか？"
+      },
+      "help": {
+        "en": "Enter a proportion strictly between 0 and 1 (for example, 0.10 for 10%). Use a defensible external estimate, not the case-control sample fraction. If unavailable, choose Not sure; sample PPV/NPV will not be presented as population values.",
+        "ja": "0より大きく1より小さい割合で入力します（例：10%なら0.10）。症例対照標本の割合ではなく、根拠のある外部推定値を使ってください。不明な場合は「分からない」を選択します。その場合、標本のPPV/NPVを母集団の値として表示しません。"
+      },
+      "answerType": "number",
+      "studyContextPath": "studyContext.diagnosticAccuracy.targetPrevalence",
+      "min": 0.000001,
+      "max": 0.999999,
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "diagnostic-accuracy"
+          },
+          {
+            "path": "studyContext.diagnosticAccuracy.samplingFramework",
+            "op": "eq",
+            "value": "case-control-or-enriched"
+          },
+          {
+            "not": {
+              "path": "studyContext.diagnosticAccuracy.targetPrevalence",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "diagnostic-missing-pair-handling",
+      "stage": "intake",
+      "priority": 181,
+      "prompt": {
+        "en": "The selected test columns contain missing values. Is exclusion of incomplete test/reference pairs prespecified?",
+        "ja": "選択した検査列に欠測があります。不完全な検査・参照基準ペアの除外は事前に定められていますか？"
+      },
+      "help": {
+        "en": "If confirmed, only rows with both results observed can be counted, and the number excluded must be reported. Do not recode missing or indeterminate results as negative.",
+        "ja": "確認した場合、両方の結果が観測されている行だけを集計し、除外数を報告します。欠測・判定不能を陰性に置き換えてはいけません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.diagnosticAccuracy.missingHandling",
+      "options": [
+        {
+          "value": "exclude-complete-pairs-prespecified",
+          "label": {
+            "en": "Yes — complete-pair exclusion is prespecified",
+            "ja": "はい — 完全ペアのみを使う方針を事前に定めています"
+          }
+        },
+        {
+          "value": "not-prespecified",
+          "label": {
+            "en": "No — no prespecified exclusion rule",
+            "ja": "いいえ — 事前の除外規則はありません"
+          }
+        }
+      ],
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "diagnostic-accuracy"
+          },
+          {
+            "path": "studyContext.diagnosticAccuracy.hasMissingValues",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.diagnosticAccuracy.missingHandling",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "diagnostic-interval-method",
+      "stage": "intake",
+      "priority": 180,
+      "prompt": {
+        "en": "Which interval method was prespecified for proportions?",
+        "ja": "割合の信頼区間について、どの方法を事前に定めていますか？"
+      },
+      "help": {
+        "en": "Exact is Clopper–Pearson and is the API default. Wilson and Jeffreys are also supported. Agresti is not supported by this API.",
+        "ja": "ExactはClopper–Pearson法で、APIの既定値です。Wilson法とJeffreys法も利用できます。Agresti法はこのAPIでは対応していません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.diagnosticAccuracy.intervalMethod",
+      "options": [
+        {
+          "value": "exact",
+          "label": {
+            "en": "Exact (Clopper–Pearson; default)",
+            "ja": "Exact（Clopper–Pearson法・既定値）"
+          }
+        },
+        {
+          "value": "wilson",
+          "label": {
+            "en": "Wilson score interval",
+            "ja": "Wilsonスコア区間"
+          }
+        },
+        {
+          "value": "jeffreys",
+          "label": {
+            "en": "Jeffreys interval",
+            "ja": "Jeffreys区間"
+          }
+        }
+      ],
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "diagnostic-accuracy"
+          },
+          {
+            "path": "studyContext.measurementContext.positiveIndexTestLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.measurementContext.positiveReferenceStandardLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.diagnosticAccuracy.intervalMethod",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "diagnostic-confidence-level",
+      "stage": "intake",
+      "priority": 179,
+      "prompt": {
+        "en": "Which confidence level should be used?",
+        "ja": "信頼区間の信頼水準はどれを使いますか？"
+      },
+      "help": {
+        "en": "Choose the level specified in the analysis plan. The default commonly used in the API examples is 95%.",
+        "ja": "解析計画で定めた水準を選択してください。APIの例で一般的に使われる既定値は95%です。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.diagnosticAccuracy.confLevel",
+      "options": [
+        {
+          "value": 0.9,
+          "label": {
+            "en": "90%",
+            "ja": "90%"
+          }
+        },
+        {
+          "value": 0.95,
+          "label": {
+            "en": "95% (default)",
+            "ja": "95%（既定値）"
+          }
+        },
+        {
+          "value": 0.99,
+          "label": {
+            "en": "99%",
+            "ja": "99%"
+          }
+        }
+      ],
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "diagnostic-accuracy"
+          },
+          {
+            "path": "studyContext.diagnosticAccuracy.intervalMethod",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.diagnosticAccuracy.confLevel",
               "op": "exists",
               "value": true
             }

@@ -270,6 +270,12 @@
           },
           "when": {
             "$ref": "#/$defs/expression"
+          },
+          "min": {
+            "type": "number"
+          },
+          "max": {
+            "type": "number"
           }
         },
         "additionalProperties": false
