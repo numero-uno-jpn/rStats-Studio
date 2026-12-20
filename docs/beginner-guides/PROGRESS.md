@@ -1563,3 +1563,10 @@
 - Preserved quasi-likelihood versus full likelihood, Gamma's inverse-link default, theta estimation and Poisson-limit behavior, proportional-odds/category-order requirements, and random-effects/REML interpretation.
 - Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
 - Next batch: concepts 61–65.
+
+## 2026-12-20 — German localization batch 13
+
+- German locale now contains **65/168** concepts. Concepts 61–65 cover generalized linear mixed models, cumulative-link mixed models, GEE, the supported weighted GLM and multinomial logistic regression.
+- Preserved conditional versus population-average estimands, Laplace/adaptive quadrature restrictions, ordinal threshold and proportional-odds interpretation, weighted-design limitations and sandwich variance details, and nominal-category/reference-level conventions.
+- Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
+- Next batch: concepts 66–70.
