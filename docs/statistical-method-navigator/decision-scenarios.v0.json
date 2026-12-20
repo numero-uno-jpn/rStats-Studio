@@ -7389,6 +7389,39 @@
         "bowker-symmetry-test"
       ],
       "rationale": "Marginal homogeneity and full symmetry are different null hypotheses; the intended one is not known."
+    },
+    {
+      "id": "paired-multicategory-pair-records-unconfirmed",
+      "purpose": "association",
+      "variables": {
+        "baseline": {
+          "measurement": "nominal",
+          "levels": [
+            "A",
+            "B",
+            "C"
+          ]
+        },
+        "followUp": {
+          "measurement": "nominal",
+          "levels": [
+            "A",
+            "B",
+            "C"
+          ]
+        }
+      },
+      "design": {
+        "dependence": "paired",
+        "pairedRecordsConfirmed": false,
+        "categoryLabelsAligned": true
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "stuart-maxwell-marginal-homogeneity",
+        "bowker-symmetry-test"
+      ],
+      "rationale": "The rows do not establish a one-to-one match of the two measurements for each observational unit."
     }
   ]
 }
