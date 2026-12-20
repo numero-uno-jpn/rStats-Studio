@@ -814,3 +814,9 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - The recommendation card now displays the public API verification, pinned rStats.js version/export, and Studio integration status as separate facts. All 86 methods are currently marked not integrated; **zero methods are runnable**.
 - Validation: Node.js run [50564185773](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50564185773) passed **37/37**; Chromium run [50564157514](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50564157514) passed, including status display and absence of an execution button.
 - Remaining work: source-path/export presence is checked, but the complete argument-contract and numerical-result audit is not yet complete. No method should be enabled for execution before that audit and an independent Studio integration test.
+
+### Step 69 — Expandable pinned API contract on recommendation cards (2026-12-20)
+- Added a separate expandable Public API / argument contract section to every method card, sourced from the pinned method-knowledge record. This keeps suitability, public API provenance, Studio execution status, and the documented call contract distinct.
+- Chromium opened the exact-binomial card's contract and verified the documented `binomTest(successes, trials, { p: p0 })` form and reference-probability parameter are visible alongside the pinned export/version and verified source link.
+- Validation: GitHub Actions run [50564412974](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50564412974) passed on commit 06a3ae949244db8fe94f50f454d7b2b50ba21c10; Node.js suite **37/37 passed**, Chromium full smoke passed.
+- Scope limitation: exposing the documented contract is not equivalent to independently auditing every argument, default, alias, and edge case. That audit remains required before integration.
