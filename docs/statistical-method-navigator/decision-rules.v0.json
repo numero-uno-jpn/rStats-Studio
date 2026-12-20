@@ -6917,6 +6917,43 @@
       ],
       "status": "source-checked",
       "notes": "Ordinal numeric codes do not become quantitative measurements merely because they are stored as numbers."
+    },
+    {
+      "id": "correlation-abstain-nonmonotonic-target",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "correlation"
+          },
+          {
+            "path": "studyContext.correlation.target",
+            "op": "eq",
+            "value": "non-monotonic"
+          }
+        ]
+      },
+      "reason": {
+        "en": "A non-monotonic pattern such as a U-shape should not be summarized by one Pearson, Spearman, or Kendall coefficient.",
+        "ja": "U字型などの非単調な関係を、単一のPearson・Spearman・Kendall相関係数で要約すべきではありません。"
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "priority": 230,
+      "evidenceRefs": [
+        "pearson-correlation",
+        "spearman-rank-correlation",
+        "kendall-tau-correlation"
+      ],
+      "testCaseIds": [
+        "u-shaped-nonlinear-association"
+      ],
+      "status": "source-checked",
+      "notes": "Direct the user to a descriptive plot and a prespecified nonlinear or flexible model rather than coefficient shopping."
     }
   ],
   "selectionPolicy": {
