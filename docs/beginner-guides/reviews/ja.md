@@ -362,3 +362,16 @@ All eight fields and all array elements were checked. The translation correctly 
 - **Existing:** 「返される区間はp1−p2に対する双対1−2α信頼区間です。」
 - **Suggested replacement:** 「返される区間はp1−p2に対するTOSTに対応する信頼区間で、信頼水準は1−2αです。」
 - **Rationale:** 「双対信頼区間」という表現がこの項目にも現れています。前の同等性項目と同じ表現に統一し、信頼水準と区間の意味を自然な日本語で明確にします。
+
+### `test.sphericity`
+
+**Status:** reviewed — findings.
+
+All eight fields and all array elements were checked. The translation correctly preserves the conventional `X: "~1"` requirement, the distinction between sphericity and compound symmetry, the trivial two-condition case, and the fact that this function does not return epsilon corrections.
+
+**Finding 1**
+- **Field:** `whenToUse[2]`
+- **Severity:** Minor (untranslated terminology / beginner clarity)
+- **Existing:** 「より複雑な被験者内デザインでは、M、X、idataを使って検定対象空間とnuisance空間を明示します。」
+- **Suggested replacement:** 「より複雑な被験者内デザインでは、M、X、idataを使って検定対象空間と、それ以外の調整対象空間を明示します。」
+- **Rationale:** The English term “nuisance space” is left untranslated in an otherwise Japanese beginner explanation. The proposed wording conveys its role without introducing an unexplained English term.
