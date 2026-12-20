@@ -19,7 +19,7 @@ Use the feature branch served from the repository root. Do not use the deployed 
 - [x] Initial sample loads and the Navigator profile is populated.
 - [ ] Profile row/column counts, missingness, unique counts, and numeric summaries match the visible source data.
 - [x] CSV import refreshes the profile.
-- [ ] Verify CSV import does not upload data rows (network-request audit).
+- [x] Browser request audit: CSV import generated no non-GET/HEAD/OPTIONS requests and the unique local-only sentinel appeared in no request URL or body.
 - [ ] Editing a cell refreshes the profile and clears stale answers whose meaning depended on the old dataset.
 - [x] Language-only switching preserves answers and the current question.
 - [ ] The first question is appropriate to the loaded profile; columns are offered with observed measurement/storage information.
@@ -141,4 +141,12 @@ No checks are marked passed in this document at creation time. Append dated reco
 - Node suite: 33 passed, 0 failed, 0 skipped.
 - Chromium verified CSV profile refresh, score-cell edit profile refresh, clearing stale Navigator answers, and Restart to the first question. The existing Quade ordinal and non-additive plan-revision paths also passed.
 - Not verified by this test: network egress / upload absence, exact numerical profile-value agreement, or all dataset-edit edge cases.
+
+### CSV browser request audit — 2026-12-20
+- Branch: `feature/statistical-method-navigator`
+- Tested commit: `d6c79b8ca1663cda09e7f4480af9e3c02a46fe80`
+- Workflow run: [50561107361](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50561107361) — success.
+- Node suite: 33 passed, 0 failed, 0 skipped.
+- Chromium monitored page requests during CSV import and subsequent Navigator use. No non-GET/HEAD/OPTIONS requests occurred; the unique sentinel placed in a CSV data cell was absent from all request URLs and bodies.
+- Limitation: this is a focused browser request audit, not a formal audit of every possible browser/network channel or future code path.
 
