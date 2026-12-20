@@ -715,3 +715,10 @@
 - Reviewed the `cohensD` and `hedgesG` contracts and the shared `standardizedDifference` implementation.
 - Specified the one-sample, pooled independent, unpooled independent and paired denominators; the appropriate degrees of freedom for Hedges' J correction; complete-pair/missing-value handling; and noncentral-t confidence intervals with one-sided open bounds.
 - Clarified that `cohensD({adjust: true})` returns the Hedges-corrected effect, while `hedgesG` always applies it. Marked `effect.standardized.mean` reviewed; counts are now **126 reviewed, 42 draft**.
+
+
+## 2026-12-20 — Step 76: complete proportion and categorical effect-size review
+
+- Reviewed the contracts and implementations of `esH`, `esW1` and `esW2`.
+- Verified the arcsine-square-root difference, goodness-of-fit discrepancy and independence-table discrepancy formulas. Clarified that probability entries are range-checked but normalization is not checked, and recorded the zero-null-probability and zero-margin cases.
+- Marked `effect.standardized.proportion` reviewed; counts are now **127 reviewed, 41 draft**.
