@@ -398,6 +398,10 @@ export function synchronizeContext(studyContext, profile) {
     context.association.categoryCountB = associationB.nUnique;
     context.association.variableMeasurementA = columnMeasurement(associationA);
     context.association.variableMeasurementB = columnMeasurement(associationB);
+    const levelsA = (associationA.observedLevels || []).map(String);
+    const levelsB = (associationB.observedLevels || []).map(String);
+    context.association.pairedCategoryLevelsMatch = levelsA.length === 2 && levelsB.length === 2 &&
+      levelsA.every(level => levelsB.includes(level)) && levelsB.every(level => levelsA.includes(level));
     const selectedAssociationIds = new Set([associationA.id, associationB.id]);
     if (selectedAssociationIds.has(context.association.groupColumnId)) {
       context.association.outcomeColumnId = associationA.id === context.association.groupColumnId ? associationB.id : associationA.id;
