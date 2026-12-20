@@ -903,3 +903,11 @@
 - Preserved prespecified ordering, complete-block design requirements, Levene/Fligner/Bartlett distribution assumptions, scale versus location estimands, and the single-extreme-observation normality scope of Grubbs' test.
 - Checked JSON parsing, unique IDs, exact locale field keys, non-empty required text, and that all 25 Korean IDs belong to the 168-entry English source. No structural or cross-reference errors were found.
 - Korean locale now contains 25 of 168 entries.
+
+
+## 2026-12-20 — Step 115: Korean translation batch 6
+
+- Translated concepts 26–30 into Korean, covering normality tests, one-/two-sample distribution equality, one-sample and independent proportion tests, and paired categorical outcomes.
+- Preserved parameter-estimation calibration for normality/KS procedures, exact versus asymptotic inference, denominator requirements, omnibus versus pairwise comparisons, and symmetry versus marginal-homogeneity null hypotheses.
+- Checked JSON parsing, unique IDs, exact locale field keys, non-empty required text, and that all 30 Korean IDs belong to the 168-entry English source. No structural or cross-reference errors were found.
+- Korean locale now contains 30 of 168 entries.
