@@ -453,6 +453,7 @@ const rocProfile = {
   columns: [
     { id: "column:status", name: "status", storageType: "string", inferredMeasurement: "binary", nValid: 6, nMissing: 0, nUnique: 2, observedLevels: ["control", "case"], possibleIdentifierSignals: [], distributionSignals: [] },
     { id: "column:marker", name: "marker", storageType: "number", inferredMeasurement: "continuous", nValid: 6, nMissing: 0, nUnique: 6, observedLevels: [1, 2, 3, 4, 5, 6], possibleIdentifierSignals: [], distributionSignals: [] },
+    { id: "column:marker2", name: "marker2", storageType: "number", inferredMeasurement: "continuous", nValid: 6, nMissing: 0, nUnique: 6, observedLevels: [1.5, 2.5, 3.5, 4.5, 5.5, 6.5], possibleIdentifierSignals: [], distributionSignals: [] },
     { id: "column:status2", name: "status2", storageType: "string", inferredMeasurement: "binary", nValid: 6, nMissing: 0, nUnique: 2, observedLevels: ["control", "case"], possibleIdentifierSignals: [], distributionSignals: [] }
   ]
 }
@@ -560,4 +561,82 @@ test("ROC recommendation abstains for unknown direction, dependent subjects, and
     assert.equal(decision.abstentions.some(rule => rule.id === expectedRule), true);
     assert.equal(decision.recommendations.some(item => item.methodId === "roc-auc-continuous-marker"), false);
   }
+});
+
+
+test("two-curve ROC comparison purpose requires two distinct continuous markers and a binary reference",()=>{
+ const candidates=getAnalysisPurposeCandidates(rocProfile);
+ assert.equal(candidates.some(item=>item.value==="roc-comparison"),true);
+ const oneMarker={...rocProfile,columns:rocProfile.columns.filter(column=>column.id!=="column:marker2")};
+ assert.equal(getAnalysisPurposeCandidates(oneMarker).some(item=>item.value==="roc-comparison"),false);
+});
+
+test("paired ROC comparison intake binds two markers, explicit case/directions, and subject pairing",()=>{
+ let context={analysisPurpose:"roc-comparison"},answered=[];
+ let question=getNextQuestion(questions,rules,rocProfile,context,answered);
+ assert.equal(question?.id,"research-question");
+ let result=applyQuestionAnswer(context,question,"Compare two continuous diagnostic markers against pathology.",rocProfile,answered);
+ context=result.studyContext;answered=result.answeredQuestionIds;
+ question=getNextQuestion(questions,rules,rocProfile,context,answered);
+ assert.equal(question?.id,"roc-comparison-reference-standard-column");
+ result=applyQuestionAnswer(context,question,"column:status",rocProfile,answered);context=result.studyContext;answered=result.answeredQuestionIds;
+ question=getNextQuestion(questions,rules,rocProfile,context,answered);
+ assert.equal(question?.id,"roc-comparison-marker1-column");
+ result=applyQuestionAnswer(context,question,"column:marker",rocProfile,answered);context=result.studyContext;answered=result.answeredQuestionIds;
+ question=getNextQuestion(questions,rules,rocProfile,context,answered);
+ assert.equal(question?.id,"roc-comparison-marker2-column");
+ assert.equal(question.options.some(option=>option.value==="column:marker"),false);
+ result=applyQuestionAnswer(context,question,"column:marker2",rocProfile,answered);context=result.studyContext;answered=result.answeredQuestionIds;
+ question=getNextQuestion(questions,rules,rocProfile,context,answered);
+ assert.equal(question?.id,"roc-comparison-reference-standard-definition");
+ result=applyQuestionAnswer(context,question,"Histopathology within seven days",rocProfile,answered);context=result.studyContext;answered=result.answeredQuestionIds;
+ question=getNextQuestion(questions,rules,rocProfile,context,answered);
+ assert.equal(question?.id,"roc-comparison-case-level");
+ result=applyQuestionAnswer(context,question,"case",rocProfile,answered);context=result.studyContext;answered=result.answeredQuestionIds;
+ question=getNextQuestion(questions,rules,rocProfile,context,answered);
+ assert.equal(question?.id,"roc-comparison-marker1-direction");
+ result=applyQuestionAnswer(context,question,"<",rocProfile,answered);context=result.studyContext;answered=result.answeredQuestionIds;
+ question=getNextQuestion(questions,rules,rocProfile,context,answered);
+ assert.equal(question?.id,"roc-comparison-marker2-direction");
+ result=applyQuestionAnswer(context,question,"<",rocProfile,answered);context=result.studyContext;answered=result.answeredQuestionIds;
+ question=getNextQuestion(questions,rules,rocProfile,context,answered);
+ assert.equal(question?.id,"roc-comparison-subject-design");
+ result=applyQuestionAnswer(context,question,"same-subjects-paired",rocProfile,answered);context=result.studyContext;answered=result.answeredQuestionIds;
+ question=getNextQuestion(questions,rules,rocProfile,context,answered);
+ assert.equal(question?.id,"roc-comparison-confidence-level");
+ result=applyQuestionAnswer(context,question,0.95,rocProfile,answered);context=result.studyContext;answered=result.answeredQuestionIds;
+ const decision=buildRecommendations(methods,rules,context);
+ assert.equal(decision.recommendations.some(item=>item.methodId==="compare-two-roc-curves"),true);
+ assert.equal(decision.recommendations.find(item=>item.methodId==="compare-two-roc-curves")?.runnable,false);
+});
+
+test("ROC comparison abstains for independent cohorts, mixed pairing, and opposite directions",()=>{
+ const base={analysisPurpose:"roc-comparison",rocComparison:{
+  referenceStandardColumnId:"column:status",marker1ColumnId:"column:marker",marker2ColumnId:"column:marker2",
+  referenceStandardDefinition:"Pathology",caseLevel:"case",marker1Direction:"<",marker2Direction:"<",
+  subjectDesign:"same-subjects-paired",hasMissingValues:false,missingHandling:"no-missing-values",confLevel:0.95,columnsDistinct:true
+ }};
+ for(const [patch,id] of [
+  [{subjectDesign:"separate-independent-cohorts"},"roc-comparison-abstain-unpaired-pending"],
+  [{subjectDesign:"mixed-or-uncertain"},"roc-comparison-abstain-mixed-design"],
+  [{marker1Direction:"<",marker2Direction:">"},"roc-comparison-abstain-directions-lower-higher"]
+ ]){
+  const decision=buildRecommendations(methods,rules,{...base,rocComparison:{...base.rocComparison,...patch}});
+  assert.equal(decision.abstentions.some(rule=>rule.id===id),true);
+  assert.equal(decision.recommendations.some(item=>item.methodId==="compare-two-roc-curves"),false);
+ }
+});
+
+test("changing a ROC comparison marker invalidates dependent questions and answers",()=>{
+ const context={analysisPurpose:"roc-comparison",rocComparison:{
+  referenceStandardColumnId:"column:status",marker1ColumnId:"column:marker",marker2ColumnId:"column:marker2",
+  referenceStandardDefinition:"Pathology",caseLevel:"case",marker1Direction:"<",marker2Direction:"<",
+  subjectDesign:"same-subjects-paired",confLevel:0.95
+ }};
+ const result=applyQuestionAnswer(context,{id:"roc-comparison-marker1-column",answerType:"single-select",studyContextPath:"studyContext.rocComparison.marker1ColumnId"},
+  "column:marker2",rocProfile,["roc-comparison-marker1-column","roc-comparison-marker2-column","roc-comparison-marker1-direction","roc-comparison-marker2-direction","roc-comparison-subject-design","roc-comparison-confidence-level"]);
+ assert.equal(result.studyContext.rocComparison.marker1ColumnId,"column:marker2");
+ assert.equal(result.studyContext.rocComparison.marker2ColumnId,undefined);
+ assert.equal(result.studyContext.rocComparison.marker1Direction,undefined);
+ assert.equal(result.answeredQuestionIds.includes("roc-comparison-confidence-level"),false);
 });
