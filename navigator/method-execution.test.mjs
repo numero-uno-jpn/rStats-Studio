@@ -1282,7 +1282,7 @@ test("Welch one-way adapter preserves the pinned five-group rStats.js fixture",(
  const data={outcome:[],group:[]};
  fixture.args.groups.forEach((values,index)=>values.forEach(value=>{data.outcome.push(value);data.group.push(String.fromCharCode(65+index));}));
  const prepared=prepareWelchOneWayInputs(data,"outcome","group",["A","B","C","D","E"],"no-missing-values");
- assert.deepEqual(prepared.groups,fixture.args.groups);
+ assert.deepEqual(prepared.groups,fixture.args.groups.map(group=>group.map(Number)));
  assert.deepEqual(prepared.groupCounts.map(x=>x.n),fixture.args.groups.map(x=>x.length));
  assert.equal(prepared.completeRows,68);
 });
