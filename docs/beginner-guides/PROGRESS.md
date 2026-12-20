@@ -380,3 +380,9 @@
 - Reviewed the complete public contracts for `cronbachAlpha` and `omega`.
 - Added alpha's constant-item deletion/warning and minimum respondent/item requirements.
 - Added omega's defaults (three group factors, minres, oblimin, equal, flip=true) and the alternative covariance-matrix input constraints.
+
+## 2026-12-20 — Step 56: document ICC model defaults and form interpretation
+
+- Reviewed the full public contracts for the irr-style `icc` and psych-style `ICC`.
+- Added their distinct defaults and missing-data paths, and clarified ICC1/2/3 versus average-rating ICC1k/2k/3k.
+- Documented the psych ICC2k interval convention so it is not assumed identical to the irr-style average-agreement interval.
