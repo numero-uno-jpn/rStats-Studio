@@ -95,7 +95,7 @@ import * as rs from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/
 import * as desc from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/descriptive.js";
 import * as tests from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/tests.js";
 import { buildDatasetProfile } from "./navigator/dataset-profile.js";
-import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch, executeWelchOneWay, executePairedMeanDifference } from "./navigator/method-execution.js";
+import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch, executeWelchOneWay, executePairedMeanDifference, executeOneSampleTTest } from "./navigator/method-execution.js";
 import { createInitialStudyContext, applyQuestionAnswer, buildNavigatorState } from "./navigator/decision-engine.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const words={
@@ -578,6 +578,22 @@ function renderPairedMeanExecutionResult(execution){
  return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · tTest (paired: true)</div><h3>"+esc(lang==="ja"?"対応のある t 検定":"Paired t-test")+"</h3><p class='navigator-muted'>"+esc(execution.firstColumn+" − "+execution.secondColumn+" · "+r.alternative+" · H₀: mean difference = "+fmt(r.nullValue))+"</p><div class='cards'>"+metrics+"</div><p class='navigator-muted'>"+esc(caution)+"</p></div>";
 }
 
+
+function renderOneSampleTExecutionResult(execution){
+ const r=execution.result||{},ci=r.confInt||[];
+ const metrics=metric(lang==="ja"?"標本平均":"Sample mean",fmt(r.estimate))+
+  metric((execution.confLevel*100)+"% CI · "+(lang==="ja"?"母平均":"population mean"),"["+fmt(ci[0])+", "+fmt(ci[1])+"]")+
+  metric(lang==="ja"?"基準値 μ₀":"Reference value μ₀",fmt(execution.referenceValue))+
+  metric("t",fmt(r.statistic))+metric("df",fmt(r.parameter))+metric("p",fmt(r.pValue))+
+  metric(lang==="ja"?"標準誤差":"Standard error",fmt(r.stdErr))+
+  metric(lang==="ja"?"完全観測数":"Complete observations",execution.completeRows)+
+  metric(lang==="ja"?"欠測除外数":"Missing observations excluded",execution.missingRows);
+ const caution=lang==="ja"
+  ?"信頼区間は母平均の区間であり、母平均−μ₀の区間ではありません。観測値の独立性、分布の形状、外れ値、測定尺度を確認してください。Shapiro検定のp値だけで手法を切り替えず、APIの既定値を仮説として暗黙に採用しないでください。"
+  :"The interval is for the population mean, not for the mean-minus-μ₀ contrast. Check independence, distribution shape, outliers, and measurement scale. Do not switch methods based only on a Shapiro-test p-value or silently accept an API default as the hypothesis.";
+ return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · tTest(x, { mu, alternative, confLevel })</div><h3>"+esc(lang==="ja"?"1標本 t 検定":"One-sample t-test")+"</h3><p class='navigator-muted'>"+esc(execution.outcomeColumn+" · H₀: μ = μ₀ = "+fmt(execution.referenceValue)+" · "+execution.alternative)+"</p><div class='cards'>"+metrics+"</div><p class='navigator-muted'>"+esc(caution)+"</p></div>";
+}
+
 function renderWelchOneWayExecutionResult(execution){
  const r=execution.result||{},df=r.parameter||[];
  const metrics=metric("F",fmt(r.statistic))+
@@ -875,6 +891,12 @@ function runNavigatorMethod(methodId){
     controlLevel,caseLevel,roc.direction,roc.missingHandling,
     rs.roc,rs.auc,rs.ciAuc,roc.confLevel
    );
+  }else if(methodId==="one-sample-t-test"){
+   const oneSample=navContext.oneSampleMean||{};
+   navExecutionResult=executeOneSampleTTest(
+    data,columnName(navContext.primaryOutcome?.columnId),navContext.estimand?.referenceValue,
+    oneSample.alternative,oneSample.missingHandling,rs.tTest,oneSample.confLevel
+   );
   }else if(methodId==="paired-t-mean-difference"){
    const comparison=navContext.pairedMeanComparison||{};
    navExecutionResult=executePairedMeanDifference(
@@ -956,6 +978,7 @@ function renderNavigatorResults(state){
  const abstentions=state.abstentions.map(rule=>"<div class='navigator-alert'>"+esc(navLocal(rule.reason)||rule.id)+"</div>").join("");
  const pending=state.pendingAsks.filter(rule=>!state.abstentions.some(abstention=>JSON.stringify(abstention.reason)===JSON.stringify(rule.reason))).map(rule=>"<div class='navigator-alert'>"+esc(navLocal(rule.reason)||rule.id)+"</div>").join("");
  const execution=navExecutionResult?(
+  navExecutionResult.methodId==="one-sample-t-test"?renderOneSampleTExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="paired-t-mean-difference"?renderPairedMeanExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="welch-one-way-means"?renderWelchOneWayExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="welch-two-independent-means"?renderWelchExecutionResult(navExecutionResult):
