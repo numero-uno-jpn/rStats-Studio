@@ -1012,3 +1012,17 @@ test("paired mean positive and negative scenarios match only their prespecified 
   }
  }
 });
+
+
+test("Welch one-way scenarios require confirmed roles, omnibus scope, and a complete-case policy",()=>{
+ for(const id of ["three-independent-groups-mean-unequal-spread","welch-oneway-when-heterogeneous-variance","welch-oneway-variance-not-assumed-explicitly"]){
+  const scenario=byScenario(id);
+  assert.ok(scenario?.studyContext,id+" must provide an executable context");
+  const decision=buildRecommendations(methods,rules,scenario.studyContext);
+  assert.ok(decision.recommendations.some(item=>item.methodId==="welch-one-way-means"),id+" should recommend Welch one-way");
+ }
+ const missing=byScenario("welch-oneway-missing-not-prespecified-abstain");
+ const decision=buildRecommendations(methods,rules,missing.studyContext);
+ assert.equal(decision.recommendations.some(item=>item.methodId==="welch-one-way-means"),false);
+ assert.ok(decision.abstentions.some(rule=>rule.id==="multi-group-abstain-unprespecified-missingness"));
+});
