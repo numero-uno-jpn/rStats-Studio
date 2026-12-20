@@ -8573,6 +8573,29 @@
             "value": "descriptive-association"
           },
           {
+            "any": [
+              {
+                "path": "studyContext.pairedMeanComparison.hasMissingValues",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.pairedMeanComparison.hasMissingValues",
+                    "op": "eq",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.pairedMeanComparison.missingHandling",
+                    "op": "eq",
+                    "value": "exclude-complete-pairs-prespecified"
+                  }
+                ]
+              }
+            ]
+          },
+          {
             "not": {
               "path": "studyContext.pairedMeanComparison.nullDifference",
               "op": "exists",
