@@ -35,6 +35,14 @@ Independent SciPy 1.17.0 calculations using pairwise Welch standard errors, Welc
 
 This is an independently calculated numerical cross-check of the documented formula, not an R oracle or a claim that the Studio computes these quantities itself. The Studio must delegate inference to the pinned rStats.js export.
 
+## Pinned R-oracle evidence
+
+The pinned rStats.js v1.43.0 repository also carries an R 4.6.2 / PMCMRplus 1.9.12 reference fixture at `test/fixtures/tamhane.json` and a public-behavior audit at `oracle/tamhane-behaviour.md`. That audit reports maximum absolute difference 0 at the recorded precision for every pairwise statistic, Welch or pooled degrees of freedom, raw probability, and Sidak-adjusted probability across PlantGrowth, InsectSprays, and chickwts for both T2 and T2'.
+
+For the PlantGrowth T2 control-versus-trt1 pair, the R reference is (t=-1.1912603818487), (df=16.5235850568593), raw (p=0.250382508587548), and Sidak-adjusted (p=0.578770154093608). T2' keeps the same statistic but uses (df=18) and adjusted (p=0.576474444686735).
+
+The R behavior fixture documents that a group of size one yields NA for its pairs, a zero variance in one group is allowed when the combined standard error remains positive, and identical constant groups yield NaN. Its extreme-scale R calculation can overflow the Welch-df expression at scale (10^{100}); rStats.js deliberately uses scale-normalized df evaluation and retains the finite mathematical result. The Studio adapter requires at least two complete observations per group so that every displayed pair has an estimable variance and executes the default T2 path (`welch: true`).
+
 ## Navigator eligibility and guardrails
 
 - The target is the complete family of all pairwise raw-scale population mean differences, not treatment-versus-control only.
