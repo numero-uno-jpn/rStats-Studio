@@ -2212,6 +2212,344 @@
           }
         ]
       }
+    },
+    {
+      "id": "agreement-rater-a-column",
+      "prompt": {
+        "en": "Which column contains the first rater's category?",
+        "ja": "第1評価者のカテゴリーはどの列ですか？"
+      },
+      "help": {
+        "en": "Choose one rating column. The second rater must assess the same units.",
+        "ja": "評価列を1つ選択してください。第2評価者も同じ対象を評価している必要があります。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.agreement.raterAColumnId",
+      "optionsSource": "profile.agreementRaterCandidates",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 190,
+      "stage": "intake",
+      "when": {
+        "not": {
+          "path": "studyContext.agreement.raterAColumnId",
+          "op": "exists",
+          "value": true
+        }
+      }
+    },
+    {
+      "id": "agreement-rater-b-column",
+      "prompt": {
+        "en": "Which column contains the second rater's category?",
+        "ja": "第2評価者のカテゴリーはどの列ですか？"
+      },
+      "help": {
+        "en": "Choose the second rating column; it must be distinct from the first rater's column.",
+        "ja": "第2評価者の評価列を選択してください。第1評価者の列とは異なる列である必要があります。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.agreement.raterBColumnId",
+      "optionsSource": "profile.agreementRaterCandidates",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 189,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.agreement.raterAColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.agreement.raterBColumnId",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "agreement-same-units-confirmation",
+      "prompt": {
+        "en": "Did both raters assess the same units, with one rating from each rater per unit?",
+        "ja": "両評価者は同じ対象を評価し、各対象について各評価者の評価が1つずつありますか？"
+      },
+      "help": {
+        "en": "Cohen's kappa requires paired ratings on the same units. Independent samples or unmatched rows are not suitable.",
+        "ja": "Cohenのκ係数には同一対象に対する対応のある評価が必要です。独立標本や対応していない行には適しません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.agreement.sameUnitsConfirmed",
+      "options": [
+        {
+          "value": true,
+          "label": {
+            "en": "Yes",
+            "ja": "はい"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No / not sure",
+            "ja": "いいえ・不明"
+          }
+        }
+      ],
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 188,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.agreement.raterAColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.agreement.raterBColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.agreement.sameUnitsConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "agreement-category-alignment",
+      "prompt": {
+        "en": "Do both raters use the same category labels with the same meanings?",
+        "ja": "両評価者は同じカテゴリーラベルを同じ意味で使用していますか？"
+      },
+      "help": {
+        "en": "The observed category sets must match, and the labels must represent the same categories for both raters.",
+        "ja": "観測カテゴリー集合が一致し、両評価者でラベルが同じカテゴリーを表している必要があります。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.agreement.categoryLabelsConfirmed",
+      "options": [
+        {
+          "value": true,
+          "label": {
+            "en": "Yes, labels and meanings match",
+            "ja": "はい、ラベルと意味は一致します"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No / not sure",
+            "ja": "いいえ・不明"
+          }
+        }
+      ],
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 187,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.agreement.sameUnitsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.agreement.categoryLevelsMatch",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.agreement.categoryLabelsConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "agreement-scale-type",
+      "prompt": {
+        "en": "Are the rating categories nominal or ordinal?",
+        "ja": "評価カテゴリーは名義尺度ですか、順序尺度ですか？"
+      },
+      "help": {
+        "en": "Nominal categories have no defensible order. Ordinal categories have a scientifically meaningful order that must be confirmed next.",
+        "ja": "名義カテゴリーには妥当な順序がありません。順序カテゴリーには科学的に意味のある順序があり、次に確認します。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.agreement.measurementScale",
+      "options": [
+        {
+          "value": "nominal",
+          "label": {
+            "en": "Nominal",
+            "ja": "名義尺度"
+          }
+        },
+        {
+          "value": "ordinal",
+          "label": {
+            "en": "Ordinal",
+            "ja": "順序尺度"
+          }
+        }
+      ],
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 186,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.agreement.categoryLabelsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.agreement.measurementScale",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "agreement-ordinal-order-confirmation",
+      "prompt": {
+        "en": "Confirm the scientific order of the observed rating categories",
+        "ja": "観測された評価カテゴリーの科学的な順序を確認してください"
+      },
+      "help": {
+        "en": "Enter every observed category exactly once, from lowest to highest, separated by > (for example: low > medium > high).",
+        "ja": "観測された全カテゴリーを最低から最高の順に、各1回ずつ正確に入力し、> で区切ってください（例: low > medium > high）。"
+      },
+      "answerType": "composite",
+      "priority": 185,
+      "stage": "intake",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "fields": [
+        {
+          "id": "orderedLevelsText",
+          "label": {
+            "en": "Category order (lowest to highest)",
+            "ja": "カテゴリー順（低い順から）"
+          },
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "categoryOrderConfirmed",
+          "label": {
+            "en": "Is this order scientifically justified?",
+            "ja": "この順序は科学的に妥当ですか？"
+          },
+          "type": "single-select",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes",
+                "ja": "はい"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / not sure",
+                "ja": "いいえ・不明"
+              }
+            }
+          ]
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.agreement.measurementScale",
+            "op": "eq",
+            "value": "ordinal"
+          },
+          {
+            "not": {
+              "path": "studyContext.agreement.categoryOrderConfirmed",
+              "op": "eq",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "agreement-kappa-weight",
+      "prompt": {
+        "en": "Which weighting scheme was prespecified for ordinal agreement?",
+        "ja": "順序尺度の一致度について、事前に定めた重み付け方式はどれですか？"
+      },
+      "help": {
+        "en": "Equal weights correspond to linear weighting; squared weights correspond to quadratic weighting. Select based on the analysis plan.",
+        "ja": "equalは線形重み、squaredは二次重みに対応します。解析計画に基づいて選択してください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.agreement.weight",
+      "options": [
+        {
+          "value": "equal",
+          "label": {
+            "en": "Linear (equal)",
+            "ja": "線形（equal）"
+          }
+        },
+        {
+          "value": "squared",
+          "label": {
+            "en": "Quadratic (squared)",
+            "ja": "二次（squared）"
+          }
+        }
+      ],
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 184,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.agreement.measurementScale",
+            "op": "eq",
+            "value": "ordinal"
+          },
+          {
+            "path": "studyContext.agreement.categoryOrderConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.agreement.weight",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
     }
   ]
 }
