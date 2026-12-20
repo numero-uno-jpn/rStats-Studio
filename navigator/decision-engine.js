@@ -858,6 +858,41 @@ export function synchronizeContext(studyContext, profile) {
   } else {
     delete context.multiGroupComparison;
   }
+  if (outcome && group && context.analysisPurpose === "test-hypothesis" &&
+      context.estimand?.kind === "equivalence-of-proportions" &&
+      context.design?.comparisonStructure === "two-independent-groups") {
+    const previous = context.independentProportions || {};
+    const sameSelection = previous.autoContextFor === "equivalence-of-proportions" &&
+      previous.outcomeColumnId === outcome.id && previous.groupColumnId === group.id;
+    const retained = sameSelection ? previous : {};
+    const missingCount = column => {
+      const reported = Number(column.nMissing);
+      if (Number.isFinite(reported)) return Math.max(0, reported);
+      const valid = Number(column.nValid);
+      const rows = Number(profile?.rowCount);
+      return Number.isFinite(valid) && Number.isFinite(rows) ? Math.max(0, rows - valid) : 0;
+    };
+    const outcomeMissingCount = missingCount(outcome);
+    const groupMissingCount = missingCount(group);
+    const hasMissingValues = outcomeMissingCount > 0 || groupMissingCount > 0;
+    context.independentProportions = {
+      ...retained,
+      autoContextFor: "equivalence-of-proportions",
+      outcomeColumnId: outcome.id,
+      groupColumnId: group.id,
+      outcomeMissingCount,
+      groupMissingCount,
+      hasMissingValues
+    };
+    if (!hasMissingValues) {
+      context.independentProportions.missingHandling = "no-missing-values";
+    } else if (!["exclude-complete-cases-prespecified","not-prespecified","unsure"].includes(retained.missingHandling)) {
+      delete context.independentProportions.missingHandling;
+    }
+  } else if (context.independentProportions?.autoContextFor === "equivalence-of-proportions") {
+    delete context.independentProportions;
+  }
+
   const diagnosticIndexTest = findColumn(profile, context.roleBindings?.indexTestColumnId);
   const diagnosticReference = findColumn(profile, context.roleBindings?.referenceStandardColumnId);
   if (diagnosticIndexTest || diagnosticReference || context.diagnosticAccuracy) {
