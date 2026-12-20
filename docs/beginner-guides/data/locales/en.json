@@ -2559,23 +2559,27 @@
       "question": "How does the hazard relate to predictors whose values or effects change during follow-up?",
       "whenToUse": [
         "Use counting-process data when a subject's covariate values change over time or when delayed entry/multiple intervals must be represented.",
-        "Use a time-varying coefficient when the effect of a predictor itself changes with time."
+        "Use a time-varying coefficient when the effect of a predictor itself changes with time.",
+        "Use tmerge to build subject-specific (tstart, tstop] intervals and add time-dependent covariates/events; use survSplit to cut existing survival intervals at specified time points."
       ],
       "assumptions": [
         "Each subject's intervals are ordered and non-overlapping; the risk set uses start < t <= stop.",
         "Time-dependent covariates must be available without using information from after the interval begins.",
         "Time-varying covariates and time-varying coefficients are distinct model structures.",
-        "The ordinary proportional-hazards assumption is relaxed only for terms explicitly given a time-varying effect."
+        "The ordinary proportional-hazards assumption is relaxed only for terms explicitly given a time-varying effect.",
+        "tmerge's first call requires one row per subject; later data are matched by id. At tied times, tdc/event keep the last value while cumtdc/cumevent sum values."
       ],
       "interpretation": [
         "A time-dependent covariate changes the predictor value while the coefficient can remain constant.",
         "A time-varying coefficient changes the hazard ratio over time, even if the predictor value is fixed.",
-        "The model estimates effects conditional on being at risk at each event time."
+        "The model estimates effects conditional on being at risk at each event time.",
+        "A tdc update applies from its update time; a missing update is dropped by default and the last observed value carried forward. The delay default is zero."
       ],
       "cautions": [
         "Using future information in a time-dependent covariate can introduce immortal-time or look-ahead bias.",
         "Incorrect interval boundaries change which subjects are considered at risk.",
-        "The Cox time-transform option expands data at event times and can increase computation."
+        "The Cox time-transform option expands data at event times and can increase computation.",
+        "survSplit cuts only at cut points strictly inside an interval and keeps the event on the final piece; check status coding and the resulting episode boundaries."
       ],
       "alternatives": [
         "Use a standard Cox model for fixed baseline covariates under proportional hazards.",
@@ -2594,7 +2598,8 @@
       "assumptions": [
         "The random effects follow the specified Gaussian distribution and represent the grouping structure.",
         "The partial likelihood and its numerical approximation must be adequate.",
-        "The model estimates conditional effects given the random effects, not population-average effects."
+        "The model estimates conditional effects given the random effects, not population-average effects.",
+        "coxme requires a random-effects term and uses Gaussian random effects. Its default sparse approximation is [50, 0.02]; sparse = false requests the exact Laplace approximation."
       ],
       "interpretation": [
         "Fixed effects describe hazard ratios conditional on the group random effects.",
@@ -2604,7 +2609,8 @@
       "cautions": [
         "A robust sandwich variance in coxph is not the same as a frailty/random-effects model.",
         "Monotone partial likelihood can produce a warning that a coefficient may be infinite; such a returned coefficient is not a converged estimate.",
-        "The sparse approximation can affect numerical accuracy."
+        "The sparse approximation can affect numerical accuracy.",
+        "coxme compares event times exactly, unlike coxph's time-fixing behavior. Weights must be positive and finite; a monotone partial likelihood can return a non-converged coefficient with a warning."
       ],
       "alternatives": [
         "Use coxph with cluster-robust variance when robust inference is desired without modelling a random effect.",
@@ -2625,17 +2631,20 @@
         "The Aalen–Johansen estimator estimates cumulative incidence.",
         "Fine–Gray regression uses censoring weights and models a subdistribution hazard; its hazard ratio differs from a cause-specific Cox hazard ratio.",
         "The censoring distribution and cause coding must be specified correctly.",
-        "Fine–Gray censoring weights are estimated from the censoring distribution; separate censoring curves can be used for cengroup. In cuminc, strata affects Gray's test but not the estimated cumulative-incidence curves."
+        "Fine–Gray censoring weights are estimated from the censoring distribution; separate censoring curves can be used for cengroup. In cuminc, strata affects Gray's test but not the estimated cumulative-incidence curves.",
+        "cuminc defaults to cencode = 0 and treats all other status codes as event causes. Without a group, it returns curves but does not compute Gray's test; strata affects the test only."
       ],
       "interpretation": [
         "A cumulative-incidence curve estimates the probability of the event of interest occurring by each time in the presence of competing events.",
         "A Fine–Gray coefficient is interpreted on the subdistribution-hazard scale.",
-        "Cumulative incidence across all causes is constrained by the fact that a subject can experience only one first event."
+        "Cumulative incidence across all causes is constrained by the fact that a subject can experience only one first event.",
+        "crr defaults to failcode = 1 and cencode = 0. It estimates censoring weights with survfit and can estimate separate censoring curves by cengroup; subject-level sandwich variance is on by default."
       ],
       "cautions": [
         "Do not use Kaplan–Meier with competing events treated as censored to estimate absolute event probability; this generally overestimates incidence.",
         "Do not interpret a Fine–Gray hazard ratio as a cause-specific hazard ratio.",
-        "Specify the event of interest and competing causes explicitly."
+        "Specify the event of interest and competing causes explicitly.",
+        "crr defaults to 10 Newton iterations and returns coefficients even if convergence is not achieved; inspect convergence before interpreting the fit."
       ],
       "alternatives": [
         "Use cause-specific Cox regression when the instantaneous cause-specific hazard is the scientific estimand; censoring other event types does not estimate cumulative incidence.",
@@ -2654,11 +2663,13 @@
       "assumptions": [
         "Subjects are independent across groups.",
         "Event-of-interest, competing-event and censoring codes are correctly specified.",
-        "The test uses the Aalen–Johansen cumulative-incidence estimator and a weighted statistic."
+        "The test uses the Aalen–Johansen cumulative-incidence estimator and a weighted statistic.",
+        "The default weight is rho = 0 (G(t-)^0); at least two groups are required and cencode defaults to 0."
       ],
       "interpretation": [
         "A small p-value indicates evidence that the cumulative-incidence functions differ for the selected cause.",
-        "The rho parameter controls the weight G(t-)^rho in the test; it does not change the estimated curves."
+        "The rho parameter controls the weight G(t-)^rho in the test; it does not change the estimated curves.",
+        "The test uses Aalen–Johansen cumulative-incidence estimates and finite-sample variance corrections for tied times in both the target and competing causes."
       ],
       "cautions": [
         "Gray's test is not the ordinary log-rank test for overall survival.",

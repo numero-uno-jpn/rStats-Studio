@@ -558,3 +558,9 @@
 - Reviewed the public contracts for `survfit`, `survdiff`, `coxph` and `coxZph`.
 - Added survival/event coding and counting-process risk-set rules, KM/Nelson–Aalen defaults, rho-weighted log-rank behavior, Efron/timefix defaults, robust-variance activation and the distinction between robust and model-based Cox inference; clarified the retained-row and covariance limitations of coxZph.
 - Marked four concepts reviewed. Cumulative reviewed concepts: **94**; remaining drafts: **74**.
+
+## 2026-12-20 — Step 85: review time-dependent, frailty and competing-risk survival methods
+
+- Reviewed the public contracts for `tmerge`, `survSplit`, `coxme`, `cuminc` and `crr`.
+- Added time-dependent interval construction and tie rules, coxme's Gaussian random effects/sparse approximation/exact time handling, Aalen–Johansen and Gray behavior, and Fine–Gray cause/censor coding, censoring weights, cengroup and convergence details.
+- Marked four concepts reviewed. Cumulative reviewed concepts: **98**; remaining drafts: **70**.

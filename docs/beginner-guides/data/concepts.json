@@ -4686,7 +4686,10 @@
         "Intervals for the same subject must be non-overlapping and ordered; use an ID to preserve subject-level event/censor interpretation.",
         "Time-dependent covariates must be measured before or at the start of the interval in a way that avoids using future information.",
         "A time-varying covariate changes the predictor value over time; a time-varying coefficient changes the effect of a predictor over time—these are different models.",
-        "The coxph time-transform option splits data at event times and changes the computational data expansion."
+        "The coxph time-transform option splits data at event times and changes the computational data expansion.",
+        "tmerge's first call requires one row per subject and creates (tstart, tstop] intervals; later calls match by subject id. A time-dependent covariate change splits an interval and applies from its update time.",
+        "At tied update times, tdc/event keep the last value while cumtdc/cumevent sum values. A missing tdc value is dropped by default and the last value carried forward; delay defaults to zero.",
+        "survSplit cuts intervals only at cut points strictly inside them and keeps the event on the last interval. It supports Surv(time,status) and Surv(start,stop,status) formula forms."
       ]
     },
     "sourceRefs": [
@@ -4702,9 +4705,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify tmerge/survSplit input conventions, interval boundaries and time-transform behavior.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed tmerge and survSplit contracts: one-row-per-subject initialization, subject-id matching, (start,stop] intervals, tdc/cumtdc/event tie rules, delay/naRm defaults and interval splitting/event placement.",
+      "languageReview": "English explanation reviewed against the verified time-dependent and competing-risk survival contracts."
     },
     "schemaVersion": "0.1.0"
   },
@@ -4741,7 +4744,10 @@
         "Random effects represent latent group-level risk differences; the resulting effects are conditional on those random effects.",
         "The model uses a partial-likelihood approximation; the sparse approximation is the default and differs from coxph's time-tie handling.",
         "Event times are compared exactly; times within rounding tolerance are not merged into ties as in coxph.",
-        "Monotone partial likelihood can produce a warning that a coefficient may be infinite; the returned value in that case is not a converged estimate."
+        "Monotone partial likelihood can produce a warning that a coefficient may be infinite; the returned value in that case is not a converged estimate.",
+        "coxme requires at least one random-effects term and fits Gaussian random effects. The default sparse approximation is [50, 0.02]; sparse = false requests the exact Laplace approximation.",
+        "Tied event times default to Efron handling but are compared exactly; unlike coxph, times within rounding tolerance are not merged.",
+        "Case weights must be strictly positive and finite. A monotone partial likelihood can produce a warning that a coefficient may be infinite; that returned coefficient is not a converged estimate."
       ]
     },
     "sourceRefs": [
@@ -4752,9 +4758,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify nested/crossed random-effect syntax and how random-effect variances are parameterized.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed coxme Gaussian random effects, sparse approximation default versus exact Laplace, exact time comparison versus coxph, positive weights and monotone-likelihood warning.",
+      "languageReview": "English explanation reviewed against the verified time-dependent and competing-risk survival contracts."
     },
     "schemaVersion": "0.1.0"
   },
@@ -4792,7 +4798,11 @@
         "Fine–Gray regression models the subdistribution hazard and uses censoring weights; its hazard ratio is not a cause-specific hazard ratio.",
         "Specify the event of interest, censor code, competing event codes and group/covariate definitions.",
         "The censoring distribution and its estimation affect Fine–Gray weights.",
-        "Fine–Gray censoring weights are estimated from the censoring distribution; cengroup can estimate separate censoring curves by group. In cuminc, strata affects Gray's test but not the cumulative-incidence curves."
+        "Fine–Gray censoring weights are estimated from the censoring distribution; cengroup can estimate separate censoring curves by group. In cuminc, strata affects Gray's test but not the cumulative-incidence curves.",
+        "cuminc uses the Aalen–Johansen estimator; cencode defaults to 0 and every other status code is treated as an event cause. Without a group, curves are returned but Gray's test is not computed.",
+        "In cuminc, strata affects only Gray's test, not the cumulative-incidence curves; rho defaults to 0. Tied event times use finite-sample variance corrections for both target and competing causes.",
+        "crr models the cause-specific subdistribution hazard for failcode = 1 by default, treats cencode = 0 as censoring, estimates censoring weights with survfit and can estimate separate censoring curves by cengroup.",
+        "crr computes subject-level sandwich variance by default; its default maximum Newton iterations is 10 and the coefficients are returned even if the convergence criterion is not reached."
       ]
     },
     "sourceRefs": [
@@ -4813,9 +4823,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Distinguish Aalen–Johansen cumulative incidence/Gray's test, Fine–Gray subdistribution hazards, and cause-specific Cox hazards; verify event/censor coding and censoring-weight assumptions.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed cuminc Aalen–Johansen/Gray options and crr Fine–Gray subdistribution hazards, cause/censor codes, censoring weights/cengroup, robust variance and iteration behavior.",
+      "languageReview": "English explanation reviewed against the verified time-dependent and competing-risk survival contracts."
     },
     "schemaVersion": "0.1.0"
   },
@@ -4849,7 +4859,9 @@
         "Specify the cause of interest and censor code; other event codes are competing causes.",
         "rho controls the weight G(t-)^rho in Gray's test and has no effect on the cumulative-incidence curves.",
         "The method uses the Aalen–Johansen cumulative-incidence estimator and a competing-risk variance correction.",
-        "cuminc strata is used only for Gray's test; it does not alter the cumulative-incidence curves. Without a group variable, only curves are returned."
+        "cuminc strata is used only for Gray's test; it does not alter the cumulative-incidence curves. Without a group variable, only curves are returned.",
+        "Gray's test uses the weight G(t-)^rho with rho = 0 by default; at least two groups are required and cencode defaults to 0.",
+        "The test is computed from Aalen–Johansen cumulative-incidence estimates, with finite-sample corrections for tied event times and both target and competing causes."
       ]
     },
     "sourceRefs": [
@@ -4860,9 +4872,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify group/strata options and tie-time variance corrections.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed Gray's rho weighting, cencode default, minimum group requirement, Aalen–Johansen basis, strata scope and tied-time variance corrections.",
+      "languageReview": "English explanation reviewed against the verified time-dependent and competing-risk survival contracts."
     },
     "schemaVersion": "0.1.0"
   },
