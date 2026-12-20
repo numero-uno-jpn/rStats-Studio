@@ -465,3 +465,11 @@
 - Added nonlinear-regression start/algorithm/weight requirements; Bradley–Terry reference and PQL details; MLE optimizer/Hessian behavior; free1way permutation defaults; projection-pursuit smoother/refitting defaults; resistant-line iteration/missing-pair behavior; and median-polish convergence/missing-cell defaults.
 - Kept `model.penalized` in draft: its public contract does not state alpha/standardize defaults, and the `penaltyFactor: Infinity` documentation conflicts with validation. Added an explicit warning rather than guessing or silently approving it.
 - Marked seven concepts reviewed. Cumulative reviewed concepts: **49**; remaining drafts: **119**.
+
+## 2026-12-20 — Step 70: review core meta-analysis models and correct network mapping
+
+- Reviewed the public contracts for `rma`, `metareg`, `metaSubgroup`, `rmaMv` and `vcalc`.
+- Added REML and z/95% defaults, zero-sampling-variance restrictions, parent-method inheritance and subgroup Q.b/Q.w behavior, multilevel input/covariance requirements, and the distinction between sampling-error and true-effect covariance.
+- Corrected the export mapping for `decompDesign`: its Q decomposition is a network meta-analysis procedure, not a general multivariate meta-analysis method. Added the corresponding source reference to `meta.network`.
+- Kept `meta.effect-size` in draft because the `escalc` public contract's prose measure list conflicts with its accepted-values list; recorded the default continuity-correction behavior without guessing the unresolved catalogue.
+- Marked four concepts reviewed. Cumulative reviewed concepts: **53**; remaining drafts: **115**.

@@ -4992,7 +4992,8 @@
         "Define the direction so that positive or negative values have the same substantive meaning across studies.",
         "Retain the sampling variance/standard error for each effect estimate; meta-analysis weights depend on it.",
         "Do not mix effect measures or scales without a justified transformation.",
-        "For sparse binary data, direct effect-size calculations can be unstable; consider a model that uses the arm-level counts."
+        "For sparse binary data, direct effect-size calculations can be unstable; consider a model that uses the arm-level counts.",
+        "The escalc default continuity correction adds 0.5 only to zero cells and drops double-zero/double-all-event tables; verify these settings for sparse binary data."
       ]
     },
     "sourceRefs": [
@@ -5000,11 +5001,16 @@
         "path": "docs/guide/05-meta-analysis.md",
         "section": "1. Effect sizes and the random-effects model",
         "purpose": "escalc output yi/vi and risk-ratio example."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/escalc.json",
+        "section": "semantics",
+        "purpose": "Study-level yi/vi outputs, measure catalogue and continuity-correction defaults."
       }
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "Verify the full supported measure catalogue and the sampling-variance formula for each design.",
+      "statisticalReview": "The core yi/vi role and measure-specific variance principle are clear, but the public contract's prose lists six measures while its accepted-values list contains additional measures. Keep the exact measure catalogue open until that discrepancy is reconciled.",
       "languageReview": "English draft."
     },
     "schemaVersion": "0.1.0"
@@ -5060,7 +5066,10 @@
         "The standard random-effects model assumes a distribution of true study effects, conventionally normal, around a mean effect.",
         "The default between-study variance estimator is REML; other estimators have different assumptions and behavior.",
         "The confidence interval for the mean effect and the prediction interval for a new study answer different questions.",
-        "Studies are the independent units for the ordinary model; multiple effects from the same study require multilevel/multivariate methods or robust variance."
+        "Studies are the independent units for the ordinary model; multiple effects from the same study require multilevel/multivariate methods or robust variance.",
+        "The default estimator of between-study variance tau-squared is REML; coefficient tests and intervals default to z tests at a 95% confidence level.",
+        "Random-effects estimators require positive sampling variances. Zero sampling variances are accepted only with the equal-effects/fixed-effects estimators EE and FE.",
+        "The estimator can be selected from EE, FE, DL, HE, HS, HSk, SJ, ML, REML, EB, PM, PMM, GENQ and GENQM; GENQ and GENQM require weights."
       ]
     },
     "sourceRefs": [
@@ -5076,9 +5085,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Confirm equal-effects terminology, tau2 estimator options and prediction-interval formula across wrappers.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed rma and the standard wrapper contracts: REML tau-squared default, EE/FE versus random-effects variance requirements, supported tau-squared estimators, z-test and confidence-level defaults, and distinction between mean-effect CI and prediction interval.",
+      "languageReview": "English explanation reviewed against the verified public meta-analysis contracts."
     },
     "schemaVersion": "0.1.0"
   },
@@ -5117,7 +5126,10 @@
         "Studies with missing moderator values may be omitted from model fitting; report the number retained.",
         "The model estimates study-level associations; it does not establish individual-level effects (ecological fallacy).",
         "Meta-regression with few studies is unstable and can be overfit; prespecify moderators and limit their number.",
-        "Residual heterogeneity can remain even when a moderator is statistically significant."
+        "Residual heterogeneity can remain even when a moderator is statistically significant.",
+        "The moderator matrix must have one row per study in the original meta-analysis, including studies later omitted from fitting.",
+        "The meta-regression inherits the parent meta-analysis tau-squared estimator and fits studies with finite effects/variances and usable moderator values. Missing moderators or zero-weight studies are omitted; infinite moderator values are errors.",
+        "Subgroup analysis refits the same meta-analysis within each subgroup. Q.b compares subgroup estimates and Q.w summarizes within-subgroup heterogeneity; tauCommon can impose one shared tau-squared from a meta-regression on subgroup."
       ]
     },
     "sourceRefs": [
@@ -5133,9 +5145,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify subgroup aggregation and the tau2 method inherited from the parent meta-analysis.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed metareg and metaSubgroup contracts: one moderator row per original study, parent tau-squared method inheritance, omission of missing moderators/zero-weight studies, infinite-value rejection, subgroup refitting, Q.b/Q.w and tauCommon behavior.",
+      "languageReview": "English explanation reviewed against the verified public meta-analysis contracts."
     },
     "schemaVersion": "0.1.0"
   },
@@ -5169,7 +5181,9 @@
         "Identify the study and any nested units that induce dependence among effects.",
         "Specify the random-effects hierarchy, such as effect sizes within schools within districts.",
         "The model estimates separate variance components for the levels; a single random-effects variance may be inadequate.",
-        "If within-study sampling errors are correlated, supply the corresponding sampling covariance matrix as well."
+        "If within-study sampling errors are correlated, supply the corresponding sampling covariance matrix as well.",
+        "The rma.mv interface requires more than one effect estimate and a sampling-variance vector or a symmetric sampling covariance matrix V of matching dimension.",
+        "Random effects may be nested (for example, effects within studies within districts); specify the hierarchy and covariance structure rather than treating all effect sizes as independent."
       ]
     },
     "sourceRefs": [
@@ -5185,9 +5199,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify the interpretation of each variance component and distinction between sampling covariance and true-effect heterogeneity.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed rma.mv input dimensions, diagonal/vector versus full sampling covariance V, nested random-effect terms and separate variance components; emphasized dependence within study.",
+      "languageReview": "English explanation reviewed against the verified public meta-analysis contracts."
     },
     "schemaVersion": "0.1.0"
   },
@@ -5196,8 +5210,7 @@
     "topic": "Meta-analysis",
     "exports": [
       "rmaMv",
-      "vcalc",
-      "decompDesign"
+      "vcalc"
     ],
     "related": [
       "meta.multilevel",
@@ -5223,7 +5236,10 @@
         "Supply a symmetric sampling covariance matrix V, or construct it from within-study correlations and design information using vcalc.",
         "Distinguish sampling-error covariance from correlation among the true effects; the model may estimate both.",
         "Choose a covariance structure for true effects, such as unstructured or compound symmetry, that is supported by the data.",
-        "Ignoring within-study correlation can produce incorrect standard errors and overstate the amount of independent information."
+        "Ignoring within-study correlation can produce incorrect standard errors and overstate the amount of independent information.",
+        "The rma.mv interface requires a symmetric sampling covariance matrix V when sampling errors are correlated; V may be diagonal when they are independent.",
+        "The vcalc helper can construct V from study clusters, subgroups, repeated observations, outcome types, time points or shared comparison groups. Its positive-definiteness check is on by default.",
+        "Sampling-error covariance and covariance among the true study effects are different quantities and must be specified/interpreted separately."
       ]
     },
     "sourceRefs": [
@@ -5236,12 +5252,17 @@
         "path": "docs/guide/05-meta-analysis.md",
         "section": "6. A multivariate model",
         "purpose": "Two correlated outcomes per trial and vcalc."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/vcalc.json",
+        "section": "semantics",
+        "purpose": "Construction of sampling-error covariance V for dependent study effects."
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify vcalc's correlation assumptions and decompDesign role; distinguish known V from random-effect covariance.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed rma.mv and vcalc: symmetric sampling covariance matrix, construction from within-study dependence, positive-definiteness check and distinction between sampling-error covariance and true-effect covariance.",
+      "languageReview": "English explanation reviewed against the verified public meta-analysis contracts."
     },
     "schemaVersion": "0.1.0"
   },
@@ -5251,7 +5272,8 @@
     "exports": [
       "netmeta",
       "netcomb",
-      "discomb"
+      "discomb",
+      "decompDesign"
     ],
     "related": [
       "meta.random_effects",
@@ -5286,6 +5308,11 @@
         "path": "spec/rstats-cs/functions/hypothesis-tests/netmeta.json",
         "section": "semantics",
         "purpose": "Connected network, contrast orientation, multi-arm handling and heterogeneity/inconsistency split."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/decomp-design.json",
+        "section": "semantics",
+        "purpose": "Network meta-analysis decomposition of Q into within-design and between-design components."
       }
     ],
     "review": {

@@ -2739,7 +2739,8 @@
         "Each study contributes an effect estimate and sampling variance.",
         "The conventional random-effects model assumes true study effects follow a distribution, commonly normal, around a mean effect.",
         "Studies are independent; multiple effects from one study require a multilevel/multivariate or robust approach.",
-        "The default tau-squared estimator in rma is REML."
+        "The default tau-squared estimator in rma is REML.",
+        "The default tau-squared estimator is REML; coefficient tests default to z tests and confidence intervals to 95%. Random-effects estimators require positive within-study sampling variances; zero variances are allowed only for EE/FE fits."
       ],
       "interpretation": [
         "The pooled estimate is the estimated mean effect across the study distribution.",
@@ -2749,7 +2750,8 @@
       "cautions": [
         "A random-effects model does not make heterogeneous studies automatically comparable.",
         "The pooled mean can hide important differences in populations, interventions or outcomes.",
-        "A precise mean estimate does not imply that effects in new settings will be precise or similar."
+        "A precise mean estimate does not imply that effects in new settings will be precise or similar.",
+        "The available tau-squared estimators make different assumptions and can behave differently with few studies; report the estimator used."
       ],
       "alternatives": [
         "Use multilevel or multivariate meta-analysis for dependent effects.",
@@ -2769,17 +2771,20 @@
       "assumptions": [
         "Each moderator value must align with the corresponding study effect and variance.",
         "The analysis is based on between-study variation and can be confounded by differences among studies.",
-        "The model inherits the tau-squared method of the parent meta-analysis."
+        "The model inherits the tau-squared method of the parent meta-analysis.",
+        "The moderator data must have one row per study in the original meta-analysis. The fit inherits the parent analysis's tau-squared estimator."
       ],
       "interpretation": [
         "A moderator coefficient describes a study-level association between the characteristic and effect size.",
         "The meta-regression test assesses whether the moderator explains some variation in study effects.",
-        "Residual heterogeneity can remain after including moderators."
+        "Residual heterogeneity can remain after including moderators.",
+        "Subgroup analysis refits the same meta-analysis within each subgroup. Q.b compares subgroup estimates and Q.w summarizes within-subgroup heterogeneity; tauCommon uses a shared tau-squared from a subgroup meta-regression."
       ],
       "cautions": [
         "Study-level associations do not establish individual-level effects; this is the ecological fallacy.",
         "Meta-regression with few studies is unstable and can overfit.",
-        "Missing moderator values may cause studies to be omitted from model fitting."
+        "Missing moderator values may cause studies to be omitted from model fitting.",
+        "Studies with missing moderators or zero weight are omitted from fitting; infinite moderator values cause an error. Report the number of studies retained."
       ],
       "alternatives": [
         "Use individual-participant-data meta-analysis for participant-level effect modification.",
@@ -2798,7 +2803,8 @@
       "assumptions": [
         "Each effect has a sampling variance and a valid study/cluster identifier.",
         "The nesting structure and random-effect distributions should reflect the design.",
-        "If sampling errors are correlated, a multilevel random-effects model alone may not fully represent the sampling covariance."
+        "If sampling errors are correlated, a multilevel random-effects model alone may not fully represent the sampling covariance.",
+        "The rma.mv interface needs more than one effect estimate and a sampling-variance vector or a symmetric sampling covariance matrix V of matching dimension."
       ],
       "interpretation": [
         "The model estimates separate variance components for the levels of the hierarchy.",
@@ -2808,7 +2814,8 @@
       "cautions": [
         "Treating dependent effects as independent overstates the amount of information.",
         "The number of clusters at each level limits the precision of variance-component estimates.",
-        "Use cluster-robust inference when model-based dependence assumptions are uncertain and there are enough independent clusters."
+        "Use cluster-robust inference when model-based dependence assumptions are uncertain and there are enough independent clusters.",
+        "A multilevel random-effects structure does not by itself replace a known within-study sampling covariance matrix; specify both sources of dependence when needed."
       ],
       "alternatives": [
         "Use a multivariate meta-analysis when the dependence is known sampling-error correlation among outcomes.",
@@ -2822,22 +2829,26 @@
       "question": "What are the effects across several related outcomes when the estimates from the same study are correlated?",
       "whenToUse": [
         "Use when each study reports multiple outcomes or effect sizes that share participants or controls.",
-        "Supply or estimate the sampling covariance matrix rather than treating outcomes as independent."
+        "Supply or estimate the sampling covariance matrix rather than treating outcomes as independent.",
+        "Use vcalc to construct V when dependence arises from shared participants or controls, repeated observations, multiple outcome types, time points or subgroups."
       ],
       "assumptions": [
         "The covariance matrix V must be symmetric and compatible with the effect-estimate vector.",
         "The within-study sampling covariance is distinct from the covariance of true effects across studies.",
-        "Choose a random-effects covariance structure that is identifiable from the number of studies and outcomes."
+        "Choose a random-effects covariance structure that is identifiable from the number of studies and outcomes.",
+        "The sampling covariance matrix V must be symmetric and match the effect-estimate vector. It can be diagonal when sampling errors are independent."
       ],
       "interpretation": [
         "The model estimates outcome-specific mean effects and their covariance.",
         "The correlation among true effects describes how study effects on different outcomes vary together.",
-        "Joint modelling can improve efficiency and avoid double-counting participants."
+        "Joint modelling can improve efficiency and avoid double-counting participants.",
+        "The vcalc positive-definiteness check is on by default; a non-positive-definite block signals that the proposed sampling covariance structure needs attention."
       ],
       "cautions": [
         "An incorrect sampling covariance matrix can distort standard errors and tests.",
         "Complex unstructured covariance models may be unstable with few studies.",
-        "Do not confuse a correlation among true effects with a correlation among sampling errors."
+        "Do not confuse a correlation among true effects with a correlation among sampling errors.",
+        "Do not confuse sampling-error covariance (V) with covariance among the true effects; they represent different sources of dependence."
       ],
       "alternatives": [
         "Use a multilevel meta-analysis for nested effect sizes without a fully specified multivariate outcome structure.",

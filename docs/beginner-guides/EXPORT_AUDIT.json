@@ -3083,9 +3083,9 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "meta.multivariate"
+        "meta.network"
       ],
-      "rationale": "Mapped to a distinct user-facing procedure from the public function description; concept wording/data contract still require review."
+      "rationale": "Mapped to network meta-analysis design decomposition: the function partitions network Q into within-design and between-design components, not a general multivariate meta-analysis."
     },
     {
       "id": "rstats.hypothesis.diagnostic-tests",
