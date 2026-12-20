@@ -1853,24 +1853,31 @@
       "dependence": "independent",
       "design": "Tests for a linear trend in proportions across ordered independent groups.",
       "requirements": [
-        "Groups must be independent.",
-        "The order and numeric scores assigned to groups should be prespecified and scientifically meaningful.",
-        "The outcome must be binary, with successes and denominators available for each group.",
-        "The trend test is not a general test of all possible differences among proportions.",
-        "propTrendTest defaults to equally spaced scores 1, 2, …, k; use explicit scores when group spacing is not equal."
+        "Provide success counts x and positive finite trial totals n for each independent group; x and n must have the same length and 0 ≤ xᵢ ≤ nᵢ.",
+        "The groups must be independent, and the binary success definition must be consistent across groups.",
+        "The scores define the numeric trend being tested. They default to 1, 2, …, k; provide explicit scores when group spacing is unequal or when another scientifically meaningful score is intended.",
+        "At least two distinct finite non-missing scores are required. A group with a missing score is omitted from the trend regression, but its counts still contribute to the pooled proportion and weights.",
+        "The test is a one-degree-of-freedom chi-square test of a linear trend in proportions using a weighted regression of group proportions on the scores. It does not test every possible difference among groups.",
+        "The test is not defined when all groups have zero successes or all trials are successes; in these cases it raises an error.",
+        "The function returns a nonnegative chi-square statistic and no signed trend estimate or alternative field; the p-value tests for a trend but does not report whether it is increasing or decreasing."
       ]
     },
     "sourceRefs": [
       {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/prop-trend-test.json",
+        "section": "semantics",
+        "purpose": "Trend score defaults, valid scores, missing-score handling, count constraints and degenerate all-zero/all-one cases."
+      },
+      {
         "path": "docs/r-functions.md",
         "section": "Hypothesis tests and models",
-        "purpose": "propTrendTest description."
+        "purpose": "Public function overview and method family context."
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "The public contract confirms a chi-square trend test with default scores 1, 2, …, k and requires at least two distinct non-missing scores. Review remaining approximation details before approval.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed propTrendTest contract and implementation. Verified weighted linear regression of proportions on numeric scores, chi-square df=1, default scores, explicit-score use, missing-score handling (counts retained in pooled weights), count domains and undefined all-zero/all-one cases. Confirmed the returned chi-square statistic is unsigned and has no alternative or signed slope estimate.",
+      "languageReview": "English explanation reviewed to state that the test detects a linear trend without identifying its direction or estimating a signed slope."
     },
     "schemaVersion": "0.1.0"
   },
