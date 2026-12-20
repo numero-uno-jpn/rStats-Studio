@@ -1264,3 +1264,9 @@
 
 - Added Chinese guidance for generalized and ordinal mixed models, GEE, weighted GLM, multinomial and beta regression, Tobit, quantile, robust and nonlinear regression.
 - Preserved conditional versus marginal estimands, random-effect approximation limits, weighting design scope, response-scale assumptions and optimizer/convergence caveats. Simplified Chinese coverage is now **70 / 168**.
+
+
+## 2026-12-20 — Step 159: Simplified Chinese translation batch 8
+
+- Added Chinese guidance for glmnet penalization, log-linear contingency models, Bradley–Terry comparisons, custom MLE, free1way, projection pursuit, Tukey resistant lines, median polish, log-rank tests and Cox regression.
+- Preserved penalty/CV choices, structural versus sampling zeros, ability identification, likelihood curvature, rank-test special cases, robust descriptive scope and survival estimands. Simplified Chinese coverage is now **80 / 168**.
