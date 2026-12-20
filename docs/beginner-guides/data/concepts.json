@@ -5677,33 +5677,54 @@
       "dependence": "study_level_dependent",
       "design": "Frequentist network meta-analysis combines direct and indirect treatment comparisons across a connected treatment network; additive component network decomposition can also be used for a disconnected network.",
       "requirements": [
-        "The treatment network must be connected; disconnected subnetworks cannot be pooled into one relative-effect network.",
-        "Specify a consistent treatment reference and contrast orientation; the sign of an effect depends on treat1 versus treat2 order.",
-        "Multi-arm trials contribute correlated comparisons and must be represented consistently.",
-        "The transitivity assumption requires that effect modifiers are sufficiently comparable across treatment comparisons.",
-        "Consistency requires direct and indirect evidence to agree; network inconsistency is distinct from within-comparison heterogeneity.",
-        "netmeta requires a connected network and models multi-arm comparisons as correlated; netcomb decomposes a fitted network, while discomb estimates additive treatment components and can handle disconnected networks but is limited to two-arm studies.",
-        "netmeta uses the treatment contrast orientation treat1 versus treat2; multi-arm studies contribute correlated comparisons and must be mutually consistent.",
-        "The network must be connected for netmeta. discomb is a separate additive component method that can handle disconnected networks but only two-arm studies; netcomb decomposes a fitted network.",
-        "decompDesign partitions network Q into within-design and between-design components."
+        "Each input row is one direct treatment contrast: TE is the effect of treat1 relative to treat2, seTE is its positive standard error, and studlab identifies the study. All vectors must have equal length.",
+        "The network must be connected for netmeta. Comparisons with missing TE/seTE or seTE = 0 are omitted with a warning; other non-finite TE or nonpositive seTE values are rejected.",
+        "Multi-arm studies are identified by repeated studlab values. Their within-study comparisons are treated as correlated; the contrasts from a multi-arm study must be mutually consistent or the fit fails.",
+        "The common-effect network estimates use weighted least squares on the network graph. Random-effects estimates use weights based on seTE² + tau².",
+        "If tau2 is omitted, the implementation estimates it using a generalized DerSimonian–Laird method when df.Q > 0; if df.Q ≤ 0, tau2 remains 0. A supplied tau2 ≥ 0 is treated as fixed. The option metadata's default = 0 is misleading because omission triggers estimation when estimable.",
+        "df.Q = sum over studies of (number of arms − 1) − (number of treatments − 1). The generalized DL estimate uses the network hat matrix and multi-arm covariance structure.",
+        "Network confidence levels are separate: levelMa defaults to 0.95 for common/random treatment estimates, levelPredict to 0.95 for prediction intervals, and level to 0.95 for heterogeneity intervals.",
+        "The prediction interval uses a t critical value with df.Q degrees of freedom and is unavailable (NaN limits) when df.Q < 2.",
+        "Treatment effects are oriented treat1 versus treat2. Reversing the order reverses the sign; ratios such as OR/RR must be exponentiated after fitting on the log scale.",
+        "decompDesign splits total Q into within-design heterogeneity (sum of per-design Q) and between-design inconsistency (total Q minus within). Design df is (number of studies − 1) × (number of arms − 1); a zero-df component has a NaN p-value.",
+        "netcomb performs additive component decomposition on a fitted connected netmeta network. Combination labels are split by sep (default '+'); inactive identifies a component omitted from component estimates.",
+        "discomb fits the same additive component model directly from two-arm comparisons and can handle a disconnected treatment network. It does not support multi-arm studies; component effects not identified by the comparison design are returned as NaN with a warning.",
+        "The additive component model assumes the effect of a combination is the sum of its component effects. Q.additive is the weighted residual sum of squares with df = number of comparisons − rank(component design matrix).",
+        "The transitivity assumption requires important effect modifiers to be sufficiently comparable across treatment comparisons. The consistency assumption requires direct and indirect evidence to agree; neither is guaranteed by network connectedness.",
+        "netmeta estimates relative effects across the network; a treatment reference changes the displayed contrast orientation but not the underlying network information."
       ]
     },
     "sourceRefs": [
       {
         "path": "spec/rstats-cs/functions/hypothesis-tests/netmeta.json",
         "section": "semantics",
-        "purpose": "Connected network, contrast orientation, multi-arm handling and heterogeneity/inconsistency split."
+        "purpose": "Connected network, treatment contrast orientation, multi-arm covariance and tau2 estimation."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/netcomb.json",
+        "section": "semantics",
+        "purpose": "Additive component decomposition of a fitted network."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/discomb.json",
+        "section": "semantics",
+        "purpose": "Additive component model for disconnected two-arm networks."
       },
       {
         "path": "spec/rstats-cs/functions/hypothesis-tests/decomp-design.json",
         "section": "semantics",
-        "purpose": "Network meta-analysis decomposition of Q into within-design and between-design components."
+        "purpose": "Within-design heterogeneity and between-design inconsistency Q decomposition."
+      },
+      {
+        "path": "src/meta/netmeta.ts",
+        "section": "netmeta/discomb/netcomb/decompDesign",
+        "purpose": "Runtime tau2 default and generalized DL formula, connectedness, multi-arm consistency, prediction df, component identifiability and Q decomposition."
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Reviewed netmeta, netcomb, discomb and decompDesign distinctions, connectedness, multi-arm comparisons, treatment orientation and within/between-design Q. The omitted-tau2 default remains unresolved between the netmeta summary and option metadata; keep draft until reconciled.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed netmeta, netcomb, discomb and decompDesign contracts and implementation. Resolved tau2 default from runtime: omitted tau2 is estimated by generalized DL when df.Q>0 and is zero otherwise; explicit tau2 is fixed. Verified connectedness, multi-arm covariance/consistency, treatment orientation, confidence-level separation, prediction df threshold, Q decomposition, additive component model and two-arm-only disconnected-network restriction.",
+      "languageReview": "English explanation reviewed to distinguish network connectedness, transitivity and consistency, and to separate standard NMA from additive component decomposition."
     },
     "schemaVersion": "0.1.0"
   },
