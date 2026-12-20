@@ -405,3 +405,11 @@
 - The structural validator-equivalent pass remains at 0 errors after the coverage refresh: 923 audit entries, 134 concept/English records, 133 method concept IDs and no unmapped method IDs.
 - The actual Node.js validator has not yet been run because no repository runtime has been available through the GitHub editing connection. Attempt a local checkout/runtime validation if the execution environment permits; otherwise report this limitation explicitly.
 - Next: attempt the exact Node.js validation in a checkout, then inspect any remaining content-review notes and decide whether the branch is ready for user-side testing.
+
+
+## 2026-12-20 — Step 46: Pareto-chart statistical review
+
+- Checked the machine-readable API contract against the actual `paretoChart` implementation, rather than treating the contract as authoritative where runtime behavior differs.
+- Confirmed descending-frequency ordering with stable input-order ties; null/NaN values remain as missing rows at the end and do not contribute to the total or cumulative sums; zero counts remain; and an all-zero total makes percentages undefined.
+- Corrected the data contract and beginner cautions, and added the implementation source reference. The implementation accepts negative numbers without validation, which is now explicitly flagged rather than presented as valid count data.
+- The separate process-capability concept remains draft for its own formula/interval review.

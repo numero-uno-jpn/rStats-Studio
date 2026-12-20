@@ -4169,8 +4169,9 @@
         "A Pareto chart shows frequency, not severity, cost or causal importance.",
         "The largest category is not automatically the best improvement target if its impact or preventability is low.",
         "The chart does not establish why a category occurs.",
-        "Missing frequencies are rejected; unnamed input vectors are labelled A, B, C, … in input order before frequency sorting.",
-        "Categories with equal frequencies should not be interpreted as having a meaningful priority order; the public contract does not specify a tie-break rule."
+        "Missing frequencies represented by null or NaN appear last and have NaN percentage fields; zero-frequency categories remain visible.",
+        "Equal-frequency categories retain their input order in the current implementation; this is a display convention, not a meaningful priority ranking.",
+        "The implementation does not reject negative frequencies, but negative values are not meaningful category counts. If every frequency is zero, percentages are undefined (NaN)."
       ],
       "alternatives": [
         "Use a cause-and-effect investigation to identify mechanisms.",

@@ -953,3 +953,10 @@
 - Reviewed `qccOverdispersionTest` contract and implementation.
 - Verified sample variance denominator, binomial/Poisson theoretical variance, upper-tail chi-square test and degenerate zero-variance cases.
 - Recorded contract/runtime mismatches: missing values propagate to NaN rather than being removed; binomial x must be counts rather than proportions; and omitted type is selected from whether size is supplied. Marked `control.count-overdispersion` reviewed; counts are now **160 reviewed, 8 draft**.
+
+
+## 2026-12-20 — Step 110: complete Pareto-chart review
+
+- Reviewed the `paretoChart` public contract and runtime implementation in `src/descriptive/qccTools.ts`.
+- Resolved the contract/runtime discrepancy: null/NaN frequencies are retained at the end (not rejected), excluded from totals/cumulative sums, and produce NaN percentages; equal frequencies retain input order; zero-frequency categories remain visible.
+- Recorded that negative values are not rejected by the implementation but are not meaningful category counts, and all-zero totals yield undefined percentages. Marked `quality.pareto` reviewed; counts are now **161 reviewed, 7 draft**.

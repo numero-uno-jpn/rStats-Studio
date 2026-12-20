@@ -7620,11 +7620,12 @@
       "dependence": "not_applicable",
       "design": "A Pareto chart ranks categories by frequency and displays cumulative frequencies and percentages to identify the largest contributors.",
       "requirements": [
-        "Provide non-negative category frequencies or counts.",
-        "Categories are sorted in decreasing frequency.",
+        "Provide non-negative category frequencies or counts; this is the meaningful input for a frequency chart, although the current implementation does not reject negative values.",
+        "Categories are sorted in decreasing frequency; ties retain their original input order.",
         "The cumulative count and percentage are calculated across the sorted categories.",
         "The chart is descriptive and does not identify the cause of a defect or establish that addressing the largest category will produce the largest improvement.",
-        "Missing/NaN frequencies are rejected; unnamed frequency vectors are labelled A, B, C, … in their original input order before sorting by frequency."
+        "Unnamed frequency vectors are labelled A, B, C, … in their original input order before sorting.",
+        "Missing frequencies represented by null or NaN are retained as missing rows at the end; they are excluded from the total and cumulative sums, and their percentage fields are NaN. Zero-frequency categories remain in the table."
       ]
     },
     "sourceRefs": [
@@ -7632,12 +7633,17 @@
         "path": "spec/rstats-cs/functions/descriptive/pareto-chart.json",
         "section": "semantics",
         "purpose": "Descending frequency table and cumulative percentages."
+      },
+      {
+        "path": "src/descriptive/qccTools.ts",
+        "section": "paretoChart",
+        "purpose": "Runtime sorting, tie handling, missing-frequency behavior and cumulative/percentage calculations."
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "The public contract specifies descending frequency order but does not specify tie order or zero-frequency display. Do not claim a stable tie-break rule without further evidence.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed the public contract and runtime implementation. The implementation uses a stable original-index tie break; retains null/NaN frequencies at the end; excludes missing values from the total and cumulative sums; retains zero-frequency categories; and does not reject negative values despite the frequency/count use case. For an all-zero total, percentages are NaN. This corrects the public contract's stale statement that missing frequencies are rejected.",
+      "languageReview": "Reviewed for clear distinction between frequency-based prioritization and causal/severity claims."
     },
     "schemaVersion": "0.1.0"
   },
