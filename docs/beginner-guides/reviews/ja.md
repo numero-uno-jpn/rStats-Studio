@@ -900,3 +900,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the distinction between hierarchical/k-means/one-dimensional ckmeans methods, Ward.D2 versus the ward alias, initialization and scale sensitivity, BIC's heuristic role, and the limits of silhouette as an internal criterion. No correction proposed.
+
+### `multivariate.mds`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the Euclidean/non-Euclidean distinction, Cailliez correction, non-metric Stress-1 and Sammon weighting, arbitrary map orientation, method-specific input restrictions, and the warning that MDS is not clustering. No correction proposed.
