@@ -826,3 +826,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the distinction between consistency and absolute agreement, one-way/two-way and fixed/random rater models, single versus average ratings, and the different missing-data and ICC2k interval behavior of the `irr`-style and `psych`-style implementations. No correction proposed.
+
+### `agreement.internal-consistency`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves alpha versus omega model dependence, omega total versus hierarchical interpretation, the default factor extraction/rotation options, and the distinct missing-data and constant-item handling. No correction proposed.
