@@ -2838,6 +2838,172 @@
         "Use regresión de Cox cuando se prefiera dejar sin especificar el riesgo basal.",
         "Use estimaciones Kaplan–Meier para curvas descriptivas de supervivencia no paramétricas."
       ]
+    },
+    {
+      "id": "model.survival.rmst",
+      "title": "Tiempo medio de supervivencia restringido (RMST)",
+      "summary": "Calcula el área bajo la curva de supervivencia hasta un horizonte temporal fijo y compara ese tiempo medio libre de eventos entre dos grupos.",
+      "question": "¿Cuánto tiempo libre de eventos experimenta un grupo en promedio durante las primeras tau unidades de seguimiento?",
+      "whenToUse": [
+        "Úselo cuando un horizonte temporal fijo tenga significado y un resumen mediante probabilidad de supervivencia o razón de riesgos no sea suficiente.",
+        "Elija tau de antemano y asegúrese de que ambos grupos tengan seguimiento adecuado hasta ese horizonte."
+      ],
+      "assumptions": [
+        "El horizonte temporal tau está dentro del rango de seguimiento respaldado por ambos grupos.",
+        "El indicador de dos grupos se codifica 0/1 en la implementación.",
+        "Las estimaciones no ajustadas usan curvas Kaplan–Meier; los contrastes ajustados por covariables usan ecuaciones de estimación de Tian, Zhao y Wei.",
+        "La censura debe tratarse adecuadamente para el estimador de supervivencia.",
+        "Si se omite tau, se establece en el mayor tiempo de seguimiento respaldado por ambos grupos. Un tau explícito debe ser al menos el primer tiempo observado retenido y no superar ese límite superior común."
+      ],
+      "interpretation": [
+        "RMST es el área bajo la curva de supervivencia desde el tiempo cero hasta tau.",
+        "El tiempo medio perdido restringido es tau menos RMST.",
+        "La diferencia de RMST se mide en unidades de tiempo y puede interpretarse como tiempo libre de eventos adicional hasta tau."
+      ],
+      "cautions": [
+        "Cambiar tau cambia el estimando y puede cambiar el resultado.",
+        "Si hay pocos seguimientos cerca de tau, la estimación puede ser inestable.",
+        "RMST no es lo mismo que el tiempo mediano de supervivencia ni que una razón de riesgos.",
+        "Ambos códigos de grupo, 0 y 1, deben estar representados hasta tau. Se omiten filas con tiempo, estado, grupo o covariables faltantes, y los códigos de estado no admitidos se descartan con una advertencia."
+      ],
+      "alternatives": [
+        "Use regresión de Cox para un resumen del efecto bajo riesgos proporcionales.",
+        "Use curvas Kaplan–Meier para describir la supervivencia durante todo el seguimiento observado."
+      ]
+    },
+    {
+      "id": "test.survival.ph",
+      "title": "Prueba del supuesto de riesgos proporcionales",
+      "summary": "Usa residuos de Schoenfeld escalados para probar si los coeficientes del modelo Cox ajustado cambian sistemáticamente con el tiempo.",
+      "question": "¿Hay evidencia de que el efecto de una covariable sobre el riesgo cambie durante el seguimiento?",
+      "whenToUse": [
+        "Úsela después de ajustar un modelo Cox cuando los riesgos proporcionales sean un supuesto clave.",
+        "Inspeccione tanto las pruebas por término como la prueba global, junto con los gráficos de residuos."
+      ],
+      "assumptions": [
+        "El diagnóstico usa las filas retenidas por el modelo Cox ajustado.",
+        "La prueba usa el procedimiento de puntuación de Grambsch y Therneau.",
+        "La transformación temporal elegida determina cómo se evalúan las tendencias de residuos.",
+        "La transformación temporal predeterminada es Kaplan–Meier; las columnas de coeficientes múltiples se agrupan en una prueba por defecto y se incluye una fila de prueba global.",
+        "La transformación temporal predeterminada es km; las columnas de coeficientes agrupados se combinan en un término y la fila de prueba global se incluye por defecto."
+      ],
+      "interpretation": [
+        "Un valor p pequeño para un término sugiere que su coeficiente puede variar con el tiempo.",
+        "Un valor p global pequeño sugiere evidencia contra el supuesto general de riesgos proporcionales.",
+        "Una tendencia suave en los residuos de Schoenfeld escalados puede ayudar a describir la dirección de la variación temporal."
+      ],
+      "cautions": [
+        "El diagnóstico no vuelve a ajustar el modelo Cox.",
+        "Las varianzas robustas o agrupadas del ajuste original no se usan en esta prueba.",
+        "Una prueba no significativa no demuestra riesgos proporcionales, especialmente con pocos eventos.",
+        "coxZph requiere un resultado CoxphResult que conserve sus filas procesadas y al menos un evento. No usa la varianza robusta o agrupada del modelo ajustado."
+      ],
+      "alternatives": [
+        "Ajuste un modelo con coeficiente variable en el tiempo cuando el efecto cambie con el tiempo.",
+        "Estratifique por un factor que viole los riesgos proporcionales cuando su coeficiente no sea de interés.",
+        "Use un modelo de tiempo de fallo acelerado si sus supuestos paramétricos son apropiados."
+      ]
+    },
+    {
+      "id": "meta.effect-size",
+      "title": "Tamaños del efecto para metaanálisis",
+      "summary": "Convierte los resultados de cada estudio en una estimación del efecto y una varianza de muestreo comparables para su integración.",
+      "question": "¿Qué medida de efecto puede calcularse de forma coherente entre los estudios y cuánta incertidumbre tiene la estimación de cada uno?",
+      "whenToUse": [
+        "Use escalc para convertir los recuentos brutos, medias, desviaciones estándar, tamaños muestrales, tiempos-persona o correlaciones de cada estudio en una estimación yi y una varianza de muestreo vi antes de ajustar un metaanálisis.",
+        "Elija la medida que corresponda al resultado y al estimando: diferencias o razones de riesgo/odds/tasa, proporciones, diferencias de medias, diferencias de medias estandarizadas o correlaciones."
+      ],
+      "assumptions": [
+        "Todas las entradas de una medida describen el mismo conjunto de estudios en el mismo orden y tienen longitudes vectoriales iguales.",
+        "Los grupos 1 y 2 se definen de manera coherente entre estudios; invertir los grupos invierte las diferencias y toma el recíproco de las razones.",
+        "La medida de efecto y la fórmula de varianza elegidas son apropiadas para el diseño del estudio y el proceso de muestreo."
+      ],
+      "interpretation": [
+        "Los yi y vi devueltos son cantidades a nivel de estudio; escalc no las integra. Un modelo rma u otro metaanálisis posterior las combina.",
+        "RR y OR se devuelven en escala logarítmica; IRR también se transforma con logaritmo. PLO, PLN e IRLN son transformaciones logit/log. RD, IRD, MD y PR permanecen en sus escalas originales.",
+        "SMD es g de Hedges con corrección de muestra pequeña, no d de Cohen sin corregir. MD usa la varianza de muestreo no combinada.",
+        "ZCOR es la transformación z de Fisher de una correlación, con varianza 1/(n−3)."
+      ],
+      "cautions": [
+        "La implementación admite 13 medidas (RR, OR, RD, PETO, IRR, IRD, PLO, PLN, PR, IRLN, MD, SMD y ZCOR), pero el texto de restricciones del contrato API actual solo enumera seis. La guía sigue la unión admitida en tiempo de ejecución.",
+        "La corrección de continuidad predeterminada es 0,5 con to=\"only0\"; se aplica a todas las celdas/recuentos pertinentes de un estudio cuando alguno es cero. to=\"if0all\" la aplica a todos los estudios si cualquiera tiene un cero; all siempre la aplica y none nunca.",
+        "drop00=true no elimina estudios de la salida; devuelve NaN para estudios sin eventos en ambos grupos o sin no-eventos en ambos grupos. Filtre yi/vi no finitos antes de llamar a rma.",
+        "Las opciones de corrección están implementadas para todas las medidas basadas en recuentos, aunque el contrato actual las describe solo para medidas 2×2.",
+        "Para ZCOR, tamaños muestrales de 3 o menos producen una varianza NaN y una advertencia; correlaciones exactamente ±1 producen z de Fisher infinito.",
+        "Para MD/SMD, cada grupo necesita más de una observación. SMD requiere una desviación estándar combinada distinta de cero para un efecto finito; verifique que las SD informadas sean desviaciones estándar y no errores estándar.",
+        "Una corrección de continuidad cambia la estimación y la varianza del estudio. Infórmela, especialmente con datos escasos, y considere análisis de sensibilidad con distintas políticas de corrección.",
+        "No interprete yi como un resultado combinado ni vi como un intervalo de confianza; ambos son entradas a nivel de estudio para un modelo posterior."
+      ],
+      "alternatives": [
+        "Use yi/vi directamente con rma cuando los tamaños del efecto ya se hayan calculado.",
+        "Use modelos lineales generalizados mixtos para resultados binarios o de recuento escasos cuando la aproximación normal a nivel de estudio sea cuestionable.",
+        "Use metaanálisis multivariado cuando se sinteticen conjuntamente varios resultados correlacionados por estudio."
+      ]
+    },
+    {
+      "id": "meta.random_effects",
+      "title": "Metaanálisis de efectos fijos/iguales y de efectos aleatorios",
+      "summary": "Combina estimaciones de efecto de los estudios teniendo en cuenta el error de muestreo dentro de cada estudio y, en un modelo de efectos aleatorios, la variación de los efectos verdaderos entre estudios.",
+      "question": "¿Cuál es el efecto promedio entre los estudios y cuánto puede variar el efecto verdadero de un estudio a otro?",
+      "whenToUse": [
+        "Úselo cuando varios estudios independientes estimen un efecto común o relacionado.",
+        "Elija efectos iguales cuando se suponga que todos los estudios comparten un único efecto verdadero; elija efectos aleatorios cuando los efectos verdaderos varíen entre estudios."
+      ],
+      "assumptions": [
+        "Cada estudio aporta una estimación del efecto y una varianza de muestreo.",
+        "El modelo convencional de efectos aleatorios supone que los efectos verdaderos de los estudios siguen una distribución, comúnmente normal, alrededor de un efecto medio.",
+        "Los estudios son independientes; varios efectos de un mismo estudio requieren un enfoque multinivel/multivariado o robusto.",
+        "El estimador predeterminado de tau cuadrado en rma es REML.",
+        "El estimador predeterminado de tau cuadrado es REML; las pruebas de coeficientes usan por defecto pruebas z y los intervalos de confianza son del 95%. Los estimadores de efectos aleatorios requieren varianzas de muestreo positivas dentro de cada estudio; las varianzas cero solo se permiten en ajustes EE/FE."
+      ],
+      "interpretation": [
+        "La estimación combinada es el efecto medio estimado de la distribución de estudios.",
+        "Tau cuadrado estima la varianza entre estudios; I cuadrado resume la proporción de variación observada atribuida a heterogeneidad según su definición.",
+        "Un intervalo de confianza describe la incertidumbre del efecto medio; un intervalo de predicción describe el rango esperado para un estudio nuevo."
+      ],
+      "cautions": [
+        "Un modelo de efectos aleatorios no hace automáticamente comparables los estudios heterogéneos.",
+        "La media combinada puede ocultar diferencias importantes en poblaciones, intervenciones o resultados.",
+        "Una estimación precisa de la media no implica que los efectos en nuevos contextos sean precisos o similares.",
+        "Los estimadores de tau cuadrado disponibles hacen supuestos distintos y pueden comportarse de manera diferente con pocos estudios; informe el estimador utilizado."
+      ],
+      "alternatives": [
+        "Use metaanálisis multinivel o multivariado para efectos dependientes.",
+        "Use modelos Mantel–Haenszel, Peto o binomial-normal para datos binarios escasos.",
+        "Use metarregresión para examinar moderadores de nivel de estudio preespecificados."
+      ]
+    },
+    {
+      "id": "meta.moderator",
+      "title": "Metarregresión y análisis de subgrupos",
+      "summary": "Examina si las características de los estudios se asocian con diferencias en los tamaños del efecto entre estudios.",
+      "question": "¿Difieren los efectos sistemáticamente según características del estudio como dosis, diseño o población?",
+      "whenToUse": [
+        "Úselo cuando los moderadores se midan para cada estudio y una hipótesis científica explique por qué podrían dar cuenta de la variación del efecto.",
+        "Use análisis de subgrupos para moderadores categóricos y metarregresión para uno o varios moderadores continuos."
+      ],
+      "assumptions": [
+        "Cada valor de moderador debe estar alineado con el efecto y la varianza del estudio correspondiente.",
+        "El análisis se basa en variación entre estudios y puede estar confundido por diferencias entre estudios.",
+        "El modelo hereda el método tau cuadrado del metaanálisis principal.",
+        "Los datos de moderadores deben tener una fila por estudio del metaanálisis original. El ajuste hereda el estimador tau cuadrado del análisis principal."
+      ],
+      "interpretation": [
+        "Un coeficiente de moderador describe una asociación a nivel de estudio entre la característica y el tamaño del efecto.",
+        "La prueba de metarregresión evalúa si el moderador explica parte de la variación de los efectos entre estudios.",
+        "Puede quedar heterogeneidad residual después de incluir moderadores.",
+        "El análisis de subgrupos vuelve a ajustar el mismo metaanálisis dentro de cada subgrupo. Q.b compara estimaciones de subgrupos y Q.w resume la heterogeneidad dentro de subgrupos; tauCommon usa un tau cuadrado compartido de una metarregresión de subgrupos."
+      ],
+      "cautions": [
+        "Las asociaciones a nivel de estudio no establecen efectos a nivel individual; esto es la falacia ecológica.",
+        "La metarregresión con pocos estudios es inestable y puede sobreajustarse.",
+        "Los valores de moderador faltantes pueden hacer que se omitan estudios del ajuste.",
+        "Los estudios con moderadores faltantes o peso cero se omiten del ajuste; los valores infinitos de moderador provocan un error. Informe el número de estudios retenidos."
+      ],
+      "alternatives": [
+        "Use metaanálisis de datos de participantes individuales para modificación de efecto a nivel de participante.",
+        "Use un modelo multinivel cuando cada estudio aporte varios efectos dependientes."
+      ]
     }
   ]
 }
