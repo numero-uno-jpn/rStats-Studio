@@ -2815,11 +2815,11 @@
         "entry": "root",
         "export": "icc",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
+        "status": "implemented",
         "api": "icc(ratings, { model: \"oneway\" | \"twoway\", type: \"agreement\" | \"consistency\", unit: \"single\" | \"average\", r0: 0, confLevel: 0.90 | 0.95 | 0.99 })",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/agreement.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "implemented-and-verified"
       },
       "evidence": [
         {
@@ -2844,7 +2844,7 @@
       "review": {
         "status": "source-checked",
         "reviewedOn": "2026-12-20",
-        "confidence": "moderate",
+        "confidence": "high",
         "notes": "The lowercase rStats.js icc API exposes the classic ICC(1), ICC(2), and ICC(3) forms through model/type/unit. One-way model ignores type; the Navigator passes agreement explicitly and labels ICC(1) as absolute agreement. Two-way agreement maps to ICC(2); two-way consistency maps to ICC(3). The route abstains for unsupported fixed-rater absolute-agreement and random-rater consistency combinations, incomplete matrices, and unconfirmed designs. The six single/average variants are covered by the rStats.js agreement fixture and adapter mapping tests."
       }
     },
