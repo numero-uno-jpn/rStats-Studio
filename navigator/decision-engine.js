@@ -1213,7 +1213,8 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
     rocResetIds.push("roc-confidence-level");
   }
   const answered = new Set(answeredQuestionIds);
-  for (const id of diagnosticQuestionsToReset) answered.delete(id);\n  for (const id of rocResetIds) answered.delete(id);
+  for (const id of diagnosticQuestionsToReset) answered.delete(id);
+  for (const id of rocResetIds) answered.delete(id);
   answered.add(question.id);
   return {
     studyContext: synchronizeContext(context, profile),
