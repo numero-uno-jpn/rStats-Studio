@@ -9804,6 +9804,159 @@
           }
         ]
       }
+    },
+    {
+      "id": "dunn-many-to-one-alternative",
+      "stage": "adaptive",
+      "priority": 150,
+      "prompt": {
+        "en": "Which direction was prespecified for each treatment mean rank minus the control mean rank?",
+        "ja": "各処置群の平均順位−対照群の平均順位について、どの方向を事前に指定しましたか？"
+      },
+      "help": {
+        "en": "Choose a one-sided direction only if it was specified before examining the outcome data. The direction applies to every treatment-versus-control rank contrast in this family.",
+        "ja": "片側方向はアウトカムデータを確認する前に指定されていた場合のみ選択してください。この方向はファミリー内のすべての処置群対対照群の順位比較に適用されます。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.multiplicityContext.manyToOneRankAlternative",
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "options": [
+        {
+          "value": "two.sided",
+          "label": {
+            "en": "Two-sided: treatment mean ranks may be higher or lower",
+            "ja": "両側：処置群の平均順位は高い場合も低い場合もある"
+          }
+        },
+        {
+          "value": "greater",
+          "label": {
+            "en": "Greater: every treatment mean rank is hypothesized to be higher than control",
+            "ja": "大：すべての処置群の平均順位が対照群より高いと仮定"
+          }
+        },
+        {
+          "value": "less",
+          "label": {
+            "en": "Less: every treatment mean rank is hypothesized to be lower than control",
+            "ja": "小：すべての処置群の平均順位が対照群より低いと仮定"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not prespecified / unsure",
+            "ja": "未指定・不明"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "in",
+            "value": [
+              "ordinal",
+              "continuous"
+            ]
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.primaryOutcome.measurementType",
+                "op": "eq",
+                "value": "continuous"
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.primaryOutcome.measurementType",
+                    "op": "eq",
+                    "value": "ordinal"
+                  },
+                  {
+                    "path": "studyContext.measurementContext.categoryOrderConfirmed",
+                    "op": "eq",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.measurementContext.orderedLevels",
+                    "op": "exists",
+                    "value": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "multiple-independent-groups"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "path": "studyContext.design.controlGroupLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "many-to-one"
+          },
+          {
+            "path": "studyContext.multiplicityContext.primaryComparisonFamilySpecified",
+            "op": "eq",
+            "value": "yes"
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedRankPosthocProcedure",
+            "op": "eq",
+            "value": "dunn"
+          },
+          {
+            "not": {
+              "path": "studyContext.multiplicityContext.manyToOneRankAlternative",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
     }
   ]
 }
