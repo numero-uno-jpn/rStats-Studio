@@ -225,7 +225,11 @@ try {
   await page.locator('[data-sheet="navigator"]').click();
   await page.waitForFunction(() => document.querySelector("#profileShape")?.textContent.includes("3"));
   if (await page.locator("#profileTable tbody tr").count() !== 2) throw new Error("CSV import did not refresh the profile columns");
-  const scoreRowBeforeEdit = await page.locator("#profileTable tbody tr").filter({ hasText: "score" }).textContent();
+  const scoreRow = page.locator("#profileTable tbody tr").filter({ hasText: "score" });
+  const scoreCellsBeforeEdit = await scoreRow.locator("td").allTextContents();
+  if (scoreCellsBeforeEdit[4]?.trim() !== "3" || scoreCellsBeforeEdit[5]?.trim() !== "0" || scoreCellsBeforeEdit[6]?.trim() !== "3" || Number(scoreCellsBeforeEdit[7]) !== 20) {
+    throw new Error("CSV profile statistics do not match the known score values 10, 20, 30: " + JSON.stringify(scoreCellsBeforeEdit));
+  }
   await page.locator('[data-sheet="navigator"]').click();
   await answerQuestion(page, "What do you want to establish", "Test a prespecified hypothesis");
   await page.locator("#navigatorFlow h3").filter({ hasText: "Describe the scientific question" }).waitFor();
@@ -233,8 +237,10 @@ try {
   await page.locator('input[data-k="score"][data-i="0"]').fill("100");
   await page.locator('[data-sheet="navigator"]').click();
   await page.locator("#navigatorFlow h3").filter({ hasText: "What do you want to establish" }).waitFor();
-  const scoreRowAfterEdit = await page.locator("#profileTable tbody tr").filter({ hasText: "score" }).textContent();
-  if (scoreRowBeforeEdit === scoreRowAfterEdit) throw new Error("Cell edit did not refresh the Navigator's numeric profile");
+  const scoreCellsAfterEdit = await page.locator("#profileTable tbody tr").filter({ hasText: "score" }).locator("td").allTextContents();
+  if (Number(scoreCellsAfterEdit[7]) !== 50) {
+    throw new Error("Edited score profile mean should be 50 for values 100, 20, 30: " + JSON.stringify(scoreCellsAfterEdit));
+  }
   await answerQuestion(page, "What do you want to establish", "Test a prespecified hypothesis");
   await page.locator("#navigatorFlow h3").filter({ hasText: "Describe the scientific question" }).waitFor();
   await page.locator("#navRestart").click();
