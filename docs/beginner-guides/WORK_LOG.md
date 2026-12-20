@@ -1274,3 +1274,10 @@
 - Preserved Ward.D2 versus ward alias behavior, ckmeans one-dimensional BIC selection and silhouette limitations; Euclidean/non-Euclidean eigenvalue and Cailliez correction interpretation; factor-model uniqueness/rotation/scoring and fit-test requirements; LDA common covariance/priors/CV return behavior; and Naive Bayes conditional independence, numeric normality, Laplace smoothing and missing/unseen-level handling.
 - Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 115 of 168 entries.
 - Next: translate concepts 116–120, covering canonical correlation, correspondence analysis, MANOVA, Shewhart control charts and CUSUM/EWMA charts.
+
+## 2026-12-20 — Step 168: Spanish translation batch 24
+
+- Translated concepts 116–120 into Spanish: canonical correlation, simple/multiple correspondence analysis, MANOVA, Shewhart control charts and CUSUM/EWMA charts.
+- Preserved centered versus uncentered cross-products and rank-tolerance behavior; simple CA/MCA geometry and adjusted/indicator/Burt inertia distinctions; MANOVA four-statistic and sequential Type I sums-of-squares behavior; chart-type-specific subgroup/opportunity requirements and ReactiveStat medianChart/JIS distinction; and CUSUM/EWMA continuation, parameter defaults and OC beta versus ARL interpretation.
+- Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 120 of 168 entries.
+- Next: translate concepts 121–125, covering multivariate control charts, count overdispersion, Pareto analysis, process capability and z tests.
