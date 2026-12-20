@@ -1332,6 +1332,26 @@ test("Steel many-to-one requires a prespecified family and rank direction while 
  assert.equal(recommend("steel-many-to-one-control-not-first-sort-order").recommendations.some(item=>item.methodId==="steel-many-to-one-rank-sum"),true);
 });
 
+test("Tamhane T2 requires a confirmed all-pairs family and explicit method prespecification",()=>{
+ const positive=recommend("tamhane-t2-all-pairs-unequal-variance");
+ assert.ok(positive.recommendations.some(item=>item.methodId==="tamhane-t2-all-pairs-unequal-variance-means"));
+ const familyAsk=byScenario("tamhane-t2-family-prespec-needs-confirmation");
+ assert.equal(evaluateRules(rules,familyAsk.studyContext).some(rule=>rule.id==="tamhane-t2-all-pairs-family-prespec-needs-confirmation"),true);
+ const familyNo=recommend("tamhane-t2-family-not-prespecified");
+ assert.equal(familyNo.recommendations.some(item=>item.methodId==="tamhane-t2-all-pairs-unequal-variance-means"),false);
+ assert.equal(familyNo.abstentions.some(item=>item.id==="tamhane-t2-all-pairs-family-not-prespecified-abstain"),true);
+ const procedureAsk=byScenario("tamhane-t2-procedure-needs-confirmation");
+ assert.equal(evaluateRules(rules,procedureAsk.studyContext).some(rule=>rule.id==="tamhane-t2-procedure-needs-confirmation"),true);
+ const procedureNo=recommend("tamhane-t2-procedure-not-prespecified");
+ assert.equal(procedureNo.recommendations.some(item=>item.methodId==="tamhane-t2-all-pairs-unequal-variance-means"),false);
+ assert.equal(procedureNo.abstentions.some(item=>item.id==="tamhane-t2-procedure-not-prespecified-abstain"),true);
+ const familyQuestion=questions.find(item=>item.id==="all-pairs-mean-family-prespecification");
+ assert.equal(familyQuestion?.studyContextPath,"studyContext.multiplicityContext.primaryComparisonFamilySpecified");
+ const methodQuestion=questions.find(item=>item.id==="tamhane-t2-procedure-prespecification");
+ assert.equal(methodQuestion?.studyContextPath,"studyContext.multiplicityContext.requestedMeanPosthocProcedure");
+ assert.deepEqual(methodQuestion?.options.map(item=>item.value),["tamhane-t2","not-prespecified","unsure"]);
+});
+
 test("Dunnett requires an explicitly prespecified treatment-minus-control alternative",()=>{
  const positive=recommend("dunnett-many-to-one-common-variance-control");
  const dunnett=positive.recommendations.find(item=>item.methodId==="dunnett-many-to-one-means");
