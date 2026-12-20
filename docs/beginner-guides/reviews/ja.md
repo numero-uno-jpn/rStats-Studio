@@ -394,3 +394,16 @@ All eight fields and all array elements were checked. The translation correctly 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the different denominators for independent and paired designs, the `pooledSd: false` formula, the Hedges correction, the noncentral-t interval, and the sample-size/missing-pair requirements. No correction proposed.
+
+### `effect.standardized.anova`
+
+**Status:** reviewed — findings.
+
+All eight fields and all array elements were checked. The translation preserves the distinctions among eta, omega and epsilon squared; the one-term non-partial override; generalized eta-squared availability; repeated-measures error strata; and the one-sided default confidence interval.
+
+**Finding 1**
+- **Field:** `whenToUse[0]`
+- **Severity:** Minor (terminology / consistency)
+- **Existing:** 「問いと報告規約に合うよう、偏または非偏の形式を選びます。」
+- **Suggested replacement:** 「問いと報告規約に合うよう、偏効果量または非偏効果量を選びます。」
+- **Rationale:** 「偏／非偏」だけでは何の性質を指すかが省略され、初学者には不明瞭です。前項のANOVA効果量の説明と同じく「効果量」を補うと、partial/non-partial の区別が明確になります。
