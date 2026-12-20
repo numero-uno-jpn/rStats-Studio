@@ -964,3 +964,9 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - GitHub Actions run [50571084323](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50571084323) passed Node tests and Chromium smoke. The browser log explicitly confirms the Boschloo reference p-value along with the Fisher and Pearson numeric references.
 - Final catalog audit: 86 methods, 70 rules, 37 questions, 138 scenarios; zero duplicate IDs and zero unresolved rule/scenario references. Exactly three methods are runnable (Pearson, Fisher, Boschloo); 83 remain `not-integrated`.
 - Commits: adapter `cb0d12d49940c73f457f608446b2c4a0cb0147ba`; adapter tests `817f1a5505ce7b28c16adc446cc1a67cf44f1372`; UI `82e8f310a7869ff83571ea7792a001ee80fc6aed`; method metadata `f4d6973a27f1e8a6d12d694e85b94e49e6648564`; catalog test `29f0b33e103237c4f205782e070e56111f594a7d`; browser `f14252747217e5a730066749f41f3c06fb03353c`; result display `2111a26f2286cad73504f294e745e83670ade39f`; plan `d3e2d9864855997c23f464a697c0e1095ef8ac64`.
+
+### Step 86 — Final Boschloo execution validation (2026-12-20)
+- Final workflow run [50571084323](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50571084323) passed Node tests and Chromium smoke.
+- Browser log confirms the documented rStats.js/Exact reference: Boschloo's one-sided `less` p-value is `0.020694732666015625` for [[3, 7], [8, 2]]. Pearson and Fisher numerical browser references also passed.
+- Exactly three methods are runnable (Pearson, Fisher, Boschloo); 83 remain non-runnable. Catalog integrity remains clean: 86 methods, 70 rules, 37 questions, 138 scenarios, no duplicate IDs or unresolved references.
+- This run verifies the role-ordered execution path and numerical reference; no other method was enabled.
