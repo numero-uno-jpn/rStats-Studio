@@ -134,6 +134,21 @@ export function getAssociationPairedLevelCandidates(profile, studyContext = {}) 
   }));
 }
 
+export function getAgreementRaterCandidates(profile, studyContext = {}) {
+  const selected = new Set([studyContext.agreement?.raterAColumnId, studyContext.agreement?.raterBColumnId].filter(Boolean));
+  return (profile?.columns || [])
+    .filter(column => isUsableColumn(column) && ["nominal", "binary", "ordinal"].includes(columnMeasurement(column)) && !selected.has(column.id))
+    .map(column => columnOption(column));
+}
+
+export function getAgreementCategoryCandidates(profile, studyContext = {}) {
+  const column = findColumn(profile, studyContext.agreement?.raterAColumnId || studyContext.agreement?.raterBColumnId);
+  return (column?.observedLevels || []).map(level => ({
+    value: String(level),
+    label: { en: String(level), ja: String(level) }
+  }));
+}
+
 export function getGroupingCandidates(profile, studyContext = {}) {
   return (profile?.columns || [])
     .filter(column => {
@@ -328,6 +343,10 @@ export function resolveOptionsSource(source, profile, studyContext = {}) {
       return getAssociationGroupLevelCandidates(profile, studyContext);
     case "profile.associationPairedLevels":
       return getAssociationPairedLevelCandidates(profile, studyContext);
+    case "profile.agreementRaterCandidates":
+      return getAgreementRaterCandidates(profile, studyContext);
+    case "profile.agreementCategoryCandidates":
+      return getAgreementCategoryCandidates(profile, studyContext);
     case "profile.outcomeCandidates": return getOutcomeCandidates(profile);
     case "profile.groupingCandidates": return getGroupingCandidates(profile, studyContext);
     case "profile.unitIdCandidates": return getUnitIdCandidates(profile);
@@ -392,6 +411,16 @@ export function synchronizeContext(studyContext, profile) {
     if (outcome && outcome.nValid === profile.rowCount && group.nValid === profile.rowCount &&
         !["paired", "repeated-within-unit"].includes(context.design.dependence) && context.design.sampleSize === undefined) {
       context.design.sampleSize = profile.rowCount;
+    }
+  }
+  if (context.agreement?.raterAColumnId) {
+    const raterA = findColumn(profile, context.agreement.raterAColumnId);
+    const raterB = findColumn(profile, context.agreement.raterBColumnId);
+    if (raterA && raterB) {
+      const levelsA = (raterA.observedLevels || []).map(String);
+      const levelsB = (raterB.observedLevels || []).map(String);
+      context.agreement.categoryLevelsMatch = levelsA.length >= 2 && levelsA.length === levelsB.length &&
+        levelsA.every(level => levelsB.includes(level)) && levelsB.every(level => levelsA.includes(level));
     }
   }
   const associationA = findColumn(profile, context.association?.variableAColumnId);
