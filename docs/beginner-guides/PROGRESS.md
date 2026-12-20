@@ -625,3 +625,10 @@
 - Reviewed the public contracts for the location/spread, distribution-shape, distribution-visual, frequency-table and boxplot-statistics function families.
 - Added exact missing-value and empty-input behavior, sample-variance/quantile/MAD/CV defaults, geometric/weighted mean edge cases, mode ties, skewness/kurtosis estimators, histogram bin rules, ECDF requirements, density FFT/bandwidth/weight limitations, table/tabulate/xtabs distinctions and boxplot infinity handling.
 - Marked five concepts reviewed. Cumulative reviewed concepts: **113**; remaining drafts: **55**.
+
+
+## 2026-12-20 — Step 63: complete correlation coefficient and test review
+
+- Reviewed the public contracts for `cor` and `corTest`, including vector and matrix forms, Pearson/Spearman/Kendall methods, alternative hypotheses, exact/asymptotic rank-test behavior, confidence intervals and missing-value policies.
+- Clarified that `corTest` tests a zero population correlation and that its Pearson interval is not a rank-correlation interval. Documented the matrix form of `cor` and the non-positive-semidefinite risk of pairwise-complete correlation matrices.
+- Marked `association.correlation` reviewed. Counts are now **114 reviewed, 54 draft**; concept/API coverage remains unchanged.
