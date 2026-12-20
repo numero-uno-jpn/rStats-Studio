@@ -1088,8 +1088,8 @@
     {
       "id": "test.equivalence",
       "title": "Equivalence and minimal-effect testing",
-      "summary": "Tests whether an effect lies inside prespecified bounds, or whether it is large enough to lie outside them.",
-      "question": "Is the effect sufficiently close to the reference to be considered equivalent, or does it exceed a prespecified minimal-effect threshold?",
+      "summary": "Groups equivalence procedures that test whether a specified effect lies within prespecified lower and upper bounds.",
+      "question": "Is the effect small enough to lie entirely within the prespecified equivalence region?",
       "whenToUse": [
         "Use equivalence testing when a practically negligible range can be defined before analysis.",
         "Use a minimal-effect test when the scientific claim is that the effect lies outside a prespecified negligible range."
@@ -1108,7 +1108,8 @@
       "cautions": [
         "Do not choose the margin after examining the observed effect.",
         "Do not interpret failure to reject a difference as evidence of equivalence.",
-        "Mean, rank-based and proportion equivalence tests target different estimands."
+        "Mean, rank-based and proportion equivalence tests target different estimands.",
+        "A minimal-effect test reverses the hypotheses and is not an equivalence test; do not infer it from the equivalence procedures listed here."
       ],
       "alternatives": [
         "Use a superiority test when the question is whether an effect differs from zero or another reference.",
