@@ -10,10 +10,10 @@
 
 | Measure | Result |
 |---|---:|
-| Concepts fully reviewed | 140 / 168 |
-| Reviewed — no issue | 131 |
-| Reviewed — findings | 9 |
-| Blocked / not reviewed | 28 |
+| Concepts fully reviewed | 168 / 168 |
+| Reviewed — no issue | 155 |
+| Reviewed — findings | 13 |
+| Blocked / not reviewed | 0 |
 | Critical | 0 |
 | Major | 32 |
 | Minor | 1 |
@@ -472,37 +472,67 @@ Nine concepts in this batch have no issue. Five have substantive mismatches or o
 - **Recommended replacement:** 「Una intervención real, brote, fallo de equipo, cambio de política u otro choque importante puede ser señalado; el reemplazo automático puede borrar el fenómeno de interés. La regla 3×IQR es una heurística robusta de cribado sobre residuos suavizados, no una prueba formal ni un umbral de probabilidad calibrado. El reemplazo por interpolación no recupera el valor verdadero no observado ni representa su incertidumbre. Conserve los datos originales, las posiciones señaladas, los reemplazos y los ajustes de limpieza; compare resultados antes y después de limpiar.」
 - **Reason:** The current cautions omit the robust-screening nature and uncertainty/real-event warnings from the source.
 
-## Not reviewed
+## Final concepts (IDs 141–168)
 
-The following 28 IDs remain unreviewed:
+All eight fields and every array item were compared directly with English. Twenty-six concepts have no issue; two have minor findings.
 
-- `test.sequence-randomness`
-- `test.posthoc.rank-all-pairs`
-- `test.posthoc.blocked-all-pairs`
-- `test.posthoc.pairwise-wilcox`
-- `diagnostic.roc.multiclass`
-- `power.trial.precision.mean`
-- `power.trial.precision.proportion`
-- `power.trial.survival`
-- `power.trial.paired-binary`
-- `power.trial.phase2-sequential`
-- `timeseries.forecast.intermittent`
-- `timeseries.forecast.evaluation`
-- `meta.binary-comparison`
-- `meta.continuous`
-- `meta.correlation`
-- `meta.incidence-rate`
-- `meta.proportion`
-- `timeseries.state-space`
-- `meta.single-mean`
-- `meta.single-incidence-rate`
-- `meta.sparse.single-proportion`
-- `causal.mediation.product`
-- `causal.moderated-mediation`
-- `smoothing.isotonic`
-- `smoothing.running-median`
-- `test.posthoc.rank-many-to-one`
-- `test.posthoc.blocked-many-to-one`
-- `test.posthoc.pairwise-t`
+### Reviewed — no issue
+- test.sequence-randomness
+- test.posthoc.rank-all-pairs
+- test.posthoc.blocked-all-pairs
+- test.posthoc.pairwise-wilcox
+- diagnostic.roc.multiclass
+- power.trial.precision.mean
+- power.trial.precision.proportion
+- power.trial.survival
+- power.trial.paired-binary
+- power.trial.phase2-sequential
+- timeseries.forecast.intermittent
+- timeseries.forecast.evaluation
+- meta.binary-comparison
+- meta.continuous
+- meta.correlation
+- meta.incidence-rate
+- meta.proportion
+- timeseries.state-space
+- meta.single-incidence-rate
+- meta.sparse.single-proportion
+- causal.mediation.product
+- causal.moderated-mediation
+- smoothing.isotonic
+- smoothing.running-median
+- test.posthoc.rank-many-to-one
+- test.posthoc.blocked-many-to-one
 
-This is a partial review, not a pass. The English source has not been independently audited against external references in this translation-only pass.
+### Findings
+
+#### meta.single-mean
+- **Field:** question
+- **Severity:** Minor (readability)
+- **Existing:** 「¿Cuál es la media poblacional promedio entre estudios que informan cada uno un solo grupo?」
+- **Recommended replacement:** 「¿Cuál es la media poblacional combinada entre estudios, cada uno de los cuales informa un solo grupo?」
+- **Reason:** “Media poblacional promedio” is redundant and unnatural. The replacement expresses the pooled population-mean estimand.
+- **Issue type:** Readability / terminology.
+
+#### test.posthoc.pairwise-t
+- **Field:** summary
+- **Severity:** Minor (terminology / consistency)
+- **Existing:** 「Ejecuta todas las pruebas t por pares con ajuste de valores p Holm u otro, usando varianza combinada para grupos independientes o pares emparejados.」
+- **Recommended replacement:** 「Ejecuta todas las pruebas t por pares con ajuste de valores p Holm u otro; para grupos independientes usa la desviación estándar combinada y para grupos emparejados usa pares correctamente alineados.」
+- **Reason:** The summary says pooled variance, while the assumptions correctly specify pooled standard deviation. The replacement makes the summary consistent with the method contract.
+- **Issue type:** Terminology / consistency.
+
+## Final coverage
+
+| Measure | Result |
+|---|---:|
+| Concepts fully reviewed | 168 / 168 |
+| Reviewed — no issue | 155 |
+| Reviewed — findings | 13 |
+| Blocked / not reviewed | 0 |
+| Critical | 0 |
+| Major | 32 |
+| Minor | 3 |
+| Suggestion | 0 |
+
+All 168 Spanish concepts are fully reviewed. No concept is blocked or unreviewed. The English source has not been independently audited against all external references; this is a translation review against the branch's English source, not a separate source-content audit.
