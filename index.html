@@ -92,7 +92,9 @@ td input:focus{outline:2px solid #005ea8;background:#fff}
 <script type="module">
 import * as rs from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/rstats.js";
 import * as desc from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/descriptive.js";
+import * as tests from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/tests.js";
 import { buildDatasetProfile } from "./navigator/dataset-profile.js";
+import { executePearsonChiSquare } from "./navigator/method-execution.js";
 import { createInitialStudyContext, applyQuestionAnswer, buildNavigatorState } from "./navigator/decision-engine.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const words={
@@ -110,8 +112,8 @@ const navText={
 const nt=k=>navText[lang]?.[k]??navText.en[k]??k;
 const navLocal=v=>v&&typeof v==="object"?(v[lang]??v.en??""):String(v??"");
 let navContext=createInitialStudyContext(),navAnswered=[],navHistory=[],navKnowledge=null,navLoadError=null,navLoading=false,navCurrentQuestion=null,navCurrentState=null;
-let dataRevision=0,profileRevision=-1;
-function resetNavigatorState(){navContext=createInitialStudyContext();navAnswered=[];navHistory=[];navCurrentQuestion=null;navCurrentState=null;}
+let dataRevision=0,profileRevision=-1,navExecutionResult=null,navExecutionError=null;
+function resetNavigatorState(){navContext=createInitialStudyContext();navAnswered=[];navHistory=[];navCurrentQuestion=null;navCurrentState=null;navExecutionResult=null;navExecutionError=null;}
 const sample=()=>({id:Array.from({length:24},(_,i)=>i+1),group:["Control","Treatment","Control","Treatment","Control","Treatment","Control","Treatment","Control","Treatment","Control","Treatment","Control","Treatment","Control","Treatment","Control","Treatment","Control","Treatment","Control","Treatment","Control","Treatment"],age:[42,51,37,46,55,39,61,48,33,57,44,52,49,41,63,35,46,58,39,54,47,43,60,38],score:[18,24,16,28,21,31,19,27,14,29,22,33,17,25,20,30,15,26,23,34,18,29,21,32],followup:[12,15,10,16,13,17,11,15,9,16,12,18,10,14,13,17,11,15,12,18,10,16,13,17]});
 let data=sample(),datasetName="Clinical study sample",datasetProfile=null,profileError=null;
 const cols=()=>Object.keys(data),isNum=k=>data[k].every(v=>v===""||Number.isFinite(Number(v))),nums=()=>cols().filter(isNum),cats=()=>cols().filter(k=>!isNum(k)),unique=k=>[...new Set(data[k])],vec=k=>data[k].map(Number).filter(Number.isFinite),frame=()=>Object.fromEntries(cols().map(k=>[k,data[k].map(v=>isNum(k)&&v!==""?Number(v):v)]));
@@ -207,7 +209,7 @@ function readNavigatorField(field,question,element,composite){
 function commitNavigatorAnswer(question,answer){
  navHistory.push({context:JSON.parse(JSON.stringify(navContext)),answered:[...navAnswered]});
  const result=applyQuestionAnswer(navContext,question,answer,datasetProfile,navAnswered);
- navContext=result.studyContext;navAnswered=result.answeredQuestionIds;
+ navContext=result.studyContext;navAnswered=result.answeredQuestionIds;navExecutionResult=null;navExecutionError=null;
  renderNavigatorFlow();
 }
 function bindNavigatorQuestion(question){
@@ -239,7 +241,7 @@ function bindNavigatorQuestion(question){
 }
 function goNavigatorBack(){
  const previous=navHistory.pop();if(!previous)return;
- navContext=previous.context;navAnswered=previous.answered;renderNavigatorFlow();
+ navContext=previous.context;navAnswered=previous.answered;navExecutionResult=null;navExecutionError=null;renderNavigatorFlow();
 }
 function renderNavigatorMethod(item){
  const method=item.method||{},name=navLocal(method.name)||item.methodId;
@@ -261,18 +263,44 @@ function renderNavigatorMethod(item){
  const studioStatus=item.runnable?esc(nt("studioIntegrated")):esc(nt("notIntegrated"));
  const status="<div class='navigator-status'><div>"+apiStatus+"</div><div>"+studioStatus+"</div></div>";
  const apiContract=implementation.api?"<details class='navigator-api-contract'><summary>"+esc(nt("apiContract"))+"</summary><p>"+esc(implementation.api)+"</p></details>":"";
- return "<article class='navigator-method'><div class='navigator-kicker'>"+esc(item.action==="prefer"?nt("preferred"):nt("candidate"))+" · "+esc(method.family||"")+"</div><h4>"+esc(name)+"</h4>"+status+apiContract+(estimand?"<p><strong>"+esc(nt("target"))+":</strong> "+esc(estimand)+"</p>":"")+reasonsHtml+constraintsHtml+assumptionsHtml+cautionsHtml+evidenceBlock+"</article>";
+ const runButton=item.runnable?"<div class='navigator-actions'><button type='button' data-navigator-run='"+esc(item.methodId)+"'>"+(navExecutionResult?.methodId===item.methodId?(lang==="ja"?"再実行":"Run again"):(lang==="ja"?"このデータで実行":"Run on current data"))+"</button></div>":"";
+ return "<article class='navigator-method'><div class='navigator-kicker'>"+esc(item.action==="prefer"?nt("preferred"):nt("candidate"))+" · "+esc(method.family||"")+"</div><h4>"+esc(name)+"</h4>"+status+apiContract+(estimand?"<p><strong>"+esc(nt("target"))+":</strong> "+esc(estimand)+"</p>":"")+reasonsHtml+constraintsHtml+assumptionsHtml+cautionsHtml+evidenceBlock+runButton+"</article>";
 }
 function navigatorCoverageNote(){
  const routed=new Set(navKnowledge.rules.filter(rule=>["prefer","include"].includes(rule.action)).flatMap(rule=>rule.methodIds||[]));
  return nt("coverageNote").replace("{routed}",String(routed.size)).replace("{total}",String(navKnowledge.methods.length));
+}
+function renderPearsonExecutionResult(execution){
+ const result=execution.result||{},rowLevels=result.rowLevels||[],colLevels=result.colLevels||[];
+ const observed=Array.isArray(result.observed)?result.observed:[];
+ const expected=Array.isArray(result.expected)?result.expected:[];
+ const observedTable=observed.length&&Array.isArray(observed[0])?table(["",...colLevels],observed.map((row,i)=>[rowLevels[i]??String(i+1),...row])):"";
+ const expectedTable=expected.length&&Array.isArray(expected[0])?table(["",...colLevels],expected.map((row,i)=>[rowLevels[i]??String(i+1),...row])):"";
+ const warnings=(result.warnings||[]).map(w=>"<div class='navigator-alert'>"+esc(typeof w==="string"?w:(w.message||JSON.stringify(w)))+"</div>").join("");
+ const title=lang==="ja"?"Pearsonのカイ二乗検定結果":"Pearson chi-square test result";
+ const observedTitle=lang==="ja"?"観測度数":"Observed counts";
+ const expectedTitle=lang==="ja"?"期待度数":"Expected counts";
+ const missingNote=lang==="ja"?"欠測を含むペアはrStats.js側で除外されます。":"Pairs with missing values are omitted by rStats.js.";
+ return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0</div><h3>"+esc(title)+"</h3><div class='cards'>"+metric(t("stat"),result.statistic)+metric(t("df"),result.parameter)+metric(t("p"),result.pValue)+"</div>"+(observedTable?"<h4>"+esc(observedTitle)+"</h4>"+observedTable:"")+(expectedTable?"<h4>"+esc(expectedTitle)+"</h4>"+expectedTable:"")+"<p class='navigator-muted'>"+esc(missingNote)+"</p>"+warnings+"</div>";
+}
+function runNavigatorMethod(methodId){
+ if(methodId!=="pearson-chi-square-independence")return;
+ try{
+  const a=navContext.association?.variableAColumnId,b=navContext.association?.variableBColumnId;
+  const columnName=id=>typeof id==="string"&&id.startsWith("column:")?id.slice(7):"";
+  navExecutionResult=executePearsonChiSquare(data,columnName(a),columnName(b),tests.chisqTest);
+  navExecutionError=null;
+ }catch(error){navExecutionResult=null;navExecutionError=error?.message||String(error);}
+ renderNavigatorFlow();
 }
 function renderNavigatorResults(state){
  const cards=state.recommendations.map(renderNavigatorMethod).join("");
  const warnings=state.warnings.map(rule=>"<div class='navigator-alert'>"+esc(navLocal(rule.reason)||rule.id)+"</div>").join("");
  const abstentions=state.abstentions.map(rule=>"<div class='navigator-alert'>"+esc(navLocal(rule.reason)||rule.id)+"</div>").join("");
  const pending=state.pendingAsks.filter(rule=>!state.abstentions.some(abstention=>JSON.stringify(abstention.reason)===JSON.stringify(rule.reason))).map(rule=>"<div class='navigator-alert'>"+esc(navLocal(rule.reason)||rule.id)+"</div>").join("");
- return "<div class='navigator-card'><div class='navigator-kicker'>"+esc(nt("recommendations"))+"</div><h3>"+esc(nt("recommendations"))+"</h3><p class='navigator-muted'>"+esc(navigatorCoverageNote())+"</p>"+(cards?"<div class='navigator-methods'>"+cards+"</div>":"<p class='navigator-muted'>"+esc(nt("noMethods"))+"</p>")+"<div class='navigator-actions'>"+(navHistory.length?"<button type='button' id='navBack'>"+esc(nt("back"))+"</button>":"")+"<button type='button' id='navRestart'>"+esc(nt("restart"))+"</button></div></div>"+(warnings?"<div class='navigator-card'><h3>"+esc(nt("warnings"))+"</h3>"+warnings+"</div>":"")+(abstentions?"<div class='navigator-card'><h3>"+esc(nt("abstentions"))+"</h3>"+abstentions+"</div>":"")+(pending?"<div class='navigator-card'><h3>"+esc(nt("pending"))+"</h3>"+pending+"</div>":"");
+ const execution=navExecutionResult?renderPearsonExecutionResult(navExecutionResult):"";
+ const executionError=navExecutionError?"<div class='navigator-card navigator-error'>"+esc(navExecutionError)+"</div>":"";
+ return "<div class='navigator-card'><div class='navigator-kicker'>"+esc(nt("recommendations"))+"</div><h3>"+esc(nt("recommendations"))+"</h3><p class='navigator-muted'>"+esc(navigatorCoverageNote())+"</p>"+(cards?"<div class='navigator-methods'>"+cards+"</div>":"<p class='navigator-muted'>"+esc(nt("noMethods"))+"</p>")+"<div class='navigator-actions'>"+(navHistory.length?"<button type='button' id='navBack'>"+esc(nt("back"))+"</button>":"")+"<button type='button' id='navRestart'>"+esc(nt("restart"))+"</button></div></div>"+execution+executionError+(warnings?"<div class='navigator-card'><h3>"+esc(nt("warnings"))+"</h3>"+warnings+"</div>":"")+(abstentions?"<div class='navigator-card'><h3>"+esc(nt("abstentions"))+"</h3>"+abstentions+"</div>":"")+(pending?"<div class='navigator-card'><h3>"+esc(nt("pending"))+"</h3>"+pending+"</div>":"");
 }
 function renderNavigatorFlow(){
  const root=$("#navigatorFlow");if(!root)return;
@@ -309,5 +337,11 @@ function readDelimited(text){
 }
 $("#csv").addEventListener("change",async e=>{let f=e.target.files[0];if(!f)return;try{data=readDelimited(await f.text());datasetName=f.name;dataRevision++;renderData();}catch(err){alert(err.message);}e.target.value="";});
 $("#reset").addEventListener("click",()=>location.reload());$("#add").addEventListener("click",()=>{cols().forEach(k=>data[k].push(""));dataRevision++;renderData();});$("#run").addEventListener("click",run);$("#controls").addEventListener("change",run);$("#copy").addEventListener("click",async()=>{if(last)try{await navigator.clipboard.writeText(last);alert(t("copied"));}catch{}});
+$("#navigatorFlow").addEventListener("click",event=>{
+ const button=event.target.closest("[data-navigator-run]");
+ if(!button)return;
+ event.preventDefault();
+ runNavigatorMethod(button.dataset.navigatorRun);
+});
 renderData();applyLanguage();
 </script></body></html>
