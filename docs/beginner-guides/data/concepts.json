@@ -823,7 +823,10 @@
         "Pearson correlation describes linear association; Spearman describes rank-based monotonic association; Kendall tau-b measures rank concordance with tie adjustment.",
         "Pairs should be independent across observational units for the usual inferential test.",
         "Inspect scatterplots and possible influential observations; a single coefficient can hide nonlinear or subgroup patterns.",
-        "corTest tests the null population correlation of zero; the p-value and confidence interval depend on Pearson, Spearman or Kendall method and exactness settings."
+        "corTest tests the null population correlation of zero; the p-value and confidence interval depend on Pearson, Spearman or Kendall method and exactness settings.",
+        "The cor function also accepts matrix-like input: rows are observational units and columns are variables; it returns correlations between columns of x and y, or a correlation matrix when y is omitted.",
+        "cor defaults to use = everything, so missing values propagate to affected results. complete.obs removes rows with any missing variable; pairwise.complete.obs uses a different complete subset for each pair and can produce a matrix that is not positive semidefinite.",
+        "corTest accepts exactly two variables and tests the null population correlation of zero. Its Pearson test uses the t reference with n − 2 degrees of freedom; Kendall and Spearman p-values use method-, tie- and sample-dependent exact or asymptotic procedures."
       ]
     },
     "sourceRefs": [
@@ -844,9 +847,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Check corTest alternatives, confidence intervals and exact method defaults against its API contract.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed cor vector and matrix overloads, Pearson/Spearman/Kendall definitions, all missing-value policies and pairwise-matrix limitations; reviewed corTest zero-correlation null, Pearson t statistic/Fisher-z interval and method-dependent exact/asymptotic rank-test behavior.",
+      "languageReview": "English explanation reviewed to distinguish coefficient estimation from zero-correlation testing, and Pearson intervals from rank-correlation results."
     },
     "schemaVersion": "0.1.0"
   },
