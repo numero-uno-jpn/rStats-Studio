@@ -685,7 +685,8 @@ test("regression Bland–Altman delegates mode and 1.96 multiplier with explicit
     received = { x, y, options };
     return mockResult;
   });
-  assert.deepEqual(received.x, [10, 12, 14, 16]);
+  assert.deepEqual(received.x.slice(0, 3), [10, 12, 14]);
+  assert.ok(Number.isNaN(received.x[3]));
   assert.deepEqual(received.y.slice(0, 3), [11, 12, 15]);
   assert.ok(Number.isNaN(received.y[3]));
   assert.deepEqual(received.options, { two: 1.96, mode: 1 });
