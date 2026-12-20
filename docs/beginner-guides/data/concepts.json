@@ -3881,7 +3881,8 @@
         "The response must be numeric; offset terms are not supported by the current implementation.",
         "Check design-matrix rank and ensure the model is identifiable.",
         "Inference depends on the quantile-regression variance estimator and sample size.",
-        "tau may be a vector of quantiles in one fit; all values must lie strictly between zero and one."
+        "tau may be a vector of quantiles in one fit; all values must lie strictly between zero and one.",
+        "The default tau is 0.5, so the default fit targets the conditional median."
       ]
     },
     "sourceRefs": [
@@ -3932,7 +3933,8 @@
         "MM estimation uses a robust start and redescending M step; the current MM method restricts psi and does not accept case weights or a user-supplied start.",
         "The linear predictor and independence structure still need to be appropriate.",
         "Robust regression is not a substitute for investigating data errors or a misspecified model.",
-        "The default M fit uses Huber psi; MM requires Hampel or bisquare psi, and case weights and user-supplied initial coefficients are not accepted for MM."
+        "The default M fit uses Huber psi; MM requires Hampel or bisquare psi, and case weights and user-supplied initial coefficients are not accepted for MM.",
+        "The default scale estimator is the median absolute deviation; MM uses an initial robust M fit before its redescending step."
       ]
     },
     "sourceRefs": [
