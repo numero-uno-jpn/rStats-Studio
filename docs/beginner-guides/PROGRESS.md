@@ -639,3 +639,10 @@
 - Checked the public `grubbsTest` contract, the implemented type-10 statistic and p-value, its regression tests, and the published `outliers::grubbs.test` reference manual.
 - Clarified automatic endpoint selection, `opposite`, the one-sided default and `twoSided` adjustment, the G/U statistics, normal-population assumption, and the n=2 boundary (accepted by the function but yielding undefined statistics and p = NaN).
 - Strengthened cautions about non-normal data, data deletion and repeated unadjusted testing. Marked `test.grubbs-outlier` reviewed; counts are now **115 reviewed, 53 draft**.
+
+
+## 2026-12-20 — Step 65: complete one-sample proportion-test review
+
+- Reviewed the public contracts and implementations of `binomTest` and one-group `propTest`.
+- Distinguished exact probability-ordered binomial inference with Clopper–Pearson intervals from the chi-square approximation with Yates correction and continuity-corrected Wilson intervals. Recorded their different null-probability domains and the expected-count warning.
+- Marked `test.proportion.one` reviewed; counts are now **116 reviewed, 52 draft**.
