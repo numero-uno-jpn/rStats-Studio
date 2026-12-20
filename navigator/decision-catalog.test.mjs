@@ -893,6 +893,7 @@ test("paired mean intake asks design and estimand questions before an integrated
  step("research-question","Estimate the prespecified mean within-unit change.");
  step("paired-mean-first-column","column:before");
  step("paired-mean-second-column","column:after");
+ step("paired-mean-measurement-values-confirmation",true);
  step("paired-mean-pairing-structure","same-unit-one-pair-per-row");
  step("paired-mean-first-scale-confirmation","meaningful-quantitative-scale");
  step("paired-mean-second-scale-confirmation","meaningful-quantitative-scale");
@@ -924,6 +925,7 @@ test("paired mean route abstains when row-wise pairing is not verified",()=>{
  answer("research-question","Compare two measurements.");
  answer("paired-mean-first-column","column:before");
  answer("paired-mean-second-column","column:after");
+ answer("paired-mean-measurement-values-confirmation",true);
  answer("paired-mean-pairing-structure","independent-units");
  assert.equal(getNextQuestion(questions,rules,profile,context,answered),null);
  const decision=buildRecommendations(methods,rules,context);
@@ -967,6 +969,7 @@ test("changing the first paired measurement clears all dependent design and infe
  context=result.studyContext;answered=result.answeredQuestionIds;
  for(const [id,value] of [
   ["paired-mean-second-column","column:after"],
+  ["paired-mean-measurement-values-confirmation",true],
   ["paired-mean-pairing-structure","same-unit-one-pair-per-row"],
   ["paired-mean-first-scale-confirmation","meaningful-quantitative-scale"],
   ["paired-mean-second-scale-confirmation","meaningful-quantitative-scale"],
@@ -994,7 +997,7 @@ test("paired mean positive and negative scenarios match only their prespecified 
   "paired-mean-difference-clustered-abstain","paired-mean-difference-causal-abstain",
   "paired-mean-difference-missing-not-prespecified-abstain","paired-mean-difference-incompatible-measurements-abstain",
   "paired-mean-difference-nonquantitative-abstain","paired-mean-difference-other-estimand-abstain",
-  "paired-mean-difference-incomplete-plan-abstain"];
+  "paired-mean-difference-incomplete-plan-abstain","paired-mean-difference-identifier-or-code-abstain"];
  for(const id of ids){
   const scenario=byScenario(id);
   assert.ok(scenario?.studyContext,id+" must provide an executable study-context fixture");
