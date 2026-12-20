@@ -511,6 +511,33 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
         answer?.categoryOrderConfirmed === true ? "does-not-match-observed-levels" : "not-confirmed";
     }
   }
+  if (question.id === "agreement-ordinal-order-confirmation") {
+    context.agreement = context.agreement || {};
+    const rater = findColumn(profile, context.agreement.raterAColumnId);
+    const observed = rater?.observedLevels || [];
+    const entered = typeof answer?.orderedLevelsText === "string"
+      ? answer.orderedLevelsText.split(">").map(level => level.trim())
+      : [];
+    const observedByText = new Map(observed.map(level => [String(level), level]));
+    const orderIsValid = answer?.categoryOrderConfirmed === true &&
+      observed.length > 1 &&
+      entered.length === observed.length &&
+      new Set(entered).size === entered.length &&
+      entered.every(level => observedByText.has(level));
+    context.agreement.categoryOrderConfirmed = orderIsValid;
+    if (orderIsValid) {
+      context.agreement.orderedLevels = entered;
+      context.agreement.categoryOrderValidationStatus = "confirmed";
+    } else {
+      delete context.agreement.orderedLevels;
+      context.agreement.categoryOrderValidationStatus =
+        answer?.categoryOrderConfirmed === true ? "does-not-match-observed-levels" : "not-confirmed";
+    }
+  }
+  if (question.id === "agreement-scale-type" && answer === "nominal") {
+    context.agreement = context.agreement || {};
+    context.agreement.weight = "unweighted";
+  }
   const answered = new Set(answeredQuestionIds);
   answered.add(question.id);
   return {
