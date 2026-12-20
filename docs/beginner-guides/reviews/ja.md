@@ -223,3 +223,16 @@ All eight fields and all array elements were checked. The translation correctly 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the single-outlier scope and normal-population assumption, type-10 endpoint selection, one-/two-sided p-value behavior, minimum finite sample size, and cautions against automatic deletion or repeated unadjusted testing. No correction proposed.
+
+### `test.normality-distribution`
+
+**Status:** reviewed — findings.
+
+All eight fields and all array elements were checked. The translation correctly preserves the Lilliefors-versus-ordinary-KS distinction, the different calibration methods, sample-size limits, NaN/infinity handling, and the point that model assumptions often concern conditional errors or residuals rather than the raw response.
+
+**Finding 1**
+- **Field:** `interpretation[2]`
+- **Severity:** Minor (terminology / readability)
+- **Existing:** 「Pearsonの度数化カイ二乗検定はPを報告します。」
+- **Suggested replacement:** 「Pearsonの区間分割カイ二乗検定はPを報告します。」
+- **Rationale:** 「度数化」は一般的な統計用語として意味が取りにくく、何を区分する検定なのかが不明瞭です。連続量を区間に分けて度数を比較する検定であることが分かる「区間分割」の方が初学者に明確です。
