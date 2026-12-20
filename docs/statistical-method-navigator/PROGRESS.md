@@ -1551,3 +1551,14 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Added tests for explicit common-variance confirmation, exact option forwarding, group-level and minimum-size validation, prespecified complete-case handling, invalid result shapes, and the R 4.6.2 reference fixture.
 - GitHub Actions run [50610502130](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50610502130) passed **209/209 Node.js tests** and the complete Chromium browser smoke suite.
 - Commits: shared adapter/classical executor `306f9efdf5b8386e12212b3c0bf2e413436ae881`; tests `b6c9fe8027e27d2d2275cc126aaa6345b1db094c`.
+
+
+### Step 157 — Integrate classical one-way ANOVA UI and verify the R fixture in Chromium (2026-12-20)
+
+- Added the classical one-way execution branch to the Navigator and reused a shared bilingual one-way result renderer for Welch and pooled-variance models. The panel shows F, numerator/denominator df, p-value, group count, complete/excluded counts, and per-group counts.
+- The classical route passes the user's explicit `commonVarianceAssumed === true` decision to the adapter, which calls the public `tests.onewayTest(groups, { varEqual: true })` overload.
+- Added a temporary test-server metadata override for this method only, then exercised the full profile-first intake and actual rStats.js execution in Chromium using the extracted R 4.6.2 `aov` fixture.
+- The browser check matched F=3.2439617537, df=(3,142), p=0.0239154499 and group counts 40/35/38/33; it also verified the pooled-variance and omnibus-only interpretation text.
+- GitHub Actions run [50610773239](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50610773239) passed **209/209 Node.js tests** and the complete Chromium suite, including the new classical ANOVA check.
+- Production method metadata remains `not-integrated` until the override is removed and the browser test passes against the production catalog.
+- Commits: UI `15511dea954d20787e3118aad35477606c824be3`; browser smoke `f0ca9e49ae789d3c6642b3b544c5c905dfc4ff33`.
