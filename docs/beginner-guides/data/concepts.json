@@ -6953,25 +6953,35 @@
       "dependence": "independent",
       "design": "Naive Bayes classification combines class priors with predictor likelihoods under conditional independence of predictors given the class.",
       "requirements": [
-        "Numeric predictors use a normal density within each class, estimated from the class mean and standard deviation.",
-        "Categorical predictors use within-class level proportions with optional Laplace smoothing.",
-        "The naive Bayes assumption is conditional independence of predictors given the class; strong dependencies can reduce accuracy.",
-        "Missing values are omitted per predictor rather than requiring every row to be complete.",
-        "New observations are classified or assigned posterior class probabilities using the fitted model.",
-        "Numeric predictors are modelled with class-specific normal densities; constant or near-constant predictors within a class can make the estimated density degenerate."
+        "Training rows have one nominal class label and one or more numeric or categorical predictors. Numeric predictors use a class-specific normal density; categorical predictors use class-specific level proportions.",
+        "The model uses class-frequency priors and assumes predictors are conditionally independent given the class. There is no custom prior option in naiveBayes; target-population class priors cannot be supplied directly.",
+        "Numeric predictors require at least two non-missing observations in each class to estimate a finite within-class standard deviation. A class with fewer observations has an undefined SD and can produce NaN posterior probabilities.",
+        "Categorical predictors use their sorted distinct levels by default; class levels are sorted (numeric order for all-numeric labels, otherwise code-point order). The levels option can specify class and predictor level order explicitly.",
+        "Laplace smoothing adds laplace to every categorical level count within each class; laplace defaults to 0 and must be nonnegative. Smoothing does not create support for a category absent from the training level set.",
+        "With naAction omitted, missing class labels are excluded and each missing predictor value is skipped for that predictor only (na.pass-like behavior). If naAction is explicitly supplied, omit/exclude removes any row with a missing class or predictor, and fail throws.",
+        "The API option description says naAction defaults to omit, but the implementation applies row-wise omission only when the option is explicitly supplied. The default runtime behavior is variable-wise omission; this contract/documentation discrepancy should be reconciled upstream.",
+        "naiveBayesPredict returns the most probable class by default or posterior probabilities with type = raw. Missing predictor values and unseen categorical levels are left out of the likelihood calculation; if all predictors are omitted, the posterior reduces to the class priors.",
+        "A predictor absent from newdata is skipped with a warning. Numeric values supplied for a categorical predictor are interpreted as one-based level indices and produce a type-mismatch warning; preserve the training data's category labels and types.",
+        "For numeric predictors, probabilities at or below eps are replaced by threshold; their SDs at or below eps are also replaced by threshold. eps defaults to 0 and threshold to 0.001.",
+        "The class with the largest posterior probability is returned; ties resolve to the first class in the stored level order. Posterior probabilities depend on the training class frequencies and the conditional-independence/normal-density model."
       ]
     },
     "sourceRefs": [
       {
         "path": "spec/rstats-cs/functions/multivariate/naive-bayes.json",
         "section": "semantics",
-        "purpose": "Class priors, Gaussian numeric predictors, categorical proportions and Laplace smoothing."
+        "purpose": "Class priors, Gaussian numeric predictors, categorical proportions, Laplace smoothing, level ordering and missing-value option."
+      },
+      {
+        "path": "src/multivariate/naiveBayes.ts",
+        "section": "naiveBayes/naiveBayesPredict",
+        "purpose": "Runtime missing-value behavior, class-specific density estimates, unseen-level omission, threshold floor and posterior calculation."
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify zero-variance numeric predictors and unseen category behavior at prediction time.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed naiveBayes and naiveBayesPredict contracts and implementation. Verified class-frequency priors, conditional independence, class-specific Gaussian/categorical likelihoods, Laplace smoothing, per-variable default missing handling versus explicit naAction row omission, minimum class-specific numeric sample size, unseen-level and missing-column behavior, threshold/eps floors and posterior output. Recorded an API description/runtime discrepancy for naAction default (documented as omit, runtime acts like pass unless explicitly set).",
+      "languageReview": "English explanation reviewed to distinguish the naive conditional-independence model from LDA, clarify unseen-category behavior and avoid implying that Laplace smoothing handles levels absent from training."
     },
     "schemaVersion": "0.1.0"
   },
