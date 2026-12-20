@@ -1827,3 +1827,9 @@
 - Translated concepts 61–70 into Brazilian Portuguese: generalized linear mixed models, cumulative-link mixed models, GEE, weighted GLM, multinomial logistic regression, beta regression, Tobit, quantile regression, robust M/MM regression and nonlinear least squares.
 - Preserved conditional versus marginal estimands; proportional-odds and threshold structure; working-correlation versus random-effects distinctions; simple weighted-design HC0 correction and unsupported survey structures; reference-category coding; strict (0,1) beta response; censoring versus truncation; quantile-specific coefficients; leverage limitations; and nonlinear identifiability/initialization constraints.
 - Portuguese now contains 70/168 entries in exact English ID order. Next: translate concepts 71–80.
+
+## 2026-12-20 — Step 252: Brazilian Portuguese translation batch 8
+
+- Translated concepts 71–80 into Brazilian Portuguese: glmnet penalized regression, log-linear contingency models, Bradley–Terry paired comparisons, custom maximum likelihood, free1way semiparametric shifts, projection pursuit, Tukey resistant line, median polish, weighted log-rank tests and Cox regression.
+- Preserved family/penalty/fold choices and implementation defaults; hierarchical margins and structural versus sampling zeros; relative abilities and reference constraints; numerical Hessian limitations; free1way permutation exactness; projection non-uniqueness; robust line scope; median decomposition; G-rho weighting; and Cox proportional-hazards, robust-variance and competing-risk interpretations.
+- Portuguese now contains 80/168 entries in exact English ID order. Next: translate concepts 81–90.
