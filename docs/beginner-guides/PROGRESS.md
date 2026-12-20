@@ -1222,3 +1222,9 @@
 - Confirmed every Japanese entry has the required fields and non-empty string arrays for use cases, assumptions, interpretation, cautions and alternatives; entry key sets match English.
 - Consolidated the terminology table, removing 15 repeated English headwords while preserving the first established translation.
 - Structural validation passed. Statistical/editorial review remains an ongoing quality task before wider localization rollout.
+
+
+## 2026-12-20 — Step 153: Simplified Chinese translation batch 1
+
+- Created the zh-CN locale and translated the first 10 concepts: independent/paired t tests, contingency-table independence, Kaplan–Meier, trial planning, one-sample t, goodness-of-fit, descriptive location/spread, distribution shape and distribution plots.
+- Preserved group-order direction, test assumptions, survival censoring, sample-size units and implementation-specific defaults. Simplified Chinese coverage is now **10 / 168**.

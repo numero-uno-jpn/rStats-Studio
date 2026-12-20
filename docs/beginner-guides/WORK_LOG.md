@@ -708,3 +708,10 @@
 - Checked required fields, non-empty content arrays and exact entry-key parity with English for all 168 Japanese entries.
 - Deduplicated the glossary by case-insensitive English headword, retaining the first established Japanese equivalent. The glossary had 307 rows and 292 unique headwords after cleanup.
 - Structural validation passed. A further editorial/statistical review remains appropriate; this pass does not claim independent subject-matter certification of every translated sentence.
+
+
+## 2026-12-20 — Step 89: Simplified Chinese translation batch 1
+
+- Created locale zh-CN and translated the first 10 concepts from the English source.
+- Kept stable IDs and exact locale field structure; preserved statistical symbols, export/option names, group order, censoring and estimator conventions.
+- Chinese terminology glossary and full-locale validation will be completed in subsequent batches.
