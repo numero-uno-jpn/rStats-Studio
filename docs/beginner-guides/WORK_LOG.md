@@ -855,3 +855,11 @@
 - Preserved logit-scale heterogeneity and GLMM scope, causal-identification limitations, moderator-value/index conventions, monotonicity as a constraint rather than a test, and runmed's nonstandard default missing-value handling.
 - Checked JSON parsing, unique IDs, exact locale field keys, non-empty required text, and that all 165 Chinese IDs belong to the 168-entry English source. No structural or cross-reference errors were found.
 - Chinese locale now contains 165 of 168 entries.
+
+
+## 2026-12-20 — Step 109: complete Simplified Chinese locale and parity validation
+
+- Completed the final three zh-CN entries: independent rank-based many-to-one, blocked Friedman–Nemenyi many-to-one and pairwise t tests.
+- Preserved control-group ordering, simultaneous probability adjustments, complete-block requirements, paired alignment and pooled-variance restrictions.
+- Validated JSON parsing; 168 unique IDs in concepts, English and Chinese; exact ID parity across all three; exact required locale keys; and non-empty required text fields. No structural or cross-reference errors were found.
+- Simplified Chinese now contains all 168 concept IDs. This is a structural and source-parity check, not independent subject-matter certification of every translated sentence.
