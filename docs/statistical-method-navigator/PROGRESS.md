@@ -782,3 +782,10 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Verified the measurement-scale selector offers unknown, continuous, nominal, and ordinal interpretations for the ambiguous numeric codes; the user must explicitly choose and confirm ordinal.
 - Verified the group selector offers the observed condition column but excludes the selected outcome and unit identifier. The paired-unit selector offers the repeated subject identifier with a verification cue and excludes the outcome/group columns.
 - Validation: GitHub Actions run [50562839161](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50562839161) passed on commit 477e1f3cbc35f08b1f19b60d704875bf6253be0e; Node.js suite **34/34 passed** and the complete Chromium smoke passed.
+
+### Step 64 — One-sample binary event-level confirmation (2026-12-20)
+- Expanded the dependence-confirmation question to include one-sample designs. The user must explicitly confirm whether observations are independent units before one-sample proportion inference.
+- Added an end-to-end Chromium scenario with eight binary observations coded 0/1. It confirms the binary outcome, selects a one-sample reference design and proportion estimand, confirms independent units, enters p0 = 0.5, and then receives the event-level question with the two observed values.
+- The test deliberately selects **0** as the event/success level and verifies the exact one-sample binomial method is released. The system does not assume that 1 or the larger code is the event.
+- Added catalog regression tests for the one-sample dependence question and for the event-level options resolved from observed values.
+- Validation: GitHub Actions run [50563081464](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50563081464) passed on commit 631710ddc579db0213ef13cf44f655b9aa51e107; Node.js suite **36/36 passed**, Chromium full smoke passed.
