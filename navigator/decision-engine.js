@@ -1302,16 +1302,29 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
       "roc-comparison-subject-design", "roc-comparison-missing-policy", "roc-comparison-confidence-level");
   } else if (question.id === "roc-comparison-marker1-direction") {
     delete context.rocComparison.marker2Direction;
+    delete context.rocComparison.comparisonTarget;
     delete context.rocComparison.subjectDesign;
     delete context.rocComparison.missingHandling;
     delete context.rocComparison.confLevel;
     rocComparisonResetIds.push("roc-comparison-marker2-direction", "roc-comparison-subject-design",
       "roc-comparison-missing-policy", "roc-comparison-confidence-level");
   } else if (question.id === "roc-comparison-marker2-direction") {
+    delete context.rocComparison.comparisonTarget;
     delete context.rocComparison.subjectDesign;
     delete context.rocComparison.missingHandling;
     delete context.rocComparison.confLevel;
     rocComparisonResetIds.push("roc-comparison-subject-design", "roc-comparison-missing-policy", "roc-comparison-confidence-level");
+  } else if (question.id === "roc-comparison-target") {
+    delete context.rocComparison.subjectDesign;
+    delete context.rocComparison.cohortColumnId;
+    delete context.rocComparison.cohort1Level;
+    delete context.rocComparison.cohort2Level;
+    delete context.rocComparison.independentCohortsConfirmed;
+    delete context.rocComparison.missingHandling;
+    delete context.rocComparison.confLevel;
+    rocComparisonResetIds.push("roc-comparison-subject-design", "roc-comparison-cohort-column", "roc-comparison-cohort1-level",
+      "roc-comparison-cohort2-level", "roc-comparison-independent-cohorts", "roc-comparison-unpaired-missing-policy",
+      "roc-comparison-missing-policy", "roc-comparison-confidence-level");
   } else if (question.id === "roc-comparison-subject-design") {
     delete context.rocComparison.missingHandling;
     delete context.rocComparison.confLevel;
