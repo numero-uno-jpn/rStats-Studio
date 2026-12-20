@@ -70,7 +70,9 @@ async function answerQuadeRevisionField(page, measurement, additive) {
     : "confirmed ordinal outcome does not support Quade";
   await page.locator("#navigatorFlow h3").filter({ hasText: revisionPrompt }).waitFor();
   await page.locator("#navNotSure").click();
-  await page.locator("#navigatorFlow .navigator-alert").filter({ hasText: "Quade" }).waitFor();
+  const quadeAlerts = page.locator("#navigatorFlow .navigator-alert").filter({ hasText: "Quade" });
+  await quadeAlerts.first().waitFor();
+  if (await quadeAlerts.count() !== 1) throw new Error("Duplicate Quade abstention/pending alerts were rendered");
   if (await page.locator("#navigatorFlow .navigator-method h4").filter({ hasText: "Friedman" }).count()) throw new Error("Friedman was released after an unsure plan-revision answer");
   await page.locator("#navBack").click();
   await page.locator("#navigatorFlow h3").filter({ hasText: revisionPrompt }).waitFor();
