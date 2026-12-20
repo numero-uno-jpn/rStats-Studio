@@ -1302,3 +1302,10 @@
 - Preserved stationarity and lag conventions, Bartlett ACF-only bands and correlation-versus-covariance defaults; ARIMA order/seasonality/exogenous-regressor requirements; additive/multiplicative/STL distinctions; MCAR/MAR/MNAR, listwise/simple/multiple-imputation assumptions; and additive outlier/level-shift/temporary-change interpretations plus tsclean STL/spline defaults.
 - Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 135 of 168 entries.
 - Next: translate concepts 136–140, covering dose-control trend tests, stationarity, cointegration, spectral analysis and nonlinearity diagnostics.
+
+## 2026-12-20 — Step 172: Spanish translation batch 28
+
+- Translated concepts 136–140 into Spanish: Williams/Shirley–Williams dose-versus-control trend tests, ADF/PP/KPSS/OCSB stationarity tests, Phillips–Ouliaris cointegration, spectral/periodogram analysis and Teraesvirta/White nonlinearity tests.
+- Preserved Williams normal/common-variance versus Shirley–Williams rank assumptions and runtime bootstrap default; opposite unit-root/stationarity null hypotheses and KPSS table bounds; cointegration series-count/lag and p-value table limits; periodogram detrending/spans precedence and KS band interpretation; and randomized White test seed/reproducibility behavior.
+- Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 140 of 168 entries.
+- Next: translate concepts 141–145, covering sequence-randomness tests, all-pairs rank post hoc, blocked all-pairs rank post hoc, pairwise Wilcoxon comparisons and multiclass ROC analysis.
