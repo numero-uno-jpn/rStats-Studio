@@ -1085,3 +1085,17 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Current totals: 86 methods, 111 decision rules, 70 questions, and 159 scenarios. There are 43 routed methods (50.0%), 43 unrouted methods, 13 runnable methods, 30 routed-but-not-runnable methods, and 73 non-runnable methods.
 - Next priority: reliability and quantitative method agreement (ICC, Cronbach alpha, Bland–Altman).
 - Documentation commits: `81f4f56a46` (routing coverage), `e259e1d7b5` (method register), `89dcf7e3c6` (plan).
+
+### Step 102 — Add unit coverage for Bland–Altman execution adapter (2026-12-20)
+
+- Added adapter tests for paired numeric preparation, complete-pair/missing-pair accounting, invalid columns and infinite values, explicit difference direction, positive prespecified margin, exact-CI option delegation, and rejection of malformed rStats.js results.
+- The first CI run exposed an incorrect test expectation: the fixture contains three complete pairs, not two. Corrected the fixture assertion; production adapter code was unchanged.
+- Final GitHub Actions run [50584088026](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50584088026) passed all Node.js tests and the existing Chromium browser smoke suite.
+- Commits: adapter tests `9c6c8cce57b46d0bc7472e00051fa24d38347e7c`; corrected complete-pair fixture `35dbaa7c550daf5e337eac24bcbcafd26b7de707`.
+
+### Step 103 — Wire the basic Bland–Altman execution into the Navigator UI (2026-12-20)
+
+- Imported the verified root `rs.blandAltman` export and connected the basic method to the execution adapter using the user-confirmed x−y / y−x direction.
+- Added a bilingual result panel for mean bias, both limits of agreement, confidence intervals for the mean and limits, complete/missing pair counts, and the prespecified acceptable difference.
+- The result explicitly states that the acceptable margin is interpretive context, not an inferential API argument, and does not automatically classify interchangeability.
+- UI commit: `026e407355d2bca9f224b1765e0f1f934ec91fea`. Browser smoke verification is the next required step; the method remains marked non-runnable until that passes.
