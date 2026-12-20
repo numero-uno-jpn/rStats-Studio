@@ -3423,7 +3423,7 @@
       "studyContext": {
         "analysisPurpose": "test-hypothesis",
         "estimand": {
-          "kind": "distributional-difference",
+          "kind": "rank-based-comparison",
           "description": "Omnibus distributional comparison across independent groups."
         },
         "primaryOutcome": {
@@ -10900,7 +10900,7 @@
       "studyContext": {
         "analysisPurpose": "test-hypothesis",
         "estimand": {
-          "kind": "distributional-difference",
+          "kind": "rank-based-comparison",
           "description": "Omnibus distributional comparison across independent groups."
         },
         "primaryOutcome": {
@@ -10992,7 +10992,7 @@
       "studyContext": {
         "analysisPurpose": "test-hypothesis",
         "estimand": {
-          "kind": "distributional-difference",
+          "kind": "rank-based-comparison",
           "description": "Omnibus distributional comparison across independent groups."
         },
         "primaryOutcome": {
@@ -11085,7 +11085,7 @@
       "studyContext": {
         "analysisPurpose": "test-hypothesis",
         "estimand": {
-          "kind": "distributional-difference",
+          "kind": "rank-based-comparison",
           "description": "Omnibus distributional comparison across independent groups."
         },
         "primaryOutcome": {
@@ -11171,7 +11171,7 @@
       "studyContext": {
         "analysisPurpose": "test-hypothesis",
         "estimand": {
-          "kind": "distributional-difference",
+          "kind": "rank-based-comparison",
           "description": "Omnibus distributional comparison across independent groups."
         },
         "primaryOutcome": {
