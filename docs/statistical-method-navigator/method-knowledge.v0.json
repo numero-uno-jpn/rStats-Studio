@@ -282,7 +282,12 @@
         "verifiedVersion": "1.43.0",
         "status": "implemented",
         "api": "tTest(\"Pair(before, after) ~ 1\", data); the formula form constructs the paired test from two columns. In the vector form, tTest(x, y, { paired: true }) is also supported.",
-        "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/tTest.ts",
+        "verifiedSource": [
+          "rStats.js v1.43.0 public root export: src/index.ts -> src/entries/tests.ts -> src/htest/tTest.ts",
+          "R 4.6.2 fixture: test/fixtures/tTest.json",
+          "Studio execution: navigator/method-execution.js and index.html",
+          "Browser verification: navigator/browser-smoke.mjs"
+        ],
         "apiAvailability": "verified-public-export",
         "studioExecutionStatus": "implemented-and-verified"
       },
@@ -299,7 +304,7 @@
         "status": "source-checked",
         "reviewedOn": "2026-12-20",
         "confidence": "moderate",
-        "notes": "The v1.43.0 public API and R 4.6.2 fixture are audited in paired-mean-audit.md. The guarded wide-pair adapter, adaptive design/estimand intake, hard abstention gates, UI wiring, and browser execution are implemented; browser verification is running on this branch before merge."
+        "notes": "The v1.43.0 public API and R 4.6.2 fixtures are audited in paired-mean-audit.md. The wide-format adapter, profile-aware column selection, explicit measurement/ID confirmation, adaptive design and estimand intake, hard abstention gates, UI execution, result rendering, unit tests, positive/negative scenarios, and Chromium browser smoke all pass. Long-format reshaping and clustered/repeated pairs intentionally abstain."
       }
     },
     {
