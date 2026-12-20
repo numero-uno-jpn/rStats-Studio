@@ -957,28 +957,32 @@
       "summary": "Tests changes or marginal homogeneity in categorical outcomes measured repeatedly on the same units or matched pairs.",
       "question": "Do the paired categorical outcomes change across the conditions or time points?",
       "whenToUse": [
-        "Use McNemar's test for paired binary outcomes measured under two conditions.",
-        "Use Cochran's Q for binary outcomes repeated across more than two conditions.",
-        "Use Stuart–Maxwell for marginal homogeneity when paired outcomes have more than two categories."
+        "Use McNemar's test for paired binary outcomes under two conditions. For more than two categories, its square-table form tests symmetry of the transition table (the generalized Bowker test).",
+        "Use Cochran's Q for binary outcomes measured on the same units across multiple conditions, arranged as a complete-block matrix.",
+        "Use Stuart–Maxwell for marginal homogeneity when the same units are classified into more than two categories at two occasions or conditions."
       ],
       "assumptions": [
-        "Measurements from the same unit must be linked correctly; observations from different units are independent.",
-        "The data must preserve the pairing or repeated-measures structure.",
-        "The null hypothesis and degrees of freedom depend on the number of conditions and response categories."
+        "Measurements from the same unit must be linked correctly; different units or blocks are independent.",
+        "McNemar/Bowker and Stuart–Maxwell require the row and column categories to refer to the same category set in the same order.",
+        "Cochran's Q requires binary responses for each condition in each retained block; a block with any missing response is omitted.",
+        "The reported p-values use asymptotic chi-square reference distributions, so sparse discordant transitions can weaken the approximation."
       ],
       "interpretation": [
-        "McNemar's test focuses on discordant pairs; concordant pairs do not determine the direction of change.",
-        "Cochran's Q extends the paired binary comparison across several conditions.",
-        "Stuart–Maxwell compares the marginal category distributions in paired multi-category data."
+        "McNemar's 2 × 2 test evaluates symmetry of the two discordant counts; concordant pairs do not contribute to the test statistic. Its continuity correction is on by default and applies only to 2 × 2 tables.",
+        "For more than two categories, the square-table form of `mcnemarTest` is Bowker's test of symmetry, with r(r − 1)/2 degrees of freedom and no continuity correction.",
+        "Cochran's Q is the Friedman test applied to a binary block-by-condition matrix, with ties handled; its chi-square degrees of freedom equal the number of conditions minus one.",
+        "Stuart–Maxwell tests whether the marginal category proportions are the same across paired classifications. Categories with no observed off-diagonal transitions are removed, and the degrees of freedom are the number of remaining categories minus one."
       ],
       "cautions": [
         "Do not treat repeated measurements as independent groups.",
-        "The three tests are not interchangeable; choose according to the number of conditions and categories.",
-        "Sparse discordant cells can make asymptotic approximations unreliable."
+        "For three or more categories, symmetry and marginal homogeneity are not the same null hypothesis: symmetry is stronger. Choose Bowker's symmetry test or Stuart–Maxwell according to the research question.",
+        "Stuart–Maxwell cannot be computed when the remaining transition categories form disconnected groups, because its covariance matrix is singular.",
+        "Sparse discordant counts can make the asymptotic chi-square approximation unreliable.",
+        "Cochran's Q drops an entire block if any condition is missing; it does not use the partial responses from that block."
       ],
       "alternatives": [
         "Use independent-proportion tests when different units are sampled in each group.",
-        "Use a repeated-measures logistic or categorical model when covariate adjustment or a more complex dependence structure is needed."
+        "Use a repeated-measures logistic or categorical model when covariate adjustment, incomplete repeated records or a more complex dependence structure is needed."
       ]
     },
     {
