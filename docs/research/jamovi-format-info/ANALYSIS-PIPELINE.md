@@ -660,6 +660,19 @@ rStats.jsを計算エンジンとして使う場合、まず各関数の入力�
 | 結果モデルのバージョニング・非同期実行保護 | 本資料の独立設計提案 |
 | rStats.jsのBlockと独自Result Schemaを組み合わせる | rStats-Studio向け設計提案 |
 
+## 14. 参照した公開資料と閲覧制限
+
+**重要:** この節のリンクは、ページ全体を無条件に閲覧してよいという意味ではない。開発者が参照する際は [CLEAN-ROOM-READING-POLICY.md](./CLEAN-ROOM-READING-POLICY.md) に従うこと。APIの説明文・仕様表・概念説明のみを利用し、コードブロック、インラインコード例、ソースファイル、コードを含む画像・添付は読まない。
+
+特に、以下のチュートリアルはコード例を含むため、実装担当者にはページ全体を読ませず、本資料の要約を利用させることを推奨する。
+
+- [Building Your First Analysis](https://dev.jamovi.org/tutorial/tuts0102-building-your-first-analysis/)
+- [Implementing an Analysis](https://dev.jamovi.org/tutorial/tuts0103-implementing-an-analysis)
+- [Creating Rich Results](https://dev.jamovi.org/tutorial/tuts0106-creating-rich-results)
+- [Getting Started](https://dev.jamovi.org/tutorial/tuts0101-getting-started/)
+
+以下のリンク先も、コード例を避けられない場合は直接閲覧せず、本資料または閲覧ポリシーにある独自要約だけを参照する。
+
 ## 14. 参照した公開資料
 
 以下はjamoviの開発者向け公開ドキュメントであり、本資料はこれらの説明を要約・抽象化した。コードの転載元として使用していない。
