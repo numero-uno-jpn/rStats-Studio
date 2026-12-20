@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildContingencyTable, executeBoschloo, executeCohenKappa, executeExactMcNemar, executeFisherExact, executeMcNemar, executePearsonChiSquare, prepareAgreementRatings } from "./method-execution.js";
+import { buildContingencyTable, executeBoschloo, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeMcNemar, executePearsonChiSquare, prepareAgreementRatings } from "./method-execution.js";
 
 test("delegates contingency statistics to rStats.js and normalizes category labels and missing values", () => {
   const data = {
@@ -157,6 +157,68 @@ test("exact McNemar rejects zero discordant pairs and mismatched category labels
   assert.throws(() => executeExactMcNemar({
     before: ["no", "yes"], after: ["negative", "positive"]
   }, "before", "after", "yes", test), /same two observed category labels/);
+});
+
+test("delegates Pearson correlation to rStats.js and preserves complete-pair missingness", () => {
+  const data = {
+    x: [1, 2, 3, 4, 5, 6, null],
+    y: [2, 1, 4, 3, 7, 8, 99]
+  };
+  let call;
+  const expected = { estimate: 0.9014600868406593, statistic: 4.165113148435108, parameter: 4, pValue: 0.01408675480909387, confInt: [0.31, 0.99] };
+  const execution = executeCorrelation(data, "x", "y", "continuous", "continuous", "linear", [], [], (x, y, options) => {
+    call = { x, y, options };
+    return expected;
+  });
+  assert.deepEqual(call.x.slice(0, 6), [1, 2, 3, 4, 5, 6]);
+  assert.equal(Number.isNaN(call.x[6]), true);
+  assert.equal(Number.isNaN(call.y[6]), false);
+  assert.deepEqual(call.options, { method: "pearson", alternative: "two.sided", confLevel: 0.95 });
+  assert.equal(execution.methodId, "pearson-correlation");
+  assert.equal(execution.completePairs, 6);
+  assert.equal(execution.totalRows, 7);
+  assert.equal(execution.result, expected);
+  assert.deepEqual(data.x, [1, 2, 3, 4, 5, 6, null]);
+});
+
+test("maps confirmed ordinal levels and delegates Spearman or Kendall without local inference", () => {
+  const data = {
+    severity: ["low", "medium", "high", "low", "high", null],
+    function: ["poor", "fair", "good", "good", "fair", "poor"]
+  };
+  let call;
+  const expected = { estimate: 0.5, statistic: 7, pValue: 0.23333333333333334 };
+  const spearman = executeCorrelation(data, "severity", "function", "ordinal", "ordinal", "monotonic",
+    ["low", "medium", "high"], ["poor", "fair", "good"], (x, y, options) => {
+      call = { x, y, options };
+      return expected;
+    });
+  assert.deepEqual(call.x.slice(0, 5), [1, 2, 3, 1, 3]);
+  assert.deepEqual(call.y.slice(0, 5), [1, 2, 3, 3, 2]);
+  assert.equal(Number.isNaN(call.x[5]), true);
+  assert.deepEqual(call.options, { method: "spearman", alternative: "two.sided" });
+  assert.equal(spearman.methodId, "spearman-rank-correlation");
+  assert.equal(spearman.completePairs, 5);
+  assert.deepEqual(spearman.orderedLevelsA, ["low", "medium", "high"]);
+
+  const kendall = executeCorrelation({ x: [1, 2, 3], y: [3, 2, 1] }, "x", "y",
+    "continuous", "continuous", "concordance", [], [], (_x, _y, options) => {
+      call = options;
+      return { estimate: -1, statistic: 0, pValue: 0.3333333333333333 };
+    });
+  assert.deepEqual(call, { method: "kendall", alternative: "two.sided" });
+  assert.equal(kendall.methodId, "kendall-tau-correlation");
+});
+
+test("rejects invalid correlation roles, order, values, and unavailable exports", () => {
+  const fn = () => ({ estimate: 0, pValue: 1 });
+  assert.throws(() => executeCorrelation(null, "x", "y", "continuous", "continuous", "linear", [], [], fn), /column-oriented dataset/);
+  assert.throws(() => executeCorrelation({ x: [1], y: [1] }, "x", "x", "continuous", "continuous", "linear", [], [], fn), /distinct correlation variables/);
+  assert.throws(() => executeCorrelation({ x: [1], y: [1] }, "x", "y", "continuous", "continuous", "linear", [], [], null), /corTest export/);
+  assert.throws(() => executeCorrelation({ x: ["low", "high"], y: [1, 2] }, "x", "y", "ordinal", "continuous", "monotonic", ["low"], [], fn), /validated order/);
+  assert.throws(() => executeCorrelation({ x: ["low", "high"], y: [1, 2] }, "x", "y", "ordinal", "continuous", "monotonic", ["low", "high"], [], fn), /do not match/);
+  assert.throws(() => executeCorrelation({ x: [1, 2], y: [2, 3] }, "x", "y", "ordinal", "continuous", "linear", [], [], fn), /requires two quantitative/);
+  assert.throws(() => executeCorrelation({ x: [1], y: [2, 3] }, "x", "y", "continuous", "continuous", "linear", [], [], fn), /different row counts/);
 });
 
 test("prepares nominal paired ratings and delegates unweighted Cohen kappa", () => {
