@@ -94,7 +94,7 @@ import * as rs from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/
 import * as desc from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/descriptive.js";
 import * as tests from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/tests.js";
 import { buildDatasetProfile } from "./navigator/dataset-profile.js";
-import { executeBoschloo, executeCohenKappa, executeExactMcNemar, executeFisherExact, executeMcNemar, executePearsonChiSquare } from "./navigator/method-execution.js";
+import { executeBoschloo, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeMcNemar, executePearsonChiSquare } from "./navigator/method-execution.js";
 import { createInitialStudyContext, applyQuestionAnswer, buildNavigatorState } from "./navigator/decision-engine.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const words={
@@ -334,6 +334,28 @@ function renderExactMcNemarExecutionResult(execution){
  const note=lang==="ja"?"この信頼区間は条件付き方向確率の区間であり、周辺リスク差の区間ではありません。":"This interval is for the conditional direction probability, not the marginal risk difference.";
  return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · binomTest</div><h3>"+esc(title)+"</h3><div class='cards'>"+metric(t("p"),result.pValue)+metric(estimateLabel,result.estimate)+metric(intervalLabel,interval)+metric(bLabel,execution.b)+metric(cLabel,execution.c)+"</div>"+(observedTable?"<h4>"+esc(lang==="ja"?"観測度数":"Observed counts")+"</h4>"+observedTable:"")+"<p class='navigator-muted'>"+esc(note)+"</p></div>";
 }
+function renderCorrelationExecutionResult(execution){
+ const result=execution.result||{};
+ const labels={
+  pearson:{en:"Pearson correlation test result",ja:"Pearson相関検定の結果",estimate:"r"},
+  spearman:{en:"Spearman rank correlation test result",ja:"Spearman順位相関検定の結果",estimate:"ρ"},
+  kendall:{en:"Kendall rank correlation test result",ja:"Kendall順位相関検定の結果",estimate:"τ"}
+ };
+ const label=labels[execution.method]||labels.pearson;
+ const interval=Array.isArray(result.confInt)?fmt(result.confInt[0])+" – "+fmt(result.confInt[1]):"";
+ const ciLabel=lang==="ja"?"95%信頼区間":"95% confidence interval";
+ const completeLabel=lang==="ja"?"完全ペア数":"Complete pairs";
+ const totalLabel=lang==="ja"?"全行数":"Total rows";
+ const estimateLabel=(lang==="ja"?"推定値 ":"Estimate ")+label.estimate;
+ const statisticLabel=(result.statisticName|| (lang==="ja"?"検定統計量":"Statistic"));
+ const warnings=(result.warnings||[]).map(w=>"<div class='navigator-alert'>"+esc(typeof w==="string"?w:(w.message||JSON.stringify(w)))+"</div>").join("");
+ const missingNote=lang==="ja"?"欠測を含むペアはrStats.jsのcorTestで除外されます。相関は因果関係や評価者間の一致を示すものではありません。":"Pairs with missing values are omitted by rStats.js corTest. Correlation does not establish causality or agreement between raters.";
+ const metrics=metric(estimateLabel,result.estimate)+metric(statisticLabel,result.statistic)+
+  (result.parameter!==undefined?metric(result.parameterName||"df",result.parameter):"")+
+  metric(t("p"),result.pValue)+(interval?metric(ciLabel,interval):"")+
+  metric(completeLabel,execution.completePairs)+metric(totalLabel,execution.totalRows);
+ return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · corTest</div><h3>"+esc(lang==="ja"?label.ja:label.en)+"</h3><div class='cards'>"+metrics+"</div><p class='navigator-muted'>"+esc(execution.columnA+" × "+execution.columnB)+". "+esc(missingNote)+"</p>"+warnings+"</div>";
+}
 function renderCohenKappaExecutionResult(execution){
  const result=execution.result||{},levels=execution.levels||[],observed=execution.table||[];
  const observedTable=observed.length?table(["",...levels],observed.map((row,i)=>[levels[i]??String(i+1),...row])):"";
@@ -350,7 +372,20 @@ function runNavigatorMethod(methodId){
  try{
   const a=navContext.association?.variableAColumnId,b=navContext.association?.variableBColumnId;
   const columnName=id=>typeof id==="string"&&id.startsWith("column:")?id.slice(7):"";
-  if(methodId==="cohen-kappa-two-raters"){
+  if(["pearson-correlation","spearman-rank-correlation","kendall-tau-correlation"].includes(methodId)){
+   const correlation=navContext.correlation||{};
+   navExecutionResult=executeCorrelation(
+    data,
+    columnName(correlation.variableAColumnId),
+    columnName(correlation.variableBColumnId),
+    correlation.measurementA,
+    correlation.measurementB,
+    correlation.target,
+    correlation.orderedLevelsA||[],
+    correlation.orderedLevelsB||[],
+    tests.corTest
+   );
+  }else if(methodId==="cohen-kappa-two-raters"){
    navExecutionResult=executeCohenKappa(
     data,
     columnName(navContext.agreement?.raterAColumnId),
@@ -401,6 +436,7 @@ function renderNavigatorResults(state){
  const abstentions=state.abstentions.map(rule=>"<div class='navigator-alert'>"+esc(navLocal(rule.reason)||rule.id)+"</div>").join("");
  const pending=state.pendingAsks.filter(rule=>!state.abstentions.some(abstention=>JSON.stringify(abstention.reason)===JSON.stringify(rule.reason))).map(rule=>"<div class='navigator-alert'>"+esc(navLocal(rule.reason)||rule.id)+"</div>").join("");
  const execution=navExecutionResult?(
+  ["pearson-correlation","spearman-rank-correlation","kendall-tau-correlation"].includes(navExecutionResult.methodId)?renderCorrelationExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="fisher-exact-conditional-2x2"?renderFisherExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="boschloo-unconditional-two-proportions"?renderBoschlooExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="mcnemar-paired-binary"?renderMcNemarExecutionResult(navExecutionResult):
