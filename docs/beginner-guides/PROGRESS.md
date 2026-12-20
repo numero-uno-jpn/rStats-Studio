@@ -974,3 +974,10 @@
 - Reviewed `multiclassRoc` against its public contract and `src/htest/multiclassRoc.ts`.
 - Corrected a substantive scope error: two selected classes are sufficient; three or more is common but not required. Verified Hand–Till pairwise averaging, score-column orientation, class/column order, direction defaults, warning behavior and distinct missing-score handling.
 - Clarified that class scores need not be calibrated probabilities and that multiclass AUC is not a threshold-specific sensitivity, specificity or one-versus-rest average. Marked `diagnostic.roc.multiclass` reviewed; counts are now **163 reviewed, 5 draft**.
+
+
+## 2026-12-20 — Step 113: complete autoregressive AR review
+
+- Reviewed `ar` and its estimator branches in `src/timeseries/statsTs.ts`.
+- Verified Yule–Walker/Burg/OLS/MLE options, AIC and order defaults, order-zero behavior, missing/constant-series restrictions, and the distinction between mean removal and differencing.
+- Found and recorded a public-contract mismatch: `varMethod` is used by Burg, not Yule–Walker. Clarified that AR is not ARIMA and that AIC selection does not replace stationarity, residual or forecast checks. Marked `timeseries.autoregressive` reviewed; counts are now **164 reviewed, 4 draft**.

@@ -427,3 +427,10 @@
 - Reviewed the Hand–Till pairwise construction and the implementation's two input forms: one marker and one score column per class.
 - Corrected the inventory/data-contract claim that at least three classes are required; the function supports at least two selected classes. Verified equal weighting of class pairs, two directional score AUCs per pair, tie handling, first-class/control orientation, level and column ordering, direction restrictions, warnings and per-column missing-score handling.
 - Rewrote the English entry to distinguish multiclass AUC from binary threshold metrics and from one-versus-rest averaging. Explicitly stated that score columns need not be calibrated probabilities.
+
+
+## 2026-12-20 — Step 49: autoregressive AR statistical review
+
+- Reviewed the AR(p) model contract and each of the Yule–Walker, Burg, OLS and MLE fitting branches.
+- Verified the default method, demeaning, AIC selection, candidate-order limits, zero-order behavior, missing/infinite-value rejection and constant-series restrictions. Corrected the option interpretation: `varMethod` is used in the Burg branch, not Yule–Walker as the public option description says.
+- Updated the English guide to explain lagged self-prediction, stationarity, trend/seasonality, the limits of AIC selection and the distinction between AR and ARIMA.

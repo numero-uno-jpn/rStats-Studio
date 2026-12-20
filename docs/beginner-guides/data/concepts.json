@@ -8417,11 +8417,14 @@
       "dependence": "time_ordered",
       "design": "Autoregressive AR(p) model fitting with the order selected by an information criterion or fixed by the analyst; estimation may use Yule-Walker, Burg, least squares or maximum likelihood.",
       "requirements": [
-        "Provide a univariate series in chronological order and identify any trend or mean that should be removed or represented.",
-        "Choose the estimation method and maximum candidate order; with automatic order selection, the selected order depends on the criterion and candidate range.",
-        "Check whether the series is sufficiently stationary for an autoregressive representation and whether the fitted process is stable.",
-        "Inspect residual autocorrelation and compare candidate fits using diagnostics and out-of-sample forecasting rather than AIC alone.",
-        "Treat missing-value handling and the effective sample size as part of the model specification."
+        "Provide one univariate quantitative series in chronological order at regular time intervals; the function uses sequence order and does not infer or validate calendar spacing.",
+        "An AR(p) model predicts the current value from the previous p values of the same series plus an innovation; it is not an ARIMA model and does not automatically difference the data.",
+        "The default method is Yule–Walker; alternatives are Burg, ordinary least squares (OLS) and maximum likelihood (MLE). The default demean option subtracts the sample mean before estimating the coefficients.",
+        "By default, AIC selects an order from zero through the maximum candidate order. Set aic=false to fit orderMax only. orderMax is floored and must be smaller than the number of observations; Yule–Walker and Burg require an order of at least one, while OLS/MLE can fit order zero.",
+        "The default orderMax is based on the series length (floor of min(n−1, 10 log10(n))) and is capped at 12 for MLE. The selected order depends on the candidate range and fitting method; AIC alone does not establish that the model is adequate.",
+        "Missing or infinite observations are rejected; the series must contain at least two observations. Yule–Walker and Burg reject a zero-variance series.",
+        "Check stationarity and the stability of the fitted dynamics, inspect residual autocorrelation, and assess forecast performance on later observations. Demeaning removes a constant mean only; it does not remove a trend or seasonality.",
+        "The varMethod option affects Burg's innovation-variance calculation in the implementation; it is not used by the Yule–Walker branch, despite the public option description."
       ]
     },
     "sourceRefs": [
@@ -8434,12 +8437,17 @@
         "path": "docs/guide/10-spectra-state-space.md",
         "section": "3. ARMA processes",
         "purpose": "Autocorrelation patterns and autoregressive process interpretation."
+      },
+      {
+        "path": "src/timeseries/statsTs.ts",
+        "section": "ar/arFit",
+        "purpose": "Runtime defaults, order selection, estimation branches, missing-value rules and varMethod behavior."
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "This entry describes the `ar` export (an autoregressive AR model), not the broader ARIMA family; the semantic ID was corrected to timeseries.autoregressive.",
-      "languageReview": "English source draft; label this specifically as an autoregressive AR model, not an ARIMA model."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed the public contract and implementation. Verified AR(p) scope (not ARIMA), default Yule–Walker/AIC/demean settings, candidate-order default and MLE cap, floor/length restrictions, order-zero support for OLS/MLE, constant-series restrictions for Yule–Walker/Burg, and rejection of missing/infinite values. Found a contract/runtime mismatch: varMethod is used in the Burg branch to choose an innovation-variance estimate, not in Yule–Walker. Demeaning removes the sample mean only; the function does not difference or detrend the series. The fit does not replace stationarity, residual or out-of-sample checks.",
+      "languageReview": "Reviewed to distinguish autoregression from ARIMA and to explain lagged values, order selection and residual diagnostics in beginner language."
     }
   },
   {

@@ -4467,32 +4467,37 @@
     {
       "id": "timeseries.autoregressive",
       "title": "Autoregressive (AR) models",
-      "summary": "Fits a univariate autoregressive model in which the current value is represented using its own lagged values, with the order selected by AIC or specified by the analyst.",
-      "question": "Can the current value of a stationary time series be described by a weighted combination of its previous values?",
+      "summary": "Fits an autoregressive AR(p) model that explains a series using its own earlier observations.",
+      "question": "How much of the current value can be described by a weighted combination of recent past values of the same series?",
       "whenToUse": [
-        "Use when a univariate, regularly sampled series shows serial dependence that may be represented by a finite autoregressive lag structure.",
-        "Use the selected order as a starting point for modelling, then compare residual diagnostics and forecast performance with other plausible models."
+        "Use for a regularly spaced univariate series when dependence on recent past values is a plausible description.",
+        "Use after examining the series for trend, seasonality and changing variance; this AR function does not automatically difference or detrend the data.",
+        "Use AIC-based order selection as a way to compare candidate lag lengths, then check residuals and forecast performance."
       ],
       "assumptions": [
-        "The series is appropriately stationary for the chosen autoregressive representation, or has been transformed/differenced as justified.",
-        "The order and estimation method (Yule-Walker, Burg, OLS or maximum likelihood) are suitable for the data and sample size.",
-        "The innovations are sufficiently well behaved for the intended inference or forecasting use, and the fitted process is stable."
+        "The observations are in chronological order and represent equally spaced time points.",
+        "The series is sufficiently stationary for an autoregressive representation; a changing mean, trend or seasonality may require separate treatment.",
+        "The dependence can be usefully approximated by a finite linear combination of recent past values plus an innovation.",
+        "Residuals should not retain substantial serial correlation if the fitted AR model is to capture the series' linear time dependence adequately."
       ],
       "interpretation": [
-        "The AR order p is the number of lagged observations used to represent the current value.",
-        "The fitted coefficients describe conditional linear dependence on previous values, not causal effects of earlier observations.",
-        "An information criterion such as AIC selects among the candidate orders considered; it does not prove that the selected model is uniquely correct."
+        "An AR(p) model uses the previous p observations as lagged predictors; p is the autoregressive order.",
+        "The estimated coefficients describe how each lag contributes to the current value, conditional on the other included lags.",
+        "AIC compares candidate orders by balancing fit and model complexity; it selects among the orders considered, not necessarily the true or adequate model.",
+        "The estimated innovation variance describes the remaining one-step variation after the fitted autoregressive relationship."
       ],
       "cautions": [
-        "A trending or seasonal series may require detrending, seasonal adjustment or differencing before an AR model is appropriate.",
-        "Automatic order selection depends on the maximum candidate order and information criterion; changing the search range can change the selected model.",
-        "Check residual autocorrelation and stability; a selected order alone does not establish an adequate model.",
-        "This concept describes the `ar` autoregressive model, not the broader ARIMA family."
+        "This is an AR model, not a full ARIMA model: it does not include differencing or moving-average error terms.",
+        "Subtracting the sample mean (the default) does not remove a trend or seasonal pattern.",
+        "The maximum candidate order affects AIC selection; an order selected at the upper boundary may indicate that a larger search range should be considered.",
+        "OLS estimates are not automatically constrained to a stable stationary process. Check the fitted dynamics and residual autocorrelation.",
+        "Missing and infinite values are rejected. Yule–Walker and Burg also reject a constant series.",
+        "The varMethod option is used by the Burg implementation to choose its innovation-variance calculation; it is not used by the Yule–Walker branch, despite the public option description."
       ],
       "alternatives": [
-        "Use ARIMA when differencing and moving-average terms are needed in addition to autoregressive terms.",
-        "Use exponential smoothing or a seasonal-naive method when the forecasting goal is better served by level, trend or seasonal updating.",
-        "Use ACF/PACF and residual diagnostics to assess the lag structure before accepting the model."
+        "Use ARIMA when differencing and/or moving-average terms are needed to describe a non-stationary series or its innovations.",
+        "Use exponential-smoothing models when level, trend and seasonality components provide a more useful forecasting description.",
+        "Use a dynamic regression model when external predictors are important in addition to the series' own lags."
       ]
     },
     {
