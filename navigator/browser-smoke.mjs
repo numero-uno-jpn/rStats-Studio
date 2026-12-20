@@ -37,6 +37,19 @@ async function answerProfileOption(page, prompt, prefix) {
   await select.selectOption(value);
   await page.locator("#navQuestionForm button[type=submit]").click();
 }
+async function testLegacyWorksheets(page) {
+  await page.goto(baseUrl);
+  for (const sheet of ["descriptives", "ttests", "anova", "nonparametric", "correlation", "regression", "frequencies"]) {
+    await page.locator('[data-sheet="' + sheet + '"]').click();
+    await page.locator("#result").waitFor();
+    await page.locator("#run").click();
+    await page.waitForFunction(() => document.querySelector("#result")?.textContent?.trim().length > 0);
+    const error = await page.locator("#result .error").allTextContents();
+    if (error.length) throw new Error("Legacy worksheet " + sheet + " failed: " + error.join(" | "));
+    const resultText = await page.locator("#result").innerText();
+    if (!resultText.trim()) throw new Error("Legacy worksheet " + sheet + " produced an empty result");
+  }
+}
 async function testKeyboardFlow(page) {
   await page.goto(baseUrl);
   await page.keyboard.press("Tab");
@@ -248,6 +261,10 @@ try {
   await testKeyboardFlow(keyboardPage);
   await keyboardPage.close();
   process.stdout.write("Keyboard browser checks passed: skip link, navigation activation, answer selection, Continue submission, visible focus, and live-region presence.\\n");
+  const legacyPage = await browser.newPage();
+  await testLegacyWorksheets(legacyPage);
+  await legacyPage.close();
+  process.stdout.write("Legacy worksheet browser checks passed: descriptives, t-test, ANOVA, nonparametric, correlation, regression, and frequencies all rendered results without UI errors.\\n");
 } finally {
   await browser.close();
   await new Promise(resolveClose => server.close(resolveClose));
