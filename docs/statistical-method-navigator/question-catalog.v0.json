@@ -2060,6 +2060,158 @@
           }
         ]
       }
+    },
+    {
+      "id": "association-mcnemar-category-alignment",
+      "prompt": {
+        "en": "Do both paired measurements use the same two categories with the same meaning?",
+        "ja": "対応する2つの測定列は、同じ意味を持つ2つのカテゴリーを使用していますか？"
+      },
+      "help": {
+        "en": "The paired binary test requires the same two category labels and meanings in both columns. Matching row counts alone is not enough.",
+        "ja": "対応のある2値検定では、両列で同じ2カテゴリーが同じ意味を持つ必要があります。行数が一致するだけでは不十分です。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.association.pairedCategoriesAligned",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 187,
+      "stage": "intake",
+      "options": [
+        {
+          "value": true,
+          "label": {
+            "en": "Yes, same categories and meanings",
+            "ja": "はい、カテゴリーと意味は同じです"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No / not sure",
+            "ja": "いいえ・不明"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "association"
+          },
+          {
+            "path": "studyContext.association.dependence",
+            "op": "eq",
+            "value": "paired"
+          },
+          {
+            "path": "studyContext.association.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.pairedRecordsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.categoryCountA",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.association.categoryCountB",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.association.pairedCategoryLevelsMatch",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.association.pairedCategoriesAligned",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "association-mcnemar-baseline-variable",
+      "prompt": {
+        "en": "Which selected column is the baseline (first) measurement?",
+        "ja": "選択した列のうち、ベースライン（第1）測定はどちらですか？"
+      },
+      "help": {
+        "en": "The other selected column is treated as the follow-up measurement. Choose from the study timeline, not from the observed results.",
+        "ja": "もう一方の列を追跡（第2）測定として扱います。観測結果ではなく研究の時間順序に基づいて選択してください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.association.baselineColumnId",
+      "optionsSource": "profile.associationSelectedVariables",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 186,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.association.pairedCategoriesAligned",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.association.baselineColumnId",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "association-mcnemar-positive-level",
+      "prompt": {
+        "en": "Which category represents the positive / success outcome?",
+        "ja": "どのカテゴリーを陽性・成功アウトカムとして扱いますか？"
+      },
+      "help": {
+        "en": "This defines the direction of the marginal-proportion difference in the displayed baseline-to-follow-up table. Select the prespecified positive category.",
+        "ja": "表示するベースラインから追跡への周辺割合差の方向を定めます。事前に定めた陽性カテゴリーを選択してください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.association.positiveLevel",
+      "optionsSource": "profile.associationPairedLevels",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 185,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.association.baselineColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.followUpColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.association.positiveLevel",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
     }
   ]
 }
