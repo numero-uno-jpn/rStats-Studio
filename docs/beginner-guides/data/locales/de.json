@@ -2535,6 +2535,168 @@
         "Verwenden Sie Wilcoxon oder Kruskal-Wallis für die entsprechende einfachere Rangtest-Fragestellung.",
         "Verwenden Sie ein lineares oder verallgemeinertes Modell, wenn ein parametrisches Antwortmodell angemessen ist."
       ]
+    },
+    {
+      "id": "model.projection-pursuit",
+      "title": "Projektionsregressionsanalyse",
+      "summary": "Modelliert eine quantitative Zielvariable als Summe glatter Funktionen datengetriebener linearer Kombinationen von Prädiktoren.",
+      "question": "Kann eine flexible nichtlineare Kombination mehrerer Prädiktoren das quantitative Ergebnis erklären oder vorhersagen?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren bei mehreren quantitativen Prädiktoren, wenn sich nichtlineare Strukturen durch eine kleine Zahl von Ridge-Funktionen darstellen lassen.",
+        "Geben Sie die Anzahl der Terme an und beurteilen Sie die Vorhersagegüte anhand zurückgehaltener Daten."
+      ],
+      "assumptions": [
+        "Die Zielvariable und die Prädiktormatrix sind numerisch und nach Beobachtungen korrekt ausgerichtet.",
+        "Das Modell nimmt an, dass sich die Antwort durch eine Summe glatter Funktionen linearer Projektionen annähern lässt.",
+        "Die Projektionsrichtungen und glatten Funktionen werden iterativ geschätzt und können empfindlich auf Skalierung und Optimierung reagieren.",
+        "Der Standard-Smoother für Ridge-Funktionen ist supsmu; optlevel hat standardmäßig den Wert 2. Bei Spline-Glättung werden standardmäßig 5 äquivalente Freiheitsgrade verwendet."
+      ],
+      "interpretation": [
+        "Jeder Term ist eine glatte Funktion einer linearen Kombination der Prädiktoren.",
+        "Die Projektionsrichtungen kennzeichnen Kombinationen von Prädiktoren, die zum angepassten Ergebnis beitragen; sie sind keine kausalen Effekte.",
+        "Die Anpassungsgütestatistik sollte zusammen mit der Vorhersageleistung außerhalb der Trainingsdaten beurteilt werden."
+      ],
+      "cautions": [
+        "Mehr Terme erhöhen die Flexibilität und können zu Überanpassung führen.",
+        "Die Projektionsrichtungen sind nicht notwendigerweise eindeutig oder leicht zu interpretieren.",
+        "Skalieren Sie Prädiktoren mit stark unterschiedlichen Größenordnungen vor der Anpassung neu.",
+        "Projektionsrichtungen und Anpassungsgüte stimmen mit der R-Ausgabe nur näherungsweise überein, da sich die Suchimplementierung unterscheidet. Betrachten Sie die numerischen Ergebnisse daher als implementationsspezifisch."
+      ],
+      "alternatives": [
+        "Verwenden Sie lineare Regression, wenn ein linearer Prädiktor ausreicht.",
+        "Verwenden Sie Splines oder generalisierte additive Modelle, wenn glatte Effekte einzelner Prädiktoren leichter zu interpretieren sind."
+      ]
+    },
+    {
+      "id": "model.resistant-line",
+      "title": "Tukeys robuste Gerade",
+      "summary": "Passt eine robuste bivariate Gerade mithilfe von Medianen und wiederholten Medianbildungen statt der Methode der kleinsten Quadrate an.",
+      "question": "Welcher lineare Trend beschreibt den Zusammenhang zweier quantitativer Variablen, ohne sich von einigen Extremwerten stark beeinflussen zu lassen?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren als robuste deskriptive Gerade für gepaarte quantitative x/y-Daten.",
+        "Vergleichen Sie die Gerade mit einer Kleinste-Quadrate-Geraden, um zu prüfen, ob Extrembeobachtungen die gewöhnliche Anpassung stark beeinflussen."
+      ],
+      "assumptions": [
+        "Das Verfahren benötigt gepaarte x/y-Werte gleicher Länge und mindestens zwei Paare.",
+        "Die Gerade fasst einen annähernd linearen Trend zusammen; sie modelliert keinen kausalen Zusammenhang.",
+        "Die Robustheit beruht auf einer medianbasierten Konstruktion und nicht auf einem Normalfehlermodell."
+      ],
+      "interpretation": [
+        "Steigung und Achsenabschnitt beschreiben die robuste Gerade in den ursprünglichen Maßeinheiten.",
+        "Das Verfahren verwendet Mediane geordneter Teilmengen und wiederholte Medianbildungen. Dadurch haben einzelne Extremwerte weniger Einfluss als bei der Kleinste-Quadrate-Methode.",
+        "Der Standardwert iter = 1 ergibt die Grundgerade durch die Mediane der äußeren Drittel; größere Werte verfeinern Steigung und Achsenabschnitt."
+      ],
+      "cautions": [
+        "Eine robuste Gerade ist kein formales Inferenzmodell mit denselben Standardfehlern wie die Kleinste-Quadrate-Regression.",
+        "Sie schützt nicht vor allen Problemen durch Beobachtungen mit hoher Hebelwirkung oder durch Datenfehler.",
+        "Extrapolieren Sie nicht weit über den beobachteten x-Bereich hinaus.",
+        "Fehlende Paare werden ausgelassen, unendliche y-Werte bleiben jedoch erhalten. Wenn y nicht angegeben wird, wird die Eingabereihe gegen die Positionen 1 bis n angepasst."
+      ],
+      "alternatives": [
+        "Verwenden Sie gewöhnliche Kleinste-Quadrate-Regression, wenn deren Annahmen angemessen sind.",
+        "Verwenden Sie eine robuste M-Regression für ein multivariables Modell statt einer einfachen bivariaten Geraden."
+      ]
+    },
+    {
+      "id": "model.medpolish",
+      "title": "Median-Politur einer zweidimensionalen Tabelle",
+      "summary": "Zerlegt eine numerische Tabelle mithilfe von Medianen in einen Gesamteffekt, Zeileneffekte, Spalteneffekte und Residuen.",
+      "question": "Lässt sich das Muster einer zweidimensionalen Tabelle durch additive Zeilen- und Spalteneffekte beschreiben, wobei ungewöhnliche Zellen weniger stark ins Gewicht fallen?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren zur robusten deskriptiven Zerlegung einer numerischen zweidimensionalen Tabelle.",
+        "Es eignet sich, wenn Zeilen- und Spalteneffekte interessieren und ein medianbasiertes Verfahren der Kleinste-Quadrate-Methode vorzuziehen ist."
+      ],
+      "assumptions": [
+        "Die Eingabe ist eine rechteckige numerische Matrix.",
+        "Die additive Zerlegung ist eine deskriptive Struktur und kein inferenzielles ANOVA-Modell.",
+        "Das iterative Medianverfahren endet anhand einer relativen Toleranz für die Summe der absoluten Residuen.",
+        "Die relative Toleranz beträgt standardmäßig eps = 0.01; die maximale Iterationszahl ist 10."
+      ],
+      "interpretation": [
+        "Jede Zelle wird als Gesamteffekt + Zeileneffekt + Spalteneffekt + Residuum dargestellt.",
+        "Große Residuen kennzeichnen Zellen, die durch das additive Zeilen-/Spaltenmuster nicht erklärt werden.",
+        "Medianbasierte Aktualisierungen machen die Zerlegung weniger empfindlich gegenüber extremen Zellen als eine Anpassung auf Grundlage von Mittelwerten."
+      ],
+      "cautions": [
+        "Interpretieren Sie Zeilen- oder Spalteneffekte nicht als kausale Effekte.",
+        "Ein Residuum von null ist kein Beleg für ein perfektes statistisches Modell.",
+        "Fehlende oder unendliche Werte werden standardmäßig zurückgewiesen; mit naRm = true bleiben fehlende Residuen weiterhin fehlend.",
+        "Fehlende und unendliche Zellen werden standardmäßig zurückgewiesen. Mit naRm = true werden fehlende Zellen bei den Medianberechnungen ignoriert; ihre Residuen bleiben fehlend."
+      ],
+      "alternatives": [
+        "Verwenden Sie log-lineare Modelle für Kontingenztafeln mit Häufigkeiten, wenn kategoriale Zusammenhänge modelliert werden sollen.",
+        "Verwenden Sie ANOVA für formale Inferenz zu Faktoreffekten, sofern deren Annahmen erfüllt sind."
+      ]
+    },
+    {
+      "id": "test.survival.log_rank",
+      "title": "Log-Rank-Tests und gewichtete Log-Rank-Tests",
+      "summary": "Vergleicht Überlebenskurven unabhängiger Gruppen mithilfe der gewichteten Ereigniszeit-Tests der G-rho-Familie.",
+      "question": "Haben die Gruppen während der Nachbeobachtung dieselbe ereignisfreie Überlebenswahrscheinlichkeit?",
+      "whenToUse": [
+        "Verwenden Sie den Log-Rank-Test (rho = 0) zum Vergleich von Überlebenskurven unabhängiger Gruppen.",
+        "Verwenden Sie eine andere G-rho-Gewichtung, wenn frühe oder späte Ereigniszeitpunkte für die wissenschaftliche Fragestellung stärker gewichtet werden sollen."
+      ],
+      "assumptions": [
+        "Die Personen sind zwischen den verglichenen Gruppen unabhängig.",
+        "Die Zensierung ist innerhalb der verglichenen Gruppen nicht-informativ.",
+        "Zeitursprung sowie Kodierung von Ereignissen und Zensierungen sind einheitlich.",
+        "Der gewöhnliche Log-Rank-Test ist besonders empfindlich, wenn das Hazard-Verhältnis über die Zeit ungefähr konstant ist.",
+        "Der Standardwert rho = 0 entspricht dem gewöhnlichen Log-Rank-Test. Andere rho-Werte gewichten Ereigniszeitpunkte mit dem gepoolten Kaplan-Meier-Schätzer unmittelbar vor dem Ereigniszeitpunkt, potenziert mit rho."
+      ],
+      "interpretation": [
+        "Der Test vergleicht die beobachteten und erwarteten Ereignisse über die Ereigniszeitpunkte hinweg zwischen den Gruppen.",
+        "Ein kleiner p-Wert spricht unter der gewählten Gewichtung gegen gleiche Überlebenskurven.",
+        "Der Fall rho = 0 ist der gewöhnliche Log-Rank-Test; von null verschiedene rho-Werte gewichten Ereigniszeitpunkte anhand der gepoolten Überlebenswahrscheinlichkeit unmittelbar vor dem jeweiligen Ereigniszeitpunkt."
+      ],
+      "cautions": [
+        "Ein nicht signifikanter Test belegt nicht, dass die Überlebenskurven gleich sind.",
+        "Sich kreuzende Überlebenskurven können die Teststärke des gewöhnlichen Log-Rank-Tests verringern.",
+        "Ein Log-Rank-Test ist kein Modell für um Kovariaten bereinigte Effekte.",
+        "Nach dem Ausschluss von Zeilen mit fehlender Zeit, fehlendem Status oder fehlender Gruppenzugehörigkeit müssen mindestens zwei Gruppen verbleiben."
+      ],
+      "alternatives": [
+        "Verwenden Sie die Cox-Regression für um Kovariaten bereinigte Hazard Ratios.",
+        "Verwenden Sie den Gray-Test beim Vergleich kumulativer Inzidenzen unter Berücksichtigung konkurrierender Risiken.",
+        "Verwenden Sie RMST-Kontraste, wenn eine durchschnittliche Überlebenszeit bis zu einem festen Zeitpunkt der gewünschte Estimand ist."
+      ]
+    },
+    {
+      "id": "model.survival.cox",
+      "title": "Cox-Regression mit proportionalen Hazards",
+      "summary": "Modelliert den Zusammenhang zwischen Kovariaten und Ereignis-Hazard, ohne die Baseline-Hazard parametrisch festzulegen.",
+      "question": "Wie verändern die Kovariaten die momentane Ereignisrate bei Personen, die zu diesem Zeitpunkt noch unter Risiko stehen?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren für rechtszensierte Ereigniszeitdaten, wenn ein Proportional-Hazards-Modell angemessen ist.",
+        "Verwenden Sie Strata für getrennte Baseline-Hazards und Cluster-Terme, wenn eine robuste Varianzschätzung für gruppierte Beobachtungen benötigt wird."
+      ],
+      "assumptions": [
+        "Die Proportional-Hazards-Annahme bedeutet, dass Hazard Ratios der Kovariaten über die Zeit konstant sind, sofern kein zeitabhängiger Effekt modelliert wird.",
+        "Die Zensierung ist bedingt auf die Modellvariablen nicht-informativ.",
+        "Die Standardmethode zur Behandlung von Bindungen ist Efron.",
+        "Das gewöhnliche Modell setzt unabhängige Personen voraus; eine robuste Sandwich-Varianz kann unter den entsprechenden Bedingungen Clusterung berücksichtigen.",
+        "Die Standardmethode für Bindungen ist Efron; nahezu identische Ereigniszeiten werden bei timefix = true zusammengeführt. Bei Counting-Process-Intervallen muss start < stop gelten."
+      ],
+      "interpretation": [
+        "Durch Exponentieren eines Koeffizienten erhält man eine Hazard Ratio unter Berücksichtigung der übrigen Modellterme.",
+        "Eine Hazard Ratio vergleicht momentane Hazards bei Personen, die noch unter Risiko stehen; sie ist weder ein Risikoverhältnis noch ein Verhältnis von Überlebenswahrscheinlichkeiten.",
+        "Ein stratifiziertes Modell erlaubt jeder Stratum-Gruppe eine eigene Baseline-Hazard, ohne einen Koeffizienten für das Stratum zu schätzen.",
+        "Bei cluster, wiederholten Ereignissen innerhalb einer id oder nicht-ganzzahligen Gewichten wird die robuste Sandwich-Varianz standardmäßig aktiviert. Robuste Tests und Intervalle verwenden robuste Standardfehler; Likelihood-Ratio- und Score-Tests berücksichtigen die Clusterung nicht."
+      ],
+      "cautions": [
+        "Eine Hazard Ratio ist kein unmittelbarer Unterschied der Überlebenswahrscheinlichkeit oder der medianen Überlebenszeit.",
+        "Die Option für robuste Varianz verändert die Standardfehler für z-Werte, p-Werte, Intervalle und Wald-Tests; Likelihood-Ratio- und Score-Tests ignorieren die Clusterung weiterhin.",
+        "Die Implementierung entfernt Zeilen mit fehlender Zeit, fehlendem Status, fehlenden Kovariaten, Gewichten, Strata, Clustern oder IDs.",
+        "Bei Verwendung der robusten Varianz bleibt das zurückgegebene Feld se modellbasiert; robustSe wird für z-Statistiken, p-Werte, Konfidenzintervalle und Wald-Tests verwendet.",
+        "Wenn konkurrierende Ereignisse als zensiert behandelt werden, schätzt das Cox-Modell eine ursachenspezifische Hazard. Es schätzt nicht unmittelbar die absolute Ereigniswahrscheinlichkeit bei konkurrierenden Risiken.",
+        "Die modellbasierten Standardfehler bleiben auch bei aktiver robuster Inferenz im Feld se enthalten; robuste Standardfehler werden separat in robustSe ausgegeben. Vorhergesagte survfit-Kurven aus einem Cox-Modell unterstützen keine Strata, Cluster, Counting-Process-Daten oder Offsets."
+      ],
+      "alternatives": [
+        "Verwenden Sie ein parametrisches AFT-Modell, wenn eine parametrische Verteilung der Überlebenszeit angemessen ist.",
+        "Verwenden Sie die Fine-Gray-Regression, wenn bei konkurrierenden Risiken der Subdistribution-Hazard-Estimand im Mittelpunkt steht.",
+        "Verwenden Sie ein Cox-Modell mit zeitabhängigen Termen, wenn sich Kovariaten oder Effekte im Verlauf der Nachbeobachtung ändern.",
+        "Verwenden Sie die Schätzung kumulativer Inzidenzen, wenn die absolute Ereigniswahrscheinlichkeit bei konkurrierenden Risiken der Zielparameter ist."
+      ]
     }
   ]
 }
