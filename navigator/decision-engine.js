@@ -195,7 +195,10 @@ export function getAnalysisPurposeCandidates(profile) {
   if (binary.length >= 2) {
     purposes.push(purposeOption("diagnostic-accuracy", "Evaluate diagnostic accuracy", "診断精度を評価する", "The reference standard and index test roles must be identified explicitly.", "参照基準とインデックス検査の役割を明示する必要があります。"));
   }
-  if (units.length && (profile?.dataQuality?.possibleTimeColumns || []).length) {
+  const categoricalRaters = (profile?.columns || []).filter(column =>
+    isUsableColumn(column) && ["nominal", "binary", "ordinal"].includes(columnMeasurement(column))
+  );
+  if (categoricalRaters.length >= 2 || (units.length && (profile?.dataQuality?.possibleTimeColumns || []).length)) {
     purposes.push(purposeOption("agreement", "Assess agreement across repeated measurements or raters", "反復測定・評価者間の一致を評価する", "Identify the same unit and measurement/rater columns; repeated data alone do not imply agreement.", "同一対象と測定法・評価者列を特定します。反復データだけで一致性が決まるわけではありません。"));
   }
   if ((profile?.columns || []).some(c => c.possibleRoleSignals?.includes("effect-estimate")) &&
