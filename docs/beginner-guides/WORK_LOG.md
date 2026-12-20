@@ -943,3 +943,11 @@
 - Preserved the distinction between probability, risk and odds; the case-control sampling limitation; diagnostic-table orientation and prevalence dependence; cumulative/dynamic case-control definitions and competing-risk control definitions; censoring-weight and iid restrictions; and regression/ANOVA coefficient, contrast and sums-of-squares interpretation.
 - Checked JSON serialization, unique IDs, exact English locale field-key parity, non-empty required text and concept-ID membership. Korean locale now contains 50 of 168 entries; no structural errors were found.
 - Next: translate concepts 51–55, covering repeated-measures ANOVA, estimated marginal means/contrasts, the GLM framework, logistic regression and Poisson regression.
+
+
+## 2026-12-20 — Step 120: Korean translation batch 11
+
+- Translated concepts 51–55 into Korean: repeated-measures/mixed-design ANOVA, estimated marginal means and contrasts, generalized linear models, logistic regression and Poisson regression.
+- Preserved subject-level dependence and sphericity, incomplete-cell handling and factor ordering; reference-grid estimands and averaging weights; link-scale versus response-scale interpretation; binomial event coding and separation; and Poisson exposure offsets/overdispersion.
+- Checked JSON serialization, unique IDs, exact English locale field-key parity, non-empty required text and concept-ID membership. Korean locale now contains 55 of 168 entries; no structural errors were found.
+- Next: translate concepts 56–60, covering quasi-Poisson, Gamma, negative-binomial and ordinal regression, and linear mixed-effects models.
