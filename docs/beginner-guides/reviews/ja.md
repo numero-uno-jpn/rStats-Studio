@@ -574,3 +574,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the strict (0,1) response requirement, mean/precision submodel distinctions, link defaults, estimation-method reporting, and the unsupported offset/constant-response limitations. No correction proposed.
+
+### `model.tobit`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the distinction between censoring and truncation, latent-response interpretation, density versus tail-probability likelihood contributions, default censoring limits and error distribution, and the unsupported offset behavior. No correction proposed.
