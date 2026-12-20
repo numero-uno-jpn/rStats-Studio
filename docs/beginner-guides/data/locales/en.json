@@ -4161,7 +4161,9 @@
       "assumptions": [
         "The series is ordered and its sampling interval is meaningful for the selected test.",
         "The null hypotheses differ: ADF/PP test a unit-root null, KPSS tests a stationarity null, and OCSB tests a seasonal unit root.",
-        "Lag selection, deterministic trend/intercept and seasonal period affect the test."
+        "Lag selection, deterministic trend/intercept and seasonal period affect the test.",
+        "ADF defaults to the stationary alternative and k=trunc((n−1)^(1/3)) lagged differences, with an intercept and trend.",
+        "KPSS defaults to the level-stationarity null and short truncation lag; its p-value is bounded by the available critical-value table."
       ],
       "interpretation": [
         "A small ADF or PP p-value is evidence against the unit-root null.",
@@ -4172,7 +4174,8 @@
         "Do not interpret all stationarity tests as having the same null.",
         "Structural breaks, changing variance and seasonal structure can affect the tests.",
         "Report deterministic terms and lag-selection rules.",
-        "OCSB is a seasonal unit-root test and requires a seasonal frequency greater than 1; its default lag method is fixed with maxlag 0."
+        "OCSB is a seasonal unit-root test and requires a seasonal frequency greater than 1; its default lag method is fixed with maxlag 0.",
+        "ADF and PP test a unit-root null, whereas KPSS tests a stationarity null; their p-values should be interpreted in light of these opposite null hypotheses."
       ],
       "alternatives": [
         "Use ACF/PACF and plots to inspect serial dependence.",
