@@ -5089,6 +5089,162 @@
         "Utiliser un plan à effectif fixe lorsqu’aucune décision intermédiaire n’est prévue.",
         "Utiliser des méthodes de planification d’essais de survie ou de moyennes/proportions pour les critères correspondants."
       ]
+    },
+    {
+      "id": "timeseries.forecast.intermittent",
+      "title": "Prévision de la demande intermittente",
+      "summary": "Prévoit les séries de demande clairsemées en lissant séparément les tailles des demandes positives et les intervalles entre demandes.",
+      "question": "Quelle demande moyenne faut-il attendre lorsque les demandes non nulles surviennent de manière irrégulière ?",
+      "whenToUse": [
+        "Utiliser cette méthode pour des séries de demande observées régulièrement, comportant de nombreuses périodes nulles et des valeurs positives occasionnelles.",
+        "Choisir la correction Croston, SBA ou SBJ selon la convention de prévision utilisée."
+      ],
+      "assumptions": [
+        "La série est ordonnée et observée à intervalles réguliers.",
+        "L’implémentation exige au moins deux observations de demande non nulle.",
+        "La méthode lisse séparément les tailles de demande et les intervalles entre demandes avec le même paramètre de lissage.",
+        "Les valeurs par défaut sont le type Croston, alpha=0,1 et un horizon h=10 ; le même alpha lisse les tailles de demande positives et les intervalles entre demandes."
+      ],
+      "interpretation": [
+        "La prévision repose sur la taille de demande non nulle lissée divisée par l’intervalle lissé entre demandes, avec une correction propre à la variante.",
+        "Le résultat est un taux moyen de demande par période, et non un modèle du moment ou de la probabilité de chaque demande individuelle.",
+        "La prévision Croston est z/p ; SBA utilise (1−alpha/2)z/p et SBJ utilise (1−alpha/(2−alpha))z/p. Les intervalles entre demandes sont comptés à partir du temps 0 et ne sont pas renvoyés."
+      ],
+      "cautions": [
+        "La méthode n’utilise pas de covariables explicatives et ne modélise pas directement les effets calendaires.",
+        "Les résultats dépendent de l’initialisation et de la dernière observation ; vérifier la convention de l’implémentation lorsque la série se termine par une demande non nulle.",
+        "Ne pas appliquer cette méthode à des séries de demande ordinaires et denses sans envisager des méthodes plus simples.",
+        "Au moins deux observations non nulles sont nécessaires après le traitement des valeurs manquantes. Lorsque la dernière observation est non nulle, cette implémentation prévoit à partir de l’état après cette observation, ce qui diffère de la convention de prévision de R."
+      ],
+      "alternatives": [
+        "Utiliser des méthodes naïves, naïves saisonnières ou de lissage exponentiel pour les séries non intermittentes.",
+        "Utiliser un modèle d’occurrence/taille de comptage lorsque la probabilité et la taille de la demande doivent faire l’objet de prévisions probabilistes séparées."
+      ]
+    },
+    {
+      "id": "timeseries.forecast.evaluation",
+      "title": "Évaluation et comparaison des prévisions de séries temporelles",
+      "summary": "Mesure les erreurs de prévision sur des observations retenues, utilise une validation à origine glissante et compare des prévisions concurrentes.",
+      "question": "Avec quelle précision un modèle prévoit-il des observations inédites, et une prévision est-elle plus précise qu’une autre ?",
+      "whenToUse": [
+        "Utiliser une période de test ultérieure ou une validation croisée à origine glissante pour évaluer les prévisions sans utiliser d’informations futures pendant l’ajustement.",
+        "Utiliser des mesures de précision pour résumer les erreurs et le test de Diebold–Mariano pour comparer deux séquences d’erreurs de prévision à un même horizon."
+      ],
+      "assumptions": [
+        "Les valeurs prévues et observées sont alignées sur les mêmes instants cibles et horizons.",
+        "La validation à origine glissante ajuste chaque modèle en utilisant uniquement les observations disponibles avant l’origine de prévision correspondante.",
+        "Le test de Diebold–Mariano compare des erreurs de prévision appariées pour les mêmes cibles ; son estimation de variance doit tenir compte de l’horizon de prévision."
+      ],
+      "interpretation": [
+        "MAE et RMSE résument respectivement les erreurs absolues et quadratiques ; MASE met les erreurs à l’échelle d’une référence naïve calculée sur la série d’apprentissage.",
+        "Theil's U est disponible lorsqu’un ensemble de test est fourni.",
+        "Le résultat de Diebold–Mariano teste une différence de perte espérée sous ses hypothèses ; il n’établit pas quel modèle est scientifiquement correct.",
+        "tsCV utilise par défaut des erreurs à un pas (h=1) et stocke les erreurs de chaque origine de prévision sur une ligne distincte.",
+        "Le test de Diebold–Mariano utilise la correction de Harvey–Leybourne–Newbold et une loi t de référence à n−1 degrés de liberté."
+      ],
+      "cautions": [
+        "Mélanger aléatoirement les instants introduit des informations futures et ne constitue pas une validation croisée ordinaire de séries temporelles.",
+        "Les erreurs de prévision qui se chevauchent à plusieurs pas sont dépendantes ; les choix d’horizon et d’estimateur de variance comptent.",
+        "Ne pas comparer des mesures de précision calculées sur des périodes de test ou des échelles différentes sans ajustement.",
+        "Pour h>1, une variance de Diebold–Mariano non positive déclenche un avertissement et un repli sur h=1 ; une variance nulle pour h=1 est une erreur."
+      ],
+      "alternatives": [
+        "Utiliser les diagnostics de résidus pour vérifier l’adéquation du modèle, mais ne pas remplacer la précision hors échantillon par l’ajustement dans l’échantillon.",
+        "Utiliser une prévision de référence simple pour comparer les modèles complexes."
+      ]
+    },
+    {
+      "id": "meta.binary-comparison",
+      "title": "Méta-analyse de résultats binaires comparatifs",
+      "summary": "Combine les effets du traitement provenant d’études rapportant les effectifs d’événements et de non-événements dans deux bras.",
+      "question": "Quel est l’effet relatif ou absolu moyen entre les études portant sur des résultats binaires ?",
+      "whenToUse": [
+        "Utiliser cette méthode lorsque chaque étude compare deux groupes pour un résultat événementiel binaire.",
+        "Choisir un risque relatif, un odds ratio ou une différence de risques ainsi qu’une méthode de combinaison adaptée à la fréquence des événements et au plan d’étude.",
+        "Par défaut, un risque relatif est combiné par Mantel–Haenszel ; la combinaison de Peto n’est disponible que pour les odds ratios."
+      ],
+      "assumptions": [
+        "Chaque étude fournit les effectifs d’événements et les effectifs totaux pour les deux bras.",
+        "La mesure d’effet et l’orientation traitement/témoin sont cohérentes entre les études.",
+        "Les cellules nulles et les études avec deux zéros sont traitées selon la mesure choisie et les règles de correction de continuité.",
+        "L’incrément de continuité par défaut est 0,5 pour les cellules nulles. L’inclusion des études sans événement ou avec tous les événements dépend du choix RR, OR ou RD."
+      ],
+      "interpretation": [
+        "L’estimation combinée résume l’effet du traitement choisi entre les études.",
+        "Un modèle à effets aléatoires autorise une variation des effets vrais entre études ; l’intervalle de prédiction décrit la variation attendue dans une nouvelle étude.",
+        "La composante à effets aléatoires est calculée à partir des effets et variances au niveau des études ; l’estimateur tau-carré par défaut est REML."
+      ],
+      "cautions": [
+        "Les données clairsemées et les événements nuls peuvent rendre instables les estimations d’étude par variance inverse.",
+        "La méthode de Peto peut être biaisée dans certaines conditions, notamment avec des effets importants ou une allocation déséquilibrée.",
+        "Ne pas confondre odds ratio et risque relatif.",
+        "Par défaut, OR exclut les études sans événement ou avec tous les événements dans les deux bras, RR exclut les études avec deux zéros et RD conserve toutes les études. Vérifier la règle d’inclusion correspondant à la mesure choisie."
+      ],
+      "alternatives": [
+        "Utiliser les modèles Mantel–Haenszel, Peto ou binomial-normal pour les données binaires clairsemées.",
+        "Utiliser une méta-analyse de proportions uniques lorsqu’il n’existe pas de bras comparateur."
+      ]
+    },
+    {
+      "id": "meta.continuous",
+      "title": "Méta-analyse de résultats continus à deux groupes",
+      "summary": "Combine les différences de moyennes, les différences moyennes standardisées ou les rapports de moyennes provenant d’études comparant deux groupes.",
+      "question": "Quel est l’effet moyen entre les études rapportant un résultat quantitatif ?",
+      "whenToUse": [
+        "Utiliser cette méthode pour les études qui rapportent les tailles d’échantillon, moyennes et écarts-types des groupes traitement et témoin.",
+        "Choisir la différence de moyennes lorsque les études partagent une échelle de mesure commune, la différence moyenne standardisée lorsque les échelles diffèrent, ou le rapport de moyennes pour des résultats positifs.",
+        "La mesure d’effet par défaut est la différence de moyennes (MD) ; le g de Hedges (SMD) et le logarithme du rapport de moyennes (ROM) sont des alternatives."
+      ],
+      "assumptions": [
+        "Les statistiques récapitulatives de chaque étude décrivent des populations et des définitions de résultats comparables.",
+        "La mesure d’effet choisie et la formule de variance correspondent au plan de l’étude.",
+        "Un écart-type nul ou non positif peut conduire à ce qu’une étude ne reçoive aucun poids selon les règles de l’implémentation.",
+        "La SMD utilise une correction exacte pour petit échantillon. ROM est calculé sur l’échelle logarithmique du rapport et exige des moyennes positives compatibles."
+      ],
+      "interpretation": [
+        "L’effet de l’étude est calculé à partir de ses statistiques d’échantillon puis combiné avec des poids de variance inverse.",
+        "Une différence moyenne standardisée est exprimée en unités d’écart-type ; un rapport de moyennes s’interprète sur une échelle de rapport."
+      ],
+      "cautions": [
+        "Ne pas combiner des différences de moyennes standardisées et brutes comme s’il s’agissait du même estimand.",
+        "Une étude avec un écart-type nul ou invalide peut être exclue de l’analyse combinée.",
+        "L’estimation combinée ne supprime pas l’hétérogénéité clinique ou méthodologique.",
+        "Une étude ayant un écart-type nul dans l’un des bras ne reçoit aucun poids ; les études ROM dont les moyennes ont des signes opposés ne fournissent pas non plus d’estimation d’effet utilisable."
+      ],
+      "alternatives": [
+        "Utiliser une méta-analyse générique par variance inverse lorsque les effets d’étude et erreurs-types sont déjà disponibles.",
+        "Utiliser une synthèse de moyennes uniques lorsque les études n’ont pas de bras comparateur."
+      ]
+    },
+    {
+      "id": "meta.correlation",
+      "title": "Méta-analyse de coefficients de corrélation",
+      "summary": "Combine les corrélations au niveau des études à l’aide du z de Fisher ou d’une variance directe sur l’échelle de corrélation.",
+      "question": "Quelle est l’association moyenne entre les études mesurant la même paire de construits ?",
+      "whenToUse": [
+        "Utiliser cette méthode lorsque chaque étude rapporte un coefficient de corrélation et une taille d’échantillon pour des variables comparables.",
+        "Choisir le z de Fisher pour son approximation habituelle de variance ou l’échelle directe de corrélation lorsque l’analyse l’exige.",
+        "La mesure par défaut est le z de Fisher (ZCOR), avec une variance de 1/(n−3) et une taille d’échantillon supérieure à 3. La mesure directe COR possède une autre variance et exige n supérieur à 1."
+      ],
+      "assumptions": [
+        "Les corrélations représentent des construits et des plans d’échantillonnage compatibles.",
+        "Chaque étude fournit une corrélation et une taille d’échantillon.",
+        "L’échelle d’effet et la formule de variance choisies sont utilisées de manière cohérente."
+      ],
+      "interpretation": [
+        "Les estimations z de Fisher sont combinées sur l’échelle transformée puis retransfomées en corrélation pour l’interprétation.",
+        "Le résultat combiné décrit une association, pas une causalité."
+      ],
+      "cautions": [
+        "Le z de Fisher est infini pour des corrélations exactement égales à −1 ou 1 ; l’option de corrélation directe utilise une autre formule de variance.",
+        "Les différences de populations, de fiabilité des mesures et de restriction d’étendue peuvent contribuer à l’hétérogénéité.",
+        "Ne pas interpréter une corrélation combinée comme un effet causal.",
+        "Les corrélations exactement égales à −1 ou 1 sont rejetées avec ZCOR car le z de Fisher est infini ; l’option COR directe possède des propriétés d’échantillonnage différentes."
+      ],
+      "alternatives": [
+        "Utiliser un modèle générique à variance inverse lorsqu’un effet d’étude et son erreur-type ont déjà été calculés.",
+        "Utiliser une méta-analyse multivariée lorsque les études fournissent plusieurs corrélations liées."
+      ]
     }
   ]
 }
