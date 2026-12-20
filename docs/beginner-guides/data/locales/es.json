@@ -4057,6 +4057,176 @@
         "Use un gráfico multivariante T² de Hotelling cuando deban supervisarse conjuntamente varias variables de proceso correlacionadas.",
         "Use un modelo de series temporales dedicado cuando la correlación serial sea intrínseca al proceso y deba modelarse explícitamente."
       ]
+    },
+    {
+      "id": "control.multivariate",
+      "title": "Gráfico de control T² de Hotelling",
+      "summary": "Supervisa conjuntamente varias variables de proceso correlacionadas mediante una distancia multivariante respecto del centro de referencia.",
+      "question": "¿Se ha alejado el perfil conjunto del proceso de su línea base multivariante, aunque ninguna variable individual parezca inusual por sí sola?",
+      "whenToUse": [
+        "Use el gráfico T² de Hotelling cuando deban supervisarse conjuntamente varias variables de proceso continuas correlacionadas en vez de usar gráficos univariantes separados.",
+        "Elija T2 para subgrupos repetidos y T2.single para una observación multivariante en cada punto temporal.",
+        "Use límites de predicción de Fase II al supervisar nuevas observaciones frente a una línea base fija de Fase I."
+      ],
+      "assumptions": [
+        "Las variables supervisadas tienen una estructura de covarianza conjunta significativa y se miden en las mismas unidades en cada punto temporal.",
+        "Los datos de Fase I representan un proceso estable y contienen observaciones suficientes para estimar una matriz de covarianza definida positiva.",
+        "Los límites de referencia F y Beta dependen del modelo normal multivariante y del diseño seleccionado para gráfico de subgrupos/individual."
+      ],
+      "interpretation": [
+        "Cada estadístico T² es una distancia cuadrática ajustada por covarianza respecto del centro multivariante; valores grandes indican un perfil conjunto de proceso inusual.",
+        "T2 usa medias de subgrupo y covarianza combinada dentro de los grupos. Su límite superior de Fase I usa una distribución F.",
+        "T2.single usa observaciones individuales y su covarianza respecto del centro. Su límite superior de Fase I usa una distribución Beta.",
+        "El nivel de confianza predeterminado es (1−0,0027)^p. Cuando predLimits:true, se devuelve un límite adicional de predicción de Fase II para nuevas observaciones."
+      ],
+      "cautions": [
+        "La estructura de datos T2 es una lista de p matrices con dimensiones idénticas de grupo y dentro del grupo; T2.single es una matriz m×p.",
+        "La matriz de covarianza debe ser no singular y definida positiva. Muy pocas observaciones de Fase I o variables muy colineales pueden impedir el cálculo del gráfico.",
+        "Los límites de Fase I y Fase II usan distribuciones de referencia y fórmulas distintas; no los trate como intercambiables.",
+        "El nivel de confianza predeterminado depende del número de variables supervisadas. Indique el nivel elegido al comparar gráficos o informar señales.",
+        "Una señal T² no identifica la variable responsable. Haga un seguimiento con contribuciones de variables, gráficos de puntuaciones u otros diagnósticos multivariantes.",
+        "El gráfico supone una línea base estable. Actualizar centro/covarianza después de cada señal puede enmascarar cambios del proceso."
+      ],
+      "alternatives": [
+        "Use gráficos Shewhart separados cuando las variables sean independientes y no preocupen los desplazamientos conjuntos.",
+        "Use supervisión basada en PCA cuando muchas variables correlacionadas puedan representarse mediante menos componentes.",
+        "Use un gráfico CUSUM o EWMA multivariante cuando la principal preocupación sean pequeños desplazamientos multivariantes sostenidos."
+      ]
+    },
+    {
+      "id": "control.count-overdispersion",
+      "title": "Prueba de sobredispersión para gráficos binomiales o Poisson",
+      "summary": "Comprueba si los recuentos de subgrupos varían más de lo esperado bajo el modelo binomial o Poisson utilizado por un gráfico de control.",
+      "question": "¿La variación observada de los recuentos es mayor que la variación teórica esperada del proceso binomial o Poisson ajustado?",
+      "whenToUse": [
+        "Úsela para comprobar si los recuentos binomiales de subgrupos independientes o los recuentos de eventos Poisson varían más de lo que predice su distribución teórica.",
+        "Use binomial cuando cada subgrupo tenga un número conocido de ensayos; use Poisson cuando las observaciones sean recuentos de eventos sobre una exposición comparable."
+      ],
+      "assumptions": [
+        "Cada valor x es un recuento no negativo de un subgrupo independiente; se necesitan al menos dos subgrupos.",
+        "Para datos binomiales, x contiene recuentos y size contiene tamaños de subgrupo correspondientes, con cada recuento entre cero y su tamaño.",
+        "La varianza teórica es media(size)×p×(1−p) para binomial o media(x) para Poisson."
+      ],
+      "interpretation": [
+        "La razón compara la varianza muestral (denominador k−1) con la varianza teórica. La estadística es esa razón multiplicada por k−1.",
+        "El valor p es la probabilidad de cola superior chi-cuadrado con k−1 grados de libertad. Un valor p pequeño indica sobredispersión respecto del modelo binomial o Poisson especificado."
+      ],
+      "cautions": [
+        "La prueba es unilateral para sobredispersión; no es una prueba bilateral de cualquier desviación de la varianza teórica.",
+        "Cuando se omite type, la ejecución elige binomial si se proporciona size y Poisson en caso contrario; los metadatos predeterminados del contrato no reflejan esto.",
+        "Los valores x faltantes se propagan a resultados NaN en la implementación; no se eliminan pese a lo que afirma el contrato actual.",
+        "El cálculo binomial espera recuentos, no proporciones, aunque la descripción del argumento en el contrato menciona ambos.",
+        "Si la varianza teórica es cero (recuentos Poisson todos cero o p binomial igual a 0 o 1), la razón y el valor p no están definidos.",
+        "Con tamaños de subgrupo binomiales variables, la fórmula usa media(size) para la varianza teórica. Una variación grande del tamaño de subgrupo puede requerir un modelo más apropiado.",
+        "La prueba detecta variación adicional, pero no identifica su causa ni la modela. Investigue agrupación, tendencias temporales, subgrupos no modelados y exposición cambiante."
+      ],
+      "alternatives": [
+        "Use un modelo beta-binomial o quasi-binomial para variación extra-binomial.",
+        "Use un modelo binomial negativo o quasi-Poisson para variación extra-Poisson.",
+        "Use estratificación o un modelo mixto cuando la sobredispersión proceda de efectos conocidos de subgrupo o conglomerado."
+      ]
+    },
+    {
+      "id": "quality.pareto",
+      "title": "Gráfico de frecuencias de Pareto",
+      "summary": "Ordena las categorías de problemas de calidad por frecuencia y muestra su contribución acumulada.",
+      "question": "¿Qué categorías representan la mayor proporción de defectos o problemas observados?",
+      "whenToUse": [
+        "Úselo para priorizar la investigación de las categorías de defectos o problemas más frecuentes.",
+        "Use recuentos de un período y proceso claramente definidos."
+      ],
+      "assumptions": [
+        "Las categorías son mutuamente excluyentes o se cuentan de manera coherente según una regla documentada.",
+        "Las frecuencias son comparables entre categorías y el período de observación es representativo."
+      ],
+      "interpretation": [
+        "Las categorías se ordenan de mayor a menor frecuencia.",
+        "La frecuencia y el porcentaje acumulados muestran con qué rapidez las categorías principales representan el total."
+      ],
+      "cautions": [
+        "Un gráfico de Pareto muestra frecuencia, no gravedad, coste ni importancia causal.",
+        "La categoría mayor no es automáticamente el mejor objetivo de mejora si su impacto o posibilidad de prevención es bajo.",
+        "El gráfico no establece por qué ocurre una categoría.",
+        "Las frecuencias faltantes representadas por null o NaN aparecen al final y tienen campos de porcentaje NaN; las categorías con frecuencia cero permanecen visibles.",
+        "Las categorías con igual frecuencia conservan su orden de entrada en la implementación actual; es una convención de visualización, no una clasificación de prioridad significativa.",
+        "La implementación no rechaza frecuencias negativas, pero los valores negativos no son recuentos de categoría significativos. Si todas las frecuencias son cero, los porcentajes no están definidos (NaN)."
+      ],
+      "alternatives": [
+        "Use una investigación de causa y efecto para identificar mecanismos.",
+        "Use gráficos de control para supervisar si el proceso cambia después de una intervención."
+      ]
+    },
+    {
+      "id": "quality.process-capability",
+      "title": "Índices de capacidad del proceso",
+      "summary": "Compara la dispersión y el centrado estimados de un proceso estable con límites de especificación de ingeniería mediante índices como Cp, Cpk y Cpm.",
+      "question": "¿Qué parte de la distribución del proceso se espera que quede dentro de los límites inferior y superior de especificación?",
+      "whenToUse": [
+        "Úselos después de que la evidencia de gráficos de control indique que el proceso es estable durante un período representativo.",
+        "Use Cp para describir la dispersión respecto de la anchura de especificación, Cpk para tener en cuenta la distancia del centro del proceso al límite más cercano y Cpm cuando también importe la desviación respecto de un objetivo.",
+        "Use capacidad unilateral cuando solo se defina un límite de especificación inferior o superior."
+      ],
+      "assumptions": [
+        "El proceso es estable; los índices de capacidad no sustituyen la comprobación de estabilidad a lo largo del tiempo.",
+        "La desviación estándar dentro del proceso del gráfico Xbar o Xbar.one es una estimación apropiada de la variación de corto plazo del proceso.",
+        "Un modelo normal es apropiado al interpretar las fracciones esperadas de la función por debajo o por encima de los límites de especificación.",
+        "Los límites de especificación y el objetivo se definen por requisitos de ingeniería o del cliente, no se infieren de límites de control."
+      ],
+      "interpretation": [
+        "Cp es la anchura de especificación dividida por 2×k×la desviación estándar dentro del proceso; con el k habitual de 3, compara la anchura de especificación con seis desviaciones estándar. Describe dispersión, no centrado.",
+        "Cp_l y Cp_u describen la capacidad respecto de los límites inferior y superior. Cp_k (el índice tipo Cpk) es el menor de ellos cuando existen ambos límites, por lo que un proceso descentrado tiene un valor menor.",
+        "Cpm también penaliza la distancia entre el centro del proceso y el objetivo.",
+        "La función devuelve intervalos de confianza para los índices, además de fracciones esperadas fuera de los límites bajo un modelo normal y fracciones observadas fuera de los límites en los datos del gráfico proporcionados.",
+        "Con solo un límite superior, Cp_u es el índice unilateral significativo; con solo un límite inferior, lo es Cp_l. Cp, Cp_k y Cpm no están definidos en ninguno de los casos unilaterales."
+      ],
+      "cautions": [
+        "Un índice de capacidad no muestra si un proceso es estable; evalúe primero la estabilidad con gráficos de control.",
+        "Los límites de control describen el comportamiento observado del proceso, mientras que los límites de especificación describen valores aceptables del producto. No son intercambiables.",
+        "La desviación estándar y el número de sigmas predeterminados proceden del gráfico Xbar/Xbar.one; ambos pueden sobrescribirse. El nivel de confianza predeterminado es 95%.",
+        "El objetivo predeterminado es el punto medio de dos límites de especificación. Un objetivo fuera de límites bilaterales genera una advertencia.",
+        "Las fracciones esperadas se basan en un modelo normal y los valores inferiores a 1e−4 se informan como cero; por tanto, cero significa por debajo del umbral de informe, no literalmente imposible.",
+        "Las fracciones observadas son proporciones empíricas en los datos del gráfico y pueden diferir de las fracciones esperadas basadas en el modelo.",
+        "Esta implementación solo acepta gráficos Xbar y Xbar.one; no proporciona índices de capacidad para todos los tipos de gráficos de control."
+      ],
+      "alternatives": [
+        "Use gráficos de control para evaluar si el proceso es estable a lo largo del tiempo.",
+        "Use un índice de rendimiento del proceso a largo plazo cuando el denominador previsto sea la variación global de largo plazo y no la variación dentro del proceso."
+      ]
+    },
+    {
+      "id": "test.z",
+      "title": "Prueba z de una o dos muestras con desviaciones estándar poblacionales conocidas",
+      "summary": "Contrasta una media poblacional frente a un valor de referencia o compara dos medias poblacionales independientes cuando se conoce la desviación estándar poblacional pertinente.",
+      "question": "¿La media poblacional es igual al valor de referencia o la diferencia entre dos medias poblacionales independientes es igual a la diferencia hipotetizada?",
+      "whenToUse": [
+        "Úsela para un resultado cuantitativo cuando la desviación estándar poblacional sea realmente conocida a partir de información externa y el diseño sea de una muestra o de dos muestras independientes.",
+        "Use la forma de una muestra para comparar una media con un valor de referencia; use la forma de dos muestras para comparar grupos independientes con sus respectivas desviaciones estándar poblacionales conocidas."
+      ],
+      "assumptions": [
+        "Las observaciones se muestrean independientemente dentro de cada muestra; en la forma de dos muestras, los dos grupos son independientes.",
+        "La desviación estándar poblacional es conocida y está especificada correctamente: un valor para una prueba de una muestra y uno para cada grupo en una prueba de dos muestras.",
+        "La distribución muestral del estadístico de prueba está representada adecuadamente por la distribución normal. Las poblaciones normales dan la distribución de referencia normal exacta; con poblaciones no normales, la adecuación depende del tamaño muestral y del comportamiento de la distribución.",
+        "La desviación estándar poblacional debe ser conocida, positiva y finita: sigmaX para una muestra y sigmaX y sigmaY para dos muestras. Cada muestra necesita al menos tres observaciones no faltantes."
+      ],
+      "interpretation": [
+        "El estadístico z expresa la desviación observada respecto de la media nula, o respecto de la diferencia hipotetizada mean(x)−mean(y), en unidades de su error estándar conocido.",
+        "En la forma de dos muestras, la estimación y el intervalo de confianza informados son para mean(x)−mean(y); el valor p mide cuán inusual sería un estadístico al menos tan extremo bajo la hipótesis nula y la alternativa especificada.",
+        "El intervalo de confianza estima la media o diferencia poblacional; una alternativa unilateral produce un intervalo unilateral con un extremo no acotado.",
+        "La media o diferencia nula predeterminada es cero, la alternativa predeterminada es bilateral y el nivel de confianza predeterminado es 0,95. Un intervalo unilateral tiene un extremo abierto en infinito positivo o negativo."
+      ],
+      "cautions": [
+        "No use una prueba z solo porque la muestra sea grande. Si la desviación estándar poblacional se estima a partir de la muestra, generalmente corresponde un procedimiento t.",
+        "La forma de dos muestras supone grupos independientes; use un procedimiento pareado para observaciones emparejadas o antes-después.",
+        "La implementación omite observaciones NaN y requiere al menos tres observaciones no faltantes en cada muestra.",
+        "El resultado depende de la desviación estándar poblacional proporcionada. Un valor incorrecto puede distorsionar sustancialmente el error estándar, el valor p y el intervalo.",
+        "Una alternativa unilateral produce un intervalo con un extremo abierto infinito; informe la dirección y el nivel de confianza.",
+        "No sustituya la desviación estándar poblacional conocida requerida por una prueba z por una desviación estándar muestral; use una prueba t cuando la DE poblacional sea desconocida."
+      ],
+      "alternatives": [
+        "Use una prueba t de una muestra o de muestras independientes cuando la desviación estándar poblacional sea desconocida y deba estimarse.",
+        "Use una prueba t pareada para pares emparejados o mediciones repetidas en las mismas unidades.",
+        "Para resultados binarios, recuentos, tasas u otros estimandos, elija un método diseñado para ese resultado en vez de convertirlo en una prueba z de medias."
+      ]
     }
   ]
 }
