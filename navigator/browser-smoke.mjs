@@ -231,7 +231,7 @@ async function testPairedMeanDifference(page){
  await page.locator("#navQuestionForm textarea").fill("Estimate the prespecified mean within-unit difference, first measurement minus second.");
  await page.locator("#navQuestionForm button[type=submit]").click();
  await answerProfileOption(page,"Which column contains the first measurement in each pair","before (");
- await answerProfileOption(page,"Which column contains the second measurement for the same units","after (");
+ try{await answerProfileOption(page,"Which column contains the second measurement for the same units","after (");}catch(error){const visible=await page.locator("#navigatorFlow h3").allTextContents();throw new Error((error?.message||String(error))+"; paired profile: "+pairedProfileText+"; visible questions: "+JSON.stringify(visible));}
  await answerQuestion(page,"Do both selected columns contain measured values rather than identifiers","Yes, both are genuine measured values");
  await answerQuestion(page,"How are the two selected measurements related","Same unit in both columns; one pair per row");
  await answerQuestion(page,"Is the first measurement a meaningful quantitative variable","Yes, meaningful quantitative scale");
