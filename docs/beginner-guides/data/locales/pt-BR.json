@@ -5089,6 +5089,323 @@
         "Use delineamento de tamanho fixo quando nenhuma decisão intermediária for planejada.",
         "Use métodos de planejamento de sobrevivência ou médias/proporções para seus desfechos correspondentes."
       ]
+    },
+    {
+      "id": "timeseries.forecast.intermittent",
+      "title": "Previsão de demanda intermitente",
+      "summary": "Prevê séries de demanda esparsa suavizando separadamente tamanhos de demanda positiva e intervalos entre demandas.",
+      "question": "Qual demanda média deve ser esperada quando demandas não nulas ocorrem irregularmente?",
+      "whenToUse": [
+        "Use para séries de demanda observadas regularmente com muitos períodos zero e valores positivos ocasionais.",
+        "Escolha correção Croston, SBA ou SBJ conforme convenção de previsão utilizada."
+      ],
+      "assumptions": [
+        "Série está ordenada e é observada em intervalos regulares.",
+        "Implementação exige pelo menos duas observações de demanda não nula.",
+        "Método suaviza separadamente tamanhos de demanda não nula e intervalos entre demandas usando o mesmo parâmetro de suavização.",
+        "Padrões são tipo Croston, alpha=0,1 e horizonte h=10; o mesmo alpha suaviza tamanhos de demanda positiva e intervalos entre demandas."
+      ],
+      "interpretation": [
+        "Previsão baseia-se no tamanho de demanda não nula suavizado dividido pelo intervalo suavizado entre demandas, com correção específica da variante.",
+        "Resultado é taxa média de demanda por período, não modelo de tempo ou probabilidade de demanda individual.",
+        "Previsão Croston é z/p; SBA usa (1−alpha/2)z/p e SBJ usa (1−alpha/(2−alpha))z/p. Intervalos entre demandas são contados a partir do tempo 0 e não são retornados."
+      ],
+      "cautions": [
+        "Método não usa covariáveis explicativas e não modela diretamente efeitos de calendário.",
+        "Resultados dependem de inicialização e última observação; verifique convenção da implementação quando série termina com demanda não nula.",
+        "Não aplique a séries de demanda comuns e densas sem considerar métodos mais simples.",
+        "São necessárias pelo menos duas observações não nulas após tratamento de ausências. Quando última observação é não nula, esta implementação prevê a partir do estado após essa observação, diferindo da convenção de previsão de R."
+      ],
+      "alternatives": [
+        "Use métodos ingênuo, ingênuo sazonal ou suavização exponencial para séries não intermitentes.",
+        "Use modelo de ocorrência/tamanho de contagem quando probabilidade e tamanho da demanda precisarem de previsões probabilísticas separadas."
+      ]
+    },
+    {
+      "id": "timeseries.forecast.evaluation",
+      "title": "Avaliação e comparação de previsões de séries temporais",
+      "summary": "Mede erros de previsão em observações retidas, usa validação de origem móvel e compara previsões concorrentes.",
+      "question": "Com que precisão um modelo prevê observações não vistas, e uma previsão é mais precisa que outra?",
+      "whenToUse": [
+        "Use período de teste posterior ou validação cruzada de origem móvel para avaliar previsões sem usar informações futuras durante o ajuste.",
+        "Use medidas de acurácia para resumir erros e teste Diebold–Mariano para comparar duas sequências de erros de previsão no mesmo horizonte."
+      ],
+      "assumptions": [
+        "Valores previstos e observados estão alinhados nos mesmos instantes-alvo e horizontes.",
+        "Validação de origem móvel ajusta cada modelo usando somente observações disponíveis antes da origem de previsão correspondente.",
+        "Teste Diebold–Mariano compara erros pareados de previsão para os mesmos alvos; estimador de variância deve considerar horizonte de previsão."
+      ],
+      "interpretation": [
+        "MAE e RMSE resumem erros absolutos e quadráticos; MASE escala erros pela referência ingênua calculada na série de treinamento.",
+        "Theil's U está disponível quando conjunto de teste é fornecido.",
+        "Resultado Diebold–Mariano testa diferença na perda esperada sob suas hipóteses; não estabelece qual modelo é cientificamente correto.",
+        "tsCV usa por padrão erros de um passo (h=1) e armazena erros de cada origem de previsão em uma linha separada.",
+        "Teste Diebold–Mariano usa correção Harvey–Leybourne–Newbold e distribuição t de referência com n−1 graus de liberdade."
+      ],
+      "cautions": [
+        "Embaralhar instantes aleatoriamente vaza informação futura e não é validação cruzada comum de séries temporais.",
+        "Erros de previsão sobrepostos em múltiplos passos são dependentes; escolhas de horizonte e estimador de variância importam.",
+        "Não compare medidas de acurácia calculadas em períodos de teste ou escalas diferentes sem ajuste.",
+        "Para h>1, variância Diebold–Mariano não positiva gera aviso e fallback para h=1; variância zero em h=1 é erro."
+      ],
+      "alternatives": [
+        "Use diagnósticos de resíduos para verificar adequação do modelo, mas não substitua precisão fora da amostra por ajuste dentro da amostra.",
+        "Use previsão de referência simples para comparar modelos complexos."
+      ]
+    },
+    {
+      "id": "meta.binary-comparison",
+      "title": "Meta-análise de desfechos binários comparativos",
+      "summary": "Combina efeitos de tratamento entre estudos que relatam contagens de eventos e não eventos em dois braços.",
+      "question": "Qual é o efeito relativo ou absoluto médio entre estudos de desfecho binário?",
+      "whenToUse": [
+        "Use quando cada estudo compara dois grupos para um desfecho binário de evento.",
+        "Escolha risco relativo, odds ratio ou diferença de riscos e método de combinação adequado à frequência de eventos e delineamento.",
+        "Por padrão, risco relativo é combinado por Mantel–Haenszel; combinação de Peto está disponível somente para odds ratios."
+      ],
+      "assumptions": [
+        "Cada estudo fornece contagens de eventos e totais dos dois braços.",
+        "Medida de efeito e orientação tratamento/controle são consistentes entre estudos.",
+        "Células zero e estudos com dois zeros são tratados conforme medida escolhida e regras de correção de continuidade.",
+        "Incremento padrão de continuidade é 0,5 para células zero. Inclusão de estudos sem eventos ou com todos os eventos depende da medida RR, OR ou RD."
+      ],
+      "interpretation": [
+        "Estimativa combinada resume efeito de tratamento escolhido entre estudos.",
+        "Modelo de efeitos aleatórios permite variação dos efeitos verdadeiros entre estudos; intervalo de predição descreve variação esperada em novo estudo.",
+        "Componente de efeitos aleatórios é calculado a partir de efeitos e variâncias no nível do estudo; estimador tau-quadrado padrão é REML."
+      ],
+      "cautions": [
+        "Dados esparsos e eventos zero podem tornar estimativas por estudo de variância inversa instáveis.",
+        "Método Peto pode ser enviesado em algumas condições, especialmente efeitos grandes ou alocação desbalanceada.",
+        "Não confunda odds ratio com risco relativo.",
+        "Por padrão, OR exclui estudos sem eventos ou com todos os eventos nos dois braços; RR exclui estudos com dois zeros; RD mantém todos os estudos. Verifique regra de inclusão para medida escolhida."
+      ],
+      "alternatives": [
+        "Use Mantel–Haenszel, Peto ou modelos binomial-normal para dados binários esparsos.",
+        "Use meta-análise de proporção única quando não houver braço comparador."
+      ]
+    },
+    {
+      "id": "meta.continuous",
+      "title": "Meta-análise de desfechos contínuos de dois grupos",
+      "summary": "Combina diferenças de médias, diferenças médias padronizadas ou razões de médias de estudos que comparam dois grupos.",
+      "question": "Qual é o efeito médio entre estudos que relatam desfecho quantitativo?",
+      "whenToUse": [
+        "Use para estudos que relatam tamanhos amostrais, médias e desvios-padrão dos grupos tratamento e controle.",
+        "Escolha diferença de médias quando estudos compartilham escala de medida, diferença média padronizada quando escalas diferem ou razão de médias para desfechos positivos.",
+        "Medida de efeito padrão é diferença de médias (MD); g de Hedges (SMD) e log da razão de médias (ROM) são alternativas."
+      ],
+      "assumptions": [
+        "Estatísticas resumidas de cada estudo descrevem populações e definições de desfecho comparáveis.",
+        "Medida de efeito e fórmula de variância escolhidas correspondem ao delineamento.",
+        "Desvio-padrão zero ou não positivo pode fazer estudo receber peso zero sob regras da implementação.",
+        "SMD usa correção exata para pequenas amostras. ROM é calculada na escala logarítmica da razão e exige médias positivas compatíveis."
+      ],
+      "interpretation": [
+        "Efeito por estudo é calculado a partir de estatísticas amostrais e combinado com pesos de variância inversa.",
+        "Diferença média padronizada é expressa em unidades de desvio-padrão; razão de médias é interpretada em escala de razão."
+      ],
+      "cautions": [
+        "Não combine diferenças médias padronizadas e brutas como se fossem o mesmo estimando.",
+        "Estudo com desvio-padrão zero ou inválido pode ser excluído do resultado combinado.",
+        "Estimativa combinada não elimina heterogeneidade clínica ou metodológica.",
+        "Estudo com desvio-padrão zero em qualquer braço recebe peso zero; estudos ROM cujas médias têm sinais opostos também não fornecem estimativa de efeito utilizável."
+      ],
+      "alternatives": [
+        "Use meta-análise genérica de variância inversa quando efeitos por estudo e erros-padrão já estiverem disponíveis.",
+        "Use síntese de médias de grupo único quando estudos não tiverem braço comparador."
+      ]
+    },
+    {
+      "id": "meta.correlation",
+      "title": "Meta-análise de coeficientes de correlação",
+      "summary": "Combina correlações no nível do estudo usando z de Fisher ou variância direta na escala de correlação.",
+      "question": "Qual é a associação média entre estudos que medem o mesmo par de construtos?",
+      "whenToUse": [
+        "Use quando cada estudo relata coeficiente de correlação e tamanho amostral para variáveis comparáveis.",
+        "Escolha z de Fisher para aproximação de variância usual ou escala direta de correlação quando exigido pela análise.",
+        "Medida padrão é z de Fisher (ZCOR), com variância 1/(n−3) e tamanho amostral maior que 3. Medida direta COR tem fórmula de variância diferente e exige n maior que 1."
+      ],
+      "assumptions": [
+        "Correlações representam construtos e delineamentos amostrais compatíveis.",
+        "Cada estudo fornece correlação e tamanho amostral.",
+        "Escala de efeito e fórmula de variância escolhidas são usadas consistentemente."
+      ],
+      "interpretation": [
+        "Estimativas z de Fisher são combinadas na escala transformada e depois retrotransformadas para correlação para interpretação.",
+        "Resultado combinado descreve associação, não causalidade."
+      ],
+      "cautions": [
+        "z de Fisher é infinito para correlações exatamente −1 ou 1; opção de correlação direta usa outra fórmula de variância.",
+        "Diferenças de populações, confiabilidade de medidas e restrição de amplitude podem contribuir para heterogeneidade.",
+        "Não interprete correlação combinada como efeito causal.",
+        "Correlações exatamente −1 ou 1 são rejeitadas com ZCOR porque z de Fisher é infinito; opção COR direta tem propriedades amostrais diferentes."
+      ],
+      "alternatives": [
+        "Use modelo genérico de variância inversa quando efeito por estudo e erro-padrão já tiverem sido calculados.",
+        "Use meta-análise multivariada quando estudos relatarem várias correlações relacionadas."
+      ]
+    },
+    {
+      "id": "meta.incidence-rate",
+      "title": "Meta-análise de taxas de incidência comparativas",
+      "summary": "Combina taxas de eventos comparativas de estudos com dois braços usando razões ou diferenças de taxas.",
+      "question": "Qual é a taxa média de eventos ou razão média de taxas entre os estudos?",
+      "whenToUse": [
+        "Use quando estudos relatam números de eventos e pessoas-tempo em dois braços comparativos.",
+        "Escolha razão de taxas ou diferença de taxas e método de combinação correspondente ao delineamento.",
+        "Medida padrão é razão de taxas de incidência (IRR), combinada por Mantel–Haenszel; diferença de taxas (IRD) e combinação por variância inversa são alternativas."
+      ],
+      "assumptions": [
+        "Números de eventos e pessoas-tempo são registrados corretamente e usam unidades consistentes.",
+        "Medida de efeito e método de combinação correspondem ao delineamento do estudo.",
+        "Tratamento de eventos zero e incrementos de continuidade dependem da medida de taxa escolhida.",
+        "Combinação Mantel–Haenszel não usa incremento de continuidade; incremento padrão 0,5 é usado para estimativas e variâncias no nível do estudo com eventos zero."
+      ],
+      "interpretation": [
+        "Razão de taxas compara taxas de eventos por unidade de pessoas-tempo; diferença de taxas compara diferença absoluta.",
+        "Taxa combinada de grupo único resume eventos por pessoas-tempo entre estudos.",
+        "Componente de efeitos aleatórios usa REML por padrão. Níveis de intervalos de estudo, combinado, predição e heterogeneidade são controlados separadamente."
+      ],
+      "cautions": [
+        "Taxa não é risco nem proporção; denominador é pessoas-tempo, não número de participantes.",
+        "Não misture unidades de pessoas-tempo sem conversão.",
+        "Estudos sem eventos podem ser tratados diferentemente conforme transformação.",
+        "Contrato público verifica números de eventos, mas não valida valores de pessoas-tempo; verifique denominadores finitos, positivos e unidades consistentes antes da análise."
+      ],
+      "alternatives": [
+        "Use meta-análise comparativa binária quando o resultado for proporção de eventos no nível do participante em período fixo.",
+        "Use meta-análise genérica de variância inversa quando efeitos de taxa e erros-padrão já estiverem disponíveis."
+      ]
+    },
+    {
+      "id": "meta.proportion",
+      "title": "Meta-análise de proporções de grupo único",
+      "summary": "Combina proporções de eventos de estudos de um único grupo usando transformação escolhida.",
+      "question": "Qual é a prevalência ou proporção média de eventos entre estudos?",
+      "whenToUse": [
+        "Use quando cada estudo relata número de eventos e denominador para população ou braço único.",
+        "Escolha transformação como logit, Freeman–Tukey, arco-seno, bruta ou log conforme dados e plano de análise.",
+        "Método padrão é variância inversa com transformação PLOGIT; implementação GLMM é função separada, metapropGlmm."
+      ],
+      "assumptions": [
+        "Cada estudo fornece contagem de eventos e denominador.",
+        "Transformação escolhida e regras de correção de continuidade são adequadas para estudos com zero eventos ou todos os eventos.",
+        "Estudos são independentes; várias proporções de um mesmo estudo exigem abordagem multinível ou multivariada.",
+        "Para estudos com zero eventos ou todos os eventos, PLOGIT usa (x+0,5)/(n+1). Por padrão, nullEffect é ausente, portanto nenhum teste contra proporção nula é executado."
+      ],
+      "interpretation": [
+        "Estimativa combinada é retrotransformada para escala de proporções quando apropriado.",
+        "Transformação afeta variâncias dos estudos e tratamento de proporções nos limites."
+      ],
+      "cautions": [
+        "Síntese de proporções de grupo único não é efeito comparativo de tratamento.",
+        "Estudos com zero eventos ou todos os eventos podem influenciar fortemente estimativas transformadas.",
+        "Abordagem GLMM é método separado com hipóteses diferentes.",
+        "Embora método padrão do pacote meta seja GLMM, esta função metaprop de rStats.js usa combinação por variância inversa; use explicitamente metapropGlmm para abordagem GLMM."
+      ],
+      "alternatives": [
+        "Use meta-análise binária comparativa quando estudos tiverem braços tratamento e controle.",
+        "Use estimativa baseada em precisão quando objetivo for planejar novo estudo de prevalência."
+      ]
+    },
+    {
+      "id": "timeseries.state-space",
+      "title": "Modelos estruturais de séries temporais e modelos espaço-estado de Kalman",
+      "summary": "Representa série temporal como observações ruidosas de estados latentes evolutivos de nível, tendência ou sazonalidade, estimados e atualizados por métodos de Kalman.",
+      "question": "Qual estado latente de nível, tendência ou sazonalidade explica melhor a série observada e como ele muda ao longo do tempo?",
+      "whenToUse": [
+        "Use modelo estrutural de série temporal quando nível latente, inclinação ou componente sazonal evolutivo for de interesse em si, e não somente previsão.",
+        "Use filtragem para estimativas em tempo real baseadas somente em observações disponíveis até cada instante, suavização para estimativas retrospectivas que usam toda a série observada e previsão de Kalman para observações futuras."
+      ],
+      "assumptions": [
+        "Equações de transição de estado e observação escolhidas descrevem razoavelmente evolução das componentes latentes e observações.",
+        "Perturbações de estado e erros de observação são representados pelas componentes de variância do modelo; StructTS estima por máxima verossimilhança Gaussiana.",
+        "Estado inicial e sua covariância são apropriados. Rotinas Kalman de baixo nível exigem matrizes e vetores de espaço-estado mutuamente compatíveis.",
+        "Observações ausentes podem ser ignoradas pelo filtro após inicialização, mas StructTS exige primeira observação presente e pelo menos duas observações no total."
+      ],
+      "interpretation": [
+        "Modelo de nível local permite que nível subjacente evolua; tendência linear local também permite evolução da inclinação; modelo estrutural básico adiciona estado sazonal.",
+        "Coeficientes de variância descrevem variabilidade de perturbações de nível, inclinação, sazonalidade e observação; são variâncias, não desvios-padrão.",
+        "Estado filtrado usa somente observações disponíveis até o instante atual e é adequado para atualização sequencial.",
+        "Estado suavizado de intervalo fixo usa toda a série observada e pode revisar estimativas de estados anteriores. tsSmooth retorna componentes suavizadas de nível e, quando existem, inclinação e sazonalidade.",
+        "Previsão de Kalman propaga estado filtrado atual e covariância para o futuro. kalmanForecast retorna observações previstas e suas variâncias, não intervalos de confiança prontos."
+      ],
+      "cautions": [
+        "Não use estados históricos suavizados em exercício de previsão em tempo real, pois incorporam observações futuras.",
+        "Filtragem, suavização e previsão respondem a perguntas diferentes: informação atual, estimativa retrospectiva de estado latente e previsão futura.",
+        "StructTS usa por padrão modelo de tendência quando frequência é 1 e modelo estrutural sazonal básico quando frequência é maior que 1. BSM exige período sazonal inteiro de pelo menos 2.",
+        "StructTS rejeita primeira observação ausente, menos de duas observações não ausentes, valores infinitos e série constante; observações ausentes após a primeira podem ser ignoradas.",
+        "Funções Kalman de baixo nível exigem matrizes de transição, observação e covariância com dimensões corretas e estados iniciais compatíveis.",
+        "kalmanForecast retorna variâncias; para modelo StructTS ajustado, elas estão em base de variância não escalada e exigem escala de variância do modelo antes de construir intervalos.",
+        "Estado latente é representação baseada em modelo, não prova de causa ou mecanismo físico único."
+      ],
+      "alternatives": [
+        "Use decomposição clássica ou STL para descrever componentes de tendência e sazonalidade sem modelo explícito de estado latente.",
+        "Use previsão ARIMA ou ETS quando objetivo principal for previsão, e não interpretação de estados latentes evolutivos."
+      ]
+    },
+    {
+      "id": "meta.single-mean",
+      "title": "Meta-análise de médias de grupo único",
+      "summary": "Combina médias populacionais de grupo único entre estudos em escala de médias brutas ou logarítmicas.",
+      "question": "Qual é a média populacional entre estudos que relatam cada um um único grupo?",
+      "whenToUse": [
+        "Use quando cada estudo relata tamanho amostral, média e desvio-padrão de um único grupo, sem contraste tratamento/controle.",
+        "Escolha média bruta ou logarítmica conforme escala do desfecho e se valores positivos são necessários.",
+        "Escala padrão do efeito é média bruta (MRAW); média logarítmica (MLN) está disponível quando escala multiplicativa é mais adequada."
+      ],
+      "assumptions": [
+        "Estudos estimam média populacional comparável com unidades de medida compatíveis.",
+        "Cada estudo fornece n, média e desvio-padrão.",
+        "Desvio-padrão zero recebe peso zero pelas regras da implementação.",
+        "Desvio-padrão zero dá peso zero ao estudo e o exclui da combinação. Médias devem ser finitas e desvios-padrão finitos e não negativos."
+      ],
+      "interpretation": [
+        "Estimativa combinada resume média de grupo único entre estudos.",
+        "Escala bruta ou logarítmica escolhida determina cálculo de efeito e variância."
+      ],
+      "cautions": [
+        "Não é meta-análise de diferença de médias entre tratamento e controle.",
+        "Desvio-padrão zero pode excluir estudo do resultado combinado.",
+        "Configuração padrão de efeito nulo não executa teste contra valor de referência.",
+        "Por padrão, nullEffect é ausente; nenhum teste de efeito nulo é realizado, a menos que uma média nula na escala dos dados seja fornecida."
+      ],
+      "alternatives": [
+        "Use meta-análise de desfechos contínuos de dois grupos para estudos comparativos.",
+        "Use combinação genérica de variância inversa quando efeitos por estudo e erros-padrão já estiverem disponíveis."
+      ]
+    },
+    {
+      "id": "meta.single-incidence-rate",
+      "title": "Meta-análise de taxa de incidência de grupo único",
+      "summary": "Combina números de eventos e pessoas-tempo de estudos de grupo único para estimar taxa de incidência geral.",
+      "question": "Qual é a taxa média de eventos por unidade de pessoas-tempo entre os estudos?",
+      "whenToUse": [
+        "Use quando cada estudo relata números de eventos e pessoas-tempo para uma única população ou braço.",
+        "Escolha transformação correspondente à escala de taxa desejada e que trate contagens zero corretamente.",
+        "Escala padrão é taxa logarítmica (IRLN); taxa bruta (IR), raiz quadrada da taxa (IRS) e Freeman–Tukey (IRFT) são alternativas."
+      ],
+      "assumptions": [
+        "Números de eventos e pessoas-tempo são registrados corretamente e usam unidades consistentes.",
+        "Transformação e correção de contagens zero são adequadas aos estudos.",
+        "Estudos são independentes e estimam taxas subjacentes comparáveis.",
+        "Incremento padrão 0,5 é aplicado somente a contagens de eventos zero para IR e IRLN. Por padrão, nullEffect é ausente, portanto nenhum teste contra taxa nula é executado."
+      ],
+      "interpretation": [
+        "Estimativa combinada é taxa de incidência por unidade de pessoas-tempo após qualquer retrotransformação necessária.",
+        "Transformação escolhida altera variâncias dos estudos e tratamento de eventos zero."
+      ],
+      "cautions": [
+        "Taxa de grupo único não é razão nem diferença de taxas comparativas.",
+        "Denominador é pessoas-tempo; não o substitua pelo número de participantes.",
+        "Incrementos para contagens zero dependem da transformação.",
+        "Contrato público verifica números de eventos, mas não valida valores de pessoas-tempo; verifique que denominadores sejam finitos, positivos e unidades consistentes antes da análise."
+      ],
+      "alternatives": [
+        "Use meta-análise de taxa de incidência comparativa quando cada estudo tiver dois braços.",
+        "Use meta-análise binária quando resultado for proporção de eventos em período fixo."
+      ]
     }
   ]
 }
