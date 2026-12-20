@@ -10,23 +10,23 @@ The following counts were recomputed from the four versioned catalog files on th
 | Item | Current count |
 |---|---:|
 | Method knowledge records | **86** |
-| Decision rules | **222** |
-| Question catalog entries | **167** |
-| Prespecified scenarios | **248** |
+| Decision rules | **225** |
+| Question catalog entries | **169** |
+| Prespecified scenarios | **252** |
 | Candidate-producing rules (`prefer` + `include`) | **58** |
 | Methods connected to a candidate-producing rule | **49 (57.0%)** |
 | Documented methods not connected to a candidate-producing rule | **37** |
-| Methods marked `implemented-and-verified` | **31** |
-| Routed but not yet executable | **18** |
-| Not yet executable in total | **55** |
+| Methods marked `implemented-and-verified` | **32** |
+| Routed but not yet executable | **17** |
+| Not yet executable in total | **54** |
 
-Decision-rule actions: 53 `prefer`, 5 `include`, 126 `abstain`, 35 `ask`, 2 `warn`, and 1 `label-exploratory`.
+Decision-rule actions: 53 `prefer`, 5 `include`, 126 `abstain`, 38 `ask`, 2 `warn`, and 1 `label-exploratory`.
 
 The coverage metric counts unique method IDs referenced by candidate-producing rules. It does **not** measure methodological correctness, completeness of a question path, API argument verification, or numerical validation. A method not connected to a candidate rule remains documented but cannot be recommended. A routed method is not thereby executable.
 
 ## Methods currently marked executable
 
-These 31 records have `implementation.studioExecutionStatus = implemented-and-verified` in the catalog:
+These 32 records have `implementation.studioExecutionStatus = implemented-and-verified` in the catalog:
 
 - `paired-t-mean-difference`
 - `welch-two-independent-means`
@@ -57,12 +57,13 @@ These 31 records have `implementation.studioExecutionStatus = implemented-and-ve
 - `one-sample-proportion-chi-square`
 - `one-sample-z-test-known-sigma`
 - `one-sample-wilcoxon-signed-rank`
+- `cochran-q-complete-block-binary-omnibus`
 - `classical-one-way-anova-equal-variance`
 - `welch-one-way-means`
 
 ## Routed but not yet executable
 
-These 18 methods are connected to at least one `prefer` or `include` rule, but must not be presented as runnable until their exact API contracts, missing-data behavior, adapters, and browser reference results have been verified:
+These 17 methods are connected to at least one `prefer` or `include` rule, but must not be presented as runnable until their exact API contracts, missing-data behavior, adapters, and browser reference results have been verified:
 
 - `poisson-count-regression`
 - `ordinal-cumulative-link-regression`
@@ -70,7 +71,6 @@ These 18 methods are connected to at least one `prefer` or `include` rule, but m
 - `multinomial-logistic-regression`
 - `friedman-complete-block-omnibus`
 - `quade-complete-block-weighted-rank-omnibus`
-- `cochran-q-complete-block-binary-omnibus`
 - `dunnett-many-to-one-means`
 - `dunn-many-to-one-after-kruskal`
 - `conover-many-to-one-after-kruskal`
@@ -209,6 +209,15 @@ Legacy scenario-reference audit: 36 unresolved rule `testCaseIds` references acr
 - Chromium matched R 4.6.2 fixture case 0: n=10, μ₀=0, σ=1, two-sided 95% CI; z=−0.5685916260598888, p=0.569633308985211, sample mean=−0.17980445968479991, interval=[−0.7995994919893612, 0.43999057261976143].
 - The browser also verified the No→t-test fallback and the Yes→z-test execution with external-source disclosure. The sample SD is never substituted for the known population SD.
 - GitHub Actions run [50628819954](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50628819954) passed 239/239 Node.js tests and the complete Chromium suite against production metadata.
+
+
+### Newly verified Cochran Q execution
+
+- `cochran-q-complete-block-binary-omnibus` is integrated through the pinned rStats.js v1.43.0 public `tests.cochranQTest` export.
+- Profile-first intake confirms the binary scale and success level, condition and block-ID columns, within-block pairing, complete-block structure, independence between blocks, and an omnibus primary target. The method is not recommended if any confirmation is missing or negative.
+- The adapter builds the matrix from explicit block and condition IDs, rejects duplicate cells and unsupported coding, and never infers pairing from row order. It does not silently discard incomplete blocks; an explicit prespecified exclusion policy is required, and the default UI path rejects incomplete data.
+- Chromium matched the pinned rStats.js TSDoc example: Q=3.5, df=2, asymptotic p=0.17377394345044514; six complete blocks and four informative blocks. The result panel shows condition-specific success proportions and warns that the p-value is asymptotic.
+- GitHub Actions run [50636545075](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50636545075) passed 249/249 Node.js tests and the complete Chromium suite.
 
 
 ### Newly verified one-sample Wilcoxon signed-rank execution

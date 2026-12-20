@@ -123,10 +123,12 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 
 - Added Cochran's Q as a separate complete-block omnibus method for three or more related binary conditions, based on Cochran (1950) and the exact rStats.js v1.43.0 implementation.
 - Verified that the API accepts a blocks-by-conditions 0/1 matrix only, drops rows with missing values, and delegates to the tie-corrected Friedman calculation; it reports an asymptotic chi-square result and exposes no exact small-sample procedure or formula overload.
-- Added eligibility and clarification rules: require consistent success coding, confirmed block IDs, and complete blocks; ask if completeness is unknown; exclude incomplete blocks and the two-condition case (McNemar family).
-- Added four scenarios covering the positive three-condition case, unknown/incomplete blocks, and the two-condition McNemar boundary.
-- Current totals: 67 methods, 21 rules, and 98 scenarios.
-- The method remains needs-integration; statistical simulation/reference validation and browser execution are outstanding.
+- Added explicit eligibility gates for a confirmed binary measurement, selected success level, confirmed block IDs/condition column, complete blocks, independence between blocks, and an omnibus primary target. Separate adaptive questions ask for success coding, completeness, block independence, and comparison scope in that order.
+- The adapter constructs the matrix from explicit IDs, rejects duplicate cells and non-binary coding, refuses incomplete blocks unless exclusion was prespecified, and refuses matrices with no within-block discordance. Block ordering is linear-time and never inferred from row order.
+- Added scenarios for the positive three-condition case, unknown success level, unknown complete-block status, unknown block independence, unknown omnibus scope, incomplete blocks, and the two-condition McNemar boundary.
+- Pinned fixture: rStats.js v1.43.0 TSDoc matrix, Q=3.5, df=2, asymptotic p=0.17377394345044514.
+- The method is now implemented and browser-verified through the Navigator. GitHub Actions run [50636545075](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50636545075) passed 249/249 Node.js tests and the full Chromium suite.
+- Current catalog totals: 86 methods, 225 rules, 169 questions, and 252 scenarios.
 
 
 ### One-sample inference update (2026-12-20)

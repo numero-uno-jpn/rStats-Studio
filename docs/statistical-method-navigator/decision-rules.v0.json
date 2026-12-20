@@ -1658,7 +1658,8 @@
       "testCaseIds": [
         "cochran-q-three-related-binary-conditions",
         "cochran-q-incomplete-blocks-not-eligible",
-        "two-related-binary-conditions-mcnemar-not-cochran-q"
+        "two-related-binary-conditions-mcnemar-not-cochran-q",
+        "cochran-q-positive-level-unknown"
       ],
       "status": "source-checked",
       "notes": "Only for binary outcomes with consistent success coding and confirmed complete blocks. For two conditions use the McNemar family; do not use the matrix API for incomplete blocks."
@@ -1762,7 +1763,8 @@
       "testCaseIds": [
         "cochran-q-complete-block-status-unknown",
         "cochran-q-incomplete-blocks-not-eligible",
-        "two-related-binary-conditions-mcnemar-not-cochran-q"
+        "two-related-binary-conditions-mcnemar-not-cochran-q",
+        "cochran-q-complete-block-unknown"
       ],
       "status": "source-checked",
       "notes": "If completeBlockConfirmed is false, do not repeat the question or recommend Cochran's Q; route to a method that represents incomplete repeated binary observations."
@@ -15284,7 +15286,8 @@
       "testCaseIds": [
         "cochran-q-complete-block-status-unknown",
         "cochran-q-incomplete-blocks-not-eligible",
-        "two-related-binary-conditions-mcnemar-not-cochran-q"
+        "two-related-binary-conditions-mcnemar-not-cochran-q",
+        "cochran-q-block-independence-unknown"
       ],
       "status": "source-checked",
       "notes": "Ask separately from within-block pairing and complete-block structure; if independence is false or uncertain, do not recommend Cochran's Q."
@@ -15400,7 +15403,8 @@
       "testCaseIds": [
         "cochran-q-three-related-binary-conditions",
         "cochran-q-incomplete-blocks-not-eligible",
-        "two-related-binary-conditions-mcnemar-not-cochran-q"
+        "two-related-binary-conditions-mcnemar-not-cochran-q",
+        "cochran-q-primary-scope-unknown"
       ],
       "status": "source-checked",
       "notes": "If specific pairs are primary or the target is uncertain, do not recommend Cochran's Q as the primary method.",
@@ -15502,7 +15506,8 @@
       "testCaseIds": [
         "cochran-q-three-related-binary-conditions",
         "cochran-q-incomplete-blocks-not-eligible",
-        "two-related-binary-conditions-mcnemar-not-cochran-q"
+        "two-related-binary-conditions-mcnemar-not-cochran-q",
+        "cochran-q-positive-level-unknown"
       ],
       "status": "source-checked",
       "notes": "Do not assume 1 or the larger/alphabetically last category is success; this question is required before complete-block confirmation.",
