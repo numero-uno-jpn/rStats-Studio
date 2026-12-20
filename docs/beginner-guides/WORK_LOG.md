@@ -764,3 +764,10 @@
 - Translated concepts 71–80 into zh-CN.
 - Preserved regularization and fold leakage, log-linear zero semantics, Bradley–Terry reference ability, optimizer/Hessian caveats, free1way exact-permutation restrictions, projection-pursuit numerical scope, median-polish missingness and Cox cause-specific/robust-variance distinctions.
 - Chinese locale now contains 80 of 168 entries.
+
+
+## 2026-12-20 — Step 97: Simplified Chinese translation batch 9
+
+- Translated concepts 81–90 into zh-CN.
+- Preserved time-dependent covariate versus coefficient distinctions, frailty conditional estimands, competing-risk CIF/Fine–Gray interpretation, RMST horizon, Schoenfeld diagnostics, effect-scale harmonization, tau-squared and meta-regression ecological caveats.
+- Chinese locale now contains 90 of 168 entries.

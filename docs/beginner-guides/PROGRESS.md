@@ -1270,3 +1270,9 @@
 
 - Added Chinese guidance for glmnet penalization, log-linear contingency models, Bradley–Terry comparisons, custom MLE, free1way, projection pursuit, Tukey resistant lines, median polish, log-rank tests and Cox regression.
 - Preserved penalty/CV choices, structural versus sampling zeros, ability identification, likelihood curvature, rank-test special cases, robust descriptive scope and survival estimands. Simplified Chinese coverage is now **80 / 168**.
+
+
+## 2026-12-20 — Step 160: Simplified Chinese translation batch 9
+
+- Added Chinese guidance for time-dependent and frailty Cox models, competing risks/Fine–Gray, Gray testing, parametric survival and RMST, proportional-hazards diagnostics, effect-size meta-analysis, common/random effects and meta-regression.
+- Preserved cause-specific versus subdistribution estimands, time-varying effects, RMST horizon, PH diagnostics and prediction-interval distinctions. Simplified Chinese coverage is now **90 / 168**.
