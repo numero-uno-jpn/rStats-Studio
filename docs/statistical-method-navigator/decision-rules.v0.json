@@ -6954,6 +6954,58 @@
       ],
       "status": "source-checked",
       "notes": "Direct the user to a descriptive plot and a prespecified nonlinear or flexible model rather than coefficient shopping."
+    },
+    {
+      "id": "correlation-abstain-nonquantitative-or-nominal-scale",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "correlation"
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.correlation.measurementA",
+                "op": "in",
+                "value": [
+                  "nominal",
+                  "unsure"
+                ]
+              },
+              {
+                "path": "studyContext.correlation.measurementB",
+                "op": "in",
+                "value": [
+                  "nominal",
+                  "unsure"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "At least one selected variable is unordered nominal or its measurement scale is uncertain; ordinary Pearson, Spearman, and Kendall correlation are withheld.",
+        "ja": "少なくとも一方が順序のない名義尺度、または測定尺度が不明のため、通常のPearson・Spearman・Kendall相関は推薦しません。"
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "priority": 255,
+      "evidenceRefs": [
+        "pearson-correlation",
+        "spearman-rank-correlation",
+        "kendall-tau-correlation"
+      ],
+      "testCaseIds": [
+        "nominal-nominal-association"
+      ],
+      "status": "source-checked",
+      "notes": "A nominal variable must not be treated as ordinal merely because labels or numeric codes can be sorted."
     }
   ],
   "selectionPolicy": {
