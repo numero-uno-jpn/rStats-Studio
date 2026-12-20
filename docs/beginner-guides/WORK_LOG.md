@@ -1706,3 +1706,10 @@
 - Preserved the distinctions among hierarchical/k-means/one-dimensional ckmeans; metric, non-metric and Sammon stress criteria; common-factor versus total-variance PCA; LDA common-covariance and prior assumptions; and naive Bayes conditional independence, smoothing, missing-level and posterior-calibration limitations.
 - Added five entries in the exact English ID order with all required locale fields. French now contains 115/168 entries.
 - Next: translate concepts 116–120.
+
+## 2026-12-20 — Step 234: French translation batch 24
+
+- Translated concepts 116–120 into French: canonical correlation, correspondence analysis/MCA, MANOVA, Shewhart control charts, and CUSUM/EWMA charts.
+- Preserved the two-block canonical association and rank limitations; chi-square profile geometry and MCA inertia variants; MANOVA's four related statistics and sequential Type I hypotheses; Shewhart chart/data-type selection and control-versus-specification limits; and CUSUM/EWMA state continuation, parameter defaults and OC beta versus average-run-length distinction.
+- Added five entries in exact English ID order with all required locale fields. French now contains 120/168 entries.
+- Next: translate concepts 121–125.
