@@ -1476,3 +1476,9 @@
 - Preserved the common-support tau and two-arm requirements; scaled Schoenfeld residual diagnostics and coxZph restrictions; study-level yi/vi interpretation, continuity-correction/drop00 policies and ZCOR/SMD edge cases; tau-squared estimation and prediction intervals; and moderator alignment, ecological-fallacy and subgroup heterogeneity semantics.
 - Validated all 90 German entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
 - Result: zero structural issues. Next: translate concepts 91–95.
+## 2026-12-20 — Step 197: German translation batch 19
+
+- Translated concepts 91–95 into German: three-/multilevel meta-analysis, multivariate meta-analysis, network meta-analysis, sparse/rare binary-event meta-analysis, and funnel plots/small-study effects.
+- Preserved sampling-error versus true-effect covariance; network connectedness/transitivity/consistency, tau² runtime behavior and additive-component constraints; Mantel–Haenszel/Peto common-effect methods versus GLMM raw-count likelihoods and defaults; and the exploratory interpretation, minimum study counts and limitations of asymmetry/trim-and-fill diagnostics.
+- Validated all 95 German entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
+- Result: zero structural issues. Next: translate concepts 96–100.
