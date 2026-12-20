@@ -576,3 +576,9 @@
 - Reviewed the public contracts for `powerTTest`, `twoSampleMeanEquality`, `epiSssimpleestc` and `epiSssimpleestb`.
 - Clarified the t-test power solve-one-unknown rule and design types, the distinct normal-approximation mean-equality formula and allocation convention, and the different finite-population corrections for mean versus proportion precision; documented imperfect-test sensitivity/specificity and rounding defaults.
 - Marked three concepts reviewed. Cumulative reviewed concepts: **103**; remaining drafts: **65**.
+
+## 2026-12-20 — Step 88: review paired-binary sample-size and power calculations
+
+- Reviewed the public contracts for `mcnemarSampleSize`, `powerPaired2x2` and `ssizePaired2x2`.
+- Distinguished Connor's unrounded approximation from exact McNemar power; recorded discordant-pair inputs and constraints, exact-test defaults, non-monotone discrete power and the first-n search/maximum-pair behavior.
+- Marked one concept reviewed. Cumulative reviewed concepts: **104**; remaining drafts: **64**.

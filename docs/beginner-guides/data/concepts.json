@@ -8642,7 +8642,10 @@
         "Specify the probabilities of discordant pairs or the ratio and sum of discordant proportions, not just the two marginal response rates.",
         "The sample-size unit is the number of pairs, not the number of individual observations.",
         "The McNemar approximation and exact power function are different calculations; check which one is used.",
-        "The number returned may be fractional and may need to be rounded up."
+        "The number returned may be fractional and may need to be rounded up.",
+        "mcnemarSampleSize uses Connor's approximation with discordant-pair probabilities p01 and p10: psai = p01/p10 and paid = p01+p10; the result is an unrounded number of pairs.",
+        "powerPaired2x2 computes exact McNemar power from discordant-pair probabilities pb and pc, which must satisfy pb + pc ≤ 1. The defaults are sigLevel = 0.05, alternative = two.sided, nullOddsRatio = 1, strict = false, tsmethod = central and errbound = 1e−6.",
+        "ssizePaired2x2 searches n = 1, 2, ... and returns the first number of pairs reaching the target power; exact power can be non-monotone in n. The search limit nmax defaults to 2000."
       ]
     },
     "sourceRefs": [
@@ -8658,9 +8661,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify discordant-pair parameterization and pair-count units; do not substitute independent-proportion calculations.",
-      "languageReview": "English source draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed McNemar Connor approximation versus exact paired-2×2 power, discordant-pair parameterization, joint probability constraint, exact-test defaults, non-monotone power and first-n search behavior.",
+      "languageReview": "English explanation reviewed against the verified paired-binary planning contracts."
     }
   },
   {

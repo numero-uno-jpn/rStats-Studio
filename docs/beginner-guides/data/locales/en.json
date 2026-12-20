@@ -4718,20 +4718,24 @@
       "question": "How many pairs are needed to detect the planned imbalance between discordant outcomes?",
       "whenToUse": [
         "Use for before-and-after binary outcomes or matched pairs where each unit contributes two binary measurements.",
-        "Specify the two discordant-pair probabilities or the ratio and sum required by the chosen formula."
+        "Specify the two discordant-pair probabilities or the ratio and sum required by the chosen formula.",
+        "mcnemarSampleSize uses Connor's approximation from the discordant-pair proportions p01 and p10; powerPaired2x2 computes exact McNemar power, and ssizePaired2x2 searches for the required number of pairs."
       ],
       "assumptions": [
         "Pairs are independent of other pairs and the two outcomes within a pair are matched correctly.",
         "The calculation depends on discordant pairs; concordant pairs do not drive the McNemar comparison.",
-        "The approximation and exact power function use different calculations."
+        "The approximation and exact power function use different calculations.",
+        "The exact power function uses discordant-pair probabilities pb and pc with pb + pc ≤ 1. Its defaults are alpha 0.05, two-sided, null discordant-pair odds ratio 1, strict false, central two-sided method and errbound 1e−6."
       ],
       "interpretation": [
         "The sample-size unit is the number of pairs, not the number of individual observations.",
-        "The result may be fractional and should be rounded up when required."
+        "The result may be fractional and should be rounded up when required.",
+        "ssizePaired2x2 returns the first n = 1, 2, ... whose exact power reaches the target; it does not assume power is monotone at every n."
       ],
       "cautions": [
         "Do not use an independent-proportions formula for paired outcomes.",
-        "The marginal proportions alone are insufficient without the within-pair discordance."
+        "The marginal proportions alone are insufficient without the within-pair discordance.",
+        "mcnemarSampleSize returns an unrounded number of pairs. The exact sample-size search defaults to nmax = 2000 and throws if the target is not reached within that limit."
       ],
       "alternatives": [
         "Use independent two-proportion planning for unrelated groups.",
