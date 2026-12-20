@@ -4283,6 +4283,7 @@
             "path": "studyContext.primaryOutcome.measurementType",
             "op": "in",
             "value": [
+              "ordinal",
               "continuous",
               "positive-continuous"
             ]
@@ -4347,8 +4348,8 @@
         ]
       },
       "reason": {
-        "en": "The complete-block rank comparison is otherwise eligible, but the analysis plan's procedure preference is not recorded. Ask whether Friedman or Quade was prespecified, or whether all eligible procedures should be shown.",
-        "ja": "完全ブロックの順位比較としては適格ですが、解析計画上の手法指定が記録されていません。Friedman・Quadeの事前指定、または適格な方法をすべて表示するかを確認します。"
+        "en": "The complete-block rank comparison is otherwise eligible, but the analysis plan's procedure preference is not recorded. Ask what was prespecified even when the confirmed outcome scale may make one procedure ineligible; this records the plan and can trigger an explicit plan-revision question, not an automatic recommendation.",
+        "ja": "完全ブロックの順位比較としては適格ですが、解析計画上の手法指定が記録されていません。確認済みの測定尺度によって一方の手法が不適格となる場合でも、事前指定の内容を確認します。これは計画の記録であり、自動的な推奨ではなく、必要に応じて明示的な計画変更の質問につなげます。"
       },
       "severity": "warning",
       "hardConstraint": false,
@@ -4361,7 +4362,7 @@
         "quade-procedure-unspecified-ask"
       ],
       "status": "source-checked",
-      "notes": "Ask only after complete-block design, paired unit, outcome/group roles, and omnibus rank estimand are confirmed. Do not infer a prespecified method from data."
+      "notes": "Ask after complete-block design, paired unit, outcome/group roles, and omnibus rank estimand are confirmed, for ordinal as well as interval-scale outcomes. This question records what was prespecified; it does not make an ineligible method suitable. Do not infer a prespecified method from data."
     },
     {
       "version": "0.1",
