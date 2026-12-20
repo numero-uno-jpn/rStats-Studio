@@ -505,6 +505,55 @@ async function testDunnManyOneExecution(page){
  process.stdout.write("Dunn many-to-one browser execution passed: pinned rStats.js example, independent SciPy cross-check, control order, single-step adjustment, and tie-warning display.\n");
 }
 
+async function testSteelManyOneExecution(page){
+ const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/steel-rstats-1.43.0.json"),"utf8"));
+ const rows=["outcome,group"];
+ fixture.args.x.forEach((value,index)=>rows.push(String(value)+","+fixture.args.g[index]));
+ await page.goto(baseUrl);
+ await page.locator("#csv").setInputFiles({name:"steel-many-to-one.csv",mimeType:"text/csv",buffer:Buffer.from(rows.join("\n")+"\n")});
+ await page.waitForFunction(()=>document.querySelector("#dataset")?.textContent==="steel-many-to-one.csv");
+ await page.locator('[data-sheet="navigator"]').click();
+ await page.waitForFunction(()=>document.querySelectorAll("#profileTable table tbody tr").length===2);
+ await page.locator("#navQuestionForm").waitFor();
+ await answerQuestion(page,"What do you want to establish from this dataset","Test a prespecified hypothesis");
+ await page.locator("#navQuestionForm textarea").fill("Compare each treatment's rank ordering with the prespecified control using Steel's simultaneous many-to-one rank-sum procedure.");
+ await page.locator("#navQuestionForm button[type=submit]").click();
+ await answerProfileOption(page,"Which column is the primary outcome for this question","outcome (");
+ await answerCompositeQuestion(page,"What measurement scale is scientifically appropriate for this outcome",["Continuous / interval or ratio scale","Yes"]);
+ await answerQuestion(page,"What is the comparison structure in the study","Three or more independent groups");
+ await answerProfileOption(page,"Which column defines the groups or conditions to compare","group (");
+ await answerQuestion(page,"What quantity matters scientifically","Rank-based / distributional comparison");
+ await answerCompositeQuestion(page,"How are the observations related within this study",["Independent units","Yes"]);
+ await answerQuestion(page,"Which comparisons are part of your research question?","Each treatment versus one control");
+ await answerQuestion(page,"Was this treatment-versus-control comparison family specified in the analysis plan before examining the results","Yes — specified before examining results");
+ await answerQuestion(page,"Which group is the control/reference group for the planned treatment-versus-control comparisons","a");
+ await answerQuestion(page,"Which rank-based treatment-versus-control procedure was prespecified?","Steel rank-sum (normal approximation)");
+ await answerQuestion(page,"Which direction was prespecified for each treatment-versus-control rank comparison?","Two-sided: treatment values may rank higher or lower than control");
+ await answerQuestion(page,"Are the group distributions sufficiently similar in shape and spread for a location-shift interpretation?","Yes — shapes and spreads are reasonably comparable");
+ const method=page.locator("#navigatorFlow .navigator-method").filter({hasText:"Steel many-to-one rank-sum (normal approximation)"});
+ await method.waitFor();
+ const runButton=page.locator('[data-navigator-run="steel-many-to-one-rank-sum"]');
+ await runButton.waitFor();
+ if(!(await runButton.isEnabled()))throw new Error("Steel method metadata did not enable the execution button.");
+ await runButton.click();
+ const rendered=page.locator("#navigatorFlow .navigator-execution-result, #navigatorFlow .navigator-error").first();
+ await rendered.waitFor();
+ const errors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
+ if(errors.length)throw new Error("Steel many-to-one browser execution failed: "+errors.join(" | "));
+ const result=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+ for(const expected of ["Control: a","b − a","z = 1.96396","simultaneous p = 0.0899355","c − a","Group sample sizes (selected control first)","single-step","Distribution-shape comparability: confirmed","normal approximation","does not compare treatments with one another","does not return raw U values or confidence intervals"]){
+  if(!result.includes(expected))throw new Error("Steel result missing "+expected+": "+result);
+ }
+ const independent=JSON.parse(await readFile(resolve(root,"fixtures/steel-scipy-1.17.0.json"),"utf8"));
+ const observed=[...result.matchAll(/z = ([0-9.]+) · simultaneous p = ([0-9.]+)/g)];
+ if(observed.length!==2)throw new Error("Steel result did not render exactly two treatment-control contrasts: "+result);
+ observed.forEach((match,index)=>{
+  if(Math.abs(Number(match[1])-independent.expected.statistic[index])>independent.tolerance.browserDisplay)throw new Error("Steel z statistic differs from independent SciPy reference for contrast "+index);
+  if(Math.abs(Number(match[2])-independent.expected.pValue[index])>independent.tolerance.browserDisplay)throw new Error("Steel simultaneous p-value differs from independent SciPy reference beyond display tolerance for contrast "+index);
+ });
+ process.stdout.write("Steel many-to-one browser execution passed: pinned rStats.js v1.43.0 example, independent SciPy cross-check, control order, single-step adjustment, and shape interpretation.\\n");
+}
+
 async function testDunnettExecution(page){
  const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/dunnett-rstats-1.43.0.json"),"utf8"));
  const rows=["outcome,group"];
@@ -2103,6 +2152,9 @@ try {
   const dunnPage = await browser.newPage();
   await testDunnManyOneExecution(dunnPage);
   await dunnPage.close();
+  const steelPage = await browser.newPage();
+  await testSteelManyOneExecution(steelPage);
+  await steelPage.close();
   const dunnettPage = await browser.newPage();
   await testDunnettExecution(dunnettPage);
   await dunnettPage.close();
