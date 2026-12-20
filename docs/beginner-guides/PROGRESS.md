@@ -1644,3 +1644,9 @@
 - Preserved T2/T2.single and Phase-I/II reference distributions; overdispersion test direction and runtime type/missing-value behavior; Pareto null/tie/negative-count conventions; Cp/Cpk/Cpm and one-sided-limit definitions; and z-test known-SD, minimum sample-size and one-sided interval requirements.
 - Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
 - Next batch: concepts 126–130.
+## 2026-12-20 — German localization batch 26
+
+- German locale now contains **130/168** concepts. Concepts 126–130 cover trial-planning overview, classical power/sample-size calculations, local/kernel smoothing, smoothing/interpolation splines, and time-series forecasting.
+- Preserved trial-specific output units and allocation/rounding conventions; pwr effect-size scales and method-specific solve/reference behavior; LOESS/LOWESS/ksmooth/supsmu defaults and boundary/missing-data cautions; interpolation versus denoising; and forecast validation, horizon, model-selection, regressor and interval limitations.
+- Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
+- Next batch: concepts 131–135.
