@@ -1163,6 +1163,6 @@ test("Cochran's Q asks complete-block status before block independence and omnib
 test("Cochran's Q asks for the positive outcome level before complete-block confirmation",()=>{
  const unknown=byScenario("cochran-q-positive-level-unknown");
  const answered=questions.map(question=>question.id).filter(id=>id!=="one-sample-binary-positive-level");
- const next=getNextQuestion(questions,rules,{rowCount:90,columns:[]},unknown.studyContext,answered);
+ const next=getNextQuestion(questions,rules,{rowCount:90,columns:[{id:"response",name:"response",storageType:"number",inferredMeasurement:"binary",nValid:90,nUnique:2,observedLevels:[0,1]}]},unknown.studyContext,answered);
  assert.equal(next?.id,"one-sample-binary-positive-level");
 });
