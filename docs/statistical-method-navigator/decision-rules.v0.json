@@ -4580,6 +4580,234 @@
       "methodIds": [
         "friedman-complete-block-omnibus"
       ]
+    },
+    {
+      "version": "0.1",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "in",
+            "value": [
+              "continuous",
+              "positive-continuous"
+            ]
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.groupColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "paired"
+          },
+          {
+            "path": "studyContext.design.pairingConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.completeBlockConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.unitIdColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "omnibus"
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedRankOmnibusProcedure",
+            "op": "eq",
+            "value": "quade"
+          },
+          {
+            "path": "studyContext.design.additiveBlockEffectsConfirmed",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      },
+      "reason": {
+        "en": "The analysis plan names Quade, but additive block effects were explicitly judged not defensible. Quade relies on this assumption. Do not silently substitute Friedman; ask whether the plan is explicitly amended or pause for review.",
+        "ja": "解析計画ではQuade検定が指定されていますが、ブロック効果の加法性は妥当でないと確認されました。Quade検定はこの仮定に依存します。Friedman検定へ黙って置き換えず、計画を明示的に変更するか、レビューのため停止するか確認します。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 132,
+      "evidenceRefs": [
+        "quade-complete-block-weighted-rank-omnibus",
+        "https://doi.org/10.1080/01621459.1979.10481670"
+      ],
+      "testCaseIds": [
+        "quade-additivity-not-supported-use-friedman"
+      ],
+      "status": "source-checked",
+      "notes": "Only an explicit answer of 'friedman' amends the plan and releases the Friedman recommendation. 'quade' or 'unsure' keeps the abstention active.",
+      "id": "quade-nonadditive-plan-revision-needs-confirmation",
+      "action": "ask",
+      "questionId": "quade-additive-plan-revision-confirmation"
+    },
+    {
+      "version": "0.1",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "in",
+            "value": [
+              "continuous",
+              "positive-continuous"
+            ]
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.groupColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "paired"
+          },
+          {
+            "path": "studyContext.design.pairingConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.completeBlockConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.unitIdColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "omnibus"
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedRankOmnibusProcedure",
+            "op": "eq",
+            "value": "quade"
+          },
+          {
+            "path": "studyContext.design.additiveBlockEffectsConfirmed",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      },
+      "reason": {
+        "en": "The analysis plan names Quade, but additive block effects were explicitly judged not defensible. Quade relies on this assumption. Do not silently substitute Friedman; ask whether the plan is explicitly amended or pause for review.",
+        "ja": "解析計画ではQuade検定が指定されていますが、ブロック効果の加法性は妥当でないと確認されました。Quade検定はこの仮定に依存します。Friedman検定へ黙って置き換えず、計画を明示的に変更するか、レビューのため停止するか確認します。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 132,
+      "evidenceRefs": [
+        "quade-complete-block-weighted-rank-omnibus",
+        "https://doi.org/10.1080/01621459.1979.10481670"
+      ],
+      "testCaseIds": [
+        "quade-additivity-not-supported-use-friedman"
+      ],
+      "status": "source-checked",
+      "notes": "Only an explicit answer of 'friedman' amends the plan and releases the Friedman recommendation. 'quade' or 'unsure' keeps the abstention active.",
+      "id": "quade-prespecified-nonadditive-outcome-abstain",
+      "action": "abstain",
+      "methodIds": [
+        "friedman-complete-block-omnibus"
+      ]
     }
   ],
   "selectionPolicy": {
