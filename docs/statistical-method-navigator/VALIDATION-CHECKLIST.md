@@ -229,3 +229,10 @@ No checks are marked passed in this document at creation time. Append dated reco
 - Chromium completed a one-sample binary proportion flow: binary outcome, one-sample reference structure, proportion estimand, independent-unit confirmation, p0 = 0.5, and explicit event-level selection from observed values 0 and 1. Selecting 0 released the exact one-sample binomial recommendation.
 - The study-design dependence question now also applies to one-sample designs, so independent units are not silently assumed.
 
+### Binary event-level uncertainty regression — 2026-12-20
+- Branch: `feature/statistical-method-navigator`
+- Tested commit: `5476bb110cf1ffdbe3d654285fdef6b9ea718b43`
+- Workflow run: [50563200934](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50563200934) — success.
+- Chromium selected Not sure at the event/success-level question after completing the one-sample design and reference-value questions.
+- No one-sample proportion method was recommended while the event level remained unresolved.
+
