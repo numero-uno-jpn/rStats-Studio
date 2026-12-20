@@ -1788,3 +1788,9 @@
 - Preserved projection-search implementation-specific results and held-out validation; resistant-line iteration and non-finite handling; median-polish convergence and missing-cell behavior; G-rho event-time weighting and independent-group requirements; and Cox Efron ties, counting-process intervals, robust versus model-based SE fields and competing-risk estimand limits.
 - Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
 - Next batch: concepts 81–85.
+## 2026-12-20 — French localization batch 17
+
+- French locale now contains **85/168** concepts. Concepts 81–85 cover time-dependent Cox models, Cox frailty/mixed-effects models, competing-risk cumulative incidence/Fine–Gray, Gray's test, and parametric survival regression.
+- Preserved (start, stop] risk-set and tmerge tie/update behavior; coxme sparse approximation and exact time ties; Aalen–Johansen versus Fine–Gray subdistribution estimands and crr convergence; Gray rho weighting and strata scope; and AFT time-ratio, censoring-type and Weibull/t defaults.
+- Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
+- Next batch: concepts 86–90.
