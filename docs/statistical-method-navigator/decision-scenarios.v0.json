@@ -6385,7 +6385,8 @@
         "primaryOutcome": {
           "columnId": "outcome",
           "roleConfirmed": true,
-          "measurementType": "continuous"
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
         },
         "roleBindings": {
           "outcomeColumnIds": [
@@ -6403,7 +6404,8 @@
           "dependenceConfirmed": true,
           "comparisonStructure": "two-independent-groups",
           "numberOfGroups": 2,
-          "sampleSize": 80
+          "sampleSize": 80,
+          "groupColumnId": "group"
         },
         "multiplicityContext": {
           "requestedComparisonScope": "selected-contrasts",
@@ -6414,6 +6416,31 @@
           "hypothesisTiming": "specified-before-outcome-inspection",
           "primaryOutcomeTiming": "specified-before-outcome-inspection",
           "analysisPlanStatus": "written-before-analysis"
+        },
+        "tostMean": {
+          "autoContextFor": "mean-equivalence",
+          "design": "two-independent-groups",
+          "outcomeColumnId": "outcome",
+          "groupColumnId": "group",
+          "secondColumnId": null,
+          "groupLevels": [
+            "A",
+            "B"
+          ],
+          "group1Level": "A",
+          "independentUnitsConfirmed": true,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "mu": 0,
+          "muConfirmed": true,
+          "muSource": "Study protocol, prespecified before outcome inspection",
+          "lowerBound": -0.5,
+          "upperBound": 0.5,
+          "boundsConfirmed": true,
+          "boundsScale": "raw-difference",
+          "boundsSource": "Study protocol, prespecified before outcome inspection",
+          "validatedGroup1Level": "A",
+          "validatedSecondColumnId": null
         }
       },
       "expectedIncluded": [
@@ -6461,7 +6488,8 @@
         "primaryOutcome": {
           "columnId": "outcome",
           "roleConfirmed": true,
-          "measurementType": "continuous"
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
         },
         "roleBindings": {
           "outcomeColumnIds": [
@@ -6487,6 +6515,27 @@
           "hypothesisTiming": "specified-before-outcome-inspection",
           "primaryOutcomeTiming": "specified-before-outcome-inspection",
           "analysisPlanStatus": "written-before-analysis"
+        },
+        "tostMean": {
+          "autoContextFor": "mean-equivalence",
+          "design": "one-sample-vs-reference",
+          "outcomeColumnId": "outcome",
+          "groupColumnId": null,
+          "secondColumnId": null,
+          "groupLevels": [],
+          "independentUnitsConfirmed": true,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "mu": 0,
+          "muConfirmed": true,
+          "muSource": "Study protocol, prespecified before outcome inspection",
+          "lowerBound": -0.25,
+          "upperBound": 0.25,
+          "boundsConfirmed": true,
+          "boundsScale": "raw-difference",
+          "boundsSource": "Study protocol, prespecified before outcome inspection",
+          "validatedGroup1Level": null,
+          "validatedSecondColumnId": null
         }
       },
       "expectedIncluded": [
@@ -17151,6 +17200,555 @@
       "expectedAbstentions": [
         "binom-difference-equivalence-paired-design-abstain"
       ]
+    },
+    {
+      "id": "mean-equivalence-paired-tost",
+      "description": "Paired mean equivalence with independent pairs and a prespecified raw difference interval.",
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "equivalence-of-means",
+          "description": "Paired mean-difference equivalence."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome1",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome1"
+          ]
+        },
+        "design": {
+          "studyType": "repeated-measures",
+          "unitOfObservation": "participant-condition",
+          "assignmentMechanism": "not-applicable",
+          "comparisonStructure": "paired-two-conditions",
+          "numberOfGroups": 2,
+          "sampleSize": 36
+        },
+        "multiplicityContext": {
+          "requestedEquivalenceProcedure": "parametric-tost"
+        },
+        "tostMean": {
+          "autoContextFor": "mean-equivalence",
+          "design": "paired-two-conditions",
+          "outcomeColumnId": "outcome1",
+          "groupColumnId": null,
+          "secondColumnId": "outcome2",
+          "groupLevels": [],
+          "pairingStructure": "same-unit-one-pair-per-row",
+          "independentPairsConfirmed": true,
+          "sameConstructConfirmed": true,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "mu": 0,
+          "muConfirmed": true,
+          "muSource": "Protocol",
+          "lowerBound": -0.5,
+          "upperBound": 0.5,
+          "boundsConfirmed": true,
+          "boundsScale": "raw-difference",
+          "boundsSource": "Protocol",
+          "validatedGroup1Level": null,
+          "validatedSecondColumnId": "outcome2"
+        }
+      },
+      "expectedIncluded": [
+        "t-tost-mean-equivalence"
+      ]
+    },
+    {
+      "id": "mean-equivalence-missing-not-prespecified",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 80
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "A",
+          "B"
+        ]
+      },
+      "design": {
+        "comparisonStructure": "two-independent-groups",
+        "dependence": "independent-units",
+        "dependenceConfirmed": true,
+        "pairingConfirmed": false,
+        "numberOfGroups": 2,
+        "sampleSize": 80
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "equivalence-of-means",
+          "description": "Prespecified equivalence estimand and margin.",
+          "equivalenceMargin": 0.5,
+          "equivalenceMarginSource": "Clinically/operationally justified before data review.",
+          "equivalenceMarginConfirmed": true,
+          "equivalenceBounds": [
+            -0.5,
+            0.5
+          ]
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant-or-trial",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "two-independent-groups",
+          "numberOfGroups": 2,
+          "sampleSize": 80,
+          "groupColumnId": "group"
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "selected-contrasts",
+          "primaryComparisonFamilySpecified": "yes",
+          "requestedEquivalenceProcedure": "parametric-tost"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "tostMean": {
+          "autoContextFor": "mean-equivalence",
+          "design": "two-independent-groups",
+          "outcomeColumnId": "outcome",
+          "groupColumnId": "group",
+          "secondColumnId": null,
+          "groupLevels": [
+            "A",
+            "B"
+          ],
+          "group1Level": "A",
+          "independentUnitsConfirmed": true,
+          "hasMissingValues": true,
+          "missingHandling": "not-prespecified",
+          "mu": 0,
+          "muConfirmed": true,
+          "muSource": "Study protocol, prespecified before outcome inspection",
+          "lowerBound": -0.5,
+          "upperBound": 0.5,
+          "boundsConfirmed": true,
+          "boundsScale": "raw-difference",
+          "boundsSource": "Study protocol, prespecified before outcome inspection",
+          "validatedGroup1Level": "A",
+          "validatedSecondColumnId": null
+        }
+      },
+      "expectedIncluded": [],
+      "expectedPrimary": "tTOST-mean-equivalence",
+      "rationale": "A hard TOST equivalence assumption or prespecification gate is not satisfied.",
+      "expectedNotIncluded": [
+        "t-tost-mean-equivalence"
+      ],
+      "expectedAbstentions": [
+        "tost-mean-missing-policy-abstain"
+      ]
+    },
+    {
+      "id": "mean-equivalence-invalid-bounds",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 80
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "A",
+          "B"
+        ]
+      },
+      "design": {
+        "comparisonStructure": "two-independent-groups",
+        "dependence": "independent-units",
+        "dependenceConfirmed": true,
+        "pairingConfirmed": false,
+        "numberOfGroups": 2,
+        "sampleSize": 80
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "equivalence-of-means",
+          "description": "Prespecified equivalence estimand and margin.",
+          "equivalenceMargin": 0.5,
+          "equivalenceMarginSource": "Clinically/operationally justified before data review.",
+          "equivalenceMarginConfirmed": true,
+          "equivalenceBounds": [
+            -0.5,
+            0.5
+          ]
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant-or-trial",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "two-independent-groups",
+          "numberOfGroups": 2,
+          "sampleSize": 80,
+          "groupColumnId": "group"
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "selected-contrasts",
+          "primaryComparisonFamilySpecified": "yes",
+          "requestedEquivalenceProcedure": "parametric-tost"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "tostMean": {
+          "autoContextFor": "mean-equivalence",
+          "design": "two-independent-groups",
+          "outcomeColumnId": "outcome",
+          "groupColumnId": "group",
+          "secondColumnId": null,
+          "groupLevels": [
+            "A",
+            "B"
+          ],
+          "group1Level": "A",
+          "independentUnitsConfirmed": true,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "mu": 0,
+          "muConfirmed": true,
+          "muSource": "Study protocol, prespecified before outcome inspection",
+          "lowerBound": 0,
+          "upperBound": 0.5,
+          "boundsConfirmed": true,
+          "boundsScale": "raw-difference",
+          "boundsSource": "Study protocol, prespecified before outcome inspection",
+          "validatedGroup1Level": "A",
+          "validatedSecondColumnId": null
+        }
+      },
+      "expectedIncluded": [],
+      "expectedPrimary": "tTOST-mean-equivalence",
+      "rationale": "A hard TOST equivalence assumption or prespecification gate is not satisfied.",
+      "expectedNotIncluded": [
+        "t-tost-mean-equivalence"
+      ],
+      "expectedAbstentions": [
+        "tost-mean-invalid-bounds-abstain"
+      ]
+    },
+    {
+      "id": "mean-equivalence-dependent-units",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 80
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "A",
+          "B"
+        ]
+      },
+      "design": {
+        "comparisonStructure": "two-independent-groups",
+        "dependence": "independent-units",
+        "dependenceConfirmed": true,
+        "pairingConfirmed": false,
+        "numberOfGroups": 2,
+        "sampleSize": 80
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "equivalence-of-means",
+          "description": "Prespecified equivalence estimand and margin.",
+          "equivalenceMargin": 0.5,
+          "equivalenceMarginSource": "Clinically/operationally justified before data review.",
+          "equivalenceMarginConfirmed": true,
+          "equivalenceBounds": [
+            -0.5,
+            0.5
+          ]
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant-or-trial",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "two-independent-groups",
+          "numberOfGroups": 2,
+          "sampleSize": 80,
+          "groupColumnId": "group"
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "selected-contrasts",
+          "primaryComparisonFamilySpecified": "yes",
+          "requestedEquivalenceProcedure": "parametric-tost"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "tostMean": {
+          "autoContextFor": "mean-equivalence",
+          "design": "two-independent-groups",
+          "outcomeColumnId": "outcome",
+          "groupColumnId": "group",
+          "secondColumnId": null,
+          "groupLevels": [
+            "A",
+            "B"
+          ],
+          "group1Level": "A",
+          "independentUnitsConfirmed": false,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "mu": 0,
+          "muConfirmed": true,
+          "muSource": "Study protocol, prespecified before outcome inspection",
+          "lowerBound": -0.5,
+          "upperBound": 0.5,
+          "boundsConfirmed": true,
+          "boundsScale": "raw-difference",
+          "boundsSource": "Study protocol, prespecified before outcome inspection",
+          "validatedGroup1Level": "A",
+          "validatedSecondColumnId": null
+        }
+      },
+      "expectedIncluded": [],
+      "expectedPrimary": "tTOST-mean-equivalence",
+      "rationale": "A hard TOST equivalence assumption or prespecification gate is not satisfied.",
+      "expectedNotIncluded": [
+        "t-tost-mean-equivalence"
+      ],
+      "expectedAbstentions": [
+        "tost-mean-dependent-units-abstain"
+      ]
+    },
+    {
+      "id": "mean-equivalence-reference-not-prespecified",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 30
+      },
+      "grouping": {
+        "measurement": "fixed-reference",
+        "levels": [
+          "Reference"
+        ]
+      },
+      "design": {
+        "comparisonStructure": "one-sample-vs-reference",
+        "dependence": "independent-units",
+        "dependenceConfirmed": true,
+        "pairingConfirmed": false,
+        "numberOfGroups": 1,
+        "sampleSize": 30
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "equivalence-of-means",
+          "description": "Prespecified equivalence estimand and margin.",
+          "equivalenceMargin": 0.25,
+          "equivalenceMarginSource": "Clinically/operationally justified before data review.",
+          "equivalenceMarginConfirmed": true,
+          "equivalenceBounds": [
+            -0.25,
+            0.25
+          ]
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant-or-trial",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "one-sample-vs-reference",
+          "numberOfGroups": 1,
+          "sampleSize": 30
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "selected-contrasts",
+          "primaryComparisonFamilySpecified": "yes",
+          "requestedEquivalenceProcedure": "parametric-tost"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "tostMean": {
+          "autoContextFor": "mean-equivalence",
+          "design": "one-sample-vs-reference",
+          "outcomeColumnId": "outcome",
+          "groupColumnId": null,
+          "secondColumnId": null,
+          "groupLevels": [],
+          "independentUnitsConfirmed": true,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "mu": 0,
+          "muConfirmed": false,
+          "muSource": "Study protocol, prespecified before outcome inspection",
+          "lowerBound": -0.25,
+          "upperBound": 0.25,
+          "boundsConfirmed": true,
+          "boundsScale": "raw-difference",
+          "boundsSource": "Study protocol, prespecified before outcome inspection",
+          "validatedGroup1Level": null,
+          "validatedSecondColumnId": null
+        }
+      },
+      "expectedIncluded": [],
+      "rationale": "A hard TOST equivalence assumption or prespecification gate is not satisfied.",
+      "expectedNotIncluded": [
+        "t-tost-mean-equivalence"
+      ],
+      "expectedAbstentions": [
+        "tost-mean-reference-value-abstain"
+      ]
+    },
+    {
+      "id": "mean-equivalence-paired-structure-unsupported",
+      "description": "Paired mean equivalence with independent pairs and a prespecified raw difference interval.",
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "equivalence-of-means",
+          "description": "Paired mean-difference equivalence."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome1",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome1"
+          ]
+        },
+        "design": {
+          "studyType": "repeated-measures",
+          "unitOfObservation": "participant-condition",
+          "assignmentMechanism": "not-applicable",
+          "comparisonStructure": "paired-two-conditions",
+          "numberOfGroups": 2,
+          "sampleSize": 36
+        },
+        "multiplicityContext": {
+          "requestedEquivalenceProcedure": "parametric-tost"
+        },
+        "tostMean": {
+          "autoContextFor": "mean-equivalence",
+          "design": "paired-two-conditions",
+          "outcomeColumnId": "outcome1",
+          "groupColumnId": null,
+          "secondColumnId": "outcome2",
+          "groupLevels": [],
+          "pairingStructure": "repeated-measures-many-rows",
+          "independentPairsConfirmed": true,
+          "sameConstructConfirmed": true,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "mu": 0,
+          "muConfirmed": true,
+          "muSource": "Protocol",
+          "lowerBound": -0.5,
+          "upperBound": 0.5,
+          "boundsConfirmed": true,
+          "boundsScale": "raw-difference",
+          "boundsSource": "Protocol",
+          "validatedGroup1Level": null,
+          "validatedSecondColumnId": "outcome2"
+        }
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "t-tost-mean-equivalence"
+      ],
+      "expectedAbstentions": [
+        "tost-mean-dependent-units-abstain"
+      ],
+      "rationale": "A hard TOST equivalence assumption or prespecification gate is not satisfied."
     }
   ]
 }
