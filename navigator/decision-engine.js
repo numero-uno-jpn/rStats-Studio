@@ -99,6 +99,66 @@ export function getCategoricalAssociationCandidates(profile, excludedColumnId) {
     .map(column => columnOption(column));
 }
 
+const CORRELATION_MEASUREMENTS = new Set(["continuous", "positive-continuous", "ordinal"]);
+const QUANTITATIVE_MEASUREMENTS = new Set(["continuous", "positive-continuous"]);
+
+export function getCorrelationVariableCandidates(profile, excludedColumnId) {
+  return (profile?.columns || [])
+    .filter(column => isUsableColumn(column) &&
+      CORRELATION_MEASUREMENTS.has(columnMeasurement(column)) &&
+      column.id !== excludedColumnId)
+    .map(column => columnOption(column));
+}
+
+export function getCorrelationSelectedVariableCandidates(profile, studyContext = {}) {
+  const selectedIds = [
+    studyContext.correlation?.variableAColumnId,
+    studyContext.correlation?.variableBColumnId
+  ].filter(Boolean);
+  return selectedIds
+    .map(id => findColumn(profile, id))
+    .filter(column => isUsableColumn(column) && CORRELATION_MEASUREMENTS.has(columnMeasurement(column)))
+    .map(column => columnOption(column));
+}
+
+export function getCorrelationTargetOptions(profile, studyContext = {}) {
+  const a = findColumn(profile, studyContext.correlation?.variableAColumnId);
+  const b = findColumn(profile, studyContext.correlation?.variableBColumnId);
+  if (!a || !b || a.id === b.id) return [];
+  const options = [];
+  if (QUANTITATIVE_MEASUREMENTS.has(columnMeasurement(a)) &&
+      QUANTITATIVE_MEASUREMENTS.has(columnMeasurement(b))) {
+    options.push({
+      value: "linear",
+      label: { en: "Linear association (Pearson correlation)", ja: "線形の関連（Pearson相関）" },
+      help: { en: "Choose this only when linear association on the original quantitative scales is the scientific target.", ja: "元の量的尺度での線形関連が科学的な目的である場合に選択してください。" }
+    });
+  }
+  options.push({
+    value: "monotonic",
+    label: { en: "Monotonic rank association (Spearman correlation)", ja: "単調な順位関連（Spearman順位相関）" },
+    help: { en: "Use when higher values in one variable tend to accompany higher or lower values in the other; the pattern need not be linear.", ja: "一方の値が高いほど他方も高い・低い傾向を表す場合に選択します。線形である必要はありません。" }
+  });
+  options.push({
+    value: "concordance",
+    label: { en: "Pairwise concordance (Kendall tau)", ja: "ペアの一致・不一致（Kendallのτ）" },
+    help: { en: "Choose when the balance of concordant and discordant pairs is the target summary.", ja: "順序づけられたペアの一致と不一致のバランスを要約したい場合に選択します。" }
+  });
+  return options;
+}
+
+export function getCorrelationOrdinalLevelCandidates(profile, studyContext = {}, variable = "A") {
+  const id = variable === "B"
+    ? studyContext.correlation?.variableBColumnId
+    : studyContext.correlation?.variableAColumnId;
+  const column = findColumn(profile, id);
+  if (columnMeasurement(column) !== "ordinal") return [];
+  return (column?.observedLevels || []).map(level => ({
+    value: String(level),
+    label: { en: String(level), ja: String(level) }
+  }));
+}
+
 export function getSelectedAssociationVariableCandidates(profile, studyContext = {}) {
   const selectedIds = [
     studyContext.association?.variableAColumnId,
@@ -195,6 +255,9 @@ export function getAnalysisPurposeCandidates(profile) {
   ];
   if (getCategoricalAssociationCandidates(profile).length >= 2) {
     purposes.push(purposeOption("association", "Assess association between two categorical variables", "2つのカテゴリー変数の関連を評価する", "Select two distinct nominal/binary columns. The study design and sampling scheme must be confirmed before recommending an inferential method.", "名義・二値の異なる2列を選択します。推測手法の推薦前に研究デザインと標本抽出方式を確認します。"));
+  }
+  if (getCorrelationVariableCandidates(profile).length >= 2) {
+    purposes.push(purposeOption("correlation", "Assess association between two quantitative or ordered variables", "2つの量的・順序尺度変数の関連を評価する", "Choose two distinct variables and define whether the target is linear association, monotonic rank association, or pairwise concordance. Repeated or clustered pairs and adjusted associations are not handled by ordinary correlation.", "異なる2変数を選び、線形関連・単調な順位関連・ペアの一致度のどれを評価するか定めます。反復・クラスター構造や調整済み関連は通常の相関では扱いません。"));
   }
   if (outcomes.length) {
     purposes.push(purposeOption("estimate", "Estimate an effect or difference", "効果・差を推定する", "Focus on an estimand and its uncertainty, not only a p-value.", "p値だけでなく、推定対象と不確実性を重視します。"));
@@ -343,6 +406,16 @@ export function resolveOptionsSource(source, profile, studyContext = {}) {
       return getAssociationGroupLevelCandidates(profile, studyContext);
     case "profile.associationPairedLevels":
       return getAssociationPairedLevelCandidates(profile, studyContext);
+    case "profile.correlationCandidates":
+      return getCorrelationVariableCandidates(profile, studyContext.correlation?.variableAColumnId);
+    case "profile.correlationSelectedVariables":
+      return getCorrelationSelectedVariableCandidates(profile, studyContext);
+    case "profile.correlationTargetOptions":
+      return getCorrelationTargetOptions(profile, studyContext);
+    case "profile.correlationOrdinalLevelsA":
+      return getCorrelationOrdinalLevelCandidates(profile, studyContext, "A");
+    case "profile.correlationOrdinalLevelsB":
+      return getCorrelationOrdinalLevelCandidates(profile, studyContext, "B");
     case "profile.agreementRaterCandidates":
       return getAgreementRaterCandidates(profile, studyContext);
     case "profile.agreementCategoryCandidates":
@@ -452,6 +525,21 @@ export function synchronizeContext(studyContext, profile) {
     delete context.association.variableMeasurementB;
     delete context.association.outcomeColumnId;
   }
+  const correlationA = findColumn(profile, context.correlation?.variableAColumnId);
+  const correlationB = findColumn(profile, context.correlation?.variableBColumnId);
+  if (correlationA && correlationB && correlationA.id !== correlationB.id) {
+    context.correlation.measurementA = columnMeasurement(correlationA);
+    context.correlation.measurementB = columnMeasurement(correlationB);
+    context.correlation.ordinalOrderAConfirmed = context.correlation.measurementA === "ordinal"
+      ? context.correlation.ordinalOrderAConfirmed === true : true;
+    context.correlation.ordinalOrderBConfirmed = context.correlation.measurementB === "ordinal"
+      ? context.correlation.ordinalOrderBConfirmed === true : true;
+  } else if (context.correlation) {
+    delete context.correlation.measurementA;
+    delete context.correlation.measurementB;
+    delete context.correlation.ordinalOrderAConfirmed;
+    delete context.correlation.ordinalOrderBConfirmed;
+  }
   const unitId = findColumn(profile, context.design?.unitIdColumnId);
   if (["paired", "repeated-within-unit"].includes(context.design?.dependence) &&
       (!unitId || !outcome || outcome.nValid !== profile.rowCount || unitId.nValid !== profile.rowCount ||
@@ -509,6 +597,31 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
       delete context.measurementContext.orderedLevels;
       context.measurementContext.categoryOrderValidationStatus =
         answer?.categoryOrderConfirmed === true ? "does-not-match-observed-levels" : "not-confirmed";
+    }
+  }
+  if (question.id === "correlation-ordinal-order-a-confirmation" ||
+      question.id === "correlation-ordinal-order-b-confirmation") {
+    context.correlation = context.correlation || {};
+    const variable = question.id === "correlation-ordinal-order-b-confirmation" ? "B" : "A";
+    const columnId = variable === "B"
+      ? context.correlation.variableBColumnId : context.correlation.variableAColumnId;
+    const column = findColumn(profile, columnId);
+    const observed = column?.observedLevels || [];
+    const entered = typeof answer?.orderedLevelsText === "string"
+      ? answer.orderedLevelsText.split(">").map(level => level.trim())
+      : [];
+    const observedByText = new Map(observed.map(level => [String(level), level]));
+    const orderIsValid = answer?.categoryOrderConfirmed === true &&
+      observed.length > 1 &&
+      entered.length === observed.length &&
+      new Set(entered).size === entered.length &&
+      entered.every(level => observedByText.has(level));
+    const suffix = variable;
+    context.correlation[`ordinalOrder${suffix}Confirmed`] = orderIsValid;
+    if (orderIsValid) {
+      context.correlation[`orderedLevels${suffix}`] = entered.map(level => observedByText.get(level));
+    } else {
+      delete context.correlation[`orderedLevels${suffix}`];
     }
   }
   if (question.id === "agreement-ordinal-order-confirmation") {
