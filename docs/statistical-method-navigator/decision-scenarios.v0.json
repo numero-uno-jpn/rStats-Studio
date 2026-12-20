@@ -4449,6 +4449,14 @@
           "hypothesisTiming": "specified-before-outcome-inspection",
           "primaryOutcomeTiming": "specified-before-outcome-inspection",
           "analysisPlanStatus": "written-before-analysis"
+        },
+        "oneSampleMean": {
+          "outcomeColumnId": "outcome",
+          "missingCount": 0,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "alternative": "two.sided",
+          "confLevel": 0.95
         }
       },
       "expectedIncluded": [
@@ -10577,6 +10585,280 @@
           "missingHandling": "no-missing-values"
         }
       }
+    },
+    {
+      "id": "one-sample-mean-missing-prespecified",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 24
+      },
+      "grouping": {
+        "measurement": "fixed-reference",
+        "levels": [
+          "5"
+        ]
+      },
+      "design": {
+        "comparisonStructure": "one-sample-vs-reference",
+        "dependence": "independent-units",
+        "dependenceConfirmed": true,
+        "numberOfGroups": 1,
+        "sampleSize": 24
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "mean-difference",
+          "referenceValue": 5,
+          "description": "Population mean compared with μ0=5."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous"
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant-or-trial",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "one-sample-vs-reference",
+          "numberOfGroups": 1,
+          "sampleSize": 24
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "oneSampleMean": {
+          "outcomeColumnId": "outcome",
+          "missingCount": 2,
+          "hasMissingValues": true,
+          "missingHandling": "exclude-complete-cases-prespecified",
+          "alternative": "two.sided",
+          "confLevel": 0.95
+        }
+      },
+      "expectedIncluded": [],
+      "rationale": "One-sample t-test eligibility is withheld when a required design or analysis choice is unresolved.",
+      "expectedAbstentions": []
+    },
+    {
+      "id": "one-sample-mean-missing-not-prespecified",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 24
+      },
+      "grouping": {
+        "measurement": "fixed-reference",
+        "levels": [
+          "5"
+        ]
+      },
+      "design": {
+        "comparisonStructure": "one-sample-vs-reference",
+        "dependence": "independent-units",
+        "dependenceConfirmed": true,
+        "numberOfGroups": 1,
+        "sampleSize": 24
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "mean-difference",
+          "referenceValue": 5,
+          "description": "Population mean compared with μ0=5."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous"
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant-or-trial",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "one-sample-vs-reference",
+          "numberOfGroups": 1,
+          "sampleSize": 24
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "oneSampleMean": {
+          "outcomeColumnId": "outcome",
+          "missingCount": 2,
+          "hasMissingValues": true,
+          "missingHandling": "not-prespecified",
+          "alternative": "two.sided",
+          "confLevel": 0.95
+        }
+      },
+      "expectedIncluded": [],
+      "rationale": "One-sample t-test eligibility is withheld when a required design or analysis choice is unresolved.",
+      "expectedAbstentions": [
+        "one-sample-t-abstain-missing-policy"
+      ]
+    },
+    {
+      "id": "one-sample-mean-alternative-unsure",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 24
+      },
+      "grouping": {
+        "measurement": "fixed-reference",
+        "levels": [
+          "5"
+        ]
+      },
+      "design": {
+        "comparisonStructure": "one-sample-vs-reference",
+        "dependence": "independent-units",
+        "dependenceConfirmed": true,
+        "numberOfGroups": 1,
+        "sampleSize": 24
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "mean-difference",
+          "referenceValue": 5,
+          "description": "Population mean compared with μ0=5."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous"
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant-or-trial",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "one-sample-vs-reference",
+          "numberOfGroups": 1,
+          "sampleSize": 24
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "oneSampleMean": {
+          "outcomeColumnId": "outcome",
+          "missingCount": 0,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "alternative": "unsure",
+          "confLevel": 0.95
+        }
+      },
+      "expectedIncluded": [],
+      "rationale": "One-sample t-test eligibility is withheld when a required design or analysis choice is unresolved.",
+      "expectedAbstentions": [
+        "one-sample-t-abstain-alternative"
+      ]
+    },
+    {
+      "id": "one-sample-mean-dependent-observations",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 24
+      },
+      "grouping": {
+        "measurement": "fixed-reference",
+        "levels": [
+          "5"
+        ]
+      },
+      "design": {
+        "comparisonStructure": "one-sample-vs-reference",
+        "dependence": "independent-units",
+        "dependenceConfirmed": true,
+        "numberOfGroups": 1,
+        "sampleSize": 24
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "mean-difference",
+          "referenceValue": 5,
+          "description": "Population mean compared with μ0=5."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous"
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant-or-trial",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "clustered",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "one-sample-vs-reference",
+          "numberOfGroups": 1,
+          "sampleSize": 24
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "oneSampleMean": {
+          "outcomeColumnId": "outcome",
+          "missingCount": 0,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "alternative": "two.sided",
+          "confLevel": 0.95
+        }
+      },
+      "expectedIncluded": [],
+      "rationale": "One-sample t-test eligibility is withheld when a required design or analysis choice is unresolved.",
+      "expectedAbstentions": [
+        "one-sample-t-abstain-dependent-observations"
+      ]
     }
   ]
 }
