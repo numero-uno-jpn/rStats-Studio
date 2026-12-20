@@ -198,3 +198,9 @@ All eight fields and all array elements were checked. The translation correctly 
 - **Suggested title:** 「Pageの順序トレンド検定」
 - **Suggested summary:** 「完全ブロックデザインで、各ブロック内の順位を用いて、事前に定めた処置の順序トレンドを検定します。」
 - **Rationale:** 「整列順位和」「ブロック内に整列した順位」は直訳調で、初学者には手法の内容が伝わりにくい表現です。Page検定の核である、ブロック内の順位を使って事前指定の処置順序に沿うトレンドを検定する点を簡潔に示す方が明確です。
+
+### `test.variance`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the assumptions and robustness differences among the F, Bartlett, Levene and Fligner–Killeen procedures, including the median-centred default and Bartlett's missing/non-finite-value handling. No correction proposed.
