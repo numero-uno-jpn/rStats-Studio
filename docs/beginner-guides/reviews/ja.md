@@ -1075,3 +1075,16 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the tested linear-lag null, Teraesvirta's second-/third-order lag products, White's randomized hidden-unit/PCA construction and defaults, and the need for a fixed seed for reproducibility. No correction proposed.
+
+### `test.sequence-randomness`
+
+**Status:** reviewed — findings.
+
+All eight fields and all array elements were checked. The translation preserves the two-category and minimum-length requirements, the conditional-random-order null, the expected run count, and the interpretation of too few versus too many runs.
+
+**Finding 1**
+- **Field:** `question`
+- **Severity:** Major (mistranslation of the null pattern)
+- **Existing:** 「2つのカテゴリは、検定のランダム性帰無仮説と整合するように交互に現れていますか。」
+- **Suggested replacement:** 「2つのカテゴリの並び方は、観測度数を条件としたランダムな順序という帰無仮説と整合していますか。」
+- **Rationale:** 「交互に現れる」は規則的なalternation（ラン数が多い状態）を連想させます。しかし、この検定の帰無仮説はカテゴリ度数を条件としたランダムな順序であり、交互出現そのものではありません。現行文は、少ないラン数によるクラスタリングも含む検定の目的を誤って狭めています。
