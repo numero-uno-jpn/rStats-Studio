@@ -8451,6 +8451,355 @@
       ],
       "status": "source-checked",
       "notes": "The repeated-measures alternative is listed as a pending, non-runnable candidate."
+    },
+    {
+      "version": "0.1",
+      "id": "scale-reliability-prefer-cronbach-alpha",
+      "action": "prefer",
+      "methodIds": [
+        "cronbach-alpha-internal-consistency"
+      ],
+      "priority": 180,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "internal-consistency"
+          },
+          {
+            "path": "studyContext.scaleReliability.itemColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.scaleReliability.itemCount",
+            "op": "gte",
+            "value": 2
+          },
+          {
+            "path": "studyContext.scaleReliability.subjectCount",
+            "op": "gte",
+            "value": 2
+          },
+          {
+            "path": "studyContext.scaleReliability.selectedItemsAvailable",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.scaleReliability.numericItems",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.scaleReliability.completeData",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.scaleReliability.respondentStructureConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.scaleReliability.scaleDefinitionConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.scaleReliability.numericScoresConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.scaleReliability.reverseCodingStatus",
+            "op": "in",
+            "value": [
+              "no-reverse-items",
+              "already-reversed"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The selected complete numeric items form a prespecified scale, are measured once on independent respondents, have defensible numeric score interpretation, and have completed reverse coding. Cronbach's alpha can summarize internal consistency without deciding dimensionality or item retention.",
+        "ja": "選択した欠損のない数値項目は、事前に定めた尺度を構成し、独立回答者ごとに1回測定され、数値得点の解釈と逆転処理が確認されています。Cronbachのαで内的一貫性を要約できますが、次元性や項目保持を自動判断するものではありません。"
+      },
+      "hardConstraint": false,
+      "evidenceRefs": [
+        "cronbach-alpha-internal-consistency"
+      ],
+      "testCaseIds": [
+        "cronbach-alpha-scale-items-complete"
+      ],
+      "status": "source-checked",
+      "notes": "Call the root cronbachAlpha export with rows as respondents and columns in the user-selected item order. The API requires a complete numeric matrix and does not reverse items."
+    },
+    {
+      "version": "0.1",
+      "id": "scale-reliability-abstain-item-selection-uncertain",
+      "action": "abstain",
+      "methodIds": [
+        "cronbach-alpha-internal-consistency"
+      ],
+      "priority": 250,
+      "hardConstraint": true,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "internal-consistency"
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.scaleReliability.itemColumnIds",
+                "op": "eq",
+                "value": "unsure"
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.scaleReliability.itemColumnIds",
+                    "op": "exists",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.scaleReliability.itemCount",
+                    "op": "lt",
+                    "value": 2
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The scale item set is unknown or contains fewer than two selected columns. Do not infer the scale from column names or observed correlations.",
+        "ja": "尺度項目が不明、または選択列が2列未満です。列名や観測相関から尺度項目を推測してはいけません。"
+      },
+      "evidenceRefs": [
+        "cronbach-alpha-internal-consistency"
+      ],
+      "testCaseIds": [
+        "cronbach-alpha-item-selection-unsure",
+        "cronbach-alpha-fewer-than-two-items"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "version": "0.1",
+      "id": "scale-reliability-abstain-incomplete-items",
+      "action": "abstain",
+      "methodIds": [
+        "cronbach-alpha-internal-consistency"
+      ],
+      "priority": 245,
+      "hardConstraint": true,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "internal-consistency"
+          },
+          {
+            "path": "studyContext.scaleReliability.itemColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.scaleReliability.hasMissingItems",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      "reason": {
+        "en": "At least one selected item column is incomplete or unavailable. The public cronbachAlpha API requires a complete numeric matrix; do not silently drop respondents or impute item scores.",
+        "ja": "選択した項目列の少なくとも1つに欠損または未解決の列があります。公開cronbachAlpha APIは完全な数値行列を要求するため、回答者の暗黙除外や得点補完をしてはいけません。"
+      },
+      "evidenceRefs": [
+        "cronbach-alpha-internal-consistency"
+      ],
+      "testCaseIds": [
+        "cronbach-alpha-missing-item-values"
+      ],
+      "status": "source-checked",
+      "notes": "Completeness is derived from the loaded data profile; it is not self-reported."
+    },
+    {
+      "version": "0.1",
+      "id": "scale-reliability-abstain-dependent-respondents",
+      "action": "abstain",
+      "methodIds": [
+        "cronbach-alpha-internal-consistency"
+      ],
+      "priority": 240,
+      "hardConstraint": true,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "internal-consistency"
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.scaleReliability.respondentStructureConfirmed",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "path": "studyContext.scaleReliability.respondentStructureConfirmed",
+                "op": "eq",
+                "value": "unsure"
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "One independent respondent per row is not confirmed. Repeated or clustered respondents require a different dependence-aware analysis.",
+        "ja": "各行が独立した回答者1名であることが確認されていません。反復・クラスター構造には依存性を考慮した別の解析が必要です。"
+      },
+      "evidenceRefs": [
+        "cronbach-alpha-internal-consistency"
+      ],
+      "testCaseIds": [
+        "cronbach-alpha-repeated-respondents"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "version": "0.1",
+      "id": "scale-reliability-abstain-scale-not-prespecified",
+      "action": "abstain",
+      "methodIds": [
+        "cronbach-alpha-internal-consistency"
+      ],
+      "priority": 235,
+      "hardConstraint": true,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "internal-consistency"
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.scaleReliability.scaleDefinitionConfirmed",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "path": "studyContext.scaleReliability.scaleDefinitionConfirmed",
+                "op": "eq",
+                "value": "unsure"
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The selected items are not confirmed as a prespecified common scale. Do not combine unrelated items or use alpha to discover which items belong together.",
+        "ja": "選択項目が事前に定義された共通尺度であると確認されていません。無関係な項目を統合したり、αを使って項目の組み合わせを探索したりしてはいけません。"
+      },
+      "evidenceRefs": [
+        "cronbach-alpha-internal-consistency"
+      ],
+      "testCaseIds": [
+        "cronbach-alpha-scale-not-prespecified"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "version": "0.1",
+      "id": "scale-reliability-abstain-numeric-spacing-unjustified",
+      "action": "abstain",
+      "methodIds": [
+        "cronbach-alpha-internal-consistency"
+      ],
+      "priority": 230,
+      "hardConstraint": true,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "internal-consistency"
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.scaleReliability.numericScoresConfirmed",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "path": "studyContext.scaleReliability.numericScoresConfirmed",
+                "op": "eq",
+                "value": "unsure"
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "Numeric score interpretation and meaningful item-score spacing are not justified. The current public API accepts numeric scores and does not provide an ordinal-alpha estimator.",
+        "ja": "数値得点としての解釈と項目得点間隔の妥当性が確認されていません。現在の公開APIは数値得点を扱い、順序尺度α推定量は提供していません。"
+      },
+      "evidenceRefs": [
+        "cronbach-alpha-internal-consistency"
+      ],
+      "testCaseIds": [
+        "cronbach-alpha-numeric-spacing-not-justified"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "version": "0.1",
+      "id": "scale-reliability-abstain-reverse-coding-pending",
+      "action": "abstain",
+      "methodIds": [
+        "cronbach-alpha-internal-consistency"
+      ],
+      "priority": 225,
+      "hardConstraint": true,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "internal-consistency"
+          },
+          {
+            "path": "studyContext.scaleReliability.reverseCodingStatus",
+            "op": "in",
+            "value": [
+              "needs-recoding",
+              "unsure"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "Reverse-keyed items have not been confirmed as correctly recoded. The API does not perform reverse scoring; correct the data according to the instrument manual before analysis.",
+        "ja": "逆転項目が正しく処理済みであることが確認されていません。APIは逆転採点を行わないため、解析前に尺度マニュアルに従ってデータを修正してください。"
+      },
+      "evidenceRefs": [
+        "cronbach-alpha-internal-consistency"
+      ],
+      "testCaseIds": [
+        "cronbach-alpha-reverse-coding-pending"
+      ],
+      "status": "source-checked"
     }
   ],
   "selectionPolicy": {
