@@ -1769,3 +1769,10 @@
 - Preserved person-time versus participant denominators and Mantel–Haenszel continuity rules; inverse-variance PLOGIT versus the separate GLMM implementation; filtered versus smoothed versus forecast states and StructTS/Kalman initialization restrictions; single-group means versus comparative mean differences; and transformation-specific zero-count corrections and person-time validation caveats.
 - Added five entries in exact English ID order with all required locale fields. French now contains 160/168 entries.
 - Next: translate concepts 161–165.
+
+## 2026-12-20 — Step 243: complete French translation
+
+- Translated concepts 161–168 into French: single-proportion logistic-GLMM meta-analysis, product-of-coefficients mediation, moderated mediation, isotonic regression, running-median smoothers, rank-based many-to-one comparisons, Friedman blocked many-to-one comparisons, and pairwise t tests.
+- Preserved GLMM logit-scale heterogeneity; Sobel versus Monte-Carlo uncertainty and causal limits; moderated ACME index and moderator-value conventions; monotonicity constraints; runmed missing-value action; control-ordering and tie-corrected rank procedures; complete-block requirements; and paired alignment/pooled-variance restrictions.
+- French now contains all 168/168 entries in the exact English ID order, with all required locale fields. Translation is complete; automated parity validation and terminology review remain.
+- Next: include French in the repeatable validator, then run a full cross-locale structural check before starting Brazilian Portuguese.
