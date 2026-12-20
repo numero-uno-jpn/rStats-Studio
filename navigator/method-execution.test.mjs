@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest } from "./method-execution.js";
+import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest } from "./method-execution.js";
 
 test("delegates contingency statistics to rStats.js and normalizes category labels and missing values", () => {
   const data = {
@@ -1437,4 +1437,54 @@ test("Kruskal-Wallis adapter rejects invalid continuous values, empty groups, an
  assert.throws(()=>executeKruskalWallis(base,"outcome","group",["A","B","C"],"no-missing-values","continuous",true,[],false,()=>({
   method:"Kruskal-Wallis rank sum test",statistic:1,parameter:1,pValue:0.5
  })),/invalid Kruskal-Wallis result/);
+});
+
+
+test("prepares one-sample binomial counts from an explicitly selected event level",()=>{
+ const data={event:[0,1,0,1,1,0,1,0]};
+ const prepared=prepareOneSampleBinomialInputs(data,"event","1","no-missing-values","binary",true,true,"independent-common-probability");
+ assert.deepEqual(prepared,{outcomeColumn:"event",successLevel:"1",failureLevel:"0",successes:4,failures:4,trials:8,totalRows:8,completeRows:8,missingRows:0});
+ assert.deepEqual(data.event,[0,1,0,1,1,0,1,0]);
+});
+
+test("requires confirmed binary measurement, independent Bernoulli trials, and a common success probability",()=>{
+ const data={event:[0,1,0,1]};
+ assert.throws(()=>prepareOneSampleBinomialInputs(data,"event",1,"no-missing-values","binary",false,true,"independent-common-probability"),/measurement scale/);
+ assert.throws(()=>prepareOneSampleBinomialInputs(data,"event",1,"no-missing-values","binary",true,false,"independent-common-probability"),/Independent Bernoulli/);
+ assert.throws(()=>prepareOneSampleBinomialInputs(data,"event",1,"no-missing-values","binary",true,true,"unsure"),/common success probability/);
+ assert.throws(()=>prepareOneSampleBinomialInputs(data,"event",1,"no-missing-values","continuous",true,true,"independent-common-probability"),/measurement scale/);
+});
+
+test("requires exactly two observed levels and an explicitly observed success category",()=>{
+ const common=["no-missing-values","binary",true,true,"independent-common-probability"];
+ assert.throws(()=>prepareOneSampleBinomialInputs({event:[1,1,1]},"event",1,...common),/exactly two observed binary levels/);
+ assert.throws(()=>prepareOneSampleBinomialInputs({event:[0,1,0]},"event",2,...common),/not present/);
+ assert.throws(()=>prepareOneSampleBinomialInputs({event:[0,1,2]},"event",1,...common),/exactly two observed binary levels/);
+});
+
+test("requires a prespecified complete-case policy and reports excluded trials",()=>{
+ const data={event:[1,0,null,"",1,0]};
+ assert.throws(()=>prepareOneSampleBinomialInputs(data,"event",1,"not-prespecified","binary",true,true,"independent-common-probability"),/prespecified complete-case policy/);
+ const prepared=prepareOneSampleBinomialInputs(data,"event",1,"exclude-complete-cases-prespecified","binary",true,true,"independent-common-probability");
+ assert.equal(prepared.successes,2);assert.equal(prepared.failures,2);assert.equal(prepared.trials,4);assert.equal(prepared.missingRows,2);
+});
+
+test("delegates exact binomial inference with explicit p0, alternative, and confidence level",()=>{
+ const fixture=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/fixtures/one-sample-binomial-rstats-1.43.0.json",import.meta.url),"utf8"));
+ const values=[...Array(fixture.args.successes).fill("event"),...Array(fixture.args.trials-fixture.args.successes).fill("no-event")];
+ let call;
+ const execution=executeOneSampleBinomialTest({event:values},"event","event",fixture.args.p,fixture.args.alternative,"no-missing-values",fixture.args.confLevel,"binary",true,true,"independent-common-probability",(x,n,options)=>{call={x,n,options};return fixture.expected;});
+ assert.deepEqual(call,{x:35,n:54,options:{p:0.5,alternative:"greater",confLevel:0.99}});
+ assert.equal(execution.methodId,"one-sample-exact-binomial");assert.equal(execution.successes,35);assert.equal(execution.failures,19);assert.equal(execution.trials,54);
+ assert.equal(execution.result.pValue,0.020111782047858445);assert.deepEqual(execution.result.confInt,[0.48128285624065131,1]);
+});
+
+test("rejects invalid p0, alternative, confidence level, unavailable export, and malformed API results",()=>{
+ const data={event:[1,0,1,0]};
+ const run=(p,alternative,level,fn)=>executeOneSampleBinomialTest(data,"event",1,p,alternative,"no-missing-values",level,"binary",true,true,"independent-common-probability",fn);
+ assert.throws(()=>run(-0.1,"two.sided",0.95,()=>({})),/between 0 and 1/);
+ assert.throws(()=>run(0.5,"unsure",0.95,()=>({})),/alternative/);
+ assert.throws(()=>run(0.5,"two.sided",0.8,()=>({})),/confidence level/);
+ assert.throws(()=>run(0.5,"two.sided",0.95,null),/binomTest export/);
+ assert.throws(()=>run(0.5,"two.sided",0.95,()=>({method:"wrong"})),/invalid one-sample result/);
 });

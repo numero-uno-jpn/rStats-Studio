@@ -1,0 +1,31 @@
+{
+  "function": "binomTest",
+  "r_version": "R version 4.6.2 (2026-10-29)",
+  "generated": "2026-11-05T22:01:14+0000",
+  "source": "rStats.js v1.43.0 test/fixtures/binomTest.json, case index 2",
+  "args": {
+    "successes": 35,
+    "trials": 54,
+    "p": 0.5,
+    "alternative": "greater",
+    "confLevel": 0.99
+  },
+  "expected": {
+    "method": "Exact binomial test",
+    "statistic": 35,
+    "statisticName": "number of successes",
+    "parameter": 54,
+    "parameterName": "number of trials",
+    "pValue": 0.020111782047858445,
+    "confInt": [
+      0.4812828562406513,
+      1
+    ],
+    "confLevel": 0.99,
+    "estimate": 0.6481481481481481,
+    "estimateNames": "probability of success",
+    "nullValue": 0.5,
+    "nullValueName": "probability of success",
+    "warnings": []
+  }
+}

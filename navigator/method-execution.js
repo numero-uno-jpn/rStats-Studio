@@ -1760,3 +1760,46 @@ export function executeOneSampleTTest(data,outcomeColumn,referenceValue,alternat
     result.alternative!==alternative)throw new TypeError("rStats.js tTest returned an invalid one-sample result.");
  return {methodId:"one-sample-t-test",...prepared,referenceValue,alternative,confLevel:Number(confLevel),result};
 }
+
+
+/** Prepare one-sample Bernoulli outcomes after explicit event, scale, design, and missingness confirmation. */
+export function prepareOneSampleBinomialInputs(data,outcomeColumn,successLevel,missingHandling,measurementType,measurementTypeConfirmed,independentUnitsConfirmed,trialModelConfirmation){
+ if(!data||typeof data!=="object"||Array.isArray(data))throw new TypeError("A column-oriented dataset is required.");
+ if(typeof outcomeColumn!=="string"||!outcomeColumn)throw new Error("A selected one-sample binary outcome column is required.");
+ const outcome=data[outcomeColumn];
+ if(!Array.isArray(outcome))throw new Error("The selected one-sample binary outcome column is unavailable.");
+ if(measurementType!=="binary"||measurementTypeConfirmed!==true)throw new RangeError("The binary outcome measurement scale must be explicitly confirmed.");
+ if(independentUnitsConfirmed!==true)throw new RangeError("Independent Bernoulli trial units must be explicitly confirmed.");
+ if(trialModelConfirmation!=="independent-common-probability")throw new RangeError("A common success probability across independent Bernoulli trials must be explicitly confirmed.");
+ if(successLevel===undefined||successLevel===null||String(successLevel)==="")throw new RangeError("The event/success level must be explicitly selected.");
+ if(!["no-missing-values","exclude-complete-cases-prespecified"].includes(missingHandling))throw new RangeError("A prespecified complete-case policy is required when values are missing.");
+ const levels=new Set(),complete=[];let missingRows=0;
+ for(const raw of outcome){
+  if(raw===null||raw===undefined||(typeof raw==="string"&&raw.trim()==="")||(typeof raw==="number"&&Number.isNaN(raw))){missingRows++;continue;}
+  if(!["string","number","boolean"].includes(typeof raw)||(typeof raw==="number"&&!Number.isFinite(raw)))throw new TypeError("The selected binary outcome contains an unsupported non-missing value.");
+  const level=String(raw);levels.add(level);complete.push(level);
+ }
+ if(missingRows>0&&missingHandling!=="exclude-complete-cases-prespecified")throw new RangeError("Missing outcome rows require a prespecified complete-case policy.");
+ if(levels.size!==2)throw new RangeError("The selected outcome must contain exactly two observed binary levels.");
+ const success=String(successLevel);
+ if(!levels.has(success))throw new RangeError("The selected event/success level is not present in the observed outcome.");
+ if(complete.length<1)throw new RangeError("A one-sample binomial test requires at least one complete trial.");
+ const successes=complete.reduce((count,level)=>count+(level===success?1:0),0);
+ return {outcomeColumn,successLevel:success,failureLevel:[...levels].find(level=>level!==success),successes,failures:complete.length-successes,trials:complete.length,totalRows:outcome.length,completeRows:complete.length,missingRows};
+}
+
+/** Execute an exact one-sample binomial test; all inference is delegated to rStats.js. */
+export function executeOneSampleBinomialTest(data,outcomeColumn,successLevel,referenceProbability,alternative,missingHandling,confLevel,measurementType,measurementTypeConfirmed,independentUnitsConfirmed,trialModelConfirmation,binomTest){
+ if(typeof binomTest!=="function")throw new TypeError("The pinned rStats.js binomTest export is required.");
+ if(typeof referenceProbability!=="number"||!Number.isFinite(referenceProbability)||referenceProbability<0||referenceProbability>1)throw new RangeError("The prespecified reference probability p0 must be between 0 and 1.");
+ if(!["two.sided","less","greater"].includes(alternative))throw new RangeError("A prespecified two-sided or one-sided alternative is required.");
+ if(![0.9,0.95,0.99].includes(Number(confLevel)))throw new RangeError("Exact binomial confidence level must be 0.90, 0.95, or 0.99.");
+ const prepared=prepareOneSampleBinomialInputs(data,outcomeColumn,successLevel,missingHandling,measurementType,measurementTypeConfirmed,independentUnitsConfirmed,trialModelConfirmation);
+ const result=binomTest(prepared.successes,prepared.trials,{p:referenceProbability,alternative,confLevel:Number(confLevel)});
+ if(!result||result.method!=="Exact binomial test"||result.statistic!==prepared.successes||result.parameter!==prepared.trials||
+    !Number.isFinite(result.pValue)||result.pValue<0||result.pValue>1||!Array.isArray(result.confInt)||result.confInt.length!==2||
+    result.confInt.some(value=>!Number.isFinite(value)||value<0||value>1)||result.confInt[0]>result.confInt[1]||
+    !Number.isFinite(result.estimate)||result.estimate<0||result.estimate>1||result.estimate!==prepared.successes/prepared.trials||
+    result.nullValue!==referenceProbability||result.confLevel!==Number(confLevel)||result.alternative!==alternative)throw new TypeError("rStats.js binomTest returned an invalid one-sample result.");
+ return {methodId:"one-sample-exact-binomial",...prepared,referenceProbability,alternative,confLevel:Number(confLevel),result};
+}
