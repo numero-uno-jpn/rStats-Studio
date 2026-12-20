@@ -61,6 +61,13 @@ const agreementQuestions = [
   { id: "agreement-kappa-weight", stage: "intake", priority: 184, answerType: "single-select", studyContextPath: "studyContext.agreement.weight", options: [{ value: "equal" }, { value: "squared" }], when: { all: [{ path: "studyContext.agreement.measurementScale", op: "eq", value: "ordinal" }, { path: "studyContext.agreement.categoryOrderConfirmed", op: "eq", value: true }, { not: { path: "studyContext.agreement.weight", op: "exists", value: true } }] } }
 ];
 
+for (const question of agreementQuestions) {
+  const purpose = { path: "studyContext.analysisPurpose", op: "eq", value: "agreement" };
+  question.when = question.when?.all
+    ? { all: [purpose, ...question.when.all] }
+    : { all: [purpose, question.when] };
+}
+
 const associationQuestions = [
   { id: "analysis-purpose", stage: "intake", priority: 200, answerType: "single-select", studyContextPath: "studyContext.analysisPurpose", optionsSource: "profile.analysisPurposeCandidates" },
   { id: "research-question", stage: "intake", priority: 195, answerType: "text", studyContextPath: "studyContext.researchQuestion", when: { not: { path: "studyContext.researchQuestion", op: "exists", value: true } } },
