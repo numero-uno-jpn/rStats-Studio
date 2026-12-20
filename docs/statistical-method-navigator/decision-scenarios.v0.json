@@ -5267,7 +5267,8 @@
           "requestedComparisonScope": "many-to-one",
           "primaryComparisonFamilySpecified": "yes",
           "requestedRankPosthocProcedure": "dunn",
-          "manyToOneRankAlternative": "two.sided"
+          "manyToOneRankAlternative": "two.sided",
+          "kruskalOmnibusStatus": "rejected"
         },
         "analysisPlan": {
           "hypothesisTiming": "specified-before-outcome-inspection",
@@ -5760,7 +5761,8 @@
           "requestedComparisonScope": "many-to-one",
           "primaryComparisonFamilySpecified": "yes",
           "requestedRankPosthocProcedure": "dunn",
-          "manyToOneRankAlternative": "two.sided"
+          "manyToOneRankAlternative": "two.sided",
+          "kruskalOmnibusStatus": "rejected"
         },
         "analysisPlan": {
           "hypothesisTiming": "specified-before-outcome-inspection",
@@ -14818,7 +14820,8 @@
         "multiplicityContext": {
           "requestedComparisonScope": "many-to-one",
           "primaryComparisonFamilySpecified": "yes",
-          "requestedRankPosthocProcedure": "dunn"
+          "requestedRankPosthocProcedure": "dunn",
+          "kruskalOmnibusStatus": "rejected"
         },
         "analysisPlan": {
           "hypothesisTiming": "specified-before-outcome-inspection",
@@ -14905,7 +14908,8 @@
           "requestedComparisonScope": "many-to-one",
           "primaryComparisonFamilySpecified": "yes",
           "requestedRankPosthocProcedure": "dunn",
-          "manyToOneRankAlternative": "unsure"
+          "manyToOneRankAlternative": "unsure",
+          "kruskalOmnibusStatus": "rejected"
         },
         "analysisPlan": {
           "hypothesisTiming": "specified-before-outcome-inspection",
@@ -14936,6 +14940,279 @@
       ],
       "expectedAbstentions": [
         "dunn-many-to-one-alternative-unsure-abstain"
+      ]
+    },
+    {
+      "id": "dunn-many-to-one-omnibus-status-needs-confirmation",
+      "purpose": "posthoc-after-kruskal-wallis",
+      "outcome": {
+        "measurement": "ordinal",
+        "nValid": 96
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "00-Control",
+          "01-A",
+          "02-B",
+          "03-C"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "numberOfGroups": 4,
+        "controlGroup": "Control"
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "rank-based-comparison",
+          "description": "Prespecified treatment-versus-control comparison family."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "ordinal",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "numberOfGroups": 4,
+          "comparisonStructure": "multiple-independent-groups",
+          "sampleSize": 48,
+          "controlGroupLevel": "00-Control"
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "many-to-one",
+          "primaryComparisonFamilySpecified": "yes",
+          "requestedRankPosthocProcedure": "dunn",
+          "manyToOneRankAlternative": "two.sided"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "measurementContext": {
+          "categoryOrderConfirmed": true,
+          "orderedLevels": [
+            "low",
+            "medium",
+            "high"
+          ]
+        }
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "comparisonFamily": "treatment-vs-control"
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "run-all-pairs-dunn",
+        "use-control-first-without-reordering"
+      ],
+      "rationale": "The family, control, and Dunn procedure are prespecified, but the Kruskal–Wallis omnibus result is not recorded; ask before the follow-up.",
+      "expectedQuestion": "What was the result of the prespecified Kruskal–Wallis omnibus test?"
+    },
+    {
+      "id": "dunn-many-to-one-omnibus-not-rejected",
+      "purpose": "posthoc-after-kruskal-wallis",
+      "outcome": {
+        "measurement": "ordinal",
+        "nValid": 96
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "00-Control",
+          "01-A",
+          "02-B",
+          "03-C"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "numberOfGroups": 4,
+        "controlGroup": "Control"
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "rank-based-comparison",
+          "description": "Prespecified treatment-versus-control comparison family."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "ordinal",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "numberOfGroups": 4,
+          "comparisonStructure": "multiple-independent-groups",
+          "sampleSize": 48,
+          "controlGroupLevel": "00-Control"
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "many-to-one",
+          "primaryComparisonFamilySpecified": "yes",
+          "requestedRankPosthocProcedure": "dunn",
+          "manyToOneRankAlternative": "two.sided",
+          "kruskalOmnibusStatus": "not-rejected"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "measurementContext": {
+          "categoryOrderConfirmed": true,
+          "orderedLevels": [
+            "low",
+            "medium",
+            "high"
+          ]
+        }
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "comparisonFamily": "treatment-vs-control"
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "run-all-pairs-dunn",
+        "use-control-first-without-reordering"
+      ],
+      "rationale": "The prespecified Kruskal–Wallis omnibus test did not reject; withhold the post-hoc Dunn route.",
+      "expectedNotIncluded": [
+        "dunn-many-to-one-after-kruskal"
+      ],
+      "expectedAbstentions": [
+        "dunn-kruskal-omnibus-not-rejected-abstain"
+      ]
+    },
+    {
+      "id": "dunn-many-to-one-omnibus-not-run",
+      "purpose": "posthoc-after-kruskal-wallis",
+      "outcome": {
+        "measurement": "ordinal",
+        "nValid": 96
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "00-Control",
+          "01-A",
+          "02-B",
+          "03-C"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "numberOfGroups": 4,
+        "controlGroup": "Control"
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "rank-based-comparison",
+          "description": "Prespecified treatment-versus-control comparison family."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "ordinal",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "numberOfGroups": 4,
+          "comparisonStructure": "multiple-independent-groups",
+          "sampleSize": 48,
+          "controlGroupLevel": "00-Control"
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "many-to-one",
+          "primaryComparisonFamilySpecified": "yes",
+          "requestedRankPosthocProcedure": "dunn",
+          "manyToOneRankAlternative": "two.sided",
+          "kruskalOmnibusStatus": "not-run"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "measurementContext": {
+          "categoryOrderConfirmed": true,
+          "orderedLevels": [
+            "low",
+            "medium",
+            "high"
+          ]
+        }
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "comparisonFamily": "treatment-vs-control"
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "run-all-pairs-dunn",
+        "use-control-first-without-reordering"
+      ],
+      "rationale": "The Kruskal–Wallis omnibus test has not been run; run the omnibus procedure before considering this post-hoc route.",
+      "expectedNotIncluded": [
+        "dunn-many-to-one-after-kruskal"
+      ],
+      "expectedAbstentions": [
+        "dunn-kruskal-omnibus-not-rejected-abstain"
       ]
     }
   ]
