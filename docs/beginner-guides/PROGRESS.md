@@ -792,3 +792,10 @@
 - Reviewed `timeROC`, `timeROCCompare`, `timeROCConfint`, `timeROCAucCurve`, `timeROCAucDiff`, `survivalROC` and `seSpPPVNPV` contracts and implementations.
 - Clarified cumulative/dynamic cases and controls, the two competing-risk control definitions, IPCW assumptions and iid restrictions, same-subject/time comparison rules, simultaneous multiplier bands, output scale differences, KM/NNE single-time ROC and time-dependent predictive values.
 - Marked `diagnostic.time-dependent` reviewed; counts are now **137 reviewed, 31 draft**.
+
+
+## 2026-12-20 — Step 87: complete runs-test review
+
+- Reviewed the `runsTest` contract, implementation and R comparison tests.
+- Verified the conditional-on-counts expectation and variance, z statistic, absence of continuity correction, alternative-tail directions, two-category/missing-value rules and the two-observation zero-variance boundary.
+- Clarified that fewer runs indicate clustering and more runs indicate alternation. Marked `test.sequence-randomness` reviewed; counts are now **138 reviewed, 30 draft**.
