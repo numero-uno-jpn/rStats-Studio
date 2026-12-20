@@ -1448,3 +1448,8 @@
 
 - Spanish locale now contains 140/168 concepts. Concepts 136–140 cover dose-control trends, stationarity, cointegration, spectral analysis and nonlinearity tests.
 - Next batch: concepts 141–145 (sequence randomness, all-pairs rank post hoc, blocked all-pairs rank post hoc, pairwise Wilcoxon and multiclass ROC).
+
+## 2026-12-20 — Spanish localization batch 29
+
+- Spanish locale now contains 145/168 concepts. Concepts 141–145 cover runs randomness, rank post hoc comparisons, pairwise Wilcoxon and multiclass ROC.
+- Next batch: concepts 146–150 (mean/proportion precision planning, survival planning, paired-binary planning and phase-II/group-sequential planning).
