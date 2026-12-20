@@ -1436,7 +1436,7 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 
 - Wired `executePairedMeanDifference` into the Navigator action and added a bilingual result panel with first-minus-second mean difference, CI, t, df, p-value, complete-pair count, and excluded-pair count.
 - Added an end-to-end browser smoke that imports paired data, completes the adaptive questions, runs the real pinned rStats.js `tTest` export, and checks the R 4.6.2 reference result and non-causal interpretation.
-- GitHub Actions run [50604672217](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50604672217) passed **191/191 Node.js tests** and the complete Chromium smoke suite. The browser log explicitly confirms paired t-test execution, x-minus-y orientation, t/df/p/CI values, and interpretation safeguards.
+- GitHub Actions run [50605030631](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50605030631) passed **191/191 Node.js tests** and the complete Chromium smoke suite. The browser log explicitly confirms paired t-test execution, x-minus-y orientation, t/df/p/CI values, and interpretation safeguards.
 - The method record is now `implemented` / `implemented-and-verified`. The integration audit and numerical reference are documented in `paired-mean-audit.md`.
 
 ### Step 145 — Reconcile routing inventory and plan after paired t-test integration (2026-12-20)
