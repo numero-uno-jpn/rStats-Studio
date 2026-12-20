@@ -423,7 +423,7 @@ async function answerQuadeRevisionField(page, measurement, additive, ordinalOrde
 }
 
 async function testCorrelation(page, targetLabel, methodId, expectedEstimate, expectedP) {
-  const csv = "x,y\n1,2\n2,1\n3,4\n4,3\n5,7\n6,8\n";
+  const csv = "x,y\n1.1,2.2\n2.2,1.1\n3.3,4.4\n4.4,3.3\n5.5,7.7\n6.6,8.8\n";
   await page.goto(baseUrl);
   await page.locator("#csv").setInputFiles({ name: "two-variable-correlation.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
   await page.waitForFunction(() => document.querySelector("#dataset")?.textContent === "two-variable-correlation.csv");
@@ -454,7 +454,7 @@ async function testCorrelation(page, targetLabel, methodId, expectedEstimate, ex
 }
 
 async function testOrdinalCorrelation(page) {
-  const csv = "severity,score,other\nlow,1,5\nmedium,2,4\nhigh,3,3\nlow,4,2\nmedium,5,1\nhigh,6,6\n";
+  const csv = "severity,score,other\nlow,1.1,5.5\nmedium,2.2,4.4\nhigh,3.3,3.3\nlow,4.4,2.2\nmedium,5.5,1.1\nhigh,6.6,6.6\n";
   await page.goto(baseUrl);
   await page.locator("#csv").setInputFiles({ name: "ordinal-correlation.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
   await page.waitForFunction(() => document.querySelector("#dataset")?.textContent === "ordinal-correlation.csv");
