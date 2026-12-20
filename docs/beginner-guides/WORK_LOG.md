@@ -1845,3 +1845,9 @@
 - Translated concepts 91–100 into Brazilian Portuguese: three-level/multilevel meta-analysis, multivariate meta-analysis, network meta-analysis, sparse binary meta-analysis, publication-bias diagnostics, influence/sensitivity analysis, heterogeneity, robust variance estimation, Bland–Altman agreement, and categorical agreement.
 - Preserved effect nesting versus sampling covariance; connected-network/transitivity/consistency assumptions; common-effect MH/Peto versus raw-count GLMM; funnel asymmetry versus publication-bias causation; leave-one-out defaults; tau²/I²/prediction distinctions; cluster-robust degrees of freedom; repeated-measure agreement variants; and kappa/Kendall-W estimands and category ordering.
 - Portuguese now contains 100/168 entries in exact English ID order. Next: translate concepts 101–110.
+
+## 2026-12-20 — Step 255: Brazilian Portuguese translation batch 11
+
+- Translated concepts 101–110 into Brazilian Portuguese: intraclass correlation, internal consistency, method-comparison regression, ROC/AUC, matching, propensity weighting, causal mediation, interaction probing, PCA and Mahalanobis distance.
+- Preserved ICC model/target/single-average distinctions; alpha/omega factor-model dependence; Deming error-variance orientation and paired-data requirements; ROC class/direction and partial-AUC conventions; ATT/ATC/ATE targets; mediation identification assumptions; moderator-row alignment and t/z reference behavior; covariance-versus-correlation PCA; and squared-distance/covariance validity limits.
+- Portuguese now contains 110/168 entries in exact English ID order. Next: translate concepts 111–120.
