@@ -862,24 +862,25 @@
       "summary": "Compares an empirical distribution function with a continuous reference CDF or compares the empirical distributions of two independent samples.",
       "question": "Does the sample distribution differ from the specified continuous model, or do the two independent samples come from the same distribution?",
       "whenToUse": [
-        "Use the one-sample form when a continuous reference CDF is fully specified under the null.",
-        "Use the two-sample form to compare two independent samples without specifying a parametric distribution."
+        "Use the one-sample form when comparing a quantitative sample with a fully specified continuous reference CDF.",
+        "Use the two-sample form to compare the distributions of two independent quantitative samples without specifying a parametric distribution."
       ],
       "assumptions": [
-        "The one-sample reference CDF must be continuous and specified under the null model.",
+        "The one-sample reference CDF must be continuous and specified under the null model; the ordinary test is generally not valid when its parameters are estimated from the same sample.",
         "The two samples must be independent for the two-sample test.",
-        "Ties affect the classical exact distribution; the implementation may warn or use an asymptotic p-value."
+        "The classical one-sample calibration assumes a continuous distribution, so ties in the sample are problematic. The two-sample exact calculation can account for ties, but an asymptotic calculation with ties is approximate."
       ],
       "interpretation": [
-        "The statistic is the largest vertical distance between the relevant empirical CDFs.",
-        "A two-sided test uses the maximum absolute difference; one-sided tests focus on the direction of the CDF difference.",
-        "A small p-value indicates evidence against the specified distributional null."
+        "The statistic is the largest vertical distance between the relevant empirical CDFs and the reference CDF, or between the two empirical CDFs.",
+        "The two-sided statistic D is the maximum absolute difference. For two samples, D+ means the CDF of x lies above that of y, and D− means it lies below; the one-sample directions are defined relative to the supplied null CDF.",
+        "A small p-value is evidence against the specified distributional null, but it does not identify which distributional feature causes the discrepancy."
       ],
       "cautions": [
-        "The ordinary one-sample KS test is not automatically valid when the reference distribution's parameters are estimated from the same sample.",
-        "The test is not specifically a test of equal means or variances.",
-        "Ties and discrete outcomes violate the continuous-distribution assumptions of the classical test.",
-        "By default, exact p-values are used only below the method-specific sample-size thresholds and, for the one-sample test, without ties; an explicit exact calculation may exceed the implementation's work limit."
+        "The ordinary one-sample KS test is not automatically valid when the reference distribution's parameters are estimated from the same sample; use a test with an appropriate parameter-estimation correction.",
+        "The test is not specifically a test of equal means or variances; it responds to the largest CDF difference.",
+        "One-sample ties trigger a warning because the classical continuous-null calibration is not appropriate. For two samples, exact p-values can account for ties; when the asymptotic method is used with ties, the result carries an approximation warning.",
+        "By default, exact p-values are used for one sample only when n < 100 without ties, and for two samples when m × n < 10,000. Explicit exact computation for a two-sided one-sample test may exceed the implementation work limit.",
+        "In the formula form, the first group level is x by default; set the level order explicitly when the comparison direction matters."
       ],
       "alternatives": [
         "Use a normality-specific test when the question is compatibility with a normal population and estimated parameters are handled appropriately.",
