@@ -1863,3 +1863,9 @@
 - Translated concepts 121–130 into Brazilian Portuguese: Hotelling T² control charts, binomial/Poisson overdispersion, Pareto charts, process capability, known-SD z tests, trial-planning overview, classical power calculations, local/kernel smoothing, smoothing/interpolation splines and time-series forecasting.
 - Preserved phase-I/phase-II reference limits and covariance requirements; one-sided overdispersion and zero-variance cases; frequency versus severity in Pareto; process stability versus specification limits; known population SD versus estimated SD; distinct trial-planning units and margins; pwr effect-size scales; local-smoother defaults; interpolation versus denoising; and rolling-origin validation, seasonality and external-regressor constraints.
 - Portuguese now contains 130/168 entries in exact English ID order. Next: translate concepts 131–140.
+
+## 2026-12-20 — Step 258: Brazilian Portuguese translation batch 14
+
+- Translated concepts 131–140 into Brazilian Portuguese: ACF/PACF/cross-correlation and Box tests, autoregressive models, classical/STL/MSTL decomposition, missing-value interpolation, time-series outlier cleaning, Williams/Shirley–Williams dose-control tests, unit-root/stationarity tests, cointegration, spectral analysis and nonlinear-dependence tests.
+- Preserved lag orientation and Box-test degrees of freedom; AR versus ARIMA and stationarity; decomposition cycle requirements; deterministic interpolation limitations; robust seasonal outlier screening and risk of erasing real events; parametric versus rank-based dose procedures; opposite unit-root/stationarity nulls; Phillips–Ouliaris p-value bounds; spectral reference-band meaning; and randomized White-test reproducibility.
+- Portuguese now contains 140/168 entries in exact English ID order. Next: translate concepts 141–150.
