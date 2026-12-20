@@ -91,9 +91,12 @@ async function testOneSampleBinaryEventLevel(page, eventLevelResponse = "0") {
   await page.locator("#navigatorFlow .navigator-method h4").filter({ hasText: "Exact one-sample binomial test" }).waitFor();
   const methodCard = page.locator("#navigatorFlow .navigator-method").filter({ hasText: "Exact one-sample binomial test" });
   const methodText = await methodCard.innerText();
-  for (const expected of ["Estimand:", "Why this method is suggested", "Eligibility conditions", "Assumptions and limitations", "Important cautions", "Verified references", "Public API verified", "rStats.js v1.43.0", "binomTest", "Not yet integrated"]) {
+  for (const expected of ["Estimand:", "Why this method is suggested", "Eligibility conditions", "Assumptions and limitations", "Important cautions", "Verified references", "Public API verified", "rStats.js v1.43.0", "binomTest", "Public API / argument contract", "Not yet integrated"]) {
     if (!methodText.includes(expected)) throw new Error("Recommendation card is missing " + expected + ": " + methodText);
   }
+  await methodCard.locator("details.navigator-api-contract summary").click();
+  const apiContract = await methodCard.locator("details.navigator-api-contract p").textContent();
+  if (!apiContract?.includes("binomTest(successes, trials") || !apiContract.includes("p0")) throw new Error("Pinned API argument contract is missing from the recommendation card: " + apiContract);
   if (await methodCard.locator("a[href^='https://']").count() === 0) throw new Error("Recommendation card has no source evidence link");
   if (await methodCard.locator("button").count() !== 0) throw new Error("A method marked needs-integration exposed an executable button");
 }
