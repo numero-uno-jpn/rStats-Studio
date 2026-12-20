@@ -4086,28 +4086,33 @@
       "summary": "Monitors several correlated process variables jointly using a multivariate distance from the baseline center.",
       "question": "Has the joint process profile moved away from its multivariate baseline, even if no single variable looks unusual alone?",
       "whenToUse": [
-        "Use when several correlated continuous variables are monitored together.",
-        "Choose subgroup-mean T2 or individual-observation T2.single according to the data collection design."
+        "Use Hotelling's T² chart when several correlated continuous process variables should be monitored jointly rather than with separate univariate charts.",
+        "Choose T2 for repeated subgroups and T2.single for one multivariate observation at each time point.",
+        "Use phase II prediction limits when monitoring new observations against a fixed phase I baseline."
       ],
       "assumptions": [
-        "The monitored variables have a meaningful joint covariance structure.",
-        "Phase I data provide a stable center and covariance estimate.",
-        "The reference limits rely on the specified F or Beta distribution for the chart type.",
-        "The default confidence level is (1 − 0.0027)^p for p monitored variables; phase II prediction limits are computed only when requested."
+        "The monitored variables have a meaningful joint covariance structure and are measured on the same units at each time point.",
+        "Phase I data represent a stable process and contain enough observations to estimate a positive-definite covariance matrix.",
+        "The F and Beta reference limits rely on the multivariate normal model and the selected subgroup/individual chart design."
       ],
       "interpretation": [
-        "Each plotted T-squared value is a covariance-adjusted squared distance from the baseline center.",
-        "Values beyond the phase I limit signal that the joint process profile is unusual.",
-        "Prediction limits can be used to chart new phase II observations against the phase I baseline."
+        "Each T² statistic is a covariance-adjusted squared distance from the multivariate center; large values indicate an unusual joint process profile.",
+        "T2 uses subgroup means and pooled within-group covariance. Its phase I upper limit uses an F distribution.",
+        "T2.single uses individual observations and their covariance about the center. Its phase I upper limit uses a Beta distribution.",
+        "The default confidence level is (1 − 0.0027)^p. When `predLimits: true`, an additional phase II prediction limit is returned for new observations."
       ],
       "cautions": [
-        "A signal does not identify which variable caused the shift; inspect variable contributions and follow-up diagnostics.",
-        "The covariance estimate can be unstable with many variables or few phase I subgroups.",
-        "The default confidence level depends on the number of variables."
+        "The T2 data structure is a list of p matrices with identical group and within-group dimensions; T2.single is an m × p matrix.",
+        "The covariance matrix must be nonsingular and positive definite. Too few phase I observations or highly collinear variables can make the chart impossible to compute.",
+        "The phase I and phase II limits use different reference distributions and formulas; do not treat them as interchangeable.",
+        "The default confidence level depends on the number of monitored variables. State the chosen level when comparing charts or reporting signals.",
+        "A T² signal does not identify the variable responsible. Follow up with variable contributions, score plots or other multivariate diagnostics.",
+        "The chart assumes a stable baseline. Updating center/covariance after every signal can mask process changes."
       ],
       "alternatives": [
-        "Use separate Shewhart charts when variables are monitored independently and their correlation is not central.",
-        "Use PCA-based monitoring when a reduced set of process components is useful."
+        "Use separate Shewhart charts when variables are independent and joint shifts are not a concern.",
+        "Use PCA-based monitoring when many correlated variables can be represented by a smaller set of components.",
+        "Use a multivariate CUSUM or EWMA chart when small sustained multivariate shifts are the main concern."
       ]
     },
     {
