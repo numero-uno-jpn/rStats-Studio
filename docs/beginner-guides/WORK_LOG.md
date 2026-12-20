@@ -1007,3 +1007,11 @@
 - Preserved common tau-horizon and arm-coding requirements; Grambsch–Therneau score-test scope and lack of robust-variance use; study-level yi/vi versus pooled estimates, supported effect scales and continuity-correction behavior; mean-effect versus prediction intervals and tau-squared estimator differences; and study-level ecological interpretation, moderator alignment and omission rules.
 - Checked JSON serialization, unique IDs, exact English locale field-key parity, non-empty required text and concept-ID membership. Korean locale now contains 90 of 168 entries; no structural errors were found.
 - Next: translate concepts 91–95, covering multilevel/multivariate meta-analysis, network meta-analysis, sparse binary meta-analysis, small-study effects and meta-analysis influence/quality assessment.
+
+
+## 2026-12-20 — Step 128: Korean translation batch 19
+
+- Translated concepts 91–95 into Korean: three-level/multilevel meta-analysis, multivariate meta-analysis, network meta-analysis, sparse binary-outcome meta-analysis, and funnel-plot/small-study-effect assessment.
+- Preserved nested effect dependence versus sampling covariance; V positive-definiteness and true-effect covariance distinctions; network connectedness, transitivity/consistency, multi-arm covariance, tau² and additive component assumptions; common-effect versus GLMM sparse-event estimands and runtime correction defaults; and the exploratory/non-causal interpretation and minimum-study requirements of asymmetry diagnostics.
+- Checked JSON serialization, unique IDs, exact English locale field-key parity, non-empty required text and concept-ID membership. Korean locale now contains 95 of 168 entries; no structural errors were found.
+- Next: translate concepts 96–100, covering meta-analysis influence diagnostics, heterogeneity measures, intraclass correlation, Cronbach's alpha and inter-rater reliability.
