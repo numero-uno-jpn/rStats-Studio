@@ -2932,27 +2932,34 @@
       "summary": "Converts each study's results into a comparable effect estimate and sampling variance for pooling.",
       "question": "What effect measure can be calculated consistently across the studies, and how uncertain is each study's estimate?",
       "whenToUse": [
-        "Use before pooling studies when raw study results must be converted to a common effect scale.",
-        "Choose the measure according to the outcome and design: mean differences, standardized mean differences, risk ratios, odds ratios, rates, proportions or correlations."
+        "Use `escalc` to convert each study's raw counts, means, standard deviations, sample sizes, person-times or correlations into an effect estimate yi and sampling variance vi before fitting a meta-analysis.",
+        "Choose the measure to match the outcome and estimand: risk/odds/rate differences or ratios, proportions, mean differences, standardized mean differences or correlations."
       ],
       "assumptions": [
-        "The same effect measure and direction must be used consistently across studies, or studies must be transformed to a common scale.",
-        "Each study contributes an estimate yi and a sampling variance vi.",
-        "The within-study variance formula must match the study design and sampling model."
+        "All inputs for a measure describe the same set of studies in the same order and have equal vector lengths.",
+        "Group 1 and group 2 are consistently defined across studies; reversing the groups reverses differences and reciprocates ratios.",
+        "The chosen effect measure and variance formula are appropriate for the study design and sampling process."
       ],
       "interpretation": [
-        "The effect estimate yi describes the study result on the selected scale; vi describes its sampling uncertainty.",
-        "Log ratios are usually pooled on the log scale and exponentiated for interpretation on the ratio scale.",
-        "The inverse-variance weight is based on within-study variance, with between-study variance added in a random-effects model."
+        "The returned yi and vi are study-level quantities; `escalc` does not pool them. A subsequent `rma` or other meta-analysis model combines them.",
+        "RR and OR are returned on the log scale; IRR is also log-transformed. PLO, PLN and IRLN are logit/log transformations. RD, IRD, MD and PR remain on their original scales.",
+        "SMD is Hedges' g with the small-sample correction, not uncorrected Cohen's d. MD uses the unpooled sampling variance.",
+        "ZCOR is Fisher's z transformation of a correlation, with variance 1/(n−3)."
       ],
       "cautions": [
-        "Do not combine different estimands simply because their numeric values look similar.",
-        "Check which direction represents benefit or harm in every study.",
-        "For rare events, direct arm-level models may be preferable to unstable study-level log ratios."
+        "The implementation supports 13 measures (RR, OR, RD, PETO, IRR, IRD, PLO, PLN, PR, IRLN, MD, SMD and ZCOR), but the current API contract's constraint text lists only six. The guide follows the runtime-supported union.",
+        "The default continuity correction is 0.5 with `to: \"only0\"`; it is applied to all relevant cells/counts in a study when any is zero. `to: \"if0all\"` applies it to every study if any study has a zero; `all` always applies and `none` never applies.",
+        "`drop00: true` does not remove studies from the output; it returns NaN for studies with no events in both groups or no non-events in both groups. Filter non-finite yi/vi before calling `rma`.",
+        "The correction options are implemented for all count-based measures, although the current contract describes them only for 2×2 measures.",
+        "For ZCOR, sample sizes of 3 or fewer produce a NaN variance and a warning; correlations exactly ±1 produce infinite Fisher z.",
+        "For MD/SMD, each group needs more than one observation. SMD requires a nonzero pooled SD for a finite effect; verify that reported SDs are standard deviations, not standard errors.",
+        "A continuity correction changes the study estimate and variance. Report it, especially for sparse data, and consider sensitivity analyses with different correction policies.",
+        "Do not interpret yi as a pooled result or vi as a confidence interval; both are study-level inputs to a later model."
       ],
       "alternatives": [
-        "Use a Mantel–Haenszel or binomial-normal method for sparse binary tables.",
-        "Use a multivariate model when a study contributes correlated outcomes."
+        "Use raw yi/vi directly with `rma` when the effect sizes have already been computed.",
+        "Use generalized linear mixed models for sparse binary or count outcomes when a study-level normal approximation is questionable.",
+        "Use a multivariate meta-analysis when multiple correlated outcomes per study are jointly synthesized."
       ]
     },
     {
