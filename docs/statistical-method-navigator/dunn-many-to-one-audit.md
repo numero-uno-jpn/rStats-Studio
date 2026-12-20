@@ -54,6 +54,10 @@ Before enabling the method, add adapter tests for non-alphabetical control selec
 
 ## Status
 
-- The guarded adapter and bilingual result UI are implemented. Node.js tests cover continuous and ordinal inputs, confirmed category order, selected-control-first recoding, single-step option forwarding, tie-warning preservation, missingness, malformed result shapes, and the rejected-omnibus gate.
-- The production-flow Chromium test passed with a temporary test-server metadata override. The method record has been promoted; the final production-metadata/no-override Chromium run is pending.
+**Implemented and production-browser-verified**
+
+- The method record is `implemented` / `implemented-and-verified` for the pinned rStats.js v1.43.0 public export.
+- Node.js and the production-catalog Chromium flow passed in GitHub Actions run [50646085695](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50646085695). The browser run used the production method metadata with no test-server status override.
+- The browser result matched the pinned TSDoc example and the independent SciPy 1.17.0 bivariate-normal reference; the UI displayed the selected control, single-step p-values, group counts, and Kruskal–Wallis prerequisite.
 - The route requires a prespecified comparison family, an explicit control, Dunn as the prespecified rank post-hoc procedure, a rejected Kruskal–Wallis omnibus result, and a prespecified rank-direction alternative.
+- The independent SciPy fixture is not an R oracle fixture; no R 4.6.2 comparison is claimed.
