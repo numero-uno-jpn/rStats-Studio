@@ -1,0 +1,33 @@
+name: Navigator Node.js tests
+
+on:
+  push:
+    branches:
+      - feature/statistical-method-navigator
+    paths:
+      - "navigator/**"
+      - "docs/statistical-method-navigator/**"
+      - "package.json"
+      - ".github/workflows/navigator-tests.yml"
+  pull_request:
+    paths:
+      - "navigator/**"
+      - "docs/statistical-method-navigator/**"
+      - "package.json"
+      - ".github/workflows/navigator-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  node-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run navigator tests
+        run: npm test
