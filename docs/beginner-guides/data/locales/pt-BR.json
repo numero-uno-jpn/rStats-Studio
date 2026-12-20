@@ -5406,6 +5406,250 @@
         "Use meta-análise de taxa de incidência comparativa quando cada estudo tiver dois braços.",
         "Use meta-análise binária quando resultado for proporção de eventos em período fixo."
       ]
+    },
+    {
+      "id": "meta.sparse.single-proportion",
+      "title": "Meta-análise de proporção única com modelo logístico misto",
+      "summary": "Combina proporções de estudos únicos usando modelo linear generalizado logístico misto com intercepto aleatório.",
+      "question": "Qual é a proporção média de eventos de um único grupo quando a variação entre estudos é modelada na escala logit?",
+      "whenToUse": [
+        "Use quando cada estudo relata uma única contagem de eventos e denominador e um modelo logístico com intercepto aleatório for desejado.",
+        "Use métodos de proporção por variância inversa para uma abordagem diferente baseada em transformação.",
+        "Use método GLMM quando desejar síntese de proporção única com intercepto aleatório no nível do estudo; são necessários pelo menos dois estudos."
+      ],
+      "assumptions": [
+        "Cada estudo contribui com contagem de eventos e denominador para uma população.",
+        "Modelo de efeitos aleatórios inclui intercepto aleatório no nível do estudo na escala logit.",
+        "Estudos são independentes e estimam proporções comparáveis.",
+        "Ajuste de efeitos aleatórios é GLMM logístico com intercepto aleatório por estudo e quadratura adaptativa de Gauss–Hermite de sete pontos por padrão; comparador de efeito comum é modelo logístico sem termo de estudo."
+      ],
+      "interpretation": [
+        "Proporção combinada é obtida por retrotransformação do intercepto estimado na escala logit.",
+        "Variância de efeitos aleatórios descreve variação entre estudos na escala logit.",
+        "Modelo de efeito comum e testes de heterogeneidade são definidos pela implementação GLMM.",
+        "Saída de heterogeneidade inclui teste de Wald de igualdade de efeitos dos estudos e estatística de razão de verossimilhanças/deviance; H e I-quadrado são derivados de Q de Wald."
+      ],
+      "cautions": [
+        "Esta é síntese de proporção de grupo único, não comparação tratamento-controle.",
+        "Não interprete variância na escala logit como variância na escala de proporção.",
+        "Modelo e intervalo de predição diferem dos métodos de proporção por variância inversa.",
+        "Esta função fixa método GLMM e não expõe opções de estimador tau-quadrado usadas pela meta-análise por variância inversa."
+      ],
+      "alternatives": [
+        "Use meta-análise de proporção única por variância inversa para transformações logit, Freeman–Tukey ou outras suportadas.",
+        "Use meta-análise binária comparativa quando cada estudo tiver dois braços."
+      ]
+    },
+    {
+      "id": "causal.mediation.product",
+      "title": "Mediação por produto de coeficientes",
+      "summary": "Estima efeito indireto como produto dos caminhos tratamento-mediador e mediador-desfecho, usando incerteza de Sobel ou Monte Carlo.",
+      "question": "Qual é o efeito indireto estimado do caminho a × b sob os modelos lineares especificados para mediador e desfecho?",
+      "whenToUse": [
+        "Use cálculo de efeito indireto por produto de coeficientes quando caminhos do mediador e desfecho forem representados pelos modelos suportados.",
+        "Escolha aproximação normal de Sobel ou propagação de incerteza por Monte Carlo."
+      ],
+      "assumptions": [
+        "Modelo do mediador estima caminho a de tratamento para mediador.",
+        "Modelo do desfecho estima caminho b de mediador para desfecho ajustando por tratamento.",
+        "Produto a × b é estimativa do efeito indireto; interpretação causal exige hipóteses fortes de ausência de confundimento não medido.",
+        "Métodos Monte Carlo e Sobel usam aproximações de incerteza diferentes.",
+        "Para cálculo de Sobel, ambos os modelos devem conter coeficientes necessários de tratamento e mediador; erro-padrão é sqrt(b² sa² + a² sb²) e estatística z é ab dividido por esse erro-padrão.",
+        "Auxiliar Monte Carlo usa por padrão 20.000 sorteios e intervalos de confiança de 95%; nomes dos coeficientes dos dois modelos (tratamento e mediador) são obrigatórios."
+      ],
+      "interpretation": [
+        "Produto a × b resume caminho indireto pelo mediador sob os modelos ajustados.",
+        "Teste Sobel usa aproximação normal; auxiliar Monte Carlo propaga incerteza dos coeficientes dos caminhos por simulação."
+      ],
+      "cautions": [
+        "Este não é o mesmo procedimento nem estimando da análise completa ACME/ADE de mediate.",
+        "Cálculo não trata confundimento não medido, especificação incorreta do modelo ou confundimento mediador-desfecho induzido pelo tratamento.",
+        "Produto significativo não estabelece, por si só, mecanismo causal."
+      ],
+      "alternatives": [
+        "Use mediate para estimativa ACME/ADE de resultados potenciais nos modelos suportados.",
+        "Use mediação moderada quando houver hipótese de que efeito indireto varia com moderador numérico."
+      ]
+    },
+    {
+      "id": "causal.moderated-mediation",
+      "title": "Mediação moderada",
+      "summary": "Estima efeitos de mediação em valores selecionados do moderador e um índice que descreve como o efeito indireto muda com moderador numérico.",
+      "question": "O efeito indireto pelo mediador varia entre valores de um moderador?",
+      "whenToUse": [
+        "Use quando teoria predefinida prevê que caminho de mediação muda conforme moderador numérico.",
+        "Use valores baixo/alto do moderador e índice de mediação moderada do auxiliar para descrever efeitos condicionais."
+      ],
+      "assumptions": [
+        "Moderador é numérico e modelos de mediador/desfecho correspondem às combinações suportadas pelo auxiliar.",
+        "Hipóteses de identificação causal da mediação continuam válidas nos valores do moderador.",
+        "Valores do moderador e direção do índice devem ser interpretados na escala usada pelo auxiliar.",
+        "Por padrão, moderador é avaliado na média menos e mais um desvio-padrão. Para tratamento binário, controle e tratamento são por padrão os valores menor e maior; para tratamento numérico, são média menos e mais um desvio-padrão."
+      ],
+      "interpretation": [
+        "Auxiliar relata ACME, ADE e efeitos totais nos valores baixo e alto do moderador.",
+        "Índice de mediação moderada é diferença de ACME entre valores alto e baixo sob convenção do auxiliar.",
+        "Método padrão é Monte Carlo para dois modelos lineares; caso contrário, delega a mediate."
+      ],
+      "cautions": [
+        "Mediação moderada não é o mesmo que análise de inclinações simples ou Johnson–Neyman de interação no desfecho.",
+        "Hipóteses causais são fortes e não podem ser verificadas somente pelos modelos ajustados.",
+        "Valores baixo/alto e convenção de sinal do índice devem ser relatados."
+      ],
+      "alternatives": [
+        "Use mediação comum quando não houver hipótese de que efeito indireto varie com moderador.",
+        "Use inclinações simples e análise Johnson–Neyman para interação preditor-moderador sem mediador."
+      ]
+    },
+    {
+      "id": "smoothing.isotonic",
+      "title": "Regressão isotônica",
+      "summary": "Ajusta uma sequência não decrescente por mínimos quadrados sob restrição de ordem.",
+      "question": "Qual é a sequência ajustada não decrescente mais próxima dos valores de resposta observados?",
+      "whenToUse": [
+        "Use quando relação não decrescente for justificada por teoria, delineamento ou restrição científica predefinida.",
+        "Use um vetor de resposta quando ordem das observações for o preditor ou forneça vetor x ordenado."
+      ],
+      "assumptions": [
+        "Direção monotônica é especificada pelo método; ajuste padrão é não decrescente.",
+        "Observações estão ordenadas de modo significativo e comprimentos de x/y correspondem.",
+        "Valores x empatados compartilham valor ajustado; valores ausentes não são permitidos."
+      ],
+      "interpretation": [
+        "Algoritmo de violadores adjacentes agrupados combina valores vizinhos quando necessário para impor monotonicidade.",
+        "Trechos ajustados planos indicam observações adjacentes agrupadas pela restrição de mínimos quadrados."
+      ],
+      "cautions": [
+        "Regressão isotônica impõe monotonicidade; não testa se relação subjacente é monotônica.",
+        "Restrição pode ocultar reversões reais se não for cientificamente justificada.",
+        "Método não fornece automaticamente incerteza inferencial."
+      ],
+      "alternatives": [
+        "Use spline de suavização quando curva suave sem restrição for preferida.",
+        "Use regressão local quando relação puder subir e descer."
+      ]
+    },
+    {
+      "id": "smoothing.running-median",
+      "title": "Suavizadores de mediana móvel",
+      "summary": "Usa medianas móveis ou procedimentos repetidos de mediana móvel de Tukey para resumir níveis locais em sequência ordenada.",
+      "question": "Qual tendência local permanece após reduzir influência de valores extremos isolados?",
+      "whenToUse": [
+        "Use para suavização descritiva robusta de sequência quantitativa ordenada.",
+        "Escolha runmed para mediana móvel ou suavização de Tukey para etapas repetidas de mediana móvel e twicing."
+      ],
+      "assumptions": [
+        "Ordem das observações é significativa; métodos suavizam valores vizinhos em vez de ajustar regressão sobre preditor numérico.",
+        "Janela, tipo de suavizador e regra de borda determinam grau de suavização e comportamento nas extremidades.",
+        "Valores ausentes são tratados conforme ação de ausentes da função escolhida.",
+        "runmed usa por padrão ação de ausentes +Big_alternate, que substitui ausentes por grandes valores positivos e negativos alternados; na.omit suaviza somente valores presentes e deixa posições ausentes sem preenchimento."
+      ],
+      "interpretation": [
+        "Sequência suavizada estima níveis locais reduzindo sensibilidade a extremos isolados.",
+        "Suavização de Tukey combina etapas de mediana móvel e pode opcionalmente adicionar resíduos suavizados por meio de twicing."
+      ],
+      "cautions": [
+        "São suavizadores descritivos e não modelam, por si só, dependência serial nem fornecem incerteza inferencial.",
+        "Janela pequena demais preserva ruído; janela grande demais pode remover estrutura local relevante.",
+        "Estimativas de borda dependem fortemente da regra de extremidade.",
+        "A ação padrão de valores ausentes de runmed não é interpolação comum; escolha na.omit ou fail explicitamente quando valores alternados grandes não forem adequados."
+      ],
+      "alternatives": [
+        "Use regressão local ou suavização por kernel quando relação preditor-resposta for o alvo.",
+        "Use modelo de série temporal quando dependência serial e incerteza de previsão precisarem ser modeladas explicitamente."
+      ]
+    },
+    {
+      "id": "test.posthoc.rank-many-to-one",
+      "title": "Comparações múltiplas por postos com controle",
+      "summary": "Compara cada grupo de tratamento independente com um controle comum usando procedimentos de postos Steel, Conover ou Dunn.",
+      "question": "Quais grupos de tratamento diferem do controle em comparações baseadas em postos?",
+      "whenToUse": [
+        "Use para grupos independentes quando cada tratamento for comparado com controle comum e procedimento baseado em postos for apropriado.",
+        "Escolha Steel, Conover ou Dunn conforme estatística de postos e ajuste necessário."
+      ],
+      "assumptions": [
+        "Grupos são independentes e desfecho é quantitativo ou ordinal quando suportado.",
+        "Controle é selecionado conforme convenção de ordenação de grupos da função; verifique ordem por rótulos ordenados versus primeira ocorrência.",
+        "Steel, Conover e Dunn usam estatísticas de postos e ajustes simultâneos padrão diferentes.",
+        "Steel e Conover ordenam rótulos dos grupos e usam o primeiro como controle; Dunn usa primeira ocorrência em g. Steel ordena separadamente cada par tratamento-controle com postos médios e variância corrigida para empates."
+      ],
+      "interpretation": [
+        "Cada comparação é tratamento versus controle; sinal ou direção da estatística depende da convenção de ordenação do procedimento.",
+        "Valores p simultâneos consideram dependência entre comparações que compartilham controle.",
+        "Steel e Dunn usam por padrão probabilidades normais simultâneas; Conover usa por padrão probabilidades t multivariadas simultâneas com N−k graus de liberdade e correlações de Dunnett."
+      ],
+      "cautions": [
+        "Método simultâneo padrão de manyOneU exige pelo menos três grupos.",
+        "Não use esses métodos para grupos independentes com observações repetidas ou em blocos.",
+        "Primeiro grupo é controle; reordene ou renomeie grupos deliberadamente antes da análise.",
+        "Ajuste simultâneo padrão de Steel exige pelo menos três grupos incluindo controle; forneça outro ajuste quando houver somente dois grupos."
+      ],
+      "alternatives": [
+        "Use teste de Dunnett para comparações paramétricas de médias.",
+        "Use Nemenyi many-to-one de Friedman para delineamentos de blocos completos."
+      ]
+    },
+    {
+      "id": "test.posthoc.blocked-many-to-one",
+      "title": "Comparações Nemenyi many-to-one de Friedman",
+      "summary": "Compara postos médios de tratamento com um controle após delineamento Friedman em blocos completos.",
+      "question": "Quais tratamentos diferem do controle quando cada bloco recebe todos os tratamentos?",
+      "whenToUse": [
+        "Use após análise de Friedman quando questão científica for tratamento versus controle, e não todas as comparações pareadas.",
+        "Use quando cada bloco contiver uma observação para cada tratamento."
+      ],
+      "assumptions": [
+        "Blocos são independentes; observações dentro de cada bloco são ordenadas em conjunto.",
+        "Primeiro tratamento ou primeira coluna da matriz é controle.",
+        "Método usa probabilidades normais simultâneas com correlação de um meio.",
+        "Primeiro nível de tratamento ou primeira coluna da matriz é controle, e cada bloco deve conter exatamente uma observação para cada tratamento."
+      ],
+      "interpretation": [
+        "Estatística compara posto médio de cada tratamento com posto médio do controle.",
+        "Valores p consideram família de comparações tratamento-controle.",
+        "Estatística é z = (R̄i−R̄0)/sqrt(k(k+1)/(6b)); probabilidades normais simultâneas usam correlação 1/2. Com dois grupos, a única comparação é teste normal comum."
+      ],
+      "cautions": [
+        "Não use procedimentos many-to-one para grupos independentes em dados repetidos ou em blocos.",
+        "Sobrecarga de dados longos exige exatamente uma observação para cada combinação tratamento/bloco.",
+        "Alterar controle altera contrastes."
+      ],
+      "alternatives": [
+        "Use Nemenyi ou Conover de todos os pares após Friedman quando todos os pares de tratamentos forem relevantes.",
+        "Use comparações paramétricas de Dunnett para grupos independentes sob modelo de um fator adequado."
+      ]
+    },
+    {
+      "id": "test.posthoc.pairwise-t",
+      "title": "Testes t pareados para grupos independentes ou pareados",
+      "summary": "Executa todos os testes t pareados com ajuste de valores p por Holm ou outro método, usando variância combinada para grupos independentes ou pares correspondentes.",
+      "question": "Quais pares de grupos diferem sob teste t para amostras independentes ou pareadas?",
+      "whenToUse": [
+        "Use quando todas as comparações pareadas forem necessárias e estimando do teste t corresponder ao delineamento.",
+        "Defina paired=true somente quando observações dos dois grupos em cada par estiverem alinhadas por posição ou sujeito."
+      ],
+      "assumptions": [
+        "Modo independente usa por padrão desvio-padrão combinado entre todos os grupos.",
+        "Modo pareado compara observações correspondentes dentro de cada par e não combina desvios-padrão.",
+        "Ajuste padrão de valores p é Holm e alternativa padrão é bilateral.",
+        "Padrões são grupos independentes, desvio-padrão combinado entre todos os grupos, ajuste Holm e alternativas bilaterais. Com paired = true, grupos são pareados por posição e agrupamento de DP não é permitido."
+      ],
+      "interpretation": [
+        "Cada célula da matriz contém valor p ajustado para o par correspondente.",
+        "Direção linha/coluna determina sinal de alternativa unilateral; triângulo superior e diagonal são NaN.",
+        "Resultado é matriz quadrada de valores p com entradas ausentes na diagonal e acima dela."
+      ],
+      "cautions": [
+        "Ordem incorreta das linhas no modo pareado produz correspondências inválidas.",
+        "Não use modo pareado para grupos sem relação nem DP combinado para comparações pareadas.",
+        "Resultado pareado não significativo não demonstra equivalência.",
+        "Dados devem estar alinhados por posição para comparações pareadas. Uma observação por grupo não deixa graus de liberdade residuais, e variância intragrupo combinada zero é erro."
+      ],
+      "alternatives": [
+        "Use Tukey ou Games–Howell para comparações de todas as médias por pares independentes conforme hipóteses de variância.",
+        "Use Wilcoxon pareado para comparações baseadas em postos independentes ou pareadas."
+      ]
     }
   ]
 }
