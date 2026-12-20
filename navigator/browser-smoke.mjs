@@ -77,7 +77,12 @@ async function testCategoricalAssociation(page, csv, dependenceLabel, frameworkL
   if (frameworkLabel) {
     await answerQuestion(page, "For this 2×2 table", frameworkLabel);
   }
-  await page.locator("#navigatorFlow .navigator-method h4").filter({ hasText: expectedMethod }).waitFor();
+  if (expectedMethod) {
+    await page.locator("#navigatorFlow .navigator-method h4").filter({ hasText: expectedMethod }).waitFor();
+  } else {
+    await page.locator("#navigatorFlow .navigator-alert").filter({ hasText: "sampling scheme" }).waitFor();
+    if (await page.locator("#navigatorFlow .navigator-method").count()) throw new Error("A method was recommended despite an unknown 2×2 sampling framework");
+  }
   for (const forbidden of forbiddenMethods) {
     if (await page.locator("#navigatorFlow .navigator-method h4").filter({ hasText: forbidden }).count()) {
       throw new Error("Unexpected categorical association recommendation: " + forbidden);
@@ -432,7 +437,13 @@ try {
     "exposure,response\\nA,yes\\nA,no\\nA,yes\\nB,no\\nB,yes\\nB,no\\nA,yes\\nB,no\\n",
     "Paired measurements on the same units", null, "McNemar test", ["Pearson", "Fisher"]);
   await mcnemarAssociationPage.close();
-  process.stdout.write("Categorical association browser checks passed: Fisher vs Boschloo sampling-framework routing, general Pearson tables, and paired-binary McNemar routing.\\n");
+  const unknownFrameworkPage = await browser.newPage();
+  await testCategoricalAssociation(unknownFrameworkPage,
+    "exposure,response\\nA,yes\\nA,no\\nA,yes\\nA,no\\nB,yes\\nB,no\\nB,yes\\nB,no\\n",
+    "Independent observational units", "Not sure / sampling scheme not established",
+    null, ["Fisher", "Boschloo"]);
+  await unknownFrameworkPage.close();
+  process.stdout.write("Categorical association browser checks passed: Fisher/Boschloo sampling-framework routing, general Pearson tables, paired-binary McNemar routing, and abstention for unknown 2×2 sampling.\\n");
 } finally {
   await browser.close();
   await new Promise(resolveClose => server.close(resolveClose));
