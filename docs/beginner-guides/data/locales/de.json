@@ -1,0 +1,177 @@
+{
+  "schemaVersion": "0.1.0",
+  "locale": "de",
+  "entries": [
+    {
+      "id": "test.t_test.independent",
+      "title": "t-Test für zwei unabhängige Gruppen",
+      "summary": "Vergleicht die Populationsmittelwerte eines quantitativen Merkmals in zwei getrennten Gruppen.",
+      "question": "Wie groß ist der Unterschied zwischen den beiden Gruppenmittelwerten, und wie unsicher ist diese Schätzung?",
+      "whenToUse": [
+        "Verwenden Sie den Test, wenn jede Untersuchungseinheit zu genau einer von zwei Gruppen gehört und eine quantitative Messung beiträgt.",
+        "Verwenden Sie die Welch-Variante, wenn gleiche Populationsvarianzen nicht vorausgesetzt werden sollen; die Student-Variante mit gepoolter Varianz ist nur dann geeignet, wenn eine gemeinsame Varianz plausibel ist.",
+        "Die Formelnotation lautet y ~ g; die erste geordnete Gruppenstufe ist x, die zweite y. Die berichtete Differenz ist mean(x) − mean(y)."
+      ],
+      "assumptions": [
+        "Die Beobachtungen sind innerhalb der Gruppen und zwischen den Gruppen unabhängig.",
+        "Das Ergebnismerkmal ist quantitativ; bei kleinen Stichproben sollten die Gruppenverteilungen hinreichend mit dem t-basierten Modell vereinbar sein.",
+        "rStats.js verwendet standardmäßig den Welch-Zweistichprobentest, der keine gleichen Populationsvarianzen voraussetzt. Mit varEqual=true wird der Student-Test mit gepoolter Varianz angefordert, der gleiche Varianzen voraussetzt.",
+        "Wählen Sie die linksseitige, rechtsseitige oder zweiseitige Alternative passend zu einer vorab festgelegten wissenschaftlichen Fragestellung; eine einseitige Alternative führt zu einem einseitigen Konfidenzintervall.",
+        "Das Welch-Verfahren ist voreingestellt. Setzen Sie varEqual = true nur, wenn das Student-Modell mit gepoolter Varianz gerechtfertigt ist."
+      ],
+      "interpretation": [
+        "Das Ergebnis gibt den Stichprobenmittelwert jeder Gruppe an; Teststatistik und Konfidenzintervall beziehen sich auf mean(x) − mean(y) in der angegebenen Gruppenreihenfolge.",
+        "Das Konfidenzintervall gibt einen Bereich von Werten an, die mit dem Populationsmittelwertunterschied und dem Modell vereinbar sind. Enthält es null, belegen die Daten auf dem entsprechenden zweiseitigen Niveau keinen Unterschied.",
+        "Ein p-Wert misst, wie ungewöhnlich ein mindestens so extremes Ergebnis unter der Nullhypothese und dem Modell wäre; er ist nicht die Wahrscheinlichkeit, dass die Nullhypothese wahr ist."
+      ],
+      "cautions": [
+        "Verwenden Sie den Test für unabhängige Gruppen nicht für Vorher-Nachher-Messungen oder gepaarte Beobachtungen.",
+        "Ein nicht signifikantes Ergebnis zeigt nicht, dass die Mittelwerte gleich sind.",
+        "Prüfen Sie Einheiten und Gruppenreihenfolge, bevor Sie das Vorzeichen interpretieren.",
+        "Wählen Sie den Student-Test mit gepoolter Varianz nicht allein deshalb, weil ein vorgeschalteter Varianztest nicht signifikant ist; berücksichtigen Sie das Studiendesign und die Robustheit des Welch-Verfahrens.",
+        "Legen Sie eine einseitige Alternative nicht erst nach Kenntnis der beobachteten Richtung fest; die Richtung muss vorab bestimmt werden.",
+        "Bei Formeleingaben werden fehlende Zeilen standardmäßig ausgelassen oder mit naAction = fail zurückgewiesen; bei Vektoreingaben werden NaN-Beobachtungen ausgelassen."
+      ],
+      "alternatives": [
+        "Bei gepaarten Messungen verwenden Sie einen gepaarten t-Test auf den Differenzen innerhalb der Paare.",
+        "Bei stark nicht normalverteilten oder ordinalen Ergebnissen kommt ein geeignetes rangbasiertes Verfahren infrage; prüfen Sie dabei, ob dessen Zielgröße zur wissenschaftlichen Fragestellung passt."
+      ]
+    },
+    {
+      "id": "test.t_test.paired",
+      "title": "Gepaarter t-Test",
+      "summary": "Prüft den Mittelwert der Differenzen innerhalb von Paaren bei einem quantitativen Merkmal.",
+      "question": "Unterscheidet sich die durchschnittliche Veränderung oder die mittlere Differenz in den Paaren vom Referenzwert, üblicherweise null?",
+      "whenToUse": [
+        "Verwenden Sie den Test für Vorher-Nachher-Messungen an denselben Einheiten oder für gezielt gebildete Paare.",
+        "Berechnen Sie für jedes Paar eine Differenz und analysieren Sie diese Differenzen.",
+        "Die Formelnotation lautet Pair(a, b) ~ 1; die Vektorform verwendet x und y mit paired = true. Beide prüfen die mittlere Differenz x − y."
+      ],
+      "assumptions": [
+        "Die Paare sind korrekt zugeordnet und voneinander unabhängig.",
+        "Die Differenzen – nicht die beiden Mengen der Rohmesswerte für sich – sollten insbesondere bei kleinen Stichproben hinreichend mit dem t-basierten Modell vereinbar sein.",
+        "Wählen Sie die linksseitige, rechtsseitige oder zweiseitige Alternative passend zu einer vorab festgelegten wissenschaftlichen Fragestellung; eine einseitige Alternative führt zu einem einseitigen Konfidenzintervall.",
+        "Ein Paar mit einem fehlenden Wert in einer der beiden Messungen wird vollständig ausgelassen; die Zuordnung der Paare muss korrekt ausgerichtet sein."
+      ],
+      "interpretation": [
+        "Die Schätzung ist der Mittelwert der Differenzen innerhalb der Paare in der gewählten Reihenfolge.",
+        "Das Konfidenzintervall quantifiziert die Unsicherheit des mittleren Unterschieds; der p-Wert prüft den festgelegten Nullwert."
+      ],
+      "cautions": [
+        "Behandeln Sie die beiden Messungen eines Paares nicht als unabhängige Beobachtungen.",
+        "Die Paarbildung beseitigt weder Confounding noch andere Verzerrungen des Studiendesigns.",
+        "Ein nicht signifikantes Ergebnis ist kein Nachweis der Äquivalenz.",
+        "Legen Sie eine einseitige Alternative nicht erst nach Kenntnis der beobachteten Richtung fest; die Richtung muss vorab bestimmt werden.",
+        "Die Option paired wird in der Formelnotation nicht akzeptiert; verwenden Sie stattdessen die Formelsyntax Pair(a, b)."
+      ],
+      "alternatives": [
+        "Für zwei nicht zusammengehörige Gruppen verwenden Sie einen Test für unabhängige Stichproben.",
+        "Bei ordinalen Daten oder ungeeigneten Differenzverteilungen kommt ein gepaartes Rangverfahren infrage, sofern dessen Zielgröße passt."
+      ]
+    },
+    {
+      "id": "test.contingency.independence",
+      "title": "Zusammenhangstest für eine Kontingenztafel",
+      "summary": "Untersucht anhand beobachteter Zellhäufigkeiten, ob zwei kategoriale Variablen miteinander verbunden sind.",
+      "question": "Unterscheiden sich die Verteilungen der einen kategorialen Variablen zwischen den Kategorien der anderen?",
+      "whenToUse": [
+        "Verwenden Sie den Test, wenn Beobachtungen nach zwei kategorialen Variablen klassifiziert werden und sich die Daten als Häufigkeitstafel zusammenfassen lassen.",
+        "Wählen Sie das Testverfahren anhand der Tabellengröße, der Besetzung der Zellen und des Stichprobendesigns.",
+        "Bei einer 2×2-Tafel konditioniert Fishers exakter Test auf feste Randhäufigkeiten; Boschloos exakter unbedingter Test ist eine weitere Möglichkeit für zwei unabhängige Binomialstichproben.",
+        "Pearsons Chi-Quadrat-Test ist der Unabhängigkeitstest für große Stichproben; Fisher konditioniert auf feste Randhäufigkeiten, während Boschloo ein exakter unbedingter Test für zwei unabhängige Binomialstichproben in einer 2×2-Tafel ist."
+      ],
+      "assumptions": [
+        "Die üblichen Tests setzen unabhängige Untersuchungseinheiten voraus.",
+        "Die Chi-Quadrat-Approximation nach Pearson hängt von den erwarteten Zellhäufigkeiten ab; bei dünn besetzten Tafeln kann ein exaktes oder alternatives Verfahren erforderlich sein.",
+        "Die Bedeutung des Tests hängt davon ab, wie die Einheiten gezogen wurden und welche Randhäufigkeiten fest oder zufällig sind.",
+        "Die erwarteten Häufigkeiten nach Pearson werden aus den Randhäufigkeiten berechnet; die Yates-Korrektur ist standardmäßig aktiviert, gilt aber nur für 2×2-Tafeln. Erwartete Häufigkeiten unter 5 lösen eine Warnung aus, sofern kein simulierter p-Wert verwendet wird."
+      ],
+      "interpretation": [
+        "Der Test untersucht die Evidenz gegen Unabhängigkeit; für sich genommen zeigt er nicht, welche Zellen oder Kategorien einen Zusammenhang erklären.",
+        "Berichten Sie neben dem Test Zellhäufigkeiten und aussagekräftige Zeilen- oder Spaltenanteile.",
+        "Zur Beschreibung der Effektstärke können ein geeignetes Zusammenhangsmaß oder eine Odds-/Risikoschätzung mit Konfidenzintervall verwendet werden.",
+        "Fishers exakter Test berechnet 2×2-Tafeln stets exakt und verwendet standardmäßig ein Konfidenzintervall für das Odds Ratio; größere Tafeln nutzen einen exakten Netzwerkalgorithmus oder eine Monte-Carlo-Simulation. Boschloos standardmäßiges zweiseitiges Verfahren ist quadratisch."
+      ],
+      "cautions": [
+        "Geben Sie keine Prozentwerte so ein, als wären sie Häufigkeiten.",
+        "Nennen Sie für jeden berichteten Anteil den Nenner.",
+        "Ein Gesamtzusammenhang kann sich von Mustern innerhalb von Schichten unterscheiden (einschließlich des Simpson-Paradoxons).",
+        "Boschloos Test ist auf 2×2-Tafeln beschränkt; wenden Sie ihn nicht auf größere R×C-Tafeln an.",
+        "Boschloo ist auf unabhängige Binomialdaten in einer 2×2-Tafel beschränkt und ist unbedingt, anders als Fishers Test mit festen Randhäufigkeiten. Die Zahl möglicher Ergebnisse ist durch die Implementierung begrenzt.",
+        "Der G-Test verwendet eine Likelihood-Ratio-Devianz; die Korrekturen nach Williams und Yates haben unterschiedliche Anwendungsbereiche und können sich bei dünn besetzten Zellen unterschiedlich verhalten."
+      ],
+      "alternatives": [
+        "Bei einer dünn besetzten 2×2-Tafel kommt Fishers exakter Test oder ein anderes geeignetes exaktes Verfahren infrage.",
+        "Für gepaarte binäre Ergebnisse verwenden Sie stattdessen ein Verfahren für verbundene Stichproben, etwa den McNemar-Test."
+      ]
+    },
+    {
+      "id": "model.survival.kaplan_meier",
+      "title": "Kaplan-Meier-Schätzung des Überlebens und der kumulativen Hazardrate",
+      "summary": "Schätzt das ereignisfreie Überleben im Zeitverlauf anhand rechtszensierter Daten oder Zählprozessdaten; optional wird auch die kumulative Hazardrate geschätzt.",
+      "question": "Wie verändert sich die Wahrscheinlichkeit, im Zeitverlauf ereignisfrei zu bleiben?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren für Zeit-bis-Ereignis-Daten, wenn bei einigen Einheiten das Ereignis bis zur letzten Beobachtung noch nicht eingetreten ist.",
+        "Verwenden Sie getrennte Kurven zur Beschreibung von Gruppen; für einen formalen Gruppenvergleich ist ein zusätzlicher Test erforderlich.",
+        "Verwenden Sie die Optionen nach Nelson-Aalen oder Fleming-Harrington, wenn die kumulative Hazardrate und nicht nur die Überlebenskurve das Ziel ist.",
+        "Bei Start-/Stopp-Zählprozessdaten gilt die Risikomenge zum Zeitpunkt t für start < t ≤ stop; id muss start enthalten und verbindet Intervalle derselben Person."
+      ],
+      "assumptions": [
+        "Die Zensierung ist für das angestrebte Überleben nicht informativ, gegebenenfalls bedingt auf definierte Gruppen oder Kovariaten.",
+        "Bei der gewöhnlichen Schätzung sind die Untersuchungseinheiten unabhängig.",
+        "Zeitursprung, Ereignisdefinition und Zensierungscode sind korrekt festgelegt.",
+        "Standardmäßig wird das Kaplan-Meier-Überleben (stype = 1) mit der kumulativen Nelson-Aalen-Hazardrate (ctype = 1) verwendet. Der Status kann als 0/1, 1/2 oder logisch codiert sein; das Ereignis wird durch 1, 2 oder true dargestellt."
+      ],
+      "interpretation": [
+        "Die Kurve schätzt das ereignisfreie Überleben im Zeitverlauf; Stufen entstehen zu Ereigniszeitpunkten, nicht zu Zensierungszeitpunkten.",
+        "Die Anzahl unter Risiko, die Ereignisse und die zensierten Beobachtungen zeigen, wie viele Informationen den jeweiligen Kurvenabschnitt stützen.",
+        "Die mediane Überlebenszeit ist der erste Zeitpunkt, zu dem die geschätzte Überlebenskurve die Hälfte erreicht oder unterschreitet, sofern dies geschieht.",
+        "Die Implementierung kann außerdem kumulative Hazardraten nach Nelson-Aalen oder Fleming-Harrington oder eine Exponentialtransformation der kumulativen Hazardrate zurückgeben."
+      ],
+      "cautions": [
+        "Zensierte Einheiten gelten nicht für alle Zukunft als ereignisfrei; sie liefern nur während der beobachteten Zeit und solange sie unter Risiko stehen Informationen.",
+        "Verwechseln Sie die Überlebenswahrscheinlichkeit nicht mit der Hazardrate oder der kumulativen Inzidenz bei konkurrierenden Ereignissen.",
+        "Der Log-Rank-Test ist ein Verfahren zum Gruppenvergleich und nicht der Schätzer der Kurve selbst.",
+        "Bei Start-/Stopp-Zählprozessdaten ist die Risikomenge zum Zeitpunkt t durch start < t und stop ≥ t definiert; aufgeteilte Zeilen und Subjekt-IDs beeinflussen die Interpretation der Zensierung.",
+        "Zeilen mit fehlender Zeit, fehlendem Status, fehlender Gruppe, fehlender id oder fehlendem Gewicht werden entfernt. Ohne id wird jedes aufgeteilte Intervall, das ohne Ereignis endet, als Zensierung behandelt."
+      ],
+      "alternatives": [
+        "Für adjustierte Kovariatenzusammenhänge kommen die Cox-Regression oder ein geeignetes parametrisches Überlebenszeitmodell infrage.",
+        "Bei konkurrierenden Ereignistypen verwenden Sie Verfahren für kumulative Inzidenzen, statt konkurrierende Ereignisse wie gewöhnliche unabhängige Zensierungen zu behandeln."
+      ]
+    },
+    {
+      "id": "power.two_group_mean",
+      "title": "Stichprobenumfang und Teststärke für zwei unabhängige Mittelwerte",
+      "summary": "Berechnet den benötigten Stichprobenumfang oder die erreichbare Teststärke für einen geplanten Vergleich der Mittelwerte zweier unabhängiger Gruppen.",
+      "question": "Wie viele Untersuchungseinheiten werden je Gruppe benötigt, um bei den gewählten Fehlerraten einen vorgegebenen Mittelwertunterschied zu erkennen?",
+      "whenToUse": [
+        "Verwenden Sie die Berechnung in der Planungsphase, wenn das primäre Ergebnis quantitativ ist und das Design zwei unabhängige Gruppen umfasst.",
+        "Wählen Sie die Berechnungsmethode passend zum geplanten Test und seinen Annahmen.",
+        "powerTTest unterstützt Ein-Stichproben-, gepaarte und Zwei-Stichproben-t-Testdesigns; die Funktion löst genau eine unbekannte Größe aus n, delta, sd, power und sigLevel."
+      ],
+      "assumptions": [
+        "Der erwartete Mittelwertunterschied und die Standardabweichung sind für die Zielpopulation realistisch.",
+        "Verteilungsapproximation, Zuteilungsverhältnis, Ein- oder Zweiseitigkeit und Varianzannahmen der Berechnung stimmen mit dem Analyseplan überein.",
+        "Die einfachen Formeln für zwei Gruppen berücksichtigen nicht automatisch Clusterung, wiederholte Messungen, Ausfälle oder mehrere primäre Endpunkte.",
+        "Die Standardwerte sind sd = 1, sigLevel = 0.05, two.sample und two.sided. n ist die Anzahl je Gruppe (oder die Anzahl der Paare bei gepaarten Designs)."
+      ],
+      "interpretation": [
+        "Die Teststärke ist die Wahrscheinlichkeit, unter der angenommenen Alternative und dem Modell die festgelegte Nullhypothese zu verwerfen.",
+        "Der zurückgegebene Stichprobenumfang kann gebrochen sein; runden Sie auf eine ganze Zahl auf und prüfen Sie, ob er je Gruppe oder insgesamt gilt.",
+        "Änderungen der Effektgröße, Variabilität, des Signifikanzniveaus, des Zuteilungsverhältnisses oder der angestrebten Teststärke verändern den benötigten Stichprobenumfang.",
+        "twoSampleMeanEquality ist eine separate Formel mit Normalapproximation: Sie gibt den ungerundeten Umfang der Gruppe 1 für k = n1/n2 zurück; Gruppe 2 hat dann den Umfang n1/k."
+      ],
+      "cautions": [
+        "Eine Stichprobenumfangsberechnung gilt unter ihren Annahmen und garantiert kein signifikantes Ergebnis.",
+        "Verwechseln Sie die Teststärke nicht mit der Wahrscheinlichkeit, dass die Alternativhypothese wahr ist.",
+        "Erhöhen Sie das Rekrutierungsziel separat, um erwartete Ausfälle oder nicht verwertbare Messungen zu berücksichtigen.",
+        "Bei einem Zielabstand von null gibt twoSampleMeanEquality den Wert Infinity zurück. Der Abstand ist mu2−mu1; sein Vorzeichen ändert das Ergebnis nicht, da die Formel den quadrierten Abstand verwendet."
+      ],
+      "alternatives": [
+        "Für gepaarte Messungen verwenden Sie eine Berechnung für ein gepaartes Design.",
+        "Bei binären, Zähl-, Überlebenszeit-, Äquivalenz- oder Nichtunterlegenheitsendpunkten verwenden Sie eine designspezifische Berechnung mit der passenden Marge und Zielgröße."
+      ]
+    }
+  ]
+}
