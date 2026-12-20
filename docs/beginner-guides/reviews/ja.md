@@ -906,3 +906,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the Euclidean/non-Euclidean distinction, Cailliez correction, non-metric Stress-1 and Sammon weighting, arbitrary map orientation, method-specific input restrictions, and the warning that MDS is not clustering. No correction proposed.
+
+### `multivariate.factor-analysis`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the common-factor versus PCA distinction, uniqueness constraints, model-fit test requirements for covariance-matrix input, rotation behavior, factor-score methods, and the warning that factor labels are interpretations rather than observed variables. No correction proposed.
