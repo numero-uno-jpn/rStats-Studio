@@ -1433,6 +1433,6 @@ test("changing the one-sample binary outcome clears downstream binomial confirma
  const context={estimand:{kind:"proportion-difference",referenceValue:0.5},primaryOutcome:{columnId:"column:event",measurementType:"binary",measurementTypeConfirmed:true},design:{comparisonStructure:"one-sample-vs-reference",dependence:"independent-units",dependenceConfirmed:true},oneSampleProportion:{outcomeColumnId:"column:event",trialModelConfirmation:"independent-common-probability",alternative:"greater",confLevel:0.95,missingHandling:"no-missing-values"}};
  const question={id:"primary-outcome-column",studyContextPath:"studyContext.primaryOutcome.columnId"};
  const answered=["one-sample-binomial-trial-model","one-sample-binomial-missing-policy","one-sample-binomial-alternative","one-sample-binomial-confidence-level"];
- const result=applyQuestionAnswer(context,question,"column:other",profile,answered);assert.deepEqual(result.studyContext.oneSampleProportion,{});
+ const result=applyQuestionAnswer(context,question,"column:other",profile,answered);assert.equal(result.studyContext.oneSampleProportion,undefined);
  for(const id of answered)assert.equal(result.answeredQuestionIds.includes(id),false);
 });
