@@ -186,7 +186,28 @@
           }
         }
       ],
-      "stage": "adaptive"
+      "stage": "adaptive",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "multiple-independent-groups"
+          },
+          {
+            "path": "studyContext.design.groupColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.multiplicityContext.requestedComparisonScope",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
     },
     {
       "id": "complete-block-structure-confirmation",
@@ -436,8 +457,8 @@
         "ja": "これらの独立群について、群内分散が共通であるという仮定は科学的に妥当ですか？"
       },
       "help": {
-        "en": "The registered Dunnett implementation pools within-group variance. If unequal variances are part of the model, do not use this implementation.",
-        "ja": "登録されているDunnett実装は群内分散をプールします。不等分散を想定する場合、この実装を使ってはいけません。"
+        "en": "A common-variance assumption supports pooled-variance ANOVA and some classical post-hoc procedures. If equal variances are not scientifically justified, Welch is the default omnibus mean procedure. Do not use Levene or Bartlett pretests to choose between them.",
+        "ja": "共通分散の仮定は、プール分散を用いるANOVAや一部の古典的事後比較法に関係します。等分散が科学的に妥当でなければ、包括的な平均比較ではWelch法を基本とします。Levene検定やBartlett検定の事前検定で切り替えてはいけません。"
       },
       "answerType": "single-select",
       "studyContextPath": "studyContext.design.commonVarianceAssumed",
@@ -460,7 +481,33 @@
           }
         }
       ],
-      "stage": "adaptive"
+      "stage": "adaptive",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "multiple-independent-groups"
+          },
+          {
+            "path": "studyContext.design.groupColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.design.commonVarianceAssumed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
     },
     {
       "id": "many-to-one-control-group",
@@ -8861,6 +8908,71 @@
           {
             "not": {
               "path": "studyContext.pairedMeanComparison.measurementsAreValuesConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "multi-group-missing-policy",
+      "prompt": {
+        "en": "The selected outcome or group column contains missing values. Was complete-case exclusion prespecified?",
+        "ja": "選択したアウトカム列または群列に欠測があります。不完全ケースの除外は事前に定められていますか？"
+      },
+      "help": {
+        "en": "The test uses rows with both a numeric outcome and a group label. Do not silently drop rows or impute values in this route.",
+        "ja": "数値アウトカムと群ラベルの両方が観測された行を使用します。この経路で暗黙の除外や補完を行ってはいけません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.multiGroupComparison.missingHandling",
+      "options": [
+        {
+          "value": "exclude-complete-cases-prespecified",
+          "label": {
+            "en": "Yes, complete-case exclusion was prespecified",
+            "ja": "はい、完全ケース除外を事前に規定"
+          }
+        },
+        {
+          "value": "not-prespecified",
+          "label": {
+            "en": "No, it was not prespecified",
+            "ja": "いいえ、事前規定していない"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "わからない"
+          }
+        }
+      ],
+      "allowNotSure": false,
+      "priority": 125,
+      "stage": "adaptive",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "multiple-independent-groups"
+          },
+          {
+            "path": "studyContext.design.groupColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiGroupComparison.hasMissingValues",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.multiGroupComparison.missingHandling",
               "op": "exists",
               "value": true
             }
