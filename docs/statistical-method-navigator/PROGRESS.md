@@ -1323,3 +1323,12 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Documented safeguards against median-driven automatic direction, silent complete-case deletion, post-hoc threshold selection, inappropriate paired/unpaired inference, and conflating AUC difference with whole-curve or operating-point comparisons.
 - Added `roc-analysis-audit.md`. Both catalog methods remain non-runnable pending question/rule design, adapters, R reference fixtures, and Chromium verification.
 - Commit: `2fea87520fad011ad7165a62f738d9e204be0f73`.
+
+
+### Step 131 — Add guarded single-marker ROC adapter (2026-12-20)
+
+- Added `prepareRocInputs` and `executeRoc` for a single continuous marker against an explicitly selected binary reference standard.
+- The adapter requires explicit control/case levels and expected direction (`<` or `>`), rejects non-binary observed reference values and infinite/non-numeric marker values, and requires an explicit no-missing or prespecified complete-case policy.
+- At least two complete controls and two complete cases are required for the selected DeLong interval. ROC curve, AUC, and confidence interval calculations are delegated to the pinned public `roc`, `auc`, and `ciAuc` functions; no statistical formulas are duplicated.
+- Added unit tests for role/level/direction validation, missingness, class counts, export/result validation, and API delegation. The tests have been committed but have not yet been run in CI.
+- Commits: adapter `bbdc2486db90505240ce8d3c2718bfd033f0e6f6`; tests `b9858cf5a88dd5a10fc7afd854e58cac919f05a6`.
