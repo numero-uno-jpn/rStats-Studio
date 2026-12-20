@@ -1197,3 +1197,10 @@
 - Preserved quasi-likelihood dispersion scaling and lack of full likelihood/AIC; Gamma's strictly positive response and inverse-link default; negative-binomial theta parameterization and Poisson limit; ordered-factor and proportional-odds requirements with clm/polr level-count differences; and random-effect structure, REML/ML comparison and singular-fit interpretation.
 - Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 60 of 168 entries.
 - Next: translate concepts 61–65, covering generalized mixed models, ordinal mixed models, GEE, weighted GLMs and multinomial regression.
+
+## 2026-12-20 — Step 157: Spanish translation batch 13
+
+- Translated concepts 61–65 into Spanish: generalized linear mixed models, cumulative-link mixed models, GEE, weighted GLMs with sandwich errors and multinomial logistic regression.
+- Preserved conditional versus marginal estimands; Laplace/adaptive quadrature limits and no-p-value glmer summaries; cumulative threshold/proportional-odds structure and conditional versus zero-random-effect predictions; independent-cluster/sandwich large-sample assumptions; simple ids=~1 weighted design and HC0×n/(n−1) correction; and baseline-category reference order, penalty/standard-error caveat and offset limitation.
+- Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 65 of 168 entries.
+- Next: translate concepts 66–70, covering beta regression, Tobit/censored regression, quantile regression, robust regression and nonlinear regression.
