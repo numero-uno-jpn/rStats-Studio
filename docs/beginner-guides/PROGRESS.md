@@ -646,3 +646,10 @@
 - Reviewed the public contracts and implementations of `binomTest` and one-group `propTest`.
 - Distinguished exact probability-ordered binomial inference with Clopper–Pearson intervals from the chi-square approximation with Yates correction and continuity-corrected Wilson intervals. Recorded their different null-probability domains and the expected-count warning.
 - Marked `test.proportion.one` reviewed; counts are now **116 reviewed, 52 draft**.
+
+
+## 2026-12-20 — Step 66: complete paired categorical-outcome review
+
+- Reviewed the public contracts and implementations of `mcnemarTest`, `cochranQTest` and `stuartMaxwellTest`.
+- Corrected the family explanation to distinguish binary McNemar, multi-category Bowker symmetry, Cochran Q for repeated binary complete blocks, and Stuart–Maxwell marginal homogeneity. Documented the different null hypotheses, correction scope, missing-block handling, degrees of freedom and singular-table limitation.
+- Added the three method-specific API contracts as provenance references. Marked `test.proportion.paired` reviewed; counts are now **117 reviewed, 51 draft**.
