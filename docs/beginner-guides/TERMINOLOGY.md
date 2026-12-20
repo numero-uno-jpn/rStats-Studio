@@ -249,3 +249,15 @@ Use 「有意でない」 rather than 「差がない」 when describing a non-s
 | funnel plot | ファンネルプロット |
 | small-study effect | 小規模研究効果 |
 | trim-and-fill | trim-and-fill法 |
+
+| leave-one-out analysis | leave-one-out分析 |
+| Baujat plot | Baujatプロット |
+| heterogeneity | 異質性 |
+| cluster-robust variance | クラスター頑健分散 |
+| agreement | 一致性 |
+| limits of agreement | 一致限界 |
+| proportional bias | 比例バイアス |
+| intraclass correlation coefficient (ICC) | 級内相関係数（ICC） |
+| Cohen's kappa | Cohenのκ |
+| Fleiss' kappa | Fleissのκ |
+| Kendall's W | KendallのW |

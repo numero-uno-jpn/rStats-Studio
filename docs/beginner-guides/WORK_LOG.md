@@ -595,3 +595,10 @@
 - Translated five concepts covering dependent-effect meta-analysis, multivariate covariance, treatment networks, rare binary events and small-study effects.
 - Preserved sampling-error versus true-effect covariance, transitivity/consistency, multi-arm correlation, Mantel–Haenszel/Peto common-effect limits, GLMM corrections, and the non-diagnostic nature of funnel asymmetry.
 - Added Japanese terminology. Japanese locale currently contains 95 of 168 entries.
+
+
+## 2026-12-20 — Step 73: Japanese translation batch 20
+
+- Translated five concepts covering influence/sensitivity diagnostics, heterogeneity, robust meta-analysis inference, continuous-method agreement and categorical-rater agreement.
+- Preserved common-effect defaults for leave-one-out/cumulative analyses, Q/tau²/I² versus prediction intervals, cluster-count requirements, repeated-measure dependence and kappa/Kendall-W distinctions.
+- Added Japanese terminology. Japanese locale currently contains 100 of 168 entries.

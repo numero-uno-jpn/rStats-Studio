@@ -1124,3 +1124,9 @@
 
 - Added Japanese translations for multilevel and multivariate meta-analysis, network meta-analysis, sparse-event meta-analysis, and funnel/small-study-effect diagnostics.
 - Extended the glossary for network assumptions, dependent effects, sparse events and publication-bias diagnostics. Japanese coverage is now **95 / 168**.
+
+
+## 2026-12-20 — Step 137: Japanese translation batch 20
+
+- Added Japanese translations for meta-analysis influence and heterogeneity, robust variance estimation, Bland–Altman agreement and categorical-rater agreement.
+- Extended the glossary for influence diagnostics, agreement limits and reliability coefficients. Japanese coverage is now **100 / 168**.
