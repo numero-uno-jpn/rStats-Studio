@@ -95,7 +95,7 @@ import * as rs from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/
 import * as desc from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/descriptive.js";
 import * as tests from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/tests.js";
 import { buildDatasetProfile } from "./navigator/dataset-profile.js";
-import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch, executeWelchOneWay, executeClassicalOneWay, executeKruskalWallis, executePairedMeanDifference, executeOneSampleTTest, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest } from "./navigator/method-execution.js";
+import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch, executeWelchOneWay, executeClassicalOneWay, executeKruskalWallis, executePairedMeanDifference, executeOneSampleTTest, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon } from "./navigator/method-execution.js";
 import { createInitialStudyContext, applyQuestionAnswer, buildNavigatorState } from "./navigator/decision-engine.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const words={
@@ -613,6 +613,33 @@ function renderOneSampleBinomialExecutionResult(execution){
  return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · binomTest(successes, trials, { p, alternative, confLevel })</div><h3>"+esc(lang==="ja"?"1標本正確二項検定":"Exact one-sample binomial test")+"</h3><p class='navigator-muted'>"+esc(execution.outcomeColumn+" · "+(lang==="ja"?"イベント":"Event")+": "+execution.successLevel+" · "+alternativeLabel+" · H₀: p = p₀ = "+fmt(execution.referenceProbability))+"</p><div class='cards'>"+metrics+"</div><p class='navigator-muted'>"+esc(caution)+"</p></div>";
 }
 
+function renderOneSampleWilcoxonResult(execution){
+ const r=execution.result||{},d=execution.diagnostics||{},ci=r.confInt||[],shift=execution.shiftConfInt||[];
+ const bound=value=>value===Infinity?"∞":value===-Infinity?"−∞":fmt(value);
+ const locationInterval="["+bound(ci[0])+", "+bound(ci[1])+"]";
+ const shiftInterval="["+bound(shift[0])+", "+bound(shift[1])+"]";
+ const methodLabel=r.method==="Wilcoxon signed rank exact test"?(lang==="ja"?"正確検定":"exact test"):(lang==="ja"?"正規近似":"normal approximation");
+ const alternativeLabel=execution.alternative==="two.sided"?(lang==="ja"?"両側":"two-sided"):execution.alternative==="greater"?"location > μ₀":"location < μ₀";
+ const metrics=metric(lang==="ja"?"擬中央値推定値（アウトカム尺度）":"Hodges–Lehmann pseudomedian (outcome scale)",fmt(r.estimate))+
+  metric(lang==="ja"?"μ₀からの推定位置シフト":"Estimated location shift from μ₀",fmt(execution.shiftEstimate))+
+  metric(lang==="ja"?"位置パラメータ区間（実際の信頼水準）":"Location interval (achieved "+fmt(r.confLevel*100)+"%)",locationInterval)+
+  metric(lang==="ja"?"μ₀からのシフト区間":"Shift interval",shiftInterval)+
+  metric("V",fmt(r.statistic))+metric("p",fmt(r.pValue))+
+  metric(lang==="ja"?"対立仮説":"Alternative",alternativeLabel)+
+  metric(lang==="ja"?"要求した信頼水準":"Requested confidence level",(execution.confLevel*100)+"%")+
+  metric(lang==="ja"?"完全観測数":"Complete observations",execution.sample.length)+
+  metric(lang==="ja"?"欠測除外数":"Missing observations excluded",execution.missingRows)+
+  metric(lang==="ja"?"正の差":"Positive differences",d.positiveDifferences)+
+  metric(lang==="ja"?"負の差":"Negative differences",d.negativeDifferences)+
+  metric(lang==="ja"?"ゼロ差":"Zero differences",d.zeroDifferences)+
+  metric(lang==="ja"?"絶対偏差の同順位群":"Tied absolute-deviation groups",d.tiedAbsoluteDeviationGroups)+
+  metric(lang==="ja"?"同順位ペア数":"Tied absolute-deviation pairs",d.tiedAbsoluteDeviationPairs);
+ const caution=lang==="ja"
+  ?"この検定の対象は擬中央値・位置シフトです。任意の非対称分布における一般的な中央値検定ではありません。対称性の仮定が必要です。正確区間の実際の信頼水準は離散性により要求水準を上回ることがあります。"
+  :"This test targets a pseudomedian/location shift, not a generic median under arbitrary asymmetry. A defensible symmetry assumption is required. The achieved confidence level of an exact interval can exceed the requested level because exact coverage is discrete.";
+ return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · "+esc(r.method)+" · "+methodLabel+"</div><h3>"+esc(lang==="ja"?"1標本Wilcoxon符号付順位検定":"One-sample Wilcoxon signed-rank test")+"</h3><p class='navigator-muted'>"+esc(execution.outcomeColumn+" · μ₀ = "+fmt(execution.referenceValue)+" · "+alternativeLabel)+"</p><div class='cards'>"+metrics+"</div><p class='navigator-muted'>"+esc(caution)+"</p></div>";
+}
+
 function renderOneSampleZTestResult(execution){
  const r=execution.result||{},ci=r.confInt||[];
  const bound=value=>value===Infinity?"∞":value===-Infinity?"−∞":fmt(value);
@@ -1010,6 +1037,15 @@ function runNavigatorMethod(methodId){
     navContext.design?.dependence==="independent-units"&&navContext.design?.dependenceConfirmed===true,
     navContext.measurementContext?.knownPopulationSDConfirmed,navContext.measurementContext?.knownPopulationSDSource,tests.zTest
    );
+  }else if(methodId==="one-sample-wilcoxon-signed-rank"){
+   const rank=navContext.oneSampleRank||{};
+   navExecutionResult=executeOneSampleWilcoxon(
+    data,columnName(navContext.primaryOutcome?.columnId),navContext.estimand?.referenceValue,
+    rank.alternative,rank.missingHandling,rank.confLevel,navContext.primaryOutcome?.measurementType,
+    navContext.primaryOutcome?.measurementTypeConfirmed,
+    navContext.design?.dependence==="independent-units"&&navContext.design?.dependenceConfirmed===true,
+    navContext.measurementContext?.symmetryAssumptionConfirmed,navContext.estimand?.kind,tests.wilcoxTest
+   );
   }else if(methodId==="paired-t-mean-difference"){
    const comparison=navContext.pairedMeanComparison||{};
    navExecutionResult=executePairedMeanDifference(
@@ -1108,6 +1144,7 @@ function renderNavigatorResults(state){
   navExecutionResult.methodId==="one-sample-exact-binomial"?renderOneSampleBinomialExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="one-sample-proportion-chi-square"?renderOneSampleProportionChiSquareResult(navExecutionResult):
   navExecutionResult.methodId==="one-sample-z-test-known-sigma"?renderOneSampleZTestResult(navExecutionResult):
+  navExecutionResult.methodId==="one-sample-wilcoxon-signed-rank"?renderOneSampleWilcoxonResult(navExecutionResult):
   navExecutionResult.methodId==="paired-t-mean-difference"?renderPairedMeanExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="kruskal-wallis-independent-groups"?renderKruskalExecutionResult(navExecutionResult):
    navExecutionResult.methodId==="classical-one-way-anova-equal-variance"?renderClassicalOneWayExecutionResult(navExecutionResult):

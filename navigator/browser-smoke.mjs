@@ -362,6 +362,44 @@ async function testOneSampleZTestKnownSigmaExecution(page){
  process.stdout.write("One-sample z-test browser execution passed: known-SD provenance, R 4.6.2 z/p/CI reference, and external-source disclosure.\n");
 }
 
+async function testOneSampleWilcoxonExecution(page){
+ const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/one-sample-wilcoxon-rstats-1.43.0.json"),"utf8"));
+ const csv=["score",...fixture.args.x.map(value=>String(value))].join("\n")+"\n";
+ await page.goto(baseUrl);
+ await page.locator("#csv").setInputFiles({name:"one-sample-wilcoxon.csv",mimeType:"text/csv",buffer:Buffer.from(csv)});
+ await page.waitForFunction(()=>document.querySelector("#dataset")?.textContent==="one-sample-wilcoxon.csv");
+ await page.locator('[data-sheet="navigator"]').click();
+ await page.locator("#navQuestionForm").waitFor();
+ await answerQuestion(page,"What do you want to establish","Test a prespecified hypothesis");
+ await page.locator("#navQuestionForm textarea").fill("Test whether the pseudomedian location differs from the prespecified reference value.");
+ await page.locator("#navQuestionForm button[type=submit]").click();
+ await answerProfileOption(page,"Which column is the primary outcome for this question","score (");
+ await answerCompositeQuestion(page,"What measurement scale is scientifically appropriate for this outcome",["Continuous / interval or ratio scale","Yes"]);
+ await answerQuestion(page,"What is the comparison structure in the study","One sample versus a reference value");
+ await answerQuestion(page,"What quantity matters scientifically","Signed-rank location shift");
+ await answerCompositeQuestion(page,"How are the observations related within this study",["Independent units","Yes"]);
+ await page.locator("#navigatorFlow h3").filter({hasText:"What is the prespecified reference value for this one-sample hypothesis"}).waitFor();
+ await page.locator('#navQuestionForm input[type="number"]').fill(String(fixture.args.mu));
+ await page.locator("#navQuestionForm button[type=submit]").click();
+ await answerQuestion(page,"Is the distribution of the outcome minus the reference value plausibly symmetric","Yes");
+ await answerQuestion(page,"Which alternative hypothesis was prespecified for the location parameter relative to μ₀","Two-sided: location differs from μ₀");
+ await answerQuestion(page,"Which confidence level was prespecified for the pseudomedian interval","95%");
+ const method=page.locator(".navigator-method").filter({hasText:"One-sample Wilcoxon signed-rank test"});
+ await method.waitFor();
+ const runButton=page.locator('[data-navigator-run="one-sample-wilcoxon-signed-rank"]');
+ await runButton.waitFor();
+ await runButton.click();
+ const rendered=page.locator("#navigatorFlow .navigator-execution-result, #navigatorFlow .navigator-error").first();
+ await rendered.waitFor();
+ const errors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
+ if(errors.length)throw new Error("One-sample Wilcoxon execution failed: "+errors.join(" | "));
+ const result=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+ for(const expected of ["Wilcoxon signed rank exact test","-0.133925","0","-0.788802","0.877898","95.1172%","0.845703","V","Complete observations","10","Positive differences","4","Negative differences","6","Zero differences","0","Tied absolute-deviation groups","0","Tied absolute-deviation pairs","0","pseudomedian/location shift"]){
+  if(!result.includes(expected))throw new Error("One-sample Wilcoxon result missing "+expected+": "+result);
+ }
+ process.stdout.write("One-sample Wilcoxon browser execution passed: R 4.6.2 exact V/p/Hodges–Lehmann interval, symmetry gate, and signed-difference diagnostics.\n");
+}
+
 async function testKruskalWallis(page){
  const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/kruskal-wallis-rstats-1.43.0.json"),"utf8"));
  const rows=["outcome,group"];
@@ -1740,6 +1778,9 @@ try {
   const oneSampleZPage = await browser.newPage();
   await testOneSampleZTestKnownSigmaExecution(oneSampleZPage);
   await oneSampleZPage.close();
+  const oneSampleWilcoxonPage = await browser.newPage();
+  await testOneSampleWilcoxonExecution(oneSampleWilcoxonPage);
+  await oneSampleWilcoxonPage.close();
   const pairedMeanPage = await browser.newPage();
   await testPairedMeanDifference(pairedMeanPage);
   await pairedMeanPage.close();

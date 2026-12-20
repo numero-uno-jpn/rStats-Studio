@@ -9932,11 +9932,11 @@
         "entry": "tests",
         "export": "wilcoxTest",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
-        "api": "Public root tests export: wilcoxTest(x, { mu, alternative, exact: null, correct: true, confInt: true, confLevel }). Exact p-values are selected automatically below n=50; tied/zero exact inference is conditional on mid-ranks. The API estimate and interval are on the outcome location scale; subtract μ₀ to express the pseudomedian shift.",
+        "status": "implemented",
+        "api": "Public root tests export: wilcoxTest(x, { mu, alternative, exact: null, correct: true, confInt: true, confLevel }). The Navigator passes all options explicitly. Automatic exact p-values are used below n=50; ties/zeros use conditional mid-rank exact inference. The API estimate/CI are on outcome location scale; shift estimate/interval subtract μ₀.",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/wilcoxTest.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "implemented-and-verified"
       },
       "evidence": [
         {
@@ -9956,13 +9956,19 @@
           "citation": "rStats.js v1.43.0 wilcoxTest implementation and TSDoc.",
           "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/wilcoxTest.ts",
           "supports": "One-sample formula, exact threshold, tie/zero conditional inference, and Hodges–Lehmann interval."
+        },
+        {
+          "kind": "software-reference-fixture",
+          "citation": "rStats.js v1.43.0 wilcoxTest fixture case index 215, generated against R 4.6.2.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/test/fixtures/wilcoxTest.json",
+          "supports": "Exact signed-rank V statistic, p-value, Hodges–Lehmann pseudomedian estimate, interval, and achieved confidence level."
         }
       ],
       "review": {
         "status": "source-checked",
         "reviewedOn": "2026-12-20",
         "confidence": "moderate",
-        "notes": "The pinned v1.43.0 API source and R 4.6.2 fixture establish that estimate/confInt are on the outcome location scale (the estimate is not pre-subtracted by μ₀); the reported shift and shifted interval are translated by μ₀. The Navigator must distinguish the pseudomedian under symmetry from a generic median."
+        "notes": "Pinned rStats.js v1.43.0 wilcoxTest implementation/TSDoc and R 4.6.2 fixture case 215 were source-checked. The profile-first flow asks for a pseudomedian/location-shift estimand and a defensible symmetry assumption, then prespecifies missingness, alternative, and confidence. Production-catalog Chromium matched V, exact p-value, location estimate/interval, and signed-difference diagnostics."
       }
     },
     {
