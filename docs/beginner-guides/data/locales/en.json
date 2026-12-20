@@ -1800,16 +1800,16 @@
         "The default fit uses REML; use maximum likelihood when comparing models with different fixed-effect structures."
       ],
       "interpretation": [
-        "Fixed effects describe population-level conditional relationships under the model.",
-        "Random intercepts and slopes describe group-specific deviations from the fixed-effect structure.",
+        "Fixed effects describe the common conditional mean relationship in the mixed model; random effects represent group-specific deviations from that structure.",
+        "Random intercepts and slopes describe how groups or subjects differ from the common model.",
         "REML is the default fit criterion; maximum likelihood is generally used when comparing models with different fixed effects."
       ],
       "cautions": [
         "A singular fit indicates one or more random-effect variance components are on the boundary and may signal an over-complex structure.",
-        "Rows within a group are not independent.",
         "The number of groups is important for estimating random-effect variances.",
         "A variance component at the boundary of zero produces a singular fit; inspect the singularity diagnostic.",
-        "The lmer coefficient summary does not provide p-values; do not assume that every fixed-effect coefficient has a default significance test."
+        "The lmer coefficient summary does not provide p-values; do not assume that every fixed-effect coefficient has a default significance test.",
+        "Do not interpret mixed-model fixed effects as GEE population-average effects; the estimands and dependence models differ."
       ],
       "alternatives": [
         "Use ordinary linear regression for independent observations.",
