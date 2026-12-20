@@ -635,7 +635,7 @@ function renderDunnManyOneExecutionResult(execution){
  const caution=lang==="ja"
   ?"Dunn法はプールした平均順位の差を、選択した対照群と各処置群の間で比較します。未調整の個別検定ではなく、指定ファミリーのsingle-step同時正規p値を表示します。処置群同士は比較せず、元尺度の平均差・中央値差や信頼区間は返しません。順序尺度の数値コードは順位を保持するためだけに使用します。"
   :"Dunn's procedure compares pooled mean ranks for each treatment against the selected control. The displayed p-values are single-step simultaneous normal probabilities for the prespecified family, not unadjusted pairwise tests. It does not compare treatments with one another and does not return raw-scale mean/median differences or confidence intervals. Ordinal numeric codes preserve order only.";
- return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · tests.kwManyOneDunnTest</div><h3>"+esc(lang==="ja"?"Dunn法による対照群との順位比較":"Dunn many-to-one rank comparison")+"</h3><p class='navigator-muted'>"+esc((lang==="ja"?"対照群: ":"Control: ")+execution.controlGroupLevel)+" · "+esc(alternative)+"</p><p class='navigator-muted'>"+esc(lang==="ja"?"比較ファミリー: 各処置群 対 選択した対照群":"Comparison family: each treatment versus the selected control")+"</p><p class='navigator-muted'>"+esc(ordinal)+"</p><div class='cards'>"+comparisons+"</div><h4>"+esc(lang==="ja"?"群別解析対象数（対照群を先頭に表示）":"Group sample sizes (selected control first)")+"</h4><div class='cards'>"+counts+"</div><p class='navigator-muted'>"+esc((lang==="ja"?"多重性調整: ":"Multiplicity adjustment: ")+r.pAdjustMethod)+"</p><p class='navigator-muted'>"+esc(caution)+"</p>"+sparse+warnings+"</div>";
+ return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · tests.kwManyOneDunnTest</div><h3>"+esc(lang==="ja"?"Dunn法による対照群との順位比較":"Dunn many-to-one rank comparison")+"</h3><p class='navigator-muted'>"+esc((lang==="ja"?"対照群: ":"Control: ")+execution.controlGroupLevel)+" · "+esc(alternative)+"</p><p class='navigator-muted'>"+esc(lang==="ja"?"Kruskal–Wallis包括検定: 棄却":"Kruskal–Wallis omnibus: rejected")+"</p><p class='navigator-muted'>"+esc(lang==="ja"?"比較ファミリー: 各処置群 対 選択した対照群":"Comparison family: each treatment versus the selected control")+"</p><p class='navigator-muted'>"+esc(ordinal)+"</p><div class='cards'>"+comparisons+"</div><h4>"+esc(lang==="ja"?"群別解析対象数（対照群を先頭に表示）":"Group sample sizes (selected control first)")+"</h4><div class='cards'>"+counts+"</div><p class='navigator-muted'>"+esc((lang==="ja"?"多重性調整: ":"Multiplicity adjustment: ")+r.pAdjustMethod)+"</p><p class='navigator-muted'>"+esc(caution)+"</p>"+sparse+warnings+"</div>";
 }
 
 function renderDunnettExecutionResult(execution){
@@ -1148,7 +1148,7 @@ function runNavigatorMethod(methodId){
    navExecutionResult=executeDunnManyOne(
     data,columnName(outcome.columnId),columnName(design.groupColumnId),design.groupLevelIds||[],design.controlGroupLevel,
     multi.missingHandling,outcome.measurementType,outcome.measurementTypeConfirmed,measurement.orderedLevels||[],measurement.categoryOrderConfirmed,
-    posthoc.manyToOneRankAlternative,tests.kwManyOneDunnTest
+    posthoc.manyToOneRankAlternative,posthoc.kruskalOmnibusStatus,tests.kwManyOneDunnTest
    );
   }else if(methodId==="dunnett-many-to-one-means"){
    const design=navContext.design||{},multi=navContext.multiGroupComparison||{},outcome=navContext.primaryOutcome||{},posthoc=navContext.multiplicityContext||{};
