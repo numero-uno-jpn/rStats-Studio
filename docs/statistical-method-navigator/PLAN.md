@@ -531,3 +531,13 @@ Boschloo's route requires explicit confirmation of all interpretation-defining r
 - Production-catalog Chromium matched the R 4.6.2 fixture: n=10, μ₀=0, σ=1, two-sided 95% CI; z=−0.5685916260598888, p=0.569633308985211, mean=−0.17980445968479991, interval=[−0.7995994919893612, 0.43999057261976143]. The browser verified both No→t fallback and Yes→z execution.
 - GitHub Actions run [50628819954](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50628819954) passed **239/239 Node.js tests** and the complete Chromium suite.
 - Method status is `implemented` / `implemented-and-verified`; source audit: `one-sample-z-test-audit.md`; fixture: `fixtures/one-sample-z-test-rstats-1.43.0.json`.
+
+
+### Thirty-first verified execution — One-sample Wilcoxon signed-rank test (2026-12-20)
+
+- Audited the pinned rStats.js v1.43.0 public `tests.wilcoxTest` export and R 4.6.2 fixture case 215. The API uses `mu`, `alternative`, automatic exact selection (`exact: null`), continuity correction for the approximation, and optional confidence intervals.
+- Corrected the estimand selector so signed-rank location shift is offered for continuous/positive-continuous outcomes, not arbitrary ordinal codes. Added a dedicated `oneSampleRank` context and adaptive questions for symmetry, missingness, alternative, and confidence. Outcome, design, scale, estimand, and reference changes invalidate stale symmetry confirmation.
+- Added a guarded adapter requiring at least two complete independent observations and explicit symmetry/location-shift intent. The UI reports both the API's outcome-scale pseudomedian/interval and the μ₀-shifted estimate/interval, plus signs, zeros, and absolute-deviation ties.
+- Production-catalog Chromium matched case 215: n=10, μ₀=0, V=25, exact p=0.845703125, estimate=−0.13392499853775763, interval=[−0.7888015397148749, 0.8778977588831114], achieved confidence=0.951171875.
+- GitHub Actions run [50630417023](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50630417023) passed **243/243 Node.js tests** and the complete Chromium suite.
+- Method status is `implemented` / `implemented-and-verified`; source audit: `one-sample-wilcoxon-audit.md`; fixture: `fixtures/one-sample-wilcoxon-rstats-1.43.0.json`.

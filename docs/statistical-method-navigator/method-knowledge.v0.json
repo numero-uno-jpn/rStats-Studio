@@ -9864,13 +9864,15 @@
           "A symmetric location-shift model is substantively defensible if the result is to be interpreted as a median comparison."
         ],
         "minimumData": [
-          "The implementation accepts one non-missing observation, but useful inference and confidence intervals require adequate information.",
-          "By default exact p-values are used below n=50; with ties/zeros the exact test is conditional on mid-ranks."
+          "The Navigator requires at least two complete observations; although the underlying API accepts one, the Navigator avoids a degenerate one-point confidence interval.",
+          "Exact p-values are selected automatically below n=50; with ties/zeros the exact procedure is conditional on mid-ranks. Exact interval coverage can exceed the nominal requested level."
         ],
         "requiredContext": [
-          "Is the target a pseudomedian/location shift rather than the mean?",
-          "Is symmetry of X−μ0 a defensible model assumption?",
-          "What is the scientifically meaningful reference value?"
+          "The target is a pseudomedian/location shift rather than the mean or a generic median under arbitrary asymmetry.",
+          "Symmetry of X−μ₀ is a defensible substantive model assumption.",
+          "Observations are independent and the outcome scale supports meaningful ranking of deviation magnitudes.",
+          "The reference value μ₀ is scientifically meaningful and prespecified.",
+          "Missingness handling, alternative hypothesis, and confidence level are prespecified."
         ],
         "profileSignals": [
           "Show the distribution of X−μ0, signs, absolute deviations, ties, and zero differences.",
@@ -9968,7 +9970,7 @@
         "status": "source-checked",
         "reviewedOn": "2026-12-20",
         "confidence": "moderate",
-        "notes": "Pinned rStats.js v1.43.0 wilcoxTest implementation/TSDoc and R 4.6.2 fixture case 215 were source-checked. The profile-first flow asks for a pseudomedian/location-shift estimand and a defensible symmetry assumption, then prespecifies missingness, alternative, and confidence. Production-catalog Chromium matched V, exact p-value, location estimate/interval, and signed-difference diagnostics."
+        "notes": "Pinned rStats.js v1.43.0 wilcoxTest implementation/TSDoc and R 4.6.2 fixture case 215 were source-checked. The profile-first flow asks for a pseudomedian/location-shift estimand and a defensible symmetry assumption, then prespecifies missingness, alternative, and confidence. Production-catalog Chromium matched V, exact p-value, location estimate/interval, and signed-difference diagnostics. GitHub Actions run 50630417023 passed 243/243 Node.js tests and the complete Chromium suite."
       }
     },
     {

@@ -1710,3 +1710,23 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - GitHub Actions run [50628819954](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50628819954) passed **239/239 Node.js tests** and the complete Chromium suite.
 - Commits: interval validation `346b9491458933e010d7280caa07c9b408b9dde9`; scenario matrix `ea8f96a8dc21085502d7933a228b0e5633871a4d`.
 - Current inventory: 86 methods, 214 rules, 164 questions, 240 scenarios; 49 routed, 37 unrouted, 30 verified executions, 19 routed-but-not-executable, and 56 not executable overall. Duplicate IDs and unresolved method/question references are zero; 36 legacy scenario references across 31 unique IDs remain for a separate reconciliation pass.
+
+
+### Step 178 — Add profile-first signed-rank estimand and intake gates (2026-12-20)
+
+- Exposed `signed-rank-location-shift` for continuous and positive-continuous outcomes only; arbitrary ordinal codes no longer receive this estimand. Added the `oneSampleRank` context and schema, explicit symmetry/missingness/alternative/confidence questions, and abstentions for asymmetry, dependence, unprespecified missingness, unsure alternative, and fewer than two complete observations.
+- Changing outcome, measurement scale, design, or estimand clears signed-rank state and symmetry confirmation; changing μ₀ clears only the symmetry confirmation. Added tests for context synchronization and stale-answer invalidation.
+- Commits: intake/gates `05c01c3afd9d5961168ac3bcdae7e6a7f20d5cb3`; quantitative estimand exposure `1dca5beb4ab777b6eb900d310a05d90f750bcffc`.
+
+### Step 179 — Audit and add the guarded one-sample wilcoxTest adapter (2026-12-20)
+
+- Verified the public root `tests.wilcoxTest` export, exact/approximate behavior, ties/zeros handling, outcome-scale estimate/interval semantics, and R 4.6.2 fixture case 215. The adapter translates the outcome-scale estimate/interval by μ₀ for the location-shift result and reports signed-difference diagnostics.
+- Added unit tests for exact V/p/interval, symmetry/dependence/estimand guards, malformed intervals, and separate zero/tied-magnitude diagnostics.
+- Commits: adapter and audit `a848e358970dbe5551468e8b1077736b3b3bf6b0`; diagnostic edge-case test `68d91a45843ee6e4f088d7a6d4c43752efb43470`.
+
+### Step 180 — Integrate and verify one-sample Wilcoxon in Chromium (2026-12-20)
+
+- Wired the Navigator to `tests.wilcoxTest` and added the bilingual result panel for V, p, Hodges–Lehmann pseudomedian, location and shifted intervals, achieved confidence, sample/missing counts, signs, zeros, and tied absolute deviations.
+- Production-catalog Chromium matched the R 4.6.2 case-215 exact reference. GitHub Actions run [50630417023](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50630417023) passed **243/243 Node.js tests** and the complete Chromium suite.
+- Commits: UI integration `2c788167314541cf99fce2c0f698aa20775697fc`; browser assertion normalization `4dafbaddfc8df3c09e6eafd1d0a09cd9bab711c1`.
+- Current inventory: 86 methods, 222 rules, 167 questions, 248 scenarios; 49 routed, 37 unrouted, 31 verified executions, 18 routed-but-not-executable, and 55 not executable overall. Duplicate IDs and unresolved method/question references are zero; 36 legacy scenario references across 31 unique IDs remain for a separate reconciliation pass.
