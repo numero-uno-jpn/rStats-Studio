@@ -4028,21 +4028,24 @@
         "Use when planning a study around a defined classical test and you can specify a plausible effect size, variability or event probability.",
         "Select the calculation that matches the test: one-sample, paired or independent t test; proportion test; one-way ANOVA; correlation; chi-squared test; or a general linear-model F test.",
         "Use a calculation that allows unequal group sizes when the planned allocation is not balanced.",
-        "Use the free1way-specific power calculator when planning a semiparametric one-way shift analysis with a specified link, group allocation and (if applicable) block structure."
+        "Use the free1way-specific power calculator when planning a semiparametric one-way shift analysis with a specified link, group allocation and (if applicable) block structure.",
+        "For means, choose the calculation matching one-sample, paired or independent groups; for proportions, distinguish the normal-approximation power.prop.test method from the arcsine h methods."
       ],
       "assumptions": [
         "The effect size, standard deviation, proportions, correlation or model degrees of freedom represent the target population and planned analysis.",
         "The test's sampling distribution and approximation are appropriate for the planned sample size and data-generating conditions.",
         "The group allocation and dependence structure match the calculation; paired observations cannot be treated as independent groups.",
         "The method-specific effect-size definition is used consistently. Standardized d, f, h, w and f-squared are not interchangeable.",
-        "For free1way power, the calculation uses the expected Fisher information at the specified true shifts and class probabilities; the link and allocation structure must match the planned free1way analysis."
+        "For free1way power, the calculation uses the expected Fisher information at the specified true shifts and class probabilities; the link and allocation structure must match the planned free1way analysis.",
+        "The pwr family uses different effect-size scales: d for mean tests, h for arcsine proportions, f for ANOVA, w for chi-square, f-squared for general linear models and r for correlations. Small/medium/large are conventional planning benchmarks."
       ],
       "interpretation": [
         "Power is the probability of rejecting the specified null under the assumed alternative and model; it is conditional on those inputs.",
         "A sample-size result may be per group or total. For example, some two-group t and proportion functions return the size of each group, while unequal-size functions return or solve for a specified group's size.",
         "Many functions solve for exactly one unspecified quantity, such as n, effect size, power or significance level; check which argument is treated as unknown.",
         "Conventional small, medium and large effect-size labels are reference conventions for planning, not empirical estimates or universal thresholds.",
-        "For free1way, the solved sample size is the control-group size; other groups and blocks are scaled by their allocation ratios. With multiple groups, the Wald test uses a noncentral chi-squared reference distribution."
+        "For free1way, the solved sample size is the control-group size; other groups and blocks are scaled by their allocation ratios. With multiple groups, the Wald test uses a noncentral chi-squared reference distribution.",
+        "The repeated-measures ANOVA power method tests between, within or interaction effects with type 0, 1 or 2; type 0 (between) is the actual default, notwithstanding a contrary sentence in the help."
       ],
       "cautions": [
         "Different methods can return different sample sizes for the same broad research question because they use different approximations and effect-size scales.",
@@ -4050,7 +4053,9 @@
         "A large calculated power does not mean the alternative hypothesis is likely to be true, and a planned sample size does not guarantee a significant result.",
         "The basic formulas do not automatically account for attrition, clustering, repeated measures, multiple testing or model misspecification.",
         "Do not mistake a conventional effect-size benchmark for a clinically or scientifically meaningful target; justify the effect from substantive knowledge.",
-        "The free1way power function is model-specific: one-sided alternatives apply only to a single shift, and its group/block allocation conventions differ from ordinary two-sample t-test calculations."
+        "The free1way power function is model-specific: one-sided alternatives apply only to a single shift, and its group/block allocation conventions differ from ordinary two-sample t-test calculations.",
+        "The pwr2pTest public contract documents equal group sizes and the h effect size but does not state the full rule for which single quantity may be omitted; avoid assuming unsupported solve combinations.",
+        "wpCorrelation requires n > 3 + p and its power under the null is not exactly alpha. powerFree1way uses exact expected Fisher information, while the corresponding R routine estimates it by simulation."
       ],
       "alternatives": [
         "For equivalence, non-inferiority, survival, paired binary, group-sequential or phase II designs, use the design-specific trial-planning methods.",

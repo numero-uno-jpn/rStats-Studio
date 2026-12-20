@@ -594,3 +594,10 @@
 - Reviewed all 15 public contracts covering Cox equality/equivalence/NIS, required event counts, Freedman CT, Schoenfeld/Latouche Cox power/sample size, Cox interaction, stratified log-rank, and exponential two-arm survival equality/equivalence/NIS.
 - Distinguished participant totals, per-arm sizes and required events; documented pilot-data estimates, first-time censor handling in powerCT, one-sided stratified alpha, accrual constraints, integer versus unrounded outputs and null-side warnings.
 - Marked one concept reviewed. Cumulative reviewed concepts: **106**; remaining drafts: **62**.
+
+## 2026-12-20 — Step 91: review classical power and sample-size methods
+
+- Reviewed the public contracts for powerAnovaTest, powerPropTest, the pwr t/normal/proportion/ANOVA/chi-square/GLM/correlation family, wpCorrelation, wpRmanova and powerFree1wayTest.
+- Clarified effect-size scales and their planning-benchmark labels, per-group/pair sample-size conventions, unequal allocation, partial-correlation constraints, repeated-measures effect type (actual between-effect default), and exact Fisher-information calculation for free1way.
+- Kept the pwr2pTest solve-one-unknown detail explicitly open because its public contract does not state the complete rule; did not infer unsupported combinations. Marked the concept reviewed with this limitation recorded.
+- Marked one concept reviewed. Cumulative reviewed concepts: **107**; remaining drafts: **61**.

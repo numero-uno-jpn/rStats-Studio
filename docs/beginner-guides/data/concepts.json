@@ -7345,7 +7345,15 @@
         "For t-based methods, distinguish one-sample, paired and independent-sample designs; for proportion and chi-squared methods, provide the probabilities, effect-size definition or degrees of freedom required by that method.",
         "Check whether the result is a per-group sample size, total sample size, or another solved quantity. Round fractional sample sizes up when the function does not do so itself.",
         "Treat conventional small/medium/large effect-size labels as planning conventions, not as estimates of the effect in the target population.",
-        "For free1way power, specify the link, group shifts, control-group size or target power, allocation ratios and any block/strata structure; with multiple groups the Wald test uses a noncentral chi-squared reference distribution."
+        "For free1way power, specify the link, group shifts, control-group size or target power, allocation ratios and any block/strata structure; with multiple groups the Wald test uses a noncentral chi-squared reference distribution.",
+        "The base powerAnovaTest and pwrAnovaTest are balanced one-way ANOVA calculations; powerAnovaTest solves exactly one of groups, per-group n, between variance, within variance, sigLevel and power, while pwrAnovaTest solves one of k, n, f, power and sigLevel.",
+        "powerPropTest uses the two-proportion normal approximation and solves exactly one of n, p1, p2, power and sigLevel; n is per group. pwr2pTest and pwr2p2nTest instead use the arcsine effect size h, with equal and unequal group sizes respectively.",
+        "The pwr family uses test-specific effect-size scales: d for t/normal mean tests, h for arcsine proportion tests, f for one-way ANOVA, w for chi-square, f-squared for general linear-model F tests, and r for correlation. Named small/medium/large values are conventional planning benchmarks.",
+        "pwrTTest supports one-sample, paired and two-sample designs; n is per group or number of pairs. pwrT2nTest accepts unequal n1/n2. pwrRTest requires at least four observations; pwrChisqTest requires positive finite df.",
+        "wpCorrelation supports partial correlation with p partialled-out variables and null correlation rho0; p defaults to 0, rho0 to 0 and alpha to 0.05. It requires n > 3 + p; power under the null is not exactly alpha.",
+        "wpRmanova tests between, within or interaction effects (type 0, 1 or 2); type 0 (between) is the actual default despite a contrary statement in the help. nscor defaults to 1 and must lie in [1/(nm−1), 1].",
+        "powerFree1way computes expected Fisher information exactly; n is the control-group size, other group and block sizes follow allocRatio and strataRatio, and one-sided alternatives are available only for a single shift.",
+        "The public pwr2pTest contract documents equal group sizes, arcsine h and examples for solving power or n, but does not state the complete one-unknown rule; do not infer unlisted solve combinations."
       ]
     },
     "sourceRefs": [
@@ -7378,12 +7386,82 @@
         "path": "docs/guide/11-splines-anova-free1way.md",
         "section": "3. free1way: rank tests as models",
         "purpose": "Explains the model's latent shift interpretation and its power calculation."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/power-anova-test.json",
+        "section": "semantics",
+        "purpose": "Balanced one-way ANOVA power and solve-one-unknown inputs."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/power-prop-test.json",
+        "section": "semantics",
+        "purpose": "Two-proportion normal-approximation power and solve-one-unknown inputs."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/pwr-anova-test.json",
+        "section": "semantics",
+        "purpose": "Balanced one-way ANOVA f effect-size power."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/pwr-chisq-test.json",
+        "section": "semantics",
+        "purpose": "Chi-square w effect-size power and required df."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/pwr-norm-test.json",
+        "section": "semantics",
+        "purpose": "Known-variance normal mean power and standardized d."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/pwr-p-test.json",
+        "section": "semantics",
+        "purpose": "One-proportion arcsine h power."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/pwr-r-test.json",
+        "section": "semantics",
+        "purpose": "Correlation Fisher-z power and sample-size minimum."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/pwr-t-test.json",
+        "section": "semantics",
+        "purpose": "One/paired/two-sample t-test d power."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/pwr-t2n-test.json",
+        "section": "semantics",
+        "purpose": "Unequal-size two-sample t-test power."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/pwr2p-test.json",
+        "section": "semantics",
+        "purpose": "Equal-size two-proportion arcsine h power; solve-rule documentation gap."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/pwr2p2n-test.json",
+        "section": "semantics",
+        "purpose": "Unequal-size two-proportion arcsine h power."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/wp-correlation.json",
+        "section": "semantics",
+        "purpose": "Partial-correlation power and finite-sample formula."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/wp-rmanova.json",
+        "section": "semantics",
+        "purpose": "Between/within/interaction repeated-measures ANOVA power."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/two-sample-mean-equality.json",
+        "section": "semantics",
+        "purpose": "Normal-approximation two-mean equality sample size."
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "The concept groups related classical and rank-model planning tools for navigation. Verify exact test type, allocation, effect-size definition, solved parameter and sample-size unit for each export; the free1way power function has its own link, group-shift and block assumptions.",
-      "languageReview": "English source draft; distinguish power, sample size, standardized effect size and observed effect estimates."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed all classical power exports: noncentral-t and normal mean tests, two-proportion normal/arcsine methods, balanced ANOVA, chi-square, general-linear-model F, correlation, repeated-measures ANOVA and free1way Wald power. Recorded effect-size scales, per-group/pair/total sample-size units, defaults, constraints and the pwr2pTest documentation gap without inferring missing solve rules.",
+      "languageReview": "English explanation reviewed against the public classical power contracts; named effect-size categories are identified as planning conventions."
     }
   },
   {
