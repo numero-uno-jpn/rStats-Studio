@@ -799,3 +799,10 @@
 - Reviewed the `runsTest` contract, implementation and R comparison tests.
 - Verified the conditional-on-counts expectation and variance, z statistic, absence of continuity correction, alternative-tail directions, two-category/missing-value rules and the two-observation zero-variance boundary.
 - Clarified that fewer runs indicate clustering and more runs indicate alternation. Marked `test.sequence-randomness` reviewed; counts are now **138 reviewed, 30 draft**.
+
+
+## 2026-12-20 — Step 88: complete Williams/Shirley–Williams review
+
+- Reviewed both dose-versus-control contracts and the shared implementation in `src/htest/williams.ts`.
+- Resolved the Shirley–Williams method-default ambiguity from runtime behavior: the default two-sided alternative changes the nominal look-up default to boot/permutation with a warning; boot also forces two-sided if requested otherwise.
+- Clarified the parametric common-variance Williams assumptions, isotonic means, critical-value limits, Shirley–Williams re-ranking and result conventions, and explicit control/dose ordering. Marked `test.dose-control.trend` reviewed; counts are now **139 reviewed, 29 draft**.
