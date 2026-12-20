@@ -1028,3 +1028,9 @@
 
 - Added Japanese translations for frequency/proportion tables, exploratory outlier flags, Pearson/Spearman/Kendall correlation, partial correlation, and ordinal association (polychoric, polyserial and Goodman–Kruskal gamma).
 - Extended the terminology guide for association and ordinal-variable methods. Japanese coverage is now **15 / 168**.
+
+
+## 2026-12-20 — Step 121: Japanese translation batch 4
+
+- Added Japanese translations for independent Wilcoxon rank-sum, Brunner–Munzel, paired Wilcoxon signed-rank, Kruskal–Wallis, and Friedman/Quade blocked-rank methods.
+- Extended the terminology guide for rank tests, relative effects, mid-ranks and multiplicity. Japanese coverage is now **20 / 168**.

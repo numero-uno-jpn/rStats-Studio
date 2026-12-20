@@ -483,3 +483,10 @@
 - Translated five concepts covering categorical summaries, exploratory outliers, correlation, partial correlation and ordinal association.
 - Preserved distinctions among Pearson linear correlation, rank correlation, latent bivariate-normal correlations and Goodman–Kruskal gamma, including their assumptions and output limitations.
 - Added the corresponding Japanese terminology. Japanese locale currently contains 15 of 168 entries.
+
+
+## 2026-12-20 — Step 57: Japanese translation batch 4
+
+- Translated five rank-based group-comparison concepts, preserving the distinction between distributional nulls, location-shift interpretations, relative effects and blocked/repeated designs.
+- Preserved exact-method, tie-handling, Hodges–Lehmann, Pratt and multiplicity caveats, and added consistent Japanese terms.
+- Japanese locale currently contains 20 of 168 entries.

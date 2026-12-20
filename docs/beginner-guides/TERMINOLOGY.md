@@ -56,3 +56,16 @@ Use 「有意でない」 rather than 「差がない」 when describing a non-s
 | discordant pair | 不一致ペア |
 | latent bivariate-normal model | 潜在二変量正規モデル |
 | influence | 影響度 |
+
+| Wilcoxon rank-sum test | Wilcoxon順位和検定 |
+| Mann–Whitney test | Mann–Whitney検定 |
+| Brunner–Munzel test | Brunner–Munzel検定 |
+| Wilcoxon signed-rank test | Wilcoxon符号付順位検定 |
+| Kruskal–Wallis test | Kruskal–Wallis検定 |
+| Friedman test | Friedman検定 |
+| Quade test | Quade検定 |
+| Hodges–Lehmann estimate | Hodges–Lehmann推定値 |
+| relative effect | 相対効果 |
+| location shift | 位置のずれ |
+| mid-rank | 中間順位 |
+| multiplicity adjustment | 多重性調整 |
