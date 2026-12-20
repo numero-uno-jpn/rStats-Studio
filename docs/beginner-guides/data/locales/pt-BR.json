@@ -4768,6 +4768,327 @@
         "Use ACF e testes de Box para diagnósticos de autocorrelação.",
         "Compare modelos não lineares motivados substantivamente usando diagnósticos residuais e desempenho fora da amostra."
       ]
+    },
+    {
+      "id": "test.sequence-randomness",
+      "title": "Teste de runs para sequência com dois valores",
+      "summary": "Usa o número de runs em uma sequência binária ordenada para avaliar se sua ordem é compatível com hipótese nula de aleatoriedade.",
+      "question": "As duas categorias estão intercaladas de modo compatível com a hipótese nula de aleatoriedade do teste?",
+      "whenToUse": [
+        "Use para sequência binária ordenada quando a questão for saber se as duas categorias estão intercaladas aleatoriamente, condicionadas às contagens observadas.",
+        "Use a ordem temporal ou sequencial original; o teste não tem significado após ordenar as observações."
+      ],
+      "assumptions": [
+        "Há exatamente duas categorias distintas e pelo menos três observações.",
+        "Sob a hipótese nula, a ordem é aleatória condicionada às contagens das duas categorias.",
+        "O teste usa aproximação normal padrão sem correção de continuidade."
+      ],
+      "interpretation": [
+        "Um run é uma sequência consecutiva máxima da mesma categoria. O número esperado de runs é 1 + 2 n1 n2/n.",
+        "Menos runs que o esperado indicam agrupamento da mesma categoria; mais runs indicam alternância entre categorias.",
+        "`alternative: \"less\"` testa menos runs, `\"greater\"` testa mais runs e `\"two.sided\"` (padrão) testa qualquer desvio."
+      ],
+      "cautions": [
+        "O valor p é aproximação normal e pode ser ruim para sequências curtas ou contagens de categorias muito desbalanceadas.",
+        "Com exatamente duas observações e duas categorias diferentes, a variância da contagem de runs é zero e estatística/valor p são indefinidos.",
+        "Valores ausentes são rejeitados em vez de omitidos; a função exige exatamente dois valores distintos.",
+        "O teste avalia ordem aleatória condicionada às contagens das categorias. Não é teste geral de independência para todo processo de série temporal e não identifica forma da dependência serial.",
+        "Não ordene a sequência nem descarte informação temporal/de ordem antes do teste."
+      ],
+      "alternatives": [
+        "Use ACF e testes portmanteau para correlação serial em séries temporais quantitativas.",
+        "Use modelos de probabilidade de transição ou modelos categóricos de séries temporais quando a questão envolver como a próxima categoria depende da categoria atual."
+      ]
+    },
+    {
+      "id": "test.posthoc.rank-all-pairs",
+      "title": "Comparações de todos os pares por postos para grupos independentes",
+      "summary": "Compara todos os pares de grupos independentes usando procedimentos baseados em postos.",
+      "question": "Quais grupos independentes diferem em suas distribuições de desfecho baseadas em postos ou efeitos relativos?",
+      "whenToUse": [
+        "Use após ou junto de análise de postos multigrupo quando todas as comparações pareadas forem relevantes.",
+        "Escolha entre DSCF, Dunn, Conover ou Nemenyi conforme alvo e hipóteses do procedimento."
+      ],
+      "assumptions": [
+        "Grupos são independentes; delineamentos em blocos ou repetidos exigem outro procedimento.",
+        "Métodos por postos geralmente não estimam diferenças pareadas de médias.",
+        "Tratamento de empates e ajuste de valores p dependem do método escolhido.",
+        "DSCF usa a menor estatística U de Mann–Whitney por par. Conover usa por padrão método de amplitude studentizada em uma etapa; Dunn usa por padrão valores p ajustados por Holm; Nemenyi usa por padrão distribuição de amplitude studentizada de Tukey sem correção de empates."
+      ],
+      "interpretation": [
+        "Cada comparação diz respeito a estatística baseada em postos ou efeito relativo, não automaticamente a diferença de medianas.",
+        "Valores p ajustados consideram a família definida sob o procedimento escolhido.",
+        "Referência padrão de Conover usa k médias e N−k graus de liberdade; ajustes alternativos usam valores p baseados em t. Opção Chisquare de Nemenyi aplica correção de empates e usa k−1 graus de liberdade."
+      ],
+      "cautions": [
+        "Não trate DSCF, Dunn, Conover e Nemenyi como intercambiáveis.",
+        "Não use procedimentos para grupos independentes com medidas repetidas.",
+        "Teste omnibus e comparações post-hoc respondem a perguntas diferentes.",
+        "Opção Tukey padrão de Nemenyi não é corrigida para empates e emite aviso; verifique se padrão de empates torna a aproximação adequada."
+      ],
+      "alternatives": [
+        "Use comparações paramétricas de todas as médias por pares quando estimando de média e hipóteses do modelo forem apropriados.",
+        "Use procedimentos post-hoc de Friedman para delineamentos de blocos completos."
+      ]
+    },
+    {
+      "id": "test.posthoc.blocked-all-pairs",
+      "title": "Comparações de todos os pares após teste de Friedman",
+      "summary": "Compara condições de tratamento par a par usando postos dentro dos blocos após delineamento de Friedman em blocos completos.",
+      "question": "Quais condições de tratamento diferem quando os mesmos blocos ou sujeitos recebem todos os tratamentos?",
+      "whenToUse": [
+        "Use após análise de Friedman quando todas as comparações entre pares de tratamentos precisarem de acompanhamento.",
+        "Use somente quando cada bloco contiver uma observação para cada tratamento."
+      ],
+      "assumptions": [
+        "Blocos são independentes entre si e tratamentos são observados dentro de cada bloco.",
+        "Os métodos usam postos dentro dos blocos; observações não são independentes entre tratamentos dentro de um bloco.",
+        "Conover e Nemenyi usam estatísticas e construções de valores p diferentes.",
+        "O delineamento deve ser completo e sem replicação: cada combinação tratamento-bloco ocorre exatamente uma vez."
+      ],
+      "interpretation": [
+        "As comparações tratam de diferenças nos postos médios de tratamento entre blocos.",
+        "Valores p consideram família de todos os pares conforme o método escolhido.",
+        "Método de uma etapa padrão de Conover usa referência de amplitude studentizada com graus de liberdade infinitos; outros ajustes usam valores p baseados em t com (b−1)(k−1) graus de liberdade. Nemenyi usa q = |R̄i−R̄j| / sqrt(k(k+1)/(12b))."
+      ],
+      "cautions": [
+        "Não use testes post-hoc de postos para grupos independentes com observações repetidas ou em blocos.",
+        "Blocos incompletos ou várias observações por célula bloco-tratamento exigem método correspondente ao delineamento."
+      ],
+      "alternatives": [
+        "Use procedimentos post-hoc de postos para grupos independentes após Kruskal–Wallis.",
+        "Use contrastes planejados para pequeno conjunto de comparações de tratamento predefinidas."
+      ]
+    },
+    {
+      "id": "test.posthoc.pairwise-wilcox",
+      "title": "Testes de Wilcoxon por pares para grupos independentes ou pareados",
+      "summary": "Executa testes de soma de postos ou postos sinalizados de Wilcoxon por pares, com ajuste de valores p especificado.",
+      "question": "Quais pares diferem sob teste de postos para amostras independentes ou pareadas?",
+      "whenToUse": [
+        "Use para várias comparações pareadas quando o alvo do teste de soma de postos ou postos sinalizados de Wilcoxon corresponder ao delineamento.",
+        "Defina a opção paired explicitamente para corresponder a grupos independentes ou observações repetidas pareadas."
+      ],
+      "assumptions": [
+        "Modo independente exige grupos independentes; modo pareado exige medidas corretamente alinhadas dos mesmos sujeitos ou pares correspondentes.",
+        "Cálculo exato/por permutação muda quando há empates ou diferenças zero.",
+        "Família de comparações e método de ajuste devem ser predefinidos.",
+        "Os padrões são ajuste Holm, alternativas bilaterais, amostras independentes e exatidão automática (exato quando ambas as amostras têm menos de 50 observações)."
+      ],
+      "interpretation": [
+        "Cada par tem seu próprio teste baseado em postos; valores p relatados são ajustados para a família selecionada.",
+        "Método relatado no resultado reflete a última comparação pareada e pode não resumir todos os pares quando tamanhos amostrais diferem.",
+        "Quando exact=null, valores p exatos são usados para pares pequenos (ambas as amostras abaixo de 50); empates ou diferenças zero acionam cálculo por permutação condicional sobre postos médios."
+      ],
+      "cautions": [
+        "Não defina modo pareado a menos que linhas estejam corretamente correspondidas.",
+        "Empates e diferenças zero afetam cálculos exatos.",
+        "Resultado de teste por postos não é automaticamente diferença de medianas.",
+        "Campo method do resultado descreve a última comparação pareada; não presuma que resuma todos os pares quando tamanhos amostrais ou padrões de empate diferirem.",
+        "Correção de continuidade padrão é true; termos de Edgeworth alteram valores p somente sem empates ou diferenças zero, enquanto intervalos e estimativas usam somente correção de continuidade.",
+        "Com empates ou diferenças zero, inferência exata é condicionada aos postos médios; testes de postos sinalizados pareados usam convenção Pratt para zeros. Rótulo de método descreve somente a última comparação pareada."
+      ],
+      "alternatives": [
+        "Use procedimentos post-hoc de Friedman para comparações de todos os pares em blocos completos.",
+        "Use testes t pareados paramétricos quando estimando de média e hipóteses do modelo forem apropriados."
+      ]
+    },
+    {
+      "id": "diagnostic.roc.multiclass",
+      "title": "Análise ROC multiclasse",
+      "summary": "Resume discriminação entre classes de referência selecionadas calculando a média das comparações pareadas entre classes (AUC de Hand–Till).",
+      "question": "Quão bem um marcador numérico ou conjunto de escores específicos por classe distingue as classes de referência selecionadas?",
+      "whenToUse": [
+        "Use quando desfecho de referência tiver duas ou mais classes mutuamente exclusivas; o método destina-se a comparações multiclasse, mas também aceita duas classes.",
+        "Use um marcador numérico para construir uma curva ROC para cada par de classes ou forneça uma coluna de escore para cada classe quando houver escores específicos do modelo."
+      ],
+      "assumptions": [
+        "Classes de referência são definidas consistentemente e a ordem selecionada reflete as comparações pareadas pretendidas.",
+        "Cada AUC pareada compara observações independentes das duas classes.",
+        "Com um marcador, direção de discriminação deve fazer sentido para cada par; direção padrão é selecionada separadamente para cada par.",
+        "Com escores específicos por classe, cada coluna deve classificar sua própria classe acima das demais quando direção for '>'."
+      ],
+      "interpretation": [
+        "Com um marcador, o método calcula uma curva ROC para cada par de classes selecionado e tira a média das AUCs pareadas, atribuindo peso igual a cada par.",
+        "Com escores específicos por classe, cada par contribui com duas AUCs, uma usando escore próprio de cada classe; a média é AUC do par, e AUC multiclasse calcula média desses valores.",
+        "AUC maior indica melhor discriminação por ordenação entre pares de classes selecionados. Não é sensibilidade nem especificidade em um único limiar.",
+        "Com matriz de escores, direção padrão '>' significa que o escore próprio da classe tende a ser maior para membros daquela classe."
+      ],
+      "cautions": [
+        "Não interprete AUC multiclasse como sensibilidade ou especificidade em um único limiar nem como acurácia de atribuição final de classe.",
+        "Não presuma que o resultado seja idêntico à média de AUCs um-contra-resto; método Hand–Till usa comparações pareadas de classes.",
+        "Ordem das classes e nomes/ordem das colunas de escores afetam quais comparações pareadas são incluídas e sua orientação.",
+        "Direção 'auto' está disponível somente para um marcador. Para escores específicos por classe, use '>' quando escores da própria classe devam ser maiores, ou '<' para direção complementar.",
+        "Classes sem coluna de escore e colunas que não correspondem a classe de referência são omitidas com avisos; pelo menos duas classes correspondentes continuam necessárias.",
+        "Rótulos de classe ausentes são excluídos. Com escores específicos por classe, valor ausente em uma coluna afeta curvas dessa coluna, não todas as demais comparações entre colunas.",
+        "Escores específicos por classe não precisam ser probabilidades nem somar um."
+      ],
+      "alternatives": [
+        "Use análise ROC binária quando uma classe caso e uma classe controle forem o alvo predefinido.",
+        "Use matriz de confusão e sensibilidade/especificidade por classe quando a questão envolver atribuições de classe em limiar."
+      ]
+    },
+    {
+      "id": "power.trial.precision.mean",
+      "title": "Tamanho amostral para estimar uma média populacional",
+      "summary": "Calcula o tamanho amostral necessário para estimar uma média populacional dentro de uma margem de erro escolhida.",
+      "question": "Quantas observações independentes são necessárias para estimar a média com confiança e precisão escolhidas?",
+      "whenToUse": [
+        "Use quando o objetivo principal for precisão de estimação, e não teste de hipótese ou comparação de tratamento.",
+        "Especifique desvio-padrão esperado, nível de confiança e margem de erro absoluta ou relativa."
+      ],
+      "assumptions": [
+        "Desvio-padrão esperado é plausível para a população-alvo.",
+        "Correção para população finita se aplica somente quando tamanho da população é conhecido e delineamento amostral permite.",
+        "Erro relativo é definido em relação à média antecipada; não é adequado quando essa média é zero.",
+        "Erro padrão é relativo (epsilon × média antecipada); escolha erro absoluto quando média antecipada for zero. Nível de confiança padrão é 0,95."
+      ],
+      "interpretation": [
+        "Resultado é tamanho amostral para precisão do intervalo de confiança especificado, não cálculo de poder.",
+        "Implementação arredonda para cima, salvo se saída fracionária for explicitamente solicitada.",
+        "Fórmula de população finita é específica da função de estimação da média.",
+        "Com população finita N, implementação usa n = z²Nσ²/(z²σ²+(N−1)ε²). Resultado é arredondado para cima, salvo nfractional = true."
+      ],
+      "cautions": [
+        "Não confunda cálculo de precisão com teste de diferença de médias.",
+        "Resultado não inclui automaticamente perdas nem efeitos do delineamento.",
+        "Não substitua pela correção mais simples n/(1+n/N) do calculador de proporção; calculador de média usa fórmula de população finita diferente."
+      ],
+      "alternatives": [
+        "Use cálculo de poder de um ou dois grupos quando alvo for teste de hipótese.",
+        "Use cálculo de precisão de proporção para prevalência."
+      ]
+    },
+    {
+      "id": "power.trial.precision.proportion",
+      "title": "Tamanho amostral para estimar uma proporção populacional",
+      "summary": "Calcula o tamanho amostral necessário para estimar prevalência ou proporção dentro de uma margem de erro escolhida.",
+      "question": "Quantas observações independentes são necessárias para estimar a proporção com confiança e precisão escolhidas?",
+      "whenToUse": [
+        "Use quando objetivo for estimar prevalência ou proporção em vez de comparar grupos de tratamento.",
+        "Especifique prevalência antecipada, nível de confiança e margem de erro absoluta ou relativa; opcionalmente considere teste diagnóstico imperfeito."
+      ],
+      "assumptions": [
+        "A amostra é obtida sob hipóteses amostrais da fórmula.",
+        "Quando sensibilidade e especificidade do teste são fornecidas, correção para teste imperfeito depende de ambas e do índice de Youden.",
+        "Correção de população finita se aplica somente quando tamanho da população é fornecido.",
+        "Erro padrão é relativo (epsilon × Py); use erro absoluto quando Py for zero. Sensibilidade e especificidade são 1 por padrão e devem satisfazer se + sp > 1."
+      ],
+      "interpretation": [
+        "Resultado é tamanho amostral para precisão da prevalência, não poder estatístico.",
+        "A função arredonda para cima, salvo se saída fracionária for solicitada.",
+        "Para teste imperfeito, prevalência aparente é Py·se + (1−Py)(1−sp), e tamanho amostral necessário é ajustado pelo quadrado do índice de Youden (se+sp−1)²."
+      ],
+      "cautions": [
+        "Não confunda prevalência aparente com prevalência verdadeira quando teste diagnóstico for imperfeito.",
+        "Erro relativo não é definido quando prevalência antecipada é zero; use erro absoluto nesse caso.",
+        "Com população finita N, correção é n/(1+n/N). Resultado é arredondado para cima, salvo nfractional = true."
+      ],
+      "alternatives": [
+        "Use cálculo de comparação de duas proporções ao comparar grupos.",
+        "Use cálculo de precisão da média para resultado quantitativo."
+      ]
+    },
+    {
+      "id": "power.trial.survival",
+      "title": "Tamanho amostral e poder para estudos de sobrevivência e taxa de eventos",
+      "summary": "Planeja participantes, eventos ou poder para delineamentos de sobrevivência exponencial, Cox e taxas epidemiológicas.",
+      "question": "Quantos participantes ou eventos são necessários para a comparação de sobrevivência ou taxa planejada?",
+      "whenToUse": [
+        "Use para planejamento de estudos de tempo até evento, razão de riscos instantâneos ou taxa de eventos quando hipóteses de sobrevivência da função escolhida corresponderem ao delineamento.",
+        "Especifique taxas ou razões de riscos, probabilidade de evento, alocação, período de recrutamento e acompanhamento conforme necessário.",
+        "Funções Cox de igualdade/equivalência/não inferioridade usam informação de eventos do tipo Schoenfeld; numDEpi resolve número de eventos, não número de participantes recrutados.",
+        "Métodos de interação têm como alvo duas covariáveis binárias em modelo Cox; métodos log-rank estratificados usam sobrevivência exponencial com preditor binário e alpha unilateral."
+      ],
+      "assumptions": [
+        "Funções de sobrevivência podem supor tempos de evento exponenciais ou riscos proporcionais; verifique o modelo da função escolhida.",
+        "Censura, recrutamento, acompanhamento e probabilidade de evento afetam relação entre participantes e eventos.",
+        "Delineamentos estratificados e com interação têm entradas e hipóteses próprias.",
+        "Métodos Freedman CT e Schoenfeld/Latouche têm entradas e estimandos diferentes. Sobrecargas com dados piloto estimam probabilidades de evento, prevalência/correlação de covariáveis ou taxas de falha a partir dos dados piloto fornecidos."
+      ],
+      "interpretation": [
+        "Algumas funções retornam número total de participantes; outras retornam tamanho de um grupo ou eventos necessários.",
+        "Saída pode ser fracionária; verifique convenção exata de arredondamento.",
+        "Poder é condicional à razão de riscos/taxas assumida e ao padrão de acompanhamento.",
+        "Funções Cox de igualdade/equivalência/NIS retornam tamanhos amostrais totais não arredondados. Funções exponenciais de sobrevivência com dois braços para igualdade/equivalência/NIS retornam, em vez disso, tamanho não arredondado do grupo 2 para k = n1/n2."
+      ],
+      "cautions": [
+        "Não trate eventos necessários como número de participantes a recrutar.",
+        "Não presuma que todos os calculadores de sobrevivência retornem tamanho do mesmo grupo.",
+        "Cálculo básico pode não incluir perda de acompanhamento, não adesão ou riscos concorrentes.",
+        "Funções de equivalência e não inferioridade avisam quando efeito verdadeiro está do lado nulo; nesse caso, valor retornado não é tamanho amostral atingível. Arredonde saídas não arredondadas para cima.",
+        "Fórmulas exponenciais de dois braços exigem taccrual ≤ ttotal. Sua convenção de saída do grupo 2 difere da convenção de tamanho total das funções Cox.",
+        "A implementação de powerCT com dados piloto usa d1/n1 no primeiro tempo de evento em vez de contar censuras no primeiro tempo como falhas; pode diferir do resultado piloto de R."
+      ],
+      "alternatives": [
+        "Use planejamento binário pareado para resultados binários correspondentes.",
+        "Use cálculos de médias/proporções para desfechos que não sejam de sobrevivência."
+      ]
+    },
+    {
+      "id": "power.trial.paired-binary",
+      "title": "Tamanho amostral e poder para resultados binários pareados",
+      "summary": "Planeja o número de pares correspondentes necessário para comparação do tipo McNemar de respostas binárias pareadas.",
+      "question": "Quantos pares são necessários para detectar o desequilíbrio planejado entre resultados discordantes?",
+      "whenToUse": [
+        "Use para resultados binários antes-depois ou pares correspondentes em que cada unidade contribui com duas medidas binárias.",
+        "Especifique probabilidades dos dois tipos de pares discordantes ou razão e soma exigidas pela fórmula escolhida.",
+        "mcnemarSampleSize usa aproximação de Connor a partir das proporções discordantes p01 e p10; powerPaired2x2 calcula poder exato de McNemar e ssizePaired2x2 busca número de pares necessário."
+      ],
+      "assumptions": [
+        "Pares são independentes de outros pares e os dois resultados dentro de um par estão corretamente pareados.",
+        "Cálculo depende de pares discordantes; pares concordantes não determinam comparação McNemar.",
+        "Função de aproximação e função de poder exato usam cálculos diferentes.",
+        "Função de poder exato usa probabilidades de pares discordantes pb e pc com pb + pc ≤ 1. Seus padrões são alpha 0,05, bilateral, razão de chances nula dos pares discordantes 1, strict false, método bilateral central e errbound 1e−6."
+      ],
+      "interpretation": [
+        "Unidade do tamanho amostral é número de pares, não número de observações individuais.",
+        "Resultado pode ser fracionário e deve ser arredondado para cima quando necessário.",
+        "ssizePaired2x2 retorna o primeiro n = 1, 2, ... cujo poder exato atinge o alvo; não supõe que poder seja monotônico em cada n."
+      ],
+      "cautions": [
+        "Não use fórmula de proporções independentes para resultados pareados.",
+        "Proporções marginais sozinhas são insuficientes sem discordância dentro dos pares.",
+        "mcnemarSampleSize retorna número não arredondado de pares. Busca exata de tamanho amostral usa nmax = 2000 por padrão e gera erro se alvo não for alcançado dentro desse limite."
+      ],
+      "alternatives": [
+        "Use planejamento de duas proporções independentes para grupos sem relação.",
+        "Use métodos de medidas repetidas ou longitudinais quando houver mais de duas ocasiões."
+      ]
+    },
+    {
+      "id": "power.trial.phase2-sequential",
+      "title": "Delineamentos de ensaios de fase II e sequenciais em grupos",
+      "summary": "Planeja ensaios de fase II em duas etapas, seleção randomizada ou ensaios sequenciais em grupos com regras de parada predefinidas.",
+      "question": "Como devem ser escolhidas análises intermediárias, limites de parada e tamanhos amostrais do estudo?",
+      "whenToUse": [
+        "Use métodos de Simon em duas etapas para delineamento de fase II de braço único com parada precoce por atividade insuficiente.",
+        "Use delineamento de seleção para escolher o melhor entre vários braços ou delineamento sequencial em grupos quando análises intermediárias forem planejadas.",
+        "Delineamento sequencial binomial em grupos usa por padrão alocação igual, alpha 0,05, poder 0,8 e correção de continuidade CPS; versão de sobrevivência relata eventos necessários pela fórmula de Schoenfeld."
+      ],
+      "assumptions": [
+        "Modelo do desfecho e probabilidades de resposta correspondem ao método de fase II ou sequencial escolhido.",
+        "Delineamentos sequenciais em grupos exigem frações de informação predefinidas, controle de alpha e qualquer limite de futilidade.",
+        "Delineamentos de seleção incluem regra para desempate entre braços.",
+        "Frações de informação sequenciais devem aumentar até 1. Para delineamentos de sobrevivência, representam frações do total de eventos necessários, não frações de participantes recrutados."
+      ],
+      "interpretation": [
+        "Delineamento em duas etapas relata tamanhos amostrais por etapa e total, com regras de parada baseadas em respostas.",
+        "Delineamento de seleção relata probabilidade de escolher melhor braço sob taxas de resposta assumidas.",
+        "Delineamento sequencial em grupos relata limites de eficácia/futilidade e tamanho amostral total sob cronograma de informação especificado.",
+        "Limite padrão de eficácia é O'Brien–Fleming (deltaEb = 0,5); não há limite de futilidade, salvo se deltaFb for fornecido. Poder deve exceder nível de teste unilateral."
+      ],
+      "cautions": [
+        "Não adicione análises intermediárias a delineamento de tamanho fixo sem recalcular erro tipo I e poder.",
+        "Probabilidade de seleção é condicional às taxas de resposta assumidas e número de braços.",
+        "Tratamento de empates e limites de busca de tamanho amostral máximo fazem parte do delineamento.",
+        "Delineamentos Simon em duas etapas e delineamentos exatos de uma etapa enumeram escolhas inteiras viáveis (n, limite) sob taxas de resposta nulas/alternativas e limites de erro; limite de busca pode impedir encontrar delineamento viável.",
+        "SelectionDesign calcula probabilidade exata por soma finita e desempata aleatoriamente, inclusive quando todas as respostas são zero. Sua probabilidade não necessariamente aumenta em cada n; o menor n que atinge alvo é encontrado por busca sequencial."
+      ],
+      "alternatives": [
+        "Use delineamento de tamanho fixo quando nenhuma decisão intermediária for planejada.",
+        "Use métodos de planejamento de sobrevivência ou médias/proporções para seus desfechos correspondentes."
+      ]
     }
   ]
 }
