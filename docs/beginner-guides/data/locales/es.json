@@ -3524,6 +3524,178 @@
         "Use ponderación por puntuación de propensión cuando sea preferible conservar todas las unidades con pesos apropiados.",
         "Use un experimento aleatorizado cuando pueda controlarse la asignación del tratamiento."
       ]
+    },
+    {
+      "id": "causal.weighting",
+      "title": "Ponderaciones por puntuación de propensión y de balance",
+      "summary": "Estima ponderaciones que equilibran covariables medidas antes del tratamiento entre grupos para una población objetivo especificada.",
+      "question": "¿Las ponderaciones estimadas crean una pseudopoblación equilibrada para el estimando de efecto del tratamiento seleccionado?",
+      "whenToUse": [
+        "Úselas para un tratamiento binario cuando el estimando objetivo sea ATE, ATT, ATC o el efecto en la población de solapamiento.",
+        "Elija el método de ponderación y el estimando antes de inspeccionar las diferencias de resultados."
+      ],
+      "assumptions": [
+        "Todos los factores de confusión importantes están medidos e incluidos en el modelo de balance.",
+        "La positividad/solapamiento requiere una probabilidad distinta de cero de recibir cualquiera de los tratamientos en los patrones de covariables de la población objetivo.",
+        "El tratamiento y las covariables están codificados correctamente; la función actual rechaza valores faltantes en las covariables.",
+        "El método seleccionado tiene sus propios supuestos de balance y ponderación: glm usa puntuaciones de propensión, CBPS equilibra covariables, IPT inclina las ponderaciones y EBAL minimiza la entropía.",
+        "Los valores predeterminados son puntuaciones de propensión de regresión logística (method=\"glm\") y el estimando ATE."
+      ],
+      "interpretation": [
+        "Las ponderaciones ATE se dirigen a la población completa; ATT a los tratados; ATC a los controles; ATO a la población de solapamiento.",
+        "Después de ponderar, compare el balance de covariables entre grupos mediante diferencias estandarizadas y otros diagnósticos.",
+        "El análisis de resultados ponderado debe usar las ponderaciones y el método de varianza apropiados para el estimando y el diseño.",
+        "La función de ponderación devuelve pesos; se necesita un análisis de resultados ponderado separado para estimar el efecto del tratamiento."
+      ],
+      "cautions": [
+        "Las ponderaciones extremas indican poco solapamiento y pueden volver inestables las estimaciones.",
+        "Recortar ponderaciones cambia la población objetivo y debe justificarse e informarse.",
+        "Un buen balance en covariables medidas no descarta confusión no medida.",
+        "Los métodos IPT y EBAL de la implementación no admiten ATO; la estabilización se ignora para esos métodos."
+      ],
+      "alternatives": [
+        "Use emparejamiento por vecino más cercano para un diseño de muestra emparejada.",
+        "Use ajuste por regresión o métodos doblemente robustos cuando estén disponibles y justificados."
+      ]
+    },
+    {
+      "id": "causal.mediation",
+      "title": "Análisis de mediación causal",
+      "summary": "Descompone un efecto de tratamiento en efectos indirectos a través de un mediador y efectos directos que no pasan por ese mediador.",
+      "question": "¿Cuáles son el efecto medio de mediación causal, el efecto directo medio y el efecto total bajo el contraste de tratamiento especificado?",
+      "whenToUse": [
+        "Úselo cuando el mediador se mida después del tratamiento y una vía causal sea una pregunta científica preespecificada.",
+        "Use el procedimiento mediate cuasibayesiano o bootstrap para combinaciones de modelos lineales/binomiales admitidas."
+      ],
+      "assumptions": [
+        "La interpretación causal requiere ausencia de confusión no medida en las relaciones tratamiento–resultado, tratamiento–mediador y mediador–resultado.",
+        "Bajo los supuestos estándar de identificación, no debe haber un factor de confusión mediador–resultado inducido por el tratamiento.",
+        "Los modelos del mediador y del resultado deben estar correctamente especificados y usar las mismas filas de análisis.",
+        "En rStats.js, la función mediate actual admite modelos lm y glm Gaussian o binomial con enlace logit/probit, requiere tratamiento y mediador numéricos y no admite pesos ni offsets.",
+        "El contraste de tratamiento predeterminado es 1 frente a 0, con 1.000 simulaciones, sin bootstrap e intervalos del 95%; robustSE es false por defecto."
+      ],
+      "interpretation": [
+        "ACME es el efecto medio de mediación causal; ADE es el efecto directo medio; tau es el efecto total.",
+        "La proporción mediada es una razón que involucra el efecto indirecto y el total, y puede ser inestable cuando el efecto total está cerca de cero.",
+        "El método cuasibayesiano predeterminado simula parámetros del modelo; el bootstrap es una alternativa."
+      ],
+      "cautions": [
+        "Los supuestos necesarios para la mediación causal son fuertes y no pueden verificarse solo con los datos observados.",
+        "Una prueba de Sobel significativa no sustituye el análisis completo de mediación causal.",
+        "Las restricciones de modelos de la implementación actual limitan los diseños y resultados que pueden analizarse.",
+        "Los helpers de producto de coeficientes y la mediación moderada tienen estimandos separados y se documentan por separado."
+      ],
+      "alternatives": [
+        "Use análisis de sensibilidad para evaluar cómo la confusión mediador–resultado no medida podría cambiar el ACME.",
+        "Use el concepto de producto de coeficientes para un cálculo a×b de Sobel o Monte Carlo, con sus supuestos distintos."
+      ]
+    },
+    {
+      "id": "model.interaction-probing",
+      "title": "Pendientes simples y análisis de Johnson–Neyman",
+      "summary": "Explica una interacción estimando la pendiente condicional de un predictor en valores seleccionados del moderador o a lo largo de un rango de valores.",
+      "question": "¿En qué valores del moderador se asocia el predictor con el resultado y cómo cambia esa pendiente a lo largo del moderador?",
+      "whenToUse": [
+        "Use análisis de pendientes simples para describir cómo cambia la pendiente de regresión condicional de un predictor según valores de un moderador numérico en un modelo de interacción ajustado.",
+        "Use el procedimiento Johnson–Neyman para identificar valores del moderador donde la pendiente condicional se distingue estadísticamente de cero.",
+        "Use estas herramientas después de ajustar lm o un glm admitido con la interacción predictor×moderador."
+      ],
+      "assumptions": [
+        "El modelo ajustado contiene efectos principales numéricos del predictor y del moderador, además de su interacción de dos vías.",
+        "La forma funcional del modelo y los supuestos de error son apropiados; los errores HC3 pueden abordar heterocedasticidad en la estimación de covarianza, pero no corrigen una especificación incorrecta del modelo.",
+        "Los datos proporcionados deben ser los datos originales del ajuste y conservar el mismo orden de filas porque los índices retenidos por el modelo se usan para recuperar los valores del moderador."
+      ],
+      "interpretation": [
+        "En el valor del moderador w, la pendiente del predictor es b_pred + b_interaction × w. Su error estándar usa la covarianza completa entre los coeficientes del predictor y de interacción.",
+        "Por defecto, simSlopes informa la pendiente en la media del moderador − DE, la media y la media + DE, con intervalos del 95% y valores p bilaterales.",
+        "Los intervalos y valores p de pendientes simples usan distribuciones t para lm y glm Gaussian, y distribuciones z normales para glm binomial.",
+        "johnsonNeyman resuelve los valores del moderador donde la pendiente condicional cruza el límite de significación. Usa un valor crítico t con grados de libertad residuales para ajustes lm y glm.",
+        "inside indica si la región significativa está entre los límites o fuera de ellos; modrange informa el rango observado del moderador."
+      ],
+      "cautions": [
+        "Use exactamente los datos empleados para ajustar el modelo y en el mismo orden de filas. Otro orden puede asociar silenciosamente los valores del moderador con observaciones ajustadas incorrectas.",
+        "Los valores predeterminados media±DE se calculan en las filas retenidas por el modelo. Los valores explícitos del moderador pueden quedar fuera del rango observado; esas pendientes son extrapolaciones.",
+        "La región Johnson–Neyman debe interpretarse dentro del rango observado del moderador. Los límites fuera de ese rango no aportan respaldo empírico para extrapolar.",
+        "La implementación usa t para pendientes simples en glm Gaussian, pero z para glm binomial; el contrato actual indica que todos los ajustes glm usan referencias normales. Los límites Johnson–Neyman usan t para ambos.",
+        "Si no existen límites Johnson–Neyman reales, failed es true y los límites son infinitos. allSig significa que ningún límite cae dentro del rango observado del moderador; por sí solo no demuestra que la pendiente sea significativa en todo ese rango.",
+        "HC3 cambia la estimación de covarianza, no los coeficientes ajustados ni los supuestos causales del modelo.",
+        "Una pendiente condicional significativa no es automáticamente un efecto causal. Siguen importando los supuestos de confusión, selección, medición y diseño."
+      ],
+      "alternatives": [
+        "Use gráficos de valores predichos a través de los valores del moderador para comunicar la interacción en la escala de respuesta.",
+        "Use efectos marginales o contrastes cuando el predictor o el moderador sean categóricos.",
+        "Use métodos de moderación causal solo cuando el diseño del estudio y los supuestos de identificación respalden la interpretación causal."
+      ]
+    },
+    {
+      "id": "multivariate.pca",
+      "title": "Análisis de componentes principales (ACP/PCA)",
+      "summary": "Sustituye variables cuantitativas correlacionadas por componentes ortogonales que capturan secuencialmente la mayor cantidad posible de varianza total.",
+      "question": "¿Pueden resumirse los principales patrones de muchas variables correlacionadas mediante un número menor de componentes?",
+      "whenToUse": [
+        "Use PCA para resumir variables cuantitativas correlacionadas mediante un conjunto menor de componentes lineales que capturen la varianza total.",
+        "Use PCA basada en covarianzas cuando las escalas originales sean comparables y significativas; use PCA basada en correlaciones cuando las variables deban contribuir en una escala estandarizada.",
+        "Use rotación varimax o promax solo después de decidir que rotar los ejes de cargas mejorará la interpretación; use análisis de factores comunes cuando el objetivo sean factores latentes compartidos."
+      ],
+      "assumptions": [
+        "La entrada es una matriz numérica completa y finita, con observaciones en filas y variables en columnas; el número de observaciones debe ser al menos igual al número de variables.",
+        "PCA es una transformación lineal descriptiva y no requiere normalidad multivariante solo para calcular componentes.",
+        "La matriz de covarianza debe ser semidefinida positiva. Con cor=true, cada variable debe tener varianza distinta de cero.",
+        "La covarianza predeterminada usa divisor n (no n−1); la elección entre matriz de covarianza y de correlación cambia los componentes."
+      ],
+      "interpretation": [
+        "El primer componente es la combinación lineal de norma unitaria con mayor varianza; cada componente posterior captura la mayor varianza restante, sujeto a ortogonalidad.",
+        "Las cargas describen la contribución de cada variable original a un componente. Las puntuaciones son las coordenadas de las observaciones en los componentes.",
+        "Las desviaciones estándar de los componentes son raíces cuadradas de los valores propios; sus cuadrados son las varianzas de los componentes. princompSummary da la proporción y la proporción acumulada de varianza total.",
+        "Los signos de los componentes son arbitrarios. rStats.js orienta cada columna de cargas para que su entrada de mayor valor absoluto sea positiva, pero otra implementación puede devolver el signo contrario.",
+        "Varimax rota las cargas ortogonalmente y usa normalización Kaiser por defecto. Promax comienza con varimax normalizada y luego aplica una rotación oblicua con m=4 por defecto."
+      ],
+      "cautions": [
+        "PCA basada en covarianzas es sensible a unidades y escalas de medición; la basada en correlaciones estandariza variables y puede cambiar la ponderación sustantiva de variables de baja varianza.",
+        "La matriz de covarianza usa divisor n, por lo que sus valores propios pueden diferir de los de software que usa divisor n−1.",
+        "Cuando se proporciona una matriz de covarianza mediante covmat, la función no devuelve centro, tamaño muestral ni puntuaciones. Si se proporcionan x y covmat a la vez, x se ignora con una advertencia.",
+        "Varimax mantiene ejes rotados ortogonales; promax permite ejes correlacionados. Las cargas rotadas cambian la orientación y el orden original de varianza de los componentes ya no describe los ejes rotados.",
+        "PCA explica varianza total y no es lo mismo que análisis de factores comunes, que modela varianza compartida mediante factores latentes.",
+        "Un porcentaje alto de varianza acumulada no garantiza interpretabilidad científica ni rendimiento predictivo; evalúe cargas, estabilidad y uso previsto."
+      ],
+      "alternatives": [
+        "Use análisis de factores comunes cuando el objetivo sea modelar factores comunes latentes y no resumir varianza total.",
+        "Use análisis de correspondencias para tablas de contingencia categóricas.",
+        "Use reducción de dimensión supervisada cuando el objetivo sea predecir un resultado especificado."
+      ]
+    },
+    {
+      "id": "multivariate.distance",
+      "title": "Distancia de Mahalanobis",
+      "summary": "Mide cuán inusual es una observación multivariante respecto de un centro, teniendo en cuenta las escalas y correlaciones entre variables.",
+      "question": "¿A qué distancia está una observación del centro multivariante después de tener en cuenta la covarianza entre variables?",
+      "whenToUse": [
+        "Use la distancia de Mahalanobis al cuadrado para medir cuán inusual es una observación multivariante respecto de un centro especificado, teniendo en cuenta escalas y correlaciones.",
+        "Use estimaciones robustas de centro y covarianza cuando la contaminación o los valores atípicos puedan distorsionar la media y covarianza ordinarias; calcule esas estimaciones por separado y páselas a mahalanobis."
+      ],
+      "assumptions": [
+        "Las variables son numéricas y están alineadas en el mismo orden en las observaciones, el centro y la matriz de covarianza.",
+        "La matriz de covarianza debe ser simétrica y definida positiva para que su inversa defina una métrica de distancia válida.",
+        "Una referencia chi-cuadrado con p grados de libertad es exacta cuando el centro y la covarianza poblacionales son conocidos bajo normalidad multivariante; no es automáticamente exacta cuando ambos se estiman en la misma muestra."
+      ],
+      "interpretation": [
+        "La función devuelve la distancia de Mahalanobis al cuadrado: D²=(x−center)' Σ⁻¹ (x−center). Los valores mayores indican más distancia al centro después de tener en cuenta la covarianza.",
+        "Una entrada vectorial es una observación; una entrada matricial devuelve una distancia al cuadrado por fila.",
+        "center=false omite el centrado y calcula x' Σ⁻¹ x. Por defecto, cov se invierte internamente; con inverted=true, la matriz proporcionada se usa directamente como Σ⁻¹.",
+        "La función solo devuelve distancias. No calcula valores p, puntos de corte chi-cuadrado ni indicadores de valores atípicos."
+      ],
+      "cautions": [
+        "La matriz de covarianza debe estar en el mismo orden de variables que las columnas de x. Reordenar o reescalar variables requiere un cambio correspondiente en la matriz de covarianza.",
+        "La función no estima el centro ni la covarianza y no los hace robustos. La detección robusta de valores atípicos multivariantes requiere que quien llama proporcione una estimación robusta de centro/covarianza.",
+        "Una matriz de covarianza singular produce un error cuando la función debe invertirla. La implementación no comprueba completamente simetría ni definida positividad, por lo que quien llama debe proporcionar una matriz válida (o su inversa).",
+        "No trate un punto de corte chi-cuadrado como exacto cuando el centro y la covarianza se estiman con las mismas observaciones; use una calibración de muestra finita apropiada para ese diseño.",
+        "Las observaciones incompletas o no finitas no se omiten automáticamente; prepare entradas completas y compatibles antes del cálculo.",
+        "Una distancia grande es una señal diagnóstica, no una prueba de que la observación sea errónea. Investigue el patrón multivariante y el contexto generador de datos antes de excluir un caso."
+      ],
+      "alternatives": [
+        "Use distancias multivariantes robustas cuando la media/covarianza ordinarias sean sensibles a contaminación.",
+        "Use diagnósticos univariantes cuando la preocupación sea un valor extremo en una variable y no una combinación multivariante."
+      ]
     }
   ]
 }
