@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareCochranQInputs, executeCochranQ, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, prepareFriedmanManyOneInputs, executeFriedmanNemenyiManyOne, prepareDunnettInputs, executeDunnett } from "./method-execution.js";
+import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareCochranQInputs, executeCochranQ, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, prepareFriedmanManyOneInputs, executeFriedmanNemenyiManyOne, prepareDunnettInputs, executeDunnett, prepareDunnManyOneInputs, executeDunnManyOne } from "./method-execution.js";
 
 test("delegates contingency statistics to rStats.js and normalizes category labels and missing values", () => {
   const data = {
@@ -1694,4 +1694,50 @@ test("Dunnett rejects unprespecified missingness, insufficient groups, bad alter
  assert.throws(()=>prepareDunnettInputs(data,"y","group",["A","B"],"A","no-missing-values"),/at least three/);
  assert.throws(()=>executeDunnett(data,"y","group",["A","B","C"],"A","unsure","no-missing-values",()=>({})),/prespecified/);
  assert.throws(()=>executeDunnett(data,"y","group",["A","B","C"],"A","two.sided","no-missing-values",()=>({method:"wrong",pAdjustMethod:"single-step",statistic:[[1],[2]],pValue:[[0.5],[0.6]],rowNames:["B","C"],colNames:["A"]})),/invalid Dunnett result/);
+});
+
+
+test("Dunn many-to-one encodes the selected control first and preserves continuous rank input alignment",()=>{
+ const data={y:[1.2,2.3,1.8,2.9,3.1,3.6,4,4.4,5.2],group:["A","A","A","B","B","B","C","C","C"]};
+ const prepared=prepareDunnManyOneInputs(data,"y","group",["A","B","C"],"B","no-missing-values","continuous",true,[],false);
+ assert.equal(prepared.controlGroupLevel,"B");
+ assert.deepEqual(prepared.treatmentLevels,["A","C"]);
+ assert.deepEqual(prepared.x,[2.9,3.1,3.6,1.2,2.3,1.8,4,4.4,5.2]);
+ assert.deepEqual(prepared.apiGroupOrder,["DUNN_CONTROL","DUNN_TREATMENT_0001","DUNN_TREATMENT_0002"]);
+ assert.equal(prepared.g[0],"DUNN_CONTROL");
+ assert.equal(prepared.g[3],"DUNN_TREATMENT_0001");
+ assert.equal(prepared.g[6],"DUNN_TREATMENT_0002");
+});
+
+test("Dunn many-to-one preserves explicitly confirmed ordinal category order",()=>{
+ const data={y:["low","high","medium","medium","low","high","high","medium","low"],group:["A","A","A","B","B","B","C","C","C"]};
+ const prepared=prepareDunnManyOneInputs(data,"y","group",["A","B","C"],"C","no-missing-values","ordinal",true,["low","medium","high"],true);
+ assert.equal(prepared.ordinalOrderApplied,true);
+ assert.deepEqual(prepared.orderedLevels,["low","medium","high"]);
+ assert.deepEqual(prepared.x,[3,2,1,1,3,2,2,1,3]);
+});
+
+test("Dunn many-to-one delegates single-step simultaneous inference and maps tie warnings",()=>{
+ const data={y:[1.2,2.3,1.8,2.9,3.1,3.6,4,4.4,5.2],group:["A","A","A","B","B","B","C","C","C"]};
+ let call;
+ const result=executeDunnManyOne(data,"y","group",["A","B","C"],"B","no-missing-values","continuous",true,[],false,"less",(x,g,options)=>{
+  call={x,g,options};
+  return {method:"Dunn's many-to-one test",statistic:[[1.34],[2.68]],pValue:[[0.30],[0.01]],
+   rowNames:["DUNN_TREATMENT_0001","DUNN_TREATMENT_0002"],colNames:["DUNN_CONTROL"],
+   pAdjustMethod:"single-step",warnings:["Ties are present; tie correction was applied."]};
+ });
+ assert.deepEqual(call.options,{pAdjustMethod:"single-step",alternative:"less"});
+ assert.equal(call.g[0],"DUNN_CONTROL");
+ assert.equal(result.methodId,"dunn-many-to-one-after-kruskal");
+ assert.deepEqual(result.result.colNames,["B"]);
+ assert.deepEqual(result.result.rowNames,["A","C"]);
+ assert.deepEqual(result.result.warnings,["Ties are present; tie correction was applied."]);
+});
+
+test("Dunn many-to-one rejects unconfirmed ordinal order, missingness, bad alternatives, and malformed API output",()=>{
+ const data={y:["low","high","medium","medium","low","high","high","medium","low"],group:["A","A","A","B","B","B","C","C","C"]};
+ assert.throws(()=>prepareDunnManyOneInputs(data,"y","group",["A","B","C"],"A","no-missing-values","ordinal",true,["low","medium","high"],false),/confirmed complete category order/);
+ assert.throws(()=>prepareDunnManyOneInputs({y:["low",null,"medium","medium","low","high","high","medium","low"],group:data.group},"y","group",["A","B","C"],"A","no-missing-values","ordinal",true,["low","medium","high"],true),/prespecified complete-case policy/);
+ assert.throws(()=>executeDunnManyOne({y:[1,2,3,4,5,6,7,8,9],group:data.group},"y","group",["A","B","C"],"A","no-missing-values","continuous",true,[],false,"unsure",()=>({})),/prespecified/);
+ assert.throws(()=>executeDunnManyOne({y:[1,2,3,4,5,6,7,8,9],group:data.group},"y","group",["A","B","C"],"A","no-missing-values","continuous",true,[],false,"two.sided",()=>({method:"Dunn's many-to-one test",statistic:[[1],[2]],pValue:[[0.5],[0.6]],rowNames:["B","C"],colNames:["A"],pAdjustMethod:"holm",warnings:[]})),/invalid Dunn many-to-one result/);
 });
