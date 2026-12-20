@@ -105,6 +105,25 @@ All eight fields and every array item were compared directly with English. No co
 - test.sphericity — reviewed, no issue
 - effect.standardized — reviewed, no issue
 
+## Additional reviewed concepts (IDs 29–42)
+
+All eight fields and every array item were compared directly with English. No correction is proposed for these 14 concepts:
+
+- test.proportion.independent — reviewed, no issue
+- test.proportion.paired — reviewed, no issue
+- test.proportion.trend — reviewed, no issue
+- test.poisson.rate — reviewed, no issue
+- test.multiple-comparison — reviewed, no issue
+- test.posthoc.all-pairs — reviewed, no issue
+- test.posthoc.many-to-one — reviewed, no issue
+- test.multiple-comparison-adjustment — reviewed, no issue
+- test.equivalence — reviewed, no issue
+- test.equivalence.mean — reviewed, no issue
+- test.equivalence.rank — reviewed, no issue
+- test.equivalence.proportion — reviewed, no issue
+- test.sphericity — reviewed, no issue
+- effect.standardized — reviewed, no issue
+
 ## Not reviewed
 
 The following 126 IDs remain unreviewed. No conclusion is made about them:
