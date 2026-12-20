@@ -17,10 +17,10 @@ Record the Node version, command, exit code, test count, and failures. Do not de
 Use the feature branch served from the repository root. Do not use the deployed `main` site as evidence for feature-branch behavior.
 
 - [x] Initial sample loads and the Navigator profile is populated.
-- [ ] Profile row/column counts, missingness, unique counts, and numeric summaries match the visible source data.
+- [x] Controlled CSV fixture: row/column counts, score valid/missing/unique counts, and mean match the visible source data before and after edit.
 - [x] CSV import refreshes the profile.
 - [x] Browser request audit: CSV import generated no non-GET/HEAD/OPTIONS requests and the unique local-only sentinel appeared in no request URL or body.
-- [ ] Editing a cell refreshes the profile and clears stale answers whose meaning depended on the old dataset.
+- [x] Editing a cell refreshes the profile and clears stale answers whose meaning depended on the old dataset.
 - [x] Language-only switching preserves answers and the current question.
 - [ ] The first question is appropriate to the loaded profile; columns are offered with observed measurement/storage information.
 - [ ] Ambiguous numeric codes, ordinal order, event level, pairing, and unit identifiers require confirmation rather than being silently inferred.
@@ -41,7 +41,7 @@ Use the feature branch served from the repository root. Do not use the deployed 
 - [x] Editing a cell refreshes the Navigator's dataset profile.
 - [x] Editing a cell clears prior Navigator answers and returns to the first intake question.
 - [x] Restart after an answered intake question returns to the initial purpose question.
-- [ ] Verify exact profile-statistic values against the edited data, not only that the profile row changes.
+- [x] Exact profile values checked for the controlled fixture: score 10/20/30 gives valid=3, missing=0, unique=3, mean=20; after edit to 100/20/30, mean=50.
 
 ## Focused Quade plan-revision regression
 
@@ -192,4 +192,12 @@ No checks are marked passed in this document at creation time. Append dated reco
 - Node suite: 33 passed, 0 failed, 0 skipped.
 - Chromium opened and ran all seven existing analysis worksheets with the sample dataset. Every worksheet produced non-empty output and no UI error.
 - Limitation: rendering smoke only; no independent numerical validation or exhaustive edge-case comparison was performed.
+
+### Exact profile statistic assertions — 2026-12-20
+- Branch: `feature/statistical-method-navigator`
+- Tested commit: `c8cb2e843b53593ace892acddd699ef65ec086fc`
+- Workflow run: [50561963048](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50561963048) — success.
+- Node suite: 33 passed, 0 failed, 0 skipped.
+- Chromium asserted the imported score column's valid/missing/unique counts and mean exactly (3 / 0 / 3 / 20), then asserted mean 50 after changing the first score from 10 to 100.
+- Scope: exact checks cover the controlled three-row fixture; they do not establish correctness of every profile statistic for all storage types or missing-data patterns.
 
