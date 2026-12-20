@@ -3352,6 +3352,178 @@
         "Use ICC para evaluaciones cuantitativas.",
         "Use Bland–Altman cuando dos métodos midan una cantidad continua y sea importante el acuerdo absoluto."
       ]
+    },
+    {
+      "id": "agreement.reliability",
+      "title": "Coeficiente de correlación intraclase (ICC)",
+      "summary": "Cuantifica la fiabilidad de evaluaciones cuantitativas o mediciones repetidas mediante un modelo que corresponde al diseño de evaluadores.",
+      "question": "¿Qué parte de la variación observada refleja diferencias entre sujetos y no error de evaluador o de medición?",
+      "whenToUse": [
+        "Use ICC para evaluaciones cuantitativas de los mismos sujetos por varios evaluadores o en ocasiones repetidas.",
+        "Elija el modelo, el objetivo de consistencia/concordancia y la forma de evaluación individual/promedio según la pregunta de fiabilidad."
+      ],
+      "assumptions": [
+        "Las filas son sujetos y las columnas son evaluadores en la matriz de calificaciones.",
+        "El modelo de una o dos vías y la interpretación de evaluadores fijos/aleatorios deben corresponder al diseño de muestreo.",
+        "Consistencia y concordancia absoluta son objetivos distintos; los desplazamientos sistemáticos entre evaluadores cuentan en contra de la concordancia absoluta.",
+        "Las variantes ICC tienen distintos comportamientos con datos faltantes; compruebe la función y la ruta de estimación seleccionadas.",
+        "La función icc de estilo irr usa por defecto modelo de una vía, tipo consistencia, evaluación individual e intervalo de confianza del 95%; la opción type solo importa para el modelo de dos vías.",
+        "La función ICC de estilo psych usa por defecto REML (lmer=true) e intervalos de confianza del 95%; acepta calificaciones faltantes solo en esta ruta REML."
+      ],
+      "interpretation": [
+        "El ICC es una medida de razón de varianzas; su valor depende del modelo, el objetivo y de si describe una evaluación individual o un promedio.",
+        "Los intervalos de confianza son importantes porque las estimaciones de fiabilidad pueden ser imprecisas en muestras pequeñas.",
+        "ICC1/ICC1k son formas de una vía; ICC2/ICC2k son formas de dos vías con evaluadores aleatorios y concordancia absoluta; ICC3/ICC3k son formas de dos vías con evaluadores fijos y consistencia. El sufijo k indica evaluaciones promedio."
+      ],
+      "cautions": [
+        "Un ICC alto no establece validez ni ausencia de sesgo sistemático.",
+        "El ICC de consistencia puede ser alto aunque los evaluadores tengan un desplazamiento sistemático; use una forma de concordancia absoluta cuando eso importe.",
+        "La función icc de estilo irr rechaza calificaciones faltantes; la ICC de estilo psych las acepta solo en su ruta REML.",
+        "El intervalo ICC2k de estilo psych usa una transformación de Spearman–Brown de los límites ICC2 y difiere del intervalo de concordancia promedio de estilo irr."
+      ],
+      "alternatives": [
+        "Use kappa categórico para evaluaciones nominales.",
+        "Use Bland–Altman para concordancia absoluta entre dos métodos de medición continuos."
+      ]
+    },
+    {
+      "id": "agreement.internal-consistency",
+      "title": "Consistencia interna de una escala de varios ítems",
+      "summary": "Describe la coherencia con que un conjunto de ítems de cuestionario o prueba varía entre los encuestados mediante coeficientes alfa u omega.",
+      "question": "¿Hasta qué punto los ítems se comportan como una escala coherente en esta muestra?",
+      "whenToUse": [
+        "Use alfa de Cronbach u omega de McDonald cuando varios ítems pretendan medir un constructo común.",
+        "Elija e informe el coeficiente y sus supuestos de modelo; omega se basa en un modelo factorial."
+      ],
+      "assumptions": [
+        "Las filas representan encuestados y las columnas representan ítems.",
+        "Alfa de Cronbach resume la covarianza entre ítems y es más interpretable bajo una estructura adecuada de factor común/equivalencia tau.",
+        "Omega de McDonald depende del modelo factorial ajustado, el número de factores, la rotación y las correlaciones entre ítems.",
+        "El tratamiento de datos faltantes difiere entre alfa y omega; compruebe la función seleccionada.",
+        "omega usa por defecto tres factores de primer orden, extracción minres, rotación oblimin, opción equal y flip=true; justifique el número de factores y la rotación en vez de tratar esos valores como universales."
+      ],
+      "interpretation": [
+        "Alfa y omega resumen la consistencia interna, no la estabilidad test-retest ni la concordancia entre evaluadores.",
+        "Omega total y omega jerárquico describen fuentes distintas de varianza fiable bajo el modelo factorial."
+      ],
+      "cautions": [
+        "Un alfa alto no demuestra que una escala sea unidimensional o válida.",
+        "Añadir ítems redundantes puede aumentar alfa sin mejorar la calidad de medición.",
+        "La codificación ordinal de ítems y el tratamiento de faltantes pueden afectar a la matriz de correlaciones y al coeficiente.",
+        "Alfa de Cronbach elimina ítems constantes con una advertencia y requiere al menos dos ítems no constantes; rechaza valores faltantes e infinitos.",
+        "La ruta de correlación por pares completos de omega y su ruta de matriz de covarianza proporcionada tienen distintos requisitos de entrada y de datos faltantes."
+      ],
+      "alternatives": [
+        "Use análisis factorial para examinar la dimensionalidad y la estructura de los ítems.",
+        "Use ICC para la fiabilidad de evaluaciones cuantitativas entre evaluadores u ocasiones."
+      ]
+    },
+    {
+      "id": "agreement.method-comparison",
+      "title": "Regresión para comparación de métodos",
+      "summary": "Compara dos métodos de medición mediante enfoques de regresión que tienen en cuenta el error en ambos métodos.",
+      "question": "¿Un método tiene un desplazamiento sistemático o una escala distinta respecto del otro, y cuánta incertidumbre tienen esas diferencias?",
+      "whenToUse": [
+        "Úsela cuando un método de medición candidato se compare con un método de referencia en los mismos especímenes o sujetos.",
+        "Elija Deming, Deming ponderada, Passing–Bablok o Theil–Sen según el modelo de error y los requisitos de robustez."
+      ],
+      "assumptions": [
+        "Ambos métodos tienen error de medición; mínimos cuadrados ordinarios trata el predictor como medido sin error.",
+        "La regresión de Deming requiere una razón de varianzas de error.",
+        "Passing–Bablok y Theil–Sen usan construcciones robustas basadas en rangos con sus propios supuestos.",
+        "Las mediciones están emparejadas y usan unidades compatibles.",
+        "Para la regresión de Deming, la razón de varianzas de error es sigma²(referencia x) dividida por sigma²(prueba y) en esta función; la razón supuesta debe justificarse.",
+        "Passing–Bablok es el método de regresión predeterminado; el intervalo predeterminado es analítico, salvo en Deming ponderada, cuyo valor predeterminado es jackknife.",
+        "Deming y Deming ponderada usan por defecto errorRatio=1, con la convención sigma²(referencia x)/sigma²(prueba y); justifique la razón supuesta."
+      ],
+      "interpretation": [
+        "Un intercepto distinto de cero sugiere sesgo constante; una pendiente distinta de uno sugiere sesgo proporcional.",
+        "La recta de regresión y sus intervalos de confianza describen la relación entre métodos.",
+        "Los supuestos de error del método determinan la pendiente y el intercepto ajustados."
+      ],
+      "cautions": [
+        "Una correlación alta no demuestra concordancia ni intercambiabilidad.",
+        "La razón de varianzas de error puede afectar sustancialmente a la regresión de Deming.",
+        "Use límites de concordancia de Bland–Altman para evaluar el rango de diferencias individuales, no solo la relación media de regresión.",
+        "Los intervalos bootstrap no son el valor predeterminado; el intervalo bootstrap predeterminado es de cuantiles con 999 remuestreos y el bootstrap anidado usa por defecto 25 remuestreos internos.",
+        "Los valores emparejados faltantes producen un error por defecto; se requiere naRm=true para descartar pares incompletos."
+      ],
+      "alternatives": [
+        "Use Bland–Altman para sesgo y límites de concordancia.",
+        "Use ICC para fiabilidad cuando el diseño incluya evaluadores o mediciones repetidas."
+      ]
+    },
+    {
+      "id": "diagnostic.roc",
+      "title": "Curvas ROC y área bajo la curva",
+      "summary": "Evalúa un marcador diagnóstico en distintos umbrales mediante una gráfica de sensibilidad frente a tasa de falsos positivos y resume la discriminación con el AUC.",
+      "question": "¿Qué tan bien distingue el marcador los casos de los controles a través de posibles umbrales de decisión?",
+      "whenToUse": [
+        "Use análisis ROC cuando un marcador numérico u ordinal pueda umbralizarse para clasificar un resultado binario de referencia.",
+        "Use AUC completo para resumir la discriminación de ordenación en todos los umbrales; use AUC parcial cuando el objetivo sea el rendimiento en un rango preespecificado de especificidad o sensibilidad.",
+        "Use una tabla diagnóstica 2×2 para un único umbral preespecificado, en vez de depender solo del AUC."
+      ],
+      "assumptions": [
+        "Los niveles de control y caso del estándar de referencia deben definirse correctamente; especifique su orden explícitamente al usar roc.",
+        "La dirección del marcador debe tener sentido: \"<\" significa que los casos tienden a tener valores mayores y \">\" que tienden a tener valores menores. \"auto\" usa las medianas de control/caso y aun así puede producir AUC inferior a 0,5.",
+        "Las comparaciones ROC pareadas requieren ambos marcadores en los mismos sujetos; las no pareadas requieren muestras de sujetos independientes.",
+        "La muestra debe representar la población y el espectro de enfermedad previstos; sensibilidad y especificidad pueden variar entre poblaciones, umbrales y composición de casos."
+      ],
+      "interpretation": [
+        "El AUC es la probabilidad de que un caso seleccionado al azar reciba una puntuación más parecida a caso que un control seleccionado al azar, contando las puntuaciones empatadas como un medio.",
+        "El AUC resume la discriminación de ordenación en todos los umbrales; no identifica un umbral clínicamente útil ni mide calibración.",
+        "La curva ROC representa sensibilidad frente a tasa de falsos positivos (1−especificidad). La sensibilidad y especificidad de un umbral deben leerse en un punto operativo elegido.",
+        "Un AUC parcial restringe el área a un intervalo de especificidad o sensibilidad. El enfoque predeterminado es especificidad; correct=true aplica la estandarización McClish para que la diagonal corresponda a 0,5 y una curva perfecta a 1.",
+        "Los métodos DeLong o bootstrap comparan AUC. La prueba de permutación de Venkatraman compara las curvas completas, no solo la diferencia de AUC."
+      ],
+      "cautions": [
+        "El primer nivel de respuesta es control y el segundo es caso; con más de dos niveles, roc usa solo los dos primeros niveles ordenados. Especifique levels para evitar seleccionar clases accidentalmente.",
+        "La dirección automática usa las medianas; informe la dirección elegida y no suponga que el AUC debe ser al menos 0,5.",
+        "Los límites partialAuc de auc están en especificidad por defecto, no en tasa de falsos positivos. Convierta un intervalo FPR [l,u] previsto a especificidad [1−u,1−l], o use el eje de sensibilidad cuando corresponda.",
+        "La corrección McClish solo está definida cuando la curva no queda por debajo de la diagonal en el rango parcial seleccionado; de lo contrario la función da error.",
+        "ciAuc usa DeLong por defecto para AUC completo y bootstrap para AUC parcial. DeLong requiere al menos dos controles y dos casos; AUC parcial necesita bootstrap.",
+        "rocTest usa por defecto paired cuando las curvas comparten la misma respuesta. Elija paired/unpaired según el diseño. Venkatraman es una prueba bilateral de permutación de curva completa; los métodos de especificidad/sensibilidad fija comparan un solo punto operativo.",
+        "El suavizado binormal o por densidad kernel cambia la curva empírica y puede cambiar el AUC; introduce elecciones adicionales de modelo o ancho de banda que deben informarse.",
+        "El AUC no establece un umbral clínicamente útil, valor predictivo positivo ni calibración. Los valores predictivos dependen de la prevalencia."
+      ],
+      "alternatives": [
+        "Use diagnosticTests para una clasificación binaria en un único umbral elegido.",
+        "Use métodos ROC dependientes del tiempo cuando el estado del resultado se defina durante el seguimiento con censura.",
+        "Use análisis de curvas de decisión o un criterio preespecificado de coste/prevalencia para seleccionar un umbral clínico."
+      ]
+    },
+    {
+      "id": "causal.matching",
+      "title": "Emparejamiento por vecino más cercano",
+      "summary": "Construye una muestra comparativa emparejada vinculando unidades tratadas y de comparación con valores similares de una puntuación proporcionada.",
+      "question": "¿Qué unidades tratadas y de comparación pueden emparejarse bajo la puntuación, el caliper y el estimando elegidos?",
+      "whenToUse": [
+        "Úselo como paso de diseño antes de estimar un efecto de tratamiento cuando se disponga de una puntuación escalar de propensión o emparejamiento creíble.",
+        "Elija ATT, ATC o ATE según la población objetivo."
+      ],
+      "assumptions": [
+        "El emparejamiento usa una puntuación escalar proporcionada; la función no estima el modelo de puntuación de propensión.",
+        "El método empareja sin reemplazo, por lo que cada unidad de comparación solo puede usarse una vez.",
+        "La interpretación causal requiere intercambiabilidad condicional dadas las covariables medidas, positividad/solapamiento y medición correcta del tratamiento y las covariables.",
+        "El caliper y el número de emparejamientos afectan a qué unidades se conservan.",
+        "Los valores predeterminados son ATT y un emparejamiento por unidad tratada (M=1); el emparejamiento es sin reemplazo."
+      ],
+      "interpretation": [
+        "ATT empareja unidades tratadas con controles; ATC empareja controles con tratadas; ATE procesa ambos grupos.",
+        "Los pares devueltos identifican las unidades retenidas en la muestra emparejada.",
+        "La calidad del emparejamiento debe evaluarse mediante el equilibrio de covariables después del emparejamiento, no solo por la proximidad de las puntuaciones.",
+        "El emparejamiento define una muestra de comparación; todavía se necesita un análisis de resultados para estimar el efecto del tratamiento."
+      ],
+      "cautions": [
+        "Las unidades con menos emparejamientos disponibles que los solicitados se descartan.",
+        "Los candidatos empatados se eligen aleatoriamente; establezca una semilla para reproducibilidad.",
+        "El emparejamiento no puede eliminar el sesgo por confusión no medida.",
+        "La muestra emparejada puede representar una población más restringida que la muestra original."
+      ],
+      "alternatives": [
+        "Use ponderación por puntuación de propensión cuando sea preferible conservar todas las unidades con pesos apropiados.",
+        "Use un experimento aleatorizado cuando pueda controlarse la asignación del tratamiento."
+      ]
     }
   ]
 }
