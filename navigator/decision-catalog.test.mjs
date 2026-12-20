@@ -49,6 +49,10 @@ test("Cronbach scale questions are asked in profile-first order after the purpos
   let context = { analysisPurpose: "internal-consistency" };
   const answered = [];
   let question = getNextQuestion(questions, rules, scaleProfile, context, answered);
+  assert.equal(question?.id, "research-question");
+  context = applyQuestionAnswer(context, question, "Assess internal consistency of the prespecified scale.", scaleProfile, answered);
+  answered.push(question.id);
+  question = getNextQuestion(questions, rules, scaleProfile, context, answered);
   assert.equal(question?.id, "scale-reliability-item-columns");
   assert.equal(question.options.length, 2);
   context = applyQuestionAnswer(context, question, ["column:item_1", "column:item_2"], scaleProfile, answered);
