@@ -1735,11 +1735,6 @@
             "value": true
           },
           {
-            "path": "studyContext.multiplicityContext.requestedComparisonScope",
-            "op": "eq",
-            "value": "omnibus"
-          },
-          {
             "not": {
               "path": "studyContext.design.completeBlockConfirmed",
               "op": "exists",
@@ -15256,11 +15251,6 @@
             "path": "studyContext.measurementContext.positiveOutcomeLevel",
             "op": "exists",
             "value": true
-          },
-          {
-            "path": "studyContext.multiplicityContext.requestedComparisonScope",
-            "op": "eq",
-            "value": "omnibus"
           },
           {
             "path": "studyContext.design.completeBlockConfirmed",

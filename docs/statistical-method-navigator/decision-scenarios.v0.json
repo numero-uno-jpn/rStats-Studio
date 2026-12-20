@@ -13384,6 +13384,88 @@
       ],
       "rationale": "Within-block pairing and complete block structure are confirmed, but independence between blocks has not been established. Ask separately before recommending Cochran's Q.",
       "expectedQuestion": "Are different participants/blocks independent of one another?"
+    },
+    {
+      "id": "cochran-q-complete-block-unknown",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "binary",
+        "nValid": 90,
+        "successLevel": 1
+      },
+      "grouping": {
+        "measurement": "within-unit-condition",
+        "levels": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "design": {
+        "dependence": "paired",
+        "pairingConfirmed": true,
+        "numberOfGroups": 3,
+        "numberOfBlocks": 30,
+        "completeBlocks": true,
+        "oneObservationPerBlockTreatment": true,
+        "missingBlockTreatmentCells": 0
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "proportion-difference",
+          "description": "Omnibus comparison of marginal success proportions across related conditions."
+        },
+        "primaryOutcome": {
+          "columnId": "response",
+          "roleConfirmed": true,
+          "measurementType": "binary",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "response"
+          ],
+          "groupColumnIds": [
+            "condition"
+          ],
+          "unitIdColumnIds": [
+            "participant_id"
+          ]
+        },
+        "design": {
+          "studyType": "repeated-measures",
+          "unitOfObservation": "participant-condition",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "paired",
+          "pairingConfirmed": true,
+          "dependenceConfirmed": true,
+          "numberOfGroups": 3,
+          "unitIdColumnIds": [
+            "participant_id"
+          ]
+        },
+        "multiplicityContext": {
+          "primaryComparisonFamilySpecified": "yes"
+        },
+        "measurementContext": {
+          "positiveOutcomeLevel": 1,
+          "categoryOrderConfirmed": true
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        }
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "recommend-cochran-q-before-complete-block-confirmed"
+      ],
+      "rationale": "The binary paired design is confirmed, but complete-block structure is not. Ask this before asking block independence or omnibus scope.",
+      "expectedQuestion": "For each independent participant/block, is there exactly one binary response (0/1) under every condition?"
     }
   ]
 }

@@ -1152,3 +1152,10 @@ test("Cochran's Q asks whether the primary target is omnibus before recommending
  const rejected=buildRecommendations(methods,rules,pairwise);
  assert.equal(rejected.recommendations.some(item=>item.methodId==="cochran-q-complete-block-binary-omnibus"),false);
 });
+
+test("Cochran's Q asks complete-block status before block independence and omnibus scope",()=>{
+ const unknown=byScenario("cochran-q-complete-block-unknown");
+ const answered=questions.map(question=>question.id).filter(id=>id!=="binary-complete-block-structure-confirmation");
+ const next=getNextQuestion(questions,rules,{rowCount:90,columns:[]},unknown.studyContext,answered);
+ assert.equal(next?.id,"binary-complete-block-structure-confirmation");
+});
