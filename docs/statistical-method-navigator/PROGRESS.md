@@ -929,3 +929,10 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Updated the catalog status test: Pearson and Fisher are integrated; Boschloo, McNemar, and the remaining methods remain non-runnable.
 - Validation: GitHub Actions run [50570150737](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50570150737) passed Node.js tests and Chromium browser smoke. The browser log explicitly confirms both Fisher and Pearson numerical references.
 - Commits: adapter `1bd877c217244510731eb8002ed56a83b04f3c54`; adapter tests `8c44fa091e9e81509d6a2c7409ae949f5f5a592e`; UI `15e247a73d1268f1d6e71d7262ae34c67c4569bb`; method metadata `838fc10b7b54db91b2d4b394b4830e4590e41605`; catalog test `069f65504fc35d6487233a1ba1f90c95c6dbe916`; browser test `06506b3c7d7b175172914809bb091e7be68c49f1`; Plan `e8fbdfa40c68f20cc1e167240428bb6e14cbe167`.
+
+### Step 83 — Reconcile method execution status after Fisher integration (2026-12-20)
+- Final catalog audit: 86 methods, 67 rules, 34 questions, 138 scenarios; zero duplicate IDs and zero unresolved rule/scenario references.
+- Exactly two methods are now runnable: `pearson-chi-square-independence` and `fisher-exact-conditional-2x2`. The remaining 84 stay `not-integrated`.
+- Fisher's numerical browser reference and the prior Pearson numerical reference both passed in workflow [50570150737](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50570150737).
+- Updated `PLAN.md` to distinguish the two integrated methods from the still recommendation-only Boschloo and McNemar paths.
+- Plan reconciliation commit: `50b90b65392a6acc60bc08f862906f30619a63b9`.
