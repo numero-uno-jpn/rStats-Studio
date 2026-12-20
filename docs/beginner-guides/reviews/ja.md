@@ -556,3 +556,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation correctly distinguishes population-average GEE effects from subject-specific mixed-model effects, preserves the working-correlation versus estimand distinction, and states the large-cluster requirement and current implementation limits. No correction proposed.
+
+### `model.weighted-glm`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the simple `ids = ~1` design limitation, strictly positive finite weights, HC0 sandwich scaling by n/(n−1), t reference degrees of freedom, supported family restrictions, and the distinction from complex-survey analysis. No correction proposed.
