@@ -452,7 +452,7 @@ const rocProfile = {
   rowCount: 6,
   columns: [
     { id: "column:status", name: "status", storageType: "string", inferredMeasurement: "binary", nValid: 6, nMissing: 0, nUnique: 2, observedLevels: ["control", "case"], possibleIdentifierSignals: [], distributionSignals: [] },
-    { id: "column:marker", name: "marker", storageType: "number", inferredMeasurement: "continuous", nValid: 6, nMissing: 0, nUnique: 6, observedLevels: [1, 2, 3, 4, 5, 6], possibleIdentifierSignals: [], distributionSignals: [] }
+    { id: "column:marker", name: "marker", storageType: "number", inferredMeasurement: "continuous", nValid: 6, nMissing: 0, nUnique: 6, observedLevels: [1, 2, 3, 4, 5, 6], possibleIdentifierSignals: [], distributionSignals: [] },\n    { id: "column:status2", name: "status2", storageType: "string", inferredMeasurement: "binary", nValid: 6, nMissing: 0, nUnique: 2, observedLevels: ["control", "case"], possibleIdentifierSignals: [], distributionSignals: [] }
   ]
 };
 
@@ -524,11 +524,11 @@ test("ROC role changes invalidate downstream answers", () => {
     id: "roc-reference-standard-column",
     answerType: "single-select",
     studyContextPath: "studyContext.rocAnalysis.referenceStandardColumnId"
-  }, "column:new-status", rocProfile, [
+  }, "column:status2", rocProfile, [
     "roc-reference-standard-column", "roc-marker-column", "roc-reference-standard-definition",
     "roc-case-level", "roc-marker-direction", "roc-independent-subjects", "roc-confidence-level"
   ]);
-  assert.equal(result.studyContext.rocAnalysis.referenceStandardColumnId, "column:new-status");
+  assert.equal(result.studyContext.rocAnalysis.referenceStandardColumnId, "column:status2");
   assert.equal(result.studyContext.rocAnalysis.markerColumnId, undefined);
   assert.equal(result.studyContext.rocAnalysis.direction, undefined);
   assert.equal(result.answeredQuestionIds.includes("roc-marker-column"), false);
