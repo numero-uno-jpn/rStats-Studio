@@ -383,6 +383,7 @@ test("asks which binary variable defines groups before recommending Boschloo", (
 test("requires aligned paired categories, baseline/follow-up roles, and positive level before McNemar", () => {
   const rules = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/decision-rules.v0.json", import.meta.url), "utf8")).rules;
   const methods = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/method-knowledge.v0.json", import.meta.url), "utf8")).methods;
+  const ids = value => buildRecommendations(methods, rules, value).recommendations.map(x => x.methodId);
   const pairedProfile = { ...associationProfile, columns: associationProfile.columns.map(column => {
     if (column.id === "column:exposure") return { ...column, nUnique: 2, observedLevels: ["no", "yes"] };
     if (column.id === "column:response") return { ...column, nUnique: 2, observedLevels: ["no", "yes"] };
