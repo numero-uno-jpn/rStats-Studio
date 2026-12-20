@@ -999,3 +999,11 @@
 - Preserved start/stop risk-set boundaries and future-information bias; conditional frailty effects and coxme sparse/exact approximation; Aalen–Johansen versus Fine–Gray estimands and censoring weights; Gray-test-only strata/rho behavior; and Weibull/AFT defaults, censoring types and unsupported counting-process data.
 - Checked JSON serialization, unique IDs, exact English locale field-key parity, non-empty required text and concept-ID membership. Korean locale now contains 85 of 168 entries; no structural errors were found.
 - Next: translate concepts 86–90, covering RMST, proportional-hazards diagnostics, meta-analysis effect-scale harmonization, conventional pairwise meta-analysis and multilevel meta-analysis.
+
+
+## 2026-12-20 — Step 127: Korean translation batch 18
+
+- Translated concepts 86–90 into Korean: restricted mean survival time, proportional-hazards diagnostics, meta-analysis effect-size calculation, equal/fixed- and random-effects meta-analysis, and meta-regression/subgroup analysis.
+- Preserved common tau-horizon and arm-coding requirements; Grambsch–Therneau score-test scope and lack of robust-variance use; study-level yi/vi versus pooled estimates, supported effect scales and continuity-correction behavior; mean-effect versus prediction intervals and tau-squared estimator differences; and study-level ecological interpretation, moderator alignment and omission rules.
+- Checked JSON serialization, unique IDs, exact English locale field-key parity, non-empty required text and concept-ID membership. Korean locale now contains 90 of 168 entries; no structural errors were found.
+- Next: translate concepts 91–95, covering multilevel/multivariate meta-analysis, network meta-analysis, sparse binary meta-analysis, small-study effects and meta-analysis influence/quality assessment.
