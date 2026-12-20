@@ -7563,24 +7563,35 @@
       "dependence": "independent",
       "design": "Tests whether binomial or Poisson count data vary more than expected under the theoretical variance used by the corresponding control chart.",
       "requirements": [
-        "For binomial data, provide counts x and subgroup sizes; p is estimated as sum(x)/sum(size).",
-        "For Poisson data, the theoretical variance is the mean count.",
-        "The statistic is D = sample variance / theoretical variance times (k - 1), compared with a chi-square distribution on k - 1 degrees of freedom.",
-        "Missing x values are removed before the test.",
-        "A rejection indicates extra variation relative to the chart model; investigate clustering, changing process conditions or an incorrect subgroup definition."
+        "x contains one nonnegative count per independent subgroup; at least two subgroups are needed for the sample variance and k − 1 degrees of freedom.",
+        "For binomial data, x contains defective counts and size contains the corresponding subgroup sizes (a scalar is repeated); require 0 ≤ xᵢ ≤ sizeᵢ and matching vector lengths. The pooled estimate is p = sum(x)/sum(size).",
+        "For Poisson data, x contains event counts; the theoretical variance is mean(x).",
+        "The sample variance uses denominator k − 1. The variance ratio is observed sample variance divided by theoretical variance; the test statistic is D = ratio × (k − 1), compared with an upper-tail chi-square distribution on k − 1 df.",
+        "For binomial data, the implementation uses theoretical variance mean(size) × p × (1 − p). When subgroup sizes vary, this uses the mean size; interpret the test cautiously if size variation itself is substantial.",
+        "The p-value is one-sided for overdispersion (large D); the test does not test underdispersion or a two-sided departure.",
+        "If type is omitted, runtime selects binomial when size is supplied and Poisson when size is omitted. The contract's default metadata says binomial unconditionally, which does not match runtime behavior.",
+        "Missing x values are not removed by the implementation: null/undefined are converted to NaN and propagate to NaN results. This differs from the contract statement that missing values are removed.",
+        "The API contract describes x as counts or proportions, but the binomial formula uses x as counts. Supplying proportions instead of counts does not match the implementation's calculation.",
+        "The test is undefined when the theoretical variance is zero (e.g. all-zero Poisson counts or p = 0/1 binomial data); ensure non-degenerate counts before interpreting the result.",
+        "The function returns the variance ratio, chi-square statistic, df and p-value; it does not identify the source of overdispersion or fit a model that accounts for it."
       ]
     },
     "sourceRefs": [
       {
         "path": "spec/rstats-cs/functions/descriptive/qcc-overdispersion-test.json",
         "section": "semantics",
-        "purpose": "Binomial/Poisson theoretical variance and chi-square statistic."
+        "purpose": "Binomial/Poisson variance ratio and chi-square test contract."
+      },
+      {
+        "path": "src/descriptive/qccTools.ts",
+        "section": "qccOverdispersionTest",
+        "purpose": "Runtime type default, sample variance denominator, mean-size binomial variance and missing-value propagation."
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify size handling for missing observations and the exact variance denominator used by the sample variance.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed qccOverdispersionTest contract and implementation. Verified sample variance denominator k−1, binomial and Poisson theoretical variances, upper-tail chi-square statistic, type selection from size presence, and degenerate zero-variance cases. Recorded contract/runtime mismatches: missing values are described as removed but propagate to NaN; x is described as counts or proportions but the formula requires counts; unconditional binomial default metadata differs from runtime type selection.",
+      "languageReview": "English explanation reviewed to describe a one-sided overdispersion test, not a general dispersion test, and to clarify count inputs and missing-value behavior."
     },
     "schemaVersion": "0.1.0"
   },
