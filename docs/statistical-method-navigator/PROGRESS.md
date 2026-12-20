@@ -882,3 +882,12 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - The paired-binary path additionally requires explicit row-level matching confirmation; the 2×2 unknown-framework path hard-abstains. All four statistical methods remain non-runnable pending a separate verified execution integration.
 - Final catalog integrity re-check: 86 methods, 66 rules, 33 questions, 138 scenarios; no duplicate IDs, unresolved rule references, or unresolved scenario ID references.
 - Validation commit: `7b49b1530c38b6b21a85362c7141106c5845b5c8`; full passing run: `50568784939`.
+
+### Step 77 — Confirm group/outcome roles for Boschloo (2026-12-20)
+- Identified that the independent-binomial framework alone does not establish which selected binary variable is the group and which is the event outcome. Added a profile-derived question that offers only the two previously selected variables.
+- The engine now derives the other selected column as the binary outcome only after the user identifies the group variable. Boschloo's rule requires both role bindings; a hard abstention prevents recommendation while roles are unresolved.
+- Updated the Boschloo method record's required context and its scenario fixture.
+- Added unit tests for role selection, derived outcome binding, and abstention without roles. Updated the Chromium flow to select the group column explicitly.
+- Catalog counts: 86 methods, 67 rules, 34 questions, 138 scenarios. Integrity audit: no duplicate IDs or unresolved rule/scenario ID references.
+- Validation: GitHub Actions run [50569000928](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50569000928) passed Node tests and Chromium browser smoke, including the Boschloo path.
+- Commits: engine `fc8c2c95583e661dc66ac811ad9a1515cc9acb28`; question `4be91e586c69447cb89cdae73617743e4dcf8627`; rule `c417f0bdee1e3dc71ad17d96e62b24943aadf15f`; tests `2f145f984fac80eeafa580784d84448f5263ecef`; scenario `5e681b680458e280f17a89c5c56b1d72677cb024`; browser `6a0675784a59b16ec2f60eb415197d66f75cce35`; method record `aa1ac8a2ca5e37c4845c026901e3650ce2ce8986`; plan `9000e81fd0f7b1c1e824e943696c3058e5863684`.
