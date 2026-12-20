@@ -1353,3 +1353,8 @@
 
 - Spanish locale now contains 45/168 concepts. Concepts 41–45 cover Mauchly sphericity testing/corrections, standardized effect sizes, standardized mean differences, ANOVA effect sizes and proportion effect sizes.
 - Next batch: concepts 46–50 (odds/risk/rate measures, diagnostic test accuracy, time-dependent diagnostic accuracy, linear regression and ANOVA).
+
+## 2026-12-20 — Spanish localization batch 10
+
+- Spanish locale now contains 50/168 concepts. Concepts 46–50 cover risk/odds/rate measures, diagnostic accuracy, time-dependent diagnostic accuracy, linear regression and ANOVA.
+- Next batch: concepts 51–55 (repeated-measures ANOVA, estimated marginal means/contrasts, generalized linear models, logistic regression and Poisson regression).
