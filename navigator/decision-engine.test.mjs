@@ -18,6 +18,7 @@ import {
   getIndependentProportionsOutcomeCandidates,
   getIndependentProportionsEventLevelCandidates,
   getIndependentProportionsReferenceGroupCandidates,
+  getFleissRaterCandidates,
   getAssociationOutcomeLevelCandidates,
   getAssociationGroupLevelCandidates,
   getAssociationPairedLevelCandidates,
@@ -755,6 +756,75 @@ test("abstains when paired multi-category sets, meanings, baseline, or target ar
     assert.equal(result.recommendations.length, 0);
     assert.equal(result.abstentions.some(x => x.id === expectedRule), true);
   }
+});
+
+test("routes complete nominal ratings from three or more raters to Fleiss kappa", () => {
+  const questions = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/question-catalog.v0.json", import.meta.url), "utf8")).questions;
+  const rules = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/decision-rules.v0.json", import.meta.url), "utf8")).rules;
+  const methods = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/method-knowledge.v0.json", import.meta.url), "utf8")).methods;
+  const profile = {
+    rowCount: 5,
+    columns: ["r1", "r2", "r3"].map(name => ({
+      id: "column:" + name, name, storageType: "number", inferredMeasurement: "nominal",
+      nValid: 5, nUnique: 3, observedLevels: [1, 2, 3]
+    }))
+  };
+  assert.equal(getAnalysisPurposeCandidates(profile).some(x => x.value === "multi-rater-agreement"), true);
+  assert.deepEqual(getFleissRaterCandidates(profile).map(x => x.value), ["column:r1", "column:r2", "column:r3"]);
+  let context = { analysisPurpose: "multi-rater-agreement", researchQuestion: "What is agreement across the three raters?" };
+  let answered = ["analysis-purpose", "research-question"];
+  let question = getNextQuestion(questions, rules, profile, context, answered);
+  assert.equal(question.id, "agreement-fleiss-rater-columns");
+  context = applyQuestionAnswer(context, question, ["column:r1", "column:r2", "column:r3"], profile, answered).studyContext;
+  answered = [...answered, question.id];
+  question = getNextQuestion(questions, rules, profile, context, answered);
+  assert.equal(question.id, "agreement-fleiss-independent-subjects");
+  context = applyQuestionAnswer(context, question, true, profile, answered).studyContext;
+  answered = [...answered, question.id];
+  question = getNextQuestion(questions, rules, profile, context, answered);
+  assert.equal(question.id, "agreement-fleiss-nominal-scale");
+  context = applyQuestionAnswer(context, question, true, profile, answered).studyContext;
+  answered = [...answered, question.id];
+  question = getNextQuestion(questions, rules, profile, context, answered);
+  assert.equal(question.id, "agreement-fleiss-common-categories");
+  context = applyQuestionAnswer(context, question, true, profile, answered).studyContext;
+  assert.deepEqual(buildRecommendations(methods, rules, context).recommendations.map(x => x.methodId), ["fleiss-kappa-multiple-raters"]);
+});
+
+test("abstains from Fleiss kappa for missing ratings, mismatched categories, dependence, or ordinal targets", () => {
+  const rules = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/decision-rules.v0.json", import.meta.url), "utf8")).rules;
+  const methods = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/method-knowledge.v0.json", import.meta.url), "utf8")).methods;
+  const profile = {
+    rowCount: 5,
+    columns: ["r1", "r2", "r3"].map(name => ({
+      id: "column:" + name, name, storageType: "number", inferredMeasurement: "nominal",
+      nValid: 5, nUnique: 3, observedLevels: [1, 2, 3]
+    }))
+  };
+  const base = synchronizeContext({
+    analysisPurpose: "multi-rater-agreement",
+    fleiss: {
+      raterColumnIds: ["column:r1", "column:r2", "column:r3"],
+      independentSubjectsConfirmed: true, nominalScaleConfirmed: true, commonCategoriesConfirmed: true
+    }
+  }, profile);
+  assert.deepEqual(buildRecommendations(methods, rules, base).recommendations.map(x => x.methodId), ["fleiss-kappa-multiple-raters"]);
+  for (const [patch, expectedRule] of [
+    [{ hasMissingRatings: true }, "multi-rater-agreement-abstain-missing-ratings"],
+    [{ categorySetsMatch: false }, "multi-rater-agreement-abstain-category-set-mismatch"],
+    [{ independentSubjectsConfirmed: false }, "multi-rater-agreement-abstain-dependent-subjects"],
+    [{ nominalScaleConfirmed: false }, "multi-rater-agreement-abstain-nominal-scale"],
+    [{ commonCategoriesConfirmed: false }, "multi-rater-agreement-abstain-common-category-meaning"]
+  ]) {
+    const context = { ...base, fleiss: { ...base.fleiss, ...patch } };
+    const result = buildRecommendations(methods, rules, context);
+    assert.equal(result.recommendations.length, 0);
+    assert.equal(result.abstentions.some(x => x.id === expectedRule), true);
+  }
+  const unsure = { ...base, fleiss: { ...base.fleiss, raterColumnIds: "unsure", raterCount: 0 } };
+  const unsureResult = buildRecommendations(methods, rules, unsure);
+  assert.equal(unsureResult.recommendations.length, 0);
+  assert.equal(unsureResult.abstentions.some(x => x.id === "multi-rater-agreement-abstain-too-few-raters-or-uncertain-selection"), true);
 });
 
 test("offers agreement purpose and guides nominal Cohen kappa with paired raters", () => {
