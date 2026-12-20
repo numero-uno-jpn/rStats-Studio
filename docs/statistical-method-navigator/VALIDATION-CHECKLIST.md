@@ -78,7 +78,7 @@ No checks are marked passed in this document at creation time. Append dated reco
 ### Statistical reference review — 2026-12-20
 - Source review: NIST Quade reference explicitly requires at least interval-scale data because original-data block ranges are ranked; NIST distinguishes Friedman as requiring only ordinal-scale data. R documentation confirms both procedures' unreplicated complete-block design and block-adjusted location target.
 - Independently recomputed the published 7 × 5 Quade example: (A_2=1366.500000), (B=532.357143), (F=3.829251584), (df=(4,24)), (p=0.01518902). NIST reports (F=3.82925), (p=0.01518). Friedman on the same matrix with tie correction: (chi^2=8.328358209), (df=4), (p=0.08026409).
-- Corrected catalog/rules and added ordinal-outcome regression coverage. Node/Chromium CI run [50558983718](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50558983718): 28/28 Node tests passed; browser smoke passed. The suite includes a guard that neither Friedman nor Quade is recommended for a confirmed incomplete-block design.
+- Corrected catalog/rules and added ordinal-outcome regression coverage. Node/Chromium CI run [50559256596](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50559256596): 29/29 Node tests passed; browser smoke passed. The suite includes guards for incomplete blocks and for preventing silent Friedman substitution when Quade was prespecified on an ordinal outcome.
 - Actual rStats.js browser bundle output has not yet been compared because the methods remain `needs-integration`. Broad simulations, missing-data edge cases, and runtime execution remain pending; the general executable-method checklist items remain unchecked.
 
 
@@ -88,3 +88,11 @@ No checks are marked passed in this document at creation time. Append dated reco
 - Node.js 22.24.0: 28 tests passed, 0 failed.
 - Chromium smoke: passed (initial profile/catalog/question, answer progression, language-state preservation, CSV profile refresh).
 - Added regression guard: a confirmed incomplete-block design receives neither Friedman nor Quade as a complete-block method.
+
+
+### Quade plan-revision safety gate — 2026-12-20
+- Added bilingual question `quade-ordinal-plan-revision-confirmation`: an ordinal outcome cannot use Quade; if Quade was prespecified, the navigator asks before amending the plan to Friedman.
+- Until the user explicitly selects Friedman, the navigator abstains rather than silently substituting. Selecting Quade or unsure keeps the abstention active.
+- Regression tests: no silent substitution; explicit plan-revision question; Friedman recommendation released only after explicit amendment. The continuous-scale additivity scenario remains separate.
+- CI run [50559256596](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50559256596): 29 Node tests passed, 0 failed; Chromium smoke passed.
+- Catalog integrity: 86 methods, 56 rules, 26 questions, 133 scenarios; no duplicate IDs or unresolved references.
