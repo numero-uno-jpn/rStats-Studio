@@ -353,6 +353,21 @@ export function getGroupingCandidates(profile, studyContext = {}) {
     .map(column => columnOption(column));
 }
 
+export function getRepeatedYSubjectCandidates(profile, studyContext = {}) {
+  const selectedXSubjectId = studyContext.methodComparison?.subjectIdColumnId;
+  return [
+    {
+      value: "same-as-x",
+      label: { en: "Use the same subject ID column as x", ja: "x側と同じ対象者ID列を使う" },
+      help: {
+        en: "Use this only when the same subject identifier applies to both methods.",
+        ja: "両方の測定法で同じ対象者識別子を使う場合に選択します。"
+      }
+    },
+    ...getUnitIdCandidates(profile).filter(option => option.value !== selectedXSubjectId)
+  ];
+}
+
 export function getUnitIdCandidates(profile) {
   const names = new Set([
     ...(profile?.dataQuality?.possibleRepeatedUnitColumns || []),
@@ -384,7 +399,7 @@ export function getAnalysisPurposeCandidates(profile) {
     purposeOption("explore", "Explore patterns or associations", "パターン・関連を探索する", "Exploratory results must be labelled as exploratory and not presented as prespecified confirmation.", "探索的結果は探索的と明示し、事前規定された確認的結果として扱いません。")
   ];
   if (methodComparisonColumns.length >= 2) {
-    purposes.push(purposeOption("method-comparison-agreement", "Compare two measurement methods for agreement", "2つの測定法の一致性を評価する", "Both columns must measure the same quantitative quantity on the same units. Confirm one independent pair per subject, difference direction, a prespecified acceptable difference, and whether bias/spread are stable across the range.", "同じ量的対象を同じ単位で測定した2列が必要です。対象ごとに独立した1組であること、差の方向、事前に定めた許容差、測定範囲にわたる偏り・ばらつきの安定性を確認します。"));
+    purposes.push(purposeOption("method-comparison-agreement", "Compare two measurement methods for agreement", "2つの測定法の一致性を評価する", "Both columns must measure the same quantitative quantity on the same units. This includes one independent pair per subject and repeated measurements within subjects; later questions establish the pairing and subject-ID structure, difference direction, and prespecified acceptable difference.", "同じ量的対象を同じ単位で測定した2列が必要です。対象者ごとの独立した1組の測定と、対象者内の反復測定を含みます。後続の質問で対応関係、対象者ID、差の方向、事前に定めた許容差を確認します。"));
   }
   if (cronbachItemCandidates.length >= 2) {
     purposes.push(purposeOption("internal-consistency", "Assess internal consistency of a multi-item scale", "複数項目尺度の内的一貫性を評価する", "Select the prespecified scale items. Confirm one independent respondent per row, a coherent common construct, numeric score interpretation, and completed reverse coding. Cronbach's alpha does not establish unidimensionality or justify deleting items.", "事前に定めた尺度項目を選択します。各行が独立した回答者であること、共通構成概念、数値得点としての解釈、逆転項目の処理済みであることを確認します。Cronbachのαは一次元性を証明せず、項目削除の根拠にもなりません。"));
@@ -596,6 +611,8 @@ export function resolveOptionsSource(source, profile, studyContext = {}) {
     case "profile.outcomeCandidates": return getOutcomeCandidates(profile);
     case "profile.groupingCandidates": return getGroupingCandidates(profile, studyContext);
     case "profile.unitIdCandidates": return getUnitIdCandidates(profile);
+    case "profile.repeatedSubjectCandidates": return getUnitIdCandidates(profile);
+    case "profile.repeatedYSubjectCandidates": return getRepeatedYSubjectCandidates(profile, studyContext);
     case "profile.comparisonStructureCandidates": return getComparisonStructureCandidates(profile, studyContext);
     case "profile.estimandCandidates": return getEstimandCandidates(profile, studyContext);
     case "profile.outcomeMeasurementOptions": return getOutcomeMeasurementOptions(profile, studyContext);
@@ -821,6 +838,25 @@ export function synchronizeContext(studyContext, profile) {
       context.scaleReliability.completeData = false;
       context.scaleReliability.hasMissingItems = false;
     }
+  }
+  if (context.methodComparison) {
+    const comparison = context.methodComparison;
+    const first = findColumn(profile, comparison.firstColumnId);
+    const second = findColumn(profile, comparison.secondColumnId);
+    const subject = findColumn(profile, comparison.subjectIdColumnId);
+    const ySubject = comparison.ySubjectColumnId === "same-as-x"
+      ? subject
+      : findColumn(profile, comparison.ySubjectColumnId);
+    comparison.measurementColumnsAvailable = Boolean(first && second && first.id !== second.id);
+    comparison.numericMeasurements = Boolean(first && second &&
+      first.storageType === "number" && second.storageType === "number");
+    comparison.subjectIdAvailable = Boolean(subject &&
+      ["number", "string"].includes(subject.storageType));
+    comparison.ySubjectIdAvailable = comparison.ySubjectColumnId === "same-as-x"
+      ? comparison.subjectIdAvailable
+      : Boolean(ySubject && ["number", "string"].includes(ySubject.storageType));
+    comparison.subjectIdStorageType = subject?.storageType ?? null;
+    comparison.ySubjectIdStorageType = ySubject?.storageType ?? null;
   }
   if (context.iccReliability) {
     const ratingIds = context.iccReliability.ratingColumnIds;
