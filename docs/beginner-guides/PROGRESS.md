@@ -1276,3 +1276,9 @@
 
 - Added Chinese guidance for time-dependent and frailty Cox models, competing risks/Fine–Gray, Gray testing, parametric survival and RMST, proportional-hazards diagnostics, effect-size meta-analysis, common/random effects and meta-regression.
 - Preserved cause-specific versus subdistribution estimands, time-varying effects, RMST horizon, PH diagnostics and prediction-interval distinctions. Simplified Chinese coverage is now **90 / 168**.
+
+
+## 2026-12-20 — Step 161: Simplified Chinese translation batch 10
+
+- Added Chinese guidance for multilevel/multivariate/network and sparse-event meta-analysis, publication-bias diagnostics, influence and heterogeneity, robust variance estimation, Bland–Altman and categorical agreement.
+- Preserved study/effect nesting, network transitivity/consistency, rare-event zero-cell caveats, prediction intervals, robust-cluster requirements and agreement-versus-correlation distinctions. Simplified Chinese coverage is now **100 / 168**.

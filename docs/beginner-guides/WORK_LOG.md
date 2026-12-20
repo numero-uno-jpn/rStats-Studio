@@ -771,3 +771,10 @@
 - Translated concepts 81–90 into zh-CN.
 - Preserved time-dependent covariate versus coefficient distinctions, frailty conditional estimands, competing-risk CIF/Fine–Gray interpretation, RMST horizon, Schoenfeld diagnostics, effect-scale harmonization, tau-squared and meta-regression ecological caveats.
 - Chinese locale now contains 90 of 168 entries.
+
+
+## 2026-12-20 — Step 98: Simplified Chinese translation batch 10
+
+- Translated concepts 91–100 into zh-CN.
+- Preserved multilevel dependence, network assumptions, sparse binary event estimands, small-study-effect limitations, influence versus quality, heterogeneity measures, robust-cluster inference and agreement analysis targets.
+- Chinese locale now contains 100 of 168 entries.
