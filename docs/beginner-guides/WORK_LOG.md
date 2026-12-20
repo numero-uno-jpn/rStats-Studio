@@ -1518,3 +1518,9 @@
 - Preserved T2 versus T2.single input shapes and F/Beta Phase-I limits; one-sided overdispersion test, runtime type selection and NaN propagation; Pareto missing/tied/negative frequency behavior; Cp/Cp_l/Cp_u/Cp_k/Cpm definitions and one-sided specification restrictions; and known positive population-SD, minimum n and one-sided confidence-interval semantics for z tests.
 - Validated all 125 German entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
 - Result: zero structural issues. Next: translate concepts 126–130.
+## 2026-12-20 — Step 204: German translation batch 26
+
+- Translated concepts 126–130 into German: clinical/epidemiological trial-planning overview, classical power and sample-size calculations, local regression/kernel smoothing, smoothing/interpolation splines, and time-series forecasting models.
+- Preserved design-specific sample-size units, group allocation and rounding; pwr effect-size scales and free1way/repeated-measures defaults; LOESS/LOWESS/ksmooth/supsmu defaults and local-boundary/data limitations; smoothing versus exact interpolation; and forecasting benchmarks, temporal validation, horizon defaults, model-selection assumptions, external regressors and interval caveats.
+- Validated all 130 German entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
+- Result: zero structural issues. Next: translate concepts 131–135.
