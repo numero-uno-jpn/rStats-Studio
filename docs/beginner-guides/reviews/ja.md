@@ -942,3 +942,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves chart selection by data type, Phase-I baseline and rational-subgroup assumptions, three-sigma versus probability limits, the seven-point run rule, JIS-specific `medianChart` behavior, and the distinction between control and specification limits. No correction proposed.
+
+### `control.cusum-ewma`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the CUSUM reference value and decision interval, EWMA lambda behavior, continuation with `newdata`, the distinction between smoothing and control-chart functions, and the limited interpretation and support of OC beta curves. No correction proposed.
