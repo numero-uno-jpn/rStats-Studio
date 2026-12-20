@@ -186,7 +186,7 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 - Added location-shift model confirmation and a separate symmetry confirmation for one-sample/paired signed-rank location-equivalence procedures.
 - Added adaptive question applicability (stage, when) and dynamic option sources for outcome, grouping, comparison structure, estimand, group levels, binary outcome levels, unit IDs, and measurement-scale alternatives.
 - Current reconciled totals: 86 methods, 52 rules, 130 scenarios, 51 study-context fixtures, and 24 questions (10 intake, 14 adaptive).
-- The method catalog remains a suitability/knowledge catalog, not an execution claim. All 86 method records currently retain implementation.status: needs-integration until each exact rStats.js entry point and browser behavior is verified.
+- The method catalog remains a suitability/knowledge catalog, not an execution claim. At this historical audit checkpoint, all 86 method records retained implementation.status: needs-integration. Subsequent verified integrations are listed below.
 
 ### Method-to-rule linkage audit — historical baseline (2026-12-20)
 
@@ -208,6 +208,16 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 - Fleiss adapter: maps common category labels to integer codes, preserving rows as subjects and columns as raters, then delegates kappa, z, and p-value to rStats.js v1.43.0 `tests.kappamFleiss` with `exact:false`. No local agreement statistic or confidence interval is added.
 - Fleiss browser reference example (5 subjects, 3 raters, 3 nominal categories): κ = 0.391892, z = 2.13174, p = 0.0330284. The browser test also verified that fewer than three selected rater columns cannot be submitted.
 - GitHub Actions run [50581493540](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50581493540) passed all 79 Node.js tests and the complete Chromium browser smoke suite.
-- Current catalog totals: 86 methods, 111 decision rules, 70 questions, and 159 scenarios. Of 86 methods, 43 are connected to candidate-producing rules (50.0%); 43 remain unroutable. Thirteen methods are `implemented-and-verified`; 30 routed methods remain recommendation-only, and 73 methods remain non-runnable.
-- The thirteen runnable methods are Pearson correlation, Spearman rank correlation, Kendall tau correlation, independent proportions (`propTest`), Stuart–Maxwell marginal homogeneity, Bowker symmetry, Fleiss kappa for multiple raters, Pearson chi-square independence, Fisher exact, Boschloo unconditional exact, asymptotic McNemar, exact conditional McNemar, and Cohen's kappa for two raters.
-- Next routing priority: reliability and quantitative method agreement (ICC, Cronbach alpha, Bland–Altman), followed by diagnostic accuracy, regression/GLM/count, survival, meta-analysis, and planning methods. See `ROUTING-COVERAGE.md` for the current inventory.
+- Current catalog totals: 86 methods, 119 decision rules, 77 questions, and 167 scenarios. Of 86 methods, 45 are connected to candidate-producing rules (52.3%); 41 remain unroutable. Fourteen methods are `implemented-and-verified`; 31 routed methods remain recommendation-only, and 72 methods remain non-runnable.
+- The fourteen runnable methods are Pearson correlation, Spearman rank correlation, Kendall tau correlation, independent proportions (`propTest`), Stuart–Maxwell marginal homogeneity, Bowker symmetry, Fleiss kappa for multiple raters, Pearson chi-square independence, Fisher exact, Boschloo unconditional exact, asymptotic McNemar, exact conditional McNemar, Cohen's kappa for two raters, and basic Bland–Altman agreement.
+- Next routing priority: remaining reliability and quantitative method agreement (ICC, Cronbach alpha, regression-based and repeated-measures Bland–Altman), followed by diagnostic accuracy, regression/GLM/count, survival, meta-analysis, and planning methods. See `ROUTING-COVERAGE.md` for the current inventory.
+
+
+### Basic Bland–Altman execution — verified (2026-12-20)
+
+- Added the basic agreement route only for two quantitative columns confirmed to measure the same quantity in the same units, paired once per independent unit, with an explicit difference direction, a positive prespecified acceptable absolute difference, and a plausible constant error structure.
+- The adapter validates numeric columns, pair lengths, missingness, and the public API result contract. It does not calculate bias, limits, standard errors, or confidence intervals locally; all inference is delegated to the pinned rStats.js v1.43.0 root export `blandAltman` with `ciMethod: "exact"`.
+- The bilingual result panel reports mean bias, lower/upper limits of agreement, confidence intervals for the mean and both limits, complete/missing pair counts, and the prespecified margin. It explicitly explains that the margin is interpretive context and that the output does not automatically establish interchangeability.
+- Browser verification used the published 10-pair example in both directions: x−y mean bias −0.44, limits −1.16281 to 0.282812; y−x mean bias 0.44, limits −0.282812 to 1.16281. Exact confidence intervals were displayed in both cases.
+- GitHub Actions run [50584737791](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50584737791) passed all 83 Node.js tests and the full Chromium browser smoke suite.
+- Basic Bland–Altman is now `implemented` / `implemented-and-verified`. Regression-based and repeated-measures Bland–Altman remain recommendation-only and non-runnable.
