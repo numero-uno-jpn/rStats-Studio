@@ -2097,6 +2097,35 @@ export function executeConoverManyOne(data,outcomeColumn,groupColumn,groupLevels
  return {methodId:"conover-many-to-one-after-kruskal",...prepared,alternative,kruskalOmnibusStatus,pAdjustMethod:"single-step",degreesOfFreedom:df,result};
 }
 
+/** Prepare Steel's pairwise-U rank input with the explicitly selected control encoded first. */
+export function prepareSteelManyOneInputs(data,outcomeColumn,groupColumn,groupLevels,controlGroupLevel,missingHandling,measurementType,measurementTypeConfirmed,orderedLevels,categoryOrderConfirmed){
+ const prepared=prepareDunnManyOneInputs(data,outcomeColumn,groupColumn,groupLevels,controlGroupLevel,missingHandling,measurementType,measurementTypeConfirmed,orderedLevels,categoryOrderConfirmed);
+ const apiLabels=prepared.apiGroupOrder.map((_,i)=>i===0?"STEEL_CONTROL":"STEEL_TREATMENT_"+String(i).padStart(4,"0"));
+ const apiLabelMap=Object.fromEntries(prepared.apiGroupOrder.map((label,i)=>[label,apiLabels[i]]));
+ return {...prepared,g:prepared.g.map(label=>apiLabelMap[label]),apiGroupOrder:apiLabels,
+  apiToUserLevel:Object.fromEntries(apiLabels.map((label,i)=>[label,prepared.apiToUserLevel[prepared.apiGroupOrder[i]]]))};
+}
+
+/** Execute Steel's many-to-one pairwise-U normal approximation via rStats.js manyOneUTest. */
+export function executeSteelManyOne(data,outcomeColumn,groupColumn,groupLevels,controlGroupLevel,missingHandling,measurementType,measurementTypeConfirmed,orderedLevels,categoryOrderConfirmed,alternative,distributionShapesComparable,manyOneUTest){
+ if(typeof manyOneUTest!=="function")throw new TypeError("The pinned rStats.js manyOneUTest export is required.");
+ if(!["two.sided","less","greater"].includes(alternative))throw new RangeError("A prespecified two-sided or one-sided rank alternative is required.");
+ if(!["yes","no","unsure"].includes(distributionShapesComparable))throw new RangeError("Distribution-shape comparability must be recorded for interpretation.");
+ const prepared=prepareSteelManyOneInputs(data,outcomeColumn,groupColumn,groupLevels,controlGroupLevel,missingHandling,measurementType,measurementTypeConfirmed,orderedLevels,categoryOrderConfirmed);
+ const apiResult=manyOneUTest(prepared.x,prepared.g,{pAdjustMethod:"single-step",alternative});
+ const k=prepared.numberOfGroups;
+ const validColumn=matrix=>Array.isArray(matrix)&&matrix.length===k-1&&matrix.every(row=>Array.isArray(row)&&row.length===1&&Number.isFinite(row[0]));
+ if(!apiResult||typeof apiResult.method!=="string"||!apiResult.method.includes("multiple comparisons with one control")||!apiResult.method.includes("U-test")||
+    apiResult.pAdjustMethod!=="single-step"||!validColumn(apiResult.statistic)||!validColumn(apiResult.pValue)||apiResult.pValue.some(row=>row[0]<0||row[0]>1)||
+    !Array.isArray(apiResult.rowNames)||apiResult.rowNames.length!==k-1||
+    !Array.isArray(apiResult.colNames)||apiResult.colNames.length!==1||apiResult.colNames[0]!=="STEEL_CONTROL"||
+    apiResult.rowNames.some((label,i)=>label!==prepared.apiGroupOrder[i+1])||!Array.isArray(apiResult.warnings)){
+  throw new TypeError("rStats.js manyOneUTest returned an invalid Steel many-to-one result.");
+ }
+ const result={...apiResult,rowNames:apiResult.rowNames.map(label=>prepared.apiToUserLevel[label]),colNames:[prepared.controlGroupLevel]};
+ return {methodId:"steel-many-to-one-rank-sum",...prepared,alternative,distributionShapesComparable,pAdjustMethod:"single-step",normalApproximation:true,result};
+}
+
 /** Execute Dunn's many-to-one rank comparison with the pinned simultaneous single-step normal reference. */
 export function executeDunnManyOne(data,outcomeColumn,groupColumn,groupLevels,controlGroupLevel,missingHandling,measurementType,measurementTypeConfirmed,orderedLevels,categoryOrderConfirmed,alternative,kruskalOmnibusStatus,kwManyOneDunnTest){
  if(typeof kwManyOneDunnTest!=="function")throw new TypeError("The pinned rStats.js kwManyOneDunnTest export is required.");
