@@ -95,7 +95,7 @@ import * as rs from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/
 import * as desc from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/descriptive.js";
 import * as tests from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/tests.js";
 import { buildDatasetProfile } from "./navigator/dataset-profile.js";
-import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell } from "./navigator/method-execution.js";
+import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell } from "./navigator/method-execution.js";
 import { createInitialStudyContext, applyQuestionAnswer, buildNavigatorState } from "./navigator/decision-engine.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const words={
@@ -389,6 +389,20 @@ function renderCorrelationExecutionResult(execution){
   metric(completeLabel,execution.completePairs)+metric(totalLabel,execution.totalRows);
  return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · corTest</div><h3>"+esc(lang==="ja"?label.ja:label.en)+"</h3><div class='cards'>"+metrics+"</div><p class='navigator-muted'>"+esc(execution.columnA+" × "+execution.columnB)+". "+esc(missingNote)+"</p>"+warnings+"</div>";
 }
+function renderFleissKappaExecutionResult(execution){
+ const result=execution.result||{};
+ const raters=(execution.raterColumns||[]).map(esc).join(", ");
+ const categories=(execution.categoryLevels||[]).map(esc).join(", ");
+ const metrics=metric(lang==="ja"?"Fleissのκ":"Fleiss' kappa",result.value)+
+  metric("z",result.statistic)+metric(t("p"),result.pValue)+
+  metric(lang==="ja"?"対象数":"Subjects",execution.subjectCount)+
+  metric(lang==="ja"?"評価者数":"Raters",execution.raterCount)+
+  metric(lang==="ja"?"カテゴリー数":"Categories",execution.categoryCount);
+ const note=lang==="ja"
+  ?"名義カテゴリーに対するFleissのκです。p値はκ=0の検定です。このAPIは信頼区間を返しません。"
+  :"Fleiss' kappa is for nominal categories. The p-value tests kappa = 0. This API does not return a confidence interval.";
+ return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · kappamFleiss (exact=false)</div><h3>"+esc(lang==="ja"?"複数評価者の一致度":"Multiple-rater agreement")+"</h3><p class='navigator-muted'>"+esc(lang==="ja"?"評価者列":"Rater columns")+": "+raters+"</p><p class='navigator-muted'>"+esc(lang==="ja"?"カテゴリー":"Categories")+": "+categories+"</p><div class='cards'>"+metrics+"</div><p class='navigator-muted'>"+esc(note)+"</p></div>";
+}
 function renderPairedMultiCategoryExecutionResult(execution){
  const result=execution.result||{},categories=execution.categories||[],matrix=execution.table||[];
  const bowker=execution.methodId==="bowker-symmetry-test";
@@ -445,6 +459,16 @@ function runNavigatorMethod(methodId){
     correlation.orderedLevelsA||[],
     correlation.orderedLevelsB||[],
     tests.corTest
+   );
+  }else if(methodId==="fleiss-kappa-multiple-raters"){
+   const fleiss=navContext.fleiss||{};
+   const selected=(fleiss.raterColumnIds||[]).map(id=>datasetProfile.columns.find(column=>column.id===id));
+   if(selected.some(column=>!column))throw new Error("A selected rater profile is unavailable.");
+   navExecutionResult=executeFleissKappa(
+    data,
+    selected.map(column=>columnName(column.id)),
+    selected.map(column=>column.observedLevels||[]),
+    tests.kappamFleiss
    );
   }else if(methodId==="stuart-maxwell-marginal-homogeneity"||methodId==="bowker-symmetry-test"){
    const association=navContext.association||{};
@@ -507,6 +531,7 @@ function renderNavigatorResults(state){
  const pending=state.pendingAsks.filter(rule=>!state.abstentions.some(abstention=>JSON.stringify(abstention.reason)===JSON.stringify(rule.reason))).map(rule=>"<div class='navigator-alert'>"+esc(navLocal(rule.reason)||rule.id)+"</div>").join("");
  const execution=navExecutionResult?(
   navExecutionResult.methodId==="independent-proportions-test"?renderIndependentProportionsExecutionResult(navExecutionResult):
+  navExecutionResult.methodId==="fleiss-kappa-multiple-raters"?renderFleissKappaExecutionResult(navExecutionResult):
   ["stuart-maxwell-marginal-homogeneity","bowker-symmetry-test"].includes(navExecutionResult.methodId)?renderPairedMultiCategoryExecutionResult(navExecutionResult):
   ["pearson-correlation","spearman-rank-correlation","kendall-tau-correlation"].includes(navExecutionResult.methodId)?renderCorrelationExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="fisher-exact-conditional-2x2"?renderFisherExecutionResult(navExecutionResult):
