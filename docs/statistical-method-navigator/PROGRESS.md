@@ -1147,3 +1147,42 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - GitHub Actions run [50585943305](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50585943305) passed all 99 Node.js tests and the full Chromium browser smoke suite; the log confirms the published Cronbach example and the Bland–Altman direction checks.
 - Reconciled current inventory across PLAN, ROUTING-COVERAGE, and METHOD-COVERAGE-REGISTER: 86 methods, 126 rules, 82 questions, 175 scenarios, 46 routed methods (53.5%), 40 unrouted, 15 verified, 31 routed-but-not-executable, and 71 non-runnable.
 - Documentation commits: PLAN `5c2aa6e92ecffe0819a7930d7f6277c876f18cd2`; routing coverage `77a020cf2e26d16f18249fad698e3e2e70c30347`; method register `b094be0caaada34b2c82d7ea0f204203b6e46023`.
+
+
+### Step 110 — Add ICC rating-column profile support (2026-12-20)
+
+- Added `getIccRatingCandidates` for usable numeric continuous, positive-continuous, ordinal, count, and unknown-measurement columns; nominal, binary, text, and identifier columns are excluded.
+- Added the `quantitative-reliability` analysis purpose when at least two eligible rating columns and two subjects are present.
+- `synchronizeContext` derives rater count, subject count, numeric storage, selected-column availability, and complete-matrix status from the loaded profile.
+- Added tests for candidate filtering, numeric count/unknown columns, and complete/missing/unavailable matrices.
+- Commits: profile helper `9ae9a172e8e2245954a2aa4bd361c1f84685d9ca`; tests `6ad49515fe370eecc13a8723c81c002ec9c2b378`.
+
+### Step 111 — Add ICC design questions, guarded rules, and scenarios (2026-12-20)
+
+- Added six questions: rating-column selection, independent/aligned subject rows, numeric-score interpretation, supported model form, single-versus-average unit, and confidence level.
+- Added one positive routing rule and six hard abstention rules for uncertain/insufficient columns, incomplete ratings, invalid row structure, nonquantitative scores, unsupported ICC forms, and unresolved unit/confidence.
+- Added ten positive/negative/boundary scenarios, covering ICC(1), ICC(2), ICC(3), single/average units, missingness, unsupported forms, and unresolved design choices.
+- Commits: questions `501ca478aa5d7ba85aa9dde2c15a7a4038a56504`; rules `4a9a6acf8f44ae686ab040436bd0514260766f71`; scenarios `2cba5a904b273bf2d84185227d7408ddd34091cd`; tests `283fd1e56808d05bfde76b1a364a3092980317de`.
+
+### Step 112 — Add the ICC execution adapter and six-form mapping tests (2026-12-20)
+
+- Added complete subject-by-rater matrix preparation with no coercion, imputation, or row deletion.
+- Maps the six supported forms to the lowercase root `icc` export: one-way random agreement → ICC(1,1)/(1,k), two-way random agreement → ICC(2,1)/(2,k), and two-way mixed consistency → ICC(3,1)/(3,k).
+- Passes explicit `model`, `type`, `unit`, `r0=0`, and `confLevel`; validates result fields while allowing legitimate infinite F statistics.
+- Adapter tests cover all six mappings, matrix validation, unsupported forms, confidence levels, and public result shape.
+- Commits: adapter `0484623039d5d76d3bc996fe6291606a69252edb`; tests `3ac960ad11a7761ca1e07941ae55c6b9d429c23b`.
+
+### Step 113 — Integrate ICC results and verify the R reference fixture in Chromium (2026-12-20)
+
+- Connected the adapter to `rs.icc` and added a bilingual result panel for exact ICC form, model/type/unit, estimate, confidence interval, F statistic, degrees of freedom, p-value, subjects, and rating columns.
+- Added explicit cautions against universal ICC quality cutoffs and clarified that interchangeability/bias/limits-of-agreement questions should use Bland–Altman.
+- Chromium verified the six-subject, four-rater reference for ICC(2,1): estimate 0.289764, 95% CI approximately [0.018787, 0.761084], F=11.0272, df1=5, df2=15, p=0.000134567.
+- Commits: UI `86ca53f54ec6db1160e6222f75308981d08c9c91`; browser test `d43a2c83c0bab940281a906d3a615e441ad81ed2`; exact option-label correction `ef19d3c736d6c831865b5cc9d0081073f756a4ab`.
+
+### Step 114 — Verify production ICC metadata and reconcile coverage (2026-12-20)
+
+- Marked ICC `implemented` / `implemented-and-verified` after the isolated browser fixture passed; added ICC to the execution metadata audit allowlist.
+- Removed the temporary test metadata override and reran Chromium against the production method metadata.
+- GitHub Actions run [50587035448](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50587035448) passed all 114 Node.js tests and the full Chromium browser smoke suite. The log confirms ICC, Cronbach alpha, Bland–Altman direction, and Cohen kappa execution checks.
+- Reconciled current inventory across PLAN, ROUTING-COVERAGE, and METHOD-COVERAGE-REGISTER: 86 methods, 133 rules, 88 questions, 185 scenarios, 47 routed methods (54.7%), 39 unrouted, 16 verified, 31 routed-but-not-executable, and 70 non-runnable.
+- Commits: method record `8961bcbdc912f7850f34b9dbd6d9919f5419b3f8`; allowlist `bbc0b904952de0fcadf42dc69ab683dd16ab219e`; production browser check `9544ec5e138a50388fbde7c4e030bb9f140c2830`; PLAN `a168c177cb497a5ddb6bb1dd9e67f48768ed8bca`; routing coverage `29aeb8d3e5f4cbdd755421acaa99d83ccfbcb0c8`; method register `48a97141e53a92386399b9a11c5e269ca71b5439`.
