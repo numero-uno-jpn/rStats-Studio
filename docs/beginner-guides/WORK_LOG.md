@@ -1762,3 +1762,10 @@
 - Preserved Croston/SBA/SBJ corrections and terminal-demand convention; held-out/rolling-origin evaluation and horizon-dependent Diebold–Mariano variance; binary effect-measure-specific zero-study inclusion and REML; raw versus standardized mean effects and ROM positivity; and Fisher-z versus direct-correlation variance/sample-size requirements.
 - Added five entries in exact English ID order with all required locale fields. French now contains 155/168 entries.
 - Next: translate concepts 156–160.
+
+## 2026-12-20 — Step 242: French translation batch 32
+
+- Translated concepts 156–160 into French: comparative incidence-rate meta-analysis, single-proportion meta-analysis, structural/state-space time-series models, single-group mean meta-analysis, and single-group incidence-rate meta-analysis.
+- Preserved person-time versus participant denominators and Mantel–Haenszel continuity rules; inverse-variance PLOGIT versus the separate GLMM implementation; filtered versus smoothed versus forecast states and StructTS/Kalman initialization restrictions; single-group means versus comparative mean differences; and transformation-specific zero-count corrections and person-time validation caveats.
+- Added five entries in exact English ID order with all required locale fields. French now contains 160/168 entries.
+- Next: translate concepts 161–165.
