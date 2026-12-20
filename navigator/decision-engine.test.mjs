@@ -1367,6 +1367,27 @@ test("changing the one-sample outcome clears downstream t-test answers",()=>{
 });
 
 
+test("asks the dedicated binomial-equivalence missingness and margin questions in order",()=>{
+ const questions=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/question-catalog.v0.json",import.meta.url),"utf8")).questions;
+ const rules=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/decision-rules.v0.json",import.meta.url),"utf8")).rules;
+ const profile={rowCount:4,columns:[
+  {id:"column:outcome",name:"outcome",storageType:"string",inferredMeasurement:"binary",nValid:4,nMissing:0,nUnique:2,observedLevels:["no","yes"],possibleIdentifierSignals:[],distributionSignals:[]},
+  {id:"column:group",name:"group",storageType:"string",inferredMeasurement:"nominal",nValid:4,nMissing:0,nUnique:2,observedLevels:["A","B"],possibleIdentifierSignals:[],distributionSignals:[]}
+ ]};
+ const context={analysisPurpose:"test-hypothesis",estimand:{kind:"equivalence-of-proportions"},
+  primaryOutcome:{columnId:"column:outcome",measurementType:"binary",measurementTypeConfirmed:true},
+  design:{comparisonStructure:"two-independent-groups",groupColumnId:"column:group"},
+  independentProportions:{autoContextFor:"equivalence-of-proportions",outcomeColumnId:"column:outcome",groupColumnId:"column:group",eventLevel:"yes",independentUnitsConfirmed:true,referenceGroupLevel:"A"}};
+ const synced=synchronizeContext(context,profile);
+ const answered=questions.filter(q=>q.stage==="intake").map(q=>q.id);
+ const margin=getNextQuestion(questions,rules,profile,synced,answered);
+ assert.equal(margin?.id,"binomial-equivalence-margin");
+ const missingProfile={...profile,rowCount:5,columns:profile.columns.map((column,index)=>index===0?{...column,nValid:4,nMissing:1}:{...column,nValid:5,nMissing:0})};
+ const missing=synchronizeContext(synced,missingProfile);
+ const missingQuestion=getNextQuestion(questions,rules,missingProfile,missing,answered);
+ assert.equal(missingQuestion?.id,"binomial-equivalence-missing-policy");
+});
+
 test("multi-group profile asks for missingness policy before Kruskal-Wallis routing",()=>{
  const questions=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/question-catalog.v0.json",import.meta.url),"utf8")).questions;
  const rules=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/decision-rules.v0.json",import.meta.url),"utf8")).rules;
