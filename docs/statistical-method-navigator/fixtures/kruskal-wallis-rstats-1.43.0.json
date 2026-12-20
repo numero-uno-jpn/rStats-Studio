@@ -1,0 +1,121 @@
+{
+  "method": "kruskalTest",
+  "package": "@numero-uno-jpn/rstats",
+  "packageVersion": "1.43.0",
+  "rVersion": "R version 4.6.2 (2026-10-29)",
+  "source": {
+    "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/test/fixtures/kruskalTest.json",
+    "caseIndex": 2,
+    "generated": "2026-11-06T01:08:07+0000",
+    "note": "R 4.6.2 reference fixture with five independent groups and tied observations; the tie correction materially affects the H statistic."
+  },
+  "design": "kruskal-wallis-independent-groups",
+  "args": {
+    "groups": [
+      [
+        4,
+        2,
+        3,
+        1,
+        0,
+        6,
+        1,
+        2,
+        4,
+        4,
+        3,
+        5,
+        6,
+        4,
+        4,
+        0,
+        5,
+        5,
+        6,
+        2,
+        0,
+        1,
+        2,
+        2,
+        0,
+        5,
+        5
+      ],
+      [
+        1.220678692450747,
+        1.220678692450747,
+        0.2206786924507469,
+        6.220678692450747,
+        2.220678692450747,
+        1.220678692450747,
+        3.220678692450747,
+        2.220678692450747,
+        2.220678692450747,
+        4.220678692450747,
+        3.220678692450747
+      ],
+      [
+        3.8896133315283805,
+        4.8896133315283805,
+        2.8896133315283805,
+        4.8896133315283805,
+        5.8896133315283805,
+        4.8896133315283805,
+        3.8896133315283805
+      ],
+      [
+        1.5131512391380966,
+        5.513151239138097,
+        4.513151239138097,
+        6.513151239138097,
+        5.513151239138097,
+        5.513151239138097,
+        1.5131512391380966,
+        0.5131512391380966,
+        4.513151239138097,
+        5.513151239138097,
+        5.513151239138097,
+        3.5131512391380966
+      ],
+      [
+        5.78816686058417,
+        5.78816686058417,
+        3.7881668605841696,
+        2.7881668605841696,
+        2.7881668605841696,
+        6.78816686058417,
+        6.78816686058417,
+        3.7881668605841696,
+        6.78816686058417,
+        6.78816686058417,
+        1.7881668605841696,
+        3.7881668605841696,
+        5.78816686058417,
+        4.78816686058417
+      ]
+    ]
+  },
+  "expected": {
+    "method": "Kruskal-Wallis rank sum test",
+    "statistic": 11.367442674201655,
+    "statisticName": "Kruskal-Wallis chi-squared",
+    "df": 4,
+    "pValue": 0.022730527861344517,
+    "groupCounts": [
+      27,
+      11,
+      7,
+      12,
+      14
+    ]
+  },
+  "comparison": {
+    "tolerance": 1e-12,
+    "fields": [
+      "statistic",
+      "df",
+      "pValue"
+    ],
+    "note": "The fixture includes ties and compares the tie-corrected Kruskal-Wallis H statistic and asymptotic chi-square p-value against R 4.6.2."
+  }
+}
