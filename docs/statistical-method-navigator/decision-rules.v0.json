@@ -6461,6 +6461,462 @@
       ],
       "status": "source-checked",
       "notes": "Do not infer pairing, category alignment, scale type, ordinal order, or weights."
+    },
+    {
+      "id": "correlation-prefer-pearson-linear-quantitative",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "pearson-correlation"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "correlation"
+          },
+          {
+            "path": "studyContext.correlation.variableAColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.correlation.variableBColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.correlation.target",
+            "op": "eq",
+            "value": "linear"
+          },
+          {
+            "path": "studyContext.correlation.independentPairsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.correlation.adjustmentTarget",
+            "op": "eq",
+            "value": "unadjusted"
+          },
+          {
+            "path": "studyContext.correlation.measurementA",
+            "op": "in",
+            "value": [
+              "continuous",
+              "positive-continuous"
+            ]
+          },
+          {
+            "path": "studyContext.correlation.measurementB",
+            "op": "in",
+            "value": [
+              "continuous",
+              "positive-continuous"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "Pearson correlation matches a prespecified linear-association target for two quantitative variables measured on independent units.",
+        "ja": "独立した対象で測定された2つの量的変数について、事前に定めた線形関連という目的にPearson相関が合致します。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 150,
+      "evidenceRefs": [
+        "pearson-correlation"
+      ],
+      "testCaseIds": [
+        "two-continuous-linear-association"
+      ],
+      "status": "source-checked",
+      "notes": "Do not use normality or variance pretests to select this method; inspect the scatterplot and interpret inference assumptions separately."
+    },
+    {
+      "id": "correlation-prefer-spearman-monotonic",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "spearman-rank-correlation"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "correlation"
+          },
+          {
+            "path": "studyContext.correlation.variableAColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.correlation.variableBColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.correlation.target",
+            "op": "eq",
+            "value": "monotonic"
+          },
+          {
+            "path": "studyContext.correlation.independentPairsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.correlation.adjustmentTarget",
+            "op": "eq",
+            "value": "unadjusted"
+          },
+          {
+            "path": "studyContext.correlation.measurementA",
+            "op": "in",
+            "value": [
+              "continuous",
+              "positive-continuous",
+              "ordinal"
+            ]
+          },
+          {
+            "path": "studyContext.correlation.measurementB",
+            "op": "in",
+            "value": [
+              "continuous",
+              "positive-continuous",
+              "ordinal"
+            ]
+          },
+          {
+            "path": "studyContext.correlation.ordinalOrderAConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.correlation.ordinalOrderBConfirmed",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      "reason": {
+        "en": "Spearman rank correlation matches a prespecified monotonic association target for two ordered variables.",
+        "ja": "順序を持つ2変数について、事前に定めた単調な関連という目的にSpearman順位相関が合致します。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 150,
+      "evidenceRefs": [
+        "spearman-rank-correlation"
+      ],
+      "testCaseIds": [
+        "ordinal-monotonic-association"
+      ],
+      "status": "source-checked",
+      "notes": "Ordinal variables require explicit scientific category order. Do not use normality-test p-values or observed coefficient/p-value to choose the method."
+    },
+    {
+      "id": "correlation-prefer-kendall-concordance",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "kendall-tau-correlation"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "correlation"
+          },
+          {
+            "path": "studyContext.correlation.variableAColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.correlation.variableBColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.correlation.target",
+            "op": "eq",
+            "value": "concordance"
+          },
+          {
+            "path": "studyContext.correlation.independentPairsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.correlation.adjustmentTarget",
+            "op": "eq",
+            "value": "unadjusted"
+          },
+          {
+            "path": "studyContext.correlation.measurementA",
+            "op": "in",
+            "value": [
+              "continuous",
+              "positive-continuous",
+              "ordinal"
+            ]
+          },
+          {
+            "path": "studyContext.correlation.measurementB",
+            "op": "in",
+            "value": [
+              "continuous",
+              "positive-continuous",
+              "ordinal"
+            ]
+          },
+          {
+            "path": "studyContext.correlation.ordinalOrderAConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.correlation.ordinalOrderBConfirmed",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      "reason": {
+        "en": "Kendall tau matches a prespecified pairwise-concordance target for two ordered variables; tau-b accounts for ties.",
+        "ja": "順序を持つ2変数について、事前に定めたペアの一致・不一致という目的にKendallのτが合致します。タイがある場合はτ-bを用います。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 150,
+      "evidenceRefs": [
+        "kendall-tau-correlation"
+      ],
+      "testCaseIds": [
+        "ordinal-concordance-with-many-ties"
+      ],
+      "status": "source-checked",
+      "notes": "Kendall correlation is not inter-rater agreement; use an agreement estimand and method for ratings of the same units."
+    },
+    {
+      "id": "correlation-abstain-dependent-or-unknown-pairs",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "correlation"
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.correlation.independentPairsConfirmed",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "path": "studyContext.correlation.independentPairsConfirmed",
+                "op": "eq",
+                "value": "unsure"
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "Ordinary correlation is withheld because independence of measurement pairs is not established; repeated, clustered, or time-dependent data need a dependence-aware method.",
+        "ja": "測定ペア間の独立性が確認できないため通常の相関は推薦しません。反復・クラスター・時間依存データには依存構造を扱う方法が必要です。"
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "priority": 250,
+      "evidenceRefs": [
+        "pearson-correlation",
+        "spearman-rank-correlation",
+        "kendall-tau-correlation"
+      ],
+      "testCaseIds": [
+        "correlation-with-repeated-measures"
+      ],
+      "status": "source-checked",
+      "notes": "Never treat multiple rows from one unit as independent pairs."
+    },
+    {
+      "id": "correlation-abstain-adjustment-required",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "correlation"
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.correlation.adjustmentTarget",
+                "op": "eq",
+                "value": "adjusted"
+              },
+              {
+                "path": "studyContext.correlation.adjustmentTarget",
+                "op": "eq",
+                "value": "unsure"
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The selected correlation methods are unadjusted bivariate measures; adjustment requires a regression or partial-association model.",
+        "ja": "選択可能な相関係数は未調整の2変数間指標です。調整には回帰モデルや偏関連モデルが必要です。"
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "priority": 245,
+      "evidenceRefs": [
+        "pearson-correlation",
+        "spearman-rank-correlation",
+        "kendall-tau-correlation"
+      ],
+      "testCaseIds": [
+        "correlation-with-repeated-measures"
+      ],
+      "status": "source-checked",
+      "notes": "Do not silently ignore requested confounder adjustment."
+    },
+    {
+      "id": "correlation-abstain-unconfirmed-ordinal-order",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "correlation"
+          },
+          {
+            "path": "studyContext.correlation.target",
+            "op": "in",
+            "value": [
+              "monotonic",
+              "concordance"
+            ]
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "path": "studyContext.correlation.measurementA",
+                    "op": "eq",
+                    "value": "ordinal"
+                  },
+                  {
+                    "path": "studyContext.correlation.ordinalOrderAConfirmed",
+                    "op": "eq",
+                    "value": false
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.correlation.measurementB",
+                    "op": "eq",
+                    "value": "ordinal"
+                  },
+                  {
+                    "path": "studyContext.correlation.ordinalOrderBConfirmed",
+                    "op": "eq",
+                    "value": false
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "A rank correlation is withheld until the scientific order of every ordinal variable is explicitly confirmed.",
+        "ja": "すべての順序尺度変数について科学的なカテゴリー順序が明示的に確認されるまで順位相関は推薦しません。"
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "priority": 240,
+      "evidenceRefs": [
+        "spearman-rank-correlation",
+        "kendall-tau-correlation"
+      ],
+      "testCaseIds": [
+        "ordinal-monotonic-association",
+        "ordinal-concordance-with-many-ties"
+      ],
+      "status": "source-checked",
+      "notes": "Do not infer ordinal order from labels, numeric codes, or storage order."
+    },
+    {
+      "id": "correlation-abstain-linear-with-ordinal",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "correlation"
+          },
+          {
+            "path": "studyContext.correlation.target",
+            "op": "eq",
+            "value": "linear"
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.correlation.measurementA",
+                "op": "eq",
+                "value": "ordinal"
+              },
+              {
+                "path": "studyContext.correlation.measurementB",
+                "op": "eq",
+                "value": "ordinal"
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "Pearson correlation is withheld because at least one selected variable is ordinal rather than quantitative on an interval/ratio scale.",
+        "ja": "少なくとも一方が間隔・比例尺度の量的変数ではなく順序尺度であるため、Pearson相関は推薦しません。"
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "priority": 235,
+      "evidenceRefs": [
+        "pearson-correlation"
+      ],
+      "testCaseIds": [
+        "ordinal-monotonic-association"
+      ],
+      "status": "source-checked",
+      "notes": "Ordinal numeric codes do not become quantitative measurements merely because they are stored as numbers."
     }
   ],
   "selectionPolicy": {
