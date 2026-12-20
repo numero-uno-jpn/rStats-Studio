@@ -7558,7 +7558,9 @@
       "requirements": [
         "Provide a chronologically ordered series and a correct seasonal frequency; decomposition requires enough complete cycles for the selected method.",
         "Choose an additive or multiplicative decomposition only when its scale assumptions match the data; classical decomposition and STL use different trend/seasonal extraction procedures.",
-        "Interpret the remainder as what is left after the chosen decomposition, not as proof that all temporal structure has been removed."
+        "Interpret the remainder as what is left after the chosen decomposition, not as proof that all temporal structure has been removed.",
+        "Classical decompose requires at least two complete periods and defaults to a frequency-dependent symmetric moving-average filter; start controls the seasonal position of the first observation.",
+        "STL requires frequency >= 2 and a series longer than two periods; robust mode changes the iteration defaults and reduces sensitivity to outliers."
       ]
     },
     "sourceRefs": [
@@ -7885,7 +7887,8 @@
         "A cumulative periodogram compares the cumulative spectral distribution with a white-noise reference band.",
         "Spectral peaks suggest periodic components but do not identify their cause; trends, seasonality and preprocessing can create or change peaks.",
         "Multiple-series coherency and phase require aligned observations.",
-        "The cumulative periodogram includes a 95% Kolmogorov–Smirnov reference band for a white-noise spectrum; the band is a diagnostic reference, not a confidence interval for the spectral density."
+        "The cumulative periodogram includes a 95% Kolmogorov–Smirnov reference band for a white-noise spectrum; the band is a diagnostic reference, not a confidence interval for the spectral density.",
+        "specPgram defaults to a raw periodogram with detrending on; demeaning is applied only when detrending is off. If both spans and kernel are supplied, spans takes precedence."
       ]
     },
     "sourceRefs": [
@@ -7957,7 +7960,8 @@
         "Teraesvirta's test compares linear lag terms with added second- and third-order products.",
         "White's test generates hidden-unit weights using the random-number stream; specify a seed for reproducible results.",
         "These tests target neglected nonlinear structure and are not generic tests of stationarity, white noise or normality.",
-        "A significant result indicates evidence against the tested linear specification, not proof of a particular nonlinear model."
+        "A significant result indicates evidence against the tested linear specification, not proof of a particular nonlinear model.",
+        "Teraesvirta defaults to lag=1, type=\"Chisq\" and scale=true. White defaults to lag=1, q=10 hidden units, qstar=2 principal components, range=4, type=\"Chisq\" and scale=true; seed is optional."
       ]
     },
     "sourceRefs": [
