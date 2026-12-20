@@ -235,13 +235,13 @@ This checkpoint supersedes the older catalog counts in the initial implementatio
 - 28 questions.
 - 133 prespecified scenarios.
 - 32 distinct methods referenced by `prefer` / `include` rules; 54 remain knowledge-only with no direct method-selection rule.
-- 85 of 86 methods remain `not-integrated`. Pearson's chi-square independence test is the first `implemented-and-verified` runnable method; the other 85 remain gated.
+- 84 of 86 methods remain `not-integrated`. Pearson's chi-square independence test and Fisher's conditional exact test are `implemented-and-verified`; the other 84 remain gated.
 - Integrity audit: zero duplicate IDs across the four catalogs; zero unresolved method/question references in rules; all 18 `ask` rules resolve to catalog question IDs; zero unresolved method/question references in the scenario ID fields checked.
 - The scenario catalog mentions 110 distinct methods in its inclusion/exclusion/primary expectations, so scenario coverage is broader than direct recommendation-rule linkage.
 
 The last verified CI checkpoint available during this review is commit `6cdc2b1474f0b92856df0444d6672438825fcc16` (workflow run [50559949642](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50559949642)): Node tests and the Chromium browser smoke job both completed successfully. This is a recorded checkpoint, not a claim that every method's numerical implementation has been validated.
 
-Recommendation-rule validation and positive, negative, and boundary coverage remain mandatory before broadening execution. Pearson is now the only runnable method; do not expand the runnable set until each additional method's exact API contract, missing-data behavior, and numerical results are independently checked.
+Recommendation-rule validation and positive, negative, and boundary coverage remain mandatory before broadening execution. Pearson and Fisher are now the only runnable methods; do not expand the runnable set until each additional method's exact API contract, missing-data behavior, and numerical results are independently checked.
 
 ## Implementation update — categorical association path (2026-12-20)
 
@@ -257,7 +257,7 @@ The Navigator now has a dedicated, profile-driven association path for two categ
 6. For confirmed paired binary measurements, McNemar's test is the candidate.
 7. For unknown, clustered, nested, repeated, or time-dependent structures without a supported method, abstain.
 
-The method records and exact rStats.js API evidence already exist for the four methods. Pearson execution is now integrated through the pinned v1.43.0 `tests.chisqTest` export; Fisher, Boschloo, and McNemar remain recommendation-only. Chromium browser smoke coverage for the four routing paths and the unknown-framework abstention passed in GitHub Actions run [50568784939](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50568784939).
+The method records and exact rStats.js API evidence already exist for the four methods. Pearson and Fisher execution are now integrated through the pinned v1.43.0 `tests.chisqTest` and `tests.fisherTest` exports; Boschloo and McNemar remain recommendation-only. Chromium browser smoke coverage for the four routing paths and the unknown-framework abstention passed in GitHub Actions run [50568784939](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50568784939).
 
 For paired binary columns, a further gate is mandatory: the user must confirm that each row contains both measurements from the same observational unit. Row order is not accepted as a pairing key. McNemar is withheld, with a hard abstention, when row-level matching is absent or uncertain.
 
@@ -278,3 +278,10 @@ For Pearson association reporting, Cramér's V must not be shown as a computed o
 - The browser integration displays the statistic, degrees of freedom, p-value, observed counts, and expected counts. A known 2×3 fixture is checked against X-squared = 18, df = 2, p ≈ 0.0001234098, with expected counts 12.5 and 5.
 - Pairwise missing-value handling, the 2×2 Yates-correction default, and the public result fields are delegated to rStats.js. No handwritten test statistic or p-value calculation exists in Studio.
 - The other 85 methods remain non-runnable.
+
+### Second verified execution — Fisher's exact test (2026-12-20)
+
+- Only the explicit independent 2×2 / conditional-on-both-margins path exposes Fisher execution.
+- The Studio adapter prepares a 2×2 observed-count table from complete pairs and delegates the exact conditional p-value, conditional MLE odds ratio, and confidence interval to rStats.js v1.43.0 `tests.fisherTest`.
+- A known fixture is checked in Chromium: table [[9, 1], [3, 11]], two-sided p ≈ 0.0027594562; the UI also displays the conditional odds-ratio estimate, 95% interval, and observed counts.
+- The other 84 methods remain non-runnable.
