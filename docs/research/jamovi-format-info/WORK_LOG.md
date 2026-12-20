@@ -119,3 +119,18 @@
 - READMEに新規資料へのリンクと、既存のソース観察メモをコード移植の根拠として扱わない旨の注意を追記。
 - 変更は `jamovi-format-info` ブランチの `docs/research/jamovi-format-info/` 内のみ。Studioアプリ本体、rStats.js、他ブランチは変更していない。
 - 今回は調査・文書化のみ。アプリケーション実装、ビルド、テストは実施していない。
+
+
+## 2026-12-21 — clean-room閲覧ポリシーの明文化
+
+- ユーザー質問: 公式ドキュメントの参考資料をStudio開発者が読んでよいか、また資料ごとに閲覧可否を明記してほしい。
+- 新規作成: `CLEAN-ROOM-READING-POLICY.md`。
+- 区分:
+  - A: 独自要約、ユーザー向け操作説明、統計学の独立資料、Studio自身の成果物は閲覧可。
+  - B: jamovi公式API/開発ドキュメントは説明文・仕様表・概念説明のみ条件付きで閲覧可。コードブロック、インラインコード例、実装例、コード画像・添付は閲覧しない。
+  - C: jamovi本体・jmv・jmvcore・モジュールのソース、実際の分析定義ファイル、テスト、パッチ、PR diff、コードスニペット等は実装担当者の閲覧禁止。
+- 特にBuilding Your First Analysis、Implementing an Analysis、Creating Rich Results、Getting Startedはコード例を含むため、実装担当者はページ全体を読まず、本資料の独自要約を使うことを推奨。
+- 既存調査ディレクトリには過去の内部ソース観察を含む履歴資料があるため、COMPARISON.md / WORK_LOG.md等の実装担当者向け閲覧制限を明記。
+- ANALYSIS-PIPELINE.mdの参考資料節に閲覧制限を追記し、READMEに必読ポリシーへの導線を追加。
+- ライセンス解釈の断定は避け、保守的な開発運用ルールとして記載。法的保証ではない旨、迷う場合は閲覧しない旨を明記。
+- 変更は `jamovi-format-info` ブランチの `docs/research/jamovi-format-info/` 内のみ。アプリ本体・rStats.js・他ブランチは変更していない。
