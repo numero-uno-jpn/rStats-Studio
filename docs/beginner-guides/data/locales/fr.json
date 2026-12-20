@@ -2860,6 +2860,172 @@
         "Utiliser la régression de Cox lorsqu'il est préférable de laisser le risque de base non spécifié.",
         "Utiliser les estimations de Kaplan–Meier pour des courbes descriptives de survie non paramétriques."
       ]
+    },
+    {
+      "id": "model.survival.rmst",
+      "title": "Temps moyen de survie restreint (RMST)",
+      "summary": "Calcule l'aire sous la courbe de survie jusqu'à un horizon temporel fixe et compare cette durée moyenne sans événement entre deux bras.",
+      "question": "Quelle est la durée moyenne sans événement vécue par un groupe pendant les tau premières unités de suivi ?",
+      "whenToUse": [
+        "À utiliser lorsqu'un horizon temporel fixe a un sens et qu'un résumé par probabilité de survie ou rapport de risques instantanés ne suffit pas.",
+        "Choisir tau à l'avance et s'assurer que les deux bras disposent d'un suivi suffisant jusqu'à cet horizon."
+      ],
+      "assumptions": [
+        "L'horizon tau se situe dans la plage de suivi prise en charge par les deux bras.",
+        "L'indicateur des deux bras est codé 0/1 dans l'implémentation.",
+        "Les estimations non ajustées utilisent les courbes de Kaplan–Meier ; les contrastes ajustés sur les covariables utilisent les équations d'estimation de Tian, Zhao et Wei.",
+        "La censure doit être traitée de manière appropriée pour l'estimateur de survie.",
+        "Si tau est omis, il est fixé au temps de suivi maximal commun pris en charge par les deux bras. Un tau explicite doit être au moins égal à la première observation conservée et ne pas dépasser cette borne supérieure commune."
+      ],
+      "interpretation": [
+        "Le RMST est l'aire sous la courbe de survie entre le temps zéro et tau.",
+        "Le temps moyen perdu restreint est égal à tau moins le RMST.",
+        "La différence de RMST est exprimée en unités de temps et peut s'interpréter comme une durée supplémentaire sans événement jusqu'à tau."
+      ],
+      "cautions": [
+        "Modifier tau change l'estimand et peut modifier le résultat.",
+        "Si le suivi est clairsemé près de tau, l'estimation peut être instable.",
+        "Le RMST n'est ni la durée médiane de survie ni un rapport de risques instantanés.",
+        "Les deux codes de bras 0 et 1 doivent être représentés jusqu'à tau. Les lignes où le temps, le statut, le bras ou les covariables sont manquants sont omises, et les codes de statut non pris en charge sont supprimés avec un avertissement."
+      ],
+      "alternatives": [
+        "Utiliser la régression de Cox pour un résumé de l'effet sous risques proportionnels.",
+        "Utiliser les courbes de Kaplan–Meier pour décrire la survie sur toute la durée de suivi observée."
+      ]
+    },
+    {
+      "id": "test.survival.ph",
+      "title": "Test de l'hypothèse de risques proportionnels",
+      "summary": "Utilise les résidus de Schoenfeld mis à l'échelle pour tester si les coefficients du modèle de Cox ajusté changent systématiquement au cours du temps.",
+      "question": "Existe-t-il des éléments indiquant que l'effet d'une covariable sur le risque instantané change au cours du suivi ?",
+      "whenToUse": [
+        "À utiliser après l'ajustement d'un modèle de Cox lorsque les risques proportionnels constituent une hypothèse essentielle.",
+        "Examiner les tests par terme et le test global, ainsi que les graphiques de résidus."
+      ],
+      "assumptions": [
+        "Le diagnostic utilise les lignes conservées par le modèle de Cox ajusté.",
+        "Le test utilise la procédure de score de Grambsch et Therneau.",
+        "La transformation temporelle choisie détermine la manière dont les tendances des résidus sont évaluées.",
+        "La transformation temporelle par défaut est Kaplan–Meier ; les colonnes de coefficients multiples sont regroupées en un seul test par défaut et une ligne de test global est incluse.",
+        "La transformation temporelle par défaut est km ; les colonnes de coefficients regroupées sont fusionnées en un terme et la ligne de test global est incluse par défaut."
+      ],
+      "interpretation": [
+        "Une faible valeur p pour un terme suggère que son coefficient peut varier au cours du temps.",
+        "Une faible valeur p globale suggère des éléments contre l'hypothèse générale de risques proportionnels.",
+        "Une tendance lisse des résidus de Schoenfeld mis à l'échelle peut aider à décrire le sens de la variation temporelle."
+      ],
+      "cautions": [
+        "Le diagnostic ne réajuste pas le modèle de Cox.",
+        "Les variances robustes ou regroupées de l'ajustement initial ne sont pas utilisées par ce test.",
+        "Un résultat non significatif ne prouve pas les risques proportionnels, en particulier lorsque le nombre d'événements est faible.",
+        "coxZph exige un objet CoxphResult conservant ses lignes prétraitées et au moins un événement. Il n'utilise pas la variance robuste ou regroupée du modèle ajusté."
+      ],
+      "alternatives": [
+        "Ajuster un modèle à coefficient variant dans le temps lorsque l'effet change au cours du temps.",
+        "Stratifier sur un facteur qui viole les risques proportionnels lorsque son coefficient ne présente pas d'intérêt.",
+        "Utiliser un modèle de temps de survie accéléré si ses hypothèses paramétriques sont appropriées."
+      ]
+    },
+    {
+      "id": "meta.effect-size",
+      "title": "Tailles d'effet pour méta-analyse",
+      "summary": "Convertit les résultats de chaque étude en une estimation d'effet comparable et une variance d'échantillonnage en vue du regroupement.",
+      "question": "Quelle mesure d'effet peut être calculée de manière cohérente dans toutes les études, et quelle est l'incertitude de l'estimation de chaque étude ?",
+      "whenToUse": [
+        "Utiliser `escalc` pour convertir les effectifs bruts, moyennes, écarts-types, tailles d'échantillon, temps-personnes ou corrélations de chaque étude en une estimation d'effet yi et une variance d'échantillonnage vi avant d'ajuster une méta-analyse.",
+        "Choisir la mesure adaptée au résultat et à l'estimand : différences ou rapports de risques/cotes/taux, proportions, différences de moyennes, différences moyennes standardisées ou corrélations."
+      ],
+      "assumptions": [
+        "Toutes les entrées d'une mesure décrivent le même ensemble d'études dans le même ordre et ont des longueurs vectorielles égales.",
+        "Les groupes 1 et 2 sont définis de façon cohérente entre les études ; inverser les groupes inverse les différences et prend les rapports réciproques.",
+        "La mesure d'effet et la formule de variance choisies sont adaptées au plan d'étude et au processus d'échantillonnage."
+      ],
+      "interpretation": [
+        "Les valeurs yi et vi renvoyées sont des quantités au niveau de l'étude ; `escalc` ne les regroupe pas. Un modèle ultérieur `rma` ou autre méta-analyse les combine.",
+        "RR et OR sont renvoyés sur l'échelle logarithmique ; IRR est également transformé en logarithme. PLO, PLN et IRLN sont des transformations logit/log. RD, IRD, MD et PR restent sur leurs échelles d'origine.",
+        "SMD est le g de Hedges avec correction pour petit échantillon, et non le d de Cohen non corrigé. MD utilise une variance d'échantillonnage non regroupée.",
+        "ZCOR est la transformation z de Fisher d'une corrélation, avec une variance de 1/(n−3)."
+      ],
+      "cautions": [
+        "L'implémentation prend en charge 13 mesures (RR, OR, RD, PETO, IRR, IRD, PLO, PLN, PR, IRLN, MD, SMD et ZCOR), mais le texte des contraintes du contrat API actuel n'en énumère que six. Le guide suit l'union des mesures prises en charge à l'exécution.",
+        "La correction de continuité par défaut est de 0.5 avec `to: \"only0\"` ; elle est appliquée à toutes les cellules/effectifs concernés d'une étude dès que l'un d'eux est nul. `to: \"if0all\"` l'applique à toutes les études si l'une d'elles comporte un zéro ; `all` l'applique toujours et `none` jamais.",
+        "`drop00: true` ne supprime pas les études de la sortie ; il renvoie NaN pour les études sans événement dans les deux groupes ou sans non-événement dans les deux groupes. Filtrer les yi/vi non finis avant d'appeler `rma`.",
+        "Les options de correction sont implémentées pour toutes les mesures fondées sur des effectifs, même si le contrat actuel ne les décrit que pour les mesures 2×2.",
+        "Pour ZCOR, des tailles d'échantillon inférieures ou égales à 3 produisent une variance NaN et un avertissement ; des corrélations exactement égales à ±1 produisent un z de Fisher infini.",
+        "Pour MD/SMD, chaque groupe doit contenir plus d'une observation. SMD exige un écart-type regroupé non nul pour un effet fini ; vérifier que les écarts-types rapportés sont bien des écarts-types et non des erreurs-types.",
+        "Une correction de continuité modifie l'estimation et la variance de l'étude. La rapporter, en particulier pour des données clairsemées, et envisager des analyses de sensibilité avec différentes politiques de correction.",
+        "Ne pas interpréter yi comme un résultat regroupé ni vi comme un intervalle de confiance ; ce sont des entrées au niveau de l'étude pour un modèle ultérieur."
+      ],
+      "alternatives": [
+        "Utiliser directement yi/vi avec `rma` lorsque les tailles d'effet ont déjà été calculées.",
+        "Utiliser des modèles linéaires généralisés mixtes pour les résultats binaires ou de comptage clairsemés lorsque l'approximation normale au niveau de l'étude est discutable.",
+        "Utiliser une méta-analyse multivariée lorsque plusieurs résultats corrélés par étude sont synthétisés conjointement."
+      ]
+    },
+    {
+      "id": "meta.random_effects",
+      "title": "Méta-analyse à effets fixes/effet commun et à effets aléatoires",
+      "summary": "Regroupe les estimations d'effet des études en tenant compte de l'erreur d'échantillonnage intra-étude et, dans un modèle à effets aléatoires, de la variation des vrais effets entre études.",
+      "question": "Quel est l'effet moyen entre les études, et dans quelle mesure le véritable effet peut-il varier d'une étude à l'autre ?",
+      "whenToUse": [
+        "À utiliser lorsque plusieurs études indépendantes estiment un effet commun ou apparenté.",
+        "Choisir l'effet commun lorsque toutes les études sont supposées partager un seul effet vrai ; choisir les effets aléatoires lorsque les effets vrais varient entre études."
+      ],
+      "assumptions": [
+        "Chaque étude contribue une estimation d'effet et une variance d'échantillonnage.",
+        "Le modèle conventionnel à effets aléatoires suppose que les effets vrais des études suivent une distribution, généralement normale, autour d'un effet moyen.",
+        "Les études sont indépendantes ; plusieurs effets provenant d'une même étude exigent une approche multiniveau/multivariée ou robuste.",
+        "L'estimateur tau-carré par défaut dans rma est REML.",
+        "L'estimateur tau-carré par défaut est REML ; les tests des coefficients utilisent par défaut des tests z et les intervalles de confiance un niveau de 95 %. Les estimateurs à effets aléatoires exigent des variances d'échantillonnage intra-étude positives ; les variances nulles ne sont autorisées que pour les ajustements EE/FE."
+      ],
+      "interpretation": [
+        "L'estimation regroupée est l'effet moyen estimé dans la distribution des études.",
+        "Tau-carré estime la variance inter-études ; I-carré résume la part de variation observée attribuée à l'hétérogénéité selon sa définition.",
+        "Un intervalle de confiance décrit l'incertitude sur l'effet moyen ; un intervalle de prédiction décrit la plage attendue pour une nouvelle étude."
+      ],
+      "cautions": [
+        "Un modèle à effets aléatoires ne rend pas automatiquement comparables des études hétérogènes.",
+        "La moyenne regroupée peut masquer des différences importantes de populations, d'interventions ou de résultats.",
+        "Une estimation précise de la moyenne n'implique pas que les effets dans de nouveaux contextes seront précis ou similaires.",
+        "Les estimateurs tau-carré disponibles reposent sur des hypothèses différentes et peuvent se comporter différemment avec peu d'études ; rapporter l'estimateur utilisé."
+      ],
+      "alternatives": [
+        "Utiliser une méta-analyse multiniveau ou multivariée pour des effets dépendants.",
+        "Utiliser Mantel–Haenszel, Peto ou des modèles binomiaux-normaux pour des données binaires clairsemées.",
+        "Utiliser une méta-régression pour examiner des modérateurs au niveau des études définis à l'avance."
+      ]
+    },
+    {
+      "id": "meta.moderator",
+      "title": "Méta-régression et analyse en sous-groupes",
+      "summary": "Examine si les caractéristiques des études sont associées aux différences de tailles d'effet entre études.",
+      "question": "Les effets varient-ils systématiquement selon des caractéristiques des études telles que la dose, le plan ou la population ?",
+      "whenToUse": [
+        "À utiliser lorsque des modérateurs sont mesurés pour chaque étude et qu'une hypothèse scientifique explique pourquoi ils pourraient rendre compte de la variation des effets.",
+        "Utiliser une analyse en sous-groupes pour les modérateurs catégoriels et une méta-régression pour les modérateurs continus ou multiples."
+      ],
+      "assumptions": [
+        "Chaque valeur de modérateur doit être alignée sur l'effet et la variance de l'étude correspondante.",
+        "L'analyse repose sur la variation entre études et peut être confondue par les différences entre études.",
+        "Le modèle hérite de la méthode tau-carré de la méta-analyse parente.",
+        "Les données de modérateurs doivent comporter une ligne par étude de la méta-analyse d'origine. L'ajustement hérite de l'estimateur tau-carré de l'analyse parente."
+      ],
+      "interpretation": [
+        "Un coefficient de modérateur décrit une association au niveau de l'étude entre la caractéristique et la taille d'effet.",
+        "Le test de méta-régression évalue si le modérateur explique une partie de la variation des effets entre études.",
+        "Une hétérogénéité résiduelle peut subsister après l'inclusion des modérateurs.",
+        "L'analyse en sous-groupes réajuste la même méta-analyse dans chaque sous-groupe. Q.b compare les estimations des sous-groupes et Q.w résume l'hétérogénéité au sein des sous-groupes ; tauCommon utilise un tau-carré commun issu d'une méta-régression par sous-groupes."
+      ],
+      "cautions": [
+        "Les associations au niveau des études n'établissent pas des effets au niveau individuel ; il s'agit de l'erreur écologique.",
+        "Une méta-régression avec peu d'études est instable et peut conduire au surajustement.",
+        "Les valeurs manquantes des modérateurs peuvent entraîner l'exclusion d'études de l'ajustement du modèle.",
+        "Les études dont les modérateurs sont manquants ou dont le poids est nul sont exclues de l'ajustement ; les valeurs infinies des modérateurs provoquent une erreur. Rapporter le nombre d'études conservées."
+      ],
+      "alternatives": [
+        "Utiliser une méta-analyse de données individuelles des participants pour étudier la modification d'effet au niveau individuel.",
+        "Utiliser un modèle multiniveau lorsque plusieurs effets dépendants proviennent de chaque étude."
+      ]
     }
   ]
 }
