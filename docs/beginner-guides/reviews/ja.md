@@ -183,3 +183,18 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation accurately preserves the prespecified group order, stochastic-ordering alternative, distinction from an unrestricted omnibus test, DescTools exact/normal-approximation selection, and differences in the clinfun variant. No correction proposed.
+
+### `test.rank.trend.blocked`
+
+**Status:** reviewed — findings.
+
+All eight fields and all array elements were checked. The translation correctly preserves the complete-block requirement, prespecified treatment order, formula/matrix distinction, and rejection of missing or non-finite design data.
+
+**Finding 1**
+- **Fields:** `title`, `summary`
+- **Severity:** Minor (terminology / readability)
+- **Existing title:** 「Pageの順序付き整列順位和検定」
+- **Existing summary:** 「完全ブロックデザインで、ブロック内に整列した順位を使って、事前に定めた処置トレンドを検定します。」
+- **Suggested title:** 「Pageの順序トレンド検定」
+- **Suggested summary:** 「完全ブロックデザインで、各ブロック内の順位を用いて、事前に定めた処置の順序トレンドを検定します。」
+- **Rationale:** 「整列順位和」「ブロック内に整列した順位」は直訳調で、初学者には手法の内容が伝わりにくい表現です。Page検定の核である、ブロック内の順位を使って事前指定の処置順序に沿うトレンドを検定する点を簡潔に示す方が明確です。
