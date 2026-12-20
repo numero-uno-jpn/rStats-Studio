@@ -1819,3 +1819,9 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Node.js and Chromium passed with the test server temporarily marking Dunn executable. The browser flow confirmed family → control → Dunn procedure → rejected Kruskal omnibus → rank alternative, then executed the pinned v1.43.0 bundle.
 - The browser output matched the TSDoc example and the independent SciPy 1.17.0 reference; tie-warning and ordinal-order behavior are covered by adapter tests.
 - GitHub Actions run `50645785105` passed; production metadata verification without a test override is the next check.
+
+### Step 193 — Promote Dunn after production-metadata verification (2026-12-21)
+- Promoted `dunn-many-to-one-after-kruskal` to `implemented-and-verified`, removed the temporary test-server metadata override, and added it to the executable-method allowlist.
+- Production-catalog Chromium verified the enabled run button and actual v1.43.0 execution; Node.js and all browser smoke paths passed in GitHub Actions run `50646085695`. The browser output matched the pinned TSDoc and independent SciPy fixture.
+- Updated the Dunn audit and routing coverage; the catalog now has 37 implemented-and-verified methods, 12 routed-but-not-executable methods, and 49 not executable overall.
+- Commits: production method metadata `49e3efd810453640cd79ba5718ac16657f3e5223`; removed override `abba86a289803c530aa2bd2e100d7524726ae2d7`; runnable allowlist `d3e2f08611a823bfb63e9186f3b288ebf0fa223d`; production browser assertion `dc6c7b8193dfb7db1a04c276d4e67bdaf6d66ac4`.
