@@ -1825,3 +1825,10 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Production-catalog Chromium verified the enabled run button and actual v1.43.0 execution; Node.js and all browser smoke paths passed in GitHub Actions run `50646085695`. The browser output matched the pinned TSDoc and independent SciPy fixture.
 - Updated the Dunn audit and routing coverage; the catalog now has 37 implemented-and-verified methods, 12 routed-but-not-executable methods, and 49 not executable overall.
 - Commits: production method metadata `49e3efd810453640cd79ba5718ac16657f3e5223`; removed override `abba86a289803c530aa2bd2e100d7524726ae2d7`; runnable allowlist `d3e2f08611a823bfb63e9186f3b288ebf0fa223d`; production browser assertion `dc6c7b8193dfb7db1a04c276d4e67bdaf6d66ac4`.
+
+### Step 194 — Audit Conover many-to-one API and independent reference (2026-12-21)
+- Selected `conover-many-to-one-after-kruskal` as the next routed rank-based many-to-one method.
+- Verified the v1.43.0 public `kwManyOneConoverTest` export, including control-first sorted-label semantics, pooled-rank residual t statistic, N−k degrees of freedom, exact simultaneous multivariate-t single-step p-values, alternative handling, tie warning, result matrix/parameter shape, and no-CI limitation.
+- Added `conover-many-to-one-audit.md`, a pinned TSDoc fixture, and an independent SciPy 1.17.0 conditional-t integration fixture. The independent p-values agree with the source example within 1e-10.
+- Commits: audit `1884433b2196d54a2f6eea765311a474d96928d5`; pinned fixture `7268bbb7fe45abbe83923aa880eb2d0ae7db4025`; independent fixture `2d94fd74245a872b40cd4661835782a748d40f41`.
+- Next: reuse the confirmed rank-input/control-first adapter, add a Conover-specific result validator for multivariate-t output, and connect the existing many-to-one route.
