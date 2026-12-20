@@ -161,6 +161,77 @@ export function executeIndependentProportions(
   };
 }
 
+
+/**
+ * Build a square transition table from two paired categorical columns.
+ * Category labels must match exactly; no sorted-position relabeling is allowed.
+ */
+export function buildPairedCategoricalSquareTable(
+  data, baselineColumn, followUpColumn, baselineLevels, followUpLevels
+) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    throw new TypeError("A column-oriented dataset is required.");
+  }
+  if (typeof baselineColumn !== "string" || !baselineColumn ||
+      typeof followUpColumn !== "string" || !followUpColumn) {
+    throw new TypeError("Baseline and follow-up columns are required.");
+  }
+  if (baselineColumn === followUpColumn) throw new Error("Baseline and follow-up must be different columns.");
+  const baseline = data[baselineColumn], followUp = data[followUpColumn];
+  if (!Array.isArray(baseline) || !Array.isArray(followUp)) {
+    throw new Error("A selected paired categorical column is unavailable.");
+  }
+  if (baseline.length !== followUp.length) {
+    throw new Error("Paired categorical columns have different row counts.");
+  }
+  if (!Array.isArray(baselineLevels) || baselineLevels.length < 3 ||
+      new Set(baselineLevels.map(String)).size !== baselineLevels.length) {
+    throw new RangeError("At least three distinct observed categories are required.");
+  }
+  if (!Array.isArray(followUpLevels) ||
+      baselineLevels.length !== followUpLevels.length ||
+      !baselineLevels.every(level => followUpLevels.map(String).includes(String(level))) ||
+      !followUpLevels.every(level => baselineLevels.map(String).includes(String(level)))) {
+    throw new RangeError("Baseline and follow-up must have the same observed category set.");
+  }
+  const categories = baselineLevels.map(String);
+  const index = new Map(categories.map((category, i) => [category, i]));
+  const table = categories.map(() => categories.map(() => 0));
+  let completePairs = 0;
+  let missingPairs = 0;
+  for (let i = 0; i < baseline.length; i++) {
+    const before = factorValue(baseline[i]);
+    const after = factorValue(followUp[i]);
+    if (before === null || after === null) {
+      missingPairs++;
+      continue;
+    }
+    const row = index.get(before), column = index.get(after);
+    if (row === undefined || column === undefined) {
+      throw new RangeError("Observed paired values do not match the confirmed category set.");
+    }
+    table[row][column]++;
+    completePairs++;
+  }
+  return { table, categories, completePairs, missingPairs, totalRows: baseline.length };
+}
+
+export function executeStuartMaxwell(data, baselineColumn, followUpColumn, baselineLevels, followUpLevels, stuartMaxwellTest) {
+  if (typeof stuartMaxwellTest !== "function") throw new TypeError("The pinned rStats.js stuartMaxwellTest export is unavailable.");
+  const prepared = buildPairedCategoricalSquareTable(data, baselineColumn, followUpColumn, baselineLevels, followUpLevels);
+  const result = stuartMaxwellTest(prepared.table);
+  if (!result || typeof result !== "object") throw new TypeError("rStats.js stuartMaxwellTest returned an invalid result.");
+  return { methodId: "stuart-maxwell-marginal-homogeneity", baselineColumn, followUpColumn, ...prepared, result };
+}
+
+export function executeBowker(data, baselineColumn, followUpColumn, baselineLevels, followUpLevels, mcnemarTest) {
+  if (typeof mcnemarTest !== "function") throw new TypeError("The pinned rStats.js mcnemarTest export is unavailable.");
+  const prepared = buildPairedCategoricalSquareTable(data, baselineColumn, followUpColumn, baselineLevels, followUpLevels);
+  const result = mcnemarTest(prepared.table);
+  if (!result || typeof result !== "object") throw new TypeError("rStats.js mcnemarTest returned an invalid result.");
+  return { methodId: "bowker-symmetry-test", baselineColumn, followUpColumn, ...prepared, result };
+}
+
 function correlationMissing(value) {
   return value === null || value === undefined ||
     (typeof value === "string" && value.trim() === "") ||
