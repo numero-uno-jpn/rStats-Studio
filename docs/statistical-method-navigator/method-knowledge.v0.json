@@ -2745,18 +2745,19 @@
       },
       "eligibility": {
         "hardConstraints": [
-          "Measurements are quantitative and multiple raters/replicates assess the same subjects.",
-          "The user can specify the appropriate ICC model, target, and unit.",
-          "The current implementation requires complete data."
+          "Measurements are quantitative numeric ratings on the same scale, with at least two subjects and at least two raters/measurement columns.",
+          "Each row is one independent subject; all selected columns are aligned ratings/measurements for that subject.",
+          "The selected matrix must be complete; the lowercase public icc API does not accept missing ratings.",
+          "Only the supported ICC(1), ICC(2), and ICC(3) Shrout–Fleiss forms may be routed. Do not substitute unsupported model/type combinations."
         ],
         "minimumData": [
           "At least two subjects and at least two raters/replicates; no missing values in the ratings matrix."
         ],
         "requiredContext": [
-          "Are raters a random sample or the only raters of interest?",
-          "Is absolute agreement required, or is consistency sufficient?",
-          "Will one rater/measurement or the average of k raters be used?",
-          "Is the design one-way or two-way?"
+          "Do all selected rating columns refer to the same independent subjects in the same row order?",
+          "Which supported Shrout–Fleiss form matches the rater sampling and target: one-way random absolute agreement (ICC(1)), two-way random absolute agreement (ICC(2)), or two-way mixed consistency (ICC(3))?",
+          "Will one rating or the average of k ratings be used?",
+          "What confidence level was prespecified?"
         ],
         "profileSignals": [
           "Show n subjects, k raters, complete matrix, between-subject and within-subject variation.",
@@ -2789,7 +2790,8 @@
           "ICC value under the selected model/type/unit form."
         ],
         "uncertainty": [
-          "F test and confidence interval for the ICC."
+          "F test and confidence interval for the ICC; the p-value tests the null ICC value r0 (the Navigator fixes r0 at zero).",
+          "Always report the selected ICC form and confidence interval; do not infer reliability quality from a universal threshold."
         ],
         "meaning": "ICC is model-dependent reliability; report the exact form (oneway/twoway, consistency/agreement, single/average), not just “ICC”."
       },
@@ -2804,7 +2806,9 @@
         "Do not report an ICC without its model/type/unit form.",
         "Do not confuse consistency with absolute agreement.",
         "Do not use ICC for nominal ratings.",
-        "Do not use the highest ICC form chosen after inspecting results."
+        "Do not use the highest ICC form chosen after inspecting results.",
+        "Do not treat fixed-rater absolute agreement or random-rater consistency as supported forms in the current lowercase icc route; abstain rather than substituting another form.",
+        "Do not label ICC values as poor, moderate, good, or excellent using universal cutoffs."
       ],
       "implementation": {
         "package": "@numero-uno-jpn/rstats",
@@ -2812,7 +2816,7 @@
         "export": "icc",
         "verifiedVersion": "1.43.0",
         "status": "needs-integration",
-        "api": "icc(ratings, { model: \"oneway\" | \"twoway\", type: \"consistency\" | \"agreement\", unit: \"single\" | \"average\" });",
+        "api": "icc(ratings, { model: \"oneway\" | \"twoway\", type: \"agreement\" | \"consistency\", unit: \"single\" | \"average\", r0: 0, confLevel: 0.90 | 0.95 | 0.99 })",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/agreement.ts",
         "apiAvailability": "verified-public-export",
         "studioExecutionStatus": "not-integrated"
@@ -2829,13 +2833,19 @@
           "citation": "rStats.js v1.43.0 icc source and TSDoc.",
           "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/agreement.ts",
           "supports": "ICC model/type/unit options, F test, confidence interval, complete-data requirement."
+        },
+        {
+          "kind": "method-selection-guideline",
+          "citation": "Koo, T. K., & Li, M. Y. (2016). A Guideline of Selecting and Reporting Intraclass Correlation Coefficients for Reliability Research. Journal of Chiropractic Medicine, 15(2), 155–163.",
+          "url": "https://doi.org/10.1016/j.jcm.2016.02.012",
+          "supports": "Selection and reporting of ICC model, type, and unit; interpretation depends on the intended generalization and reliability target."
         }
       ],
       "review": {
         "status": "source-checked",
         "reviewedOn": "2026-12-20",
         "confidence": "moderate",
-        "notes": "The API exposes multiple ICC forms; targeted design questions are essential. Requires scenario tests for all six forms."
+        "notes": "The lowercase rStats.js icc API exposes the classic ICC(1), ICC(2), and ICC(3) forms through model/type/unit. One-way model ignores type; the Navigator passes agreement explicitly and labels ICC(1) as absolute agreement. Two-way agreement maps to ICC(2); two-way consistency maps to ICC(3). The route abstains for unsupported fixed-rater absolute-agreement and random-rater consistency combinations, incomplete matrices, and unconfirmed designs. The six single/average variants are covered by the rStats.js agreement fixture and adapter mapping tests."
       }
     },
     {
