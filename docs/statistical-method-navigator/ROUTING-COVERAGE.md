@@ -10,23 +10,23 @@ The following counts were recomputed from the four versioned catalog files on th
 | Item | Current count |
 |---|---:|
 | Method knowledge records | **86** |
-| Decision rules | **188** |
-| Question catalog entries | **155** |
-| Prespecified scenarios | **212** |
+| Decision rules | **191** |
+| Question catalog entries | **156** |
+| Prespecified scenarios | **214** |
 | Candidate-producing rules (`prefer` + `include`) | **58** |
 | Methods connected to a candidate-producing rule | **49 (57.0%)** |
 | Documented methods not connected to a candidate-producing rule | **37** |
-| Methods marked `implemented-and-verified` | **23** |
-| Routed but not yet executable | **26** |
-| Not yet executable in total | **63** |
+| Methods marked `implemented-and-verified` | **24** |
+| Routed but not yet executable | **25** |
+| Not yet executable in total | **62** |
 
-Decision-rule actions: 53 `prefer`, 5 `include`, 109 `abstain`, 18 `ask`, 2 `warn`, and 1 `label-exploratory`.
+Decision-rule actions: 53 `prefer`, 5 `include`, 110 `abstain`, 20 `ask`, 2 `warn`, and 1 `label-exploratory`.
 
 The coverage metric counts unique method IDs referenced by candidate-producing rules. It does **not** measure methodological correctness, completeness of a question path, API argument verification, or numerical validation. A method not connected to a candidate rule remains documented but cannot be recommended. A routed method is not thereby executable.
 
 ## Methods currently marked executable
 
-These 23 records have `implementation.studioExecutionStatus = implemented-and-verified` in the catalog:
+These 24 records have `implementation.studioExecutionStatus = implemented-and-verified` in the catalog:
 
 - `paired-t-mean-difference`
 - `welch-two-independent-means`
@@ -54,7 +54,7 @@ These 23 records have `implementation.studioExecutionStatus = implemented-and-ve
 
 ## Routed but not yet executable
 
-These 26 methods are connected to at least one `prefer` or `include` rule, but must not be presented as runnable until their exact API contracts, missing-data behavior, adapters, and browser reference results have been verified:
+These 25 methods are connected to at least one `prefer` or `include` rule, but must not be presented as runnable until their exact API contracts, missing-data behavior, adapters, and browser reference results have been verified:
 
 - `welch-one-way-means`
 - `poisson-count-regression`
@@ -90,6 +90,15 @@ These 26 methods are connected to at least one `prefer` or `include` rule, but m
 - The intake confirms both selected columns are measured values (not IDs/codes), one same-unit pair per row, compatible quantitative scales, independent pairs, mean-difference estimand, non-causal interpretation, missingness policy, null difference, alternative, and confidence level.
 - Long-format reshaping, clustered pairs, and repeated/multiple pairs per unit are explicitly out of scope and abstain.
 - Numerical execution was checked against the pinned rStats.js v1.43.0 R 4.6.2 fixture; the Chromium smoke verifies estimate, t, df, p-value, confidence interval, and pair counts.
+
+
+### Newly verified Welch one-way mean comparison
+
+- `welch-one-way-means` is integrated for one quantitative outcome and one grouping column with at least three independent groups.
+- The route requires an explicit mean-difference omnibus estimand, independent-unit confirmation, an explicit decision that a common within-group variance is not defensible, and a prespecified missingness policy. It does not use Shapiro, Levene, or Bartlett pretests to switch methods.
+- The adapter delegates the F statistic, numerator/denominator degrees of freedom, and p-value to the pinned rStats.js v1.43.0 `onewayTest` public export. It reports complete/excluded observations and per-group counts; it does not invent pairwise follow-up results.
+- Chromium matched the five-group R 4.6.2 fixture (F=9.6623138302, df1=4, df2=25.3930564405, p=0.0000686716203) and verified the omnibus-only interpretation.
+- GitHub Actions run [50608468034](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50608468034) passed 198/198 Node.js tests and the complete Chromium smoke suite.
 
 ## Documented methods not yet routable
 
