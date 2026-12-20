@@ -792,6 +792,19 @@ function runNavigatorMethod(methodId){
     String(navContext.association?.positiveLevel??""),
     tests.binomTest
    );
+  }else if(methodId==="roc-auc-continuous-marker"){
+   const roc=navContext.rocAnalysis||{};
+   const referenceProfile=datasetProfile.columns.find(column=>column.id===roc.referenceStandardColumnId);
+   if(!referenceProfile)throw new Error("The selected ROC reference-standard profile is unavailable.");
+   const levels=(referenceProfile.observedLevels||[]).map(String);
+   const caseLevel=String(roc.caseLevel??"");
+   const controlLevel=levels.find(level=>level!==caseLevel);
+   if(!controlLevel||levels.length!==2)throw new Error("Explicit binary case/control levels are required.");
+   navExecutionResult=executeRoc(
+    data,columnName(roc.referenceStandardColumnId),columnName(roc.markerColumnId),
+    controlLevel,caseLevel,roc.direction,roc.missingHandling,
+    rs.roc,rs.auc,rs.ciAuc,roc.confLevel
+   );
   }else if(methodId==="binary-diagnostic-accuracy"){
     const diagnostic=navContext.diagnosticAccuracy||{},measurement=navContext.measurementContext||{},roles=navContext.roleBindings||{};
     navExecutionResult=executeDiagnosticAccuracy(
@@ -823,6 +836,7 @@ function renderNavigatorResults(state){
  const abstentions=state.abstentions.map(rule=>"<div class='navigator-alert'>"+esc(navLocal(rule.reason)||rule.id)+"</div>").join("");
  const pending=state.pendingAsks.filter(rule=>!state.abstentions.some(abstention=>JSON.stringify(abstention.reason)===JSON.stringify(rule.reason))).map(rule=>"<div class='navigator-alert'>"+esc(navLocal(rule.reason)||rule.id)+"</div>").join("");
  const execution=navExecutionResult?(
+  navExecutionResult.methodId==="roc-auc-continuous-marker"?renderRocExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="binary-diagnostic-accuracy"?renderDiagnosticAccuracyExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="independent-proportions-test"?renderIndependentProportionsExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="intraclass-correlation-reliability"?renderIccExecutionResult(navExecutionResult):
