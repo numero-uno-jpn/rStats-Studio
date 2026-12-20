@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildContingencyTable, executeBoschloo, executeFisherExact, executePearsonChiSquare } from "./method-execution.js";
+import { buildContingencyTable, executeBoschloo, executeFisherExact, executeMcNemar, executePearsonChiSquare } from "./method-execution.js";
 
 test("delegates contingency statistics to rStats.js and normalizes category labels and missing values", () => {
   const data = {
@@ -93,5 +93,39 @@ test("rejects Boschloo execution without a prespecified and observed role", () =
   assert.throws(() => executeBoschloo(data, "group", "outcome", "yes", "A", "unknown", boschlooTest), /prespecified Boschloo alternative/);
   assert.throws(() => executeBoschloo(data, "group", "outcome", "maybe", "A", "less", boschlooTest), /event level is not an observed/);
   assert.throws(() => executeBoschloo(data, "group", "outcome", "yes", "C", "less", boschlooTest), /reference group is not an observed/);
+});
+
+test("validates paired category alignment and delegates McNemar inference", () => {
+  const data = {
+    before: ["no", "no", "yes", "yes", "no"],
+    after: ["no", "yes", "no", "yes", null]
+  };
+  let call;
+  const expected = { statistic: 0, parameter: 1, pValue: 1 };
+  const execution = executeMcNemar(data, "before", "after", "yes", (before, after, options) => {
+    call = { before, after, options };
+    return expected;
+  });
+  assert.deepEqual(call.before, ["no", "no", "yes", "yes", "no"]);
+  assert.deepEqual(call.after, ["no", "yes", "no", "yes", null]);
+  assert.deepEqual(call.options, { correct: true });
+  assert.deepEqual(execution.table, [[1, 1], [1, 1]]);
+  assert.equal(execution.completePairs, 4);
+  assert.equal(execution.discordantPairs, 2);
+  assert.equal(execution.positiveLevel, "yes");
+  assert.equal(execution.result, expected);
+});
+
+test("rejects McNemar execution for mismatched categories or unknown positive level", () => {
+  const test = () => ({ pValue: 1 });
+  assert.throws(() => executeMcNemar({
+    before: ["no", "yes"], after: ["negative", "positive"]
+  }, "before", "after", "yes", test), /same two observed category labels/);
+  assert.throws(() => executeMcNemar({
+    before: ["no", "yes"], after: ["no", "yes"]
+  }, "before", "after", "maybe", test), /positive level is not observed/);
+  assert.throws(() => executeMcNemar({
+    before: ["no", "yes"], after: ["no", "yes"]
+  }, "before", "after", "yes", null), /mcnemarTest export/);
 });
 
