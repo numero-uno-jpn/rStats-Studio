@@ -28,7 +28,6 @@ The coverage metric counts unique method IDs connected to candidate-producing ru
 | mixed-models | 2 | `linear-mixed-effects-model`, `generalized-linear-mixed-model` |
 | multiple-comparisons | 2 | `tukey-hsd-all-pairs`, `games-howell-all-pairs` |
 | precision-planning | 2 | `precision-sample-size-mean`, `precision-sample-size-proportion` |
-| quantitative-method-agreement | 2 | `bland-altman-regression-agreement`, `bland-altman-repeated-measurements` |
 | rank-based-blocked-posthoc-comparison | 2 | `conover-all-pairs-after-friedman`, `nemenyi-all-pairs-after-friedman` |
 | rank-based-two-sample-comparison | 2 | `wilcoxon-rank-sum-two-independent-groups`, `brunner-munzel-relative-effect` |
 | count-regression | 1 | `negative-binomial-regression` |
