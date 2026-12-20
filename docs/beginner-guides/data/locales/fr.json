@@ -5405,6 +5405,250 @@
         "Utiliser une méta-analyse de taux d’incidence comparatifs lorsque chaque étude comporte deux bras.",
         "Utiliser une méta-analyse de résultats binaires lorsque le résultat est une proportion d’événements sur une période fixe."
       ]
+    },
+    {
+      "id": "meta.sparse.single-proportion",
+      "title": "Méta-analyse de proportion unique par modèle logistique mixte",
+      "summary": "Combine des proportions d’études uniques à l’aide d’un modèle linéaire généralisé mixte logistique à intercept aléatoire.",
+      "question": "Quelle est la proportion moyenne d’événements d’un seul groupe lorsque la variation entre études est modélisée sur l’échelle logit ?",
+      "whenToUse": [
+        "Utiliser cette méthode lorsque chaque étude rapporte un seul nombre d’événements et un dénominateur et qu’un modèle logistique à intercept aléatoire est souhaité.",
+        "Utiliser les méthodes de proportion par variance inverse pour une autre approche fondée sur une transformation.",
+        "Utiliser la méthode GLMM lorsqu’une synthèse de proportions uniques avec un intercept aléatoire au niveau de l’étude est souhaitée ; au moins deux études sont nécessaires."
+      ],
+      "assumptions": [
+        "Chaque étude fournit un nombre d’événements et un dénominateur pour une population.",
+        "Le modèle à effets aléatoires inclut un intercept aléatoire au niveau de l’étude sur l’échelle logit.",
+        "Les études sont indépendantes et estiment des proportions comparables.",
+        "L’ajustement à effets aléatoires est un GLMM logistique avec un intercept aléatoire d’étude et une quadrature adaptative de Gauss–Hermite à sept points par défaut ; le comparateur à effet commun est un modèle logistique sans terme d’étude."
+      ],
+      "interpretation": [
+        "La proportion combinée est obtenue en retransférant sur l’échelle des proportions l’interception estimée sur l’échelle logit.",
+        "La variance à effets aléatoires décrit la variation entre études sur l’échelle logit.",
+        "Le modèle à effet commun et les tests d’hétérogénéité sont définis par l’implémentation GLMM.",
+        "La sortie d’hétérogénéité comprend un test de Wald de l’égalité des effets entre études et une statistique de rapport de vraisemblance/déviance ; H et I-carré sont dérivés du Q de Wald."
+      ],
+      "cautions": [
+        "Il s’agit d’une synthèse de proportions à un seul groupe, pas d’une comparaison traitement-témoin.",
+        "Ne pas interpréter la variance sur l’échelle logit comme une variance sur l’échelle des proportions.",
+        "Le modèle et son intervalle de prédiction diffèrent des méthodes de proportion par variance inverse.",
+        "Cette fonction fixe la méthode GLMM et n’expose pas les options d’estimateur tau-carré utilisées par la méta-analyse par variance inverse."
+      ],
+      "alternatives": [
+        "Utiliser une méta-analyse de proportions uniques par variance inverse pour les transformations logit, Freeman–Tukey ou d’autres transformations prises en charge.",
+        "Utiliser une méta-analyse binaire comparative lorsque chaque étude comporte deux bras."
+      ]
+    },
+    {
+      "id": "causal.mediation.product",
+      "title": "Médiation par produit des coefficients",
+      "summary": "Estime un effet indirect comme le produit des chemins traitement-médiateur et médiateur-résultat, avec une incertitude calculée par Sobel ou Monte-Carlo.",
+      "question": "Quelle est l’estimation de l’effet indirect du chemin a × b selon les modèles linéaires du médiateur et du résultat spécifiés ?",
+      "whenToUse": [
+        "Utiliser ce calcul de l’effet indirect par produit des coefficients lorsque les chemins du médiateur et du résultat sont représentés par les modèles pris en charge.",
+        "Choisir l’approximation normale de Sobel ou la propagation de l’incertitude par Monte-Carlo."
+      ],
+      "assumptions": [
+        "Le modèle du médiateur estime le chemin a du traitement vers le médiateur.",
+        "Le modèle du résultat estime le chemin b du médiateur vers le résultat en ajustant sur le traitement.",
+        "Le produit a × b est l’estimation de l’effet indirect ; son interprétation causale exige de fortes hypothèses d’absence de confusion non mesurée.",
+        "Les méthodes Monte-Carlo et Sobel utilisent des approximations d’incertitude différentes.",
+        "Pour le calcul de Sobel, les deux modèles doivent contenir les coefficients requis du traitement et du médiateur ; son erreur-type est sqrt(b² sa² + a² sb²) et sa statistique z est ab divisée par cette erreur-type.",
+        "L’assistant Monte-Carlo utilise par défaut 20 000 tirages et des intervalles de confiance à 95 % ; les noms des coefficients des deux modèles (traitement et médiateur) sont obligatoires."
+      ],
+      "interpretation": [
+        "Le produit a × b résume le chemin indirect passant par le médiateur selon les modèles ajustés.",
+        "Le test de Sobel utilise une approximation normale ; l’assistant Monte-Carlo propage par simulation l’incertitude des coefficients de chemin."
+      ],
+      "cautions": [
+        "Cette méthode n’est ni la même procédure ni le même estimand que l’analyse complète ACME/ADE de mediate.",
+        "Le calcul ne traite pas la confusion non mesurée, la mauvaise spécification du modèle ni la confusion médiateur-résultat induite par le traitement.",
+        "Un produit significatif n’établit pas à lui seul un mécanisme causal."
+      ],
+      "alternatives": [
+        "Utiliser mediate pour estimer l’ACME/ADE selon l’approche des résultats potentiels, pour les modèles pris en charge.",
+        "Utiliser la médiation modérée lorsque l’effet indirect est supposé varier selon un modérateur numérique."
+      ]
+    },
+    {
+      "id": "causal.moderated-mediation",
+      "title": "Médiation modérée",
+      "summary": "Estime les effets de médiation à des valeurs choisies du modérateur et un indice décrivant comment l’effet indirect varie selon un modérateur numérique.",
+      "question": "L’effet indirect passant par le médiateur varie-t-il selon les valeurs d’un modérateur ?",
+      "whenToUse": [
+        "Utiliser cette méthode lorsqu’une théorie définie à l’avance prévoit que le chemin de médiation varie selon un modérateur numérique.",
+        "Utiliser les valeurs faibles/élevées du modérateur et l’indice de médiation modérée de l’assistant pour décrire les effets conditionnels."
+      ],
+      "assumptions": [
+        "Le modérateur est numérique et les modèles du médiateur/résultat correspondent aux combinaisons de modèles prises en charge par l’assistant.",
+        "Les hypothèses d’identification causale de la médiation restent applicables aux valeurs du modérateur.",
+        "Les valeurs du modérateur et le sens de l’indice doivent être interprétés sur l’échelle utilisée par l’assistant.",
+        "Par défaut, le modérateur est évalué à sa moyenne moins et plus un écart-type. Pour un traitement binaire, le témoin et le traitement correspondent par défaut aux valeurs la plus petite et la plus grande ; pour un traitement numérique, ils correspondent par défaut à la moyenne moins et plus un écart-type."
+      ],
+      "interpretation": [
+        "L’assistant rapporte ACME, ADE et les effets totaux aux valeurs faibles et élevées du modérateur.",
+        "L’indice de médiation modérée est la différence d’ACME entre les valeurs élevée et faible du modérateur selon la convention de l’assistant.",
+        "La méthode par défaut est Monte-Carlo pour deux modèles linéaires ; sinon, l’assistant délègue à mediate."
+      ],
+      "cautions": [
+        "La médiation modérée n’est pas la même chose qu’une analyse de pentes simples ou de Johnson–Neyman d’une interaction sur le résultat.",
+        "Les hypothèses causales sont fortes et ne peuvent pas être vérifiées à partir des seuls modèles ajustés.",
+        "Les valeurs faibles/élevées et la convention de signe de l’indice doivent être rapportées."
+      ],
+      "alternatives": [
+        "Utiliser une médiation ordinaire lorsque l’effet indirect n’est pas supposé varier selon un modérateur.",
+        "Utiliser les pentes simples et l’analyse de Johnson–Neyman pour une interaction prédicteur-modérateur sans médiateur."
+      ]
+    },
+    {
+      "id": "smoothing.isotonic",
+      "title": "Régression isotonique",
+      "summary": "Ajuste une séquence non décroissante par moindres carrés sous une contrainte d’ordre.",
+      "question": "Quelle est la séquence ajustée non décroissante la plus proche des valeurs de réponse observées ?",
+      "whenToUse": [
+        "Utiliser cette méthode lorsqu’une relation non décroissante est justifiée par la théorie, le plan d’étude ou une contrainte scientifique définie à l’avance.",
+        "Utiliser un vecteur de réponse lorsque l’ordre des observations est le prédicteur, ou fournir un vecteur x ordonné."
+      ],
+      "assumptions": [
+        "La direction monotone est spécifiée par la méthode ; l’ajustement par défaut est non décroissant.",
+        "Les observations sont ordonnées de manière pertinente et les longueurs de x et y correspondent.",
+        "Les valeurs x ex æquo partagent une même valeur ajustée ; les valeurs manquantes ne sont pas autorisées."
+      ],
+      "interpretation": [
+        "L’algorithme des violateurs adjacents regroupés combine les valeurs voisines lorsque cela est nécessaire pour imposer la monotonie.",
+        "Les sections ajustées plates indiquent des observations adjacentes regroupées par la contrainte des moindres carrés."
+      ],
+      "cautions": [
+        "La régression isotonique impose la monotonie ; elle ne teste pas si la relation sous-jacente est monotone.",
+        "Une contrainte peut masquer de véritables inversions si elle n’est pas scientifiquement justifiée.",
+        "La méthode ne fournit pas automatiquement d’incertitude inférentielle."
+      ],
+      "alternatives": [
+        "Utiliser une spline de lissage lorsqu’une courbe lisse mais sans contrainte est préférée.",
+        "Utiliser la régression locale lorsque la relation peut augmenter puis diminuer."
+      ]
+    },
+    {
+      "id": "smoothing.running-median",
+      "title": "Lisseurs par médiane mobile",
+      "summary": "Utilise des médianes mobiles ou les procédures répétées de médiane mobile de Tukey pour résumer les niveaux locaux d’une séquence ordonnée.",
+      "question": "Quelle tendance locale subsiste après réduction de l’influence des valeurs extrêmes isolées ?",
+      "whenToUse": [
+        "Utiliser ces méthodes pour un lissage descriptif robuste d’une séquence quantitative ordonnée.",
+        "Choisir runmed pour une médiane mobile ou le lissage de Tukey pour des étapes répétées de médiane mobile et le twicing."
+      ],
+      "assumptions": [
+        "L’ordre des observations est pertinent ; les méthodes lissent des valeurs voisines plutôt que d’ajuster une régression sur un prédicteur numérique.",
+        "La fenêtre, le type de lisseur et la règle de bord déterminent le degré de lissage et le comportement aux frontières.",
+        "Les valeurs manquantes sont traitées selon l’action de valeurs manquantes de la fonction choisie.",
+        "L’action par défaut de runmed pour les valeurs manquantes est +Big_alternate, qui remplace les valeurs manquantes par de grandes valeurs positives et négatives alternées ; na.omit ne lisse que les valeurs présentes et laisse les positions manquantes non remplies."
+      ],
+      "interpretation": [
+        "La séquence lissée estime les niveaux locaux tout en réduisant la sensibilité aux valeurs extrêmes isolées.",
+        "Le lissage de Tukey combine des étapes de médiane mobile et peut éventuellement ajouter les résidus lissés au moyen du twicing."
+      ],
+      "cautions": [
+        "Ces méthodes sont des lisseurs descriptifs et ne modélisent pas à elles seules la dépendance sérielle ni ne fournissent une incertitude inférentielle.",
+        "Une fenêtre trop petite conserve le bruit ; une fenêtre trop grande peut supprimer une structure locale pertinente.",
+        "Les estimations aux frontières dépendent fortement de la règle de bord.",
+        "L’action par défaut de runmed pour les valeurs manquantes n’est pas une interpolation ordinaire ; choisir na.omit ou fail explicitement lorsque les grandes valeurs alternées ne conviennent pas."
+      ],
+      "alternatives": [
+        "Utiliser la régression locale ou le lissage par noyau lorsque la relation prédicteur-réponse est la cible.",
+        "Utiliser un modèle de série temporelle lorsque la dépendance sérielle et l’incertitude de prévision doivent être modélisées explicitement."
+      ]
+    },
+    {
+      "id": "test.posthoc.rank-many-to-one",
+      "title": "Comparaisons multiples à un témoin fondées sur les rangs",
+      "summary": "Compare chaque groupe de traitement indépendant à un témoin commun au moyen de procédures de rangs Steel, Conover ou Dunn.",
+      "question": "Quels groupes de traitement diffèrent du témoin selon des comparaisons fondées sur les rangs ?",
+      "whenToUse": [
+        "Utiliser ces méthodes pour des groupes indépendants lorsque chaque traitement est comparé à un témoin commun et qu’une procédure fondée sur les rangs est appropriée.",
+        "Choisir Steel, Conover ou Dunn selon la statistique de rangs et l’ajustement requis."
+      ],
+      "assumptions": [
+        "Les groupes sont indépendants et le résultat est quantitatif ou ordinal lorsque cela est pris en charge.",
+        "Le témoin est sélectionné selon la convention d’ordre des groupes de la fonction ; vérifier le tri des étiquettes par rapport à l’ordre de première apparition.",
+        "Steel, Conover et Dunn utilisent des statistiques de rangs et des ajustements simultanés par défaut différents.",
+        "Steel et Conover trient les étiquettes de groupes et utilisent le premier comme témoin ; Dunn utilise la première apparition dans g. Steel classe séparément chaque paire traitement-témoin avec des rangs moyens et une variance corrigée pour les ex æquo."
+      ],
+      "interpretation": [
+        "Chaque comparaison porte sur un traitement par rapport au témoin ; le signe ou le sens de la statistique dépend de la convention d’ordre de la procédure.",
+        "Les valeurs p simultanées tiennent compte de la dépendance entre les comparaisons partageant le témoin.",
+        "Steel et Dunn utilisent par défaut des probabilités normales simultanées ; Conover utilise par défaut des probabilités t multivariées simultanées avec N−k degrés de liberté et les corrélations de Dunnett."
+      ],
+      "cautions": [
+        "La méthode simultanée par défaut de manyOneU exige au moins trois groupes.",
+        "Ne pas utiliser ces méthodes pour groupes indépendants avec des observations répétées ou en blocs.",
+        "Le premier groupe est le témoin ; réordonner ou renommer délibérément les groupes avant l’analyse.",
+        "L’ajustement simultané par défaut de Steel exige au moins trois groupes, témoin inclus ; fournir un autre ajustement lorsque seuls deux groupes sont présents."
+      ],
+      "alternatives": [
+        "Utiliser le test de Dunnett pour des comparaisons paramétriques de moyennes.",
+        "Utiliser les comparaisons Friedman many-to-one Nemenyi pour les plans en blocs complets."
+      ]
+    },
+    {
+      "id": "test.posthoc.blocked-many-to-one",
+      "title": "Comparaisons Friedman Nemenyi multiples à un témoin",
+      "summary": "Compare les rangs moyens des traitements à ceux d’un témoin après un plan de Friedman en blocs complets.",
+      "question": "Quels traitements diffèrent du témoin lorsque chaque bloc reçoit tous les traitements ?",
+      "whenToUse": [
+        "Utiliser cette méthode après une analyse de Friedman lorsque la question scientifique porte sur les comparaisons traitement-témoin plutôt que sur toutes les comparaisons par paires.",
+        "L’utiliser lorsque chaque bloc contient une observation pour chaque traitement."
+      ],
+      "assumptions": [
+        "Les blocs sont indépendants ; les observations au sein de chaque bloc sont classées ensemble.",
+        "Le premier traitement ou la première colonne de la matrice est le témoin.",
+        "La méthode utilise des probabilités normales simultanées avec une corrélation de un demi.",
+        "Le premier niveau de traitement ou la première colonne de la matrice est le témoin, et chaque bloc doit contenir exactement une observation pour chaque traitement."
+      ],
+      "interpretation": [
+        "La statistique compare le rang moyen de chaque traitement au rang moyen du témoin.",
+        "Les valeurs p tiennent compte de la famille des comparaisons traitement-témoin.",
+        "La statistique est z = (R̄i−R̄0)/sqrt(k(k+1)/(6b)) ; les probabilités normales simultanées utilisent une corrélation de 1/2. Avec deux groupes, l’unique comparaison est un test normal ordinaire."
+      ],
+      "cautions": [
+        "Ne pas utiliser des procédures many-to-one pour groupes indépendants avec des données répétées ou en blocs.",
+        "La variante en format long exige exactement une observation pour chaque combinaison traitement/bloc.",
+        "Changer le témoin change les contrastes."
+      ],
+      "alternatives": [
+        "Utiliser Nemenyi ou Conover toutes paires après Friedman lorsque toutes les paires de traitements sont pertinentes.",
+        "Utiliser des comparaisons paramétriques de Dunnett pour des groupes indépendants sous un modèle à un facteur approprié."
+      ]
+    },
+    {
+      "id": "test.posthoc.pairwise-t",
+      "title": "Tests t par paires pour groupes indépendants ou appariés",
+      "summary": "Effectue tous les tests t par paires avec ajustement des valeurs p par Holm ou une autre méthode, en utilisant une variance groupée pour les groupes indépendants ou des paires appariées.",
+      "question": "Quelles paires de groupes diffèrent selon le test t pour échantillons indépendants ou appariés ?",
+      "whenToUse": [
+        "Utiliser ces tests lorsque toutes les comparaisons par paires sont nécessaires et que l’estimand du test t correspond au plan.",
+        "Définir paired=true uniquement lorsque les observations des deux groupes de chaque paire sont alignées par position ou par sujet."
+      ],
+      "assumptions": [
+        "Le mode indépendant utilise par défaut un écart-type groupé entre tous les groupes.",
+        "Le mode apparié compare les observations appariées au sein de chaque paire et ne regroupe pas les écarts-types.",
+        "L’ajustement des valeurs p par défaut est Holm et l’alternative par défaut est bilatérale.",
+        "Les valeurs par défaut sont des groupes indépendants, un écart-type groupé entre tous les groupes, l’ajustement de Holm et des alternatives bilatérales. Avec paired = true, les groupes sont appariés par position et le regroupement des écarts-types n’est pas autorisé."
+      ],
+      "interpretation": [
+        "Chaque cellule de la matrice contient la valeur p ajustée pour la paire de groupes correspondante.",
+        "Le sens ligne/colonne détermine le signe d’une alternative unilatérale ; le triangle supérieur et la diagonale sont NaN.",
+        "Le résultat est une matrice carrée de valeurs p avec des valeurs manquantes sur et au-dessus de la diagonale."
+      ],
+      "cautions": [
+        "Un ordre de lignes incorrect en mode apparié produit des appariements invalides.",
+        "Ne pas utiliser le mode apparié pour des groupes sans lien ni un écart-type groupé pour des comparaisons appariées.",
+        "Un résultat par paires non significatif ne démontre pas l’équivalence.",
+        "Les données doivent être alignées par position pour les comparaisons appariées. Une seule observation par groupe ne laisse aucun degré de liberté résiduel, et une variance intra-groupe groupée nulle est une erreur."
+      ],
+      "alternatives": [
+        "Utiliser Tukey ou Games–Howell pour les comparaisons de moyennes toutes paires entre groupes indépendants selon leurs hypothèses de variance.",
+        "Utiliser Wilcoxon par paires pour des comparaisons indépendantes ou appariées fondées sur les rangs."
+      ]
     }
   ]
 }
