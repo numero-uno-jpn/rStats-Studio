@@ -1315,7 +1315,7 @@ test("Steel many-to-one requires a prespecified family and rank direction while 
  const positive=recommend("steel-many-to-one-rank-sum-selected");
  const steel=positive.recommendations.find(item=>item.methodId==="steel-many-to-one-rank-sum");
  assert.ok(steel);
- assert.equal(steel.runnable,false);
+ assert.equal(steel.runnable,true);
  const familyAsk=byScenario("steel-many-to-one-family-prespec-needs-confirmation");
  assert.equal(evaluateRules(rules,familyAsk.studyContext).some(rule=>rule.id==="steel-many-to-one-family-prespec-needs-confirmation"),true);
  const familyNo=recommend("steel-many-to-one-family-not-prespecified");
