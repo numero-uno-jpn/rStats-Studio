@@ -154,3 +154,15 @@ Use 「有意でない」 rather than 「差がない」 when describing a non-s
 | offset | オフセット |
 | overdispersion | 過分散 |
 | negative-binomial regression | 負の二項回帰 |
+
+| quasi-Poisson | 準Poisson |
+| Gamma regression | Gamma回帰 |
+| negative-binomial regression | 負の二項回帰 |
+| shape parameter | 形状パラメータ |
+| ordinal regression | 順序回帰 |
+| cumulative link model | 累積リンクモデル |
+| proportional odds | 比例オッズ |
+| mixed-effects model | 混合効果モデル |
+| fixed effect | 固定効果 |
+| random effect | ランダム効果 |
+| restricted maximum likelihood (REML) | 制限付き最尤法（REML） |

@@ -539,3 +539,10 @@
 - Translated five concepts covering repeated-measures ANOVA, estimated marginal means/contrasts, GLMs, logistic regression and Poisson regression.
 - Preserved subject alignment and sphericity requirements, reference-grid estimands, link-scale interpretation, binomial event coding, offsets and Poisson overdispersion caveats.
 - Added Japanese terminology. Japanese locale currently contains 55 of 168 entries.
+
+
+## 2026-12-20 — Step 65: Japanese translation batch 12
+
+- Translated five concepts covering quasi-likelihood count models, positive continuous Gamma outcomes, negative-binomial overdispersion, cumulative-link ordinal regression and linear mixed effects.
+- Preserved the implementation-specific Gamma default inverse link, negative-binomial theta behavior, ordinal proportional-odds and level-order requirements, and REML/ML distinction.
+- Added Japanese terminology. Japanese locale currently contains 60 of 168 entries.

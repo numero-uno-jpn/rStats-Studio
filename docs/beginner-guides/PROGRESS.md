@@ -1076,3 +1076,9 @@
 
 - Added Japanese translations for repeated-measures/mixed-design ANOVA, estimated marginal means, generalized linear models, logistic regression and Poisson regression.
 - Extended the glossary for repeated-measures designs, model contrasts, GLM links, offsets and overdispersion. Japanese coverage is now **55 / 168**.
+
+
+## 2026-12-20 — Step 129: Japanese translation batch 12
+
+- Added Japanese translations for quasi-Poisson, Gamma, negative-binomial, ordinal regression and linear mixed-effects models.
+- Extended the glossary for count dispersion, ordinal links and mixed-effects terminology. Japanese coverage is now **60 / 168**.
