@@ -1563,8 +1563,8 @@ export function executeWelch(data,outcomeColumn,groupColumn,group1Level,group2Le
 }
 
 
-/** Shared complete-case preparation for one-way omnibus mean comparisons. */
-function prepareOneWayMeansInputs(data,outcomeColumn,groupColumn,groupLevels,missingHandling,methodName){
+/** Shared complete-case preparation for independent-group omnibus samples. */
+function prepareIndependentGroupSamples(data,outcomeColumn,groupColumn,groupLevels,missingHandling,methodName,minimumGroups,minimumPerGroup,normalizeOutcome){
  if(!data||typeof data!=="object"||Array.isArray(data))throw new TypeError("A column-oriented dataset is required.");
  if(typeof outcomeColumn!=="string"||!outcomeColumn||typeof groupColumn!=="string"||!groupColumn||outcomeColumn===groupColumn)throw new Error("Distinct outcome and grouping columns are required.");
  const outcome=data[outcomeColumn],group=data[groupColumn];
@@ -1572,7 +1572,7 @@ function prepareOneWayMeansInputs(data,outcomeColumn,groupColumn,groupLevels,mis
  if(outcome.length!==group.length)throw new Error("The "+methodName+" outcome and grouping columns have different row counts.");
  if(!Array.isArray(groupLevels))throw new TypeError("The profile-confirmed group levels are required.");
  const levels=groupLevels.map(value=>String(value));
- if(levels.length<3||new Set(levels).size!==levels.length)throw new RangeError(methodName+" ANOVA requires at least three distinct confirmed groups.");
+ if(levels.length<minimumGroups||new Set(levels).size!==levels.length)throw new RangeError(methodName+" requires at least "+minimumGroups+" distinct confirmed groups.");
  if(!["no-missing-values","exclude-complete-cases-prespecified"].includes(missingHandling))throw new RangeError("A prespecified complete-case policy is required when values are missing.");
  const grouped=levels.map(()=>[]),counts=levels.map(level=>({level,n:0}));
  let missingRows=0,missingOutcomeRows=0,missingGroupRows=0,completeRows=0;
@@ -1584,15 +1584,20 @@ function prepareOneWayMeansInputs(data,outcomeColumn,groupColumn,groupLevels,mis
   if(raw===null||raw===undefined||(typeof raw==="string"&&raw.trim()==="")||(typeof raw==="number"&&Number.isNaN(raw))){
    missingRows++;missingOutcomeRows++;continue;
   }
-  const value=typeof raw==="number"?raw:Number(raw);
-  if(!Number.isFinite(value))throw new TypeError("The selected "+methodName+" outcome must contain finite numeric values.");
+  const value=normalizeOutcome(raw);
+  if(typeof value!=="number"||!Number.isFinite(value))throw new TypeError("The selected "+methodName+" outcome must map to finite numeric values.");
   grouped[groupIndex].push(value);counts[groupIndex].n++;completeRows++;
  }
  if(missingRows>0&&missingHandling!=="exclude-complete-cases-prespecified")throw new RangeError("Missing outcome/group rows require a prespecified complete-case policy.");
- const insufficient=counts.filter(group=>group.n<2);
- if(insufficient.length)throw new RangeError("Every confirmed group must have at least two complete observations.");
+ const insufficient=counts.filter(group=>group.n<minimumPerGroup);
+ if(insufficient.length)throw new RangeError("Every confirmed group must have at least "+minimumPerGroup+" complete observation(s).");
  return {groups:grouped,groupCounts:counts,outcomeColumn,groupColumn,groupLevels:levels,totalRows:outcome.length,
   completeRows,missingRows,missingOutcomeRows,missingGroupRows,numberOfGroups:levels.length};
+}
+
+function prepareOneWayMeansInputs(data,outcomeColumn,groupColumn,groupLevels,missingHandling,methodName){
+ return prepareIndependentGroupSamples(data,outcomeColumn,groupColumn,groupLevels,missingHandling,methodName,3,2,
+  raw=>typeof raw==="number"?raw:Number(raw));
 }
 
 export function prepareWelchOneWayInputs(data,outcomeColumn,groupColumn,groupLevels,missingHandling){
@@ -1603,6 +1608,36 @@ export function prepareClassicalOneWayInputs(data,outcomeColumn,groupColumn,grou
  return prepareOneWayMeansInputs(data,outcomeColumn,groupColumn,groupLevels,missingHandling,"classical one-way");
 }
 
+/** Prepare numeric or explicitly ordered ordinal observations for Kruskal-Wallis. */
+export function prepareKruskalInputs(data,outcomeColumn,groupColumn,groupLevels,missingHandling,measurementType,orderedLevels,categoryOrderConfirmed){
+ const outcome=data?.[outcomeColumn];
+ let normalizeOutcome,ordinalOrderApplied=false,validatedOrder=[];
+ if(measurementType==="continuous"){
+  normalizeOutcome=raw=>{
+   if(typeof raw!=="number"||!Number.isFinite(raw))throw new TypeError("A continuous Kruskal-Wallis outcome must contain finite numeric values.");
+   return raw;
+  };
+ }else if(measurementType==="ordinal"){
+  if(categoryOrderConfirmed!==true||!Array.isArray(orderedLevels)||orderedLevels.length<2)throw new RangeError("Ordinal Kruskal-Wallis requires an explicitly confirmed complete category order.");
+  validatedOrder=orderedLevels.map(value=>String(value));
+  if(new Set(validatedOrder).size!==validatedOrder.length||validatedOrder.some(value=>!value))throw new RangeError("The confirmed ordinal category order contains duplicates or empty levels.");
+  if(!Array.isArray(outcome))throw new Error("The selected ordinal Kruskal-Wallis outcome column is unavailable.");
+  const observed=new Set(outcome.filter(value=>value!==null&&value!==undefined&&!(typeof value==="string"&&value.trim()==="")&&!(typeof value==="number"&&Number.isNaN(value))).map(value=>String(value)));
+  if(observed.size!==validatedOrder.length||validatedOrder.some(value=>!observed.has(value)))throw new RangeError("The confirmed ordinal order must include every observed outcome category exactly once.");
+  const codes=new Map(validatedOrder.map((value,index)=>[value,index+1]));
+  normalizeOutcome=raw=>{
+   const code=codes.get(String(raw));
+   if(code===undefined)throw new RangeError("An observed ordinal value is absent from the confirmed category order.");
+   return code;
+  };
+  ordinalOrderApplied=true;
+ }else{
+  throw new RangeError("Kruskal-Wallis requires a confirmed continuous or ordinal outcome scale.");
+ }
+ const prepared=prepareIndependentGroupSamples(data,outcomeColumn,groupColumn,groupLevels,missingHandling,"Kruskal-Wallis",3,1,normalizeOutcome);
+ return {...prepared,measurementType,ordinalOrderApplied,orderedLevels:ordinalOrderApplied?validatedOrder:undefined,
+  sparseGroupLevels:prepared.groupCounts.filter(group=>group.n<5).map(group=>group.level)};
+}
 /** Execute Welch's one-way omnibus test; inference is delegated to rStats.js onewayTest. */
 export function executeWelchOneWay(data,outcomeColumn,groupColumn,groupLevels,missingHandling,onewayTest){
  if(typeof onewayTest!=="function")throw new TypeError("The pinned rStats.js onewayTest export is required.");
@@ -1632,6 +1667,19 @@ export function executeClassicalOneWay(data,outcomeColumn,groupColumn,groupLevel
   throw new TypeError("rStats.js onewayTest returned an invalid classical one-way ANOVA result.");
  }
  return {methodId:"classical-one-way-anova-equal-variance",...prepared,commonVarianceAssumed:true,result};
+}
+
+/** Execute the tie-corrected asymptotic Kruskal-Wallis omnibus test via rStats.js. */
+export function executeKruskalWallis(data,outcomeColumn,groupColumn,groupLevels,missingHandling,measurementType,orderedLevels,categoryOrderConfirmed,kruskalTest){
+ if(typeof kruskalTest!=="function")throw new TypeError("The pinned rStats.js kruskalTest export is required.");
+ const prepared=prepareKruskalInputs(data,outcomeColumn,groupColumn,groupLevels,missingHandling,measurementType,orderedLevels,categoryOrderConfirmed);
+ const result=kruskalTest(prepared.groups);
+ if(!result||result.method!=="Kruskal-Wallis rank sum test"||!Number.isFinite(result.statistic)||result.statistic<0||
+  !Number.isFinite(result.parameter)||result.parameter!==prepared.numberOfGroups-1||
+  !Number.isFinite(result.pValue)||result.pValue<0||result.pValue>1){
+  throw new TypeError("rStats.js kruskalTest returned an invalid Kruskal-Wallis result.");
+ }
+ return {methodId:"kruskal-wallis-independent-groups",...prepared,result};
 }
 
 
