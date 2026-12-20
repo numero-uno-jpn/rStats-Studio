@@ -1692,3 +1692,10 @@
 - Preserved ICC one-/two-way and agreement/consistency variants with their missing-data paths; alpha/omega factor assumptions and defaults; Deming error-variance ratio, Passing–Bablok and interval defaults; ROC class ordering, marker direction, partial-AUC specificity axis and DeLong/bootstrap/Venkatraman requirements; and matching score, ATT/ATC/ATE, no-replacement and balance conditions.
 - Validated all 105 French entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
 - Result: zero structural issues. Next: translate concepts 106–110.
+
+## 2026-12-20 — Step 232: French translation batch 22
+
+- Translated concepts 106–110 into French: propensity-score/balancing weights, causal mediation, simple slopes and Johnson–Neyman analysis, principal components analysis, and Mahalanobis distance.
+- Preserved ATE/ATT/ATC/ATO target populations and overlap/stabilization limitations; ACME/ADE/tau definitions and sequential ignorability assumptions; moderator-row alignment and implementation-specific t/z reference distinctions; covariance-versus-correlation PCA, divisor-n convention and rotation interpretation; and squared-distance, covariance-inversion and finite-sample chi-square caveats.
+- Added the five entries in English ID order, retaining all required locale fields and stable IDs. French now contains 110/168 entries.
+- Next: translate concepts 111–115.
