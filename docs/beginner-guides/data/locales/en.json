@@ -1322,29 +1322,32 @@
       "summary": "Assesses the sphericity assumption used by the univariate repeated-measures ANOVA for a within-subject factor.",
       "question": "Are the variances of all pairwise differences among repeated conditions equal?",
       "whenToUse": [
-        "Use for a repeated-measures ANOVA with a within-subject factor that has three or more levels.",
-        "Use the result to decide whether an uncorrected univariate repeated-measures test may need a degrees-of-freedom correction."
+        "Use to assess the sphericity assumption for a within-subject factor in a repeated-measures analysis when there are at least three levels and the usual multivariate-normal model is plausible.",
+        "For the usual repeated-measures contrast space, set `X: \"~1\"` with the default identity `M`; the API default `X: \"~0\"` projects out nothing and tests a different space.",
+        "For more complex within-subject designs, define the tested and nuisance spaces explicitly with `M`, `X` and `idata`."
       ],
       "assumptions": [
-        "The same subjects are measured under each within-subject condition.",
-        "The repeated-measures model and its covariance structure must be appropriate.",
-        "With only two levels, sphericity is automatically satisfied and the test is unnecessary.",
-        "The input matrix has one subject per row and one repeated measurement per column; M and X define the tested contrast and projected terms."
+        "Each row represents one subject and each column one repeated measurement, with the columns aligned to the within-subject design.",
+        "The test is based on the covariance structure of the tested contrasts under a multivariate-normal/Wishart model and uses an asymptotic chi-square approximation.",
+        "If between-subject groups are supplied, residuals are formed within groups; otherwise they are formed around the overall mean."
       ],
       "interpretation": [
-        "A small p-value is evidence against sphericity.",
-        "If sphericity is doubtful, Greenhouse–Geisser or Huynh–Feldt corrections adjust the degrees of freedom of the repeated-measures test.",
-        "The test evaluates a covariance assumption; it does not test whether the condition means are equal."
+        "Mauchly's W assesses whether the covariance matrix in the tested contrast space is proportional to the identity. This is equivalent to equal variances for the pairwise differences represented by that space.",
+        "A small p-value is evidence against sphericity for the specified contrast space; it does not test equality of the original measurements' variances or correlations.",
+        "Sphericity is weaker than compound symmetry: compound symmetry implies sphericity, but the converse need not hold.",
+        "The result contains W and an approximate p-value. It does not itself return Greenhouse–Geisser or Huynh–Feldt epsilon corrections."
       ],
       "cautions": [
-        "Do not confuse sphericity with normality or equality of marginal variances.",
-        "A non-significant result does not prove sphericity, especially in small samples.",
-        "The correction is applied to the repeated-measures ANOVA inference, not to the observed means.",
-        "Rows with missing measurements are dropped, while infinite values in retained rows are rejected; the matrix orientation must not be transposed."
+        "The API defaults to `M` as the identity and `X` as `\"~0\"`. For the usual repeated-measures contrasts, specify `X: \"~1\"` to remove the intercept; do not assume the defaults test the conventional within-subject contrast space.",
+        "With two repeated conditions, the usual contrast space has dimension one and sphericity holds trivially; Mauchly's test has no informative degrees of freedom.",
+        "A whole subject row is omitted if any repeated measurement is missing; infinite values in retained rows are rejected.",
+        "The residual degrees of freedom must be at least the dimension tested. Too few subjects, an empty contrast space or a one-dimensional tested space makes the test undefined or unnecessary.",
+        "A rejection suggests that uncorrected univariate repeated-measures ANOVA may need a degrees-of-freedom correction, but `mauchlyTest` does not calculate the Greenhouse–Geisser or Huynh–Feldt corrections.",
+        "The chi-square p-value is an approximation; interpret it alongside sample size, covariance diagnostics and the substantive design."
       ],
       "alternatives": [
-        "Use a mixed model that explicitly models within-subject covariance when its assumptions and structure are appropriate.",
-        "For two repeated conditions, use a paired analysis; sphericity is not an issue."
+        "Use a multivariate repeated-measures approach that does not require the univariate sphericity assumption.",
+        "Use Greenhouse–Geisser or Huynh–Feldt degrees-of-freedom corrections when conducting univariate repeated-measures ANOVA and sphericity is doubtful."
       ]
     },
     {
