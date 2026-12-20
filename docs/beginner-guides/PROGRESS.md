@@ -1378,3 +1378,8 @@
 
 - Spanish locale now contains 70/168 concepts. Concepts 66–70 cover beta, Tobit, quantile, robust M/MM and nonlinear least-squares regression.
 - Next batch: concepts 71–75 (penalized regression, log-linear models, paired-comparison models, maximum-likelihood estimation and free one-way design).
+
+## 2026-12-20 — Spanish localization batch 15
+
+- Spanish locale now contains 75/168 concepts. Concepts 71–75 cover glmnet penalized regression, log-linear contingency-table models, Bradley–Terry comparisons, custom maximum likelihood and free1way.
+- Next batch: concepts 76–80 (projection pursuit, resistant-line regression, median polish, log-rank survival comparison and Cox proportional-hazards regression).
