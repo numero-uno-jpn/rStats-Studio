@@ -8227,9 +8227,43 @@
             "value": "method-comparison-agreement"
           },
           {
+            "path": "studyContext.methodComparison.firstColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.methodComparison.secondColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.methodComparison.sameQuantityConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
             "path": "studyContext.methodComparison.pairingDesign",
             "op": "eq",
             "value": "one-pair-per-independent-unit"
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.methodComparison.differenceDirection",
+                "op": "eq",
+                "value": "x-minus-y"
+              },
+              {
+                "path": "studyContext.methodComparison.differenceDirection",
+                "op": "eq",
+                "value": "y-minus-x"
+              }
+            ]
+          },
+          {
+            "path": "studyContext.methodComparison.acceptableDifference",
+            "op": "gt",
+            "value": 0
           },
           {
             "path": "studyContext.methodComparison.constantErrorStructureConfirmed",
@@ -8250,7 +8284,7 @@
         "bland-altman-proportional-bias"
       ],
       "status": "source-checked",
-      "notes": "Candidate only; regression-based execution is not yet integrated."
+      "notes": "Candidate only when same-quantity paired columns, independent one-pair-per-unit structure, explicit difference direction, positive prespecified acceptable difference, and magnitude-dependent bias/spread are all confirmed."
     },
     {
       "version": "0.1",
