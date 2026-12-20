@@ -1048,6 +1048,21 @@
         },
         "columnsDistinct": {
           "type": "boolean"
+        },
+        "cohortColumnId": {
+          "type": "string"
+        },
+        "cohort1Level": {
+          "type": "string"
+        },
+        "cohort2Level": {
+          "type": "string"
+        },
+        "independentCohortsConfirmed": {
+          "enum": [
+            "independent-disjoint-subjects",
+            "overlap-or-uncertain"
+          ]
         }
       },
       "additionalProperties": false
