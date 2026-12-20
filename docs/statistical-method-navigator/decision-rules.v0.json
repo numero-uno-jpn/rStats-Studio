@@ -15283,6 +15283,111 @@
       ],
       "status": "source-checked",
       "notes": "Ask separately from within-block pairing and complete-block structure; if independence is false or uncertain, do not recommend Cochran's Q."
+    },
+    {
+      "id": "cochran-q-primary-scope-needs-confirmation",
+      "version": "0.1",
+      "action": "ask",
+      "methodIds": [
+        "cochran-q-complete-block-binary-omnibus"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "proportion-difference"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "binary"
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.groupColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "paired"
+          },
+          {
+            "path": "studyContext.design.pairingConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.unitIdColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "path": "studyContext.measurementContext.positiveOutcomeLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.completeBlockConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.blocksIndependentConfirmed",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      "reason": {
+        "en": "Cochran's Q is an omnibus procedure. Confirm that the primary target is an overall comparison across the related conditions before recommending it.",
+        "ja": "CochranのQ検定は包括的検定です。候補にする前に、主たる目的が対応条件全体の比較であることを確認してください。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 117,
+      "evidenceRefs": [
+        "cochran-q-complete-block-binary-omnibus",
+        "https://doi.org/10.1093/biomet/37.3-4.256"
+      ],
+      "testCaseIds": [
+        "cochran-q-three-related-binary-conditions",
+        "cochran-q-incomplete-blocks-not-eligible",
+        "two-related-binary-conditions-mcnemar-not-cochran-q"
+      ],
+      "status": "source-checked",
+      "notes": "If specific pairs are primary or the target is uncertain, do not recommend Cochran's Q as the primary method.",
+      "questionId": "cochran-q-primary-comparison-scope"
     }
   ],
   "selectionPolicy": {

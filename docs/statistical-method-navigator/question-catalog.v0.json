@@ -9487,6 +9487,72 @@
         }
       ],
       "stage": "adaptive"
+    },
+    {
+      "id": "cochran-q-primary-comparison-scope",
+      "prompt": {
+        "en": "What is the primary comparison target across the related conditions?",
+        "ja": "対応のある条件間で、主たる比較対象は何ですか？"
+      },
+      "help": {
+        "en": "Cochran's Q is an omnibus test across three or more related binary conditions. If specific pairs are the primary target, a separate prespecified paired follow-up procedure is needed.",
+        "ja": "CochranのQ検定は、3条件以上の対応のある二値条件を対象とする包括的検定です。特定のペアが主目的の場合は、別途、事前指定した対応ありの比較手順が必要です。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.multiplicityContext.requestedComparisonScope",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 118,
+      "options": [
+        {
+          "value": "omnibus",
+          "label": {
+            "en": "An overall omnibus comparison across conditions",
+            "ja": "条件全体の包括的な比較"
+          }
+        },
+        {
+          "value": "selected-contrasts",
+          "label": {
+            "en": "Specific condition pairs / selected contrasts are primary",
+            "ja": "特定の条件ペア・選択した対比が主目的"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure yet",
+            "ja": "まだ決めていない"
+          }
+        }
+      ],
+      "stage": "adaptive",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "complete-block"
+          },
+          {
+            "path": "studyContext.design.completeBlockConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.blocksIndependentConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.multiplicityContext.requestedComparisonScope",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
     }
   ]
 }
