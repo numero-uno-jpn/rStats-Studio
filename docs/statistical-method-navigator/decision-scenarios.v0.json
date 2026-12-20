@@ -4904,7 +4904,7 @@
       "expectedNotIncluded": [
         "one-sample-wilcoxon-signed-rank"
       ],
-      "expectedQuestion": "Is the distribution of the outcome minus the reference value plausibly symmetric, so that a signed-rank location-shift interpretation is defensible?",
+      "expectedQuestion": "Is the distribution of the outcome minus the reference value plausibly symmetric?",
       "forbidden": [
         "recommend-signed-rank-without-symmetry-context",
         "call-it-a-generic-median-test"

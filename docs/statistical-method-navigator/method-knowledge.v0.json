@@ -9837,7 +9837,8 @@
         "ja": "X−μ0の擬中央値。μ0を中心に分布が対称なら母中央値と一致する。任意の非対称分布で一般に中央値=μ0を検定するものではない。"
       },
       "outcomes": [
-        "continuous"
+        "continuous",
+        "positive-continuous"
       ],
       "predictors": [
         "fixed-reference-value"
@@ -9932,7 +9933,7 @@
         "export": "wilcoxTest",
         "verifiedVersion": "1.43.0",
         "status": "needs-integration",
-        "api": "wilcoxTest(x, { mu: mu0 }) or wilcoxTest(\"outcome ~ 1\", data, { mu: mu0 }); mu defaults to 0, exact defaults to automatic (exact below n=50), correct defaults true, confInt defaults false. With ties/zeros the exact p-value is conditional on mid-ranks.",
+        "api": "Public root tests export: wilcoxTest(x, { mu, alternative, exact: null, correct: true, confInt: true, confLevel }). Exact p-values are selected automatically below n=50; tied/zero exact inference is conditional on mid-ranks. The API estimate and interval are on the outcome location scale; subtract μ₀ to express the pseudomedian shift.",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/wilcoxTest.ts",
         "apiAvailability": "verified-public-export",
         "studioExecutionStatus": "not-integrated"
@@ -9961,7 +9962,7 @@
         "status": "source-checked",
         "reviewedOn": "2026-12-20",
         "confidence": "moderate",
-        "notes": "API defaults and conditional exact behavior verified in source. Distribution symmetry is explicitly stated as an interpretation assumption; simulation/reference checks remain pending."
+        "notes": "The pinned v1.43.0 API source and R 4.6.2 fixture establish that estimate/confInt are on the outcome location scale (the estimate is not pre-subtracted by μ₀); the reported shift and shifted interval are translated by μ₀. The Navigator must distinguish the pseudomedian under symmetry from a generic median."
       }
     },
     {

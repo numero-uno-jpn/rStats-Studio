@@ -2130,8 +2130,11 @@
           },
           {
             "path": "studyContext.primaryOutcome.measurementType",
-            "op": "eq",
-            "value": "continuous"
+            "op": "in",
+            "value": [
+              "continuous",
+              "positive-continuous"
+            ]
           },
           {
             "path": "studyContext.roleBindings.outcomeColumnIds",
@@ -2156,7 +2159,7 @@
           {
             "path": "studyContext.design.sampleSize",
             "op": "gte",
-            "value": 1
+            "value": 2
           },
           {
             "path": "studyContext.measurementContext.symmetryAssumptionConfirmed",
@@ -2218,8 +2221,7 @@
         "one-sample-wilcoxon-signed-rank"
       ],
       "testCaseIds": [
-        "one-sample-signed-rank-location-shift",
-        "one-sample-signed-rank-symmetry-unknown"
+        "one-sample-signed-rank-location-shift"
       ],
       "status": "source-checked",
       "notes": "Do not present this as a generic median test under arbitrary asymmetry."
@@ -2529,8 +2531,11 @@
           },
           {
             "path": "studyContext.primaryOutcome.measurementType",
-            "op": "eq",
-            "value": "continuous"
+            "op": "in",
+            "value": [
+              "continuous",
+              "positive-continuous"
+            ]
           },
           {
             "path": "studyContext.design.comparisonStructure",
@@ -14658,8 +14663,11 @@
           },
           {
             "path": "studyContext.primaryOutcome.measurementType",
-            "op": "eq",
-            "value": "continuous"
+            "op": "in",
+            "value": [
+              "continuous",
+              "positive-continuous"
+            ]
           },
           {
             "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
@@ -14758,8 +14766,11 @@
           },
           {
             "path": "studyContext.primaryOutcome.measurementType",
-            "op": "eq",
-            "value": "continuous"
+            "op": "in",
+            "value": [
+              "continuous",
+              "positive-continuous"
+            ]
           },
           {
             "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
@@ -14867,8 +14878,11 @@
           },
           {
             "path": "studyContext.primaryOutcome.measurementType",
-            "op": "eq",
-            "value": "continuous"
+            "op": "in",
+            "value": [
+              "continuous",
+              "positive-continuous"
+            ]
           },
           {
             "path": "studyContext.primaryOutcome.measurementTypeConfirmed",

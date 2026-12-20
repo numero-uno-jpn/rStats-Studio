@@ -660,10 +660,10 @@ export function getEstimandCandidates(profile, studyContext = {}) {
   const column = findColumn(profile, studyContext.primaryOutcome?.columnId);
   const measurement = studyContext.primaryOutcome?.measurementTypeConfirmed === true ? studyContext.primaryOutcome.measurementType : columnMeasurement(column);
   const values = {
-    continuous: ["mean-difference", "median-or-quantile-difference", "rank-based-comparison", "equivalence-of-means", "equivalence-location-shift"],
-    "positive-continuous": ["mean-difference", "median-or-quantile-difference", "rank-based-comparison", "equivalence-of-means", "equivalence-of-ratio", "equivalence-location-shift"],
+    continuous: ["mean-difference", "median-or-quantile-difference", "rank-based-comparison", "signed-rank-location-shift", "equivalence-of-means", "equivalence-location-shift"],
+    "positive-continuous": ["mean-difference", "median-or-quantile-difference", "rank-based-comparison", "signed-rank-location-shift", "equivalence-of-means", "equivalence-of-ratio", "equivalence-location-shift"],
     binary: ["proportion-difference", "risk-ratio", "odds-ratio", "equivalence-of-proportions"],
-    ordinal: ["rank-based-comparison", "median-or-quantile-difference", "signed-rank-location-shift", "equivalence-location-shift"],
+    ordinal: ["rank-based-comparison", "median-or-quantile-difference", "equivalence-location-shift"],
     count: ["rate-ratio", "regression-effect"],
     "time-to-event": ["survival-effect"],
     duration: ["mean-difference", "median-or-quantile-difference", "survival-effect"]
@@ -1163,7 +1163,7 @@ export function synchronizeContext(studyContext, profile) {
       else if (context.oneSampleMean.missingHandling === "no-missing-values") delete context.oneSampleMean.missingHandling;
     }
     if (outcome && context.estimand?.kind === "signed-rank-location-shift" &&
-        context.primaryOutcome?.measurementType === "continuous" && context.primaryOutcome?.measurementTypeConfirmed === true) {
+        ["continuous","positive-continuous"].includes(context.primaryOutcome?.measurementType) && context.primaryOutcome?.measurementTypeConfirmed === true) {
       const previous = context.oneSampleRank || {};
       const selectionChanged = previous.outcomeColumnId && previous.outcomeColumnId !== outcome.id;
       const missingCount = Number.isFinite(Number(outcome.nMissing))

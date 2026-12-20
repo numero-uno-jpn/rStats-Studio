@@ -1553,6 +1553,16 @@ test("does not infer a grouping column when no grouping variable is selected",()
 });
 
 
+test("offers signed-rank location estimand for continuous scales but not arbitrary ordinal codes",()=>{
+ const profile={rowCount:5,columns:[{id:"column:x",storageType:"number",inferredMeasurement:"continuous",nValid:5,nMissing:0,nUnique:5,observedLevels:[],possibleIdentifierSignals:[],distributionSignals:[]}]};
+ const continuous=resolveOptionsSource("profile.estimandCandidates",profile,{primaryOutcome:{columnId:"column:x",measurementTypeConfirmed:true,measurementType:"continuous"}}).map(x=>x.value);
+ assert.ok(continuous.includes("signed-rank-location-shift"));
+ const positive=resolveOptionsSource("profile.estimandCandidates",profile,{primaryOutcome:{columnId:"column:x",measurementTypeConfirmed:true,measurementType:"positive-continuous"}}).map(x=>x.value);
+ assert.ok(positive.includes("signed-rank-location-shift"));
+ const ordinal=resolveOptionsSource("profile.estimandCandidates",profile,{primaryOutcome:{columnId:"column:x",measurementTypeConfirmed:true,measurementType:"ordinal"}}).map(x=>x.value);
+ assert.equal(ordinal.includes("signed-rank-location-shift"),false);
+});
+
 test("synchronizes one-sample signed-rank profile and clears stale symmetry confirmation when reference changes",()=>{
  const profile={rowCount:20,columns:[{id:"column:score",storageType:"number",inferredMeasurement:"continuous",nValid:18,nMissing:2,nUnique:18,observedLevels:[],possibleIdentifierSignals:[],distributionSignals:[]}]};
  const context={estimand:{kind:"signed-rank-location-shift",referenceValue:10},primaryOutcome:{columnId:"column:score",roleConfirmed:true,measurementType:"continuous",measurementTypeConfirmed:true},roleBindings:{outcomeColumnIds:["column:score"]},design:{comparisonStructure:"one-sample-vs-reference",dependence:"independent-units",dependenceConfirmed:true,sampleSize:18},measurementContext:{symmetryAssumptionConfirmed:true}};
