@@ -3700,6 +3700,222 @@
           }
         ]
       }
+    },
+    {
+      "id": "agreement-fleiss-rater-columns",
+      "prompt": {
+        "en": "Which three or more columns contain the ratings from the raters?",
+        "ja": "評価者の評定が記録されている3列以上の列はどれですか？"
+      },
+      "help": {
+        "en": "Select every rater column to include. Each row must represent the same subject across all selected raters. Select at least three distinct columns.",
+        "ja": "対象に含める評価者列をすべて選択してください。各行は選択した全評価者で同じ対象を表す必要があります。異なる列を3つ以上選択してください。"
+      },
+      "answerType": "multi-select",
+      "studyContextPath": "studyContext.fleiss.raterColumnIds",
+      "optionsSource": "profile.fleissRaterCandidates",
+      "minSelections": 3,
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "priority": 194,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "multi-rater-agreement"
+          },
+          {
+            "not": {
+              "path": "studyContext.fleiss.raterColumnIds",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "agreement-fleiss-independent-subjects",
+      "prompt": {
+        "en": "Does each row represent one independent subject rated by all selected raters?",
+        "ja": "各行は、選択した全評価者が評定した1人の独立した対象を表していますか？"
+      },
+      "help": {
+        "en": "Repeated rows from the same subject are not independent subjects. Each selected column must represent a distinct rater's rating of that same subject.",
+        "ja": "同一対象の反復行は独立した対象ではありません。選択した各列は同じ対象に対する異なる評価者の評定である必要があります。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.fleiss.independentSubjectsConfirmed",
+      "options": [
+        {
+          "value": true,
+          "label": {
+            "en": "Yes",
+            "ja": "はい"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No",
+            "ja": "いいえ"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "分かりません"
+          }
+        }
+      ],
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "priority": 193,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "multi-rater-agreement"
+          },
+          {
+            "path": "studyContext.fleiss.raterCount",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "not": {
+              "path": "studyContext.fleiss.independentSubjectsConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "agreement-fleiss-nominal-scale",
+      "prompt": {
+        "en": "Are the rating categories nominal, with no meaningful order or distance?",
+        "ja": "評定カテゴリーは、意味のある順序や距離を持たない名義尺度ですか？"
+      },
+      "help": {
+        "en": "Fleiss' kappa treats category labels as nominal. It does not apply ordinal weights; ordered ratings need a different, prespecified agreement method.",
+        "ja": "Fleissのκはカテゴリーラベルを名義尺度として扱います。順序重みは使いません。順序評定には別の事前規定された一致度手法が必要です。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.fleiss.nominalScaleConfirmed",
+      "options": [
+        {
+          "value": true,
+          "label": {
+            "en": "Yes, nominal categories",
+            "ja": "はい、名義カテゴリーです"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No, categories are ordered",
+            "ja": "いいえ、カテゴリーに順序があります"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "分かりません"
+          }
+        }
+      ],
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "priority": 192,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "multi-rater-agreement"
+          },
+          {
+            "path": "studyContext.fleiss.independentSubjectsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.fleiss.nominalScaleConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "agreement-fleiss-common-categories",
+      "prompt": {
+        "en": "Do all selected raters use the same category set with the same meanings?",
+        "ja": "選択したすべての評価者は、同じ意味の同じカテゴリー集合を使用していますか？"
+      },
+      "help": {
+        "en": "All rater columns must use the same nominal categories. Matching labels are required for safe recoding into the numeric matrix expected by rStats.js.",
+        "ja": "すべての評価者列で同じ名義カテゴリーを使用する必要があります。rStats.jsが要求する数値行列に安全に変換するため、カテゴリーラベルの一致が必要です。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.fleiss.commonCategoriesConfirmed",
+      "options": [
+        {
+          "value": true,
+          "label": {
+            "en": "Yes, the same categories and meanings",
+            "ja": "はい、同じカテゴリーと意味です"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No / not sure",
+            "ja": "いいえ・不明"
+          }
+        }
+      ],
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "priority": 191,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "multi-rater-agreement"
+          },
+          {
+            "path": "studyContext.fleiss.nominalScaleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.fleiss.categorySetsMatch",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.fleiss.commonCategoriesConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
     }
   ]
 }
