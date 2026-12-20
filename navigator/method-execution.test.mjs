@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, preparePairedMeanInputs, executePairedMeanDifference } from "./method-execution.js";
+import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, preparePairedMeanInputs, executePairedMeanDifference } from "./method-execution.js";
 
 test("delegates contingency statistics to rStats.js and normalizes category labels and missing values", () => {
   const data = {
@@ -1234,4 +1234,43 @@ test("paired execution rejects missing design decisions, unsupported options, an
  assert.throws(()=>executePairedMeanDifference(data,"before","after","two.sided",0,"no-missing-values",null),/tTest export/);
  assert.throws(()=>executePairedMeanDifference(data,"before","after","two.sided",0,"no-missing-values",()=>({estimate:1})),/invalid paired result/);
  assert.throws(()=>executePairedMeanDifference(data,"before","after","two.sided",0,"no-missing-values",fake,0.8),/confidence level/);
+});
+
+
+test("Welch one-way adapter delegates the omnibus test to rStats.js with varEqual false",()=>{
+ const data={outcome:[1,2,3,4,5,6,7,8,9],group:["A","A","A","B","B","B","C","C","C"]};
+ const expected={statistic:5.25,parameter:[2,4],pValue:0.079};
+ let call;
+ const result=executeWelchOneWay(data,"outcome","group",["A","B","C"],"no-missing-values",(groups,options)=>{
+  call={groups,options};return expected;
+ });
+ assert.deepEqual(call.groups,[[1,2,3],[4,5,6],[7,8,9]]);
+ assert.deepEqual(call.options,{varEqual:false});
+ assert.equal(result.methodId,"welch-one-way-means");
+ assert.equal(result.result,expected);
+ assert.deepEqual(result.groupCounts,[{level:"A",n:3},{level:"B",n:3},{level:"C",n:3}]);
+ assert.equal(result.completeRows,9);
+ assert.equal(result.missingRows,0);
+});
+
+test("Welch one-way adapter applies only prespecified complete-case exclusion",()=>{
+ const data={outcome:[1,2,null,4,5,6,7,8,9],group:["A","A","A","B","B",null,"C","C","C"]};
+ assert.throws(()=>prepareWelchOneWayInputs(data,"outcome","group",["A","B","C"],"not-prespecified"),/prespecified complete-case policy/);
+ const prepared=prepareWelchOneWayInputs(data,"outcome","group",["A","B","C"],"exclude-complete-cases-prespecified");
+ assert.deepEqual(prepared.groups,[[1,2],[4,5],[7,8,9]]);
+ assert.equal(prepared.missingRows,2);
+ assert.equal(prepared.missingOutcomeRows,1);
+ assert.equal(prepared.missingGroupRows,1);
+ assert.equal(prepared.completeRows,7);
+});
+
+test("Welch one-way adapter rejects fewer than three groups, sparse groups, and unprofiled levels",()=>{
+ const data={outcome:[1,2,3,4,5,6],group:["A","A","B","B","C","C"]};
+ assert.throws(()=>prepareWelchOneWayInputs(data,"outcome","group",["A","B"],"no-missing-values"),/at least three/);
+ assert.throws(()=>prepareWelchOneWayInputs({outcome:[1,2,3,4,5],group:["A","A","B","B","C"]},"outcome","group",["A","B","C"],"no-missing-values"),/at least two complete observations/);
+ assert.throws(()=>prepareWelchOneWayInputs({...data,group:["A","A","B","B","C","D"]},"outcome","group",["A","B","C"],"no-missing-values"),/do not match/);
+});
+
+test("Welch one-way adapter validates the rStats.js result shape",()=>{
+ assert.throws(()=>executeWelchOneWay({outcome:[1,2,3,4,5,6],group:["A","A","B","B","C","C"]},"outcome","group",["A","B","C"],"no-missing-values",()=>({statistic:1,parameter:[2,3],pValue:1.2})),/invalid Welch one-way result/);
 });
