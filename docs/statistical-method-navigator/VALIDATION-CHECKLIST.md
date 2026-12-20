@@ -27,12 +27,12 @@ Use the feature branch served from the repository root. Do not use the deployed 
 - [x] Ordinal category order is entered by the user, checked against every observed level, and globally abstains when invalid, negative, or unsure.
 - [x] Binary event/success level is explicitly chosen from observed values; the browser test selects 0 as success rather than assuming 1.
 - [x] Pairing and repeated-unit identity are explicitly confirmed in the complete-block browser flow.
-- [ ] Dynamic options are restricted to eligible observed columns/levels.
-- [ ] Not sure/skip, Back, and Restart work and do not leave stale recommendations.
-- [ ] Recommendations show estimand, reasons, assumptions, cautions, evidence, and implementation status.
-- [ ] Unsupported or non-integrated methods are never presented as executable.
-- [ ] A hard constraint produces a clear abstention rather than a forced recommendation.
-- [ ] Quade/Friedman questions ask about prespecification and additive block effects; observed p-values do not select the procedure.
+- [x] Dynamic options are restricted to eligible observed columns/levels (outcome, group, paired-unit ID, and binary event levels checked in Chromium).
+- [x] Focused browser checks: Not sure at Quade plan, ordinal order, and binary event level; Back to plan revision; Restart to initial purpose; no stale Quade/Friedman or unsupported method cards.\n- [ ] Exercise Not sure/skip, Back, and Restart across every question type and all decision paths.
+- [x] Focused exact-binomial recommendation card shows estimand, rationale, eligibility, assumptions, cautions, verified references, and implementation status.\n- [ ] Audit all method cards for completeness and accuracy of these fields.
+- [x] Focused method marked needs-integration is labeled not yet integrated and exposes no Run/execute button.\n- [ ] Audit every method's implementation status and ensure no unsupported method is runnable.
+- [x] Global hard-constraint cases (ordinal order unconfirmed and incompatible Quade plan) produce explicit abstention without method recommendations.
+- [x] Quade/Friedman flow asks about prespecification and additive block effects; incompatible plans require explicit amendment and do not trigger automatic substitution.\n- [ ] Verify observed p-values never influence question routing or procedure choice using adversarial p-value fixtures.
 - [x] Existing non-Navigator worksheets render results without UI errors: Descriptives, T-Tests, ANOVA, Nonparametric, Correlation, Regression, and Frequencies.
 - [ ] Verify numerical correctness and edge-case behavior of existing worksheet analyses (separate from Navigator QA).
 - [x] Initial Navigator controls have visible associated labels and fit without horizontal page overflow at 320, 390, 768, and 1440 CSS-pixel widths.
@@ -235,4 +235,12 @@ No checks are marked passed in this document at creation time. Append dated reco
 - Workflow run: [50563200934](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50563200934) — success.
 - Chromium selected Not sure at the event/success-level question after completing the one-sample design and reference-value questions.
 - No one-sample proportion method was recommended while the event level remained unresolved.
+
+### Recommendation-card transparency and execution gating — 2026-12-20
+- Branch: `feature/statistical-method-navigator`
+- Tested commit: `e7b9521e669e42633e745a789ab851d01d28b96f`
+- Workflow run: [50563445395](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50563445395) — success.
+- Node suite: 36 passed, 0 failed, 0 skipped.
+- Chromium verified that the exact-binomial card exposes estimand, rationale, eligibility, assumptions, cautions, verified source references, and its needs-integration status, with no executable button.
+- This focused card test does not yet audit all method records or validate the statistical API output.
 
