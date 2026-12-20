@@ -1009,3 +1009,10 @@
 - Reviewed `structTS`, `kalmanRun`, `kalmanSmooth`, `kalmanForecast` and `tsSmooth` against their public contracts and implementations.
 - Verified local-level/trend/BSM structures, frequency-dependent defaults, maximum-likelihood variance components, initialization and missing-value restrictions, and the distinct filtered/smoothed/forecast state calculations.
 - Clarified that coefficients are variances, that `kalmanForecast` returns variances rather than intervals, and that `tsSmooth` is retrospective. All **168 / 168 concepts** now have a reviewed English entry.
+
+
+## 2026-12-20 — Step 118: freeze English source and begin Japanese translation
+
+- Confirmed all 168 concept records have `review.status = reviewed` and exactly 168 English entries with matching IDs.
+- Ran a structural/cross-reference validation pass: 923 export-audit entries, no duplicate IDs, no broken related IDs, no unknown exports, and no missing required English fields (0 errors).
+- Froze English as the source locale and began Japanese translation with the first five concepts. Added a Japanese terminology guide; locale parity remains intentionally incomplete until all 168 entries are translated.

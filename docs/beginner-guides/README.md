@@ -3,7 +3,8 @@
 The dataset is split into language-neutral method metadata and locale-specific explanatory text.
 
 - `concepts.json`: an array of concept records, each with schemaVersion, stable ID, rStats.js exports, structured data contract, evidence references and review status.
-- `locales/en.json`: English source explanations. The other seven locale files will be added only after English review.
+- `locales/en.json`: reviewed English source explanations.
+- `locales/ja.json`: Japanese translation in progress; IDs and field structure follow English, with parity to be completed before release.
 - `schema/concept.schema.json`: JSON Schema for language-neutral metadata.
 - `schema/locale.schema.json`: JSON Schema for translated text.
 
@@ -55,7 +56,4 @@ checks that JSON Schema alone cannot express:
 - every locale has exactly the same concept IDs and required text fields as English;
 - data measurement and dependence values use the controlled vocabularies in the schema.
 
-The current pilot has been checked for JSON parsing and these structural/cross-reference invariants by an in-session
-validation pass. A repeatable dependency-free checker is provided at `validate.mjs`; run it from the repository root
-with `node docs/beginner-guides/validate.mjs`. It mirrors the current schema constraints and cross-file checks but
-is not a general Draft 2020-12 JSON Schema engine. A full schema-engine check remains necessary before production.
+The current English dataset has been checked for JSON parsing, schema-shaped fields, unique IDs, locale parity, controlled data types, valid related IDs, and export coverage by an in-session validation pass. The repeatable dependency-free checker is provided at `validate.mjs`; run it from the repository root with `node docs/beginner-guides/validate.mjs`. It currently validates English and the cross-file invariants; locale parity for each translated file will be added to the release validation after translation is complete. It is not a general Draft 2020-12 JSON Schema engine.

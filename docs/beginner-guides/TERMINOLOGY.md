@@ -1,0 +1,31 @@
+# Japanese terminology guide
+
+Use these terms consistently in `data/locales/ja.json`. Preserve stable concept IDs, rStats.js export names, option names, formulas and statistical symbols.
+
+| English | Japanese |
+|---|---|
+| outcome | アウトカム |
+| predictor | 説明変数 |
+| observational unit | 観測単位 |
+| population mean | 母平均 |
+| sample mean | 標本平均 |
+| independent groups | 独立2群 |
+| paired | 対応のある |
+| confidence interval | 信頼区間 |
+| p-value | p値 |
+| null hypothesis | 帰無仮説 |
+| alternative hypothesis | 対立仮説 |
+| odds ratio | オッズ比 |
+| risk ratio | リスク比 |
+| censoring | 打ち切り |
+| competing risks | 競合リスク |
+| survival probability | 生存確率 |
+| cumulative hazard | 累積ハザード |
+| power | 検出力 |
+| sample size | 標本サイズ |
+| significance level | 有意水準 |
+| effect size | 効果量 |
+| standard deviation | 標準偏差 |
+| variance | 分散 |
+
+Use 「有意でない」 rather than 「差がない」 when describing a non-significant result. Translate "does not establish" as 「…を示す十分な証拠は得られていない」, not as proof of no effect.

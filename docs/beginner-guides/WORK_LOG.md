@@ -462,3 +462,10 @@
 - Reviewed the structural equations and implementation for local level, local linear trend and basic structural seasonal models, including maximum-likelihood estimation of disturbance variances and input restrictions.
 - Reviewed Kalman filtering, fixed-interval smoothing and forecast propagation, including missing-observation handling, initialization modes, model-dimension requirements and the variance scale returned for fitted models.
 - Rewrote the English guide to distinguish filtered, smoothed and forecast states, explain variance components and avoid causal interpretation of latent states. This completes the first-pass statistical review of all 168 concepts.
+
+
+## 2026-12-20 — Step 54: English freeze and Japanese translation batch 1
+
+- Completed the first-pass statistical review of all 168 concepts and validated the English locale against concept IDs and required text fields. The cross-reference pass found no duplicate IDs, broken related IDs or unknown exports.
+- Began Stage 5 with Japanese, preserving concept IDs, field semantics, formulas, option names and export names. Translated the first five entries (independent t-test, paired t-test, contingency-table association, Kaplan–Meier, and two-group mean power/sample size).
+- Added a Japanese terminology guide for recurring statistical terms. The Japanese file is a work-in-progress batch and is not yet at full 168-entry parity.

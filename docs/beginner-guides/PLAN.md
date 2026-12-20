@@ -121,7 +121,7 @@ to two independent samples, and repeated measurements are not just a larger inde
   and the relevant statistical definitions.
 - Track source evidence and review status. Flag uncertain or implementation-specific details rather than guessing.
 
-### Stage 4 — English quality review
+### Stage 4 — English quality review (complete)
 - Check every inventory row has an explanation or a documented exclusion rationale.
 - Check that each method specifies its required data types and observational/dependence structure.
 - Audit high-risk distinctions: Welch vs Student t-test; paired vs independent tests; one-/two-sided tests;
@@ -130,8 +130,8 @@ to two independent samples, and repeated measurements are not just a larger inde
   equivalence vs failure to reject; and sample size vs power.
 - Check all claims for unsupported generalization and copied wording.
 
-### Stage 5 — translation
-- Freeze the reviewed English source before translation.
+### Stage 5 — translation (in progress)
+- Freeze the reviewed English source before translation. The 168 English entries have completed statistical review and passed the current structural/cross-reference validation.
 - Translate all user-facing text to ja, zh-CN, ko, es, de, fr and pt-BR.
 - Preserve concept IDs, field semantics, statistical symbols, units, and cross-references.
 - Review terminology consistently within each locale; do not translate function/export names or stable IDs.
