@@ -1018,7 +1018,13 @@
       "design": {
         "dependence": "paired",
         "pairingConfirmed": true,
-        "numberOfRaters": 2
+        "numberOfRaters": 2,
+        "raterAColumnId": "rater_a",
+        "raterBColumnId": "rater_b",
+        "sameUnitsConfirmed": true,
+        "categoryLabelsConfirmed": true,
+        "measurementScale": "nominal",
+        "weight": "unweighted"
       },
       "estimand": {
         "kind": "agreement",
@@ -1031,7 +1037,14 @@
         "pearson-correlation",
         "mcnemar-as-agreement"
       ],
-      "rationale": "Two raters classify the same subjects; Cohen's kappa targets chance-corrected agreement."
+      "rationale": "Two raters classify the same subjects; Cohen's kappa targets chance-corrected agreement.",
+      "expectedQuestions": [
+        "agreement-rater-a-column",
+        "agreement-rater-b-column",
+        "agreement-same-units-confirmation",
+        "agreement-category-alignment",
+        "agreement-scale-type"
+      ]
     },
     {
       "id": "two-raters-ordinal-weighted-agreement",
@@ -1059,7 +1072,14 @@
       "design": {
         "dependence": "paired",
         "pairingConfirmed": true,
-        "numberOfRaters": 2
+        "numberOfRaters": 2,
+        "raterAColumnId": "rater_a",
+        "raterBColumnId": "rater_b",
+        "sameUnitsConfirmed": true,
+        "categoryLabelsConfirmed": true,
+        "measurementScale": "ordinal",
+        "categoryOrderConfirmed": true,
+        "weight": "equal"
       },
       "estimand": {
         "kind": "agreement",
@@ -1072,7 +1092,16 @@
       "forbidden": [
         "unweighted-kappa-without-justification"
       ],
-      "rationale": "Weighted Cohen kappa is available, but the weight scheme must be scientifically justified."
+      "rationale": "Weighted Cohen kappa is available, but the weight scheme must be scientifically justified.",
+      "expectedQuestions": [
+        "agreement-rater-a-column",
+        "agreement-rater-b-column",
+        "agreement-same-units-confirmation",
+        "agreement-category-alignment",
+        "agreement-scale-type",
+        "agreement-ordinal-order-confirmation",
+        "agreement-kappa-weight"
+      ]
     },
     {
       "id": "multiple-raters-nominal-agreement",
