@@ -4737,16 +4737,6 @@
             "value": "two-independent-groups"
           },
           {
-            "path": "studyContext.design.dependence",
-            "op": "eq",
-            "value": "independent-units"
-          },
-          {
-            "path": "studyContext.design.dependenceConfirmed",
-            "op": "eq",
-            "value": true
-          },
-          {
             "path": "studyContext.design.numberOfGroups",
             "op": "eq",
             "value": 2
