@@ -1179,3 +1179,16 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves Fisher-z versus direct-COR scales, the n>3 versus n>1 requirements, back-transformation for interpretation, and the rejection of exact ±1 correlations under ZCOR. No correction proposed.
+
+### `meta.incidence-rate`
+
+**Status:** reviewed — findings.
+
+All eight fields and all array elements were checked. The translation preserves IRR versus IRD, person-time denominators, Mantel–Haenszel versus inverse-variance pooling, and the distinction between the pooled comparison and study-level zero-event corrections.
+
+**Finding 1**
+- **Field:** `assumptions[3]`
+- **Severity:** Minor (technical clarity)
+- **Existing:** 「既定の0.5増分は、研究単位推定値と分散のゼロイベントに使われます。」
+- **Suggested replacement:** 「研究単位の推定値と分散を計算する際、ゼロイベント研究には既定の0.5補正を適用します。」
+- **Rationale:** The current phrase makes it unclear whether the 0.5 increment is applied to event counts, estimates or variances. The replacement makes clear that it is a study-level zero-event correction used in calculating estimates and variances, while the Mantel–Haenszel pooled comparison itself uses no increment.
