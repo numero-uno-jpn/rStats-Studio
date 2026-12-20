@@ -3546,6 +3546,178 @@
         "Utiliser une pondération par score de propension lorsque conserver toutes les unités avec des poids appropriés est préférable.",
         "Utiliser une expérience randomisée lorsque l'affectation du traitement peut être contrôlée."
       ]
+    },
+    {
+      "id": "causal.weighting",
+      "title": "Pondération par score de propension et poids d’équilibrage",
+      "summary": "Calcule des poids visant à équilibrer les covariables mesurées avant le traitement entre les groupes, pour une population cible définie.",
+      "question": "Les poids estimés créent-ils une pseudo-population équilibrée pour l’estimand d’effet du traitement choisi ?",
+      "whenToUse": [
+        "À utiliser pour un traitement binaire lorsque l’estimand cible est l’ATE, l’ATT, l’ATC ou l’effet dans la population de chevauchement.",
+        "Choisir la méthode de pondération et l’estimand avant d’examiner les différences de résultats."
+      ],
+      "assumptions": [
+        "Tous les facteurs de confusion importants sont mesurés et inclus dans le modèle d’équilibrage.",
+        "La positivité (chevauchement) exige une probabilité non nulle de recevoir chacun des traitements pour les profils de covariables de la population cible.",
+        "Le traitement et les covariables doivent être correctement codés ; la fonction actuelle rejette les valeurs manquantes des covariables.",
+        "Chaque méthode a ses propres hypothèses d’équilibrage et de pondération : glm utilise les scores de propension, CBPS équilibre les covariables, IPT ajuste les poids par inclinaison et EBAL minimise l’entropie.",
+        "Par défaut, la méthode utilise des scores de propension issus d’une régression logistique (method=\"glm\") et cible l’ATE."
+      ],
+      "interpretation": [
+        "Les poids ATE ciblent la population entière ; les poids ATT ciblent les personnes traitées ; les poids ATC ciblent les témoins ; les poids ATO ciblent la population de chevauchement.",
+        "Après pondération, comparer l’équilibre des covariables entre les groupes, notamment au moyen des différences standardisées et d’autres diagnostics.",
+        "L’analyse pondérée du résultat doit utiliser des poids et une méthode de variance adaptés à l’estimand et au plan d’étude.",
+        "La fonction de pondération renvoie des poids ; une analyse distincte du résultat pondéré est nécessaire pour estimer l’effet du traitement."
+      ],
+      "cautions": [
+        "Des poids extrêmes signalent un faible chevauchement et peuvent rendre les estimations instables.",
+        "L’écrêtage ou la troncature des poids modifie la population cible et doit être justifié et signalé.",
+        "Un bon équilibre des covariables mesurées n’exclut pas une confusion non mesurée.",
+        "Dans cette implémentation, les méthodes IPT et EBAL ne prennent pas en charge ATO ; la stabilisation est ignorée pour ces méthodes."
+      ],
+      "alternatives": [
+        "Utiliser l’appariement par plus proche voisin pour construire un échantillon apparié.",
+        "Utiliser un ajustement par régression ou des méthodes doublement robustes lorsqu’elles sont disponibles et justifiées."
+      ]
+    },
+    {
+      "id": "causal.mediation",
+      "title": "Analyse de médiation causale",
+      "summary": "Décompose un effet du traitement en effets indirects passant par un médiateur et en effets directs ne passant pas par ce médiateur.",
+      "question": "Quels sont l’effet moyen de médiation causale, l’effet direct moyen et l’effet total pour le contraste de traitement spécifié ?",
+      "whenToUse": [
+        "À utiliser lorsque le médiateur est mesuré après le traitement et qu’un mécanisme causal constitue une question scientifique définie à l’avance.",
+        "Utiliser la procédure mediate quasi bayésienne ou bootstrap pour les combinaisons prises en charge de modèles linéaires et binomiaux."
+      ],
+      "assumptions": [
+        "L’interprétation causale exige l’absence de facteurs de confusion non mesurés pour les relations traitement–résultat, traitement–médiateur et médiateur–résultat.",
+        "Selon les hypothèses usuelles d’identification, il ne doit pas exister de facteur de confusion de la relation médiateur–résultat qui soit lui-même induit par le traitement.",
+        "Les modèles du médiateur et du résultat doivent être correctement spécifiés et utiliser les mêmes lignes d’analyse.",
+        "Dans rStats.js, la fonction mediate actuelle prend en charge lm et les modèles glm gaussiens ou binomiaux avec liens logit/probit ; elle exige un traitement et un médiateur numériques et n’accepte ni poids ni offsets.",
+        "Par défaut, le contraste de traitement est 1 contre 0, avec 1 000 simulations, sans bootstrap et avec des intervalles à 95 % ; robustSE vaut false par défaut."
+      ],
+      "interpretation": [
+        "ACME désigne l’effet moyen de médiation causale ; ADE, l’effet direct moyen ; tau, l’effet total.",
+        "La proportion médiée est un rapport faisant intervenir l’effet indirect et l’effet total ; elle peut être instable lorsque l’effet total est proche de zéro.",
+        "La méthode quasi bayésienne par défaut simule les paramètres des modèles ; le bootstrap constitue une autre possibilité."
+      ],
+      "cautions": [
+        "Les hypothèses nécessaires à une médiation causale sont fortes et ne peuvent pas être vérifiées à partir des seules données observées.",
+        "Un test de Sobel significatif ne remplace pas une analyse complète de médiation causale.",
+        "Les restrictions des modèles prises en charge par l’implémentation actuelle limitent les plans d’étude et les résultats analysables.",
+        "Les fonctions produit des coefficients et la médiation modérée reposent sur des estimands distincts et sont documentées séparément."
+      ],
+      "alternatives": [
+        "Utiliser une analyse de sensibilité pour évaluer dans quelle mesure une confusion non mesurée entre médiateur et résultat pourrait modifier l’ACME.",
+        "Utiliser le concept du produit des coefficients pour un calcul a × b de Sobel ou de Monte-Carlo, en tenant compte de ses hypothèses propres."
+      ]
+    },
+    {
+      "id": "model.interaction-probing",
+      "title": "Pentes simples et analyse de Johnson–Neyman",
+      "summary": "Explique une interaction en estimant la pente conditionnelle d’un prédicteur à certaines valeurs du modérateur ou sur toute une plage de valeurs.",
+      "question": "Pour quelles valeurs du modérateur le prédicteur est-il associé au résultat, et comment cette pente varie-t-elle selon le modérateur ?",
+      "whenToUse": [
+        "Utiliser l’analyse des pentes simples pour décrire comment la pente de régression conditionnelle d’un prédicteur varie selon les valeurs d’un modérateur numérique dans un modèle d’interaction ajusté.",
+        "Utiliser la procédure de Johnson–Neyman pour repérer les valeurs du modérateur auxquelles la pente conditionnelle est statistiquement différente de zéro.",
+        "Appliquer ces outils après l’ajustement d’un modèle lm ou d’un glm pris en charge contenant l’interaction entre le prédicteur et le modérateur."
+      ],
+      "assumptions": [
+        "Le modèle ajusté contient les effets principaux numériques du prédicteur et du modérateur, ainsi que leur interaction à deux facteurs.",
+        "La forme fonctionnelle du modèle de régression et ses hypothèses sur les erreurs doivent être appropriées ; les erreurs-types HC3 peuvent corriger l’estimation de la covariance en présence d’hétéroscédasticité, mais ne corrigent pas une mauvaise spécification du modèle.",
+        "Les données fournies doivent être exactement celles utilisées pour ajuster le modèle, dans le même ordre de lignes, car les indices des lignes retenues servent à retrouver les valeurs du modérateur."
+      ],
+      "interpretation": [
+        "À la valeur w du modérateur, la pente du prédicteur vaut b_pred + b_interaction × w. Son erreur-type tient compte de la covariance complète entre les coefficients du prédicteur et de l’interaction.",
+        "Par défaut, `simSlopes` rapporte la pente à la moyenne du modérateur moins un écart-type, à sa moyenne et à sa moyenne plus un écart-type, avec des intervalles à 95 % et des valeurs p bilatérales.",
+        "Les intervalles et valeurs p des pentes simples utilisent une loi t pour lm et les glm gaussiens, et une loi normale z pour les glm binomiaux.",
+        "`johnsonNeyman` calcule les valeurs du modérateur où la pente conditionnelle franchit le seuil de significativité. Il utilise une valeur critique t fondée sur les degrés de liberté résiduels pour les ajustements lm comme glm.",
+        "`inside` indique si la région significative se trouve entre les bornes ou à l’extérieur ; `modrange` indique la plage observée du modérateur."
+      ],
+      "cautions": [
+        "Utiliser les données exactes de l’ajustement, dans le même ordre de lignes. Un ordre différent peut associer silencieusement les valeurs du modérateur aux mauvaises observations ajustées.",
+        "Les valeurs par défaut moyenne ± écart-type sont calculées sur les lignes retenues par le modèle. Des valeurs explicites du modérateur peuvent être hors de la plage observée ; les pentes correspondantes sont alors des extrapolations.",
+        "La région de Johnson–Neyman doit être interprétée dans la plage observée du modérateur. Des bornes situées au-delà ne fournissent aucun appui empirique à une extrapolation.",
+        "L’implémentation utilise t pour les pentes simples des glm gaussiens mais z pour les glm binomiaux ; le contrat indique actuellement que tous les ajustements glm utilisent une référence normale. Les bornes de Johnson–Neyman utilisent t dans les deux cas.",
+        "S’il n’existe pas de bornes réelles de Johnson–Neyman, `failed` vaut true et les bornes sont infinies. `allSig` signifie qu’aucune borne ne se trouve dans la plage observée du modérateur ; cela ne prouve pas à lui seul que la pente est significative sur toute cette plage.",
+        "HC3 modifie l’estimation de la covariance, pas les coefficients ajustés ni les hypothèses causales du modèle.",
+        "Une pente conditionnelle significative n’est pas automatiquement un effet causal. Les hypothèses de confusion, de sélection, de mesure et de plan d’étude restent déterminantes."
+      ],
+      "alternatives": [
+        "Utiliser des graphiques de valeurs prédites selon le modérateur pour présenter l’interaction sur l’échelle de réponse.",
+        "Utiliser des effets marginaux ou des contrastes lorsque le prédicteur ou le modérateur est catégoriel.",
+        "N’utiliser des méthodes de modération causale que si le plan d’étude et les hypothèses d’identification permettent une interprétation causale."
+      ]
+    },
+    {
+      "id": "multivariate.pca",
+      "title": "Analyse en composantes principales (ACP)",
+      "summary": "Remplace des variables quantitatives corrélées par des composantes orthogonales qui capturent successivement autant de variance totale que possible.",
+      "question": "Les principaux motifs observés dans plusieurs variables corrélées peuvent-ils être résumés par un plus petit nombre de composantes ?",
+      "whenToUse": [
+        "Utiliser l’ACP pour résumer des variables quantitatives corrélées au moyen d’un nombre réduit de composantes linéaires qui capturent la variance totale.",
+        "Utiliser l’ACP fondée sur la covariance lorsque les échelles originales sont comparables et pertinentes ; utiliser celle fondée sur la corrélation lorsque les variables doivent contribuer sur une échelle standardisée.",
+        "N’utiliser les rotations varimax ou promax qu’après avoir déterminé qu’une rotation des axes de saturation facilitera l’interprétation ; préférer l’analyse factorielle commune lorsque l’objectif est d’étudier les facteurs latents partagés."
+      ],
+      "assumptions": [
+        "L’entrée est une matrice numérique complète et finie, avec les observations en lignes et les variables en colonnes ; le nombre d’observations doit être au moins égal au nombre de variables.",
+        "L’ACP est une transformation linéaire descriptive et n’exige pas la normalité multivariée pour calculer les composantes.",
+        "La matrice de covariance doit être semi-définie positive. Avec cor = true, chaque variable doit avoir une variance non nulle.",
+        "Par défaut, la covariance utilise le diviseur n (et non n − 1) ; le choix entre matrice de covariance et matrice de corrélation modifie les composantes."
+      ],
+      "interpretation": [
+        "La première composante est la combinaison linéaire de norme unitaire qui possède la variance la plus élevée ; chaque composante suivante capture la plus grande variance restante sous contrainte d’orthogonalité.",
+        "Les saturations (loadings) décrivent la contribution de chaque variable d’origine à une composante. Les scores sont les coordonnées des observations sur les composantes.",
+        "Les écarts-types des composantes sont les racines carrées des valeurs propres ; leurs carrés sont les variances des composantes. `princompSummary` fournit les proportions et proportions cumulées de variance totale.",
+        "Le signe des composantes est arbitraire. rStats.js oriente chaque colonne de saturations de sorte que son élément de plus grande valeur absolue soit positif, mais un autre logiciel peut renvoyer le signe opposé.",
+        "La rotation varimax fait tourner les saturations en conservant des axes orthogonaux, avec normalisation de Kaiser par défaut. Promax commence par une varimax normalisée, puis applique une rotation oblique avec m = 4 par défaut."
+      ],
+      "cautions": [
+        "L’ACP fondée sur la covariance est sensible aux unités et aux échelles de mesure ; l’ACP fondée sur la corrélation standardise les variables et peut modifier le poids substantiel accordé aux variables de faible variance.",
+        "La matrice de covariance utilise le diviseur n ; ses valeurs propres peuvent donc différer de celles de logiciels utilisant n − 1.",
+        "Lorsqu’une matrice de covariance est fournie via `covmat`, la fonction ne renvoie ni centre, ni taille d’échantillon, ni scores. Si x et covmat sont fournis ensemble, x est ignoré avec un avertissement.",
+        "Varimax conserve des axes tournés orthogonaux ; promax autorise des axes corrélés. Les saturations tournées changent l’orientation et l’ordre initial des variances des composantes ne décrit plus les axes tournés.",
+        "L’ACP explique la variance totale ; elle ne correspond pas à l’analyse factorielle commune, qui modélise la variance partagée au moyen de facteurs latents.",
+        "Un pourcentage élevé de variance cumulée ne garantit ni une interprétation scientifique pertinente ni de bonnes performances prédictives ; examiner les saturations, la stabilité et l’usage prévu."
+      ],
+      "alternatives": [
+        "Utiliser l’analyse factorielle commune lorsque l’objectif est de modéliser des facteurs latents partagés plutôt que de résumer la variance totale.",
+        "Utiliser l’analyse des correspondances pour les tableaux de contingence catégoriels.",
+        "Utiliser une réduction de dimension supervisée lorsque la cible est la prédiction d’un résultat défini."
+      ]
+    },
+    {
+      "id": "multivariate.distance",
+      "title": "Distance de Mahalanobis",
+      "summary": "Mesure à quelle distance une observation multivariée se trouve d’un centre, en tenant compte des échelles des variables et de leurs corrélations.",
+      "question": "À quelle distance une observation se trouve-t-elle du centre multivarié après prise en compte de la covariance entre les variables ?",
+      "whenToUse": [
+        "Utiliser la distance de Mahalanobis au carré pour mesurer le caractère atypique d’une observation multivariée par rapport à un centre spécifié, en tenant compte des échelles et des corrélations.",
+        "Utiliser un centre et une estimation de covariance robustes lorsque des contaminations ou des valeurs aberrantes risquent de déformer la moyenne et la covariance ordinaires ; calculer ces estimations séparément et les transmettre à `mahalanobis`."
+      ],
+      "assumptions": [
+        "Les variables doivent être numériques et alignées dans le même ordre dans les observations, le centre et la matrice de covariance.",
+        "La matrice de covariance doit être symétrique définie positive afin que son inverse définisse une métrique de distance valide.",
+        "Une référence du khi-deux à p degrés de liberté est exacte lorsque le centre et la covariance de la population sont connus sous normalité multivariée ; elle n’est pas automatiquement exacte lorsque les deux sont estimés à partir du même échantillon."
+      ],
+      "interpretation": [
+        "La fonction renvoie la distance de Mahalanobis au carré : D² = (x − center)' Σ⁻¹ (x − center). Des valeurs plus grandes indiquent une distance accrue par rapport au centre, compte tenu de la covariance.",
+        "Une entrée vectorielle représente une observation ; une entrée matricielle renvoie une distance au carré pour chaque ligne.",
+        "`center: false` omet le centrage et calcule x' Σ⁻¹ x. Par défaut, `cov` est inversée en interne ; avec `inverted: true`, la matrice fournie est utilisée directement comme Σ⁻¹.",
+        "La fonction renvoie uniquement les distances. Elle ne calcule ni valeurs p, ni seuils du khi-deux, ni indicateurs de valeurs aberrantes."
+      ],
+      "cautions": [
+        "La matrice de covariance doit respecter le même ordre de variables que les colonnes de x. Réordonner ou redimensionner les variables exige une modification correspondante de la matrice de covariance.",
+        "La fonction n’estime ni le centre ni la covariance et ne les rend pas robustes. Le dépistage robuste des valeurs aberrantes multivariées exige de fournir une estimation robuste du centre et de la covariance.",
+        "Une matrice de covariance singulière provoque une erreur lorsque la fonction doit l’inverser. L’implémentation ne vérifie pas complètement la symétrie ni la définie-positivité ; l’appelant doit donc fournir une matrice valide (ou son inverse).",
+        "Ne pas considérer un seuil du khi-deux comme exact lorsque le centre et la covariance sont estimés à partir des mêmes observations ; utiliser une calibration adaptée à l’échantillon fini et au plan d’étude.",
+        "Les observations incomplètes ou non finies ne sont pas automatiquement omises ; préparer des entrées complètes et compatibles avant le calcul.",
+        "Une distance élevée est un signal diagnostique, pas la preuve qu’une observation est erronée. Examiner le profil multivarié et le contexte de génération des données avant d’exclure un cas."
+      ],
+      "alternatives": [
+        "Utiliser des distances multivariées robustes lorsque la moyenne ou la covariance ordinaires sont sensibles à la contamination.",
+        "Utiliser des diagnostics univariés lorsque la préoccupation porte sur une valeur extrême dans une seule variable plutôt que sur une combinaison multivariée."
+      ]
     }
   ]
 }
