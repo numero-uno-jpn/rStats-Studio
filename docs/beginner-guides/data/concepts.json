@@ -2649,7 +2649,6 @@
         "For cumulative/dynamic timeROC, cases have the event of interest strictly before t and controls remain event-free strictly beyond t; under competing-risk definition (ii), subjects with another event before t are also controls. Event-time ties at t require care.",
         "Right censoring must be handled using the method's weighting assumptions; competing risks require the appropriate event-type definition.",
         "Sensitivity, specificity and predictive values depend on the time horizon and case/control definition.",
-        "For cumulative/dynamic timeROC, cases experience the event of interest before t and controls remain event-free beyond t; under competing-risk definition (ii), subjects with another event before t are also controls.",
         "Censoring weights default to marginal Kaplan–Meier and may use Cox or Aalen models; iid standard errors are available only with marginal weights. timeROCCompare requires the same subjects and evaluation times for both markers.",
         "survivalROC offers Kaplan–Meier or nearest-neighbour estimation; the default switches to nearest-neighbour when span or lambda is supplied.",
         "The seSpPPVNPV rule is marker > cutpoint; the threshold direction and event-of-interest coding must match the clinical decision rule."
