@@ -1001,6 +1001,165 @@
         "Utiliser des tests de proportions indépendantes lorsque des unités différentes sont échantillonnées dans chaque groupe.",
         "Utiliser un modèle logistique ou catégoriel à mesures répétées lorsqu'un ajustement sur des covariables, des dossiers répétés incomplets ou une structure de dépendance plus complexe est nécessaire."
       ]
+    },
+    {
+      "id": "test.proportion.trend",
+      "title": "Test de tendance des proportions",
+      "summary": "Teste si une proportion de succès binaire évolue systématiquement entre des groupes indépendants ordonnés.",
+      "question": "Existe-t-il une tendance croissante ou décroissante de la probabilité de succès entre les groupes ordonnés ?",
+      "whenToUse": [
+        "À utiliser lorsque les groupes sont indépendants, ont un ordre pertinent et que la question porte sur une tendance linéaire de la proportion de succès selon des scores numériques définis à l'avance.",
+        "Utiliser un test général d'égalité des proportions lorsqu'aucune tendance ordonnée n'est hypothétique ou lorsque toute forme de différence entre groupes est pertinente."
+      ],
+      "assumptions": [
+        "Les groupes sont indépendants et les résultats sont binaires, avec une définition cohérente du succès.",
+        "L'ordre des groupes et les scores numériques utilisés pour définir la tendance sont justifiés scientifiquement et choisis avant l'examen des proportions observées.",
+        "La méthode teste une tendance linéaire à un degré de liberté au moyen d'une régression pondérée des proportions de groupe sur les scores ; elle ne teste pas toutes les différences possibles entre groupes."
+      ],
+      "interpretation": [
+        "Le test renvoie une statistique du chi-deux à un degré de liberté pour l'écart à une tendance linéaire nulle selon les scores choisis.",
+        "Une faible valeur p constitue un argument en faveur d'une tendance linéaire des proportions, mais la statistique renvoyée est non négative et n'indique pas si la tendance est croissante ou décroissante.",
+        "Le test ne renvoie ni estimation signée de la pente ni intervalle de confiance ; examiner les proportions des groupes ou ajuster un modèle de régression approprié lorsque le sens et l'ampleur sont nécessaires."
+      ],
+      "cautions": [
+        "Ne pas choisir l'ordre des groupes ou les scores après avoir examiné les proportions observées.",
+        "Une tendance significative n'implique pas que chaque groupe adjacent diffère, et un test de tendance linéaire peut manquer des différences non monotones.",
+        "Les scores sont espacés régulièrement par défaut : 1, 2, …, k. Utiliser des scores numériques explicites lorsque l'espacement entre doses ou groupes ordonnés n'est pas égal.",
+        "Au moins deux scores finis distincts sont nécessaires. Un groupe dont le score est manquant est exclu de la régression de tendance, mais ses effectifs contribuent encore à la proportion regroupée et aux poids.",
+        "Le test est indéfini lorsque tous les groupes ont zéro succès ou lorsque tous les essais sont des succès."
+      ],
+      "alternatives": [
+        "Utiliser un test général de proportions multigroupes lorsque la forme des différences n'est pas définie à l'avance.",
+        "Utiliser une régression logistique avec un score numérique ordonné lorsque le coefficient de tendance signé, son intervalle de confiance ou un ajustement sur des covariables est nécessaire."
+      ]
+    },
+    {
+      "id": "test.poisson.rate",
+      "title": "Test exact d'un taux d'événements de Poisson",
+      "summary": "Teste un taux d'événements ou compare deux taux d'événements à partir des nombres d'événements et de leurs durées d'exposition.",
+      "question": "Le taux d'événements est-il égal à une valeur spécifiée, ou le rapport de deux taux de population est-il égal à une valeur spécifiée ?",
+      "whenToUse": [
+        "À utiliser pour des nombres d'événements observés pendant une durée-personne, une durée-surface ou une autre mesure d'exposition connue lorsque le modèle de taux de Poisson est raisonnable.",
+        "Utiliser la forme à un échantillon pour comparer un taux à un taux de référence, ou la forme à deux échantillons pour comparer deux taux indépendants en tenant compte de l'exposition de chaque groupe."
+      ],
+      "assumptions": [
+        "Les nombres d'événements sont indépendants et suivent des lois de Poisson sous l'hypothèse nulle, avec un taux d'événements constant pendant chaque période d'exposition indiquée.",
+        "Les définitions des événements et les unités d'exposition sont cohérentes entre les groupes ; chaque base de temps est positive et finie.",
+        "Le test à deux taux suppose des nombres de Poisson indépendants dans les deux groupes."
+      ],
+      "interpretation": [
+        "Pour un groupe, le taux estimé est le nombre d'événements divisé par son exposition. L'intervalle exact est l'intervalle de Garwood fondé sur les quantiles de Poisson/gamma.",
+        "Pour deux groupes, l'estimation est le taux du premier groupe divisé par celui du second. Conditionnellement au nombre total d'événements, le test devient un test binomial exact ; son intervalle est transformé de l'intervalle de Clopper–Pearson vers l'échelle du rapport des taux.",
+        "La valeur p bilatérale utilise un classement par probabilité, en additionnant les résultats dont la probabilité n'est pas supérieure à celle du nombre observé ; elle n'est pas simplement le double de la plus petite probabilité de queue.",
+        "Les alternatives unilatérales produisent des intervalles unilatéraux. Le taux ou le rapport de taux hypothétique vaut 1 par défaut, et le résultat à deux taux suit l'ordre des deux nombres d'événements et de leurs durées d'exposition."
+      ],
+      "cautions": [
+        "Ne pas comparer les nombres bruts d'événements lorsque les durées d'exposition diffèrent ; comparer les taux à l'aide des dénominateurs d'exposition correspondants.",
+        "Si les nombres varient davantage que ne le permet le modèle de Poisson, sont regroupés, hétérogènes ou générés par un taux variable, le modèle exact de Poisson peut sous-estimer l'incertitude ou être inapproprié.",
+        "Pour deux groupes, inverser leur ordre dans l'entrée inverse le rapport des taux.",
+        "La base de temps doit être positive et finie. Avec deux nombres d'événements nuls, le test renvoie p = 1 et un intervalle [0, 1], tandis que le rapport des taux observés est indéfini."
+      ],
+      "alternatives": [
+        "Utiliser une régression de Poisson avec un offset d'exposition pour ajuster les taux sur des covariables ou plusieurs prédicteurs.",
+        "Utiliser une régression quasi-Poisson ou binomiale négative en présence de surdispersion des comptages."
+      ]
+    },
+    {
+      "id": "test.multiple-comparison",
+      "title": "Comparaisons multiples",
+      "summary": "Planifie et évalue une famille de contrastes liés en contrôlant la probabilité de résultats faussement positifs dans l'ensemble de la famille.",
+      "question": "Quelles comparaisons sont effectuées et quel taux d'erreur faut-il contrôler sur l'ensemble de celles-ci ?",
+      "whenToUse": [
+        "À utiliser lorsque plusieurs hypothèses ou contrastes sont examinés comme une même famille scientifique.",
+        "Définir la famille et le critère d'erreur visé avant d'examiner les résultats.",
+        "Utiliser pAdjust lorsque l'on dispose déjà d'un vecteur défini de valeurs p ; cette fonction ajuste ces valeurs, mais n'estime pas les contrastes et ne produit pas d'intervalles de confiance simultanés."
+      ],
+      "assumptions": [
+        "La famille de comparaisons doit correspondre à la question scientifique et au plan d'analyse.",
+        "Les différentes procédures contrôlent des critères d'erreur différents et reposent sur des hypothèses différentes concernant les statistiques de test.",
+        "Les procédures post-hoc peuvent être fondées sur un modèle, sur les rangs, sur toutes les paires ou sur plusieurs traitements comparés à un témoin ; elles ne sont pas interchangeables.",
+        "La méthode par défaut est Holm. Les méthodes disponibles comprennent Bonferroni, Holm, Hochberg, Hommel, BH/fdr, BY et none."
+      ],
+      "interpretation": [
+        "Le contrôle du risque familial limite la probabilité d'au moins un rejet erroné dans la famille sous les hypothèses de la procédure.",
+        "Le contrôle du taux de fausses découvertes vise la proportion attendue de découvertes erronées parmi les hypothèses rejetées.",
+        "Les valeurs p ajustées ou les intervalles de confiance simultanés doivent être interprétés par rapport à la famille spécifiée."
+      ],
+      "cautions": [
+        "Ne pas sélectionner la famille après avoir vu quelles comparaisons sont significatives.",
+        "Un ajustement pour comparaisons multiples ne peut pas corriger des données biaisées, un modèle mal spécifié ou un test invalide.",
+        "Une procédure post-hoc de comparaisons par paires et un ajustement générique des valeurs p peuvent donner des résultats différents, car ils utilisent des informations différentes.",
+        "Les valeurs NaN restent NaN et sont exclues de la taille de famille par défaut. Un n fourni doit être fini et au moins égal au nombre de valeurs p non-NaN ; Hommel exige en outre un n entier inférieur ou égal à 65536."
+      ],
+      "alternatives": [
+        "Utiliser un contraste défini à l'avance lorsque seules quelques comparaisons scientifiques sont pertinentes.",
+        "Utiliser un modèle avec des contrastes planifiés lorsque les comparaisons sont liées à une régression ou à un plan factoriel."
+      ]
+    },
+    {
+      "id": "test.posthoc.all-pairs",
+      "title": "Comparaisons de toutes les paires de moyennes de groupes",
+      "summary": "Compare chaque paire de moyennes de groupes indépendants à l'aide d'une procédure paramétrique adaptée aux hypothèses de variance.",
+      "question": "Quelles paires de moyennes de groupes indépendants diffèrent, en tenant compte de la famille de comparaisons ?",
+      "whenToUse": [
+        "À utiliser pour toutes les comparaisons par paires de moyennes dans un plan multigroupe.",
+        "Choisir des procédures à variance regroupée telles que Tukey/Tukey–Kramer ou Scheffé lorsque leurs hypothèses de modèle sont défendables ; utiliser Games–Howell ou Tamhane T2 pour des variances inégales."
+      ],
+      "assumptions": [
+        "Les groupes sont indépendants et la réponse est quantitative.",
+        "Les procédures à variance regroupée et celles à variances inégales utilisent des erreurs-types et des lois de référence différentes.",
+        "La famille comprend toutes les paires parmi les groupes sélectionnés.",
+        "Tukey/Tukey–Kramer utilise la variance regroupée au sein des groupes et la loi de l'étendue studentisée ; Games–Howell utilise les erreurs-types de Welch et des degrés de liberté propres à chaque paire ; Tamhane T2 utilise par défaut les degrés de liberté de Welch–Satterthwaite."
+      ],
+      "interpretation": [
+        "Chaque contraste estime une différence entre deux moyennes de groupes.",
+        "Les valeurs p ajustées ou les intervalles simultanés tiennent compte de l'ensemble des comparaisons par paires selon la procédure choisie.",
+        "Rapporter la différence moyenne estimée et son intervalle lorsqu'ils sont disponibles.",
+        "Scheffé fournit une inférence simultanée pour toutes les différences par paires ou les contrastes fournis à l'aide d'une loi F avec k−1 et N−k degrés de liberté."
+      ],
+      "cautions": [
+        "Ne pas appliquer ces méthodes à des données appariées ou en blocs.",
+        "Ne pas utiliser une procédure à variance regroupée lorsque ses hypothèses de variance ne sont pas défendables.",
+        "Un test global significatif n'identifie pas les paires qui diffèrent.",
+        "Les procédures exportées ont des hypothèses de variance, des lois de référence et des formats de sortie différents ; choisir celle qui correspond au plan plutôt que de les considérer comme interchangeables."
+      ],
+      "alternatives": [
+        "Utiliser des méthodes par paires fondées sur les rangs lorsque l'estimand et les hypothèses appellent une comparaison de rangs.",
+        "Utiliser une procédure de comparaisons multiples à un témoin lorsque chaque traitement est comparé uniquement à un témoin commun.",
+        "Utiliser le concept distinct de tests t par paires lorsque les comparaisons sont appariées par sujet ou par position."
+      ]
+    },
+    {
+      "id": "test.posthoc.many-to-one",
+      "title": "Comparaisons paramétriques de plusieurs traitements à un témoin",
+      "summary": "Compare chaque moyenne de traitement à un témoin commun à l'aide de l'inférence simultanée de Dunnett.",
+      "question": "Quelles moyennes de traitement diffèrent du témoin après prise en compte de la famille de comparaisons partageant ce témoin ?",
+      "whenToUse": [
+        "À utiliser pour des groupes indépendants lorsque chaque traitement est comparé au même témoin et que le résultat est quantitatif.",
+        "Utiliser la procédure de Dunnett lorsqu'un modèle à un facteur et variance regroupée est approprié."
+      ],
+      "assumptions": [
+        "Le premier niveau du groupe est le témoin ; chaque autre niveau est comparé à celui-ci.",
+        "La procédure utilise une variance regroupée estimée à partir de tous les groupes.",
+        "Les valeurs p sont des probabilités t multivariées simultanées ; l'alternative bilatérale est utilisée par défaut.",
+        "Le premier groupe est le témoin, la variance regroupée utilise tous les groupes et l'alternative par défaut est bilatérale."
+      ],
+      "interpretation": [
+        "Chaque contraste est la moyenne du traitement moins la moyenne du témoin.",
+        "Les valeurs p simultanées contrôlent le risque familial sur l'ensemble des comparaisons traitement-témoin.",
+        "Les deux implémentations utilisent ici des probabilités t multivariées exactes, mais leurs valeurs p bilatérales diffèrent : dunnettTest double la probabilité de queue unilatérale maximale (plafonnée à 1), tandis que glhtDunnett utilise la statistique t absolue maximale."
+      ],
+      "cautions": [
+        "Ne pas interpréter la procédure comme une comparaison de toutes les paires.",
+        "Changer le niveau du témoin modifie les contrastes et leur sens.",
+        "L'hypothèse de variance regroupée doit être appropriée aux données.",
+        "dunnettTest et glhtDunnett utilisent des constructions différentes des valeurs p simultanées bilatérales ; leurs résultats peuvent différer numériquement même avec les mêmes données et le même témoin.",
+        "Changer le premier groupe modifie le témoin et le sens de chaque contraste traitement moins témoin."
+      ],
+      "alternatives": [
+        "Utiliser des méthodes de comparaisons multiples à un témoin fondées sur les rangs lorsqu'un estimand de rang est plus approprié.",
+        "Utiliser les comparaisons de Friedman–Nemenyi à un témoin pour des plans répétés en blocs complets."
+      ]
     }
   ]
 }
