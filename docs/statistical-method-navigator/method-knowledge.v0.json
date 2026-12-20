@@ -11485,13 +11485,19 @@
           "citation": "NIST/SEMATECH e-Handbook of Statistical Methods: One-Way ANOVA.",
           "url": "https://www.itl.nist.gov/div898/handbook/prc/section4/prc433.htm",
           "supports": "One-way ANOVA assumptions, F test, and interpretation."
+        },
+        {
+          "kind": "software-reference-fixture",
+          "citation": "rStats.js v1.43.0 test/fixtures/aovOneway.json case 10, generated against R 4.6.2; summary(aov(y ~ group)) one-factor ANOVA reference.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/test/fixtures/aovOneway.json",
+          "supports": "Classical one-way F statistic, numerator/denominator degrees of freedom, p-value, and sums of squares for four independent groups."
         }
       ],
       "review": {
         "status": "source-checked",
         "reviewedOn": "2026-12-20",
-        "confidence": "moderate",
-        "notes": "Exact API and default/varEqual behavior checked. The method is conditional on a common-variance model; the navigator should not infer that assumption from a single variance-test p-value."
+        "confidence": "high",
+        "notes": "The pinned v1.43.0 onewayTest overloads, varEqual default false, explicit varEqual:true classical branch, minimum group sizes, pooled-variance zero error, and result contract were checked against source and TSDoc. R 4.6.2 aovOneway fixture case 10 confirms the one-factor F/df/p reference; the direct onewayTest adapter and browser verification remain pending. The common-variance assumption must be explicitly accepted and is never inferred from a variance-test p-value."
       }
     },
     {
