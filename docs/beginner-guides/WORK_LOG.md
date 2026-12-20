@@ -1839,3 +1839,9 @@
 - Translated concepts 81–90 into Brazilian Portuguese: time-dependent Cox models, Cox frailty/mixed effects, competing-risk cumulative incidence and Fine–Gray, Gray's test, parametric survival regression, RMST, proportional-hazards diagnostics, meta-analysis effect-size calculation, fixed/random-effects meta-analysis, and meta-regression/subgroups.
 - Preserved start/stop risk-set boundaries and no-look-ahead requirements; conditional versus marginal frailty effects; Aalen–Johansen/Fine–Gray estimands and censoring weights; Gray versus log-rank; AFT time ratios and censoring types; RMST horizon; Schoenfeld diagnostics; study-level yi/vi transformations and corrections; tau-squared/prediction interpretation; and ecological-fallacy limitations.
 - Portuguese now contains 90/168 entries in exact English ID order. Next: translate concepts 91–100.
+
+## 2026-12-20 — Step 254: Brazilian Portuguese translation batch 10
+
+- Translated concepts 91–100 into Brazilian Portuguese: three-level/multilevel meta-analysis, multivariate meta-analysis, network meta-analysis, sparse binary meta-analysis, publication-bias diagnostics, influence/sensitivity analysis, heterogeneity, robust variance estimation, Bland–Altman agreement, and categorical agreement.
+- Preserved effect nesting versus sampling covariance; connected-network/transitivity/consistency assumptions; common-effect MH/Peto versus raw-count GLMM; funnel asymmetry versus publication-bias causation; leave-one-out defaults; tau²/I²/prediction distinctions; cluster-robust degrees of freedom; repeated-measure agreement variants; and kappa/Kendall-W estimands and category ordering.
+- Portuguese now contains 100/168 entries in exact English ID order. Next: translate concepts 101–110.
