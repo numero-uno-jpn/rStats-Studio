@@ -1102,23 +1102,34 @@
       "when": {
         "all": [
           {
-            "path": "studyContext.design.dependence",
-            "op": "in",
-            "value": [
-              "paired",
-              "repeated-within-unit"
+            "all": [
+              {
+                "path": "studyContext.design.dependence",
+                "op": "in",
+                "value": [
+                  "paired",
+                  "repeated-within-unit"
+                ]
+              },
+              {
+                "path": "studyContext.design.pairingConfirmed",
+                "op": "eq",
+                "value": true
+              },
+              {
+                "not": {
+                  "path": "studyContext.design.unitIdColumnId",
+                  "op": "exists",
+                  "value": true
+                }
+              }
             ]
           },
           {
-            "path": "studyContext.design.pairingConfirmed",
-            "op": "eq",
-            "value": true
-          },
-          {
             "not": {
-              "path": "studyContext.design.unitIdColumnId",
-              "op": "exists",
-              "value": true
+              "path": "studyContext.analysisPurpose",
+              "op": "eq",
+              "value": "compare-paired-means"
             }
           }
         ]
