@@ -1626,3 +1626,9 @@
 - Preserved ATE/ATT/ATC/ATO targets and method restrictions; mediation identification and supported-model/default limits; simple-slope reference distributions, retained-row alignment and Johnson–Neyman failure semantics; PCA covariance divisor, rotations and score availability; and squared-distance, covariance-validity and finite-sample calibration cautions.
 - Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
 - Next batch: concepts 111–115.
+## 2026-12-20 — German localization batch 23
+
+- German locale now contains **115/168** concepts. Concepts 111–115 cover cluster analysis, multidimensional scaling, maximum-likelihood factor analysis, linear discriminant analysis, and naive Bayes classification.
+- Preserved distance/linkage and one-dimensional ckmeans limits; classical/non-metric/Sammon geometry and stress differences; factor-model likelihood, uniqueness and score availability; LDA covariance/prior/CV behavior; and naive Bayes conditional-independence, smoothing, missing-level and runtime naAction behavior.
+- Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
+- Next batch: concepts 116–120.
