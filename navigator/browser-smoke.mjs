@@ -670,16 +670,16 @@ async function testOneSampleBinaryEventLevel(page, eventLevelResponse = "0") {
   await page.locator("#navigatorFlow .navigator-method h4").filter({ hasText: "Exact one-sample binomial test" }).waitFor();
   const methodCard = page.locator("#navigatorFlow .navigator-method").filter({ hasText: "Exact one-sample binomial test" });
   const methodText = await methodCard.innerText();
-  for (const expected of ["Estimand:", "Why this method is suggested", "Eligibility conditions", "Assumptions and limitations", "Important cautions", "Verified references", "Public API verified", "rStats.js v1.43.0", "binomTest", "Public API / argument contract", "Not yet integrated"]) {
+  for (const expected of ["Estimand:", "Why this method is suggested", "Eligibility conditions", "Assumptions and limitations", "Important cautions", "Verified references", "Public API verified", "rStats.js v1.43.0", "binomTest", "Public API / argument contract"]) {
     if (!methodText.includes(expected)) throw new Error("Recommendation card is missing " + expected + ": " + methodText);
   }
   await methodCard.locator("details.navigator-api-contract summary").click();
   const apiContract = await methodCard.locator("details.navigator-api-contract p").textContent();
   if (!apiContract?.includes("binomTest(successes, trials") || !apiContract.includes("p0")) throw new Error("Pinned API argument contract is missing from the recommendation card: " + apiContract);
   if (await methodCard.locator("a[href^='https://']").count() === 0) throw new Error("Recommendation card has no source evidence link");
-  if (await methodCard.locator("button").count() !== 0) throw new Error("A method marked needs-integration exposed an executable button");
+  if (await methodCard.locator("button").count() !== 1) throw new Error("The verified one-sample binomial method did not expose exactly one run button");
 }
-async function beginOneSampleBinaryFlow(page,csv){
+async function beginOneSampleBinaryFlow(page,csv,successLevel="1"){
  await page.goto(baseUrl);
  await page.locator("#csv").setInputFiles({name:"one-sample-binary-edge.csv",mimeType:"text/csv",buffer:Buffer.from(csv)});
  await page.locator('[data-sheet="navigator"]').click();
@@ -702,7 +702,7 @@ async function beginOneSampleBinaryFlow(page,csv){
  await page.locator('#navQuestionForm input[type="number"]').fill("0.5");
  await page.locator("#navQuestionForm button[type=submit]").click();
  await page.locator("#navigatorFlow h3").filter({hasText:"Which observed binary value represents the event"}).waitFor();
- await page.locator("#navQuestionForm select").first().selectOption({label:"1"});
+ await page.locator("#navQuestionForm select").first().selectOption({label:successLevel});
  await page.locator("#navQuestionForm button[type=submit]").click();
 }
 async function testOneSampleBinaryMissingPolicy(page){
@@ -722,6 +722,32 @@ async function testOneSampleBinaryDependentTrials(page){
  await page.locator("#navigatorFlow .navigator-alert").filter({hasText:"The observations are dependent or do not share a common success probability"}).waitFor();
  if(await page.locator("#navigatorFlow .navigator-method h4").filter({hasText:"Exact one-sample binomial test"}).count())throw new Error("The exact binomial method was recommended for dependent or heterogeneous trials");
 }
+async function testOneSampleBinomialExecution(page){
+ const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/one-sample-binomial-rstats-1.43.0.json"),"utf8"));
+ const rows=["participant_id,event"];
+ for(let i=0;i<fixture.args.successes;i++)rows.push("P"+String(i+1)+",event");
+ for(let i=0;i<fixture.args.trials-fixture.args.successes;i++)rows.push("P"+String(fixture.args.successes+i+1)+",no-event");
+ await beginOneSampleBinaryFlow(page,rows.join("\n")+"\n","event");
+ await answerQuestion(page,"Can each row be treated as an independent Bernoulli trial","Yes — independent trials with a common success probability");
+ await answerQuestion(page,"Which alternative hypothesis was prespecified for the success probability relative to p₀","One-sided: p is higher than p₀");
+ await answerQuestion(page,"Which confidence level was prespecified for the exact binomial interval","99%");
+ const method=page.locator("#navigatorFlow .navigator-method").filter({hasText:"Exact one-sample binomial test"});
+ await method.waitFor();
+ const runButton=page.locator('[data-navigator-run="one-sample-exact-binomial"]');
+ await runButton.waitFor();
+ await runButton.click();
+ const rendered=page.locator("#navigatorFlow .navigator-execution-result, #navigatorFlow .navigator-error").first();
+ await rendered.waitFor();
+ const errors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
+ if(errors.length)throw new Error("Exact one-sample binomial execution failed: "+errors.join(" | "));
+ const result=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+ for(const expected of ["35","19","54","0.648148","0.5","0.0201118","0.481283","Clopper–Pearson","p > p₀","Complete trials","Missing trials excluded","0"]){
+  if(!result.includes(expected))throw new Error("Exact binomial result missing "+expected+": "+result);
+ }
+ if(!result.includes("independent Bernoulli trials with a common success probability"))throw new Error("Exact binomial result omitted its Bernoulli design limitation: "+result);
+ process.stdout.write("Exact one-sample binomial browser execution passed: R 4.6.2 exact p-value/Clopper–Pearson interval, p0/alternative/confidence, counts, and missingness display.\n");
+}
+
 async function testNoDataCsv(page) {
   await page.goto(baseUrl);
   const dialogPromise = page.waitForEvent("dialog");
@@ -1515,6 +1541,9 @@ try {
   await testOneSampleBinaryEventLevel(oneSamplePage);
   await oneSamplePage.close();
   process.stdout.write("One-sample binary browser check passed: independent-unit confirmation, reference probability, observed event levels, explicit choice of 0 as success, and exact-binomial recommendation.\n");
+  const binomialExecutionPage = await browser.newPage();
+  await testOneSampleBinomialExecution(binomialExecutionPage);
+  await binomialExecutionPage.close();
   const binaryEventUnsurePage = await browser.newPage();
   await testOneSampleBinaryEventLevel(binaryEventUnsurePage, "unsure");
   await binaryEventUnsurePage.close();

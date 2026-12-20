@@ -10201,11 +10201,11 @@
         "entry": "tests",
         "export": "binomTest",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
-        "api": "binomTest(successes, trials, { p: p0 }); alternatively binomTest([successes, failures], { p: p0 }). Exact two-sided p-values use probability ordering; the confidence interval is Clopper–Pearson.",
+        "status": "implemented",
+        "api": "Public root tests export: binomTest(successes, trials, { p: p0, alternative, confLevel }). The Navigator passes the prespecified p0, alternative (two.sided/less/greater), and confidence level explicitly. The result provides successes, trials, exact probability-ordering p-value, observed proportion, null probability, and Clopper–Pearson confidence interval. The guarded Studio adapter requires two observed binary levels, an explicitly selected success level, independent Bernoulli trials with a common probability, and no missing outcomes or prespecified complete-case exclusion.",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/binomTest.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "implemented-and-verified"
       },
       "evidence": [
         {
@@ -10225,13 +10225,19 @@
           "citation": "R stats binom.test documentation.",
           "url": "https://stat.ethz.ch/R-manual/R-devel/library/stats/html/binom.test.html",
           "supports": "R reference exact binomial test and probability parameter."
+        },
+        {
+          "kind": "software-reference-fixture",
+          "citation": "rStats.js v1.43.0 binomTest fixture case index 2, generated against R 4.6.2.",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/test/fixtures/binomTest.json",
+          "supports": "Success/trial counts, exact one-sided p-value, observed proportion, and one-sided Clopper–Pearson interval."
         }
       ],
       "review": {
         "status": "source-checked",
         "reviewedOn": "2026-12-20",
         "confidence": "moderate",
-        "notes": "Exact API and interval construction checked. Independence and constant-probability assumptions must be confirmed by the study design."
+        "notes": "Pinned rStats.js v1.43.0 implementation/TSDoc and the R 4.6.2 binomTest fixture were source-checked. The profile-first browser flow confirms event level, independent/common-probability trial model, p0, alternative, confidence level, and missingness policy. Production-catalog Chromium execution matched the exact p-value and Clopper–Pearson interval without a test-server metadata override."
       }
     },
     {
