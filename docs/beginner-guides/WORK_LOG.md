@@ -1632,3 +1632,9 @@
 - Preserved aovEz duplicate/incomplete-cell handling, within-/between-factor ordering and sphericity corrections; reference-grid covariate reduction, averaging weights, contrast direction and ordinal latent scale; GLM family/link and quasi-likelihood/AIC limitations; logistic event-level ordering, binomial link options and separation; and Poisson log-offset, mean-variance assumption, overdispersion and cluster-dependence caveats.
 - Validated all 55 French entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
 - Result: zero structural issues. Next: translate concepts 56–60.
+## 2026-12-20 — Step 223: French translation batch 12
+
+- Translated concepts 56–60 into French: quasi-Poisson regression, Gamma regression, negative-binomial regression, cumulative-link ordinal regression, and linear mixed-effects models.
+- Preserved quasi-likelihood dispersion scaling and unavailable likelihood-based AIC/LR tests; Gamma strict positivity and inverse-link default; negative-binomial variance parameterization, theta estimation and Poisson limit; ordinal ordered-factor requirement, threshold/link defaults and proportional-odds extensions; and mixed-model random-effect assumptions, REML versus ML use and singular-fit diagnostics.
+- Validated all 60 French entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
+- Result: zero structural issues. Next: translate concepts 61–65.
