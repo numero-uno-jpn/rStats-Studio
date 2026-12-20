@@ -2066,6 +2066,33 @@ export function prepareDunnManyOneInputs(data,outcomeColumn,groupColumn,groupLev
   apiToUserLevel:Object.fromEntries(apiLabels.map((label,i)=>[label,prepared.groupLevels[order[i]]]))};
 }
 
+/** Prepare Conover many-to-one rank input using the same validated rank layout and control-first recoding. */
+export function prepareConoverManyOneInputs(data,outcomeColumn,groupColumn,groupLevels,controlGroupLevel,missingHandling,measurementType,measurementTypeConfirmed,orderedLevels,categoryOrderConfirmed){
+ return prepareDunnManyOneInputs(data,outcomeColumn,groupColumn,groupLevels,controlGroupLevel,missingHandling,measurementType,measurementTypeConfirmed,orderedLevels,categoryOrderConfirmed);
+}
+
+/** Execute Conover's many-to-one rank comparison with exact single-step multivariate-t inference. */
+export function executeConoverManyOne(data,outcomeColumn,groupColumn,groupLevels,controlGroupLevel,missingHandling,measurementType,measurementTypeConfirmed,orderedLevels,categoryOrderConfirmed,alternative,kruskalOmnibusStatus,kwManyOneConoverTest){
+ if(typeof kwManyOneConoverTest!=="function")throw new TypeError("The pinned rStats.js kwManyOneConoverTest export is required.");
+ if(!["two.sided","less","greater"].includes(alternative))throw new RangeError("A prespecified two-sided or one-sided rank alternative is required.");
+ if(kruskalOmnibusStatus!=="rejected")throw new RangeError("Conover many-to-one post-hoc inference requires a rejected prespecified Kruskal-Wallis omnibus test.");
+ const prepared=prepareConoverManyOneInputs(data,outcomeColumn,groupColumn,groupLevels,controlGroupLevel,missingHandling,measurementType,measurementTypeConfirmed,orderedLevels,categoryOrderConfirmed);
+ const apiResult=kwManyOneConoverTest(prepared.x,prepared.g,{pAdjustMethod:"single-step",alternative});
+ const k=prepared.numberOfGroups,df=prepared.N-k;
+ const validColumn=matrix=>Array.isArray(matrix)&&matrix.length===k-1&&matrix.every(row=>Array.isArray(row)&&row.length===1&&Number.isFinite(row[0]));
+ if(!apiResult||typeof apiResult.method!=="string"||!apiResult.method.includes("Conover")||!apiResult.method.includes("many-to-one")||
+    apiResult.pAdjustMethod!=="single-step"||apiResult.dist!=="t"||!Array.isArray(apiResult.parameter)||apiResult.parameter.length!==2||
+    apiResult.parameter[0]!==k-1||apiResult.parameter[1]!==df||apiResult.alternative!==alternative||
+    !validColumn(apiResult.statistic)||!validColumn(apiResult.pValue)||apiResult.pValue.some(row=>row[0]<0||row[0]>1)||
+    !Array.isArray(apiResult.rowNames)||apiResult.rowNames.length!==k-1||
+    !Array.isArray(apiResult.colNames)||apiResult.colNames.length!==1||apiResult.colNames[0]!=="DUNN_CONTROL"||
+    apiResult.rowNames.some((label,i)=>label!==prepared.apiGroupOrder[i+1])||!Array.isArray(apiResult.warnings)){
+  throw new TypeError("rStats.js kwManyOneConoverTest returned an invalid Conover many-to-one result.");
+ }
+ const result={...apiResult,rowNames:apiResult.rowNames.map(label=>prepared.apiToUserLevel[label]),colNames:[prepared.controlGroupLevel]};
+ return {methodId:"conover-many-to-one-after-kruskal",...prepared,alternative,kruskalOmnibusStatus,pAdjustMethod:"single-step",degreesOfFreedom:df,result};
+}
+
 /** Execute Dunn's many-to-one rank comparison with the pinned simultaneous single-step normal reference. */
 export function executeDunnManyOne(data,outcomeColumn,groupColumn,groupLevels,controlGroupLevel,missingHandling,measurementType,measurementTypeConfirmed,orderedLevels,categoryOrderConfirmed,alternative,kruskalOmnibusStatus,kwManyOneDunnTest){
  if(typeof kwManyOneDunnTest!=="function")throw new TypeError("The pinned rStats.js kwManyOneDunnTest export is required.");
