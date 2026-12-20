@@ -832,3 +832,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves alpha versus omega model dependence, omega total versus hierarchical interpretation, the default factor extraction/rotation options, and the distinct missing-data and constant-item handling. No correction proposed.
+
+### `agreement.method-comparison`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the error-in-both-methods premise, the Deming error-ratio orientation, Passing–Bablok and weighted-Deming defaults, bias interpretation, bootstrap settings, and missing-pair behavior. No correction proposed.
