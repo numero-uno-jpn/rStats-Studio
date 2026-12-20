@@ -1438,3 +1438,8 @@
 
 - Spanish locale now contains 130/168 concepts. Concepts 126–130 cover trial planning, classical power/sample size, LOESS/kernel smoothing, splines and time-series forecasting.
 - Next batch: concepts 131–135 (autocorrelation, autoregressive models, time-series decomposition, missing-data methods and time-series outlier cleaning).
+
+## 2026-12-20 — Spanish localization batch 27
+
+- Spanish locale now contains 135/168 concepts. Concepts 131–135 cover autocorrelation, ARIMA, decomposition, missing data and time-series outlier cleaning.
+- Next batch: concepts 136–140 (dose-control trend tests, stationarity, cointegration, spectral analysis and nonlinearity diagnostics).
