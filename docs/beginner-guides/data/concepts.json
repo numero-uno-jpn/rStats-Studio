@@ -6203,30 +6203,50 @@
       "dependence": "independent",
       "design": "ROC analysis evaluates how sensitivity and specificity change across thresholds of a marker; AUC summarizes discrimination across thresholds.",
       "requirements": [
-        "Define the case and control levels; automatic direction selection can choose the orientation from the observed medians, so report the chosen direction.",
-        "The AUC is the probability that a randomly selected case receives a more case-like score than a randomly selected control, with tie handling as defined by the method.",
-        "Paired ROC comparison requires markers measured on the same subjects; unpaired comparison requires independent subject samples.",
-        "Partial AUC restricts the false-positive-rate range and answers a different question from full AUC.",
-        "For roc, the first response level is control and the second is case; if direction is auto, the median rule chooses the orientation, and ties in marker values contribute one half to AUC.",
-        "rocTest supports paired or unpaired AUC comparisons by DeLong/bootstrap and whole-curve comparison by Venkatraman; multiclassRoc uses Hand–Till pairwise averaging."
+        "Define the reference-standard control and case levels explicitly. roc uses the first response level as control and the second as case; with more than two levels it uses only the first two sorted levels, with a warning. Prefer the levels option to make the contrast unambiguous.",
+        "The direction options are auto, < and >. Auto uses the median rule (direction < when the control median is at most the case median, otherwise >); this can produce an AUC below 0.5. With <, cases have higher marker values; with >, cases have lower values.",
+        "ROC thresholds are midpoints between consecutive distinct marker values, with −Infinity and Infinity at the ends. Ties between case and control marker values contribute one half to the AUC.",
+        "The AUC is the probability that a randomly selected case has a more case-like score than a randomly selected control, counting ties as one half. It measures ranking discrimination, not calibration or performance at one chosen threshold.",
+        "auc partialAuc limits are on the specificity axis by default, or on the sensitivity axis with focus = sensitivity. If a false-positive-rate range is intended, convert it to specificity (specificity = 1 − FPR) before using the default focus.",
+        "With correct = true, a partial AUC is McClish-standardized so the diagonal has value 0.5 and a perfect curve has value 1. A partial curve below the diagonal in the specified range is undefined and raises an error.",
+        "ciAuc uses DeLong by default for full AUC and bootstrap by default for partial AUC; DeLong is not available for partial AUC and requires at least two controls and two cases. The bootstrap is stratified by class by default, uses bootN replicates (2000 by default), and uses type-7 quantiles.",
+        "rocTest compares AUCs by DeLong or bootstrap, or compares the entire curves by the two-sided Venkatraman permutation test. Its specificity/sensitivity methods compare sensitivity at a fixed specificity or specificity at a fixed sensitivity using bootstrap.",
+        "Paired ROC comparisons require the same subjects measured by both markers; unpaired comparisons require independent samples. rocTest defaults to paired when curves share the same response. Partial AUC comparisons use bootstrap; DeLong and Venkatraman reject partial AUCs.",
+        "smoothRoc defaults to a binormal fit on the normal-deviate ROC scale; the density option uses kernel density estimates. Smoothing changes the empirical curve and can change the AUC; the binormal method needs at least two interior ROC points.",
+        "The AUC is not a threshold-selection rule, does not assess calibration and does not determine predictive values, which also depend on prevalence."
       ]
     },
     "sourceRefs": [
       {
         "path": "spec/rstats-cs/functions/hypothesis-tests/roc.json",
         "section": "semantics",
-        "purpose": "Case/control levels, direction and AUC."
+        "purpose": "Binary case/control level ordering, automatic direction, threshold construction and AUC tie convention."
       },
       {
-        "path": "docs/guide/06-posthoc-agreement-diagnosis.md",
-        "section": "ROC analysis",
-        "purpose": "AUC, paired comparison and partial AUC."
+        "path": "spec/rstats-cs/functions/hypothesis-tests/auc.json",
+        "section": "semantics",
+        "purpose": "Full and partial AUC, axis focus and McClish correction."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/ci-auc.json",
+        "section": "semantics",
+        "purpose": "DeLong and bootstrap confidence intervals, class stratification and partial-AUC restriction."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/roc-test.json",
+        "section": "semantics",
+        "purpose": "Paired/unpaired AUC comparison, DeLong/bootstrap, Venkatraman and fixed-coordinate comparisons."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/smooth-roc.json",
+        "section": "semantics",
+        "purpose": "Binormal and kernel-density smoothing methods."
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Restricted to binary case/control ROC curves, AUC and paired/unpaired binary ROC comparisons. Multiclass ROC is a separate concept.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed roc, auc, ciAuc, rocTest and smoothRoc contracts and implementations. Verified case/control level and median-direction rules, half-credit ties/AUC ranking interpretation, partial-AUC axis and McClish correction, DeLong/bootstrap constraints, paired/unpaired defaults, Venkatraman whole-curve null, fixed-coordinate bootstrap comparisons and smoothing methods.",
+      "languageReview": "English explanation reviewed to distinguish sensitivity from false-positive rate, state that partial-AUC limits default to specificity, and separate AUC discrimination from threshold performance and calibration."
     },
     "schemaVersion": "0.1.0"
   },
