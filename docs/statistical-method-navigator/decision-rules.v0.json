@@ -8376,7 +8376,9 @@
       "version": "0.1",
       "id": "method-comparison-abstain-nonconstant-error-structure",
       "action": "abstain",
-      "methodIds": [],
+      "methodIds": [
+        "bland-altman-method-agreement"
+      ],
       "priority": 240,
       "when": {
         "all": [
@@ -8415,7 +8417,7 @@
         "bland-altman-error-structure-uncertain"
       ],
       "status": "source-checked",
-      "notes": "Do not infer constant error structure from a correlation coefficient or profile alone."
+      "notes": "Exclude only fixed-limit Bland–Altman when constant error structure is not justified. Keep the regression-based Bland–Altman candidate eligible when its own design conditions match; do not globally suppress the supported alternative."
     },
     {
       "version": "0.1",
