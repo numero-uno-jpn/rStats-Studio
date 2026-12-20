@@ -4750,6 +4750,165 @@
         "Use ACF y pruebas de Box para diagnósticos de correlación serial.",
         "Compare modelos no lineales motivados sustantivamente mediante diagnósticos residuales y rendimiento fuera de muestra."
       ]
+    },
+    {
+      "id": "test.sequence-randomness",
+      "title": "Prueba de rachas para una secuencia de dos valores",
+      "summary": "Usa el número de rachas en una secuencia binaria ordenada para evaluar si su orden es compatible con una hipótesis nula de aleatoriedad.",
+      "question": "¿Las dos categorías se intercalan de una manera compatible con la hipótesis nula de aleatoriedad de la prueba?",
+      "whenToUse": [
+        "Úsela para una secuencia binaria ordenada cuando la pregunta sea si las dos categorías se intercalan aleatoriamente, condicionando a sus recuentos observados.",
+        "Use el orden temporal o secuencial original; la prueba pierde sentido después de ordenar las observaciones."
+      ],
+      "assumptions": [
+        "Hay exactamente dos categorías distintas y al menos tres observaciones.",
+        "Bajo la hipótesis nula, el orden es aleatorio condicionado a los recuentos de las dos categorías.",
+        "La prueba usa una aproximación normal estándar sin corrección de continuidad."
+      ],
+      "interpretation": [
+        "Una racha es una secuencia consecutiva máxima de la misma categoría. El número esperado de rachas es 1 + 2 n1 n2/n.",
+        "Menos rachas de las esperadas indican agrupamiento de la misma categoría; más rachas indican alternancia entre categorías.",
+        "alternative: \"less\" contrasta menos rachas, \"greater\" más rachas y \"two.sided\" (predeterminado) cualquier desviación."
+      ],
+      "cautions": [
+        "El valor p es una aproximación normal y puede ser deficiente para secuencias cortas o recuentos de categorías muy desequilibrados.",
+        "Con exactamente dos observaciones y dos categorías diferentes, la varianza del número de rachas es cero y el estadístico/valor p no están definidos.",
+        "Los valores faltantes se rechazan en vez de omitirse; la función requiere exactamente dos valores distintos.",
+        "La prueba evalúa el orden aleatorio condicionado a los recuentos de categorías. No es una prueba general de independencia para cualquier proceso de series temporales y no identifica la forma de dependencia serial.",
+        "No ordene la secuencia ni descarte la información temporal/de orden antes de la prueba."
+      ],
+      "alternatives": [
+        "Use ACF y pruebas portmanteau para correlación serial en series temporales cuantitativas.",
+        "Use probabilidades de transición o modelos de series temporales categóricas cuando la pregunta sea cómo depende la siguiente categoría de la actual."
+      ]
+    },
+    {
+      "id": "test.posthoc.rank-all-pairs",
+      "title": "Comparaciones de rangos de todos los pares en grupos independientes",
+      "summary": "Compara todos los pares de grupos independientes mediante procedimientos basados en rangos.",
+      "question": "¿Qué grupos independientes difieren en sus distribuciones de resultados basadas en rangos o en sus efectos relativos?",
+      "whenToUse": [
+        "Úsela después o junto con un análisis de rangos de varios grupos cuando interesen todas las comparaciones por pares.",
+        "Elija entre DSCF, Dunn, Conover o Nemenyi según el objetivo y los supuestos del procedimiento."
+      ],
+      "assumptions": [
+        "Los grupos son independientes; los diseños por bloques o repetidos requieren otro procedimiento.",
+        "Los métodos de rangos no estiman, en general, diferencias de medias por pares.",
+        "El tratamiento de empates y el ajuste de valores p dependen del método seleccionado.",
+        "DSCF usa el menor estadístico U de Mann–Whitney por pares. Conover usa por defecto un método de rango studentizado de un solo paso; Dunn usa por defecto valores p ajustados por Holm; Nemenyi usa por defecto la distribución de rango studentizado de Tukey sin corrección por empates."
+      ],
+      "interpretation": [
+        "Cada comparación se refiere a un estadístico basado en rangos o a un efecto relativo, no automáticamente a una diferencia de medianas.",
+        "Los valores p ajustados tienen en cuenta la familia definida bajo el procedimiento elegido.",
+        "La referencia predeterminada de Conover usa k medias y N−k grados de libertad; los ajustes alternativos de valor p usan valores p basados en t. La opción Chisquare de Nemenyi aplica una corrección por empates y usa k−1 grados de libertad."
+      ],
+      "cautions": [
+        "No trate DSCF, Dunn, Conover y Nemenyi como intercambiables.",
+        "No use procedimientos para grupos independientes en mediciones repetidas.",
+        "La prueba global y las comparaciones post hoc responden a preguntas diferentes.",
+        "La opción Tukey predeterminada de Nemenyi no corrige empates y emite una advertencia; compruebe si el patrón de empates hace adecuada la aproximación."
+      ],
+      "alternatives": [
+        "Use comparaciones paramétricas de todas las medias cuando el estimando de medias y los supuestos del modelo sean apropiados.",
+        "Use procedimientos post hoc de Friedman para diseños de bloques completos."
+      ]
+    },
+    {
+      "id": "test.posthoc.blocked-all-pairs",
+      "title": "Comparaciones de todos los pares después de Friedman",
+      "summary": "Compara por pares las condiciones de tratamiento mediante rangos dentro de cada bloque después de un diseño de Friedman con bloques completos.",
+      "question": "¿Qué condiciones de tratamiento difieren cuando los mismos bloques o sujetos reciben todos los tratamientos?",
+      "whenToUse": [
+        "Úsela después de un análisis de Friedman cuando se necesiten comparaciones posteriores de todos los pares de tratamientos.",
+        "Úsela solo cuando cada bloque contenga una observación de cada tratamiento."
+      ],
+      "assumptions": [
+        "Los bloques son independientes entre sí y los tratamientos se observan dentro de cada bloque.",
+        "Los métodos usan rangos dentro de los bloques; las observaciones no son independientes entre tratamientos dentro de un bloque.",
+        "Conover y Nemenyi usan estadísticos y construcciones de valores p diferentes.",
+        "El diseño debe ser completo y sin replicación: cada combinación tratamiento-bloque aparece exactamente una vez."
+      ],
+      "interpretation": [
+        "Las comparaciones se refieren a diferencias entre rangos medios de tratamiento a través de los bloques.",
+        "Los valores p tienen en cuenta la familia de todos los pares bajo el método seleccionado.",
+        "El método de un solo paso predeterminado de Conover usa una referencia de rango studentizado con grados de libertad infinitos; otros ajustes usan valores p basados en t con (b−1)(k−1) grados de libertad. Nemenyi usa q = |R̄i−R̄j| / sqrt(k(k+1)/(12b))."
+      ],
+      "cautions": [
+        "No use pruebas post hoc de rangos para grupos independientes en observaciones repetidas o por bloques.",
+        "Los bloques incompletos o varias observaciones por celda bloque-tratamiento requieren un método que corresponda a ese diseño."
+      ],
+      "alternatives": [
+        "Use procedimientos post hoc de rangos para grupos independientes después de Kruskal–Wallis.",
+        "Use contrastes planificados para un conjunto pequeño y preespecificado de comparaciones de tratamiento."
+      ]
+    },
+    {
+      "id": "test.posthoc.pairwise-wilcox",
+      "title": "Pruebas de Wilcoxon por pares para grupos independientes o emparejados",
+      "summary": "Ejecuta pruebas de Wilcoxon de suma de rangos o de rangos con signo por pares, con un ajuste de valores p especificado.",
+      "question": "¿Qué pares difieren según la prueba de rangos para muestras independientes o emparejadas?",
+      "whenToUse": [
+        "Úsela para comparaciones múltiples por pares cuando el objetivo de Wilcoxon de suma de rangos o de rangos con signo corresponda al diseño.",
+        "Establezca explícitamente la opción paired para que coincida con grupos independientes u observaciones repetidas emparejadas."
+      ],
+      "assumptions": [
+        "El modo independiente requiere grupos independientes; el modo emparejado requiere mediciones correctamente alineadas de los mismos sujetos o pares emparejados.",
+        "El cálculo exacto/de permutación cambia cuando hay empates o diferencias cero.",
+        "La familia de comparaciones y el método de ajuste deben preespecificarse.",
+        "Los valores predeterminados son ajuste Holm, alternativas bilaterales, muestras independientes y exactitud automática (exacta cuando ambas muestras tienen menos de 50 observaciones)."
+      ],
+      "interpretation": [
+        "Cada par tiene su propia prueba basada en rangos; los valores p informados se ajustan para la familia seleccionada.",
+        "El método informado en el resultado refleja la comparación por pares final y puede no resumir todos los pares cuando los tamaños muestrales difieren.",
+        "Cuando exact=null, se usan valores p exactos para pares pequeños (ambas muestras por debajo de 50); los empates o diferencias cero activan un cálculo de permutación condicionado a los rangos medios."
+      ],
+      "cautions": [
+        "No active el modo emparejado salvo que las filas estén correctamente emparejadas.",
+        "Los empates y las diferencias cero afectan a los cálculos exactos.",
+        "El resultado de una prueba de rangos no equivale automáticamente a una diferencia de medianas.",
+        "El campo method del resultado describe la última comparación por pares; no suponga que resume todos los pares cuando difieren los tamaños muestrales o los patrones de empates.",
+        "La corrección de continuidad predeterminada es true; los términos de Edgeworth solo cambian los valores p sin empates ni diferencias cero, mientras que los intervalos y estimaciones usan únicamente la corrección de continuidad.",
+        "Con empates o diferencias cero, la inferencia exacta se condiciona a rangos medios; las pruebas pareadas de rangos con signo usan la convención de Pratt para los ceros. La etiqueta de método describe solo la última comparación por pares."
+      ],
+      "alternatives": [
+        "Use procedimientos post hoc de Friedman para comparaciones de todos los pares en bloques completos.",
+        "Use pruebas t paramétricas por pares cuando el estimando de medias y los supuestos del modelo sean apropiados."
+      ]
+    },
+    {
+      "id": "diagnostic.roc.multiclass",
+      "title": "Análisis ROC multiclase",
+      "summary": "Resume la discriminación entre clases de referencia seleccionadas mediante el promedio de comparaciones por pares de clases (AUC de Hand–Till).",
+      "question": "¿Qué tan bien distingue un marcador numérico o un conjunto de puntuaciones específicas de clase las clases de referencia seleccionadas?",
+      "whenToUse": [
+        "Úselo cuando el resultado del estándar de referencia tenga dos o más clases mutuamente excluyentes; el método está pensado para comparaciones multiclase, pero también admite dos clases.",
+        "Use un marcador numérico para formar una curva ROC por cada par de clases, o proporcione una columna de puntuación por clase cuando haya puntuaciones específicas de un modelo para cada clase."
+      ],
+      "assumptions": [
+        "Las clases de referencia están definidas de manera coherente y el orden de clases seleccionado refleja las comparaciones por pares previstas.",
+        "Cada AUC por pares compara observaciones independientes de las dos clases.",
+        "Con un solo marcador, la dirección de discriminación tiene significado para cada par; la dirección predeterminada se selecciona por separado para cada par.",
+        "Con puntuaciones específicas de clase, se espera que cada columna de puntuación ordene su propia clase por encima de las demás cuando direction sea '>'."
+      ],
+      "interpretation": [
+        "Con un solo marcador, el método calcula una curva ROC por cada par de clases seleccionado y promedia las AUC por pares, dando el mismo peso a cada par de clases.",
+        "Con puntuaciones específicas de clase, cada par aporta dos AUC, una usando la puntuación propia de cada clase; su media es el AUC del par y el AUC multiclase promedia esos valores por pares.",
+        "Un AUC mayor indica mejor discriminación de ordenación entre los pares de clases seleccionados. No es una sensibilidad o especificidad de un único umbral.",
+        "Con una matriz de puntuaciones, la dirección predeterminada '>' significa que la puntuación propia de una clase tiende a ser mayor para los miembros de esa clase."
+      ],
+      "cautions": [
+        "No interprete el AUC multiclase como sensibilidad o especificidad en un único umbral ni como exactitud de una asignación final de clase.",
+        "No suponga que el resultado es idéntico a un promedio de AUC uno-contra-resto; el método Hand–Till usa comparaciones por pares de clases.",
+        "El orden de clases y los nombres/orden de columnas de puntuaciones afectan a qué comparaciones por pares se incluyen y cómo se orientan.",
+        "La dirección 'auto' solo está disponible para un marcador. Para puntuaciones específicas de clase, use '>' cuando se espere que las puntuaciones de la clase propia sean mayores o '<' para la dirección complementaria.",
+        "Las clases sin columnas de puntuación y las columnas que no coinciden con una clase de referencia se omiten con advertencias; siguen siendo necesarias al menos dos clases coincidentes.",
+        "Las etiquetas de clase faltantes se excluyen. Con puntuaciones específicas de clase, un valor faltante en una columna afecta a las curvas de esa columna, no a todas las demás comparaciones de columnas.",
+        "Las puntuaciones específicas de clase no tienen que ser probabilidades ni sumar uno."
+      ],
+      "alternatives": [
+        "Use análisis ROC binario cuando una clase de caso y una clase de control sean el objetivo preespecificado.",
+        "Use una matriz de confusión y sensibilidad/especificidad por clase cuando la pregunta se refiera a asignaciones de clase con umbral."
+      ]
     }
   ]
 }
