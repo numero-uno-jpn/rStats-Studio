@@ -962,6 +962,53 @@
             "path": "studyContext.multiplicityContext.requestedComparisonScope",
             "op": "eq",
             "value": "omnibus"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.primaryOutcome.measurementType",
+                "op": "eq",
+                "value": "continuous"
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.primaryOutcome.measurementType",
+                    "op": "eq",
+                    "value": "ordinal"
+                  },
+                  {
+                    "path": "studyContext.measurementContext.categoryOrderConfirmed",
+                    "op": "eq",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.measurementContext.orderedLevels",
+                    "op": "exists",
+                    "value": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.multiGroupComparison.hasMissingValues",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "path": "studyContext.multiGroupComparison.missingHandling",
+                "op": "eq",
+                "value": "exclude-complete-cases-prespecified"
+              }
+            ]
           }
         ]
       },
@@ -12270,7 +12317,8 @@
       "action": "abstain",
       "methodIds": [
         "welch-one-way-means",
-        "classical-one-way-anova-equal-variance"
+        "classical-one-way-anova-equal-variance",
+        "kruskal-wallis-independent-groups"
       ],
       "when": {
         "all": [
