@@ -64,6 +64,47 @@ function buildDiagnosticAccuracyCsv() {
   for (let i = 0; i < 640; i++) rows.push("negative,no-disease");
   return rows.join("\n") + "\n";
 }
+
+function buildContinuousRocCsv(){
+ const rows=["reference,marker"];
+ const values=[
+  ["control",1.2],["control",1.8],["control",2.1],["control",2.4],["control",2.8],["control",3.1],
+  ["case",3.4],["case",3.8],["case",4.2],["case",4.7],["case",5.1],["case",5.6]
+ ];
+ for(const row of values)rows.push(row.join(","));
+ return rows.join("\\n")+"\\n";
+}
+async function testContinuousMarkerRocRouting(page){
+ await page.goto(baseUrl);
+ await page.locator("#csv").setInputFiles({
+  name:"continuous-roc.csv",mimeType:"text/csv",buffer:Buffer.from(buildContinuousRocCsv())
+ });
+ await page.waitForFunction(()=>document.querySelector("#dataset")?.textContent==="continuous-roc.csv");
+ await page.locator('[data-sheet="navigator"]').click();
+ await page.locator("#navQuestionForm").waitFor();
+ await answerQuestion(page,"What do you want to establish","Evaluate a continuous diagnostic marker");
+ await answerProfileOption(page,"Which binary column defines the reference-standard result","reference (");
+ await answerProfileOption(page,"Which numeric column contains the diagnostic marker","marker (");
+ await page.locator("#navQuestionForm textarea").fill("Histopathology assessment within seven days of marker measurement.");
+ await page.locator("#navQuestionForm button[type=submit]").click();
+ await answerQuestion(page,"Which observed reference-standard level represents a case","case");
+ await answerQuestion(page,"What direction is expected for the marker","Cases are expected to have higher marker values");
+ await answerQuestion(page,"Does each row represent one different independent subject","Yes — one row per independent subject");
+ await answerQuestion(page,"Which confidence level was specified for the AUC interval","95%");
+ const method=page.locator(".navigator-method").filter({hasText:"ROC curve and area under the curve"});
+ await method.waitFor();
+ const text=await method.innerText();
+ if(!text.includes("not yet integrated")&&!text.includes("未統合")) {
+  if(await page.locator('[data-navigator-run="roc-auc-continuous-marker"]').count()) {
+   throw new Error("ROC execution became runnable before its browser validation gate was completed.");
+  }
+ }
+ if(await page.locator('[data-navigator-run="roc-auc-continuous-marker"]').count()) {
+  throw new Error("ROC execution must remain disabled until browser verification is complete.");
+ }
+ process.stdout.write("Continuous-marker ROC routing browser check passed: explicit reference, marker, case level, direction, independence, and confidence level; execution remains gated.\\n");
+}
+
 async function testBinaryDiagnosticAccuracy(page, samplingLabel, targetPrevalence, expectedMode) {
   await page.goto(baseUrl);
   await page.locator("#csv").setInputFiles({
@@ -1174,7 +1215,7 @@ try {
   await testBinaryDiagnosticAccuracy(diagnosticAccuracyPage,
     "Case-control or enriched sample selected by disease status", "unknown", "suppressed");
   await diagnosticAccuracyPage.close();
-  const agreementPage = await browser.newPage();
+  const rocPage = await browser.newPage();\n  await testContinuousMarkerRocRouting(rocPage);\n  await rocPage.close();\n  const agreementPage = await browser.newPage();
   await testAgreementKappa(agreementPage);
   await agreementPage.close();
 } finally {
