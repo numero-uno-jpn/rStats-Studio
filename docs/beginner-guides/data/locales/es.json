@@ -2007,6 +2007,179 @@
         "Use GEE cuando el objetivo sean efectos promedio poblacionales y se prefiera un modelo marginal.",
         "Use ANOVA de medidas repetidas para un diseño equilibrado que cumpla sus supuestos."
       ]
+    },
+    {
+      "id": "model.mixed.generalized",
+      "title": "Modelo lineal generalizado mixto",
+      "summary": "Combina una distribución de respuesta generalizada y un enlace con efectos aleatorios para modelar resultados no gaussianos agrupados o repetidos.",
+      "question": "¿Cómo se relacionan los predictores con un resultado binario, de recuento u otro resultado no gaussiano teniendo en cuenta la variación entre grupos?",
+      "whenToUse": [
+        "Úselo para resultados binarios o de recuento agrupados o repetidos cuando interesen efectos condicionales específicos de sujeto o grupo.",
+        "Elija una familia y un enlace apropiados para la respuesta."
+      ],
+      "assumptions": [
+        "La familia de respuesta y el enlace corresponden al resultado.",
+        "Los efectos aleatorios representan la estructura de agrupación y sus supuestos distributivos son razonables.",
+        "Condicionadas a los efectos aleatorios, las observaciones siguen el modelo de respuesta especificado.",
+        "La aproximación de verosimilitud (Laplace o cuadratura adaptativa) y la estructura de efectos aleatorios afectan a la estimación.",
+        "El ajuste predeterminado usa la aproximación de Laplace; la cuadratura adaptativa de Gauss–Hermite se limita a un único término escalar de efecto aleatorio y a familias binomial/Poisson."
+      ],
+      "interpretation": [
+        "Los efectos fijos están condicionados a los efectos aleatorios; con enlace logit describen razones de odds condicionales.",
+        "Los efectos aleatorios representan desviaciones específicas de grupo respecto del predictor lineal de nivel poblacional.",
+        "Las probabilidades o tasas predichas pueden calcularse condicionadas a efectos aleatorios o promediadas sobre su distribución; son cantidades distintas."
+      ],
+      "cautions": [
+        "No interprete coeficientes condicionales de un modelo mixto como efectos promedio poblacionales sin transformarlos o marginalizarlos.",
+        "Los ajustes singulares y problemas de convergencia requieren atención.",
+        "El número de conglomerados y la complejidad de los efectos aleatorios afectan a la fiabilidad.",
+        "La implementación no admite familias binomial negativa ni quasi; los modelos Gaussian con enlace identidad corresponden al modelo lineal mixto.",
+        "El resumen de coeficientes de glmer no proporciona valores p; informe estimaciones e incertidumbre o use un procedimiento justificado de comparación de modelos."
+      ],
+      "alternatives": [
+        "Use GEE para efectos marginales promedio poblacionales.",
+        "Use un GLM estándar cuando las observaciones sean independientes.",
+        "Use un modelo lineal mixto para resultados cuantitativos aproximadamente gaussianos."
+      ]
+    },
+    {
+      "id": "model.mixed.ordinal",
+      "title": "Modelo mixto de enlace acumulativo",
+      "summary": "Extiende la regresión ordinal con efectos aleatorios para respuestas categóricas ordenadas repetidas o agrupadas.",
+      "question": "¿Cómo desplazan los predictores las categorías de respuesta ordenadas después de tener en cuenta las diferencias entre sujetos, evaluadores o grupos?",
+      "whenToUse": [
+        "Úselo para resultados categóricos ordenados medidos repetidamente o agrupados en evaluadores, sujetos, centros u otras unidades.",
+        "Use interceptos aleatorios para modelar diferencias de nivel basal entre grupos y pendientes aleatorias cuando se espere que el efecto de un predictor varíe entre grupos.",
+        "Use clmmPredict para comunicar probabilidades predichas de categorías en valores especificados de covariables."
+      ],
+      "assumptions": [
+        "La respuesta es ordinal y el orden de sus categorías tiene significado sustantivo; establézcalo explícitamente.",
+        "El modelo de enlace acumulativo supone una pendiente de efecto fijo común entre umbrales (odds proporcionales/regresión paralela), salvo que se use otro modelo.",
+        "Los efectos aleatorios se modelan como gaussianos y representan la dependencia dentro de los grupos especificados; se necesitan grupos y observaciones suficientes para estimar su varianza.",
+        "El enlace de efectos fijos y la estructura de umbrales deben ser apropiados para la escala de respuesta."
+      ],
+      "interpretation": [
+        "El modelo es g{P(Y ≤ j)} = θ_j − η, donde θ_j son umbrales de categoría y η contiene efectos fijos y aleatorios. Un coeficiente fijo positivo desplaza la probabilidad hacia categorías de respuesta más altas.",
+        "El enlace predeterminado es logit; también están disponibles probit, cauchit, log-log complementario y log-log. La estructura predeterminada de umbrales es flexible; symmetric, symmetric2 y equidistant imponen estructuras adicionales a los puntos de corte.",
+        "clmmSummary informa umbrales y efectos fijos con errores estándar, estadísticos z de Wald y valores p aproximados, además de componentes de varianza aleatoria. clmmVcov devuelve la matriz de covarianza aproximada de parámetros.",
+        "clmmPredict devuelve por defecto probabilidades de categoría. Su valor predeterminado conditional=false fija los efectos aleatorios en cero; conditional=true usa las modas condicionales ajustadas para grupos conocidos y cero para grupos no observados.",
+        "clmmAnova compara modelos de enlace acumulativo anidados mediante una prueba de razón de verosimilitudes."
+      ],
+      "cautions": [
+        "El supuesto de odds proporcionales se refiere a pendientes de efectos fijos iguales entre umbrales acumulativos; no es lo mismo que la opción de umbrales flexibles/simétricos/equidistantes.",
+        "El valor predeterminado nAGQ=1 usa la aproximación de Laplace. La cuadratura adaptativa o no adaptativa de Gauss–Hermite con más de un punto se restringe a un único término escalar de efectos aleatorios.",
+        "Las predicciones poblacionales con efectos aleatorios iguales a cero no son probabilidades marginales promediadas sobre la distribución de efectos aleatorios.",
+        "Los valores p de Wald y la matriz de covarianza usan una aproximación de Hessiano numérico. Un Hessiano singular o no definido positivo (código de convergencia 1) puede indicar una varianza cero o un parámetro no identificado.",
+        "Las varianzas de efectos aleatorios son difíciles de estimar con pocos grupos; son posibles estimaciones en el límite y errores estándar inestables.",
+        "clmmAnova es una comparación de modelos anidados mediante razón de verosimilitudes. Use las mismas observaciones y estructuras compatibles de respuesta y efectos aleatorios; no compare modelos no anidados como si la prueba fuera válida.",
+        "Las filas del modelo con faltantes se omiten por defecto; use naAction: \"fail\" para rechazarlas o \"exclude\" para conservar posiciones en las salidas por fila."
+      ],
+      "alternatives": [
+        "Use un modelo de enlace acumulativo sin efectos aleatorios cuando las observaciones sean independientes.",
+        "Use un modelo lineal mixto solo cuando sea defendible tratar el resultado como aproximadamente continuo.",
+        "Use un modelo multinomial mixto cuando las categorías de respuesta sean nominales y no ordenadas."
+      ]
+    },
+    {
+      "id": "model.gee",
+      "title": "Ecuaciones de estimación generalizadas (GEE)",
+      "summary": "Estima efectos de regresión promedio poblacionales para resultados agrupados o repetidos mediante una correlación de trabajo y errores estándar robustos.",
+      "question": "¿Cuál es la asociación promedio entre los predictores y la respuesta en la población objetivo, teniendo en cuenta la dependencia dentro de cada conglomerado?",
+      "whenToUse": [
+        "Úselas para resultados repetidos o agrupados cuando el objetivo sean efectos promedio poblacionales.",
+        "Proporcione un identificador de conglomerado y elija una estructura de correlación de trabajo apropiada para la organización de los datos repetidos."
+      ],
+      "assumptions": [
+        "Los conglomerados son independientes entre sí.",
+        "El modelo de media marginal está correctamente especificado.",
+        "El error estándar robusto tipo sándwich es resistente a una especificación incorrecta de la correlación de trabajo bajo condiciones asintóticas adecuadas, especialmente con suficientes conglomerados independientes.",
+        "La correlación de trabajo elegida puede mejorar la eficiencia, pero no define el estimando."
+      ],
+      "interpretation": [
+        "Los coeficientes describen relaciones marginales o promedio poblacionales, no efectos condicionales específicos de sujeto.",
+        "Los errores estándar robustos tipo sándwich respaldan la inferencia cuando el número de conglomerados independientes es suficientemente grande.",
+        "La correlación de trabajo describe la asociación intra-conglomerado supuesta y usada en la estimación."
+      ],
+      "cautions": [
+        "Un número pequeño de conglomerados puede hacer que los errores estándar tipo sándwich no sean fiables.",
+        "GEE no estima efectos aleatorios específicos de sujeto.",
+        "El método requiere identificadores de conglomerado correctos; un ID incorrecto cambia la estructura de dependencia.",
+        "La implementación actual solo proporciona errores estándar tipo sándwich y no admite la familia binomial negativa."
+      ],
+      "alternatives": [
+        "Use un modelo lineal generalizado mixto para efectos condicionales específicos de sujeto y efectos aleatorios explícitos.",
+        "Use un GLM estándar para observaciones independientes."
+      ]
+    },
+    {
+      "id": "model.weighted-glm",
+      "title": "GLM ponderado con errores estándar tipo sándwich",
+      "summary": "Ajusta un GLM ponderado y utiliza un estimador de varianza tipo sándwich basado en el diseño para el diseño ponderado simple admitido por rStats.js.",
+      "question": "¿Cómo se asocian los predictores con la respuesta cuando las observaciones tienen pesos de análisis positivos y se necesitan errores estándar robustos?",
+      "whenToUse": [
+        "Úselo cuando cada observación completa tenga un peso positivo y el diseño GLM ponderado admitido coincida con el análisis.",
+        "Úselo para familias y enlaces compatibles de tipo Gaussian, binomial o Poisson; compruebe el soporte exacto de familias en el contrato de la función."
+      ],
+      "assumptions": [
+        "Los pesos representan el esquema de ponderación de observaciones previsto.",
+        "La función actual sigue el diseño simple ids = ~1, sin estructura general de estratos/PSU.",
+        "Todas las filas del modelo deben estar completas; las filas faltantes afectan a la corrección de varianza.",
+        "La varianza tipo sándwich y la referencia t con n−p grados de libertad dependen de la aproximación de diseño/muestra grande documentada.",
+        "Quasibinomial está admitida y produce la misma tabla de coeficientes/errores estándar que binomial; no se admiten binomial negativa ni otras familias quasi como quasi-Poisson.",
+        "La función requiere pesos positivos y finitos y filas completas. Su varianza tipo sándwich es el estimador HC0 del GLM ponderado multiplicado por n/(n−1), con pruebas t de n−p grados de libertad."
+      ],
+      "interpretation": [
+        "Los coeficientes son los de un GLM ajustado con los pesos proporcionados.",
+        "Los errores estándar usan la varianza tipo sándwich HC0 multiplicada por n/(n−1).",
+        "Las pruebas usan distribuciones t de referencia con n−p grados de libertad."
+      ],
+      "cautions": [
+        "No describa esta función como un modelo general de encuestas complejas para estratificación, conglomerados o pesos replicados arbitrarios.",
+        "Los pesos cero se rechazan.",
+        "Binomial y quasibinomial producen la misma tabla; no están disponibles binomial negativa ni otras familias quasi.",
+        "No se devuelve AIC.",
+        "El contrato público es específicamente para el diseño ponderado simple ids = ~1; no es un análisis general de encuestas estratificadas o agrupadas.",
+        "Los pesos cero se rechazan en lugar de tratarse como filas que se eliminan; prepare datos con pesos estrictamente positivos."
+      ],
+      "alternatives": [
+        "Use glm ordinario para observaciones independientes sin ponderar.",
+        "Use un modelo específico de diseño de encuestas cuando deban representarse estratos, unidades primarias de muestreo o pesos replicados.",
+        "Use GEE o un modelo mixto cuando la dependencia provenga de observaciones repetidas o agrupadas y no de pesos de muestreo."
+      ]
+    },
+    {
+      "id": "model.multinomial",
+      "title": "Regresión logística multinomial",
+      "summary": "Modela una respuesta nominal con varias categorías comparando cada categoría no de referencia con una categoría de referencia elegida.",
+      "question": "¿Cómo cambian los predictores las odds relativas de cada categoría de resultado frente a la categoría de referencia?",
+      "whenToUse": [
+        "Úsela cuando la respuesta tenga tres o más categorías sin un orden significativo.",
+        "Especifique la categoría de referencia y la codificación de predictores antes de interpretar los coeficientes.",
+        "La implementación también convierte una respuesta numérica en factor y elimina niveles no usados; compruebe el orden resultante de categorías antes de ajustar."
+      ],
+      "assumptions": [
+        "Las categorías de respuesta son nominales, no ordenadas.",
+        "Las observaciones son independientes en el modelo ordinario.",
+        "El modelo usa logits de categoría de referencia; el primer nivel de respuesta es la referencia.",
+        "Las categorías escasas o la separación pueden hacer que las estimaciones sean inestables.",
+        "Los pesos de caso, si se proporcionan, deben ser finitos y no negativos. La penalización decay predeterminada es cero y el máximo predeterminado de iteraciones es 100."
+      ],
+      "interpretation": [
+        "Cada fila de coeficientes corresponde a una categoría no de referencia frente a la categoría de referencia.",
+        "Exponenciar un coeficiente da el cambio multiplicativo en las odds de esa categoría frente a la referencia por un aumento de una unidad del predictor.",
+        "Las probabilidades predichas de categoría ofrecen un resumen más claro de la distribución completa del resultado."
+      ],
+      "cautions": [
+        "Cambiar la categoría de referencia cambia las comparaciones de coeficientes.",
+        "No use regresión multinomial cuando las categorías tengan un orden significativo y sea apropiado un modelo de enlace acumulativo.",
+        "Un conjunto de predictores de alta dimensión puede sobreajustarse, especialmente con categorías raras.",
+        "Cuando decay no es cero, las estimaciones de coeficientes incluyen una penalización cuadrática, pero los errores estándar informados usan el Hessiano de verosimilitud sin penalizar; interprete esos errores con cautela.",
+        "La interfaz multinom actual no admite términos offset()."
+      ],
+      "alternatives": [
+        "Use regresión ordinal para categorías ordenadas.",
+        "Use regresión logística binaria para un resultado con dos categorías."
+      ]
     }
   ]
 }
