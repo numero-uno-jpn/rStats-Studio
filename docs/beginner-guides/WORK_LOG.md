@@ -1316,3 +1316,10 @@
 - Preserved conditional-on-counts randomness null and normal-approximation limits; DSCF/Dunn/Conover/Nemenyi reference distributions and tie corrections; complete unreplicated block requirements and Conover/Nemenyi formulas; pairwise Wilcoxon exact/midrank/Pratt handling and last-comparison method label; and Hand–Till pair weighting, own-class score directions and score-column omission rules.
 - Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 145 of 168 entries.
 - Next: translate concepts 146–150, covering precision/sample-size planning for means, precision/sample-size planning for proportions, survival sample-size planning, paired-binary planning and phase-II/group-sequential planning.
+
+## 2026-12-20 — Step 174: Spanish translation batch 30
+
+- Translated concepts 146–150 into Spanish: mean-estimation precision, proportion-estimation precision, survival/event-rate planning, paired-binary planning and phase-II/group-sequential designs.
+- Preserved precision versus power distinction and distinct finite-population formulas; imperfect-test Youden correction; Cox event-count versus exponential group-2 sample-size output conventions and powerCT pilot-data difference; McNemar discordant-pair unit and exact-search limits; and Simon/selection/sequential stopping boundaries, information fractions and randomized tie handling.
+- Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 150 of 168 entries.
+- Next: translate concepts 151–155, covering intermittent-demand forecasting, forecast evaluation, binary-outcome meta-analysis, continuous-outcome meta-analysis and correlation meta-analysis.
