@@ -3634,27 +3634,31 @@
       "summary": "Measures how unusual a multivariate observation is relative to a center while accounting for variable scales and correlations.",
       "question": "How far is an observation from the multivariate center after accounting for the covariance among variables?",
       "whenToUse": [
-        "Use for multivariate outlier screening or distance-based comparisons when a center and covariance matrix are meaningful.",
-        "Use a robust center/covariance estimate when ordinary estimates may be distorted by outliers."
+        "Use squared Mahalanobis distance to measure how unusual a multivariate observation is relative to a specified center while accounting for variable scales and correlations.",
+        "Use a robust center and covariance estimate when contamination or outliers may distort the ordinary mean and covariance; calculate those estimates separately and pass them to `mahalanobis`."
       ],
       "assumptions": [
-        "The data, center and covariance matrix must have compatible dimensions.",
-        "The covariance matrix must be nonsingular or an inverse covariance matrix must be supplied.",
-        "A chi-square reference for squared distances is justified approximately under multivariate normality and known/estimated parameters."
+        "The variables are numeric and aligned in the same order in the observations, center and covariance matrix.",
+        "The covariance matrix should be symmetric positive definite so that its inverse defines a valid distance metric.",
+        "A chi-square reference with p degrees of freedom is exact when the population center and covariance are known under multivariate normality; it is not automatically exact when both are estimated from the same sample."
       ],
       "interpretation": [
-        "Squared Mahalanobis distance is (x - center)' times the inverse covariance matrix times (x - center).",
-        "Large values indicate observations far from the center relative to the covariance structure.",
-        "Under a multivariate normal reference, compare squared distances with a chi-square distribution on the number of variables."
+        "The function returns squared Mahalanobis distance: D² = (x − center)' Σ⁻¹ (x − center). Larger values indicate greater distance from the center after accounting for covariance.",
+        "A vector input is one observation; a matrix input returns one squared distance for each row.",
+        "`center: false` omits centring and computes x' Σ⁻¹ x. By default, `cov` is inverted internally; with `inverted: true`, the supplied matrix is used directly as Σ⁻¹.",
+        "The function returns distances only. It does not calculate p-values, chi-square cutoffs or outlier flags."
       ],
       "cautions": [
-        "The ordinary covariance matrix can be distorted by the same outliers the distance is intended to identify.",
-        "A chi-square cutoff is not distribution-free and can be optimistic when the center/covariance are estimated.",
-        "A flagged observation should be investigated, not automatically removed."
+        "The covariance matrix must be in the same variable order as the columns of x. Reordering or rescaling variables requires a corresponding change to the covariance matrix.",
+        "The function does not estimate the center or covariance and does not make them robust. Robust multivariate outlier screening requires a robust center/covariance estimate supplied by the caller.",
+        "A singular covariance matrix raises an error when the function must invert it. The implementation does not fully check symmetry or positive definiteness, so the caller must supply a valid covariance matrix (or its inverse).",
+        "Do not treat a chi-square cutoff as exact when the center and covariance are estimated from the same observations; use an appropriate finite-sample calibration for that design.",
+        "Incomplete or non-finite observations are not automatically omitted; prepare compatible complete inputs before calculation.",
+        "A large distance is a diagnostic signal, not proof of an erroneous observation. Investigate the multivariate pattern and data-generating context before excluding a case."
       ],
       "alternatives": [
-        "Use univariate diagnostics for individual variables.",
-        "Use robust multivariate distance when contamination is expected."
+        "Use robust multivariate distances when the ordinary mean/covariance are sensitive to contamination.",
+        "Use univariate diagnostics when the concern is an extreme value in one variable rather than a multivariate combination."
       ]
     },
     {
