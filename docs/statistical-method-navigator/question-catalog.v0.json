@@ -2231,11 +2231,20 @@
       "priority": 190,
       "stage": "intake",
       "when": {
-        "not": {
-          "path": "studyContext.agreement.raterAColumnId",
-          "op": "exists",
-          "value": true
-        }
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "agreement"
+          },
+          {
+            "not": {
+              "path": "studyContext.agreement.raterAColumnId",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
       }
     },
     {
@@ -2257,6 +2266,11 @@
       "stage": "intake",
       "when": {
         "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "agreement"
+          },
           {
             "path": "studyContext.agreement.raterAColumnId",
             "op": "exists",
@@ -2306,6 +2320,11 @@
       "stage": "intake",
       "when": {
         "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "agreement"
+          },
           {
             "path": "studyContext.agreement.raterAColumnId",
             "op": "exists",
@@ -2361,6 +2380,11 @@
       "when": {
         "all": [
           {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "agreement"
+          },
+          {
             "path": "studyContext.agreement.sameUnitsConfirmed",
             "op": "eq",
             "value": true
@@ -2414,6 +2438,11 @@
       "stage": "intake",
       "when": {
         "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "agreement"
+          },
           {
             "path": "studyContext.agreement.categoryLabelsConfirmed",
             "op": "eq",
@@ -2483,6 +2512,11 @@
       "when": {
         "all": [
           {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "agreement"
+          },
+          {
             "path": "studyContext.agreement.measurementScale",
             "op": "eq",
             "value": "ordinal"
@@ -2531,6 +2565,11 @@
       "stage": "intake",
       "when": {
         "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "agreement"
+          },
           {
             "path": "studyContext.agreement.measurementScale",
             "op": "eq",
