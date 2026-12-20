@@ -265,7 +265,7 @@ function renderNavigatorResults(state){
  const cards=state.recommendations.map(renderNavigatorMethod).join("");
  const warnings=state.warnings.map(rule=>"<div class='navigator-alert'>"+esc(navLocal(rule.reason)||rule.id)+"</div>").join("");
  const abstentions=state.abstentions.map(rule=>"<div class='navigator-alert'>"+esc(navLocal(rule.reason)||rule.id)+"</div>").join("");
- const pending=state.pendingAsks.map(rule=>"<div class='navigator-alert'>"+esc(navLocal(rule.reason)||rule.id)+"</div>").join("");
+ const pending=state.pendingAsks.filter(rule=>!state.abstentions.some(abstention=>JSON.stringify(abstention.reason)===JSON.stringify(rule.reason))).map(rule=>"<div class='navigator-alert'>"+esc(navLocal(rule.reason)||rule.id)+"</div>").join("");
  return "<div class='navigator-card'><div class='navigator-kicker'>"+esc(nt("recommendations"))+"</div><h3>"+esc(nt("recommendations"))+"</h3><p class='navigator-muted'>"+esc(navigatorCoverageNote())+"</p>"+(cards?"<div class='navigator-methods'>"+cards+"</div>":"<p class='navigator-muted'>"+esc(nt("noMethods"))+"</p>")+"<div class='navigator-actions'>"+(navHistory.length?"<button type='button' id='navBack'>"+esc(nt("back"))+"</button>":"")+"<button type='button' id='navRestart'>"+esc(nt("restart"))+"</button></div></div>"+(warnings?"<div class='navigator-card'><h3>"+esc(nt("warnings"))+"</h3>"+warnings+"</div>":"")+(abstentions?"<div class='navigator-card'><h3>"+esc(nt("abstentions"))+"</h3>"+abstentions+"</div>":"")+(pending?"<div class='navigator-card'><h3>"+esc(nt("pending"))+"</h3>"+pending+"</div>":"");
 }
 function renderNavigatorFlow(){
