@@ -34,7 +34,8 @@ const unique = (values, label) => {
   if (new Set(values).size !== values.length) fail(`${label}: duplicate values`);
 };
 
-const [conceptSchema, localeSchema, conceptsFile, englishFile, audit, inventoryText] =
+const companionLocaleCodes = ["ja", "zh-CN", "ko", "es"];
+const [conceptSchema, localeSchema, conceptsFile, englishFile, audit, inventoryText, ...companionLocales] =
   await Promise.all([
     readJson("./schema/concept.schema.json"),
     readJson("./schema/locale.schema.json"),
@@ -42,6 +43,7 @@ const [conceptSchema, localeSchema, conceptsFile, englishFile, audit, inventoryT
     readJson("./data/locales/en.json"),
     readJson("./EXPORT_AUDIT.json"),
     readText("./INVENTORY.md"),
+    ...companionLocaleCodes.map((code) => readJson(`./data/locales/${code}.json`)),
   ]);
 
 if (conceptSchema.$schema !== "https://json-schema.org/draft/2020-12/schema")
@@ -134,6 +136,37 @@ for (const e of entries) {
 for (const id of conceptIds) if (!englishIds.includes(id)) fail(`missing English entry for ${id}`);
 for (const id of englishIds) if (!conceptIds.includes(id)) fail(`orphan English entry ${id}`);
 
+for (const [index, locale] of companionLocales.entries()) {
+  const code = companionLocaleCodes[index];
+  const label = `${code} locale`;
+  exactKeys(locale, ["schemaVersion", "locale", "entries"], [], label);
+  if (locale.schemaVersion !== englishFile.schemaVersion) fail(`${label}: schemaVersion mismatch`);
+  if (locale.locale !== code) fail(`${label}: locale must be ${code}`);
+  if (!Array.isArray(locale.entries)) {
+    fail(`${label}: entries must be an array`);
+    continue;
+  }
+
+  const localeIds = locale.entries.map((entry) => entry.id);
+  unique(localeIds, `${code} entry IDs`);
+  if (localeIds.length !== englishIds.length)
+    fail(`${label}: expected ${englishIds.length} entries, got ${localeIds.length}`);
+
+  for (const [entryIndex, entry] of locale.entries.entries()) {
+    const entryLabel = `${code} entry ${entry.id ?? "(missing id)"}`;
+    exactKeys(entry, ["id", ...localeTextKeys, ...localeArrayKeys], [], entryLabel);
+    nonEmptyString(entry.id, `${entryLabel}.id`);
+    for (const key of localeTextKeys) nonEmptyString(entry[key], `${entryLabel}.${key}`);
+    for (const key of localeArrayKeys)
+      stringArray(entry[key], `${entryLabel}.${key}`, { nonEmpty: true });
+    if (entry.id !== englishIds[entryIndex])
+      fail(`${label}: entry ${entryIndex} ID/order differs from English`);
+    for (const id of conceptIds) {
+      if (entryIndex === 0 && !localeIds.includes(id)) fail(`${label}: missing entry for ${id}`);
+    }
+  }
+}
+
 const decisions = new Set(["method", "support", "context_only", "excluded"]);
 const auditIds = audit.entries.map((x) => x.id);
 unique(auditIds, "export audit IDs");
@@ -158,7 +191,8 @@ if (errors.length) {
   process.exitCode = 1;
 } else {
   console.log(
-    `Beginner-guide data OK: ${concepts.length} concepts, ${entries.length} English entries, ${audit.entries.length} exports ` +
+    `Beginner-guide data OK: ${concepts.length} concepts, ${entries.length} English entries, ` +
+    `${companionLocales.length} companion locales (${companionLocaleCodes.join(", ")}), ${audit.entries.length} exports ` +
     `(${counts.method} method, ${counts.support} support, ${counts.context_only} context-only).`,
   );
 }
