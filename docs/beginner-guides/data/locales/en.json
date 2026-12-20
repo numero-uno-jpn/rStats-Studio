@@ -3673,30 +3673,36 @@
       "summary": "Groups objects by similarity without using a known class label, using hierarchical, k-means or optimal one-dimensional algorithms.",
       "question": "Which observations form relatively homogeneous groups according to the selected variables and distance measure?",
       "whenToUse": [
-        "Use when the goal is exploratory grouping rather than prediction of a known class.",
-        "Choose hierarchical clustering for a tree of nested groups, k-means for a specified number of centroid-based groups, or ckmeans for optimal one-dimensional partitions."
+        "Use hierarchical clustering when a nested dendrogram is useful; choose a linkage method that matches the intended definition of between-cluster dissimilarity.",
+        "Use k-means for multivariate numeric data when centroid-based Euclidean clusters and a chosen k are appropriate.",
+        "Use ckmeans only for one numeric variable when the goal is an optimal partition into consecutive intervals; use silhouette widths to assess the internal separation of a proposed partition."
       ],
       "assumptions": [
-        "The variables and distance measure should reflect the notion of similarity relevant to the problem.",
-        "Feature scaling is important when units or variances differ.",
-        "K-means uses initial centers and can converge to local solutions; multiple starts and a fixed seed improve reproducibility.",
-        "Hierarchical clustering depends on the linkage method and dissimilarity matrix.",
-        "hclust expects a condensed dissimilarity object; convert a square distance matrix with asDist() first. K-means supports Hartigan–Wong, Lloyd, Forgy and MacQueen algorithms; Hartigan–Wong requires fewer clusters than observations."
+        "Feature scales and distance measure should represent the similarity relevant to the problem; standardize variables when units or variances would otherwise dominate.",
+        "Hierarchical clustering depends on the linkage method. Ward's minimum-variance interpretation uses ward.D2 with Euclidean distances.",
+        "K-means minimizes within-cluster squared Euclidean distances and is sensitive to initialization; Hartigan–Wong is the default, with one random start by default.",
+        "ckmeans is a deterministic, weighted, one-dimensional dynamic-programming algorithm; it is not general multivariate k-means.",
+        "Silhouette widths require dissimilarities for exactly the same observations and integer cluster assignments."
       ],
       "interpretation": [
-        "Cluster labels are arbitrary identifiers; they do not have an inherent order.",
-        "A dendrogram shows the sequence and dissimilarity at which clusters merge.",
-        "Silhouette values summarize how close each object is to its own cluster compared with the nearest other cluster."
+        "A dendrogram shows the sequence and dissimilarity at which clusters merge. Cluster labels are arbitrary identifiers, not an ordered scale.",
+        "K-means centers are the feature means within each cluster; withinss and betweenss describe the decomposition of total squared variation.",
+        "ckmeans chooses consecutive sorted intervals that minimize weighted within-cluster sum of squares for a fixed k; when k is a range, the default BIC criterion chooses the largest-scoring k.",
+        "A silhouette width near 1 means an observation is much closer to its own cluster than to its nearest alternative; near 0 means it lies between clusters; negative values suggest another cluster is closer."
       ],
       "cautions": [
-        "Clusters can change with scaling, distance, linkage, number of clusters and initialization.",
-        "K-means assumes a centroid-based geometry and is sensitive to outliers.",
-        "A good silhouette score does not prove that the clusters correspond to real populations.",
-        "Hartigan–Wong k-means can fail if a cluster becomes empty; try multiple starts or another algorithm when appropriate."
+        "The default hclust linkage is complete. The eight choices differ; ward.D2 is the Ward minimum-variance variant, while the alias ward maps to ward.D with a warning.",
+        "Centroid and median linkage can create non-monotone merge heights; cutting such a tree by height may fail. Check merge heights before using a height cut.",
+        "K-means can converge to a local solution. Use multiple random starts and a fixed seed; nstart has no effect when explicit centers are supplied.",
+        "K-means is sensitive to outliers and feature scale and is not designed for arbitrary categorical features.",
+        "ckmeans is one-dimensional only. With a range of k it chooses by BIC, which is a model-selection heuristic, not proof of the true number of groups; inspect boundary warnings when the selected k is at an endpoint.",
+        "Silhouette is an internal criterion, not evidence that clusters correspond to real populations. It returns null for one cluster or one cluster per observation; singleton widths are zero.",
+        "A high average silhouette does not establish stability, external validity or causal meaning. Check cluster stability and substantive interpretability."
       ],
       "alternatives": [
-        "Use discriminant analysis when class labels are already known and prediction is the goal.",
-        "Use multidimensional scaling to visualize a dissimilarity structure in fewer dimensions."
+        "Use multidimensional scaling to visualize a dissimilarity structure without assigning clusters.",
+        "Use discriminant analysis when class labels are known and the goal is prediction.",
+        "Use density-based or model-based clustering when centroid or hierarchical geometry is inappropriate."
       ]
     },
     {
