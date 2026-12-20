@@ -3077,7 +3077,8 @@
         "Rows represent respondents and columns represent items.",
         "Cronbach's alpha summarizes item covariance and is most interpretable under a suitable common-factor/tau-equivalence structure.",
         "McDonald's omega depends on the fitted factor model, factor count, rotation and item correlations.",
-        "Missing-data handling differs between alpha and omega; check the selected function."
+        "Missing-data handling differs between alpha and omega; check the selected function.",
+        "omega defaults to three first-order factors, minres extraction, oblimin rotation, equal option and flip=true; justify the factor count and rotation rather than treating them as universal defaults."
       ],
       "interpretation": [
         "Alpha and omega summarize internal consistency, not test–retest stability or agreement between raters.",
@@ -3086,7 +3087,9 @@
       "cautions": [
         "A high alpha does not prove that a scale is unidimensional or valid.",
         "Adding redundant items can raise alpha without improving measurement quality.",
-        "Ordinal item coding and missing-data handling can affect the correlation matrix and coefficient."
+        "Ordinal item coding and missing-data handling can affect the correlation matrix and coefficient.",
+        "Cronbach's alpha drops constant items with a warning and requires at least two non-constant items; it rejects missing and infinite values.",
+        "Omega's pairwise-complete correlation path and its supplied-covariance-matrix path have different input and missing-data requirements."
       ],
       "alternatives": [
         "Use factor analysis to examine dimensionality and item structure.",
