@@ -14,9 +14,10 @@
       ],
       "assumptions": [
         "Las observaciones son independientes dentro de cada grupo y entre los grupos.",
-        "La variable de respuesta es cuantitativa; con muestras pequeñas, las distribuciones de los grupos deben ser razonablemente compatibles con el modelo t.",
+        "La variable de respuesta es cuantitativa; con muestras pequeñas, las distribuciones de los grupos deben ser razonablemente compatibles con el modelo basado en t.",
         "rStats.js usa por defecto la prueba de Welch, que no supone varianzas poblacionales iguales. Establezca varEqual=true para solicitar la prueba t de Student con varianza combinada, que sí supone varianzas iguales.",
-        "Elija una alternativa unilateral inferior, unilateral superior o bilateral de acuerdo con una pregunta científica especificada de antemano; una alternativa unilateral produce un intervalo de confianza unilateral."
+        "Elija la alternativa unilateral inferior, unilateral superior o bilateral de acuerdo con una pregunta científica especificada de antemano; una alternativa unilateral produce un intervalo de confianza unilateral.",
+        "Welch es el procedimiento predeterminado. Establezca varEqual=true solo cuando esté justificado el modelo de Student con varianza combinada."
       ],
       "interpretation": [
         "El resultado informa la media muestral de cada grupo; el estadístico y el intervalo se refieren a mean(x) − mean(y), según el orden de los grupos proporcionado.",
@@ -76,7 +77,8 @@
       "whenToUse": [
         "Úsela cuando las observaciones se clasifiquen según dos variables categóricas y los datos puedan resumirse en una tabla de frecuencias.",
         "Elija la prueba según el tamaño de la tabla, la escasez de frecuencias y el diseño de muestreo.",
-        "Para una tabla 2×2, Fisher condiciona en los márgenes fijos; Boschloo es otra opción exacta e incondicional para dos muestras binomiales independientes."
+        "Para una tabla 2×2, la prueba exacta de Fisher condiciona a márgenes fijos; la prueba exacta incondicional de Boschloo es otra opción para dos muestras binomiales independientes.",
+        "La prueba chi-cuadrado de Pearson es la prueba de independencia para muestras grandes; Fisher condiciona a márgenes fijos, mientras que Boschloo es una prueba exacta incondicional para dos muestras binomiales independientes en una tabla 2×2."
       ],
       "assumptions": [
         "Las pruebas habituales requieren unidades de observación independientes.",
@@ -1355,15 +1357,18 @@
         "La esfericidad es necesaria para la prueba F univariada de medidas repetidas sin corrección cuando hay más de dos niveles."
       ],
       "interpretation": [
-        "Un valor p pequeño en Mauchly es evidencia contra la esfericidad.",
-        "Greenhouse–Geisser y Huynh–Feldt multiplican los grados de libertad del numerador y del denominador por un epsilon estimado, reduciendo la severidad de la prueba F.",
-        "Un epsilon más pequeño indica una desviación mayor de la esfericidad; los grados de libertad corregidos no cambian las medias observadas ni el estadístico F."
+        "W de Mauchly evalúa si la matriz de covarianza en el espacio de contrastes probado es proporcional a la identidad. Esto equivale a varianzas iguales para las diferencias por pares representadas en ese espacio.",
+        "Un valor p pequeño es evidencia contra la esfericidad para el espacio de contrastes especificado; no contrasta la igualdad de las varianzas ni de las correlaciones de las mediciones originales.",
+        "La esfericidad es una condición más débil que la simetría compuesta: la simetría compuesta implica esfericidad, pero no necesariamente a la inversa.",
+        "El resultado contiene W y un valor p aproximado. La función no devuelve por sí misma las correcciones epsilon de Greenhouse–Geisser ni de Huynh–Feldt."
       ],
       "cautions": [
-        "La esfericidad es automática para dos niveles del factor intra-sujeto.",
-        "No interprete la prueba de Mauchly como prueba de igualdad de medias.",
-        "Las correcciones de epsilon no solucionan datos faltantes, dependencia entre sujetos ni un modelo de medidas repetidas mal especificado.",
-        "El valor p de Mauchly puede ser sensible al tamaño muestral; informe también epsilon y la corrección utilizada."
+        "Los valores predeterminados de la API son M como identidad y X=\"~0\". Para los contrastes habituales de medidas repetidas, especifique X:\"~1\" para eliminar el intercepto; no suponga que los valores predeterminados contrastan el espacio convencional intra-sujeto.",
+        "Con dos condiciones repetidas, el espacio de contrastes habitual tiene dimensión uno y la esfericidad se cumple de forma trivial; la prueba de Mauchly no tiene grados de libertad informativos.",
+        "Se omite una fila completa del sujeto si falta alguna medición repetida; los valores infinitos de las filas conservadas se rechazan.",
+        "Los grados de libertad residuales deben ser al menos iguales a la dimensión contrastada. Muy pocos sujetos, un espacio de contrastes vacío o un espacio probado unidimensional hacen que la prueba no esté definida o sea innecesaria.",
+        "Un rechazo sugiere que el ANOVA univariado de medidas repetidas sin corregir puede necesitar un ajuste de grados de libertad, pero mauchlyTest no calcula las correcciones de Greenhouse–Geisser ni de Huynh–Feldt.",
+        "El valor p chi-cuadrado es una aproximación; interprételo junto con el tamaño muestral, los diagnósticos de covarianza y el diseño sustantivo."
       ],
       "alternatives": [
         "Use un modelo lineal mixto con una estructura de covarianza adecuada cuando haya datos repetidos incompletos o una estructura de dependencia más flexible.",
@@ -1385,14 +1390,17 @@
         "Las correcciones de sesgo de muestra pequeña y la elección de la desviación estándar deben coincidir con el diseño."
       ],
       "interpretation": [
-        "Un tamaño del efecto estandarizado expresa el efecto en unidades de una desviación estándar de referencia o como proporción de variación explicada.",
-        "El signo indica la dirección según el orden del contraste; la magnitud absoluta describe el tamaño en la escala seleccionada.",
-        "Los puntos de referencia convencionales de efecto pequeño, mediano o grande son orientativos y no sustituyen la interpretación contextual."
+        "d de Cohen y g de Hedges expresan una diferencia de medias en relación con una desviación estándar; g de Hedges aplica una corrección del sesgo de muestra pequeña.",
+        "Eta cuadrado, omega cuadrado y epsilon cuadrado expresan los efectos de los términos ANOVA como proporciones de varianza, con distintas definiciones de denominador y ajuste por sesgo.",
+        "h de Cohen expresa una diferencia entre dos proporciones en la escala de raíz cuadrada del arcoseno; w1 mide bondad de ajuste categórica y w2 asociación categórica.",
+        "Estas cantidades no son intercambiables ni automáticamente comparables. Su significado depende del estimando, el denominador, el diseño y el contexto."
       ],
       "cautions": [
-        "No compare tamaños estandarizados que usen denominadores distintos como si fueran el mismo estimando.",
-        "Una estandarización no elimina sesgo, confusión ni incertidumbre muestral.",
-        "Informe la definición, el denominador, la corrección y el intervalo de confianza cuando estén disponibles."
+        "Indique siempre el denominador usado para una diferencia de medias estandarizada y si un resultado ANOVA es parcial, no parcial o generalizado.",
+        "Informe el efecto en la escala original cuando tenga significado; un valor estandarizado puede ocultar las unidades y el impacto práctico.",
+        "No todas las funciones devuelven un intervalo: esH, esW1 y esW2 solo devuelven estimaciones puntuales, mientras que las funciones de tamaños del efecto para medias y ANOVA proporcionan intervalos.",
+        "Un tamaño del efecto estandarizado no es un valor p y no establece por sí solo significación estadística ni importancia práctica.",
+        "Los umbrales de efecto pequeño, mediano y grande son convenciones aproximadas, no criterios científicos universales."
       ],
       "alternatives": [
         "Informe la diferencia en unidades originales cuando tenga interpretación práctica directa.",
@@ -1414,16 +1422,20 @@
         "Para estudios independientes, la varianza combinada supone que una escala de dispersión común es significativa; para diseños pareados, la desviación estándar de las diferencias incorpora la correlación dentro del par."
       ],
       "interpretation": [
-        "El signo depende del orden de los grupos y de la definición del contraste.",
-        "g de Hedges aplica una corrección de sesgo de muestra pequeña a d de Cohen.",
-        "Delta de Glass usa la desviación estándar de un grupo de referencia, a menudo el control.",
-        "Una diferencia estandarizada de cero indica medias iguales en la escala original; su magnitud se expresa en unidades de la desviación estándar elegida."
+        "Para una muestra, d=(media(x)−mu)/s, donde mu vale cero por defecto y s es la desviación estándar muestral.",
+        "Para dos muestras independientes, el numerador es media(x)−media(y). Por defecto, el denominador es la raíz cuadrada de la varianza combinada ponderada por los grados de libertad.",
+        "Con pooledSd:false, el denominador es sqrt((s1²+s2²)/2), la raíz de la media de las varianzas muestrales de los dos grupos; su intervalo usa una aproximación de grados de libertad de Satterthwaite.",
+        "Para muestras emparejadas, el efecto es la media de x−y dividida por la desviación estándar muestral de esas diferencias. Este denominador para pares no es la DE combinada de muestras independientes.",
+        "g de Hedges es d de Cohen multiplicado por J(df), una corrección para muestras pequeñas. Los grados de libertad dependen del diseño y del denominador seleccionados.",
+        "El signo sigue x−y (o x−mu). El intervalo predeterminado del 95% usa la distribución t no central; las alternativas unilaterales producen un intervalo abierto por un extremo."
       ],
       "cautions": [
-        "No compare una SMD basada en la desviación estándar de control con otra basada en una desviación estándar combinada sin reconocer el cambio de estimando.",
-        "Una SMD no expresa por sí sola la importancia clínica o práctica.",
-        "La heterogeneidad de desviaciones estándar entre estudios puede influir en una SMD incluso cuando las diferencias medias originales son similares.",
-        "En diseños pareados, no use la desviación estándar de los grupos independientes como denominador si la medida objetivo es la diferencia dentro del par."
+        "Los distintos denominadores de desviación estándar producen tamaños del efecto diferentes. Indique si el denominador para muestras independientes es combinado o la raíz de la media de las varianzas de los grupos.",
+        "No use el denominador para muestras independientes con datos emparejados; d para pares se basa en la DE de las diferencias dentro de cada par.",
+        "cohensD usa d de Cohen por defecto; su opción adjust:true aplica la corrección de Hedges. hedgesG aplica siempre esa corrección.",
+        "Se requieren al menos dos observaciones para un cálculo de una muestra o emparejado y al menos dos en cada grupo independiente. Los valores faltantes se omiten; los cálculos emparejados usan solo pares completos.",
+        "El intervalo de confianza no está definido para una muestra con varianza cero. ci:null suprime el intervalo; los intervalos unilaterales tienen un extremo abierto en infinito.",
+        "Las etiquetas convencionales de efecto pequeño, mediano y grande dependen del contexto y no deben tratarse como umbrales universales."
       ],
       "alternatives": [
         "Use la diferencia de medias en unidades originales cuando las escalas sean comunes.",
@@ -1446,16 +1458,19 @@
         "Omega cuadrado corrige parte del sesgo positivo de eta cuadrado, pero puede ser negativo en muestras pequeñas y suele informarse como tal o truncado según la convención elegida."
       ],
       "interpretation": [
-        "Eta cuadrado es la proporción de suma de cuadrados total atribuida al término.",
-        "Eta cuadrado parcial divide la suma de cuadrados del término por la suma del término y su error correspondiente.",
-        "Omega cuadrado ajusta la estimación para reducir el sesgo de muestra y del modelo.",
-        "Los nombres de columna y la variante parcial/no parcial dependen de si el término es el único término del modelo o comparte varianza con otros términos."
+        "Eta cuadrado es la proporción de variación total atribuida a un término; eta cuadrado parcial es la proporción de la variación del término más la variación de error asociada.",
+        "Omega cuadrado y epsilon cuadrado ajustan la estimación basada en sumas de cuadrados para reducir el sesgo muestral; las estimaciones negativas se truncan a cero.",
+        "Eta cuadrado generalizada ajusta el denominador según qué factores se observan en vez de manipularse. Solo está disponible mediante etaSquared.",
+        "Para tablas ANOVA ordinarias con varios términos, partial es el valor predeterminado. Una tabla ordinaria de un solo término siempre devuelve el valor no parcial, incluso con partial:true; para modelos aov con estratos Error() esta excepción no se aplica.",
+        "Los resultados de medidas repetidas evalúan cada término frente a su propio residuo de estrato e informan el estrato en groups para ajustes con Error()."
       ],
       "cautions": [
-        "No compare eta cuadrado y eta cuadrado parcial como si fueran la misma medida.",
-        "Los tamaños del efecto de modelos distintos pueden usar denominadores diferentes.",
-        "Un tamaño del efecto grande no implica causalidad ni importancia práctica sin contexto.",
-        "Para un modelo con un solo término, omega cuadrado y epsilon cuadrado se informan como medidas no parciales; los nombres parciales corresponden a modelos con varios términos."
+        "No suponga que todas las columnas devueltas con la etiqueta _partial son parciales en una tabla ordinaria de un solo término. Para un único término, omegaSquared y epsilonSquared devuelven Omega2 y Epsilon2; el valor es no parcial.",
+        "La excepción para un único término no se aplica a modelos con estratos Error() ni a resultados de medidas repetidas aovEz.",
+        "generalized es una opción de eta cuadrado, no de omega ni de epsilon cuadrado. Una lista de nombres de factores observados cambia el denominador generalizado.",
+        "Las estimaciones dependen de las sumas de cuadrados y de la estructura de error de la tabla ANOVA proporcionada; informe la especificación ANOVA y la definición de tamaño del efecto elegida.",
+        "El intervalo de confianza predeterminado es unilateral superior ([límite inferior, 1]), no bilateral. Establezca alternative:\"two.sided\" para solicitar un intervalo bilateral; use ci:null para omitirlo.",
+        "No use estos tamaños del efecto ANOVA como sustitutos de una diferencia de medias bruta o de una diferencia de medias estandarizada entre dos grupos cuando esos sean los estimandos de interés."
       ],
       "alternatives": [
         "Use tamaños del efecto estandarizados para diferencias de medias específicas.",
@@ -1468,8 +1483,9 @@
       "summary": "Cuantifica diferencias o asociaciones entre proporciones mediante medidas absolutas o relativas adecuadas al diseño.",
       "question": "¿Qué magnitud tiene la diferencia o asociación entre las probabilidades de éxito de los grupos?",
       "whenToUse": [
-        "Use la diferencia de riesgos para expresar una diferencia absoluta de proporciones y la razón de riesgos u odds ratio para medidas relativas cuando sean apropiadas.",
-        "Elija la medida según el diseño de muestreo y la interpretación científica, no solo por la disponibilidad de una función."
+        "Use h de Cohen para la diferencia estandarizada entre dos proporciones binarias.",
+        "Use w1 de Cohen para un diseño de bondad de ajuste que compara una distribución categórica con una distribución nula especificada.",
+        "Use w2 de Cohen para un diseño de asociación categórica de dos vías, que compara la tabla conjunta con la tabla de independencia formada a partir de sus márgenes."
       ],
       "assumptions": [
         "Los grupos y denominadores deben corresponder al diseño de muestreo y a una definición coherente del resultado binario.",
@@ -1477,19 +1493,23 @@
         "El intervalo de confianza depende de la medida y del método de estimación."
       ],
       "interpretation": [
-        "La diferencia de riesgos es p1−p2 y expresa un cambio absoluto en la probabilidad.",
-        "La razón de riesgos compara probabilidades; el odds ratio compara odds, no probabilidades.",
-        "El número necesario a tratar es el inverso de una diferencia de riesgos con dirección e interpretación clínica apropiadas."
+        "h de Cohen = 2 asin(sqrt(p1)) − 2 asin(sqrt(p2)); tiene signo, que sigue el orden de las dos proporciones.",
+        "w1 de Cohen = sqrt(Σ (p1ᵢ − p0ᵢ)² / p0ᵢ) mide la discrepancia entre una distribución categórica alternativa y su distribución nula.",
+        "w2 de Cohen compara las probabilidades de las celdas conjuntas con las probabilidades esperadas bajo independencia, p0ᵢⱼ = pᵢ+ p+ⱼ.",
+        "h puede ser positivo o negativo; w1 y w2 son no negativos. Ninguna de estas funciones devuelve un valor p ni un intervalo de confianza."
       ],
       "cautions": [
-        "No confunda odds ratio con razón de riesgos, especialmente cuando el resultado no es raro.",
-        "El número necesario a tratar no está definido o puede ser engañoso si la diferencia de riesgos incluye cero o tiene una dirección que no corresponde a la intervención.",
-        "Informe los recuentos y denominadores junto con las medidas relativas y absolutas.",
-        "En datos emparejados, las medidas de efecto deben respetar la estructura de pares; las proporciones marginales por sí solas no contienen toda la información de discordancia."
+        "Las funciones validan las entradas individuales dentro de [0, 1], pero no comprueban que los vectores o la matriz de probabilidades suministrados sumen uno. Normalice las entradas antes de usarlas.",
+        "Las tres medidas responden a preguntas diferentes y no son intercambiables.",
+        "Para w1, si una categoría tiene probabilidad nula cero pero probabilidad alternativa positiva, el efecto es infinito; si ambas son cero, esa categoría no contribuye.",
+        "Para w2, las filas o columnas con margen cero no contienen masa de probabilidad y no aportan celdas a la discrepancia.",
+        "Un tamaño del efecto estandarizado no muestra incertidumbre a menos que se proporcione un análisis muestral o un intervalo por separado.",
+        "Los umbrales convencionales de efecto pequeño, mediano y grande son heurísticos, no puntos de corte científicos universales."
       ],
       "alternatives": [
-        "Use medidas de asociación de regresión logística cuando se necesite ajuste por covariables.",
-        "Use razones de tasas para resultados de recuento con tiempos de exposición diferentes."
+        "Informe la diferencia bruta de proporciones para una comparación en la escala original.",
+        "Use una razón de riesgos o una razón de odds cuando esa sea la medida científica de interés para un resultado binario.",
+        "Use una medida de asociación ordinal cuando el orden de las categorías sea significativo y los tamaños del efecto de tablas de probabilidades nominales no respondan a la pregunta."
       ]
     },
     {
@@ -1699,9 +1719,10 @@
       ],
       "interpretation": [
         "La tabla ANOVA informa pruebas para términos intra-sujeto, entre sujetos y de interacción.",
-        "La prueba de Mauchly evalúa la esfericidad; las correcciones Greenhouse–Geisser o Huynh–Feldt ajustan los grados de libertad cuando es necesario.",
+        "La prueba de Mauchly evalúa la esfericidad; las correcciones de Greenhouse–Geisser o Huynh–Feldt ajustan los grados de libertad cuando es necesario.",
         "Los tamaños del efecto deben usar el estrato de error correcto para cada término de medidas repetidas.",
-        "Los valores predeterminados de aovEz son sumas de cuadrados tipo III, corrección Greenhouse–Geisser y eta cuadrado generalizada; las opciones pueden cambiarlos."
+        "Los valores predeterminados de aovEz son sumas de cuadrados tipo III, corrección de Greenhouse–Geisser y eta cuadrado generalizada; estas opciones pueden cambiarse.",
+        "La salida predeterminada usa sumas de cuadrados tipo III, corrección de Greenhouse–Geisser y eta cuadrado generalizada; estos ajustes pueden cambiarse."
       ],
       "cautions": [
         "No trate las observaciones repetidas como filas independientes.",
@@ -1884,9 +1905,10 @@
       "summary": "Modela un resultado continuo estrictamente positivo mediante una distribución de respuesta Gamma y un enlace especificado.",
       "question": "¿Cómo se relacionan los predictores con el valor esperado de un resultado continuo positivo y asimétrico a la derecha?",
       "whenToUse": [
-        "Úsela para mediciones continuas positivas, como costes, duraciones o concentraciones, cuando sea plausible una estructura media-varianza Gamma.",
+        "Úsela para mediciones continuas positivas, como costes, duraciones o concentraciones, cuando sea plausible una estructura de media-varianza Gamma.",
         "Elija un enlace, habitualmente log o inverso, que corresponda a la relación científica.",
-        "La familia Gamma usa por defecto el enlace inverso en esta implementación; elija explícitamente log cuando el objetivo sean efectos multiplicativos sobre la media."
+        "La familia Gamma usa por defecto el enlace inverso en esta implementación; elija explícitamente log cuando el objetivo sean efectos multiplicativos sobre la media.",
+        "En esta implementación, la familia Gamma usa por defecto el enlace inverso; especifique log explícitamente para un modelo con logaritmo de la media."
       ],
       "assumptions": [
         "La respuesta es continua y estrictamente positiva.",
