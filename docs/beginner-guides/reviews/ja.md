@@ -217,3 +217,9 @@ All eight fields and all array elements were checked. The translation correctly 
 - **Existing:** 「2標本の尺度検定」
 - **Suggested replacement:** 「独立2標本の散布の検定」
 - **Rationale:** In Japanese, 「尺度」 can be read as a measurement scale (nominal/ordinal/interval), rather than the statistical scale/spread being compared here. 「散布」 matches the summary and makes the target of the test clearer to beginners.
+
+### `test.grubbs-outlier`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the single-outlier scope and normal-population assumption, type-10 endpoint selection, one-/two-sided p-value behavior, minimum finite sample size, and cautions against automatic deletion or repeated unadjusted testing. No correction proposed.
