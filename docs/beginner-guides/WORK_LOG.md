@@ -1087,3 +1087,11 @@
 - Preserved person-time versus participant denominators and Mantel–Haenszel versus study-level continuity increments; PLOGIT versus separate GLMM behavior; filtering versus smoothing versus forecasting and StructTS initialization/variance-scale details; raw versus log mean scale and zero-SD exclusion; and single-group rate transformations, zero-count corrections and person-time validation.
 - Checked JSON serialization, unique IDs, exact English locale field-key parity, non-empty required text and concept-ID membership. Korean locale now contains 160 of 168 entries; no structural errors were found.
 - Next: translate concepts 161–165, covering GLMM meta-analysis of single proportions, product-of-coefficients mediation, moderated mediation, isotonic regression and running-median/Tukey smoothing.
+
+
+## 2026-12-20 — Step 142: Korean translation batch 33
+
+- Translated concepts 161–165 into Korean: single-proportion GLMM meta-analysis, product-of-coefficients mediation, moderated mediation, isotonic regression and running-median/Tukey smoothing.
+- Preserved the GLMM logit random-intercept and adaptive-quadrature interpretation; a/b path coefficient roles, Sobel variance and Monte Carlo defaults; low/high moderator values and index sign convention; monotonicity as a shape constraint rather than a test; and runmed's unusual +Big_alternate missing-value default versus na.omit/fail.
+- Checked JSON serialization, unique IDs, exact English locale field-key parity, non-empty required text and concept-ID membership. Korean locale now contains 165 of 168 entries; no structural errors were found.
+- Next: translate the final three concepts 166–168: rank-based many-to-one comparisons, blocked Friedman many-to-one Nemenyi comparisons, and pairwise t tests.
