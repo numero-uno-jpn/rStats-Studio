@@ -1323,3 +1323,8 @@
 
 - Spanish locale now contains 15/168 concepts. Concepts 11–15 cover frequency/proportion tables, outlier flags, correlation, partial correlation and ordinal association.
 - Next batch: concepts 16–20 (independent rank-sum tests, Brunner–Munzel, paired rank tests, k-sample rank tests and blocked rank tests).
+
+## 2026-12-20 — Spanish localization batch 4
+
+- Spanish locale now contains 20/168 concepts. Concepts 16–20 cover independent rank-sum, Brunner–Munzel, paired signed-rank, Kruskal–Wallis and Friedman/Quade procedures.
+- Next batch: concepts 21–25 (ordered rank trends, blocked rank trends, variance homogeneity, two-sample scale comparison and Grubbs' test).
