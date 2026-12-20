@@ -6629,30 +6629,40 @@
       "dependence": "design_dependent",
       "design": "Simple-slopes and Johnson–Neyman procedures describe how a predictor's conditional slope changes with a numeric moderator in a fitted interaction model.",
       "requirements": [
-        "The fitted model must contain the predictor, numeric moderator and their interaction coefficients.",
-        "The data supplied to Johnson–Neyman must be the same data used to fit the model because the observed moderator range is used.",
-        "Simple slopes are evaluated at specified moderator values; the default is mean minus SD, mean and mean plus SD on the model rows.",
-        "HC3 robust covariance can be used for slope standard errors.",
-        "The implementation uses t reference distributions for lm simple slopes and normal reference distributions for glm simple slopes; the Johnson–Neyman interval uses a t quantile on residual df even for glm fits.",
-        "These are probes of conditional association, not causal effects by themselves."
+        "The fit must be a formula lm or glm model containing numeric predictor pred, numeric moderator modx and their two-way interaction pred:modx (either coefficient ordering is accepted). glm families supported are binomial and gaussian.",
+        "The moderator data supplied must be the original fitting data in the same row order: the implementation uses the fitted model's retained row indices to index data[modx]. Reordered or unrelated data can produce incorrect moderator values.",
+        "The conditional slope at moderator value w is b_pred + b_interaction × w. Its variance is V_pred,pred + 2w V_pred,interaction + w² V_interaction,interaction.",
+        "simSlopes defaults modxValues to mean − SD, mean, mean + SD, calculated on the model's retained rows using the sample SD. An explicit array may contain any finite values; values outside the observed moderator range are extrapolations.",
+        "simSlopes defaults to computing Johnson–Neyman results, with jnAlpha = 0.05, and returns 95% confidence intervals by default. robust = HC3 uses the HC3 sandwich covariance; false uses the model covariance.",
+        "For simple slopes, lm and Gaussian glm use t reference distributions with residual df; binomial glm uses the normal z distribution. This differs from the API contract's broad statement that all glm fits use normal reference distributions.",
+        "johnsonNeyman solves (b_pred + b_interaction w)² = t² Var(slope) using a t critical value on residual df for both lm and glm, including binomial glm.",
+        "The Johnson–Neyman bounds are returned sorted. `inside` indicates significance between the bounds when the quadratic leading coefficient is negative; otherwise significance is outside the bounds. `modrange` is the observed range of the moderator.",
+        "When the quadratic has no real roots, `failed` is true and bounds are [−Infinity, Infinity]. `allSig` in the implementation means neither bound lies within the observed moderator range (also true when failed); it is not, by itself, proof that the slope is significant everywhere.",
+        "The Johnson–Neyman region should be interpreted only over the observed moderator range; bounds outside that range are extrapolations. The functions return numbers/flags and do not draw a plot.",
+        "These procedures test conditional regression slopes under the fitted model. They do not establish that the predictor has a causal effect; causal interpretation requires an appropriate design and identification assumptions."
       ]
     },
     "sourceRefs": [
       {
         "path": "spec/rstats-cs/functions/causal/sim-slopes.json",
         "section": "semantics",
-        "purpose": "Simple slope formula, SE, reference distributions and default moderator values."
+        "purpose": "Conditional slope formula, covariance variance, moderator values and reference distributions."
       },
       {
         "path": "spec/rstats-cs/functions/causal/johnson-neyman.json",
         "section": "semantics",
-        "purpose": "Johnson-Neyman bounds and inside/outside significance."
+        "purpose": "Quadratic boundary equation, t critical value and significance inside/outside bounds."
+      },
+      {
+        "path": "src/causal/moderation.ts",
+        "section": "parts/simSlopes/johnsonNeyman",
+        "purpose": "Model-row indexing, supported glm families, HC3 covariance, t/z distinction, no-root and allSig behavior."
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Check exact behavior for model rows, robust covariance and glm reference distributions; don't call these causal methods.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed simSlopes and johnsonNeyman contracts and implementation. Verified coefficient/covariance formulas, retained-row moderator indexing, HC3, defaults and observed-range behavior. Resolved reference-distribution discrepancy: simple slopes use t for lm and Gaussian glm, z for binomial glm; JN uses t for both glm families. Recorded that allSig is only a no-bound-in-observed-range flag, including failed/no-root cases, not proof of significance everywhere.",
+      "languageReview": "English explanation reviewed to distinguish conditional association from causal effects, explain the data-row alignment requirement and avoid interpreting allSig as a global significance conclusion."
     },
     "schemaVersion": "0.1.0"
   },
