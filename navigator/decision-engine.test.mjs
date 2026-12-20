@@ -453,13 +453,13 @@ test("abstains from McNemar when paired category labels differ", () => {
 });
 
 test("offers agreement purpose and guides nominal Cohen kappa with paired raters", () => {
-  const agreementProfile = { ...associationProfile, columns: associationProfile.columns.map(column => {
+  const agreementIntakeProfile = { ...associationProfile, columns: associationProfile.columns.map(column => {
     if (column.id === "column:exposure") return { ...column, id: "column:rater_a", name: "rater_a", inferredMeasurement: "nominal", observedLevels: ["low", "medium", "high"], nUnique: 3 };
     if (column.id === "column:response") return { ...column, id: "column:rater_b", name: "rater_b", inferredMeasurement: "nominal", observedLevels: ["low", "medium", "high"], nUnique: 3 };
     return column;
   }) };
   const intakeQuestions = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/question-catalog.v0.json", import.meta.url), "utf8")).questions;
-  const afterResearchQuestion = getNextQuestion(intakeQuestions, [], agreementProfile,
+  const afterResearchQuestion = getNextQuestion(intakeQuestions, [], agreementIntakeProfile,
     { analysisPurpose: "agreement", researchQuestion: "Assess inter-rater agreement for the same subjects." },
     ["analysis-purpose", "research-question"]);
   assert.equal(afterResearchQuestion.id, "agreement-rater-a-column");
