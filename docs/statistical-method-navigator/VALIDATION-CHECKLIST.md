@@ -48,8 +48,8 @@ Use the feature branch served from the repository root. Do not use the deployed 
 
 ## Static-hosting path checks
 
-- [ ] Serve the repository root at `/` and confirm all catalog JSON requests resolve.
-- [ ] Serve the repository under a non-root path and confirm relative module/catalog paths still resolve.
+- [x] Serve the repository root at `/` and confirm all catalog JSON requests resolve (browser smoke run 50560975428).
+- [x] Serve the repository under `/rStats-Studio/` and confirm relative module/catalog paths still resolve (browser smoke run 50561220874).
 - [ ] Simulate a failed catalog fetch and confirm the UI reports a recoverable error rather than showing an empty or misleading shortlist; use the Retry control to recover after the resource becomes available.
 
 ## Statistical validation boundary
@@ -149,4 +149,12 @@ No checks are marked passed in this document at creation time. Append dated reco
 - Node suite: 33 passed, 0 failed, 0 skipped.
 - Chromium monitored page requests during CSV import and subsequent Navigator use. No non-GET/HEAD/OPTIONS requests occurred; the unique sentinel placed in a CSV data cell was absent from all request URLs and bodies.
 - Limitation: this is a focused browser request audit, not a formal audit of every possible browser/network channel or future code path.
+
+### GitHub Pages repository-subpath validation — 2026-12-20
+- Branch: `feature/statistical-method-navigator`
+- Tested commit: `49c4554cc85c314bd537e08b21798301e7355486`
+- Workflow run: [50561220874](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50561220874) — success.
+- Chromium served the app under `/rStats-Studio/`; the initial Navigator question appeared, so relative JavaScript modules and all three catalog JSON resources loaded. The full smoke sequence, including CSV import and both Quade plan-revision cases, passed.
+- Root-path smoke had already passed on commit `13fdf18e56263465cdd31f6abe097f528b97c13f` in run [50560975428](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50560975428).
+- Not tested: simulated catalog-load failure and successful Retry recovery.
 
