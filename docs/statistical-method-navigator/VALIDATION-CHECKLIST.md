@@ -32,6 +32,12 @@ Use the feature branch served from the repository root. Do not use the deployed 
 - [ ] Existing non-Navigator worksheets still work.
 - [ ] Keyboard navigation, focus visibility, labels, and narrow viewport layout are usable.
 
+## Focused Quade plan-revision regression
+
+- [x] Ordinal outcome with Quade prespecified: the UI records the existing plan, asks for explicit amendment, preserves abstention after an unsure answer, and releases Friedman only after an explicit amendment.
+- [x] Interval-scale outcome with Quade prespecified but additive block effects rejected: the UI preserves abstention after an unsure answer and releases Friedman only after an explicit amendment.
+- [x] The same explanatory message is not duplicated when an ask and abstention match.
+
 ## Static-hosting path checks
 
 - [ ] Serve the repository root at `/` and confirm all catalog JSON requests resolve.
@@ -110,3 +116,13 @@ No checks are marked passed in this document at creation time. Append dated reco
 - Updated the Quade additivity-failure ask/abstain rules so both `quade` and `unsure` preserve the pause; only an explicit `friedman` answer releases Friedman.
 - Added a regression test for the unsure response.
 - CI run [50559740818](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50559740818): 32 tests passed, 0 failed; Chromium smoke passed.
+
+### Quade plan-revision browser regression — 2026-12-20
+- Branch: `feature/statistical-method-navigator`
+- Tested commit: `5dc36e8d7574391a05112737f53bc6bcbad985aa`
+- Environment: GitHub Actions, Ubuntu 26.04, Node.js 22.24.0, Playwright Chromium headless.
+- Workflow run: [50560834661](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50560834661) — success.
+- Node suite: 33 passed, 0 failed, 0 skipped.
+- Browser: existing smoke passed; both focused Quade plan-revision paths passed against the actual Navigator UI. The fixture uses four complete blocks and three conditions in long format.
+- Scope limitation: this verifies question routing, abstention, Back, and explicit plan amendment. It does not execute Quade or Friedman statistical calculations, and does not complete the general browser, hosting, accessibility, or local-network-audit checklist.
+
