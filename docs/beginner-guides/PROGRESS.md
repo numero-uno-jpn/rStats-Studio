@@ -1487,3 +1487,9 @@
 - Created `data/locales/de.json` with concepts 1–5 (independent two-sample t test, paired t test, contingency-table association, Kaplan–Meier survival, and two-group mean power/sample-size planning).
 - Preserved English concept IDs, field names, ordering, formulas, option names and method-specific distinctions.
 - German progress: **5/168**. Next batch: concepts 6–10.
+
+## 2026-12-20 — German localization batch 2
+
+- German locale now contains **10/168** concepts. Concepts 6–10 cover one-sample t tests, chi-square goodness of fit, location/spread summaries, distribution shape and distribution plots.
+- Checked the first 10 German entries against English: exact ID order and field-key parity, valid non-empty strings/arrays, and correct locale metadata; **0 structural issues**.
+- Next batch: concepts 11–15 (frequency summaries, outlier summaries, correlation, partial correlation and ordinal association).
