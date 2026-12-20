@@ -481,3 +481,12 @@ Boschloo's route requires explicit confirmation of all interpretation-defining r
 - Chromium passed against production method metadata and the extracted R 4.6.2 fixture: mean=2.975, t=3.5457939353, df=3, p=0.0382052242, 95% CI [0.3048567455, 5.6451432545]. The smoke test no longer overrides method status.
 - GitHub Actions run [50610005748](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50610005748) passed **206/206 Node.js tests** and the complete Chromium suite.
 - Method status is now `implemented` / `implemented-and-verified`. Source audit: `one-sample-t-audit.md`; reference: `fixtures/one-sample-t-rstats-1.43.0.json`.
+
+
+### Twenty-sixth verified execution — Classical one-way ANOVA with common variance (2026-12-20)
+
+- Audited the pinned rStats.js v1.43.0 public `onewayTest` overload. The API defaults to Welch; the Studio adapter explicitly passes `{ varEqual: true }` only after the user confirms the common within-group variance model.
+- Reused shared one-way profile preparation and the bilingual omnibus result renderer. The adapter validates the classical method label, F statistic, df1=k−1, df2=N−k, and p-value; it reports group counts and does not create post-hoc results.
+- Added a production Chromium check against the R 4.6.2 one-factor `aov` fixture: F=3.2439617537, df=(3,142), p=0.0239154499, group n=40/35/38/33. The test verifies the explicit common-variance answer and omnibus-only interpretation.
+- GitHub Actions run [50610959600](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50610959600) passed **209/209 Node.js tests** and the complete Chromium suite against production method metadata, with no test-server status override.
+- Method status is now `implemented` / `implemented-and-verified`; source audit: `classical-oneway-anova-audit.md`; reference: `fixtures/classical-oneway-anova-rstats-1.43.0.json`.
