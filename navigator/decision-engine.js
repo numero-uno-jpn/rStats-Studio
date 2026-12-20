@@ -118,6 +118,14 @@ export function getAssociationOutcomeLevelCandidates(profile, studyContext = {})
   }));
 }
 
+export function getAssociationGroupLevelCandidates(profile, studyContext = {}) {
+  const column = findColumn(profile, studyContext.association?.groupColumnId);
+  return (column?.observedLevels || []).map(level => ({
+    value: String(level),
+    label: { en: String(level), ja: String(level) }
+  }));
+}
+
 export function getGroupingCandidates(profile, studyContext = {}) {
   return (profile?.columns || [])
     .filter(column => {
@@ -305,6 +313,8 @@ export function resolveOptionsSource(source, profile, studyContext = {}) {
       return getSelectedAssociationVariableCandidates(profile, studyContext);
     case "profile.associationOutcomeLevels":
       return getAssociationOutcomeLevelCandidates(profile, studyContext);
+    case "profile.associationGroupLevels":
+      return getAssociationGroupLevelCandidates(profile, studyContext);
     case "profile.outcomeCandidates": return getOutcomeCandidates(profile);
     case "profile.groupingCandidates": return getGroupingCandidates(profile, studyContext);
     case "profile.unitIdCandidates": return getUnitIdCandidates(profile);
