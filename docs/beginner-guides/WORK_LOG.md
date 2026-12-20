@@ -1554,3 +1554,9 @@
 - Preserved Croston/SBA/SBJ forecast formulas and end-of-series nonzero-demand difference from R; rolling-origin validation, overlapping multi-step errors and Harvey–Leybourne–Newbold correction; RR/OR/RD-specific zero-event inclusion and Peto assumptions; MD/SMD/ROM scales and zero-SD exclusions; and ZCOR versus direct COR variance/sample-size and ±1 correlation behavior.
 - Validated all 155 German entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
 - Result: zero structural issues. Next: translate concepts 156–160, then complete the final eight entries and perform a full-locale review.
+## 2026-12-20 — Step 210: German translation batch 32
+
+- Translated concepts 156–160 into German: comparative incidence-rate meta-analysis, single-proportion meta-analysis, structural/Kalman state-space time-series models, single-group mean meta-analysis, and single-group incidence-rate meta-analysis.
+- Preserved person-time denominators, Mantel–Haenszel pooled versus study-level zero increments and separate interval levels; PLOGIT (x+0.5)/(n+1) boundary handling and inverse-variance default versus metapropGlmm; filtering/smoothing/forecasting state information and StructTS/Kalman missing/initial-state restrictions; MRAW/MLN scales and zero-SD exclusion; and IR/IRLN-specific zero-count correction plus unvalidated person-time denominator checks.
+- Validated all 160 German entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
+- Result: zero structural issues. Next: translate the final eight concepts 161–168, then perform a full-locale review and update completion status.
