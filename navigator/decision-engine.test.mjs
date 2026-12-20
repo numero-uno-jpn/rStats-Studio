@@ -1201,6 +1201,7 @@ test("asks profile-driven diagnostic accuracy questions and gates optional preva
   answer("diagnostic-index-test-column", "column:index");
   const reference = answer("diagnostic-reference-standard-column", "column:reference");
   assert.deepEqual(reference.options.map(option => option.value), ["column:reference"]);
+  answer("diagnostic-reference-standard-definition", "Histopathology reviewed by two pathologists.");
   answer("diagnostic-index-positive-level", "positive");
   answer("diagnostic-reference-positive-level", "disease");
   answer("diagnostic-independent-subjects-confirmation", "independent-one-row-per-subject");
