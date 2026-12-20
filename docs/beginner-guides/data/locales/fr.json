@@ -510,6 +510,168 @@
         "Utiliser la corrélation de Pearson pour deux variables quantitatives lorsque l'association linéaire est la cible.",
         "Utiliser un modèle de régression ordinale lorsque l'objectif est d'expliquer un résultat ordinal à l'aide de prédicteurs."
       ]
+    },
+    {
+      "id": "test.rank.independent",
+      "title": "Test de Wilcoxon–Mann–Whitney pour deux groupes indépendants",
+      "summary": "Compare deux groupes indépendants à l'aide des rangs de leurs observations regroupées.",
+      "question": "Les distributions des résultats diffèrent-elles entre les deux groupes, d'une manière compatible avec un décalage de position ?",
+      "whenToUse": [
+        "À utiliser pour deux groupes indépendants lorsqu'une comparaison fondée sur les rangs convient à un résultat quantitatif ou ordinal.",
+        "Le test de Wilcoxon–Mann–Whitney est également appelé test de Mann–Whitney."
+      ],
+      "assumptions": [
+        "Les observations sont indépendantes au sein des groupes et entre les groupes.",
+        "L'hypothèse nulle générale porte sur les distributions ; interpréter le résultat comme une différence de médianes ou un simple décalage de position exige des distributions de groupes de formes similaires.",
+        "Les ex æquo et les valeurs nulles ou proches de zéro influencent la distribution de référence exacte ou approximative.",
+        "L'option exact est sélectionnée automatiquement par défaut et utilise un calcul exact lorsque les deux échantillons comptent moins de 50 observations. En présence d'ex æquo, l'inférence exacte est conditionnelle aux rangs moyens observés."
+      ],
+      "interpretation": [
+        "La statistique de test est fondée sur les rangs après regroupement des deux échantillons.",
+        "Une faible valeur p constitue un argument contre l'égalité des distributions des groupes sous le modèle du test.",
+        "Un test de somme des rangs n'estime pas directement une différence de moyennes.",
+        "Lorsque confInt = true, la fonction renvoie également une estimation de Hodges–Lehmann et un intervalle de confiance ; cette option est désactivée par défaut."
+      ],
+      "cautions": [
+        "Ne pas utiliser cette forme pour échantillons indépendants avec des données appariées ou avant-après.",
+        "Ne pas décrire automatiquement le résultat comme une différence de médianes lorsque les formes ou les dispersions des groupes diffèrent.",
+        "Pour les petits échantillons comportant des ex æquo, vérifier la manière dont l'approximation exacte ou normale choisie traite les rangs liés.",
+        "Les valeurs NaN sont omises, mais les valeurs infinies sont conservées et classées ; la correction de continuité est activée par défaut."
+      ],
+      "alternatives": [
+        "Pour des mesures appariées, utiliser la procédure des rangs signés de Wilcoxon.",
+        "Pour une question d'effet relatif avec des formes de distribution différentes, envisager le test de Brunner–Munzel."
+      ]
+    },
+    {
+      "id": "test.brunner-munzel",
+      "title": "Test de Brunner–Munzel",
+      "summary": "Compare deux échantillons indépendants par la probabilité qu'une valeur d'un groupe soit inférieure à une valeur de l'autre, en attribuant un poids de moitié aux ex æquo.",
+      "question": "L'effet relatif P(X < Y) + 0.5 P(X = Y) diffère-t-il de un demi ?",
+      "whenToUse": [
+        "À utiliser pour deux groupes indépendants lorsque la question porte sur la probabilité de supériorité ou l'effet relatif.",
+        "Cette méthode est utile lorsqu'il ne faut pas supposer des variances égales ou des formes de distribution identiques."
+      ],
+      "assumptions": [
+        "Les deux échantillons sont indépendants.",
+        "Chaque échantillon doit contenir au moins deux observations non manquantes.",
+        "Le test n'exige ni égalité des variances ni égalité des formes de distribution.",
+        "Chaque échantillon doit contenir au moins deux observations non-NaN ; les valeurs NaN manquantes sont supprimées avant la vérification de la taille d'échantillon."
+      ],
+      "interpretation": [
+        "L'estimation est l'effet relatif P(X < Y) + 0.5 P(X = Y).",
+        "Une estimation inférieure à 0.5 indique que X tend à prendre des valeurs plus grandes que Y ; une estimation supérieure à 0.5 indique que X tend à prendre des valeurs plus petites que Y.",
+        "Le test bilatéral par défaut évalue un effet relatif égal à un demi. L'alternative 'greater' signifie que X tend à être supérieur à Y et correspond donc à une estimation de l'effet relatif inférieure à un demi.",
+        "L'alternative par défaut est bilatérale. 'Greater' signifie que x tend à être supérieur à y, de sorte que l'estimation de l'effet relatif P(X<Y)+0.5P(X=Y) est inférieure à un demi."
+      ],
+      "cautions": [
+        "L'hypothèse nulle n'est pas la même que l'égalité des médianes ou l'égalité des distributions complètes.",
+        "L'intervalle de confiance est une approximation et n'est pas forcé à rester dans la plage de probabilité [0, 1].",
+        "La statistique peut être indéfinie dans des échantillons dégénérés où aucune variabilité n'est estimée.",
+        "L'intervalle de confiance n'est pas tronqué à [0,1]. Lorsque les estimations de variance sont nulles, la statistique, les degrés de liberté ou la valeur p peuvent être NaN ou infinis."
+      ],
+      "alternatives": [
+        "Utiliser le test de Wilcoxon–Mann–Whitney lorsque son interprétation en termes de distributions ou de décalage de position correspond à la question.",
+        "Utiliser une analyse fondée sur un modèle lorsque l'ajustement sur des covariables ou un estimand plus précis est nécessaire."
+      ]
+    },
+    {
+      "id": "test.rank.paired",
+      "title": "Test des rangs signés de Wilcoxon",
+      "summary": "Utilise les signes et les rangs des différences au sein des paires pour comparer des mesures appariées à un décalage de référence spécifié.",
+      "question": "La différence typique au sein des paires est-elle compatible avec la position ou le décalage nul spécifié ?",
+      "whenToUse": [
+        "À utiliser pour des mesures avant-après sur les mêmes unités ou pour des paires appariées intentionnellement.",
+        "Utiliser la forme appariée uniquement lorsque les deux valeurs de chaque paire sont correctement alignées.",
+        "La formule est Pair(a, b) ~ 1 ; une valeur manquante dans l'un des membres entraîne la suppression de toute la paire."
+      ],
+      "assumptions": [
+        "Les paires sont indépendantes les unes des autres.",
+        "L'interprétation en termes de décalage de position repose sur une distribution symétrique des différences au sein des paires.",
+        "Les ex æquo et les différences nulles influencent l'inférence exacte et la convention de classement.",
+        "L'implémentation des rangs signés utilise la convention de Pratt : les différences nulles sont classées puis exclues de la distribution de permutation du score. L'inférence exacte en présence d'ex æquo ou de zéros est conditionnelle aux rangs moyens observés."
+      ],
+      "interpretation": [
+        "La procédure classe les valeurs absolues des différences non nulles et utilise leurs signes.",
+        "L'estimation, lorsqu'elle est demandée, est l'estimation de position de Hodges–Lehmann pour les différences appariées.",
+        "La valeur p teste le décalage spécifié, généralement zéro.",
+        "Une estimation de Hodges–Lehmann et son intervalle de confiance ne sont renvoyés que lorsque confInt = true ; la valeur par défaut est false."
+      ],
+      "cautions": [
+        "Ne pas analyser les deux mesures comme des échantillons indépendants.",
+        "Le test ne porte généralement pas sur l'égalité des moyennes.",
+        "Un résultat non significatif n'établit pas que le changement est négligeable ou équivalent à zéro."
+      ],
+      "alternatives": [
+        "Utiliser un test t apparié lorsque l'inférence sur la différence moyenne sous le modèle t est appropriée.",
+        "Utiliser un test de rangs pour échantillons indépendants lorsque les observations ne sont pas appariées."
+      ]
+    },
+    {
+      "id": "test.rank.k-sample",
+      "title": "Test de Kruskal–Wallis",
+      "summary": "Compare les distributions des rangs de trois groupes indépendants ou plus.",
+      "question": "Les distributions des résultats sont-elles identiques dans tous les groupes ?",
+      "whenToUse": [
+        "À utiliser pour trois groupes indépendants ou plus lorsqu'une comparaison globale fondée sur les rangs est appropriée.",
+        "Il est souvent utilisé pour des résultats ordinaux ou des résultats quantitatifs pour lesquels un modèle d'ANOVA à un facteur ne convient pas.",
+        "La forme vectorielle accepte soit une liste d'échantillons, soit un vecteur de réponses avec des étiquettes de groupe ; la forme formule est y ~ g."
+      ],
+      "assumptions": [
+        "Les observations sont indépendantes au sein des groupes et entre les groupes.",
+        "L'hypothèse nulle porte sur l'égalité des distributions des groupes.",
+        "Interpréter le résultat comme une différence de médianes ou de positions exige des distributions de groupes de formes similaires.",
+        "L'approximation usuelle du chi-deux dépend des tailles d'échantillon et de la correction des ex æquo."
+      ],
+      "interpretation": [
+        "Le test regroupe toutes les observations, les classe et compare les sommes de rangs entre les groupes.",
+        "Une faible valeur p indique qu'au moins une distribution de groupe diffère ; elle n'identifie pas les groupes concernés.",
+        "Les comparaisons par paires ultérieures nécessitent un ajustement explicite pour la multiplicité.",
+        "La statistique globale est comparée à une loi du chi-deux à k−1 degrés de liberté."
+      ],
+      "cautions": [
+        "Ne pas décrire tout résultat significatif comme une différence de médianes si les dispersions ou les formes des groupes diffèrent.",
+        "Le test global n'indique pas quelles paires diffèrent.",
+        "Utiliser une procédure en blocs pour des observations répétées ou appariées.",
+        "Pour une entrée formule, seules les variables nommées dans la formule déterminent les lignes supprimées en raison de valeurs manquantes."
+      ],
+      "alternatives": [
+        "Utiliser une ANOVA à un facteur lorsqu'un modèle de comparaison des moyennes et ses hypothèses sont appropriés.",
+        "Utiliser Friedman ou Quade pour des plans répétés en blocs complets.",
+        "Utiliser un test de tendance ordonnée lorsque l'ordre des groupes est pertinent et défini à l'avance."
+      ]
+    },
+    {
+      "id": "test.rank.blocked",
+      "title": "Tests de Friedman et de Quade",
+      "summary": "Compare les traitements à l'aide de rangs calculés au sein de chaque bloc lorsque les observations sont appariées ou répétées dans différentes conditions.",
+      "question": "Les traitements diffèrent-ils après prise en compte des blocs ou sujets appariés ?",
+      "whenToUse": [
+        "À utiliser pour un plan en blocs complets dans lequel chaque bloc reçoit chaque traitement une fois.",
+        "Utiliser Friedman pour une comparaison fondée sur les rangs entre blocs ; Quade est une autre procédure par rangs en blocs qui pondère les blocs selon leur dispersion interne.",
+        "La forme matricielle utilise une ligne par bloc et une colonne par traitement ; la forme formule est y ~ w | b."
+      ],
+      "assumptions": [
+        "Les blocs sont indépendants les uns des autres.",
+        "Chaque bloc contient une observation pour chaque traitement dans le plan standard en blocs complets sans répétition.",
+        "Les mesures des traitements au sein d'un bloc sont appariées et ne doivent pas être traitées comme indépendantes."
+      ],
+      "interpretation": [
+        "Friedman classe les traitements au sein de chaque bloc et combine ces rangs entre les blocs.",
+        "Quade pondère en outre les blocs en fonction de leurs différences internes.",
+        "Un résultat global significatif indique des éléments en faveur de différences entre traitements ; les comparaisons ultérieures nécessitent un ajustement adapté au plan.",
+        "Friedman utilise une loi de référence du chi-deux, tandis que Quade utilise une statistique F avec des degrés de liberté au numérateur et au dénominateur."
+      ],
+      "cautions": [
+        "Des combinaisons traitement-bloc incomplètes peuvent invalider la procédure standard.",
+        "Ne pas substituer Kruskal–Wallis lorsque les observations sont répétées ou appariées.",
+        "Les formes formule et matrice peuvent traiter différemment les cellules manquantes ; suivre le contrat de données de la surcharge choisie.",
+        "La forme formule doit rester complète après suppression des lignes manquantes ; toute cellule traitement-bloc manquante ou dupliquée invalide le plan."
+      ],
+      "alternatives": [
+        "Utiliser Kruskal–Wallis pour des groupes indépendants.",
+        "Utiliser une ANOVA à mesures répétées ou un modèle mixte lorsqu'un modèle paramétrique à mesures répétées est approprié."
+      ]
     }
   ]
 }
