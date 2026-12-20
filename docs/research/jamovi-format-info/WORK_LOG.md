@@ -87,3 +87,15 @@
 - 信頼区間は空ラベルの `dt` と値の `dd` に分かれ、現状の汎用fields rendererでは値の前に空欄ができる。空ラベル行は値だけを表示するなど、Renderer側の改善候補。
 - 結果はユーザーが共有したDOM断片に基づく。こちらでブラウザーを直接操作したわけではない。日本語ロケール、回帰・ANOVA・汎用fixture、HTML風文字列の安全な表示はこの報告だけでは未確認。
 - 以上から、少なくともt検定の英語表示では `toBlocks()` → `resolveText()` → Studio独自DOM Rendererの経路が動作することを実測確認した。全Block型や全fixtureの統合検証完了とは扱わない。
+
+
+## 2026-12-21 — Studio結果表示の準備ロードマップ
+
+- ユーザーの目的を「rStats-Studioでjamoviのように洗練された結果表示を実現するため、実装前に必要な準備を調査する」と明確化。
+- 第一選択を「rStats.js本体は変更せず、Studio側でRenderer・デザイン・アクセシビリティ・コピー/エクスポートを整える」と整理。
+- jamovi公式開発者資料で、結果ツリー、Table / Group / Array / Notice / Text等、Tableの列型・上位見出し・セル書式・脚注・注記・状態を再確認。
+- rStats.jsの既存 `toBlocks()` / `resolveText()` / `format()` を優先利用し、Blockで不足する列型等だけraw resultからStudio側で補完する方針を整理。
+- 代表分析の検証、数値表記、locale、コピー/エクスポート、アクセシビリティ、安全性、テスト資産を実装前準備として優先順位付け。
+- 新規資料: `PREPARATION_ROADMAP.md`。
+- 変更対象は `jamovi-format-info` ブランチの `docs/research/jamovi-format-info/` のみ。アプリケーションコード、rStats.js本体、他ブランチは変更していない。
+- この段階では調査・計画資料の追加のみ。実装・テストは未実施。
