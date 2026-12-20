@@ -8191,25 +8191,153 @@
             "value": "method-comparison-agreement"
           },
           {
-            "path": "studyContext.methodComparison.pairingDesign",
+            "path": "studyContext.methodComparison.measurementColumnsAvailable",
             "op": "eq",
-            "value": "repeated-pairs-per-subject"
+            "value": true
+          },
+          {
+            "path": "studyContext.methodComparison.numericMeasurements",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.methodComparison.sameQuantityConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.methodComparison.pairingDesign",
+            "op": "in",
+            "value": [
+              "repeated-pairs-per-subject",
+              "unpaired-replicates-per-subject"
+            ]
+          },
+          {
+            "path": "studyContext.methodComparison.subjectIdColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.methodComparison.subjectIdAvailable",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.methodComparison.trueValue",
+            "op": "in",
+            "value": [
+              "varying",
+              "constant"
+            ]
+          },
+          {
+            "path": "studyContext.methodComparison.differenceDirection",
+            "op": "in",
+            "value": [
+              "x-minus-y",
+              "y-minus-x"
+            ]
+          },
+          {
+            "path": "studyContext.methodComparison.acceptableDifference",
+            "op": "gt",
+            "value": 0
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "path": "studyContext.methodComparison.pairingDesign",
+                    "op": "eq",
+                    "value": "repeated-pairs-per-subject"
+                  },
+                  {
+                    "path": "studyContext.methodComparison.trueValue",
+                    "op": "eq",
+                    "value": "varying"
+                  },
+                  {
+                    "path": "studyContext.methodComparison.repeatedMethod",
+                    "op": "in",
+                    "value": [
+                      "anova",
+                      "zou"
+                    ]
+                  },
+                  {
+                    "any": [
+                      {
+                        "path": "studyContext.methodComparison.repeatedMethod",
+                        "op": "eq",
+                        "value": "anova"
+                      },
+                      {
+                        "path": "studyContext.methodComparison.repeatedConfLevel",
+                        "op": "in",
+                        "value": [
+                          0.9,
+                          0.95,
+                          0.99
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.methodComparison.pairingDesign",
+                    "op": "eq",
+                    "value": "unpaired-replicates-per-subject"
+                  },
+                  {
+                    "path": "studyContext.methodComparison.trueValue",
+                    "op": "eq",
+                    "value": "constant"
+                  },
+                  {
+                    "path": "studyContext.methodComparison.ySubjectColumnId",
+                    "op": "exists",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.methodComparison.ySubjectIdAvailable",
+                    "op": "eq",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.methodComparison.repeatedConfLevel",
+                    "op": "in",
+                    "value": [
+                      0.9,
+                      0.95,
+                      0.99
+                    ]
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
       "reason": {
-        "en": "Multiple pairs per subject require a repeated-measures Bland–Altman method; the basic independent-pair method is not appropriate.",
-        "ja": "対象ごとに複数組の測定がある場合は反復測定Bland–Altman法が必要で、基本の独立ペア法は適切ではありません。"
+        "en": "Repeated measurements require a subject-aware Bland–Altman model. Paired occasions use the varying-true-value branch; unpaired replicate sets within subjects use the constant-true-value branch.",
+        "ja": "反復測定には対象者を考慮したBland–Altmanモデルが必要です。機会ごとの対応測定は真値変動型、対象者内の非対応反復測定は真値一定型を使います。"
       },
       "hardConstraint": false,
       "evidenceRefs": [
         "bland-altman-repeated-measurements"
       ],
       "testCaseIds": [
-        "bland-altman-repeated-pairs"
+        "bland-altman-repeated-varying-anova",
+        "bland-altman-repeated-varying-zou",
+        "bland-altman-repeated-constant-unpaired"
       ],
       "status": "source-checked",
-      "notes": "Candidate only; repeated-measures execution is not yet integrated."
+      "notes": "Only recommend after numeric same-quantity columns, repeated subject structure, subject ID, true-value structure, difference direction, acceptable difference, and branch-specific estimator/CI choices are explicitly confirmed."
     },
     {
       "version": "0.1",
@@ -8457,7 +8585,9 @@
       "version": "0.1",
       "id": "method-comparison-abstain-repeated-pairs-for-basic",
       "action": "abstain",
-      "methodIds": [],
+      "methodIds": [
+        "bland-altman-method-agreement"
+      ],
       "priority": 235,
       "when": {
         "all": [
@@ -8468,8 +8598,11 @@
           },
           {
             "path": "studyContext.methodComparison.pairingDesign",
-            "op": "eq",
-            "value": "repeated-pairs-per-subject"
+            "op": "in",
+            "value": [
+              "repeated-pairs-per-subject",
+              "unpaired-replicates-per-subject"
+            ]
           }
         ]
       },
@@ -8486,7 +8619,7 @@
         "bland-altman-repeated-pairs"
       ],
       "status": "source-checked",
-      "notes": "The repeated-measures alternative is listed as a pending, non-runnable candidate."
+      "notes": "Exclude only the fixed-limit basic Bland–Altman method for repeated subject measurements; keep the subject-aware repeated-measures alternative eligible."
     },
     {
       "version": "0.1",
@@ -9197,6 +9330,318 @@
         "icc-confidence-unsure"
       ],
       "status": "source-checked"
+    },
+    {
+      "version": "0.1",
+      "id": "method-comparison-abstain-repeated-without-subject-id",
+      "action": "abstain",
+      "methodIds": [
+        "bland-altman-repeated-measurements"
+      ],
+      "priority": 240,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "method-comparison-agreement"
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.methodComparison.subjectIdColumnId",
+                "op": "eq",
+                "value": "unsure"
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.methodComparison.subjectIdColumnId",
+                    "op": "exists",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.methodComparison.subjectIdAvailable",
+                    "op": "eq",
+                    "value": false
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "A repeated-measures Bland–Altman analysis needs a subject identifier that groups the same subject across rows.",
+        "ja": "反復測定Bland–Altman法の必須設計条件が確定していないため、代用せず推薦を停止します。"
+      },
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "bland-altman-repeated-measurements"
+      ],
+      "testCaseIds": [],
+      "status": "source-checked",
+      "notes": "Do not substitute another repeated-measures model or infer missing design information."
+    },
+    {
+      "version": "0.1",
+      "id": "method-comparison-abstain-repeated-true-value-unknown",
+      "action": "abstain",
+      "methodIds": [
+        "bland-altman-repeated-measurements"
+      ],
+      "priority": 240,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "method-comparison-agreement"
+          },
+          {
+            "path": "studyContext.methodComparison.trueValue",
+            "op": "eq",
+            "value": "unsure"
+          }
+        ]
+      },
+      "reason": {
+        "en": "The varying-versus-constant true-value structure determines how x/y observations must be grouped; do not infer it.",
+        "ja": "反復測定Bland–Altman法の必須設計条件が確定していないため、代用せず推薦を停止します。"
+      },
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "bland-altman-repeated-measurements"
+      ],
+      "testCaseIds": [],
+      "status": "source-checked",
+      "notes": "Do not substitute another repeated-measures model or infer missing design information."
+    },
+    {
+      "version": "0.1",
+      "id": "method-comparison-abstain-repeated-y-subject-unknown",
+      "action": "abstain",
+      "methodIds": [
+        "bland-altman-repeated-measurements"
+      ],
+      "priority": 240,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "method-comparison-agreement"
+          },
+          {
+            "all": [
+              {
+                "path": "studyContext.methodComparison.trueValue",
+                "op": "eq",
+                "value": "constant"
+              },
+              {
+                "any": [
+                  {
+                    "path": "studyContext.methodComparison.ySubjectColumnId",
+                    "op": "eq",
+                    "value": "unsure"
+                  },
+                  {
+                    "all": [
+                      {
+                        "path": "studyContext.methodComparison.ySubjectColumnId",
+                        "op": "exists",
+                        "value": true
+                      },
+                      {
+                        "path": "studyContext.methodComparison.ySubjectIdAvailable",
+                        "op": "eq",
+                        "value": false
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The constant-true-value branch requires subject identifiers for both replicate sets.",
+        "ja": "反復測定Bland–Altman法の必須設計条件が確定していないため、代用せず推薦を停止します。"
+      },
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "bland-altman-repeated-measurements"
+      ],
+      "testCaseIds": [],
+      "status": "source-checked",
+      "notes": "Do not substitute another repeated-measures model or infer missing design information."
+    },
+    {
+      "version": "0.1",
+      "id": "method-comparison-abstain-repeated-method-unknown",
+      "action": "abstain",
+      "methodIds": [
+        "bland-altman-repeated-measurements"
+      ],
+      "priority": 240,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "method-comparison-agreement"
+          },
+          {
+            "all": [
+              {
+                "path": "studyContext.methodComparison.trueValue",
+                "op": "eq",
+                "value": "varying"
+              },
+              {
+                "path": "studyContext.methodComparison.repeatedMethod",
+                "op": "eq",
+                "value": "unsure"
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The varying-true-value branch requires a prespecified ANOVA or Zou estimator.",
+        "ja": "反復測定Bland–Altman法の必須設計条件が確定していないため、代用せず推薦を停止します。"
+      },
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "bland-altman-repeated-measurements"
+      ],
+      "testCaseIds": [],
+      "status": "source-checked",
+      "notes": "Do not substitute another repeated-measures model or infer missing design information."
+    },
+    {
+      "version": "0.1",
+      "id": "method-comparison-abstain-repeated-confidence-unknown",
+      "action": "abstain",
+      "methodIds": [
+        "bland-altman-repeated-measurements"
+      ],
+      "priority": 240,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "method-comparison-agreement"
+          },
+          {
+            "all": [
+              {
+                "any": [
+                  {
+                    "path": "studyContext.methodComparison.trueValue",
+                    "op": "eq",
+                    "value": "constant"
+                  },
+                  {
+                    "all": [
+                      {
+                        "path": "studyContext.methodComparison.trueValue",
+                        "op": "eq",
+                        "value": "varying"
+                      },
+                      {
+                        "path": "studyContext.methodComparison.repeatedMethod",
+                        "op": "eq",
+                        "value": "zou"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "path": "studyContext.methodComparison.repeatedConfLevel",
+                "op": "eq",
+                "value": "unsure"
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The selected repeated-measures branch requires a confidence level for its limits intervals.",
+        "ja": "反復測定Bland–Altman法の必須設計条件が確定していないため、代用せず推薦を停止します。"
+      },
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "bland-altman-repeated-measurements"
+      ],
+      "testCaseIds": [],
+      "status": "source-checked",
+      "notes": "Do not substitute another repeated-measures model or infer missing design information."
+    },
+    {
+      "version": "0.1",
+      "id": "method-comparison-abstain-repeated-design-mismatch",
+      "action": "abstain",
+      "methodIds": [
+        "bland-altman-repeated-measurements"
+      ],
+      "priority": 240,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "method-comparison-agreement"
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "path": "studyContext.methodComparison.pairingDesign",
+                    "op": "eq",
+                    "value": "repeated-pairs-per-subject"
+                  },
+                  {
+                    "path": "studyContext.methodComparison.trueValue",
+                    "op": "eq",
+                    "value": "constant"
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.methodComparison.pairingDesign",
+                    "op": "eq",
+                    "value": "unpaired-replicates-per-subject"
+                  },
+                  {
+                    "path": "studyContext.methodComparison.trueValue",
+                    "op": "eq",
+                    "value": "varying"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The chosen true-value structure does not match the declared pairing structure.",
+        "ja": "反復測定Bland–Altman法の必須設計条件が確定していないため、代用せず推薦を停止します。"
+      },
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "bland-altman-repeated-measurements"
+      ],
+      "testCaseIds": [],
+      "status": "source-checked",
+      "notes": "Do not substitute another repeated-measures model or infer missing design information."
     }
   ],
   "selectionPolicy": {
