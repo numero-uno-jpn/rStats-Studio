@@ -598,7 +598,7 @@ test("routes independent proportions by binary event, independent units, and gro
     ]
   };
   assert.equal(getAnalysisPurposeCandidates(profile).some(option => option.value === "independent-proportions"), true);
-  assert.deepEqual(getIndependentProportionsGroupCandidates(profile).map(x => x.value), ["column:group"]);
+  assert.deepEqual(getIndependentProportionsGroupCandidates(profile).map(x => x.value), ["column:group", "column:outcome"]);
   assert.deepEqual(getIndependentProportionsOutcomeCandidates(profile).map(x => x.value), ["column:outcome"]);
   let context = { analysisPurpose: "independent-proportions", researchQuestion: "Are event proportions equal across groups?" };
   let answered = ["analysis-purpose", "research-question"];
