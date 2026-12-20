@@ -233,3 +233,9 @@
 
 - The public contracts show that `dunnettTest` uses a capped doubled one-sided maximum-tail probability for its two-sided p-value, whereas `glhtDunnett` uses the maximum absolute t statistic.
 - Added this distinction to the data contract and English caution so users do not assume the two wrappers return numerically identical p-values.
+
+## 2026-12-20 — Step 32: separate paired pairwise t tests from independent all-pairs comparisons
+
+- Reviewed the public `pairwiseTTest` contract and found it supports `paired=true`, with groups matched by position and no pooled SD.
+- Removed `pairwiseTTest` from the independent-group all-pairs concept and added `test.posthoc.pairwise-t`, documenting both modes, Holm default adjustment, two-sided default alternative and p-value matrix layout.
+- Updated English text, export mapping, source references and inventory. This prevents a paired design from being described as independent groups.
