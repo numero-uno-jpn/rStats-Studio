@@ -3156,8 +3156,8 @@
     {
       "id": "causal.matching",
       "title": "Nearest-neighbour matching",
-      "summary": "Constructs a matched comparison group by pairing treated and comparison units with similar values of a supplied score.",
-      "question": "What would the treated units' outcomes have been, on average, under the comparison condition?",
+      "summary": "Constructs a matched comparison sample by pairing treated and comparison units with similar values of a supplied score.",
+      "question": "Which treated and comparison units can be matched under the chosen score, caliper and target estimand?",
       "whenToUse": [
         "Use as a design step before estimating a treatment effect when a credible scalar propensity score or matching score is available.",
         "Choose ATT, ATC or ATE according to the target population."
@@ -3171,13 +3171,15 @@
       "interpretation": [
         "ATT matches treated units to controls; ATC matches controls to treated units; ATE processes both groups.",
         "The returned pairs identify the units retained in the matched sample.",
-        "Matching quality should be assessed by covariate balance after matching, not just by closeness of scores."
+        "Matching quality should be assessed by covariate balance after matching, not just by closeness of scores.",
+        "Matching defines a comparison sample; an outcome analysis is still needed to estimate the treatment effect."
       ],
       "cautions": [
         "Units with fewer than the requested number of available matches are dropped.",
         "Tied candidate matches are chosen randomly; set a seed for reproducibility.",
         "Matching cannot remove bias from unmeasured confounding.",
-        "The matched sample may represent a narrower population than the original sample."
+        "The matched sample may represent a narrower population than the original sample.",
+        "The matching function constructs pairs but does not itself estimate the treatment effect; follow with an outcome analysis that respects the matched design."
       ],
       "alternatives": [
         "Use propensity-score weighting when retaining all units with appropriate weights is preferable.",
@@ -3187,8 +3189,8 @@
     {
       "id": "causal.weighting",
       "title": "Propensity-score and balancing weights",
-      "summary": "Weights units to create a pseudo-population in which measured pretreatment covariates are balanced across treatment groups.",
-      "question": "What is the average treatment effect for the target population after balancing measured covariates?",
+      "summary": "Estimates weights that balance measured pretreatment covariates across treatment groups for a specified target population.",
+      "question": "Do the estimated weights create a balanced pseudo-population for the selected treatment-effect estimand?",
       "whenToUse": [
         "Use for a binary treatment when the target estimand is ATE, ATT, ATC or overlap-population effect.",
         "Choose the weighting method and estimand before inspecting outcome differences."
@@ -3202,13 +3204,15 @@
       "interpretation": [
         "ATE weights target the full population; ATT weights target the treated; ATC weights target the controls; ATO weights target the overlap population.",
         "After weighting, compare covariate balance across groups using standardized differences and other diagnostics.",
-        "The weighted outcome analysis should use the weights and variance method appropriate to the estimand and design."
+        "The weighted outcome analysis should use the weights and variance method appropriate to the estimand and design.",
+        "The weighting function returns weights; a separate weighted outcome analysis is needed to estimate the treatment effect."
       ],
       "cautions": [
         "Extreme weights indicate poor overlap and can make estimates unstable.",
         "Trimming weights changes the target population and should be justified and reported.",
         "Good balance on measured covariates does not rule out unmeasured confounding.",
-        "The implementation's IPT and EBAL methods do not support ATO; stabilization is ignored for those methods."
+        "The implementation's IPT and EBAL methods do not support ATO; stabilization is ignored for those methods.",
+        "Weight estimation does not itself estimate the treatment effect; use a weighted outcome analysis and variance method appropriate to the design."
       ],
       "alternatives": [
         "Use nearest-neighbour matching for a matched-sample design.",
