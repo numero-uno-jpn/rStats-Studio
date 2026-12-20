@@ -279,6 +279,15 @@ export function getAgreementRaterCandidates(profile, studyContext = {}) {
     .map(column => columnOption(column));
 }
 
+export function getFleissRaterCandidates(profile) {
+  return (profile?.columns || [])
+    .filter(column => isUsableColumn(column) &&
+      ["number", "string"].includes(column.storageType) &&
+      ["nominal", "binary", "ordinal", "count"].includes(columnMeasurement(column)) &&
+      (column.observedLevels || []).length >= 2)
+    .map(column => columnOption(column));
+}
+
 export function getAgreementCategoryCandidates(profile, studyContext = {}) {
   const column = findColumn(profile, studyContext.agreement?.raterAColumnId || studyContext.agreement?.raterBColumnId);
   return (column?.observedLevels || []).map(level => ({
@@ -365,6 +374,9 @@ export function getAnalysisPurposeCandidates(profile) {
   );
   if (categoricalRaters.length >= 2 || (units.length && (profile?.dataQuality?.possibleTimeColumns || []).length)) {
     purposes.push(purposeOption("agreement", "Assess agreement across repeated measurements or raters", "反復測定・評価者間の一致を評価する", "Identify the same unit and measurement/rater columns; repeated data alone do not imply agreement.", "同一対象と測定法・評価者列を特定します。反復データだけで一致性が決まるわけではありません。"));
+  }
+  if (getFleissRaterCandidates(profile).length >= 3) {
+    purposes.push(purposeOption("multi-rater-agreement", "Assess agreement among three or more raters", "3名以上の評価者間の一致度を評価する", "Select all rater columns. Fleiss' kappa requires independent subjects, complete ratings, and the same nominal category set for every rater.", "すべての評価者列を選択します。Fleissのκには、独立した対象、欠測のない評価、全評価者で共通の名義カテゴリー集合が必要です。"));
   }
   if ((profile?.columns || []).some(c => c.possibleRoleSignals?.includes("effect-estimate")) &&
       (profile?.columns || []).some(c => c.possibleRoleSignals?.includes("standard-error"))) {
@@ -519,6 +531,8 @@ export function resolveOptionsSource(source, profile, studyContext = {}) {
       return getAgreementRaterCandidates(profile, studyContext);
     case "profile.agreementCategoryCandidates":
       return getAgreementCategoryCandidates(profile, studyContext);
+    case "profile.fleissRaterCandidates":
+      return getFleissRaterCandidates(profile);
     case "profile.outcomeCandidates": return getOutcomeCandidates(profile);
     case "profile.groupingCandidates": return getGroupingCandidates(profile, studyContext);
     case "profile.unitIdCandidates": return getUnitIdCandidates(profile);
@@ -647,6 +661,34 @@ export function synchronizeContext(studyContext, profile) {
     delete context.correlation.measurementBConfirmed;
     delete context.correlation.ordinalOrderAConfirmed;
     delete context.correlation.ordinalOrderBConfirmed;
+  }
+  if (context.fleiss) {
+    const ids = Array.isArray(context.fleiss.raterColumnIds) ? context.fleiss.raterColumnIds : [];
+    const selected = ids.map(id => findColumn(profile, id)).filter(Boolean);
+    context.fleiss.raterCount = selected.length;
+    context.fleiss.subjectCount = Number(profile?.rowCount || 0);
+    if (selected.length) {
+      const firstLevels = (selected[0].observedLevels || []).map(String);
+      const firstSet = new Set(firstLevels);
+      context.fleiss.categoryCount = firstLevels.length;
+      context.fleiss.categoryLevels = firstLevels;
+      context.fleiss.categorySetsMatch = selected.every(column => {
+        const levels = (column.observedLevels || []).map(String);
+        return levels.length === firstLevels.length && levels.every(level => firstSet.has(level));
+      });
+      context.fleiss.hasMissingRatings = selected.some(column =>
+        !Number.isFinite(column.nValid) || column.nValid < Number(profile?.rowCount || 0)
+      );
+      context.fleiss.missingRatingCount = selected.reduce((total, column) =>
+        total + Math.max(0, Number(profile?.rowCount || 0) - (Number(column.nValid) || 0)), 0
+      );
+    } else {
+      delete context.fleiss.categoryCount;
+      delete context.fleiss.categoryLevels;
+      delete context.fleiss.categorySetsMatch;
+      delete context.fleiss.hasMissingRatings;
+      delete context.fleiss.missingRatingCount;
+    }
   }
   if (context.independentProportions) {
     const groupColumn = findColumn(profile, context.independentProportions.groupColumnId);
