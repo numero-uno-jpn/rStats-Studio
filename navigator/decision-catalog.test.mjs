@@ -872,3 +872,118 @@ test("versioned navigator catalogs have unique IDs and closed cross-catalog refe
     }
   }
 });
+
+
+function pairedMeanProfile(missingBefore=0,missingAfter=0){
+ return {rowCount:8,columns:[
+  {id:"column:before",name:"before",storageType:"number",inferredMeasurement:"continuous",nValid:8-missingBefore,nMissing:missingBefore,nUnique:7,observedLevels:[1,2,3,4,5,6,7],possibleIdentifierSignals:[],possibleRoleSignals:[],distributionSignals:[]},
+  {id:"column:after",name:"after",storageType:"number",inferredMeasurement:"continuous",nValid:8-missingAfter,nMissing:missingAfter,nUnique:7,observedLevels:[2,3,4,5,6,7,8],possibleIdentifierSignals:[],possibleRoleSignals:[],distributionSignals:[]}
+ ],dataQuality:{}};
+}
+
+test("paired mean intake asks design and estimand questions before a non-runnable candidate is shown",()=>{
+ const profile=pairedMeanProfile();let context={},answered=[];
+ const step=(id,value)=>{
+  const question=getNextQuestion(questions,rules,profile,context,answered);
+  assert.equal(question?.id,id);
+  const result=applyQuestionAnswer(context,question,value,profile,answered);
+  context=result.studyContext;answered=result.answeredQuestionIds;
+ };
+ step("analysis-purpose","compare-paired-means");
+ step("research-question","Estimate the prespecified mean within-unit change.");
+ step("paired-mean-first-column","column:before");
+ step("paired-mean-second-column","column:after");
+ step("paired-mean-pairing-structure","same-unit-one-pair-per-row");
+ step("paired-mean-first-scale-confirmation","meaningful-quantitative-scale");
+ step("paired-mean-second-scale-confirmation","meaningful-quantitative-scale");
+ step("paired-mean-same-construct-confirmation",true);
+ step("paired-mean-independent-pairs-confirmation",true);
+ step("paired-mean-estimand-confirmation","mean-difference");
+ step("paired-mean-causal-intent","descriptive-association");
+ step("paired-mean-null-difference",0);
+ step("paired-mean-alternative","two.sided");
+ step("paired-mean-confidence-level",0.95);
+ assert.equal(getNextQuestion(questions,rules,profile,context,answered),null);
+ const decision=buildRecommendations(methods,rules,context);
+ const candidate=decision.recommendations.find(item=>item.methodId==="paired-t-mean-difference");
+ assert.ok(candidate);
+ assert.equal(candidate.runnable,false);
+ assert.equal(candidate.integrationStatus,"not-integrated");
+ assert.equal(decision.abstentions.some(rule=>rule.id.startsWith("paired-mean-abstain-")),false);
+});
+
+test("paired mean route abstains when row-wise pairing is not verified",()=>{
+ const profile=pairedMeanProfile();let context={},answered=[];
+ const answer=(id,value)=>{
+  const question=getNextQuestion(questions,rules,profile,context,answered);
+  assert.equal(question?.id,id);
+  const result=applyQuestionAnswer(context,question,value,profile,answered);
+  context=result.studyContext;answered=result.answeredQuestionIds;
+ };
+ answer("analysis-purpose","compare-paired-means");
+ answer("research-question","Compare two measurements.");
+ answer("paired-mean-first-column","column:before");
+ answer("paired-mean-second-column","column:after");
+ answer("paired-mean-pairing-structure","independent-units");
+ assert.equal(getNextQuestion(questions,rules,profile,context,answered),null);
+ const decision=buildRecommendations(methods,rules,context);
+ assert.equal(decision.recommendations.some(item=>item.methodId==="paired-t-mean-difference"),false);
+ assert.equal(decision.abstentions.some(rule=>rule.id==="paired-mean-abstain-unverified-pairing"),true);
+});
+
+test("paired mean route requires prespecified complete-pair exclusion when either column has missing values",()=>{
+ const profile=pairedMeanProfile(1,0);let context={},answered=[];
+ const answer=(id,value)=>{
+  const question=getNextQuestion(questions,rules,profile,context,answered);
+  assert.equal(question?.id,id);
+  const result=applyQuestionAnswer(context,question,value,profile,answered);
+  context=result.studyContext;answered=result.answeredQuestionIds;
+ };
+ answer("analysis-purpose","compare-paired-means");
+ answer("research-question","Estimate mean paired change.");
+ answer("paired-mean-first-column","column:before");
+ answer("paired-mean-second-column","column:after");
+ answer("paired-mean-pairing-structure","same-unit-one-pair-per-row");
+ answer("paired-mean-first-scale-confirmation","meaningful-quantitative-scale");
+ answer("paired-mean-second-scale-confirmation","meaningful-quantitative-scale");
+ answer("paired-mean-same-construct-confirmation",true);
+ answer("paired-mean-independent-pairs-confirmation",true);
+ answer("paired-mean-estimand-confirmation","mean-difference");
+ answer("paired-mean-causal-intent","descriptive-association");
+ assert.equal(getNextQuestion(questions,rules,profile,context,answered)?.id,"paired-mean-missing-policy");
+ const question=getNextQuestion(questions,rules,profile,context,answered);
+ const result=applyQuestionAnswer(context,question,"not-prespecified",profile,answered);
+ context=result.studyContext;answered=result.answeredQuestionIds;
+ assert.equal(getNextQuestion(questions,rules,profile,context,answered),null);
+ const decision=buildRecommendations(methods,rules,context);
+ assert.equal(decision.recommendations.some(item=>item.methodId==="paired-t-mean-difference"),false);
+ assert.equal(decision.abstentions.some(rule=>rule.id==="paired-mean-abstain-missing-policy"),true);
+});
+
+test("changing the first paired measurement clears all dependent design and inference answers",()=>{
+ const profile=pairedMeanProfile();let context={},answered=[];
+ const first=questions.find(question=>question.id==="paired-mean-first-column");
+ let result=applyQuestionAnswer(context,first,"column:before",profile,answered);
+ context=result.studyContext;answered=result.answeredQuestionIds;
+ for(const [id,value] of [
+  ["paired-mean-second-column","column:after"],
+  ["paired-mean-pairing-structure","same-unit-one-pair-per-row"],
+  ["paired-mean-first-scale-confirmation","meaningful-quantitative-scale"],
+  ["paired-mean-second-scale-confirmation","meaningful-quantitative-scale"],
+  ["paired-mean-same-construct-confirmation",true],
+  ["paired-mean-independent-pairs-confirmation",true],
+  ["paired-mean-estimand-confirmation","mean-difference"]
+ ]){
+  const question=questions.find(item=>item.id===id);
+  result=applyQuestionAnswer(context,question,value,profile,answered);
+  context=result.studyContext;answered=result.answeredQuestionIds;
+ }
+ result=applyQuestionAnswer(context,first,"column:after",profile,answered);
+ assert.equal(result.studyContext.primaryOutcome.columnId,"column:after");
+ assert.equal(result.studyContext.pairedMeanComparison.secondColumnId,undefined);
+ assert.equal(result.studyContext.pairedMeanComparison.pairingStructure,undefined);
+ assert.equal(result.studyContext.estimand.kind,undefined);
+ assert.equal(result.studyContext.design.dependence,undefined);
+ assert.equal(result.answeredQuestionIds.includes("paired-mean-second-column"),false);
+ assert.equal(result.answeredQuestionIds.includes("paired-mean-pairing-structure"),false);
+});
