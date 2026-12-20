@@ -1484,11 +1484,13 @@
       "dependence": "independent",
       "design": "A formal test for one extreme observation under a normal-population model; rStats.js supports Grubbs type 10.",
       "requirements": [
-        "The sample should come from an approximately normal population under the test's null model.",
-        "The function selects the value farthest from the sample mean (highest or lowest, with the highest chosen on a tie); the `opposite` option selects the value at the other end.",
-        "The tested value and one- or two-sided alternative must be specified/interpreted carefully.",
-        "Repeatedly applying a single-outlier test without adjusting the procedure changes the overall false-positive rate.",
-        "At least two finite observations must remain after NaN values are omitted; infinities are rejected and a constant sample has undefined statistics."
+        "The sample should come from an approximately normal population under the null model; the test is sensitive to departures from normality.",
+        "At least three finite observations are needed for a meaningful type-10 p-value. The implementation accepts two observations but returns undefined statistics and p = NaN with a warning.",
+        "The test selects the observation farthest from the sample mean; the highest is selected on a tie. With opposite=true, it selects the other end of the sample.",
+        "twoSided defaults to false and returns the one-sided tail probability. Set twoSided=true when an unusually high or unusually low value would count as an outlier; this doubles the tail probability, capped at one.",
+        "The test reports G, the selected observation's absolute standardized distance from the sample mean, and U, the corresponding ratio of sample variances before and after removing that observation.",
+        "NaN observations are omitted; infinite values are rejected. A constant sample has undefined statistics and p = NaN.",
+        "Repeatedly removing observations and applying a single-outlier test again changes the overall false-positive rate; do not treat sequential unadjusted tests as a single test."
       ]
     },
     "sourceRefs": [
@@ -1499,9 +1501,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "The public contract confirms type 10 selects the value farthest from the mean (highest on a tie), while opposite selects the other end; the sample must retain at least two finite observations. Review the alternative-specific null interpretation before approval.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed the implemented type-10 statistic and p-value against the public contract, implementation and test fixtures, and the outliers reference manual. Confirmed automatic endpoint selection (highest on a tie), opposite behavior, one-sided default/two-sided doubling, G/U meanings, normal-population null, n=2 NaN behavior, NaN omission, infinity rejection and constant-sample behavior.",
+      "languageReview": "English explanation reviewed to distinguish a flagged extreme observation from a data error and to state the direction/sidedness choice clearly."
     },
     "schemaVersion": "0.1.0"
   },
