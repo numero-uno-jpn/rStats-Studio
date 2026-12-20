@@ -3837,30 +3837,63 @@
       "dependence": "hierarchical",
       "design": "A cumulative-link mixed model extends an ordinal regression with random effects for clustered or repeated ordinal responses.",
       "requirements": [
-        "Specify the ordinal response order and the subject/item grouping factors.",
-        "Choose random intercepts and other supported random effects to represent repeated or clustered ratings.",
-        "The proportional-odds assumption applies to the cumulative-link fixed effects unless an extension is specified.",
-        "Interpret fixed effects on the latent cumulative-link scale and use predicted category probabilities for communication.",
-        "The default fit uses the Laplace approximation; adaptive quadrature with more than one point is available only for a single scalar random-effects term.",
-        "The response must be a factor with at least two categories carrying positive weight."
+        "The response must be a factor with at least two categories carrying positive weight. Set its ordered levels explicitly (lowest to highest); threshold order follows the response levels.",
+        "The formula may include fixed effects and random-effects terms such as (1 | judge), (x | judge), and multiple crossed or nested grouping terms. Random effects are Gaussian with estimated variance/covariance parameters.",
+        "The cumulative-link model uses g{P(Y ≤ j | x, b)} = θ_j − η(x, b), with one common fixed-effect slope across thresholds (the proportional-odds/parallel-regression assumption). A positive location coefficient shifts probability toward higher response categories.",
+        "The default link is logit; probit, cauchit, cloglog and loglog are supported. The default threshold structure is flexible; alternatives are symmetric, symmetric2 and equidistant.",
+        "Case weights must be nonnegative. naAction defaults to omit; exclude omits rows and pads per-row outputs, while fail throws on missing model variables.",
+        "nAGQ = 1 (default) and nAGQ = 0 use the Laplace approximation. Adaptive Gauss–Hermite quadrature (nAGQ > 1) and non-adaptive quadrature (nAGQ < −1) are available only for one scalar random-effects term; −1 is rejected.",
+        "The fitted result includes thresholds, fixed-effect coefficients, variance parameters, random-effect standard deviations/correlations, conditional modes, fitted probabilities, log-likelihood, AIC/BIC and convergence diagnostics.",
+        "clmmSummary reports threshold and fixed-effect estimates with standard errors, Wald z statistics and approximate p-values, plus variance components. clmmVcov returns the approximate covariance matrix from the inverse numerical Hessian.",
+        "clmmPredict defaults to conditional = false, setting all random effects to zero (population-level prediction at the zero random effect, not an integration over the random-effect distribution). conditional = true uses fitted conditional modes; unseen grouping levels receive zero.",
+        "clmmPredict supports prob (category probabilities, default), class (most likely category), cum.prob (cumulative probabilities) and linear.predictor. New data can be supplied; otherwise the fitted rows are predicted.",
+        "clmmAnova compares two or more nested clm/clmm fits by likelihood-ratio tests, sorted by number of parameters. Fits should use the same observations and compatible response/random-effects structures.",
+        "The convergence code is 0 when converged; code 1 indicates a singular or non-positive-definite Hessian, often due to a variance at zero or an unidentified parameter. Inspect maxGradient and condH.",
+        "The proportional-odds assumption concerns fixed-effect slopes across cumulative thresholds; it is distinct from the choice of threshold spacing structure.",
+        "Adequate numbers of groups and observations per group are needed to estimate random-effect variances; a small number of groups can yield unstable or boundary estimates."
       ]
     },
     "sourceRefs": [
       {
-        "path": "docs/guide/03-ordinal-responses.md",
-        "section": "Judges as random effects",
-        "purpose": "Cumulative-link mixed model with random judge intercepts."
-      },
-      {
         "path": "spec/rstats-cs/functions/mixed/clmm.json",
         "section": "semantics",
-        "purpose": "Laplace/quadrature limits, factor response and level requirements."
+        "purpose": "Cumulative link mixed model, links, threshold structures, weights, random effects and quadrature limits."
+      },
+      {
+        "path": "spec/rstats-cs/functions/mixed/clmm-summary.json",
+        "section": "semantics",
+        "purpose": "Wald coefficient table and variance components."
+      },
+      {
+        "path": "spec/rstats-cs/functions/mixed/clmm-predict.json",
+        "section": "semantics",
+        "purpose": "Population versus conditional predictions and output types."
+      },
+      {
+        "path": "spec/rstats-cs/functions/mixed/clmm-vcov.json",
+        "section": "semantics",
+        "purpose": "Approximate covariance from the numerical Hessian."
+      },
+      {
+        "path": "spec/rstats-cs/functions/mixed/clmm-anova.json",
+        "section": "semantics",
+        "purpose": "Likelihood-ratio comparison of nested cumulative-link models."
+      },
+      {
+        "path": "src/models/clmm.ts",
+        "section": "clmm/clmmSummary/clmmPredict/clmmAnova",
+        "purpose": "Model fitting, threshold and random-effect structures, quadrature, prediction semantics and convergence diagnostics."
+      },
+      {
+        "path": "src/models/clmCore.ts",
+        "section": "thresholdStructure",
+        "purpose": "Flexible, symmetric, symmetric2 and equidistant threshold parameterizations."
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify clmm random-effect syntax, threshold structure and prediction behavior.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed clmm, clmmSummary, clmmVcov, clmmPredict and clmmAnova contracts and implementations, plus threshold parameterization. Verified cumulative-link/proportional-odds form and sign, response factor ordering, links/threshold structures, crossed/nested random effects, Laplace/quadrature restrictions, Wald summary and Hessian covariance, population versus conditional predictions, nested LRT comparison and convergence boundaries.",
+      "languageReview": "English explanation reviewed to distinguish the proportional-odds assumption from threshold structure, and population predictions at zero random effects from marginal predictions integrated over random effects."
     },
     "schemaVersion": "0.1.0"
   },
