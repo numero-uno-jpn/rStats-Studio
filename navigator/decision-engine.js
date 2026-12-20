@@ -901,6 +901,39 @@ export function synchronizeContext(studyContext, profile) {
     if(!comparison.hasMissingValues)comparison.missingHandling="no-missing-values";
     else if(comparison.missingHandling==="no-missing-values")delete comparison.missingHandling;
   }
+  if (context.pairedMeanComparison) {
+    const comparison = context.pairedMeanComparison;
+    const first = findColumn(profile, context.primaryOutcome?.columnId);
+    const second = findColumn(profile, comparison.secondColumnId);
+    const validMeasurement = column => column && column.storageType === "number" &&
+      ["continuous", "positive-continuous"].includes(columnMeasurement(column));
+    if (!validMeasurement(first)) {
+      if (context.primaryOutcome) {
+        delete context.primaryOutcome.columnId;
+        delete context.primaryOutcome.roleConfirmed;
+        delete context.primaryOutcome.measurementType;
+        delete context.primaryOutcome.measurementTypeConfirmed;
+      }
+      delete comparison.secondColumnId;
+    } else if (second && (second.id === first.id || !validMeasurement(second))) {
+      delete comparison.secondColumnId;
+    }
+    const selectedFirst = validMeasurement(first) ? first : null;
+    const selectedSecond = findColumn(profile, comparison.secondColumnId);
+    if (selectedFirst && selectedSecond && selectedFirst.id !== selectedSecond.id) {
+      comparison.firstMissingCount = Math.max(0, Number(selectedFirst.nMissing ?? (Number(profile?.rowCount || 0) - Number(selectedFirst.nValid || 0))) || 0);
+      comparison.secondMissingCount = Math.max(0, Number(selectedSecond.nMissing ?? (Number(profile?.rowCount || 0) - Number(selectedSecond.nValid || 0))) || 0);
+      comparison.hasMissingValues = comparison.firstMissingCount > 0 || comparison.secondMissingCount > 0;
+      if (!comparison.hasMissingValues) comparison.missingHandling = "no-missing-values";
+      else if (comparison.missingHandling === "no-missing-values") delete comparison.missingHandling;
+    } else {
+      delete comparison.firstMissingCount;
+      delete comparison.secondMissingCount;
+      delete comparison.hasMissingValues;
+      delete comparison.missingHandling;
+    }
+  }
+
   if (context.rocComparison) {
     const comparison = context.rocComparison;
     const reference = findColumn(profile, comparison.referenceStandardColumnId);
@@ -1307,6 +1340,67 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
 
 
 
+  const pairedMeanResetIds = [];
+  const resetPairedMeanFields = fields => fields.forEach(field => delete context.pairedMeanComparison?.[field]);
+  const pairedMeanDownstreamFields = ["pairingStructure","firstScaleConfirmation","secondScaleConfirmation","independentPairsConfirmed",
+    "causalIntent","missingHandling","nullDifference","alternative","confLevel"];
+  const pairedMeanDownstreamQuestions = ["paired-mean-pairing-structure","paired-mean-first-scale-confirmation",
+    "paired-mean-second-scale-confirmation","paired-mean-independent-pairs-confirmation","paired-mean-estimand-confirmation",
+    "paired-mean-causal-intent","paired-mean-missing-policy","paired-mean-null-difference","paired-mean-alternative",
+    "paired-mean-confidence-level"];
+  if (question.id === "paired-mean-first-column") {
+    context.primaryOutcome = { columnId: answer };
+    context.pairedMeanComparison = {};
+    context.estimand = {};
+    context.design = {};
+    pairedMeanResetIds.push("paired-mean-second-column", ...pairedMeanDownstreamQuestions);
+  } else if (question.id === "paired-mean-second-column") {
+    resetPairedMeanFields(pairedMeanDownstreamFields);
+    context.estimand = {};
+    context.design = {};
+    pairedMeanResetIds.push(...pairedMeanDownstreamQuestions);
+  } else if (question.id === "paired-mean-pairing-structure") {
+    resetPairedMeanFields(["firstScaleConfirmation","secondScaleConfirmation","independentPairsConfirmed","causalIntent",
+      "missingHandling","nullDifference","alternative","confLevel"]);
+    context.estimand = {};
+    context.design ||= {};
+    if (answer === "same-unit-one-pair-per-row") {
+      context.design.dependence = "paired";
+      context.design.pairingConfirmed = true;
+      context.design.dependenceConfirmed = true;
+    } else {
+      context.design.dependence = answer === "independent-units" ? "independent-units" :
+        answer === "repeated-or-clustered" ? "repeated-within-unit" : "unknown";
+      context.design.pairingConfirmed = false;
+      context.design.dependenceConfirmed = answer !== "unsure";
+    }
+    pairedMeanResetIds.push(...pairedMeanDownstreamQuestions.slice(1));
+  } else if (question.id === "paired-mean-first-scale-confirmation") {
+    resetPairedMeanFields(["secondScaleConfirmation","independentPairsConfirmed","causalIntent","missingHandling","nullDifference","alternative","confLevel"]);
+    context.estimand = {};
+    pairedMeanResetIds.push(...pairedMeanDownstreamQuestions.slice(2));
+  } else if (question.id === "paired-mean-second-scale-confirmation") {
+    resetPairedMeanFields(["independentPairsConfirmed","causalIntent","missingHandling","nullDifference","alternative","confLevel"]);
+    context.estimand = {};
+    pairedMeanResetIds.push(...pairedMeanDownstreamQuestions.slice(3));
+  } else if (question.id === "paired-mean-independent-pairs-confirmation") {
+    resetPairedMeanFields(["causalIntent","missingHandling","nullDifference","alternative","confLevel"]);
+    context.estimand = {};
+    pairedMeanResetIds.push(...pairedMeanDownstreamQuestions.slice(5));
+  } else if (question.id === "paired-mean-estimand-confirmation") {
+    resetPairedMeanFields(["causalIntent","missingHandling","nullDifference","alternative","confLevel"]);
+    pairedMeanResetIds.push(...pairedMeanDownstreamQuestions.slice(6));
+  } else if (question.id === "paired-mean-causal-intent") {
+    resetPairedMeanFields(["missingHandling","nullDifference","alternative","confLevel"]);
+    pairedMeanResetIds.push(...pairedMeanDownstreamQuestions.slice(7));
+  } else if (question.id === "paired-mean-null-difference") {
+    resetPairedMeanFields(["alternative","confLevel"]);
+    pairedMeanResetIds.push("paired-mean-alternative","paired-mean-confidence-level");
+  } else if (question.id === "paired-mean-alternative") {
+    resetPairedMeanFields(["confLevel"]);
+    pairedMeanResetIds.push("paired-mean-confidence-level");
+  }
+
   const welchResetIds=[];
   if(question.id==="welch-outcome-column"){
    context.welchMeanComparison={outcomeColumnId:answer};
@@ -1484,6 +1578,7 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
   for (const id of diagnosticQuestionsToReset) answered.delete(id);
   for (const id of rocResetIds) answered.delete(id);
   for (const id of rocComparisonResetIds) answered.delete(id);
+  for (const id of pairedMeanResetIds) answered.delete(id);
   for (const id of welchResetIds) answered.delete(id);
   answered.add(question.id);
   return {
