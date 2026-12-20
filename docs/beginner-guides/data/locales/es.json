@@ -1,0 +1,175 @@
+{
+  "schemaVersion": "0.1.0",
+  "locale": "es",
+  "entries": [
+    {
+      "id": "test.t_test.independent",
+      "title": "Prueba t de dos muestras para grupos independientes",
+      "summary": "Compara las medias poblacionales de una variable cuantitativa en dos grupos separados.",
+      "question": "¿Cuál es la diferencia entre las medias de los dos grupos y cuánta incertidumbre tiene esa estimación?",
+      "whenToUse": [
+        "Úsela cuando cada unidad pertenezca a uno de dos grupos y aporte una medición cuantitativa.",
+        "Use la versión de Welch cuando no deba suponerse que las varianzas poblacionales son iguales; use la prueba t de Student con varianza combinada solo cuando sea defendible asumir una varianza común.",
+        "La fórmula es y ~ g; el primer nivel ordenado del grupo corresponde a x y el segundo a y. La diferencia informada es mean(x) − mean(y)."
+      ],
+      "assumptions": [
+        "Las observaciones son independientes dentro de cada grupo y entre los grupos.",
+        "La variable de respuesta es cuantitativa; con muestras pequeñas, las distribuciones de los grupos deben ser razonablemente compatibles con el modelo t.",
+        "rStats.js usa por defecto la prueba de Welch, que no supone varianzas poblacionales iguales. Establezca varEqual=true para solicitar la prueba t de Student con varianza combinada, que sí supone varianzas iguales.",
+        "Elija una alternativa unilateral inferior, unilateral superior o bilateral de acuerdo con una pregunta científica especificada de antemano; una alternativa unilateral produce un intervalo de confianza unilateral."
+      ],
+      "interpretation": [
+        "El resultado informa la media muestral de cada grupo; el estadístico y el intervalo se refieren a mean(x) − mean(y), según el orden de los grupos proporcionado.",
+        "El intervalo de confianza presenta valores compatibles con la diferencia de medias poblacionales y el modelo. Si incluye cero, los datos no establecen una diferencia al nivel bilateral correspondiente.",
+        "Un valor p mide cuán inusual sería obtener un resultado al menos tan extremo bajo la hipótesis nula y el modelo; no es la probabilidad de que la hipótesis nula sea verdadera."
+      ],
+      "cautions": [
+        "No use la prueba para grupos independientes con mediciones antes-después ni con pares emparejados.",
+        "Un resultado no significativo no demuestra que las medias sean iguales.",
+        "Compruebe las unidades y el orden de los grupos antes de interpretar el signo.",
+        "No elija la prueba de Student con varianza combinada solo porque una prueba preliminar de varianzas no sea significativa; considere el diseño y la robustez de Welch.",
+        "No elija una alternativa unilateral después de observar la dirección del resultado; debe especificarse de antemano.",
+        "En la entrada mediante fórmula, las filas faltantes se omiten por defecto o se rechazan con naAction=fail; la entrada mediante vectores omite observaciones NaN."
+      ],
+      "alternatives": [
+        "Para mediciones emparejadas, use una prueba t pareada sobre las diferencias dentro de cada par.",
+        "Para resultados muy alejados de la normalidad o de tipo ordinal, considere un procedimiento basado en rangos y compruebe que su pregunta objetivo coincida con la pregunta científica."
+      ]
+    },
+    {
+      "id": "test.t_test.paired",
+      "title": "Prueba t pareada",
+      "summary": "Contrasta la diferencia media dentro de cada par para una variable cuantitativa.",
+      "question": "¿El cambio medio o la diferencia entre pares es distinto del valor de referencia, normalmente cero?",
+      "whenToUse": [
+        "Úsela para mediciones antes-después en las mismas unidades o para pares emparejados deliberadamente.",
+        "Reduzca cada par a una sola diferencia y analice esas diferencias.",
+        "La fórmula es Pair(a, b) ~ 1; la forma con vectores usa x e y con paired=true. Ambas contrastan la diferencia media x − y."
+      ],
+      "assumptions": [
+        "Los pares están correctamente emparejados y son independientes de los demás pares.",
+        "Las diferencias, y no los dos conjuntos de mediciones originales por separado, deben ser compatibles con el modelo t, especialmente en muestras pequeñas.",
+        "Elija una alternativa unilateral inferior, unilateral superior o bilateral de acuerdo con una pregunta científica especificada de antemano; una alternativa unilateral produce un intervalo de confianza unilateral.",
+        "Si falta una medición, se omite el par completo; los datos deben estar correctamente alineados."
+      ],
+      "interpretation": [
+        "La estimación es la media de las diferencias dentro de los pares, en el orden elegido.",
+        "El intervalo de confianza cuantifica la incertidumbre de la diferencia media; el valor p contrasta el valor nulo especificado."
+      ],
+      "cautions": [
+        "No trate las dos mediciones de un mismo par como observaciones independientes.",
+        "El emparejamiento no elimina la confusión ni otros sesgos del diseño.",
+        "Un resultado no significativo no constituye evidencia de equivalencia.",
+        "No elija una alternativa unilateral después de observar la dirección del resultado; debe especificarse de antemano.",
+        "La opción paired no se acepta en la forma con fórmula; use la sintaxis Pair(a, b)."
+      ],
+      "alternatives": [
+        "Para dos grupos no relacionados, use una prueba de dos muestras independientes.",
+        "Para resultados ordinales o distribuciones de diferencias inadecuadas, considere un procedimiento pareado basado en rangos si su estimando es apropiado."
+      ]
+    },
+    {
+      "id": "test.contingency.independence",
+      "title": "Prueba de asociación en una tabla de contingencia",
+      "summary": "Evalúa si dos variables categóricas están asociadas mediante las frecuencias observadas de las celdas.",
+      "question": "¿La distribución de una variable categórica cambia entre las categorías de la otra?",
+      "whenToUse": [
+        "Úsela cuando las observaciones se clasifiquen según dos variables categóricas y los datos puedan resumirse en una tabla de frecuencias.",
+        "Elija la prueba según el tamaño de la tabla, la escasez de frecuencias y el diseño de muestreo.",
+        "Para una tabla 2×2, Fisher condiciona en los márgenes fijos; Boschloo es otra opción exacta e incondicional para dos muestras binomiales independientes."
+      ],
+      "assumptions": [
+        "Las pruebas habituales requieren unidades de observación independientes.",
+        "La aproximación chi-cuadrado de Pearson depende de las frecuencias esperadas; las tablas dispersas pueden requerir una prueba exacta u otro procedimiento.",
+        "El significado de la prueba depende de cómo se muestrearon las unidades y de qué márgenes sean fijos o aleatorios.",
+        "Las frecuencias esperadas de Pearson se calculan a partir de los márgenes; la corrección de Yates es true por defecto, pero solo se aplica a tablas 2×2."
+      ],
+      "interpretation": [
+        "La prueba evalúa la evidencia contra la independencia; por sí sola no identifica qué celdas o categorías explican la asociación.",
+        "Informe las frecuencias de las celdas y las proporciones por fila o columna pertinentes.",
+        "Para cuantificar la magnitud de la asociación, considere una medida apropiada o una estimación de odds/riesgo con su intervalo.",
+        "Fisher calcula exactamente las tablas 2×2 y, por defecto, ofrece un intervalo para la razón de odds; las tablas mayores usan un algoritmo de red exacto o simulación Monte Carlo."
+      ],
+      "cautions": [
+        "No introduzca porcentajes como si fueran frecuencias.",
+        "Indique el denominador de cada proporción informada.",
+        "La asociación global puede diferir de los patrones dentro de los estratos (incluida la paradoja de Simpson).",
+        "Boschloo se limita a tablas 2×2; no la aplique a tablas R×C mayores.",
+        "Boschloo es incondicional, a diferencia de Fisher con márgenes fijos; la cantidad de resultados posibles está limitada por la implementación.",
+        "La prueba G usa la devianza de razón de verosimilitudes; las correcciones de Williams y Yates tienen ámbitos distintos."
+      ],
+      "alternatives": [
+        "Para una tabla 2×2 con frecuencias escasas, considere Fisher u otro procedimiento exacto apropiado.",
+        "Para resultados binarios emparejados, use un método para datos apareados, como McNemar."
+      ]
+    },
+    {
+      "id": "model.survival.kaplan_meier",
+      "title": "Estimación de supervivencia de Kaplan–Meier y del riesgo acumulado",
+      "summary": "Estima la supervivencia libre de eventos a lo largo del tiempo a partir de datos censurados por la derecha o de procesos de conteo, con estimaciones opcionales del riesgo acumulado.",
+      "question": "¿Cómo cambia con el tiempo la probabilidad de permanecer libre de eventos?",
+      "whenToUse": [
+        "Úsela para resultados de tiempo hasta el evento cuando algunas unidades no hayan experimentado el evento en su última observación.",
+        "Use curvas separadas para describir grupos; se necesita una prueba aparte para comparar formalmente los grupos.",
+        "Use Nelson–Aalen o Fleming–Harrington cuando el objetivo sea el riesgo acumulado y no solo la curva de supervivencia.",
+        "Para datos start/stop, el conjunto en riesgo en t se define por start < t ≤ stop; id requiere start y vincula los intervalos de una misma persona."
+      ],
+      "assumptions": [
+        "La censura debe ser no informativa para la experiencia de supervivencia de interés, posiblemente condicionada a los grupos o covariables definidos.",
+        "El estimador habitual supone que las unidades son independientes.",
+        "El origen temporal, la definición del evento y el código de censura deben especificarse correctamente.",
+        "El valor predeterminado es supervivencia Kaplan–Meier (stype=1) con riesgo acumulado Nelson–Aalen (ctype=1). status puede codificarse como 0/1, 1/2 o lógico; el evento se representa mediante 1, 2 o true."
+      ],
+      "interpretation": [
+        "La curva estima la supervivencia libre de eventos; los escalones se producen en los tiempos de evento, no en los tiempos de censura.",
+        "El número en riesgo, los eventos y las observaciones censuradas muestran cuánta información respalda cada parte de la curva.",
+        "La mediana de supervivencia es el primer tiempo en que la curva estimada alcanza o cae por debajo de 0,5, si llega a hacerlo.",
+        "La implementación también puede devolver el riesgo acumulado Nelson–Aalen o Fleming–Harrington, o su transformación exponencial."
+      ],
+      "cautions": [
+        "Las unidades censuradas no se cuentan como libres de eventos para siempre; aportan información solo mientras se observan y están en riesgo.",
+        "No confunda la probabilidad de supervivencia con el riesgo o la incidencia acumulada cuando existen eventos competitivos.",
+        "La prueba log-rank compara grupos; no es el estimador de la curva.",
+        "Con datos start/stop, el conjunto en riesgo en t cumple start < t y stop ≥ t; las filas divididas y los identificadores afectan la interpretación de la censura.",
+        "Se eliminan filas con time, status, group, id o weight faltantes. Sin id, cada intervalo dividido que termina sin evento se trata como una censura."
+      ],
+      "alternatives": [
+        "Para asociaciones ajustadas por covariables, considere la regresión de Cox o un modelo paramétrico de supervivencia apropiado.",
+        "Con eventos competitivos, use métodos de incidencia acumulada en lugar de tratar esos eventos como censura independiente ordinaria."
+      ]
+    },
+    {
+      "id": "power.two_group_mean",
+      "title": "Tamaño muestral y potencia para dos medias independientes",
+      "summary": "Calcula el tamaño muestral necesario o la potencia disponible para una comparación planificada de las medias de dos grupos independientes.",
+      "question": "¿Cuántas unidades se necesitan por grupo para detectar una diferencia de medias especificada con las tasas de error elegidas?",
+      "whenToUse": [
+        "Úsela durante la planificación cuando el resultado principal sea cuantitativo y el diseño incluya dos grupos independientes.",
+        "Elija el método de cálculo que corresponda a la prueba planificada y a sus supuestos.",
+        "powerTTest admite pruebas t de una muestra, pareadas y de dos muestras independientes; resuelve exactamente una incógnita entre n, delta, sd, power y sigLevel."
+      ],
+      "assumptions": [
+        "La diferencia de medias prevista y la desviación estándar deben ser realistas para la población objetivo.",
+        "La aproximación distributiva, la razón de asignación, la unilateralidad/bilateralidad y los supuestos de varianza deben coincidir con el plan de análisis.",
+        "Las fórmulas básicas para dos grupos no tienen en cuenta automáticamente la agrupación, las medidas repetidas, las pérdidas de seguimiento ni los múltiples resultados primarios.",
+        "Los valores predeterminados son sd=1, sigLevel=0.05, two.sample y two.sided. n es el tamaño por grupo (o el número de pares en diseños pareados)."
+      ],
+      "interpretation": [
+        "La potencia es la probabilidad de rechazar la hipótesis nula especificada bajo la alternativa y el modelo supuestos.",
+        "El tamaño muestral devuelto puede ser fraccionario; redondéelo hacia arriba y compruebe si representa el tamaño por grupo o el total.",
+        "Cambiar el tamaño del efecto, la variabilidad, alpha, la razón de asignación o la potencia objetivo cambia el tamaño requerido.",
+        "twoSampleMeanEquality es una fórmula distinta basada en una aproximación normal: devuelve el tamaño no redondeado del grupo 1 para k=n1/n2, y el grupo 2 tiene tamaño n1/k."
+      ],
+      "cautions": [
+        "El cálculo depende de sus supuestos; no garantiza un resultado significativo.",
+        "No confunda la potencia con la probabilidad de que la hipótesis alternativa sea verdadera.",
+        "Aumente por separado el objetivo de reclutamiento para las pérdidas previstas o las mediciones inutilizables.",
+        "Un margen objetivo igual a cero hace que twoSampleMeanEquality devuelva Infinity. Su margen es mu2−mu1 y el signo no cambia el resultado porque la fórmula usa el margen al cuadrado."
+      ],
+      "alternatives": [
+        "Para mediciones emparejadas, use un cálculo para diseño pareado.",
+        "Para resultados binarios, de conteo, de supervivencia, de equivalencia o de no inferioridad, use un cálculo específico del diseño con el margen y el estimando correctos."
+      ]
+    }
+  ]
+}
