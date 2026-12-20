@@ -10,10 +10,10 @@
 
 | Measure | Result |
 |---|---:|
-| Concepts fully reviewed | 84 / 168 |
+| Concepts fully reviewed | 98 / 168 |
 | Reviewed — no issue | 66 |
-| Reviewed — findings | 18 |
-| Blocked / not reviewed | 84 |
+| Reviewed — findings | 32 |
+| Blocked / not reviewed | 70 |
 | Critical | 0 |
 | Major | 1 |
 | Minor | 1 |
@@ -426,24 +426,120 @@ All eight fields and every array item were compared directly with English.
 - **Recommended replacement/addition:** 「strata 选项会改变 Gray 检验的调整方式，但不会改变累积发生率曲线；若未提供 group 变量，则只返回曲线，不计算 Gray 检验。」
 - **Reason:** The current translation omits the specific effect of strata and the no-group behavior.
 
+## Additional reviewed concepts (IDs 85–98)
+
+All eight fields and every array item were compared directly with English. Each of these 14 concepts has at least one substantive omission or mismatch.
+
+### Findings
+
+#### model.survival.parametric
+- **Field:** whenToUse
+- **Severity:** Major (semantic mismatch / omission)
+- **Recommended replacement:** 「当参数生存时间分布在科学上合理，或需要基于该分布进行外推时使用。根据数据形态和解释目标选择 Weibull、extreme-value、logistic、Gaussian 或 t 分布。支持右删失、左删失、区间删失和 interval2 删失；不支持计数过程 start/stop 数据。」
+- **Reason:** The current translation introduces exponential/log-normal/log-logistic and PH/AFT choices not stated in the English source, while omitting supported censoring types and the unsupported counting-process limitation. It changes the described API scope.
+
+#### model.survival.rmst
+- **Field:** assumptions
+- **Severity:** Major (omission)
+- **Recommended replacement/addition:** 「未指定 tau 时，tau 设为两组共同支持的最大随访时间。显式指定的 tau 必须不小于保留数据中的首个观测时间，且不大于该共同上限。实现中的两组指示变量编码为 0/1。未调整估计使用 Kaplan–Meier 曲线；协变量调整对比使用 Tian、Zhao 和 Wei 估计方程。」
+- **Reason:** The translation omits the supported horizon/default, two-arm coding and the distinction between unadjusted and adjusted estimation.
+
+#### test.survival.ph
+- **Field:** assumptions
+- **Severity:** Major (omission)
+- **Recommended replacement/addition:** 「该诊断使用拟合 Cox 模型实际保留的观测行，并采用 Grambsch–Therneau 得分检验。时间变换决定如何评估残差趋势；默认使用 Kaplan–Meier 变换。默认将多列系数项合并为一个检验，并包含整体检验行。」
+- **Reason:** The translation omits the scaled Schoenfeld residual/score-test basis, default time transform, grouped-term behavior and global test.
+
+#### meta.effect-size
+- **Field:** summary
+- **Severity:** Major (wrong scope)
+- **Recommended replacement:** 「将各研究的原始结果转换为可比较的效应估计 yi 及其抽样方差 vi，以供后续元分析综合。」
+- **Reason:** The current summary describes pooling and standard errors, but the source concept is the study-level effect-size conversion step; escalc does not pool estimates.
+
+- **Field:** whenToUse
+- **Severity:** Major (omission)
+- **Recommended replacement:** 「在拟合元分析前，使用 escalc 将各研究的原始计数、均值、标准差、样本量、人时间或相关系数转换为效应估计 yi 和抽样方差 vi。根据结局和目标量选择风险／优势／发生率差或比、比例、均值差、标准化均值差或相关等指标。」
+- **Reason:** The current text does not identify the function's actual inputs/outputs or the study-level preprocessing role.
+
+#### meta.random_effects
+- **Field:** question
+- **Severity:** Major (meaning / omission)
+- **Recommended replacement:** 「研究间的平均效应是多少？若各研究真实效应不同，这些真实效应可能有多大变异？」
+- **Reason:** The current question frames the issue as a binary choice between shared and varying effects and omits the central pooled-mean estimand.
+
+- **Field:** assumptions (additional item)
+- **Severity:** Major (omission)
+- **Recommended replacement/addition:** 「rma 默认使用 REML 估计 tau²；系数检验默认使用 z 检验，置信区间默认水平为 95%。随机效应估计要求研究内抽样方差为正；零方差仅可用于 EE／FE 拟合。」
+- **Reason:** The current translation states a t/Knapp–Hartung prediction-interval default that is not in the source and omits the actual test/interval defaults and zero-variance restriction.
+
+#### meta.moderator
+- **Field:** interpretation
+- **Severity:** Major (omission)
+- **Recommended replacement/addition:** 「亚组分析会在每个亚组内重新拟合相同的元分析。Q.b 比较亚组估计，Q.w 汇总亚组内异质性；tauCommon 使用亚组元回归得到的共同 tau²。」
+- **Reason:** The translation discusses generic subgroup differences but omits the specific subgroup outputs and shared tau² option.
+
+#### meta.multilevel
+- **Field:** assumptions
+- **Severity:** Major (omission)
+- **Recommended replacement/addition:** 「每个效应量都必须有抽样方差及有效的研究／聚类标识。若抽样误差相关，仅使用多层随机效应模型可能不足以表示抽样协方差。rma.mv 需要多个效应估计，并提供抽样方差向量或维度匹配的对称抽样协方差矩阵 V。」
+- **Reason:** The current assumptions do not state the input contract or distinguish sampling-error covariance from random-effect variation.
+
+#### meta.multivariate
+- **Field:** whenToUse
+- **Severity:** Major (omission)
+- **Recommended replacement:** 「当每项研究报告多个共享受试者或对照组的结局／效应量时，使用多变量元分析。应提供或估计研究内抽样协方差矩阵，而不是把结局视为独立。若依赖来自共享受试者、共享对照、重复观测、不同结局类型、时间点或亚组，可使用 vcalc 构造 V。」
+- **Reason:** The current text does not explain the required sampling covariance matrix or how vcalc represents common sources of dependence.
+
+#### meta.network
+- **Field:** whenToUse
+- **Severity:** Major (scope / omission)
+- **Recommended replacement:** 「当多个随机研究构成连通治疗网络，且需要结合直接与间接证据时，使用频率学派网络元分析。使用 netmeta 估计相对治疗效应和异质性；使用 decompDesign 区分设计内异质性与设计间不一致。只有在治疗组合可合理表示为加性组成效应时，才使用 netcomb 或 discomb。」
+- **Reason:** The translation omits the supported procedures and introduces ranking/SUCRA content not present in the source.
+
+- **Field:** interpretation
+- **Severity:** Major (unsupported addition / omission)
+- **Recommended replacement:** 「netmeta 根据网络图估计所有相对治疗效应；共同效应估计使用逆方差加权，随机效应估计在比较方差中加入 tau²。未指定 tau² 时，若网络 Q 的自由度为正，则使用广义 DerSimonian–Laird 方法估计；否则 tau² 保持为零。decompDesign 将总 Q 分解为设计内异质性和设计间不一致。netcomb 将拟合网络分解为加性治疗组成；discomb 直接拟合加性组成模型，可处理不连通网络，但仅适用于两臂研究。」
+- **Reason:** The current translation describes rankings and SUCRA, which the source does not claim, and omits the actual estimator and decomposition behavior.
+
+#### meta.sparse
+- **Field:** whenToUse
+- **Severity:** Major (omission)
+- **Recommended replacement:** 「当两组二分类数据稀疏时，若共同效应假设及方法条件合理，可使用 Mantel–Haenszel 或 Peto。若希望直接处理稀疏计数，并允许研究间异质性或调节变量，可使用 rmaGlmm 拟合二项／Poisson 混合模型。根据研究问题选择 OR、RR、RD、IRR 或单组比例／发生率尺度。」
+- **Reason:** The current translation lists broad method families but omits the method-specific common-effect versus GLMM roles and estimands.
+
+#### meta.publication-bias
+- **Field:** assumptions
+- **Severity:** Major (omission)
+- **Recommended replacement/addition:** 「metabias 至少需要三项研究；trim-and-fill 至少需要三项具有可用权重的研究，使用 L0 估计量，并默认以 REML 拟合补齐后的元分析。连续结局的 Egger 方法是文档所述默认值；二分类结局应明确检查并指定方法。」
+- **Reason:** The current translation omits minimum study counts, trim-and-fill estimator/default and the outcome-specific Egger default.
+
+#### meta.influence
+- **Field:** whenToUse
+- **Severity:** Major (omission)
+- **Recommended replacement:** 「使用 leave-one-out 逐一剔除研究，评估综合结果对单项研究的敏感性。研究顺序具有时间或序列意义时，使用累积元分析。使用 Baujat 图识别对异质性和综合估计影响较大的研究。」
+- **Reason:** The translation omits cumulative meta-analysis and Baujat diagnostics, replacing them with generic model sensitivity.
+
+- **Field:** assumptions (additional item)
+- **Severity:** Major (omission)
+- **Recommended replacement/addition:** 「leave-one-out 和累积元分析默认使用共同效应模型；若目标是随机效应综合，必须显式请求 random。每一步重新拟合均沿用父分析的方法。」
+- **Reason:** The default pooling model is not recorded.
+
+#### meta.heterogeneity
+- **Field:** interpretation (additional item)
+- **Severity:** Major (omission)
+- **Recommended replacement/addition:** 「H 和 I² 辅助函数返回这些异质性指标的区间；广义 Q 辅助函数返回 tau² 的置信区间，而不是新研究效应的预测区间。」
+- **Reason:** The current translation omits the distinction between heterogeneity-summary intervals, a tau² interval and a prediction interval.
+
+#### meta.robust
+- **Field:** assumptions
+- **Severity:** Major (omission)
+- **Recommended replacement/addition:** 「默认 CR1 三明治估计量将方差乘以 n/(n−p)，其中 n 是独立研究簇数、p 是模型系数数目；研究簇数量必须大于系数数量。CR2 可作为替代方法，并使用 Satterthwaite 自由度和 HTZ 联合检验。」
+- **Reason:** The translation does not preserve the default CR1 correction, cluster-count requirement or CR2/HTZ alternative.
+
 ## Not reviewed
 
-The following 84 IDs remain unreviewed. No conclusion is made about them:
+The following 70 IDs remain unreviewed. No conclusion is made about them:
 
-- `model.survival.parametric`
-- `model.survival.rmst`
-- `test.survival.ph`
-- `meta.effect-size`
-- `meta.random_effects`
-- `meta.moderator`
-- `meta.multilevel`
-- `meta.multivariate`
-- `meta.network`
-- `meta.sparse`
-- `meta.publication-bias`
-- `meta.influence`
-- `meta.heterogeneity`
-- `meta.robust`
 - `agreement.bland-altman`
 - `agreement.categorical`
 - `agreement.reliability`
