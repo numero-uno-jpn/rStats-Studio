@@ -1763,3 +1763,9 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Commits: adapter/tests `aadf4113cd6d39b9a52b6fe084691423cf92b0f7`; UI/fixture/metadata `091e7b6a083ac2c8b509473bacaccfd7c15c4fe5`.
 - Current inventory: 86 methods, 227 rules, 169 questions, 254 scenarios; 49 routed, 37 unrouted, 34 verified executions, 15 routed-but-not-executable, and 52 not executable overall. Duplicate IDs and unresolved method/question references remain zero; 36 legacy scenario references across 31 unique IDs remain for separate reconciliation.
 
+### Step 184 — Audit Dunnett many-to-one API contract (2026-12-21)
+- Inspected the exact rStats.js v1.43.0 `dunnettTest` implementation, grouped-label normalization, and public `tests` export. Confirmed sorted-label control semantics, two-sided default, one-sided alternative support, pooled-variance multivariate-t inference, output matrix shape, missing-label/NaN handling, and zero-residual-df / zero-pooled-variance errors.
+- Added `dunnett-many-to-one-audit.md` with the verified API contract, adapter constraints, treatment-versus-control scope, and explicit distinction between source-example values and an independent R reference.
+- The method remains `needs-integration` / `not-integrated`; no execution claim or recommendation change was made. Before enabling it, an independent numerical reference, control-first adapter tests, and production-catalog Chromium verification are still required.
+- Commit: audit `f4f39490687d3fe342ca6eb74740fdd61316008a`.
+- Next: add an independent numerical reference and guarded control-first adapter; do not enable execution until the full browser verification passes.
