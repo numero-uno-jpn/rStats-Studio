@@ -115,3 +115,16 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation accurately distinguishes exploratory flags from formal tests or deletion rules, preserves the 1.5×IQR convention and `boxplotStats` defaults, and correctly states the handling of NaN and infinities. No correction proposed.
+
+### `association.correlation`
+
+**Status:** reviewed — findings.
+
+All eight fields and all array elements were checked. The statistical meaning is preserved, including Pearson linear association, rank-based Spearman/Kendall methods, the population-zero-correlation null, and the risk that pairwise-complete correlation matrices are not positive semidefinite.
+
+**Finding 1**
+- **Field:** `assumptions[4]`
+- **Severity:** Minor (readability / terminology)
+- **Existing:** 「Pearson相関の通常のt検定とFisherのz信頼区間は、明示された参照近似を使います。小標本や影響の大きい観測値には特に注意が必要です。KendallとSpearmanは順位ベースの方法を使います。」
+- **Suggested replacement:** 「Pearson相関の通常のt検定とFisherのz変換に基づく信頼区間は、それぞれ所定の近似分布に依存します。小標本や影響の大きい観測値には特に注意が必要です。KendallとSpearmanでは順位に基づく方法を使います。」
+- **Rationale:** 「明示された参照近似」は英語の直訳調で、どの近似を指すのか日本語では分かりにくくなっています。「所定の近似分布に依存」とすると、推測手順が近似に基づくことを自然に伝えられます。
