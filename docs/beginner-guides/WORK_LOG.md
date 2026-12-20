@@ -967,3 +967,11 @@
 - Preserved conditional versus population-average estimands; Laplace/adaptive quadrature limits and unsupported GLMM families; ordinal thresholds, proportional odds and conditional/population predictions; GEE cluster-count and sandwich limitations; the simple ids = ~1 weighted-GLM design with HC0 × n/(n−1) and t(n−p) inference; and multinomial reference-category/penalty behavior.
 - Checked JSON serialization, unique IDs, exact English locale field-key parity, non-empty required text and concept-ID membership. Korean locale now contains 65 of 168 entries; no structural errors were found.
 - Next: translate concepts 66–70, covering Tobit, quantile regression, robust regression, nonlinear least squares and penalized regression.
+
+
+## 2026-12-20 — Step 123: Korean translation batch 14
+
+- Translated concepts 66–70 into Korean: beta regression, Tobit regression, quantile regression, robust M/MM regression and nonlinear least-squares regression.
+- Preserved strict beta-response boundaries and mean/precision links; Tobit censoring versus truncation and latent-error distributions; conditional quantile versus mean estimands; M/MM psi, leverage and option restrictions; and nonlinear parameter starts, identifiability, optimizer/bounds and weight behavior.
+- Checked JSON serialization, unique IDs, exact English locale field-key parity, non-empty required text and concept-ID membership. Korean locale now contains 70 of 168 entries; no structural errors were found.
+- Next: translate concepts 71–75, covering penalized regression, log-linear models, Bradley–Terry models, custom maximum-likelihood models and free1way.
