@@ -90,3 +90,15 @@ The pinned fixture also contains a case with 10 supplied pairs, of which 7 are c
 ## Integration status
 
 The method's root export and API contract are source-verified, and the numerical reference fixtures are identified. At the time of this audit, the method is still `not-integrated` in Studio. No runnable status should be assigned until the adapter, adaptive question path, result rendering, unit tests, and Chromium execution checks all pass.
+
+
+## Post-audit implementation verification (2026-12-20)
+
+The source audit was followed by a guarded Studio implementation:
+
+- The Navigator exposes the paired-mean purpose only when at least two usable numeric columns are present. Numeric columns flagged as all-unique are not silently discarded or assumed to be measurements; the user must explicitly confirm that both columns are actual measured values rather than IDs/codes.
+- The supported first slice is wide format only: one row contains one pair from one unit. The user confirms same-unit pairing, compatible quantitative scales/construct, and independence between pairs. Long-format reshaping, repeated/multiple pairs per unit, and clustered pairs abstain.
+- The intake confirms mean-difference estimand, non-causal interpretation, missingness policy, null mean difference, alternative, and confidence level. Changing a selected column clears all dependent answers.
+- The execution adapter preserves row alignment, reports incomplete-pair exclusions, and delegates inference to the pinned public `tTest` export. The result panel reports the mean difference, confidence interval, t statistic, df, p-value, and pair counts.
+- GitHub Actions run [50604672217](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50604672217) passed 191/191 Node.js tests and the full Chromium smoke suite. The browser smoke matched the R 4.6.2 fixture values listed above and verified the non-causal interpretation warning.
+- Catalog status: `paired-t-mean-difference` is now `implemented` / `implemented-and-verified`. The exact current inventory is in `ROUTING-COVERAGE.md`.
