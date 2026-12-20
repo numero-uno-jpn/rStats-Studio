@@ -1307,3 +1307,9 @@
 - A cross-locale structural pass confirms 168 entries with identical IDs and field keys in en, ja, zh-CN and ko; all required text fields are non-empty.
 - Current locale coverage: English 168/168; Japanese 168/168; Simplified Chinese 168/168; Korean 168/168. Spanish, German, French and Brazilian Portuguese have not yet been created.
 - Next localization target: Spanish (es), followed by German (de), French (fr) and Brazilian Portuguese (pt-BR). Statistical/editorial review remains distinct from structural parity validation.
+
+## 2026-12-20 — Spanish localization started
+
+- Created data/locales/es.json and translated concepts 1–5. Spanish structural parity with the English source is checked for each batch.
+- Spanish progress: 5/168 concepts. Next batch: concepts 6–10 (one-sample t test, chi-square goodness of fit, location/spread, distribution shape and distribution plots).
+- Locale totals currently: en 168/168, ja 168/168, zh-CN 168/168, ko 168/168, es 5/168; de, fr and pt-BR pending.
