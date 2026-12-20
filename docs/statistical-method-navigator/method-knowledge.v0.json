@@ -2126,14 +2126,14 @@
       ],
       "implementation": {
         "package": "@numero-uno-jpn/rstats",
-        "entry": "root",
+        "entry": "tests",
         "export": "binomTest",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
-        "api": "binomTest(b, b + c, { p: 0.5 }); b and c are the two discordant cells in the chosen direction. This is the exact conditional McNemar construction.",
+        "status": "implemented",
+        "api": "binomTest(b, b + c, { p: 0.5, alternative: 'two.sided', confLevel: 0.95 }) from the rStats.js tests entry. b and c are the two discordant directions; concordant pairs are excluded. The exact Clopper–Pearson interval is for the conditional direction probability, not the marginal risk difference.",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/binomTest.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "implemented-and-verified"
       },
       "evidence": [
         {
@@ -2153,7 +2153,7 @@
         "status": "source-checked",
         "reviewedOn": "2026-12-20",
         "confidence": "moderate",
-        "notes": "Mathematical construction and binomTest API are checked. Must test edge cases with zero or very few discordant pairs and align result wording with the conditional estimand."
+        "notes": "Mathematical construction and binomTest API are checked. Must test edge cases with zero or very few discordant pairs and align result wording with the conditional estimand. Studio adapter computes only the two discordant cell counts and delegates the exact binomial test and Clopper–Pearson interval to rStats.js v1.43.0."
       }
     },
     {
