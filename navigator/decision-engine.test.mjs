@@ -6,6 +6,7 @@ import {
   buildRecommendations,
   createInitialStudyContext,
   evaluateExpression,
+  evaluateRules,
   getAnalysisPurposeCandidates,
   getPairedMeanColumnCandidates,
   getDiagnosticBinaryCandidates,
@@ -1366,6 +1367,8 @@ test("changing the one-sample outcome clears downstream t-test answers",()=>{
 
 
 test("multi-group profile asks for missingness policy before Kruskal-Wallis routing",()=>{
+ const questions=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/question-catalog.v0.json",import.meta.url),"utf8")).questions;
+ const rules=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/decision-rules.v0.json",import.meta.url),"utf8")).rules;
  const profile={rowCount:6,columns:[
   {id:"column:score",name:"score",storageType:"number",inferredMeasurement:"continuous",nValid:5,nMissing:1,nUnique:5,observedLevels:[],possibleIdentifierSignals:[],distributionSignals:[]},
   {id:"column:group",name:"group",storageType:"string",inferredMeasurement:"nominal",nValid:6,nMissing:0,nUnique:3,observedLevels:["A","B","C"],possibleIdentifierSignals:[],distributionSignals:[]}
@@ -1390,6 +1393,8 @@ test("multi-group profile asks for missingness policy before Kruskal-Wallis rout
 });
 
 test("ordinal Kruskal-Wallis intake validates the complete scientific category order",()=>{
+ const questions=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/question-catalog.v0.json",import.meta.url),"utf8")).questions;
+ const rules=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/decision-rules.v0.json",import.meta.url),"utf8")).rules;
  const profile={rowCount:6,columns:[
   {id:"column:score",name:"score",storageType:"string",inferredMeasurement:"ordinal",nValid:6,nMissing:0,nUnique:3,observedLevels:["low","medium","high"],possibleIdentifierSignals:[],distributionSignals:[]},
   {id:"column:group",name:"group",storageType:"string",inferredMeasurement:"nominal",nValid:6,nMissing:0,nUnique:3,observedLevels:["A","B","C"],possibleIdentifierSignals:[],distributionSignals:[]}
