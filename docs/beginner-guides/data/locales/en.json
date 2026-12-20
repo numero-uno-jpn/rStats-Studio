@@ -1489,31 +1489,35 @@
       "summary": "Measures absolute and relative differences in binary event occurrence between groups using proportions or a 2-by-2 table.",
       "question": "How much does the event probability differ between groups, on an absolute or relative scale?",
       "whenToUse": [
-        "Use a risk difference for an absolute difference in event probabilities.",
-        "Use a risk ratio to compare probabilities and an odds ratio to compare odds.",
-        "Use the single-proportion interval when estimating one event probability, and the difference or ratio interval when comparing two independent groups."
+        "Use a risk difference when the absolute difference in event probabilities is the target; use a risk ratio when comparing probabilities multiplicatively; use an odds ratio when comparing odds.",
+        "Use `binomCI` for one probability, `binomDiffCI` for the difference between two independent proportions, and `binomRatioCI` for their ratio.",
+        "Use `oddsRatio` for a 2 × 2 exposure-by-binary-outcome table, including case-control designs where an odds ratio is estimable."
       ],
       "assumptions": [
-        "The event, non-event and reference group must be defined clearly.",
-        "The 2-by-2 table for oddsRatio uses rows for exposure (row 1 is the reference) and columns for outcome (column 1 is the non-event).",
-        "Risk-difference and risk-ratio intervals use the first group minus or divided by the second group, respectively.",
-        "The confidence interval method matters, especially with small counts or zero cells."
+        "Define the event, non-event, exposure and reference group before constructing the counts.",
+        "The two-group proportion intervals assume independent groups and require valid group denominators.",
+        "For `oddsRatio`, rows are exposure (row 1 reference) and columns are outcome (column 1 non-event); the reported ratio compares row 2 exposure with row 1 reference.",
+        "Risk difference and risk ratio require a sampling design that identifies group risks. In case-control sampling, the outcome-based sampling fractions do not identify absolute risks or a risk ratio without additional population information."
       ],
       "interpretation": [
-        "Risk difference is p1 − p2; risk ratio is p1 / p2; odds ratio compares p1/(1−p1) with p2/(1−p2).",
-        "The default interval methods are Wilson for a single proportion, Agresti–Caffo for a risk difference, Katz log for a risk ratio, and mid-p for an odds ratio.",
-        "An odds ratio is not generally equal to a risk ratio, especially when the outcome is common."
+        "Risk difference = p1 − p2 and is measured in probability points; risk ratio = p1/p2; odds ratio = [p1/(1−p1)]/[p2/(1−p2)].",
+        "The default intervals are Wilson for one proportion, Agresti–Caffo for a risk difference, Katz log for a risk ratio, and mid-p for an odds ratio.",
+        "`oddsRatio` returns a mid-p exact p-value, Fisher's exact p-value and Pearson's chi-square p-value without continuity correction, regardless of which interval method is selected.",
+        "An odds ratio of 1 indicates equal odds; a risk ratio of 1 indicates equal risks; a risk difference of 0 indicates equal risks. The measures have different scales and interpretations."
       ],
       "cautions": [
-        "Do not confuse odds with probability.",
-        "Predictive values and absolute risks depend on prevalence and sampling design.",
-        "Zero-cell handling varies by method; for example, Katz's default risk-ratio interval uses a 0.5 adjustment in specified zero-count cases, while the odds-ratio Wald method does not apply a zero-cell correction.",
-        "Rate ratios are handled by the separate Poisson rate test, not by these binary-outcome interval functions."
+        "Odds are p/(1−p), not p. An odds ratio is not generally equal to a risk ratio, especially when the event is common.",
+        "For `oddsRatio`, [[a,b],[c,d]] uses rows as exposure (row 1 reference) and columns as outcome (column 1 non-event); the estimate ad/(bc) compares row 2 with row 1.",
+        "The default zero-cell handling differs by method. Katz's risk-ratio interval uses specified 0.5 adjustments; odds-ratio Wald applies no correction and may return 0 or Infinity with an undefined confidence limit.",
+        "Pearson's chi-square p-value from `oddsRatio` is an approximation and warns when an expected count is below 5; Fisher's exact and mid-p values are also returned.",
+        "In case-control studies, do not interpret the sampled case fraction as population risk or calculate a risk ratio from the sampled group denominators.",
+        "The default methods are not universal best choices for every sample size or design; report the method used, especially with sparse or zero cells.",
+        "These are unadjusted measures. Use a suitable regression model for confounder adjustment; matched data need methods that account for matching."
       ],
       "alternatives": [
         "Use logistic regression for adjusted odds ratios.",
-        "Use Poisson or log-binomial models for adjusted risk ratios when appropriate.",
-        "Use an exact Poisson rate test or a rate model with an exposure offset for event rates."
+        "Use a log-binomial or modified Poisson model for adjusted risk ratios when appropriate.",
+        "Use matched-pair methods or conditional logistic regression for matched designs."
       ]
     },
     {
