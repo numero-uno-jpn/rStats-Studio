@@ -1867,6 +1867,168 @@
         "Utiliser une régression binomiale négative pour modéliser la variation supplémentaire par rapport à Poisson avec un paramètre de forme estimé.",
         "Utiliser GEE ou un modèle mixte pour des comptages regroupés."
       ]
+    },
+    {
+      "id": "model.quasi-poisson",
+      "title": "Régression quasi-Poisson",
+      "summary": "Ajuste un modèle de moyenne de type Poisson tout en estimant un paramètre de dispersion pour mettre à l'échelle l'incertitude des comptages surdispersés.",
+      "question": "Comment les prédicteurs sont-ils associés au nombre moyen lorsque la variabilité observée dépasse ce que permet le modèle de Poisson ?",
+      "whenToUse": [
+        "À utiliser lorsque la structure de la moyenne des comptages est appropriée, mais que la variance est supérieure à la moyenne.",
+        "À utiliser lorsqu'une mise à l'échelle robuste des erreurs-types suffit et qu'une vraisemblance complète n'est pas nécessaire.",
+        "La famille quasi-Poisson utilise par défaut le lien logarithmique."
+      ],
+      "assumptions": [
+        "La structure de la moyenne et le lien sont appropriés au résultat de comptage.",
+        "Le paramètre de dispersion résume adéquatement la variation supplémentaire pour l'objectif inférentiel.",
+        "Les observations sont indépendantes sauf si une méthode tenant compte de la dépendance est utilisée."
+      ],
+      "interpretation": [
+        "Les estimations des coefficients sont les mêmes que celles du modèle de moyenne Poisson correspondant lorsque la même structure est utilisée.",
+        "La dispersion estimée met à l'échelle les erreurs-types et modifie la distribution de référence utilisée pour les tests.",
+        "Les coefficients peuvent être exponentiés pour obtenir des rapports de taux ou de comptages avec un lien logarithmique."
+      ],
+      "cautions": [
+        "Quasi-Poisson ne possède pas de vraisemblance complète ; les AIC et les tests du rapport de vraisemblance ne sont donc pas disponibles.",
+        "Un multiplicateur unique de dispersion n'explique ni le regroupement ni toutes les formes de variation supplémentaire par rapport à Poisson.",
+        "Une estimation élevée de la dispersion peut signaler des prédicteurs omis ou une structure de moyenne inadaptée.",
+        "Le GLM ajusté indique que l'AIC n'est pas disponible pour les familles quasi, car elles ne possèdent pas de vraisemblance complète."
+      ],
+      "alternatives": [
+        "Utiliser une régression binomiale négative lorsqu'un modèle de surdispersion fondé sur la vraisemblance est souhaité.",
+        "Utiliser GEE ou un modèle mixte lorsque la variation supplémentaire est due à des grappes ou à des observations répétées."
+      ]
+    },
+    {
+      "id": "model.gamma",
+      "title": "Régression Gamma",
+      "summary": "Modélise un résultat continu strictement positif à l'aide d'une distribution de réponse Gamma et d'un lien spécifié.",
+      "question": "Comment les prédicteurs sont-ils associés à la valeur attendue d'un résultat continu positif et asymétrique à droite ?",
+      "whenToUse": [
+        "À utiliser pour des mesures continues positives telles que les coûts, les durées ou les concentrations lorsque la structure moyenne-variance Gamma est plausible.",
+        "Choisir un lien, généralement logarithmique ou inverse, qui correspond à la relation scientifique.",
+        "La famille Gamma utilise par défaut le lien inverse dans cette implémentation ; choisir explicitement le lien logarithmique lorsque les effets multiplicatifs sur la moyenne sont la cible.",
+        "Dans cette implémentation, la famille Gamma utilise par défaut le lien inverse ; spécifier explicitement log pour un modèle de moyenne logarithmique."
+      ],
+      "assumptions": [
+        "La réponse est continue et strictement positive.",
+        "La variance conditionnelle suit la relation de la famille Gamma avec la moyenne, mise à l'échelle par un paramètre de dispersion.",
+        "Le prédicteur linéaire et le lien décrivent adéquatement la moyenne conditionnelle.",
+        "Les observations sont indépendantes sauf si un modèle tenant compte de la dépendance est utilisé."
+      ],
+      "interpretation": [
+        "Avec un lien logarithmique, les coefficients exponentiés sont des rapports multiplicatifs des résultats attendus.",
+        "Avec d'autres liens, les coefficients ont une échelle différente et ne doivent pas être exponentiés comme des rapports sans justification."
+      ],
+      "cautions": [
+        "La régression Gamma ne convient pas aux comptages ni aux résultats contenant zéro sans ajustement de modèle justifié.",
+        "Vérifier si la variance augmente avec la moyenne d'une manière compatible avec la famille Gamma.",
+        "Un modèle normal sur le résultat logarithmé et un GLM Gamma sont des modèles différents, avec des interprétations différentes de la moyenne."
+      ],
+      "alternatives": [
+        "Utiliser une régression log-normale lorsqu'un modèle normal sur le résultat logarithmé est scientifiquement justifié.",
+        "Utiliser un modèle linéaire lorsque le résultat positif est raisonnablement symétrique et que les hypothèses sur les résidus sont acceptables."
+      ]
+    },
+    {
+      "id": "model.negative-binomial",
+      "title": "Régression binomiale négative",
+      "summary": "Modélise les comptages surdispersés avec une variance supérieure à la moyenne en ajoutant un paramètre de forme estimé.",
+      "question": "Comment les prédicteurs sont-ils associés aux nombres d'événements ou aux taux lorsque l'hypothèse de variance de Poisson est trop restrictive ?",
+      "whenToUse": [
+        "À utiliser pour des résultats de comptage présentant une variabilité supplémentaire par rapport à Poisson après examen de la structure de moyenne et de la dépendance.",
+        "Utiliser un offset pour le temps-personne ou une autre exposition lors de la modélisation des taux.",
+        "L'interface glm générale prend également en charge une famille binomiale négative avec theta fourni ; son option thetaEstimated demande une estimation par maximum de vraisemblance."
+      ],
+      "assumptions": [
+        "La réponse conditionnelle suit une distribution binomiale négative de variance mu + mu au carré divisé par theta dans la paramétrisation utilisée ici.",
+        "Le modèle de moyenne et le lien sont appropriés.",
+        "Les observations sont indépendantes dans le modèle de régression ordinaire.",
+        "La procédure glmNb dédiée estime theta par maximum de vraisemblance tout en alternant les mises à jour des coefficients et de theta ; son nombre maximal d'itérations par défaut est 100."
+      ],
+      "interpretation": [
+        "Le paramètre de forme theta contrôle la surdispersion ; une valeur plus petite autorise une variation supplémentaire plus importante.",
+        "Avec un lien logarithmique, les coefficients exponentiés sont des rapports de comptages ou de taux conditionnels.",
+        "Lorsque theta tend vers l'infini, le modèle binomial négatif se rapproche du modèle de Poisson.",
+        "Lorsqu'il n'y a pas de preuve de surdispersion, glmNb peut atteindre la limite de Poisson, rapportée comme theta = Infinity avec un avertissement."
+      ],
+      "cautions": [
+        "Un modèle binomial négatif ne tient pas automatiquement compte du regroupement ou des observations répétées.",
+        "Comparer les modèles à l'aide des vraisemblances et de l'AIC uniquement lorsque les modèles ajustés et leurs vraisemblances sont comparables.",
+        "Lorsque les données ne montrent aucune surdispersion, la vraisemblance ajustée peut tendre vers la limite de Poisson.",
+        "Ne pas supposer que la famille générale glm negative.binomial et glmNb gèrent theta de manière identique : glmNb estime theta par défaut, tandis que glm peut utiliser un theta fourni ou demander explicitement son estimation."
+      ],
+      "alternatives": [
+        "Utiliser quasi-Poisson lorsqu'un modèle de moyenne avec dispersion mise à l'échelle suffit et qu'une comparaison fondée sur la vraisemblance n'est pas nécessaire.",
+        "Utiliser un modèle mixte ou GEE lorsque la dépendance entre comptages est la principale source de variabilité supplémentaire."
+      ]
+    },
+    {
+      "id": "model.ordinal",
+      "title": "Régression ordinale à liens cumulatifs",
+      "summary": "Modélise une réponse catégorielle ordonnée à l'aide de probabilités cumulées et de seuils sur une échelle latente.",
+      "question": "Comment les prédicteurs déplacent-ils la probabilité d'appartenir à des catégories de réponse plus élevées ou plus faibles ?",
+      "whenToUse": [
+        "À utiliser pour des catégories ordonnées telles que des évaluations, des notes ou des réponses de type Likert lorsque l'espacement entre catégories n'est pas supposé égal.",
+        "Utiliser un modèle à liens cumulatifs avec un lien tel que logit ou probit.",
+        "La réponse doit être stockée comme un facteur ordonné, et non comme un score numérique. L'interface clm peut ajuster deux niveaux observés ou plus ; polr en exige au moins trois."
+      ],
+      "assumptions": [
+        "Les niveaux de réponse doivent être correctement ordonnés et conservés comme catégories plutôt que traités comme des scores à intervalles égaux.",
+        "Le modèle à odds proportionnels suppose un effet commun des prédicteurs sur les seuils cumulatifs ; des extensions peuvent autoriser des effets nominaux ou d'échelle.",
+        "Le lien et la structure des seuils doivent être appropriés à la réponse.",
+        "Le lien clm par défaut est logit avec des seuils flexibles ; l'interface polr utilise par défaut un lien logistique. clm peut inclure des effets nominaux et d'échelle pour assouplir les restrictions des odds proportionnels.",
+        "La réponse doit être un facteur. clm utilise par défaut logit avec des seuils flexibles ; polr utilise par défaut un lien logistique. Les poids d'observation, s'ils sont utilisés, doivent être finis et non négatifs."
+      ],
+      "interpretation": [
+        "Les paramètres de seuil définissent les points de coupure entre les régions de réponse latentes.",
+        "Avec la paramétrisation logit cumulative utilisée dans le guide, un coefficient positif déplace la probabilité vers des catégories plus élevées.",
+        "Les probabilités prédites des catégories sont souvent plus interprétables que les coefficients sur l'échelle latente."
+      ],
+      "cautions": [
+        "Ne pas interpréter les codes ordinaux comme des mesures à intervalles égaux sans justification.",
+        "Vérifier l'hypothèse des odds proportionnels ; un coefficient commun unique peut être inadéquat pour certains prédicteurs.",
+        "Indiquer explicitement l'ordre des catégories, en particulier lorsque les étiquettes sont triées différemment de leur ordre prévu.",
+        "clm et polr ont des exigences différentes sur le nombre minimal de niveaux de réponse ; ne pas supposer que toutes les options ou situations limites sont identiques entre les deux."
+      ],
+      "alternatives": [
+        "Utiliser une régression multinomiale lorsque les catégories sont nominales plutôt qu'ordonnées.",
+        "Utiliser un modèle mixte à liens cumulatifs pour des réponses ordinales regroupées ou répétées."
+      ]
+    },
+    {
+      "id": "model.mixed.linear",
+      "title": "Modèle linéaire à effets mixtes",
+      "summary": "Combine des effets fixes et des effets aléatoires propres aux groupes pour modéliser des données quantitatives regroupées, répétées ou hiérarchiques.",
+      "question": "Comment les prédicteurs sont-ils associés au résultat quantitatif tout en tenant compte des similitudes entre observations d'un même groupe ?",
+      "whenToUse": [
+        "À utiliser pour des mesures répétées, un échantillonnage en grappes, des données imbriquées ou des structures croisées sujet/élément.",
+        "Spécifier les intercepts et les pentes aléatoires selon le plan et la question scientifique."
+      ],
+      "assumptions": [
+        "Les effets aléatoires représentent la structure de regroupement et sont généralement modélisés par une distribution normale multivariée.",
+        "Les résidus conditionnels suivent une structure d'erreur de modèle linéaire appropriée.",
+        "Les facteurs de regroupement et leur imbrication ou croisement doivent être représentés correctement.",
+        "Les composantes de variance et la structure des effets aléatoires doivent être prises en charge par le nombre de groupes et d'observations disponibles.",
+        "L'ajustement utilise REML par défaut ; utiliser le maximum de vraisemblance lors de la comparaison de modèles ayant des structures d'effets fixes différentes."
+      ],
+      "interpretation": [
+        "Les effets fixes décrivent la relation moyenne conditionnelle commune dans le modèle mixte ; les effets aléatoires représentent les écarts propres aux groupes par rapport à cette structure.",
+        "Les intercepts et les pentes aléatoires décrivent les différences entre groupes ou sujets par rapport au modèle commun.",
+        "REML est le critère d'ajustement par défaut ; le maximum de vraisemblance est généralement utilisé pour comparer des modèles ayant des effets fixes différents."
+      ],
+      "cautions": [
+        "Un ajustement singulier indique qu'une ou plusieurs composantes de variance des effets aléatoires se trouvent à la frontière et peut signaler une structure trop complexe.",
+        "Le nombre de groupes est important pour estimer les variances des effets aléatoires.",
+        "Une composante de variance à la frontière zéro produit un ajustement singulier ; examiner le diagnostic de singularité.",
+        "Le résumé des coefficients de lmer ne fournit pas de valeurs p ; ne pas supposer que chaque coefficient d'effet fixe possède un test de significativité par défaut.",
+        "Ne pas interpréter les effets fixes d'un modèle mixte comme des effets moyens dans la population de GEE ; les estimands et les modèles de dépendance diffèrent."
+      ],
+      "alternatives": [
+        "Utiliser une régression linéaire ordinaire pour des observations indépendantes.",
+        "Utiliser GEE lorsque les effets moyens dans la population sont la cible et qu'un modèle marginal est préféré.",
+        "Utiliser une ANOVA à mesures répétées pour un plan équilibré respectant ses hypothèses."
+      ]
     }
   ]
 }
