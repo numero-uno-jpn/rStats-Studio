@@ -758,3 +758,9 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Verified the Continue button has a visible keyboard focus indicator, the Navigator question container exposes a polite live region, and the next question appears after keyboard submission.
 - Validation: GitHub Actions run [50561748634](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50561748634) passed on commit f38b4b0c1bd8a2acdd779c77c206c9868b3fb899; Node.js suite and full Chromium smoke passed, including responsive widths, catalog Retry, subpath, CSV request audit, and Quade plan-revision flows.
 - Scope limitation: this is a focused keyboard smoke test, not full keyboard-only coverage of every worksheet/question, a screen-reader test, or a WCAG conformance audit.
+
+### Step 60 — Existing worksheet regression smoke (2026-12-20)
+- Added Chromium coverage for the seven non-Navigator worksheets: Descriptives, T-Tests, ANOVA, Nonparametric, Correlation, Regression, and Frequencies.
+- Each worksheet was opened with the existing sample data, its analysis action was invoked, and the test verified that a non-empty result rendered without a UI error.
+- Validation: GitHub Actions run [50561852859](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50561852859) passed on commit 3c220a3112d0bdd7a4557cff2f361ca76a527d8a; Node.js suite and full Chromium smoke passed, including all seven legacy worksheets.
+- Scope limitation: this checks worksheet availability and rendering only. It does not validate the numerical correctness of those analyses or their edge-case behavior.
