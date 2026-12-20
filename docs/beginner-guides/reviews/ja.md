@@ -562,3 +562,9 @@ All eight fields and all array elements were checked. The translation correctly 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the simple `ids = ~1` design limitation, strictly positive finite weights, HC0 sandwich scaling by n/(n−1), t reference degrees of freedom, supported family restrictions, and the distinction from complex-survey analysis. No correction proposed.
+
+### `model.multinomial`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves nominal-versus-ordinal choice, reference-category coding, baseline-category logit interpretation, rare-category/separation cautions, decay-penalty caveat, and the unsupported `offset()` term. No correction proposed.
