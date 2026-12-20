@@ -1232,3 +1232,10 @@
 - Preserved counting-process (start, stop] risk-set and tmerge tie/update conventions; conditional frailty versus cluster-robust sandwich distinction; cumulative incidence versus cause-specific/subdistribution hazards and cengroup/strata roles; Gray's rho weighting; and AFT time ratios, censoring-type support and Weibull/t defaults.
 - Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 85 of 168 entries.
 - Next: translate concepts 86–90, covering restricted mean survival time, proportional-hazards diagnostics, effect-size meta-analysis, random-effects meta-analysis and meta-regression/moderator analysis.
+
+## 2026-12-20 — Step 162: Spanish translation batch 18
+
+- Translated concepts 86–90 into Spanish: restricted mean survival time, Cox proportional-hazards diagnostics, study-level effect-size calculation for meta-analysis, fixed/random-effects meta-analysis and meta-regression/subgroup analysis.
+- Preserved common-support horizon and group-coding rules for RMST; Schoenfeld-residual diagnostic limits and robust-variance exclusion; escalc effect-measure scales, continuity-correction policy and non-finite yi/vi filtering; REML/tau-squared and confidence-versus-prediction intervals; and ecological-confounding, moderator missingness and subgroup Q-statistic interpretation.
+- Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 90 of 168 entries.
+- Next: translate concepts 91–95, covering multilevel, multivariate and network meta-analysis, sparse binary meta-analysis and publication-bias assessment.
