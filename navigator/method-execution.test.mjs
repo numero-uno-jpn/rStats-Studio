@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildContingencyTable, executeBoschloo, executeExactMcNemar, executeFisherExact, executeMcNemar, executePearsonChiSquare } from "./method-execution.js";
+import { buildContingencyTable, executeBoschloo, executeCohenKappa, executeExactMcNemar, executeFisherExact, executeMcNemar, executePearsonChiSquare, prepareAgreementRatings } from "./method-execution.js";
 
 test("delegates contingency statistics to rStats.js and normalizes category labels and missing values", () => {
   const data = {
@@ -157,5 +157,50 @@ test("exact McNemar rejects zero discordant pairs and mismatched category labels
   assert.throws(() => executeExactMcNemar({
     before: ["no", "yes"], after: ["negative", "positive"]
   }, "before", "after", "yes", test), /same two observed category labels/);
+});
+
+test("prepares nominal paired ratings and delegates unweighted Cohen kappa", () => {
+  const data = {
+    raterA: ["low", "medium", "high", "low", "medium", "high"],
+    raterB: ["low", "medium", "medium", "low", "high", "high"]
+  };
+  let call;
+  const expected = { value: 0.5, statistic: 1.7320508075688772, pValue: 0.0832645166635504 };
+  const execution = executeCohenKappa(data, "raterA", "raterB", "nominal", "unweighted", [], (ratings, options) => {
+    call = { ratings, options };
+    return expected;
+  });
+  assert.deepEqual(call.options, { weight: "unweighted" });
+  assert.equal(execution.completePairs, 6);
+  assert.equal(execution.observedAgreement, 4 / 6);
+  assert.equal(execution.result, expected);
+});
+
+test("preserves confirmed ordinal order and delegates weighted Cohen kappa", () => {
+  const data = {
+    raterA: ["low", "medium", "high", "low", "medium", "high"],
+    raterB: ["low", "medium", "medium", "low", "high", "high"]
+  };
+  const prepared = prepareAgreementRatings(data, "raterA", "raterB", "ordinal", ["low", "medium", "high"]);
+  assert.deepEqual(prepared.ratings, [[1, 1], [2, 2], [3, 2], [1, 1], [2, 3], [3, 3]]);
+  assert.deepEqual(prepared.levels, ["low", "medium", "high"]);
+  let options;
+  executeCohenKappa(data, "raterA", "raterB", "ordinal", "squared", ["low", "medium", "high"], (ratings, value) => {
+    options = value;
+    return { value: 0.8, statistic: 2, pValue: 0.04 };
+  });
+  assert.deepEqual(options, { weight: "squared" });
+});
+
+test("rejects Cohen kappa when category labels or ordinal order are invalid", () => {
+  assert.throws(() => prepareAgreementRatings({
+    a: ["low", "high"], b: ["no", "yes"]
+  }, "a", "b", "nominal"), /same observed category labels/);
+  assert.throws(() => prepareAgreementRatings({
+    a: ["low", "medium", "high"], b: ["low", "medium", "high"]
+  }, "a", "b", "ordinal", ["low", "high"]), /every observed category exactly once/);
+  assert.throws(() => executeCohenKappa({
+    a: ["low", "high"], b: ["low", "high"]
+  }, "a", "b", "nominal", "equal", [], () => ({ value: 0.5 })), /Nominal ratings require unweighted/);
 });
 
