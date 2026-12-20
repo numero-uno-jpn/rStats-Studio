@@ -598,3 +598,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the initial-value and identifiability requirements, the observation-count condition, algorithm and bound restrictions, local-curvature interpretation of uncertainty, and the input-weight/non-finite-value behavior. No correction proposed.
+
+### `model.penalized`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves lasso/ridge/elastic-net distinctions, lambdaMin/lambda1se meanings, multinomial grouped versus ungrouped penalties, fold leakage cautions, implementation-versus-contract discrepancies, and the lack of ordinary standard errors/p-values for penalized coefficients. No correction proposed.
