@@ -263,4 +263,6 @@ For paired binary columns, a further gate is mandatory: the user must confirm th
 
 ### Catalog counts after categorical-association work (2026-12-20)
 
-The current branch catalogs contain 86 methods, 65 decision rules, 33 questions, and 137 scenarios. The five new questions and six new rules are dedicated to the categorical-association route and its dependence/sampling guards. All newly routed methods remain recommendation-only because their Studio execution status is still `not-integrated`.
+The current branch catalogs contain 86 methods, 66 decision rules, 33 questions, and 138 scenarios. The five new questions and six new rules are dedicated to the categorical-association route and its dependence/sampling guards. All newly routed methods remain recommendation-only because their Studio execution status is still `not-integrated`.
+
+For a 2×2 independent table, an unknown sampling framework also triggers hard abstention. The Navigator must not silently default to Fisher or Boschloo when the user cannot establish whether both margins or only group sizes were fixed.
