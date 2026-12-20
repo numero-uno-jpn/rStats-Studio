@@ -1258,3 +1258,9 @@
 
 - Added Chinese guidance for repeated-measures ANOVA, estimated marginal means, GLM, logistic/Poisson/quasi-Poisson/Gamma/negative-binomial models, ordinal regression and linear mixed models.
 - Preserved repeated-subject structure, reference-grid estimands, family/link choices, dispersion and theta behavior, ordinal level order and REML/ML distinctions. Simplified Chinese coverage is now **60 / 168**.
+
+
+## 2026-12-20 — Step 158: Simplified Chinese translation batch 7
+
+- Added Chinese guidance for generalized and ordinal mixed models, GEE, weighted GLM, multinomial and beta regression, Tobit, quantile, robust and nonlinear regression.
+- Preserved conditional versus marginal estimands, random-effect approximation limits, weighting design scope, response-scale assumptions and optimizer/convergence caveats. Simplified Chinese coverage is now **70 / 168**.

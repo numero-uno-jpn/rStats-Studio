@@ -750,3 +750,10 @@
 - Translated concepts 51–60 into zh-CN.
 - Preserved repeated-measures completeness and sphericity, EMM averaging weights, GLM family/link assumptions, count dispersion and exposure offsets, Gamma link default, negative-binomial theta behavior, ordinal response ordering and mixed-model inference distinctions.
 - Chinese locale now contains 60 of 168 entries.
+
+
+## 2026-12-20 — Step 95: Simplified Chinese translation batch 7
+
+- Translated concepts 61–70 into zh-CN.
+- Preserved GLMM conditional effects, cumulative-link thresholds and prediction modes, GEE estimands, weighted-GLM HC0 correction, multinomial reference category, beta response boundaries, Tobit censoring, quantile estimands, robust psi restrictions and nonlinear optimizer/bounds behavior.
+- Chinese locale now contains 70 of 168 entries.
