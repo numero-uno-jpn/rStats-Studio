@@ -105,3 +105,32 @@ test('box plot settings choose the marks: all points, mean ± SD, notch, violin'
   assert.equal(all.x.tickFormat(1), 'B');
   assert.equal(marks({ boxPoints: 'none' }).includes('dot'), false);
 });
+
+test('histogram cells: a rule, a number of cells, or break points from a width and a start', async () => {
+  const { histogramBreaks } = await import('../src/charts/chart-layout.js');
+  const values = [1.2, 3.4, 5.5, 9.9];
+  assert.equal(histogramBreaks(values, { breaks: 'Scott' }), 'Scott');
+  assert.equal(histogramBreaks(values, { breaks: 'count', binCount: 5 }), 5);
+  assert.equal(histogramBreaks(values, { breaks: 'count', binCount: 0 }), 'Sturges');
+  assert.deepEqual(histogramBreaks(values, { breaks: 'width', binWidth: 2.5 }), [0, 2.5, 5, 7.5, 10]);
+  assert.deepEqual(histogramBreaks(values, { breaks: 'width', binWidth: 5, binStart: -1 }), [-1, 4, 9, 14]);
+  assert.deepEqual(histogramBreaks(values, { breaks: 'width', binWidth: 5, binStart: 3 }), [0, 5, 10], 'a start above the smallest value is ignored');
+  assert.equal(histogramBreaks(values, { breaks: 'width', binWidth: null }), 'Sturges');
+});
+
+test('histogram settings: groups overlaid, stacked or side by side; curves drawn when given', () => {
+  const layers = {
+    groups: ['A', 'B'],
+    bars: [{ x0: 0, x1: 1, y: 2, group: 'A' }, { x0: 0, x1: 1, y: 3, group: 'B' }],
+    normal: [{ x: 0, y: 1, group: 'A' }],
+    kernel: [{ x: 0, y: 1, group: 'A' }],
+  };
+  const base = { kind: 'histogram', xLabel: 'X', yLabel: 'Count', needsNumericX: true, xScaleType: 'linear', yScaleType: 'linear', groupField: 'g', layers };
+  const bars = (options) => chartBuilderSpec(Plot, {}, { ...base, options }).marks[0].options;
+  assert.equal(bars({ arrangement: 'overlay' }).y1, 0);
+  assert.equal(bars({ arrangement: 'stack' }).y, 'y');
+  const dodge = bars({ arrangement: 'dodge' });
+  assert.equal(dodge.x1(layers.bars[1]), 0.5);
+  assert.equal(dodge.x2(layers.bars[1]), 1);
+  assert.equal(chartBuilderSpec(Plot, {}, { ...base, options: {} }).marks.filter((mark) => mark.mark === 'line').length, 2);
+});

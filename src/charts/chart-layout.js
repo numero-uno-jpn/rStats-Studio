@@ -31,3 +31,22 @@ export function beeswarmOffsets(values, width, bins = 16) {
     return Math.max(-width, Math.min(width, offset));
   });
 }
+
+/**
+ * The `breaks` to give rStats.js histPlotData for the histogram settings: a rule ("Sturges", "Scott", "FD"), a number
+ * of cells, or the break points from a cell width (and a first break at or below the smallest value). Where the cells
+ * start and how wide they are is a choice of presentation; rStats.js counts the values.
+ */
+export function histogramBreaks(values, { breaks, binCount, binWidth, binStart }) {
+  if (breaks === 'count') return Number.isInteger(binCount) && binCount > 0 ? binCount : 'Sturges';
+  if (breaks !== 'width') return breaks;
+  const finite = values.filter(Number.isFinite);
+  if (!(binWidth > 0) || !finite.length) return 'Sturges';
+  const min = Math.min(...finite);
+  const max = Math.max(...finite);
+  const start = Number.isFinite(binStart) && binStart <= min ? binStart : Math.floor(min / binWidth) * binWidth;
+  const edges = [start];
+  while (edges[edges.length - 1] < max && edges.length <= 1000) edges.push(Number((edges[edges.length - 1] + binWidth).toPrecision(12)));
+  if (edges.length < 2) edges.push(start + binWidth);
+  return edges.length > 1000 ? 'Sturges' : edges;
+}

@@ -13,8 +13,19 @@ const WITH_LINES = ['density', 'ecdf', 'qq', 'roc', 'scatter', 'line', 'acf', 'p
 const box = ({ kind }) => kind === 'box';
 const allPoints = (context, options) => box(context) && options?.boxPoints === 'all';
 
+const histogram = ({ kind }) => kind === 'histogram';
+
 /** "How to draw": the settings of one chart type. */
 export const DRAWING_OPTIONS = [
+  { key: 'breaks', type: 'select', default: 'Sturges', choices: ['Sturges', 'Scott', 'FD', 'count', 'width'], label: 'breaks', when: histogram },
+  { key: 'binCount', type: 'number', default: 20, label: 'binCount', when: (context, options) => histogram(context) && options?.breaks === 'count' },
+  { key: 'binWidth', type: 'number', default: null, label: 'binWidth', when: (context, options) => histogram(context) && options?.breaks === 'width' },
+  { key: 'binStart', type: 'number', default: null, label: 'binStart', when: (context, options) => histogram(context) && options?.breaks === 'width' },
+  { key: 'yValue', type: 'select', default: 'count', choices: ['count', 'proportion', 'density'], label: 'yValue', when: histogram },
+  { key: 'cumulative', type: 'checkbox', default: false, label: 'cumulative', when: (context, options) => histogram(context) && options?.yValue !== 'density' },
+  { key: 'arrangement', type: 'select', default: 'overlay', choices: ['overlay', 'stack', 'dodge'], label: 'arrangement', when: (context) => histogram(context) && context.hasGroup },
+  { key: 'normalCurve', type: 'checkbox', default: false, label: 'normalCurve', when: histogram },
+  { key: 'densityCurve', type: 'checkbox', default: false, label: 'densityCurve', when: (context, options) => histogram(context) && !options?.cumulative },
   { key: 'boxPoints', type: 'select', default: 'outliers', choices: ['outliers', 'all', 'none'], label: 'boxPoints', when: box },
   { key: 'pointLayout', type: 'select', default: 'jitter', choices: ['jitter', 'beeswarm'], label: 'pointLayout', when: allPoints },
   { key: 'jitterWidth', type: 'range', default: 0.6, min: 0.1, max: 1, step: 0.05, label: 'jitterWidth', when: (context, options) => allPoints(context, options) && options.pointLayout === 'jitter' },

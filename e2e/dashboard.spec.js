@@ -1065,6 +1065,28 @@ test('chart grouping can be disabled and numeric axes expose scale controls', as
 });
 
 
+test('histogram settings: bin width, groups side by side, proportions and a normal curve', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await dataMenu(page, 'Chart');
+  const chart = page.locator('.chart-builder');
+  const controls = chart.locator('.chart-controls');
+  const panel = chart.locator('.chart-options');
+  const plot = chart.locator('.chart-plot > svg, .chart-plot > figure > svg');
+  await expect(plot).toBeVisible();
+  await panel.getByLabel('Bins', { exact: true }).selectOption('width');
+  await panel.getByLabel('Bin width').fill('5');
+  await panel.getByLabel('Bin width').blur();
+  await expect.poll(() => plot.locator('[aria-label="rect"] rect').count()).toBeGreaterThan(3);
+  const single = await plot.locator('[aria-label="rect"] rect').count();
+  await controls.locator('label').filter({ hasText: 'Group by' }).locator('select').selectOption('group');
+  await panel.getByLabel('Groups', { exact: true }).selectOption('dodge');
+  await expect.poll(() => plot.locator('[aria-label="rect"] rect').count()).toBeGreaterThan(single);
+  await panel.getByLabel('Bar height').selectOption('proportion');
+  await expect(plot).toContainText('Proportion');
+  await panel.getByLabel('Normal curve').check();
+  await expect(plot.locator('[aria-label="line"]')).toHaveCount(1);
+});
+
 test('box plot settings: all points spread across their box, mean ± SD and a violin behind', async ({ page }) => {
   await page.goto('/rStats-Studio/');
   await dataMenu(page, 'Chart');

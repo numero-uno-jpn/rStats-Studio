@@ -26,7 +26,24 @@ export function chartBuilderSpec(Plot, context, data) {
   let marks = [];
   let xAxis = {};
   if (kind === 'histogram') {
-    marks = [Plot.rectY(layers.bars, { x1: 'x0', x2: 'x1', y: 'count', fillOpacity: opacity }), Plot.ruleY([0])];
+    // Bars of groups: overlaid (from 0, see-through), stacked, or side by side within the cell.
+    const groups = layers.groups ?? [null];
+    const k = groups.length;
+    const colour = colourField ? { fill: 'group' } : { fill: 'currentColor' };
+    const line = colourField ? { stroke: 'group' } : { stroke: 'currentColor' };
+    const at = (group) => Math.max(0, groups.indexOf(group));
+    const y = layers.bars[0] && 'y' in layers.bars[0] ? 'y' : 'count';
+    const bars = o.arrangement === 'stack' && k > 1
+      ? Plot.rectY(layers.bars, { x1: 'x0', x2: 'x1', y, ...colour, fillOpacity: opacity, insetLeft: 0.5, insetRight: 0.5, tip: true })
+      : o.arrangement === 'dodge' && k > 1
+        ? Plot.rectY(layers.bars, { x1: (d) => d.x0 + ((d.x1 - d.x0) * at(d.group)) / k, x2: (d) => d.x0 + ((d.x1 - d.x0) * (at(d.group) + 1)) / k, y1: 0, y2: y, ...colour, fillOpacity: opacity, insetLeft: 0.5, insetRight: 0.5, tip: true })
+        : Plot.rectY(layers.bars, { x1: 'x0', x2: 'x1', y1: 0, y2: y, ...colour, fillOpacity: (k > 1 ? 0.45 : 1) * opacity, insetLeft: 0.5, insetRight: 0.5, tip: true });
+    marks = [
+      bars,
+      ...(layers.normal?.length ? [Plot.line(layers.normal, { x: 'x', y: 'y', z: 'group', ...line, strokeWidth, strokeDasharray: '5,4' })] : []),
+      ...(layers.kernel?.length ? [Plot.line(layers.kernel, { x: 'x', y: 'y', z: 'group', ...line, strokeWidth })] : []),
+      Plot.ruleY([0]),
+    ];
   } else if (kind === 'density') {
     marks = [
       Plot.areaY(layers.curve, { x: 'x', y: 'y', fill: 'currentColor', fillOpacity: 0.12 * opacity }),
