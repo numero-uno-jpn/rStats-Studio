@@ -225,3 +225,20 @@ The next work is validation and safe execution, not adding more untested recomme
 ### Recommendation-rule coverage gap
 
 The current engine routes to 32 of 86 method records; 54 are documented but not connected to prefer/include rules. The next expansion should be measured by both method evidence coverage and rule linkage, not by method-record count alone. Prioritize categorical association/proportions, correlation, paired rank methods, reliability/agreement, diagnostic accuracy, regression/survival, meta-analysis, planning, and post-hoc families. Keep unruled methods explicitly knowledge-only until their positive, negative, and boundary rules are verified.
+
+## Status reconciliation — 2026-12-20
+
+This checkpoint supersedes the older catalog counts in the initial implementation-status section above. The four versioned catalogs currently fetched from `feature/statistical-method-navigator` contain:
+
+- 86 method records.
+- 59 decision rules.
+- 28 questions.
+- 133 prespecified scenarios.
+- 32 distinct methods referenced by `prefer` / `include` rules; 54 remain knowledge-only with no direct method-selection rule.
+- All 86 methods retain `implementation.studioExecutionStatus = not-integrated`; none is runnable from the Navigator.
+- Integrity audit: zero duplicate IDs across the four catalogs; zero unresolved method/question references in rules; all 18 `ask` rules resolve to catalog question IDs; zero unresolved method/question references in the scenario ID fields checked.
+- The scenario catalog mentions 110 distinct methods in its inclusion/exclusion/primary expectations, so scenario coverage is broader than direct recommendation-rule linkage.
+
+The last verified CI checkpoint available during this review is commit `6cdc2b1474f0b92856df0444d6672438825fcc16` (workflow run [50559949642](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50559949642)): Node tests and the Chromium browser smoke job both completed successfully. This is a recorded checkpoint, not a claim that every method's numerical implementation has been validated.
+
+The next priority remains validating the recommendation rules against the existing scenarios and adding positive, negative, and boundary coverage before enabling any statistical execution. Do not expand the runnable set until exact API contracts and numerical results are independently checked.
