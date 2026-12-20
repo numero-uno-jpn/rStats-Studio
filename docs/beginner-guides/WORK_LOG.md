@@ -1530,3 +1530,9 @@
 - Preserved cross-correlation lag direction and Box.test fitdf semantics; AR versus ARIMA scope, stationarity and Yule–Walker/Burg option behavior; decomposition cycle/frequency and robust STL conditions; interpolation thresholds and uncertainty limitations; and tsclean/tsoutliers residual thresholds, MSTL seasonal-strength trigger, missing-value handling and review-before-replacement warnings.
 - Validated all 135 German entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
 - Result: zero structural issues. Next: translate concepts 136–140.
+## 2026-12-20 — Step 206: German translation batch 28
+
+- Translated concepts 136–140 into German: Williams and Shirley–Williams dose-versus-control trend tests, unit-root/stationarity tests, cointegration, spectral analysis/periodograms, and tests for neglected time-series nonlinearity.
+- Preserved Williams normal/common-variance assumptions versus Shirley–Williams ranks and actual bootstrap default; ADF/PP unit-root versus KPSS stationarity nulls and OCSB seasonal frequency; Phillips–Ouliaris two-to-six series and tabulated p-value limits; specPgram detrending/spans and cumulative-periodogram KS-band meaning; and Teraesvirta/White lag terms, random hidden units and seed-dependent reproducibility.
+- Validated all 140 German entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
+- Result: zero structural issues. Next: translate concepts 141–145.
