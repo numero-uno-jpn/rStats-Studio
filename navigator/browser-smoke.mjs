@@ -4,11 +4,13 @@ import { extname, resolve, sep } from "node:path";
 import { chromium } from "playwright";
 
 const root = resolve(".");
+const baseUrl = "http://127.0.0.1:4173/rStats-Studio/";
 const mime = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".json": "application/json; charset=utf-8", ".css": "text/css; charset=utf-8" };
 const server = createServer(async (request, response) => {
   try {
     const pathname = decodeURIComponent(new URL(request.url, "http://127.0.0.1").pathname);
-    const relativePath = pathname === "/" ? "/index.html" : pathname;
+    const appPath = pathname === "/rStats-Studio" || pathname === "/rStats-Studio/" ? "/" : pathname.startsWith("/rStats-Studio/") ? pathname.slice("/rStats-Studio".length) : pathname;
+    const relativePath = appPath === "/" ? "/index.html" : appPath;
     const file = resolve(root, "." + relativePath);
     if (file !== root && !file.startsWith(root + sep)) throw new Error("Invalid path");
     const body = await readFile(file);
@@ -36,7 +38,7 @@ async function answerProfileOption(page, prompt, prefix) {
   await page.locator("#navQuestionForm button[type=submit]").click();
 }
 async function answerQuadeRevisionField(page, measurement, additive) {
-  await page.goto("http://127.0.0.1:4173/");
+  await page.goto(baseUrl);
   await page.locator('[data-sheet="data"]').waitFor();
   await page.locator("#csv").setInputFiles({
     name: "quade-plan-revision.csv", mimeType: "text/csv",
@@ -101,8 +103,9 @@ try {
       requestAudit.push(method + " " + url);
     }
   });
-  const response = await page.goto("http://127.0.0.1:4173/", { waitUntil: "domcontentloaded" });
+  const response = await page.goto(baseUrl, { waitUntil: "domcontentloaded" });
   if (!response?.ok()) throw new Error("Application page did not load successfully");
+  if (!new URL(page.url()).pathname.startsWith("/rStats-Studio/")) throw new Error("Application did not load under the GitHub Pages repository subpath");
   await page.waitForTimeout(750);
   await page.locator('[data-sheet="navigator"]').click();
   if (await page.locator("#profileShape").isHidden()) {
