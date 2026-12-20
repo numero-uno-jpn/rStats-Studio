@@ -1158,6 +1158,186 @@
         "Use métodos de muchos contra uno basados en rangos cuando sea más apropiado un estimando de rangos.",
         "Use comparaciones de Friedman–Nemenyi de muchos contra uno para diseños repetidos de bloques completos."
       ]
+    },
+    {
+      "id": "test.multiple-comparison-adjustment",
+      "title": "Ajuste de valores p por comparaciones múltiples",
+      "summary": "Transforma un vector de valores p para tener en cuenta el número y la estructura de hipótesis de una familia de comparaciones definida.",
+      "question": "¿Cómo deben ajustarse los valores p informados para controlar una tasa elegida de error familiar o de falsos descubrimientos?",
+      "whenToUse": [
+        "Úselo después de obtener valores p válidos para una familia de hipótesis claramente definida.",
+        "Elija un método de error familiar, como Holm, cuando sea importante controlar cualquier rechazo falso, o un método FDR, como Benjamini–Hochberg, cuando sea apropiado controlar la proporción esperada de falsos descubrimientos.",
+        "Use pAdjust después de obtener un vector de valores p de una familia preespecificada; no ajusta un modelo ni genera intervalos simultáneos para contrastes."
+      ],
+      "assumptions": [
+        "Los valores p deben ser válidos bajo sus respectivas hipótesis nulas.",
+        "La familia de comparaciones y su tamaño deben especificarse correctamente.",
+        "Los supuestos de dependencia difieren entre procedimientos; Benjamini–Yekutieli es más conservador y admite una dependencia más amplia que Benjamini–Hochberg.",
+        "El método predeterminado de pAdjust es Holm; n es por defecto el número de valores p no faltantes y no puede ser menor que ese recuento.",
+        "El método predeterminado es Holm. Los métodos disponibles son Bonferroni, Holm, Hochberg, Hommel, Benjamini–Hochberg (BH o fdr), Benjamini–Yekutieli (BY) y none."
+      ],
+      "interpretation": [
+        "Los valores p ajustados pueden compararse con el nivel de significación elegido teniendo en cuenta la familia.",
+        "Holm, Hochberg y Hommel controlan el error familiar bajo sus condiciones; BH y BY controlan la tasa de falsos descubrimientos bajo sus condiciones.",
+        "El ajuste no cambia la estimación del efecto.",
+        "Las entradas NaN permanecen en sus posiciones originales y se excluyen del tamaño familiar predeterminado n. Un n mayor trata la familia como si incluyera comparaciones adicionales no representadas por los valores no faltantes."
+      ],
+      "cautions": [
+        "No ajuste un conjunto de valores p que no corresponda a la familia científica prevista.",
+        "No confunda el error familiar con la tasa de falsos descubrimientos.",
+        "El ajuste no puede corregir supuestos inválidos del modelo ni una selección dependiente de los datos que no se haya tenido en cuenta.",
+        "Un n proporcionado debe ser finito y al menos igual al número de valores p no NaN. Hommel requiere además un entero n no superior a 65536."
+      ],
+      "alternatives": [
+        "Use un procedimiento post hoc simultáneo cuando proporcione intervalos o aproveche la distribución conjunta de los contrastes.",
+        "Use una familia de contrastes preespecificada para evitar comparaciones exploratorias innecesarias."
+      ]
+    },
+    {
+      "id": "test.equivalence",
+      "title": "Pruebas de equivalencia y de efecto mínimo",
+      "summary": "Agrupa procedimientos de equivalencia y determinados modos de efecto mínimo que contrastan efectos frente a límites inferior y superior preespecificados.",
+      "question": "¿Está el efecto dentro de la región de equivalencia o, cuando hay un modo MET disponible, más allá de uno de sus límites?",
+      "whenToUse": [
+        "Use pruebas de equivalencia cuando la pregunta científica sea si un efecto es lo bastante pequeño para quedar dentro de un rango preespecificado de importancia práctica despreciable.",
+        "Use una prueba de efecto mínimo solo cuando la afirmación sea que el efecto queda fuera de ese rango; esta hipótesis es distinta de la equivalencia.",
+        "Elija el método especializado según el estimando y el diseño: media, razón de medias geométricas, localización basada en rangos o proporción de grupos independientes."
+      ],
+      "assumptions": [
+        "El estimando, la escala y los límites inferior/superior deben justificarse y especificarse antes de examinar los resultados.",
+        "Los supuestos de muestreo y dependencia del procedimiento seleccionado —una muestra, grupos independientes, pares, rangos o binomial— deben ser apropiados.",
+        "El margen debe expresarse en las unidades del efecto objetivo: unidades originales, unidades estandarizadas, escala de razón, desplazamiento basado en rangos o diferencia absoluta de proporciones."
+      ],
+      "interpretation": [
+        "Para EQU, deben rechazarse ambas hipótesis nulas unilaterales de frontera; el valor p combinado es el mayor de los dos valores p unilaterales.",
+        "El intervalo dual es 1−2 alpha; con alpha=0,05 es del 90% y debe quedar completamente dentro de la región de equivalencia.",
+        "Para MET, las alternativas se invierten y se usa el menor valor p unilateral; contrasta un efecto fuera de los límites, no la equivalencia.",
+        "Las siete funciones cubren diseños distintos: tost (medias de dos muestras), tTOST (medias de una/dos muestras o pareadas), tsumTOST (estadísticos resumidos), logTOST (razones de medias geométricas positivas en muestras independientes o pareadas), bootTTOST (medias bootstrap), wilcoxTOST (localización basada en rangos) y binomDiffEquivalenceTest (dos proporciones independientes)."
+      ],
+      "cautions": [
+        "Una prueba ordinaria de diferencia no significativa no demuestra equivalencia; deben rechazarse las hipótesis nulas de TOST.",
+        "No superar la prueba de equivalencia significa que los datos no han demostrado equivalencia. Por sí solo no demuestra una diferencia relevante.",
+        "MET es una prueba de efecto mínimo, no una prueba de no inferioridad ni de equivalencia.",
+        "tost y binomDiffEquivalenceTest solo evalúan equivalencia; MET está disponible únicamente en tTOST, tsumTOST, logTOST, bootTTOST y wilcoxTOST.",
+        "La no inferioridad plantea una pregunta unilateral con una sola dirección inaceptable. Ninguna de las funciones enumeradas es un procedimiento específico de no inferioridad.",
+        "No elija los límites después de inspeccionar el efecto observado o su intervalo; hacerlo cambia la pregunta científica e invalida la regla de decisión prevista."
+      ],
+      "alternatives": [
+        "Use una prueba de superioridad cuando la pregunta sea si el efecto difiere de un valor de referencia.",
+        "Use un procedimiento unilateral específico de no inferioridad cuando solo importe una dirección de efecto inaceptable."
+      ]
+    },
+    {
+      "id": "test.equivalence.mean",
+      "title": "TOST para equivalencia de medias y efectos mínimos",
+      "summary": "Usa dos pruebas t unilaterales para la equivalencia de medias; algunas implementaciones también contrastan un efecto mínimo más allá de un límite preespecificado.",
+      "question": "¿Está el efecto medio completamente dentro del intervalo de valores considerados prácticamente despreciables?",
+      "whenToUse": [
+        "Use pruebas de equivalencia cuando la pregunta sea si un efecto es lo bastante pequeño para ser prácticamente despreciable, no simplemente si difiere de cero.",
+        "Elija y justifique los límites inferior y superior de equivalencia antes de analizar los datos. Use una prueba de una muestra, muestras independientes o pares según el diseño.",
+        "Use logTOST para una razón de medias geométricas de datos positivos en dos muestras independientes o pareadas; use tsumTOST cuando solo haya estadísticos resumidos."
+      ],
+      "assumptions": [
+        "Los límites de equivalencia representan el efecto mínimo de interés científicamente justificado y se especifican antes de examinar los resultados.",
+        "El modelo t subyacente —una muestra, Welch, Student combinado o pareado— debe ser apropiado para el diseño de muestreo y los datos.",
+        "Para dos medias independientes, Welch es el predeterminado; la inferencia Student combinada (varEqual=true) supone una varianza común. Los análisis pareados requieren observaciones correctamente emparejadas.",
+        "Para logTOST, ambas muestras deben ser positivas y el estimando es la razón de medias geométricas, no la razón de medias aritméticas.",
+        "El remuestreo bootstrap debe preservar el diseño: los grupos se remuestrean por separado o los pares emparejados se remuestrean juntos."
+      ],
+      "interpretation": [
+        "TOST contrasta dos hipótesis nulas: que el efecto es igual o inferior al límite inferior y que es igual o superior al límite superior. Solo se demuestra equivalencia cuando se rechazan ambas pruebas unilaterales.",
+        "El valor p combinado de equivalencia es el mayor de los dos valores p unilaterales. Con alpha=0,05, el intervalo dual es del 90% y debe quedar completamente dentro de los límites.",
+        "Una prueba t ordinaria no significativa no es evidencia de equivalencia. Un resultado TOST not rejected significa que los datos no han demostrado equivalencia; no prueba que exista una diferencia relevante.",
+        "tost solo evalúa equivalencia. tTOST, tsumTOST, logTOST y bootTTOST también admiten hypothesis=\"MET\", que contrasta un efecto fuera de los límites e invierte las alternativas unilaterales.",
+        "tTOST puede informar el efecto bruto y una diferencia de medias estandarizada (Hedges' g por defecto). logTOST informa la razón de medias geométricas después de exponenciar la estimación y el intervalo en escala logarítmica."
+      ],
+      "cautions": [
+        "Los límites de equivalencia no deben elegirse después de ver el efecto estimado o su intervalo de confianza.",
+        "El confLevel=0,95 predeterminado en tost fija cada prueba unilateral en alpha=0,05; su intervalo dual es del 90%, no del 95%. En los demás procedimientos, alpha es 0,05 por defecto y también produce un intervalo dual del 90%.",
+        "tost requiere dos muestras y solo evalúa equivalencia. tTOST, tsumTOST y bootTTOST admiten diseños de una muestra, independientes o pareados; logTOST solo admite dos muestras independientes o pareadas positivas.",
+        "En datos pareados se eliminan los pares incompletos. tsumTOST requiere la correlación pareada; si los tamaños resumidos difieren, usa el menor y emite una advertencia.",
+        "En tTOST, varEqual=true cambia el procedimiento de muestras independientes a inferencia Student combinada. El denominador del efecto estandarizado también depende del diseño y las opciones; informe si se usó la corrección de Hedges, delta de Glass o la corrección de medidas repetidas.",
+        "Los límites de razón predeterminados de logTOST son 0,8 a 1,25. No se pueden aplicar logaritmos a observaciones cero o negativas; la opción null solo afecta a la fila adicional de prueba t bilateral, no a los límites de equivalencia ni al intervalo de razón.",
+        "bootTTOST usa por defecto 1999 remuestreos e intervalos studentizados. Los valores p bootstrap tienen resolución de simulación finita y las réplicas con estadísticos no definidos se omiten con una advertencia.",
+        "Una prueba de efecto mínimo (MET) no es una prueba de equivalencia. No interprete su menor valor p como evidencia de que el efecto esté dentro de los límites."
+      ],
+      "alternatives": [
+        "Use TOST basado en rangos cuando un estimando de rangos/localización sea más apropiado que una diferencia de medias.",
+        "Use un procedimiento de equivalencia de proporciones para resultados binarios.",
+        "Use una prueba de no inferioridad cuando científicamente solo importe una dirección de diferencia inaceptable."
+      ]
+    },
+    {
+      "id": "test.equivalence.rank",
+      "title": "Prueba de equivalencia basada en rangos",
+      "summary": "Utiliza dos procedimientos Wilcoxon unilaterales para equivalencia basada en rangos, con un modo opcional de efecto mínimo.",
+      "question": "¿Está el efecto de localización basado en rangos completamente dentro del rango de equivalencia preespecificado?",
+      "whenToUse": [
+        "Úsela cuando un estimando de localización o centro de simetría basado en rangos sea más apropiado que una diferencia de medias y los límites puedan expresarse en la escala de medición original.",
+        "Use la forma de muestras independientes para una pregunta de desplazamiento entre dos grupos; use la forma de una muestra o pareada para una pregunta sobre centro de simetría.",
+        "Especifique los límites inferior y superior antes del análisis; use el efecto biserial de rangos predeterminado o elija concordancia/odds WMW si esa escala es más fácil de interpretar."
+      ],
+      "assumptions": [
+        "Para dos muestras independientes, la interpretación de desplazamiento de localización de la prueba de suma de rangos es más clara cuando las distribuciones tienen formas similares y difieren principalmente por un desplazamiento.",
+        "Para pruebas de rangos con signo de una muestra o pareadas, la distribución de las observaciones o diferencias pareadas debe ser razonablemente simétrica alrededor del parámetro de localización.",
+        "Las dos pruebas unilaterales usan una aproximación normal con corrección de continuidad. Los empates reciben rangos medios y varianza ajustada por empates; la función no ofrece un valor p exacto condicional.",
+        "Las observaciones pareadas deben estar correctamente emparejadas; se omiten los pares incompletos."
+      ],
+      "interpretation": [
+        "El parámetro es un desplazamiento de localización basado en rangos (dos muestras independientes) o un centro de simetría (una muestra/pareada), no una diferencia de medias aritméticas.",
+        "La estimación de Hodges–Lehmann es la mediana de todas las diferencias por pares para dos muestras independientes y la pseudomediana (mediana de promedios de Walsh) para un análisis de rangos con signo.",
+        "Para EQU, deben rechazarse ambas pruebas unilaterales de frontera; el valor p combinado es el mayor de los dos. Con alpha=0,05, el intervalo dual es del 90% y debe quedar dentro de los límites.",
+        "El tamaño del efecto predeterminado es la correlación biserial de rangos. La probabilidad de concordancia es (rb+1)/2; los odds WMW son c/(1−c), y logodds es su logaritmo.",
+        "Para MET, las alternativas se invierten y se informa el menor valor p unilateral; esto es evidencia de un efecto de localización fuera de los límites, no de equivalencia."
+      ],
+      "cautions": [
+        "Una prueba de suma de rangos no es automáticamente una prueba de medianas cuando las distribuciones de grupo tienen formas o dispersiones distintas; la interpretación de desplazamiento requiere un modelo de desplazamiento con forma común.",
+        "La inferencia de rangos con signo depende de la simetría de las observaciones o diferencias pareadas; en general no contrasta igualdad de medianas sin esa condición.",
+        "La prueba usa una aproximación normal con corrección de continuidad, no un valor p exacto. Las muestras pequeñas y muchos empates pueden afectar la aproximación.",
+        "Las diferencias cero se omiten del estadístico de rangos con signo, pero reciben rango en el cálculo del tamaño del efecto biserial (convención de Pratt); estas salidas usan tratamientos distintos de los ceros.",
+        "La búsqueda de la raíz del intervalo de localización usa una tolerancia absoluta de 1e−4; reescale mediciones cuyas magnitudes estén cerca o por debajo de 1e−4.",
+        "El intervalo informado es 1−2 alpha (90% con alpha=0,05). El intervalo predeterminado del tamaño del efecto usa una aproximación Fisher-z.",
+        "MET es una prueba de efecto mínimo, no de equivalencia. No describa su menor valor p como prueba de que el efecto esté dentro de los límites."
+      ],
+      "alternatives": [
+        "Use TOST basado en t cuando el objetivo científico sea equivalencia de medias y los supuestos del modelo t sean apropiados.",
+        "Use una prueba de equivalencia de proporciones para resultados binarios.",
+        "Use un procedimiento de permutación o de localización robusta si los supuestos de desplazamiento/simetría no son creíbles."
+      ]
+    },
+    {
+      "id": "test.equivalence.proportion",
+      "title": "Prueba de equivalencia para dos proporciones",
+      "summary": "Contrasta si la diferencia entre dos proporciones poblacionales independientes está dentro de un margen absoluto preespecificado.",
+      "question": "¿La diferencia en las probabilidades de éxito es lo bastante pequeña para quedar completamente dentro del margen de equivalencia?",
+      "whenToUse": [
+        "Úsela al comparar dos grupos independientes con resultados binarios cuando la pregunta sea si sus probabilidades poblacionales de éxito difieren menos que una cantidad absoluta preespecificada.",
+        "Elija el margen aceptable de diferencia de riesgos antes de analizar los datos; debe reflejar la importancia clínica, práctica o científica."
+      ],
+      "assumptions": [
+        "Los grupos son independientes y cada resultado es una observación Bernoulli de éxito/fracaso con una definición de éxito coherente.",
+        "Los recuentos y denominadores son válidos: cada grupo tiene un número entero positivo de ensayos y un recuento entero de éxitos entre cero y su denominador.",
+        "El margen es una diferencia absoluta de proporciones, no una razón de riesgos ni una razón de odds."
+      ],
+      "interpretation": [
+        "El estimando es p1−p2. Las dos hipótesis nulas son que la diferencia es igual o inferior al límite inferior, o igual o superior al límite superior.",
+        "El método devuelve dos valores p unilaterales; el valor p de equivalencia es el mayor. Solo se demuestra equivalencia cuando ambos valores p son inferiores a alpha.",
+        "El intervalo devuelto es el intervalo de confianza dual 1−2 alpha para p1−p2. Con alpha=0,05 es del 90%; debe quedar enteramente dentro de (−margin, margin).",
+        "El método Miettinen–Nurminen predeterminado usa una varianza de puntuación restringida con corrección de muestra finita. Farrington–Manning usa la varianza restringida sin esa corrección; Wald usa las proporciones observadas."
+      ],
+      "cautions": [
+        "Una prueba ordinaria no significativa de igualdad de proporciones no demuestra equivalencia.",
+        "El margen debe justificarse independientemente de los datos observados; elegirlo después de ver la diferencia estimada invalida la interpretación prevista.",
+        "El método Wald tiene varianza cero cuando ambas proporciones observadas están en los límites (0 o 1), lo que produce estadísticos infinitos y valores p de 0 o 1. El método de puntuación predeterminado suele ser preferible ante este comportamiento degenerado.",
+        "El método determina tanto la varianza unilateral como el intervalo dual. Informe cuál se utilizó.",
+        "Este procedimiento es para dos grupos independientes. Use un método de equivalencia binaria pareada cuando las observaciones estén emparejadas o repetidas.",
+        "Este es un procedimiento bilateral de equivalencia, no una prueba unilateral de no inferioridad."
+      ],
+      "alternatives": [
+        "Use propTest para una pregunta de superioridad/igualdad en lugar de equivalencia.",
+        "Use métodos de tipo McNemar cuando los resultados binarios estén emparejados.",
+        "Use un procedimiento de no inferioridad cuando solo importe una dirección de diferencia inaceptable."
+      ]
     }
   ]
 }
