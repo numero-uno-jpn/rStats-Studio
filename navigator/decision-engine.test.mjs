@@ -1374,7 +1374,7 @@ test("multi-group profile asks for missingness policy before Kruskal-Wallis rout
   {id:"column:group",name:"group",storageType:"string",inferredMeasurement:"nominal",nValid:6,nMissing:0,nUnique:3,observedLevels:["A","B","C"],possibleIdentifierSignals:[],distributionSignals:[]}
  ]};
  const context={
-  analysisPurpose:"test-hypothesis",estimand:{kind:"distributional-difference"},
+  analysisPurpose:"test-hypothesis",estimand:{kind:"rank-based-comparison"},
   primaryOutcome:{columnId:"column:score",measurementType:"continuous",measurementTypeConfirmed:true},
   design:{comparisonStructure:"multiple-independent-groups",groupColumnId:"column:group",dependence:"independent-units",dependenceConfirmed:true},
   multiplicityContext:{requestedComparisonScope:"omnibus"}
@@ -1400,7 +1400,7 @@ test("ordinal Kruskal-Wallis intake validates the complete scientific category o
   {id:"column:group",name:"group",storageType:"string",inferredMeasurement:"nominal",nValid:6,nMissing:0,nUnique:3,observedLevels:["A","B","C"],possibleIdentifierSignals:[],distributionSignals:[]}
  ]};
  const context={
-  analysisPurpose:"test-hypothesis",estimand:{kind:"distributional-difference"},
+  analysisPurpose:"test-hypothesis",estimand:{kind:"rank-based-comparison"},
   primaryOutcome:{columnId:"column:score",measurementType:"ordinal",measurementTypeConfirmed:true},
   design:{comparisonStructure:"multiple-independent-groups",groupColumnId:"column:group",dependence:"independent-units",dependenceConfirmed:true},
   multiplicityContext:{requestedComparisonScope:"omnibus"},
