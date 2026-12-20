@@ -481,6 +481,15 @@ test("routes continuous correlation by the prespecified estimand and independent
   context = applyQuestionAnswer(context, question, "column:y", correlationProfile, answered).studyContext;
   answered = [...answered, question.id];
   question = getNextQuestion(questions, rules, correlationProfile, context, answered);
+  assert.equal(question.id, "correlation-variable-a-measurement-confirmation");
+  assert.deepEqual(question.options.map(option => option.value), ["continuous", "ordinal", "nominal"]);
+  context = applyQuestionAnswer(context, question, "continuous", correlationProfile, answered).studyContext;
+  answered = [...answered, question.id];
+  question = getNextQuestion(questions, rules, correlationProfile, context, answered);
+  assert.equal(question.id, "correlation-variable-b-measurement-confirmation");
+  context = applyQuestionAnswer(context, question, "continuous", correlationProfile, answered).studyContext;
+  answered = [...answered, question.id];
+  question = getNextQuestion(questions, rules, correlationProfile, context, answered);
   assert.equal(question.id, "correlation-independent-pairs-confirmation");
   context = applyQuestionAnswer(context, question, true, correlationProfile, answered).studyContext;
   answered = [...answered, question.id];
@@ -511,6 +520,7 @@ test("requires explicit ordinal order before recommending Spearman or Kendall", 
     researchQuestion: "Are severity and function monotonically associated?",
     correlation: {
       variableAColumnId: "column:severity", variableBColumnId: "column:function",
+      measurementA: "ordinal", measurementB: "ordinal", measurementAConfirmed: true, measurementBConfirmed: true,
       independentPairsConfirmed: true, adjustmentTarget: "unadjusted", target: "monotonic"
     }
   }, ordinalProfile);
@@ -551,7 +561,7 @@ test("abstains from ordinary correlation for dependent pairs, adjustment, or a n
     analysisPurpose: "correlation",
     correlation: {
       variableAColumnId: "x", variableBColumnId: "y",
-      measurementA: "continuous", measurementB: "continuous",
+      measurementA: "continuous", measurementB: "continuous", measurementAConfirmed: true, measurementBConfirmed: true,
       ordinalOrderAConfirmed: true, ordinalOrderBConfirmed: true
     }
   };
