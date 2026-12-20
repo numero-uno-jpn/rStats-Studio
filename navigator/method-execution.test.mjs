@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildContingencyTable, executeBoschloo, executeFisherExact, executeMcNemar, executePearsonChiSquare } from "./method-execution.js";
+import { buildContingencyTable, executeBoschloo, executeExactMcNemar, executeFisherExact, executeMcNemar, executePearsonChiSquare } from "./method-execution.js";
 
 test("delegates contingency statistics to rStats.js and normalizes category labels and missing values", () => {
   const data = {
@@ -127,5 +127,35 @@ test("rejects McNemar execution for mismatched categories or unknown positive le
   assert.throws(() => executeMcNemar({
     before: ["no", "yes"], after: ["no", "yes"]
   }, "before", "after", "yes", null), /mcnemarTest export/);
+});
+
+test("delegates exact McNemar inference using only the two discordant cells", () => {
+  const data = {
+    before: ["no", "no", "yes", "yes"],
+    after: ["no", "yes", "no", "yes"]
+  };
+  let call;
+  const expected = { pValue: 0.5, estimate: 0.5, confInt: [0.067, 0.933] };
+  const execution = executeExactMcNemar(data, "before", "after", "yes", (x, n, options) => {
+    call = { x, n, options };
+    return expected;
+  });
+  assert.equal(call.x, 1);
+  assert.equal(call.n, 2);
+  assert.deepEqual(call.options, { p: 0.5, alternative: "two.sided", confLevel: 0.95 });
+  assert.equal(execution.b, 1);
+  assert.equal(execution.c, 1);
+  assert.equal(execution.discordantPairs, 2);
+  assert.equal(execution.result, expected);
+});
+
+test("exact McNemar rejects zero discordant pairs and mismatched category labels", () => {
+  const test = () => ({ pValue: 1 });
+  assert.throws(() => executeExactMcNemar({
+    before: ["no", "yes"], after: ["no", "yes"]
+  }, "before", "after", "yes", test), /no discordant pairs/);
+  assert.throws(() => executeExactMcNemar({
+    before: ["no", "yes"], after: ["negative", "positive"]
+  }, "before", "after", "yes", test), /same two observed category labels/);
 });
 
