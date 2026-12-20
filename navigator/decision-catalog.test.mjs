@@ -1191,3 +1191,10 @@ test("Friedman Nemenyi many-to-one requires a rejected omnibus result",()=>{
  const negative=buildRecommendations(methods,rules,byScenario("friedman-nemenyi-omnibus-not-significant").studyContext);
  assert.equal(negative.recommendations.some(item=>item.methodId==="nemenyi-many-to-one-after-friedman"),false);
 });
+
+test("Friedman Nemenyi asks for a registered post-hoc procedure before checking the omnibus result",()=>{
+ const unknown=byScenario("friedman-nemenyi-posthoc-procedure-unknown");
+ const answered=questions.map(question=>question.id).filter(id=>id!=="friedman-many-to-one-posthoc-procedure");
+ const next=getNextQuestion(questions,rules,{rowCount:96,columns:[]},unknown.studyContext,answered);
+ assert.equal(next?.id,"friedman-many-to-one-posthoc-procedure");
+});

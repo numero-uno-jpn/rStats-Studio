@@ -3426,7 +3426,9 @@
         "nemenyi-many-to-one-after-friedman"
       ],
       "testCaseIds": [
-        "friedman-nemenyi-many-to-one-control"
+        "friedman-nemenyi-many-to-one-control",
+        "friedman-nemenyi-omnibus-result-unknown",
+        "friedman-nemenyi-omnibus-not-significant"
       ],
       "status": "source-checked",
       "notes": "Place the confirmed control in the first matrix column; do not infer the control from label order."
@@ -16091,7 +16093,8 @@
         "nemenyi-many-to-one-after-friedman"
       ],
       "testCaseIds": [
-        "friedman-nemenyi-many-to-one-control"
+        "friedman-nemenyi-many-to-one-control",
+        "friedman-nemenyi-posthoc-procedure-unknown"
       ],
       "status": "source-checked",
       "notes": "This complete-block question exposes only the registered Nemenyi many-to-one procedure; do not offer independent-group Dunn/Conover methods.",
@@ -16249,7 +16252,8 @@
         "nemenyi-many-to-one-after-friedman"
       ],
       "testCaseIds": [
-        "friedman-nemenyi-many-to-one-control"
+        "friedman-nemenyi-many-to-one-control",
+        "friedman-nemenyi-omnibus-result-unknown"
       ],
       "status": "source-checked",
       "notes": "Do not run the post-hoc family if the Friedman omnibus test did not reject.",
