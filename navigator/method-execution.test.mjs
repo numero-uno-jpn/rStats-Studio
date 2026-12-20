@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildContingencyTable, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings } from "./method-execution.js";
+import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings } from "./method-execution.js";
 
 test("delegates contingency statistics to rStats.js and normalizes category labels and missing values", () => {
   const data = {
@@ -264,6 +264,53 @@ test("paired multi-category table excludes incomplete pairs and rejects unaligne
     { before: ["A", "B"], after: ["A", "B"] },
     "before", "after", ["A", "B"], ["A", "B"]
   ), /At least three distinct observed categories/);
+});
+
+test("maps nominal categories to numeric codes and delegates Fleiss kappa with exact=false", () => {
+  const data = {
+    r1: [1, 2, 3, 1, 2],
+    r2: [1, 2, 3, 1, 3],
+    r3: [2, 2, 2, 1, 3]
+  };
+  let receivedMatrix, receivedOptions;
+  const expected = { value: 0.3918918918918918, statistic: 2.131738341670643, pValue: 0.03302836295166196, warnings: [] };
+  const execution = executeFleissKappa(data, ["r1", "r2", "r3"],
+    [[1, 2, 3], [1, 2, 3], [1, 2, 3]],
+    (matrix, options) => {
+      receivedMatrix = matrix;
+      receivedOptions = options;
+      return expected;
+    });
+  assert.deepEqual(receivedMatrix, [[0, 0, 1], [1, 1, 1], [2, 2, 1], [0, 0, 0], [1, 2, 2]]);
+  assert.deepEqual(receivedOptions, { exact: false });
+  assert.equal(execution.methodId, "fleiss-kappa-multiple-raters");
+  assert.equal(execution.subjectCount, 5);
+  assert.equal(execution.raterCount, 3);
+  assert.equal(execution.categoryCount, 3);
+  assert.equal(execution.result, expected);
+});
+
+test("rejects incomplete, unaligned, or undersized Fleiss ratings matrices", () => {
+  assert.throws(() => buildFleissRatingsMatrix(
+    { r1: [1, 2], r2: [1, 2], r3: [1, null] },
+    ["r1", "r2", "r3"], [[1, 2], [1, 2], [1, 2]]
+  ), /complete ratings/);
+  assert.throws(() => buildFleissRatingsMatrix(
+    { r1: [1, 2], r2: [1, 2], r3: [1, 2] },
+    ["r1", "r2", "r3"], [[1, 2], [1, 2], [1, 3]]
+  ), /same observed category set/);
+  assert.throws(() => buildFleissRatingsMatrix(
+    { r1: [1, 2], r2: [1, 2] },
+    ["r1", "r2"], [[1, 2], [1, 2]]
+  ), /At least three distinct rater columns/);
+  assert.throws(() => buildFleissRatingsMatrix(
+    { r1: [1], r2: [1], r3: [1] },
+    ["r1", "r2", "r3"], [[1, 2], [1, 2], [1, 2]]
+  ), /At least two subjects/);
+  assert.throws(() => executeFleissKappa(
+    { r1: [1, 2], r2: [1, 2], r3: [1, 2] },
+    ["r1", "r2", "r3"], [[1, 2], [1, 2], [1, 2]], null
+  ), /kappamFleiss export/);
 });
 
 test("delegates Pearson correlation to rStats.js and preserves complete-pair missingness", () => {
