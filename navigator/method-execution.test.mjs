@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch } from "./method-execution.js";
+import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, preparePairedMeanInputs, executePairedMeanDifference } from "./method-execution.js";
 
 test("delegates contingency statistics to rStats.js and normalizes category labels and missing values", () => {
   const data = {
@@ -1187,4 +1187,51 @@ test("Welch execution rejects unprespecified alternatives and malformed results"
  const data={outcome:[1,2,3,4,5,6],group:["A","A","A","B","B","B"]};
  assert.throws(()=>executeWelch(data,"outcome","group","A","B","unsure","no-missing-values",()=>({})),/prespecified/);
  assert.throws(()=>executeWelch(data,"outcome","group","A","B","two.sided","no-missing-values",()=>({estimate:[1,2]})),/invalid Welch result/);
+});
+
+
+test("prepares aligned paired measurements and counts incomplete pairs without shifting rows",()=>{
+ const data={before:[1.2,3.4,2.2,5.1,null,8],after:[2,4,6,9,7,""]};
+ assert.throws(()=>preparePairedMeanInputs(data,"before","after","no-missing-values"),/prespecified complete-pair/);
+ const prepared=preparePairedMeanInputs(data,"before","after","exclude-complete-pairs-prespecified");
+ assert.deepEqual(prepared.x,[1.2,3.4,2.2,5.1]);
+ assert.deepEqual(prepared.y,[2,4,6,9]);
+ assert.equal(prepared.completePairs,4);assert.equal(prepared.excludedPairs,2);
+ assert.equal(prepared.missingFirst,1);assert.equal(prepared.missingSecond,1);
+ assert.equal(prepared.totalRows,6);
+ assert.deepEqual(data,{before:[1.2,3.4,2.2,5.1,null,8],after:[2,4,6,9,7,""]});
+});
+
+test("paired input preparation rejects unverified layouts, invalid values, and insufficient complete pairs",()=>{
+ const valid={before:[1,2,3],after:[2,3,4]};
+ assert.throws(()=>preparePairedMeanInputs(null,"before","after","no-missing-values"),/column-oriented dataset/);
+ assert.throws(()=>preparePairedMeanInputs(valid,"before","before","no-missing-values"),/distinct paired measurement/);
+ assert.throws(()=>preparePairedMeanInputs({before:[1,2]},"before","after","no-missing-values"),/unavailable/);
+ assert.throws(()=>preparePairedMeanInputs({before:[1,2],after:[2]},"before","after","no-missing-values"),/different row counts/);
+ assert.throws(()=>preparePairedMeanInputs({before:[1,"2",3],after:[2,3,4]},"before","after","no-missing-values"),/first paired measurement.*finite numeric/);
+ assert.throws(()=>preparePairedMeanInputs({before:[1,2,Infinity],after:[2,3,4]},"before","after","no-missing-values"),/first paired measurement.*finite numeric/);
+ assert.throws(()=>preparePairedMeanInputs({before:[1,null],after:[2,3]},"before","after","exclude-complete-pairs-prespecified"),/at least two complete pairs/);
+});
+
+test("delegates paired mean-difference inference to rStats.js with explicit x-minus-y contract",()=>{
+ let callArgs;
+ const expected={method:"Paired t-test",alternative:"two.sided",statistic:-2.7732883774009496,statisticName:"t",parameter:3,parameterName:"df",pValue:0.06937782742418494,confInt:[-5.1725266280718269,0.62252662807182713],confLevel:0.95,estimate:-2.2749999999999999,estimateNames:"mean difference",nullValue:0.25,nullValueName:"mean difference",stdErr:0.91047148957742408,warnings:[]};
+ const result=executePairedMeanDifference(
+  {before:[1.2,3.4,2.2,5.1],after:[2,4,6,9]},
+  "before","after","two.sided",0.25,"no-missing-values",
+  (...args)=>{callArgs=args;return expected;},0.95
+ );
+ assert.deepEqual(callArgs[0],[1.2,3.4,2.2,5.1]);assert.deepEqual(callArgs[1],[2,4,6,9]);
+ assert.deepEqual(callArgs[2],{paired:true,mu:0.25,alternative:"two.sided",confLevel:0.95});
+ assert.equal(result.methodId,"paired-t-mean-difference");assert.equal(result.result,expected);
+});
+
+test("paired execution rejects missing design decisions, unsupported options, and malformed API results",()=>{
+ const data={before:[1,2,3],after:[2,4,6]};
+ const fake=()=>({estimate:1,statistic:1,parameter:2,pValue:0.4,confInt:[0,2],stdErr:0.5});
+ assert.throws(()=>executePairedMeanDifference(data,"before","after","unsure",0,"no-missing-values",fake),/prespecified/);
+ assert.throws(()=>executePairedMeanDifference(data,"before","after","two.sided",NaN,"no-missing-values",fake),/finite number/);
+ assert.throws(()=>executePairedMeanDifference(data,"before","after","two.sided",0,"no-missing-values",null),/tTest export/);
+ assert.throws(()=>executePairedMeanDifference(data,"before","after","two.sided",0,"no-missing-values",()=>({estimate:1})),/invalid paired result/);
+ assert.throws(()=>executePairedMeanDifference(data,"before","after","two.sided",0,"no-missing-values",fake,0.8),/confidence level/);
 });
