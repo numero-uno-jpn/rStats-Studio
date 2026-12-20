@@ -776,3 +776,9 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - An invalid, negative, or unsure response sets the order as unconfirmed and triggers a global hard abstention, preventing all ordinal-method recommendations until the order is confirmed.
 - Updated ordinal decision scenarios to state their category-order confirmation explicitly. Also strengthened the Quade incompatibility abstentions for ordinal outcomes and non-additive block effects into global hard stops, preventing any alternative method from being silently substituted.
 - Validation: GitHub Actions run [50562707925](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50562707925) passed on commit da9346176f51de7d752028057ac7b4e1b7e492ca; Node.js suite **34/34 passed**, Chromium confirmed the valid ordinal-order Quade flow and the unsure-order global abstention, plus all existing browser smoke cases.
+
+### Step 63 — Data-profile-driven option filtering and numeric-code ambiguity (2026-12-20)
+- Strengthened the complete-block browser scenario to assert the exact observed option sets. The primary-outcome list includes the small-integer score column with its provisional unknown scale, valid count, and level count, while excluding the repeated-unit identifier.
+- Verified the measurement-scale selector offers unknown, continuous, nominal, and ordinal interpretations for the ambiguous numeric codes; the user must explicitly choose and confirm ordinal.
+- Verified the group selector offers the observed condition column but excludes the selected outcome and unit identifier. The paired-unit selector offers the repeated subject identifier with a verification cue and excludes the outcome/group columns.
+- Validation: GitHub Actions run [50562839161](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50562839161) passed on commit 477e1f3cbc35f08b1f19b60d704875bf6253be0e; Node.js suite **34/34 passed** and the complete Chromium smoke passed.
