@@ -26,7 +26,10 @@ const server = createServer(async (request, response) => {
 async function answerQuestion(page, prompt, optionLabel) {
   await page.locator("#navigatorFlow h3").filter({ hasText: prompt }).waitFor();
   const form = page.locator("#navQuestionForm");
-  await form.locator("select").first().selectOption({ label: optionLabel });
+  const select = form.locator("select").first();
+  const labels = await select.locator("option").allTextContents();
+  if (!labels.includes(optionLabel)) throw new Error("Option not found for prompt " + prompt + ": " + optionLabel + "; available: " + JSON.stringify(labels));
+  await select.selectOption({ label: optionLabel });
   await form.locator("button[type=submit]").click();
 }
 async function assertQuestionOptions(page, prompt, requiredPrefixes, forbiddenSubstrings = []) {
