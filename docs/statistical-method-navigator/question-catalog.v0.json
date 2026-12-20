@@ -9806,7 +9806,7 @@
       }
     },
     {
-      "id": "dunn-many-to-one-alternative",
+      "id": "many-to-one-rank-alternative",
       "stage": "adaptive",
       "priority": 150,
       "prompt": {
@@ -9945,8 +9945,11 @@
           },
           {
             "path": "studyContext.multiplicityContext.requestedRankPosthocProcedure",
-            "op": "eq",
-            "value": "dunn"
+            "op": "in",
+            "value": [
+              "dunn",
+              "conover"
+            ]
           },
           {
             "not": {
@@ -9959,7 +9962,7 @@
       }
     },
     {
-      "id": "dunn-kruskal-omnibus-status",
+      "id": "rank-posthoc-kruskal-omnibus-status",
       "stage": "adaptive",
       "priority": 145,
       "prompt": {
@@ -10038,8 +10041,11 @@
           },
           {
             "path": "studyContext.multiplicityContext.requestedRankPosthocProcedure",
-            "op": "eq",
-            "value": "dunn"
+            "op": "in",
+            "value": [
+              "dunn",
+              "conover"
+            ]
           },
           {
             "not": {
