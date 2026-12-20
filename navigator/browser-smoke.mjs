@@ -589,6 +589,40 @@ async function testPairedMultiCategory(page, targetLabel, methodId, expectedStat
   process.stdout.write(methodId + " browser check passed: statistic=" + expectedStatistic + ", df=" + expectedDf + ", p=" + expectedP + ".\n");
 }
 
+async function testFleissKappa(page) {
+  const csv = "r1,r2,r3\\n1,1,2\\n2,2,2\\n3,3,2\\n1,1,1\\n2,3,3\\n";
+  await page.goto(baseUrl);
+  await page.locator("#csv").setInputFiles({ name: "three-rater-fleiss.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+  await page.waitForFunction(() => document.querySelector("#dataset")?.textContent === "three-rater-fleiss.csv");
+  await page.locator('[data-sheet="navigator"]').click();
+  await page.locator("#navQuestionForm").waitFor();
+  await page.waitForFunction(() => document.querySelectorAll("#profileTable tbody tr").length === 3);
+  await answerQuestion(page, "What do you want to establish", "Assess agreement among three or more raters");
+  await page.locator("#navQuestionForm textarea").fill("Assess nominal agreement among the three independent raters.");
+  await page.locator("#navQuestionForm button[type=submit]").click();
+  const checks = page.locator("#navQuestionForm [data-answer-field='answer'] input[type=checkbox]");
+  if (await checks.count() !== 3) throw new Error("Expected three dynamic rater-column checkboxes.");
+  await checks.nth(0).check();
+  await checks.nth(1).check();
+  await page.locator("#navQuestionForm button[type=submit]").click();
+  const minimumError = await page.locator("#navQuestionError").innerText();
+  if (!minimumError) throw new Error("Multi-select did not enforce the minimum of three raters.");
+  await checks.nth(2).check();
+  await page.locator("#navQuestionForm button[type=submit]").click();
+  await answerQuestion(page, "Does each row represent one independent subject rated by all selected raters", "Yes");
+  await answerQuestion(page, "Are the rating categories nominal", "Yes, nominal categories");
+  await answerQuestion(page, "Do all selected raters use the same category set", "Yes, the same categories and meanings");
+  await page.locator("#navigatorFlow .navigator-method h4").filter({ hasText: "Fleiss' kappa for multiple raters" }).waitFor();
+  await page.locator('[data-navigator-run="fleiss-kappa-multiple-raters"]').click();
+  const resultText = await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+  if (!resultText.includes("0.391892") || !resultText.includes("2.13174") ||
+      !resultText.includes("0.0330284") || !resultText.includes("Subjects") ||
+      !resultText.includes("5") || !resultText.includes("Raters") || !resultText.includes("3")) {
+    throw new Error("Unexpected Fleiss kappa result: " + resultText);
+  }
+  process.stdout.write("Fleiss kappa browser check passed: kappa=0.391892, z=2.13174, p=0.0330284.\\n");
+}
+
 async function testAgreementKappa(page) {
   const csv = "raterA,raterB\nlow,low\nmedium,medium\nhigh,medium\nlow,low\nmedium,high\nhigh,high\n";
   await page.goto(baseUrl);
@@ -811,6 +845,9 @@ try {
   await testPairedMultiCategory(pairedCategoryPage, "Marginal homogeneity (Stuart–Maxwell)", "stuart-maxwell-marginal-homogeneity", "0.305344", "2", "0.858411");
   await testPairedMultiCategory(pairedCategoryPage, "Full transition-table symmetry (Bowker)", "bowker-symmetry-test", "0.5671", "3", "0.903921");
   await pairedCategoryPage.close();
+  const fleissPage = await browser.newPage();
+  await testFleissKappa(fleissPage);
+  await fleissPage.close();
   const agreementPage = await browser.newPage();
   await testAgreementKappa(agreementPage);
   await agreementPage.close();
