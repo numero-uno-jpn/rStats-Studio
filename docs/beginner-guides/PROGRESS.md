@@ -1514,3 +1514,10 @@
 - Preserved the distinction between independent and blocked ordered designs, variance versus scale hypotheses, and the normal-population assumption and single-outlier scope of Grubbs' test.
 - Rechecked exact ID order, field-key parity, non-empty required text/arrays and locale metadata against English: **0 issues**.
 - Next batch: concepts 26–30 (normality, equality of distributions, one-sample proportion inference, independent two-proportion comparison and paired-proportion inference).
+
+## 2026-12-20 — German localization batch 6
+
+- German locale now contains **30/168** concepts. Concepts 26–30 cover normality tests, Kolmogorov–Smirnov distribution comparisons, one-sample proportion inference, independent proportion comparisons and paired categorical outcomes.
+- Preserved the distinction between fitted-parameter normality tests and the ordinary KS test; exact versus approximate binomial inference; independent versus paired proportions; and symmetry versus marginal homogeneity.
+- Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/obvious split-word scan: **0 findings**.
+- Next batch: concepts 31–35.
