@@ -939,3 +939,10 @@
 - Reviewed `cusum`, `ewma`, `ewmaSmooth` and `ocCurves` contracts and implementations.
 - Verified CUSUM reference value/recursions/head start, EWMA time-varying variance and limits, continuation on newdata, stable sorting for ewmaSmooth, and OC beta calculations/support restrictions.
 - Clarified that ocCurves returns one-point beta rather than ARL and that discrete OC grids can make derived ARL values meaningless. Marked `control.cusum-ewma` reviewed; counts are now **158 reviewed, 10 draft**.
+
+
+## 2026-12-20 — Step 108: complete multivariate-control-chart review
+
+- Reviewed `mqcc` contract and implementation.
+- Verified T2 subgrouped and T2.single individual data layouts, pooled within-group/sample covariance, Hotelling statistics, exact F/Beta phase I limits and F phase II prediction limits, default confidence level, covariance-rank requirement and newdata indexing.
+- Clarified that a T² signal is joint and does not identify a responsible variable. Marked `control.multivariate` reviewed; counts are now **159 reviewed, 9 draft**.
