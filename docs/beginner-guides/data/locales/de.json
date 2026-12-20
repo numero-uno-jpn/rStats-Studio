@@ -2364,6 +2364,177 @@
         "Verwenden Sie lineare Regression, wenn der Mittelwertzusammenhang hinreichend linear ist.",
         "Verwenden Sie ein verallgemeinertes nichtlineares Modell oder ein likelihoodbasiertes Modell, wenn die Antwortverteilung durch kleinste Quadrate nicht angemessen dargestellt wird."
       ]
+    },
+    {
+      "id": "model.penalized",
+      "title": "Penalisierte Regression mit glmnet",
+      "summary": "Passt einen Pfad von Regressionsmodellen mit Lasso-, Ridge- oder Elastic-Net-Strafen an, um Koeffizienten zu verkleinern und optional Prädiktoren auszuwählen.",
+      "question": "Welche Prädiktoren verbessern die Vorhersage, wenn viele oder miteinander korrelierte Kandidatenvariablen vorliegen?",
+      "whenToUse": [
+        "Verwenden Sie penalisierte Regression bei vielen Prädiktoren, ausgeprägter Kollinearität oder wenn ein Vorhersagemodell regularisiert werden soll.",
+        "Verwenden Sie Lasso, wenn eine dünn besetzte Variablenauswahl gewünscht ist, Ridge, wenn korrelierte Prädiktoren mit Schrumpfung beibehalten werden sollen, und Elastic Net, um beide Strafen zu kombinieren.",
+        "Verwenden Sie cvGlmnet mit festgelegten Folds zur Auswahl von lambda; verwenden Sie glmnetPredict und glmnetCoef, um Vorhersagen und Koeffizienten entlang des angepassten Pfads zu untersuchen."
+      ],
+      "assumptions": [
+        "Wählen Sie die Familie passend zur Antwortvariable: Gaussian für stetige Ergebnisse, binomial für binäre Ergebnisse oder Anteilswerte, Poisson für nichtnegative Zählwerte und multinomial für nominale Ergebnisse mit mehr als zwei Klassen.",
+        "Prädiktoren müssen endliche numerische Spalten sein. Standardisierung ist standardmäßig aktiviert, damit Prädiktoren auf unterschiedlichen Skalen vergleichbar penalisiert werden.",
+        "Der Achsenabschnitt ist standardmäßig enthalten und nicht penalisiert. Der Standardwert für alpha ist 1 (Lasso); setzen Sie alpha = 0 für Ridge oder einen Zwischenwert für Elastic Net.",
+        "Kreuzvalidierung benötigt eine feste foldid mit mindestens drei Folds. Die Fold-Zuordnung sollte Cluster, Messwiederholungen oder andere Abhängigkeiten berücksichtigen, damit keine Datenleckage entsteht."
+      ],
+      "interpretation": [
+        "Die Strafe kombiniert L1- und L2-Anteile: alpha = 1 entspricht Lasso, alpha = 0 Ridge und Zwischenwerte entsprechen Elastic Net.",
+        "Mit zunehmendem lambda werden die Koeffizienten stärker geschrumpft; der L1-Anteil kann einzelne Koeffizienten exakt auf null setzen. Der lambda-Pfad wird in absteigender Reihenfolge angepasst.",
+        "cvGlmnet berichtet lambdaMin (kleinster mittlerer CV-Verlust) und lambda1se (größtes lambda innerhalb eines Standardfehlers des Minimums, üblicherweise ein einfacheres Modell).",
+        "glmnetPredict gibt standardmäßig den linearen Prädiktor zurück, mit type: \"response\" Werte auf der Antwortskala, mit type: \"class\" Klassenbezeichnungen für Binomial/Multinomial und mit type: \"nonzero\" Indizes nichtnuller Koeffizienten.",
+        "glmnetCoef gibt Koeffizienten für ausgewählte lambda-Werte zurück; ohne s wird der vollständige Pfad ausgegeben. Bei multinomialen Anpassungen werden Koeffizienten für jede Klasse getrennt zurückgegeben."
+      ],
+      "cautions": [
+        "Der aktuelle API-Vertrag lässt die Standardwerte von alpha und standardize aus. Die Laufzeitstandardwerte sind alpha = 1, standardize = true und intercept = true.",
+        "Der Vertrag besagt, dass penaltyFactor nichtendliche Werte zurückweist; die Implementierung unterstützt jedoch Infinity, um einen Prädiktor auszuschließen. Verlassen Sie sich nicht auf diesen veralteten Hinweis im Vertrag.",
+        "Der Vertrag besagt, dass angegebene lambda-Werte bereits strikt absteigend sortiert sein müssen; die Implementierung sortiert sie vor der Anpassung selbst absteigend.",
+        "Der automatische lambda-Pfad verwendet standardmäßig 100 Werte. lambdaMinRatio ist 1e−4 bei n > p und 1e−2 bei n ≤ p. dfmax, pmax, fdev und devmax können den Pfad verkürzen.",
+        "Bei multinomialen Anpassungen penalisiert typeMultinomial: \"grouped\" einen Prädiktor klassenübergreifend als Gruppe; \"ungrouped\" (Standard) behandelt die Klassenkoeffizienten getrennt.",
+        "Kreuzvalidierungs-Fold-IDs sind erforderlich und werden nicht automatisch erzeugt. Bei wiederholten oder geclusterten Daten müssen alle Beobachtungen derselben Person oder Gruppe im selben Fold liegen.",
+        "AUC-Kreuzvalidierung ist nur für Binomialanpassungen verfügbar und fällt auf Deviance zurück, wenn die durchschnittliche Foldgröße unter 10 liegt oder einem Fold eine Klasse fehlt.",
+        "lambda1se ist stärker regularisiert als lambdaMin. Es handelt sich um eine Auswahlregel mit einem Standardfehler und nicht um eine Garantie für optimale Vorhersagen.",
+        "Berichten Sie den minimalen CV-Fehler aus denselben Folds nicht als unverzerrte abschließende Leistungsbewertung. Verwenden Sie verschachtelte Kreuzvalidierung oder einen externen Testdatensatz.",
+        "Penalisierte Koeffizienten besitzen keine gewöhnlichen unpenalisierten Standardfehler oder p-Werte. Stellen Sie Variablenauswahl und Koeffizientenschrumpfung nicht als standardmäßige konfirmatorische Inferenz dar."
+      ],
+      "alternatives": [
+        "Verwenden Sie ein gewöhnliches GLM, wenn die Zahl der Prädiktoren klein ist und unpenalisierte Koeffizienteninferenz im Vordergrund steht.",
+        "Verwenden Sie Group Lasso oder andere strukturierte Strafen, wenn Prädiktoren zu inhaltlich sinnvollen Gruppen gehören.",
+        "Verwenden Sie ein baumbasiertes oder nichtlineares Modell, wenn der Zusammenhang stark nichtlinear ist und Interaktionen zentral sind."
+      ]
+    },
+    {
+      "id": "model.loglinear",
+      "title": "Loglineare Modelle für Kontingenztafeln",
+      "summary": "Modelliert erwartete Zellhäufigkeiten einer mehrdimensionalen kategorialen Tabelle anhand von Haupteffekten und Interaktionstermen.",
+      "question": "Welche Zusammenhänge zwischen kategorialen Variablen werden benötigt, um die beobachteten Zellhäufigkeiten zu erklären?",
+      "whenToUse": [
+        "Verwenden Sie loglineare Modelle für Zählwerte in mehrdimensionalen Kontingenztafeln, wenn Zusammenhänge zwischen kategorialen Variablen beschrieben werden sollen, ohne eine Variable als Antwortvariable festzulegen.",
+        "Verwenden Sie loglin, wenn sich Randverteilungen direkt angeben lassen; verwenden Sie loglm, wenn eine Formel übersichtlicher ist oder die Daten als Häufigkeitszeilen vorliegen.",
+        "Verwenden Sie loglmAnova, um geschachtelte loglineare Modelle zu vergleichen und ein angepasstes Modell gegen das gesättigte Modell zu prüfen."
+      ],
+      "assumptions": [
+        "Zellhäufigkeiten entstehen aus unabhängigen Einheiten, die anhand der kategorialen Dimensionen der Tabelle klassifiziert werden, unter einem geeigneten Poisson- oder multinomialen Stichprobenmodell.",
+        "Die gewählten maximalen Randverteilungen definieren ein hierarchisches Modell und sollten die interessierenden Zusammenhänge widerspiegeln.",
+        "Strukturelle Nullen bezeichnen unmögliche Kombinationen; Stichproben-Nullen sind mögliche Kombinationen, die zufällig nicht beobachtet wurden."
+      ],
+      "interpretation": [
+        "Die angepassten erwarteten Häufigkeiten reproduzieren die durch das Modell festgelegten Randverteilungen mithilfe iterativer proportionaler Anpassung.",
+        "Ein Modell mit Randverteilungen [AB][AC] enthält die Terme A, AB und AC. Es besagt, dass B und C bedingt auf A unabhängig sind.",
+        "Die Likelihood-Ratio-Statistik G² und Pearsons X² vergleichen die angepassten Häufigkeiten mit der beobachteten Tabelle relativ zum gesättigten Modell. loglmAnova verwendet Unterschiede der Deviance und Freiheitsgrade, um geschachtelte Modelle zu vergleichen.",
+        "loglmResiduals gibt ein Residuum je Zelle zurück: standardmäßig Deviance-Residuen oder alternativ Pearson- oder Antwortresiduen."
+      ],
+      "cautions": [
+        "Eine Stichproben-Null ist nicht automatisch eine strukturelle Null. Bei loglin besteht die Standard-Starttabelle aus Einsen; geben Sie Nullen in start nur für unmögliche Zellen an.",
+        "Bei einer Data-Frame-Eingabe für loglm werden in den Daten fehlende Zellkombinationen als strukturelle Nullen behandelt. Eine ausdrücklich vorhandene Zeile mit Häufigkeit null ist eine Stichproben-Null.",
+        "Die Freiheitsgrade von loglin werden nicht um strukturelle Nullen korrigiert, während loglm deren Anzahl abzieht. Verwenden Sie loglm, wenn diese Korrektur benötigt wird.",
+        "Die Standardkonvergenztoleranz eps = 0.1 ist eine absolute und relativ großzügige Grenze. Die standardmäßige Iterationsgrenze beträgt 20 für loglin und 40 für loglm. Prüfen Sie Warnungen, Iterationszahl und abschließende Abweichung.",
+        "Die erste Zeile von loglmAnova enthält keinen Vergleich und hat einen NaN-p-Wert. Geben Sie geschachtelte Modelle an, die anhand derselben Tabelle und Zellstruktur angepasst wurden.",
+        "Wenn eine angepasste Zelle null ist, sind die zurückgegebenen loglinearen Parameterarrays mit Summen null NaN.",
+        "Ein signifikanter globaler Anpassungstest zeigt eine mangelnde Anpassung relativ zum gesättigten Modell an. Ohne Modellvergleiche oder Residualdiagnostik zeigt er nicht, welche Interaktion dafür verantwortlich ist."
+      ],
+      "alternatives": [
+        "Verwenden Sie logistische oder multinomiale Regression, wenn eine kategoriale Variable die Antwortvariable ist und Prädiktoren eine festgelegte erklärende Rolle haben.",
+        "Verwenden Sie einen Chi-Quadrat-Unabhängigkeitstest für eine gezielte Fragestellung zu einer zweidimensionalen Tabelle.",
+        "Verwenden Sie Poisson-Regression mit Offsets, wenn Zellhäufigkeiten Expositions- oder Stichprobenaufwandsnenner haben."
+      ]
+    },
+    {
+      "id": "model.paired-comparison",
+      "title": "Bradley-Terry-Modell für Paarvergleiche",
+      "summary": "Modelliert die Wahrscheinlichkeit, dass ein Spieler oder Objekt einen Paarvergleich gewinnt, als Funktion seiner relativen latenten Fähigkeiten.",
+      "question": "Welche Spieler oder Objekte gewinnen tendenziell häufiger, und wie unterscheiden sich ihre relativen Fähigkeiten?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren für wiederholte paarweise Wettbewerbe, Präferenzentscheidungen oder Paarvergleiche mit einem Gewinner und einem Verlierer.",
+        "Nehmen Sie Kovariaten von Spielern oder Objekten auf, wenn gemessene Merkmale die Fähigkeit erklären sollen."
+      ],
+      "assumptions": [
+        "Jeder Wettbewerb erfasst zwei verschiedene Spieler und ein Ergebnis aus Gewinner und Verlierer. Die aktuelle Schnittstelle modelliert keine unentschiedenen Wettbewerbe.",
+        "Der Logit-Link modelliert die Gewinnwahrscheinlichkeit anhand der Differenz latenter Fähigkeiten; andere unterstützte Links verändern diesen Zusammenhang.",
+        "Eine Referenzfähigkeit wird auf null fixiert, da nur Differenzen zwischen Fähigkeiten identifizierbar sind.",
+        "Wiederholte Wettbewerbe mit denselben Spielern können Abhängigkeiten verursachen. Verwenden Sie bei Bedarf die unterstützte Struktur mit zufälligen Spielereffekten.",
+        "Die Standardformel gibt jedem Spieler eine Fähigkeit und fixiert die Fähigkeit des Referenzspielers auf null; der Standardlink ist Logit. Zufällige Spielereffekte mit Spielerkovariaten werden mit PQL angepasst."
+      ],
+      "interpretation": [
+        "Das Modell schätzt relative Fähigkeiten und keine absoluten Punktzahlen.",
+        "Die Wahrscheinlichkeit, dass Spieler A gegen Spieler B gewinnt, ist die inverse Linkfunktion der Differenz ihrer Fähigkeiten.",
+        "Exponentierte Fähigkeitsdifferenzen sind beim Logit-Link Odds Ratios für den Ausgang des Wettbewerbs."
+      ],
+      "cautions": [
+        "Ein Wechsel des Referenzspielers verschiebt die berichtete Fähigkeitsskala, nicht jedoch die paarweisen Fähigkeitsdifferenzen.",
+        "Das Modell ist kein gepaarter t-Test; das Ergebnis ist ein Gewinn-Verlust-Vergleich.",
+        "Dünn besetzte Wettbewerbsnetzwerke können dazu führen, dass manche Fähigkeiten nur schwach identifiziert sind."
+      ],
+      "alternatives": [
+        "Verwenden Sie ein logistisches Modell für unabhängige binäre Ergebnisse mit gewöhnlichen Prädiktoren.",
+        "Verwenden Sie ein Rangaggregationsverfahren, wenn nur eine Rangfolge benötigt wird und ein probabilistisches Wettbewerbsmodell nicht begründet ist."
+      ]
+    },
+    {
+      "id": "model.maximum-likelihood",
+      "title": "Benutzerdefinierte Maximum-Likelihood-Schätzung",
+      "summary": "Schätzt benannte Modellparameter, indem eine vom Benutzer angegebene negative Log-Likelihood minimiert wird.",
+      "question": "Welche Parameterwerte machen die beobachteten Daten unter dem angegebenen Modell am wahrscheinlichsten?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren, wenn ein vorgefertigtes Modell die für das wissenschaftliche Problem erforderliche Likelihood nicht abbildet.",
+        "Schreiben Sie eine Log-Likelihood-Funktion und geben Sie bei Bedarf Startwerte, fixierte Parameter oder Schranken an."
+      ],
+      "assumptions": [
+        "Die Likelihood muss den Stichprobenprozess und die Abhängigkeitsstruktur korrekt darstellen.",
+        "Parameter müssen identifizierbar sein, und das Optimum sollte in einem gutartigen Bereich liegen.",
+        "Die Kovarianzschätzung verwendet die Inverse der numerischen Hesse-Matrix und kann in der Nähe von Grenzen oder singulären Punkten unzuverlässig sein.",
+        "Der Standardoptimierer ist BFGS. Werden Parameterschranken angegeben, wechselt die Methode zu L-BFGS-B. Fixierte Parameter bleiben auf ihren vorgegebenen Werten."
+      ],
+      "interpretation": [
+        "Der Maximum-Likelihood-Schätzer ist der Parameterwert, der die Likelihood maximiert beziehungsweise äquivalent die negative Log-Likelihood minimiert.",
+        "Standardfehler werden aus der Krümmung der negativen Log-Likelihood am Optimum abgeleitet.",
+        "Profil-Likelihood-Intervalle können asymmetrisch sein und informativer als Wald-Intervalle ausfallen."
+      ],
+      "cautions": [
+        "Ein numerischer Optimierer kann eine falsche Likelihood nicht korrigieren.",
+        "Unterschiedliche Startwerte können mehrere lokale Optima oder eine schlechte Identifizierbarkeit sichtbar machen.",
+        "Randbedingungen und fixierte Parameter verändern das Inferenzproblem.",
+        "Eine singuläre numerische Hesse-Matrix ist ein Fehler. Die Option nobs beeinflusst nur BIC und muss eine ganze Zahl sein."
+      ],
+      "alternatives": [
+        "Verwenden Sie eine Standardmodellfunktion, wenn sie die Likelihood und Datenstruktur bereits abbildet.",
+        "Verwenden Sie Profil-Likelihood, wenn ein Wald-Intervall zu symmetrisch oder instabil ist."
+      ]
+    },
+    {
+      "id": "model.free1way",
+      "title": "free1way: semiparametrisches Verschiebungsmodell",
+      "summary": "Modelliert Gruppenverteilungen als Verschiebungen einer gemeinsamen latenten Verteilung und stellt Wald-, Likelihood-Ratio-, Score- und Permutationstests bereit.",
+      "question": "Sind die Gruppenverteilungen auf einer gewählten latenten Linkskala gegeneinander verschoben?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren für Gruppenvergleiche mit einem Faktor, wenn ein semiparametrisches Verschiebungsmodell geeigneter ist als ein parametrisches Mittelwertmodell.",
+        "Wählen Sie den Link passend zur gewünschten rangbasierten oder latenten Interpretation.",
+        "Der Standardlink ist Logit und die Nullverschiebung zwischen Gruppen ist null. Eine exakte Permutation ist nur für zwei Gruppen, einen Block und unzensierte Daten verfügbar; sie ist standardmäßig nicht aktiviert."
+      ],
+      "assumptions": [
+        "Das Modell setzt eine gemeinsame zugrunde liegende Verteilung voraus, die auf der gewählten Linkskala durch Gruppeneffekte verschoben wird.",
+        "Der Permutationstest hat spezielle Bedingungen für Exaktheit. Die exakte Form ist auf zwei Gruppen, einen Block und unzensierte Daten beschränkt.",
+        "Blöcke, Gewichte und die Wahl des Links verändern die Zielgröße und die verfügbare Inferenz."
+      ],
+      "interpretation": [
+        "Bei einem Logit-Link entspricht der Permutationstest im ungeblockten Design dem Wilcoxon-Test für zwei Gruppen beziehungsweise dem Kruskal-Wallis-Test für mehrere Gruppen.",
+        "Die Gruppenkoeffizienten schätzen latente Verschiebungen relativ zur Referenzgruppe.",
+        "Andere Links entsprechen anderen Rangverfahren, etwa van-der-Waerden- oder Savage-Tests.",
+        "Bei B = 0 verwendet der Permutations-p-Wert die asymptotische Referenzverteilung. Monte-Carlo-Permutationen verwenden den Zufallszahlengenerator von rStats.js und können bei gleichem Seed von R abweichen."
+      ],
+      "cautions": [
+        "Beschreiben Sie nicht jede free1way-Anpassung als Wilcoxon-Test. Diese Gleichwertigkeit gilt nur für den genannten Spezialfall mit Logit-Link.",
+        "Separation kann unter Ausgabe einer Warnung zu unendlichen Schätzungen führen.",
+        "Permutations-p-Werte hängen vom Zufallszahlengenerator und den Bedingungen für Exaktheit ab.",
+        "Bei MPL_Jeffreys-Penalisierung ist nur der Wald-Test verfügbar."
+      ],
+      "alternatives": [
+        "Verwenden Sie Wilcoxon oder Kruskal-Wallis für die entsprechende einfachere Rangtest-Fragestellung.",
+        "Verwenden Sie ein lineares oder verallgemeinertes Modell, wenn ein parametrisches Antwortmodell angemessen ist."
+      ]
     }
   ]
 }
