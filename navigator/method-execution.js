@@ -2050,6 +2050,48 @@ export function executeQuade(data,outcomeColumn,blockColumn,conditionColumn,cond
 }
 
 
+/** Prepare independent-group observations with the user-selected Dunnett control encoded as the first API level. */
+export function prepareDunnettInputs(data,outcomeColumn,groupColumn,groupLevels,controlGroupLevel,missingHandling){
+ const normalizeOutcome=raw=>{
+  if(typeof raw!=="number"||!Number.isFinite(raw))throw new TypeError("Dunnett requires finite numeric continuous outcomes.");
+  return raw;
+ };
+ const prepared=prepareIndependentGroupSamples(data,outcomeColumn,groupColumn,groupLevels,missingHandling,"Dunnett",3,2,normalizeOutcome);
+ const controlIndex=prepared.groupLevels.indexOf(String(controlGroupLevel));
+ if(controlIndex<0)throw new RangeError("The explicitly selected Dunnett control is not among the confirmed group levels.");
+ const order=[controlIndex,...prepared.groupLevels.map((_,i)=>i).filter(i=>i!==controlIndex)];
+ const apiLabels=order.map((_,i)=>i===0?"DUNNETT_CONTROL":"DUNNETT_TREATMENT_"+String(i).padStart(4,"0"));
+ const x=[],g=[];
+ order.forEach((groupIndex,apiIndex)=>{
+  for(const value of prepared.groups[groupIndex]){x.push(value);g.push(apiLabels[apiIndex]);}
+ });
+ const treatmentLevels=order.slice(1).map(index=>prepared.groupLevels[index]);
+ return {...prepared,x,g,controlGroupLevel:prepared.groupLevels[controlIndex],treatmentLevels,
+  apiGroupOrder:apiLabels,apiToUserLevel:Object.fromEntries(apiLabels.map((label,i)=>[label,prepared.groupLevels[order[i]]]))};
+}
+
+/** Execute prespecified treatment-versus-control mean comparisons via the pinned Dunnett API. */
+export function executeDunnett(data,outcomeColumn,groupColumn,groupLevels,controlGroupLevel,alternative,missingHandling,dunnettTest){
+ if(typeof dunnettTest!=="function")throw new TypeError("The pinned rStats.js dunnettTest export is required.");
+ if(!["two.sided","less","greater"].includes(alternative))throw new RangeError("Dunnett requires a prespecified two-sided or one-sided alternative.");
+ const prepared=prepareDunnettInputs(data,outcomeColumn,groupColumn,groupLevels,controlGroupLevel,missingHandling);
+ const apiResult=dunnettTest(prepared.x,prepared.g,{alternative});
+ const k=prepared.numberOfGroups;
+ const validColumn=matrix=>Array.isArray(matrix)&&matrix.length===k-1&&matrix.every(row=>Array.isArray(row)&&row.length===1&&Number.isFinite(row[0]));
+ if(!apiResult||typeof apiResult.method!=="string"||!apiResult.method.includes("Dunnett")||
+    apiResult.pAdjustMethod!=="single-step"||!validColumn(apiResult.statistic)||!validColumn(apiResult.pValue)||
+    apiResult.pValue.some(row=>row[0]<0||row[0]>1)||
+    !Array.isArray(apiResult.rowNames)||apiResult.rowNames.length!==k-1||
+    !Array.isArray(apiResult.colNames)||apiResult.colNames.length!==1||
+    apiResult.colNames[0]!=="DUNNETT_CONTROL"||
+    apiResult.rowNames.some((label,i)=>label!==prepared.apiGroupOrder[i+1])){
+  throw new TypeError("rStats.js dunnettTest returned an invalid Dunnett result.");
+ }
+ const result={...apiResult,rowNames:apiResult.rowNames.map(label=>prepared.apiToUserLevel[label]),
+  colNames:[prepared.controlGroupLevel]};
+ return {methodId:"dunnett-many-to-one-means",...prepared,alternative,result};
+}
+
 /** Put the explicitly selected control condition in column one for rStats.js many-to-one Nemenyi. */
 export function prepareFriedmanManyOneInputs(data,outcomeColumn,blockColumn,conditionColumn,conditionLevels,controlGroupLevel,missingHandling,measurementType,measurementTypeConfirmed,orderedLevels,categoryOrderConfirmed){
  const prepared=prepareFriedmanInputs(data,outcomeColumn,blockColumn,conditionColumn,conditionLevels,missingHandling,measurementType,measurementTypeConfirmed,orderedLevels,categoryOrderConfirmed);
