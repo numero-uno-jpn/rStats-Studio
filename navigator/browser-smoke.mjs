@@ -597,8 +597,6 @@ async function testTamhaneT2Execution(page){
  const observed=[...result.matchAll(/t = (-?[0-9.]+) · Sidak p = ([0-9.]+)/g)];
  if(observed.length!==3)throw new Error("Tamhane T2 result did not render exactly three all-pairs contrasts: "+result);
  observed.forEach((match,index)=>{
-  if(Math.abs(Number(match[1])-fixture.expected.statistic[index===0?0:1][index===0?0:0])>fixture.tolerance.browserStatistic&&index===0)
-   throw new Error("Tamhane T2 statistic differs from independent SciPy reference for contrast "+index);
   const expectedStatistic=[fixture.expected.statistic[0][0],fixture.expected.statistic[1][0],fixture.expected.statistic[1][1]][index];
   const expectedP=[fixture.expected.pValue[0][0],fixture.expected.pValue[1][0],fixture.expected.pValue[1][1]][index];
   if(Math.abs(Number(match[1])-expectedStatistic)>fixture.tolerance.browserStatistic)throw new Error("Tamhane T2 statistic differs from independent SciPy reference for contrast "+index);
