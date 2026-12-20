@@ -712,7 +712,7 @@ test("unpaired ROC intake requires two disjoint cohorts and an explicit independ
 test("unpaired ROC route abstains when cohort independence or within-cohort missingness is unresolved",()=>{
  const base={analysisPurpose:"roc-comparison",rocComparison:{
   referenceStandardColumnId:"column:status",marker1ColumnId:"column:marker",marker2ColumnId:"column:marker2",
-  referenceStandardDefinition:"Pathology",caseLevel:"case",marker1Direction:"<",marker2Direction:"<",
+  referenceStandardDefinition:"Pathology",caseLevel:"case",marker1Direction:"<",marker2Direction:"<",comparisonTarget:"auc-difference",
   subjectDesign:"separate-independent-cohorts",cohortColumnId:"column:cohort",cohort1Level:"A",cohort2Level:"B",
   independentCohortsConfirmed:"independent-disjoint-subjects",hasMissingValues:true,
   missingHandling:"exclude-complete-pairs-prespecified",columnsDistinct:true
