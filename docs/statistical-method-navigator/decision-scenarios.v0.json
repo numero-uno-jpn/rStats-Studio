@@ -5330,7 +5330,8 @@
         "primaryOutcome": {
           "columnId": "outcome",
           "roleConfirmed": true,
-          "measurementType": "continuous"
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
         },
         "roleBindings": {
           "outcomeColumnIds": [
@@ -5354,7 +5355,9 @@
         "multiplicityContext": {
           "requestedComparisonScope": "many-to-one",
           "primaryComparisonFamilySpecified": "yes",
-          "requestedRankPosthocProcedure": "conover"
+          "requestedRankPosthocProcedure": "conover",
+          "manyToOneRankAlternative": "two.sided",
+          "kruskalOmnibusStatus": "rejected"
         },
         "analysisPlan": {
           "hypothesisTiming": "specified-before-outcome-inspection",
@@ -15214,6 +15217,662 @@
       "expectedAbstentions": [
         "dunn-kruskal-omnibus-not-rejected-abstain"
       ]
+    },
+    {
+      "id": "conover-many-to-one-family-prespec-needs-confirmation",
+      "purpose": "posthoc-after-kruskal-wallis",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 96
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "00-Control",
+          "01-A",
+          "02-B",
+          "03-C"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "numberOfGroups": 4,
+        "controlGroup": "Control"
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "rank-based-comparison",
+          "description": "Prespecified treatment-versus-control comparison family."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "numberOfGroups": 4,
+          "comparisonStructure": "multiple-independent-groups",
+          "sampleSize": 48
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "many-to-one",
+          "manyToOneRankAlternative": "two.sided",
+          "kruskalOmnibusStatus": "rejected"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        }
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "comparisonFamily": "treatment-vs-control"
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "run-all-pairs-conover",
+        "choose-dunn-or-conover-by-observed-pvalue"
+      ],
+      "rationale": "The independent rank-based many-to-one design is confirmed, but family-level prespecification is missing.",
+      "expectedQuestion": "Was this treatment-versus-control comparison family specified in the analysis plan before examining the results?"
+    },
+    {
+      "id": "conover-many-to-one-family-not-prespecified",
+      "purpose": "posthoc-after-kruskal-wallis",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 96
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "00-Control",
+          "01-A",
+          "02-B",
+          "03-C"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "numberOfGroups": 4,
+        "controlGroup": "Control"
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "rank-based-comparison",
+          "description": "Prespecified treatment-versus-control comparison family."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "numberOfGroups": 4,
+          "comparisonStructure": "multiple-independent-groups",
+          "sampleSize": 48,
+          "controlGroupLevel": "00-Control"
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "many-to-one",
+          "primaryComparisonFamilySpecified": "no",
+          "requestedRankPosthocProcedure": "conover",
+          "manyToOneRankAlternative": "two.sided",
+          "kruskalOmnibusStatus": "rejected"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        }
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "comparisonFamily": "treatment-vs-control"
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "run-all-pairs-conover",
+        "choose-dunn-or-conover-by-observed-pvalue"
+      ],
+      "rationale": "The treatment-versus-control rank family was not specified before outcome inspection.",
+      "expectedNotIncluded": [
+        "conover-many-to-one-after-kruskal"
+      ],
+      "expectedAbstentions": [
+        "conover-many-to-one-family-not-prespecified-abstain"
+      ]
+    },
+    {
+      "id": "conover-many-to-one-alternative-needs-confirmation",
+      "purpose": "posthoc-after-kruskal-wallis",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 96
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "00-Control",
+          "01-A",
+          "02-B",
+          "03-C"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "numberOfGroups": 4,
+        "controlGroup": "Control"
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "rank-based-comparison",
+          "description": "Prespecified treatment-versus-control comparison family."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "numberOfGroups": 4,
+          "comparisonStructure": "multiple-independent-groups",
+          "sampleSize": 48,
+          "controlGroupLevel": "00-Control"
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "many-to-one",
+          "primaryComparisonFamilySpecified": "yes",
+          "requestedRankPosthocProcedure": "conover",
+          "kruskalOmnibusStatus": "rejected"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        }
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "comparisonFamily": "treatment-vs-control"
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "run-all-pairs-conover",
+        "choose-dunn-or-conover-by-observed-pvalue"
+      ],
+      "rationale": "The family, control, Conover procedure, and rejected omnibus result are confirmed, but the rank direction is missing.",
+      "expectedQuestion": "Which direction was prespecified for each treatment mean rank minus the control mean rank?"
+    },
+    {
+      "id": "conover-many-to-one-alternative-unsure",
+      "purpose": "posthoc-after-kruskal-wallis",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 96
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "00-Control",
+          "01-A",
+          "02-B",
+          "03-C"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "numberOfGroups": 4,
+        "controlGroup": "Control"
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "rank-based-comparison",
+          "description": "Prespecified treatment-versus-control comparison family."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "numberOfGroups": 4,
+          "comparisonStructure": "multiple-independent-groups",
+          "sampleSize": 48,
+          "controlGroupLevel": "00-Control"
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "many-to-one",
+          "primaryComparisonFamilySpecified": "yes",
+          "requestedRankPosthocProcedure": "conover",
+          "manyToOneRankAlternative": "unsure",
+          "kruskalOmnibusStatus": "rejected"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        }
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "comparisonFamily": "treatment-vs-control"
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "run-all-pairs-conover",
+        "choose-dunn-or-conover-by-observed-pvalue"
+      ],
+      "rationale": "The direction of the treatment-control rank hypotheses is unresolved.",
+      "expectedNotIncluded": [
+        "conover-many-to-one-after-kruskal"
+      ],
+      "expectedAbstentions": [
+        "conover-many-to-one-alternative-unsure-abstain"
+      ]
+    },
+    {
+      "id": "conover-many-to-one-omnibus-status-needs-confirmation",
+      "purpose": "posthoc-after-kruskal-wallis",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 96
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "00-Control",
+          "01-A",
+          "02-B",
+          "03-C"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "numberOfGroups": 4,
+        "controlGroup": "Control"
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "rank-based-comparison",
+          "description": "Prespecified treatment-versus-control comparison family."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "numberOfGroups": 4,
+          "comparisonStructure": "multiple-independent-groups",
+          "sampleSize": 48,
+          "controlGroupLevel": "00-Control"
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "many-to-one",
+          "primaryComparisonFamilySpecified": "yes",
+          "requestedRankPosthocProcedure": "conover",
+          "manyToOneRankAlternative": "two.sided"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        }
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "comparisonFamily": "treatment-vs-control"
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "run-all-pairs-conover",
+        "choose-dunn-or-conover-by-observed-pvalue"
+      ],
+      "rationale": "The family, control, Conover procedure, and rank direction are confirmed, but the omnibus result is missing.",
+      "expectedQuestion": "What was the result of the prespecified Kruskal–Wallis omnibus test?"
+    },
+    {
+      "id": "conover-many-to-one-omnibus-not-rejected",
+      "purpose": "posthoc-after-kruskal-wallis",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 96
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "00-Control",
+          "01-A",
+          "02-B",
+          "03-C"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "numberOfGroups": 4,
+        "controlGroup": "Control"
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "rank-based-comparison",
+          "description": "Prespecified treatment-versus-control comparison family."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "numberOfGroups": 4,
+          "comparisonStructure": "multiple-independent-groups",
+          "sampleSize": 48,
+          "controlGroupLevel": "00-Control"
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "many-to-one",
+          "primaryComparisonFamilySpecified": "yes",
+          "requestedRankPosthocProcedure": "conover",
+          "manyToOneRankAlternative": "two.sided",
+          "kruskalOmnibusStatus": "not-rejected"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        }
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "comparisonFamily": "treatment-vs-control"
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "run-all-pairs-conover",
+        "choose-dunn-or-conover-by-observed-pvalue"
+      ],
+      "rationale": "The prespecified Kruskal–Wallis omnibus test did not reject.",
+      "expectedNotIncluded": [
+        "conover-many-to-one-after-kruskal"
+      ],
+      "expectedAbstentions": [
+        "conover-kruskal-omnibus-not-rejected-abstain"
+      ]
+    },
+    {
+      "id": "conover-many-to-one-omnibus-not-run",
+      "purpose": "posthoc-after-kruskal-wallis",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 96
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "00-Control",
+          "01-A",
+          "02-B",
+          "03-C"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "numberOfGroups": 4,
+        "controlGroup": "Control"
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "rank-based-comparison",
+          "description": "Prespecified treatment-versus-control comparison family."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "numberOfGroups": 4,
+          "comparisonStructure": "multiple-independent-groups",
+          "sampleSize": 48,
+          "controlGroupLevel": "00-Control"
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "many-to-one",
+          "primaryComparisonFamilySpecified": "yes",
+          "requestedRankPosthocProcedure": "conover",
+          "manyToOneRankAlternative": "two.sided",
+          "kruskalOmnibusStatus": "not-run"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        }
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "comparisonFamily": "treatment-vs-control"
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "run-all-pairs-conover",
+        "choose-dunn-or-conover-by-observed-pvalue"
+      ],
+      "rationale": "The Kruskal–Wallis omnibus test has not been run.",
+      "expectedNotIncluded": [
+        "conover-many-to-one-after-kruskal"
+      ],
+      "expectedAbstentions": [
+        "conover-kruskal-omnibus-not-rejected-abstain"
+      ]
+    },
+    {
+      "id": "conover-many-to-one-control-not-first-sort-order",
+      "purpose": "posthoc-after-kruskal-wallis",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 96
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "Treatment A",
+          "Treatment B",
+          "Placebo"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "numberOfGroups": 4,
+        "controlGroup": "Control"
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "rank-based-comparison",
+          "description": "Prespecified treatment-versus-control comparison family."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "numberOfGroups": 4,
+          "comparisonStructure": "multiple-independent-groups",
+          "sampleSize": 48,
+          "controlGroupLevel": "Placebo"
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "many-to-one",
+          "primaryComparisonFamilySpecified": "yes",
+          "requestedRankPosthocProcedure": "conover",
+          "manyToOneRankAlternative": "two.sided",
+          "kruskalOmnibusStatus": "rejected"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        }
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "comparisonFamily": "treatment-vs-control"
+      },
+      "expectedIncluded": [
+        "conover-many-to-one-after-kruskal"
+      ],
+      "forbidden": [
+        "run-all-pairs-conover",
+        "choose-dunn-or-conover-by-observed-pvalue"
+      ],
+      "rationale": "The explicitly selected control sorts after the treatment labels; the adapter must re-encode it first without changing the user-visible group order.",
+      "expectedNotIncluded": []
     }
   ]
 }
