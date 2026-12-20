@@ -77,3 +77,13 @@
 - GitHub Actionsでブラウザー検証する一時workflowを同ブランチに置いてpush起動を試したが、該当コミットにworkflow runが作成されなかった。恒久的なworkflowを残さないよう一時ファイルは同ブランチで削除した。
 - よって、ブラウザー実行結果は未確認のまま。確認済み事項は、HTML内module scriptの構文解析、Block 6種の分岐、`textContent`利用/`innerHTML`不使用、rStats.js v1.43.0公開ソース上のimport先・API export・関数シグネチャ。
 - 追加・変更は `jamovi-format-info` ブランチ内のみ。一時workflowも最終差分には残していない。
+
+
+## 2026-12-21 — ユーザー環境でのt検定PoC表示確認
+
+- ユーザーがブラウザーでPoCを実行し、Welch Two Sample t-testの `format()` text output、`toBlocks()` JSON、およびRendererが生成したDOM構造を共有。
+- Rendererの実表示DOMでは、title / line / fieldsの各Blockが表示され、検定名、t / df / p-value、対立仮説、95%信頼区間、群別平均、standard errorが英語ラベルで出力された。
+- `pValue` → `p-value`、`stdErr` → `standard error`、`confInt` → `95 percent confidence interval:`、`estimates` → `sample estimates:` と解決されていることを確認。
+- 信頼区間は空ラベルの `dt` と値の `dd` に分かれ、現状の汎用fields rendererでは値の前に空欄ができる。空ラベル行は値だけを表示するなど、Renderer側の改善候補。
+- 結果はユーザーが共有したDOM断片に基づく。こちらでブラウザーを直接操作したわけではない。日本語ロケール、回帰・ANOVA・汎用fixture、HTML風文字列の安全な表示はこの報告だけでは未確認。
+- 以上から、少なくともt検定の英語表示では `toBlocks()` → `resolveText()` → Studio独自DOM Rendererの経路が動作することを実測確認した。全Block型や全fixtureの統合検証完了とは扱わない。
