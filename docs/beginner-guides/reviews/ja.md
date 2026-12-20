@@ -772,3 +772,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the distinction between sampling-error covariance and true-effect covariance, the role of `vcalc`, the positive-definiteness check, and the appropriate use of robust variance estimation when the dependence covariance is not known precisely.
+
+### `meta.network`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves connectedness, transitivity and consistency as distinct concepts; the runtime tau-squared default behavior; multi-arm correlated contrasts; the limits of `netcomb`/`discomb`; and the distinction between relative and absolute treatment effects. No correction proposed.
