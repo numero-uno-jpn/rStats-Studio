@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc } from "./method-execution.js";
+import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison } from "./method-execution.js";
 
 test("delegates contingency statistics to rStats.js and normalizes category labels and missing values", () => {
   const data = {
@@ -1056,4 +1056,52 @@ test("rejects unavailable ROC exports and malformed rStats.js results", () => {
   const data = { status: ["control", "case", "control", "case"], marker: [1, 4, 2, 5] };
   assert.throws(() => executeRoc(data, "status", "marker", "control", "case", "<", "no-missing-values", null, () => ({}), () => ({})), /exports are required/);
   assert.throws(() => executeRoc(data, "status", "marker", "control", "case", "<", "no-missing-values", () => ({}), () => ({}), () => ({})), /invalid curve/);
+});
+
+
+test("prepares paired ROC comparisons on shared complete subjects with explicit directions",()=>{
+ const prepared=preparePairedRocComparisonInputs(
+  {status:["control","case","control","case","control","case"],m1:[1.1,4.1,2.1,5.1,3.1,6.1],m2:[1.5,3.9,2.4,4.8,3.5,5.9]},
+  "status","m1","m2","control","case","<","<","no-missing-values"
+ );
+ assert.equal(prepared.completeRows,6);assert.equal(prepared.controls,3);assert.equal(prepared.cases,3);
+ assert.deepEqual(prepared.predictor1,[1.1,4.1,2.1,5.1,3.1,6.1]);
+ assert.deepEqual(prepared.predictor2,[1.5,3.9,2.4,4.8,3.5,5.9]);
+});
+
+test("paired ROC comparison requires distinct roles, explicit class orientation, and a common direction",()=>{
+ const data={status:["control","case","control","case","control","case"],m1:[1,4,2,5,3,6],m2:[1,4,2,5,3,6]};
+ assert.throws(()=>preparePairedRocComparisonInputs(data,"status","m1","m1","control","case","<","<","no-missing-values"),/different columns/);
+ assert.throws(()=>preparePairedRocComparisonInputs(data,"status","m1","m2","control","case","<",">","no-missing-values"),/same prespecified marker direction/);
+ assert.throws(()=>preparePairedRocComparisonInputs(data,"status","m1","m2","control","case","auto","auto","no-missing-values"),/direction/);
+ assert.throws(()=>preparePairedRocComparisonInputs(data,"status","m1","m2","control","case","<","<",undefined),/prespecified complete-pair/);
+ assert.throws(()=>preparePairedRocComparisonInputs({...data,status:["control","case","other","case","control","case"]},"status","m1","m2","control","case","<","<","no-missing-values"),/confirmed control\/case/);
+});
+
+test("paired ROC comparison excludes only prespecified incomplete pairs and enforces DeLong class counts",()=>{
+ const data={status:["control","case","control","case","control","case"],m1:[1,4,2,5,null,6],m2:[1,4,2,5,3,6]};
+ assert.throws(()=>preparePairedRocComparisonInputs(data,"status","m1","m2","control","case","<","<","no-missing-values"),/prespecified complete-pair/);
+ const prepared=preparePairedRocComparisonInputs(data,"status","m1","m2","control","case","<","<","exclude-complete-pairs-prespecified");
+ assert.equal(prepared.missingRows,1);assert.equal(prepared.completeRows,5);
+ assert.throws(()=>preparePairedRocComparisonInputs({status:["control","case","control","case"],m1:[1,4,2,null],m2:[1,4,2,5]},"status","m1","m2","control","case","<","<","exclude-complete-pairs-prespecified"),/At least two complete controls/);
+});
+
+test("delegates paired ROC curves and DeLong comparison to rStats.js",()=>{
+ let rocCalls=0,comparisonArgs;
+ const curve=(auc)=>({thresholds:[-Infinity,2,Infinity],sensitivities:[1,0.5,0],specificities:[0,0.5,1],auc});
+ const comparison={estimate:[0.9,0.8],statistic:2.1,pValue:0.035,confInt:[0.02,0.18],confLevel:0.95,method:"DeLong's test for two correlated ROC curves",warnings:[]};
+ const result=executePairedRocComparison(
+  {status:["control","case","control","case","control","case"],m1:[1,4,2,5,3,6],m2:[1.5,3.9,2.4,4.8,3.5,5.9]},
+  "status","m1","m2","control","case","<","<","no-missing-values",
+  (...args)=>{rocCalls++;return curve(rocCalls===1?0.9:0.8);},
+  (...args)=>{comparisonArgs=args;return comparison;},0.95
+ );
+ assert.equal(rocCalls,2);assert.equal(comparisonArgs[2].paired,true);
+ assert.equal(result.methodId,"compare-two-roc-curves");assert.equal(result.comparison,comparison);
+});
+
+test("paired ROC comparison rejects unavailable exports and malformed results",()=>{
+ const data={status:["control","case","control","case"],m1:[1,4,2,5],m2:[1,3,2,4]};
+ assert.throws(()=>executePairedRocComparison(data,"status","m1","m2","control","case","<","<","no-missing-values",null,()=>({})),/exports are required/);
+ assert.throws(()=>executePairedRocComparison(data,"status","m1","m2","control","case","<","<","no-missing-values",()=>({}),()=>({})),/invalid curve/);
 });
