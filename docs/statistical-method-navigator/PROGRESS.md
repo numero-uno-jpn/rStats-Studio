@@ -1769,3 +1769,12 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - The method remains `needs-integration` / `not-integrated`; no execution claim or recommendation change was made. Before enabling it, an independent numerical reference, control-first adapter tests, and production-catalog Chromium verification are still required.
 - Commit: audit `f4f39490687d3fe342ca6eb74740fdd61316008a`.
 - Next: add an independent numerical reference and guarded control-first adapter; do not enable execution until the full browser verification passes.
+
+### Step 185 — Add the guarded Dunnett control-first adapter and independent cross-check (2026-12-21)
+- Added `prepareDunnettInputs` and `executeDunnett`. The adapter validates finite continuous outcomes, at least three independent groups with at least two observations each, prespecified complete-case handling, selected control, and explicit alternative. It encodes the selected control under a guaranteed first-sorting API label, preserving the user's treatment order, then maps the returned contrast labels back to the actual group names.
+- All pooled variance, standard errors, t statistics, simultaneous multivariate-t probabilities, and p-values are delegated to the pinned public `dunnettTest` export. The adapter validates the one-column result matrices, contrast order, control label, and simultaneous-inference marker.
+- Added adapter tests for a non-alphabetical selected control, treatment-order preservation, alternative forwarding, missingness, insufficient group count, and malformed results.
+- Added an independent SciPy 1.17.0 fixture for the same three-group source example. The treatment-control t statistics agree to numerical precision; p-values are tolerance-compared at 1e-4 because the two libraries use different numerical integration implementations. This is not represented as an R oracle.
+- Commits: adapter `07d1250059eca4574dd286f5948aa8550890a138`; tests `e4a0e249dd6af37c7d25f992a29c5341c845b68b`; independent fixture `7d7e35e0592816c9ea35f993d1b8b6df943d6b09`; audit update `edaf9358d85fbec76f31964abcfced41776022fa`.
+- GitHub Actions run `50642185713` was queued for the adapter/test commit at the time of this log entry. Production UI wiring and a real pinned-bundle Chromium numerical check are still pending; Dunnett remains non-runnable.
+- Next: inspect and add the production Navigator dispatch/result view, then verify the pinned rStats.js output and edge cases in CI before changing method execution metadata.
