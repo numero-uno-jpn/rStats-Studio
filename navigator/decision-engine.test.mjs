@@ -9,6 +9,7 @@ import {
   getAnalysisPurposeCandidates,
   getCategoricalAssociationCandidates,
   getSelectedAssociationVariableCandidates,
+  getAssociationOutcomeLevelCandidates,
   getGroupingCandidates,
   getNextQuestion,
   getOutcomeCandidates,
@@ -54,6 +55,7 @@ const associationQuestions = [
   { id: "association-dependence-confirmation", stage: "intake", priority: 187, answerType: "composite", fields: [{ id: "dependence", studyContextPath: "studyContext.association.dependence", required: true }, { id: "dependenceConfirmed", studyContextPath: "studyContext.association.dependenceConfirmed", required: true }], when: { all: [{ path: "studyContext.association.variableAColumnId", op: "exists", value: true }, { path: "studyContext.association.variableBColumnId", op: "exists", value: true }, { not: { path: "studyContext.association.dependenceConfirmed", op: "eq", value: true } }] } },
   { id: "association-paired-records-confirmation", stage: "intake", priority: 186, answerType: "single-select", studyContextPath: "studyContext.association.pairedRecordsConfirmed", options: [{ value: true }, { value: false }], when: { all: [{ path: "studyContext.association.dependence", op: "eq", value: "paired" }, { path: "studyContext.association.dependenceConfirmed", op: "eq", value: true }, { path: "studyContext.association.categoryCountA", op: "eq", value: 2 }, { path: "studyContext.association.categoryCountB", op: "eq", value: 2 }, { not: { path: "studyContext.association.pairedRecordsConfirmed", op: "eq", value: true } }] } },
   { id: "association-boschloo-variable-roles", stage: "intake", priority: 185, answerType: "single-select", studyContextPath: "studyContext.association.groupColumnId", optionsSource: "profile.associationSelectedVariables", when: { all: [{ path: "studyContext.association.inferenceFramework", op: "eq", value: "independent-binomial-samples" }, { not: { path: "studyContext.association.groupColumnId", op: "exists", value: true } }] } },
+  { id: "association-boschloo-event-level", stage: "intake", priority: 184, answerType: "single-select", studyContextPath: "studyContext.association.eventLevel", optionsSource: "profile.associationOutcomeLevels", when: { all: [{ path: "studyContext.association.inferenceFramework", op: "eq", value: "independent-binomial-samples" }, { path: "studyContext.association.groupColumnId", op: "exists", value: true }, { path: "studyContext.association.outcomeColumnId", op: "exists", value: true }, { not: { path: "studyContext.association.eventLevel", op: "exists", value: true } }] } },
   { id: "association-inference-framework", stage: "intake", priority: 186, answerType: "single-select", studyContextPath: "studyContext.association.inferenceFramework", options: [{ value: "conditional-on-both-margins" }, { value: "independent-binomial-samples" }, { value: "unknown" }], when: { all: [{ path: "studyContext.association.dependence", op: "eq", value: "independent-units" }, { path: "studyContext.association.dependenceConfirmed", op: "eq", value: true }, { path: "studyContext.association.categoryCountA", op: "eq", value: 2 }, { path: "studyContext.association.categoryCountB", op: "eq", value: 2 }, { not: { path: "studyContext.association.inferenceFramework", op: "exists", value: true } }] } }
 ];
 
@@ -269,10 +271,17 @@ test("loads categorical association rules and routes 2x2 methods by design and s
   const boschlooContext = context("independent-units", "independent-binomial-samples");
   boschlooContext.association.groupColumnId = "column:a";
   boschlooContext.association.outcomeColumnId = "column:b";
+  boschlooContext.association.eventLevel = "yes";
   assert.deepEqual(ids(boschlooContext), ["boschloo-unconditional-two-proportions"]);
   const missingBoschlooRoles = buildRecommendations(methods, rules, context("independent-units", "independent-binomial-samples"));
   assert.equal(missingBoschlooRoles.recommendations.length, 0);
   assert.equal(missingBoschlooRoles.abstentions.some(x => x.id === "categorical-association-abstain-boschloo-roles-unconfirmed"), true);
+  const missingEvent = context("independent-units", "independent-binomial-samples");
+  missingEvent.association.groupColumnId = "column:a";
+  missingEvent.association.outcomeColumnId = "column:b";
+  const missingEventResult = buildRecommendations(methods, rules, missingEvent);
+  assert.equal(missingEventResult.recommendations.length, 0);
+  assert.equal(missingEventResult.abstentions.some(x => x.id === "categorical-association-abstain-boschloo-event-level-unconfirmed"), true);
   const unknownFramework = buildRecommendations(methods, rules, context("independent-units", "unknown"));
   assert.equal(unknownFramework.recommendations.length, 0);
   assert.equal(unknownFramework.abstentions.some(x => x.id === "categorical-association-abstain-unknown-2x2-framework"), true);
@@ -328,5 +337,10 @@ test("asks which binary variable defines groups before recommending Boschloo", (
   const answer = applyQuestionAnswer(context, next, "column:exposure", pairedProfile, answered);
   assert.equal(answer.studyContext.association.groupColumnId, "column:exposure");
   assert.equal(answer.studyContext.association.outcomeColumnId, "column:response");
+  const eventQuestion = getNextQuestion(associationQuestions, [], pairedProfile, answer.studyContext, answer.answeredQuestionIds);
+  assert.equal(eventQuestion.id, "association-boschloo-event-level");
+  assert.deepEqual(getAssociationOutcomeLevelCandidates(pairedProfile, answer.studyContext).map(x => x.value), ["no", "yes"]);
+  const eventAnswer = applyQuestionAnswer(answer.studyContext, eventQuestion, "yes", pairedProfile, answer.answeredQuestionIds);
+  assert.equal(eventAnswer.studyContext.association.eventLevel, "yes");
 });
 
