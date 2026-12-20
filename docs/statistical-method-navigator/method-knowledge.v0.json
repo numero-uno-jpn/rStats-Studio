@@ -3810,11 +3810,11 @@
         "entry": "root",
         "export": "rocTest",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
+        "status": "implemented",
         "api": "rocTest(roc1, roc2, { method: \"delong\", paired: true }); methods include DeLong, bootstrap, Venkatraman, and fixed-sensitivity/specificity comparisons.",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/rocTest.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "implemented-and-verified"
       },
       "evidence": [
         {
@@ -3834,7 +3834,7 @@
         "status": "source-checked",
         "reviewedOn": "2026-12-20",
         "confidence": "moderate",
-        "notes": "API and paired-curve checks inspected. Requires scenario tests for missingness and same-subject pairing."
+        "notes": "Paired DeLong route integrated; unpaired independent-cohort route remains separately gated pending implementation."
       }
     },
     {
