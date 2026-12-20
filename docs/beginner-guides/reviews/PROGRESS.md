@@ -220,3 +220,8 @@ This pass reviews translations against the English source and the repository's t
 - German completed: 168 / 168 fully reviewed; 165 no issue; 3 concepts with findings (1 Major, 2 Minor); 0 unreviewed.
 - Report: `docs/beginner-guides/reviews/de.md`
 - Final German report commit: `d07404d6dd7fb10cb56a107b2927255b0fd98dcd`
+
+
+- French completed: 168 / 168 fully reviewed; 165 no issue; 3 concepts with findings (1 Major, 2 Minor); 0 unreviewed.
+- Report: `docs/beginner-guides/reviews/fr.md`
+- Final French report commit: `55fce16a1cb2e69487996d8dc44d90ccd4b1290d`
