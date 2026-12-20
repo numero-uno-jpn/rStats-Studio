@@ -312,3 +312,14 @@ Use 「有意でない」 rather than 「差がない」 when describing a non-s
 | special-cause variation | 特殊原因変動 |
 | cumulative sum (CUSUM) | 累積和（CUSUM） |
 | exponentially weighted moving average (EWMA) | 指数加重移動平均（EWMA） |
+
+| Hotelling's T-squared | HotellingのT² |
+| multivariate control chart | 多変量管理図 |
+| overdispersion | 過分散 |
+| Pareto chart | Pareto図 |
+| process capability | 工程能力 |
+| capability index | 工程能力指数 |
+| specification limits | 規格限界 |
+| process performance index | 工程パフォーマンス指数 |
+| z test | z検定 |
+| population standard deviation | 母標準偏差 |

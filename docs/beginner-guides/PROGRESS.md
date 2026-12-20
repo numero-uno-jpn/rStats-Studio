@@ -1154,3 +1154,9 @@
 
 - Added Japanese translations for canonical correlation, correspondence/MCA, MANOVA, Shewhart charts and CUSUM/EWMA charts.
 - Extended the glossary for multivariate association, process monitoring and sequential shift detection. Japanese coverage is now **120 / 168**.
+
+
+## 2026-12-20 — Step 142: Japanese translation batch 25
+
+- Added Japanese translations for Hotelling T² charts, binomial/Poisson overdispersion testing, Pareto charts, process capability indices and z tests with known population SDs.
+- Extended the glossary for multivariate SPC, process capability and known-SD inference. Japanese coverage is now **125 / 168**.

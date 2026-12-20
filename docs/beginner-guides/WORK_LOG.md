@@ -630,3 +630,10 @@
 - Translated five concepts covering canonical correlation, categorical correspondence maps, MANOVA, Shewhart control charts and cumulative-sum/EWMA monitoring.
 - Preserved paired variable-block requirements, MCA inertia distinctions, sequential Type I MANOVA, chart-specific data assumptions and OC-beta versus average-run-length limitations.
 - Added Japanese terminology. Japanese locale currently contains 120 of 168 entries.
+
+
+## 2026-12-20 — Step 78: Japanese translation batch 25
+
+- Translated five concepts covering multivariate control charts, count overdispersion, Pareto prioritization, capability indices and known-population-SD z tests.
+- Preserved Phase-I/II limit distinctions, one-sided overdispersion, Pareto frequency-versus-impact caveats, stability-before-capability requirements, and known-SD versus estimated-SD test selection.
+- Added Japanese terminology. Japanese locale currently contains 125 of 168 entries.
