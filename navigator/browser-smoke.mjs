@@ -223,9 +223,9 @@ async function testPairedMeanDifference(page){
  await page.goto(baseUrl);
  await page.locator("#csv").setInputFiles({name:"paired-mean.csv",mimeType:"text/csv",buffer:Buffer.from(buildPairedMeanCsv())});
  await page.waitForFunction(()=>document.querySelector("#dataset")?.textContent==="paired-mean.csv");
+ await page.locator('[data-sheet="navigator"]').click();
  await page.waitForFunction(()=>document.querySelectorAll("#profileTable table tbody tr").length===2);
  const pairedProfileText=await page.locator("#profileTable").innerText();
- await page.locator('[data-sheet="navigator"]').click();
  await page.locator("#navQuestionForm").waitFor();
  try{await answerQuestion(page,"What do you want to establish","Compare two paired measurements");}catch(error){throw new Error((error?.message||String(error))+"; paired dataset profile: "+pairedProfileText);}
  await page.locator("#navQuestionForm textarea").fill("Estimate the prespecified mean within-unit difference, first measurement minus second.");
