@@ -1869,3 +1869,9 @@
 - Translated concepts 131–140 into Brazilian Portuguese: ACF/PACF/cross-correlation and Box tests, autoregressive models, classical/STL/MSTL decomposition, missing-value interpolation, time-series outlier cleaning, Williams/Shirley–Williams dose-control tests, unit-root/stationarity tests, cointegration, spectral analysis and nonlinear-dependence tests.
 - Preserved lag orientation and Box-test degrees of freedom; AR versus ARIMA and stationarity; decomposition cycle requirements; deterministic interpolation limitations; robust seasonal outlier screening and risk of erasing real events; parametric versus rank-based dose procedures; opposite unit-root/stationarity nulls; Phillips–Ouliaris p-value bounds; spectral reference-band meaning; and randomized White-test reproducibility.
 - Portuguese now contains 140/168 entries in exact English ID order. Next: translate concepts 141–150.
+
+## 2026-12-20 — Step 259: Brazilian Portuguese translation batch 15
+
+- Translated concepts 141–150 into Brazilian Portuguese: binary-sequence runs test, independent-group rank all-pairs post-hoc methods, blocked Friedman all-pairs comparisons, pairwise Wilcoxon tests, multiclass ROC, mean/proportion estimation precision, survival/event-rate planning, paired-binary planning and phase-II/group-sequential designs.
+- Preserved conditional-on-counts randomness null and normal approximation; method-specific rank statistics/tie handling and complete-block requirements; paired versus independent Wilcoxon and final-comparison method label; Hand–Till pairwise AUC versus one-versus-rest; precision versus power and distinct finite-population corrections; participants versus events; discordant-pair exact-search limits; and interim information fractions/stopping-boundary assumptions.
+- Portuguese now contains 150/168 entries in exact English ID order. Next: translate concepts 151–160.
