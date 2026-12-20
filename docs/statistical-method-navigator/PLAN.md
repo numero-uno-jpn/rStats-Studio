@@ -263,7 +263,7 @@ For paired binary columns, a further gate is mandatory: the user must confirm th
 
 ### Catalog counts after categorical-association work (2026-12-20)
 
-The current branch catalogs contain 86 methods, 67 decision rules, 34 questions, and 138 scenarios. The six new questions and eight new rules are dedicated to the categorical-association route and its dependence/sampling guards. Pearson and Fisher are integrated and verified; Boschloo and McNemar remain recommendation-only with `not-integrated` Studio status.
+The current branch catalogs contain 86 methods, 68 decision rules, 35 questions, and 138 scenarios. The six new questions and eight new rules are dedicated to the categorical-association route and its dependence/sampling guards. Pearson and Fisher are integrated and verified; Boschloo and McNemar remain recommendation-only with `not-integrated` Studio status.
 
 For a 2×2 independent table, an unknown sampling framework also triggers hard abstention. The Navigator must not silently default to Fisher or Boschloo when the user cannot establish whether both margins or only group sizes were fixed.
 
@@ -285,3 +285,5 @@ For Pearson association reporting, Cramér's V must not be shown as a computed o
 - The Studio adapter prepares a 2×2 observed-count table from complete pairs and delegates the exact conditional p-value, conditional MLE odds ratio, and confidence interval to rStats.js v1.43.0 `tests.fisherTest`.
 - A known fixture is checked in Chromium: table [[9, 1], [3, 11]], two-sided p ≈ 0.0027594562; the UI also displays the conditional odds-ratio estimate, 95% interval, and observed counts.
 - The other 84 methods remain non-runnable.
+
+The Boschloo route also requires the user to identify the event/success category of the binary outcome. The first outcome column passed to the rStats.js API is the event count; sorted column order must never silently define that role.
