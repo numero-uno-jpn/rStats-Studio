@@ -876,3 +876,10 @@
 - Reviewed `manova` and `manovaSummary` contracts and implementation.
 - Verified the multivariate cbind response, sequential Type I term SSPs and formula-order dependence, residual full-rank constraint, four multivariate statistics and approximate F tests, optional intercept row and Roy upper-bound approximation.
 - Clarified that the tests are joint across responses and are not separate univariate ANOVAs. Marked `multivariate.manova` reviewed; counts are now **149 reviewed, 19 draft**.
+
+
+## 2026-12-20 — Step 99: complete cumulative-link mixed-model review
+
+- Reviewed `clmm`, `clmmSummary`, `clmmVcov`, `clmmPredict` and `clmmAnova` contracts and implementations, plus the threshold parameterizations.
+- Verified the cumulative-link/proportional-odds equation and coefficient direction, factor order, links/threshold structures, crossed/nested random effects, Laplace/quadrature restrictions, Wald/Hessian outputs, population versus conditional prediction and nested likelihood-ratio comparisons.
+- Clarified that default predictions set random effects to zero rather than integrate over them, and documented Hessian/variance-boundary diagnostics. Marked `model.mixed.ordinal` reviewed; counts are now **150 reviewed, 18 draft**.
