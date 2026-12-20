@@ -38,6 +38,17 @@ test("asks for explicit plan revision when prespecified Quade additivity is unsu
   assert.equal(getNextQuestion([question], rules, { columns: [] }, context)?.id, question.id);
 });
 
+test("an unsure response keeps the Quade additivity abstention active", () => {
+  const context = byScenario("quade-additivity-not-supported-use-friedman").studyContext;
+  const unsure = {
+    ...context,
+    multiplicityContext: { ...context.multiplicityContext, requestedRankOmnibusProcedure: "unsure" }
+  };
+  const result = buildRecommendations(methods, rules, unsure);
+  assert.equal(result.recommendations.length, 0);
+  assert.equal(result.abstentions.some(item => item.id === "quade-prespecified-nonadditive-outcome-abstain"), true);
+});
+
 test("an explicit plan amendment to Friedman releases Friedman after Quade additivity fails", () => {
   const context = byScenario("quade-additivity-not-supported-use-friedman").studyContext;
   const amended = {
