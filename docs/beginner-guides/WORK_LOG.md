@@ -1614,3 +1614,9 @@
 - Preserved family-wise versus FDR adjustment assumptions and family-size constraints; EQU versus MET null/alternative direction and dual confidence intervals; mean TOST design-specific Welch/Student/log/bootstrap options and ratio bounds; rank-shift versus mean estimands, Pratt zero handling and approximation limits; and Miettinen–Nurminen/Farrington–Manning/Wald variance and boundary behavior.
 - Validated all 40 French entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
 - Result: zero structural issues. Next: translate concepts 41–45.
+## 2026-12-20 — Step 220: French translation batch 9
+
+- Translated concepts 41–45 into French: Mauchly's sphericity test, standardized effect sizes, Cohen's d/Hedges' g, ANOVA eta/omega/epsilon squared, and categorical proportion/table effect sizes.
+- Preserved the conventional within-subject contrast-space requirement (X = ~1), Mauchly test dimensionality and epsilon-correction limitations; design-specific standardizers and partial/generalized ANOVA definitions; pooled versus paired d denominators and noncentral-t intervals; and Cohen h/w probability definitions, input normalization requirements and zero-null/zero-margin edge cases.
+- Validated all 45 French entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
+- Result: zero structural issues. Next: translate concepts 46–50.
