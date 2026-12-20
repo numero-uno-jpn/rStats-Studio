@@ -286,6 +286,19 @@ export function getMethodComparisonCandidates(profile) {
     .map(column => columnOption(column));
 }
 
+export function getCronbachItemCandidates(profile) {
+  if (!profile || (profile.rowCount ?? 0) < 2) return [];
+  return (profile.columns || [])
+    .filter(column => {
+      if (!column || column.storageType !== "number" || (column.nValid ?? 0) < 1 ||
+          (column.possibleIdentifierSignals || []).length > 0) return false;
+      return ["continuous", "positive-continuous", "ordinal", "binary", "count", "unknown"]
+        .includes(columnMeasurement(column));
+    })
+    .map(column => columnOption(column));
+}
+
+
 export function getMethodComparisonSecondCandidates(profile, studyContext = {}) {
   return getMethodComparisonCandidates(profile).filter(option =>
     option.value !== studyContext?.methodComparison?.firstColumnId
@@ -353,6 +366,7 @@ export function getAnalysisPurposeCandidates(profile) {
   const binary = (profile?.columns || []).filter(c => columnMeasurement(c) === "binary" && isUsableColumn(c));
   const numeric = (profile?.columns || []).filter(c => ["continuous", "positive-continuous", "count"].includes(columnMeasurement(c)) && isUsableColumn(c));
   const methodComparisonColumns = getMethodComparisonCandidates(profile);
+  const cronbachItemCandidates = getCronbachItemCandidates(profile);
   const units = getUnitIdCandidates(profile);
   const purposes = [
     purposeOption("describe", "Describe a variable or the dataset", "変数・データ全体を記述する", "Summarize distributions, missingness, and data quality.", "分布、欠測、データ品質を要約します。"),
@@ -361,6 +375,9 @@ export function getAnalysisPurposeCandidates(profile) {
   ];
   if (methodComparisonColumns.length >= 2) {
     purposes.push(purposeOption("method-comparison-agreement", "Compare two measurement methods for agreement", "2つの測定法の一致性を評価する", "Both columns must measure the same quantitative quantity on the same units. Confirm one independent pair per subject, difference direction, a prespecified acceptable difference, and whether bias/spread are stable across the range.", "同じ量的対象を同じ単位で測定した2列が必要です。対象ごとに独立した1組であること、差の方向、事前に定めた許容差、測定範囲にわたる偏り・ばらつきの安定性を確認します。"));
+  }
+  if (cronbachItemCandidates.length >= 2) {
+    purposes.push(purposeOption("internal-consistency", "Assess internal consistency of a multi-item scale", "複数項目尺度の内的一貫性を評価する", "Select the prespecified scale items. Confirm one independent respondent per row, a coherent common construct, numeric score interpretation, and completed reverse coding. Cronbach's alpha does not establish unidimensionality or justify deleting items.", "事前に定めた尺度項目を選択します。各行が独立した回答者であること、共通構成概念、数値得点としての解釈、逆転項目の処理済みであることを確認します。Cronbachのαは一次元性を証明せず、項目削除の根拠にもなりません。"));
   }
   if (getCategoricalAssociationCandidates(profile).length >= 2) {
     purposes.push(purposeOption("association", "Assess association between two categorical variables", "2つのカテゴリー変数の関連を評価する", "Select two distinct nominal/binary columns. The study design and sampling scheme must be confirmed before recommending an inferential method.", "名義・二値の異なる2列を選択します。推測手法の推薦前に研究デザインと標本抽出方式を確認します。"));
@@ -557,6 +574,8 @@ export function resolveOptionsSource(source, profile, studyContext = {}) {
       return getFleissRaterCandidates(profile);
     case "profile.methodComparisonCandidates":
       return getMethodComparisonCandidates(profile);
+    case "profile.cronbachItemCandidates":
+      return getCronbachItemCandidates(profile);
     case "profile.methodComparisonSecondCandidates":
       return getMethodComparisonSecondCandidates(profile, studyContext);
     case "profile.outcomeCandidates": return getOutcomeCandidates(profile);
@@ -763,6 +782,30 @@ export function synchronizeContext(studyContext, profile) {
   if (context.design?.comparisonStructure === "one-sample-vs-reference") {
     context.design.numberOfGroups = 1;
     if (context.design.sampleSize === undefined) context.design.sampleSize = outcome?.nValid;
+  }
+  if (context.scaleReliability) {
+    const itemIds = context.scaleReliability.itemColumnIds;
+    if (Array.isArray(itemIds)) {
+      const selectedItems = itemIds.map(id => findColumn(profile, id));
+      context.scaleReliability.itemCount = itemIds.length;
+      context.scaleReliability.subjectCount = profile?.rowCount ?? 0;
+      context.scaleReliability.selectedItemsAvailable =
+        selectedItems.length === itemIds.length && selectedItems.every(Boolean);
+      context.scaleReliability.numericItems =
+        selectedItems.length > 0 && selectedItems.every(column => column?.storageType === "number");
+      context.scaleReliability.completeData =
+        selectedItems.length > 0 &&
+        context.scaleReliability.selectedItemsAvailable &&
+        selectedItems.every(column => column.nValid === profile.rowCount && (column.nMissing ?? 0) === 0);
+      context.scaleReliability.hasMissingItems = !context.scaleReliability.completeData;
+    } else if (itemIds === "unsure") {
+      context.scaleReliability.itemCount = 0;
+      context.scaleReliability.subjectCount = profile?.rowCount ?? 0;
+      context.scaleReliability.selectedItemsAvailable = false;
+      context.scaleReliability.numericItems = false;
+      context.scaleReliability.completeData = false;
+      context.scaleReliability.hasMissingItems = false;
+    }
   }
   return context;
 }
