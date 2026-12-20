@@ -1603,3 +1603,14 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - The initial refactor changed two legacy validation-message wordings; restored the existing Welch/classical message semantics and aligned the new Kruskal assertions without weakening any checks.
 - GitHub Actions run [50612441017](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50612441017) passed **216/216 Node.js tests** and the complete Chromium suite.
 - Commits: shared grouped adapter/Kruskal execution `d811bcb052`; explicit scale confirmation `4ee0b2693320975cdbd9f84246cfb9420683b64b`; validation wording `2367b6ad24b528876110958a21feb2985be16b62`; Kruskal test expectation updates `00bcfaf69063ef52ee880b7ce4930721da788e13`; scale-confirmation assertion `cd2822016d49beb36bfb4d136c6a42993ac5e03b`.
+
+
+### Step 162 — Verify Kruskal–Wallis execution against the production catalog (2026-12-20)
+
+- Removed the temporary Chromium test-server metadata override; the browser smoke now loads the unchanged production method catalog and enables the Kruskal–Wallis run action only from committed metadata.
+- Promoted `kruskal-wallis-independent-groups` to `implemented` / `implemented-and-verified` and added it to the execution-status allowlist.
+- The production Chromium flow confirmed the profile-first intake, explicit continuous/ordinal scale and order handling, independent-group design, omnibus rank/distributional target, and missingness gate; it then executed the pinned rStats.js v1.43.0 public `kruskalTest(groups)` export.
+- The tied-data R 4.6.2 reference matched: H=11.3674426742, df=4, p=0.0227305279; group counts 27/11/7/12/14. The result panel retains the tie-corrected asymptotic chi-square and non-median-test interpretation.
+- GitHub Actions run [50623919954](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50623919954) passed **216/216 Node.js tests** and the complete Chromium browser smoke suite against production metadata, without a test-server override.
+- Reconciled inventory: 86 methods, 197 rules, 159 questions, 222 scenarios; 49 routed, 37 unrouted, 27 verified executions, 22 routed-but-not-executable, and 59 not executable overall. Duplicate IDs and unresolved method/question references remain zero.
+- Commits: production metadata/test promotion `600935bb7ef3c8bee0b826278b1be5a1908ea75f`; this progress/inventory reconciliation follows in a separate documentation commit.

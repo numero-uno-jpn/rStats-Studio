@@ -490,3 +490,13 @@ Boschloo's route requires explicit confirmation of all interpretation-defining r
 - Added a production Chromium check against the R 4.6.2 one-factor `aov` fixture: F=3.2439617537, df=(3,142), p=0.0239154499, group n=40/35/38/33. The test verifies the explicit common-variance answer and omnibus-only interpretation.
 - GitHub Actions run [50610959600](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50610959600) passed **209/209 Node.js tests** and the complete Chromium suite against production method metadata, with no test-server status override.
 - Method status is now `implemented` / `implemented-and-verified`; source audit: `classical-oneway-anova-audit.md`; reference: `fixtures/classical-oneway-anova-rstats-1.43.0.json`.
+
+
+### Twenty-seventh verified execution — Kruskal–Wallis independent-groups rank-sum test (2026-12-20)
+
+- Audited the pinned rStats.js v1.43.0 grouped-sample `kruskalTest(groups)` contract: pooled average ranks, tie correction, asymptotic chi-square reference with k−1 df, and no exact/permutation option.
+- Added a profile-first route that requires independent groups, an omnibus rank/distributional estimand, confirmed continuous or explicitly ordered ordinal measurement, and no missing values or a prespecified complete-case policy. Ordinal labels are mapped to increasing codes only after the user confirms the complete observed category order.
+- The guarded adapter validates finite values, group membership, empty groups, ordinal-order coverage, and missingness before delegating all inferential calculations to rStats.js. The result panel reports group-specific n and the asymptotic/distributional limitations; it does not claim a median test or identify pairwise differences.
+- Removed the temporary test-server metadata override and verified the run button against the production catalog in Chromium. The tied-data R 4.6.2 fixture matched: H=11.3674426742, df=4, p=0.0227305279, group n=27/11/7/12/14.
+- GitHub Actions run [50623919954](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50623919954) passed **216/216 Node.js tests** and the complete Chromium browser smoke suite.
+- Method status is now `implemented` / `implemented-and-verified`; source audit: `kruskal-wallis-audit.md`; reference: `fixtures/kruskal-wallis-rstats-1.43.0.json`.

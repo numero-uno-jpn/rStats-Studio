@@ -16,9 +16,9 @@ The following counts were recomputed from the four versioned catalog files on th
 | Candidate-producing rules (`prefer` + `include`) | **58** |
 | Methods connected to a candidate-producing rule | **49 (57.0%)** |
 | Documented methods not connected to a candidate-producing rule | **37** |
-| Methods marked `implemented-and-verified` | **26** |
-| Routed but not yet executable | **23** |
-| Not yet executable in total | **60** |
+| Methods marked `implemented-and-verified` | **27** |
+| Routed but not yet executable | **22** |
+| Not yet executable in total | **59** |
 
 Decision-rule actions: 53 `prefer`, 5 `include`, 113 `abstain`, 23 `ask`, 2 `warn`, and 1 `label-exploratory`.
 
@@ -26,7 +26,7 @@ The coverage metric counts unique method IDs referenced by candidate-producing r
 
 ## Methods currently marked executable
 
-These 26 records have `implementation.studioExecutionStatus = implemented-and-verified` in the catalog:
+These 27 records have `implementation.studioExecutionStatus = implemented-and-verified` in the catalog:
 
 - `paired-t-mean-difference`
 - `welch-two-independent-means`
@@ -57,7 +57,7 @@ These 26 records have `implementation.studioExecutionStatus = implemented-and-ve
 
 ## Routed but not yet executable
 
-These 23 methods are connected to at least one `prefer` or `include` rule, but must not be presented as runnable until their exact API contracts, missing-data behavior, adapters, and browser reference results have been verified:
+These 22 methods are connected to at least one `prefer` or `include` rule, but must not be presented as runnable until their exact API contracts, missing-data behavior, adapters, and browser reference results have been verified:
 
 - `poisson-count-regression`
 - `ordinal-cumulative-link-regression`
@@ -103,13 +103,14 @@ These 23 methods are connected to at least one `prefer` or `include` rule, but m
 
 
 
-### Kruskal–Wallis routing safeguards added
+### Newly verified Kruskal–Wallis execution
 
-- The existing independent-groups Kruskal–Wallis route now requires explicit measurement-scale confirmation, a confirmed scientific category order for ordinal outcomes, and either no missing values or a prespecified complete-case policy.
-- The shared multi-group missingness abstention now also blocks Kruskal–Wallis when missing values are present and complete-case exclusion was not prespecified. The existing global ordinal-order abstention remains in force.
-- Added scenarios for ordinal and continuous outcomes, prespecified and unprespecified missingness, and unconfirmed ordinal ordering. No execution status changed; Kruskal–Wallis remains recommendation-only until its adapter and browser checks pass.
+- The independent-groups route requires explicit measurement-scale confirmation, a confirmed scientific category order for ordinal outcomes, and either no missing values or a prespecified complete-case policy. Unconfirmed ordinal order and unprespecified missingness continue to abstain.
+- The guarded adapter accepts finite continuous values or explicitly ordered ordinal labels, validates all selected groups, and delegates H, tie correction, df, and the asymptotic chi-square p-value to the pinned rStats.js v1.43.0 `tests.kruskalTest(groups)` export.
+- The bilingual result panel reports H, df, asymptotic p-value, group count, complete/excluded rows, and per-group n. It warns about sparse groups and explicitly avoids interpreting the result as a generic median test or as a pairwise conclusion.
+- Chromium matched the tied-data R 4.6.2 reference: H=11.3674426742, df=4, p=0.0227305279; group counts 27/11/7/12/14.
+- GitHub Actions run [50623919954](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50623919954) passed 216/216 Node.js tests and the complete Chromium suite against the production method catalog, without a test-server metadata override.
 - Integrity check: 86 methods, 197 rules, 159 questions, 222 scenarios; zero duplicate IDs and zero unresolved method, ask-question, or scenario-abstention references.
-- GitHub Actions run [50611960868](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50611960868) passed 212/212 Node.js tests and the complete Chromium suite.
 
 ### Newly verified classical one-way ANOVA
 
