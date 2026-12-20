@@ -241,7 +241,7 @@ This checkpoint supersedes the older catalog counts in the initial implementatio
 
 The last verified CI checkpoint available during this review is commit `6cdc2b1474f0b92856df0444d6672438825fcc16` (workflow run [50559949642](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50559949642)): Node tests and the Chromium browser smoke job both completed successfully. This is a recorded checkpoint, not a claim that every method's numerical implementation has been validated.
 
-Recommendation-rule validation and positive, negative, and boundary coverage remain mandatory before broadening execution. Pearson, Fisher, Boschloo, asymptotic McNemar, exact conditional McNemar, and Cohen's kappa are now the only runnable methods; do not expand the runnable set until each additional method's exact API contract, missing-data behavior, and numerical results are independently checked.
+Recommendation-rule validation and positive, negative, and boundary coverage remain mandatory before broadening execution. Nine methods are now runnable: Pearson, Spearman, Kendall, Pearson chi-square, Fisher, Boschloo, asymptotic McNemar, exact conditional McNemar, and Cohen's kappa. Do not expand the runnable set until each additional method's exact API contract, missing-data behavior, and numerical results are independently checked.
 
 ## Implementation update — categorical association path (2026-12-20)
 
@@ -319,3 +319,21 @@ Boschloo's route requires explicit confirmation of all interpretation-defining r
 - Weighted ordinal mappings are currently limited to nine categories because the pinned API sorts numeric codes by their string representation; larger ordinal scales are rejected rather than silently misordered.
 - The documented six-pair reference [[1,1], [2,2], [3,2], [1,1], [2,3], [3,3]] verifies κ = 0.5, z = 1.73205, p ≈ 0.0832645, observed agreement = 4/6.
 - The other 80 methods remain non-runnable.
+
+
+### Seventh–ninth verified executions — Pearson, Spearman, and Kendall correlation (2026-12-20)
+
+- The correlation route now requires two distinct variables and explicit confirmation of each variable's measurement scale. Numeric storage alone does not determine that a variable is quantitative; unordered nominal categories are not eligible for ordinary correlation.
+- The user confirms whether each row is one independent pair, whether an adjusted association is required, and which estimand is scientifically intended: linear association (Pearson), monotonic rank association (Spearman), pairwise concordance (Kendall), or a non-monotonic pattern that must not be reduced to one correlation coefficient.
+- Ordinal variables require an exact, user-confirmed lowest-to-highest order of all observed categories. The execution adapter validates that the supplied order exactly matches the observed category set before mapping labels to ranks.
+- Repeated, clustered, time-dependent, or unknown pair dependence; adjusted-association requests; nominal/uncertain scales; unconfirmed ordinal order; Pearson with ordinal variables; and non-monotonic patterns all trigger hard abstention.
+- Execution delegates all coefficients, test statistics, p-values, and supported confidence intervals to the pinned rStats.js v1.43.0 `tests.corTest` export. The adapter performs only input validation, confirmed ordinal rank coding, and complete-pair counting.
+- Chromium reference checks: Pearson r = 0.90146, p = 0.0140868; Spearman ρ = 0.885714, p = 0.0333333; Kendall τ = 0.733333, p = 0.0555556; each with six complete pairs. A separate ordinal Spearman browser check confirms category order before rank coding.
+- GitHub Actions run [50578333084](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50578333084) passed all 66 Node.js tests and the complete Chromium browser smoke suite.
+
+### Current implementation snapshot (2026-12-20)
+
+- Catalog totals: 86 methods, 92 decision rules, 56 questions, and 139 scenarios.
+- 39 methods are connected to at least one candidate-producing rule (45.3%); 47 methods remain documented but unroutable.
+- Nine methods are `implemented-and-verified`; 30 routed methods remain recommendation-only; 77 methods remain non-runnable.
+- The current routing inventory and next priorities are maintained in `ROUTING-COVERAGE.md`; the detailed source and implementation audit is maintained in `METHOD-COVERAGE-REGISTER.md`.
