@@ -855,3 +855,10 @@
 - Reviewed the `factanal` contract, implementation and R comparison tests.
 - Verified the common-factor/uniqueness model, p≥3 and factor-count degrees-of-freedom formula, uniqueness bounds and L-BFGS-B optimization, likelihood-ratio chi-square fit test, covariance-matrix/nObs restrictions, rotations and regression/Bartlett score formulas.
 - Clarified that scores require raw observations and that covariance-only fits need nObs for a test p-value. Marked `multivariate.factor-analysis` reviewed; counts are now **146 reviewed, 22 draft**.
+
+
+## 2026-12-20 — Step 96: complete canonical-correlation review
+
+- Reviewed the `cancor` contract and implementation.
+- Verified paired-row and finite-value requirements, centering/no-centering semantics, pivoted-QR rank tolerance, SVD ordering and number of canonical roots, original-unit coefficient normalization and deterministic sign conventions.
+- Clarified that rank-reduced columns are omitted from coefficient matrices and that the function returns no inferential tests or confidence intervals. Marked `multivariate.canonical` reviewed; counts are now **147 reviewed, 21 draft**.
