@@ -3902,6 +3902,183 @@
         "Utiliser la régression logistique lorsque les probabilités de classe ajustées et les effets des prédicteurs sont importants.",
         "Utiliser un classifieur fondé sur des arbres lorsque les interactions non linéaires et la dépendance entre prédicteurs sont importantes."
       ]
+    },
+    {
+      "id": "multivariate.canonical",
+      "title": "Analyse des corrélations canoniques",
+      "summary": "Recherche des paires de combinaisons linéaires de deux ensembles de variables qui présentent entre elles la corrélation maximale.",
+      "question": "Quelle est l’association linéaire la plus forte entre deux ensembles multivariés de mesures ?",
+      "whenToUse": [
+        "Utiliser l’analyse des corrélations canoniques lorsque les mêmes observations possèdent deux ensembles conceptuellement distincts de variables quantitatives et que l’objectif est de résumer leurs relations linéaires les plus fortes.",
+        "L’utiliser lorsqu’aucun des deux ensembles ne constitue naturellement une réponse unique ; utiliser la régression multivariée lorsqu’un ensemble est explicitement la réponse et l’autre l’ensemble des prédicteurs."
+      ],
+      "assumptions": [
+        "Les deux ensembles de variables doivent être mesurés sur les mêmes observations, avec des lignes indépendantes et des valeurs numériques finies.",
+        "La méthode recherche des combinaisons linéaires ; les relations non linéaires peuvent être mal représentées.",
+        "Le rang de chaque ensemble de variables doit être positif selon la tolérance choisie ; les colonnes fortement colinéaires peuvent être supprimées."
+      ],
+      "interpretation": [
+        "Chaque variable canonique est une combinaison linéaire pondérée d’un ensemble de variables. La première paire maximise leur corrélation ; les paires suivantes maximisent l’association restante sous contrainte d’orthogonalité dans chaque ensemble.",
+        "Les corrélations canoniques sont renvoyées de la plus grande à la plus petite ; leur nombre est limité par le plus petit rang des deux ensembles.",
+        "Les signes des coefficients sont arbitraires. Cette implémentation oriente le coefficient x de plus grande valeur absolue vers le positif et choisit le signe associé de y pour rendre la corrélation canonique positive.",
+        "Les coefficients sont exprimés dans les unités originales des variables. Les corrélations canoniques sont invariantes à un changement d’échelle non singulier, mais l’amplitude des coefficients dépend des unités."
+      ],
+      "cautions": [
+        "Par défaut, chaque colonne est centrée par sa moyenne. Définir `xcenter: false` ou `ycenter: false` utilise des produits croisés non centrés, de sorte que les moyennes contribuent au résultat ; ce n’est pas l’analyse centrée habituelle.",
+        "La tolérance de rang par défaut est 1e−7. Des colonnes presque colinéaires peuvent être supprimées par une décomposition QR pivotée ; les matrices de coefficients ne contiennent alors que les colonnes conservées, identifiées par leurs noms.",
+        "La fonction renvoie les corrélations canoniques et les coefficients, mais pas de valeurs p, d’intervalles de confiance ni de tests des racines canoniques individuelles.",
+        "Lorsque le nombre de variables est élevé par rapport au nombre d’observations, les corrélations canoniques de l’échantillon peuvent être trop optimistes. Utiliser une validation ou une procédure inférentielle appropriée en dehors de cette fonction.",
+        "Les variables canoniques décrivent des associations linéaires, pas des mécanismes causaux. Interpréter avec prudence les profils de coefficients lorsque les prédicteurs d’un même ensemble sont fortement corrélés."
+      ],
+      "alternatives": [
+        "Utiliser l’ACP pour résumer un seul ensemble de variables sans le relier à un autre.",
+        "Utiliser la régression multivariée lorsqu’un ensemble est la réponse et l’autre l’ensemble des prédicteurs.",
+        "Utiliser les moindres carrés partiels lorsque la prédiction entre deux blocs de variables constitue l’objectif principal."
+      ]
+    },
+    {
+      "id": "multivariate.correspondence",
+      "title": "Analyse des correspondances et analyse des correspondances multiples",
+      "summary": "Représente des profils catégoriels dans un espace de faible dimension à l’aide des distances du khi-deux et de l’inertie.",
+      "question": "Quelles catégories de lignes et de colonnes ont des profils similaires, et quels sont les principaux motifs dans un ensemble de données catégorielles à plusieurs dimensions ?",
+      "whenToUse": [
+        "Utiliser l’analyse des correspondances simple pour un tableau de contingence à deux dimensions lorsque l’objectif est d’explorer les similarités entre profils de lignes et de colonnes.",
+        "Utiliser l’analyse des correspondances multiples pour plusieurs variables catégorielles mesurées sur les mêmes individus.",
+        "Utiliser des lignes, colonnes ou catégories supplémentaires lorsqu’elles doivent apparaître sur la carte sans déterminer la solution active."
+      ],
+      "assumptions": [
+        "L’analyse simple des correspondances exige un tableau d’effectifs non négatifs dont les totaux actifs de lignes et de colonnes sont positifs.",
+        "L’analyse des correspondances multiples exige des variables catégorielles et utilise les cas complets ; les lignes comportant des valeurs manquantes ou non textuelles sont omises.",
+        "La géométrie repose sur les distances du khi-deux entre profils et décompose les écarts à l’indépendance ; il s’agit d’une méthode descriptive, pas d’un modèle causal."
+      ],
+      "interpretation": [
+        "L’analyse simple des correspondances décompose les résidus standardisés par rapport à l’indépendance. Ses valeurs singulières déterminent les inerties principales, et l’inertie totale est égale à la statistique du khi-deux de Pearson divisée par le total général.",
+        "Les points de lignes et de colonnes représentent des profils. Les distances du khi-deux mesurent l’écart d’un profil à son centroïde correspondant ; la masse et l’inertie décrivent son poids et sa contribution à l’association totale.",
+        "Les lignes, colonnes ou catégories supplémentaires sont projetées sur la carte active après le calcul des axes ; elles n’influencent pas la solution.",
+        "L’analyse des correspondances multiples propose trois variantes : adjusted (correction de Greenacre par défaut), indicator (analyse des correspondances de la matrice indicatrice) et Burt (analyse des correspondances du tableau de Burt). Elles utilisent des définitions différentes de l’inertie.",
+        "Les étiquettes de catégories de l’analyse multiple combinent le nom de la variable et son niveau avec `ps` (':' par défaut) ; l’ordre obtenu est utilisé par `subsetcat`."
+      ],
+      "cautions": [
+        "Des totaux actifs de lignes ou de colonnes nuls rendent l’analyse simple des correspondances indéfinie ; les points supplémentaires doivent également avoir un profil positif pour être projetés.",
+        "Les catégories rares peuvent avoir de grandes distances du khi-deux et une forte influence ; examiner les masses, contributions et qualités de représentation, pas seulement les coordonnées.",
+        "La carte de faible dimension approxime la géométrie complète de l’association. La proximité de deux points n’a de sens que selon l’échelle choisie et les dimensions représentées.",
+        "Les variantes adjusted, indicator et Burt de l’analyse multiple utilisent des définitions différentes de l’inertie et des valeurs propres ; ne pas comparer leurs pourcentages comme s’ils étaient sur la même échelle.",
+        "L’analyse multiple omet les lignes incomplètes ; examiner `omitted` avant d’interpréter le résultat. Les indices `subsetcat` sont des indices globaux de catégorie commençant à un, et non des numéros de niveau au sein d’une variable.",
+        "L’option lambda de JCA figure parmi les valeurs acceptées dans le type, mais elle est explicitement rejetée par l’implémentation ; utiliser adjusted, indicator ou Burt.",
+        "Ces méthodes sont exploratoires et ne renvoient pas de valeur p pour l’association globale ou les contributions individuelles des catégories."
+      ],
+      "alternatives": [
+        "Utiliser des modèles log-linéaires pour modéliser formellement et tester les hypothèses relatives aux associations d’effectifs multidimensionnelles.",
+        "Utiliser des tests du khi-deux pour un test ciblé d’indépendance dans un tableau à deux dimensions.",
+        "Utiliser l’ACP pour des variables quantitatives plutôt que pour des profils catégoriels."
+      ]
+    },
+    {
+      "id": "multivariate.manova",
+      "title": "Analyse multivariée de la variance (MANOVA)",
+      "summary": "Teste conjointement les effets de groupes ou de modèles sur plusieurs variables de réponse quantitatives.",
+      "question": "Les groupes diffèrent-ils dans leur profil de réponse multivarié combiné, plutôt que seulement sur un résultat à la fois ?",
+      "whenToUse": [
+        "Utiliser la MANOVA lorsque plusieurs résultats quantitatifs sont mesurés sur les mêmes sujets indépendants et que la question scientifique porte sur leur association conjointe avec des prédicteurs ou des groupes.",
+        "L’utiliser lorsqu’une réponse multivariée a un sens ; elle peut tenir compte des corrélations entre résultats au lieu d’effectuer un test séparé pour chacun."
+      ],
+      "assumptions": [
+        "La réponse est un vecteur d’au moins deux résultats quantitatifs observés pour chaque sujet.",
+        "Les sujets sont indépendants ; les vecteurs de résidus sont approximativement multivariés normaux et partagent une structure de covariance commune entre les groupes.",
+        "La structure des moyennes est correctement spécifiée et la matrice SSP résiduelle est de plein rang."
+      ],
+      "interpretation": [
+        "La MANOVA teste conjointement chaque terme du modèle sur toutes les variables de réponse. Elle produit quatre statistiques complémentaires : trace de Pillai, lambda de Wilks, trace de Hotelling–Lawley et plus grande racine de Roy.",
+        "Chaque statistique est convertie en une statistique F approximative et une valeur p. L’approximation F de Roy est rapportée comme une borne supérieure.",
+        "`manova` ajuste le modèle ; `manovaSummary` renvoie les quatre tableaux de tests, les matrices SSP, les racines généralisées et les coefficients. La ligne de l’interception est omise sauf si `intercept: true` est défini.",
+        "L’implémentation actuelle utilise des sommes des carrés séquentielles de type I : chaque terme est testé après les termes qui le précèdent dans la formule."
+      ],
+      "cautions": [
+        "L’ordre des termes de la formule est important. Réordonner les prédicteurs modifie les hypothèses séquentielles et peut changer les résultats de la MANOVA.",
+        "Ne pas interpréter les quatre statistiques comme quatre résultats distincts ; ce sont des résumés alternatifs de l’effet du même terme multivarié.",
+        "La matrice SSP résiduelle doit être de plein rang, égal au nombre de variables de réponse. Des résultats colinéaires ou des informations résiduelles insuffisantes peuvent faire échouer l’ajustement.",
+        "Les résultats F et les valeurs p sont des approximations sous le modèle multivarié ; examiner le comportement des résidus, la structure de covariance et la taille de l’échantillon.",
+        "La statistique F de Roy rapportée est une borne supérieure ; interpréter sa valeur p avec cette réserve.",
+        "La MANOVA n’équivaut pas à effectuer des ANOVA séparées pour chaque résultat et n’identifie pas quelle réponse explique un résultat multivarié significatif sans analyses complémentaires."
+      ],
+      "alternatives": [
+        "Utiliser des modèles univariés séparés avec contrôle de multiplicité lorsque les résultats sont scientifiquement distincts et qu’un test multivarié conjoint n’est pas nécessaire.",
+        "Utiliser la régression multivariée lorsque l’objectif porte sur l’estimation de coefficients propres à chaque réponse et de leur covariance.",
+        "Utiliser des méthodes multivariées fondées sur des permutations lorsque les hypothèses paramétriques de la MANOVA ne sont pas crédibles."
+      ]
+    },
+    {
+      "id": "control.shewhart",
+      "title": "Cartes de contrôle de Shewhart",
+      "summary": "Surveille des mesures ou des effectifs de processus ordonnés en les comparant à des limites de contrôle estimées à partir d’une période de référence.",
+      "question": "Le processus se comporte-t-il conformément à sa variation de référence, ou présente-t-il des signaux de causes spéciales ?",
+      "whenToUse": [
+        "Utiliser les cartes de contrôle de Shewhart pour surveiller un processus dans le temps et distinguer la variation due aux causes communes des signaux pouvant indiquer un changement du processus.",
+        "Choisir la carte selon le type de données : xbar/R/S pour des mesures en sous-groupes, xbar.one pour des valeurs individuelles, p/np pour les unités défectueuses, c/u pour les nombres de défauts et g pour les intervalles entre événements rares.",
+        "Utiliser `medianChart` lorsqu’une carte médiane-étendue avec les facteurs JIS de ReactiveStat est spécifiquement souhaitée."
+      ],
+      "assumptions": [
+        "La référence de phase I doit représenter un processus stable et utiliser des sous-groupes rationnels ; les observations d’un sous-groupe doivent être recueillies dans des conditions comparables.",
+        "Les cartes de variables supposent que l’estimateur de dispersion intra-sous-groupe choisi est pertinent ; les cartes d’attributs utilisent des modèles binomial, de Poisson ou géométrique.",
+        "Les tailles d’échantillon ou nombres d’occasions doivent être fournis et représenter exactement les sous-groupes pour les cartes p, np et u ; les cartes c exigent une exposition constante."
+      ],
+      "interpretation": [
+        "La ligne centrale représente la cible du processus ou son estimation de référence ; les limites de contrôle décrivent la variation attendue du processus, et non les spécifications du produit.",
+        "Par défaut, les limites sont à trois sigmas. Fournir confidenceLevel utilise plutôt des limites de probabilité fondées sur la distribution, qui peuvent être asymétriques pour les cartes de comptage.",
+        "`qcc` signale les points au-delà des limites et les séries de sept points consécutifs du même côté de la ligne centrale par défaut.",
+        "`medianChart` produit à la fois une carte des médianes et une carte des étendues en utilisant les facteurs JIS A4/D3/D4 ; le centre des médianes est la moyenne des médianes de sous-groupes et le centre des étendues est l’étendue moyenne."
+      ],
+      "cautions": [
+        "Ne pas confondre les limites de contrôle avec les limites de spécification technique ou les tolérances d’acceptation.",
+        "La carte qcc par défaut est xbar et émet un avertissement lorsque type est omis. Choisir la carte correspondant à la structure des données.",
+        "La carte c exige des tailles d’échantillon ou expositions égales. p, np et u nécessitent des tailles ; g est fortement asymétrique et doit utiliser confidenceLevel plutôt que nsigmas.",
+        "Pour des sous-groupes de taille supérieure à 25, l’estimateur sigma xbar par défaut passe à RMSDF ; les limites de la carte R ne sont pas disponibles au-delà des tables d2/d3.",
+        "La règle de série est uniquement la règle de sept points du même côté, et non l’ensemble complet des règles Western Electric ou Nelson. Les statistiques manquantes interrompent les séries et sont exclues des indices de violation.",
+        "`medianChart` n’est pas la carte médiane qcc de R (qcc dans R ne possède pas medianChart) ; il s’agit d’une procédure ReactiveStat distincte avec facteurs JIS et tailles de sous-groupes égales de 2 à 10.",
+        "Examiner un signal avant d’ajuster le processus. Recalculer sans cesse les limites après chaque signal peut masquer les changements du processus."
+      ],
+      "alternatives": [
+        "Utiliser des cartes CUSUM ou EWMA lorsque les petits décalages persistants sont plus importants que les grands changements brusques.",
+        "Utiliser l’analyse de capabilité uniquement après avoir établi la stabilité du processus et lorsque les limites de spécification sont disponibles.",
+        "Utiliser des cartes de contrôle multivariées lorsque plusieurs variables de processus corrélées doivent être surveillées conjointement."
+      ]
+    },
+    {
+      "id": "control.cusum-ewma",
+      "title": "Cartes de contrôle CUSUM et EWMA",
+      "summary": "Accumule des informations issues d’observations successives afin de détecter de petits décalages persistants du processus.",
+      "question": "Le processus s’est-il durablement écarté de sa cible, même si les observations individuelles restent dans les limites de Shewhart ?",
+      "whenToUse": [
+        "Utiliser les cartes CUSUM ou EWMA lorsque de petits décalages persistants sont importants et qu’une carte de Shewhart pourrait réagir trop lentement.",
+        "Utiliser CUSUM lorsque l’accumulation de preuves d’un décalage dans l’une ou l’autre direction est utile ; utiliser EWMA lorsqu’une moyenne pondérée de l’historique récent est souhaitée.",
+        "Utiliser `ocCurves` pour étudier la probabilité de ne pas déclencher de signal après un décalage de processus spécifié, pour les types de cartes de Shewhart pris en charge."
+      ],
+      "assumptions": [
+        "Le centre de référence et l’écart-type intra-processus proviennent d’un processus stable et de sous-groupes rationnels.",
+        "Les observations sont ordonnées dans le temps ; les tailles de sous-groupes sont correctes et le même système de mesure est utilisé pour les données de référence et de surveillance.",
+        "La standardisation suppose que l’écart-type choisi pour le processus est adapté à la statistique surveillée."
+      ],
+      "interpretation": [
+        "CUSUM accumule les écarts standardisés à la cible après soustraction d’une valeur de référence k = seShift/2. Un signal est déclenché lorsque la somme cumulée positive ou négative dépasse l’intervalle de décision.",
+        "EWMA combine récursivement l’observation actuelle avec la valeur lissée précédente. Un lambda plus petit donne davantage de poids à l’historique ; les limites de contrôle s’élargissent à partir de zéro jusqu’à leur largeur stationnaire.",
+        "`newdata` prolonge les sommes CUSUM ou le lissage EWMA à partir de la fin des données de référence ; il ne redémarre pas la carte.",
+        "`ewmaSmooth` lisse uniquement les valeurs dans l’ordre trié de x et ne renvoie ni limites de contrôle ni signaux.",
+        "`ocCurves` renvoie beta, la probabilité de ne pas déclencher de signal pour un groupe après un décalage spécifié. Il ne renvoie pas la longueur moyenne de série."
+      ],
+      "cautions": [
+        "CUSUM utilise par défaut decisionInterval = 5, seShift = 1 et headStart = 0. La valeur initiale doit être inférieure à l’intervalle de décision ; les sommes ne sont pas réinitialisées après un signal.",
+        "EWMA utilise par défaut lambda = 0,2 et nsigmas = 3. lambda = 0 est dégénéré (la série lissée reste au centre) ; lambda = 1 supprime le lissage.",
+        "Ne pas mélanger l’ordre des données de référence et de surveillance ni les définitions de taille de sous-groupe. Une valeur manquante peut se propager dans la série cumulée ou lissée.",
+        "`ewmaSmooth` trie x avant le lissage ; ce n’est pas une carte de contrôle et il ne faut pas le confondre avec `ewma`.",
+        "`ocCurves` ne prend en charge que xbar, R, S, p, np, c et u, et exige des tailles de groupe égales. Il rejette les cartes xbar.one et g.",
+        "Pour les courbes OC discrètes p/np/c/u, les valeurs beta sont arrondies selon la grille binomiale/de Poisson ; les calculs de longueur moyenne de série fondés sur ces valeurs peuvent être dépourvus de sens.",
+        "Une valeur beta OC est une probabilité ponctuelle de non-détection, pas une distribution complète de longueur de série. La réciproque 1/(1−beta) n’est qu’une approximation simplifiée de la longueur moyenne lorsque la probabilité de signal est constante et indépendante."
+      ],
+      "alternatives": [
+        "Utiliser des cartes de Shewhart lorsque les grands changements brusques sont la préoccupation principale et que la simplicité est importante.",
+        "Utiliser une carte T² de Hotelling multivariée lorsque plusieurs variables de processus corrélées doivent être surveillées conjointement.",
+        "Utiliser un modèle de série temporelle dédié lorsque l’autocorrélation est intrinsèque au processus et doit être explicitement modélisée."
+      ]
     }
   ]
 }
