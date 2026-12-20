@@ -188,10 +188,18 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 - Current reconciled totals: 86 methods, 52 rules, 130 scenarios, 51 study-context fixtures, and 24 questions (10 intake, 14 adaptive).
 - The method catalog remains a suitability/knowledge catalog, not an execution claim. All 86 method records currently retain implementation.status: needs-integration until each exact rStats.js entry point and browser behavior is verified.
 
-### Method-to-rule linkage audit (2026-12-20)
+### Method-to-rule linkage audit — historical baseline (2026-12-20)
 
-- Of 86 source-backed method records, 32 currently have at least one prefer/include rule and are therefore reachable by the Navigator's recommendation engine.
-- The remaining 54 are documented in the method catalog but have no recommendation route yet. They are not silently presented as eligible candidates.
-- Unrouted method counts by family: rank-based two-sample comparison (2), paired rank comparison (1), correlation (3), categorical association (2), independent proportions (2), paired categorical (2), categorical agreement (2), quantitative reliability (1), scale reliability (1), quantitative method agreement (2), diagnostic accuracy (2), survival diagnostic accuracy (1), regression/GLM/count regression (3), survival descriptive/estimation (2), meta-analysis and extensions/diagnostics (9), study-design and precision planning (6), mixed/marginal models (3), multiple comparisons (2), rank-based post-hoc comparisons (6), and equivalence summary-data methods (2).
-- All 32 routed methods remain marked needs-integration. Thus the current state is 32/86 routable as recommendations and 0/86 executable in the Studio calculator.
-- The Navigator results view now displays the live routed-method count against the full method catalog.
+- This audit recorded an earlier baseline of 86 source-backed methods, 32 connected to recommendation rules, and 0 executable. It is retained as historical context; the current counts are superseded by the correlation-routing update below.
+
+### Correlation routing and execution update (2026-12-20)
+
+- Added a dedicated profile-first route for Pearson, Spearman, and Kendall correlation. The user selects two variables, confirms each measurement scale (quantitative, positive-continuous where justified, ordinal, or nominal), confirms independent pairs, states whether adjustment is required, and selects the scientific estimand: linear association, monotonic rank association, pairwise concordance, or a non-monotonic pattern.
+- Ordinal variables require explicit confirmation of every observed category in scientifically justified order. Rank coding is performed only after that confirmation; the adapter revalidates the exact observed category set before execution.
+- Added hard abstentions for repeated/clustered/time-dependent or unknown pair dependence, adjusted association requests, nominal/uncertain measurement scales, unconfirmed ordinal order, Pearson requested for ordinal data, and non-monotonic patterns.
+- The adapter calls the pinned rStats.js v1.43.0 `tests.corTest` export for every coefficient, test statistic, p-value, and supported confidence interval. Studio code only validates roles, converts confirmed ordinal labels to rank codes, and counts complete pairs; it does not reimplement correlation inference.
+- Chromium reference checks passed: Pearson r = 0.90146 (p = 0.0140868), Spearman ρ = 0.885714 (p = 0.0333333), Kendall τ = 0.733333 (p = 0.0555556), each with six complete pairs. A separate browser check verified the ordinal-category-order confirmation before Spearman rank coding.
+- GitHub Actions run [50578333084](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50578333084) passed all 66 Node.js tests and the complete Chromium browser smoke suite.
+- Current catalog totals: 86 methods, 92 decision rules, 56 questions, and 139 scenarios. Of 86 methods, 39 are connected to candidate-producing rules (45.3%); 47 remain unroutable. Nine methods are `implemented-and-verified`; 30 routed methods remain recommendation-only, and 77 methods remain non-runnable.
+- The nine runnable methods are Pearson correlation, Spearman rank correlation, Kendall tau correlation, Pearson chi-square independence, Fisher exact, Boschloo unconditional exact, asymptotic McNemar, exact conditional McNemar, and Cohen's kappa for two raters.
+- Next routing priority: the remaining independent-proportions method, then paired categorical/multiple-rater methods, reliability/agreement, diagnostic accuracy, regression/GLM/count, survival, meta-analysis, and planning methods. See `ROUTING-COVERAGE.md` for the current inventory.
