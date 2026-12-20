@@ -1743,6 +1743,75 @@
           }
         ]
       }
+    },
+    {
+      "id": "association-paired-records-confirmation",
+      "prompt": {
+        "en": "Are the two selected binary measurements matched to the same observational unit on each row?",
+        "ja": "選択した2つの二値測定値は、各行で同じ観測単位に対応づけられていますか？"
+      },
+      "help": {
+        "en": "McNemar's test requires a genuine pair for every unit. Confirm that each row contains the two measurements from the same person/item (wide paired data). Row order alone is not evidence of matching. If the data are in long format or the pairing cannot be verified, do not proceed with this recommendation.",
+        "ja": "McNemar検定には各対象の真正なペアが必要です。各行に同一人物・対象の2測定値があること（ワイド形式の対応データ）を確認してください。行順だけでは対応の根拠になりません。ロング形式、または対応を確認できない場合、この推薦には進みません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.association.pairedRecordsConfirmed",
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "priority": 186,
+      "stage": "intake",
+      "options": [
+        {
+          "value": true,
+          "label": {
+            "en": "Yes — each row contains both measurements from the same unit",
+            "ja": "はい — 各行に同一対象の両方の測定値がある"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No / cannot verify row-level matching",
+            "ja": "いいえ・行単位の対応を確認できない"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "association"
+          },
+          {
+            "path": "studyContext.association.dependence",
+            "op": "eq",
+            "value": "paired"
+          },
+          {
+            "path": "studyContext.association.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.categoryCountA",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.association.categoryCountB",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "not": {
+              "path": "studyContext.association.pairedRecordsConfirmed",
+              "op": "eq",
+              "value": true
+            }
+          }
+        ]
+      }
     }
   ]
 }
