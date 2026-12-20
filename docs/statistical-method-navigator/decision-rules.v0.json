@@ -4775,6 +4775,44 @@
             "path": "studyContext.estimand.equivalenceMargin",
             "op": "lt",
             "value": 1
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.groupColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.independentProportions.eventLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.independentProportions.independentUnitsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.independentProportions.referenceGroupLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.independentProportions.missingHandling",
+            "op": "in",
+            "value": [
+              "no-missing-values",
+              "exclude-complete-cases-prespecified"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.equivalenceScale",
+            "op": "eq",
+            "value": "proportion-difference"
           }
         ]
       },
@@ -18786,6 +18824,159 @@
       ],
       "testCaseIds": [
         "tamhane-t2-procedure-not-prespecified"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "binom-difference-equivalence-dependent-units-abstain",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "binom-difference-equivalence"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-proportions"
+          },
+          {
+            "path": "studyContext.independentProportions.independentUnitsConfirmed",
+            "op": "in",
+            "value": [
+              false,
+              "unsure"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The observations are paired, clustered, repeated, or independence is not established. This procedure is only for independent Bernoulli trials.",
+        "ja": "観測が対応あり・クラスター・反復である、または独立性が確認できていません。この手法は独立した二項試行のみを対象とします。"
+      },
+      "severity": "error",
+      "hardConstraint": true,
+      "priority": 138,
+      "evidenceRefs": [
+        "binom-difference-equivalence"
+      ],
+      "testCaseIds": [
+        "proportion-equivalence-dependent-units"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "binom-difference-equivalence-margin-invalid-abstain",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "binom-difference-equivalence"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-proportions"
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.estimand.equivalenceMarginConfirmed",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "path": "studyContext.estimand.equivalenceScale",
+                "op": "neq",
+                "value": "proportion-difference"
+              },
+              {
+                "path": "studyContext.estimand.equivalenceMargin",
+                "op": "lte",
+                "value": 0
+              },
+              {
+                "path": "studyContext.estimand.equivalenceMargin",
+                "op": "gte",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "A positive, justified, prespecified margin on the absolute risk-difference scale is required; do not derive it from the observed data.",
+        "ja": "絶対リスク差尺度で正の、根拠があり事前指定されたマージンが必要です。観測データから導いてはいけません。"
+      },
+      "severity": "error",
+      "hardConstraint": true,
+      "priority": 139,
+      "evidenceRefs": [
+        "binom-difference-equivalence"
+      ],
+      "testCaseIds": [
+        "proportion-equivalence-margin-invalid"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "binom-difference-equivalence-missing-policy-abstain",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "binom-difference-equivalence"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-proportions"
+          },
+          {
+            "path": "studyContext.independentProportions.hasMissingValues",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.independentProportions.missingHandling",
+            "op": "in",
+            "value": [
+              "not-prespecified",
+              "unsure"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "Incomplete rows cannot be treated as failures or silently excluded. Complete-case exclusion must be prespecified.",
+        "ja": "不完全な行を失敗として扱ったり、無断で除外したりできません。完全ケース除外を事前に定める必要があります。"
+      },
+      "severity": "error",
+      "hardConstraint": true,
+      "priority": 140,
+      "evidenceRefs": [
+        "binom-difference-equivalence"
+      ],
+      "testCaseIds": [
+        "proportion-equivalence-missing-not-prespecified"
       ],
       "status": "source-checked"
     }
