@@ -4362,6 +4362,224 @@
       ],
       "status": "source-checked",
       "notes": "Ask only after complete-block design, paired unit, outcome/group roles, and omnibus rank estimand are confirmed. Do not infer a prespecified method from data."
+    },
+    {
+      "version": "0.1",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "ordinal"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.groupColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "paired"
+          },
+          {
+            "path": "studyContext.design.pairingConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.completeBlockConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.unitIdColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "omnibus"
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedRankOmnibusProcedure",
+            "op": "in",
+            "value": [
+              "quade",
+              "unsure"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The analysis plan names Quade, but the confirmed outcome is ordinal. Quade weights within-block ranks by ranks of original-data block ranges and requires at least interval-scale measurement. Do not silently substitute Friedman; ask whether the plan is explicitly amended or pause for review.",
+        "ja": "解析計画ではQuade検定が指定されていますが、確認済みアウトカムは順序尺度です。Quade検定は元データのブロック範囲の順位で重み付けするため、少なくとも間隔尺度が必要です。Friedman検定へ黙って置き換えず、計画を明示的に変更するか、レビューのため停止するか確認します。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 132,
+      "evidenceRefs": [
+        "quade-complete-block-weighted-rank-omnibus",
+        "https://www.itl.nist.gov/div898/software/dataplot/refman1/auxillar/quade.htm"
+      ],
+      "testCaseIds": [
+        "quade-ordinal-outcome-ineligible-use-friedman"
+      ],
+      "status": "source-checked",
+      "notes": "Only an explicit answer of 'friedman' amends the plan and releases the Friedman recommendation. 'quade' or 'unsure' keeps the abstention active.",
+      "id": "quade-ordinal-plan-revision-needs-confirmation",
+      "action": "ask",
+      "questionId": "quade-ordinal-plan-revision-confirmation"
+    },
+    {
+      "version": "0.1",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "ordinal"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.groupColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "paired"
+          },
+          {
+            "path": "studyContext.design.pairingConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.completeBlockConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.unitIdColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "omnibus"
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedRankOmnibusProcedure",
+            "op": "in",
+            "value": [
+              "quade",
+              "unsure"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The analysis plan names Quade, but the confirmed outcome is ordinal. Quade weights within-block ranks by ranks of original-data block ranges and requires at least interval-scale measurement. Do not silently substitute Friedman; ask whether the plan is explicitly amended or pause for review.",
+        "ja": "解析計画ではQuade検定が指定されていますが、確認済みアウトカムは順序尺度です。Quade検定は元データのブロック範囲の順位で重み付けするため、少なくとも間隔尺度が必要です。Friedman検定へ黙って置き換えず、計画を明示的に変更するか、レビューのため停止するか確認します。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 132,
+      "evidenceRefs": [
+        "quade-complete-block-weighted-rank-omnibus",
+        "https://www.itl.nist.gov/div898/software/dataplot/refman1/auxillar/quade.htm"
+      ],
+      "testCaseIds": [
+        "quade-ordinal-outcome-ineligible-use-friedman"
+      ],
+      "status": "source-checked",
+      "notes": "Only an explicit answer of 'friedman' amends the plan and releases the Friedman recommendation. 'quade' or 'unsure' keeps the abstention active.",
+      "id": "quade-prespecified-ordinal-outcome-abstain",
+      "action": "abstain",
+      "methodIds": [
+        "friedman-complete-block-omnibus"
+      ]
     }
   ],
   "selectionPolicy": {
