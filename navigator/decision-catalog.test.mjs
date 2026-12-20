@@ -830,3 +830,45 @@ test("Welch intake asks for complete-case policy when profile reports missing ou
  const question=getNextQuestion(questions,rules,profile,context,answered);
  assert.equal(question?.id,"welch-missing-policy");
 });
+
+
+test("versioned navigator catalogs have unique IDs and closed cross-catalog references", () => {
+  const uniqueIds = (items, label) => {
+    const ids = items.map(item => item.id);
+    assert.equal(new Set(ids).size, ids.length, label + " IDs must be unique");
+    assert.ok(ids.every(id => typeof id === "string" && id.length > 0), label + " IDs must be non-empty strings");
+    return new Set(ids);
+  };
+
+  const methodIds = uniqueIds(methods, "Method");
+  const questionIds = uniqueIds(questions, "Question");
+  uniqueIds(rules, "Rule");
+  uniqueIds(scenarios, "Scenario");
+
+  for (const rule of rules) {
+    if (rule.action === "prefer" || rule.action === "include") {
+      assert.ok(Array.isArray(rule.methodIds) && rule.methodIds.length > 0, rule.id + " must identify candidate methods");
+      assert.equal(new Set(rule.methodIds).size, rule.methodIds.length, rule.id + " must not repeat candidate methods");
+    }
+    for (const methodId of rule.methodIds ?? []) {
+      assert.ok(methodIds.has(methodId), rule.id + " references unknown method " + methodId);
+    }
+    if (rule.action === "ask") {
+      assert.ok(questionIds.has(rule.questionId), rule.id + " references unknown question " + rule.questionId);
+    }
+  }
+
+  for (const scenario of scenarios) {
+    for (const methodId of scenario.expectedIncluded ?? []) {
+      assert.ok(methodIds.has(methodId), scenario.id + " expects unknown method " + methodId);
+    }
+  }
+
+  for (const method of methods) {
+    if (method.implementation?.studioExecutionStatus === "implemented-and-verified") {
+      assert.equal(method.implementation.status, "implemented", method.id + " must have implemented API status");
+      assert.ok(typeof method.implementation.verifiedSource === "string" && method.implementation.verifiedSource.length > 0,
+        method.id + " must retain its exact verified source reference");
+    }
+  }
+});
