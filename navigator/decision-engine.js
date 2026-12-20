@@ -828,6 +828,35 @@ export function synchronizeContext(studyContext, profile) {
       context.design.sampleSize = profile.rowCount;
     }
   }
+  if (outcome && group && context.design?.comparisonStructure === "multiple-independent-groups") {
+    const previous = context.multiGroupComparison || {};
+    const selectionChanged = (previous.outcomeColumnId && previous.outcomeColumnId !== outcome.id) ||
+      (previous.groupColumnId && previous.groupColumnId !== group.id);
+    const missingCount = column => {
+      const reported = Number(column.nMissing);
+      if (Number.isFinite(reported)) return Math.max(0, reported);
+      const valid = Number(column.nValid);
+      const rows = Number(profile?.rowCount);
+      return Number.isFinite(valid) && Number.isFinite(rows) ? Math.max(0, rows - valid) : 0;
+    };
+    const outcomeMissingCount = missingCount(outcome);
+    const groupMissingCount = missingCount(group);
+    const hasMissingValues = outcomeMissingCount > 0 || groupMissingCount > 0;
+    context.multiGroupComparison = {
+      outcomeColumnId: outcome.id,
+      groupColumnId: group.id,
+      outcomeMissingCount,
+      groupMissingCount,
+      hasMissingValues
+    };
+    if (!hasMissingValues) {
+      context.multiGroupComparison.missingHandling = "no-missing-values";
+    } else if (!selectionChanged && ["exclude-complete-cases-prespecified","not-prespecified","unsure"].includes(previous.missingHandling)) {
+      context.multiGroupComparison.missingHandling = previous.missingHandling;
+    }
+  } else {
+    delete context.multiGroupComparison;
+  }
   const diagnosticIndexTest = findColumn(profile, context.roleBindings?.indexTestColumnId);
   const diagnosticReference = findColumn(profile, context.roleBindings?.referenceStandardColumnId);
   if (diagnosticIndexTest || diagnosticReference || context.diagnosticAccuracy) {
