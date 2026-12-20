@@ -1734,3 +1734,10 @@
 - Preserved lag orientation and Box-test degrees of freedom; AR versus ARIMA scope and stationarity constraints; component extraction and cycle requirements; interpolation versus missingness modelling; and robust seasonal screening, zero-based flagged positions, replacement uncertainty and the risk of erasing real events.
 - Added five entries in exact English ID order with all required locale fields. French now contains 135/168 entries.
 - Next: translate concepts 136–140.
+
+## 2026-12-20 — Step 238: French translation batch 28
+
+- Translated concepts 136–140 into French: Williams/Shirley–Williams dose-versus-control tests, unit-root/stationarity tests, multivariate cointegration, spectral analysis/periodograms, and time-series nonlinearity tests.
+- Preserved parametric versus rank-based dose procedures and runtime permutation default; opposite unit-root/stationarity nulls and deterministic/lag choices; Phillips–Ouliaris series-count and p-value-table bounds; spectral preprocessing and white-noise reference interpretation; and randomized White-test reproducibility/lag assumptions.
+- Added five entries in exact English ID order with all required locale fields. French now contains 140/168 entries.
+- Next: translate concepts 141–145.
