@@ -95,7 +95,7 @@ import * as rs from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/
 import * as desc from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/descriptive.js";
 import * as tests from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/tests.js";
 import { buildDatasetProfile } from "./navigator/dataset-profile.js";
-import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch, executeWelchOneWay, executeClassicalOneWay, executeKruskalWallis, executePairedMeanDifference, executeOneSampleTTest, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareCochranQInputs, executeCochranQ, executeFriedmanNemenyiManyOne, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, executeDunnett, executeDunnManyOne, executeConoverManyOne, executeSteelManyOne } from "./navigator/method-execution.js";
+import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch, executeWelchOneWay, executeClassicalOneWay, executeKruskalWallis, executePairedMeanDifference, executeOneSampleTTest, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareCochranQInputs, executeCochranQ, executeFriedmanNemenyiManyOne, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, executeDunnett, executeDunnManyOne, executeConoverManyOne, executeSteelManyOne, executeTamhaneT2 } from "./navigator/method-execution.js";
 import { createInitialStudyContext, applyQuestionAnswer, buildNavigatorState } from "./navigator/decision-engine.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const words={
@@ -640,6 +640,21 @@ function renderSteelManyOneExecutionResult(execution){
  return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · tests.manyOneUTest</div><h3>"+esc(lang==="ja"?"Steelのmany-to-one順位和比較（正規近似）":"Steel many-to-one rank-sum (normal approximation)")+"</h3><p class='navigator-muted'>"+esc((lang==="ja"?"対照群: ":"Control: ")+execution.controlGroupLevel)+" · "+esc(alternative)+"</p><p class='navigator-muted'>"+esc(lang==="ja"?"比較ファミリー: 各処置群 対 選択した対照群":"Comparison family: each treatment versus the selected control")+"</p><p class='navigator-muted'>"+esc(ordinal)+"</p><p class='navigator-muted'>"+esc(shape)+" — "+esc(shapeCaution)+"</p><div class='cards'>"+comparisons+"</div><h4>"+esc(lang==="ja"?"群別解析対象数（対照群を先頭に表示）":"Group sample sizes (selected control first)")+"</h4><div class='cards'>"+counts+"</div><p class='navigator-muted'>"+esc((lang==="ja"?"多重性調整: ":"Multiplicity adjustment: ")+r.pAdjustMethod)+"</p><p class='navigator-muted'>"+esc(lang==="ja"?"同順位の補正分散はAPI内部で適用されます。APIから同順位警告は返されません。":"Tie-corrected variance is applied internally; the API does not return a tie warning.")+"</p><p class='navigator-muted'>"+esc(caution)+"</p>"+sparse+"</div>";
 }
 
+function renderTamhaneT2ExecutionResult(execution){
+ const r=execution.result||{},pairs=[];
+ for(let i=0;i<(r.rowNames||[]).length;i++)for(let j=0;j<=i;j++){
+  const statistic=r.statistic?.[i]?.[j],pValue=r.pValue?.[i]?.[j];
+  const statText=Number.isFinite(statistic)?fmt(statistic):"—",pText=Number.isFinite(pValue)?fmt(pValue):"—";
+  pairs.push(metric(r.rowNames[i]+" − "+r.colNames[j],"t = "+statText+" · Sidak p = "+pText));
+ }
+ const counts=(execution.groupCounts||[]).map(group=>metric(group.level+" n",group.n)).join("");
+ const warnings=(r.warnings||[]).map(warning=>"<div class='navigator-alert'>"+esc(warning)+"</div>").join("");
+ const caution=lang==="ja"
+  ?"全群ペアの平均差を比較します。各ペアのWelch–Satterthwaite自由度とSidak補正済み両側t確率を用います。APIはペアごとの自由度や同時信頼区間を返しません。等分散を仮定するT2'ではなく、既定のT2を実行しています。"
+  :"This is an all-pairs comparison of group means. Each pair uses Welch–Satterthwaite degrees of freedom and a Sidak-adjusted two-sided t probability. The API does not return pair-specific degrees of freedom or simultaneous confidence intervals. The default T2, not the pooled-df T2', was executed.";
+ return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · tests.tamhaneT2Test</div><h3>"+esc(lang==="ja"?"Tamhane T2法（不等分散・全ペア）":"Tamhane T2 all-pairs test (unequal variances)")+"</h3><p class='navigator-muted'>"+esc(execution.outcomeColumn+" · "+execution.groupColumn)+"</p><div class='cards'>"+pairs.join("")+"</div><h4>"+esc(lang==="ja"?"群別解析対象数":"Group sample sizes")+"</h4><div class='cards'>"+counts+"</div><p class='navigator-muted'>"+esc((lang==="ja"?"多重性調整: ":"Multiplicity adjustment: ")+r.pAdjustMethod)+"</p><p class='navigator-muted'>"+esc(caution)+"</p>"+warnings+"</div>";
+}
+
 function renderConoverManyOneExecutionResult(execution){
  const r=execution.result||{};
  const comparisons=(execution.treatmentLevels||[]).map((level,index)=>metric(level+" − "+execution.controlGroupLevel,
@@ -1177,6 +1192,13 @@ function runNavigatorMethod(methodId){
     measurement.orderedLevels||[],measurement.categoryOrderConfirmed,posthoc.friedmanOmnibusRejected,
     posthoc.requestedRankPosthocProcedure,tests.frdManyOneNemenyiTest
    );
+  }else if(methodId==="tamhane-t2-all-pairs-unequal-variance-means"){
+   const design=navContext.design||{},multi=navContext.multiGroupComparison||{},outcome=navContext.primaryOutcome||{},posthoc=navContext.multiplicityContext||{};
+   navExecutionResult=executeTamhaneT2(
+    data,columnName(outcome.columnId),columnName(design.groupColumnId),design.groupLevelIds||[],multi.missingHandling,
+    outcome.measurementType,outcome.measurementTypeConfirmed,design.commonVarianceAssumed,posthoc.requestedComparisonScope,
+    posthoc.primaryComparisonFamilySpecified,posthoc.requestedMeanPosthocProcedure,tests.tamhaneT2Test
+   );
   }else if(methodId==="steel-many-to-one-rank-sum"){
    const design=navContext.design||{},multi=navContext.multiGroupComparison||{},outcome=navContext.primaryOutcome||{},measurement=navContext.measurementContext||{},posthoc=navContext.multiplicityContext||{};
    navExecutionResult=executeSteelManyOne(
@@ -1332,6 +1354,7 @@ function renderNavigatorResults(state){
   navExecutionResult.methodId==="one-sample-z-test-known-sigma"?renderOneSampleZTestResult(navExecutionResult):
   navExecutionResult.methodId==="one-sample-wilcoxon-signed-rank"?renderOneSampleWilcoxonResult(navExecutionResult):
   navExecutionResult.methodId==="nemenyi-many-to-one-after-friedman"?renderFriedmanNemenyiManyOneResult(navExecutionResult):
+  navExecutionResult.methodId==="tamhane-t2-all-pairs-unequal-variance-means"?renderTamhaneT2ExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="steel-many-to-one-rank-sum"?renderSteelManyOneExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="conover-many-to-one-after-kruskal"?renderConoverManyOneExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="dunn-many-to-one-after-kruskal"?renderDunnManyOneExecutionResult(navExecutionResult):
