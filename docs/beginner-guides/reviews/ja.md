@@ -475,3 +475,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the response-family examples, link-scale versus response-scale interpretation, Gaussian/identity defaults, independence and overdispersion cautions, and the distinction between quasi-likelihood mean-variance models and full likelihood models. No correction proposed.
+
+### `model.logistic`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves factor-response event coding, binomial link options, log-odds and conditional odds-ratio interpretation, separation cautions, and the distinction between odds ratios and risk ratios. No correction proposed.
