@@ -37,6 +37,18 @@ async function answerProfileOption(page, prompt, prefix) {
   await select.selectOption(value);
   await page.locator("#navQuestionForm button[type=submit]").click();
 }
+async function testCatalogRetry(page) {
+  await page.route("**/docs/statistical-method-navigator/question-catalog.v0.json", route => route.abort());
+  await page.goto(baseUrl);
+  await page.locator('[data-sheet="navigator"]').click();
+  const error = page.locator("#navigatorFlow .navigator-error");
+  await error.waitFor();
+  if (await page.locator("#navQuestionForm").count()) throw new Error("Navigator showed a question despite a failed catalog load");
+  await page.unroute("**/docs/statistical-method-navigator/question-catalog.v0.json");
+  await page.locator("#navRetry").click();
+  await page.locator("#navQuestionForm").waitFor();
+  await page.locator("#navigatorFlow h3").filter({ hasText: "What do you want to establish" }).waitFor();
+}
 async function answerQuadeRevisionField(page, measurement, additive) {
   await page.goto(baseUrl);
   await page.locator('[data-sheet="data"]').waitFor();
@@ -166,6 +178,10 @@ try {
   await answerQuadeRevisionField(additiveRevisionPage, "Continuous / interval or ratio scale", false);
   await additiveRevisionPage.close();
   process.stdout.write("Quade plan-revision browser checks passed: both ineligible-plan paths retain abstention after unsure and release Friedman only after explicit amendment.\\n");
+  const retryPage = await browser.newPage();
+  await testCatalogRetry(retryPage);
+  await retryPage.close();
+  process.stdout.write("Catalog failure/retry browser check passed: a failed question-catalog request shows a recoverable error, and Retry loads the initial question.\\n");
 } finally {
   await browser.close();
   await new Promise(resolveClose => server.close(resolveClose));
