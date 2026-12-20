@@ -1323,3 +1323,10 @@
 - Preserved precision versus power distinction and distinct finite-population formulas; imperfect-test Youden correction; Cox event-count versus exponential group-2 sample-size output conventions and powerCT pilot-data difference; McNemar discordant-pair unit and exact-search limits; and Simon/selection/sequential stopping boundaries, information fractions and randomized tie handling.
 - Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 150 of 168 entries.
 - Next: translate concepts 151–155, covering intermittent-demand forecasting, forecast evaluation, binary-outcome meta-analysis, continuous-outcome meta-analysis and correlation meta-analysis.
+
+## 2026-12-20 — Step 175: Spanish translation batch 31
+
+- Translated concepts 151–155 into Spanish: intermittent-demand forecasting, time-series forecast evaluation, comparative binary-outcome meta-analysis, two-group continuous-outcome meta-analysis and correlation meta-analysis.
+- Preserved Croston/SBA/SBJ correction formulas and final-nonzero implementation difference; rolling-origin/no-leakage evaluation and Diebold–Mariano HLN/t reference; RR/OR/RD measure and zero-event inclusion rules; MD/SMD/ROM estimands and zero-SD exclusions; and Fisher-z versus direct-COR variance/sample-size requirements.
+- Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 155 of 168 entries.
+- Next: translate concepts 156–160, covering incidence-rate meta-analysis, proportion meta-analysis, state-space time-series models, single-mean meta-analysis and single-incidence-rate meta-analysis.
