@@ -2628,8 +2628,8 @@
           "All selected ratings are complete. The public kappamFleiss API rejects missing values; do not silently drop subjects or impute ratings."
         ],
         "profileSignals": [
-          "Show the selected rater columns, subject count, shared category set, and missing-rating count for every selected column.",
-          "Require at least three raters, at least two subjects, and at least two nominal categories."
+          "Show the selected rater columns, subject count, shared category set, and aggregate missing-rating count across selected columns.",
+          "Low-cardinality numeric columns may be offered as possible category codes, but the user must explicitly confirm that the ratings are nominal rather than ordered."
         ]
       },
       "assumptions": [
@@ -2703,7 +2703,7 @@
         "status": "verified",
         "reviewedOn": "2026-12-20",
         "confidence": "high",
-        "notes": "API restrictions checked against v1.43.0; method not suitable for incomplete rating matrices. Studio maps the shared nominal category labels to integer codes, preserves rows as subjects and columns as raters, rejects any missing rating, and delegates kappa/z/p-value to kappamFleiss."
+        "notes": "API restrictions checked against v1.43.0; method not suitable for incomplete rating matrices. Studio maps the shared nominal category labels to integer codes, preserves rows as subjects and columns as raters, rejects any missing rating, and delegates kappa/z/p-value to kappamFleiss. Low-cardinality numeric-coded columns are offered as candidates only with an explicit nominal-scale confirmation; category labels are recoded to integer IDs without using numeric distances."
       }
     },
     {
