@@ -504,3 +504,9 @@
 - Reviewed the public contracts for `wilcoxTest`, `brunnerMunzelTest` and `kruskalTest`.
 - Added Wilcoxon automatic exactness, conditional handling of ties/zeros and Pratt convention; Brunner–Munzel relative-effect direction and degenerate-variance behavior; and Kruskal–Wallis input forms, chi-square reference and formula missingness.
 - Marked four concepts reviewed. Cumulative reviewed concepts: **72**; remaining drafts: **96**.
+
+## 2026-12-20 — Step 76: review blocked and ordered rank tests
+
+- Reviewed the public contracts for `friedmanTest`, `quadeTest`, `jonckheereTest` and `pageTest`.
+- Distinguished Friedman chi-square and Quade F references; documented the complete unreplicated-block requirement and matrix/formula missingness differences; recorded Jonckheere variant-specific ordering, exactness and p-value behavior; and clarified Page's treatment/block ordering and complete-cell requirement.
+- Marked three concepts reviewed. Cumulative reviewed concepts: **75**; remaining drafts: **93**.

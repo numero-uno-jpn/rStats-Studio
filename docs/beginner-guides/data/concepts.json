@@ -1148,7 +1148,10 @@
         "Each block must contain one observation for every treatment for the standard unreplicated complete-block design.",
         "Blocks should be independent of one another.",
         "Friedman ranks treatments within each block; Quade additionally weights blocks according to their within-block dispersion.",
-        "Do not analyse repeated measurements as independent groups."
+        "Do not analyse repeated measurements as independent groups.",
+        "The matrix form has one row per block and one column per treatment; incomplete matrix rows are dropped. The formula form y ~ w | b requires every treatment-by-block cell exactly once after formula-variable missing rows are removed.",
+        "Friedman ranks treatments within each block and uses a chi-squared reference; Quade weights blocks by their within-block dispersion and reports an F statistic with numerator and denominator degrees of freedom.",
+        "The design must be unreplicated and complete; duplicate treatment-block cells or a missing cell after formula filtering cause an error."
       ]
     },
     "sourceRefs": [
@@ -1164,9 +1167,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Check Quade's exact design requirements and the API's handling of incomplete blocks.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed Friedman and Quade matrix/formula forms, complete unreplicated block requirements, distinct chi-square versus F reference distributions, and their different missing-cell handling.",
+      "languageReview": "English explanation reviewed against the verified blocked/trend rank-test contracts."
     },
     "schemaVersion": "0.1.0"
   },
@@ -1201,7 +1204,10 @@
         "Groups are independent and the group order is specified in advance, using the intended ordered factor levels.",
         "The null concerns equality of the group distributions; the alternative is a stochastic ordering in the specified direction.",
         "The exact or normal-approximation p-value depends on sample size and ties; the selected variant also affects two-sided p-value conventions.",
-        "This test is distinct from Williams-family dose-versus-control procedures, which have different assumptions and output conventions."
+        "This test is distinct from Williams-family dose-versus-control procedures, which have different assumptions and output conventions.",
+        "The default variant is DescTools; group labels are sorted by default, and explicit levels can set the hypothesized order.",
+        "For the DescTools variant, exact inference is used by default when there are no ties and at most 100 observations; ties trigger a normal approximation with a warning.",
+        "The clinfun variant has a different two-sided p-value convention and drops pairs with infinite values as well as missing values; it does not accept an exact option."
       ]
     },
     "sourceRefs": [
@@ -1212,9 +1218,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "The concept is now limited to Jonckheere–Terpstra. Verify the exact/approximate threshold, tie handling, group ordering and variant-specific two-sided p-value before approval.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed Jonckheere–Terpstra DescTools/clinfun variants, default group ordering, exact threshold and ties, two-sided p-value difference, and missing/infinite-value handling.",
+      "languageReview": "English explanation reviewed against the verified blocked/trend rank-test contracts."
     },
     "schemaVersion": "0.1.0"
   },
@@ -1250,7 +1256,10 @@
         "Each block must contain exactly one observation per treatment.",
         "Blocks are independent, while observations within a block are matched/repeated.",
         "Treatment levels must be supplied in the hypothesized order.",
-        "The test is not appropriate for incomplete or replicated treatment-by-block cells."
+        "The test is not appropriate for incomplete or replicated treatment-by-block cells.",
+        "The matrix form has one row per block and one column per treatment in the hypothesized order; long and formula forms use factor-level order for treatment and block labels.",
+        "Every treatment-by-block cell must occur exactly once. Formula rows with missing values are omitted by default before checking completeness; matrix missing values are a design error.",
+        "The default alternative is two-sided; non-finite observations and missing treatment/block labels are rejected."
       ]
     },
     "sourceRefs": [
@@ -1261,9 +1270,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify alternative direction and exact/approximate inference in the API contract.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed Page matrix/long/formula forms, treatment/block ordering, complete unreplicated block requirement, missingness behavior and alternative default.",
+      "languageReview": "English explanation reviewed against the verified blocked/trend rank-test contracts."
     },
     "schemaVersion": "0.1.0"
   },

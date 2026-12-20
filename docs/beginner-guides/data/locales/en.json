@@ -608,7 +608,8 @@
       "question": "Do the treatments differ after accounting for the matched blocks or subjects?",
       "whenToUse": [
         "Use for a complete-block design in which every block receives every treatment once.",
-        "Use Friedman for a rank-based comparison across blocks; Quade is another blocked rank procedure that weights blocks by their within-block dispersion."
+        "Use Friedman for a rank-based comparison across blocks; Quade is another blocked rank procedure that weights blocks by their within-block dispersion.",
+        "The matrix form uses one row per block and one column per treatment; the formula form is y ~ w | b."
       ],
       "assumptions": [
         "Blocks are independent of one another.",
@@ -618,12 +619,14 @@
       "interpretation": [
         "Friedman ranks treatments within each block and combines those ranks across blocks.",
         "Quade additionally weights blocks according to their within-block differences.",
-        "A significant omnibus result indicates evidence of treatment differences; follow-up comparisons require a design-appropriate adjustment."
+        "A significant omnibus result indicates evidence of treatment differences; follow-up comparisons require a design-appropriate adjustment.",
+        "Friedman uses a chi-squared reference distribution, while Quade uses an F statistic with numerator and denominator degrees of freedom."
       ],
       "cautions": [
         "Incomplete treatment-by-block combinations may invalidate the standard procedure.",
         "Do not substitute Kruskal–Wallis when the observations are repeated or matched.",
-        "The formula form and matrix form can handle missing cells differently; follow the data contract of the chosen overload."
+        "The formula form and matrix form can handle missing cells differently; follow the data contract of the chosen overload.",
+        "The formula form must remain complete after missing rows are removed; any missing treatment-by-block cell or duplicate cell makes the design invalid."
       ],
       "alternatives": [
         "Use Kruskal–Wallis for independent groups.",
@@ -642,7 +645,8 @@
       "assumptions": [
         "Groups are independent and their order is specified in advance using the intended ordered factor levels.",
         "The null concerns equality of group distributions; the alternative is a stochastic ordering in the specified direction.",
-        "Ties and sample size affect whether exact or normal-approximation inference is used; the selected variant also affects two-sided p-value conventions."
+        "Ties and sample size affect whether exact or normal-approximation inference is used; the selected variant also affects two-sided p-value conventions.",
+        "The default DescTools variant sorts group labels unless levels specify the hypothesized order. It uses exact inference when there are no ties and at most 100 observations; ties trigger a normal approximation with a warning."
       ],
       "interpretation": [
         "A small p-value is evidence against equality of the group distributions in favor of the specified ordered alternative.",
@@ -650,7 +654,8 @@
       ],
       "cautions": [
         "Do not use a trend test merely because the observed group summaries happen to be ordered.",
-        "Williams and Shirley–Williams are separate step-down dose-versus-control procedures with different assumptions and result conventions."
+        "Williams and Shirley–Williams are separate step-down dose-versus-control procedures with different assumptions and result conventions.",
+        "The clinfun variant uses a different two-sided p-value convention, drops infinite values and does not accept an exact option."
       ],
       "alternatives": [
         "Use an omnibus k-group test when no ordering is justified.",
@@ -664,12 +669,14 @@
       "summary": "Tests for a prespecified ordered treatment trend in a complete-block design using ranks aligned within blocks.",
       "question": "Do the treatments follow the hypothesized increasing or decreasing order across the matched blocks?",
       "whenToUse": [
-        "Use when every block or subject contributes one observation under each treatment and the treatment order is specified in advance."
+        "Use when every block or subject contributes one observation under each treatment and the treatment order is specified in advance.",
+        "The matrix form uses rows as blocks and columns as treatments in the hypothesized order; the formula form is y ~ treatment | block."
       ],
       "assumptions": [
         "Blocks are independent.",
         "Every block contains exactly one observation for each treatment.",
-        "The treatment order and direction of the alternative are prespecified."
+        "The treatment order and direction of the alternative are prespecified.",
+        "Each treatment-by-block combination must occur exactly once. Formula rows with missing variables are omitted before the completeness check; matrix missing values are a design error."
       ],
       "interpretation": [
         "The test combines within-block aligned ranks in the hypothesized treatment order.",
@@ -677,7 +684,8 @@
       ],
       "cautions": [
         "The standard design must be complete and unreplicated; missing treatment-block cells are not accepted.",
-        "Do not use an independent-groups Jonckheere test for repeated or matched data."
+        "Do not use an independent-groups Jonckheere test for repeated or matched data.",
+        "Non-finite observations and missing treatment/block labels are rejected; the default alternative is two-sided."
       ],
       "alternatives": [
         "Use Friedman for an omnibus treatment comparison without a specified order.",
