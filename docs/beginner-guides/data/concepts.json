@@ -5734,42 +5734,55 @@
       "dependence": "study_level_dependent",
       "design": "Specialized meta-analysis of sparse binary comparisons and rare-event study data using Mantel–Haenszel, Peto or binomial-normal models.",
       "requirements": [
-        "Provide event and non-event counts for each arm, with treatment/control orientation defined.",
-        "Mantel–Haenszel and Peto procedures pool study tables directly and have different assumptions from inverse-variance random-effects models.",
-        "Peto's method is an approximation and can be biased when treatment effects are large or allocation is unbalanced.",
-        "Zero-event studies and double-zero studies require a method that handles them explicitly; do not add arbitrary continuity corrections without justification.",
-        "The binomial-normal rmaGlmm family supports several arm-level structures (2x2 tables, event counts or proportions); verify the selected model and link before interpreting it.",
-        "rmaMh is an equal-effects Mantel–Haenszel procedure for OR, RR, RD, IRR or IRD; its default measure is OR. rmaPeto is an equal-effects odds-ratio method.",
-        "rmaGlmm fits binomial-normal or Poisson-normal models; its default model is UM.FS, default method is random-effects ML, and double-zero/double-all-event tables are dropped by default where applicable.",
-        "The public rmaMh/rmaPeto contracts disagree between the option metadata and descriptions about the default continuity-correction amount; do not state a single default until reconciled."
+        "rmaMh is a common-effect Mantel–Haenszel method for two-group OR, RR, RD, IRR or IRD data. It is not a random-effects meta-analysis and does not estimate tau².",
+        "rmaPeto is a common-effect Peto one-step method for the log odds ratio (OR) only. It is not a general random-effects model.",
+        "rmaGlmm fits binomial-normal or Poisson-normal generalized linear mixed models for OR, RR, RD, IRR, PLO, PLN, PR or IRLN. OR/IRR allow UM.FS, UM.RS, CM.EL or CM.AL; RR/RD cannot use conditional models; single-group measures use UM.FS.",
+        "For rmaGlmm, UM.FS uses fixed study intercepts; UM.RS uses random study intercepts. ML estimates a random treatment effect (tau²); EE imposes an equal treatment effect (tau² = 0). UM.RS with ML also estimates sigma² for study intercepts and can allow their correlation with treatment effects via cor.",
+        "CM.EL and CM.AL are conditional models based on the study margins (exact and approximate likelihood, respectively); they are available for OR/IRR, not RR/RD.",
+        "rmaGlmm defaults to model UM.FS, method ML, nAGQ = 7, test z and level 95. For UM.RS with ML, nAGQ is automatically set to 1 (Laplace) with a warning if a larger value is requested.",
+        "rmaGlmm supports moderators. btt selects coefficients for the omnibus QM test using one-based coefficient positions; by default all coefficients except the intercept are tested. The contract's numeric constraint currently describes zero-based indices, but runtime and the option description are one-based.",
+        "rmaGlmm reports coefficient tests, tau² (and sigma² for UM.RS), Wald and likelihood-ratio heterogeneity tests, QM for moderators, I²/H² and fit statistics. These tests are model-based and may be unstable with few studies.",
+        "For rmaGlmm, add/to continuity corrections affect the auxiliary study-level yi/vi values used for plots and I², not the GLMM likelihood fitted to raw counts. The model fit does not obtain its treatment effect by applying a 0.5 correction to zero cells.",
+        "For rmaGlmm, studies with no events in both groups (or only events in both groups) are uninformative for the relevant model structures and are omitted from fitting; IRR studies with zero events in both groups are similarly uninformative for non-UM.RS models.",
+        "rmaMh and rmaPeto accept add as a scalar or a two-value option: the first value corrects study-level yi/vi; the second corrects the pooled method. The runtime default is 0.5 for the first and 0 for the second, despite the contracts' default metadata saying 1.",
+        "For rmaMh/rmaPeto, to defaults to only0. In rmaMh, correct applies a continuity correction to the CMH test, not automatically to the pooled effect estimate. The pooled correction is controlled by the second add/to value.",
+        "For rmaMh/rmaPeto, drop00 can be scalar or a two-value option for study-level estimates and pooled method. Runtime defaults are [true, false]: study-level yi/vi omit double-zero/double-all-event tables, while the pooled calculation retains them (they contribute no information to the corresponding sums).",
+        "Peto's method is most defensible when treatment effects are small and treatment allocation is reasonably balanced; it can be biased with large effects or substantial imbalance.",
+        "For rmaMh/rmaPeto, the returned k and study-level yi/vi counts need not be identical because zero-information studies can remain in the pooled input while their auxiliary yi/vi are NaN.",
+        "Sparse-data corrections and study exclusions should be reported; different measures, corrections and model types can yield different estimands and likelihoods."
       ]
     },
     "sourceRefs": [
       {
-        "path": "docs/guide/05-meta-analysis.md",
-        "section": "Rare binary outcomes",
-        "purpose": "Sparse binary effect measures and method choice."
-      },
-      {
         "path": "spec/rstats-cs/functions/hypothesis-tests/rma-mh.json",
         "section": "semantics",
-        "purpose": "Mantel–Haenszel binary and incidence-rate effect measures."
+        "purpose": "Mantel–Haenszel common-effect measures, correction options and heterogeneity tests."
       },
       {
         "path": "spec/rstats-cs/functions/hypothesis-tests/rma-peto.json",
         "section": "semantics",
-        "purpose": "Peto one-step odds-ratio method and conditions."
+        "purpose": "Peto common-effect log-OR estimator and zero-cell behavior."
       },
       {
         "path": "spec/rstats-cs/functions/hypothesis-tests/rma-glmm.json",
         "section": "semantics",
-        "purpose": "Binomial-normal mixed models and supported arm-level structures."
+        "purpose": "GLMM measures, model types, ML/EE methods, quadrature, moderators and heterogeneity tests."
+      },
+      {
+        "path": "src/meta/rmaMh.ts",
+        "section": "rmaMh/rmaPeto/prepare",
+        "purpose": "Actual add/drop00 defaults, pooled corrections and Peto/MH calculations."
+      },
+      {
+        "path": "src/meta/rmaGlmm.ts",
+        "section": "prepare/rmaGlmm",
+        "purpose": "Model-specific likelihood, uninformative-study filtering, btt indexing and auxiliary yi/vi behavior."
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Reviewed rmaMh, rmaPeto and rmaGlmm measure families, equal/random-effects distinctions and zero-event handling. The continuity-correction default is internally inconsistent in the public contracts, so keep draft pending reconciliation.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed rmaMh, rmaPeto and rmaGlmm contracts and implementations. Verified common-effect versus GLMM distinctions, measure/model compatibility, UM.FS/UM.RS/CM.EL/CM.AL, ML/EE, nAGQ restriction, btt one-based runtime, raw-count likelihood versus auxiliary continuity-corrected yi/vi, and default add/drop00 pair semantics. Recorded stale contract defaults (add=1 vs runtime 0.5) and btt zero-based constraint.",
+      "languageReview": "English explanation reviewed to distinguish Mantel–Haenszel/Peto common-effect methods from GLMM random effects and to explain the role of continuity corrections without implying they alter the GLMM likelihood."
     },
     "schemaVersion": "0.1.0"
   },
