@@ -1352,3 +1352,10 @@
 - Confirmed the latest branch commit `3381e8f` refines Spanish explanations of effect sizes, Welch/Student inference and Mauchly's sphericity test. No additional Spanish translation was needed.
 - Corrected the progress record in this step; no locale data was changed.
 - Next: start German localization from the reviewed English source. Keep the English IDs and field structure unchanged and validate each batch before committing.
+
+## 2026-12-20 — Step 179: German translation batch 1
+
+- Created the German locale with concepts 1–5: independent two-sample t test, paired t test, contingency-table association, Kaplan–Meier survival/cumulative hazard, and two-group mean power/sample-size planning.
+- Preserved stable IDs and the English field structure; translated all user-facing strings while retaining function names, options, formulas, symbols and output conventions.
+- Checked the batch's intended ID order against the English source before creating the file. The new locale contains 5/168 entries.
+- Next: translate concepts 6–10, then run a structural check on the accumulated German entries.
