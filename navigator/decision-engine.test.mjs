@@ -9,6 +9,10 @@ import {
   getAnalysisPurposeCandidates,
   getCategoricalAssociationCandidates,
   getSelectedAssociationVariableCandidates,
+  getCorrelationVariableCandidates,
+  getCorrelationSelectedVariableCandidates,
+  getCorrelationTargetOptions,
+  getCorrelationOrdinalLevelCandidates,
   getAssociationOutcomeLevelCandidates,
   getAssociationGroupLevelCandidates,
   getAssociationPairedLevelCandidates,
@@ -450,6 +454,109 @@ test("abstains from McNemar when paired category labels differ", () => {
   const result = buildRecommendations(methods, rules, mismatchContext);
   assert.equal(result.recommendations.length, 0);
   assert.equal(result.abstentions.some(x => x.id === "categorical-association-abstain-mcnemar-category-labels-mismatch"), true);
+});
+
+test("routes continuous correlation by the prespecified estimand and independent-pair design", () => {
+  const questions = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/question-catalog.v0.json", import.meta.url), "utf8")).questions;
+  const rules = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/decision-rules.v0.json", import.meta.url), "utf8")).rules;
+  const methods = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/method-knowledge.v0.json", import.meta.url), "utf8")).methods;
+  const correlationProfile = {
+    rowCount: 12,
+    columns: [
+      { id: "column:x", name: "x", storageType: "number", inferredMeasurement: "continuous", nValid: 12, nUnique: 12, observedLevels: [1,2,3,4,5,6,7,8,9,10,11,12], numericSummary: { min: 1, max: 12 }, distributionSignals: [] },
+      { id: "column:y", name: "y", storageType: "number", inferredMeasurement: "continuous", nValid: 12, nUnique: 12, observedLevels: [2,4,6,8,10,12,14,16,18,20,22,24], numericSummary: { min: 2, max: 24 }, distributionSignals: [] }
+    ]
+  };
+  assert.equal(getAnalysisPurposeCandidates(correlationProfile).some(option => option.value === "correlation"), true);
+  assert.deepEqual(getCorrelationVariableCandidates(correlationProfile).map(x => x.value), ["column:x", "column:y"]);
+  let context = { analysisPurpose: "correlation", researchQuestion: "Is x linearly associated with y?" };
+  let answered = ["analysis-purpose", "research-question"];
+  let question = getNextQuestion(questions, rules, correlationProfile, context, answered);
+  assert.equal(question.id, "correlation-first-variable");
+  context = applyQuestionAnswer(context, question, "column:x", correlationProfile, answered).studyContext;
+  answered = [...answered, question.id];
+  question = getNextQuestion(questions, rules, correlationProfile, context, answered);
+  assert.equal(question.id, "correlation-second-variable");
+  assert.deepEqual(getCorrelationSelectedVariableCandidates(correlationProfile, context).map(x => x.value), ["column:y"]);
+  context = applyQuestionAnswer(context, question, "column:y", correlationProfile, answered).studyContext;
+  answered = [...answered, question.id];
+  question = getNextQuestion(questions, rules, correlationProfile, context, answered);
+  assert.equal(question.id, "correlation-independent-pairs-confirmation");
+  context = applyQuestionAnswer(context, question, true, correlationProfile, answered).studyContext;
+  answered = [...answered, question.id];
+  question = getNextQuestion(questions, rules, correlationProfile, context, answered);
+  assert.equal(question.id, "correlation-adjustment-confirmation");
+  context = applyQuestionAnswer(context, question, "unadjusted", correlationProfile, answered).studyContext;
+  answered = [...answered, question.id];
+  question = getNextQuestion(questions, rules, correlationProfile, context, answered);
+  assert.equal(question.id, "correlation-target-confirmation");
+  assert.deepEqual(getCorrelationTargetOptions(correlationProfile, context).map(x => x.value), ["linear", "monotonic", "concordance", "non-monotonic"]);
+  context = applyQuestionAnswer(context, question, "linear", correlationProfile, answered).studyContext;
+  assert.deepEqual(buildRecommendations(methods, rules, context).recommendations.map(x => x.methodId), ["pearson-correlation"]);
+});
+
+test("requires explicit ordinal order before recommending Spearman or Kendall", () => {
+  const questions = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/question-catalog.v0.json", import.meta.url), "utf8")).questions;
+  const rules = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/decision-rules.v0.json", import.meta.url), "utf8")).rules;
+  const methods = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/method-knowledge.v0.json", import.meta.url), "utf8")).methods;
+  const ordinalProfile = {
+    rowCount: 9,
+    columns: [
+      { id: "column:severity", name: "severity", storageType: "string", inferredMeasurement: "ordinal", nValid: 9, nUnique: 3, observedLevels: ["low", "medium", "high"], distributionSignals: [] },
+      { id: "column:function", name: "function", storageType: "string", inferredMeasurement: "ordinal", nValid: 9, nUnique: 3, observedLevels: ["poor", "fair", "good"], distributionSignals: [] }
+    ]
+  };
+  let context = synchronizeContext({
+    analysisPurpose: "correlation",
+    researchQuestion: "Are severity and function monotonically associated?",
+    correlation: {
+      variableAColumnId: "column:severity", variableBColumnId: "column:function",
+      independentPairsConfirmed: true, adjustmentTarget: "unadjusted", target: "monotonic"
+    }
+  }, ordinalProfile);
+  let answered = ["analysis-purpose", "research-question", "correlation-first-variable", "correlation-second-variable",
+    "correlation-independent-pairs-confirmation", "correlation-adjustment-confirmation", "correlation-target-confirmation"];
+  let question = getNextQuestion(questions, rules, ordinalProfile, context, answered);
+  assert.equal(question.id, "correlation-ordinal-order-a-confirmation");
+  assert.deepEqual(getCorrelationOrdinalLevelCandidates(ordinalProfile, context, "A").map(x => x.value), ["low", "medium", "high"]);
+  context = applyQuestionAnswer(context, question,
+    { orderedLevelsText: "low > medium > high", categoryOrderConfirmed: true }, ordinalProfile, answered).studyContext;
+  answered = [...answered, question.id];
+  question = getNextQuestion(questions, rules, ordinalProfile, context, answered);
+  assert.equal(question.id, "correlation-ordinal-order-b-confirmation");
+  assert.deepEqual(getCorrelationOrdinalLevelCandidates(ordinalProfile, context, "B").map(x => x.value), ["poor", "fair", "good"]);
+  context = applyQuestionAnswer(context, question,
+    { orderedLevelsText: "poor > fair > good", categoryOrderConfirmed: true }, ordinalProfile, answered).studyContext;
+  assert.deepEqual(buildRecommendations(methods, rules, context).recommendations.map(x => x.methodId), ["spearman-rank-correlation"]);
+  const unconfirmed = synchronizeContext({
+    ...context,
+    correlation: { ...context.correlation, ordinalOrderBConfirmed: false }
+  }, ordinalProfile);
+  const result = buildRecommendations(methods, rules, unconfirmed);
+  assert.equal(result.recommendations.length, 0);
+  assert.equal(result.abstentions.some(x => x.id === "correlation-abstain-unconfirmed-ordinal-order"), true);
+});
+
+test("abstains from ordinary correlation for dependent pairs, adjustment, or a non-monotonic target", () => {
+  const rules = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/decision-rules.v0.json", import.meta.url), "utf8")).rules;
+  const methods = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/method-knowledge.v0.json", import.meta.url), "utf8")).methods;
+  const base = {
+    analysisPurpose: "correlation",
+    correlation: {
+      variableAColumnId: "x", variableBColumnId: "y",
+      measurementA: "continuous", measurementB: "continuous",
+      ordinalOrderAConfirmed: true, ordinalOrderBConfirmed: true
+    }
+  };
+  for (const [patch, expectedRule] of [
+    [{ independentPairsConfirmed: false, adjustmentTarget: "unadjusted", target: "linear" }, "correlation-abstain-dependent-or-unknown-pairs"],
+    [{ independentPairsConfirmed: true, adjustmentTarget: "adjusted", target: "linear" }, "correlation-abstain-adjustment-required"],
+    [{ independentPairsConfirmed: true, adjustmentTarget: "unadjusted", target: "non-monotonic" }, "correlation-abstain-nonmonotonic-target"]
+  ]) {
+    const result = buildRecommendations(methods, rules, { ...base, correlation: { ...base.correlation, ...patch } });
+    assert.equal(result.recommendations.length, 0);
+    assert.equal(result.abstentions.some(x => x.id === expectedRule), true);
+  }
 });
 
 test("offers agreement purpose and guides nominal Cohen kappa with paired raters", () => {
