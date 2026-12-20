@@ -12510,11 +12510,11 @@
         "entry": "tests",
         "export": "binomDiffEquivalenceTest",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
-        "api": "binomDiffEquivalenceTest(x1, n1, x2, n2, { margin, alpha: 0.05, method: \"mn\" }); margin is required in (0,1); methods mn (default), mee, wald. Returns two one-sided z p-values and the dual 1−2α interval.",
+        "status": "implemented",
+        "api": "binomDiffEquivalenceTest(x1, n1, x2, n2, { margin, alpha: 0.05, method: 'mn' }); counts are derived from the explicitly selected event level and reference-first group order. The pinned API returns two one-sided score z tests, their maximum TOST p-value, and the dual 90% Miettinen–Nurminen interval.",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/equivalence.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "implemented-and-verified"
       },
       "evidence": [
         {
@@ -12533,7 +12533,7 @@
           "kind": "software-api",
           "citation": "rStats.js v1.43.0 binomDiffEquivalenceTest implementation and TSDoc.",
           "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/equivalence.ts",
-          "supports": "Miettinen–Nurminen default, Farrington–Manning and Wald options, and interval duality."
+          "supports": "Pinned public export, Miettinen–Nurminen default, result contract, and explicit distinction from the separate R equivalence::tost test."
         }
       ],
       "review": {
