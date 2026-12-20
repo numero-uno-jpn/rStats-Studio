@@ -157,6 +157,10 @@ export function getWelchGroupCandidates(profile) {
   (column.observedLevels||[]).length===2&&(column.possibleRoleSignals||[]).includes("name-suggests-group-or-condition")&&
   (column.observedLevels||[]).every(level=>Number(column.categoryCounts?.[JSON.stringify(level)]||0)>=2)).map(column=>columnOption(column));
 }
+export function getPairedMeanColumnCandidates(profile, excludedColumnId) {
+ return getWelchOutcomeCandidates(profile).filter(option=>option.value!==excludedColumnId);
+}
+
 export function getWelchGroupLevelCandidates(profile,studyContext={}) {
  const column=findColumn(profile,studyContext.welchMeanComparison?.groupColumnId);
  if(!column||columnMeasurement(column)!=="binary")return [];
@@ -494,6 +498,7 @@ export function getAnalysisPurposeCandidates(profile) {
   const diagnosticBinary = getDiagnosticBinaryCandidates(profile);
   const numeric = (profile?.columns || []).filter(c => ["continuous", "positive-continuous", "count"].includes(columnMeasurement(c)) && isUsableColumn(c));
   const methodComparisonColumns = getMethodComparisonCandidates(profile);
+  const pairedMeanCandidates = getPairedMeanColumnCandidates(profile);
   const cronbachItemCandidates = getCronbachItemCandidates(profile);
   const iccRatingCandidates = getIccRatingCandidates(profile);
   const units = getUnitIdCandidates(profile);
@@ -502,6 +507,9 @@ export function getAnalysisPurposeCandidates(profile) {
     purposeOption("interpret-current-data", "Understand the current dataset", "現在のデータを理解する", "Inspect structure, patterns, and potential data issues before choosing an inferential question.", "推測統計の課題を選ぶ前に、構造・パターン・データ上の問題を確認します。"),
     purposeOption("explore", "Explore patterns or associations", "パターン・関連を探索する", "Exploratory results must be labelled as exploratory and not presented as prespecified confirmation.", "探索的結果は探索的と明示し、事前規定された確認的結果として扱いません。")
   ];
+  if (pairedMeanCandidates.length >= 2) {
+    purposes.push(purposeOption("compare-paired-means", "Compare two paired measurements", "対応のある2つの測定値を比較する", "Use only when the two selected columns are genuinely matched within the same unit, one pair per independently sampled unit. The target is the mean of first-column minus second-column differences; row order alone never establishes pairing.", "選択する2列が同一単位内で真に対応し、独立に抽出された各単位につき1組である場合に限ります。対象は第1列−第2列のペア差の平均です。行順だけでは対応関係を確定できません。"));
+  }
   if (methodComparisonColumns.length >= 2) {
     purposes.push(purposeOption("method-comparison-agreement", "Compare two measurement methods for agreement", "2つの測定法の一致性を評価する", "Both columns must measure the same quantitative quantity on the same units. This includes one independent pair per subject and repeated measurements within subjects; later questions establish the pairing and subject-ID structure, difference direction, and prespecified acceptable difference.", "同じ量的対象を同じ単位で測定した2列が必要です。対象者ごとの独立した1組の測定と、対象者内の反復測定を含みます。後続の質問で対応関係、対象者ID、差の方向、事前に定めた許容差を確認します。"));
   }
@@ -679,6 +687,8 @@ export function resolveOptionsSource(source, profile, studyContext = {}) {
   switch (source) {
     case "profile.analysisPurposeCandidates": return getAnalysisPurposeCandidates(profile);
     case "profile.welchOutcomeCandidates": return getWelchOutcomeCandidates(profile);
+    case "profile.pairedMeanFirstColumnCandidates": return getPairedMeanColumnCandidates(profile);
+    case "profile.pairedMeanSecondColumnCandidates": return getPairedMeanColumnCandidates(profile, studyContext.primaryOutcome?.columnId);
     case "profile.welchGroupCandidates": return getWelchGroupCandidates(profile);
     case "profile.welchGroupLevelCandidates": return getWelchGroupLevelCandidates(profile, studyContext);
     case "profile.rocComparisonReferenceCandidates": return getRocComparisonReferenceCandidates(profile);
