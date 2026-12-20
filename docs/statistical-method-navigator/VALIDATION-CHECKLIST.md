@@ -32,7 +32,8 @@ Use the feature branch served from the repository root. Do not use the deployed 
 - [ ] Quade/Friedman questions ask about prespecification and additive block effects; observed p-values do not select the procedure.
 - [ ] Existing non-Navigator worksheets still work.
 - [x] Initial Navigator controls have visible associated labels and fit without horizontal page overflow at 320, 390, 768, and 1440 CSS-pixel widths.
-- [ ] Complete keyboard-only navigation, focus order/visibility, screen-reader announcements, and color-contrast audit.
+- [x] Focused keyboard smoke: skip link, Navigator activation, answer selection, Continue submission, visible focus indicator, and polite live-region presence.
+- [ ] Complete keyboard-only coverage of every workflow, focus-order audit, screen-reader testing, and color-contrast certification.
 
 ## Dataset edit and answer reset regression
 
@@ -174,4 +175,12 @@ No checks are marked passed in this document at creation time. Append dated reco
 - Chromium tested 320, 390, 768, and 1440 CSS-pixel widths. No horizontal page overflow; the initial question control remained within the viewport and had a visible associated label.
 - A narrow-screen overflow in the three-column distribution rows was fixed by stacking those rows and reducing mobile padding.
 - Not covered: full keyboard-only operation, focus sequence, assistive-technology announcements, or contrast certification.
+
+### Focused keyboard interaction regression — 2026-12-20
+- Branch: `feature/statistical-method-navigator`
+- Tested commit: `f38b4b0c1bd8a2acdd779c77c206c9868b3fb899`
+- Workflow run: [50561748634](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50561748634) — success.
+- Node suite: 33 passed, 0 failed, 0 skipped.
+- Chromium keyboard smoke verified skip-link focus and activation, main-content focus, Enter activation of Navigator, ArrowDown answer selection, Tab to Continue, Enter submission, visible focus styling, and a polite live region on the question flow.
+- Not covered: every branch of the questionnaire, all worksheets, screen-reader behavior, or full WCAG conformance.
 
