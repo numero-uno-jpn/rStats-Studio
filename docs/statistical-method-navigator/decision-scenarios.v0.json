@@ -329,7 +329,60 @@
         "automatic-tukey-after-welch"
       ],
       "requiredFollowup": "If pairwise contrasts are needed, define the comparison family and use a separately verified variance-appropriate multiplicity procedure.",
-      "rationale": "The target is an omnibus comparison of three independent-group means. Welch's one-way test is the default candidate; the omnibus test does not identify which groups differ."
+      "rationale": "The target is an omnibus comparison of three independent-group means. Welch's one-way test is the default candidate; the omnibus test does not identify which groups differ.",
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "mean-difference",
+          "description": "Omnibus comparison of population group means."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "multiple-independent-groups",
+          "numberOfGroups": 3,
+          "sampleSize": 90,
+          "commonVarianceAssumed": false,
+          "groupColumnId": "group"
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "omnibus",
+          "primaryComparisonFamilySpecified": "yes"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "multiGroupComparison": {
+          "outcomeColumnId": "outcome",
+          "groupColumnId": "group",
+          "outcomeMissingCount": 0,
+          "groupMissingCount": 0,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values"
+        }
+      },
+      "expectedAbstentions": []
     },
     {
       "id": "ordinal-independent-groups-relative-effect-unequal-shapes",
@@ -6141,7 +6194,8 @@
         "primaryOutcome": {
           "columnId": "outcome",
           "roleConfirmed": true,
-          "measurementType": "continuous"
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
         },
         "roleBindings": {
           "outcomeColumnIds": [
@@ -6160,7 +6214,8 @@
           "comparisonStructure": "multiple-independent-groups",
           "numberOfGroups": 3,
           "sampleSize": 90,
-          "commonVarianceAssumed": false
+          "commonVarianceAssumed": false,
+          "groupColumnId": "group"
         },
         "multiplicityContext": {
           "requestedComparisonScope": "omnibus",
@@ -6170,6 +6225,14 @@
           "hypothesisTiming": "specified-before-outcome-inspection",
           "primaryOutcomeTiming": "specified-before-outcome-inspection",
           "analysisPlanStatus": "written-before-analysis"
+        },
+        "multiGroupComparison": {
+          "outcomeColumnId": "outcome",
+          "groupColumnId": "group",
+          "outcomeMissingCount": 0,
+          "groupMissingCount": 0,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values"
         }
       },
       "analysisPlan": {
@@ -10388,6 +10451,130 @@
           "nullDifference": 0,
           "alternative": "two.sided",
           "confLevel": 0.95
+        }
+      }
+    },
+    {
+      "id": "welch-oneway-missing-not-prespecified-abstain",
+      "purpose": "test-hypothesis",
+      "expectedIncluded": [],
+      "expectedAbstentions": [
+        "multi-group-abstain-unprespecified-missingness"
+      ],
+      "forbidden": [
+        "welch-one-way-means"
+      ],
+      "rationale": "Missing outcomes are not silently omitted when complete-case exclusion was not prespecified.",
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "mean-difference",
+          "description": "Omnibus comparison of population group means."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "multiple-independent-groups",
+          "numberOfGroups": 3,
+          "sampleSize": 90,
+          "commonVarianceAssumed": false,
+          "groupColumnId": "group"
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "omnibus",
+          "primaryComparisonFamilySpecified": "yes"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "multiGroupComparison": {
+          "outcomeColumnId": "outcome",
+          "groupColumnId": "group",
+          "outcomeMissingCount": 2,
+          "groupMissingCount": 0,
+          "hasMissingValues": true,
+          "missingHandling": "not-prespecified"
+        }
+      }
+    },
+    {
+      "id": "welch-oneway-variance-not-assumed-explicitly",
+      "purpose": "test-hypothesis",
+      "expectedIncluded": [
+        "welch-one-way-means"
+      ],
+      "expectedAbstentions": [],
+      "rationale": "When equal variance is not explicitly assumed, Welch is the default omnibus procedure.",
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "mean-difference",
+          "description": "Omnibus comparison of population group means."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "multiple-independent-groups",
+          "numberOfGroups": 3,
+          "sampleSize": 90,
+          "groupColumnId": "group"
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "omnibus",
+          "primaryComparisonFamilySpecified": "yes"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "multiGroupComparison": {
+          "outcomeColumnId": "outcome",
+          "groupColumnId": "group",
+          "outcomeMissingCount": 0,
+          "groupMissingCount": 0,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values"
         }
       }
     }
