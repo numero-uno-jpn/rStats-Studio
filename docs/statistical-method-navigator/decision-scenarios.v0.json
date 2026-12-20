@@ -3729,9 +3729,7 @@
         "hypothesisTiming": "specified-before-outcome-inspection",
         "comparisonFamily": "omnibus"
       },
-      "expectedIncluded": [
-        "friedman-complete-block-omnibus"
-      ],
+      "expectedIncluded": [],
       "expectedNotIncluded": [
         "quade-complete-block-weighted-rank-omnibus"
       ],
@@ -3739,7 +3737,7 @@
         "recommend-quade-without-additive-block-effects",
         "choose-by-smallest-p-value"
       ],
-      "rationale": "The outcome is interval-scale and the complete-block design is confirmed, but additive block effects are explicitly not defensible. Quade is therefore ineligible; Friedman remains the appropriate rank-only complete-block procedure."
+      "rationale": "The outcome is interval-scale and the complete-block design is confirmed, but additive block effects are explicitly not defensible. Because Quade was prespecified, do not silently replace it with Friedman: ask whether the analysis plan is explicitly amended to Friedman; otherwise abstain and pause for review."
     },
     {
       "id": "quade-additivity-unknown-do-not-assume",
