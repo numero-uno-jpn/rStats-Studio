@@ -1343,3 +1343,8 @@
 
 - Spanish locale now contains 35/168 concepts. Concepts 31–35 cover ordered proportion trends, Poisson rates, multiplicity adjustment, all-pairs post-hoc comparisons and Dunnett many-to-one comparisons.
 - Next batch: concepts 36–40 (multiplicity-adjustment methods, equivalence testing, mean equivalence, rank-based equivalence and proportion equivalence).
+
+## 2026-12-20 — Spanish localization batch 8
+
+- Spanish locale now contains 40/168 concepts. Concepts 36–40 cover p-value multiplicity adjustment, equivalence/MET overview, mean TOST, rank-based TOST and two-proportion equivalence.
+- Next batch: concepts 41–45 (sphericity, standardized effect sizes, standardized mean differences, ANOVA effect sizes and proportion effect sizes).
