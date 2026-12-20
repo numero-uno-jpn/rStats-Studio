@@ -30,7 +30,8 @@
         "unsure",
         "interpret-current-data",
         "roc-analysis",
-        "roc-comparison"
+        "roc-comparison",
+        "compare-two-independent-means"
       ]
     },
     "analysisMode": {
@@ -1072,6 +1073,90 @@
             "specificity-at-sensitivity",
             "partial-auc"
           ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "welchMeanComparison": {
+      "type": "object",
+      "properties": {
+        "outcomeColumnId": {
+          "type": "string"
+        },
+        "groupColumnId": {
+          "type": "string"
+        },
+        "group1Level": {
+          "type": "string"
+        },
+        "groupMeaning": {
+          "type": "string"
+        },
+        "scaleConfirmation": {
+          "enum": [
+            "meaningful-quantitative-scale",
+            "not-meaningful-or-ordinal",
+            "unsure"
+          ]
+        },
+        "independenceConfirmation": {
+          "enum": [
+            "independent-one-row-per-unit",
+            "paired-repeated-or-clustered",
+            "unsure"
+          ]
+        },
+        "meanEstimandConfirmation": {
+          "enum": [
+            "mean-difference-intended",
+            "other-estimand",
+            "unsure"
+          ]
+        },
+        "causalIntent": {
+          "enum": [
+            "descriptive-association",
+            "causal-effect-intended",
+            "unsure"
+          ]
+        },
+        "nullDifferenceConfirmation": {
+          "enum": [
+            "zero-difference",
+            "nonzero-or-uncertain"
+          ]
+        },
+        "alternative": {
+          "enum": [
+            "two.sided",
+            "less",
+            "greater",
+            "unsure"
+          ]
+        },
+        "outcomeMissingCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "groupMissingCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "hasMissingValues": {
+          "type": "boolean"
+        },
+        "missingHandling": {
+          "enum": [
+            "no-missing-values",
+            "exclude-complete-cases-prespecified",
+            "not-prespecified",
+            "unsure"
+          ]
+        },
+        "confLevel": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "exclusiveMaximum": 1
         }
       },
       "additionalProperties": false
