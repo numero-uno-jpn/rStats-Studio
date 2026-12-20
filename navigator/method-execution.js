@@ -35,3 +35,71 @@ export function executePearsonChiSquare(data, columnA, columnB, chisqTest) {
   if (!result || typeof result !== "object") throw new TypeError("rStats.js chisqTest returned an invalid result.");
   return { methodId: "pearson-chi-square-independence", columnA, columnB, result };
 }
+
+function compareCodePoints(a, b) {
+  const left = [...a].map(character => character.codePointAt(0));
+  const right = [...b].map(character => character.codePointAt(0));
+  const length = Math.min(left.length, right.length);
+  for (let i = 0; i < length; i++) {
+    if (left[i] !== right[i]) return left[i] - right[i];
+  }
+  return left.length - right.length;
+}
+
+/**
+ * Prepare a two-way count table for the pinned rStats.js Fisher exact test.
+ * This performs only complete-pair filtering and category counting; the exact
+ * conditional test, odds-ratio estimate, and interval are delegated to rStats.js.
+ */
+export function buildContingencyTable(data, columnA, columnB) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    throw new TypeError("A column-oriented dataset is required.");
+  }
+  if (typeof columnA !== "string" || !columnA || typeof columnB !== "string" || !columnB) {
+    throw new TypeError("Two selected column names are required.");
+  }
+  if (columnA === columnB) throw new Error("Select two distinct categorical columns.");
+  const x = data[columnA], y = data[columnB];
+  if (!Array.isArray(x) || !Array.isArray(y)) throw new Error("A selected categorical column is unavailable.");
+  if (x.length !== y.length) throw new Error("Selected categorical columns have different row counts.");
+
+  const factorX = x.map(factorValue), factorY = y.map(factorValue);
+  const rowLevels = [...new Set(factorX.filter(value => value !== null))].sort(compareCodePoints);
+  const colLevels = [...new Set(factorY.filter(value => value !== null))].sort(compareCodePoints);
+  if (rowLevels.length !== 2 || colLevels.length !== 2) {
+    throw new RangeError("Fisher's exact test requires exactly two observed levels in each selected variable.");
+  }
+  const rowIndex = new Map(rowLevels.map((level, index) => [level, index]));
+  const colIndex = new Map(colLevels.map((level, index) => [level, index]));
+  const table = rowLevels.map(() => colLevels.map(() => 0));
+  let completePairs = 0;
+  for (let i = 0; i < factorX.length; i++) {
+    const row = factorX[i], column = factorY[i];
+    if (row === null || column === null) continue;
+    table[rowIndex.get(row)][colIndex.get(column)]++;
+    completePairs++;
+  }
+  return { rowLevels, colLevels, table, completePairs };
+}
+
+/**
+ * Execute Fisher's two-sided conditional exact test for a confirmed 2×2 table.
+ * All inferential calculations are delegated to the pinned rStats.js export.
+ */
+export function executeFisherExact(data, columnA, columnB, fisherTest) {
+  if (typeof fisherTest !== "function") throw new TypeError("The pinned rStats.js fisherTest export is unavailable.");
+  const contingency = buildContingencyTable(data, columnA, columnB);
+  const result = fisherTest(contingency.table, {
+    alternative: "two.sided",
+    confInt: true,
+    confLevel: 0.95
+  });
+  if (!result || typeof result !== "object") throw new TypeError("rStats.js fisherTest returned an invalid result.");
+  return {
+    methodId: "fisher-exact-conditional-2x2",
+    columnA,
+    columnB,
+    ...contingency,
+    result
+  };
+}
