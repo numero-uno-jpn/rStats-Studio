@@ -850,3 +850,16 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the supplied-score (not estimated propensity-score) requirement, without-replacement matching, ATT/ATC/ATE distinctions, post-match balance assessment, and the limitation that matching cannot remove unmeasured confounding. No correction proposed.
+
+### `causal.weighting`
+
+**Status:** reviewed — findings.
+
+All eight fields and all array elements were checked. The translation preserves the target-population estimands, positivity/overlap requirement, method-specific balance approaches, post-weighting diagnostics, and the warning that good measured-covariate balance does not eliminate unmeasured confounding.
+
+**Finding 1**
+- **Field:** `assumptions[3]`
+- **Severity:** Minor (terminology / naturalness)
+- **Existing:** 「IPTは重みの傾斜」
+- **Suggested replacement:** 「IPTは逆確率傾斜」
+- **Rationale:** “IPT” is the inverse probability tilting method. 「重みの傾斜」 is an awkward literal rendering and does not identify the established method concept. 「逆確率傾斜」 is more precise and concise.
