@@ -1043,3 +1043,24 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Current totals: 86 methods, 97 decision rules, 64 questions, and 144 scenarios. There are 40 routed methods (46.5%), 46 unrouted methods, 10 runnable methods, 30 routed-but-not-runnable methods, and 76 non-runnable methods.
 - Next priority is paired categorical and multiple-rater methods: Stuart–Maxwell, Bowker, and Fleiss kappa.
 - Documentation commits: routing coverage `8d2e4064a0`; method register `8a61d0fa51`; plan `a1a4825507`.
+
+
+### Step 96 — Source audit and paired multi-category decision route (2026-12-20)
+- Verified the rStats.js v1.43.0 public contracts for `stuartMaxwellTest` and `mcnemarTest`: Stuart–Maxwell tests equality of row/column marginals; for k>2, `mcnemarTest` implements Bowker symmetry with df = k(k−1)/2. The k=2 case remains the existing McNemar route.
+- Added an explicit scientific-target question distinguishing marginal homogeneity from full transition-table symmetry. The route also requires paired records, identical observed category sets, semantic category alignment, and a user-selected baseline/follow-up orientation.
+- Generalized the paired-record confirmation question from binary-only to all categorical levels. Added hard abstentions for unconfirmed row matching, category-set mismatch, unconfirmed category meanings, missing baseline orientation, and uncertain null hypothesis.
+- Added two candidate rules and five hard-abstention rules, two adaptive questions, and seven paired multi-category scenarios. Key commits: category-set synchronization `3a23e5e073`; question catalog `e3871d846b`; preference/abstention rules `7298623e7c`, `cba18af925`.
+
+### Step 97 — Integrate and numerically verify Stuart–Maxwell and Bowker (2026-12-20)
+- Added a square transition-table adapter that validates exact category-set equality, excludes and counts incomplete pairs, and delegates all inferential calculations to rStats.js `tests.stuartMaxwellTest` or `tests.mcnemarTest` (Bowker for k>2).
+- Added separate result rendering with the full transition table, statistic, degrees of freedom, p-value, complete/missing pair counts, and asymptotic chi-square caveat. No expected counts or inferential statistics are calculated locally.
+- Added unit tests for table construction, missing pairs, category mismatch, and delegation. Added Chromium flows for both null hypotheses using the same 3×3 transition table.
+- GitHub Actions run [50580550149](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50580550149) passed all 75 Node.js tests and the complete Chromium browser smoke suite.
+- Verified browser results (86 complete pairs, table `[[20,3,2],[4,15,6],[1,5,30]]`): Stuart–Maxwell X-squared = 0.305344, df = 2, p = 0.858411; Bowker X-squared = 0.5671, df = 3, p = 0.903921.
+- Key commits: adapter `a5c43e0624`; adapter tests `4b17d21df1`; UI integration `8bb00522ba`; browser tests `ebf7bed974`, `2860b5eb94`; runnable metadata `042de2626a`.
+
+### Step 98 — Refresh plan and routing inventory (2026-12-20)
+- Updated `ROUTING-COVERAGE.md`, `METHOD-COVERAGE-REGISTER.md`, and `PLAN.md` to reflect the paired multi-category integration.
+- Current totals: 86 methods, 104 decision rules, 66 questions, and 151 scenarios. There are 42 routed methods (48.8%), 44 unrouted methods, 12 runnable methods, 30 routed-but-not-runnable methods, and 74 non-runnable methods.
+- Next priority: Fleiss kappa for three or more raters, then reliability and quantitative method agreement.
+- Documentation commits: `e31e2434b6` (routing coverage), `a657fe37de` (method register), `4b122ddb70` (plan).
