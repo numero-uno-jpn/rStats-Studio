@@ -16413,6 +16413,327 @@
       ],
       "status": "source-checked",
       "notes": "Post-hoc many-to-one comparisons are gated on a rejected Friedman omnibus test."
+    },
+    {
+      "id": "nemenyi-many-to-one-family-prespec-needs-confirmation",
+      "version": "0.1",
+      "action": "ask",
+      "methodIds": [
+        "nemenyi-many-to-one-after-friedman"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.groupColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "many-to-one"
+          },
+          {
+            "path": "studyContext.design.controlGroupLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "in",
+            "value": [
+              "ordinal",
+              "continuous"
+            ]
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "complete-block"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "paired"
+          },
+          {
+            "path": "studyContext.design.pairingConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.completeBlockConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedRankPosthocProcedure",
+            "op": "eq",
+            "value": "nemenyi"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.blocksIndependentConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedRankOmnibusProcedure",
+            "op": "in",
+            "value": [
+              "friedman",
+              "either"
+            ]
+          },
+          {
+            "path": "studyContext.multiplicityContext.friedmanOmnibusRejected",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "path": "studyContext.primaryOutcome.measurementType",
+                  "op": "eq",
+                  "value": "ordinal"
+                },
+                {
+                  "not": {
+                    "path": "studyContext.measurementContext.categoryOrderConfirmed",
+                    "op": "eq",
+                    "value": true
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "not": {
+              "path": "studyContext.multiplicityContext.primaryComparisonFamilySpecified",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "The many-to-one family must be prespecified before examining results. Confirm the plan status before allowing Nemenyi follow-up.",
+        "ja": "多対一比較ファミリーは結果確認前に事前指定されている必要があります。Nemenyi追跡比較を許可する前に、計画上の指定状況を確認してください。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 139,
+      "evidenceRefs": [
+        "nemenyi-many-to-one-after-friedman"
+      ],
+      "testCaseIds": [
+        "friedman-nemenyi-many-to-one-control",
+        "friedman-nemenyi-omnibus-result-unknown",
+        "friedman-nemenyi-omnibus-not-significant"
+      ],
+      "status": "source-checked",
+      "notes": "Place the confirmed control in the first matrix column; do not infer the control from label order.",
+      "questionId": "nemenyi-many-to-one-family-prespecification"
+    },
+    {
+      "id": "nemenyi-many-to-one-family-not-prespecified-abstain",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "nemenyi-many-to-one-after-friedman"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.groupColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "many-to-one"
+          },
+          {
+            "path": "studyContext.design.controlGroupLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "in",
+            "value": [
+              "ordinal",
+              "continuous"
+            ]
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "complete-block"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "paired"
+          },
+          {
+            "path": "studyContext.design.pairingConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.completeBlockConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedRankPosthocProcedure",
+            "op": "eq",
+            "value": "nemenyi"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.blocksIndependentConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedRankOmnibusProcedure",
+            "op": "in",
+            "value": [
+              "friedman",
+              "either"
+            ]
+          },
+          {
+            "path": "studyContext.multiplicityContext.friedmanOmnibusRejected",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "path": "studyContext.primaryOutcome.measurementType",
+                  "op": "eq",
+                  "value": "ordinal"
+                },
+                {
+                  "not": {
+                    "path": "studyContext.measurementContext.categoryOrderConfirmed",
+                    "op": "eq",
+                    "value": true
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "path": "studyContext.multiplicityContext.primaryComparisonFamilySpecified",
+            "op": "in",
+            "value": [
+              "no",
+              "partly",
+              "unsure"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The treatment-versus-control family was not fully prespecified before examining results. Do not recommend confirmatory Nemenyi many-to-one inference.",
+        "ja": "処置群対対照群の比較ファミリーが結果確認前に完全には事前指定されていません。確認的なNemenyi many-to-one推論は推奨しません。"
+      },
+      "severity": "info",
+      "hardConstraint": true,
+      "priority": 151,
+      "evidenceRefs": [
+        "nemenyi-many-to-one-after-friedman"
+      ],
+      "testCaseIds": [
+        "friedman-nemenyi-many-to-one-control",
+        "friedman-nemenyi-omnibus-result-unknown",
+        "friedman-nemenyi-omnibus-not-significant"
+      ],
+      "status": "source-checked",
+      "notes": "Place the confirmed control in the first matrix column; do not infer the control from label order."
     }
   ],
   "selectionPolicy": {

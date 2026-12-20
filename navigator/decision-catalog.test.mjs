@@ -1198,3 +1198,12 @@ test("Friedman Nemenyi asks for a registered post-hoc procedure before checking 
  const next=getNextQuestion(questions,rules,{rowCount:96,columns:[]},unknown.studyContext,answered);
  assert.equal(next?.id,"friedman-many-to-one-posthoc-procedure");
 });
+
+test("Friedman Nemenyi requires a fully prespecified many-to-one family",()=>{
+ const unknown=byScenario("friedman-nemenyi-family-prespec-unknown");
+ const answered=questions.map(question=>question.id).filter(id=>id!=="nemenyi-many-to-one-family-prespecification");
+ const next=getNextQuestion(questions,rules,{rowCount:96,columns:[]},unknown.studyContext,answered);
+ assert.equal(next?.id,"nemenyi-many-to-one-family-prespecification");
+ const notPrespecified=buildRecommendations(methods,rules,byScenario("friedman-nemenyi-family-not-prespecified").studyContext);
+ assert.equal(notPrespecified.recommendations.some(item=>item.methodId==="nemenyi-many-to-one-after-friedman"),false);
+});

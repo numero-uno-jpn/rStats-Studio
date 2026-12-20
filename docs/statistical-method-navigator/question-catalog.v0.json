@@ -9640,6 +9640,53 @@
           }
         ]
       }
+    },
+    {
+      "id": "nemenyi-many-to-one-family-prespecification",
+      "prompt": {
+        "en": "Was this treatment-versus-control comparison family specified in the analysis plan before examining the results?",
+        "ja": "この処置群対対照群の比較ファミリーは、結果を確認する前に解析計画で指定されていましたか？"
+      },
+      "help": {
+        "en": "A many-to-one follow-up family must be prespecified. Do not choose the control or family after seeing the observed differences or p-values.",
+        "ja": "多対一の追跡比較ファミリーは事前指定が必要です。観測された差やp値を見てから対照群や比較ファミリーを選んではいけません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.multiplicityContext.primaryComparisonFamilySpecified",
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "priority": 139,
+      "options": [
+        {
+          "value": "yes",
+          "label": {
+            "en": "Yes — specified before examining results",
+            "ja": "はい — 結果確認前に指定済み"
+          }
+        },
+        {
+          "value": "no",
+          "label": {
+            "en": "No — selected after examining results",
+            "ja": "いいえ — 結果を見た後に選択"
+          }
+        },
+        {
+          "value": "partly",
+          "label": {
+            "en": "Only partly specified",
+            "ja": "一部のみ指定"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "不明"
+          }
+        }
+      ],
+      "stage": "adaptive"
     }
   ]
 }
