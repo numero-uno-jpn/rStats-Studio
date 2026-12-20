@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
+  applyQuestionAnswer,
   buildRecommendations,
   getNextQuestion
 } from "./decision-engine.js";
@@ -100,3 +101,20 @@ test("the navigator asks about additive block effects before including a request
   const question = questions.find(item => item.id === "additive-block-effects-confirmation");
   assert.equal(getNextQuestion([question], rules, { columns: [] }, context)?.id, question.id);
 });
+
+test("records an ordinal outcome's prespecified Quade plan and asks for explicit amendment", () => {
+  const context = JSON.parse(JSON.stringify(byScenario("quade-ordinal-outcome-ineligible-use-friedman").studyContext));
+  delete context.multiplicityContext.requestedRankOmnibusProcedure;
+
+  const preference = getNextQuestion(questions, rules, { columns: [] }, context);
+  assert.equal(preference?.id, "rank-omnibus-procedure-preference");
+
+  const answered = applyQuestionAnswer(context, preference, "quade", { columns: [] });
+  const revision = getNextQuestion(questions, rules, { columns: [] }, answered.studyContext, answered.answeredQuestionIds);
+  assert.equal(revision?.id, "quade-ordinal-plan-revision-confirmation");
+
+  const result = buildRecommendations(methods, rules, answered.studyContext);
+  assert.equal(result.recommendations.length, 0);
+  assert.equal(result.abstentions.some(item => item.id === "quade-prespecified-ordinal-outcome-abstain"), true);
+});
+
