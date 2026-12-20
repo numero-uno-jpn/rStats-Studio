@@ -1608,3 +1608,9 @@
 - Preserved one-degree-of-freedom linear trend and default scores; Poisson exposure units, exact conditional binomial inference and rate-ratio orientation; family-wise versus false-discovery-rate criteria and Hommel constraints; pooled versus unequal-variance post-hoc references and Scheffé contrast inference; and Dunnett control ordering plus implementation-specific simultaneous two-sided p-values.
 - Validated all 35 French entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
 - Result: zero structural issues. Next: translate concepts 36–40.
+## 2026-12-20 — Step 219: French translation batch 8
+
+- Translated concepts 36–40 into French: generic p-value adjustment, equivalence/minimal-effect testing, mean TOST, rank-based TOST, and two-proportion equivalence.
+- Preserved family-wise versus FDR adjustment assumptions and family-size constraints; EQU versus MET null/alternative direction and dual confidence intervals; mean TOST design-specific Welch/Student/log/bootstrap options and ratio bounds; rank-shift versus mean estimands, Pratt zero handling and approximation limits; and Miettinen–Nurminen/Farrington–Manning/Wald variance and boundary behavior.
+- Validated all 40 French entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
+- Result: zero structural issues. Next: translate concepts 41–45.
