@@ -1240,3 +1240,9 @@
 
 - Added Chinese translations for ordered rank trends, blocked Page trend, variance/scale tests, Grubbs and normality diagnostics, KS distribution testing, and one-/multi-group/paired proportion methods.
 - Preserved stochastic-order hypotheses, variance-model distinctions, normality-test calibrations, exact/approximate behavior and paired categorical dependence. Simplified Chinese coverage is now **30 / 168**.
+
+
+## 2026-12-20 — Step 155: Simplified Chinese translation batch 4
+
+- Added Chinese explanations for proportion trends, exact Poisson rates, multiple-comparison procedures, all-pairs and many-to-one mean comparisons, p-value adjustment, and mean/rank/proportion equivalence methods.
+- Preserved rate denominators, comparison-family definitions, shared-control dependence, equivalence margins and TOST logic. Simplified Chinese coverage is now **40 / 168**.

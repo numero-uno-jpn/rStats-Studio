@@ -729,3 +729,10 @@
 - Translated concepts 21–30 into zh-CN.
 - Preserved ordered alternative direction, complete-block requirements, variance-test assumptions, Grubbs single-endpoint scope, normality test null/calibration differences, KS parameter-estimation limits and paired-proportion design distinctions.
 - Chinese locale now contains 30 of 168 entries.
+
+
+## 2026-12-20 — Step 92: Simplified Chinese translation batch 4
+
+- Translated concepts 31–40 into zh-CN.
+- Preserved ordered proportion trend, exact Poisson rate interpretation, FWER/FDR distinctions, pairwise versus shared-control comparison, and equivalence/minimal-effect null structures across means, ranks and proportions.
+- Chinese locale now contains 40 of 168 entries.
