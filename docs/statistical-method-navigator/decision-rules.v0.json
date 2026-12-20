@@ -5048,6 +5048,16 @@
             "path": "studyContext.association.inferenceFramework",
             "op": "eq",
             "value": "independent-binomial-samples"
+          },
+          {
+            "path": "studyContext.association.groupColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.outcomeColumnId",
+            "op": "exists",
+            "value": true
           }
         ]
       },
@@ -5295,6 +5305,68 @@
       ],
       "status": "source-checked",
       "notes": "An unsure answer must not silently fall through to either exact test."
+    },
+    {
+      "id": "categorical-association-abstain-boschloo-roles-unconfirmed",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [],
+      "hardConstraint": true,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "association"
+          },
+          {
+            "path": "studyContext.association.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.association.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.categoryCountA",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.association.categoryCountB",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.association.inferenceFramework",
+            "op": "eq",
+            "value": "independent-binomial-samples"
+          },
+          {
+            "not": {
+              "path": "studyContext.association.groupColumnId",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "The independent-binomial sampling framework was selected, but the group variable has not been identified. Boschloo's two-sample test requires a defined group and binary outcome; do not infer their roles from column order.",
+        "ja": "独立二項標本の枠組みが選択されましたが、群を定義する変数が特定されていません。Boschlooの2標本検定には群変数と二値アウトカムの指定が必要です。列順から役割を推測してはなりません。"
+      },
+      "severity": "warning",
+      "priority": 215,
+      "evidenceRefs": [
+        "boschloo-unconditional-two-proportions"
+      ],
+      "testCaseIds": [
+        "nominal-two-variable-boschloo-binomial"
+      ],
+      "status": "source-checked",
+      "notes": "The second selected variable is bound as the binary outcome only after the user identifies the group column."
     }
   ],
   "selectionPolicy": {
