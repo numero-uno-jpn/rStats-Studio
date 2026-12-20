@@ -7231,64 +7231,56 @@
     "topic": "Smoothing and shape-constrained methods",
     "exports": [
       "interpSpline",
-      "isoreg",
-      "runmed",
-      "smoothSpline",
-      "tukeySmooth"
+      "smoothSpline"
     ],
     "related": [
       "smoothing.loess-kernel",
-      "model.robust"
+      "model.robust",
+      "smoothing.isotonic",
+      "smoothing.running-median"
     ],
     "dataContract": {
-      "observationalUnit": "One measured unit with a quantitative response and, where applicable, an ordered quantitative predictor; for a two-way table smoother, the input is a numeric table.",
+      "observationalUnit": "One paired quantitative predictor/response observation used to fit or interpolate a curve.",
       "outcome": {
-        "role": "Quantitative response or ordered sequence to be interpolated, smoothed or fitted under a shape constraint",
+        "role": "Quantitative response to be smoothed or interpolated",
         "measurement": "quantitative_continuous"
       },
       "predictors": [
         {
-          "role": "Quantitative or ordered predictor values; some methods use observation order alone",
-          "measurement": "quantitative_continuous",
-          "optional": true
+          "role": "Quantitative predictor values",
+          "measurement": "quantitative_continuous"
         }
       ],
       "dependence": "design_dependent",
-      "design": "A collection of curve-fitting and robust smoothing procedures: penalized cubic smoothing splines, natural cubic interpolation splines, monotone isotonic regression, running medians and Tukey's running-median smoothers.",
+      "design": "Cubic smoothing splines and natural cubic interpolation splines, with distinct roughness-penalized and exact-interpolation objectives.",
       "requirements": [
-        "Choose the method according to the goal: smoothing balances fit and roughness, interpolation passes through the supplied points, isotonic regression imposes monotonicity, and running-median methods target local robust trends.",
-        "For smoothing splines, select spar/lambda, a target effective degrees of freedom, or a cross-validation criterion; weights and repeated x values affect the fit.",
-        "For interpolation splines, supply ordered x-y pairs with distinct predictor values as required; natural boundary conditions imply linear extrapolation beyond the boundary knots.",
-        "For isotonic regression, the monotonic direction is part of the scientific constraint; the fitted values are least-squares estimates under that order restriction.",
-        "For running medians and Tukey smoothers, select an appropriate span and end rule; some methods require or internally adjust to an odd span.",
-        "Do not treat interpolation or shape-constrained fitting as a substitute for uncertainty modelling, and inspect sensitivity to tuning choices and boundary behavior."
+        "A smoothing spline balances residual fit against curve roughness; choose spar, lambda, target effective degrees of freedom or a cross-validation criterion.",
+        "An interpolation spline passes through the supplied points exactly; it is not a denoising method for noisy observations.",
+        "For natural cubic interpolation, the second derivative is zero at the endpoints and the curve extends linearly beyond the boundary knots.",
+        "Unique predictor values, weights, knot selection and tolerance affect the fit; verify the selected function's restrictions.",
+        "The smoothing parameter and effective degrees of freedom describe flexibility, not the number of scientific predictors."
       ]
     },
     "sourceRefs": [
       {
-        "path": "docs/guide/11-splines-anova-free1way.md",
-        "section": "1. Splines",
-        "purpose": "Natural spline basis and interpolation examples, including boundary behavior."
-      },
-      {
         "path": "spec/rstats-cs/functions/smoothing/smooth-spline.json",
         "section": "semantics",
-        "purpose": "Cubic smoothing spline, smoothing parameter, degrees of freedom and cross-validation."
+        "purpose": "Cubic smoothing spline, spar/lambda/df and cross-validation."
       },
       {
-        "path": "spec/rstats-cs/functions/smoothing/isoreg.json",
+        "path": "spec/rstats-cs/functions/smoothing/interp-spline.json",
         "section": "semantics",
-        "purpose": "Monotone least-squares regression by the pool-adjacent-violators algorithm."
+        "purpose": "Natural cubic interpolation, boundary conditions and B-spline output."
       },
       {
-        "path": "spec/rstats-cs/functions/smoothing/tukey-smooth.json",
-        "section": "semantics",
-        "purpose": "Tukey running-median smoothers, end rules and twicing."
+        "path": "docs/guide/11-splines-anova-free1way.md",
+        "section": "1. Splines",
+        "purpose": "Natural spline basis and interpolation examples."
       }
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "The concept combines several distinct curve-fitting objectives for navigation. Keep interpolation, smoothing, monotone regression and robust running medians explicitly differentiated; verify each method's tuning, tie and boundary conventions before approval.",
+      "statisticalReview": "Verify spar/lambda/df behavior, unique-x handling and natural boundary conditions; keep smoothing and exact interpolation distinct.",
       "languageReview": "English source draft; use precise terms for interpolation, smoothing splines, isotonic regression and running medians."
     }
   },
@@ -9094,6 +9086,101 @@
     "review": {
       "status": "draft",
       "statisticalReview": "Verify low/high moderator defaults, index sign convention and delegated mediate behavior; keep distinct from simple-slopes/Johnson–Neyman interaction probing.",
+      "languageReview": "English source draft."
+    }
+  },
+  {
+    "schemaVersion": "0.1.0",
+    "id": "smoothing.isotonic",
+    "topic": "Smoothing and shape-constrained methods",
+    "exports": [
+      "isoreg"
+    ],
+    "related": [
+      "smoothing.spline-isotonic",
+      "smoothing.loess-kernel"
+    ],
+    "dataContract": {
+      "observationalUnit": "One ordered predictor/response pair, or one response value whose order is its observation index.",
+      "outcome": {
+        "role": "Quantitative response fitted under a monotonicity constraint",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Optional ordered quantitative predictor",
+          "measurement": "quantitative_continuous",
+          "optional": true
+        }
+      ],
+      "dependence": "design_dependent",
+      "design": "Isotonic least-squares regression fits a non-decreasing sequence using the pool-adjacent-violators algorithm.",
+      "requirements": [
+        "The default fit is non-decreasing; the order of x values defines the monotonic direction.",
+        "With one argument, x is treated as 1,...,n and the argument is the response.",
+        "Tied x values share one fitted value; x and y must have equal lengths.",
+        "Missing values are not allowed and the sum of y must be finite.",
+        "The constraint is a substantive shape assumption, not a test that the relationship is monotone."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/smoothing/isoreg.json",
+        "section": "semantics",
+        "purpose": "Non-decreasing least-squares fit, PAVA and tied-x behavior."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify tied-x handling, missing-value rejection and whether the default direction is the only supported direction.",
+      "languageReview": "English source draft."
+    }
+  },
+  {
+    "schemaVersion": "0.1.0",
+    "id": "smoothing.running-median",
+    "topic": "Robust smoothing",
+    "exports": [
+      "runmed",
+      "tukeySmooth"
+    ],
+    "related": [
+      "smoothing.loess-kernel",
+      "smoothing.spline-isotonic",
+      "model.resistant-line"
+    ],
+    "dataContract": {
+      "observationalUnit": "One quantitative value in an ordered sequence; the sequence order determines the local neighborhood.",
+      "outcome": {
+        "role": "Quantitative sequence to be smoothed robustly",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [],
+      "dependence": "design_dependent",
+      "design": "Robust running-median smoothers summarize local levels using moving medians and Tukey's repeated running-median procedures.",
+      "requirements": [
+        "The input order must be meaningful; the methods smooth neighboring values rather than fit a predictor-response regression.",
+        "runmed requires an odd span; an even span is increased by one and a span larger than the series is reduced to the largest odd span not exceeding its length, with warnings.",
+        "The default runmed end rule is median/smoothEnds; end behavior differs from interior smoothing.",
+        "Tukey smooth defaults to kind 3RS3R and end rule Tukey; doEnds and twiceit default to false.",
+        "Missing values are handled according to each function's missing-value action; omitted values are not automatically interpolated."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/smoothing/runmed.json",
+        "section": "semantics",
+        "purpose": "Odd span adjustments, end rule and missing-value behavior."
+      },
+      {
+        "path": "spec/rstats-cs/functions/smoothing/tukey-smooth.json",
+        "section": "semantics",
+        "purpose": "Tukey smoother kinds, end rules, doEnds and twicing."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify span adjustments, end rules and missing-value behavior for both smoothers; keep them descriptive rather than inferential.",
       "languageReview": "English source draft."
     }
   }
