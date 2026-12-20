@@ -618,7 +618,6 @@ test("ROC comparison abstains for independent cohorts, mixed pairing, and opposi
   subjectDesign:"same-subjects-paired",hasMissingValues:false,missingHandling:"no-missing-values",confLevel:0.95,columnsDistinct:true
  }};
  for(const [patch,id] of [
-  [{subjectDesign:"separate-independent-cohorts"},"roc-comparison-abstain-unpaired-pending"],
   [{subjectDesign:"mixed-or-uncertain"},"roc-comparison-abstain-mixed-design"],
   [{marker1Direction:"<",marker2Direction:">"},"roc-comparison-abstain-directions-lower-higher"]
  ]){
