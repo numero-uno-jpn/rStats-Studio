@@ -1063,6 +1063,15 @@
             "independent-disjoint-subjects",
             "overlap-or-uncertain"
           ]
+        },
+        "comparisonTarget": {
+          "enum": [
+            "auc-difference",
+            "whole-curve",
+            "sensitivity-at-specificity",
+            "specificity-at-sensitivity",
+            "partial-auc"
+          ]
         }
       },
       "additionalProperties": false
