@@ -1634,7 +1634,8 @@ async function testBinomDifferenceEquivalence(page){
  await answerQuestion(page,"Does each row represent one independent Bernoulli trial, with each unit appearing in only one group","Yes");
  await answerProfileOption(page,"Which group is group 1 (the first group) in the risk difference p₁ − p₂","A");
  const marginPrompt="What positive, symmetric risk-difference equivalence margin was justified and prespecified";
- await page.locator("#navigatorFlow h3").filter({hasText:marginPrompt}).waitFor();
+ const marginHeader=page.locator("#navigatorFlow h3").filter({hasText:marginPrompt});
+ if(!(await marginHeader.isVisible().catch(()=>false)))throw new Error("Binary equivalence margin question was not shown after event, independence, and reference confirmations. Navigator state: "+await page.locator("#navigatorFlow").innerText());
  const form=page.locator("#navQuestionForm"),selects=form.locator("select");
  if(await selects.count()!==2)throw new Error("Binomial equivalence margin form did not expose confirmation and effect-scale fields.");
  await form.locator('input[type="number"]').first().fill(String(fixture.args.margin));
