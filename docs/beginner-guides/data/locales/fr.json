@@ -172,6 +172,177 @@
         "Pour des mesures appariées, utiliser un calcul adapté à un plan apparié.",
         "Pour des résultats binaires, des comptages, la survie, l'équivalence ou la non-infériorité, utiliser un calcul propre au plan avec la marge et l'estimand appropriés."
       ]
+    },
+    {
+      "id": "test.t.one_sample",
+      "title": "Test t à un échantillon",
+      "summary": "Compare la moyenne d'un échantillon quantitatif à une valeur de référence spécifiée.",
+      "question": "La moyenne de la population diffère-t-elle de la valeur indiquée dans l'hypothèse nulle ?",
+      "whenToUse": [
+        "À utiliser lorsqu'il y a un seul échantillon et que la question scientifique porte sur sa moyenne de population par rapport à une valeur de référence pertinente.",
+        "L'écart-type de la population est estimé à partir de l'échantillon ; on utilise donc la loi t.",
+        "La formule est y ~ 1 ; la forme vectorielle fournit directement les valeurs de l'échantillon."
+      ],
+      "assumptions": [
+        "Les observations sont indépendantes et représentatives de la population cible.",
+        "Pour les petits échantillons, la distribution du résultat ne doit pas être fortement incompatible avec le modèle t ; les valeurs aberrantes importantes peuvent fortement influencer la moyenne et le test.",
+        "La valeur de référence et l'alternative unilatérale ou bilatérale doivent être définies avant l'interprétation du résultat.",
+        "Choisir l'alternative unilatérale à gauche, unilatérale à droite ou bilatérale selon une question scientifique définie à l'avance ; une alternative unilatérale produit un intervalle de confiance unilatéral.",
+        "La moyenne nulle par défaut est zéro, l'alternative par défaut est bilatérale et le niveau de confiance par défaut est 0.95."
+      ],
+      "interpretation": [
+        "L'estimation est la moyenne de l'échantillon. La valeur nulle est la moyenne de référence à laquelle cette moyenne est comparée.",
+        "L'intervalle de confiance décrit l'incertitude sur la moyenne de population elle-même ; ce n'est pas un intervalle de confiance pour la différence par rapport à la valeur de référence. La statistique de test compare la moyenne estimée à cette référence.",
+        "La valeur p est calculée sous l'hypothèse nulle et le modèle ; ce n'est pas la probabilité que l'hypothèse nulle soit vraie."
+      ],
+      "cautions": [
+        "Ne pas utiliser cette procédure pour des mesures avant-après appariées sans calculer d'abord les différences au sein des paires.",
+        "Un résultat non significatif n'établit pas que la moyenne de population est égale à la valeur de référence.",
+        "Ne pas choisir une alternative unilatérale après avoir observé le sens du résultat ; le sens doit être défini à l'avance.",
+        "Les valeurs NaN des vecteurs sont omises ; les lignes de formule dont le résultat est manquant sont omises par défaut ou rejetées avec naAction = fail."
+      ],
+      "alternatives": [
+        "Pour deux groupes indépendants, utiliser une procédure à deux échantillons.",
+        "Pour des paires appariées, utiliser un test t apparié sur les différences."
+      ]
+    },
+    {
+      "id": "test.goodness-of-fit",
+      "title": "Test d'ajustement du chi-deux",
+      "summary": "Compare les effectifs observés dans différentes catégories aux effectifs attendus sous un modèle de probabilités spécifié.",
+      "question": "Les fréquences observées dans les catégories sont-elles compatibles avec les probabilités indiquées par le modèle nul ?",
+      "whenToUse": [
+        "À utiliser pour des effectifs dans des catégories mutuellement exclusives lorsque les probabilités attendues peuvent être spécifiées sous un modèle nul pertinent.",
+        "Utiliser un test distinct d'indépendance lorsque la question porte sur l'association entre deux variables catégorielles.",
+        "Pour un vecteur d'effectifs, le test du chi-deux de Pearson utilise des probabilités attendues égales lorsque p est omis ; fournir p pour tester une distribution spécifiée."
+      ],
+      "assumptions": [
+        "Chaque essai contribue à une seule catégorie et les essais sont indépendants selon le modèle d'échantillonnage.",
+        "Les probabilités attendues sont correctement spécifiées ; si elles sont estimées à partir des données, les degrés de liberté doivent tenir compte des paramètres estimés.",
+        "L'approximation usuelle du chi-deux exige des effectifs attendus suffisamment grands."
+      ],
+      "interpretation": [
+        "La statistique résume l'écart entre les effectifs observés et attendus dans l'ensemble des catégories.",
+        "Un résultat significatif indique que le profil global est incompatible avec le modèle nul, mais n'identifie pas à lui seul les catégories qui contribuent le plus à cet écart.",
+        "Rapporter les effectifs observés et attendus, et pas seulement le résultat du test.",
+        "Les tests d'ajustement de Pearson et G utilisent tous deux k−1 degrés de liberté pour k catégories ; la statistique G est une déviance du rapport de vraisemblance."
+      ],
+      "cautions": [
+        "Ne pas confondre l'ajustement avec un test d'indépendance dans un tableau à deux entrées.",
+        "Regrouper des catégories modifie la question et doit être justifié sur le fond.",
+        "Des effectifs attendus faibles peuvent rendre la valeur p asymptotique peu fiable.",
+        "La valeur p simulée de Pearson utilise 2 000 réplications par défaut. L'option nMinus1 concerne les tableaux de contingence et non les tests d'ajustement."
+      ],
+      "alternatives": [
+        "Pour des données clairsemées, envisager une procédure exacte ou une procédure de Monte-Carlo d'ajustement lorsqu'elle est disponible.",
+        "Pour étudier l'association entre deux variables catégorielles, utiliser un test d'indépendance dans un tableau de contingence."
+      ]
+    },
+    {
+      "id": "describe.location-spread",
+      "title": "Mesures de position et de dispersion",
+      "summary": "Résume le centre et la variabilité d'une variable quantitative à l'aide de mesures telles que la moyenne, la médiane, l'écart-type et l'intervalle interquartile.",
+      "question": "Quelles valeurs sont typiques et dans quelle mesure les observations varient-elles ?",
+      "whenToUse": [
+        "Utiliser ces résumés pour décrire une variable quantitative avant de choisir un modèle inférentiel.",
+        "Choisir une mesure adaptée à la forme de la distribution et à la signification scientifique de l'échelle.",
+        "Indiquer la taille de l'échantillon et les unités avec le résumé."
+      ],
+      "assumptions": [
+        "Les résumés descriptifs n'exigent pas de modèle probabiliste, mais leur interprétation dépend de la manière dont l'échantillon a été recueilli.",
+        "La moyenne et l'écart-type peuvent être fortement influencés par les valeurs extrêmes.",
+        "La médiane et l'intervalle interquartile sont moins sensibles aux valeurs extrêmes, mais décrivent des caractéristiques différentes de la distribution.",
+        "La moyenne géométrique a un sens pour des valeurs non négatives ; une valeur nulle donne un résultat nul, tandis qu'une observation négative rend le résultat indéfini.",
+        "La moyenne géométrique rejette les valeurs négatives et renvoie zéro lorsqu'une valeur est nulle, sauf en présence également d'une valeur positive infinie. meanAD supprime toujours NaN ; weightedMean ignore les valeurs de poids nul même si elles sont NaN ou infinies."
+      ],
+      "interpretation": [
+        "La moyenne est la moyenne arithmétique ; la médiane est la valeur centrale de l'échantillon ordonné.",
+        "L'écart-type décrit la dispersion habituelle autour de la moyenne ; la variance est son carré.",
+        "L'intervalle interquartile est la différence entre les 75e et 25e percentiles.",
+        "Une moyenne pondérée attribue des contributions différentes aux observations selon leurs poids ; expliquer ce que représentent ces poids.",
+        "La variance d'échantillon utilise le dénominateur n − 1 ; la définition de quantile par défaut est Hyndman–Fan type 7, tandis que fivenum rapporte les charnières à cinq nombres de Tukey.",
+        "La moyenne n'effectue aucun élagage par défaut ; trim ≥ 0.5 renvoie la médiane. La variance et l'écart-type utilisent n−1 et renvoient NaN avec moins de deux observations conservées. La définition par défaut des quantiles/IQR est Hyndman–Fan type 7 ; fivenum utilise les charnières de Tukey et supprime toujours NaN."
+      ],
+      "cautions": [
+        "Une seule mesure ne peut pas décrire à elle seule l'asymétrie, la multimodalité ou les valeurs aberrantes.",
+        "Ne pas comparer des écarts-types entre variables dont les unités ou les échelles sont très différentes sans transformation ou mesure standardisée appropriée.",
+        "La variance et l'écart-type d'échantillon utilisent une correction des degrés de liberté ; vérifier les conventions lors de comparaisons entre logiciels.",
+        "Le MAD par défaut est multiplié par 1.4826 pour être cohérent avec l'écart-type d'une loi normale ; meanAD omet toujours les valeurs manquantes même lorsque d'autres résumés les propagent.",
+        "MAD utilise par défaut le centre médian et la constante d'échelle 1.4826 ; low/high n'affectent que les tailles d'échantillon paires et ne peuvent pas être tous deux vrais. La correction du petit échantillon de CV est désactivée par défaut.",
+        "La plupart des résumés propagent NaN sauf si naRm est activé ; meanAD et fivenum le suppriment toujours. Une plage vide est [Infinity, −Infinity]."
+      ],
+      "alternatives": [
+        "Pour des données asymétriques ou comportant des valeurs aberrantes importantes, considérer la médiane, l'IQR ou le MAD en complément de la moyenne.",
+        "Utiliser des graphiques de distribution et des résumés de forme pour voir les caractéristiques qu'une paire centre-dispersion peut masquer."
+      ]
+    },
+    {
+      "id": "describe.distribution-shape",
+      "title": "Description de la forme d'une distribution",
+      "summary": "Utilise des résumés tels que l'asymétrie, l'aplatissement et les modes pour décrire la dissymétrie, le poids des queues et le nombre ou la position des valeurs les plus fréquentes.",
+      "question": "La distribution est-elle symétrique ou asymétrique, à queues lourdes ou légères, et présente-t-elle un ou plusieurs pics fréquents ?",
+      "whenToUse": [
+        "Utiliser ces mesures en complément d'un histogramme, d'une estimation de densité ou d'un graphique de distribution empirique.",
+        "Elles peuvent aider à repérer des caractéristiques qui influencent le choix ou l'interprétation d'un modèle statistique."
+      ],
+      "assumptions": [
+        "Ces résumés décrivent l'échantillon observé et n'établissent pas qu'une distribution théorique particulière l'a généré.",
+        "L'asymétrie et l'aplatissement peuvent être fortement influencés par les observations extrêmes.",
+        "Les conventions logicielles diffèrent pour les corrections d'échantillon et pour la présentation de l'aplatissement comme excès d'aplatissement ou non.",
+        "Les estimateurs par défaut de l'asymétrie et de l'aplatissement sont de type 3 ; l'aplatissement est rapporté comme excès d'aplatissement. Les estimateurs de type 2 ont des tailles minimales d'échantillon complet."
+      ],
+      "interpretation": [
+        "Une asymétrie positive indique une queue droite plus longue ou plus lourde ; une asymétrie négative indique une queue gauche plus longue ou plus lourde.",
+        "L'excès d'aplatissement compare le poids des queues à celui de la distribution normale selon la convention choisie ; ce n'est pas simplement une mesure du caractère pointu du pic.",
+        "Un mode est une valeur la plus fréquente, mais un échantillon peut avoir plusieurs modes et le mode de données continues dépend de la méthode d'estimation.",
+        "La fonction modes renvoie toutes les valeurs ex æquo les plus fréquentes dans l'ordre croissant ; si chaque valeur apparaît une seule fois, aucun mode n'est défini.",
+        "modes renvoie toutes les valeurs ex æquo les plus fréquentes dans l'ordre croissant ; si toutes les valeurs sont uniques ou si l'entrée est vide, aucun mode n'est défini. L'asymétrie et l'aplatissement utilisent par défaut le type 3 ; le type 1 est l'estimateur de jStat et le type 2 exige au moins 3/4 observations complètes respectivement."
+      ],
+      "cautions": [
+        "Ne pas déduire la normalité à partir de la seule asymétrie ou du seul aplatissement.",
+        "Pour des mesures continues, un mode fondé sur des répétitions exactes peut être peu informatif.",
+        "Toujours vérifier la convention de l'estimateur avant de comparer des valeurs issues de logiciels différents.",
+        "L'aplatissement est rapporté comme excès d'aplatissement. L'asymétrie et l'aplatissement suppriment les valeurs manquantes avant de vérifier la taille d'échantillon."
+      ],
+      "alternatives": [
+        "Utiliser un graphique quantile-quantile ou un test formel de distribution lorsqu'une hypothèse précise de modèle doit être évaluée.",
+        "Utiliser une estimation de densité pour explorer d'éventuels modes multiples, en gardant à l'esprit que sa bande passante influence l'apparence."
+      ]
+    },
+    {
+      "id": "describe.distribution-visual",
+      "title": "Graphiques de distribution d'un échantillon",
+      "summary": "Représente un échantillon quantitatif au moyen d'un histogramme, d'une fonction de répartition empirique ou d'une estimation de densité lissée.",
+      "question": "À quoi ressemble la distribution observée sur l'ensemble de la plage des valeurs ?",
+      "whenToUse": [
+        "Utiliser un histogramme pour examiner les fréquences dans des intervalles de valeurs.",
+        "Utiliser une fonction de répartition empirique pour voir la proportion d'observations inférieures ou égales à une valeur donnée.",
+        "Utiliser une estimation de densité à noyau pour explorer une représentation lissée de la distribution."
+      ],
+      "assumptions": [
+        "Il s'agit de représentations descriptives de l'échantillon observé et non de tests d'un modèle de population.",
+        "La largeur des classes et le point de départ de l'histogramme influencent le profil visible.",
+        "Une estimation de densité à noyau dépend de la bande passante et du noyau ; un lissage excessif peut masquer une structure et un lissage insuffisant créer des pics artificiels.",
+        "specPgram utilise par défaut un périodogramme brut et une suppression de tendance ; le centrage n'est appliqué que lorsque la suppression de tendance est désactivée. La fourniture de spans est prioritaire sur celle d'un noyau.",
+        "L'histogramme supprime toutes les valeurs non finies et utilise par défaut des bornes pretty de type Sturges avec des classes fermées à droite. Une valeur numérique pour breaks suggère un nombre de cellules plutôt qu'un nombre exact de classes."
+      ],
+      "interpretation": [
+        "L'histogramme montre les effectifs ou fréquences dans les classes.",
+        "L'ECDF est une fonction en escalier non décroissante qui augmente de la fraction d'observations à chaque valeur observée.",
+        "Une courbe de densité est mise à l'échelle de sorte que son aire totale soit égale à un ; sa hauteur n'est pas la probabilité en un point précis.",
+        "L'ECDF supprime NaN et exige au moins une valeur observée ; elle renvoie la fraction des observations conservées inférieures ou égales à la valeur demandée."
+      ],
+      "cautions": [
+        "Ne pas comparer des histogrammes de largeurs de classes différentes comme si les hauteurs des barres étaient directement comparables.",
+        "Une courbe de densité lissée est une estimation et non la distribution empirique exacte.",
+        "La forme apparente peut être influencée par la taille de l'échantillon, la résolution de mesure et les arrondis.",
+        "La sélection automatique de bande passante dans density ignore les poids fournis ; seules les règles de bande passante nrd0 et nrd sont prises en charge.",
+        "density utilise par défaut la bande passante nrd0, le noyau gaussien, 512 points et cut = 3. Elle utilise une approximation FFT par classes ; la sélection automatique de bande passante ignore les poids fournis et seules les règles nrd0/nrd sont prises en charge."
+      ],
+      "alternatives": [
+        "Utiliser une boîte à moustaches pour un résumé compact du centre, de la dispersion et des valeurs potentiellement aberrantes.",
+        "Utiliser un graphique quantile-quantile pour comparer un échantillon à une distribution de référence spécifiée."
+      ]
     }
   ]
 }
