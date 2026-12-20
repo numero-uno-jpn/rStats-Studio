@@ -1526,29 +1526,37 @@
       "summary": "Summarizes how well a binary test classification agrees with a reference standard using sensitivity, specificity and related measures.",
       "question": "Among subjects with and without the condition according to the reference standard, how often does the test classify them correctly?",
       "whenToUse": [
-        "Use with a 2x2 table of test results against a reference standard.",
-        "Report sensitivity and specificity to describe classification conditional on reference status, and predictive values when the target population prevalence is relevant."
+        "Use with a binary index-test result and an independently defined binary reference standard, summarized in a 2 × 2 table.",
+        "Report sensitivity and specificity to describe performance conditional on reference disease status; report predictive values only with the target population and its prevalence in mind.",
+        "When the study sample has an artificial disease prevalence (for example, case-control sampling), supply an appropriate target-population prevalence to calculate PPV and NPV at that prevalence."
       ],
       "assumptions": [
-        "The reference standard should classify the target condition accurately and independently of the index test where possible.",
-        "The 2x2 table orientation must match the function's documented convention.",
-        "Sampling and verification mechanisms can affect the validity of accuracy estimates.",
-        "The table is arranged with rows for test positive/negative and columns for disease present/absent; the first cell is the true-positive count."
+        "Rows of the table are test positive/negative and columns are disease present/absent: [[TP, FP], [FN, TN]].",
+        "The reference standard should classify disease status independently of the index test, and verification should not be limited to one test-result group.",
+        "The sample should represent the intended disease spectrum and testing setting; sensitivity and specificity can vary with threshold, population and case mix.",
+        "PPV and NPV from the sample table represent target-population predictive values only when the sample prevalence is representative."
       ],
       "interpretation": [
-        "Sensitivity is the proportion of reference-positive subjects who test positive; specificity is the proportion of reference-negative subjects who test negative.",
-        "Positive predictive value is the probability of the condition among test-positive subjects; negative predictive value is the probability of no condition among test-negative subjects.",
-        "Likelihood ratios summarize how much a test result changes the odds of disease; the diagnostic odds ratio combines them.",
-        "If a target-population prevalence is supplied, predictive values can be recalculated at that prevalence rather than the sample prevalence."
+        "Sensitivity = TP/(TP+FN): among people with the condition, the proportion who test positive. Specificity = TN/(FP+TN): among people without the condition, the proportion who test negative.",
+        "PPV = TP/(TP+FP): among positive tests, the proportion with the condition. NPV = TN/(FN+TN): among negative tests, the proportion without the condition.",
+        "LR+ = sensitivity/(1−specificity) and LR− = (1−sensitivity)/specificity describe how a positive or negative result changes the odds of disease. The diagnostic odds ratio is LR+/LR−.",
+        "Accuracy is the proportion correctly classified. True prevalence is the reference-positive fraction; apparent prevalence is the test-positive fraction.",
+        "Youden's index is sensitivity + specificity − 1; the number needed to diagnose is its reciprocal. Values near zero make NND unstable.",
+        "If a target prevalence is supplied, PPV and NPV are recalculated by Bayes' theorem at that prevalence; these are point estimates without intervals."
       ],
       "cautions": [
-        "PPV and NPV depend strongly on prevalence and the population being tested.",
-        "Sensitivity and specificity can also vary across populations, thresholds and disease spectrum.",
-        "A high accuracy percentage can be misleading when the condition is rare or the classes are imbalanced."
+        "The method option (`exact`, `wilson` or `jeffreys`) applies only to the intervals for proportions. Likelihood-ratio intervals use a log approximation and the diagnostic-OR interval uses Woolf's method; selecting `exact` does not make every interval exact.",
+        "The Youden interval is formed by combining sensitivity and specificity interval endpoints and has no stated coverage guarantee. NND is obtained by reciprocating those endpoints and can be unstable or unbounded near Youden = 0.",
+        "Zero cells can produce infinite likelihood ratios or diagnostic odds ratios and undefined confidence limits; no zero-cell correction is added. A zero row or column total is rejected.",
+        "Predictive values depend on prevalence. In case-control or outcome-stratified sampling, sample PPV and NPV are not population predictive values; use a defensible target prevalence.",
+        "Accuracy can look high when the condition is rare or the classes are imbalanced; inspect sensitivity, specificity and the consequences of false positives and false negatives.",
+        "A poor or dependent reference standard, partial verification, spectrum differences or threshold changes can bias accuracy estimates.",
+        "`diagnosticTests` returns estimates and intervals, not hypothesis-test p-values."
       ],
       "alternatives": [
-        "Use an ROC curve when the test marker is continuous and multiple thresholds are relevant.",
-        "Use time-dependent ROC/accuracy methods when follow-up and censoring determine event status."
+        "Use ROC analysis when a continuous marker has multiple possible thresholds.",
+        "Use time-dependent diagnostic accuracy or ROC methods when disease status is defined over follow-up with censoring.",
+        "Use a regression model when accuracy measures must be adjusted for patient characteristics or test setting."
       ]
     },
     {
