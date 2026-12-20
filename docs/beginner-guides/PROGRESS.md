@@ -339,3 +339,9 @@
 - Reviewed the public ADF and KPSS contracts in addition to PP and OCSB.
 - Added ADF's stationary alternative, default lag formula, intercept/trend regression and p-value table bounds.
 - Added KPSS's level-stationarity null, short-lag default formula, long-lag alternative and p-value bounds; clarified the opposite null hypotheses of ADF/PP versus KPSS.
+
+## 2026-12-20 — Step 49: document Phillips–Ouliaris defaults and p-value bounds
+
+- Reviewed the public `poTest` contract.
+- Added the default intercept, short/long lag truncation rules and the tabulated p-value range [0.01, 0.15].
+- Reinforced that cointegration is a long-run relationship, not causality.
