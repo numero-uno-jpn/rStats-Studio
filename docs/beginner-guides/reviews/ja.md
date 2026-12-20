@@ -304,3 +304,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation correctly preserves the first-level control convention, pooled-variance assumption, family-wise error control, treatment-minus-control contrast direction, and the distinct two-sided p-value constructions of `dunnettTest` and `glhtDunnett`. The repeated source statement in the assumptions is also repeated faithfully; it is not a translation defect.
+
+### `test.multiple-comparison-adjustment`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation accurately distinguishes family-wise error from FDR, preserves the dependence qualifications for BH/BY, and correctly explains how NaN values and an explicitly larger `n` affect the adjustment family. No correction proposed.
