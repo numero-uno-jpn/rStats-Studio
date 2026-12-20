@@ -882,11 +882,14 @@
       "dependence": "design_dependent",
       "design": "Measures the linear association between two variables after removing their linear associations with the specified other variables.",
       "requirements": [
-        "All variables must refer to the same observational units and be aligned by row.",
-        "The result is conditional on the included covariates and the linear adjustment used.",
-        "The usual inferential interpretation requires an appropriate independent-observation model.",
-        "Adjustment for measured variables does not by itself remove unmeasured confounding or establish causality.",
-        "partialR takes a complete finite matrix with variables in columns and returns the partial correlation between the selected columns given all other columns; missing and infinite values are rejected."
+        "Rows must represent the same aligned observational units across every column; columns are the quantitative variables.",
+        "The function returns the partial correlation between columns i and j after linearly adjusting both for every other column in the matrix. To condition on a chosen subset only, include only those variables as additional columns.",
+        "Column indices i and j are zero-based, must be distinct integers and must fall within the matrix's column range.",
+        "The matrix must be complete and finite; missing and infinite values are rejected rather than omitted or imputed.",
+        "With only two columns there are no conditioning variables, so the result is the ordinary Pearson correlation between those columns.",
+        "The result is a single coefficient only; partialR does not return a p-value, confidence interval or test of a zero partial correlation.",
+        "The calculation requires the correlations among conditioning variables to be solvable; collinearity, singularity or zero-variance variables can make the partial correlation undefined.",
+        "Partial correlation describes linear association conditional on the included measured variables. It does not establish causality or remove confounding by unmeasured variables."
       ]
     },
     "sourceRefs": [
@@ -902,9 +905,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "The public contract confirms partialR returns only the off-diagonal partial-correlation coefficient for columns i and j given all other columns, and requires a complete finite matrix.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed the partial-r contract and implementation. Confirmed the selected pair is adjusted for all remaining columns via the correlation matrix, equivalence to residual correlation, 0-based distinct indices, complete finite matrix requirement, no-control Pearson special case, coefficient-only output and singular/zero-variance limitations.",
+      "languageReview": "English explanation reviewed to emphasize linear adjustment for all other columns and to avoid causal interpretation."
     },
     "schemaVersion": "0.1.0"
   },
