@@ -1680,6 +1680,172 @@
         "Use un modelo mixto o de medidas repetidas para factores intra-sujeto.",
         "Use contrastes planificados o comparaciones post hoc ajustadas para preguntas específicas de seguimiento."
       ]
+    },
+    {
+      "id": "model.repeated-anova",
+      "title": "ANOVA de medidas repetidas y de diseño mixto",
+      "summary": "Analiza resultados cuantitativos medidos repetidamente en los mismos sujetos, con factores opcionales entre sujetos.",
+      "question": "¿Difieren las respuestas medias entre condiciones intra-sujeto, grupos entre sujetos o su interacción?",
+      "whenToUse": [
+        "Úsela cuando cada sujeto se mida en varias condiciones o momentos y sea adecuado un ANOVA univariado de medidas repetidas.",
+        "Use ANOVA de diseño mixto cuando estén presentes tanto factores intra-sujeto como entre sujetos."
+      ],
+      "assumptions": [
+        "Las mediciones de un mismo sujeto son dependientes y deben vincularse mediante un identificador de sujeto.",
+        "El enfoque univariado estándar requiere esfericidad para factores intra-sujeto con tres o más niveles.",
+        "El modelo también depende de supuestos residuales apropiados y de un diseño de medidas repetidas suficientemente completo.",
+        "La función aovEz de rStats.js promedia celdas sujeto-condición duplicadas y elimina sujetos a los que les falta una celda requerida, con advertencias.",
+        "Los niveles de factores intra-sujeto siguen el orden de primera aparición; los niveles de factores entre sujetos se ordenan. Compruebe estos órdenes antes de interpretar contrastes."
+      ],
+      "interpretation": [
+        "La tabla ANOVA informa pruebas para términos intra-sujeto, entre sujetos y de interacción.",
+        "La prueba de Mauchly evalúa la esfericidad; las correcciones Greenhouse–Geisser o Huynh–Feldt ajustan los grados de libertad cuando es necesario.",
+        "Los tamaños del efecto deben usar el estrato de error correcto para cada término de medidas repetidas.",
+        "Los valores predeterminados de aovEz son sumas de cuadrados tipo III, corrección Greenhouse–Geisser y eta cuadrado generalizada; las opciones pueden cambiarlos."
+      ],
+      "cautions": [
+        "No trate las observaciones repetidas como filas independientes.",
+        "La esfericidad se satisface automáticamente con solo dos niveles intra-sujeto.",
+        "Eliminar sujetos con celdas incompletas puede cambiar la población objetivo y reducir la información.",
+        "La implementación promedia filas sujeto-condición duplicadas y elimina con advertencias los sujetos con una celda requerida ausente; inspeccione el uso efectivo de datos antes de interpretar el análisis."
+      ],
+      "alternatives": [
+        "Use un modelo lineal mixto cuando importen los datos repetidos incompletos o una estructura de covarianza más flexible.",
+        "Use una prueba t pareada para exactamente dos condiciones repetidas cuando la diferencia media sea el objetivo."
+      ]
+    },
+    {
+      "id": "model.emmeans",
+      "title": "Medias marginales estimadas y contrastes del modelo",
+      "summary": "Calcula predicciones basadas en el modelo sobre una cuadrícula de referencia, las promedia respecto de variables seleccionadas y las compara mediante contrastes.",
+      "question": "¿Cuáles son las medias ajustadas por el modelo o los valores predichos para los grupos seleccionados y en qué difieren?",
+      "whenToUse": [
+        "Úselo después de ajustar un modelo compatible cuando las comparaciones deban ajustarse por otros factores o covariables del modelo.",
+        "Use tendencias estimadas cuando la pregunta se refiera a cómo cambia la respuesta con un predictor cuantitativo.",
+        "Elija los valores de la cuadrícula de referencia y los pesos de promediación para que correspondan a la pregunta científica."
+      ],
+      "assumptions": [
+        "Las medias y los contrastes heredan los supuestos y las estimaciones de covarianza del modelo ajustado.",
+        "La cuadrícula de referencia determina los valores de covariables y las combinaciones de factores que se comparan.",
+        "Los pesos de promediación iguales son el valor predeterminado; los pesos proporcionales, outer, cell, flat o explícitos definen estimandos diferentes.",
+        "Por defecto, las covariables se reducen a sus medias y los pesos de promediación son iguales. Para modelos lineales mixtos, el método predeterminado de grados de libertad es Kenward–Roger."
+      ],
+      "interpretation": [
+        "Una media marginal estimada es una predicción del modelo promediada sobre las variables no especificadas en las medias solicitadas.",
+        "Un contraste es una combinación lineal de medias estimadas; su signo sigue el orden del contraste.",
+        "Los resultados pueden informarse en la escala del predictor lineal o transformarse a la escala de respuesta, como probabilidades o tasas.",
+        "Una fórmula bilateral como pairwise ~ A devuelve conjuntamente las medias y sus contrastes; el ajuste predeterminado se aplica a los contrastes."
+      ],
+      "cautions": [
+        "Con interacciones, promediar sobre un factor que interactúa puede ser engañoso; examine efectos simples o contrastes de interacción.",
+        "Los pesos de promediación y los valores de covariables deben informarse porque definen el estimando.",
+        "Los contrastes por pares requieren un ajuste de multiplicidad definido.",
+        "Para modelos ordinales, la escala predeterminada de la cuadrícula de referencia es latente y no una probabilidad de categoría; elija la escala que corresponda a la pregunta."
+      ],
+      "alternatives": [
+        "Use medias de grupo sin ajustar para una comparación descriptiva no ajustada.",
+        "Use coeficientes de regresión cuando la pregunta científica se refiera directamente a los parámetros condicionales del modelo."
+      ]
+    },
+    {
+      "id": "model.generalized-linear",
+      "title": "Modelos lineales generalizados (GLM)",
+      "summary": "Modela la media de una respuesta mediante una función de enlace y un predictor lineal, usando una distribución de la familia exponencial o una relación media-varianza de cuasi-verosimilitud.",
+      "question": "¿Cómo depende la respuesta esperada de los predictores cuando el resultado no está bien representado por un modelo lineal con errores normales?",
+      "whenToUse": [
+        "Use una familia binomial para resultados binarios o éxitos/fracasos, Poisson o binomial negativa para recuentos y Gamma para resultados continuos positivos.",
+        "Elija la función de enlace para que corresponda a la interpretación científica y a la estructura de la media.",
+        "La interfaz GLM general admite entradas de fórmula/marco de datos y de matrices; elija explícitamente la familia y el enlace para que correspondan a la respuesta y la pregunta."
+      ],
+      "assumptions": [
+        "La distribución condicional de la respuesta y su función de varianza son apropiadas para los datos.",
+        "El predictor lineal representa adecuadamente la relación en la escala del enlace.",
+        "Las observaciones son independientes salvo que el modelo tenga en cuenta explícitamente agrupación o medidas repetidas.",
+        "La combinación de familia y enlace debe estar entre las admitidas.",
+        "La familia predeterminada es Gaussian; especifique explícitamente la familia de respuesta para resultados binarios, de recuento, continuos positivos o de cuasi-verosimilitud.",
+        "La familia y el enlace deben formar una combinación admitida. El valor predeterminado es Gaussian con enlace identidad, no un modelo binario ni de recuentos."
+      ],
+      "interpretation": [
+        "Los coeficientes describen cambios en la escala del enlace; las transformaciones inversas del enlace producen medias ajustadas o probabilidades en la escala de respuesta.",
+        "Con un enlace log, los coeficientes exponenciados son efectos multiplicativos, como razones de tasas.",
+        "Los pesos y offsets cambian la interpretación del modelo y deben documentarse."
+      ],
+      "cautions": [
+        "Una familia correcta no garantiza que el predictor lineal o la estructura de independencia sean correctos.",
+        "La sobredispersión puede hacer que los errores estándar sean demasiado pequeños bajo un supuesto de varianza Poisson o binomial.",
+        "Las familias quasi no tienen una verosimilitud completa, por lo que no están disponibles AIC basado en verosimilitud ni pruebas de razón de verosimilitudes.",
+        "Las familias quasi especifican una relación media-varianza en vez de una distribución de probabilidad completa y una verosimilitud.",
+        "Las familias quasi modelan una relación media-varianza, no una verosimilitud de probabilidad completa; su AIC no está disponible."
+      ],
+      "alternatives": [
+        "Use un modelo lineal para una respuesta cuantitativa con una estructura de error condicional aproximadamente normal.",
+        "Use un modelo mixto o GEE para respuestas agrupadas.",
+        "Use un modelo binomial negativo cuando la sobredispersión de recuentos sea sustancial."
+      ]
+    },
+    {
+      "id": "model.logistic",
+      "title": "Regresión logística",
+      "summary": "Modela la probabilidad de un resultado binario mediante un modelo lineal generalizado binomial, normalmente con enlace logit.",
+      "question": "¿Cómo se relacionan los predictores con la probabilidad o las odds del evento de interés?",
+      "whenToUse": [
+        "Úsela para un resultado binario o recuentos agrupados de éxitos y fracasos.",
+        "Defina qué resultado es el evento/éxito y especifique los niveles de referencia de los predictores categóricos.",
+        "Con una respuesta de tipo factor, establezca deliberadamente el orden de niveles: el primero se trata como fracaso y el posterior como éxito. Una respuesta de dos columnas puede proporcionar éxitos y fracasos."
+      ],
+      "assumptions": [
+        "La respuesta sigue un modelo binomial condicionado a los predictores; los ensayos individuales son independientes salvo que se modele la dependencia.",
+        "El predictor lineal es apropiado en la escala del enlace elegido.",
+        "Debe haber información suficiente para estimar los coeficientes; la separación completa o cuasicompleta puede causar estimaciones inestables.",
+        "La familia binomial usa por defecto el enlace logit; también admite enlaces probit, cauchit, log y log-log complementario."
+      ],
+      "interpretation": [
+        "Con enlace logit, un coeficiente es un cambio en log-odds por un aumento de una unidad en el predictor, manteniendo fijos los demás términos.",
+        "Exponenciar un coeficiente da una razón de odds condicional.",
+        "Las probabilidades predichas suelen ser más fáciles de comunicar, pero dependen de los valores de los demás predictores."
+      ],
+      "cautions": [
+        "Una razón de odds no suele ser una razón de riesgos, especialmente para resultados frecuentes.",
+        "La codificación del evento y los niveles de referencia de los factores determinan la dirección de los coeficientes.",
+        "La regresión logística ordinaria no tiene en cuenta automáticamente la agrupación ni los resultados repetidos."
+      ],
+      "alternatives": [
+        "Use un modelo mixto binomial para efectos específicos de sujeto en datos agrupados.",
+        "Use GEE para efectos promedio poblacionales en datos binarios repetidos.",
+        "Use enfoques Poisson o log-binomial cuando la razón de riesgos sea el estimando deseado y el modelo sea apropiado."
+      ]
+    },
+    {
+      "id": "model.poisson",
+      "title": "Regresión de Poisson",
+      "summary": "Modela el recuento o la tasa de eventos esperados mediante una respuesta Poisson y una función de enlace, normalmente el enlace log.",
+      "question": "¿Cómo se relacionan los predictores con el número esperado de eventos o la tasa de eventos por unidad de exposición?",
+      "whenToUse": [
+        "Úsela para resultados de recuento no negativos cuando la relación condicional entre media y varianza sea compatible con un modelo Poisson.",
+        "Incluya un offset como logaritmo del tiempo-persona o del tamaño de la población cuando modele tasas en lugar de recuentos brutos.",
+        "La familia Poisson usa por defecto el enlace log; otro enlace admitido cambia la escala e interpretación de los coeficientes."
+      ],
+      "assumptions": [
+        "Condicionada a los predictores, la respuesta sigue una distribución Poisson con varianza igual a su media.",
+        "Las observaciones son independientes en el GLM ordinario.",
+        "La estructura de media log-lineal es apropiada y el offset está medido correctamente.",
+        "La interfaz GLM permite pesos previos finitos no negativos y un offset finito; por defecto se omiten las filas con variables del modelo, pesos u offset faltantes."
+      ],
+      "interpretation": [
+        "Con enlace log, los coeficientes exponenciados son razones condicionales de recuentos o razones de tasas.",
+        "Un offset fija en uno el coeficiente de log exposición, de modo que las predicciones escalan con la exposición.",
+        "Los recuentos o tasas predichos pueden transformarse a la escala de respuesta para informar."
+      ],
+      "cautions": [
+        "La sobredispersión puede hacer que los errores estándar Poisson sean demasiado pequeños.",
+        "Un modelo sin offset estima recuentos esperados, no tasas.",
+        "Los recuentos agrupados o repetidos requieren un modelo que tenga en cuenta la dependencia."
+      ],
+      "alternatives": [
+        "Use quasi-Poisson para escalar errores estándar cuando haya sobredispersión y no se necesite una verosimilitud.",
+        "Use regresión binomial negativa para modelar variación extra-Poisson mediante un parámetro de forma estimado.",
+        "Use GEE o un modelo mixto para recuentos agrupados."
+      ]
     }
   ]
 }
