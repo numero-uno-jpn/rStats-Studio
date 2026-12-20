@@ -40,7 +40,7 @@ async function answerQuadeRevisionField(page, measurement, additive) {
   await page.locator('[data-sheet="data"]').waitFor();
   await page.locator("#csv").setInputFiles({
     name: "quade-plan-revision.csv", mimeType: "text/csv",
-    buffer: Buffer.from(["subject_id,condition,score","S1,A,1","S1,B,2","S1,C,3","S2,A,2","S2,B,3","S2,C,4","S3,A,3","S3,B,4","S3,C,5","S4,A,4","S4,B,5","S4,C,1"].join("\\n"))
+    buffer: Buffer.from(["subject_id,condition,score","S1,A,1","S1,B,2","S1,C,3","S2,A,2","S2,B,3","S2,C,4","S3,A,3","S3,B,4","S3,C,5","S4,A,4","S4,B,5","S4,C,1"].join("\n"))
   });
   await page.locator('[data-sheet="navigator"]').click();
   await page.locator("#navQuestionForm").waitFor();
@@ -64,6 +64,7 @@ async function answerQuadeRevisionField(page, measurement, additive) {
   await answerQuestion(page, "Does every participant/block", "Yes");
   await answerQuestion(page, "Which comparisons are part", "Only an overall group difference");
   await answerQuestion(page, "Has your analysis plan specified", "Quade was prespecified");
+  if (additive === false) await answerQuestion(page, "Is it scientifically reasonable to assume", "No");
   const revisionPrompt = additive === false
     ? "you confirmed that additive block effects are not defensible"
     : "confirmed ordinal outcome does not support Quade";
