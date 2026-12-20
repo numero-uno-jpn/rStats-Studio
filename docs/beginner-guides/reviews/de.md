@@ -10,10 +10,10 @@
 
 | Measure | Result |
 |---|---:|
-| Concepts fully reviewed | 140 / 168 |
-| Reviewed — no issue | 138 |
-| Reviewed — findings | 2 |
-| Blocked / not reviewed | 28 |
+| Concepts fully reviewed | 168 / 168 |
+| Reviewed — no issue | 165 |
+| Reviewed — findings | 3 |
+| Blocked / not reviewed | 0 |
 | Critical | 0 |
 | Major | 1 |
 | Minor | 1 |
@@ -228,37 +228,60 @@ All eight fields and every array item were compared directly with English. No co
 - timeseries.spectral — reviewed, no issue
 - timeseries.nonlinearity — reviewed, no issue
 
-## Not reviewed
+## Final concepts (IDs 141–168)
 
-The following 28 IDs remain unreviewed:
+All eight fields and every array item were compared directly with English. Twenty-seven concepts have no issue; one has a minor terminology finding.
 
-- `test.sequence-randomness`
-- `test.posthoc.rank-all-pairs`
-- `test.posthoc.blocked-all-pairs`
-- `test.posthoc.pairwise-wilcox`
-- `diagnostic.roc.multiclass`
-- `power.trial.precision.mean`
-- `power.trial.precision.proportion`
-- `power.trial.survival`
-- `power.trial.paired-binary`
-- `power.trial.phase2-sequential`
-- `timeseries.forecast.intermittent`
-- `timeseries.forecast.evaluation`
-- `meta.binary-comparison`
-- `meta.continuous`
-- `meta.correlation`
-- `meta.incidence-rate`
-- `meta.proportion`
-- `timeseries.state-space`
-- `meta.single-mean`
-- `meta.single-incidence-rate`
-- `meta.sparse.single-proportion`
-- `causal.mediation.product`
-- `causal.moderated-mediation`
-- `smoothing.isotonic`
-- `smoothing.running-median`
-- `test.posthoc.rank-many-to-one`
-- `test.posthoc.blocked-many-to-one`
-- `test.posthoc.pairwise-t`
+### Reviewed — no issue
+- test.sequence-randomness
+- test.posthoc.rank-all-pairs
+- test.posthoc.blocked-all-pairs
+- test.posthoc.pairwise-wilcox
+- diagnostic.roc.multiclass
+- power.trial.precision.mean
+- power.trial.precision.proportion
+- power.trial.survival
+- power.trial.paired-binary
+- power.trial.phase2-sequential
+- timeseries.forecast.intermittent
+- timeseries.forecast.evaluation
+- meta.binary-comparison
+- meta.continuous
+- meta.correlation
+- meta.incidence-rate
+- meta.proportion
+- timeseries.state-space
+- meta.single-mean
+- meta.single-incidence-rate
+- meta.sparse.single-proportion
+- causal.mediation.product
+- causal.moderated-mediation
+- smoothing.isotonic
+- smoothing.running-median
+- test.posthoc.rank-many-to-one
+- test.posthoc.blocked-many-to-one
 
-This is a partial review, not a pass. The English source has not been independently audited against external references in this translation-only pass.
+### Finding
+
+#### test.posthoc.pairwise-t
+- **Field:** summary
+- **Severity:** Minor (terminology / consistency)
+- **Existing:** 「Führt alle paarweisen t-Tests mit Holm- oder einer anderen p-Wert-Anpassung durch und verwendet dabei gepoolte Varianz für unabhängige Gruppen oder gematchte Paare.」
+- **Recommended replacement:** 「Führt alle paarweisen t-Tests mit Holm- oder einer anderen p-Wert-Anpassung durch; bei unabhängigen Gruppen wird die gepoolte Standardabweichung verwendet, bei gepaarten Gruppen werden korrekt zugeordnete Paare verglichen.」
+- **Reason:** The summary says pooled variance, while the assumptions correctly specify pooled standard deviation. The replacement aligns the summary with the method contract.
+- **Issue type:** Terminology / consistency.
+
+## Final coverage
+
+| Measure | Result |
+|---|---:|
+| Concepts fully reviewed | 168 / 168 |
+| Reviewed — no issue | 165 |
+| Reviewed — findings | 3 |
+| Blocked / not reviewed | 0 |
+| Critical | 0 |
+| Major | 1 |
+| Minor | 2 |
+| Suggestion | 0 |
+
+All 168 German concepts are fully reviewed. No concept is blocked or unreviewed. The English source has not been independently audited against all external references; this is a translation review against the branch's English source, not a separate source-content audit.
