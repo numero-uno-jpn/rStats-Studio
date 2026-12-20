@@ -1202,3 +1202,9 @@
 
 - Added Japanese translations for comparative incidence-rate meta-analysis, single-proportion meta-analysis, structural/Kalman state-space models, single-mean meta-analysis and single-group incidence-rate meta-analysis.
 - Extended the glossary for rate denominators, state-space inference and single-group synthesis. Japanese coverage is now **160 / 168**.
+
+
+## 2026-12-20 — Step 150: Japanese translation batch 33
+
+- Added Japanese translations for single-proportion logistic GLMM meta-analysis, product-of-coefficients mediation, moderated mediation, isotonic regression and running-median smoothers.
+- Extended the glossary for GLMM pooling, mediation variants and shape-constrained/robust smoothing. Japanese coverage is now **165 / 168**.

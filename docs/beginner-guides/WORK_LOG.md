@@ -686,3 +686,10 @@
 - Translated five concepts covering comparative and single-group meta-analysis of rates/proportions/means plus structural state-space models.
 - Preserved person-time versus participant denominators, transformation-specific zero corrections, single-group versus comparative estimands, filtering versus smoothing and Kalman forecast variance scaling.
 - Added Japanese terminology. Japanese locale currently contains 160 of 168 entries.
+
+
+## 2026-12-20 — Step 86: Japanese translation batch 33
+
+- Translated five concepts covering logistic-GLMM proportion synthesis, coefficient-product and moderated mediation, isotonic regression and running-median smoothing.
+- Preserved logit-scale heterogeneity, Sobel/Monte Carlo uncertainty, causal-identification limits, monotonicity as a constraint rather than a test, and runmed's nonstandard default missing-value handling.
+- Added Japanese terminology. Japanese locale currently contains 165 of 168 entries.

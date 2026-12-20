@@ -398,3 +398,12 @@ Use 「有意でない」 rather than 「差がない」 when describing a non-s
 | smoothing | 平滑化 |
 | latent state | 潜在状態 |
 | single-mean meta-analysis | 単一平均のメタ分析 |
+
+| logistic mixed model | ロジスティック混合モデル |
+| product-of-coefficients mediation | 係数積による媒介分析 |
+| moderated mediation | 調整媒介 |
+| index of moderated mediation | 調整媒介指数 |
+| isotonic regression | 等調回帰 |
+| pool-adjacent-violators algorithm | pool-adjacent-violatorsアルゴリズム |
+| running median | 移動中央値 |
+| twicing | twicing |
