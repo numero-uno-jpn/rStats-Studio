@@ -10,10 +10,10 @@
 
 | Measure | Result |
 |---|---:|
-| Concepts fully reviewed | 28 / 168 |
-| Reviewed — no issue | 27 |
+| Concepts fully reviewed | 42 / 168 |
+| Reviewed — no issue | 41 |
 | Reviewed — findings | 1 |
-| Blocked / not reviewed | 140 |
+| Blocked / not reviewed | 126 |
 | Critical | 0 |
 | Major | 1 |
 | Minor | 0 |
@@ -86,24 +86,29 @@ All eight fields and every array item were compared directly with English. No co
 - test.distribution-equality — reviewed, no issue
 - test.proportion.one — reviewed, no issue
 
+## Additional reviewed concepts (IDs 29–42)
+
+All eight fields and every array item were compared directly with English. No correction is proposed for these 14 concepts:
+
+- test.proportion.independent — reviewed, no issue
+- test.proportion.paired — reviewed, no issue
+- test.proportion.trend — reviewed, no issue
+- test.poisson.rate — reviewed, no issue
+- test.multiple-comparison — reviewed, no issue
+- test.posthoc.all-pairs — reviewed, no issue
+- test.posthoc.many-to-one — reviewed, no issue
+- test.multiple-comparison-adjustment — reviewed, no issue
+- test.equivalence — reviewed, no issue
+- test.equivalence.mean — reviewed, no issue
+- test.equivalence.rank — reviewed, no issue
+- test.equivalence.proportion — reviewed, no issue
+- test.sphericity — reviewed, no issue
+- effect.standardized — reviewed, no issue
+
 ## Not reviewed
 
-The following 140 IDs remain unreviewed. No conclusion is made about them:
+The following 126 IDs remain unreviewed. No conclusion is made about them:
 
-- `test.proportion.independent`
-- `test.proportion.paired`
-- `test.proportion.trend`
-- `test.poisson.rate`
-- `test.multiple-comparison`
-- `test.posthoc.all-pairs`
-- `test.posthoc.many-to-one`
-- `test.multiple-comparison-adjustment`
-- `test.equivalence`
-- `test.equivalence.mean`
-- `test.equivalence.rank`
-- `test.equivalence.proportion`
-- `test.sphericity`
-- `effect.standardized`
 - `effect.standardized.mean`
 - `effect.standardized.anova`
 - `effect.standardized.proportion`
