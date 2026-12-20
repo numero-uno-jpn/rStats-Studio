@@ -2031,13 +2031,13 @@
       },
       "predictors": [],
       "dependence": "design_dependent",
-      "design": "An umbrella framework for showing that a specified effect lies within prespecified equivalence bounds using two one-sided tests.",
+      "design": "An umbrella framework for equivalence tests and, for selected procedures, minimal-effect tests against prespecified lower and upper bounds.",
       "requirements": [
-        "Specify the estimand and lower/upper equivalence bounds before analysing the data.",
-        "Equivalence is usually supported only when both one-sided tests reject their respective null hypotheses; a non-significant superiority test is not evidence of equivalence.",
-        "The bounds must be scientifically justified and expressed on the same scale as the estimand.",
-        "Different outcome types and tests use different effect definitions and assumptions; use the matching specialized procedure.",
-        "A test for a minimal effect outside the bounds reverses the hypotheses and is a different procedure; do not describe it as an equivalence test."
+        "For the EQU hypothesis, equivalence is supported only when both one-sided tests reject their boundary nulls; the p-value is the larger one-sided p-value.",
+        "For the MET hypothesis, the alternatives are reversed and the p-value is the smaller one-sided p-value; this tests evidence of an effect beyond a boundary, not equivalence.",
+        "The hypothesis option is available in tTOST, tsumTOST, logTOST, bootTTOST and wilcoxTOST; tost and binomDiffEquivalenceTest are equivalence-only.",
+        "Specify the lower and upper bounds or margin before analysis and keep them on the scale of the method (raw difference, log ratio, or rank-based location shift).",
+        "A non-significant ordinary superiority test does not show equivalence; an equivalence test requires the two one-sided boundary tests."
       ]
     },
     "sourceRefs": [
@@ -2059,7 +2059,7 @@
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "Keep equivalence, non-inferiority and minimal-effect hypotheses distinct in final localized text.",
+      "statisticalReview": "Distinguish EQU and MET hypotheses and identify which functions expose MET; verify margin scale and one-sided p-value combination by method.",
       "languageReview": "English draft."
     },
     "schemaVersion": "0.1.0"
@@ -2099,7 +2099,9 @@
         "Choose one-sample, independent-sample or paired analysis to match the design.",
         "For two independent means, the default Welch approach does not assume equal variances; pooled Student inference requires a common variance assumption.",
         "At alpha = 0.05, the dual confidence interval is 90%, not 95%.",
-        "A minimal-effect test reverses the hypotheses and is not an equivalence test."
+        "A minimal-effect test reverses the hypotheses and is not an equivalence test.",
+        "tTOST, tsumTOST, logTOST and bootTTOST support hypothesis=\"EQU\" (default) or \"MET\"; tost is equivalence-only. For MET, the alternatives reverse and the smaller one-sided p-value is reported.",
+        "logTOST tests the ratio of geometric means on the log scale and is available for two-sample or paired data, not one sample."
       ]
     },
     "sourceRefs": [
@@ -2112,6 +2114,21 @@
         "path": "spec/rstats-cs/functions/hypothesis-tests/tost.json",
         "section": "semantics",
         "purpose": "Two-sample TOST and confidence interval."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/tsum-tost.json",
+        "section": "semantics",
+        "purpose": "Summary-statistics TOST, paired correlation and tTOST inheritance."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/log-tost.json",
+        "section": "semantics",
+        "purpose": "Log-scale ratio equivalence/MET, bounds and two-sample/paired restrictions."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/boot-ttost.json",
+        "section": "semantics",
+        "purpose": "Bootstrap TOST/MET p-values, resampling, studentization and interval types."
       }
     ],
     "review": {
@@ -2151,7 +2168,8 @@
         "Specify lower and upper bounds for the location shift or centre before analysis.",
         "Choose independent, paired or one-sample form to match the design.",
         "The procedure uses normal approximations with continuity correction and returns a Hodges–Lehmann estimate and interval.",
-        "The estimand is rank-based; it is not automatically a mean difference."
+        "The estimand is rank-based; it is not automatically a mean difference.",
+        "wilcoxTOST supports hypothesis=\"EQU\" (default) or \"MET\"; MET reverses the one-sided alternatives and uses the smaller one-sided p-value."
       ]
     },
     "sourceRefs": [
