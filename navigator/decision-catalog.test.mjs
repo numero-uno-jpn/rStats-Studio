@@ -113,7 +113,7 @@ test("records an ordinal outcome's prespecified Quade plan and asks for explicit
   assert.equal(preference?.id, "rank-omnibus-procedure-preference");
 
   const answered = applyQuestionAnswer(context, preference, "quade", { columns: [] }, ["ordinal-category-order-confirmation"]);
-  const revision = getNextQuestion(questions, rules, { columns: [] }, answered.studyContext, answered.answeredQuestionIds);
+  const revision = getNextQuestion(questions, rules, { columns: [] }, answered.studyContext, [...answered.answeredQuestionIds, "ordinal-category-order-confirmation"]);
   assert.equal(revision?.id, "quade-ordinal-plan-revision-confirmation");
 
   const result = buildRecommendations(methods, rules, answered.studyContext);
