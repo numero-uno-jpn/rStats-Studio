@@ -590,7 +590,7 @@ async function testPairedMultiCategory(page, targetLabel, methodId, expectedStat
 }
 
 async function testFleissKappa(page) {
-  const csv = "r1,r2,r3\\n1,1,2\\n2,2,2\\n3,3,2\\n1,1,1\\n2,3,3\\n";
+  const csv = "r1,r2,r3\n1,1,2\n2,2,2\n3,3,2\n1,1,1\n2,3,3\n";
   await page.goto(baseUrl);
   await page.locator("#csv").setInputFiles({ name: "three-rater-fleiss.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
   await page.waitForFunction(() => document.querySelector("#dataset")?.textContent === "three-rater-fleiss.csv");
@@ -620,7 +620,7 @@ async function testFleissKappa(page) {
       !resultText.includes("5") || !resultText.includes("Raters") || !resultText.includes("3")) {
     throw new Error("Unexpected Fleiss kappa result: " + resultText);
   }
-  process.stdout.write("Fleiss kappa browser check passed: kappa=0.391892, z=2.13174, p=0.0330284.\\n");
+  process.stdout.write("Fleiss kappa browser check passed: kappa=0.391892, z=2.13174, p=0.0330284.\n");
 }
 
 async function testAgreementKappa(page) {
