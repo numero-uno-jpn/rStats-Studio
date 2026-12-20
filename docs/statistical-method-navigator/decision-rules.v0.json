@@ -9604,6 +9604,453 @@
       "testCaseIds": [],
       "status": "source-checked",
       "notes": "Do not substitute another repeated-measures model or infer missing design information."
+    },
+    {
+      "id": "diagnostic-accuracy-prefer-binary-2x2",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "binary-diagnostic-accuracy"
+      ],
+      "priority": 170,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "diagnostic-accuracy"
+          },
+          {
+            "path": "studyContext.roleBindings.indexTestColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.referenceStandardColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.measurementContext.indexTestMeasurementType",
+            "op": "eq",
+            "value": "binary"
+          },
+          {
+            "path": "studyContext.measurementContext.referenceStandardMeasurementType",
+            "op": "eq",
+            "value": "binary"
+          },
+          {
+            "path": "studyContext.measurementContext.positiveIndexTestLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.measurementContext.positiveIndexTestLevel",
+              "op": "eq",
+              "value": "unsure"
+            }
+          },
+          {
+            "path": "studyContext.measurementContext.positiveReferenceStandardLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.measurementContext.positiveReferenceStandardLevel",
+              "op": "eq",
+              "value": "unsure"
+            }
+          },
+          {
+            "path": "studyContext.measurementContext.referenceStandardDescription",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.measurementContext.referenceStandardDescription",
+            "op": "neq",
+            "value": ""
+          },
+          {
+            "path": "studyContext.diagnosticAccuracy.columnsDistinct",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.diagnosticAccuracy.independentSubjectsConfirmed",
+            "op": "eq",
+            "value": "independent-one-row-per-subject"
+          },
+          {
+            "path": "studyContext.diagnosticAccuracy.referenceStandardVerification",
+            "op": "eq",
+            "value": "all-participants-same-reference"
+          },
+          {
+            "path": "studyContext.diagnosticAccuracy.samplingFramework",
+            "op": "in",
+            "value": [
+              "representative-or-consecutive",
+              "case-control-or-enriched"
+            ]
+          },
+          {
+            "path": "studyContext.diagnosticAccuracy.intervalMethod",
+            "op": "in",
+            "value": [
+              "exact",
+              "wilson",
+              "jeffreys",
+              "unsure"
+            ]
+          },
+          {
+            "path": "studyContext.diagnosticAccuracy.confLevel",
+            "op": "in",
+            "value": [
+              0.9,
+              0.95,
+              0.99
+            ]
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.diagnosticAccuracy.hasMissingValues",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.diagnosticAccuracy.hasMissingValues",
+                    "op": "eq",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.diagnosticAccuracy.missingHandling",
+                    "op": "eq",
+                    "value": "exclude-complete-pairs-prespecified"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "A fixed-threshold binary index test and a defined binary reference standard are recorded for one independent pair per subject. Positive levels, reference-standard verification, sampling, missing-pair handling, and interval settings are explicitly confirmed.",
+        "ja": "固定閾値の二値インデックス検査と定義済み二値参照基準が、独立した対象者ごとに記録されています。陽性水準、参照基準の適用、標本抽出、欠測ペアの扱い、区間設定が明示的に確認されています。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "evidenceRefs": [
+        "binary-diagnostic-accuracy"
+      ],
+      "testCaseIds": [
+        "binary-index-test-reference-standard-fixed-cutoff",
+        "binary-diagnostic-case-control-target-prevalence",
+        "binary-diagnostic-case-control-no-target-prevalence",
+        "binary-diagnostic-zero-cell"
+      ],
+      "status": "source-checked",
+      "notes": "This only makes the method a recommendation. The method remains non-runnable until the adapter and result rendering pass the R 4.6.2 browser reference checks. If case-control/enriched sampling has no target prevalence, hide sample PPV/NPV and surface the warning rule."
+    },
+    {
+      "id": "diagnostic-accuracy-abstain-dependent-subjects",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "binary-diagnostic-accuracy"
+      ],
+      "priority": 255,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "diagnostic-accuracy"
+          },
+          {
+            "path": "studyContext.diagnosticAccuracy.independentSubjectsConfirmed",
+            "op": "in",
+            "value": [
+              "repeated-or-clustered",
+              "unsure"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "Rows do not represent one independent subject each. Repeated, matched-across-rows, or clustered observations are outside this 2×2 method's design.",
+        "ja": "各行が独立した対象者1人を表していません。行をまたぐ反復・マッチング・クラスター構造は、この2×2法の設計範囲外です。"
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "binary-diagnostic-accuracy"
+      ],
+      "testCaseIds": [
+        "binary-diagnostic-repeated-subjects"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "diagnostic-accuracy-abstain-reference-verification",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "binary-diagnostic-accuracy"
+      ],
+      "priority": 254,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "diagnostic-accuracy"
+          },
+          {
+            "path": "studyContext.diagnosticAccuracy.referenceStandardVerification",
+            "op": "in",
+            "value": [
+              "partial-or-differential",
+              "unsure"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The reference standard was not applied consistently to all included subjects. Partial or differential verification can bias diagnostic accuracy estimates.",
+        "ja": "解析対象者全員に参照基準が一貫して適用されていません。一部のみ、または差別的な検証は診断精度推定にバイアスを生じさせます。"
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "binary-diagnostic-accuracy"
+      ],
+      "testCaseIds": [
+        "binary-diagnostic-partial-verification"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "diagnostic-accuracy-abstain-sampling-unknown",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "binary-diagnostic-accuracy"
+      ],
+      "priority": 253,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "diagnostic-accuracy"
+          },
+          {
+            "path": "studyContext.diagnosticAccuracy.samplingFramework",
+            "op": "eq",
+            "value": "unsure"
+          }
+        ]
+      },
+      "reason": {
+        "en": "The sampling framework is unknown. The sample prevalence and predictive values cannot be interpreted safely without knowing whether the sample represents the target population or is case-control/enriched.",
+        "ja": "標本抽出方式が不明です。対象集団を代表する標本か症例対照・濃縮標本か分からないまま、有病率や予測値を安全に解釈できません。"
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "binary-diagnostic-accuracy"
+      ],
+      "testCaseIds": [
+        "binary-diagnostic-unknown-sampling"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "diagnostic-accuracy-abstain-missing-handling",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "binary-diagnostic-accuracy"
+      ],
+      "priority": 252,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "diagnostic-accuracy"
+          },
+          {
+            "path": "studyContext.diagnosticAccuracy.hasMissingValues",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.diagnosticAccuracy.missingHandling",
+            "op": "in",
+            "value": [
+              "not-prespecified",
+              "unsure"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The selected test/reference columns contain missing results, but complete-pair exclusion is not prespecified. Do not silently drop or recode missing/indeterminate results.",
+        "ja": "選択した検査・参照基準列に欠測がありますが、完全ペア除外が事前に定められていません。欠測・判定不能を黙って除外・再分類してはいけません。"
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "binary-diagnostic-accuracy"
+      ],
+      "testCaseIds": [
+        "binary-diagnostic-missing-unprespecified"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "diagnostic-accuracy-abstain-reference-description",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "binary-diagnostic-accuracy"
+      ],
+      "priority": 251,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "diagnostic-accuracy"
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.measurementContext.referenceStandardDescription",
+                "op": "eq",
+                "value": ""
+              },
+              {
+                "not": {
+                  "path": "studyContext.measurementContext.referenceStandardDescription",
+                  "op": "exists",
+                  "value": true
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The reference standard has not been defined. A column label alone is not enough to assess the target condition or interpret diagnostic accuracy.",
+        "ja": "参照基準が定義されていません。列名だけでは対象状態や診断精度を解釈できません。"
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "binary-diagnostic-accuracy"
+      ],
+      "testCaseIds": [
+        "binary-diagnostic-reference-standard-unknown"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "diagnostic-accuracy-abstain-positive-level",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "binary-diagnostic-accuracy"
+      ],
+      "priority": 250,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "diagnostic-accuracy"
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.measurementContext.positiveIndexTestLevel",
+                "op": "eq",
+                "value": "unsure"
+              },
+              {
+                "path": "studyContext.measurementContext.positiveReferenceStandardLevel",
+                "op": "eq",
+                "value": "unsure"
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The positive category is not known for both the index test and reference standard. Do not infer positivity from storage codes or level order.",
+        "ja": "インデックス検査と参照基準の両方で陽性カテゴリーが確定していません。保存コードや水準の順序から陽性を推測しません。"
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "binary-diagnostic-accuracy"
+      ],
+      "testCaseIds": [
+        "binary-diagnostic-positive-level-unknown"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "diagnostic-accuracy-warn-case-control-prevalence",
+      "version": "0.1",
+      "action": "warn",
+      "methodIds": [
+        "binary-diagnostic-accuracy"
+      ],
+      "priority": 90,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "diagnostic-accuracy"
+          },
+          {
+            "path": "studyContext.diagnosticAccuracy.samplingFramework",
+            "op": "eq",
+            "value": "case-control-or-enriched"
+          },
+          {
+            "not": {
+              "path": "studyContext.diagnosticAccuracy.targetPrevalence",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "Case-control/enriched sampling does not preserve target-population prevalence. Do not report table-based PPV/NPV as population predictive values; a defensible external prevalence is needed for prevalence-adjusted PPV/NPV.",
+        "ja": "症例対照・濃縮標本では対象集団の有病率が保たれません。表から得たPPV/NPVを母集団の予測値として報告しないでください。有病率調整PPV/NPVには根拠のある外部有病率が必要です。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "evidenceRefs": [
+        "binary-diagnostic-accuracy"
+      ],
+      "testCaseIds": [
+        "binary-diagnostic-case-control-no-target-prevalence"
+      ],
+      "status": "source-checked"
     }
   ],
   "selectionPolicy": {

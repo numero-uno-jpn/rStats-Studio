@@ -728,7 +728,7 @@ export function synchronizeContext(studyContext, profile) {
       context.diagnosticAccuracy.indexTestMissingCount = Math.max(0,
         Number(diagnosticIndexTest.nMissing ?? (Number(profile?.rowCount || 0) - Number(diagnosticIndexTest.nValid || 0))) || 0);
       const levels = (diagnosticIndexTest.observedLevels || []).map(String);
-      if (!levels.includes(String(context.measurementContext.positiveIndexTestLevel)) ||
+      if (context.measurementContext.positiveIndexTestLevel !== "unsure" && !levels.includes(String(context.measurementContext.positiveIndexTestLevel)) ||
           columnMeasurement(diagnosticIndexTest) !== "binary") {
         delete context.measurementContext.positiveIndexTestLevel;
       }
@@ -742,7 +742,7 @@ export function synchronizeContext(studyContext, profile) {
       context.diagnosticAccuracy.referenceStandardMissingCount = Math.max(0,
         Number(diagnosticReference.nMissing ?? (Number(profile?.rowCount || 0) - Number(diagnosticReference.nValid || 0))) || 0);
       const levels = (diagnosticReference.observedLevels || []).map(String);
-      if (!levels.includes(String(context.measurementContext.positiveReferenceStandardLevel)) ||
+      if (context.measurementContext.positiveReferenceStandardLevel !== "unsure" && !levels.includes(String(context.measurementContext.positiveReferenceStandardLevel)) ||
           columnMeasurement(diagnosticReference) !== "binary") {
         delete context.measurementContext.positiveReferenceStandardLevel;
       }

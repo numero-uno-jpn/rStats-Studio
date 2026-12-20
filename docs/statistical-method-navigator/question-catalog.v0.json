@@ -5309,7 +5309,7 @@
     {
       "id": "diagnostic-index-positive-level",
       "stage": "intake",
-      "priority": 187,
+      "priority": 186,
       "prompt": {
         "en": "Which observed level means that the index test is positive?",
         "ja": "インデックス検査が陽性であることを示す観測水準はどれですか？"
@@ -5348,7 +5348,7 @@
     {
       "id": "diagnostic-reference-positive-level",
       "stage": "intake",
-      "priority": 186,
+      "priority": 185,
       "prompt": {
         "en": "Which observed level means that the reference standard is positive?",
         "ja": "参照基準が陽性であることを示す観測水準はどれですか？"
@@ -5387,7 +5387,7 @@
     {
       "id": "diagnostic-independent-subjects-confirmation",
       "stage": "intake",
-      "priority": 185,
+      "priority": 184,
       "prompt": {
         "en": "Does each row represent one different independent subject with both test results recorded?",
         "ja": "各行は異なる独立した対象者1人を表し、その人の両方の検査結果が記録されていますか？"
@@ -5446,7 +5446,7 @@
     {
       "id": "diagnostic-reference-standard-verification",
       "stage": "intake",
-      "priority": 184,
+      "priority": 183,
       "prompt": {
         "en": "Did every included subject receive the same reference standard, regardless of the index-test result?",
         "ja": "インデックス検査の結果にかかわらず、解析対象者全員に同じ参照基準が適用されましたか？"
@@ -5500,7 +5500,7 @@
     {
       "id": "diagnostic-sampling-framework",
       "stage": "intake",
-      "priority": 183,
+      "priority": 182,
       "prompt": {
         "en": "How was the study sample selected?",
         "ja": "研究対象者はどのように抽出されましたか？"
@@ -5554,7 +5554,7 @@
     {
       "id": "diagnostic-target-prevalence",
       "stage": "intake",
-      "priority": 182,
+      "priority": 181,
       "prompt": {
         "en": "What is the prevalence in the intended target population?",
         "ja": "対象とする母集団における有病率はいくつですか？"
@@ -5594,7 +5594,7 @@
     {
       "id": "diagnostic-missing-pair-handling",
       "stage": "intake",
-      "priority": 181,
+      "priority": 180,
       "prompt": {
         "en": "The selected test columns contain missing values. Is exclusion of incomplete test/reference pairs prespecified?",
         "ja": "選択した検査列に欠測があります。不完全な検査・参照基準ペアの除外は事前に定められていますか？"
@@ -5648,7 +5648,7 @@
     {
       "id": "diagnostic-interval-method",
       "stage": "intake",
-      "priority": 180,
+      "priority": 179,
       "prompt": {
         "en": "Which interval method was prespecified for proportions?",
         "ja": "割合の信頼区間について、どの方法を事前に定めていますか？"
@@ -5714,7 +5714,7 @@
     {
       "id": "diagnostic-confidence-level",
       "stage": "intake",
-      "priority": 179,
+      "priority": 178,
       "prompt": {
         "en": "Which confidence level should be used?",
         "ja": "信頼区間の信頼水準はどれを使いますか？"
@@ -5748,8 +5748,8 @@
           }
         }
       ],
-      "allowNotSure": true,
-      "notSureBehavior": "store-unsure",
+      "allowNotSure": false,
+      "notSureBehavior": "leave-unset",
       "when": {
         "all": [
           {
@@ -5765,6 +5765,44 @@
           {
             "not": {
               "path": "studyContext.diagnosticAccuracy.confLevel",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "diagnostic-reference-standard-definition",
+      "stage": "intake",
+      "priority": 187,
+      "prompt": {
+        "en": "Briefly describe the reference standard used to classify the target condition.",
+        "ja": "対象状態を分類するために用いた参照基準を簡潔に説明してください。"
+      },
+      "help": {
+        "en": "Name the clinical, laboratory, imaging, pathology, or adjudication procedure and any relevant timing. The Navigator cannot establish whether the reference standard is valid, but an undefined standard is not enough for a diagnostic-accuracy recommendation.",
+        "ja": "臨床評価、検査、画像、病理、判定手順と、必要に応じて実施時期を記載してください。ナビゲーターは参照基準の妥当性を証明できませんが、参照基準が定義されていない場合は診断精度の推薦を行いません。"
+      },
+      "answerType": "text",
+      "studyContextPath": "studyContext.measurementContext.referenceStandardDescription",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "diagnostic-accuracy"
+          },
+          {
+            "path": "studyContext.roleBindings.referenceStandardColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.measurementContext.referenceStandardDescription",
               "op": "exists",
               "value": true
             }

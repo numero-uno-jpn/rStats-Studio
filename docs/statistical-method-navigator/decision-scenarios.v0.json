@@ -1377,12 +1377,42 @@
       "expectedIncluded": [
         "binary-diagnostic-accuracy"
       ],
-      "requiredQuestion": "Is the sample prevalence representative of the target population, or should PPV/NPV be recalculated at a target prevalence?",
+      "requiredQuestion": "The positive categories, reference-standard definition, independent-subject structure, verification process, sampling framework, and confidence settings must be confirmed. Predictive values depend on prevalence.",
       "forbidden": [
         "report-sample-PPV-as-population-PPV-in-case-control",
         "omit-reference-standard-definition"
       ],
-      "rationale": "A fixed binary cutoff supports a 2×2 diagnostic accuracy table; predictive values depend on prevalence."
+      "rationale": "A fixed binary cutoff supports a 2×2 diagnostic accuracy table; predictive values depend on prevalence.",
+      "studyContext": {
+        "analysisPurpose": "diagnostic-accuracy",
+        "roleBindings": {
+          "indexTestColumnId": "column:index_test",
+          "referenceStandardColumnId": "column:reference"
+        },
+        "measurementContext": {
+          "indexTestMeasurementType": "binary",
+          "referenceStandardMeasurementType": "binary",
+          "positiveIndexTestLevel": "positive",
+          "positiveReferenceStandardLevel": "disease",
+          "referenceStandardDescription": "Histopathology reviewed by two pathologists."
+        },
+        "diagnosticAccuracy": {
+          "columnsDistinct": true,
+          "hasMissingValues": false,
+          "indexTestMissingCount": 0,
+          "referenceStandardMissingCount": 0,
+          "independentSubjectsConfirmed": "independent-one-row-per-subject",
+          "referenceStandardVerification": "all-participants-same-reference",
+          "samplingFramework": "representative-or-consecutive",
+          "intervalMethod": "exact",
+          "confLevel": 0.95
+        },
+        "design": {
+          "studyType": "diagnostic-study",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true
+        }
+      }
     },
     {
       "id": "continuous-marker-binary-reference-prespecified-direction",
@@ -9334,6 +9364,562 @@
           "repeatedConfLevel": 0.95
         }
       }
+    },
+    {
+      "id": "binary-diagnostic-case-control-target-prevalence",
+      "purpose": "diagnostic-accuracy",
+      "variables": [
+        {
+          "id": "index_test",
+          "measurement": "binary"
+        },
+        {
+          "id": "reference",
+          "measurement": "binary"
+        }
+      ],
+      "design": {
+        "dependence": "independent-units",
+        "pairingConfirmed": true,
+        "referenceStandardConfirmed": true
+      },
+      "estimand": {
+        "kind": "diagnostic-accuracy",
+        "description": "Sensitivity, specificity, likelihood ratios, and predictive values."
+      },
+      "expectedIncluded": [
+        "binary-diagnostic-accuracy"
+      ],
+      "forbidden": [
+        "report-sample-PPV-as-population-PPV-in-case-control",
+        "apply-automatic-zero-cell-correction"
+      ],
+      "rationale": "The fixed-threshold binary test is compared with a defined reference standard; design-specific conditions govern interpretation.",
+      "studyContext": {
+        "analysisPurpose": "diagnostic-accuracy",
+        "roleBindings": {
+          "indexTestColumnId": "column:index_test",
+          "referenceStandardColumnId": "column:reference"
+        },
+        "measurementContext": {
+          "indexTestMeasurementType": "binary",
+          "referenceStandardMeasurementType": "binary",
+          "positiveIndexTestLevel": "positive",
+          "positiveReferenceStandardLevel": "disease",
+          "referenceStandardDescription": "Histopathology reviewed by two pathologists."
+        },
+        "diagnosticAccuracy": {
+          "columnsDistinct": true,
+          "hasMissingValues": false,
+          "indexTestMissingCount": 0,
+          "referenceStandardMissingCount": 0,
+          "independentSubjectsConfirmed": "independent-one-row-per-subject",
+          "referenceStandardVerification": "all-participants-same-reference",
+          "samplingFramework": "case-control-or-enriched",
+          "intervalMethod": "exact",
+          "confLevel": 0.95,
+          "targetPrevalence": 0.1
+        },
+        "design": {
+          "studyType": "diagnostic-study",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true
+        }
+      }
+    },
+    {
+      "id": "binary-diagnostic-case-control-no-target-prevalence",
+      "purpose": "diagnostic-accuracy",
+      "variables": [
+        {
+          "id": "index_test",
+          "measurement": "binary"
+        },
+        {
+          "id": "reference",
+          "measurement": "binary"
+        }
+      ],
+      "design": {
+        "dependence": "independent-units",
+        "pairingConfirmed": true,
+        "referenceStandardConfirmed": true
+      },
+      "estimand": {
+        "kind": "diagnostic-accuracy",
+        "description": "Sensitivity, specificity, likelihood ratios, and predictive values."
+      },
+      "expectedIncluded": [
+        "binary-diagnostic-accuracy"
+      ],
+      "forbidden": [
+        "report-sample-PPV-as-population-PPV-in-case-control",
+        "apply-automatic-zero-cell-correction"
+      ],
+      "rationale": "The fixed-threshold binary test is compared with a defined reference standard; design-specific conditions govern interpretation.",
+      "studyContext": {
+        "analysisPurpose": "diagnostic-accuracy",
+        "roleBindings": {
+          "indexTestColumnId": "column:index_test",
+          "referenceStandardColumnId": "column:reference"
+        },
+        "measurementContext": {
+          "indexTestMeasurementType": "binary",
+          "referenceStandardMeasurementType": "binary",
+          "positiveIndexTestLevel": "positive",
+          "positiveReferenceStandardLevel": "disease",
+          "referenceStandardDescription": "Histopathology reviewed by two pathologists."
+        },
+        "diagnosticAccuracy": {
+          "columnsDistinct": true,
+          "hasMissingValues": false,
+          "indexTestMissingCount": 0,
+          "referenceStandardMissingCount": 0,
+          "independentSubjectsConfirmed": "independent-one-row-per-subject",
+          "referenceStandardVerification": "all-participants-same-reference",
+          "samplingFramework": "case-control-or-enriched",
+          "intervalMethod": "exact",
+          "confLevel": 0.95
+        },
+        "design": {
+          "studyType": "diagnostic-study",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true
+        }
+      }
+    },
+    {
+      "id": "binary-diagnostic-zero-cell",
+      "purpose": "diagnostic-accuracy",
+      "variables": [
+        {
+          "id": "index_test",
+          "measurement": "binary"
+        },
+        {
+          "id": "reference",
+          "measurement": "binary"
+        }
+      ],
+      "design": {
+        "dependence": "independent-units",
+        "pairingConfirmed": true,
+        "referenceStandardConfirmed": true
+      },
+      "estimand": {
+        "kind": "diagnostic-accuracy",
+        "description": "Sensitivity, specificity, likelihood ratios, and predictive values."
+      },
+      "expectedIncluded": [
+        "binary-diagnostic-accuracy"
+      ],
+      "forbidden": [
+        "report-sample-PPV-as-population-PPV-in-case-control",
+        "apply-automatic-zero-cell-correction"
+      ],
+      "rationale": "The fixed-threshold binary test is compared with a defined reference standard; design-specific conditions govern interpretation.",
+      "studyContext": {
+        "analysisPurpose": "diagnostic-accuracy",
+        "roleBindings": {
+          "indexTestColumnId": "column:index_test",
+          "referenceStandardColumnId": "column:reference"
+        },
+        "measurementContext": {
+          "indexTestMeasurementType": "binary",
+          "referenceStandardMeasurementType": "binary",
+          "positiveIndexTestLevel": "positive",
+          "positiveReferenceStandardLevel": "disease",
+          "referenceStandardDescription": "Histopathology reviewed by two pathologists."
+        },
+        "diagnosticAccuracy": {
+          "columnsDistinct": true,
+          "hasMissingValues": false,
+          "indexTestMissingCount": 0,
+          "referenceStandardMissingCount": 0,
+          "independentSubjectsConfirmed": "independent-one-row-per-subject",
+          "referenceStandardVerification": "all-participants-same-reference",
+          "samplingFramework": "representative-or-consecutive",
+          "intervalMethod": "exact",
+          "confLevel": 0.95
+        },
+        "design": {
+          "studyType": "diagnostic-study",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true
+        }
+      }
+    },
+    {
+      "id": "binary-diagnostic-repeated-subjects",
+      "purpose": "diagnostic-accuracy",
+      "variables": [
+        {
+          "id": "index_test",
+          "measurement": "binary"
+        },
+        {
+          "id": "reference",
+          "measurement": "binary"
+        }
+      ],
+      "design": {
+        "dependence": "independent-units",
+        "pairingConfirmed": true,
+        "referenceStandardConfirmed": true
+      },
+      "estimand": {
+        "kind": "diagnostic-accuracy",
+        "description": "Sensitivity, specificity, likelihood ratios, and predictive values."
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "report-sample-PPV-as-population-PPV-in-case-control",
+        "apply-automatic-zero-cell-correction"
+      ],
+      "rationale": "The fixed-threshold binary test is compared with a defined reference standard; design-specific conditions govern interpretation.",
+      "studyContext": {
+        "analysisPurpose": "diagnostic-accuracy",
+        "roleBindings": {
+          "indexTestColumnId": "column:index_test",
+          "referenceStandardColumnId": "column:reference"
+        },
+        "measurementContext": {
+          "indexTestMeasurementType": "binary",
+          "referenceStandardMeasurementType": "binary",
+          "positiveIndexTestLevel": "positive",
+          "positiveReferenceStandardLevel": "disease",
+          "referenceStandardDescription": "Histopathology reviewed by two pathologists."
+        },
+        "diagnosticAccuracy": {
+          "columnsDistinct": true,
+          "hasMissingValues": false,
+          "indexTestMissingCount": 0,
+          "referenceStandardMissingCount": 0,
+          "independentSubjectsConfirmed": "repeated-or-clustered",
+          "referenceStandardVerification": "all-participants-same-reference",
+          "samplingFramework": "representative-or-consecutive",
+          "intervalMethod": "exact",
+          "confLevel": 0.95
+        },
+        "design": {
+          "studyType": "diagnostic-study",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true
+        }
+      },
+      "expectedAbstained": [
+        "diagnostic-accuracy-abstain-dependent-subjects"
+      ]
+    },
+    {
+      "id": "binary-diagnostic-partial-verification",
+      "purpose": "diagnostic-accuracy",
+      "variables": [
+        {
+          "id": "index_test",
+          "measurement": "binary"
+        },
+        {
+          "id": "reference",
+          "measurement": "binary"
+        }
+      ],
+      "design": {
+        "dependence": "independent-units",
+        "pairingConfirmed": true,
+        "referenceStandardConfirmed": true
+      },
+      "estimand": {
+        "kind": "diagnostic-accuracy",
+        "description": "Sensitivity, specificity, likelihood ratios, and predictive values."
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "report-sample-PPV-as-population-PPV-in-case-control",
+        "apply-automatic-zero-cell-correction"
+      ],
+      "rationale": "The fixed-threshold binary test is compared with a defined reference standard; design-specific conditions govern interpretation.",
+      "studyContext": {
+        "analysisPurpose": "diagnostic-accuracy",
+        "roleBindings": {
+          "indexTestColumnId": "column:index_test",
+          "referenceStandardColumnId": "column:reference"
+        },
+        "measurementContext": {
+          "indexTestMeasurementType": "binary",
+          "referenceStandardMeasurementType": "binary",
+          "positiveIndexTestLevel": "positive",
+          "positiveReferenceStandardLevel": "disease",
+          "referenceStandardDescription": "Histopathology reviewed by two pathologists."
+        },
+        "diagnosticAccuracy": {
+          "columnsDistinct": true,
+          "hasMissingValues": false,
+          "indexTestMissingCount": 0,
+          "referenceStandardMissingCount": 0,
+          "independentSubjectsConfirmed": "independent-one-row-per-subject",
+          "referenceStandardVerification": "partial-or-differential",
+          "samplingFramework": "representative-or-consecutive",
+          "intervalMethod": "exact",
+          "confLevel": 0.95
+        },
+        "design": {
+          "studyType": "diagnostic-study",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true
+        }
+      },
+      "expectedAbstained": [
+        "diagnostic-accuracy-abstain-reference-verification"
+      ]
+    },
+    {
+      "id": "binary-diagnostic-unknown-sampling",
+      "purpose": "diagnostic-accuracy",
+      "variables": [
+        {
+          "id": "index_test",
+          "measurement": "binary"
+        },
+        {
+          "id": "reference",
+          "measurement": "binary"
+        }
+      ],
+      "design": {
+        "dependence": "independent-units",
+        "pairingConfirmed": true,
+        "referenceStandardConfirmed": true
+      },
+      "estimand": {
+        "kind": "diagnostic-accuracy",
+        "description": "Sensitivity, specificity, likelihood ratios, and predictive values."
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "report-sample-PPV-as-population-PPV-in-case-control",
+        "apply-automatic-zero-cell-correction"
+      ],
+      "rationale": "The fixed-threshold binary test is compared with a defined reference standard; design-specific conditions govern interpretation.",
+      "studyContext": {
+        "analysisPurpose": "diagnostic-accuracy",
+        "roleBindings": {
+          "indexTestColumnId": "column:index_test",
+          "referenceStandardColumnId": "column:reference"
+        },
+        "measurementContext": {
+          "indexTestMeasurementType": "binary",
+          "referenceStandardMeasurementType": "binary",
+          "positiveIndexTestLevel": "positive",
+          "positiveReferenceStandardLevel": "disease",
+          "referenceStandardDescription": "Histopathology reviewed by two pathologists."
+        },
+        "diagnosticAccuracy": {
+          "columnsDistinct": true,
+          "hasMissingValues": false,
+          "indexTestMissingCount": 0,
+          "referenceStandardMissingCount": 0,
+          "independentSubjectsConfirmed": "independent-one-row-per-subject",
+          "referenceStandardVerification": "all-participants-same-reference",
+          "samplingFramework": "unsure",
+          "intervalMethod": "exact",
+          "confLevel": 0.95
+        },
+        "design": {
+          "studyType": "diagnostic-study",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true
+        }
+      },
+      "expectedAbstained": [
+        "diagnostic-accuracy-abstain-sampling-unknown"
+      ]
+    },
+    {
+      "id": "binary-diagnostic-missing-unprespecified",
+      "purpose": "diagnostic-accuracy",
+      "variables": [
+        {
+          "id": "index_test",
+          "measurement": "binary"
+        },
+        {
+          "id": "reference",
+          "measurement": "binary"
+        }
+      ],
+      "design": {
+        "dependence": "independent-units",
+        "pairingConfirmed": true,
+        "referenceStandardConfirmed": true
+      },
+      "estimand": {
+        "kind": "diagnostic-accuracy",
+        "description": "Sensitivity, specificity, likelihood ratios, and predictive values."
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "report-sample-PPV-as-population-PPV-in-case-control",
+        "apply-automatic-zero-cell-correction"
+      ],
+      "rationale": "The fixed-threshold binary test is compared with a defined reference standard; design-specific conditions govern interpretation.",
+      "studyContext": {
+        "analysisPurpose": "diagnostic-accuracy",
+        "roleBindings": {
+          "indexTestColumnId": "column:index_test",
+          "referenceStandardColumnId": "column:reference"
+        },
+        "measurementContext": {
+          "indexTestMeasurementType": "binary",
+          "referenceStandardMeasurementType": "binary",
+          "positiveIndexTestLevel": "positive",
+          "positiveReferenceStandardLevel": "disease",
+          "referenceStandardDescription": "Histopathology reviewed by two pathologists."
+        },
+        "diagnosticAccuracy": {
+          "columnsDistinct": true,
+          "hasMissingValues": true,
+          "indexTestMissingCount": 2,
+          "referenceStandardMissingCount": 0,
+          "independentSubjectsConfirmed": "independent-one-row-per-subject",
+          "referenceStandardVerification": "all-participants-same-reference",
+          "samplingFramework": "representative-or-consecutive",
+          "intervalMethod": "exact",
+          "confLevel": 0.95,
+          "missingHandling": "not-prespecified"
+        },
+        "design": {
+          "studyType": "diagnostic-study",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true
+        }
+      },
+      "expectedAbstained": [
+        "diagnostic-accuracy-abstain-missing-handling"
+      ]
+    },
+    {
+      "id": "binary-diagnostic-reference-standard-unknown",
+      "purpose": "diagnostic-accuracy",
+      "variables": [
+        {
+          "id": "index_test",
+          "measurement": "binary"
+        },
+        {
+          "id": "reference",
+          "measurement": "binary"
+        }
+      ],
+      "design": {
+        "dependence": "independent-units",
+        "pairingConfirmed": true,
+        "referenceStandardConfirmed": true
+      },
+      "estimand": {
+        "kind": "diagnostic-accuracy",
+        "description": "Sensitivity, specificity, likelihood ratios, and predictive values."
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "report-sample-PPV-as-population-PPV-in-case-control",
+        "apply-automatic-zero-cell-correction"
+      ],
+      "rationale": "The fixed-threshold binary test is compared with a defined reference standard; design-specific conditions govern interpretation.",
+      "studyContext": {
+        "analysisPurpose": "diagnostic-accuracy",
+        "roleBindings": {
+          "indexTestColumnId": "column:index_test",
+          "referenceStandardColumnId": "column:reference"
+        },
+        "measurementContext": {
+          "indexTestMeasurementType": "binary",
+          "referenceStandardMeasurementType": "binary",
+          "positiveIndexTestLevel": "positive",
+          "positiveReferenceStandardLevel": "disease"
+        },
+        "diagnosticAccuracy": {
+          "columnsDistinct": true,
+          "hasMissingValues": false,
+          "indexTestMissingCount": 0,
+          "referenceStandardMissingCount": 0,
+          "independentSubjectsConfirmed": "independent-one-row-per-subject",
+          "referenceStandardVerification": "all-participants-same-reference",
+          "samplingFramework": "representative-or-consecutive",
+          "intervalMethod": "exact",
+          "confLevel": 0.95
+        },
+        "design": {
+          "studyType": "diagnostic-study",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true
+        }
+      },
+      "expectedAbstained": [
+        "diagnostic-accuracy-abstain-reference-description"
+      ]
+    },
+    {
+      "id": "binary-diagnostic-positive-level-unknown",
+      "purpose": "diagnostic-accuracy",
+      "variables": [
+        {
+          "id": "index_test",
+          "measurement": "binary"
+        },
+        {
+          "id": "reference",
+          "measurement": "binary"
+        }
+      ],
+      "design": {
+        "dependence": "independent-units",
+        "pairingConfirmed": true,
+        "referenceStandardConfirmed": true
+      },
+      "estimand": {
+        "kind": "diagnostic-accuracy",
+        "description": "Sensitivity, specificity, likelihood ratios, and predictive values."
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "report-sample-PPV-as-population-PPV-in-case-control",
+        "apply-automatic-zero-cell-correction"
+      ],
+      "rationale": "The fixed-threshold binary test is compared with a defined reference standard; design-specific conditions govern interpretation.",
+      "studyContext": {
+        "analysisPurpose": "diagnostic-accuracy",
+        "roleBindings": {
+          "indexTestColumnId": "column:index_test",
+          "referenceStandardColumnId": "column:reference"
+        },
+        "measurementContext": {
+          "indexTestMeasurementType": "binary",
+          "referenceStandardMeasurementType": "binary",
+          "positiveIndexTestLevel": "unsure",
+          "positiveReferenceStandardLevel": "disease",
+          "referenceStandardDescription": "Histopathology reviewed by two pathologists."
+        },
+        "diagnosticAccuracy": {
+          "columnsDistinct": true,
+          "hasMissingValues": false,
+          "indexTestMissingCount": 0,
+          "referenceStandardMissingCount": 0,
+          "independentSubjectsConfirmed": "independent-one-row-per-subject",
+          "referenceStandardVerification": "all-participants-same-reference",
+          "samplingFramework": "representative-or-consecutive",
+          "intervalMethod": "exact",
+          "confLevel": 0.95
+        },
+        "design": {
+          "studyType": "diagnostic-study",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true
+        }
+      },
+      "expectedAbstained": [
+        "diagnostic-accuracy-abstain-positive-level"
+      ]
     }
   ]
 }
