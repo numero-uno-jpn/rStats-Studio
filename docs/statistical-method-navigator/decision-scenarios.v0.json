@@ -3446,7 +3446,9 @@
           "assignmentMechanism": "not-applicable",
           "dependence": "independent-units",
           "dependenceConfirmed": true,
-          "numberOfGroups": 3
+          "numberOfGroups": 3,
+          "comparisonStructure": "multiple-independent-groups",
+          "groupColumnId": "group"
         },
         "multiplicityContext": {
           "requestedComparisonScope": "omnibus",
@@ -10921,7 +10923,9 @@
           "assignmentMechanism": "not-applicable",
           "dependence": "independent-units",
           "dependenceConfirmed": true,
-          "numberOfGroups": 3
+          "numberOfGroups": 3,
+          "comparisonStructure": "multiple-independent-groups",
+          "groupColumnId": "group"
         },
         "multiplicityContext": {
           "requestedComparisonScope": "omnibus",
@@ -11011,7 +11015,9 @@
           "assignmentMechanism": "not-applicable",
           "dependence": "independent-units",
           "dependenceConfirmed": true,
-          "numberOfGroups": 3
+          "numberOfGroups": 3,
+          "comparisonStructure": "multiple-independent-groups",
+          "groupColumnId": "group"
         },
         "multiplicityContext": {
           "requestedComparisonScope": "omnibus",
@@ -11188,7 +11194,9 @@
           "assignmentMechanism": "not-applicable",
           "dependence": "independent-units",
           "dependenceConfirmed": true,
-          "numberOfGroups": 3
+          "numberOfGroups": 3,
+          "comparisonStructure": "multiple-independent-groups",
+          "groupColumnId": "group"
         },
         "multiplicityContext": {
           "requestedComparisonScope": "omnibus",
