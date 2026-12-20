@@ -886,12 +886,12 @@
     {
       "id": "study-design-dependence",
       "prompt": {
-        "en": "How are the observations related across groups or conditions?",
-        "ja": "群・条件間の観測値は、どのような関係にありますか？"
+        "en": "How are the observations related within this study?",
+        "ja": "この研究では、各観測値はどのような関係にありますか？"
       },
       "help": {
-        "en": "The data profile may suggest repeated units, but it cannot prove independence or pairing. Choose the design from how observations were collected, not from row order or a normality test.",
-        "ja": "データプロファイルから反復単位を推測できる場合がありますが、独立性や対応関係を証明するものではありません。行順や正規性検定ではなく、実際の収集計画に基づいて選んでください。"
+        "en": "The data profile may suggest repeated units, but it cannot prove independence or pairing. For a one-sample analysis, confirm whether each row represents an independent unit; if observations are clustered or repeated, select that structure. Choose based on how observations were collected, not row order or a normality test.",
+        "ja": "データプロファイルから反復単位を推測できる場合がありますが、独立性や対応関係を証明するものではありません。1標本解析では各行が独立した対象か確認し、クラスター化・反復測定がある場合はその構造を選んでください。行順や正規性検定ではなく、実際の収集方法に基づいて判断してください。"
       },
       "answerType": "composite",
       "allowNotSure": true,
@@ -1010,16 +1010,12 @@
             "path": "studyContext.design.comparisonStructure",
             "op": "in",
             "value": [
+              "one-sample-vs-reference",
               "two-independent-groups",
               "multiple-independent-groups",
               "paired-two-conditions",
               "complete-block"
             ]
-          },
-          {
-            "path": "studyContext.design.groupColumnId",
-            "op": "exists",
-            "value": true
           },
           {
             "not": {
