@@ -480,29 +480,35 @@
       "summary": "Measures association between ordered categories using rank concordance or a latent continuous-variable model.",
       "question": "Do higher categories of one variable tend to occur with higher or lower categories of the other?",
       "whenToUse": [
-        "Use Goodman–Kruskal gamma for an ordinal association based on concordant and discordant pairs.",
-        "Use polychoric correlation when both observed variables are ordinal categories viewed as thresholded latent continuous variables.",
-        "Use polyserial correlation when one variable is ordinal and the other is quantitative under a latent-variable model."
+        "Use polychoric correlation for two ordinal variables when a latent bivariate-normal model is scientifically plausible.",
+        "Use polyserial correlation for one continuous variable and one ordinal variable under the corresponding latent bivariate-normal model.",
+        "Use Goodman–Kruskal gamma for ordinal-by-ordinal association when a rank-based measure based on concordant and discordant pairs is appropriate and a latent-normal model is not desired."
       ],
       "assumptions": [
-        "The order of categories must be meaningful and specified correctly.",
-        "Polychoric and polyserial methods rely on latent-distribution and threshold assumptions, commonly a bivariate normal latent model.",
-        "Gamma ignores tied pairs, which can matter when variables have few categories."
+        "Polychoric correlation assumes both ordinal variables arise by thresholding underlying continuous normal variables that follow a bivariate-normal distribution.",
+        "Polyserial correlation assumes the continuous variable and the latent variable underlying the ordinal categories follow a bivariate-normal distribution.",
+        "The default polychoric/polyserial estimate is two-step; `ML: true` estimates the thresholds and correlation jointly. `stdErr: true` adds uncertainty estimates and a chi-square goodness-of-fit check of bivariate normality.",
+        "Goodman–Kruskal gamma requires meaningful ordinal ordering of both table dimensions; it is based on concordant and discordant pairs and excludes pairs tied on either variable."
       ],
       "interpretation": [
-        "Positive association means higher categories tend to pair with higher values or categories; negative association means the reverse.",
-        "A polychoric or polyserial coefficient describes the association between latent continuous variables, not directly the observed category codes.",
-        "Gamma summarizes concordance among non-tied pairs.",
-        "Goodman–Kruskal gamma also provides an asymptotic standard error and Wald confidence interval, but the function does not test gamma = 0."
+        "Polychoric and polyserial `rho` estimate the correlation between the underlying continuous variables, not the Pearson correlation between the observed category codes.",
+        "The default estimate first estimates category thresholds from the margins, then estimates the correlation conditional on those thresholds. Joint maximum likelihood is available with `ML: true`.",
+        "With `stdErr: true`, the result includes variances, thresholds and a chi-square test of bivariate normality. That chi-square assesses the latent model's fit; it is not a test that the correlation is zero.",
+        "Goodman–Kruskal gamma is (C − D)/(C + D), where C and D count concordant and discordant pairs. Positive values indicate concordance, negative values discordance, and values near zero little net ordinal association among comparable pairs.",
+        "Gamma also returns an asymptotic standard error and a Wald confidence interval clipped to [−1, 1]; it does not return a p-value."
       ],
       "cautions": [
-        "Do not treat ordinal category labels as equally spaced numeric measurements without justification.",
-        "Polychoric estimates can be unstable with sparse category combinations.",
-        "Different ordinal association coefficients answer different questions and are not interchangeable."
+        "Do not use polychoric/polyserial correlation merely because variables are coded with numbers; the latent bivariate-normal threshold model is a substantive assumption.",
+        "The polychoric/polyserial correlation is not the same as Pearson correlation on arbitrary ordinal category codes.",
+        "With vector inputs, pairs missing on either variable are omitted. Polychoric table inputs with zero-margin rows or columns remove those margins and issue warnings.",
+        "Polyserial requires a finite, nonconstant continuous variable and at least two ordinal categories. If the fitted correlation reaches ±0.9999, the estimate is bounded and a warning is issued.",
+        "The chi-square returned with `stdErr: true` is a bivariate-normality model-fit check, not a significance test of the correlation.",
+        "Gamma ignores pairs tied on either ordinal variable; it can therefore differ substantially from measures that explicitly adjust for ties. If there are no comparable concordant/discordant pairs, the estimate and interval are undefined."
       ],
       "alternatives": [
-        "Use Spearman or Kendall correlation for rank-based association without a latent-normal threshold model.",
-        "Use a regression model when the goal is to explain or predict an ordinal response."
+        "Use Spearman or Kendall correlation for rank association without a latent-normal threshold model.",
+        "Use Pearson correlation for two quantitative variables when a linear association is the target.",
+        "Use an ordinal regression model when the goal is to explain an ordinal outcome with predictors."
       ]
     },
     {
