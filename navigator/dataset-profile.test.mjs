@@ -132,3 +132,26 @@ test("rejects malformed input and missing descriptive functions", () => {
   assert.equal(emptyId.columns[0].inferredMeasurement, "unknown");
   assert.deepEqual(emptyId.dataQuality.possibleIdColumns, []);
 });
+
+test("keeps zero-row and all-missing columns unclassified without inventing levels or summaries", () => {
+  const profile = buildDatasetProfile({
+    empty_column: [],
+    all_missing_text: [null, "", undefined],
+    all_missing_numeric: [NaN, NaN, NaN]
+  }, { stats });
+  assert.equal(profile.rowCount, 0);
+  assert.equal(profile.columnCount, 3);
+  const empty = profile.columns.find(column => column.name === "empty_column");
+  const text = profile.columns.find(column => column.name === "all_missing_text");
+  const numeric = profile.columns.find(column => column.name === "all_missing_numeric");
+  for (const column of [empty, text, numeric]) {
+    assert.equal(column.inferredMeasurement, "unknown");
+    assert.equal(column.nValid, 0);
+    assert.equal(column.nUnique, 0);
+    assert.deepEqual(column.observedLevels, []);
+    assert.equal(column.numericSummary, undefined);
+  }
+  assert.equal(text.nMissing, 0);
+  assert.equal(numeric.nMissing, 0);
+});
+
