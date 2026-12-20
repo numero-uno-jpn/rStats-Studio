@@ -273,3 +273,16 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation correctly preserves the prespecified score/order requirement, the one-degree-of-freedom linear-trend target, the nonnegative statistic's inability to indicate direction, and the unusual missing-score behavior in which counts still contribute to pooled quantities. No correction proposed.
+
+### `test.poisson.rate`
+
+**Status:** reviewed — findings.
+
+All eight fields and all array elements were checked. The translation preserves the one-/two-rate estimands, exposure denominators, Garwood and transformed Clopper–Pearson intervals, input-order dependence, and the zero-count edge case.
+
+**Finding 1**
+- **Field:** `interpretation[2]`
+- **Severity:** Major (ambiguity in exact two-sided p-value definition)
+- **Existing:** 「両側p値は確率順序を使い、観測カウントと同程度以下に起こりやすい結果の確率を加えます。小さい方の片側確率を単純に2倍するものではありません。」
+- **Suggested replacement:** 「両側p値は確率順序に基づき、帰無仮説のもとで観測カウントと同程度以下の確率しか持たない結果について、その確率を合計します。小さい方の片側確率を単純に2倍するものではありません。」
+- **Rationale:** As in the exact binomial description, 「同程度以下に起こりやすい」 can be read as “less likely than the observed count” rather than “having null probability no greater than the probability of the observed count.” This is the defining probability-ordering rule and should be stated unambiguously.
