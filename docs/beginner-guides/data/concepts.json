@@ -2605,33 +2605,49 @@
       "dependence": "design_dependent",
       "design": "Quantifies the proportion of outcome variation associated with an ANOVA term, using eta-squared, omega-squared or epsilon-squared definitions.",
       "requirements": [
-        "Use the ANOVA table or supported model fit from the analysis being interpreted.",
-        "Specify whether the effect size is partial, generalized or non-partial.",
-        "Repeated-measures designs with error strata require the correct residual stratum for each term.",
-        "A table with one term can return a non-partial effect size even when a partial option is requested; inspect the returned column name and definition."
+        "The input must be a supported ANOVA table, an lm/aov fit or summary, an aov fit with Error() strata or its summary, or an aovEz result. The effect size is computed from the sums of squares and degrees of freedom in that supplied table.",
+        "Eta squared is SS_effect / SS_total for the non-partial form and SS_effect / (SS_effect + SS_error) for the partial form. The partial form is the default for multi-term ANOVA tables.",
+        "Omega squared estimates the proportion of variance attributable to a term after subtracting the error contribution associated with its degrees of freedom; negative estimates are truncated to zero. Epsilon squared uses its corresponding bias-adjusted numerator and is also truncated to zero.",
+        "For ordinary ANOVA tables with more than one term, partial = true (default) uses term-specific partial denominators; partial = false uses the total-sum-of-squares denominator. A one-term table always returns the non-partial Eta2/Omega2/Epsilon2 value even when partial = true.",
+        "For models with Error() strata or aovEz, each term is evaluated against the residual of its own error stratum; the automatic one-term switch to non-partial does not apply. The result includes a groups field identifying each term's stratum for Error() fits.",
+        "Generalized eta squared is available only in etaSquared. generalized = true treats all factors as manipulated; a list of observed factor names includes those observed effects in the denominator. It is distinct from partial eta squared.",
+        "For repeated-measures models, the totals in non-partial/generalized denominators span all strata; partial omega squared also accounts for the subject-stratum residual.",
+        "The confidence interval is based on inversion of the noncentral F distribution. ci defaults to 0.95; ci = null omits it. alternative defaults to greater and gives [lower, 1]; less gives [0, upper]; two.sided gives a two-sided interval.",
+        "Effect sizes depend on the supplied ANOVA table's sums-of-squares type and term specification; Type I, II and III tables can yield different values.",
+        "The column name reflects the actual returned estimand: for a one-term ordinary table, omegaSquared and epsilonSquared return Omega2 and Epsilon2, not partial column names."
       ]
     },
     "sourceRefs": [
       {
         "path": "spec/rstats-cs/functions/hypothesis-tests/eta-squared.json",
         "section": "semantics",
-        "purpose": "Partial/generalized eta squared and repeated-measures error strata."
+        "purpose": "Partial/non-partial/generalized eta squared, supported models, repeated-measures strata and noncentral-F intervals."
       },
       {
         "path": "spec/rstats-cs/functions/hypothesis-tests/omega-squared.json",
         "section": "semantics",
-        "purpose": "Partial omega squared and one-term behavior."
+        "purpose": "Partial omega squared default, one-term naming behavior and confidence-interval options."
       },
       {
         "path": "spec/rstats-cs/functions/hypothesis-tests/epsilon-squared.json",
         "section": "semantics",
-        "purpose": "Partial epsilon squared and interval behavior."
+        "purpose": "Partial epsilon squared default, one-term naming behavior and confidence-interval options."
+      },
+      {
+        "path": "test/etaSquared.test.ts",
+        "section": "R comparison fixtures",
+        "purpose": "Numerical and column-name comparison against R for eta, omega and epsilon squared."
+      },
+      {
+        "path": "test/etaSquaredRm.test.ts",
+        "section": "R comparison fixtures",
+        "purpose": "Repeated-measures strata and aovEz effect-size comparisons against R."
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Confirm generalized/partial definitions and one-term naming against implementation tests and API results.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed etaSquared, omegaSquared and epsilonSquared contracts, shared effectSize implementation, and ordinary/repeated-measures R comparison tests. Verified partial/non-partial formulas, omega/epsilon truncation at zero, generalized eta's observed-factor handling, one-term ordinary-table override and column names, Error()/aovEz stratum denominators, and noncentral-F interval options.",
+      "languageReview": "English explanation reviewed to distinguish partial, non-partial and generalized eta squared, and to state the one-term table naming/estimand exception accurately."
     },
     "schemaVersion": "0.1.0"
   },
