@@ -988,3 +988,10 @@
 - Reviewed LOESS, LOWESS, Nadaraya–Watson kernel smoothing and Friedman's super smoother against their public contracts and runtime implementations.
 - Verified each method's fitting objective, tuning defaults, boundary/local-neighborhood behavior, missing-value rules, multi-predictor normalization, kernel grid and supsmu tied-x/cross-validation limitation.
 - Clarified that the curves are exploratory descriptions, not automatic causal effects or valid inferential intervals. Marked `smoothing.loess-kernel` reviewed; counts are now **165 reviewed, 3 draft**.
+
+
+## 2026-12-20 — Step 115: complete time-series forecasting review
+
+- Reviewed the 21 forecasting exports across dispatch, baseline methods, exponential smoothing, ARIMA, automatic ARIMA, STL-based methods, Theta and time-trend regression.
+- Verified raw-series dispatch and defaults, model-specific horizon/interval behavior, ETS component selection, autoArima differencing/search, Box–Cox and external-regressor requirements, STL missing-value interpolation, and sample-size/seasonal-frequency limits.
+- Clarified that interval construction is method-specific and conditional on the fitted model; strengthened time-ordered validation and residual-diagnostic guidance. Marked `timeseries.forecast` reviewed; counts are now **166 reviewed, 2 draft**.

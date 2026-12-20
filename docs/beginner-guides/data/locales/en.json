@@ -4404,31 +4404,37 @@
     {
       "id": "timeseries.forecast",
       "title": "Time-series forecasting models",
-      "summary": "Forecasts future values from ordered data using baseline, exponential-smoothing, ARIMA, seasonal and regression-based methods.",
-      "question": "What values are likely at future time points, and how well does a forecasting method predict observations it has not seen?",
+      "summary": "Forecasts future values from a regularly ordered series using benchmark, smoothing, seasonal, ARIMA, decomposition-based or time-trend regression methods.",
+      "question": "Which method gives useful forecasts at future time points, and how uncertain are those forecasts on data not used to fit the model?",
       "whenToUse": [
-        "Use when observations are collected over time and the order, interval and possible seasonal cycle carry information about future values.",
-        "Start with simple benchmarks such as naive or seasonal-naive forecasts, then compare trend, exponential-smoothing, ARIMA, regression or decomposition-based methods as appropriate."
+        "Use when observations are collected at regular intervals and their chronological order, trend, seasonal cycle or serial dependence can help predict future values.",
+        "Begin with mean, naive or seasonal-naive benchmarks. Compare more elaborate methods only when they improve forecasts on later observations.",
+        "Choose SES for a changing level without trend or seasonality, Holt for trend, ETS/Holt–Winters for combinations of level/trend/seasonality, ARIMA for autocorrelation and differencing, STL-based methods for seasonal adjustment, Theta, or trend/seasonal regression when that structure is appropriate."
       ],
       "assumptions": [
-        "The series is in chronological order and its sampling interval and seasonal frequency are correctly specified; many methods assume regular spacing.",
-        "The past contains information relevant to the forecast horizon. Structural breaks, interventions or changing measurement systems can make historical patterns unreliable.",
-        "The model's assumptions about trend, seasonality, residual dependence, variance and forecast errors are sufficiently plausible.",
-        "Forecast evaluation uses data not used to fit or select the model, preferably a later test period or rolling-origin cross-validation.",
-        "autoArima selects d and seasonal D using unit-root tests, then performs a stepwise AICc search by default; stepwise=false requests a broader search."
+        "The series is correctly ordered and its observation interval and seasonal frequency are specified; most methods assume regular spacing.",
+        "Past patterns remain informative over the forecast horizon. Structural breaks, interventions and changing measurement systems can make historical patterns unreliable.",
+        "The chosen model's assumptions about trend, seasonality, residual dependence, variance and transformations are sufficiently plausible.",
+        "Model fitting and selection use only the training period; accuracy is assessed on later observations or with rolling-origin/forward-chaining validation.",
+        "External regressors used by ARIMA are available (or can be forecast) for every future time point."
       ],
       "interpretation": [
-        "A point forecast is the model's predicted value at a future time; prediction intervals describe uncertainty under the fitted model and its assumptions.",
-        "Forecast horizon, interval level and output scale depend on the fitted model and options.",
-        "When forecast() is called without a horizon, h defaults to 10 for non-seasonal data and twice the seasonal period for seasonal data; default prediction levels are 80% and 95%."
+        "A point forecast is the model's predicted value at a future time. A prediction interval gives a range that reflects forecast uncertainty under the fitted model and its assumptions.",
+        "The forecast horizon is the number of future time steps. Unless overridden, forecast() uses 10 steps for a non-seasonal series and twice the seasonal period for a seasonal series; default interval levels are 80% and 95%.",
+        "ETS represents error, trend and seasonal components as additive, multiplicative or absent. Its default automatic specification searches allowed combinations and chooses by AICc.",
+        "autoArima selects differencing and ARIMA orders using tests and an information-criterion search; by default it uses KPSS for non-seasonal differencing, a seasonal-strength test for seasonal differencing, and stepwise AICc search.",
+        "STL-based forecasts model the seasonally adjusted series and then restore the latest seasonal pattern. Trend-regression forecasts extrapolate the fitted time trend and seasonal indicators."
       ],
       "cautions": [
         "Randomly shuffling time points for ordinary cross-validation leaks future information and breaks the temporal design; use rolling-origin or forward-chaining validation.",
-        "In-sample fit and residual diagnostics do not guarantee good future forecasts. Compare against simple benchmarks on a held-out period.",
-        "Prediction intervals may be too narrow when model uncertainty, parameter uncertainty, structural changes or unusual future shocks are not represented.",
-        "Seasonal methods need a defensible frequency and enough cycles; an incorrect period can produce misleading forecasts.",
-        "Check whether sample-size outputs, forecast horizons and accuracy metrics are on the original or transformed scale, especially with Box-Cox transformations.",
-        "For a raw series, forecast() uses meanf for at most three observations; with frequency at least 13 and more than two periods it uses STL-plus-ETS, and other seasonal series use ETS."
+        "In-sample fit and residual diagnostics do not guarantee good future forecasts. Compare methods against simple benchmarks on a held-out period.",
+        "Prediction intervals may be too narrow when model-selection uncertainty, parameter uncertainty, structural changes or unusual future shocks are not represented; interval construction also differs by method.",
+        "Seasonal methods need a defensible frequency and enough cycles. stlf/stlm require more than two periods; hw requires at least frequency + 3 observations.",
+        "ETS multiplicative components require positive data. Automatically selected seasonality is ignored with a warning when frequency exceeds 24.",
+        "With a raw series, forecast() uses meanf for at most three observations; for frequency above 12 and more than two periods it uses STL plus ETS; other series are forecast with ETS.",
+        "ARIMA models with external regressors need future regressor values. Box–Cox back-transformation can be bias-adjusted; check whether reported means and intervals are on the original or transformed scale.",
+        "tslm's usual regression intervals rely on its regression error assumptions; residual autocorrelation can make those intervals unreliable.",
+        "forecast() supports a defined set of fitted model types; it does not automatically forecast arbitrary model objects."
       ],
       "alternatives": [
         "Use the intermittent-demand concept for sparse demand series with many zero periods.",

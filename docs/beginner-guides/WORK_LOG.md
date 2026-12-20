@@ -441,3 +441,10 @@
 - Reviewed all four method implementations: `loess`, `lowess`, `ksmooth` and `supsmu`.
 - Verified local polynomial versus robust local linear versus Nadaraya–Watson versus running-line objectives, key defaults and tuning parameters, multi-predictor normalization, kernel evaluation behavior, boundary sensitivity, missingness rules, periodicity/weights and tied-x cross-validation behavior.
 - Updated the English explanation to distinguish these methods and to avoid treating smooth curves as inferential or causal evidence.
+
+
+## 2026-12-20 — Step 51: time-series forecasting statistical review
+
+- Reviewed all 21 exports in the forecasting concept against the implementation modules for dispatch, simple methods, ETS, ARIMA, automatic ARIMA, STL and Holt–Winters.
+- Verified the raw-series dispatch rules, horizon/level defaults, method families, ETS model selection and positive-data restrictions, autoArima tests/search/approximation, Box–Cox and xreg handling, STL reseasonalization/missing-value interpolation, and regression-with-seasonal-dummies behavior.
+- Revised the English guidance to put simple benchmarks first, distinguish method objectives and interval constructions, and require forward-only evaluation rather than random cross-validation. Documented method-specific cycle/sample-size limits.

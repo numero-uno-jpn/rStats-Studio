@@ -8298,14 +8298,14 @@
       "timeseries.state-space"
     ],
     "dataContract": {
-      "observationalUnit": "One observation at a time point in a regularly ordered series; multiple series may be modelled as separate columns or as response and predictors.",
+      "observationalUnit": "One quantitative observation at each regularly spaced time point in a single univariate series; ARIMA may additionally use external regressors observed at the same time points.",
       "outcome": {
         "role": "Quantitative value observed over time and to be forecast at future time points",
         "measurement": "quantitative_continuous"
       },
       "predictors": [
         {
-          "role": "Time index, seasonal position, or optional external regressors used to explain the series",
+          "role": "Time index and seasonal position; optional external regressors for ARIMA models, with future values supplied for the forecast horizon",
           "measurement": "date_time",
           "optional": true
         }
@@ -8313,14 +8313,18 @@
       "dependence": "time_ordered",
       "design": "Time-series forecasting using baseline, exponential-smoothing, ARIMA, seasonal decomposition and regression-with-trend/seasonality methods.",
       "requirements": [
-        "Preserve chronological order and identify the observation interval, time origin and seasonal frequency; most methods assume equally spaced observations.",
-        "Fit and select models using training data only. Evaluate future performance with a genuinely later test period or rolling-origin time-series cross-validation.",
-        "Specify the forecast horizon and prediction-interval levels; seasonal methods also require a meaningful period and enough observed cycles.",
+        "Preserve chronological order and identify the observation interval, time origin and seasonal frequency. Most methods assume equally spaced observations; frequency 1 means no seasonal component.",
+        "Choose a method that matches the pattern: mean/naive/random-walk benchmarks; seasonal naive for repeating cycles; SES for level; Holt for trend; Holt–Winters/ETS for level, trend and seasonality; ARIMA for autocorrelation and differencing; STL-based methods for seasonal adjustment; Theta; or regression on time trend and seasonal indicators.",
+        "Fit and select models using training data only. Evaluate future performance with a genuinely later test period or rolling-origin/forward-chaining validation, never by randomly shuffling time points.",
+        "Specify the forecast horizon and prediction-interval levels. Most forecast methods default to 10 steps for non-seasonal data and twice the seasonal period for seasonal data; default interval levels are 80% and 95%. A fractional horizon is truncated and a horizon below one is rejected.",
+        "Seasonal methods require a meaningful period and enough observed cycles. stlf and stlm require more than two full periods; hw requires at least frequency + 3 observations; other methods have their own sample-size and frequency restrictions.",
+        "ETS uses error/trend/seasonal component choices (additive, multiplicative or none); the default ZZZ searches the allowed combinations and chooses by AICc. Multiplicative components require positive data; automatically selected seasonality is ignored with a warning when frequency exceeds 24.",
+        "autoArima selects non-seasonal and seasonal differencing by tests by default, then searches ARIMA orders by AICc. Stepwise search is the default; stepwise=false searches the broader candidate set. By default approximation is used for long series (n > 150) or high frequency (>12), ranking CSS fits before refitting the selected model.",
+        "ARIMA models may include external regressors; future regressor values must be provided for every forecasted time point. Box–Cox transformation is optional; back-transformed means can be bias-adjusted, which is distinct from simply back-transforming interval endpoints.",
+        "STL-based stlf/stlm remove seasonality, model the adjusted series, then restore the latest seasonal cycle. Missing adjusted values are interpolated before fitting; fitted values and residuals remain missing at originally missing observations.",
         "Inspect residuals and forecast errors for remaining autocorrelation, bias, changing variance and structural changes; a good in-sample fit alone does not establish forecast accuracy.",
-        "When h is omitted, forecast defaults to 10 steps for a non-seasonal series and twice the seasonal period for seasonal data; default prediction levels are 80% and 95%.",
-        "For a raw series, frequency defaults to 1; forecast dispatches to meanf for at most three observations, and to ETS or STL-plus-ETS depending on seasonal period and series length.",
-        "autoArima chooses differencing orders with ndiffs/nsdiffs, then uses stepwise AICc search by default; stepwise=false requests the broader model search, and approximation ranks CSS fits by AICc.",
-        "For a raw series with frequency at least 13 and more than two seasonal periods, the default dispatch uses STL-plus-ETS; otherwise seasonal series use ETS, while series of at most three observations use meanf."
+        "Forecast intervals are method-specific: ETS uses analytic moments for some model classes and simulation for others; ARIMA and several other methods use normal or t approximations. Intervals are conditional on the selected model and assumptions and do not automatically include model-selection or structural-change uncertainty.",
+        "tslm fits a linear time trend and optional seasonal dummy variables (the first observed season is the reference); ordinary regression intervals can be misleading when residuals retain serial dependence."
       ]
     },
     "sourceRefs": [
@@ -8333,12 +8337,42 @@
         "path": "spec/rstats-cs/functions/timeseries/auto-arima.json",
         "section": "semantics",
         "purpose": "Automatic ARIMA order selection and model search."
+      },
+      {
+        "path": "src/timeseries/forecastDispatch.ts",
+        "section": "forecast",
+        "purpose": "Raw-series dispatch, fitted-model dispatch, horizon defaults and interval levels."
+      },
+      {
+        "path": "src/timeseries/forecastSimple.ts",
+        "section": "meanf/naive/rwf/snaive/ses/holt/hw/thetaf/stlf/tslm",
+        "purpose": "Baseline, smoothing, seasonal, Theta, STL and trend-regression forecast behavior."
+      },
+      {
+        "path": "src/timeseries/ets.ts",
+        "section": "ets/forecastEts",
+        "purpose": "ETS component selection, likelihood fitting, missing values and analytic/simulation forecast intervals."
+      },
+      {
+        "path": "src/timeseries/forecastArima.ts",
+        "section": "forecastArima/forecastFromArima",
+        "purpose": "ARIMA fit, external regressors, Box–Cox transformation, drift and prediction intervals."
+      },
+      {
+        "path": "src/timeseries/autoArima.ts",
+        "section": "autoArima",
+        "purpose": "Differencing tests, stepwise/full model search, AICc and approximation."
+      },
+      {
+        "path": "src/timeseries/holtWinters.ts",
+        "section": "holtWinters/predictHoltWinters",
+        "purpose": "Classical Holt–Winters fit and prediction intervals, distinct from forecast-package hw/ETS."
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Restricted to model fitting and forecasting methods. Intermittent-demand forecasting and forecast evaluation are separate concepts; verify regularity, seasonality, horizon and interval construction by method.",
-      "languageReview": "English source draft; explain time ordering and rolling-origin validation without implying random cross-validation is appropriate."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed the 21 exports as a coherent forecasting family against their public contracts and implementations. Verified raw forecast dispatch (<=3 observations to meanf; seasonal period >12 and >2 periods to STL+ETS; otherwise ETS), h and level defaults, supported fitted-model dispatch, benchmark and smoothing methods, ETS ZZZ/AICc component selection and positive-data restrictions, ARIMA versus forecast-Arima variance/transform behavior, autoArima differencing/search/approximation defaults, STL re-seasonalization and missing-value interpolation, and tslm trend/seasonal-dummy regression. Clarified method-specific interval construction and sample-size/frequency limits. No method's in-sample fit is treated as evidence of out-of-sample accuracy.",
+      "languageReview": "Reviewed to help beginners choose a baseline before complex models and to distinguish level/trend/seasonality, ARIMA dynamics, decomposition-based forecasting and regression. Emphasizes time-ordered evaluation and conditional prediction-interval interpretation."
     }
   },
   {
