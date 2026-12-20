@@ -137,17 +137,17 @@ async function answerQuadeRevisionField(page, measurement, additive, ordinalOrde
   await page.locator('[data-answer-field="measurementType"]').selectOption({ label: measurement });
   await page.locator('[data-answer-field="measurementTypeConfirmed"]').selectOption({ label: "Yes" });
   await page.locator("#navQuestionForm button[type=submit]").click();
+  let ordinalOrderUnconfirmed = false;
   if (measurement.startsWith("Ordered")) {
     await page.locator("#navigatorFlow h3").filter({ hasText: "What is the scientifically justified order" }).waitFor();
     if (ordinalOrderResponse === "unsure") {
       await page.locator("#navNotSure").click();
-      await page.locator("#navigatorFlow .navigator-alert").filter({ hasText: "category order" }).waitFor();
-      if (await page.locator("#navigatorFlow .navigator-method").count()) throw new Error("An ordinal method was recommended without a confirmed category order");
-      return;
+      ordinalOrderUnconfirmed = true;
+    } else {
+      await page.locator('[data-answer-field="orderedLevelsText"]').fill("1 > 2 > 3 > 4 > 5");
+      await page.locator('[data-answer-field="categoryOrderConfirmed"]').selectOption({ label: "Yes, this order is justified" });
+      await page.locator("#navQuestionForm button[type=submit]").click();
     }
-    await page.locator('[data-answer-field="orderedLevelsText"]').fill("1 > 2 > 3 > 4 > 5");
-    await page.locator('[data-answer-field="categoryOrderConfirmed"]').selectOption({ label: "Yes, this order is justified" });
-    await page.locator("#navQuestionForm button[type=submit]").click();
   }
   await answerQuestion(page, "What is the comparison structure", "Three or more conditions in complete blocks");
   await answerProfileOption(page, "Which column defines the groups", "condition (");
@@ -166,6 +166,12 @@ async function answerQuadeRevisionField(page, measurement, additive, ordinalOrde
     ? "you confirmed that additive block effects are not defensible"
     : "confirmed ordinal outcome does not support Quade";
   await page.locator("#navigatorFlow h3").filter({ hasText: revisionPrompt }).waitFor();
+  if (ordinalOrderUnconfirmed) {
+    await page.locator("#navNotSure").click();
+    await page.locator("#navigatorFlow .navigator-alert").filter({ hasText: "category order" }).waitFor();
+    if (await page.locator("#navigatorFlow .navigator-method").count()) throw new Error("An ordinal method was recommended without a confirmed category order");
+    return;
+  }
   await page.locator("#navNotSure").click();
   const quadeAlerts = page.locator("#navigatorFlow .navigator-alert").filter({ hasText: "Quade" });
   await quadeAlerts.first().waitFor();
