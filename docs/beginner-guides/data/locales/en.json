@@ -4468,16 +4468,19 @@
       "assumptions": [
         "Groups are independent; blocked or repeated designs require a different procedure.",
         "Rank methods do not generally estimate pairwise mean differences.",
-        "Tie handling and p-value adjustment depend on the selected method."
+        "Tie handling and p-value adjustment depend on the selected method.",
+        "DSCF uses the smaller pairwise Mann–Whitney U statistic. Conover defaults to a single-step studentized-range method; Dunn defaults to Holm-adjusted p-values; Nemenyi defaults to the Tukey studentized-range distribution without tie correction."
       ],
       "interpretation": [
         "Each comparison concerns a rank-based statistic or relative effect, not automatically a difference in medians.",
-        "Adjusted p-values account for the defined family under the chosen procedure."
+        "Adjusted p-values account for the defined family under the chosen procedure.",
+        "Conover's default reference uses k means and N−k degrees of freedom; alternative p-value adjustments use t-based p-values. Nemenyi's Chisquare option applies a tie correction and uses k−1 degrees of freedom."
       ],
       "cautions": [
         "Do not treat DSCF, Dunn, Conover and Nemenyi as interchangeable.",
         "Do not use independent-group procedures for repeated measurements.",
-        "The omnibus test and post-hoc comparisons answer different questions."
+        "The omnibus test and post-hoc comparisons answer different questions.",
+        "Nemenyi's default Tukey option is not corrected for ties and emits a warning; check whether the tie pattern makes the approximation suitable."
       ],
       "alternatives": [
         "Use parametric all-pairs mean comparisons when the mean estimand and model assumptions are appropriate.",
@@ -4496,11 +4499,13 @@
       "assumptions": [
         "Blocks are independent of one another and treatments are observed within each block.",
         "The methods use within-block ranks; observations are not independent across treatments within a block.",
-        "Conover and Nemenyi use different statistics and p-value constructions."
+        "Conover and Nemenyi use different statistics and p-value constructions.",
+        "The design must be unreplicated and complete: every treatment-by-block combination occurs exactly once."
       ],
       "interpretation": [
         "The comparisons concern differences in treatment mean ranks across blocks.",
-        "The p-values account for the all-pairs family under the selected method."
+        "The p-values account for the all-pairs family under the selected method.",
+        "Conover's default single-step method uses a studentized-range reference with infinite degrees of freedom; other adjustments use t-based p-values with (b−1)(k−1) degrees of freedom. Nemenyi uses q = |R̄i−R̄j| / sqrt(k(k+1)/(12b))."
       ],
       "cautions": [
         "Do not use independent-group rank post-hoc tests for repeated or blocked observations.",
@@ -4523,7 +4528,8 @@
       "assumptions": [
         "Independent mode requires independent groups; paired mode requires correctly aligned measurements from the same subjects or matched pairs.",
         "The exact/permutation calculation changes when ties or zero differences are present.",
-        "The comparison family and adjustment method should be prespecified."
+        "The comparison family and adjustment method should be prespecified.",
+        "The defaults are Holm adjustment, two-sided alternatives, independent samples and automatic exactness (exact when both samples have fewer than 50 observations)."
       ],
       "interpretation": [
         "Each pair has its own rank-based test; the reported p-values are adjusted for the selected family.",
@@ -4535,7 +4541,8 @@
         "Ties and zero differences affect exact calculations.",
         "A rank-test result is not automatically a difference in medians.",
         "The result's method field describes the last pairwise comparison; do not assume it summarizes every pair when sample sizes or tie patterns differ.",
-        "The default continuity correction is true; Edgeworth terms change p-values only without ties or zero differences, while intervals and estimates use the continuity correction alone."
+        "The default continuity correction is true; Edgeworth terms change p-values only without ties or zero differences, while intervals and estimates use the continuity correction alone.",
+        "With ties or zero differences, exact inference is conditional on mid-ranks; paired signed-rank tests use the Pratt convention for zeros. The method label describes only the last pairwise comparison."
       ],
       "alternatives": [
         "Use Friedman post-hoc procedures for complete-block all-pairs comparisons.",

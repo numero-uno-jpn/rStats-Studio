@@ -528,3 +528,9 @@
 - Reviewed the public contracts for `pAdjust`, Tukey/Tukey–Kramer, Games–Howell, Scheffé, Tamhane T2, `dunnettTest` and `glhtDunnett`.
 - Clarified the distinction between p-value adjustment and simultaneous post-hoc procedures; recorded Holm and family-size defaults, variance/reference-distribution differences among all-pairs procedures, and control ordering plus distinct two-sided p-value constructions for the Dunnett implementations.
 - Marked three concepts reviewed. Cumulative reviewed concepts: **81**; remaining drafts: **87**.
+
+## 2026-12-20 — Step 80: review rank-based post-hoc comparison procedures
+
+- Reviewed the public contracts for DSCF, Conover, Dunn, Nemenyi, Friedman post-hoc Conover/Nemenyi and `pairwiseWilcoxTest`.
+- Recorded each procedure's statistic and reference distribution, Conover single-step versus adjusted-t behavior, Dunn's Holm default, Nemenyi tie-correction distinction, complete-block requirements, and pairwise Wilcoxon adjustment/exactness/Pratt behavior.
+- Marked three concepts reviewed. Cumulative reviewed concepts: **84**; remaining drafts: **84**.

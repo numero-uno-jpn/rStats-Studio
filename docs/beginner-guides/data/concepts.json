@@ -8204,7 +8204,11 @@
         "The methods compare rank-based effects and are not generally tests of pairwise mean differences.",
         "Choose the procedure and multiplicity adjustment based on the target estimand and the parent omnibus analysis.",
         "Conover's default single-step procedure uses the studentized range; other adjustment choices use a t reference and adjusted p-values.",
-        "Dunn, DSCF, Conover and Nemenyi procedures have different statistics and tie/adjustment conventions."
+        "Dunn, DSCF, Conover and Nemenyi procedures have different statistics and tie/adjustment conventions.",
+        "DSCF compares pairwise Mann–Whitney statistics using the smaller U and returns a pairwise p-value matrix.",
+        "Conover's default single-step method uses a studentized-range reference with k means and N−k degrees of freedom; other pAdjustMethod values use t-based p-values with pAdjust.",
+        "Dunn defaults to Holm adjustment. Nemenyi defaults to the Tukey studentized-range distribution without tie correction (and emits a warning); its Chisquare option applies a tie factor and uses k−1 degrees of freedom.",
+        "Groups are ordered by sorted labels; missing numeric outcomes are dropped before ranking."
       ]
     },
     "sourceRefs": [
@@ -8225,9 +8229,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify the estimand, tie handling and multiplicity behavior for each rank procedure; do not treat them as interchangeable.",
-      "languageReview": "English source draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed DSCF, Conover, Dunn and Nemenyi rank all-pairs contracts: distinct statistics, default single-step/Holm adjustments, tie correction, reference distributions, group ordering and missing-value handling.",
+      "languageReview": "English explanation reviewed against the verified rank-based post-hoc contracts."
     }
   },
   {
@@ -8264,7 +8268,10 @@
         "Each block contains one observation for every treatment; the design is an unreplicated complete block.",
         "The within-block ranks are compared across treatments; do not treat the observations as independent groups.",
         "Conover's and Nemenyi's procedures use different statistics and p-value constructions.",
-        "The block count and number of treatments determine the reference distribution."
+        "The block count and number of treatments determine the reference distribution.",
+        "The input must be an unreplicated complete block design: each group/block combination occurs exactly once.",
+        "Conover's default single-step adjustment uses a studentized-range distribution with infinite degrees of freedom; other adjustments use t-based p-values with (b−1)(k−1) degrees of freedom.",
+        "Nemenyi compares mean within-block ranks using q = |R̄i−R̄j| / sqrt(k(k+1)/(12b)) and the studentized-range distribution with infinite degrees of freedom."
       ]
     },
     "sourceRefs": [
@@ -8285,9 +8292,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Keep the complete-block design and within-block rank estimand explicit; verify long-form and matrix input conventions.",
-      "languageReview": "English source draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed Friedman post-hoc Conover and Nemenyi formulas, complete unreplicated block structure, studentized-range references and alternate adjusted-t behavior.",
+      "languageReview": "English explanation reviewed against the verified rank-based post-hoc contracts."
     }
   },
   {
@@ -8323,7 +8330,10 @@
         "Ties and zero differences affect exact computation and the signed-rank permutation distribution.",
         "With exact=null, exact p-values are used when both samples have fewer than 50 observations; ties or zero differences switch to a conditional permutation test on midranks, and the signed-rank test excludes zero differences from the permutation distribution.",
         "The continuity correction defaults to true. Edgeworth terms 1–3 affect the p-value only when there are no ties or zero differences; the interval and estimate use the continuity correction alone.",
-        "The result's method field reports the method used for the last pairwise comparison, not a separate method summary for every pair."
+        "The result's method field reports the method used for the last pairwise comparison, not a separate method summary for every pair.",
+        "The default p-value adjustment is Holm, alternative is two-sided, paired is false and exact is automatic (exact when both samples have fewer than 50 observations).",
+        "With ties or zero differences, exact inference becomes a conditional permutation test on mid-ranks; the signed-rank form ranks zero differences but excludes them from the permutation score (Pratt convention).",
+        "The result is a pairwise p-value matrix; its method field reports the method used for the last comparison, not a separate summary for each pair."
       ]
     },
     "sourceRefs": [
@@ -8334,9 +8344,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify paired alignment, exact/permutation behavior with ties and zeros, and the selected p-value adjustment.",
-      "languageReview": "English source draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed pairwiseWilcoxTest independent/paired modes, Holm default, automatic exact threshold, conditional tie/zero handling, Pratt convention, continuity correction and matrix result.",
+      "languageReview": "English explanation reviewed against the verified rank-based post-hoc contracts."
     }
   },
   {
