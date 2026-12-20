@@ -554,15 +554,13 @@
       ],
       "assumptions": [
         "As duas amostras são independentes.",
-        "Cada amostra deve conter pelo menos duas observações não ausentes.",
-        "O teste não exige variâncias iguais nem formas de distribuição iguais.",
-        "Cada amostra deve conter pelo menos duas observações não NaN; valores NaN ausentes são removidos antes da verificação do tamanho amostral."
+        "Cada amostra deve conter pelo menos duas observações não ausentes; valores NaN são removidos antes da verificação do tamanho amostral.",
+        "O teste não exige variâncias iguais nem formas de distribuição iguais."
       ],
       "interpretation": [
         "A estimativa é o efeito relativo P(X < Y) + 0,5 P(X = Y).",
         "Uma estimativa abaixo de 0,5 indica que X tende a ter observações maiores que Y; uma estimativa acima de 0,5 indica que X tende a ter observações menores que Y.",
-        "O teste bilateral padrão avalia um efeito relativo de um meio. A alternativa 'greater' significa que X tende a ser maior que Y, portanto corresponde a uma estimativa de efeito relativo abaixo de um meio.",
-        "A alternativa padrão é bilateral. 'Greater' significa que x tende a ser maior que y, portanto a estimativa P(X<Y)+0,5P(X=Y) fica abaixo de um meio."
+        "O teste bilateral padrão avalia um efeito relativo de um meio. A alternativa 'greater' significa que X tende a ser maior que Y, portanto corresponde a uma estimativa de efeito relativo abaixo de um meio."
       ],
       "cautions": [
         "Esta não é a mesma hipótese nula de igualdade de medianas ou de igualdade das distribuições completas.",
@@ -1795,7 +1793,6 @@
         "Uma família correta não garante um preditor linear correto nem uma estrutura de independência adequada.",
         "Sobredispersão pode tornar erros-padrão pequenos demais sob uma hipótese de variância Poisson ou binomial.",
         "Famílias quasi não têm verossimilhança completa, portanto AIC e testes de razão de verossimilhanças não estão disponíveis.",
-        "Famílias quasi especificam uma relação média-variância em vez de uma distribuição probabilística completa e uma verossimilhança.",
         "Famílias quasi modelam uma relação média-variância em vez de uma verossimilhança probabilística completa; seu AIC não está disponível."
       ],
       "alternatives": [
@@ -2217,8 +2214,7 @@
       "assumptions": [
         "Cada resposta deve estar estritamente dentro de (0, 1); a implementação atual rejeita zeros e uns exatos.",
         "A relação média-precisão da distribuição Beta é apropriada aos dados.",
-        "A ligação padrão da média é logit; a ligação de precisão é identidade para precisão constante e log para uma fórmula de precisão.",
-        "A ligação padrão da média é logit. A ligação de precisão é identidade para precisão constante e log quando se usa um submodelo de precisão."
+        "A ligação padrão da média é logit; a ligação de precisão é identidade para precisão constante e log para uma fórmula de precisão."
       ],
       "interpretation": [
         "O modelo da média descreve a proporção esperada na escala da resposta após aplicar a ligação inversa.",
@@ -2819,7 +2815,6 @@
       ],
       "cautions": [
         "O teste de Gray não é o teste log-rank comum para sobrevivência global.",
-        "Sem uma variável de grupo, curvas de incidência acumulada são retornadas, mas nenhum teste de Gray é calculado.",
         "A definição de eventos concorrentes e da causa de interesse determina a questão testada.",
         "A opção strata altera o ajuste do teste de Gray, mas não as curvas de incidência acumulada; sem variável de grupo, nenhum teste de Gray é calculado."
       ],
@@ -3083,7 +3078,6 @@
       "cautions": [
         "Uma matriz de covariância amostral incorreta pode distorcer erros-padrão e testes.",
         "Modelos de covariância não estruturada complexos podem ser instáveis com poucos estudos.",
-        "Não confunda correlação entre efeitos verdadeiros com correlação entre erros amostrais.",
         "Não confunda covariância de erros amostrais (V) com covariância entre efeitos verdadeiros; representam fontes diferentes de dependência."
       ],
       "alternatives": [
