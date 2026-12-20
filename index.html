@@ -95,7 +95,7 @@ import * as rs from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/
 import * as desc from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/descriptive.js";
 import * as tests from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/tests.js";
 import { buildDatasetProfile } from "./navigator/dataset-profile.js";
-import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch, executeWelchOneWay, executeClassicalOneWay, executeKruskalWallis, executePairedMeanDifference, executeOneSampleTTest, executeOneSampleBinomialTest } from "./navigator/method-execution.js";
+import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch, executeWelchOneWay, executeClassicalOneWay, executeKruskalWallis, executePairedMeanDifference, executeOneSampleTTest, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare } from "./navigator/method-execution.js";
 import { createInitialStudyContext, applyQuestionAnswer, buildNavigatorState } from "./navigator/decision-engine.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const words={
@@ -613,6 +613,26 @@ function renderOneSampleBinomialExecutionResult(execution){
  return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · binomTest(successes, trials, { p, alternative, confLevel })</div><h3>"+esc(lang==="ja"?"1標本正確二項検定":"Exact one-sample binomial test")+"</h3><p class='navigator-muted'>"+esc(execution.outcomeColumn+" · "+(lang==="ja"?"イベント":"Event")+": "+execution.successLevel+" · "+alternativeLabel+" · H₀: p = p₀ = "+fmt(execution.referenceProbability))+"</p><div class='cards'>"+metrics+"</div><p class='navigator-muted'>"+esc(caution)+"</p></div>";
 }
 
+function renderOneSampleProportionChiSquareResult(execution){
+ const r=execution.result||{},ci=r.confInt||[];
+ const interval="["+fmt(ci[0])+", "+fmt(ci[1])+"]";
+ const metrics=metric(lang==="ja"?"観測成功割合":"Observed success proportion",fmt(r.estimate))+
+  metric(lang==="ja"?"基準確率 p₀":"Reference probability p₀",fmt(execution.referenceProbability))+
+  metric((execution.confLevel*100)+"% CI · "+(lang==="ja"?"連続性補正付きWilson":"Continuity-corrected Wilson"),interval)+
+  metric("X²",fmt(r.statistic))+metric("df",r.parameter)+metric("p",fmt(r.pValue))+
+  metric(lang==="ja"?"期待成功数（p₀の下）":"Expected successes under p₀",fmt(execution.expectedSuccesses))+
+  metric(lang==="ja"?"期待失敗数（p₀の下）":"Expected failures under p₀",fmt(execution.expectedFailures))+
+  metric(lang==="ja"?"成功数":"Successes",execution.successes)+metric(lang==="ja"?"失敗数":"Failures",execution.failures)+
+  metric(lang==="ja"?"完全試行数":"Complete trials",execution.trials)+
+  metric(lang==="ja"?"欠測除外試行数":"Missing trials excluded",execution.missingRows);
+ const alternativeLabel=execution.alternative==="two.sided"?(lang==="ja"?"両側":"two-sided"):
+  execution.alternative==="greater"?(lang==="ja"?"片側：p > p₀":"one-sided: p > p₀"):(lang==="ja"?"片側：p < p₀":"one-sided: p < p₀");
+ const caution=lang==="ja"
+  ?"独立かつ共通の成功確率を持つBernoulli試行を前提とします。Pearsonカイ二乗統計量にはYatesの連続性補正を適用し、区間は連続性補正付きWilsonスコア区間です。これは正確二項検定のClopper–Pearson区間ではありません。期待数が少ない場合や近似法が事前指定されていない場合は、正確二項法を利用してください。"
+  :"Assumes independent Bernoulli trials with a common success probability. Pearson's chi-square statistic uses Yates' continuity correction; the interval is a continuity-corrected Wilson score interval, not the exact Clopper–Pearson interval. Use the exact binomial procedure for sparse expected counts or when the asymptotic method was not prespecified.";
+ return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · propTest(successes, trials, { p, alternative, confLevel, correct: true })</div><h3>"+esc(lang==="ja"?"1標本比率検定（カイ二乗近似）":"One-sample proportion test (chi-square approximation)")+"</h3><p class='navigator-muted'>"+esc(execution.outcomeColumn+" · "+(lang==="ja"?"イベント":"Event")+": "+execution.successLevel+" · "+alternativeLabel+" · H₀: p = p₀ = "+fmt(execution.referenceProbability)+" · "+(lang==="ja"?"連続性補正あり":"continuity correction applied"))+"</p><div class='cards'>"+metrics+"</div><p class='navigator-muted'>"+esc(caution)+"</p></div>";
+}
+
 function renderOneWayMeanExecutionResult(execution,classical){
  const r=execution.result||{},df=r.parameter||[];
  const metrics=metric("F",fmt(r.statistic))+
@@ -955,6 +975,15 @@ function runNavigatorMethod(methodId){
     navContext.design?.dependence==="independent-units"&&navContext.design?.dependenceConfirmed===true,
     oneSample.trialModelConfirmation,tests.binomTest
    );
+  }else if(methodId==="one-sample-proportion-chi-square"){
+   const oneSample=navContext.oneSampleProportion||{};
+   navExecutionResult=executeOneSampleProportionChiSquare(
+    data,columnName(navContext.primaryOutcome?.columnId),navContext.measurementContext?.positiveOutcomeLevel,
+    navContext.estimand?.referenceValue,oneSample.alternative,oneSample.missingHandling,oneSample.confLevel,
+    navContext.primaryOutcome?.measurementType,navContext.primaryOutcome?.measurementTypeConfirmed,
+    navContext.design?.dependence==="independent-units"&&navContext.design?.dependenceConfirmed===true,
+    oneSample.trialModelConfirmation,oneSample.asymptoticProcedurePrespecified,tests.propTest
+   );
   }else if(methodId==="paired-t-mean-difference"){
    const comparison=navContext.pairedMeanComparison||{};
    navExecutionResult=executePairedMeanDifference(
@@ -1051,6 +1080,7 @@ function renderNavigatorResults(state){
  const execution=navExecutionResult?(
   navExecutionResult.methodId==="one-sample-t-test"?renderOneSampleTExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="one-sample-exact-binomial"?renderOneSampleBinomialExecutionResult(navExecutionResult):
+  navExecutionResult.methodId==="one-sample-proportion-chi-square"?renderOneSampleProportionChiSquareResult(navExecutionResult):
   navExecutionResult.methodId==="paired-t-mean-difference"?renderPairedMeanExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="kruskal-wallis-independent-groups"?renderKruskalExecutionResult(navExecutionResult):
    navExecutionResult.methodId==="classical-one-way-anova-equal-variance"?renderClassicalOneWayExecutionResult(navExecutionResult):
