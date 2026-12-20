@@ -783,7 +783,6 @@
             "path": "studyContext.estimand.kind",
             "op": "in",
             "value": [
-              "equivalence-of-means",
               "equivalence-of-ratio",
               "equivalence-location-shift"
             ]
@@ -1148,6 +1147,26 @@
                   "path": "studyContext.design.comparisonStructure",
                   "op": "eq",
                   "value": "two-independent-groups"
+                }
+              ]
+            }
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "path": "studyContext.estimand.kind",
+                  "op": "eq",
+                  "value": "equivalence-of-means"
+                },
+                {
+                  "path": "studyContext.design.comparisonStructure",
+                  "op": "in",
+                  "value": [
+                    "one-sample-vs-reference",
+                    "two-independent-groups",
+                    "paired-two-conditions"
+                  ]
                 }
               ]
             }
@@ -10796,6 +10815,599 @@
           {
             "not": {
               "path": "studyContext.estimand.equivalenceMarginConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "tost-mean-group1-level",
+      "prompt": "Which observed group should be Group 1 in the reported mean difference (Group 1 minus Group 2)?",
+      "help": "The sign of the raw mean difference follows this selected order. Group 2 is the other observed group.",
+      "answerType": "single-select",
+      "optionsSource": "profile.selectedGroupLevels",
+      "studyContextPath": "studyContext.tostMean.group1Level",
+      "stage": "intake",
+      "priority": 190,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-means"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "two-independent-groups"
+          },
+          {
+            "path": "studyContext.design.groupColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.tostMean.group1Level",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "tost-mean-independent-units",
+      "prompt": "Does each row represent one independent unit, with no pairing, repeated measurements, matching, or unmodeled clustering?",
+      "help": "The independent two-sample Welch TOST requires independent observations in the two selected groups.",
+      "answerType": "single-select",
+      "options": [
+        {
+          "value": true,
+          "label": "Yes"
+        },
+        {
+          "value": false,
+          "label": "No"
+        },
+        {
+          "value": "unsure",
+          "label": "Not sure"
+        }
+      ],
+      "studyContextPath": "studyContext.tostMean.independentUnitsConfirmed",
+      "stage": "intake",
+      "priority": 189,
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-means"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "two-independent-groups"
+          },
+          {
+            "path": "studyContext.tostMean.group1Level",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.tostMean.independentUnitsConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "tost-mean-one-sample-units",
+      "prompt": "Are the observations independent experimental or sampling units, without unmodeled clustering or repeated measurements?",
+      "help": "The one-sample tTOST assumes independent observations.",
+      "answerType": "single-select",
+      "options": [
+        {
+          "value": true,
+          "label": "Yes"
+        },
+        {
+          "value": false,
+          "label": "No"
+        },
+        {
+          "value": "unsure",
+          "label": "Not sure"
+        }
+      ],
+      "studyContextPath": "studyContext.tostMean.independentUnitsConfirmed",
+      "stage": "intake",
+      "priority": 189,
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-means"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "one-sample-vs-reference"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.tostMean.independentUnitsConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "tost-mean-paired-second-column",
+      "prompt": "Which column contains the second measurement for the same units?",
+      "help": "Select the second quantitative measurement; the first measurement is the primary outcome column.",
+      "answerType": "single-select",
+      "optionsSource": "profile.pairedMeanSecondColumnCandidates",
+      "studyContextPath": "studyContext.tostMean.secondColumnId",
+      "stage": "intake",
+      "priority": 190,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-means"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "paired-two-conditions"
+          },
+          {
+            "path": "studyContext.primaryOutcome.columnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.tostMean.secondColumnId",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "tost-mean-paired-structure",
+      "prompt": "How are the two selected measurements paired?",
+      "help": "This Studio route supports one matched pair per row, with the same unit measured in both columns.",
+      "answerType": "single-select",
+      "options": [
+        {
+          "value": "same-unit-one-pair-per-row",
+          "label": "The same unit has one pair of measurements on each row"
+        },
+        {
+          "value": "matched-but-not-same-row",
+          "label": "Matched units are stored on different rows"
+        },
+        {
+          "value": "repeated-measures-many-rows",
+          "label": "Units contribute more than one pair"
+        },
+        {
+          "value": "unsure",
+          "label": "Not sure"
+        }
+      ],
+      "studyContextPath": "studyContext.tostMean.pairingStructure",
+      "stage": "intake",
+      "priority": 189,
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-means"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "paired-two-conditions"
+          },
+          {
+            "path": "studyContext.tostMean.secondColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.tostMean.pairingStructure",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "tost-mean-paired-independent-pairs",
+      "prompt": "Are different matched pairs independent of one another?",
+      "help": "Dependence within a pair is expected; different pairs must be independent.",
+      "answerType": "single-select",
+      "options": [
+        {
+          "value": true,
+          "label": "Yes"
+        },
+        {
+          "value": false,
+          "label": "No"
+        },
+        {
+          "value": "unsure",
+          "label": "Not sure"
+        }
+      ],
+      "studyContextPath": "studyContext.tostMean.independentPairsConfirmed",
+      "stage": "intake",
+      "priority": 188,
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-means"
+          },
+          {
+            "path": "studyContext.tostMean.pairingStructure",
+            "op": "eq",
+            "value": "same-unit-one-pair-per-row"
+          },
+          {
+            "not": {
+              "path": "studyContext.tostMean.independentPairsConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "tost-mean-paired-same-construct",
+      "prompt": "Do both columns measure the same construct in compatible units and on the same quantitative scale?",
+      "help": "A paired mean difference is meaningful only when both measurements are comparable.",
+      "answerType": "single-select",
+      "options": [
+        {
+          "value": true,
+          "label": "Yes"
+        },
+        {
+          "value": false,
+          "label": "No"
+        },
+        {
+          "value": "unsure",
+          "label": "Not sure"
+        }
+      ],
+      "studyContextPath": "studyContext.tostMean.sameConstructConfirmed",
+      "stage": "intake",
+      "priority": 187,
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-means"
+          },
+          {
+            "path": "studyContext.tostMean.independentPairsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.tostMean.sameConstructConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "tost-mean-missing-policy",
+      "prompt": "Missing outcome values or incomplete pairs are present. Was complete-case exclusion prespecified?",
+      "help": "Do not silently drop incomplete observations. For paired data, exclude incomplete pairs only under a prespecified policy.",
+      "answerType": "single-select",
+      "options": [
+        {
+          "value": "exclude-complete-cases-prespecified",
+          "label": "Yes — complete-case exclusion was prespecified"
+        },
+        {
+          "value": "not-prespecified",
+          "label": "No — it was not prespecified"
+        },
+        {
+          "value": "unsure",
+          "label": "Not sure"
+        }
+      ],
+      "studyContextPath": "studyContext.tostMean.missingHandling",
+      "stage": "adaptive",
+      "priority": 155,
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-means"
+          },
+          {
+            "path": "studyContext.tostMean.hasMissingValues",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.tostMean.missingHandling",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "tost-mean-reference-value",
+      "prompt": "What prespecified reference mean or reference mean difference (μ₀) should be subtracted from the observed effect?",
+      "help": "For one sample, μ₀ is the reference population mean. For two groups it is the reference Group 1 minus Group 2 difference. For paired data it is the reference mean within-pair difference. tTOST tests the effect after subtracting μ₀; use zero when zero is the scientific reference.",
+      "answerType": "composite",
+      "stage": "adaptive",
+      "priority": 150,
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "fields": [
+        {
+          "id": "mu",
+          "label": "Reference value μ₀",
+          "type": "number",
+          "studyContextPath": "studyContext.tostMean.mu",
+          "required": true
+        },
+        {
+          "id": "confirmed",
+          "label": "Was this reference value prespecified?",
+          "type": "single-select",
+          "studyContextPath": "studyContext.tostMean.muConfirmed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": "Yes"
+            },
+            {
+              "value": false,
+              "label": "No"
+            }
+          ]
+        },
+        {
+          "id": "source",
+          "label": "Reference-value source or rationale",
+          "type": "text",
+          "studyContextPath": "studyContext.tostMean.muSource",
+          "required": true
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-means"
+          },
+          {
+            "path": "studyContext.tostMean.design",
+            "op": "in",
+            "value": [
+              "one-sample-vs-reference",
+              "two-independent-groups",
+              "paired-two-conditions"
+            ]
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.tostMean.missingHandling",
+                "op": "in",
+                "value": [
+                  "no-missing-values",
+                  "exclude-complete-cases-prespecified"
+                ]
+              }
+            ]
+          },
+          {
+            "not": {
+              "path": "studyContext.tostMean.muConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "tost-mean-bounds",
+      "prompt": "What lower and upper raw-mean-difference equivalence bounds were justified and prespecified?",
+      "help": "The bounds apply to the observed mean effect after subtracting μ₀. For conventional equivalence, the lower bound must be below zero and the upper bound above zero. Do not derive bounds from the current data or observed SD.",
+      "answerType": "composite",
+      "stage": "adaptive",
+      "priority": 145,
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "fields": [
+        {
+          "id": "lower",
+          "label": "Lower bound (must be below 0)",
+          "type": "number",
+          "studyContextPath": "studyContext.tostMean.lowerBound",
+          "required": true
+        },
+        {
+          "id": "upper",
+          "label": "Upper bound (must be above 0)",
+          "type": "number",
+          "studyContextPath": "studyContext.tostMean.upperBound",
+          "required": true
+        },
+        {
+          "id": "confirmed",
+          "label": "Are these bounds justified and prespecified?",
+          "type": "single-select",
+          "studyContextPath": "studyContext.tostMean.boundsConfirmed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": "Yes"
+            },
+            {
+              "value": false,
+              "label": "No"
+            }
+          ]
+        },
+        {
+          "id": "scale",
+          "label": "Effect scale",
+          "type": "single-select",
+          "studyContextPath": "studyContext.tostMean.boundsScale",
+          "required": true,
+          "options": [
+            {
+              "value": "raw-difference",
+              "label": "Raw mean difference"
+            }
+          ]
+        },
+        {
+          "id": "source",
+          "label": "Source or rationale for the bounds",
+          "type": "text",
+          "studyContextPath": "studyContext.tostMean.boundsSource",
+          "required": true
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-means"
+          },
+          {
+            "path": "studyContext.tostMean.muConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.tostMean.missingHandling",
+                "op": "in",
+                "value": [
+                  "no-missing-values",
+                  "exclude-complete-cases-prespecified"
+                ]
+              }
+            ]
+          },
+          {
+            "not": {
+              "path": "studyContext.tostMean.boundsConfirmed",
               "op": "exists",
               "value": true
             }
