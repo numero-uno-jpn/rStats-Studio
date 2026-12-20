@@ -11174,18 +11174,19 @@
         "entry": "tests",
         "export": "manyOneUTest",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
+        "status": "implemented",
         "api": "manyOneUTest(x, g, { pAdjustMethod: \"single-step\", alternative }); alternatives are two.sided, less, and greater. The adapter maps the selected control to a synthetic group label that sorts first. The API returns one-column signed z-statistic and simultaneous pValue matrices with pAdjustMethod 'single-step'; it does not return raw U statistics, tie warnings, confidence intervals, or raw-scale mean/median differences. Pairwise U variance is tie-corrected internally.",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/multipleComparisons.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "implemented-and-verified"
       },
       "evidence": [
         {
           "kind": "primary-method-paper",
           "citation": "Steel, R. G. D. (1959). A Multiple Comparison Rank Sum Test: Treatments versus Control. Biometrics, 15(4), 560–572.",
           "url": "https://doi.org/10.2307/2527654",
-          "supports": "Original rank-sum multiple-comparison family for treatments versus control."
+          "supports": "Original rank-sum multiple-comparison family for treatments versus control.",
+          "notes": "The pinned rStats.js v1.43.0 manyOneUTest export and API contract are source-verified. Studio adapter and production browser verification cover selected-control-first recoding, single-step simultaneous normal probabilities, independent SciPy 1.17.0 cross-check, and shape-aware interpretation. The independent fixture is not an R oracle; the API is a normal approximation, not Steel's original exact critical-value-table procedure."
         },
         {
           "kind": "software-api",
