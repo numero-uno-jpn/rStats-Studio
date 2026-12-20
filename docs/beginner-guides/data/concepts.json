@@ -1853,7 +1853,6 @@
       "gamesHowellTest",
       "scheffePostHoc",
       "scheffeTest",
-      "pairwiseTTest",
       "tamhaneT2Test",
       "TukeyHSD",
       "tukeyTest"
@@ -1862,7 +1861,8 @@
       "test.multiple-comparison",
       "test.rank.k-sample",
       "test.rank.blocked",
-      "model.anova"
+      "model.anova",
+      "test.posthoc.pairwise-t"
     ],
     "dataContract": {
       "observationalUnit": "One independently sampled unit in one of three or more groups.",
@@ -1900,7 +1900,7 @@
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "Restricted to parametric all-pairs comparisons of means. Verify each procedure's variance assumptions, contrast family and adjustment defaults.",
+      "statisticalReview": "Restricted to independent-group parametric all-pairs mean comparisons; paired pairwise t tests are documented separately.",
       "languageReview": "English draft."
     },
     "schemaVersion": "0.1.0"
@@ -9289,6 +9289,53 @@
     "review": {
       "status": "draft",
       "statisticalReview": "Verify block completeness, control ordering, matrix/long-data forms and simultaneous normal reference.",
+      "languageReview": "English source draft."
+    }
+  },
+  {
+    "schemaVersion": "0.1.0",
+    "id": "test.posthoc.pairwise-t",
+    "topic": "Multiple comparisons",
+    "exports": [
+      "pairwiseTTest"
+    ],
+    "related": [
+      "test.posthoc.all-pairs",
+      "test.posthoc.pairwise-wilcox",
+      "test.multiple-comparison"
+    ],
+    "dataContract": {
+      "observationalUnit": "One unit observed in each of two or more groups, with matched positions when the paired option is used.",
+      "outcome": {
+        "role": "Quantitative response compared between each pair of groups",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Group or condition membership",
+          "measurement": "categorical_nominal"
+        }
+      ],
+      "dependence": "design_dependent",
+      "design": "Pairwise t tests for all group pairs, supporting either independent groups with pooled standard deviation or paired groups matched by position.",
+      "requirements": [
+        "By default paired=false and the standard deviation is pooled over all groups using the residual degrees of freedom of the full sample.",
+        "With paired=true, each pair of groups is matched by position; observations must be aligned in the same order and pooled SD is not allowed.",
+        "The default p-value adjustment is Holm; choose the adjustment method to match the planned family of comparisons.",
+        "The default alternative is two-sided; one-sided alternatives apply the selected direction to each comparison.",
+        "The result is a square p-value matrix indexed by group; entries on and above the diagonal are NaN."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/pairwise-t-test.json",
+        "section": "semantics",
+        "purpose": "Independent/paired modes, pooled SD behavior, Holm adjustment and matrix output."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify pairwise alignment by position, pooled-SD restrictions, p-value matrix orientation and alternative direction.",
       "languageReview": "English source draft."
     }
   }
