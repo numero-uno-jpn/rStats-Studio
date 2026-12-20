@@ -685,3 +685,9 @@ All eight fields and all array elements were checked. The translation preserves 
 - **Existing:** 「対象の共変量値が時間とともに変わる場合、遅延登録や複数区間を表す必要がある場合は計数過程データを使います。」
 - **Suggested replacement:** 「対象の共変量値が時間とともに変わる場合、遅延参入や複数区間を表す必要がある場合は計数過程データを使います。」
 - **Rationale:** In survival analysis, “delayed entry” refers to delayed entry into the risk set, not registration. 「遅延登録」 is misleading; 「遅延参入」 is the appropriate technical expression.
+
+### `model.survival.frailty`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the conditional-versus-population-average distinction, Gaussian random-effects assumption, sparse versus exact Laplace approximation, monotone partial-likelihood warning, and the distinction from cluster-robust `coxph`. No correction proposed.
