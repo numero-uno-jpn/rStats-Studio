@@ -5967,6 +5967,522 @@
       ],
       "status": "source-checked",
       "notes": "Display alongside asymptotic McNemar; do not interpret the conditional binomial interval as a marginal risk-difference interval."
+    },
+    {
+      "id": "agreement-cohen-kappa-nominal",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "cohen-kappa-two-raters"
+      ],
+      "priority": 205,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "agreement"
+          },
+          {
+            "path": "studyContext.agreement.raterAColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.agreement.raterBColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.agreement.sameUnitsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.agreement.categoryLevelsMatch",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.agreement.categoryLabelsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.agreement.measurementScale",
+            "op": "eq",
+            "value": "nominal"
+          },
+          {
+            "path": "studyContext.agreement.weight",
+            "op": "eq",
+            "value": "unweighted"
+          }
+        ]
+      },
+      "reason": {
+        "en": "Two raters assessed the same units using the same nominal categories. Unweighted Cohen's kappa is appropriate; also inspect the confusion matrix and marginal prevalence.",
+        "ja": "2名の評価者が同じ対象を同じ名義カテゴリーで評価しています。重みなしCohenのκ係数が適切です。混同行列と周辺頻度も確認してください。"
+      },
+      "evidenceRefs": [
+        "cohen-kappa-two-raters"
+      ],
+      "testCaseIds": [
+        "agreement-two-rater-nominal"
+      ],
+      "status": "source-checked",
+      "notes": "Agreement requires paired units and matching category semantics; ordinal weighting requires an explicit order."
+    },
+    {
+      "id": "agreement-cohen-kappa-ordinal",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "cohen-kappa-two-raters"
+      ],
+      "priority": 205,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "agreement"
+          },
+          {
+            "path": "studyContext.agreement.raterAColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.agreement.raterBColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.agreement.sameUnitsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.agreement.categoryLevelsMatch",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.agreement.categoryLabelsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.agreement.measurementScale",
+            "op": "eq",
+            "value": "ordinal"
+          },
+          {
+            "path": "studyContext.agreement.categoryOrderConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.agreement.weight",
+            "op": "in",
+            "value": [
+              "equal",
+              "squared"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "Two raters assessed the same units using confirmed ordinal categories. Weighted Cohen's kappa is appropriate with the prespecified weighting scheme.",
+        "ja": "2名の評価者が同じ対象を、順序を確認したカテゴリーで評価しています。事前に定めた重み付け方式による重み付きCohenのκ係数が適切です。"
+      },
+      "evidenceRefs": [
+        "cohen-kappa-two-raters"
+      ],
+      "testCaseIds": [
+        "agreement-two-rater-nominal"
+      ],
+      "status": "source-checked",
+      "notes": "Agreement requires paired units and matching category semantics; ordinal weighting requires an explicit order."
+    },
+    {
+      "id": "agreement-abstain-raters-not-same-units",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [],
+      "hardConstraint": true,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "agreement"
+          },
+          {
+            "path": "studyContext.agreement.raterAColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.agreement.raterBColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.agreement.sameUnitsConfirmed",
+              "op": "eq",
+              "value": true
+            }
+          },
+          {
+            "path": "studyContext.agreement.categoryLevelsMatch",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.agreement.categoryLabelsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.agreement.sameUnitsConfirmed",
+              "op": "eq",
+              "value": false
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "Both raters must assess the same units; independent or unmatched ratings are not a Cohen kappa design.",
+        "ja": "一致性分析の前提が確認されていません。"
+      },
+      "severity": "warning",
+      "priority": 220,
+      "evidenceRefs": [
+        "cohen-kappa-two-raters"
+      ],
+      "testCaseIds": [
+        "agreement-two-rater-nominal"
+      ],
+      "status": "source-checked",
+      "notes": "Do not infer pairing, category alignment, scale type, ordinal order, or weights."
+    },
+    {
+      "id": "agreement-abstain-category-labels-mismatch",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [],
+      "hardConstraint": true,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "agreement"
+          },
+          {
+            "path": "studyContext.agreement.raterAColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.agreement.raterBColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.agreement.sameUnitsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.agreement.categoryLevelsMatch",
+              "op": "eq",
+              "value": true
+            }
+          },
+          {
+            "path": "studyContext.agreement.categoryLabelsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.agreement.categoryLevelsMatch",
+              "op": "eq",
+              "value": false
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "The observed category sets differ between raters; do not align categories by sorted position.",
+        "ja": "一致性分析の前提が確認されていません。"
+      },
+      "severity": "warning",
+      "priority": 220,
+      "evidenceRefs": [
+        "cohen-kappa-two-raters"
+      ],
+      "testCaseIds": [
+        "agreement-two-rater-nominal"
+      ],
+      "status": "source-checked",
+      "notes": "Do not infer pairing, category alignment, scale type, ordinal order, or weights."
+    },
+    {
+      "id": "agreement-abstain-category-meaning-unconfirmed",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [],
+      "hardConstraint": true,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "agreement"
+          },
+          {
+            "path": "studyContext.agreement.raterAColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.agreement.raterBColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.agreement.sameUnitsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.agreement.categoryLevelsMatch",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.agreement.categoryLabelsConfirmed",
+              "op": "eq",
+              "value": true
+            }
+          },
+          {
+            "not": {
+              "path": "studyContext.agreement.categoryLabelsConfirmed",
+              "op": "eq",
+              "value": false
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "The same category labels and meanings have not been confirmed across raters.",
+        "ja": "一致性分析の前提が確認されていません。"
+      },
+      "severity": "warning",
+      "priority": 220,
+      "evidenceRefs": [
+        "cohen-kappa-two-raters"
+      ],
+      "testCaseIds": [
+        "agreement-two-rater-nominal"
+      ],
+      "status": "source-checked",
+      "notes": "Do not infer pairing, category alignment, scale type, ordinal order, or weights."
+    },
+    {
+      "id": "agreement-abstain-scale-type-unknown",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [],
+      "hardConstraint": true,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "agreement"
+          },
+          {
+            "path": "studyContext.agreement.raterAColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.agreement.raterBColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.agreement.sameUnitsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.agreement.categoryLevelsMatch",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.agreement.categoryLabelsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.agreement.measurementScale",
+              "op": "exists",
+              "value": false
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "The rating scale has not been identified as nominal or ordinal.",
+        "ja": "一致性分析の前提が確認されていません。"
+      },
+      "severity": "warning",
+      "priority": 220,
+      "evidenceRefs": [
+        "cohen-kappa-two-raters"
+      ],
+      "testCaseIds": [
+        "agreement-two-rater-nominal"
+      ],
+      "status": "source-checked",
+      "notes": "Do not infer pairing, category alignment, scale type, ordinal order, or weights."
+    },
+    {
+      "id": "agreement-abstain-ordinal-order-unconfirmed",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [],
+      "hardConstraint": true,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "agreement"
+          },
+          {
+            "path": "studyContext.agreement.raterAColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.agreement.raterBColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.agreement.sameUnitsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.agreement.categoryLevelsMatch",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.agreement.categoryLabelsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.agreement.categoryOrderConfirmed",
+              "op": "eq",
+              "value": false
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "Ordinal category order has not been confirmed against the observed levels.",
+        "ja": "一致性分析の前提が確認されていません。"
+      },
+      "severity": "warning",
+      "priority": 220,
+      "evidenceRefs": [
+        "cohen-kappa-two-raters"
+      ],
+      "testCaseIds": [
+        "agreement-two-rater-nominal"
+      ],
+      "status": "source-checked",
+      "notes": "Do not infer pairing, category alignment, scale type, ordinal order, or weights."
+    },
+    {
+      "id": "agreement-abstain-ordinal-weight-unconfirmed",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [],
+      "hardConstraint": true,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "agreement"
+          },
+          {
+            "path": "studyContext.agreement.raterAColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.agreement.raterBColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.agreement.sameUnitsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.agreement.categoryLevelsMatch",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.agreement.categoryLabelsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.agreement.weight",
+              "op": "exists",
+              "value": false
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "The weighting scheme for ordinal agreement has not been prespecified.",
+        "ja": "一致性分析の前提が確認されていません。"
+      },
+      "severity": "warning",
+      "priority": 220,
+      "evidenceRefs": [
+        "cohen-kappa-two-raters"
+      ],
+      "testCaseIds": [
+        "agreement-two-rater-nominal"
+      ],
+      "status": "source-checked",
+      "notes": "Do not infer pairing, category alignment, scale type, ordinal order, or weights."
     }
   ],
   "selectionPolicy": {
