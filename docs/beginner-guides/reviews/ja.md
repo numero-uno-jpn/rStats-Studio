@@ -1167,3 +1167,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves RR/OR/RD estimands, Mantel–Haenszel and Peto scope, zero-cell continuity correction, random-effects prediction-interval interpretation, and measure-specific inclusion rules for zero/all-event studies. No correction proposed.
+
+### `meta.continuous`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves MD/SMD/ROM distinctions, Hedges' g correction, log-ratio scale and positive-mean requirements, inverse-variance pooling, and the zero-SD/opposite-sign ROM exclusion behavior. No correction proposed.
