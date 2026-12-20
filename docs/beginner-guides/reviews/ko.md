@@ -10,10 +10,10 @@
 
 | Measure | Result |
 |---|---:|
-| Concepts fully reviewed | 140 / 168 |
-| Reviewed — no issue | 138 |
+| Concepts fully reviewed | 154 / 168 |
+| Reviewed — no issue | 152 |
 | Reviewed — findings | 2 |
-| Blocked / not reviewed | 28 |
+| Blocked / not reviewed | 14 |
 | Critical | 0 |
 | Major | 1 |
 | Minor | 0 |
@@ -286,31 +286,29 @@ All eight fields and every array item were compared directly with English. No co
 - timeseries.spectral — reviewed, no issue
 - timeseries.nonlinearity — reviewed, no issue
 
+## Additional reviewed concepts (IDs 141–154)
+
+All eight fields and every array item were compared directly with English. No correction is proposed for these 14 concepts:
+
+- test.sequence-randomness — reviewed, no issue
+- test.posthoc.rank-all-pairs — reviewed, no issue
+- test.posthoc.blocked-all-pairs — reviewed, no issue
+- test.posthoc.pairwise-wilcox — reviewed, no issue
+- diagnostic.roc.multiclass — reviewed, no issue
+- power.trial.precision.mean — reviewed, no issue
+- power.trial.precision.proportion — reviewed, no issue
+- power.trial.survival — reviewed, no issue
+- power.trial.paired-binary — reviewed, no issue
+- power.trial.phase2-sequential — reviewed, no issue
+- timeseries.forecast.intermittent — reviewed, no issue
+- timeseries.forecast.evaluation — reviewed, no issue
+- meta.binary-comparison — reviewed, no issue
+- meta.continuous — reviewed, no issue
+
 ## Not reviewed
 
-The following 35 IDs remain unreviewed. No conclusion is made about them:
+The following 14 IDs remain unreviewed. No conclusion is made about them:
 
-- `timeseries.missing-data`
-- `timeseries.outlier-cleaning`
-- `test.dose-control.trend`
-- `timeseries.stationarity`
-- `timeseries.cointegration`
-- `timeseries.spectral`
-- `timeseries.nonlinearity`
-- `test.sequence-randomness`
-- `test.posthoc.rank-all-pairs`
-- `test.posthoc.blocked-all-pairs`
-- `test.posthoc.pairwise-wilcox`
-- `diagnostic.roc.multiclass`
-- `power.trial.precision.mean`
-- `power.trial.precision.proportion`
-- `power.trial.survival`
-- `power.trial.paired-binary`
-- `power.trial.phase2-sequential`
-- `timeseries.forecast.intermittent`
-- `timeseries.forecast.evaluation`
-- `meta.binary-comparison`
-- `meta.continuous`
 - `meta.correlation`
 - `meta.incidence-rate`
 - `meta.proportion`
