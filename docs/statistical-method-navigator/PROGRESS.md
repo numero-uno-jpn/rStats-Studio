@@ -1919,7 +1919,7 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 
 ### Step 211 — Wire and production-browser-verify two-proportion equivalence (2026-12-21)
 - Added the production run dispatch and bilingual result panel. It shows group counts/proportions, p₁−p₂ order, margin and rationale, both z statistics and one-sided p-values, maximum TOST p-value, dual interval, and excluded rows.
-- Production Chromium verified the actual pinned rStats.js v1.43.0 API against the independent fixture, including both score statistics, both p-values, group direction, margin provenance, and the equivalence decision. GitHub Actions run `50687804025` passed Node.js tests and the complete Chromium smoke suite.
+- Production Chromium verified the actual pinned rStats.js v1.43.0 API against the independent fixture, including both score statistics, both p-values, group direction, margin provenance, and the equivalence decision. Latest GitHub Actions run `50687926690` passed Node.js tests and the complete Chromium smoke suite.
 - The method is now marked `implemented-and-verified` and included in the executable allowlist.
 
 ### Step 212 — Reconcile routing coverage after the new implementation (2026-12-21)
