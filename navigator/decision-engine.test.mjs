@@ -1389,7 +1389,7 @@ test("multi-group profile asks for missingness policy before Kruskal-Wallis rout
  const result=applyQuestionAnswer(synced,question,"exclude-complete-cases-prespecified",profile,answered);
  synced=result.studyContext;
  assert.equal(synced.multiGroupComparison.missingHandling,"exclude-complete-cases-prespecified");
- assert.equal(evaluateRules(rules,synced).some(x=>x.rule.id==="kruskal-wallis-independent-rank-omnibus"),true);
+ assert.equal(evaluateRules(rules,synced).some(x=>x.id==="kruskal-wallis-independent-rank-omnibus"),true);
 });
 
 test("ordinal Kruskal-Wallis intake validates the complete scientific category order",()=>{
@@ -1414,5 +1414,5 @@ test("ordinal Kruskal-Wallis intake validates the complete scientific category o
  const result=applyQuestionAnswer(synced,question,{orderedLevelsText:"low > medium > high",categoryOrderConfirmed:true},profile,answered);
  assert.deepEqual(result.studyContext.measurementContext.orderedLevels,["low","medium","high"]);
  assert.equal(result.studyContext.measurementContext.categoryOrderConfirmed,true);
- assert.equal(evaluateRules(rules,result.studyContext).some(x=>x.rule.id==="kruskal-wallis-independent-rank-omnibus"),true);
+ assert.equal(evaluateRules(rules,result.studyContext).some(x=>x.id==="kruskal-wallis-independent-rank-omnibus"),true);
 });
