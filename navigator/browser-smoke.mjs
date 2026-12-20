@@ -425,29 +425,29 @@ try {
   process.stdout.write("One-sample binary abstention check passed: an unsure event level keeps the success definition unresolved and suppresses the proportion recommendation.\\n");
   const fisherAssociationPage = await browser.newPage();
   await testCategoricalAssociation(fisherAssociationPage,
-    "exposure,response\\nA,yes\\nA,no\\nA,yes\\nA,no\\nB,yes\\nB,no\\nB,yes\\nB,no\\n",
+    "exposure,response\nA,yes\nA,no\nA,yes\nA,no\nB,yes\nB,no\nB,yes\nB,no\n",
     "Independent observational units", "Conditional inference with both margins fixed / conditioned upon",
     "Fisher's exact test", ["Boschloo"]);
   await fisherAssociationPage.close();
   const boschlooAssociationPage = await browser.newPage();
   await testCategoricalAssociation(boschlooAssociationPage,
-    "exposure,response\\nA,yes\\nA,no\\nA,yes\\nA,no\\nB,yes\\nB,no\\nB,yes\\nB,no\\n",
+    "exposure,response\nA,yes\nA,no\nA,yes\nA,no\nB,yes\nB,no\nB,yes\nB,no\n",
     "Independent observational units", "Two independent binomial samples; group sizes fixed by design",
     "Boschloo's unconditional exact test", ["Fisher"]);
   await boschlooAssociationPage.close();
   const pearsonAssociationPage = await browser.newPage();
   await testCategoricalAssociation(pearsonAssociationPage,
-    "exposure,response\\nA,yes\\nA,no\\nA,maybe\\nB,yes\\nB,no\\nB,maybe\\nA,yes\\nB,no\\n",
+    "exposure,response\nA,yes\nA,no\nA,maybe\nB,yes\nB,no\nB,maybe\nA,yes\nB,no\n",
     "Independent observational units", null, "Pearson chi-square test of independence", ["Fisher", "Boschloo"]);
   await pearsonAssociationPage.close();
   const mcnemarAssociationPage = await browser.newPage();
   await testCategoricalAssociation(mcnemarAssociationPage,
-    "exposure,response\\nA,yes\\nA,no\\nA,yes\\nB,no\\nB,yes\\nB,no\\nA,yes\\nB,no\\n",
+    "exposure,response\nA,yes\nA,no\nA,yes\nB,no\nB,yes\nB,no\nA,yes\nB,no\n",
     "Paired measurements on the same units", null, "McNemar test", ["Pearson", "Fisher"]);
   await mcnemarAssociationPage.close();
   const unknownFrameworkPage = await browser.newPage();
   await testCategoricalAssociation(unknownFrameworkPage,
-    "exposure,response\\nA,yes\\nA,no\\nA,yes\\nA,no\\nB,yes\\nB,no\\nB,yes\\nB,no\\n",
+    "exposure,response\nA,yes\nA,no\nA,yes\nA,no\nB,yes\nB,no\nB,yes\nB,no\n",
     "Independent observational units", "Not sure / sampling scheme not established",
     null, ["Fisher", "Boschloo"]);
   await unknownFrameworkPage.close();
