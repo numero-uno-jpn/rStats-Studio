@@ -753,3 +753,16 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the study-level (not participant-level) nature of moderator associations, the ecological-fallacy caution, the parent-model tau-squared inheritance, and the subgroup Q.b/Q.w/tauCommon distinctions. No correction proposed.
+
+### `meta.multilevel`
+
+**Status:** reviewed — findings.
+
+All eight fields and all array elements were checked. The translation preserves the within-/between-study variance distinction, the sampling-covariance caveat, and the need to model both random-effects and sampling-error dependence when appropriate.
+
+**Finding 1**
+- **Field:** `alternatives[1]`
+- **Severity:** Major (unsupported restriction added)
+- **Existing:** 「依存する効果量に対する推測で共分散が正確には分からない場合は頑健分散推定を使います。」
+- **Suggested replacement:** 「依存する効果量に対する推測には頑健分散推定を使います。」
+- **Rationale:** The English source recommends robust variance estimation for inference with dependent effect sizes. The Japanese translation adds a condition that the covariance is not known precisely, which is not present in the source and unnecessarily narrows the recommendation.
