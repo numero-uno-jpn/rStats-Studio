@@ -1646,3 +1646,41 @@ export function executePairedMeanDifference(data,firstColumn,secondColumn,altern
     !Number.isFinite(result.stdErr))throw new TypeError("rStats.js tTest returned an invalid paired result.");
  return {methodId:"paired-t-mean-difference",...prepared,alternative,mu,confLevel:Number(confLevel),result};
 }
+
+
+/** Prepare one-sample quantitative observations under an explicit missingness policy. */
+export function prepareOneSampleTInputs(data,outcomeColumn,missingHandling){
+ if(!data||typeof data!=="object"||Array.isArray(data))throw new TypeError("A column-oriented dataset is required.");
+ if(typeof outcomeColumn!=="string"||!outcomeColumn)throw new Error("A selected one-sample outcome column is required.");
+ const outcome=data[outcomeColumn];
+ if(!Array.isArray(outcome))throw new Error("The selected one-sample outcome column is unavailable.");
+ if(!["no-missing-values","exclude-complete-cases-prespecified"].includes(missingHandling))throw new RangeError("A prespecified complete-case policy is required when values are missing.");
+ const sample=[];
+ let missingRows=0;
+ for(const raw of outcome){
+  if(raw===null||raw===undefined||(typeof raw==="string"&&raw.trim()==="")||(typeof raw==="number"&&Number.isNaN(raw))){missingRows++;continue;}
+  if(typeof raw!=="number"||!Number.isFinite(raw))throw new TypeError("The selected one-sample outcome must contain finite numeric values.");
+  sample.push(raw);
+ }
+ if(missingRows>0&&missingHandling!=="exclude-complete-cases-prespecified")throw new RangeError("Missing outcome rows require a prespecified complete-case policy.");
+ if(sample.length<2)throw new RangeError("A one-sample t-test requires at least two complete observations.");
+ return {sample,outcomeColumn,totalRows:outcome.length,completeRows:sample.length,missingRows};
+}
+
+/** Execute a one-sample t-test; all inferential calculations are delegated to rStats.js. */
+export function executeOneSampleTTest(data,outcomeColumn,referenceValue,alternative,missingHandling,tTest,confLevel=0.95){
+ if(typeof tTest!=="function")throw new TypeError("The pinned rStats.js tTest export is required.");
+ if(typeof referenceValue!=="number"||!Number.isFinite(referenceValue))throw new RangeError("The prespecified one-sample reference value must be a finite number.");
+ if(!["two.sided","less","greater"].includes(alternative))throw new RangeError("A prespecified two-sided or one-sided alternative is required.");
+ if(![0.9,0.95,0.99].includes(Number(confLevel)))throw new RangeError("One-sample t-test confidence level must be 0.90, 0.95, or 0.99.");
+ const prepared=prepareOneSampleTInputs(data,outcomeColumn,missingHandling);
+ const result=tTest(prepared.sample,{mu:referenceValue,alternative,confLevel:Number(confLevel)});
+ if(!result||typeof result.estimate!=="number"||!Number.isFinite(result.estimate)||
+    !Number.isFinite(result.statistic)||!Number.isFinite(result.parameter)||result.parameter<=0||
+    !Number.isFinite(result.pValue)||result.pValue<0||result.pValue>1||
+    !Array.isArray(result.confInt)||result.confInt.length!==2||result.confInt.some(value=>Number.isNaN(value))||
+    result.confInt[0]>result.confInt[1]||!Number.isFinite(result.nullValue)||result.nullValue!==referenceValue||
+    !Number.isFinite(result.stdErr)||result.stdErr<=0||result.confLevel!==Number(confLevel)||
+    result.alternative!==alternative)throw new TypeError("rStats.js tTest returned an invalid one-sample result.");
+ return {methodId:"one-sample-t-test",...prepared,referenceValue,alternative,confLevel:Number(confLevel),result};
+}
