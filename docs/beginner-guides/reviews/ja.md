@@ -1033,3 +1033,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the classical/STL/MSTL distinctions, complete-cycle requirements, robust STL behavior, the role of the remainder, and the limitation that interpolating missing values is not a missing-data model. No correction proposed.
+
+### `timeseries.missing-data`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the frequency/two-period method switch, the robust MSTL-based seasonal adjustment, the distinction between observed and interpolated values, and the warning that deterministic interpolation does not resolve missing-data bias. No correction proposed.
