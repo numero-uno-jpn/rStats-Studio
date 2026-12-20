@@ -1246,7 +1246,9 @@ test("Dunnett asks for family prespecification before control selection and abst
 
 test("Dunnett requires an explicitly prespecified treatment-minus-control alternative",()=>{
  const positive=recommend("dunnett-many-to-one-common-variance-control");
- assert.equal(positive.recommendations.some(item=>item.methodId==="dunnett-many-to-one-means"),true);
+ const dunnett=positive.recommendations.find(item=>item.methodId==="dunnett-many-to-one-means");
+ assert.ok(dunnett);
+ assert.equal(dunnett.runnable,true);
  const unsure=recommend("dunnett-many-to-one-alternative-unsure");
  assert.equal(unsure.recommendations.some(item=>item.methodId==="dunnett-many-to-one-means"),false);
  assert.equal(unsure.abstentions.some(item=>item.id==="dunnett-many-to-one-alternative-unsure-abstain"),true);
