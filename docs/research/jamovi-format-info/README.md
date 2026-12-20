@@ -366,3 +366,8 @@ Studioの設計を進める前に、rStats.js本体が提供する結果表示AP
 
 - [format-blocks-poc.html](./format-blocks-poc.html) — rStats.js 1.43.0 の実際の分析結果を `toBlocks()` で受け取り、Studio側のHTML Rendererで表示する独立検証ページ。t検定・回帰・ANOVA・汎用オブジェクト、英語/日本語、Block JSON、`format()` テキストを比較できる。
 - [DESIGN_PROPOSAL.md §13.1](./DESIGN_PROPOSAL.md) — PoCの目的と検証範囲。
+
+
+### 今後の準備ロードマップ
+
+- [PREPARATION_ROADMAP.md](./PREPARATION_ROADMAP.md) — rStats.js本体を変更せずに洗練された結果表示を実現するための準備事項、優先順位、検証計画、変更が必要になる条件。
