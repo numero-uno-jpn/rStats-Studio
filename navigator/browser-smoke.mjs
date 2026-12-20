@@ -710,7 +710,7 @@ async function testBlandAltmanRegression(page) {
   await page.locator("#navQuestionForm input[type=number]").fill("2");
   await page.locator("#navQuestionForm button[type=submit]").click();
   await answerQuestion(page, "Is it scientifically plausible that the mean bias and spread of differences remain roughly constant", "No, bias or spread changes with magnitude");
-  await page.locator("#navigatorFlow .navigator-method h4").filter({ hasText: "Regression-based Bland–Altman agreement" }).waitFor();
+  await page.locator("#navigatorFlow .navigator-method h4").filter({ hasText: "Regression-based Bland–Altman analysis" }).waitFor();
   const runButton = page.locator('[data-navigator-run="bland-altman-regression-agreement"]');
   await runButton.waitFor();
   await runButton.click();
@@ -720,7 +720,7 @@ async function testBlandAltmanRegression(page) {
     "Lower limit line", "Upper limit line", "Complete pairs", "10",
     "Prespecified acceptable difference", "2", "1.96",
     "1.25879", "-0.058171", "-1.17512", "2.51764",
-    "No confidence intervals for the regression limits", "do not extrapolate"
+    "does not return confidence intervals for the regression limits", "do not extrapolate"
   ]) {
     if (!resultText.includes(expected)) throw new Error("Regression Bland–Altman result is missing " + expected + ": " + resultText);
   }
