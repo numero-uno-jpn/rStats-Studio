@@ -239,3 +239,5 @@
 - Reviewed the public `pairwiseTTest` contract and found it supports `paired=true`, with groups matched by position and no pooled SD.
 - Removed `pairwiseTTest` from the independent-group all-pairs concept and added `test.posthoc.pairwise-t`, documenting both modes, Holm default adjustment, two-sided default alternative and p-value matrix layout.
 - Updated English text, export mapping, source references and inventory. This prevents a paired design from being described as independent groups.
+
+- Post-change structural/cross-reference check: **168 concepts**, **168 English entries**, **168 inventory rows**, **923 export records**, **165 unique method concept IDs**; no duplicate IDs, missing translations, broken related references, unknown exports, missing inventory rows or unmapped method exports.
