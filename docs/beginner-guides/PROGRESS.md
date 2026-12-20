@@ -674,3 +674,10 @@
 - Reviewed the public `poissonTest` contract and implementation and the Analysis guide's count/overdispersion discussion.
 - Verified the one-sample exact Poisson test and Garwood interval, the two-sample conditional-binomial construction and transformed Clopper–Pearson interval, exposure/rate-ratio conventions, probability-ordered two-sided p-value, one-sided intervals and zero-count boundary.
 - Strengthened the cautions for overdispersion, clustering, heterogeneity and time-varying rates. Marked `test.poisson.rate` reviewed; counts are now **120 reviewed, 48 draft**.
+
+
+## 2026-12-20 — Step 70: complete Kolmogorov–Smirnov distribution-test review
+
+- Reviewed the public `ksTest` contract and implementation for one-sample CDF and two-sample empirical-CDF forms.
+- Clarified D+/D− direction, the continuous fully specified one-sample null, the estimated-parameter caveat, and the different tie behavior of one- and two-sample tests. Verified exactness thresholds, tie-aware two-sample exact calculation, asymptotic warning and one-sample exact-work limit.
+- Marked `test.distribution-equality` reviewed; counts are now **121 reviewed, 47 draft**.
