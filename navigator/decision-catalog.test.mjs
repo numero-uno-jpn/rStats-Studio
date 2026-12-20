@@ -32,6 +32,17 @@ test("Quade is not recommended when additive block effects are explicitly unsupp
   assert.equal(result.recommendations.some(item => item.methodId === "friedman-complete-block-omnibus"), true);
 });
 
+test("Quade is excluded for a purely ordinal outcome even when additive block effects are confirmed", () => {
+  const result = recommend("quade-ordinal-outcome-ineligible-use-friedman");
+  assert.deepEqual(result.recommendations.map(item => item.methodId), ["friedman-complete-block-omnibus"]);
+});
+
+test("the navigator does not ask about Quade/Friedman prespecification for a purely ordinal outcome", () => {
+  const context = byScenario("quade-ordinal-outcome-ineligible-use-friedman").studyContext;
+  const question = questions.find(item => item.id === "rank-omnibus-procedure-preference");
+  assert.equal(getNextQuestion([question], rules, { columns: [] }, context), null);
+});
+
 test("the navigator asks whether a blocked-rank procedure was prespecified when the design is otherwise eligible", () => {
   const context = byScenario("quade-procedure-unspecified-ask").studyContext;
   const question = questions.find(item => item.id === "rank-omnibus-procedure-preference");
