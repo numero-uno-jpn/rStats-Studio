@@ -1470,3 +1470,9 @@
 - Preserved start/stop risk-set boundaries and tmerge update/tie semantics; conditional versus population-average interpretation and coxme approximation/convergence details; Aalen–Johansen and Fine–Gray estimands, censoring weights and defaults; Gray-test weighting/strata behavior; and parametric distribution, censoring-type and AFT time-ratio distinctions.
 - Validated all 85 German entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
 - Result: zero structural issues. Next: translate concepts 86–90.
+## 2026-12-20 — Step 196: German translation batch 18
+
+- Translated concepts 86–90 into German: restricted mean survival time, proportional-hazards diagnostics, meta-analysis effect-size calculation, equal-/random-effects meta-analysis, and meta-regression/subgroup analysis.
+- Preserved the common-support tau and two-arm requirements; scaled Schoenfeld residual diagnostics and coxZph restrictions; study-level yi/vi interpretation, continuity-correction/drop00 policies and ZCOR/SMD edge cases; tau-squared estimation and prediction intervals; and moderator alignment, ecological-fallacy and subgroup heterogeneity semantics.
+- Validated all 90 German entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
+- Result: zero structural issues. Next: translate concepts 91–95.
