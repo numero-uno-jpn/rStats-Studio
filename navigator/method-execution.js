@@ -1653,6 +1653,47 @@ export function executeWelchOneWay(data,outcomeColumn,groupColumn,groupLevels,mi
  return {methodId:"welch-one-way-means",...prepared,result};
 }
 
+/** Prepare complete independent continuous groups for the prespecified all-pairs Tamhane T2 family. */
+export function prepareTamhaneT2Inputs(data,outcomeColumn,groupColumn,groupLevels,missingHandling,measurementType,measurementTypeConfirmed,commonVarianceAssumed,comparisonScope,familySpecified,requestedMeanPosthocProcedure){
+ if(measurementType!=="continuous"||measurementTypeConfirmed!==true)throw new RangeError("Tamhane T2 requires an explicitly confirmed continuous outcome.");
+ if(commonVarianceAssumed!==false)throw new RangeError("Tamhane T2 is reserved for an explicitly accepted unequal-variance setting.");
+ if(comparisonScope!=="all-pairs"||familySpecified!=="yes"||requestedMeanPosthocProcedure!=="tamhane-t2")
+  throw new RangeError("Tamhane T2 requires a prespecified all-pairs family and explicit method selection.");
+ const prepared=prepareIndependentGroupSamples(data,outcomeColumn,groupColumn,groupLevels,missingHandling,"Tamhane T2",3,2,
+  raw=>typeof raw==="number"?raw:Number(raw));
+ const apiGroupOrder=prepared.groupLevels.map((_,index)=>"TAMHANE_GROUP_"+String(index+1).padStart(4,"0"));
+ const apiToUserLevel=Object.fromEntries(apiGroupOrder.map((label,index)=>[label,prepared.groupLevels[index]]));
+ const x=[],g=[];
+ prepared.groups.forEach((values,index)=>values.forEach(value=>{x.push(value);g.push(apiGroupOrder[index]);}));
+ return {...prepared,x,g,apiGroupOrder,apiToUserLevel,comparisonScope,familySpecified,requestedMeanPosthocProcedure,commonVarianceAssumed:false};
+}
+
+/** Execute Tamhane's T2 all-pairs procedure; pairwise Welch inference and Sidak adjustment stay in rStats.js. */
+export function executeTamhaneT2(data,outcomeColumn,groupColumn,groupLevels,missingHandling,measurementType,measurementTypeConfirmed,commonVarianceAssumed,comparisonScope,familySpecified,requestedMeanPosthocProcedure,tamhaneT2Test){
+ if(typeof tamhaneT2Test!=="function")throw new TypeError("The pinned rStats.js tamhaneT2Test export is required.");
+ const prepared=prepareTamhaneT2Inputs(data,outcomeColumn,groupColumn,groupLevels,missingHandling,measurementType,measurementTypeConfirmed,commonVarianceAssumed,comparisonScope,familySpecified,requestedMeanPosthocProcedure);
+ const apiResult=tamhaneT2Test(prepared.x,prepared.g,{welch:true});
+ const k=prepared.numberOfGroups,matrixValid=matrix=>Array.isArray(matrix)&&matrix.length===k-1&&matrix.every((row,rowIndex)=>
+  Array.isArray(row)&&row.length===k-1&&row.every((value,columnIndex)=>{
+   if(columnIndex>rowIndex)return Number.isNaN(value);
+   return Number.isFinite(value)||Number.isNaN(value);
+  }));
+ if(!apiResult||apiResult.method!=="Tamhane's T2-test for unequal variances"||apiResult.pAdjustMethod!=="T2 (Sidak)"||
+  apiResult.dist!=="t"||apiResult.alternative!=="two.sided"||
+  !matrixValid(apiResult.statistic)||!matrixValid(apiResult.pValue)||
+  apiResult.pValue.some((row,rowIndex)=>row.some((value,columnIndex)=>columnIndex<=rowIndex&&Number.isFinite(value)&&(value<0||value>1)))||
+  !Array.isArray(apiResult.rowNames)||apiResult.rowNames.length!==k-1||
+  !Array.isArray(apiResult.colNames)||apiResult.colNames.length!==k-1||
+  apiResult.rowNames.some((label,index)=>label!==prepared.apiGroupOrder[index+1])||
+  apiResult.colNames.some((label,index)=>label!==prepared.apiGroupOrder[index])||
+  !Array.isArray(apiResult.warnings)||apiResult.warnings.some(value=>typeof value!=="string")){
+  throw new TypeError("rStats.js tamhaneT2Test returned an invalid Tamhane T2 result.");
+ }
+ const result={...apiResult,rowNames:apiResult.rowNames.map(label=>prepared.apiToUserLevel[label]),
+  colNames:apiResult.colNames.map(label=>prepared.apiToUserLevel[label])};
+ return {methodId:"tamhane-t2-all-pairs-unequal-variance-means",...prepared,result,welch:true};
+}
+
 /** Execute classical one-way ANOVA only after explicit acceptance of a common within-group variance model. */
 export function executeClassicalOneWay(data,outcomeColumn,groupColumn,groupLevels,missingHandling,commonVarianceAssumed,onewayTest){
  if(typeof onewayTest!=="function")throw new TypeError("The pinned rStats.js onewayTest export is required.");
