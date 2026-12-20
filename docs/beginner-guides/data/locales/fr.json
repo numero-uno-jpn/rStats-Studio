@@ -2535,6 +2535,168 @@
         "Utiliser Wilcoxon ou Kruskal–Wallis pour la question plus simple de test de rang correspondante.",
         "Utiliser un modèle linéaire ou généralisé lorsqu'un modèle paramétrique de réponse est approprié."
       ]
+    },
+    {
+      "id": "model.projection-pursuit",
+      "title": "Régression par poursuite de projection",
+      "summary": "Modélise une réponse quantitative comme une somme de fonctions lisses de combinaisons linéaires des prédicteurs déterminées à partir des données.",
+      "question": "Une combinaison non linéaire flexible de plusieurs prédicteurs peut-elle expliquer ou prédire le résultat quantitatif ?",
+      "whenToUse": [
+        "À utiliser pour des prédicteurs quantitatifs multivariés lorsque la structure non linéaire peut être représentée par un petit nombre de fonctions de crête.",
+        "Spécifier le nombre de termes et évaluer les performances prédictives sur des données mises de côté."
+      ],
+      "assumptions": [
+        "La réponse et la matrice des prédicteurs sont numériques et alignées par observation.",
+        "Le modèle suppose que la réponse peut être approximée par une somme de fonctions lisses de projections linéaires.",
+        "Les directions et les fonctions lisses sont estimées de façon itérative et peuvent être sensibles à l'échelle et à l'optimisation.",
+        "Le lisseur par défaut des fonctions de crête est supsmu et optlevel vaut 2 par défaut. Le lissage par spline utilise par défaut 5 degrés de liberté équivalents."
+      ],
+      "interpretation": [
+        "Chaque terme est une fonction lisse d'une combinaison linéaire des prédicteurs.",
+        "Les directions de projection identifient des combinaisons de prédicteurs qui contribuent à la réponse ajustée, et non des effets causaux.",
+        "La statistique de qualité d'ajustement doit être interprétée avec les performances prédictives hors échantillon."
+      ],
+      "cautions": [
+        "Un plus grand nombre de termes augmente la flexibilité et peut conduire au surajustement.",
+        "Les directions de projection ne sont pas nécessairement uniques ni faciles à interpréter.",
+        "Remettre à l'échelle les prédicteurs dont les amplitudes sont extrêmes avant l'ajustement.",
+        "Les directions de projection et la qualité d'ajustement ne correspondent qu'approximativement aux résultats de R, car l'algorithme de recherche diffère ; traiter ces résultats numériques comme propres à l'implémentation."
+      ],
+      "alternatives": [
+        "Utiliser une régression linéaire lorsqu'un prédicteur linéaire suffit.",
+        "Utiliser des splines ou des modèles additifs généralisés lorsque les effets lisses de prédicteurs individuels sont plus faciles à interpréter."
+      ]
+    },
+    {
+      "id": "model.resistant-line",
+      "title": "Droite résistante de Tukey",
+      "summary": "Ajuste une droite bivariée robuste à l'aide de médianes et de méthodes de médiane répétée plutôt que des moindres carrés.",
+      "question": "Quelle tendance linéaire décrit la relation entre deux variables quantitatives tout en résistant à certaines valeurs extrêmes ?",
+      "whenToUse": [
+        "À utiliser comme droite descriptive robuste pour des données appariées quantitatives x/y.",
+        "La comparer à une droite des moindres carrés pour voir si les observations extrêmes influencent fortement l'ajustement ordinaire."
+      ],
+      "assumptions": [
+        "La méthode exige des valeurs x/y appariées de même longueur et au moins deux paires.",
+        "La droite résume une tendance approximativement linéaire ; elle ne modélise pas une relation causale.",
+        "Sa résistance provient d'une construction fondée sur les médianes plutôt que d'un modèle d'erreurs normales."
+      ],
+      "interpretation": [
+        "La pente et l'ordonnée à l'origine décrivent la droite robuste dans les unités d'origine.",
+        "La méthode utilise des médianes de sous-ensembles ordonnés et des idées de médiane répétée ; quelques valeurs extrêmes ont donc moins d'influence que dans les moindres carrés.",
+        "La valeur par défaut iter = 1 donne la droite de base passant par les médianes des tiers extérieurs ; des valeurs plus élevées affinent la pente et l'ordonnée à l'origine."
+      ],
+      "cautions": [
+        "Une droite résistante n'est pas un modèle inférentiel formel avec les mêmes erreurs-types que les moindres carrés.",
+        "Elle ne protège pas contre tous les problèmes de levier élevé ou de qualité des données.",
+        "Ne pas extrapoler très loin au-delà de la plage observée de x.",
+        "Les paires manquantes sont omises, mais les valeurs y infinies sont conservées. Si y est omis, la série d'entrée est ajustée en fonction des positions 1 à n."
+      ],
+      "alternatives": [
+        "Utiliser les moindres carrés ordinaires lorsque leurs hypothèses conviennent.",
+        "Utiliser une régression M robuste pour un modèle multivariable plutôt qu'une simple droite bivariée."
+      ]
+    },
+    {
+      "id": "model.medpolish",
+      "title": "Polissage médian d'un tableau à deux entrées",
+      "summary": "Décompose un tableau numérique en un effet global, des effets de lignes, des effets de colonnes et des résidus à l'aide de médianes.",
+      "question": "Le motif d'un tableau à deux entrées peut-il être décrit par des effets additifs de lignes et de colonnes tout en réduisant l'influence des cellules inhabituelles ?",
+      "whenToUse": [
+        "À utiliser pour une décomposition descriptive robuste d'un tableau numérique à deux entrées.",
+        "À utiliser lorsque les effets de lignes et de colonnes présentent un intérêt et qu'une méthode fondée sur les médianes est préférable aux moindres carrés."
+      ],
+      "assumptions": [
+        "L'entrée est une matrice numérique rectangulaire.",
+        "La décomposition additive est une structure descriptive ; il ne s'agit pas d'un modèle d'ANOVA inférentiel.",
+        "La procédure médiane itérative s'arrête selon une tolérance relative appliquée à la somme des valeurs absolues des résidus.",
+        "La tolérance relative par défaut est eps = 0.01 et le nombre maximal d'itérations est 10."
+      ],
+      "interpretation": [
+        "Chaque cellule est représentée par effet global + effet de ligne + effet de colonne + résidu.",
+        "Les grands résidus identifient les cellules non expliquées par le motif additif des lignes et colonnes.",
+        "Les mises à jour fondées sur les médianes rendent la décomposition moins sensible aux cellules extrêmes qu'un ajustement fondé sur les moyennes."
+      ],
+      "cautions": [
+        "Ne pas interpréter les effets de lignes ou de colonnes comme des effets causaux.",
+        "Un résidu nul ne constitue pas la preuve d'un modèle statistique parfait.",
+        "Les valeurs manquantes ou infinies sont rejetées par défaut ; lorsque naRm est activé, les résidus manquants restent manquants.",
+        "Les cellules manquantes et infinies sont rejetées par défaut. Avec naRm = true, les cellules manquantes sont ignorées dans les calculs de médiane et leurs résidus restent manquants."
+      ],
+      "alternatives": [
+        "Utiliser des modèles log-linéaires pour les tableaux d'effectifs lorsque l'objectif est de modéliser les associations catégorielles.",
+        "Utiliser une ANOVA pour l'inférence formelle sur les effets des facteurs sous ses hypothèses."
+      ]
+    },
+    {
+      "id": "test.survival.log_rank",
+      "title": "Tests du log-rank et du log-rank pondéré",
+      "summary": "Compare les courbes de survie entre groupes indépendants à l'aide de la famille de tests pondérés des temps d'événement G-rho.",
+      "question": "Les groupes ont-ils la même expérience de survie sans événement pendant le suivi ?",
+      "whenToUse": [
+        "Utiliser le test du log-rank (rho = 0) pour comparer les courbes de survie lorsque les groupes sont indépendants.",
+        "Utiliser une autre pondération G-rho lorsque la question scientifique accorde davantage d'importance aux événements précoces ou tardifs."
+      ],
+      "assumptions": [
+        "Les sujets sont indépendants entre les groupes.",
+        "La censure est non informative dans les groupes comparés.",
+        "L'origine du temps et le codage événement/censure sont cohérents.",
+        "Le test du log-rank est le plus sensible lorsque le rapport des risques instantanés est approximativement constant au cours du temps.",
+        "La valeur par défaut rho = 0 correspond au test du log-rank ordinaire. Les autres valeurs de rho pondèrent les temps d'événement par l'estimation groupée de Kaplan–Meier juste avant le temps d'événement, élevée à la puissance rho."
+      ],
+      "interpretation": [
+        "Le test compare les événements observés et attendus entre les groupes au fil des temps d'événement.",
+        "Une faible valeur p constitue un argument indiquant que les courbes de survie diffèrent sous la pondération sélectionnée.",
+        "Le cas rho = 0 est le test du log-rank ordinaire ; les valeurs non nulles de rho pondèrent les temps d'événement par la survie groupée juste avant chaque temps d'événement."
+      ],
+      "cautions": [
+        "Un résultat non significatif n'établit pas l'égalité des courbes de survie.",
+        "Des courbes de survie qui se croisent peuvent réduire la puissance du test du log-rank ordinaire.",
+        "Un test du log-rank n'est pas un modèle des effets ajustés des covariables.",
+        "Au moins deux groupes doivent subsister après suppression des lignes dont le temps, le statut ou le groupe est manquant."
+      ],
+      "alternatives": [
+        "Utiliser la régression de Cox pour des rapports de risques instantanés ajustés sur les covariables.",
+        "Utiliser le test de Gray pour comparer les incidences cumulées en présence de risques concurrents.",
+        "Utiliser des contrastes de RMST lorsqu'un estimand de survie moyenne restreinte à un temps fixe est préférable."
+      ]
+    },
+    {
+      "id": "model.survival.cox",
+      "title": "Régression de Cox à risques proportionnels",
+      "summary": "Modélise la relation entre les covariables et le risque instantané d'événement sans spécifier le risque de base.",
+      "question": "Comment les covariables modifient-elles le taux instantané d'événement chez les sujets qui sont encore à risque ?",
+      "whenToUse": [
+        "À utiliser pour des données de durée jusqu'à événement censurées à droite lorsque le modèle à risques proportionnels est approprié.",
+        "Inclure des strates pour des risques de base distincts et des termes de grappe lorsque la variance robuste est nécessaire pour des observations regroupées."
+      ],
+      "assumptions": [
+        "L'hypothèse de risques proportionnels signifie que les rapports de risques instantanés des covariables sont constants au cours du temps, sauf si un effet variant dans le temps est ajusté.",
+        "La censure est non informative conditionnellement aux variables du modèle.",
+        "La méthode par défaut de traitement des ex æquo est Efron.",
+        "Le modèle ordinaire suppose des sujets indépendants ; la variance sandwich robuste peut tenir compte du regroupement sous ses conditions d'application.",
+        "La méthode par défaut de traitement des ex æquo est Efron et les temps d'événement presque identiques sont fusionnés lorsque timefix = true. Les intervalles de processus de comptage exigent start < stop."
+      ],
+      "interpretation": [
+        "L'exponentielle d'un coefficient donne un rapport de risques instantanés conditionnel aux autres termes du modèle.",
+        "Un rapport de risques instantanés compare les risques instantanés chez les sujets encore à risque ; ce n'est ni un rapport de risques cumulés ni un rapport de probabilités de survie.",
+        "Un modèle stratifié permet à chaque strate d'avoir son propre risque de base sans estimer de coefficient pour la strate.",
+        "La variance sandwich robuste est activée par défaut en présence d'une grappe, d'événements répétés au sein d'un identifiant ou de poids non entiers. Les tests et intervalles robustes utilisent les erreurs-types robustes, tandis que les tests du rapport de vraisemblance et du score ignorent le regroupement."
+      ],
+      "cautions": [
+        "Un rapport de risques instantanés n'est pas une différence directe de probabilité de survie ni de durée médiane de survie.",
+        "L'option de variance robuste modifie les erreurs-types utilisées pour les statistiques z, les valeurs p, les intervalles et les tests de Wald ; les tests du rapport de vraisemblance et du score ignorent toujours le regroupement.",
+        "L'implémentation supprime les lignes dont le temps, le statut, les covariables, les poids, les strates, la grappe ou l'identifiant sont manquants.",
+        "Lorsque la variance robuste est utilisée, le champ se renvoyé reste fondé sur le modèle ; robustSe est utilisé pour les statistiques z, les valeurs p, les intervalles de confiance et les tests de Wald.",
+        "Lorsque les événements concurrents sont censurés, le modèle de Cox estime un risque instantané spécifique à la cause ; il n'estime pas directement la probabilité absolue de l'événement en présence de risques concurrents.",
+        "Les erreurs-types fondées sur le modèle restent dans le champ se même lorsque l'inférence robuste est active ; les erreurs-types robustes sont rapportées séparément. Les courbes survfit prédites à partir d'un ajustement de Cox ne prennent pas en charge les strates, grappes, données de processus de comptage ou offsets."
+      ],
+      "alternatives": [
+        "Utiliser un modèle paramétrique AFT lorsqu'une distribution paramétrique du temps de survie est appropriée.",
+        "Utiliser une régression de Fine–Gray lorsque l'estimand de risque instantané de sous-distribution est la cible en présence de risques concurrents.",
+        "Utiliser un modèle de Cox à covariables dépendantes du temps lorsque les covariables ou leurs effets changent au cours du suivi.",
+        "Utiliser l'estimation de l'incidence cumulée lorsque la cible est la probabilité absolue d'un événement en présence de risques concurrents."
+      ]
     }
   ]
 }
