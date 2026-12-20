@@ -91,6 +91,14 @@ export function getOutcomeCandidates(profile) {
     .map(column => columnOption(column));
 }
 
+export function getCategoricalAssociationCandidates(profile, excludedColumnId) {
+  return (profile?.columns || [])
+    .filter(column => isUsableColumn(column) &&
+      ["nominal", "binary"].includes(columnMeasurement(column)) &&
+      column.id !== excludedColumnId)
+    .map(column => columnOption(column));
+}
+
 export function getGroupingCandidates(profile, studyContext = {}) {
   return (profile?.columns || [])
     .filter(column => {
@@ -135,6 +143,9 @@ export function getAnalysisPurposeCandidates(profile) {
     purposeOption("interpret-current-data", "Understand the current dataset", "現在のデータを理解する", "Inspect structure, patterns, and potential data issues before choosing an inferential question.", "推測統計の課題を選ぶ前に、構造・パターン・データ上の問題を確認します。"),
     purposeOption("explore", "Explore patterns or associations", "パターン・関連を探索する", "Exploratory results must be labelled as exploratory and not presented as prespecified confirmation.", "探索的結果は探索的と明示し、事前規定された確認的結果として扱いません。")
   ];
+  if (getCategoricalAssociationCandidates(profile).length >= 2) {
+    purposes.push(purposeOption("association", "Assess association between two categorical variables", "2つのカテゴリー変数の関連を評価する", "Select two distinct nominal/binary columns. The study design and sampling scheme must be confirmed before recommending an inferential method.", "名義・二値の異なる2列を選択します。推測手法の推薦前に研究デザインと標本抽出方式を確認します。"));
+  }
   if (outcomes.length) {
     purposes.push(purposeOption("estimate", "Estimate an effect or difference", "効果・差を推定する", "Focus on an estimand and its uncertainty, not only a p-value.", "p値だけでなく、推定対象と不確実性を重視します。"));
     purposes.push(purposeOption("test-hypothesis", "Test a prespecified hypothesis", "事前に定めた仮説を検証する", "Confirm that the outcome and comparison family were specified before inspecting results.", "結果を見る前にアウトカムと比較ファミリーが定められていたか確認します。"));
@@ -269,6 +280,8 @@ export function getEstimandCandidates(profile, studyContext = {}) {
 export function resolveOptionsSource(source, profile, studyContext = {}) {
   switch (source) {
     case "profile.analysisPurposeCandidates": return getAnalysisPurposeCandidates(profile);
+    case "profile.categoricalAssociationCandidates":
+      return getCategoricalAssociationCandidates(profile, studyContext.association?.variableAColumnId);
     case "profile.outcomeCandidates": return getOutcomeCandidates(profile);
     case "profile.groupingCandidates": return getGroupingCandidates(profile, studyContext);
     case "profile.unitIdCandidates": return getUnitIdCandidates(profile);
@@ -334,6 +347,19 @@ export function synchronizeContext(studyContext, profile) {
         !["paired", "repeated-within-unit"].includes(context.design.dependence) && context.design.sampleSize === undefined) {
       context.design.sampleSize = profile.rowCount;
     }
+  }
+  const associationA = findColumn(profile, context.association?.variableAColumnId);
+  const associationB = findColumn(profile, context.association?.variableBColumnId);
+  if (associationA && associationB && associationA.id !== associationB.id) {
+    context.association.categoryCountA = associationA.nUnique;
+    context.association.categoryCountB = associationB.nUnique;
+    context.association.variableMeasurementA = columnMeasurement(associationA);
+    context.association.variableMeasurementB = columnMeasurement(associationB);
+  } else if (context.association) {
+    delete context.association.categoryCountA;
+    delete context.association.categoryCountB;
+    delete context.association.variableMeasurementA;
+    delete context.association.variableMeasurementB;
   }
   const unitId = findColumn(profile, context.design?.unitIdColumnId);
   if (["paired", "repeated-within-unit"].includes(context.design?.dependence) &&
