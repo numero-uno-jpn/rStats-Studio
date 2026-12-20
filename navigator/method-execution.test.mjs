@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildContingencyTable, buildIndependentProportionsTable, executeBoschloo, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, prepareAgreementRatings } from "./method-execution.js";
+import { buildContingencyTable, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings } from "./method-execution.js";
 
 test("delegates contingency statistics to rStats.js and normalizes category labels and missing values", () => {
   const data = {
@@ -208,6 +208,62 @@ test("rejects invalid independent proportions roles and missing propTest export"
   assert.throws(() => executeIndependentProportions({ g: ["A", "B"], y: ["event", "none"] }, "g", "y", "event", ["A", "B"], ["event", "none"], "A", null), /propTest export/);
   assert.throws(() => buildIndependentProportionsTable({ g: ["A", "B"], y: ["event", "none"] }, "g", "y", "event", ["A", "B"], ["event", "none", "other"], "A"), /exactly two observed levels/);
   assert.equal(typeof fn, "function");
+});
+
+test("builds a square paired categorical table and delegates Stuart-Maxwell and Bowker inference", () => {
+  const categories = ["A", "B", "C"];
+  const counts = [[20, 3, 2], [4, 15, 6], [1, 5, 30]];
+  const baseline = [], followUp = [];
+  for (let row = 0; row < counts.length; row++) {
+    for (let column = 0; column < counts.length; column++) {
+      for (let n = 0; n < counts[row][column]; n++) {
+        baseline.push(categories[row]);
+        followUp.push(categories[column]);
+      }
+    }
+  }
+  const data = { before: baseline, after: followUp };
+  const prepared = buildPairedCategoricalSquareTable(data, "before", "after", categories, categories);
+  assert.deepEqual(prepared.table, counts);
+  assert.deepEqual(prepared.categories, categories);
+  assert.equal(prepared.completePairs, 86);
+  assert.equal(prepared.missingPairs, 0);
+  const smResult = { statistic: 0.30534351145038163, parameter: 2, pValue: 0.8581 };
+  let smTable;
+  const sm = executeStuartMaxwell(data, "before", "after", categories, categories, table => {
+    smTable = table;
+    return smResult;
+  });
+  assert.deepEqual(smTable, counts);
+  assert.equal(sm.methodId, "stuart-maxwell-marginal-homogeneity");
+  assert.equal(sm.result, smResult);
+  let bowkerTable;
+  const bowkerResult = { statistic: 0.5670995670995671, parameter: 3, pValue: 0.9037 };
+  const bowker = executeBowker(data, "before", "after", categories, categories, table => {
+    bowkerTable = table;
+    return bowkerResult;
+  });
+  assert.deepEqual(bowkerTable, counts);
+  assert.equal(bowker.methodId, "bowker-symmetry-test");
+  assert.equal(bowker.result, bowkerResult);
+});
+
+test("paired multi-category table excludes incomplete pairs and rejects unaligned category sets", () => {
+  const prepared = buildPairedCategoricalSquareTable(
+    { before: ["A", "B", null, "C"], after: ["B", "C", "A", "C"] },
+    "before", "after", ["A", "B", "C"], ["A", "B", "C"]
+  );
+  assert.deepEqual(prepared.table, [[0, 1, 0], [0, 0, 1], [0, 0, 1]]);
+  assert.equal(prepared.completePairs, 3);
+  assert.equal(prepared.missingPairs, 1);
+  assert.throws(() => buildPairedCategoricalSquareTable(
+    { before: ["A", "B", "C"], after: ["A", "B", "D"] },
+    "before", "after", ["A", "B", "C"], ["A", "B", "D"]
+  ), /same observed category set/);
+  assert.throws(() => buildPairedCategoricalSquareTable(
+    { before: ["A", "B"], after: ["A", "B"] },
+    "before", "after", ["A", "B"], ["A", "B"]
+  ), /At least three distinct observed categories/);
 });
 
 test("delegates Pearson correlation to rStats.js and preserves complete-pair missingness", () => {
