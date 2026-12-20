@@ -225,13 +225,12 @@ async function testPairedMeanDifference(page){
  await page.waitForFunction(()=>document.querySelector("#dataset")?.textContent==="paired-mean.csv");
  await page.locator('[data-sheet="navigator"]').click();
  await page.waitForFunction(()=>document.querySelectorAll("#profileTable table tbody tr").length===2);
- const pairedProfileText=await page.locator("#profileTable").innerText();
  await page.locator("#navQuestionForm").waitFor();
- try{await answerQuestion(page,"What do you want to establish","Compare two paired measurements");}catch(error){throw new Error((error?.message||String(error))+"; paired dataset profile: "+pairedProfileText);}
+ await answerQuestion(page,"What do you want to establish","Compare two paired measurements");
  await page.locator("#navQuestionForm textarea").fill("Estimate the prespecified mean within-unit difference, first measurement minus second.");
  await page.locator("#navQuestionForm button[type=submit]").click();
  await answerProfileOption(page,"Which column contains the first measurement in each pair","before (");
- try{await answerProfileOption(page,"Which column contains the second measurement for the same units","after (");}catch(error){const visible=await page.locator("#navigatorFlow h3").allTextContents();const debug=await page.evaluate(()=>window.__navigatorDebug?.());throw new Error((error?.message||String(error))+"; paired profile: "+pairedProfileText+"; visible questions: "+JSON.stringify(visible)+"; navigator state: "+JSON.stringify(debug));}
+ await answerProfileOption(page,"Which column contains the second measurement for the same units","after (");
  await answerQuestion(page,"Do both selected columns contain measured values rather than identifiers","Yes, both are genuine measured values");
  await answerQuestion(page,"How are the two selected measurements related","Same unit in both columns; one pair per row");
  await answerQuestion(page,"Is the first measurement a meaningful quantitative variable","Yes, meaningful quantitative scale");
