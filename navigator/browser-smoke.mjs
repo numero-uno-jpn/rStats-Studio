@@ -422,6 +422,30 @@ async function answerQuadeRevisionField(page, measurement, additive, ordinalOrde
   if (await page.locator("#navigatorFlow .navigator-method h4").filter({ hasText: "Quade" }).count()) throw new Error("Quade remained recommended after the explicit plan amendment");
 }
 
+async function testAgreementKappa(page) {
+  const csv = "raterA,raterB\nlow,low\nmedium,medium\nhigh,medium\nlow,low\nmedium,high\nhigh,high\n";
+  await page.goto(baseUrl);
+  await page.locator("#csv").setInputFiles({ name: "two-rater-agreement.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+  await page.waitForFunction(() => document.querySelector("#dataset")?.textContent === "two-rater-agreement.csv");
+  await answerQuestion(page, "What do you want to establish from this dataset?", "Assess agreement across repeated measurements or raters");
+  await answerProfileOption(page, "Which column contains the first rater", "raterA (");
+  await answerProfileOption(page, "Which column contains the second rater", "raterB (");
+  await answerQuestion(page, "Did both raters assess the same units", "Yes");
+  await answerQuestion(page, "Do both raters use the same category labels", "Yes, labels and meanings match");
+  await answerQuestion(page, "Are the rating categories nominal or ordinal", "Nominal");
+  await page.locator("#navigatorFlow .navigator-method h4").filter({ hasText: "Cohen's kappa for two raters" }).waitFor();
+  const runButton = page.locator('[data-navigator-run="cohen-kappa-two-raters"]');
+  await runButton.waitFor();
+  await runButton.click();
+  const resultText = await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+  if (!resultText.includes("0.5") || !resultText.includes("1.73205") ||
+      !resultText.includes("0.0832645") || !resultText.includes("0.666667") ||
+      !resultText.includes("Rater confusion matrix")) {
+    throw new Error("Unexpected Cohen kappa result: " + resultText);
+  }
+  process.stdout.write("Cohen kappa execution passed: kappa=0.5, z=1.73205, p≈0.0832645, observed agreement=4/6.\n");
+}
+
 const browser = await chromium.launch({ headless: true });
 let pageErrors = [];
 let consoleErrors = [];
@@ -601,6 +625,9 @@ try {
     null, ["Fisher", "Boschloo"]);
   await unknownFrameworkPage.close();
   process.stdout.write("Categorical association browser checks passed: Fisher/Boschloo sampling-framework routing, general Pearson tables, paired-binary McNemar routing, and abstention for unknown 2×2 sampling.\n");
+  const agreementPage = await browser.newPage();
+  await testAgreementKappa(agreementPage);
+  await agreementPage.close();
 } finally {
   await browser.close();
   await new Promise(resolveClose => server.close(resolveClose));
