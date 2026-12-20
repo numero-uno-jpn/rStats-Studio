@@ -28,6 +28,7 @@ The coverage metric counts unique method IDs referenced by candidate-producing r
 
 These 23 records have `implementation.studioExecutionStatus = implemented-and-verified` in the catalog:
 
+- `paired-t-mean-difference`
 - `welch-two-independent-means`
 - `pearson-correlation`
 - `spearman-rank-correlation`
@@ -55,7 +56,6 @@ These 23 records have `implementation.studioExecutionStatus = implemented-and-ve
 
 These 26 methods are connected to at least one `prefer` or `include` rule, but must not be presented as runnable until their exact API contracts, missing-data behavior, adapters, and browser reference results have been verified:
 
-- `paired-t-mean-difference`
 - `welch-one-way-means`
 - `poisson-count-regression`
 - `ordinal-cumulative-link-regression`
