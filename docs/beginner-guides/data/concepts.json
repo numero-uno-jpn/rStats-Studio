@@ -5750,7 +5750,10 @@
         "At least two non-constant items are required for Cronbach's alpha; the implementation rejects missing and infinite values.",
         "McDonald's omega uses a factor model; specify the number of group factors and the correlation/covariance input where applicable.",
         "Omega's data-matrix path computes correlations from pairwise complete observations, so its missing-data behavior differs from Cronbach's alpha.",
-        "Internal consistency does not establish unidimensionality, construct validity or test–retest reliability."
+        "Internal consistency does not establish unidimensionality, construct validity or test–retest reliability.",
+        "cronbachAlpha deletes constant items before computing coefficients and records a warning; at least two non-constant items and two respondents must remain.",
+        "omega defaults to nfactors=3, fm=\"minres\", rotate=\"oblimin\", option=\"equal\" and flip=true; the number of first-order factors should be justified by the scale's structure.",
+        "For omega, a supplied covmat replaces the data matrix and requires x=null; the matrix must be square, symmetric, finite and have a positive diagonal."
       ]
     },
     "sourceRefs": [
