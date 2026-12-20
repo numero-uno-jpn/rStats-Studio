@@ -8029,6 +8029,674 @@
           }
         ]
       }
+    },
+    {
+      "id": "paired-mean-first-column",
+      "prompt": {
+        "en": "Which column contains the first measurement in each pair?",
+        "ja": "各ペアの第1測定値が入っている列はどれですか？"
+      },
+      "help": {
+        "en": "The reported difference will be first column minus second column. Choose a numeric measurement, not an ID or category code.",
+        "ja": "報告する差は第1列−第2列です。IDやカテゴリーコードではなく、数値測定列を選んでください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.primaryOutcome.columnId",
+      "optionsSource": "profile.pairedMeanFirstColumnCandidates",
+      "allowNotSure": false,
+      "priority": 194,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-paired-means"
+          },
+          {
+            "not": {
+              "path": "studyContext.primaryOutcome.columnId",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "paired-mean-second-column",
+      "prompt": {
+        "en": "Which column contains the second measurement for the same units?",
+        "ja": "同じ対象の第2測定値が入っている列はどれですか？"
+      },
+      "help": {
+        "en": "This column must contain the matched measurement for each row in the first column. The two selected columns must be distinct.",
+        "ja": "第1列の各行と対応する測定値が必要です。第1列とは異なる列を選んでください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.pairedMeanComparison.secondColumnId",
+      "optionsSource": "profile.pairedMeanSecondColumnCandidates",
+      "allowNotSure": false,
+      "priority": 193,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-paired-means"
+          },
+          {
+            "path": "studyContext.primaryOutcome.columnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.pairedMeanComparison.secondColumnId",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "paired-mean-pairing-structure",
+      "prompt": {
+        "en": "How are the two selected measurements related?",
+        "ja": "選択した2つの測定値は、どのような関係にありますか？"
+      },
+      "help": {
+        "en": "Equal row counts or row order do not prove pairing. Confirm from the study protocol or a verified unit identifier that each row contains the two measurements from the same unit.",
+        "ja": "行数が同じ、または行順が揃っているだけでは対応関係を証明できません。研究計画書または確認済みの対象IDに基づき、各行が同一対象の2測定値であることを確認してください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.pairedMeanComparison.pairingStructure",
+      "options": [
+        {
+          "value": "same-unit-one-pair-per-row",
+          "label": {
+            "en": "Same unit in both columns; one pair per row",
+            "ja": "両列は同一対象の測定値で、1行に1ペア"
+          }
+        },
+        {
+          "value": "independent-units",
+          "label": {
+            "en": "Different independent units",
+            "ja": "異なる独立対象"
+          }
+        },
+        {
+          "value": "repeated-or-clustered",
+          "label": {
+            "en": "Multiple repeated or clustered observations per unit",
+            "ja": "同一対象内の複数反復、またはクラスター構造"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure / cannot verify",
+            "ja": "不明・確認できない"
+          }
+        }
+      ],
+      "allowNotSure": false,
+      "priority": 192,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-paired-means"
+          },
+          {
+            "path": "studyContext.pairedMeanComparison.secondColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.pairedMeanComparison.pairingStructure",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "paired-mean-first-scale-confirmation",
+      "prompt": {
+        "en": "Is the first measurement a meaningful quantitative variable, where differences and means are scientifically interpretable?",
+        "ja": "第1測定値は、差や平均値を科学的に解釈できる量的変数ですか？"
+      },
+      "help": {
+        "en": "Numeric storage alone is not enough. Ordinal scores, category codes, and arbitrary numeric labels are not automatically quantitative measurements.",
+        "ja": "数値として保存されているだけでは不十分です。順序スコア、カテゴリーコード、便宜的な数値ラベルは自動的に量的測定とはみなせません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.pairedMeanComparison.firstScaleConfirmation",
+      "options": [
+        {
+          "value": "meaningful-quantitative-scale",
+          "label": {
+            "en": "Yes, meaningful quantitative scale",
+            "ja": "はい、意味のある量的尺度"
+          }
+        },
+        {
+          "value": "not-meaningful-or-ordinal",
+          "label": {
+            "en": "No, ordinal / categorical / arbitrary code",
+            "ja": "いいえ、順序・カテゴリー・便宜的コード"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "わからない"
+          }
+        }
+      ],
+      "allowNotSure": false,
+      "priority": 191,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-paired-means"
+          },
+          {
+            "path": "studyContext.pairedMeanComparison.pairingStructure",
+            "op": "eq",
+            "value": "same-unit-one-pair-per-row"
+          },
+          {
+            "not": {
+              "path": "studyContext.pairedMeanComparison.firstScaleConfirmation",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "paired-mean-second-scale-confirmation",
+      "prompt": {
+        "en": "Is the second measurement also on a meaningful quantitative scale with interpretable differences?",
+        "ja": "第2測定値も、差を解釈できる意味のある量的尺度ですか？"
+      },
+      "help": {
+        "en": "Both measurements must represent the same quantitative construct and use compatible units/scales.",
+        "ja": "両方の測定値が同じ量的構成概念を表し、単位・尺度が互換である必要があります。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.pairedMeanComparison.secondScaleConfirmation",
+      "options": [
+        {
+          "value": "meaningful-quantitative-scale",
+          "label": {
+            "en": "Yes, meaningful quantitative scale",
+            "ja": "はい、意味のある量的尺度"
+          }
+        },
+        {
+          "value": "not-meaningful-or-ordinal",
+          "label": {
+            "en": "No, ordinal / categorical / arbitrary code",
+            "ja": "いいえ、順序・カテゴリー・便宜的コード"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "わからない"
+          }
+        }
+      ],
+      "allowNotSure": false,
+      "priority": 190,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-paired-means"
+          },
+          {
+            "path": "studyContext.pairedMeanComparison.firstScaleConfirmation",
+            "op": "eq",
+            "value": "meaningful-quantitative-scale"
+          },
+          {
+            "not": {
+              "path": "studyContext.pairedMeanComparison.secondScaleConfirmation",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "paired-mean-independent-pairs-confirmation",
+      "prompt": {
+        "en": "Are different pairs independent of one another?",
+        "ja": "異なるペア同士は互いに独立していますか？"
+      },
+      "help": {
+        "en": "Pairs clustered within sites, families, teams, or repeated units require a cluster-aware or multilevel model, not this simple paired t-test.",
+        "ja": "施設、家族、チーム内のクラスターや、同一対象の複数ペアがある場合は、単純な対応のあるt検定ではなくクラスター対応・多階層モデルが必要です。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.pairedMeanComparison.independentPairsConfirmed",
+      "options": [
+        {
+          "value": true,
+          "label": {
+            "en": "Yes, pairs are independent across units",
+            "ja": "はい、対象単位間でペアは独立"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No, there is additional clustering / dependence",
+            "ja": "いいえ、追加のクラスター・依存構造がある"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "わからない"
+          }
+        }
+      ],
+      "allowNotSure": false,
+      "priority": 189,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-paired-means"
+          },
+          {
+            "path": "studyContext.pairedMeanComparison.secondScaleConfirmation",
+            "op": "eq",
+            "value": "meaningful-quantitative-scale"
+          },
+          {
+            "not": {
+              "path": "studyContext.pairedMeanComparison.independentPairsConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "paired-mean-estimand-confirmation",
+      "prompt": {
+        "en": "Is the mean of the within-unit differences the scientific target?",
+        "ja": "同一対象内の差の平均が、科学的に評価したい推定対象ですか？"
+      },
+      "help": {
+        "en": "This is not a test of a median difference or a general distributional change. If the scientific target is a rank/location shift or another estimand, this method is not suitable.",
+        "ja": "中央値差や一般的な分布変化の検定ではありません。順位・位置シフトなど別の推定対象なら、この手法は適しません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.estimand.kind",
+      "options": [
+        {
+          "value": "mean-difference",
+          "label": {
+            "en": "Mean within-pair difference",
+            "ja": "ペア差の平均"
+          }
+        },
+        {
+          "value": "other",
+          "label": {
+            "en": "Another estimand",
+            "ja": "別の推定対象"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "わからない"
+          }
+        }
+      ],
+      "allowNotSure": false,
+      "priority": 188,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-paired-means"
+          },
+          {
+            "path": "studyContext.pairedMeanComparison.independentPairsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.estimand.kind",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "paired-mean-causal-intent",
+      "prompt": {
+        "en": "Are you trying to interpret this within-unit difference as a causal intervention effect?",
+        "ja": "この対象内差を、介入の因果効果として解釈しようとしていますか？"
+      },
+      "help": {
+        "en": "A one-group before/after difference alone does not identify a causal effect; time trends, regression to the mean, and other changes remain possible explanations.",
+        "ja": "単群の前後差だけでは因果効果を識別できません。時間傾向、平均への回帰、その他の変化も説明候補として残ります。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.pairedMeanComparison.causalIntent",
+      "options": [
+        {
+          "value": "descriptive-association",
+          "label": {
+            "en": "No, describe/estimate within-unit change only",
+            "ja": "いいえ、対象内変化の記述・推定にとどめる"
+          }
+        },
+        {
+          "value": "causal-effect-intended",
+          "label": {
+            "en": "Yes, I intend a causal claim",
+            "ja": "はい、因果効果を主張したい"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "わからない"
+          }
+        }
+      ],
+      "allowNotSure": false,
+      "priority": 187,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-paired-means"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "mean-difference"
+          },
+          {
+            "not": {
+              "path": "studyContext.pairedMeanComparison.causalIntent",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "paired-mean-missing-policy",
+      "prompt": {
+        "en": "The selected columns contain missing values. Is exclusion of incomplete pairs prespecified?",
+        "ja": "選択した列に欠測があります。不完全なペアの除外は事前に定められていますか？"
+      },
+      "help": {
+        "en": "Only rows with both measurements observed contribute. Do not impute or filter the two columns independently in this route.",
+        "ja": "両方の測定値が観測された行だけを使用します。この経路では補完や、2列を別々に欠測除外する処理は行いません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.pairedMeanComparison.missingHandling",
+      "options": [
+        {
+          "value": "exclude-complete-pairs-prespecified",
+          "label": {
+            "en": "Yes, complete-pair exclusion was prespecified",
+            "ja": "はい、完全ペア除外を事前に規定"
+          }
+        },
+        {
+          "value": "not-prespecified",
+          "label": {
+            "en": "No, it was not prespecified",
+            "ja": "いいえ、事前規定していない"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "わからない"
+          }
+        }
+      ],
+      "allowNotSure": false,
+      "priority": 186,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-paired-means"
+          },
+          {
+            "path": "studyContext.pairedMeanComparison.causalIntent",
+            "op": "eq",
+            "value": "descriptive-association"
+          },
+          {
+            "path": "studyContext.pairedMeanComparison.hasMissingValues",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.pairedMeanComparison.missingHandling",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "paired-mean-null-difference",
+      "prompt": {
+        "en": "What mean difference is specified under the null hypothesis (first measurement minus second)?",
+        "ja": "帰無仮説で指定する平均差はいくつですか（第1測定−第2測定）？"
+      },
+      "help": {
+        "en": "Enter the prespecified reference difference in the same units as the measurements. Zero is common but must not be silently assumed.",
+        "ja": "測定値と同じ単位で、事前に定めた基準差を入力してください。0が一般的ですが、暗黙に仮定してはいけません。"
+      },
+      "answerType": "number",
+      "studyContextPath": "studyContext.pairedMeanComparison.nullDifference",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 185,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-paired-means"
+          },
+          {
+            "path": "studyContext.pairedMeanComparison.causalIntent",
+            "op": "eq",
+            "value": "descriptive-association"
+          },
+          {
+            "not": {
+              "path": "studyContext.pairedMeanComparison.nullDifference",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "paired-mean-alternative",
+      "prompt": {
+        "en": "Which alternative hypothesis was specified?",
+        "ja": "どの対立仮説を事前に指定しましたか？"
+      },
+      "help": {
+        "en": "Choose the direction before examining the test result. Do not select a one-sided alternative after seeing the observed difference.",
+        "ja": "検定結果を見る前に方向を選択してください。観測差を見てから片側仮説を選んではいけません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.pairedMeanComparison.alternative",
+      "options": [
+        {
+          "value": "two.sided",
+          "label": {
+            "en": "Two-sided",
+            "ja": "両側"
+          }
+        },
+        {
+          "value": "less",
+          "label": {
+            "en": "First minus second is less than the null value",
+            "ja": "第1−第2が帰無値より小さい"
+          }
+        },
+        {
+          "value": "greater",
+          "label": {
+            "en": "First minus second is greater than the null value",
+            "ja": "第1−第2が帰無値より大きい"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "わからない"
+          }
+        }
+      ],
+      "allowNotSure": false,
+      "priority": 184,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-paired-means"
+          },
+          {
+            "path": "studyContext.pairedMeanComparison.nullDifference",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.pairedMeanComparison.alternative",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "paired-mean-confidence-level",
+      "prompt": {
+        "en": "Which confidence level was prespecified for the mean-difference interval?",
+        "ja": "平均差の信頼区間について、どの信頼水準を事前指定しましたか？"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.pairedMeanComparison.confLevel",
+      "options": [
+        {
+          "value": 0.9,
+          "label": {
+            "en": "90%",
+            "ja": "90%"
+          }
+        },
+        {
+          "value": 0.95,
+          "label": {
+            "en": "95%",
+            "ja": "95%"
+          }
+        },
+        {
+          "value": 0.99,
+          "label": {
+            "en": "99%",
+            "ja": "99%"
+          }
+        }
+      ],
+      "allowNotSure": false,
+      "priority": 183,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-paired-means"
+          },
+          {
+            "path": "studyContext.pairedMeanComparison.alternative",
+            "op": "in",
+            "value": [
+              "two.sided",
+              "less",
+              "greater"
+            ]
+          },
+          {
+            "not": {
+              "path": "studyContext.pairedMeanComparison.confLevel",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
     }
   ]
 }
