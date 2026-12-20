@@ -5877,6 +5877,96 @@
       ],
       "status": "source-checked",
       "notes": "Do not infer paired category alignment, measurement order, or positive level from data ordering."
+    },
+    {
+      "id": "categorical-association-exact-mcnemar-conditional-binomial",
+      "version": "0.1",
+      "action": "include",
+      "methodIds": [
+        "exact-mcnemar-binomial"
+      ],
+      "priority": 170,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "association"
+          },
+          {
+            "path": "studyContext.association.variableAColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.variableBColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.dependence",
+            "op": "eq",
+            "value": "paired"
+          },
+          {
+            "path": "studyContext.association.categoryCountA",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.association.categoryCountB",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.association.pairedRecordsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.pairedCategoryLevelsMatch",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.pairedCategoriesAligned",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.baselineColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.followUpColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.positiveLevel",
+            "op": "exists",
+            "value": true
+          }
+        ]
+      },
+      "reason": {
+        "en": "Exact conditional McNemar is available as an alternative based only on the discordant pairs. It is particularly useful when the discordant count is small; its confidence interval is for the conditional direction probability, not the marginal risk difference.",
+        "ja": "不一致ペアだけに基づくMcNemarの正確検定も選択肢です。不一致数が少ない場合に特に有用です。信頼区間は条件付き方向確率の区間であり、周辺リスク差の区間ではありません。"
+      },
+      "evidenceRefs": [
+        "exact-mcnemar-binomial"
+      ],
+      "testCaseIds": [
+        "nominal-two-variable-paired-binary"
+      ],
+      "status": "source-checked",
+      "notes": "Display alongside asymptotic McNemar; do not interpret the conditional binomial interval as a marginal risk-difference interval."
     }
   ],
   "selectionPolicy": {
