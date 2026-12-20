@@ -11280,6 +11280,381 @@
         "roc-comparison-abstain-partial-auc"
       ],
       "status": "source-checked"
+    },
+    {
+      "id": "welch-independent-means-prefer",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "welch-two-independent-means"
+      ],
+      "priority": 200,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-two-independent-means"
+          },
+          {
+            "path": "studyContext.welchMeanComparison.outcomeColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.welchMeanComparison.groupColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.welchMeanComparison.group1Level",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.welchMeanComparison.groupMeaning",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.welchMeanComparison.scaleConfirmation",
+            "op": "eq",
+            "value": "meaningful-quantitative-scale"
+          },
+          {
+            "path": "studyContext.welchMeanComparison.independenceConfirmation",
+            "op": "eq",
+            "value": "independent-one-row-per-unit"
+          },
+          {
+            "path": "studyContext.welchMeanComparison.meanEstimandConfirmation",
+            "op": "eq",
+            "value": "mean-difference-intended"
+          },
+          {
+            "path": "studyContext.welchMeanComparison.causalIntent",
+            "op": "eq",
+            "value": "descriptive-association"
+          },
+          {
+            "path": "studyContext.welchMeanComparison.nullDifferenceConfirmation",
+            "op": "eq",
+            "value": "zero-difference"
+          },
+          {
+            "path": "studyContext.welchMeanComparison.alternative",
+            "op": "in",
+            "value": [
+              "two.sided",
+              "less",
+              "greater"
+            ]
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.welchMeanComparison.hasMissingValues",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "path": "studyContext.welchMeanComparison.missingHandling",
+                "op": "eq",
+                "value": "exclude-complete-cases-prespecified"
+              }
+            ]
+          },
+          {
+            "path": "studyContext.welchMeanComparison.confLevel",
+            "op": "exists",
+            "value": true
+          }
+        ]
+      },
+      "reason": {
+        "en": "The target is a mean difference between two confirmed independent groups, the quantitative scale and zero null are explicit, and the alternative and missing-data policy are prespecified. Welch is used by default without a variance-equality pretest.",
+        "ja": "確認済みの独立2群の平均差が推定対象で、量的尺度と差0の帰無仮説が明示され、対立仮説と欠測方針も事前指定されています。分散同等性の事前検定を行わず、既定のWelch法を使用します。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "evidenceRefs": [
+        "welch-two-independent-means-audit"
+      ],
+      "testCaseIds": [
+        "welch-two-independent-means-eligible"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "welch-abstain-nonquantitative",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "welch-two-independent-means"
+      ],
+      "priority": 260,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-two-independent-means"
+          },
+          {
+            "path": "studyContext.welchMeanComparison.scaleConfirmation",
+            "op": "in",
+            "value": [
+              "not-meaningful-or-ordinal",
+              "unsure"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The outcome is not confirmed as a meaningful quantitative scale; a mean difference is not established as interpretable.",
+        "ja": "The outcome is not confirmed as a meaningful quantitative scale; a mean difference is not established as interpretable."
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "welch-two-independent-means-audit"
+      ],
+      "testCaseIds": [
+        "welch-abstain-nonquantitative"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "welch-abstain-dependent-units",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "welch-two-independent-means"
+      ],
+      "priority": 260,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-two-independent-means"
+          },
+          {
+            "path": "studyContext.welchMeanComparison.independenceConfirmation",
+            "op": "in",
+            "value": [
+              "paired-repeated-or-clustered",
+              "unsure"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The observations are paired, repeated, clustered, or independence is uncertain; the independent-samples Welch test is not appropriate.",
+        "ja": "The observations are paired, repeated, clustered, or independence is uncertain; the independent-samples Welch test is not appropriate."
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "welch-two-independent-means-audit"
+      ],
+      "testCaseIds": [
+        "welch-abstain-dependent-units"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "welch-abstain-other-estimand",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "welch-two-independent-means"
+      ],
+      "priority": 260,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-two-independent-means"
+          },
+          {
+            "path": "studyContext.welchMeanComparison.meanEstimandConfirmation",
+            "op": "in",
+            "value": [
+              "other-estimand",
+              "unsure"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The intended estimand is not a difference in means.",
+        "ja": "The intended estimand is not a difference in means."
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "welch-two-independent-means-audit"
+      ],
+      "testCaseIds": [
+        "welch-abstain-other-estimand"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "welch-abstain-causal-intent",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "welch-two-independent-means"
+      ],
+      "priority": 260,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-two-independent-means"
+          },
+          {
+            "path": "studyContext.welchMeanComparison.causalIntent",
+            "op": "in",
+            "value": [
+              "causal-effect-intended",
+              "unsure"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "An unadjusted Welch test does not identify a causal effect or control confounding.",
+        "ja": "An unadjusted Welch test does not identify a causal effect or control confounding."
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "welch-two-independent-means-audit"
+      ],
+      "testCaseIds": [
+        "welch-abstain-causal-intent"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "welch-abstain-nonzero-null",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "welch-two-independent-means"
+      ],
+      "priority": 260,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-two-independent-means"
+          },
+          {
+            "path": "studyContext.welchMeanComparison.nullDifferenceConfirmation",
+            "op": "in",
+            "value": [
+              "nonzero-or-uncertain"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The first implementation only supports a zero null mean difference.",
+        "ja": "The first implementation only supports a zero null mean difference."
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "welch-two-independent-means-audit"
+      ],
+      "testCaseIds": [
+        "welch-abstain-nonzero-null"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "welch-abstain-alternative-unknown",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "welch-two-independent-means"
+      ],
+      "priority": 260,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-two-independent-means"
+          },
+          {
+            "path": "studyContext.welchMeanComparison.alternative",
+            "op": "in",
+            "value": [
+              "unsure"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The alternative hypothesis is not prespecified.",
+        "ja": "The alternative hypothesis is not prespecified."
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "welch-two-independent-means-audit"
+      ],
+      "testCaseIds": [
+        "welch-abstain-alternative-unknown"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "welch-abstain-missing-policy",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "welch-two-independent-means"
+      ],
+      "priority": 260,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-two-independent-means"
+          },
+          {
+            "path": "studyContext.welchMeanComparison.missingHandling",
+            "op": "in",
+            "value": [
+              "not-prespecified",
+              "unsure"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "Complete-case exclusion for missing outcome/group rows was not prespecified.",
+        "ja": "Complete-case exclusion for missing outcome/group rows was not prespecified."
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "welch-two-independent-means-audit"
+      ],
+      "testCaseIds": [
+        "welch-abstain-missing-policy"
+      ],
+      "status": "source-checked"
     }
   ],
   "selectionPolicy": {
