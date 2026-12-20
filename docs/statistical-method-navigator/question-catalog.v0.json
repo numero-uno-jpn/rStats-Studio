@@ -11215,16 +11215,12 @@
             "value": "equivalence-of-means"
           },
           {
-            "path": "studyContext.tostMean.hasMissingValues",
-            "op": "eq",
-            "value": true
-          },
-          {
-            "not": {
-              "path": "studyContext.tostMean.missingHandling",
-              "op": "exists",
-              "value": true
-            }
+            "path": "studyContext.design.comparisonStructure",
+            "op": "in",
+            "value": [
+              "one-sample-vs-reference",
+              "two-independent-groups"
+            ]
           }
         ]
       }
@@ -11408,6 +11404,62 @@
           {
             "not": {
               "path": "studyContext.tostMean.boundsConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "tost-mean-paired-missing-policy",
+      "prompt": "Incomplete measurement pairs are present. Was complete-pair exclusion prespecified?",
+      "help": "Only rows with both measurements are analyzed. Excluding incomplete pairs requires a prespecified policy.",
+      "answerType": "single-select",
+      "options": [
+        {
+          "value": "exclude-complete-pairs-prespecified",
+          "label": "Yes — complete-pair exclusion was prespecified"
+        },
+        {
+          "value": "not-prespecified",
+          "label": "No — it was not prespecified"
+        },
+        {
+          "value": "unsure",
+          "label": "Not sure"
+        }
+      ],
+      "studyContextPath": "studyContext.tostMean.missingHandling",
+      "stage": "adaptive",
+      "priority": 155,
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-means"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "paired-two-conditions"
+          },
+          {
+            "path": "studyContext.tostMean.hasMissingValues",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.tostMean.missingHandling",
               "op": "exists",
               "value": true
             }
