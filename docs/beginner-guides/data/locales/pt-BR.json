@@ -1001,6 +1001,345 @@
         "Use testes de proporções independentes quando unidades diferentes forem amostradas em cada grupo.",
         "Use um modelo logístico de medidas repetidas ou categórico quando forem necessários ajuste por covariáveis, registros repetidos incompletos ou uma estrutura de dependência mais complexa."
       ]
+    },
+    {
+      "id": "test.proportion.trend",
+      "title": "Teste de tendência para proporções",
+      "summary": "Testa se a proporção binária de sucesso muda sistematicamente entre grupos independentes ordenados.",
+      "question": "Há uma tendência crescente ou decrescente na probabilidade de sucesso entre os grupos ordenados?",
+      "whenToUse": [
+        "Use quando os grupos são independentes, têm uma ordem significativa e a questão-alvo é uma tendência linear da proporção de sucesso em escores numéricos definidos previamente.",
+        "Use um teste geral de igualdade de proporções quando nenhuma tendência ordenada for hipotetizada ou quando qualquer padrão de diferenças entre grupos for relevante."
+      ],
+      "assumptions": [
+        "Os grupos são independentes e os resultados são binários, com uma definição consistente de sucesso.",
+        "A ordem dos grupos e os escores numéricos usados para definir a tendência são cientificamente justificados e escolhidos antes de examinar as proporções observadas.",
+        "O método testa uma tendência linear de um grau de liberdade usando regressão ponderada das proporções dos grupos sobre os escores; não testa todas as diferenças possíveis entre grupos."
+      ],
+      "interpretation": [
+        "O teste retorna uma estatística qui-quadrado de um grau de liberdade para o desvio de uma tendência linear zero sob os escores escolhidos.",
+        "Um valor p pequeno é evidência de tendência linear nas proporções, mas a estatística retornada é não negativa e não indica se a tendência é crescente ou decrescente.",
+        "O teste não retorna uma estimativa de inclinação com sinal nem intervalo de confiança; examine as proporções dos grupos ou ajuste um modelo de regressão apropriado quando direção e magnitude forem necessárias."
+      ],
+      "cautions": [
+        "Não escolha a ordem dos grupos ou os escores após examinar as proporções observadas.",
+        "Uma tendência significativa não implica que cada grupo adjacente difira, e um teste de tendência linear pode não detectar diferenças não monotônicas.",
+        "Os escores padrão são valores igualmente espaçados 1, 2, …, k. Use escores numéricos explícitos quando o espaçamento entre doses ou grupos ordenados não for igual.",
+        "São necessários pelo menos dois escores finitos distintos. Um grupo com escore ausente é excluído da regressão de tendência, mas suas contagens ainda contribuem para a proporção combinada e os pesos.",
+        "O teste é indefinido quando todos os grupos têm zero sucessos ou todas as tentativas são sucessos."
+      ],
+      "alternatives": [
+        "Use um teste geral de proporções multigrupo quando a forma das diferenças não for especificada previamente.",
+        "Use regressão logística com um escore numérico ordenado quando forem necessários um coeficiente de tendência com sinal, intervalo de confiança ou ajuste por covariáveis."
+      ]
+    },
+    {
+      "id": "test.poisson.rate",
+      "title": "Teste exato de taxa de eventos de Poisson",
+      "summary": "Testa uma taxa de eventos ou compara duas taxas de eventos usando contagens e seus tempos de exposição.",
+      "question": "A taxa de eventos é igual a um valor especificado ou a razão entre duas taxas populacionais é igual a uma razão especificada?",
+      "whenToUse": [
+        "Use para contagens de eventos observadas ao longo de um tempo-pessoa, área-tempo ou outra medida de exposição conhecida quando um modelo de taxa de Poisson for razoável.",
+        "Use a forma de uma amostra para comparar uma taxa com uma taxa de referência, ou a forma de duas amostras para comparar duas taxas independentes considerando a exposição de cada grupo."
+      ],
+      "assumptions": [
+        "As contagens são independentes e seguem distribuições de Poisson sob a hipótese nula, com uma taxa de eventos constante durante cada período de exposição informado.",
+        "As definições de evento e as unidades de exposição são consistentes entre grupos; cada base temporal é positiva e finita.",
+        "O teste de duas taxas supõe contagens de Poisson independentes nos dois grupos."
+      ],
+      "interpretation": [
+        "Para um grupo, a taxa estimada é a contagem de eventos dividida pela exposição. O intervalo exato é o intervalo de Garwood baseado em quantis de Poisson/gama.",
+        "Para duas taxas, a estimativa é a taxa do primeiro grupo dividida pela taxa do segundo. Condicionalmente à contagem total, o teste se torna um teste binomial exato; seu intervalo é transformado do intervalo de Clopper–Pearson para a escala da razão de taxas.",
+        "O valor p bilateral usa ordenação por probabilidade, somando resultados não mais prováveis que a contagem observada; não é simplesmente duas vezes a menor cauda.",
+        "Alternativas unilaterais produzem intervalos unilaterais. A taxa ou razão de taxas hipotetizada é 1 por padrão, e o resultado de duas taxas segue a ordem das duas contagens e seus tempos de exposição."
+      ],
+      "cautions": [
+        "Não compare contagens brutas de eventos quando os tempos de exposição diferem; compare taxas usando os denominadores de exposição correspondentes.",
+        "Se as contagens forem mais variáveis do que o modelo de Poisson permite, agrupadas, heterogêneas ou geradas por uma taxa variável, o modelo exato de Poisson pode subestimar a incerteza ou ser inadequado.",
+        "Para dois grupos, inverter sua ordem na entrada inverte a razão de taxas.",
+        "A base temporal deve ser positiva e finita. Com duas contagens zero, o teste retorna p = 1 e intervalo [0, 1], enquanto a razão de taxas observada é indefinida."
+      ],
+      "alternatives": [
+        "Use regressão de Poisson com offset de exposição ao ajustar taxas por covariáveis ou vários preditores.",
+        "Use regressão quasi-Poisson ou binomial negativa quando houver sobredispersão nas contagens."
+      ]
+    },
+    {
+      "id": "test.multiple-comparison",
+      "title": "Comparações múltiplas",
+      "summary": "Planeja e avalia uma família de contrastes relacionados controlando a chance de conclusões falsas em toda a família.",
+      "question": "Quais comparações estão sendo feitas e qual taxa de erro deve ser controlada entre todas elas?",
+      "whenToUse": [
+        "Use quando várias hipóteses ou contrastes são examinados como uma única família científica.",
+        "Defina a família e o critério de erro pretendido antes de observar os resultados.",
+        "Use pAdjust quando já houver um vetor definido de valores p; ele ajusta esses valores, mas não estima contrastes nem produz intervalos de confiança simultâneos."
+      ],
+      "assumptions": [
+        "A família de comparações deve corresponder à questão científica e ao plano de análise.",
+        "Procedimentos diferentes controlam critérios de erro diferentes e dependem de hipóteses diferentes sobre as estatísticas de teste.",
+        "Procedimentos post-hoc podem ser baseados em modelo, postos, todas as comparações por pares ou múltiplas comparações com controle; não são intercambiáveis.",
+        "O método padrão é Holm. Os métodos disponíveis incluem Bonferroni, Holm, Hochberg, Hommel, BH/fdr, BY e none."
+      ],
+      "interpretation": [
+        "O controle do erro familiar limita a probabilidade de pelo menos uma rejeição falsa na família sob as hipóteses do procedimento.",
+        "O controle da taxa de falsas descobertas tem como alvo a proporção esperada de falsas descobertas entre as hipóteses rejeitadas.",
+        "Valores p ajustados ou intervalos simultâneos devem ser interpretados em relação à família especificada."
+      ],
+      "cautions": [
+        "Não selecione a família depois de ver quais comparações são significativas.",
+        "Um ajuste de multiplicidade não corrige dados enviesados, modelo mal especificado ou teste inválido.",
+        "Um procedimento post-hoc por pares e um ajuste genérico de valores p podem produzir resultados diferentes porque usam informações diferentes.",
+        "Valores NaN permanecem NaN e são excluídos do tamanho padrão da família. Um n fornecido deve ser finito e pelo menos igual ao número de valores p não NaN; Hommel também exige n inteiro não superior a 65536."
+      ],
+      "alternatives": [
+        "Use um contraste predefinido quando apenas um pequeno número de comparações científicas for relevante.",
+        "Use um modelo com contrastes planejados quando as comparações estiverem vinculadas a uma regressão ou delineamento fatorial."
+      ]
+    },
+    {
+      "id": "test.posthoc.all-pairs",
+      "title": "Comparações de todas as médias de grupos por pares",
+      "summary": "Compara cada par de médias de grupos independentes usando um procedimento paramétrico compatível com as hipóteses de variância.",
+      "question": "Quais pares de médias de grupos independentes diferem, considerando a família de comparações?",
+      "whenToUse": [
+        "Use para todas as comparações de médias por pares em um delineamento multigrupo.",
+        "Escolha procedimentos de variância combinada, como Tukey/Tukey–Kramer ou Scheffé, quando suas hipóteses forem defensáveis; use Games–Howell ou Tamhane T2 para variâncias desiguais."
+      ],
+      "assumptions": [
+        "Os grupos são independentes e a resposta é quantitativa.",
+        "Procedimentos de variância combinada e variância desigual usam erros-padrão e distribuições de referência diferentes.",
+        "A família consiste em todos os pares entre os grupos selecionados.",
+        "Tukey/Tukey–Kramer usa variância intragrupo combinada e a distribuição da amplitude studentizada; Games–Howell usa erros-padrão de Welch e graus de liberdade específicos por par; Tamhane T2 usa por padrão graus de liberdade de Welch–Satterthwaite."
+      ],
+      "interpretation": [
+        "Cada contraste estima a diferença entre duas médias de grupos.",
+        "Valores p ajustados ou intervalos simultâneos consideram o conjunto de comparações por pares sob o procedimento selecionado.",
+        "Relate a diferença média estimada e o intervalo quando disponíveis.",
+        "Scheffé fornece inferência simultânea para todas as diferenças por pares ou contrastes fornecidos usando uma referência F com k−1 e N−k graus de liberdade."
+      ],
+      "cautions": [
+        "Não aplique esses métodos a dados pareados ou em blocos.",
+        "Não use um procedimento de variância combinada quando suas hipóteses de variância não forem defensáveis.",
+        "Um teste omnibus significativo não identifica quais pares diferem.",
+        "Os procedimentos exportados têm hipóteses de variância, distribuições de referência e formatos de saída diferentes; escolha o que corresponde ao delineamento em vez de tratá-los como intercambiáveis."
+      ],
+      "alternatives": [
+        "Use métodos de todas as comparações por pares baseados em postos quando o estimando e as hipóteses exigirem comparações por postos.",
+        "Use um procedimento de múltiplos tratamentos contra controle quando cada tratamento for comparado apenas com um controle comum.",
+        "Use o conceito separado de teste t por pares quando as comparações forem pareadas por sujeito ou posição correspondente."
+      ]
+    },
+    {
+      "id": "test.posthoc.many-to-one",
+      "title": "Comparações paramétricas de múltiplos tratamentos com um controle",
+      "summary": "Compara cada média de tratamento com um controle comum usando inferência simultânea de Dunnett.",
+      "question": "Quais médias de tratamento diferem do controle após considerar a família de comparações com controle compartilhado?",
+      "whenToUse": [
+        "Use para grupos independentes quando cada tratamento é comparado com o mesmo controle e o resultado é quantitativo.",
+        "Use o procedimento de Dunnett quando um modelo de um fator com variância combinada for apropriado."
+      ],
+      "assumptions": [
+        "O primeiro nível do grupo é o controle; cada outro nível é comparado com ele.",
+        "O procedimento usa uma variância combinada estimada a partir de todos os grupos.",
+        "Os valores p são probabilidades t multivariadas simultâneas; a alternativa padrão é bilateral.",
+        "O primeiro grupo é o controle, a variância combinada usa todos os grupos e a alternativa padrão é bilateral."
+      ],
+      "interpretation": [
+        "Cada contraste é a média do tratamento menos a média do controle.",
+        "Valores p simultâneos controlam o erro familiar na família de comparações tratamento-controle.",
+        "Ambas as implementações usam aqui probabilidades t multivariadas exatas, mas seus valores p bilaterais diferem: dunnettTest duplica a maior cauda unilateral (limitada a 1), enquanto glhtDunnett usa a maior estatística t absoluta."
+      ],
+      "cautions": [
+        "Não interprete o procedimento como uma comparação de todos os pares.",
+        "Alterar o nível de controle altera os contrastes e sua direção.",
+        "A hipótese de variância combinada deve ser apropriada para os dados.",
+        "dunnettTest e glhtDunnett usam construções diferentes de valores p simultâneos bilaterais; seus resultados podem não ser numericamente idênticos mesmo com os mesmos dados e controle.",
+        "Alterar o primeiro grupo muda o controle e a direção de todos os contrastes tratamento menos controle."
+      ],
+      "alternatives": [
+        "Use métodos de múltiplas comparações com controle baseados em postos quando um estimando por postos for mais apropriado.",
+        "Use comparações Friedman many-to-one para delineamentos repetidos em blocos completos."
+      ]
+    },
+    {
+      "id": "test.multiple-comparison-adjustment",
+      "title": "Ajuste de valores p para comparações múltiplas",
+      "summary": "Transforma um vetor de valores p para considerar o número e a estrutura de hipóteses em uma família de comparações definida.",
+      "question": "Como os valores p relatados devem ser ajustados para controlar uma taxa escolhida de erro familiar ou de falsas descobertas?",
+      "whenToUse": [
+        "Use após obter valores p válidos para uma família de hipóteses claramente definida.",
+        "Escolha um método de erro familiar, como Holm, quando controlar qualquer rejeição falsa for importante, ou um método de FDR, como Benjamini–Hochberg, quando for apropriado controlar a proporção esperada de falsas descobertas.",
+        "Use pAdjust após obter um vetor de valores p de uma família definida previamente; ele não ajusta um modelo nem gera intervalos simultâneos de contrastes."
+      ],
+      "assumptions": [
+        "Os valores p devem ser válidos sob suas respectivas hipóteses nulas.",
+        "A família de comparações e seu tamanho devem ser especificados corretamente.",
+        "As hipóteses de dependência diferem entre procedimentos de ajuste; Benjamini–Yekutieli é mais conservador e acomoda dependência mais ampla que Benjamini–Hochberg.",
+        "O método padrão de pAdjust é Holm; n assume por padrão o número de valores p não ausentes e não pode ser menor que essa contagem.",
+        "O método padrão é Holm. Os métodos disponíveis são Bonferroni, Holm, Hochberg, Hommel, Benjamini–Hochberg (BH ou fdr), Benjamini–Yekutieli (BY) e none."
+      ],
+      "interpretation": [
+        "Valores p ajustados podem ser comparados com o nível de significância escolhido considerando a família.",
+        "Holm, Hochberg e Hommel controlam o erro familiar sob suas condições; BH e BY controlam a taxa de falsas descobertas sob suas condições.",
+        "O ajuste não altera a estimativa de efeito subjacente.",
+        "Entradas NaN permanecem nas posições originais e são excluídas do tamanho padrão da família n. Fornecer um n maior trata a família como contendo comparações adicionais não representadas pelos valores não ausentes."
+      ],
+      "cautions": [
+        "Não ajuste um conjunto de valores p que não corresponda à família científica pretendida.",
+        "Não confunda erro familiar com taxa de falsas descobertas.",
+        "O ajuste não corrige hipóteses inválidas do modelo nem seleção dependente dos dados que não tenha sido considerada.",
+        "Um n fornecido deve ser finito e pelo menos igual ao número de valores p não NaN. Hommel também exige n inteiro não superior a 65536."
+      ],
+      "alternatives": [
+        "Use um procedimento post-hoc simultâneo quando ele fornecer intervalos ou aproveitar a distribuição conjunta dos contrastes.",
+        "Use uma família de contrastes predefinida para evitar comparações exploratórias desnecessárias."
+      ]
+    },
+    {
+      "id": "test.equivalence",
+      "title": "Testes de equivalência e efeito mínimo",
+      "summary": "Agrupa procedimentos de equivalência e modos selecionados de efeito mínimo que testam efeitos em relação a limites inferior e superior predefinidos.",
+      "question": "O efeito está dentro da região de equivalência ou, quando há um modo MET disponível, além de um de seus limites?",
+      "whenToUse": [
+        "Use teste de equivalência quando a questão científica for saber se um efeito é pequeno o suficiente para ficar dentro de uma faixa predefinida de irrelevância prática.",
+        "Use um teste de efeito mínimo somente quando a afirmação for que o efeito está fora dessa faixa; essa é uma hipótese diferente da equivalência.",
+        "Escolha o método especializado de acordo com o estimando e o delineamento: média, razão de médias geométricas, localização baseada em postos ou proporção de grupos independentes."
+      ],
+      "assumptions": [
+        "O estimando, a escala e os limites inferior/superior devem ser justificados e especificados antes de examinar os resultados.",
+        "As hipóteses de amostragem e dependência do procedimento selecionado de uma amostra, independente, pareado, baseado em postos ou binomial devem ser apropriadas.",
+        "A margem deve ser expressa nas unidades do efeito-alvo: unidades brutas, unidades padronizadas, escala de razão, deslocamento baseado em postos ou diferença absoluta de proporções."
+      ],
+      "interpretation": [
+        "Para EQU, ambos os testes unilaterais devem rejeitar as hipóteses nulas de fronteira; o valor p combinado é o maior dos dois valores p unilaterais.",
+        "O intervalo duplo é 1 − 2 alpha; com alpha = 0,05 é 90% e deve estar inteiramente dentro da região de equivalência.",
+        "Para MET, as alternativas se invertem e usa-se o menor valor p unilateral; isso testa um efeito fora dos limites, não equivalência.",
+        "As sete funções cobrem delineamentos diferentes: `tost` (médias de duas amostras), `tTOST` (médias de uma/duas amostras ou pareadas), `tsumTOST` (estatísticas resumidas), `logTOST` (razões de médias geométricas positivas de duas amostras/pareadas), `bootTTOST` (médias bootstrap), `wilcoxTOST` (localização baseada em postos) e `binomDiffEquivalenceTest` (duas proporções independentes)."
+      ],
+      "cautions": [
+        "Um teste comum de diferença não significativo não demonstra equivalência; a hipótese nula de TOST precisa ser rejeitada.",
+        "Falhar no teste de equivalência significa que os dados não demonstraram equivalência. Isso não estabelece, por si só, uma diferença significativa.",
+        "`MET` é um teste de efeito mínimo, não um teste de não inferioridade nem de equivalência.",
+        "`tost` e `binomDiffEquivalenceTest` são somente para equivalência; MET está disponível apenas em `tTOST`, `tsumTOST`, `logTOST`, `bootTTOST` e `wilcoxTOST`.",
+        "Não inferioridade faz uma pergunta unilateral com uma direção inaceitável. Nenhuma das funções listadas é um procedimento dedicado de não inferioridade.",
+        "Não escolha limites após inspecionar o efeito observado ou o intervalo de confiança; isso altera a questão científica e invalida a regra de decisão pretendida."
+      ],
+      "alternatives": [
+        "Use um teste de superioridade quando a questão for se um efeito difere de um valor de referência.",
+        "Use um procedimento dedicado de não inferioridade quando apenas uma direção de efeito inaceitável importar."
+      ]
+    },
+    {
+      "id": "test.equivalence.mean",
+      "title": "TOST para equivalência de médias e efeitos mínimos",
+      "summary": "Usa dois procedimentos t unilaterais para equivalência de médias; implementações selecionadas também testam um efeito mínimo além de um limite predefinido.",
+      "question": "O efeito médio está inteiramente dentro do intervalo de valores considerados praticamente desprezíveis?",
+      "whenToUse": [
+        "Use teste de equivalência quando a questão de pesquisa for saber se um efeito é pequeno o suficiente para ser praticamente desprezível, e não apenas se difere de zero.",
+        "Escolha e justifique os limites inferior e superior de equivalência antes de analisar os dados. Use um procedimento de uma amostra, amostras independentes ou pareado conforme o delineamento.",
+        "Use `logTOST` para uma razão de médias geométricas com dados positivos em duas amostras independentes ou pareadas; use `tsumTOST` quando apenas estatísticas resumidas estiverem disponíveis."
+      ],
+      "assumptions": [
+        "Os limites de equivalência representam o menor efeito de interesse cientificamente justificado e são especificados antes de examinar os resultados.",
+        "O modelo t subjacente de uma amostra, Welch, Student combinado ou pareado deve ser apropriado ao delineamento amostral e aos dados.",
+        "Para duas médias independentes, Welch é o padrão; a inferência Student combinada (`varEqual: true`) supõe variância comum. Análises pareadas exigem observações corretamente correspondidas.",
+        "Para `logTOST`, ambas as amostras devem ser positivas e o estimando é a razão de médias geométricas, não a razão de médias aritméticas.",
+        "A reamostragem bootstrap deve preservar o delineamento: grupos são reamostrados separadamente ou pares correspondentes são reamostrados juntos."
+      ],
+      "interpretation": [
+        "TOST testa duas hipóteses nulas: o efeito está no limite inferior ou abaixo dele, e o efeito está no limite superior ou acima dele. A equivalência é demonstrada somente quando ambos os testes unilaterais rejeitam.",
+        "O valor p de equivalência combinado é o maior dos dois valores p unilaterais. Com alpha = 0,05, o intervalo duplo é 90% e deve ficar inteiramente dentro dos limites de equivalência.",
+        "Um teste t comum não significativo não é evidência de equivalência. Um resultado TOST `not rejected` significa que os dados não demonstraram equivalência; não prova que exista uma diferença significativa.",
+        "`tost` testa somente equivalência. `tTOST`, `tsumTOST`, `logTOST` e `bootTTOST` também aceitam `hypothesis: \"MET\"`, que testa um efeito fora dos limites e inverte as alternativas unilaterais.",
+        "`tTOST` pode relatar o efeito bruto e uma diferença média padronizada (g de Hedges por padrão). `logTOST` relata a razão de médias geométricas após exponenciar a estimativa e o intervalo na escala logarítmica."
+      ],
+      "cautions": [
+        "Os limites de equivalência não devem ser escolhidos depois de observar o efeito estimado ou seu intervalo de confiança.",
+        "O `confLevel: 0.95` padrão em `tost` define cada teste unilateral com alpha = 0,05; seu intervalo de confiança duplo é 90%, não 95%. Nos demais procedimentos, alpha assume por padrão 0,05 e também produz um intervalo duplo de 90%.",
+        "`tost` exige duas amostras e testa somente equivalência. `tTOST`, `tsumTOST` e `bootTTOST` aceitam delineamentos de uma amostra, independentes ou pareados; `logTOST` aceita somente duas amostras independentes ou pareadas positivas.",
+        "Para dados pareados, pares incompletos são removidos. `tsumTOST` exige a correlação pareada; se os tamanhos amostrais dos resumos pareados diferirem, usa o menor tamanho e emite um aviso.",
+        "Em `tTOST`, `varEqual: true` altera o procedimento para amostras independentes para inferência Student combinada. Seu denominador de efeito padronizado também depende do delineamento e das opções; informe se foi usada a correção de Hedges, delta de Glass ou correção de medidas repetidas.",
+        "Os limites padrão da razão de `logTOST` são 0,8 a 1,25. Observações zero ou negativas não podem ser logaritmizadas; sua opção `null` afeta apenas a linha adicional do teste t bilateral, não os limites de equivalência nem o intervalo da razão.",
+        "`bootTTOST` usa por padrão 1999 reamostragens e intervalos studentizados. Valores p bootstrap têm resolução de simulação finita, e réplicas com estatísticas indefinidas são omitidas com aviso.",
+        "Um teste de efeito mínimo (`MET`) não é um teste de equivalência. Não interprete seu menor valor p como evidência de que o efeito está dentro dos limites."
+      ],
+      "alternatives": [
+        "Use TOST baseado em postos quando um estimando de postos/localização for mais apropriado que uma diferença de médias.",
+        "Use um procedimento de equivalência de proporções para resultados binários.",
+        "Use teste de não inferioridade quando apenas uma direção de diferença inaceitável for cientificamente relevante."
+      ]
+    },
+    {
+      "id": "test.equivalence.rank",
+      "title": "Teste de equivalência baseado em postos",
+      "summary": "Usa dois procedimentos de Wilcoxon unilaterais para equivalência baseada em postos, com um modo opcional de efeito mínimo.",
+      "question": "O efeito de localização baseado em postos está inteiramente dentro da faixa de equivalência predefinida?",
+      "whenToUse": [
+        "Use quando um estimando de localização baseado em postos ou centro de simetria for mais apropriado que uma diferença de médias e os limites de equivalência puderem ser definidos na escala de medida original.",
+        "Use a forma de amostras independentes para uma questão de deslocamento de localização entre dois grupos; use a forma de uma amostra ou pareada para uma questão de centro de simetria.",
+        "Especifique os limites inferior e superior antes da análise; use o efeito padrão bisserial por postos ou escolha concordância/odds WMW quando essa escala for mais fácil de interpretar."
+      ],
+      "assumptions": [
+        "Para duas amostras independentes, a interpretação de deslocamento de localização do teste de soma de postos é mais clara quando as distribuições têm formas semelhantes e diferem principalmente por um deslocamento.",
+        "Para testes de postos sinalizados de uma amostra ou pareados, a distribuição das observações ou diferenças pareadas deve ser razoavelmente simétrica em torno do parâmetro de localização.",
+        "Os dois testes unilaterais usam uma aproximação normal com correção de continuidade. Empates recebem postos médios e variância ajustada para empates; a função não oferece um valor p condicional exato.",
+        "Observações pareadas devem estar corretamente correspondidas; pares incompletos são omitidos."
+      ],
+      "interpretation": [
+        "O parâmetro é um deslocamento de localização baseado em postos (duas amostras independentes) ou centro de simetria (uma amostra/pareado), não uma diferença de médias aritméticas.",
+        "A estimativa de Hodges–Lehmann é a mediana de todas as diferenças por pares para duas amostras independentes e a pseudomediana (mediana das médias de Walsh) para uma análise de postos sinalizados.",
+        "Para EQU, ambos os testes unilaterais de fronteira devem rejeitar; o valor p combinado é o maior dos valores p. Com alpha = 0,05, o intervalo duplo é 90% e deve estar dentro dos limites.",
+        "O tamanho de efeito padrão é a correlação bisserial por postos. A probabilidade de concordância é (rb + 1)/2; odds WMW são c/(1−c), e logodds é seu logaritmo.",
+        "Para MET, as alternativas se invertem e o menor valor p unilateral é relatado; isso é evidência de um efeito de localização fora dos limites, não evidência de equivalência."
+      ],
+      "cautions": [
+        "Um teste de soma de postos não é automaticamente um teste de medianas quando as distribuições dos grupos têm formas ou dispersões diferentes; a interpretação de deslocamento de localização exige um modelo de deslocamento com forma comum.",
+        "A inferência de postos sinalizados depende da simetria das observações ou diferenças pareadas; em geral, não testa igualdade de medianas sem essa condição.",
+        "O teste usa uma aproximação normal com correção de continuidade, não um valor p exato. Amostras pequenas e muitos empates podem afetar a aproximação.",
+        "Diferenças zero são omitidas da estatística do teste de postos sinalizados, mas recebem postos no cálculo do tamanho de efeito bisserial por postos (convenção de Pratt); portanto, essas saídas tratam zeros de maneira diferente.",
+        "A busca da raiz do intervalo de localização usa tolerância absoluta de 1e−4; reescale medidas cujas magnitudes estejam próximas ou abaixo de 1e−4.",
+        "O intervalo relatado é 1 − 2 alpha (90% com alpha = 0,05). O intervalo padrão do tamanho de efeito usa uma aproximação z de Fisher.",
+        "MET é um teste de efeito mínimo, não um teste de equivalência. Não descreva seu menor valor p como prova de que o efeito está dentro dos limites."
+      ],
+      "alternatives": [
+        "Use TOST baseado em t quando a equivalência de médias for o alvo científico e as hipóteses do modelo t forem apropriadas.",
+        "Use um teste de equivalência de proporções para resultados binários.",
+        "Use um procedimento de permutação ou localização robusta se as hipóteses de deslocamento/simetria não forem plausíveis."
+      ]
+    },
+    {
+      "id": "test.equivalence.proportion",
+      "title": "Teste de equivalência para duas proporções",
+      "summary": "Testa se a diferença entre duas proporções populacionais independentes está dentro de uma margem absoluta predefinida.",
+      "question": "A diferença nas probabilidades de sucesso é suficientemente pequena para ficar inteiramente dentro da margem de equivalência?",
+      "whenToUse": [
+        "Use ao comparar dois grupos independentes com resultados binários quando a questão de pesquisa for se as probabilidades populacionais de sucesso diferem menos que uma quantidade absoluta predefinida.",
+        "Escolha a margem aceitável de diferença de risco antes de analisar os dados; ela deve refletir importância clínica, prática ou científica."
+      ],
+      "assumptions": [
+        "Os grupos são independentes e cada resultado é uma observação Bernoulli de sucesso/falha com definição de sucesso consistente.",
+        "As contagens e os denominadores são válidos: cada grupo tem um número inteiro positivo de tentativas e uma contagem inteira de sucessos entre zero e o denominador.",
+        "A margem é uma diferença absoluta de proporções, não uma razão de riscos nem um odds ratio."
+      ],
+      "interpretation": [
+        "O estimando é p1 − p2. As duas hipóteses nulas são que a diferença está no limite inferior ou abaixo dele, ou no limite superior ou acima dele.",
+        "O método retorna dois valores p unilaterais; o valor p de equivalência é o maior. A equivalência é demonstrada somente quando ambos os valores p estão abaixo de alpha.",
+        "O intervalo retornado é o intervalo de confiança duplo 1 − 2 alpha para p1 − p2. Com alpha = 0,05 é 90%; deve estar inteiramente dentro de (−margin, margin).",
+        "O método Miettinen–Nurminen padrão usa uma variância de escore restrita com correção de amostra finita. Farrington–Manning usa a variância de escore restrita sem essa correção; Wald usa as proporções observadas."
+      ],
+      "cautions": [
+        "Um teste comum não significativo de igualdade de proporções não estabelece equivalência.",
+        "A margem deve ser justificada independentemente dos dados observados; escolhê-la após ver a diferença estimada invalida a interpretação pretendida.",
+        "O método Wald tem variância zero quando ambas as proporções observadas estão nos limites (0 ou 1), produzindo estatísticas de teste infinitas e valores p de 0 ou 1. O método de escore padrão geralmente é preferível a esse comportamento degenerado nos limites.",
+        "O método determina tanto a variância unilateral quanto o intervalo duplo. Informe qual método foi usado.",
+        "Este procedimento é para dois grupos independentes. Use um método de equivalência binária pareada quando as observações forem correspondentes ou repetidas.",
+        "Este é um procedimento de equivalência bilateral, não um teste unilateral de não inferioridade."
+      ],
+      "alternatives": [
+        "Use `propTest` para uma questão de superioridade/igualdade, e não de equivalência.",
+        "Use métodos do tipo McNemar quando os resultados binários forem pareados.",
+        "Use um procedimento de não inferioridade quando apenas uma direção de diferença inaceitável importar."
+      ]
     }
   ]
 }
