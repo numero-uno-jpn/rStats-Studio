@@ -1896,3 +1896,11 @@
 - Checked unique concept/English IDs, exact locale ID order and count, locale metadata, all required non-empty text/arrays, related-ID resolution and concept export names against the API audit. Result: **0 errors**.
 - This reproduces the structural/cross-file checks in the repository validator, but is not a local node docs/beginner-guides/validate.mjs execution. The committed validator now includes all seven companion locales for a repository-side run.
 - Next: perform a terminology and translation-quality pass across French and Brazilian Portuguese, then review final branch status and outstanding validation limitations.
+
+## 2026-12-20 — Step 263: French/Portuguese terminology review
+
+- Reviewed the completed French and Brazilian Portuguese locale files for duplicate sentences within required explanatory arrays and likely untranslated English prose. No exact duplicate sentences were found; the small Portuguese heuristic hits were false positives caused by ordinary Portuguese function words and retained code identifiers.
+- Added TRANSLATION_GLOSSARY.md with preferred equivalents for core statistical terminology in French and Brazilian Portuguese, including estimands, survival, meta-analysis, regression and uncertainty terms. Linked it from the data-format README.
+- Confirmed the README locale list formatting is clean after correcting a literal newline escape introduced during the previous update.
+- This is a consistency pass, not a native-speaker editorial certification. A native-language review remains valuable for idiom and regional terminology.
+- Next: inspect branch diff/status and confirm all commits are on work/beginner-guides-data only.
