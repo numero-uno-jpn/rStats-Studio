@@ -832,6 +832,175 @@
         "Untersuchen Sie modellspezifische Einflussdiagnostik, wenn es um den Einfluss einer Beobachtung auf ein angepasstes Modell geht.",
         "Bei mehreren vermuteten Ausreißern oder einer nicht normalverteilten Population wählen Sie ein dafür entwickeltes Verfahren, statt diesen Einzel-Ausreißer-Test wiederholt anzuwenden."
       ]
+    },
+    {
+      "id": "test.normality-distribution",
+      "title": "Normalitätstests",
+      "summary": "Untersucht, ob eine quantitative Stichprobe mit einem Modell einer normalverteilten Population vereinbar ist.",
+      "question": "Ist die beobachtete Stichprobe mit dem festgelegten Nullmodell einer Normalverteilung unvereinbar?",
+      "whenToUse": [
+        "Verwenden Sie einen formalen Normalitätstest, wenn die Normalitätsannahme für eine geplante Analyse relevant ist und das Ergebnis in die diagnostische Beurteilung einfließt. Ergänzen Sie ihn durch einen Q-Q-Plot und Fachwissen zum Untersuchungsgebiet.",
+        "Wählen Sie das Verfahren anhand seines zulässigen Stichprobenumfangs, des Umgangs mit geschätztem Mittelwert und geschätzter Standardabweichung sowie der für Ihre Analyse wichtigen Abweichungsarten.",
+        "Verwenden Sie den Lilliefors-Test statt des gewöhnlichen Einstichproben-KS-Tests, wenn Sie die Normalverteilung prüfen, nachdem Mittelwert und Standardabweichung aus derselben Stichprobe geschätzt wurden."
+      ],
+      "assumptions": [
+        "Unter den üblichen Referenzverteilungen sollten die Beobachtungen unabhängig sein. Ein Test der Randverteilung auf Normalität prüft weder serielle Unabhängigkeit noch andere Abhängigkeiten in einer Zeitreihe.",
+        "Die einzelnen Verfahren haben unterschiedliche Anforderungen an Stichprobenumfang und endliche Werte; auch der Umgang mit NaN unterscheidet sich beim Jarque-Bera-Test.",
+        "Die normalitätsspezifischen Verfahren berücksichtigen die Schätzung von Mittelwert und Standardabweichung durch eine eigene Kalibrierung. Ihre p-Werte sind nicht mit der Referenzverteilung des gewöhnlichen Einstichproben-KS-Tests austauschbar."
+      ],
+      "interpretation": [
+        "Ein kleiner p-Wert ist unter dem ausgewählten Test und seiner Kalibrierung ein Hinweis gegen die Normalitätsnullhypothese.",
+        "Ein großer p-Wert bedeutet, dass der Test keine Abweichung erkannt hat; er beweist nicht, dass die Population normalverteilt ist.",
+        "Shapiro–Wilk gibt W aus; Anderson–Darling A; Cramér–von Mises und Shapiro–Francia W; Lilliefors D; der gruppierte Pearson-Chi-Quadrat-Test P; Jarque–Bera eine Chi-Quadrat-Statistik auf Grundlage von Schiefe und Kurtosis.",
+        "Die Tests reagieren unterschiedlich empfindlich: Jarque–Bera konzentriert sich auf Schiefe und Kurtosis, Pearsons Test hängt von der Klasseneinteilung ab, und die EDF-basierten Tests vergleichen die Stichprobenverteilung mit einem angepassten Normalmodell."
+      ],
+      "cautions": [
+        "Bei großen Stichproben können kleine und praktisch unbedeutende Abweichungen zu kleinen p-Werten führen; bei kleinen Stichproben kann die Teststärke zu gering sein, um wichtige Abweichungen zu erkennen.",
+        "Verwenden Sie Q-Q-Plots und Fachwissen ergänzend zum formalen Test; wählen Sie eine Analyse nicht allein anhand eines Normalitäts-p-Werts aus.",
+        "Der gewöhnliche Einstichproben-KS-Test ist nicht dafür kalibriert, eine Normalverteilung zu prüfen, deren Parameter aus derselben Stichprobe geschätzt wurden. Verwenden Sie den Lilliefors-Test oder ein anderes geeignetes Verfahren.",
+        "Die Grenzen des Stichprobenumfangs unterscheiden sich: Shapiro–Wilk 3–5000; Anderson–Darling und Cramér–von Mises mindestens 8; Lilliefors mindestens 5; Shapiro–Francia 5–5000. Die Tests lassen NaN-Werte aus, Jarque–Bera weist fehlende und unendliche Werte jedoch zurück.",
+        "Pearsons Normalitätstest verwendet Klassen gleicher Wahrscheinlichkeit und zieht standardmäßig zwei Freiheitsgrade für die geschätzten Normalverteilungsparameter ab. Die gewählte Klassenanzahl muss positive Freiheitsgrade übrig lassen.",
+        "Cramér–von Mises gibt eine Warnung aus, wenn sein p-Wert unter der unteren Grenze der Approximation liegt. Jarque–Bera verwendet eine asymptotische Chi-Quadrat-Approximation und kann durch Abhängigkeiten oder andere Verletzungen seiner Stichprobenannahmen beeinflusst werden.",
+        "Normalität der Rohbeobachtungen ist nicht immer die relevante Annahme. Viele Modelle erfordern, dass die bedingten Fehler oder Residuen angemessen modelliert sind, nicht die Antwortvariable selbst."
+      ],
+      "alternatives": [
+        "Verwenden Sie Q-Q-Plots und Residualdiagnostik, um Verteilungsabweichungen im Kontext des angepassten Modells zu beurteilen.",
+        "Verwenden Sie robuste oder nichtparametrische Verfahren, wenn deren Zielgrößen und Annahmen besser zur wissenschaftlichen Fragestellung passen.",
+        "Verwenden Sie ein Modell, das Abhängigkeiten oder nichtnormalverteilte Fehler ausdrücklich berücksichtigt, wenn die Datenstruktur dies erfordert."
+      ]
+    },
+    {
+      "id": "test.distribution-equality",
+      "title": "Kolmogorow-Smirnow-Test auf Verteilungsgleichheit",
+      "summary": "Vergleicht eine empirische Verteilungsfunktion mit einer stetigen Referenzverteilungsfunktion oder die empirischen Verteilungen zweier unabhängiger Stichproben.",
+      "question": "Weicht die Stichprobenverteilung vom vorgegebenen stetigen Modell ab, oder stammen die beiden unabhängigen Stichproben aus derselben Verteilung?",
+      "whenToUse": [
+        "Verwenden Sie die Einstichprobenform, wenn eine quantitative Stichprobe mit einer vollständig festgelegten stetigen Referenzverteilungsfunktion verglichen werden soll.",
+        "Verwenden Sie die Zweistichprobenform, um die Verteilungen zweier unabhängiger quantitativer Stichproben zu vergleichen, ohne eine parametrische Verteilung vorzugeben."
+      ],
+      "assumptions": [
+        "Die Referenzverteilungsfunktion des Einstichprobentests muss unter der Nullhypothese stetig und vollständig festgelegt sein. Der gewöhnliche Test ist im Allgemeinen nicht gültig, wenn ihre Parameter aus derselben Stichprobe geschätzt werden.",
+        "Die beiden Stichproben müssen für den Zweistichprobentest unabhängig sein.",
+        "Die klassische Kalibrierung des Einstichprobentests setzt eine stetige Verteilung voraus; Bindungen in der Stichprobe sind daher problematisch. Die exakte Berechnung für zwei Stichproben kann Bindungen berücksichtigen, eine asymptotische Berechnung mit Bindungen ist jedoch approximativ."
+      ],
+      "interpretation": [
+        "Die Teststatistik ist der größte vertikale Abstand zwischen den betreffenden empirischen Verteilungsfunktionen und der Referenzfunktion beziehungsweise zwischen den beiden empirischen Verteilungsfunktionen.",
+        "Die zweiseitige Statistik D ist die maximale absolute Differenz. Bei zwei Stichproben bedeutet D+, dass die Verteilungsfunktion von x oberhalb derjenigen von y liegt, und D−, dass sie darunter liegt. Beim Einstichprobentest beziehen sich die Richtungen auf die angegebene Nullverteilungsfunktion.",
+        "Ein kleiner p-Wert ist ein Hinweis gegen die festgelegte Verteilungsnullhypothese, zeigt aber nicht, welches Verteilungsmerkmal die Abweichung verursacht."
+      ],
+      "cautions": [
+        "Der gewöhnliche Einstichproben-KS-Test ist nicht automatisch gültig, wenn die Parameter der Referenzverteilung aus derselben Stichprobe geschätzt werden. Verwenden Sie einen Test mit geeigneter Korrektur für die Parameterschätzung.",
+        "Der Test prüft nicht speziell die Gleichheit von Mittelwerten oder Varianzen; er reagiert auf den größten Unterschied der Verteilungsfunktionen.",
+        "Bindungen in einer Einstichprobe lösen eine Warnung aus, weil die klassische Kalibrierung für eine stetige Nullverteilung nicht angemessen ist. Bei zwei Stichproben können exakte p-Werte Bindungen berücksichtigen; bei asymptotischer Berechnung mit Bindungen wird auf die Approximation hingewiesen.",
+        "Standardmäßig werden exakte p-Werte beim Einstichprobentest nur für n < 100 ohne Bindungen verwendet und beim Zweistichprobentest, wenn m × n < 10.000 ist. Eine explizite exakte Berechnung für einen zweiseitigen Einstichprobentest kann die Arbeitsgrenze der Implementierung überschreiten.",
+        "In der Formelnotation ist die erste Faktorstufe standardmäßig x. Legen Sie die Reihenfolge der Stufen ausdrücklich fest, wenn die Vergleichsrichtung wichtig ist."
+      ],
+      "alternatives": [
+        "Verwenden Sie einen normalitätsspezifischen Test, wenn die Vereinbarkeit mit einer normalverteilten Population geprüft werden soll und die Parameterschätzung angemessen berücksichtigt wird.",
+        "Verwenden Sie einen modellbasierten Vergleich, wenn eine Adjustierung für Kovariaten erforderlich ist."
+      ]
+    },
+    {
+      "id": "test.proportion.one",
+      "title": "Einstichprobentest für einen Anteilswert",
+      "summary": "Prüft anhand binärer Versuchsergebnisse eine Erfolgswahrscheinlichkeit in der Population gegen einen vorgegebenen Wert.",
+      "question": "Unterscheidet sich die Erfolgswahrscheinlichkeit in der Population vom vorab festgelegten Nullanteil?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren, wenn jeder unabhängige Versuch ein binäres Ergebnis (Erfolg oder Misserfolg) liefert und eine einzige Erfolgswahrscheinlichkeit in der Population untersucht wird.",
+        "Verwenden Sie binomTest für eine exakte Binomialinferenz mit einem Clopper-Pearson-Konfidenzintervall.",
+        "Verwenden Sie propTest mit einer Gruppe für die Chi-Quadrat-Approximation. Standardmäßig wird die Stetigkeitskorrektur nach Yates angewendet und ein Wilson-Score-Intervall mit Stetigkeitskorrektur ausgegeben."
+      ],
+      "assumptions": [
+        "Die Versuche sind unabhängig und haben unter dem Binomialmodell dieselbe Erfolgswahrscheinlichkeit.",
+        "Die Anzahl der Erfolge und die Gesamtzahl der Versuche sind korrekt angegeben; die Erfolgskategorie ist einheitlich definiert.",
+        "propTest mit einer Gruppe beruht auf einer Chi-Quadrat-Approximation. Kleine erwartete Häufigkeiten für Erfolge oder Misserfolge beeinträchtigen deren Zuverlässigkeit."
+      ],
+      "interpretation": [
+        "Die Schätzung ist der beobachtete Anteil der Erfolge.",
+        "binomTest berechnet einen exakten p-Wert und ein Clopper-Pearson-Konfidenzintervall. Sein zweiseitiger p-Wert addiert die Wahrscheinlichkeiten von Ergebnissen, die höchstens so wahrscheinlich wie das beobachtete Ergebnis sind; er ist nicht einfach das Doppelte des kleineren einseitigen Rand-p-Werts.",
+        "propTest mit einer Gruppe verwendet standardmäßig eine Chi-Quadrat-Approximation mit Stetigkeitskorrektur und gibt ein Wilson-Score-Intervall mit Stetigkeitskorrektur zurück.",
+        "Einseitige Alternativen ergeben einseitige Konfidenzintervalle. Intervall und p-Wert beschreiben die Unsicherheit unter dem angegebenen Verfahren; sie sind nicht die Wahrscheinlichkeit, dass die Nullhypothese wahr ist."
+      ],
+      "cautions": [
+        "Ein Anteilswert ist ohne seinen Nenner bedeutungslos. Berichten Sie stets sowohl die Anzahl der Erfolge als auch die Gesamtzahl der Versuche.",
+        "binomTest erlaubt eine Nullwahrscheinlichkeit von 0 bis 1; der für propTest angegebene Nullanteil muss strikt zwischen 0 und 1 liegen.",
+        "Die Chi-Quadrat-Approximation kann ungenau sein, wenn eine erwartete Häufigkeit für Erfolg oder Misserfolg unter 5 liegt. Beachten Sie die Warnung und ziehen Sie eine exakte Inferenz in Betracht.",
+        "Ein nicht signifikantes Ergebnis zeigt nicht, dass der Populationsanteil dem Nullwert entspricht.",
+        "Beide Verfahren verwenden in der Einstichprobenform standardmäßig den Nullanteil 0.5, wenn kein Wert angegeben wird. Geben Sie den beabsichtigten Referenzanteil ausdrücklich an, wenn er davon abweicht."
+      ],
+      "alternatives": [
+        "Verwenden Sie ein Verfahren für zwei oder mehrere Gruppen, um unabhängige Anteilswerte zu vergleichen.",
+        "Verwenden Sie McNemars Test für gepaarte binäre Ergebnisse."
+      ]
+    },
+    {
+      "id": "test.proportion.independent",
+      "title": "Vergleich unabhängiger Anteilswerte",
+      "summary": "Vergleicht Erfolgswahrscheinlichkeiten in zwei oder mehr unabhängigen Gruppen anhand ihrer Erfolgszahlen und Gruppenumfänge.",
+      "question": "Sind die Populationsanteile in den unabhängigen Gruppen gleich, oder weichen sie von vorgegebenen Werten ab?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren, wenn unterschiedliche, unabhängige Untersuchungseinheiten jeweils ein binäres Ergebnis zu jeder Gruppe beitragen.",
+        "Verwenden Sie propTest für einen Omnibustest der Anteilswerte in zwei oder mehr Gruppen. Bei mehr als zwei Gruppen prüft der Test die Gleichheit der Anteilswerte oder, wenn ein Referenzvektor angegeben ist, den jeweiligen vorgegebenen Anteil jeder Gruppe.",
+        "Verwenden Sie pairwisePropTest nach einem Mehrgruppenvergleich, wenn alle paarweisen Gruppenvergleiche mit adjustierten p-Werten benötigt werden."
+      ],
+      "assumptions": [
+        "Die Untersuchungseinheiten sind innerhalb und zwischen den Gruppen unabhängig.",
+        "Für jede Gruppe sind die Anzahl der Erfolge und die Gesamtzahl der Versuche eindeutig definiert; die Erfolgsdefinition ist in allen Gruppen gleich.",
+        "Die Chi-Quadrat-Approximation hängt von den erwarteten Häufigkeiten für Erfolg und Misserfolg ab. Kleine erwartete Häufigkeiten können sie unzuverlässig machen."
+      ],
+      "interpretation": [
+        "propTest vergleicht die beobachteten Erfolgszahlen mit den unter gleichen Anteilswerten (unter Verwendung des gepoolten Anteils) oder unter den angegebenen Gruppenanteilen erwarteten Zahlen.",
+        "Bei einem Gleichheitstest über k Gruppen hat der Omnibus-Chi-Quadrat-Test k − 1 Freiheitsgrade. Ein signifikantes Ergebnis bedeutet, dass nicht alle Anteilswerte gleich sind, zeigt aber nicht, welche Gruppen sich unterscheiden.",
+        "pairwisePropTest führt für jedes Gruppenpaar einen Zweigruppentest durch und adjustiert die p-Werte; standardmäßig wird das Holm-Verfahren verwendet.",
+        "Der Omnibustest für mehrere Gruppen ist zweiseitig. Gerichtete Alternativen stehen nur für eine oder zwei Gruppen zur Verfügung, wenn kein Vektor mit Referenzanteilen angegeben wurde."
+      ],
+      "cautions": [
+        "Verwenden Sie Tests für unabhängige Gruppen nicht für Vorher-Nachher-Messungen an denselben Einheiten.",
+        "Berichten Sie Zähler und Nenner, nicht nur Prozentwerte.",
+        "Die Stetigkeitskorrektur wird standardmäßig bei propTest für eine oder zwei Gruppen sowie bei jedem paarweisen Vergleich angewendet, nicht jedoch beim Omnibusvergleich mit mehreren Gruppen.",
+        "Erwartete Häufigkeiten unter 5 lösen eine Warnung zur Chi-Quadrat-Approximation aus. Bei dünn besetzten 2×2-Tabellen für zwei Gruppen kommt ein geeigneter exakter Test infrage.",
+        "Ein signifikantes Ergebnis beschreibt für sich genommen weder die Größe noch die praktische Bedeutung des Unterschieds. Berücksichtigen Sie, sofern verfügbar, auch Differenzen und Konfidenzintervalle.",
+        "Paarweise Tests erzeugen multiple Vergleiche. Interpretieren Sie nicht adjustierte paarweise p-Werte nicht so, als handele es sich um einen einzigen vorab festgelegten Test."
+      ],
+      "alternatives": [
+        "Verwenden Sie McNemars Test für gepaarte binäre Ergebnisse unter zwei Bedingungen.",
+        "Verwenden Sie Cochran's Q für wiederholte binäre Ergebnisse unter mehreren Bedingungen.",
+        "Verwenden Sie logistische Regression, wenn eine Kovariatenadjustierung oder ein komplexeres Modell erforderlich ist."
+      ]
+    },
+    {
+      "id": "test.proportion.paired",
+      "title": "Tests für gepaarte kategoriale Ergebnisse",
+      "summary": "Prüft Veränderungen oder marginale Homogenität bei kategorialen Ergebnissen, die wiederholt an denselben Einheiten oder in gematchten Paaren erhoben wurden.",
+      "question": "Verändern sich die gepaarten kategorialen Ergebnisse zwischen den Bedingungen oder Messzeitpunkten?",
+      "whenToUse": [
+        "Verwenden Sie McNemars Test für gepaarte binäre Ergebnisse unter zwei Bedingungen. Bei mehr als zwei Kategorien prüft die Form für quadratische Tabellen die Symmetrie der Übergangstabelle (der verallgemeinerte Bowker-Test).",
+        "Verwenden Sie Cochran's Q für binäre Ergebnisse, die an denselben Einheiten unter mehreren Bedingungen gemessen und als vollständige Blockmatrix angeordnet wurden.",
+        "Verwenden Sie Stuart–Maxwell für die Prüfung marginaler Homogenität, wenn dieselben Einheiten zu zwei Zeitpunkten oder unter zwei Bedingungen in mehr als zwei Kategorien eingeteilt werden."
+      ],
+      "assumptions": [
+        "Messungen derselben Einheit müssen korrekt miteinander verknüpft sein; unterschiedliche Einheiten oder Blöcke sind unabhängig.",
+        "McNemar/Bowker und Stuart–Maxwell erfordern, dass Zeilen- und Spaltenkategorien dieselbe Kategorienmenge in derselben Reihenfolge bezeichnen.",
+        "Cochran's Q erfordert binäre Antworten für jede Bedingung in jedem berücksichtigten Block. Ein Block mit mindestens einer fehlenden Antwort wird ausgelassen.",
+        "Die ausgegebenen p-Werte verwenden asymptotische Chi-Quadrat-Referenzverteilungen. Bei wenigen diskordanten Übergängen kann die Approximation daher unzuverlässig sein."
+      ],
+      "interpretation": [
+        "McNemars 2×2-Test prüft die Symmetrie der beiden diskordanten Häufigkeiten; konkordante Paare tragen nicht zur Teststatistik bei. Die Stetigkeitskorrektur ist standardmäßig aktiviert und gilt nur für 2×2-Tabellen.",
+        "Bei mehr als zwei Kategorien ist die Form für quadratische Tabellen von mcnemarTest der Bowker-Symmetrietest mit r(r − 1)/2 Freiheitsgraden und ohne Stetigkeitskorrektur.",
+        "Cochran's Q ist der auf eine binäre Block-Bedingungs-Matrix angewendete Friedman-Test, bei dem Bindungen berücksichtigt werden. Seine Chi-Quadrat-Freiheitsgrade entsprechen der Anzahl der Bedingungen minus eins.",
+        "Stuart–Maxwell prüft, ob die marginalen Kategorieanteile bei gepaarten Klassifikationen gleich sind. Kategorien ohne beobachtete Übergänge außerhalb der Diagonale werden entfernt; die Freiheitsgrade entsprechen der Anzahl der verbleibenden Kategorien minus eins."
+      ],
+      "cautions": [
+        "Behandeln Sie wiederholte Messungen nicht als unabhängige Gruppen.",
+        "Bei drei oder mehr Kategorien sind Symmetrie und marginale Homogenität nicht dieselbe Nullhypothese: Symmetrie ist die stärkere Annahme. Wählen Sie je nach Forschungsfrage den Bowker-Symmetrietest oder Stuart–Maxwell.",
+        "Stuart–Maxwell kann nicht berechnet werden, wenn die verbleibenden Übergangskategorien getrennte, nicht verbundene Gruppen bilden, da die Kovarianzmatrix dann singulär ist.",
+        "Wenige diskordante Häufigkeiten können die asymptotische Chi-Quadrat-Approximation unzuverlässig machen.",
+        "Cochran's Q verwirft einen gesamten Block, wenn bei einer Bedingung ein Wert fehlt; die vorhandenen Teilantworten dieses Blocks werden nicht verwendet."
+      ],
+      "alternatives": [
+        "Verwenden Sie Tests für unabhängige Anteilswerte, wenn in jeder Gruppe unterschiedliche Einheiten untersucht werden.",
+        "Verwenden Sie ein logistisches Modell für wiederholte Messungen oder ein kategoriales Modell, wenn Kovariatenadjustierung, unvollständige Wiederholungsdaten oder eine komplexere Abhängigkeitsstruktur berücksichtigt werden müssen."
+      ]
     }
   ]
 }
