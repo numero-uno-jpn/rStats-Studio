@@ -518,3 +518,10 @@
 - Translated five concepts covering adjusted p-values and equivalence testing across general, mean, rank and proportion estimands.
 - Preserved the distinction between equivalence and non-inferiority, TOST and MET, one-sided tests and dual intervals, and the design-specific assumptions of mean/rank/proportion procedures.
 - Added Japanese terminology. Japanese locale currently contains 40 of 168 entries.
+
+
+## 2026-12-20 — Step 62: Japanese translation batch 9
+
+- Translated five concepts covering sphericity and standardized effects across mean differences, ANOVA terms and categorical proportions.
+- Preserved the distinction between sphericity and compound symmetry, pooled versus paired standardizers, partial versus non-partial ANOVA effects, and h/w probability-table effects.
+- Added Japanese terms for sphericity and effect-size notation. Japanese locale currently contains 45 of 168 entries.

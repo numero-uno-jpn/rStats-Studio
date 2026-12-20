@@ -114,3 +114,15 @@ Use 「有意でない」 rather than 「差がない」 when describing a non-s
 | geometric mean ratio | 幾何平均比 |
 | rank-biserial correlation | rank-biserial相関 |
 | pseudomedian | 擬中央値 |
+
+| sphericity | 球面性 |
+| compound symmetry | 複合対称性 |
+| repeated-measures ANOVA | 反復測定ANOVA |
+| effect size | 効果量 |
+| standardized mean difference | 標準化平均差 |
+| pooled standard deviation | プール標準偏差 |
+| partial eta squared | 偏η二乗 |
+| generalized eta squared | 一般化η二乗 |
+| omega squared | ω二乗 |
+| epsilon squared | ε二乗 |
+| Cohen's h | Cohenのh |

@@ -1058,3 +1058,9 @@
 
 - Added Japanese translations for p-value adjustment, general equivalence/MET, mean TOST, rank-based equivalence and two-proportion equivalence.
 - Extended the glossary for equivalence margins, TOST/MET, non-inferiority, risk differences and rank-based effects. Japanese coverage is now **40 / 168**.
+
+
+## 2026-12-20 — Step 126: Japanese translation batch 9
+
+- Added Japanese translations for Mauchly's sphericity test and standardized effect sizes for general, mean, ANOVA and categorical-proportion settings.
+- Extended the glossary for repeated-measures assumptions and effect-size notation. Japanese coverage is now **45 / 168**.
