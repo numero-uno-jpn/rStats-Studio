@@ -918,3 +918,10 @@
 - Reviewed `netmeta`, `netcomb`, `discomb` and `decompDesign` contracts and implementation.
 - Resolved the open tau² default: omitted tau² is estimated by generalized DerSimonian–Laird when df.Q > 0, otherwise it remains zero; explicit tau² is fixed.
 - Verified connectedness, multi-arm covariance/consistency, contrast orientation, confidence levels/prediction-df limit, Q decomposition and additive component model restrictions. Marked `meta.network` reviewed; counts are now **155 reviewed, 13 draft**.
+
+
+## 2026-12-20 — Step 105: complete interaction-probing review
+
+- Reviewed `simSlopes` and `johnsonNeyman` contracts and implementation.
+- Verified conditional-slope/variance formulas, model-row indexing, HC3 covariance, default mean±SD values and observed moderator range.
+- Resolved reference-distribution detail: simple slopes use t for lm/Gaussian glm and z for binomial glm; Johnson–Neyman uses t for both. Documented no-root and `allSig` semantics and the requirement to pass the original data in original row order. Marked `model.interaction-probing` reviewed; counts are now **156 reviewed, 12 draft**.
