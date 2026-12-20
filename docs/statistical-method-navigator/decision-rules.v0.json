@@ -918,7 +918,7 @@
           {
             "path": "studyContext.estimand.kind",
             "op": "eq",
-            "value": "distributional-difference"
+            "value": "rank-based-comparison"
           },
           {
             "path": "studyContext.primaryOutcome.roleConfirmed",
