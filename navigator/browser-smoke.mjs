@@ -447,7 +447,7 @@ async function testDunnManyOneExecution(page){
  const errors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
  if(errors.length)throw new Error("Dunn many-to-one browser execution failed: "+errors.join(" | "));
  const result=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
- for(const expected of ["Control: a","Kruskal–Wallis omnibus: rejected","b − a","z = 1.34164","simultaneous p = 0.302726","c − a","z = 2.68328","simultaneous p = 0.0139387","Group sample sizes (selected control first)","single-step","No tie warning was returned by rStats.js","does not compare treatments with one another","does not return raw-scale mean/median differences or confidence intervals"]){
+ for(const expected of ["Control: a","Kruskal–Wallis omnibus: rejected","b − a","z = 1.34164","simultaneous p = 0.302726","c − a","z = 2.68328","simultaneous p = 0.0139387","Group sample sizes (selected control first)","single-step","offered only after the prespecified Kruskal–Wallis omnibus test is rejected","No tie warning was returned by rStats.js","does not compare treatments with one another","does not return raw-scale mean/median differences or confidence intervals"]){
   if(!result.includes(expected))throw new Error("Dunn result missing "+expected+": "+result);
  }
  const independent=JSON.parse(await readFile(resolve(root,"fixtures/dunn-scipy-1.17.0.json"),"utf8"));
