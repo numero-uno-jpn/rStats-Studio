@@ -120,7 +120,7 @@ async function testCatalogRetry(page) {
   await page.locator("#navQuestionForm").waitFor();
   await page.locator("#navigatorFlow h3").filter({ hasText: "What do you want to establish" }).waitFor();
 }
-async function answerQuadeRevisionField(page, measurement, additive) {
+async function answerQuadeRevisionField(page, measurement, additive, ordinalOrderResponse = "valid") {
   await page.goto(baseUrl);
   await page.locator('[data-sheet="data"]').waitFor();
   await page.locator("#csv").setInputFiles({
@@ -137,6 +137,18 @@ async function answerQuadeRevisionField(page, measurement, additive) {
   await page.locator('[data-answer-field="measurementType"]').selectOption({ label: measurement });
   await page.locator('[data-answer-field="measurementTypeConfirmed"]').selectOption({ label: "Yes" });
   await page.locator("#navQuestionForm button[type=submit]").click();
+  if (measurement.startsWith("Ordered")) {
+    await page.locator("#navigatorFlow h3").filter({ hasText: "What is the scientifically justified order" }).waitFor();
+    if (ordinalOrderResponse === "unsure") {
+      await page.locator("#navNotSure").click();
+      await page.locator("#navigatorFlow .navigator-alert").filter({ hasText: "category order" }).waitFor();
+      if (await page.locator("#navigatorFlow .navigator-method").count()) throw new Error("An ordinal method was recommended without a confirmed category order");
+      return;
+    }
+    await page.locator('[data-answer-field="orderedLevelsText"]').fill("1 > 2 > 3 > 4 > 5");
+    await page.locator('[data-answer-field="categoryOrderConfirmed"]').selectOption({ label: "Yes, this order is justified" });
+    await page.locator("#navQuestionForm button[type=submit]").click();
+  }
   await answerQuestion(page, "What is the comparison structure", "Three or more conditions in complete blocks");
   await answerProfileOption(page, "Which column defines the groups", "condition (");
   await answerQuestion(page, "What quantity matters scientifically", "Rank-based / distributional comparison");
@@ -255,6 +267,10 @@ try {
   await answerQuadeRevisionField(additiveRevisionPage, "Continuous / interval or ratio scale", false);
   await additiveRevisionPage.close();
   process.stdout.write("Quade plan-revision browser checks passed: both ineligible-plan paths retain abstention after unsure and release Friedman only after explicit amendment.\\n");
+  const ordinalOrderAbstentionPage = await browser.newPage();
+  await answerQuadeRevisionField(ordinalOrderAbstentionPage, "Ordered categories / ordinal score", true, "unsure");
+  await ordinalOrderAbstentionPage.close();
+  process.stdout.write("Ordinal category-order browser check passed: an unsure order preserves global abstention and does not release ordinal methods.\\n");
   const retryPage = await browser.newPage();
   await testCatalogRetry(retryPage);
   await retryPage.close();
