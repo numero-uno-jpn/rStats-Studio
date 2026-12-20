@@ -1644,3 +1644,9 @@
 - Preserved conditional versus population-average estimands; clmm cumulative equation, threshold/link options, conditional prediction, numerical-Hessian inference and nested likelihood-ratio comparisons; GEE independence/working-correlation and robust-cluster requirements; weighted GLM ids=~1 design, strictly positive weights, HC0 × n/(n−1) covariance and family limitations; and multinomial baseline-category logits, decay penalty and unsupported offsets.
 - Validated all 65 French entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
 - Result: zero structural issues. Next: translate concepts 66–70.
+## 2026-12-20 — Step 224: French translation batch 14
+
+- Translated concepts 66–70 into French: beta regression, Tobit regression, quantile regression, robust M/MM regression, and nonlinear least-squares regression.
+- Preserved strict (0,1) beta support, mean/precision links and estimation methods; Tobit censoring versus truncation, latent error distributions and limits; quantile versus conditional-mean estimands; M/ MM psi functions, robust starts, leverage and weight restrictions; and nonlinear least-squares initialization, identifiability, Gauss–Newton/port algorithm and bound support.
+- Validated all 70 French entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
+- Result: zero structural issues. Next: translate concepts 71–75.
