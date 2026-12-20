@@ -95,7 +95,7 @@ import * as rs from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/
 import * as desc from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/descriptive.js";
 import * as tests from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/tests.js";
 import { buildDatasetProfile } from "./navigator/dataset-profile.js";
-import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch, executeWelchOneWay, executeClassicalOneWay, executeKruskalWallis, executePairedMeanDifference, executeOneSampleTTest } from "./navigator/method-execution.js";
+import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch, executeWelchOneWay, executeClassicalOneWay, executeKruskalWallis, executePairedMeanDifference, executeOneSampleTTest, executeOneSampleBinomialTest } from "./navigator/method-execution.js";
 import { createInitialStudyContext, applyQuestionAnswer, buildNavigatorState } from "./navigator/decision-engine.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const words={
@@ -594,6 +594,25 @@ function renderOneSampleTExecutionResult(execution){
  return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · tTest(x, { mu, alternative, confLevel })</div><h3>"+esc(lang==="ja"?"1標本 t 検定":"One-sample t-test")+"</h3><p class='navigator-muted'>"+esc(execution.outcomeColumn+" · H₀: μ = μ₀ = "+fmt(execution.referenceValue)+" · "+execution.alternative)+"</p><div class='cards'>"+metrics+"</div><p class='navigator-muted'>"+esc(caution)+"</p></div>";
 }
 
+function renderOneSampleBinomialExecutionResult(execution){
+ const r=execution.result||{},ci=r.confInt||[];
+ const interval="["+fmt(ci[0])+", "+fmt(ci[1])+"]";
+ const metrics=metric(lang==="ja"?"観測成功割合":"Observed success proportion",fmt(r.estimate))+
+  metric(lang==="ja"?"基準確率 p₀":"Reference probability p₀",fmt(execution.referenceProbability))+
+  metric((execution.confLevel*100)+"% CI · "+(lang==="ja"?"Clopper–Pearson":"Clopper–Pearson"),interval)+
+  metric("p",fmt(r.pValue))+
+  metric(lang==="ja"?"成功数":"Successes",execution.successes)+
+  metric(lang==="ja"?"失敗数":"Failures",execution.failures)+
+  metric(lang==="ja"?"完全試行数":"Complete trials",execution.trials)+
+  metric(lang==="ja"?"欠測除外試行数":"Missing trials excluded",execution.missingRows);
+ const alternativeLabel=execution.alternative==="two.sided"?(lang==="ja"?"両側":"two-sided"):
+  execution.alternative==="greater"?(lang==="ja"?"片側：p > p₀":"one-sided: p > p₀"):(lang==="ja"?"片側：p < p₀":"one-sided: p < p₀");
+ const caution=lang==="ja"
+  ?"各行が独立し、共通の成功確率を持つBernoulli試行であることが前提です。両側p値は確率順序に基づく正確検定、区間はClopper–Pearson区間で、保守的になる場合があります。欠測試行は失敗として数えず、事前に定めた場合のみ完全ケースとして除外します。これは2群のリスク差や反復イベントのモデルではありません。"
+  :"Assumes independent Bernoulli trials with a common success probability. The two-sided p-value uses probability ordering; the interval is Clopper–Pearson and may be conservative. Missing trials are not failures and are excluded only under a prespecified complete-case policy. This is not a two-group risk difference or a repeated-event model.";
+ return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · binomTest(successes, trials, { p, alternative, confLevel })</div><h3>"+esc(lang==="ja"?"1標本正確二項検定":"Exact one-sample binomial test")+"</h3><p class='navigator-muted'>"+esc(execution.outcomeColumn+" · "+(lang==="ja"?"イベント":"Event")+": "+execution.successLevel+" · "+alternativeLabel+" · H₀: p = p₀ = "+fmt(execution.referenceProbability))+"</p><div class='cards'>"+metrics+"</div><p class='navigator-muted'>"+esc(caution)+"</p></div>";
+}
+
 function renderOneWayMeanExecutionResult(execution,classical){
  const r=execution.result||{},df=r.parameter||[];
  const metrics=metric("F",fmt(r.statistic))+
@@ -927,6 +946,15 @@ function runNavigatorMethod(methodId){
     data,columnName(navContext.primaryOutcome?.columnId),navContext.estimand?.referenceValue,
     oneSample.alternative,oneSample.missingHandling,rs.tTest,oneSample.confLevel
    );
+  }else if(methodId==="one-sample-exact-binomial"){
+   const oneSample=navContext.oneSampleProportion||{};
+   navExecutionResult=executeOneSampleBinomialTest(
+    data,columnName(navContext.primaryOutcome?.columnId),navContext.measurementContext?.positiveOutcomeLevel,
+    navContext.estimand?.referenceValue,oneSample.alternative,oneSample.missingHandling,oneSample.confLevel,
+    navContext.primaryOutcome?.measurementType,navContext.primaryOutcome?.measurementTypeConfirmed,
+    navContext.design?.dependence==="independent-units"&&navContext.design?.dependenceConfirmed===true,
+    oneSample.trialModelConfirmation,tests.binomTest
+   );
   }else if(methodId==="paired-t-mean-difference"){
    const comparison=navContext.pairedMeanComparison||{};
    navExecutionResult=executePairedMeanDifference(
@@ -1022,6 +1050,7 @@ function renderNavigatorResults(state){
  const pending=state.pendingAsks.filter(rule=>!state.abstentions.some(abstention=>JSON.stringify(abstention.reason)===JSON.stringify(rule.reason))).map(rule=>"<div class='navigator-alert'>"+esc(navLocal(rule.reason)||rule.id)+"</div>").join("");
  const execution=navExecutionResult?(
   navExecutionResult.methodId==="one-sample-t-test"?renderOneSampleTExecutionResult(navExecutionResult):
+  navExecutionResult.methodId==="one-sample-exact-binomial"?renderOneSampleBinomialExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="paired-t-mean-difference"?renderPairedMeanExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="kruskal-wallis-independent-groups"?renderKruskalExecutionResult(navExecutionResult):
    navExecutionResult.methodId==="classical-one-way-anova-equal-variance"?renderClassicalOneWayExecutionResult(navExecutionResult):
