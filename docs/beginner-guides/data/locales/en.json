@@ -2052,7 +2052,8 @@
       "assumptions": [
         "The response is numeric and the conditional quantile is adequately represented by the selected linear predictor.",
         "Tau must be strictly between zero and one.",
-        "The design matrix must be full rank; the current implementation does not support offset terms."
+        "The design matrix must be full rank; the current implementation does not support offset terms.",
+        "The default tau is 0.5, so an unmodified call estimates the conditional median."
       ],
       "interpretation": [
         "At tau = 0.5, the model estimates the conditional median.",
@@ -2082,7 +2083,8 @@
         "The conditional mean structure is still adequately represented by the model terms.",
         "Robust procedures downweight large residuals, but high-leverage predictor values can remain influential.",
         "MM estimation uses a robust start and redescending M step; the available options are more restricted than ordinary M estimation.",
-        "The default M fit uses Huber psi; MM requires Hampel or bisquare psi and does not accept case weights or a user-supplied start."
+        "The default M fit uses Huber psi; MM requires Hampel or bisquare psi and does not accept case weights or a user-supplied start.",
+        "The default scale estimate is the median absolute deviation; MM estimation starts from a robust M fit before the redescending step."
       ],
       "interpretation": [
         "Coefficients describe the fitted robust linear relationship under the selected loss function.",
