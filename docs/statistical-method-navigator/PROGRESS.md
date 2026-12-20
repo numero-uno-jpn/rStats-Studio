@@ -904,3 +904,12 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Existing browser checks continue to cover binary event-level confirmation and ordinal category-order confirmation.
 - Validation: GitHub Actions run [50569376578](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50569376578) passed Node.js tests and the full Chromium browser smoke suite.
 - Commit: browser and dataset-profile tests `43f3017004540e9729bc17e960300f44f4bcd115`; this log update follows.
+
+### Step 80 — Integrate the first verified calculation: Pearson chi-square (2026-12-20)
+- Added `navigator/method-execution.js` as a narrow adapter. It only maps category labels to strings and missing values to `null`; all contingency counts, expected counts, statistic, degrees of freedom, p-value, residuals, and warnings come from rStats.js.
+- Imported the pinned `chisqTest` export from rStats.js v1.43.0's `tests` entry. Corrected the Pearson method record's entry and execution status; it is now the only method marked `implemented-and-verified`.
+- Added a guarded “Run on current data” action for the Pearson recommendation and a result view for statistic, df, p-value, observed counts, and expected counts. Results are cleared when answers/data change or the Navigator is restarted.
+- Added adapter unit tests and a browser numerical fixture. The 2×3 table reference is X-squared = 18, df = 2, p ≈ 0.0001234098, expected counts 12.5 and 5. This avoids sparse expected counts below 5.
+- Updated catalog metadata tests to allow only Pearson as integrated; Fisher, Boschloo, McNemar, and the other 82 methods remain non-runnable.
+- Initial CI run [50569753056](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50569753056) caught and fixed the stale catalog test expectation. Node and browser checks then passed on run [50569753056](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50569753056).
+- Strengthened the browser assertion to verify expected counts and added an explicit numeric success log; final validation run [50569873598](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50569873598) is pending.
