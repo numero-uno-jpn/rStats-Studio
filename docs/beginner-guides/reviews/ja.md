@@ -146,3 +146,9 @@ All eight fields and all array elements were checked. The translation correctly 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the distinction between the general distributional null and a location-shift/median interpretation, the conditional exact inference with ties, the Hodges–Lehmann option, and the handling of NaN and infinities. No correction proposed.
+
+### `test.brunner-munzel`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The direction of the relative effect is translated correctly: values below 0.5 correspond to X tending to be larger than Y, and the `greater` alternative is correctly described. The translation also preserves the distinction from median/distribution equality and the unbounded approximation caveat for the confidence interval. No correction proposed.
