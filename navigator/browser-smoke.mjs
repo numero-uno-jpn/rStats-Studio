@@ -80,7 +80,7 @@ async function testCategoricalAssociation(page, csv, dependenceLabel, frameworkL
   await page.locator('[data-answer-field="dependenceConfirmed"]').selectOption({ label: "Yes" });
   await page.locator("#navQuestionForm button[type=submit]").click();
   if (dependenceLabel === "Paired measurements on the same units") {
-    await answerQuestion(page, "Are the two selected binary measurements", "Yes — each row contains both measurements from the same unit");
+    await answerQuestion(page, "Are the two selected categorical measurements matched to the same observational unit", "Yes — each row contains both measurements from the same unit");
     await answerQuestion(page, "Do both paired measurements use the same two categories", "Yes, same categories and meanings");
     await answerProfileOption(page, "Which selected column is the baseline", "exposure (");
     await answerProfileOption(page, "Which category represents the positive", "yes");
