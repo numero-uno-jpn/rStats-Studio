@@ -1420,7 +1420,7 @@ test("ordinal Kruskal-Wallis intake validates the complete scientific category o
 
 test("synchronizes one-sample proportion missingness only for a confirmed binary outcome",()=>{
  const profile={rowCount:5,columns:[{id:"column:event",storageType:"string",inferredMeasurement:"binary",nValid:4,nMissing:1,nUnique:2,observedLevels:["no","yes"],possibleIdentifierSignals:[],distributionSignals:[]}]};
- const base={estimand:{kind:"proportion-difference",referenceValue:0.5},primaryOutcome:{columnId:"column:event",measurementType:"binary",measurementTypeConfirmed:true},design:{comparisonStructure:"one-sample-vs-reference",dependence:"independent-units",dependenceConfirmed:true}};
+ const base={estimand:{kind:"proportion-difference",referenceValue:0.5},primaryOutcome:{columnId:"column:event",measurementType:"binary",measurementTypeConfirmed:true},design:{comparisonStructure:"one-sample-vs-reference",dependence:"independent-units",dependenceConfirmed:true},oneSampleMean:{outcomeColumnId:"column:score",hasMissingValues:false,missingHandling:"no-missing-values",alternative:"two.sided",confLevel:0.95}};
  const missing=synchronizeContext(base,profile);
  assert.equal(missing.oneSampleProportion.outcomeColumnId,"column:event");assert.equal(missing.oneSampleProportion.missingCount,1);assert.equal(missing.oneSampleProportion.hasMissingValues,true);assert.equal(missing.oneSampleProportion.missingHandling,undefined);
  const complete=synchronizeContext({...base,oneSampleProportion:{trialModelConfirmation:"independent-common-probability",alternative:"greater",confLevel:0.99,missingHandling:"exclude-complete-cases-prespecified"}},{rowCount:5,columns:[{...profile.columns[0],nValid:5,nMissing:0}]});
