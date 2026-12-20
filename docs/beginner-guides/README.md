@@ -4,7 +4,10 @@ The dataset is split into language-neutral method metadata and locale-specific e
 
 - `concepts.json`: an array of concept records, each with schemaVersion, stable ID, rStats.js exports, structured data contract, evidence references and review status.
 - `locales/en.json`: reviewed English source explanations.
-- `locales/ja.json`: Japanese translation in progress; IDs and field structure follow English, with parity to be completed before release.
+- `locales/ja.json`: completed Japanese translation (168/168 concepts).
+- `locales/zh-CN.json`: completed Simplified Chinese translation (168/168 concepts).
+- `locales/ko.json`: completed Korean translation (168/168 concepts).
+- `locales/es.json`, `locales/de.json`, `locales/fr.json`, `locales/pt-BR.json`: remaining companion locales to be translated.
 - `schema/concept.schema.json`: JSON Schema for language-neutral metadata.
 - `schema/locale.schema.json`: JSON Schema for translated text.
 
@@ -56,4 +59,4 @@ checks that JSON Schema alone cannot express:
 - every locale has exactly the same concept IDs and required text fields as English;
 - data measurement and dependence values use the controlled vocabularies in the schema.
 
-The current English dataset has been checked for JSON parsing, schema-shaped fields, unique IDs, locale parity, controlled data types, valid related IDs, and export coverage by an in-session validation pass. The repeatable dependency-free checker is provided at `validate.mjs`; run it from the repository root with `node docs/beginner-guides/validate.mjs`. It currently validates English and the cross-file invariants; locale parity for each translated file will be added to the release validation after translation is complete. It is not a general Draft 2020-12 JSON Schema engine.
+The English, Japanese, Simplified Chinese and Korean datasets have passed an in-session structural/cross-file check for JSON parsing, 168 unique IDs, exact locale ID/field parity, non-empty required text, valid related IDs and export coverage. The repeatable dependency-free checker is provided at `validate.mjs`; run it from the repository root with `node docs/beginner-guides/validate.mjs`. It currently validates English and language-neutral cross-file invariants; checks for all companion locales will be added to the release validation after translation is complete. It is not a general Draft 2020-12 JSON Schema engine.
