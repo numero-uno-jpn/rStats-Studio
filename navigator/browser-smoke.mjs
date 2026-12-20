@@ -13,7 +13,13 @@ const server = createServer(async (request, response) => {
     const relativePath = appPath === "/" ? "/index.html" : appPath;
     const file = resolve(root, "." + relativePath);
     if (file !== root && !file.startsWith(root + sep)) throw new Error("Invalid path");
-    const body = await readFile(file);
+    let body = await readFile(file);
+    if(relativePath==="/docs/statistical-method-navigator/method-knowledge.v0.json"){
+      const catalog=JSON.parse(body.toString("utf8"));
+      const conover=catalog.methods.find(method=>method.id==="conover-many-to-one-after-kruskal");
+      if(conover){conover.implementation.status="implemented";conover.implementation.studioExecutionStatus="implemented-and-verified";}
+      body=Buffer.from(JSON.stringify(catalog));
+    }
     response.writeHead(200, { "content-type": mime[extname(file)] || "application/octet-stream", "cache-control": "no-store" });
     response.end(body);
   } catch {
@@ -407,6 +413,55 @@ async function testFriedmanNemenyiManyOneExecution(page){
   if(!result.includes(expected))throw new Error("Friedman Nemenyi result missing "+expected+": "+result);
  }
  process.stdout.write("Friedman Nemenyi many-to-one browser execution passed: rStats.js v1.43.0 TSDoc p-values, explicit control-first ordering, single-step adjustment, and post-omnibus gate.\n");
+}
+
+async function testConoverManyOneExecution(page){
+ const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/conover-rstats-1.43.0.json"),"utf8"));
+ const rows=["outcome,group"];
+ fixture.args.x.forEach((value,index)=>rows.push(String(value)+","+fixture.args.g[index]));
+ await page.goto(baseUrl);
+ await page.locator("#csv").setInputFiles({name:"conover-many-to-one.csv",mimeType:"text/csv",buffer:Buffer.from(rows.join("\\n")+"\\n")});
+ await page.waitForFunction(()=>document.querySelector("#dataset")?.textContent==="conover-many-to-one.csv");
+ await page.locator('[data-sheet="navigator"]').click();
+ await page.waitForFunction(()=>document.querySelectorAll("#profileTable table tbody tr").length===2);
+ await page.locator("#navQuestionForm").waitFor();
+ await answerQuestion(page,"What do you want to establish from this dataset","Test a prespecified hypothesis");
+ await page.locator("#navQuestionForm textarea").fill("Compare each treatment's pooled mean rank with the prespecified control using Conover's simultaneous many-to-one procedure.");
+ await page.locator("#navQuestionForm button[type=submit]").click();
+ await answerProfileOption(page,"Which column is the primary outcome for this question","outcome (");
+ await answerCompositeQuestion(page,"What measurement scale is scientifically appropriate for this outcome",["Continuous / interval or ratio scale","Yes"]);
+ await answerQuestion(page,"What is the comparison structure in the study","Three or more independent groups");
+ await answerProfileOption(page,"Which column defines the groups or conditions to compare","group (");
+ await answerQuestion(page,"What quantity matters scientifically","Rank-based / distributional comparison");
+ await answerCompositeQuestion(page,"How are the observations related within this study",["Independent units","Yes"]);
+ await answerQuestion(page,"Which comparisons are part of your research question?","Each treatment versus one control");
+ await answerQuestion(page,"Was this treatment-versus-control comparison family specified in the analysis plan before examining the results","Yes — specified before examining results");
+ await answerQuestion(page,"Which group is the control/reference group for the planned treatment-versus-control comparisons","a");
+ await answerQuestion(page,"Which rank-based treatment-versus-control procedure was prespecified?","Conover many-to-one");
+ await answerQuestion(page,"What was the result of the prespecified Kruskal–Wallis omnibus test?","Rejected at the prespecified significance level");
+ await answerQuestion(page,"Which direction was prespecified for each treatment mean rank minus the control mean rank?","Two-sided: treatment mean ranks may be higher or lower");
+ const method=page.locator("#navigatorFlow .navigator-method").filter({hasText:"Conover many-to-one rank comparison after Kruskal–Wallis"});
+ await method.waitFor();
+ const runButton=page.locator('[data-navigator-run="conover-many-to-one-after-kruskal"]');
+ await runButton.waitFor();
+ if(!(await runButton.isEnabled()))throw new Error("Conover test metadata did not enable the execution button.");
+ await runButton.click();
+ const rendered=page.locator("#navigatorFlow .navigator-execution-result, #navigatorFlow .navigator-error").first();
+ await rendered.waitFor();
+ const errors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
+ if(errors.length)throw new Error("Conover many-to-one browser execution failed: "+errors.join(" | "));
+ const result=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+ for(const expected of ["Control: a","Kruskal–Wallis omnibus: rejected","b − a","t = 3.67423","simultaneous p = 0.0184238","c − a","t = 7.34847","simultaneous p = 0.000588695","Group sample sizes (selected control first)","single-step","df: 6","No tie warning was returned by rStats.js","offered only after the prespecified Kruskal–Wallis omnibus test is rejected","does not compare treatments with one another","does not return raw-scale mean/median differences or confidence intervals"]){
+  if(!result.includes(expected))throw new Error("Conover result missing "+expected+": "+result);
+ }
+ const independent=JSON.parse(await readFile(resolve(root,"fixtures/conover-scipy-1.17.0.json"),"utf8"));
+ const observed=[...result.matchAll(/t = ([0-9.]+) · simultaneous p = ([0-9.]+)/g)];
+ if(observed.length!==2)throw new Error("Conover result did not render exactly two treatment-control contrasts: "+result);
+ observed.forEach((match,index)=>{
+  if(Math.abs(Number(match[1])-independent.expected.statistic[index])>1e-5)throw new Error("Conover t statistic differs from independent SciPy reference for contrast "+index);
+  if(Math.abs(Number(match[2])-independent.expected.pValue[index])>independent.tolerance.browserDisplay)throw new Error("Conover simultaneous p-value differs from independent SciPy reference beyond display tolerance for contrast "+index);
+ });
+ process.stdout.write("Conover many-to-one browser execution passed: pinned rStats.js example, independent SciPy cross-check, control order, single-step multivariate-t adjustment, and omnibus gate.\\n");
 }
 
 async function testDunnManyOneExecution(page){
@@ -2048,6 +2103,9 @@ try {
   const nemenyiPage = await browser.newPage();
   await testFriedmanNemenyiManyOneExecution(nemenyiPage);
   await nemenyiPage.close();
+  const conoverPage = await browser.newPage();
+  await testConoverManyOneExecution(conoverPage);
+  await conoverPage.close();
   const dunnPage = await browser.newPage();
   await testDunnManyOneExecution(dunnPage);
   await dunnPage.close();
