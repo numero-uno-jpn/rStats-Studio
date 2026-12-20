@@ -1155,3 +1155,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the separate smoothing of positive demand sizes and inter-demand intervals, Croston/SBA/SBJ correction formulas, the average-rate (not event-timing) interpretation, and the implementation-specific last-observation convention. No correction proposed.
+
+### `timeseries.forecast.evaluation`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves held-out/rolling-origin validation, the MAE/RMSE/MASE distinctions, paired-error Diebold–Mariano testing and horizon-aware variance, tsCV's one-step default, and the h>1 fallback behavior. No correction proposed.
