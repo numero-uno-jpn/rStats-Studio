@@ -454,7 +454,7 @@ async function testCorrelation(page, targetLabel, methodId, expectedEstimate, ex
 }
 
 async function testOrdinalCorrelation(page) {
-  const csv = "severity,score,other\\nlow,1,5\\nmedium,2,4\\nhigh,3,3\\nlow,4,2\\nmedium,5,1\\nhigh,6,6\\n";
+  const csv = "severity,score,other\nlow,1,5\nmedium,2,4\nhigh,3,3\nlow,4,2\nmedium,5,1\nhigh,6,6\n";
   await page.goto(baseUrl);
   await page.locator("#csv").setInputFiles({ name: "ordinal-correlation.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
   await page.waitForFunction(() => document.querySelector("#dataset")?.textContent === "ordinal-correlation.csv");
@@ -482,7 +482,7 @@ async function testOrdinalCorrelation(page) {
   if (!resultText.includes("Estimate ρ") || !resultText.includes("Complete pairs") || !resultText.includes("6")) {
     throw new Error("Unexpected ordinal Spearman execution: " + resultText);
   }
-  process.stdout.write("Ordinal Spearman browser check passed: category order confirmed before rank coding and execution.\\n");
+  process.stdout.write("Ordinal Spearman browser check passed: category order confirmed before rank coding and execution.\n");
 }
 
 async function testAgreementKappa(page) {
