@@ -1344,6 +1344,9 @@ test("two-proportion equivalence requires a prespecified risk-difference margin 
  const missingPolicy=recommend("proportion-equivalence-missing-not-prespecified");
  assert.equal(missingPolicy.recommendations.some(item=>item.methodId==="binom-difference-equivalence"),false);
  assert.equal(missingPolicy.abstentions.some(item=>item.id==="binom-difference-equivalence-missing-policy-abstain"),true);
+ const paired=recommend("proportion-equivalence-paired-design");
+ assert.equal(paired.recommendations.some(item=>item.methodId==="binom-difference-equivalence"),false);
+ assert.equal(paired.abstentions.some(item=>item.id==="binom-difference-equivalence-paired-design-abstain"),true);
  const question=questions.find(item=>item.id==="binomial-equivalence-margin");
  assert.equal(question?.fields?.find(field=>field.id==="scale")?.options?.[0]?.value,"proportion-difference");
 });
