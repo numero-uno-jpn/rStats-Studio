@@ -4768,6 +4768,165 @@
         "Utiliser ACF et les tests de Box pour les diagnostics d’autocorrélation.",
         "Comparer des modèles non linéaires motivés par la théorie à l’aide des diagnostics de résidus et des performances hors échantillon."
       ]
+    },
+    {
+      "id": "test.sequence-randomness",
+      "title": "Test des runs pour une séquence à deux catégories",
+      "summary": "Utilise le nombre de runs dans une séquence binaire ordonnée pour évaluer si son ordre est compatible avec une hypothèse nulle de hasard.",
+      "question": "Les deux catégories sont-elles entremêlées d’une manière compatible avec l’hypothèse nulle de hasard du test ?",
+      "whenToUse": [
+        "Utiliser ce test pour une séquence binaire ordonnée lorsque la question est de savoir si les deux catégories sont réparties au hasard, conditionnellement à leurs effectifs observés.",
+        "Conserver l’ordre temporel ou séquentiel d’origine ; le test n’a pas de sens après le tri des observations."
+      ],
+      "assumptions": [
+        "Il existe exactement deux catégories distinctes et au moins trois observations.",
+        "Sous l’hypothèse nulle, l’ordre est aléatoire conditionnellement aux effectifs des deux catégories.",
+        "Le test utilise une approximation normale standard sans correction de continuité."
+      ],
+      "interpretation": [
+        "Un run est une suite consécutive maximale d’une même catégorie. Le nombre attendu de runs est 1 + 2 n1 n2/n.",
+        "Un nombre de runs inférieur à l’attendu indique un regroupement des mêmes catégories ; un nombre supérieur indique une alternance entre catégories.",
+        "`alternative: \"less\"` teste un nombre de runs inférieur, `\"greater\"` un nombre supérieur et `\"two.sided\"` (par défaut) teste tout écart."
+      ],
+      "cautions": [
+        "La valeur p repose sur une approximation normale qui peut être médiocre pour les séquences courtes ou des effectifs de catégories très déséquilibrés.",
+        "Avec exactement deux observations et deux catégories différentes, la variance du nombre de runs est nulle et la statistique/valeur p sont indéfinies.",
+        "Les valeurs manquantes sont rejetées plutôt qu’omises ; la fonction exige exactement deux valeurs distinctes.",
+        "Le test évalue l’ordre aléatoire conditionnellement aux effectifs des catégories. Ce n’est pas un test général d’indépendance pour tout processus de série temporelle et il n’identifie pas la forme de la dépendance sérielle.",
+        "Ne pas trier la séquence ni supprimer les informations temporelles ou d’ordre avant le test."
+      ],
+      "alternatives": [
+        "Utiliser ACF et les tests portemanteau pour la corrélation sérielle dans les séries temporelles quantitatives.",
+        "Utiliser des modèles de probabilités de transition ou des modèles catégoriels de séries temporelles lorsque la question porte sur la dépendance de la catégorie suivante à la catégorie actuelle."
+      ]
+    },
+    {
+      "id": "test.posthoc.rank-all-pairs",
+      "title": "Comparaisons toutes paires par les rangs pour groupes indépendants",
+      "summary": "Compare toutes les paires de groupes indépendants au moyen de procédures fondées sur les rangs.",
+      "question": "Quels groupes indépendants diffèrent selon la distribution des résultats fondée sur les rangs ou les effets relatifs ?",
+      "whenToUse": [
+        "Utiliser ces procédures après ou parallèlement à une analyse de rangs à plusieurs groupes lorsque toutes les comparaisons par paires sont pertinentes.",
+        "Choisir entre DSCF, Dunn, Conover ou Nemenyi selon la cible et les hypothèses de la procédure."
+      ],
+      "assumptions": [
+        "Les groupes sont indépendants ; les plans en blocs ou à mesures répétées exigent une autre procédure.",
+        "Les méthodes fondées sur les rangs n’estiment généralement pas les différences de moyennes par paires.",
+        "Le traitement des ex æquo et l’ajustement des valeurs p dépendent de la méthode choisie.",
+        "DSCF utilise la plus petite statistique U de Mann–Whitney par paire. Conover utilise par défaut une méthode studentisée de l’étendue en une étape ; Dunn utilise par défaut des valeurs p ajustées par Holm ; Nemenyi utilise par défaut la distribution de l’étendue studentisée de Tukey sans correction des ex æquo."
+      ],
+      "interpretation": [
+        "Chaque comparaison porte sur une statistique fondée sur les rangs ou un effet relatif, et non automatiquement sur une différence de médianes.",
+        "Les valeurs p ajustées tiennent compte de la famille définie selon la procédure choisie.",
+        "La référence par défaut de Conover utilise k moyennes et N−k degrés de liberté ; les autres ajustements de valeurs p utilisent des valeurs p fondées sur t. L’option Chisquare de Nemenyi applique une correction des ex æquo et utilise k−1 degrés de liberté."
+      ],
+      "cautions": [
+        "Ne pas considérer DSCF, Dunn, Conover et Nemenyi comme interchangeables.",
+        "Ne pas utiliser des procédures pour groupes indépendants avec des mesures répétées.",
+        "Le test omnibus et les comparaisons post-hoc répondent à des questions différentes.",
+        "L’option Tukey par défaut de Nemenyi n’est pas corrigée pour les ex æquo et émet un avertissement ; vérifier si le profil des ex æquo rend l’approximation appropriée."
+      ],
+      "alternatives": [
+        "Utiliser des comparaisons paramétriques toutes paires de moyennes lorsque l’estimand de moyenne et les hypothèses du modèle conviennent.",
+        "Utiliser des procédures post-hoc de Friedman pour les plans en blocs complets."
+      ]
+    },
+    {
+      "id": "test.posthoc.blocked-all-pairs",
+      "title": "Comparaisons toutes paires après un test de Friedman",
+      "summary": "Compare les conditions de traitement deux à deux à l’aide des rangs au sein des blocs après un plan de Friedman en blocs complets.",
+      "question": "Quelles conditions de traitement diffèrent lorsque les mêmes blocs ou sujets reçoivent chaque traitement ?",
+      "whenToUse": [
+        "Utiliser cette procédure après une analyse de Friedman lorsque toutes les paires de traitements nécessitent des comparaisons complémentaires.",
+        "L’utiliser uniquement lorsque chaque bloc contient une observation pour chaque traitement."
+      ],
+      "assumptions": [
+        "Les blocs sont indépendants les uns des autres et les traitements sont observés dans chaque bloc.",
+        "Les méthodes utilisent les rangs au sein des blocs ; les observations ne sont pas indépendantes entre traitements à l’intérieur d’un bloc.",
+        "Conover et Nemenyi utilisent des statistiques et des constructions de valeurs p différentes.",
+        "Le plan doit être complet et sans répétition : chaque combinaison traitement-bloc apparaît exactement une fois."
+      ],
+      "interpretation": [
+        "Les comparaisons portent sur les différences de rangs moyens des traitements entre les blocs.",
+        "Les valeurs p tiennent compte de la famille de toutes les paires selon la méthode choisie.",
+        "La méthode en une étape par défaut de Conover utilise une référence de l’étendue studentisée à degrés de liberté infinis ; les autres ajustements utilisent des valeurs p fondées sur t avec (b−1)(k−1) degrés de liberté. Nemenyi utilise q = |R̄i−R̄j| / sqrt(k(k+1)/(12b))."
+      ],
+      "cautions": [
+        "Ne pas utiliser des tests post-hoc de rangs pour groupes indépendants avec des observations répétées ou en blocs.",
+        "Des blocs incomplets ou plusieurs observations par cellule bloc-traitement exigent une méthode correspondant à ce plan."
+      ],
+      "alternatives": [
+        "Utiliser des procédures post-hoc de rangs pour groupes indépendants après Kruskal–Wallis.",
+        "Utiliser des contrastes planifiés pour un petit ensemble de comparaisons de traitements défini à l’avance."
+      ]
+    },
+    {
+      "id": "test.posthoc.pairwise-wilcox",
+      "title": "Tests de Wilcoxon par paires pour groupes indépendants ou appariés",
+      "summary": "Effectue des tests de Wilcoxon par paires, de somme des rangs ou de rangs signés, avec un ajustement des valeurs p spécifié.",
+      "question": "Quelles paires diffèrent selon le test de rangs pour échantillons indépendants ou appariés ?",
+      "whenToUse": [
+        "Utiliser ces tests pour des comparaisons multiples par paires lorsque la cible du test de somme des rangs ou des rangs signés de Wilcoxon correspond au plan.",
+        "Définir explicitement l’option paired pour correspondre à des groupes indépendants ou à des observations répétées appariées."
+      ],
+      "assumptions": [
+        "Le mode indépendant exige des groupes indépendants ; le mode apparié exige des mesures correctement alignées provenant des mêmes sujets ou de paires appariées.",
+        "Le calcul exact ou par permutation change en présence d’ex æquo ou de différences nulles.",
+        "La famille de comparaisons et la méthode d’ajustement doivent être définies à l’avance.",
+        "Les valeurs par défaut sont l’ajustement de Holm, les alternatives bilatérales, les échantillons indépendants et le caractère exact automatique (exact lorsque les deux échantillons comptent moins de 50 observations)."
+      ],
+      "interpretation": [
+        "Chaque paire possède son propre test fondé sur les rangs ; les valeurs p rapportées sont ajustées pour la famille choisie.",
+        "La méthode indiquée dans le résultat reflète la comparaison finale par paires et peut ne pas résumer toutes les paires lorsque les tailles d’échantillon diffèrent.",
+        "Lorsque exact=null, des valeurs p exactes sont utilisées pour les petites paires (les deux échantillons sous 50) ; les ex æquo ou différences nulles déclenchent un calcul conditionnel par permutation sur les rangs moyens."
+      ],
+      "cautions": [
+        "Ne pas activer le mode apparié sauf si les lignes sont correctement appariées.",
+        "Les ex æquo et les différences nulles influencent les calculs exacts.",
+        "Un résultat de test fondé sur les rangs n’est pas automatiquement une différence de médianes.",
+        "Le champ method du résultat décrit la dernière comparaison par paires ; ne pas supposer qu’il résume toutes les paires lorsque les tailles d’échantillon ou les profils d’ex æquo diffèrent.",
+        "La correction de continuité est activée par défaut ; les termes d’Edgeworth ne modifient les valeurs p qu’en l’absence d’ex æquo et de différences nulles, tandis que les intervalles et estimations utilisent uniquement la correction de continuité.",
+        "En présence d’ex æquo ou de différences nulles, l’inférence exacte est conditionnelle aux rangs moyens ; les tests de rangs signés appariés utilisent la convention de Pratt pour les zéros. L’étiquette de méthode ne décrit que la dernière comparaison par paires."
+      ],
+      "alternatives": [
+        "Utiliser des procédures post-hoc de Friedman pour les comparaisons toutes paires en blocs complets.",
+        "Utiliser des tests t paramétriques par paires lorsque l’estimand de moyenne et les hypothèses du modèle conviennent."
+      ]
+    },
+    {
+      "id": "diagnostic.roc.multiclass",
+      "title": "Analyse ROC multiclasse",
+      "summary": "Résume la discrimination entre des classes de référence sélectionnées en moyennant les comparaisons de classes par paires (AUC de Hand–Till).",
+      "question": "Dans quelle mesure un marqueur numérique ou un ensemble de scores propres aux classes distingue-t-il les classes de référence sélectionnées ?",
+      "whenToUse": [
+        "Utiliser cette méthode lorsque le résultat de référence comporte au moins deux classes mutuellement exclusives ; la méthode est destinée aux comparaisons multiclasse mais accepte également deux classes.",
+        "Utiliser un marqueur numérique pour construire une courbe ROC pour chaque paire de classes, ou fournir une colonne de score pour chaque classe lorsque des scores de modèle propres aux classes sont disponibles."
+      ],
+      "assumptions": [
+        "Les classes de référence sont définies de manière cohérente et l’ordre de classes sélectionné reflète les comparaisons par paires souhaitées.",
+        "Chaque AUC par paire compare des observations indépendantes provenant des deux classes.",
+        "Avec un seul marqueur, la direction de discrimination doit avoir un sens pour chaque paire ; la direction par défaut est choisie séparément pour chaque paire.",
+        "Avec des scores propres aux classes, chaque colonne de score doit classer sa propre classe au-dessus des autres lorsque la direction est '>'."
+      ],
+      "interpretation": [
+        "Avec un seul marqueur, la méthode calcule une courbe ROC pour chaque paire de classes sélectionnée et moyenne les AUC par paires, en attribuant le même poids à chaque paire de classes.",
+        "Avec des scores propres aux classes, chaque paire contribue deux AUC, l’une utilisant le score propre à chaque classe ; leur moyenne est l’AUC de la paire, et l’AUC multiclasse moyenne ces valeurs par paire.",
+        "Une AUC plus élevée indique une meilleure discrimination par classement entre les paires de classes sélectionnées. Ce n’est ni une sensibilité ni une spécificité à un seuil unique.",
+        "Avec une matrice de scores, la direction par défaut '>' signifie que le score propre à une classe doit généralement être plus élevé pour les membres de cette classe."
+      ],
+      "cautions": [
+        "Ne pas interpréter l’AUC multiclasse comme une sensibilité ou spécificité à un seuil unique, ni comme la précision d’une affectation finale de classe.",
+        "Ne pas supposer que le résultat est identique à une moyenne d’AUC un-contre-tous ; la méthode de Hand–Till utilise des comparaisons de classes par paires.",
+        "L’ordre des classes et les noms/l’ordre des colonnes de scores influencent les comparaisons par paires incluses et leur orientation.",
+        "La direction 'auto' n’est disponible que pour un seul marqueur. Pour des scores propres aux classes, utiliser '>' lorsque les scores de la classe propre doivent être plus élevés, ou '<' pour la direction complémentaire.",
+        "Les classes sans colonne de score et les colonnes de score ne correspondant pas à une classe de référence sont omises avec des avertissements ; au moins deux classes appariées restent nécessaires.",
+        "Les étiquettes de classe manquantes sont exclues. Avec des scores propres aux classes, une valeur manquante dans une colonne de score affecte les courbes de cette colonne, pas toutes les autres comparaisons entre colonnes.",
+        "Les scores propres aux classes n’ont pas besoin d’être des probabilités ni de sommer à un."
+      ],
+      "alternatives": [
+        "Utiliser l’analyse ROC binaire lorsque la classe de cas et la classe témoin constituent la cible définie à l’avance.",
+        "Utiliser une matrice de confusion et des sensibilités/spécificités propres aux classes lorsque la question concerne des affectations de classes à seuil."
+      ]
     }
   ]
 }
