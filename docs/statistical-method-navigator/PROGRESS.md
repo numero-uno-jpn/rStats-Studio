@@ -891,3 +891,9 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Catalog counts: 86 methods, 67 rules, 34 questions, 138 scenarios. Integrity audit: no duplicate IDs or unresolved rule/scenario ID references.
 - Validation: GitHub Actions run [50569000928](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50569000928) passed Node tests and Chromium browser smoke, including the Boschloo path.
 - Commits: engine `fc8c2c95583e661dc66ac811ad9a1515cc9acb28`; question `4be91e586c69447cb89cdae73617743e4dcf8627`; rule `c417f0bdee1e3dc71ad17d96e62b24943aadf15f`; tests `2f145f984fac80eeafa580784d84448f5263ecef`; scenario `5e681b680458e280f17a89c5c56b1d72677cb024`; browser `6a0675784a59b16ec2f60eb415197d66f75cce35`; method record `aa1ac8a2ca5e37c4845c026901e3650ce2ce8986`; plan `9000e81fd0f7b1c1e824e943696c3058e5863684`.
+
+### Step 78 — Audit Cramér's V availability before promising an effect size (2026-12-20)
+- Checked the pinned rStats.js v1.43.0 package export map and public declaration files for the root package, tests entry, and descriptive entry.
+- No public Cramér's V export is present in those declaration surfaces. Recorded this as an upstream capability gap in the Pearson method knowledge and plan.
+- The Navigator will not hand-code Cramér's V in Studio or present it as a computed output until a separately tested public rStats.js implementation exists. This preserves the project rule that statistical calculations belong in rStats.js.
+- Commits: method knowledge `18dc21ad482c4f5391caf2f18f06fa4d7e26c5a4`; plan `c266a2be058b9e01ec5248def621fba44986e588`.
