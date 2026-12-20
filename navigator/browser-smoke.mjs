@@ -286,8 +286,9 @@ try {
   await assertQuestionOptions(page, "What do you want to establish", [
     "Describe a variable or the dataset",
     "Estimate an effect or difference",
-    "Test a prespecified hypothesis"
-  ], ["Predict an outcome", "Evaluate diagnostic accuracy"]);
+    "Test a prespecified hypothesis",
+    "Predict an outcome"
+  ], ["Evaluate diagnostic accuracy"]);
   const navigatorErrors = await page.locator("#navigatorFlow .navigator-error").allTextContents();
   if (navigatorErrors.some(message => message.trim().length > 0)) throw new Error("Navigator displayed an error state: " + navigatorErrors.join(" | ") + "; page errors: " + pageErrors.join(" | "));
   const firstPrompt = await page.locator("#navigatorFlow h3").first().textContent();
