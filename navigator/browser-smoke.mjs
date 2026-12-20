@@ -37,6 +37,30 @@ async function answerProfileOption(page, prompt, prefix) {
   await select.selectOption(value);
   await page.locator("#navQuestionForm button[type=submit]").click();
 }
+async function testResponsiveLayout(page) {
+  for (const viewport of [{ width: 320, height: 640 }, { width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1440, height: 900 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto(baseUrl);
+    await page.locator('[data-sheet="navigator"]').click();
+    await page.locator("#navQuestionForm").waitFor();
+    const dimensions = await page.evaluate(() => ({
+      viewportWidth: window.innerWidth,
+      documentWidth: document.documentElement.scrollWidth,
+      bodyWidth: document.body.scrollWidth
+    }));
+    if (dimensions.documentWidth > dimensions.viewportWidth + 1 || dimensions.bodyWidth > dimensions.viewportWidth + 1) {
+      throw new Error("Horizontal page overflow at " + viewport.width + "px: " + JSON.stringify(dimensions));
+    }
+    const control = page.locator("#navQuestionForm select").first();
+    const bounds = await control.boundingBox();
+    if (!bounds || bounds.x < -1 || bounds.x + bounds.width > viewport.width + 1) {
+      throw new Error("Initial Navigator control is clipped at " + viewport.width + "px");
+    }
+    const controlId = await control.getAttribute("id");
+    const label = await page.locator('label[for="' + controlId + '"]').textContent();
+    if (!label?.trim()) throw new Error("Navigator select has no associated visible label at " + viewport.width + "px");
+  }
+}
 async function testCatalogRetry(page) {
   await page.route("**/docs/statistical-method-navigator/question-catalog.v0.json", route => route.abort());
   await page.goto(baseUrl);
@@ -182,6 +206,10 @@ try {
   await testCatalogRetry(retryPage);
   await retryPage.close();
   process.stdout.write("Catalog failure/retry browser check passed: a failed question-catalog request shows a recoverable error, and Retry loads the initial question.\\n");
+  const responsivePage = await browser.newPage();
+  await testResponsiveLayout(responsivePage);
+  await responsivePage.close();
+  process.stdout.write("Responsive browser checks passed at 320, 390, 768, and 1440 CSS pixels with no horizontal page overflow or clipped/unlabelled initial controls.\\n");
 } finally {
   await browser.close();
   await new Promise(resolveClose => server.close(resolveClose));
