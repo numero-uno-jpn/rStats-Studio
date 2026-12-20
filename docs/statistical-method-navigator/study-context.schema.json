@@ -663,6 +663,14 @@
             "greater",
             "unsure"
           ]
+        },
+        "manyToOneRankAlternative": {
+          "enum": [
+            "two.sided",
+            "less",
+            "greater",
+            "unsure"
+          ]
         }
       }
     },
