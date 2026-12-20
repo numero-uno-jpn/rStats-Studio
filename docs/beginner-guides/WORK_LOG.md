@@ -792,3 +792,10 @@
 - Translated concepts 111–120 into zh-CN.
 - Preserved distance/scale dependence, MDS coordinate indeterminacy, factor/PCA distinction, LDA covariance assumptions, canonical variable sign convention, MCA inertia variants, sequential Type I MANOVA and Shewhart/CUSUM implementation-specific limits.
 - Chinese locale now contains 120 of 168 entries.
+
+
+## 2026-12-20 — Step 101: Simplified Chinese translation batch 13
+
+- Translated concepts 121–130 into zh-CN.
+- Preserved multivariate chart limit distributions, binomial/Poisson variance formulas, capability versus specification limits, known population-SD requirement, sample-size output conventions, smoother-specific defaults and forecast horizon/interval caveats.
+- Chinese locale now contains 130 of 168 entries.

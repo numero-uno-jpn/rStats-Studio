@@ -1294,3 +1294,9 @@
 
 - Added Chinese guidance for clustering, MDS, factor analysis, LDA, Naive Bayes, canonical correlation, correspondence/MCA, MANOVA, Shewhart and CUSUM/EWMA charts.
 - Preserved exploratory versus inferential scope, latent-model assumptions, rank/scale distinctions, MANOVA term ordering and chart-specific control-limit/run-rule behavior. Simplified Chinese coverage is now **120 / 168**.
+
+
+## 2026-12-20 — Step 164: Simplified Chinese translation batch 13
+
+- Added Chinese guidance for Hotelling T² charts, count overdispersion, Pareto charts, process capability, known-SD z tests, trial planning, classical power, local/kernel smoothing, splines and forecasting.
+- Preserved Phase-I/II limits, overdispersion model selection, capability stability/normality, z-versus-t requirements, trial output units, smoother defaults and temporal validation. Simplified Chinese coverage is now **130 / 168**.
