@@ -1857,3 +1857,9 @@
 - Translated concepts 111–120 into Brazilian Portuguese: cluster analysis, multidimensional scaling, maximum-likelihood factor analysis, LDA, naive Bayes, canonical correlation, correspondence analysis/MCA, MANOVA, Shewhart charts and CUSUM/EWMA charts.
 - Preserved linkage/algorithm and one-dimensional ckmeans constraints; classical/non-metric/Sammon stress distinctions; common-factor versus PCA assumptions; LDA priors and covariance rank; naive Bayes conditional independence and missing-level behavior; canonical set-rank limits; MCA inertia variants; MANOVA Type I term ordering; control-limit versus specification-limit distinction; and CUSUM/EWMA state continuation/OC beta caveats.
 - Portuguese now contains 120/168 entries in exact English ID order. Next: translate concepts 121–130.
+
+## 2026-12-20 — Step 257: Brazilian Portuguese translation batch 13
+
+- Translated concepts 121–130 into Brazilian Portuguese: Hotelling T² control charts, binomial/Poisson overdispersion, Pareto charts, process capability, known-SD z tests, trial-planning overview, classical power calculations, local/kernel smoothing, smoothing/interpolation splines and time-series forecasting.
+- Preserved phase-I/phase-II reference limits and covariance requirements; one-sided overdispersion and zero-variance cases; frequency versus severity in Pareto; process stability versus specification limits; known population SD versus estimated SD; distinct trial-planning units and margins; pwr effect-size scales; local-smoother defaults; interpolation versus denoising; and rolling-origin validation, seasonality and external-regressor constraints.
+- Portuguese now contains 130/168 entries in exact English ID order. Next: translate concepts 131–140.
