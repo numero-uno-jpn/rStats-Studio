@@ -349,3 +349,16 @@ All eight fields and all array elements were checked. The translation preserves 
 - **Existing:** 「α=0.05では双対区間は90%で、マージン内に入る必要があります。」
 - **Suggested replacement:** 「α=0.05ではTOSTに対応する区間は90%であり、その区間全体が同等性マージン内に入る必要があります。」
 - **Rationale:** 「双対区間」は同等性検定の初学者向け説明として意味が取りにくく、前項で確認した「双対信頼区間」と同じ用語上の問題があります。区間全体がマージン内に入る条件も明示します。
+
+### `test.equivalence.proportion`
+
+**Status:** reviewed — findings.
+
+All eight fields and all array elements were checked. The translation correctly preserves the absolute risk-difference estimand, both boundary null hypotheses, the larger-of-two-p-values rule, the strict independence requirement, and the method-specific variance distinctions.
+
+**Finding 1**
+- **Field:** `interpretation[2]`
+- **Severity:** Minor (recurring terminology / readability)
+- **Existing:** 「返される区間はp1−p2に対する双対1−2α信頼区間です。」
+- **Suggested replacement:** 「返される区間はp1−p2に対するTOSTに対応する信頼区間で、信頼水準は1−2αです。」
+- **Rationale:** 「双対信頼区間」という表現がこの項目にも現れています。前の同等性項目と同じ表現に統一し、信頼水準と区間の意味を自然な日本語で明確にします。
