@@ -1362,7 +1362,8 @@ test("two-proportion equivalence excludes missing rows only under a prespecified
  const execution=executeBinomDifferenceEquivalence(...args,()=>result);
  assert.equal(execution.missingRows,1);
  assert.equal(execution.completeRows,5);
- assert.throws(()=>executeBinomDifferenceEquivalence(...args.slice(0,7).concat(["no-missing-values",...args.slice(8)],()=>result),/prespecified complete-case/);
+ const noPolicyArgs=[...args];noPolicyArgs[7]="no-missing-values";
+ assert.throws(()=>executeBinomDifferenceEquivalence(...noPolicyArgs,()=>result),/prespecified complete-case/);
 });
 
 test("two-proportion equivalence rejects unsupported design, scale, margin, and malformed public results",()=>{
