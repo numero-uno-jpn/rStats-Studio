@@ -158,6 +158,20 @@ export function getRocComparisonMarkerCandidates(profile, excludedColumnIds = []
     ["continuous", "positive-continuous"].includes(columnMeasurement(column)) &&
     !excluded.has(column.id)).map(column => columnOption(column));
 }
+
+export function getRocComparisonCohortCandidates(profile, studyContext = {}) {
+  const excluded = [studyContext.rocComparison?.referenceStandardColumnId, studyContext.rocComparison?.marker1ColumnId, studyContext.rocComparison?.marker2ColumnId].filter(Boolean);
+  return (profile?.columns || []).filter(column => isUsableColumn(column) &&
+    ["binary", "nominal"].includes(columnMeasurement(column)) &&
+    !excluded.includes(column.id) &&
+    (column.observedLevels || []).length === 2).map(column => columnOption(column));
+}
+export function getRocComparisonCohortLevelCandidates(profile, studyContext = {}) {
+  const column = findColumn(profile, studyContext.rocComparison?.cohortColumnId);
+  if (!column || !["binary", "nominal"].includes(columnMeasurement(column))) return [];
+  return (column.observedLevels || []).map(level => ({value:String(level),label:{en:String(level),ja:String(level)}}));
+}
+
 export function getRocComparisonCaseLevelCandidates(profile, studyContext = {}) {
   const column = findColumn(profile, studyContext.rocComparison?.referenceStandardColumnId);
   if (!column || columnMeasurement(column) !== "binary") return [];
@@ -647,6 +661,8 @@ export function resolveOptionsSource(source, profile, studyContext = {}) {
     case "profile.rocComparisonMarker1Candidates": return getRocComparisonMarkerCandidates(profile, studyContext.rocComparison?.referenceStandardColumnId ? [studyContext.rocComparison.referenceStandardColumnId, studyContext.rocComparison.marker2ColumnId].filter(Boolean) : [studyContext.rocComparison?.marker2ColumnId].filter(Boolean));
     case "profile.rocComparisonMarker2Candidates": return getRocComparisonMarkerCandidates(profile, [studyContext.rocComparison?.referenceStandardColumnId, studyContext.rocComparison?.marker1ColumnId].filter(Boolean));
     case "profile.rocComparisonCaseLevelCandidates": return getRocComparisonCaseLevelCandidates(profile, studyContext);
+    case "profile.rocComparisonCohortCandidates": return getRocComparisonCohortCandidates(profile, studyContext);
+    case "profile.rocComparisonCohortLevelCandidates": return getRocComparisonCohortLevelCandidates(profile, studyContext);
     case "profile.rocReferenceCandidates": return getRocReferenceCandidates(profile);
     case "profile.rocMarkerCandidates": return getRocMarkerCandidates(profile, studyContext.rocAnalysis?.referenceStandardColumnId);
     case "profile.rocCaseLevelCandidates": return getRocCaseLevelCandidates(profile, studyContext);
@@ -1288,6 +1304,28 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
     delete context.rocComparison.missingHandling;
     delete context.rocComparison.confLevel;
     rocComparisonResetIds.push("roc-comparison-missing-policy", "roc-comparison-confidence-level");
+
+  } else if (question.id === "roc-comparison-cohort-column") {
+    delete context.rocComparison.cohort1Level;
+    delete context.rocComparison.cohort2Level;
+    delete context.rocComparison.independentCohortsConfirmed;
+    delete context.rocComparison.missingHandling;
+    rocComparisonResetIds.push("roc-comparison-cohort1-level", "roc-comparison-cohort2-level",
+      "roc-comparison-independent-cohorts", "roc-comparison-unpaired-missing-policy");
+  } else if (question.id === "roc-comparison-cohort1-level") {
+    delete context.rocComparison.cohort2Level;
+    delete context.rocComparison.independentCohortsConfirmed;
+    delete context.rocComparison.missingHandling;
+    rocComparisonResetIds.push("roc-comparison-cohort2-level", "roc-comparison-independent-cohorts", "roc-comparison-unpaired-missing-policy");
+  } else if (question.id === "roc-comparison-cohort2-level") {
+    delete context.rocComparison.independentCohortsConfirmed;
+    delete context.rocComparison.missingHandling;
+    rocComparisonResetIds.push("roc-comparison-independent-cohorts", "roc-comparison-unpaired-missing-policy");
+  } else if (question.id === "roc-comparison-independent-cohorts") {
+    delete context.rocComparison.missingHandling;
+    rocComparisonResetIds.push("roc-comparison-unpaired-missing-policy");
+  } else if (question.id === "roc-comparison-unpaired-missing-policy") {
+    // The unpaired DeLong route has no confidence interval; no downstream confidence-level answer exists.
   } else if (question.id === "roc-comparison-missing-policy") {
     delete context.rocComparison.confLevel;
     rocComparisonResetIds.push("roc-comparison-confidence-level");
