@@ -1698,3 +1698,9 @@
 - Preserved Welch versus pooled Student assumptions and mean(x)−mean(y) direction; paired-difference interpretation and whole-pair missingness; Pearson/Fisher/Boschloo table and margin distinctions; censoring/risk-set and status-code behavior; and sample-size output units/defaults.
 - Checked the first five entries against English for exact IDs, field keys and non-empty strings/arrays: **0 issues**.
 - Next batch: concepts 6–10.
+## 2026-12-20 — French localization batch 2
+
+- French locale now contains **10/168** concepts. Concepts 6–10 cover one-sample t tests, chi-square goodness of fit, location/spread summaries, distribution shape, and distribution plots.
+- Preserved reference-mean versus difference interpretation and one-sided intervals; goodness-of-fit versus independence and simulated-p-value defaults; geometric-mean domain and zero handling; excess-kurtosis and estimator conventions; and histogram/ECDF/density binning, missing-value and bandwidth behavior.
+- Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
+- Next batch: concepts 11–15.
