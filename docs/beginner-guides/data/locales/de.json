@@ -4441,6 +4441,173 @@
         "Verwenden Sie das Konzept zur Prognosebewertung für zurückgehaltene Genauigkeit, Kreuzvalidierung mit fortlaufendem Prognoseursprung und Modellvergleiche.",
         "Verwenden Sie Zeitreihenzerlegung, wenn zunächst Trend- und Saisonkomponenten beschrieben und nicht prognostiziert werden sollen."
       ]
+    },
+    {
+      "id": "timeseries.autocorrelation",
+      "title": "Autokorrelation und Kreuzkorrelation",
+      "summary": "Beschreibt Abhängigkeiten über Zeitverzögerungen innerhalb einer Reihe oder zwischen ausgerichteten Reihen und prüft eine gemeinsame White-Noise-Nullhypothese.",
+      "question": "Weist die Reihe weiterhin serielle Korrelation auf, oder hängen zwei ausgerichtete Reihen bei bestimmten Verzögerungen zusammen?",
+      "whenToUse": [
+        "Verwenden Sie ACF und PACF, um serielle Abhängigkeit zu untersuchen und plausible Verzögerungsstrukturen zu identifizieren.",
+        "Verwenden Sie Kreuzkorrelation für ausgerichtete Reihenpaare und geben Sie die Konvention für die Verzögerung an.",
+        "Verwenden Sie Box-Pierce- oder Ljung-Box-Tests, um zu prüfen, ob bis zu ausgewählten Verzögerungen Autokorrelation verbleibt."
+      ],
+      "assumptions": [
+        "Die zeitliche Reihenfolge muss korrekt sein; für die übliche Zeitreiheninterpretation sind gleiche Abstände erforderlich.",
+        "Kreuzkorrelation erfordert zwei ausgerichtete Reihen und belegt weder Richtung noch Kausalität.",
+        "Die Box-Pierce- und Ljung-Box-Tests prüfen eine gemeinsame White-Noise-Nullhypothese; bei Residuen angepasster Modelle wählen Sie fitdf zur Berücksichtigung angepasster Parameter.",
+        "Bei der Kreuzkorrelation paart Verzögerung k x[t + k] mit y[t]; geben Sie diese Konvention an, da eine Umkehrung der Reihen die Vorzeicheninterpretation ändert.",
+        "Box.test verwendet standardmäßig lag=1, Box–Pierce und fitdf=0; die Referenzfreiheitsgrade sind lag minus fitdf."
+      ],
+      "interpretation": [
+        "ACF beschreibt die Korrelation bei jeder Verzögerung; PACF beschreibt den zusätzlichen Zusammenhang bei einer Verzögerung nach Berücksichtigung kürzerer Verzögerungen.",
+        "CCF beschreibt den verzögerten Zusammenhang zwischen zwei Reihen unter der Verzögerungskonvention der Funktion.",
+        "Ein kleiner p-Wert des Box-Tests spricht gegen die White-Noise-Nullhypothese bis zur ausgewählten Verzögerung.",
+        "Die standardmäßige maximale Verzögerung ist floor(10 log10(n)) für ACF/PACF und floor(10 log10(n/2)) für CCF, begrenzt auf n−1."
+      ],
+      "cautions": [
+        "Eine signifikante Lag-Korrelation identifiziert für sich genommen keine kausale oder prädiktive Beziehung.",
+        "Ein einzelner Box-Test belegt nicht, dass ein Modell angemessen ist; untersuchen Sie Residuenplots und den Modellkontext.",
+        "Die Wahl von lag und fitdf beeinflusst Teststatistik und Freiheitsgrade.",
+        "Ein Box.test-lag von null oder mindestens der Stichprobengröße ergibt NaN; wählen Sie lag größer als fitdf für eine sinnvolle Chi-Quadrat-Referenz."
+      ],
+      "alternatives": [
+        "Verwenden Sie Unit-Root- und Stationaritätstests für Fragestellungen zur Stationarität.",
+        "Verwenden Sie Spektralverfahren für periodische Strukturen im Frequenzbereich.",
+        "Verwenden Sie AR- oder ARIMA-Modelle, wenn serielle Abhängigkeit modelliert und prognostiziert werden soll."
+      ]
+    },
+    {
+      "id": "timeseries.autoregressive",
+      "title": "Autoregressive (AR-)Modelle",
+      "summary": "Passt ein autoregressives AR(p)-Modell an, das eine Reihe anhand ihrer eigenen früheren Beobachtungen erklärt.",
+      "question": "Wie viel des aktuellen Werts lässt sich durch eine gewichtete Kombination der jüngsten vergangenen Werte derselben Reihe beschreiben?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren für eine univariate Reihe mit regelmäßigen Abständen, wenn die Abhängigkeit von jüngsten Vergangenheitswerten eine plausible Beschreibung ist.",
+        "Untersuchen Sie die Reihe zuvor auf Trend, Saisonalität und wechselnde Varianz; diese AR-Funktion differenziert oder detrendet die Daten nicht automatisch.",
+        "Verwenden Sie eine AIC-basierte Ordnungswahl zum Vergleich möglicher Verzögerungslängen und prüfen Sie anschließend Residuen und Prognoseleistung."
+      ],
+      "assumptions": [
+        "Die Beobachtungen sind chronologisch geordnet und repräsentieren Zeitpunkte mit gleichen Abständen.",
+        "Die Reihe ist hinreichend stationär für eine autoregressive Darstellung; ein wechselnder Mittelwert, Trend oder saisonales Muster kann eine separate Behandlung erfordern.",
+        "Die Abhängigkeit lässt sich sinnvoll durch eine endliche lineare Kombination jüngster vergangener Werte plus Innovation approximieren.",
+        "Residuen sollten keine wesentliche serielle Korrelation mehr aufweisen, wenn das angepasste AR-Modell die lineare Zeitabhängigkeit der Reihe angemessen erfassen soll."
+      ],
+      "interpretation": [
+        "Ein AR(p)-Modell verwendet die vorherigen p Beobachtungen als verzögerte Prädiktoren; p ist die autoregressive Ordnung.",
+        "Die geschätzten Koeffizienten beschreiben, wie jede Verzögerung bedingt auf die übrigen aufgenommenen Verzögerungen zum aktuellen Wert beiträgt.",
+        "AIC vergleicht mögliche Ordnungen durch Abwägung von Anpassung und Modellkomplexität; es wählt unter den betrachteten Ordnungen und nicht notwendigerweise das wahre oder angemessene Modell.",
+        "Die geschätzte Innovationsvarianz beschreibt die verbleibende Ein-Schritt-Variation nach Anpassung der autoregressiven Beziehung."
+      ],
+      "cautions": [
+        "Dies ist ein AR-Modell und kein vollständiges ARIMA-Modell: Es enthält weder Differenzierung noch gleitende Fehler-Mittelwert-Terme.",
+        "Das Abziehen des Stichprobenmittelwerts (Standardeinstellung) entfernt weder Trend noch saisonale Muster.",
+        "Die maximale Kandidatenordnung beeinflusst die AIC-Auswahl; eine am oberen Rand gewählte Ordnung kann darauf hindeuten, dass ein größerer Suchbereich betrachtet werden sollte.",
+        "OLS-Schätzungen sind nicht automatisch auf einen stabilen stationären Prozess beschränkt. Prüfen Sie die angepasste Dynamik und die Residuenautokorrelation.",
+        "Fehlende und unendliche Werte werden zurückgewiesen. Yule-Walker und Burg weisen außerdem konstante Reihen zurück.",
+        "Die Option varMethod wird von der Burg-Implementierung zur Wahl der Berechnung der Innovationsvarianz verwendet; im Yule-Walker-Zweig wird sie trotz der öffentlichen Optionsbeschreibung nicht verwendet."
+      ],
+      "alternatives": [
+        "Verwenden Sie ARIMA, wenn Differenzierung und/oder gleitende Durchschnittsterme zur Beschreibung einer nichtstationären Reihe oder ihrer Innovationen benötigt werden.",
+        "Verwenden Sie exponentielle Glättungsmodelle, wenn Niveau-, Trend- und Saisonkomponenten eine nützlichere Prognosebeschreibung liefern.",
+        "Verwenden Sie ein dynamisches Regressionsmodell, wenn neben den eigenen Verzögerungen der Reihe externe Prädiktoren wichtig sind."
+      ]
+    },
+    {
+      "id": "timeseries.decomposition",
+      "title": "Klassische und STL-Zeitreihenzerlegung",
+      "summary": "Zerlegt eine Zeitreihe mithilfe klassischer Zerlegung, STL oder MSTL in Trend-, Saison- und Restkomponenten.",
+      "question": "Welches wiederkehrende saisonale Muster und welcher langsamere Trend lassen sich von der beobachteten Reihe trennen?",
+      "whenToUse": [
+        "Verwenden Sie klassische Zerlegung, STL oder MSTL zur Beschreibung von Trend-, Saison- und Restkomponenten, wenn eine sinnvolle saisonale Periode vorliegt.",
+        "Wählen Sie additive oder multiplikative Struktur sowie Glättungs- und Robustheitsoptionen passend zur Skala und zum Verhalten der Reihe."
+      ],
+      "assumptions": [
+        "Der Zeitindex ist geordnet und die saisonale Frequenz korrekt.",
+        "Die Reihe enthält genügend vollständige Zyklen für das ausgewählte Verfahren; MSTL erfordert mehr als zwei saisonale Perioden.",
+        "Klassische Zerlegung, STL und MSTL verwenden unterschiedliche Verfahren zur Extraktion der Komponenten und unterscheiden sich im Umgang mit fehlenden Werten.",
+        "Klassische Zerlegung erfordert mindestens zwei vollständige Perioden und verwendet standardmäßig einen symmetrischen gleitenden Durchschnittsfilter.",
+        "STL erfordert eine Frequenz von mindestens 2 und mehr als zwei vollständige Perioden; robustes Anpassen verändert das Iterationsschema und gewichtet auffällige Restwerte geringer."
+      ],
+      "interpretation": [
+        "Der Trend schätzt langsamere Bewegungen, die Saisonkomponente erfasst wiederkehrende Muster innerhalb eines Zyklus, und der Rest enthält die durch diese Komponenten nicht erklärten Schwankungen.",
+        "Die Komponenten hängen von der gewählten Periode, den Fenstern und der additiven oder multiplikativen Struktur ab."
+      ],
+      "cautions": [
+        "Ein Rest ohne offensichtliche Struktur beweist nicht, dass jede zeitliche Abhängigkeit entfernt wurde.",
+        "Saisonalität kann sich im Zeitverlauf ändern; zu wenige Zyklen machen ihre Schätzung instabil.",
+        "Interpolation fehlender Werte ist kein allgemeines Modell für fehlende Daten."
+      ],
+      "alternatives": [
+        "Verwenden Sie ein strukturelles Zustandsraummodell, wenn latente Niveau-, Trend- und Saison-Zustände sowie Beobachtungsrauschen explizit modelliert werden sollen.",
+        "Verwenden Sie Prognoseverfahren, wenn zukünftige Beobachtungen vorhergesagt werden sollen.",
+        "Verwenden Sie Spektralanalyse, wenn Periodizität und Struktur im Frequenzbereich die Hauptfrage sind."
+      ]
+    },
+    {
+      "id": "timeseries.missing-data",
+      "title": "Interpolation fehlender Zeitreihenbeobachtungen",
+      "summary": "Füllt fehlende Werte in einer geordneten Zeitreihe mithilfe linearer Interpolation oder eines saisonalen zerlegungsbasierten Verfahrens auf und erhält beobachtete Werte unverändert.",
+      "question": "Welche plausiblen Werte können an bekannten fehlenden Zeitpunkten eingesetzt werden, damit ein Zeitreihenverfahren angewendet werden kann?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren, wenn das Zeitraster bekannt und regelmäßig ist, aber einige quantitative Beobachtungen fehlen.",
+        "Die Funktion verwendet lineare Interpolation, wenn die Frequenz 1 beträgt oder höchstens zwei vollständige saisonale Perioden beobachtet wurden; bei mehr als zwei Perioden verwendet sie eine robuste MSTL-basierte Saisonbereinigung vor der linearen Interpolation."
+      ],
+      "assumptions": [
+        "Die fehlenden Positionen sind in einem regelmäßigen Zeitindex bekannt; Interpolation behebt keine unbekannten oder unregelmäßigen Beobachtungszeitpunkte.",
+        "Die Werte zwischen beobachteten Punkten sind hinreichend glatt für lineare Interpolation, oder das saisonale Muster ist stabil genug für eine zerlegungsbasierte Interpolation.",
+        "Fehlmechanismus und Lückenlänge führen nicht dazu, dass deterministische Interpolation für die beabsichtigte Analyse ernsthaft irreführend ist."
+      ],
+      "interpretation": [
+        "Die Funktion liefert geschätzte Werte an fehlenden Positionen und lässt beobachtete Werte unverändert.",
+        "Bei einer saisonalen Reihe schätzt das Verfahren eine Saisonkomponente, interpoliert die saisonbereinigte Reihe und fügt die Komponenten anschließend wieder zusammen."
+      ],
+      "cautions": [
+        "Interpolierte Werte sind Schätzungen und keine beobachteten Daten; spätere Analysen berücksichtigen nicht automatisch die angemessene Unsicherheit dieser Werte.",
+        "Lange Lücken, abrupte Änderungen und ein Zusammenhang zwischen fehlenden Werten und dem unbeobachteten Wert können Interpolation verzerren oder unplausibel machen.",
+        "Verwenden Sie Interpolation nicht als allgemeine Lösung für Verzerrungen durch fehlende Daten oder als Ersatz für ein Modell des Fehlmechanismus.",
+        "Dokumentieren Sie, welche Werte beobachtet und welche ergänzt wurden."
+      ],
+      "alternatives": [
+        "Verwenden Sie ein Zustandsraummodell, das unbeobachtete Zeitpunkte behandeln kann, wenn seine stochastischen Annahmen zum Problem passen.",
+        "Verwenden Sie bei komplexem Fehlmechanismus oder langen Lücken eine modellbasierte Imputationsstrategie, die Unsicherheit und Fehlmechanismus abbildet.",
+        "Verwenden Sie zur Ausreißerersetzung ein Zeitreinigungsverfahren erst nach Prüfung, ob der ungewöhnliche Wert ein Fehler oder ein reales Ereignis ist."
+      ]
+    },
+    {
+      "id": "timeseries.outlier-cleaning",
+      "title": "Erkennung und Ersetzung von Ausreißern in Zeitreihen",
+      "summary": "Durchsucht eine Zeitreihe nach Beobachtungen, die von einem robust geschätzten glatten oder saisonalen Muster ungewöhnlich stark abweichen, und ersetzt sie optional durch Interpolation.",
+      "question": "Welche Beobachtungen weichen stark vom geschätzten Zeitreihenmuster ab, und wie sähe die Reihe aus, wenn diese Punkte ersetzt würden?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren als diagnostischen Suchschritt, wenn einzelne Beobachtungen Zerlegung, Glättung oder Prognose verzerren könnten.",
+        "Verwenden Sie tsclean nur dann, wenn ausdrücklich eine bereinigte Reihe benötigt wird; prüfen Sie die markierten Positionen und Ersetzungen, bevor Sie sie in nachgelagerten Analysen verwenden."
+      ],
+      "assumptions": [
+        "Zeitreihenreihenfolge und saisonale Frequenz sind korrekt angegeben.",
+        "Der geglättete Trend oder das saisonbereinigte Muster ist eine angemessene Referenz zur Identifizierung einzelner Abweichungen.",
+        "Nach der Regel markierte Beobachtungen werden mit Fachwissen geprüft; ein ungewöhnlicher Wert kann ein reales Ereignis und kein Erfassungsfehler sein."
+      ],
+      "interpretation": [
+        "tsoutliers gibt die nullbasierten Positionen markierter Beobachtungen und die interpolierten Ersatzwerte zurück; es gibt keine bereinigte Reihe zurück.",
+        "Der Detektor verwendet eine robuste saisonale Zerlegung, wenn genügend Zyklen vorliegen und die geschätzte saisonale Stärke 0.6 erreicht; andernfalls glättet er die ursprüngliche Reihe.",
+        "Residuen eines Super-Smoothers werden markiert, wenn sie außerhalb von Q1 − 3 × IQR oder Q3 + 3 × IQR liegen. Die Markierungen bilden die Vereinigung über die angeforderten Durchläufe.",
+        "tsclean ersetzt markierte Beobachtungen und interpoliert standardmäßig auch verbleibende fehlende Werte. Es gibt eine neue Reihe gleicher Länge zurück."
+      ],
+      "cautions": [
+        "Eine reale Intervention, ein Ausbruch, Geräteausfall, eine politische Änderung oder ein anderer wichtiger Schock kann markiert werden; eine automatische Ersetzung kann das interessierende Phänomen auslöschen.",
+        "Die 3×IQR-Regel ist eine robuste Suchheuristik auf geglätteten Residuen und kein formaler Hypothesentest oder kalibrierter Wahrscheinlichkeitsschwellenwert.",
+        "Eine Ersetzung durch Interpolation rekonstruiert nicht den wahren unbeobachteten Wert und bildet die Unsicherheit dieses Werts nicht ab.",
+        "Bewahren Sie Rohdaten, Markierungsliste, Ersatzwerte und Bereinigungseinstellungen auf; vergleichen Sie wichtige Ergebnisse vor und nach der Bereinigung.",
+        "Saisonbereinigung wird nur verwendet, wenn die Frequenz größer als 1, die Reihe länger als zwei Perioden und die robuste MSTL-Saisonstärke mindestens 0.6 ist.",
+        "Fehlende Werte werden interpoliert, um das glatte Referenzmuster zu schätzen. tsclean füllt standardmäßig auch verbleibende fehlende Werte auf; setzen Sie replaceMissing=false, wenn diese ursprünglichen fehlenden Werte erhalten bleiben sollen.",
+        "Die Anzahl der Erkennungsdurchläufe beeinflusst die Vereinigung der markierten Punkte. Prüfen Sie Häufigkeits- und Iterationseinstellungen, statt die Standardeinstellung als universell angemessen zu behandeln."
+      ],
+      "alternatives": [
+        "Verwenden Sie Interpolation fehlender Werte, wenn Werte fehlen, aber keine Ausreißererkennung erforderlich ist.",
+        "Verwenden Sie robuste Zeitreihenmodelle, wenn extreme Beobachtungen Teil des Datenerzeugungsprozesses sind und in der Analyse verbleiben sollen.",
+        "Verwenden Sie Interventions- oder Strukturbruchmodelle, wenn ungewöhnliche Beobachtungen bedeutsame Änderungen statt einzelner Fehler darstellen."
+      ]
     }
   ]
 }
