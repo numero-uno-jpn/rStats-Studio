@@ -69,6 +69,65 @@ test("Cronbach scale questions are asked in profile-first order after purpose an
   assert.equal(question?.id, "scale-reliability-reverse-coding-status");
 });
 
+test("ICC recommends only a supported model form with explicit single-or-average and confidence choices", () => {
+  const result = recommend("icc-twoway-random-single-complete");
+  assert.equal(result.recommendations[0]?.methodId, "intraclass-correlation-reliability");
+  assert.equal(result.recommendations[0]?.runnable, false);
+  assert.equal(result.abstentions.length, 0);
+});
+
+for (const [scenarioId, ruleId] of [
+  ["icc-incomplete-ratings", "icc-abstain-incomplete-rating-matrix"],
+  ["icc-unsupported-fixed-absolute-agreement", "icc-abstain-unsupported-model-form"],
+  ["icc-row-alignment-unconfirmed", "icc-abstain-invalid-subject-row-structure"],
+  ["icc-numeric-score-not-quantitative", "icc-abstain-nonquantitative-scores"],
+  ["icc-fewer-than-two-raters", "icc-abstain-rating-selection-uncertain"],
+  ["icc-unit-unsure", "icc-abstain-unit-or-confidence-unknown"],
+  ["icc-confidence-unsure", "icc-abstain-unit-or-confidence-unknown"]
+]) {
+  test("ICC abstains for " + scenarioId, () => {
+    const result = recommend(scenarioId);
+    assert.equal(result.recommendations.some(item => item.methodId === "intraclass-correlation-reliability"), false);
+    assert.equal(result.abstentions.some(item => item.id === ruleId), true);
+  });
+}
+
+test("ICC questions require profile-first columns, subject alignment, model, unit, and confidence level", () => {
+  const iccProfile = {
+    rowCount: 6,
+    columns: [
+      { id: "column:rater_1", name: "rater_1", storageType: "number", inferredMeasurement: "continuous", nValid: 6, nMissing: 0, nUnique: 6, possibleIdentifierSignals: [], distributionSignals: [] },
+      { id: "column:rater_2", name: "rater_2", storageType: "number", inferredMeasurement: "continuous", nValid: 6, nMissing: 0, nUnique: 6, possibleIdentifierSignals: [], distributionSignals: [] },
+      { id: "column:rater_3", name: "rater_3", storageType: "number", inferredMeasurement: "continuous", nValid: 6, nMissing: 0, nUnique: 6, possibleIdentifierSignals: [], distributionSignals: [] }
+    ]
+  };
+  let context = { analysisPurpose: "quantitative-reliability" };
+  const answered = ["analysis-purpose", "research-question"];
+  let question = getNextQuestion(questions, rules, iccProfile, context, answered);
+  assert.equal(question?.id, "icc-rating-columns");
+  assert.equal(question.options.length, 3);
+  context = applyQuestionAnswer(context, question, ["column:rater_1", "column:rater_2", "column:rater_3"], iccProfile, answered).studyContext;
+  answered.push(question.id);
+  question = getNextQuestion(questions, rules, iccProfile, context, answered);
+  assert.equal(question?.id, "icc-row-structure");
+  context = applyQuestionAnswer(context, question, true, iccProfile, answered).studyContext;
+  answered.push(question.id);
+  question = getNextQuestion(questions, rules, iccProfile, context, answered);
+  assert.equal(question?.id, "icc-score-interpretation");
+  context = applyQuestionAnswer(context, question, true, iccProfile, answered).studyContext;
+  answered.push(question.id);
+  question = getNextQuestion(questions, rules, iccProfile, context, answered);
+  assert.equal(question?.id, "icc-model-form");
+  context = applyQuestionAnswer(context, question, "twoway-random-agreement", iccProfile, answered).studyContext;
+  answered.push(question.id);
+  question = getNextQuestion(questions, rules, iccProfile, context, answered);
+  assert.equal(question?.id, "icc-measurement-unit");
+  context = applyQuestionAnswer(context, question, "single", iccProfile, answered).studyContext;
+  answered.push(question.id);
+  question = getNextQuestion(questions, rules, iccProfile, context, answered);
+  assert.equal(question?.id, "icc-confidence-level");
+});
+
 test("a prespecified Quade procedure is preferred only after additive block effects are confirmed", () => {
   const result = recommend("quade-additive-complete-block-confirmed");
   assert.equal(result.recommendations[0]?.methodId, "quade-complete-block-weighted-rank-omnibus");
