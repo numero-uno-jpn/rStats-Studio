@@ -9737,9 +9737,33 @@
       "when": {
         "all": [
           {
-            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
             "op": "eq",
-            "value": "many-to-one"
+            "value": "mean-difference"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "continuous"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "multiple-independent-groups"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
           },
           {
             "path": "studyContext.design.numberOfGroups",
@@ -9755,6 +9779,16 @@
             "path": "studyContext.design.commonVarianceAssumed",
             "op": "eq",
             "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "many-to-one"
+          },
+          {
+            "path": "studyContext.multiplicityContext.primaryComparisonFamilySpecified",
+            "op": "eq",
+            "value": "yes"
           },
           {
             "not": {
