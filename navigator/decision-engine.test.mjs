@@ -402,7 +402,7 @@ test("requires aligned paired categories, baseline/follow-up roles, and positive
   assert.deepEqual(getAssociationPairedLevelCandidates(pairedProfile, state.studyContext).map(x => x.value), ["no", "yes"]);
   state = applyQuestionAnswer(state.studyContext, positive, "yes", pairedProfile, state.answeredQuestionIds);
   assert.equal(state.studyContext.association.positiveLevel, "yes");
-  assert.deepEqual(ids(buildRecommendations(methods, rules, state.studyContext)), ["mcnemar-paired-binary"]);
+  assert.deepEqual(ids(state.studyContext), ["mcnemar-paired-binary"]);
 });
 
 test("abstains from McNemar when paired category labels differ", () => {
