@@ -217,3 +217,5 @@
 - Narrowed the spline concept to smoothing/interpolation splines; added separate concepts for non-decreasing isotonic regression and robust running-median smoothers.
 - Documented the key differences: roughness penalty vs exact interpolation, imposed monotonicity, and sequence-order/span/end-rule behavior.
 - Updated English explanations, export mappings and inventory. All remain draft pending option-by-option review.
+
+- Follow-up to Step 29: added the exact `runmed` default missing-value action (`+Big_alternate`) and distinguished it from `na.omit` (which does not fill missing positions) and `fail`.
