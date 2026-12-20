@@ -231,16 +231,16 @@ At an earlier recommendation-coverage checkpoint, the engine routed to 32 of 86 
 This checkpoint supersedes the older catalog counts in the initial implementation-status section above. The four versioned catalogs currently fetched from `feature/statistical-method-navigator` contain:
 
 - 86 method records.
-- 147 decision rules.
-- 105 questions.
+- 170 decision rules.
+- 129 questions.
 - 203 prespecified scenarios.
-- 48 distinct methods referenced by `prefer` / `include` rules (55.8%); 38 remain knowledge-only with no direct method-selection rule.
-- 19 methods are currently marked `implemented-and-verified`; 29 routed methods remain recommendation-only, and 67 methods remain non-runnable.
+- 49 distinct methods referenced by `prefer` / `include` rules (57.0%); 37 remain knowledge-only with no direct method-selection rule.
+- 21 methods are currently marked `implemented-and-verified`; 28 routed methods remain recommendation-only, and 37 methods remain knowledge-only/non-runnable.
 - Integrity audit: zero duplicate IDs across all four catalogs; zero unresolved method/question references in rules; all `ask` rules resolve to catalog question IDs; zero unresolved method/question references in the scenario ID fields checked.
 
-The latest verified CI checkpoint is commit `ff659aaeec0597987be00b1054bb758e632a11a5` (workflow run [50594351902](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50594351902)): all 146 Node.js tests passed with zero failures, and the full Chromium browser smoke suite passed. In addition to the three R 4.6.2 diagnostic-accuracy browser cases, this run verifies boolean binary-column eligibility, required explicit role selection, stopping follow-up questions when positive-level information is unresolved, and clearing stale downstream answers when a role changes. Binary diagnostic accuracy remains `implemented-and-verified`.
+The latest verified CI checkpoint is commit \`6610b9483491489aa614ca78c81c217865e97a44\` (workflow run [50599074640](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50599074640)): all 171 Node.js tests passed with zero failures, and the complete Chromium smoke suite passed, including single-marker ROC, paired DeLong comparison, unpaired DeLong comparison, and explicit estimand gating.
 
-Recommendation-rule validation and positive, negative, and boundary coverage remain mandatory before broadening execution. Eighteen methods are currently marked runnable: Pearson, Spearman, Kendall, independent proportions, Pearson chi-square, Fisher, Boschloo, asymptotic and exact conditional McNemar, Stuart–Maxwell, Bowker, Cohen's kappa, Fleiss kappa, basic Bland–Altman, Cronbach's alpha, ICC, regression-based Bland–Altman, and repeated-measures Bland–Altman. The last item has source-backed R 4.6.2 reference fixtures and passed both Studio browser smoke scenarios. Do not expand the runnable set until each additional method's exact API contract, missing-data behavior, and numerical results are independently checked.
+Recommendation-rule validation and positive, negative, and boundary coverage remain mandatory before broadening execution. Twenty-one methods are currently marked runnable: Pearson, Spearman, Kendall, independent proportions, Pearson chi-square, Fisher, Boschloo, asymptotic and exact conditional McNemar, Stuart–Maxwell, Bowker, Cohen's kappa, Fleiss kappa, basic Bland–Altman, Cronbach's alpha, ICC, regression-based Bland–Altman, repeated-measures Bland–Altman, binary diagnostic accuracy, continuous-marker ROC/AUC, and paired/unpaired DeLong ROC comparison. The ROC comparison route intentionally does not offer bootstrap/permutation or fixed-operating-point/partial-AUC alternatives until the pinned public API exposes reproducible RNG seeding. Do not expand the runnable set until each additional method's exact API contract, missing-data behavior, and numerical results are independently checked.
 
 ## Implementation update — categorical association path (2026-12-20)
 
