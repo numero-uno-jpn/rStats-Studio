@@ -1997,7 +1997,10 @@ try {
   const nemenyiPage = await browser.newPage();
   await testFriedmanNemenyiManyOneExecution(nemenyiPage);
   await nemenyiPage.close();
-  const dunnettPage = await browser.newPage();\n  await testDunnettExecution(dunnettPage);\n  await dunnettPage.close();\n  const quadePage = await browser.newPage();
+  const dunnettPage = await browser.newPage();
+  await testDunnettExecution(dunnettPage);
+  await dunnettPage.close();
+  const quadePage = await browser.newPage();
   await testQuadeExecution(quadePage);
   await quadePage.close();
   const friedmanPage = await browser.newPage();
