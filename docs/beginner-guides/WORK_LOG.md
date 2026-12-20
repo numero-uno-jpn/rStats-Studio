@@ -1374,3 +1374,10 @@
 - Checked the accumulated 15-entry German locale against English for exact ID order, field-key parity, non-empty strings/arrays and locale metadata. The first wording scan caught a split-word typo in one contingency-table alternative; corrected it and repeated the scan.
 - Result after correction: zero structural or wording-pattern issues.
 - Next: translate concepts 16–20 and repeat the checks.
+
+## 2026-12-20 — Step 182: German translation batch 4
+
+- Translated concepts 16–20: independent Wilcoxon rank-sum, Brunner–Munzel, paired Wilcoxon signed-rank, Kruskal–Wallis, and Friedman/Quade procedures.
+- Preserved the different null hypotheses and estimands (distribution equality versus relative effect), the symmetry condition for paired location-shift interpretation, tie/zero handling, multiplicity after omnibus tests, and complete-block requirements.
+- Validated the accumulated 20-entry German locale against English for exact ID order, field-key parity, non-empty strings/arrays and locale metadata. A wording-pattern scan found no placeholders or obvious split-word artifacts.
+- Result: zero structural issues. Next: translate concepts 21–25.
