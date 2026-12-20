@@ -1435,7 +1435,7 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
     oneSampleProportionResetIds.push(...oneSampleProportionQuestions);
     context.oneSampleMean = {};
     oneSampleMeanResetIds.push(...oneSampleMeanQuestions);
-  } else if (question.id === "comparison-structure") {
+  } else if (question.id === "comparison-structure" || question.id === "outcome-measurement-type-confirmation") {
     context.oneSampleProportion = {};
     oneSampleProportionResetIds.push(...oneSampleProportionQuestions);
     context.oneSampleMean = {};

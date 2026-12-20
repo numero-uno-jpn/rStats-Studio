@@ -1439,6 +1439,7 @@ test("changing the one-sample binary outcome clears downstream binomial confirma
 
 
 test("one-sample exact binomial intake collects Bernoulli model, missingness, alternative, and interval level",()=>{
+ const rules=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/decision-rules.v0.json",import.meta.url),"utf8")).rules;
  const profile={rowCount:54,columns:[{id:"column:event",name:"event",storageType:"string",inferredMeasurement:"binary",nValid:54,nMissing:0,nUnique:2,observedLevels:["no","yes"],possibleIdentifierSignals:[],possibleRoleSignals:[],distributionSignals:[]}]};
  let context={analysisPurpose:"test-hypothesis",estimand:{kind:"proportion-difference",referenceValue:0.5},primaryOutcome:{columnId:"column:event",roleConfirmed:true,measurementType:"binary",measurementTypeConfirmed:true,expectedSuccessesAtReference:27,expectedFailuresAtReference:27},roleBindings:{outcomeColumnIds:["column:event"]},design:{comparisonStructure:"one-sample-vs-reference",dependence:"independent-units",dependenceConfirmed:true,sampleSize:54},measurementContext:{positiveOutcomeLevel:"yes"}};
  let answered=["analysis-purpose","research-question","primary-outcome-column","outcome-measurement-type-confirmation","comparison-structure","estimand-kind","study-design-dependence","one-sample-reference-value","one-sample-binary-positive-level"];
@@ -1452,6 +1453,7 @@ test("one-sample exact binomial intake collects Bernoulli model, missingness, al
 });
 
 test("one-sample binomial intake asks for missingness policy before alternative when outcomes are missing",()=>{
+ const rules=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/decision-rules.v0.json",import.meta.url),"utf8")).rules;
  const profile={rowCount:54,columns:[{id:"column:event",name:"event",storageType:"string",inferredMeasurement:"binary",nValid:52,nMissing:2,nUnique:2,observedLevels:["no","yes"],possibleIdentifierSignals:[],possibleRoleSignals:[],distributionSignals:[]}]};
  let context={analysisPurpose:"test-hypothesis",estimand:{kind:"proportion-difference",referenceValue:0.5},primaryOutcome:{columnId:"column:event",roleConfirmed:true,measurementType:"binary",measurementTypeConfirmed:true},roleBindings:{outcomeColumnIds:["column:event"]},design:{comparisonStructure:"one-sample-vs-reference",dependence:"independent-units",dependenceConfirmed:true,sampleSize:52},measurementContext:{positiveOutcomeLevel:"yes"}};
  let answered=["analysis-purpose","research-question","primary-outcome-column","outcome-measurement-type-confirmation","comparison-structure","estimand-kind","study-design-dependence","one-sample-reference-value","one-sample-binary-positive-level"];
@@ -1463,7 +1465,7 @@ test("one-sample binomial intake asks for missingness policy before alternative 
 });
 
 test("one-sample binomial abstains for dependent trials, unprespecified missingness, and an unsure alternative",()=>{
- const rules=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/../statistical-method-navigator/decision-rules.v0.json",import.meta.url),"utf8")).rules;
+ const rules=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/decision-rules.v0.json",import.meta.url),"utf8")).rules;
  const methods=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/method-knowledge.v0.json",import.meta.url),"utf8")).methods;
  const base={analysisPurpose:"test-hypothesis",estimand:{kind:"proportion-difference",referenceValue:0.5},primaryOutcome:{roleConfirmed:true,measurementType:"binary",measurementTypeConfirmed:true},roleBindings:{outcomeColumnIds:["event"]},design:{comparisonStructure:"one-sample-vs-reference",dependence:"independent-units",dependenceConfirmed:true,sampleSize:12},measurementContext:{positiveOutcomeLevel:"yes"}};
  for(const patch of [

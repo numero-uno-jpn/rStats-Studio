@@ -13082,7 +13082,7 @@
       },
       "reason": {
         "en": "Confirm that the data are independent Bernoulli trials with a common success probability.",
-        "ja": "Confirm that the data are independent Bernoulli trials with a common success probability."
+        "ja": "各行が独立したBernoulli試行で、成功確率が共通とみなせるか確認してください。"
       },
       "severity": "warning",
       "hardConstraint": false,
@@ -13177,7 +13177,7 @@
       },
       "reason": {
         "en": "Prespecify complete-case handling when binary outcomes are missing.",
-        "ja": "Prespecify complete-case handling when binary outcomes are missing."
+        "ja": "二値アウトカムに欠測がある場合、完全ケース除外を事前に定めたか確認してください。"
       },
       "severity": "warning",
       "hardConstraint": false,
@@ -13281,7 +13281,7 @@
       },
       "reason": {
         "en": "Specify the alternative hypothesis before interpreting the sample result.",
-        "ja": "Specify the alternative hypothesis before interpreting the sample result."
+        "ja": "標本結果を見る前に定めた対立仮説を指定してください。"
       },
       "severity": "warning",
       "hardConstraint": false,
@@ -13394,7 +13394,7 @@
       },
       "reason": {
         "en": "Specify the confidence level for the Clopper–Pearson interval.",
-        "ja": "Specify the confidence level for the Clopper–Pearson interval."
+        "ja": "Clopper–Pearson信頼区間の信頼水準を指定してください。"
       },
       "severity": "warning",
       "hardConstraint": false,
@@ -13483,7 +13483,7 @@
       },
       "reason": {
         "en": "The observations are dependent or do not share a common success probability; a simple one-sample binomial model is not appropriate.",
-        "ja": "The observations are dependent or do not share a common success probability; a simple one-sample binomial model is not appropriate."
+        "ja": "観測が依存している、または成功確率が共通でない場合、単純な1標本二項モデルは適切ではありません。"
       },
       "severity": "critical",
       "hardConstraint": true,
@@ -13582,7 +13582,7 @@
       },
       "reason": {
         "en": "Missing outcomes cannot be treated as failures or excluded without a prespecified complete-case policy.",
-        "ja": "Missing outcomes cannot be treated as failures or excluded without a prespecified complete-case policy."
+        "ja": "欠測アウトカムを失敗として扱ったり、事前規定なしに除外したりすることはできません。"
       },
       "severity": "critical",
       "hardConstraint": true,
@@ -13605,6 +13605,11 @@
       ],
       "when": {
         "all": [
+          {
+            "path": "studyContext.oneSampleProportion.trialModelConfirmation",
+            "op": "eq",
+            "value": "independent-common-probability"
+          },
           {
             "path": "studyContext.analysisPurpose",
             "op": "in",
@@ -13668,7 +13673,7 @@
       },
       "reason": {
         "en": "The alternative hypothesis was not prespecified; do not select a direction after seeing the data.",
-        "ja": "The alternative hypothesis was not prespecified; do not select a direction after seeing the data."
+        "ja": "対立仮説が事前に定められていないため、データ確認後に方向を選ぶことはできません。"
       },
       "severity": "critical",
       "hardConstraint": true,
