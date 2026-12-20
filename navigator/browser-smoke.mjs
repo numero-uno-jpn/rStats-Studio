@@ -101,6 +101,16 @@ async function testCategoricalAssociation(page, csv, dependenceLabel, frameworkL
         throw new Error("Unexpected Pearson execution result: " + resultText);
       }
       process.stdout.write("Pearson execution passed: X-squared=18, df=2, p≈0.0001234098, expected counts include 12.5 and 5.\n");
+    } else if (expectedMethod.startsWith("Fisher")) {
+      const runButton = page.locator('[data-navigator-run="fisher-exact-conditional-2x2"]');
+      await runButton.waitFor();
+      await runButton.click();
+      const resultText = await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+      if (!resultText.includes("0.002759") || !resultText.includes("Conditional odds ratio") ||
+          !resultText.includes("95% confidence interval") || !resultText.includes("Observed counts")) {
+        throw new Error("Unexpected Fisher execution result: " + resultText);
+      }
+      process.stdout.write("Fisher execution passed: two-sided p≈0.0027594562 with conditional odds-ratio estimate and 95% interval.\n");
     } else if (await page.locator("#navigatorFlow [data-navigator-run]").count()) {
       throw new Error("A non-integrated method unexpectedly exposed an execution button: " + expectedMethod);
     }
@@ -510,8 +520,11 @@ try {
   await positiveContinuousPage.close();
   process.stdout.write("Dataset edge-case browser checks passed: header-only CSV rejection, all-missing outcome suppression, and positive-continuous scale confirmation.\n");
   const fisherAssociationPage = await browser.newPage();
-  await testCategoricalAssociation(fisherAssociationPage,
-    "exposure,response\nA,yes\nA,no\nA,yes\nA,no\nB,yes\nB,no\nB,yes\nB,no\n",
+  const fisherRows = ["exposure,response", "A,yes"];
+  for (let i = 0; i < 9; i++) fisherRows.push("A,no");
+  for (let i = 0; i < 11; i++) fisherRows.push("B,yes");
+  for (let i = 0; i < 3; i++) fisherRows.push("B,no");
+  await testCategoricalAssociation(fisherAssociationPage, fisherRows.join("\n") + "\n",
     "Independent observational units", "Conditional inference with both margins fixed / conditioned upon",
     "Fisher's exact test", ["Boschloo"]);
   await fisherAssociationPage.close();
