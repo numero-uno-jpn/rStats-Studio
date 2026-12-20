@@ -920,3 +920,12 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Final catalog audit: 86 methods, 67 rules, 34 questions, 138 scenarios; zero duplicate IDs and zero unresolved rule/scenario references.
 - Execution status: exactly one runnable method (`pearson-chi-square-independence`); 85 remain `not-integrated`.
 - Commits: stronger numerical browser assertion `c2e90ced76a2e58daab969597582729efc765647`; log formatting `e0e1e7dfff85e1749ec187d97ea8ae83d34e02c8`; Plan update `219a9d4aef2a5ceeb6642672c52179ffd16ff457`.
+
+### Step 82 — Integrate and verify Fisher's exact test (2026-12-20)
+- Added `buildContingencyTable` and `executeFisherExact` to the execution adapter. The adapter only removes incomplete pairs, normalizes category labels, and builds the observed 2×2 count table; exact inference remains entirely in rStats.js.
+- Imported `fisherTest` from the pinned rStats.js v1.43.0 `tests` entry with explicit two-sided alternative and 95% confidence interval.
+- Added a guarded run button and result view for the conditional odds-ratio estimate, confidence interval, p-value, and observed counts. The Fisher route is only runnable after explicit conditional-on-both-margins selection.
+- Added unit tests for complete-pair table construction, deterministic level ordering, missing-pair omission, and API delegation. Browser fixture [[9, 1], [3, 11]] verifies two-sided p ≈ 0.0027594562 and displays the odds-ratio estimate and 95% interval.
+- Updated the catalog status test: Pearson and Fisher are integrated; Boschloo, McNemar, and the remaining methods remain non-runnable.
+- Validation: GitHub Actions run [50570150737](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50570150737) passed Node.js tests and Chromium browser smoke. The browser log explicitly confirms both Fisher and Pearson numerical references.
+- Commits: adapter `1bd877c217244510731eb8002ed56a83b04f3c54`; adapter tests `8c44fa091e9e81509d6a2c7409ae949f5f5a592e`; UI `15e247a73d1268f1d6e71d7262ae34c67c4569bb`; method metadata `838fc10b7b54db91b2d4b394b4830e4590e41605`; catalog test `069f65504fc35d6487233a1ba1f90c95c6dbe916`; browser test `06506b3c7d7b175172914809bb091e7be68c49f1`; Plan `e8fbdfa40c68f20cc1e167240428bb6e14cbe167`.
