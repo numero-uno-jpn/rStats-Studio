@@ -3696,6 +3696,190 @@
         "Use distancias multivariantes robustas cuando la media/covarianza ordinarias sean sensibles a contaminación.",
         "Use diagnósticos univariantes cuando la preocupación sea un valor extremo en una variable y no una combinación multivariante."
       ]
+    },
+    {
+      "id": "multivariate.cluster",
+      "title": "Análisis de conglomerados",
+      "summary": "Agrupa objetos por similitud sin usar una etiqueta de clase conocida, mediante algoritmos jerárquicos, k-medias o algoritmos óptimos unidimensionales.",
+      "question": "¿Qué observaciones forman grupos relativamente homogéneos según las variables y la medida de distancia seleccionadas?",
+      "whenToUse": [
+        "Use agrupamiento jerárquico cuando sea útil un dendrograma anidado; elija un método de enlace que corresponda a la definición deseada de disimilitud entre conglomerados.",
+        "Use k-medias para datos numéricos multivariantes cuando sean apropiados los conglomerados euclidianos basados en centroides y un k elegido.",
+        "Use ckmeans solo para una variable numérica cuando el objetivo sea una partición óptima en intervalos consecutivos; use anchos de silueta para evaluar la separación interna de una partición propuesta."
+      ],
+      "assumptions": [
+        "Las escalas de las características y la medida de distancia deben representar la similitud pertinente; estandarice variables cuando las unidades o varianzas puedan dominar de otro modo.",
+        "El agrupamiento jerárquico depende del método de enlace. La interpretación de mínima varianza de Ward usa ward.D2 con distancias euclidianas.",
+        "K-medias minimiza las distancias euclidianas cuadráticas dentro de los grupos y es sensible a la inicialización; Hartigan–Wong es el valor predeterminado, con un inicio aleatorio por defecto.",
+        "ckmeans es un algoritmo determinista, ponderado y unidimensional de programación dinámica; no es k-medias multivariante general.",
+        "Los anchos de silueta requieren disimilitudes de exactamente las mismas observaciones y asignaciones de conglomerado enteras."
+      ],
+      "interpretation": [
+        "Un dendrograma muestra la secuencia y disimilitud a la que se fusionan los conglomerados. Las etiquetas de conglomerado son identificadores arbitrarios, no una escala ordenada.",
+        "Los centros de k-medias son las medias de las características dentro de cada conglomerado; withinss y betweenss describen la descomposición de la variación cuadrática total.",
+        "ckmeans elige intervalos consecutivos ordenados que minimizan la suma de cuadrados ponderada dentro de los conglomerados para un k fijo; cuando k es un rango, el criterio BIC predeterminado elige el k con mayor puntuación.",
+        "Un ancho de silueta cercano a 1 significa que una observación está mucho más cerca de su propio conglomerado que de la alternativa más próxima; cercano a 0 significa que queda entre grupos; valores negativos sugieren que otro conglomerado está más cerca."
+      ],
+      "cautions": [
+        "El enlace hclust predeterminado es complete. Las ocho opciones difieren; ward.D2 es la variante de mínima varianza de Ward, mientras que el alias ward se asigna a ward.D con una advertencia.",
+        "Los enlaces centroid y median pueden producir alturas de fusión no monótonas; cortar ese árbol por altura puede fallar. Compruebe las alturas de fusión antes de usar un corte por altura.",
+        "K-medias puede converger a una solución local. Use varios inicios aleatorios y una semilla fija; nstart no tiene efecto cuando se proporcionan centros explícitos.",
+        "K-medias es sensible a valores atípicos y a la escala de las características, y no está diseñado para características categóricas arbitrarias.",
+        "ckmeans es solo unidimensional. Con un rango de k elige por BIC, que es una heurística de selección de modelo, no una prueba del número verdadero de grupos; revise advertencias de límite cuando el k elegido esté en un extremo.",
+        "La silueta es un criterio interno, no evidencia de que los conglomerados correspondan a poblaciones reales. Devuelve null para un solo conglomerado o un conglomerado por observación; las anchuras de singleton son cero.",
+        "Una silueta media alta no establece estabilidad, validez externa ni significado causal. Compruebe la estabilidad y la interpretabilidad sustantiva de los grupos."
+      ],
+      "alternatives": [
+        "Use escalamiento multidimensional para visualizar una estructura de disimilitud sin asignar conglomerados.",
+        "Use análisis discriminante cuando las etiquetas de clase sean conocidas y el objetivo sea predecir.",
+        "Use agrupamiento basado en densidad o en modelos cuando la geometría de centroides o jerárquica no sea apropiada."
+      ]
+    },
+    {
+      "id": "multivariate.mds",
+      "title": "Escalamiento multidimensional (MDS)",
+      "summary": "Representa disimilitudes por pares en una configuración de baja dimensión para que las distancias del mapa representen lo mejor posible las disimilitudes originales.",
+      "question": "¿Pueden mostrarse las relaciones entre objetos en dos o tres dimensiones preservando sus disimilitudes por pares?",
+      "whenToUse": [
+        "Use MDS clásico cuando las disimilitudes deban ser métricas y resulte útil una representación basada en autovalores.",
+        "Use MDS no métrico cuando preservar el orden de rangos de las disimilitudes sea más importante que igualar sus magnitudes numéricas.",
+        "Use el mapeo Sammon cuando las disimilitudes pequeñas deban recibir mayor peso en la representación de baja dimensión."
+      ],
+      "assumptions": [
+        "La estructura de disimilitud debe estar alineada con los mismos n objetos, ser simétrica y tener diagonal cero; se aplican requisitos específicos del método para valores faltantes y distancias cero.",
+        "MDS clásico representa exactamente distancias euclidianas solo cuando las disimilitudes de entrada son euclidianas; los autovalores negativos indican estructura no euclidiana.",
+        "MDS no métrico y el mapeo Sammon son iterativos y pueden depender de sus configuraciones iniciales."
+      ],
+      "interpretation": [
+        "MDS clásico centra doblemente las disimilitudes al cuadrado y representa los objetos mediante autovectores escalados por las raíces cuadradas de los autovalores positivos.",
+        "Los autovalores negativos indican que las disimilitudes no son exactamente euclidianas. add=true aplica la corrección aditiva de Cailliez; ac informa la constante usada.",
+        "MDS no métrico sustituye las disimilitudes numéricas por disimilitudes ajustadas monótonas y minimiza Stress-1 de Kruskal, informado como porcentaje.",
+        "El mapeo Sammon minimiza un criterio de estrés que pondera los errores de distancia al cuadrado por el inverso de cada disimilitud de entrada, dando más peso a distancias pequeñas.",
+        "La orientación, rotación, reflexión y traslación del mapa son arbitrarias. Interprete las distancias relativas entre puntos, no el significado de los ejes horizontal o vertical."
+      ],
+      "cautions": [
+        "MDS clásico conserva solo dimensiones de autovalores positivos; puede devolver menos dimensiones de las solicitadas y emitir una advertencia. La salida GOF proporciona dos razones distintas basadas en autovalores positivos.",
+        "La opción Cailliez añade una constante a las disimilitudes; cambia la geometría de entrada y debe informarse.",
+        "isoMDS puede omitir disimilitudes faltantes/infinitas solo cuando se proporciona una configuración inicial finita; las distancias finitas cero o negativas se rechazan.",
+        "El mapeo Sammon requiere disimilitudes fuera de la diagonal estrictamente positivas. Su configuración inicial predeterminada se obtiene de MDS clásico; una configuración explícita debe contener puntos finitos distintos.",
+        "Las definiciones y escalas de estrés difieren entre los métodos clásico, no métrico y Sammon. No compare sus valores como si fueran la misma estadística.",
+        "Los métodos iterativos pueden converger a mínimos locales; pruebe configuraciones iniciales alternativas y evalúe la estabilidad cuando el mapa sea importante.",
+        "MDS es un método de ordenación, no un algoritmo de agrupamiento. Un estrés bajo no demuestra que el mapa preserve todas las relaciones ni que los grupos aparentes sean reales."
+      ],
+      "alternatives": [
+        "Use PCA cuando la entrada sea una matriz de características cuantitativas y el objetivo sea preservar varianza.",
+        "Use análisis de conglomerados cuando se necesiten asignaciones discretas de grupo.",
+        "Use una incrustación de grafos u otro método no lineal de variedades cuando la geometría no esté bien representada por estos criterios MDS."
+      ]
+    },
+    {
+      "id": "multivariate.factor-analysis",
+      "title": "Análisis factorial de máxima verosimilitud",
+      "summary": "Explica las correlaciones entre variables observadas mediante un conjunto menor de factores comunes latentes más unicidad específica de cada variable.",
+      "question": "¿Pueden explicarse las correlaciones entre variables medidas mediante unas pocas dimensiones latentes subyacentes?",
+      "whenToUse": [
+        "Use análisis factorial de máxima verosimilitud cuando el objetivo sea explicar las correlaciones entre variables medidas mediante menos factores comunes latentes y unicidad específica de cada variable.",
+        "Elija el número de factores mediante teoría, interpretabilidad y ajuste del modelo; no lo seleccione con una sola regla.",
+        "Use una matriz de correlaciones cuando las variables tengan unidades distintas y deban analizarse en una escala estandarizada; use una matriz de covarianzas cuando la escala original sea significativa."
+      ],
+      "assumptions": [
+        "El modelo factorial clásico de máxima verosimilitud supone observaciones independientes y normales multivariantes.",
+        "El modelo representa la matriz de correlaciones observada mediante factores comunes más unicidades específicas de cada variable.",
+        "Se requieren al menos tres variables y el número de factores debe dejar grados de libertad no negativos para el modelo.",
+        "Las unicidades están restringidas a ser positivas; la verosimilitud se optimiza numéricamente y puede no converger con valores iniciales inadecuados o modelos débilmente identificados."
+      ],
+      "interpretation": [
+        "Las cargas factoriales describen cómo se relacionan las variables observadas con los factores latentes; las unicidades describen la varianza de cada variable que no explican los factores comunes.",
+        "El estadístico de razón de verosimilitudes y el valor p chi-cuadrado evalúan si el modelo factorial elegido reproduce la estructura de covarianza observada. Un valor p pequeño es evidencia de ajuste insuficiente.",
+        "Varimax (predeterminado) mantiene factores ortogonales; promax permite factores correlacionados; none deja las cargas de máxima verosimilitud sin rotar.",
+        "Las puntuaciones de regresión (Thomson) y Bartlett estiman valores factoriales para cada observación. Solo están disponibles cuando se proporciona la matriz de datos original."
+      ],
+      "cautions": [
+        "El análisis factorial no es PCA: PCA resume la varianza total, mientras que el análisis de factores comunes modela la covarianza compartida y las unicidades específicas de cada variable.",
+        "La prueba de ajuste del modelo requiere grados de libertad positivos y el número de observaciones. Con entrada de matriz de covarianzas, proporcione nObs; de lo contrario el estadístico y el valor p son NaN. También son NaN con cero grados de libertad.",
+        "Las puntuaciones factoriales no son rasgos observados y dependen del método de puntuación; pueden diferir entre puntuación de regresión y de Bartlett.",
+        "Promax permite factores correlacionados, pero el resultado devuelto no proporciona por separado una matriz de correlación factorial. Interprete conjuntamente las cargas rotadas y la matriz de rotación.",
+        "El límite inferior predeterminado de unicidad es 0,005. El optimizador numérico puede fallar con un punto inicial inadecuado o una matriz de correlación mal condicionada; revise la convergencia.",
+        "Una prueba de ajuste significativa puede aparecer con muestras grandes ante un desajuste modesto; un resultado no significativo no demuestra que el modelo factorial sea verdadero.",
+        "Las etiquetas de factores son interpretaciones del patrón de cargas, no variables observadas directamente. Valídelas con teoría y, cuando sea posible, con datos independientes."
+      ],
+      "alternatives": [
+        "Use PCA cuando el objetivo sea reducir la varianza total sin postular factores comunes latentes.",
+        "Use análisis factorial confirmatorio o modelos de ecuaciones estructurales cuando se desee probar una estructura de cargas preespecificada.",
+        "Use modelos exploratorios de ecuaciones estructurales cuando las cargas cruzadas y los factores correlacionados requieran un marco más flexible."
+      ]
+    },
+    {
+      "id": "multivariate.lda",
+      "title": "Análisis discriminante lineal (LDA)",
+      "summary": "Clasifica observaciones mediante combinaciones lineales de predictores numéricos que separan grupos conocidos.",
+      "question": "¿A qué clase conocida es más probable que pertenezca una nueva observación según los valores de sus predictores?",
+      "whenToUse": [
+        "Use análisis discriminante lineal cuando las etiquetas de clase sean conocidas y el objetivo sea clasificar nuevas observaciones a partir de varios predictores cuantitativos.",
+        "Use LDA cuando sea plausible un modelo común de covarianza dentro de las clases; use validación cruzada leave-one-out para evaluar el clasificador con los datos de entrenamiento disponibles.",
+        "Establezca las probabilidades previas de clase según las proporciones de la población objetivo cuando la muestra de entrenamiento tenga recuentos de clase artificialmente equilibrados o no representativos."
+      ],
+      "assumptions": [
+        "Dentro de cada clase, los predictores son aproximadamente normales multivariantes y comparten una matriz de covarianza común entre clases.",
+        "Las observaciones de entrenamiento son independientes y las etiquetas de clase están asignadas correctamente.",
+        "La covarianza combinada dentro de las clases debe contener información suficiente para estimar direcciones discriminantes; el número de direcciones está limitado por el rango de la covarianza y el número de clases."
+      ],
+      "interpretation": [
+        "LDA estima medias de clase y una matriz de covarianza combinada dentro de las clases, y las combina con las probabilidades previas de clase para calcular probabilidades posteriores.",
+        "Los límites de decisión resultantes son lineales en los predictores. El número máximo de direcciones discriminantes es el mínimo entre el número de predictores, el rango de covarianza y el número de clases menos uno.",
+        "Las probabilidades previas predeterminadas son las proporciones de clase observadas. Cambiarlas modifica las probabilidades posteriores y puede cambiar la clase predicha.",
+        "lda(..., CV:true) devuelve predicciones leave-one-out y probabilidades posteriores; no devuelve un modelo ajustado reutilizable. Ajuste con CV:false y use ldaPredict para nuevas observaciones."
+      ],
+      "cautions": [
+        "LDA supone una matriz de covarianza común. Si las estructuras de covarianza de clase difieren sustancialmente, puede ser más apropiado el análisis discriminante cuadrático u otro clasificador.",
+        "Cuando las clases de entrenamiento se muestrean en proporciones artificiales, las probabilidades previas empíricas pueden no reflejar la población objetivo; proporcione probabilidades previas adecuadas.",
+        "Las filas de entrenamiento faltantes se omiten por defecto. Una fila de newdata que contenga NaN devuelve clase null y valores posteriores NaN; los valores infinitos se rechazan.",
+        "Una covarianza combinada singular o de bajo rango limita el número de direcciones discriminantes y puede hacer que algunos predictores sean redundantes.",
+        "Las predicciones dentro de muestra son optimistas; use validación cruzada o validación externa para evaluar el rendimiento.",
+        "No confunda la probabilidad posterior con un riesgo poblacional calibrado salvo que el modelo, las probabilidades previas y el diseño de muestreo respalden esa interpretación."
+      ],
+      "alternatives": [
+        "Use análisis discriminante cuadrático cuando las matrices de covarianza de las clases difieran.",
+        "Use regresión logística para resultados binarios cuando sea importante interpretar directamente los efectos de covariables.",
+        "Use análisis discriminante regularizado o reducción de dimensión cuando el número de predictores sea grande en relación con el tamaño muestral."
+      ]
+    },
+    {
+      "id": "multivariate.bayes-classifier",
+      "title": "Clasificación Naive Bayes",
+      "summary": "Clasifica observaciones usando probabilidades previas de clase y verosimilitudes de predictores bajo independencia condicional de los predictores dada la clase.",
+      "question": "¿Qué clase tiene la mayor probabilidad posterior dadas las características observadas?",
+      "whenToUse": [
+        "Use Naive Bayes para clasificar con una mezcla de predictores numéricos y categóricos cuando sea útil una línea de base probabilística sencilla.",
+        "Use suavizado de Laplace para predictores categóricos cuando algunos niveles observados estén ausentes en una clase; no maneja una categoría nunca vista durante el entrenamiento.",
+        "Use naiveBayesPredict para obtener la clase más probable o las probabilidades posteriores de nuevas filas."
+      ],
+      "assumptions": [
+        "Los predictores son condicionalmente independientes dada la clase.",
+        "Los predictores numéricos siguen una densidad normal específica de cada clase; los categóricos siguen proporciones de nivel específicas de cada clase.",
+        "Las probabilidades previas de clase se estiman a partir de las frecuencias de clase de entrenamiento; esta implementación no expone una opción de prior personalizado.",
+        "Cada clase debe tener al menos dos observaciones no faltantes para cada predictor numérico para poder estimar su desviación estándar dentro de la clase."
+      ],
+      "interpretation": [
+        "La probabilidad posterior de una clase combina su frecuencia previa con el producto de las verosimilitudes de los predictores bajo esa clase.",
+        "La clase predicha es la que tiene la mayor probabilidad posterior. type:\"raw\" devuelve las probabilidades posteriores en vez de etiquetas de clase.",
+        "laplace añade un recuento a cada nivel categórico observado dentro de cada clase antes de convertir los recuentos en proporciones.",
+        "Un predictor faltante o un nivel de categoría no visto en el entrenamiento se omite del cálculo de verosimilitud de esa fila; si se omiten todos los predictores, la probabilidad posterior queda determinada por las probabilidades previas de clase."
+      ],
+      "cautions": [
+        "Una fuerte dependencia entre predictores puede producir probabilidades posteriores demasiado confiadas o mal calibradas porque la misma información puede contarse más de una vez.",
+        "Las densidades normales pueden ser inadecuadas para predictores numéricos asimétricos, multimodales o de colas pesadas.",
+        "Una clase con menos de dos observaciones para un predictor numérico tiene una desviación estándar no definida y puede producir probabilidades posteriores NaN. Una DE cero se sustituye por el umbral de predicción (0,001 por defecto).",
+        "El suavizado de Laplace no crea una probabilidad para una categoría que nunca estuvo presente en el conjunto de niveles de entrenamiento; ese nivel no observado se ignora durante la predicción.",
+        "Cuando se omite naAction, los valores faltantes de predictores se saltan por predictor; cuando se establece explícitamente omit/exclude, se elimina cualquier fila con clase o predictor faltante. La descripción de la opción API indica actualmente que omit es el valor predeterminado, pero el comportamiento de ejecución aplica la omisión por fila solo cuando se proporciona naAction.",
+        "Si falta un predictor en newdata, se omite con una advertencia. Mantenga coherentes las etiquetas categóricas y los tipos de datos; las entradas numéricas para predictores categóricos se interpretan como índices de nivel basados en uno con una advertencia.",
+        "Las probabilidades previas de clase predeterminadas reflejan las frecuencias de entrenamiento. Si las frecuencias de clase proceden de muestreo de casos y controles o de muestreo equilibrado, las probabilidades posteriores pueden no reflejar las probabilidades de la población objetivo."
+      ],
+      "alternatives": [
+        "Use LDA cuando sea plausible una covarianza común dentro de las clases y deban modelarse conjuntamente predictores correlacionados.",
+        "Use regresión logística cuando sean importantes las probabilidades de clase ajustadas y los efectos de predictores.",
+        "Use un clasificador basado en árboles cuando sean importantes las interacciones no lineales y la dependencia entre predictores."
+      ]
     }
   ]
 }
