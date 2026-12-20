@@ -1461,3 +1461,61 @@ export function executePairedRocComparison(data,referenceColumn,marker1Column,ma
      comparison.confInt.some(value=>!Number.isFinite(value)))throw new TypeError("rStats.js rocTest returned an invalid paired comparison.");
   return {methodId:"compare-two-roc-curves",...prepared,curve1,curve2,comparison};
 }
+
+
+/** Prepare two disjoint independent cohorts, each with its own reference and marker observations. */
+export function prepareUnpairedRocComparisonInputs(data,referenceColumn,cohortColumn,marker1Column,marker2Column,controlLevel,caseLevel,cohort1Level,cohort2Level,direction1,direction2,missingHandling){
+ if(!data||typeof data!=="object"||Array.isArray(data))throw new TypeError("A column-oriented dataset is required.");
+ const names=[referenceColumn,cohortColumn,marker1Column,marker2Column];
+ if(names.some(name=>typeof name!=="string"||!name))throw new TypeError("A reference, cohort, and two marker columns are required.");
+ if(new Set(names).size!==4)throw new Error("The reference, cohort, and two marker columns must be distinct.");
+ const [reference,cohort,marker1,marker2]=names.map(name=>data[name]);
+ if(![reference,cohort,marker1,marker2].every(Array.isArray))throw new Error("A selected unpaired ROC comparison column is unavailable.");
+ if(new Set([reference.length,cohort.length,marker1.length,marker2.length]).size!==1)throw new Error("Selected unpaired ROC comparison columns have different row counts.");
+ if(controlLevel==null||caseLevel==null||String(controlLevel)===String(caseLevel))throw new RangeError("Distinct control and case levels must be selected explicitly.");
+ if(cohort1Level==null||cohort2Level==null||String(cohort1Level)===String(cohort2Level))throw new RangeError("Two distinct cohort levels must be selected explicitly.");
+ if(!["<",">"].includes(direction1)||!["<",">"].includes(direction2))throw new RangeError("The expected direction of each marker must be selected explicitly.");
+ if(direction1!==direction2)throw new RangeError("The initial unpaired DeLong comparison requires the same prespecified marker direction for both curves.");
+ if(!["exclude-complete-pairs-prespecified","no-missing-values"].includes(missingHandling))throw new RangeError("A prespecified within-cohort complete-case policy is required when missing values exist.");
+ const control=String(controlLevel),disease=String(caseLevel),group1=String(cohort1Level),group2=String(cohort2Level);
+ const response1=[],predictor1=[],response2=[],predictor2=[];
+ let missingRows1=0,missingRows2=0,controls1=0,cases1=0,controls2=0,cases2=0;
+ const missingValue=value=>value===null||value===undefined||(typeof value==="string"&&value.trim()==="")||(typeof value==="number"&&Number.isNaN(value));
+ for(let i=0;i<reference.length;i++){
+  const label=factorValue(reference[i]),group=factorValue(cohort[i]),v1=marker1[i],v2=marker2[i];
+  if(group===null)throw new RangeError("Every row must belong to one of the two confirmed independent cohorts.");
+  if(group!==group1&&group!==group2)throw new RangeError("Observed cohort values do not match the two confirmed cohort levels.");
+  const has1=!missingValue(v1),has2=!missingValue(v2);
+  if(has1&&has2)throw new RangeError("The two marker columns overlap on the same rows; independent cohorts must be disjoint.");
+  if(group===group1){
+   if(has2)throw new RangeError("The second marker must be missing in every first-cohort row.");
+   if(label===null||!has1){missingRows1++;continue;}
+   if(label!==control&&label!==disease)throw new RangeError("Observed reference values do not match the confirmed control/case levels.");
+   if(typeof v1!=="number"||!Number.isFinite(v1))throw new TypeError("The first cohort marker must contain finite numeric values.");
+   response1.push(label);predictor1.push(v1);if(label===control)controls1++;else cases1++;
+  }else{
+   if(has1)throw new RangeError("The first marker must be missing in every second-cohort row.");
+   if(label===null||!has2){missingRows2++;continue;}
+   if(label!==control&&label!==disease)throw new RangeError("Observed reference values do not match the confirmed control/case levels.");
+   if(typeof v2!=="number"||!Number.isFinite(v2))throw new TypeError("The second cohort marker must contain finite numeric values.");
+   response2.push(label);predictor2.push(v2);if(label===control)controls2++;else cases2++;
+  }
+ }
+ const missingRows=missingRows1+missingRows2;
+ if(missingRows>0&&missingHandling!=="exclude-complete-pairs-prespecified")throw new RangeError("Missing reference/marker pairs require a prespecified within-cohort complete-case policy.");
+ if(controls1<2||cases1<2||controls2<2||cases2<2)throw new RangeError("Each independent cohort requires at least two complete controls and two complete cases for DeLong inference.");
+ return {response1,predictor1,response2,predictor2,referenceColumn,cohortColumn,marker1Column,marker2Column,controlLevel:control,caseLevel:disease,cohort1Level:group1,cohort2Level:group2,direction:direction1,totalRows:reference.length,completeRows1:response1.length,completeRows2:response2.length,missingRows1,missingRows2,missingRows,controls1,cases1,controls2,cases2};
+}
+
+/** Execute unpaired DeLong comparison on two independently constructed ROC curves. */
+export function executeUnpairedRocComparison(data,referenceColumn,cohortColumn,marker1Column,marker2Column,controlLevel,caseLevel,cohort1Level,cohort2Level,direction1,direction2,missingHandling,roc,rocTest){
+ if(typeof roc!=="function"||typeof rocTest!=="function")throw new TypeError("The pinned rStats.js roc and rocTest exports are required.");
+ const prepared=prepareUnpairedRocComparisonInputs(data,referenceColumn,cohortColumn,marker1Column,marker2Column,controlLevel,caseLevel,cohort1Level,cohort2Level,direction1,direction2,missingHandling);
+ const options={levels:[prepared.controlLevel,prepared.caseLevel],direction:prepared.direction,naRm:false};
+ const curve1=roc(prepared.response1,prepared.predictor1,options),curve2=roc(prepared.response2,prepared.predictor2,options);
+ for(const curve of [curve1,curve2])if(!curve||typeof curve!=="object"||!Array.isArray(curve.thresholds)||!Number.isFinite(curve.auc))throw new TypeError("rStats.js roc returned an invalid curve.");
+ const comparison=rocTest(curve1,curve2,{method:"delong",paired:false});
+ if(!comparison||!Array.isArray(comparison.estimate)||comparison.estimate.length!==2||comparison.estimate.some(value=>!Number.isFinite(value))||
+    !Number.isFinite(comparison.pValue)||!Number.isFinite(comparison.statistic))throw new TypeError("rStats.js rocTest returned an invalid unpaired comparison.");
+ return {methodId:"compare-two-roc-curves",...prepared,curve1,curve2,comparison};
+}
