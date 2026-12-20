@@ -17058,6 +17058,99 @@
       "expectedNotIncluded": [
         "binom-difference-equivalence"
       ]
+    },
+    {
+      "id": "proportion-equivalence-paired-design",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "binary",
+        "nValid": 200
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "A",
+          "B"
+        ]
+      },
+      "design": {
+        "comparisonStructure": "two-independent-groups",
+        "dependence": "independent-units",
+        "dependenceConfirmed": true,
+        "pairingConfirmed": false,
+        "numberOfGroups": 2,
+        "sampleSize": 200
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "equivalence-of-proportions",
+          "description": "Prespecified equivalence estimand and margin.",
+          "equivalenceMargin": 0.1,
+          "equivalenceMarginSource": "Clinically/operationally justified before data review.",
+          "equivalenceMarginConfirmed": true,
+          "equivalenceScale": "proportion-difference"
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "binary",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant-or-trial",
+          "assignmentMechanism": "not-applicable",
+          "comparisonStructure": "paired-categorical",
+          "numberOfGroups": 2,
+          "sampleSize": 200,
+          "groupColumnId": "group",
+          "groupLevelIds": [
+            "A",
+            "B"
+          ]
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "selected-contrasts",
+          "primaryComparisonFamilySpecified": "yes",
+          "requestedEquivalenceProcedure": "binomial-difference"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "independentProportions": {
+          "autoContextFor": "equivalence-of-proportions",
+          "outcomeColumnId": "outcome",
+          "groupColumnId": "group",
+          "eventLevel": "yes",
+          "independentUnitsConfirmed": true,
+          "referenceGroupLevel": "A",
+          "hasMissingValues": false,
+          "outcomeMissingCount": 0,
+          "groupMissingCount": 0,
+          "missingHandling": "no-missing-values"
+        }
+      },
+      "expectedIncluded": [],
+      "rationale": "The two-independent-Bernoulli score procedure does not apply to paired binary outcomes.",
+      "expectedNotIncluded": [
+        "binom-difference-equivalence"
+      ],
+      "expectedAbstentions": [
+        "binom-difference-equivalence-paired-design-abstain"
+      ]
     }
   ]
 }
