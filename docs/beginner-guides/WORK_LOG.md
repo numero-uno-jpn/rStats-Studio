@@ -1542,3 +1542,9 @@
 - Preserved the runs-test conditional randomness null and original sequence order; DSCF/Dunn/Conover/Nemenyi statistics, references and tie corrections; complete unreplicated block structure and post-hoc degrees of freedom; paired Wilcoxon alignment, exact/permutation midrank and Pratt-zero conventions; and Hand–Till pairwise averaging, score-column direction and class/score omission behavior.
 - Validated all 145 German entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
 - Result: zero structural issues. Next: translate concepts 146–150.
+## 2026-12-20 — Step 208: German translation batch 30
+
+- Translated concepts 146–150 into German: sample-size precision for a population mean and proportion, survival/event-rate trial planning, paired-binary sample-size/power planning, and Phase-II/group-sequential trial designs.
+- Preserved absolute versus relative precision and the distinct finite-population corrections; total participants versus required events and group-specific output conventions; discordant-pair probabilities, exact McNemar power and bounded sample-size search; and Simon two-stage/selection/group-sequential boundaries, information fractions and tie/search behavior.
+- Validated all 150 German entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
+- Result: zero structural issues. Next: translate concepts 151–155.
