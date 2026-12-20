@@ -444,3 +444,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the conditional-mean interpretation, coefficient meanings under factor contrasts, intercept interpretation, interaction cautions, and the limited meaning of the `weights` option. No correction proposed.
+
+### `model.anova`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the distinction among one-way, factorial ANOVA and ANCOVA, the Type I/II/III sums-of-squares differences, contrast-coding dependence, Error() strata, and the one-way helper's Welch default. No correction proposed.
