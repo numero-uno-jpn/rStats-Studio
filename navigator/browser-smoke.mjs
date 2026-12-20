@@ -427,7 +427,7 @@ async function testCochranQExecution(page){
  await answerQuestion(page,"Which observed binary value represents the event or success being counted","1");
  await answerQuestion(page,"For each independent participant/block, is there exactly one binary response (0/1) under every condition","Yes");
  await answerQuestion(page,"Are different participants/blocks independent of one another","Yes");
- await answerQuestion(page,"What is the primary comparison target across the related conditions","An overall omnibus comparison across conditions");
+ await answerQuestion(page,"What is the primary comparison target across these related conditions","An overall omnibus comparison across conditions");
  const method=page.locator("#navigatorFlow .navigator-method").filter({hasText:"Cochran's Q test for related binary proportions"});
  await method.waitFor();
  const runButton=page.locator('[data-navigator-run="cochran-q-complete-block-binary-omnibus"]');

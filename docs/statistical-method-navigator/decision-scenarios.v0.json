@@ -13311,7 +13311,7 @@
         "recommend-cochran-q-before-omnibus-scope-confirmed"
       ],
       "rationale": "Complete blocks and independent blocks are confirmed, but the primary comparison scope is unknown. Ask before recommending an omnibus procedure.",
-      "expectedQuestion": "What is the primary comparison target across the related conditions?"
+      "expectedQuestion": "What is the primary comparison target across these related conditions?"
     },
     {
       "id": "cochran-q-block-independence-unknown",
