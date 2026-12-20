@@ -26,6 +26,7 @@
     "estimateNames": "probability of success",
     "nullValue": 0.5,
     "nullValueName": "probability of success",
-    "warnings": []
+    "warnings": [],
+    "alternative": "greater"
   }
 }
