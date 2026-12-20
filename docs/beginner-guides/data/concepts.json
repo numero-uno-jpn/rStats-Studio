@@ -8083,7 +8083,10 @@
         "Set the paired option to match the design; independent and paired forms test different hypotheses.",
         "For paired data, align measurements by subject before testing; unmatched or misaligned rows invalidate the paired comparison.",
         "The family of pairwise comparisons and p-value adjustment must be specified.",
-        "Ties and zero differences affect exact computation and the signed-rank permutation distribution."
+        "Ties and zero differences affect exact computation and the signed-rank permutation distribution.",
+        "With exact=null, exact p-values are used when both samples have fewer than 50 observations; ties or zero differences switch to a conditional permutation test on midranks, and the signed-rank test excludes zero differences from the permutation distribution.",
+        "The continuity correction defaults to true. Edgeworth terms 1–3 affect the p-value only when there are no ties or zero differences; the interval and estimate use the continuity correction alone.",
+        "The result's method field reports the method used for the last pairwise comparison, not a separate method summary for every pair."
       ]
     },
     "sourceRefs": [
