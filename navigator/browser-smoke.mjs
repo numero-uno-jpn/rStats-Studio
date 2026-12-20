@@ -183,6 +183,7 @@ async function testUnpairedRocComparison(page){
  await answerQuestion(page,"Which observed reference-standard level represents a case","case");
  await answerQuestion(page,"What direction is expected for the first marker","Cases are expected to have higher values");
  await answerQuestion(page,"What direction is expected for the second marker","Cases are expected to have higher values");
+ await answerQuestion(page,"What aspect of the two ROC curves do you intend to compare","Difference in full AUC (currently supported)");
  await answerQuestion(page,"Were both markers measured on the same subjects","No — different independent cohorts");
  await answerProfileOption(page,"Which column identifies the two independent cohorts","cohort (");
  await answerQuestion(page,"Which cohort contains the first marker","A");
