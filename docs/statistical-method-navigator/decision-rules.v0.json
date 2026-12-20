@@ -4850,6 +4850,335 @@
         "ja": "アウトカムは順序尺度とされましたが、観測水準に対するカテゴリー順序が明示的に確認されていません。観測されたすべての水準が科学的に妥当な順序で漏れなく指定されるまで、順位付け・モデル化・順序尺度の手法推薦を行いません。"
       },
       "notes": "This is a global hard abstention because ordinal order is required for interpreting the outcome. The intake question validates the supplied sequence as an exact permutation of the observed levels; first-appearance order is never treated as a confirmed ordinal order."
+    },
+    {
+      "id": "categorical-association-pearson-general-table",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "pearson-chi-square-independence"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "association"
+          },
+          {
+            "path": "studyContext.association.variableAColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.variableBColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.association.variableMeasurementA",
+            "op": "in",
+            "value": [
+              "nominal",
+              "binary"
+            ]
+          },
+          {
+            "path": "studyContext.association.variableMeasurementB",
+            "op": "in",
+            "value": [
+              "nominal",
+              "binary"
+            ]
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.association.categoryCountA",
+                "op": "gte",
+                "value": 3
+              },
+              {
+                "path": "studyContext.association.categoryCountB",
+                "op": "gte",
+                "value": 3
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "Two distinct nominal/binary variables from independent units form a general contingency table. Pearson's chi-square test is a candidate for tables beyond 2×2; inspect expected counts and use simulation/exact methods when the asymptotic approximation is unsuitable.",
+        "ja": "独立した観測単位の異なる2つの名義・二値変数から一般の分割表を作成できる。2×2を超える表ではPearsonのカイ二乗検定が候補となる。期待度数を確認し、漸近近似が適切でない場合はシミュレーション・正確法を検討する。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 120,
+      "evidenceRefs": [
+        "pearson-chi-square-independence"
+      ],
+      "testCaseIds": [
+        "nominal-two-variable-general-contingency-table"
+      ],
+      "status": "source-checked",
+      "notes": "Does not apply a universal expected-count cutoff. The selected variables and independent-unit design must be confirmed."
+    },
+    {
+      "id": "categorical-association-fisher-conditional-2x2",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "fisher-exact-conditional-2x2"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "association"
+          },
+          {
+            "path": "studyContext.association.variableAColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.variableBColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.association.categoryCountA",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.association.categoryCountB",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.association.inferenceFramework",
+            "op": "eq",
+            "value": "conditional-on-both-margins"
+          }
+        ]
+      },
+      "reason": {
+        "en": "For a confirmed independent 2×2 table, the user has explicitly selected conditional inference on both margins, matching Fisher's conditional odds-ratio framework.",
+        "ja": "独立性が確認された2×2表で、利用者が両周辺度数に条件づける推測を明示的に選択しているため、Fisherの条件付きオッズ比の枠組みに合致する。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 130,
+      "evidenceRefs": [
+        "fisher-exact-conditional-2x2"
+      ],
+      "testCaseIds": [
+        "nominal-two-variable-fisher-conditional"
+      ],
+      "status": "source-checked",
+      "notes": "Never recommend solely because a cell count is small. The sampling scheme and conditional estimand must be justified."
+    },
+    {
+      "id": "categorical-association-boschloo-independent-binomial",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "boschloo-unconditional-two-proportions"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "association"
+          },
+          {
+            "path": "studyContext.association.variableAColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.variableBColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.association.categoryCountA",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.association.categoryCountB",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.association.inferenceFramework",
+            "op": "eq",
+            "value": "independent-binomial-samples"
+          }
+        ]
+      },
+      "reason": {
+        "en": "For two independent binomial samples with group sizes fixed by design, Boschloo's unconditional exact test matches the sampling scheme more directly than conditioning on both margins.",
+        "ja": "群サイズを設計上固定した独立2群の二項標本では、両周辺度数に条件づける方法より、Boschlooの無条件正確検定の方が標本抽出方式に直接対応する。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 130,
+      "evidenceRefs": [
+        "boschloo-unconditional-two-proportions"
+      ],
+      "testCaseIds": [
+        "nominal-two-variable-boschloo-binomial"
+      ],
+      "status": "source-checked",
+      "notes": "Do not recommend Fisher for this declared sampling scheme; the two procedures use different conditioning frameworks."
+    },
+    {
+      "id": "categorical-association-mcnemar-paired-binary",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "mcnemar-paired-binary"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "association"
+          },
+          {
+            "path": "studyContext.association.variableAColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.variableBColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.dependence",
+            "op": "eq",
+            "value": "paired"
+          },
+          {
+            "path": "studyContext.association.categoryCountA",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.association.categoryCountB",
+            "op": "eq",
+            "value": 2
+          }
+        ]
+      },
+      "reason": {
+        "en": "The two binary measurements are paired within the same units. McNemar's test targets marginal homogeneity using discordant pairs, not independence of unrelated observations.",
+        "ja": "2つの二値測定が同一対象内で対応している。McNemar検定は不一致ペアに基づく周辺同質性を対象とし、無関係な観測の独立性検定ではない。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 130,
+      "evidenceRefs": [
+        "mcnemar-paired-binary"
+      ],
+      "testCaseIds": [
+        "nominal-two-variable-paired-binary"
+      ],
+      "status": "source-checked",
+      "notes": "Requires two paired binary measurements on the same observational units; not applicable to arbitrary clustered or repeated multi-category data."
+    },
+    {
+      "id": "categorical-association-abstain-unknown-or-complex-dependence",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [],
+      "hardConstraint": true,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "association"
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.association.dependenceConfirmed",
+                "op": "neq",
+                "value": true
+              },
+              {
+                "path": "studyContext.association.dependence",
+                "op": "in",
+                "value": [
+                  "repeated-within-unit",
+                  "clustered",
+                  "nested",
+                  "time-series",
+                  "unknown"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The observational dependence structure is not confirmed as independent units or a supported paired-binary design. Standard independent contingency-table methods must not be recommended.",
+        "ja": "観測単位の依存構造が独立または対応のある二値データとして確認されていない。通常の独立分割表手法を推薦してはならない。"
+      },
+      "severity": "warning",
+      "priority": 200,
+      "evidenceRefs": [
+        "pearson-chi-square-independence",
+        "fisher-exact-conditional-2x2"
+      ],
+      "testCaseIds": [
+        "nominal-nominal-association"
+      ],
+      "status": "source-checked",
+      "notes": "Abstain globally until a suitable clustered/repeated categorical method and design-specific data structure are available."
     }
   ],
   "selectionPolicy": {
