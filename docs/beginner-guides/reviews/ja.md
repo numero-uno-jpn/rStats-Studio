@@ -1112,3 +1112,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the Hand–Till pairwise AUC averaging, equal pair weights, distinction from one-versus-rest and threshold-specific sensitivity/specificity, class/score-column alignment, and the fact that class-specific scores need not be probabilities. No correction proposed.
+
+### `power.trial.precision.mean`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves precision-versus-power distinction, absolute versus relative error, the mean-specific finite-population formula, and the rounding behavior. No correction proposed.
