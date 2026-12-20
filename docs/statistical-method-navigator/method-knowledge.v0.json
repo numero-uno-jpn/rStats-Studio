@@ -3282,8 +3282,8 @@
         "clustered-method-comparison"
       ],
       "estimand": {
-        "en": "Mean bias and limits of agreement for two methods with multiple pairs per subject, distinguishing changing versus constant underlying true values.",
-        "ja": "対象者ごとに複数の測定ペアがある場合の平均バイアスと一致限界。真の値が機会ごとに変化するか、対象者内で一定かを区別する。"
+        "en": "Mean bias, single-measurement SD, and limits of agreement for repeated measurements within subjects, distinguishing paired occasions with a varying true value from unpaired replicate sets with a constant true value.",
+        "ja": "対象者内の反復測定における平均バイアス、単一測定差の標準偏差、一致限界。機会ごとに対応する真値変動型と、対象者内の非対応反復測定による真値一定型を区別する。"
       },
       "outcomes": [
         "continuous"
@@ -3295,6 +3295,7 @@
       "design": {
         "compatible": [
           "repeated-pairs-per-subject",
+          "unpaired-replicates-per-subject",
           "clustered-method-comparison"
         ],
         "incompatible": [
@@ -3303,55 +3304,78 @@
         "dependence": [
           "Multiple pairs within a subject are dependent and must be modeled."
         ],
-        "unitOfAnalysis": "Multiple paired method measurements nested within subjects."
+        "unitOfAnalysis": "Repeated measurements grouped within subjects; paired x/y occasions for a varying true value, or separately grouped x and y replicate sets for a constant true value."
       },
       "eligibility": {
         "hardConstraints": [
-          "Two methods measure the same quantity on the same subjects.",
-          "There are multiple measurement pairs per subject.",
-          "The repeated-measure structure and true-value model are specified."
+          "Both method columns measure the same quantitative quantity in the same units.",
+          "Repeated observations are grouped by an explicit subject identifier; the same subject labels must identify the same people across methods.",
+          "For trueValue='varying', x and y are paired on each occasion and share one subject ID per pair.",
+          "For trueValue='constant', the true value is stable within subject and x/y replicate sets are grouped separately using subject and optional ySubject identifiers; the two arrays may have different lengths.",
+          "The pairing structure must agree with the selected true-value model; do not substitute one branch for the other."
         ],
         "minimumData": [
-          "Subject ID and multiple pairs; sufficient subjects/repeats for stable variance components."
+          "At least two subjects measured by both methods.",
+          "For the varying branch, at least one subject must contribute repeated paired observations; the public API enforces the minimum structure.",
+          "For the constant branch, sufficient within-subject replicates/subjects are required to estimate the variance components; the public API enforces numerical requirements."
         ],
         "requiredContext": [
-          "Does the true value change across occasions (varying) or remain constant within subject?",
-          "Are x/y measurements paired on each occasion or unpaired replicates?",
-          "What is the acceptable difference?"
+          "Which columns contain the two numeric measurement methods?",
+          "Which column identifies subjects for x measurements, and which identifies subjects for y measurements (same or separate)?",
+          "Are repeated readings paired on each occasion with a varying true value, or are x/y replicate sets unpaired within subjects with a constant true value?",
+          "Which direction defines the difference (x−y or y−x)?",
+          "What positive acceptable difference was prespecified?",
+          "For varying true values, is ANOVA or Zou MOVER the prespecified method?",
+          "What confidence level should be used when the selected branch returns confidence intervals?"
         ],
         "profileSignals": [
-          "Show pair counts by subject and pairing structure.",
-          "Detect unbalanced repeats and missing measurements."
+          "Offer numeric continuous method columns and profile-derived subject-ID candidates.",
+          "After selecting subject ID columns, report the number of subjects and measurement counts by subject; do not infer the true-value model from these counts.",
+          "Detect incomplete paired rows, unbalanced repeats, and subject labels that do not match between methods."
         ]
       },
       "assumptions": [
         {
-          "id": "repeated-pair-structure",
+          "id": "repeated-subject-identity",
           "kind": "design",
-          "description": "Subject ID and x/y pairing are correctly specified.",
-          "checkLimit": "The profile cannot determine whether the true value varies or is constant."
+          "description": "Subject IDs consistently identify the same subjects across both methods; if separate ID columns are selected, labels must match exactly.",
+          "checkLimit": "The Navigator cannot infer cross-column ID mappings."
         },
         {
-          "id": "variance-components",
+          "id": "true-value-structure",
           "kind": "model",
-          "description": "The selected ANOVA or Zou method matches the declared true-value structure.",
-          "checkLimit": "Different assumptions yield different limits."
+          "description": "Varying and constant true-value branches represent different data structures and variance decompositions.",
+          "checkLimit": "The choice must come from the study design, not from whichever branch produces narrower limits."
+        },
+        {
+          "id": "replicate-pairing",
+          "kind": "design",
+          "description": "Varying mode uses occasion-paired x/y observations; constant mode treats x/y replicate sets separately within subject.",
+          "checkLimit": "Do not mix the two pairing structures."
         }
       ],
       "diagnostics": [
         {
-          "signal": "Subject-level counts, within-subject differences, and variance components.",
-          "use": "Understand within- and between-subject variability.",
-          "notFor": "Do not treat all pairs as independent."
+          "signal": "Subject count, paired observation count or separate x/y replicate counts, and per-subject replication.",
+          "use": "Verify the declared repeated-measure structure and identify unbalanced replication.",
+          "notFor": "Do not treat all repeated rows as independent."
+        },
+        {
+          "signal": "Within/between-subject or subject-specific variance components and confidence intervals when returned.",
+          "use": "Understand the source of variability in repeated agreement.",
+          "notFor": "Do not select a true-value model based on a narrower interval."
         }
       ],
       "interpretation": {
         "effectMeasure": [
-          "Mean difference, SD of a single-measurement difference, and limits of agreement.",
-          "Between- and within-subject variance components."
+          "Mean difference, SD of a single-measurement difference, and lower/upper limits of agreement.",
+          "Variance components for the selected true-value structure; x/y replicate counts for the constant branch."
         ],
         "uncertainty": [
-          "Method 'zou' provides confidence intervals for limits; default 'anova' gives point estimates without intervals."
+          "Varying true value with method='anova' returns point estimates without confidence intervals for the limits.",
+          "Varying true value with method='zou' returns Zou MOVER confidence intervals.",
+          "Constant true value returns MOVER confidence intervals regardless of the method option; the Navigator uses method='zou' to label this branch.",
+          "The API uses two=1.96 by default; confidence level is explicitly selected for branches with intervals."
         ],
         "meaning": "Limits apply to a future single difference under the declared repeated-measure structure."
       },
@@ -3365,7 +3389,11 @@
       "antiMisuse": [
         "Do not use basic Bland–Altman on repeated pairs as if independent.",
         "Do not choose varying versus constant based on narrower limits.",
-        "Do not ignore subject IDs or unbalanced repeats."
+        "Do not ignore subject IDs or unbalanced repeats.",
+        "Do not treat the constant-true-value unpaired replicate sets as occasion-paired observations.",
+        "Do not treat varying-true-value paired occasions as independent samples.",
+        "Do not report confidence intervals for varying-true-value ANOVA limits; the API returns none.",
+        "Do not infer the true-value structure from the observed data or choose the branch that yields narrower limits."
       ],
       "implementation": {
         "package": "@numero-uno-jpn/rstats",
@@ -3373,7 +3401,7 @@
         "export": "blandAltmanRepeated",
         "verifiedVersion": "1.43.0",
         "status": "needs-integration",
-        "api": "blandAltmanRepeated(x, y, subject, { trueValue: \"varying\" | \"constant\", method: \"anova\" | \"zou\" }); \"zou\" adds MOVER confidence intervals.",
+        "api": "blandAltmanRepeated(x, y, subject, { trueValue: \"varying\" | \"constant\", ySubject?, two, mode, method: \"anova\" | \"zou\", confLevel })",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/blandAltmanMore.ts",
         "apiAvailability": "verified-public-export",
         "studioExecutionStatus": "not-integrated"
@@ -3402,7 +3430,7 @@
         "status": "source-checked",
         "reviewedOn": "2026-12-20",
         "confidence": "moderate",
-        "notes": "API and repeated-measure scenarios checked. Requires simulation tests for unbalanced repeats."
+        "notes": "Source audit against rStats.js v1.43.0 TSDoc and R 4.6.2 loaMore fixtures confirms varying/paired and constant/unpaired branches. The constant branch can accept separate x/y arrays and ySubject IDs and returns MOVER confidence intervals regardless of method. The varying branch supports ANOVA point limits or Zou MOVER intervals. Studio implementation remains pending."
       }
     },
     {
