@@ -10615,6 +10615,7 @@
           "Which group is the control?",
           "Is the target a rank/distribution comparison rather than a raw mean difference?",
           "Was the treatment-versus-control family prespecified?",
+          "Was the prespecified Kruskal–Wallis omnibus test rejected?",
           "Which direction was prespecified for each treatment mean-rank minus control mean-rank contrast?"
         ],
         "profileSignals": [
@@ -10721,7 +10722,7 @@
         "status": "source-checked",
         "reviewedOn": "2026-12-21",
         "confidence": "moderate",
-        "notes": "The v1.43.0 public export, default single-step simultaneous normal inference, tie correction/warning, and result shape are source-verified. The Studio adapter must preserve confirmed ordinal category order, map the selected control to the first sorted synthetic API label, and display API warnings. Independent SciPy bivariate-normal reference fixture added; it is not an R oracle."
+        "notes": "The v1.43.0 public export, default single-step simultaneous normal inference, tie correction/warning, and result shape are source-verified. Studio execution requires a confirmed ordinal category order where applicable, a prespecified family, explicit control, a prespecified Dunn procedure, a rejected Kruskal–Wallis omnibus result, and a prespecified rank alternative. Independent SciPy bivariate-normal reference fixture added; it is not an R oracle."
       }
     },
     {
