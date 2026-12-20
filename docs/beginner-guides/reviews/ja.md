@@ -978,3 +978,16 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the genuinely known population-SD requirement, independent-sample design, difference direction, one-sided unbounded intervals, and the warning not to substitute an estimated sample SD for the known population SD. No correction proposed.
+
+### `power.trial`
+
+**Status:** reviewed — findings.
+
+All eight fields and all array elements were checked. The translation preserves the distinction between participants, arm-specific sizes, pairs and events; the TrialSize group-1 output convention; the epiR calculation families; and the limitations around attrition, clustering, sequential designs and shared option defaults.
+
+**Finding 1**
+- **Field:** `alternatives`
+- **Severity:** Major (omitted source item)
+- **Existing:** 「サポートされる式に含まれないデザインには、デザイン固有のシミュレーションまたは専門的な計画方法を使います。」
+- **Suggested replacement:** 「詳細な入力要件と解釈要件については、関連するデザイン固有の概念を参照してください。サポートされる式に含まれないデザインには、デザイン固有のシミュレーションまたは専門的な計画方法を使います。」
+- **Rationale:** The English source has two alternatives. The Japanese array omits the first item about consulting the related design-specific concepts for detailed input and interpretation requirements. The replacement restores that guidance.
