@@ -1740,3 +1740,9 @@
 - Preserved family size and dependence conditions for Holm/BH/BY; EQU versus MET hypotheses and dual intervals; design-specific t/log/bootstrap options and their bounds; rank-shift versus mean estimands and Pratt zero handling; and Miettinen–Nurminen/Farrington–Manning/Wald boundary behavior.
 - Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
 - Next batch: concepts 41–45.
+## 2026-12-20 — French localization batch 9
+
+- French locale now contains **45/168** concepts. Concepts 41–45 cover Mauchly's sphericity test, standardized effect sizes, Cohen's d/Hedges' g, ANOVA eta/omega/epsilon squared, and categorical proportion/table effect sizes.
+- Preserved contrast-space `X: "~1"` requirement and Mauchly's limits; design-specific denominators and partial/generalized ANOVA distinctions; pooled versus paired standardized-mean denominators and noncentral-t intervals; and h/w probability-scale definitions, normalization and zero-margin behavior.
+- Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
+- Next batch: concepts 46–50.
