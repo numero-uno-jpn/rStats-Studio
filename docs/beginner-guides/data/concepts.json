@@ -7321,9 +7321,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify spar/lambda/df behavior, unique-x handling and natural boundary conditions; keep smoothing and exact interpolation distinct.",
-      "languageReview": "English source draft; use precise terms for interpolation, smoothing splines, isotonic regression and running medians."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed against interpSpline and smoothSpline contracts. Verified exact interpolation versus roughness-penalized smoothing, natural boundary behavior, smoothing controls and unique-x restrictions.",
+      "languageReview": "Reviewed for clear distinction among smoothing objective, shape constraint, sequence order and boundary behavior."
     }
   },
   {
@@ -9233,9 +9233,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify tied-x handling, missing-value rejection and whether the default direction is the only supported direction.",
-      "languageReview": "English source draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed against the isoreg contract. Verified non-decreasing default, PAVA fit, tied-x behavior, one-argument indexing and missing-value restrictions.",
+      "languageReview": "Reviewed for clear distinction among smoothing objective, shape constraint, sequence order and boundary behavior."
     }
   },
   {
@@ -9282,9 +9282,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify span adjustments, end rules and missing-value behavior for both smoothers; keep them descriptive rather than inferential.",
-      "languageReview": "English source draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed against runmed and tukeySmooth contracts. Verified odd-span adjustment, end rules, Tukey smoother defaults, missing-value actions and descriptive (non-inferential) scope.",
+      "languageReview": "Reviewed for clear distinction among smoothing objective, shape constraint, sequence order and boundary behavior."
     }
   },
   {
