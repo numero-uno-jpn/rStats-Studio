@@ -1851,3 +1851,9 @@
 - Translated concepts 101–110 into Brazilian Portuguese: intraclass correlation, internal consistency, method-comparison regression, ROC/AUC, matching, propensity weighting, causal mediation, interaction probing, PCA and Mahalanobis distance.
 - Preserved ICC model/target/single-average distinctions; alpha/omega factor-model dependence; Deming error-variance orientation and paired-data requirements; ROC class/direction and partial-AUC conventions; ATT/ATC/ATE targets; mediation identification assumptions; moderator-row alignment and t/z reference behavior; covariance-versus-correlation PCA; and squared-distance/covariance validity limits.
 - Portuguese now contains 110/168 entries in exact English ID order. Next: translate concepts 111–120.
+
+## 2026-12-20 — Step 256: Brazilian Portuguese translation batch 12
+
+- Translated concepts 111–120 into Brazilian Portuguese: cluster analysis, multidimensional scaling, maximum-likelihood factor analysis, LDA, naive Bayes, canonical correlation, correspondence analysis/MCA, MANOVA, Shewhart charts and CUSUM/EWMA charts.
+- Preserved linkage/algorithm and one-dimensional ckmeans constraints; classical/non-metric/Sammon stress distinctions; common-factor versus PCA assumptions; LDA priors and covariance rank; naive Bayes conditional independence and missing-level behavior; canonical set-rank limits; MCA inertia variants; MANOVA Type I term ordering; control-limit versus specification-limit distinction; and CUSUM/EWMA state continuation/OC beta caveats.
+- Portuguese now contains 120/168 entries in exact English ID order. Next: translate concepts 121–130.
