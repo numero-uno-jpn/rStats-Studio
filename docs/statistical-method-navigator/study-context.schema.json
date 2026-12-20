@@ -671,6 +671,14 @@
             "greater",
             "unsure"
           ]
+        },
+        "kruskalOmnibusStatus": {
+          "enum": [
+            "rejected",
+            "not-rejected",
+            "not-run",
+            "unsure"
+          ]
         }
       }
     },
