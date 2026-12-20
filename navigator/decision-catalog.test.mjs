@@ -906,7 +906,7 @@ test("paired mean intake asks design and estimand questions before a non-runnabl
  assert.equal(getNextQuestion(questions,rules,profile,context,answered),null);
  const decision=buildRecommendations(methods,rules,context);
  const candidate=decision.recommendations.find(item=>item.methodId==="paired-t-mean-difference");
- assert.ok(candidate);
+ assert.ok(candidate,"Paired candidate missing: "+JSON.stringify({context,matched:decision.matchedRules.map(rule=>rule.id),abstentions:decision.abstentions.map(rule=>rule.id)}));
  assert.equal(candidate.runnable,false);
  assert.equal(candidate.integrationStatus,"not-integrated");
  assert.equal(decision.abstentions.some(rule=>rule.id.startsWith("paired-mean-abstain-")),false);
