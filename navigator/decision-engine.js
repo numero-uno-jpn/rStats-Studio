@@ -477,8 +477,12 @@ export function buildRecommendations(methods, rules, studyContext) {
         ...item,
         method,
         exploratory: exploratory.has(item.methodId),
-        runnable: !!method && method.implementation?.status === "implemented" && !notRunnable.has(item.methodId),
-        integrationStatus: method?.implementation?.status || "missing-method-record"
+        runnable: !!method &&
+          method.implementation?.apiAvailability === "verified-public-export" &&
+          method.implementation?.studioExecutionStatus === "implemented-and-verified" &&
+          method.implementation?.status === "implemented" &&
+          !notRunnable.has(item.methodId),
+        integrationStatus: method?.implementation?.studioExecutionStatus || method?.implementation?.status || "missing-method-record"
       };
     });
   return { recommendations, warnings, abstentions, matchedRules: matched };
