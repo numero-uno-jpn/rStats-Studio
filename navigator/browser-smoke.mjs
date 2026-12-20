@@ -223,7 +223,7 @@ async function testPairedMeanDifference(page){
  await page.goto(baseUrl);
  await page.locator("#csv").setInputFiles({name:"paired-mean.csv",mimeType:"text/csv",buffer:Buffer.from(buildPairedMeanCsv())});
  await page.waitForFunction(()=>document.querySelector("#dataset")?.textContent==="paired-mean.csv");
- await page.waitForFunction(()=>document.querySelectorAll("#profileTable tbody tr").length===2);
+ await page.waitForFunction(()=>document.querySelectorAll("#profileTable table tbody tr").length===2);
  const pairedProfileText=await page.locator("#profileTable").innerText();
  await page.locator('[data-sheet="navigator"]').click();
  await page.locator("#navQuestionForm").waitFor();
