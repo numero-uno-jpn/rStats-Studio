@@ -3428,7 +3428,9 @@
       "testCaseIds": [
         "friedman-nemenyi-many-to-one-control",
         "friedman-nemenyi-omnibus-result-unknown",
-        "friedman-nemenyi-omnibus-not-significant"
+        "friedman-nemenyi-omnibus-not-significant",
+        "friedman-nemenyi-family-prespec-unknown",
+        "friedman-nemenyi-family-not-prespecified"
       ],
       "status": "source-checked",
       "notes": "Place the confirmed control in the first matrix column; do not infer the control from label order."
@@ -16568,7 +16570,8 @@
       "testCaseIds": [
         "friedman-nemenyi-many-to-one-control",
         "friedman-nemenyi-omnibus-result-unknown",
-        "friedman-nemenyi-omnibus-not-significant"
+        "friedman-nemenyi-omnibus-not-significant",
+        "friedman-nemenyi-family-prespec-unknown"
       ],
       "status": "source-checked",
       "notes": "Place the confirmed control in the first matrix column; do not infer the control from label order.",
@@ -16730,7 +16733,8 @@
       "testCaseIds": [
         "friedman-nemenyi-many-to-one-control",
         "friedman-nemenyi-omnibus-result-unknown",
-        "friedman-nemenyi-omnibus-not-significant"
+        "friedman-nemenyi-omnibus-not-significant",
+        "friedman-nemenyi-family-not-prespecified"
       ],
       "status": "source-checked",
       "notes": "Place the confirmed control in the first matrix column; do not infer the control from label order."
