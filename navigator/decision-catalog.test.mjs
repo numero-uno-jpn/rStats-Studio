@@ -15,6 +15,60 @@ const scenarios = readCatalog("../docs/statistical-method-navigator/decision-sce
 const byScenario = id => scenarios.find(item => item.id === id);
 const recommend = id => buildRecommendations(methods, rules, byScenario(id).studyContext);
 
+test("Cronbach alpha is preferred only for a complete, prespecified, independently sampled numeric scale", () => {
+  const result = recommend("cronbach-alpha-scale-items-complete");
+  assert.equal(result.recommendations[0]?.methodId, "cronbach-alpha-internal-consistency");
+  assert.equal(result.recommendations[0]?.runnable, false);
+  assert.equal(result.abstentions.length, 0);
+});
+
+for (const [scenarioId, ruleId] of [
+  ["cronbach-alpha-missing-item-values", "scale-reliability-abstain-incomplete-items"],
+  ["cronbach-alpha-repeated-respondents", "scale-reliability-abstain-dependent-respondents"],
+  ["cronbach-alpha-scale-not-prespecified", "scale-reliability-abstain-scale-not-prespecified"],
+  ["cronbach-alpha-numeric-spacing-not-justified", "scale-reliability-abstain-numeric-spacing-unjustified"],
+  ["cronbach-alpha-reverse-coding-pending", "scale-reliability-abstain-reverse-coding-pending"],
+  ["cronbach-alpha-item-selection-unsure", "scale-reliability-abstain-item-selection-uncertain"],
+  ["cronbach-alpha-fewer-than-two-items", "scale-reliability-abstain-item-selection-uncertain"]
+]) {
+  test("Cronbach alpha abstains for " + scenarioId, () => {
+    const result = recommend(scenarioId);
+    assert.equal(result.recommendations.some(item => item.methodId === "cronbach-alpha-internal-consistency"), false);
+    assert.equal(result.abstentions.some(item => item.id === ruleId), true);
+  });
+}
+
+test("Cronbach scale questions are asked in profile-first order after the purpose is selected", () => {
+  const scaleProfile = {
+    rowCount: 5,
+    columns: [
+      { id: "column:item_1", name: "item_1", storageType: "number", inferredMeasurement: "ordinal", nValid: 5, nMissing: 0, nUnique: 5, observedLevels: [1, 2, 3, 4, 5], possibleIdentifierSignals: [], distributionSignals: [] },
+      { id: "column:item_2", name: "item_2", storageType: "number", inferredMeasurement: "ordinal", nValid: 5, nMissing: 0, nUnique: 5, observedLevels: [1, 2, 3, 4, 5], possibleIdentifierSignals: [], distributionSignals: [] }
+    ]
+  };
+  let context = { analysisPurpose: "internal-consistency" };
+  const answered = [];
+  let question = getNextQuestion(questions, rules, scaleProfile, context, answered);
+  assert.equal(question?.id, "scale-reliability-item-columns");
+  assert.equal(question.options.length, 2);
+  context = applyQuestionAnswer(context, question, ["column:item_1", "column:item_2"], scaleProfile, answered);
+  answered.push(question.id);
+  question = getNextQuestion(questions, rules, scaleProfile, context, answered);
+  assert.equal(question?.id, "scale-reliability-respondent-structure");
+  context = applyQuestionAnswer(context, question, true, scaleProfile, answered);
+  answered.push(question.id);
+  question = getNextQuestion(questions, rules, scaleProfile, context, answered);
+  assert.equal(question?.id, "scale-reliability-scale-definition");
+  context = applyQuestionAnswer(context, question, true, scaleProfile, answered);
+  answered.push(question.id);
+  question = getNextQuestion(questions, rules, scaleProfile, context, answered);
+  assert.equal(question?.id, "scale-reliability-numeric-score-interpretation");
+  context = applyQuestionAnswer(context, question, true, scaleProfile, answered);
+  answered.push(question.id);
+  question = getNextQuestion(questions, rules, scaleProfile, context, answered);
+  assert.equal(question?.id, "scale-reliability-reverse-coding-status");
+});
+
 test("a prespecified Quade procedure is preferred only after additive block effects are confirmed", () => {
   const result = recommend("quade-additive-complete-block-confirmed");
   assert.equal(result.recommendations[0]?.methodId, "quade-complete-block-weighted-rank-omnibus");
