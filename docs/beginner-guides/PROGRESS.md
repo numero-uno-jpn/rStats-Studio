@@ -632,3 +632,10 @@
 - Reviewed the public contracts for `cor` and `corTest`, including vector and matrix forms, Pearson/Spearman/Kendall methods, alternative hypotheses, exact/asymptotic rank-test behavior, confidence intervals and missing-value policies.
 - Clarified that `corTest` tests a zero population correlation and that its Pearson interval is not a rank-correlation interval. Documented the matrix form of `cor` and the non-positive-semidefinite risk of pairwise-complete correlation matrices.
 - Marked `association.correlation` reviewed. Counts are now **114 reviewed, 54 draft**; concept/API coverage remains unchanged.
+
+
+## 2026-12-20 — Step 64: complete Grubbs single-outlier review
+
+- Checked the public `grubbsTest` contract, the implemented type-10 statistic and p-value, its regression tests, and the published `outliers::grubbs.test` reference manual.
+- Clarified automatic endpoint selection, `opposite`, the one-sided default and `twoSided` adjustment, the G/U statistics, normal-population assumption, and the n=2 boundary (accepted by the function but yielding undefined statistics and p = NaN).
+- Strengthened cautions about non-normal data, data deletion and repeated unadjusted testing. Marked `test.grubbs-outlier` reviewed; counts are now **115 reviewed, 53 draft**.
