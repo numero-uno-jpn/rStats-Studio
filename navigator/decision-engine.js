@@ -163,6 +163,7 @@ export function getRocComparisonCohortCandidates(profile, studyContext = {}) {
   const excluded = [studyContext.rocComparison?.referenceStandardColumnId, studyContext.rocComparison?.marker1ColumnId, studyContext.rocComparison?.marker2ColumnId].filter(Boolean);
   return (profile?.columns || []).filter(column => isUsableColumn(column) &&
     ["binary", "nominal"].includes(columnMeasurement(column)) &&
+    (column.possibleRoleSignals || []).includes("name-suggests-group-or-condition") &&
     !excluded.includes(column.id) &&
     (column.observedLevels || []).length === 2).map(column => columnOption(column));
 }
