@@ -4,7 +4,8 @@ import { readFileSync } from "node:fs";
 import {
   applyQuestionAnswer,
   buildRecommendations,
-  getNextQuestion
+  getNextQuestion,
+  getAnalysisPurposeCandidates
 } from "./decision-engine.js";
 
 const readCatalog = path => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
@@ -445,3 +446,113 @@ for (const [scenarioId, ruleId] of [
     assert.equal(result.abstentions.some(item => item.id === ruleId), true);
   });
 }
+
+
+const rocProfile = {
+  rowCount: 6,
+  columns: [
+    { id: "column:status", name: "status", storageType: "string", inferredMeasurement: "binary", nValid: 6, nMissing: 0, nUnique: 2, observedLevels: ["control", "case"], possibleIdentifierSignals: [], distributionSignals: [] },
+    { id: "column:marker", name: "marker", storageType: "number", inferredMeasurement: "continuous", nValid: 6, nMissing: 0, nUnique: 6, observedLevels: [1, 2, 3, 4, 5, 6], possibleIdentifierSignals: [], distributionSignals: [] }
+  ]
+};
+
+test("continuous-marker ROC purpose is offered only with a binary reference and numeric marker", () => {
+  const candidates = getAnalysisPurposeCandidates(rocProfile);
+  assert.equal(candidates.some(item => item.value === "roc-analysis"), true);
+  const noNumericMarker = { ...rocProfile, columns: [rocProfile.columns[0]] };
+  assert.equal(getAnalysisPurposeCandidates(noNumericMarker).some(item => item.value === "roc-analysis"), false);
+});
+
+test("ROC questions are profile-driven and require explicit reference, marker, case level, direction, and design", () => {
+  let context = { analysisPurpose: "roc-analysis" };
+  let answered = [];
+  let question = getNextQuestion(questions, rules, rocProfile, context, answered);
+  assert.equal(question?.id, "roc-reference-standard-column");
+  let result = applyQuestionAnswer(context, question, "column:status", rocProfile, answered);
+  context = result.studyContext; answered = result.answeredQuestionIds;
+
+  question = getNextQuestion(questions, rules, rocProfile, context, answered);
+  assert.equal(question?.id, "roc-marker-column");
+  result = applyQuestionAnswer(context, question, "column:marker", rocProfile, answered);
+  context = result.studyContext; answered = result.answeredQuestionIds;
+
+  question = getNextQuestion(questions, rules, rocProfile, context, answered);
+  assert.equal(question?.id, "roc-reference-standard-definition");
+  result = applyQuestionAnswer(context, question, "Histopathology within 7 days", rocProfile, answered);
+  context = result.studyContext; answered = result.answeredQuestionIds;
+
+  question = getNextQuestion(questions, rules, rocProfile, context, answered);
+  assert.equal(question?.id, "roc-case-level");
+  assert.deepEqual(question.options.map(option => option.value), ["control", "case"]);
+  result = applyQuestionAnswer(context, question, "case", rocProfile, answered);
+  context = result.studyContext; answered = result.answeredQuestionIds;
+
+  question = getNextQuestion(questions, rules, rocProfile, context, answered);
+  assert.equal(question?.id, "roc-marker-direction");
+  result = applyQuestionAnswer(context, question, "<", rocProfile, answered);
+  context = result.studyContext; answered = result.answeredQuestionIds;
+
+  question = getNextQuestion(questions, rules, rocProfile, context, answered);
+  assert.equal(question?.id, "roc-independent-subjects");
+  result = applyQuestionAnswer(context, question, "independent-one-row-per-subject", rocProfile, answered);
+  context = result.studyContext; answered = result.answeredQuestionIds;
+
+  question = getNextQuestion(questions, rules, rocProfile, context, answered);
+  assert.equal(question?.id, "roc-confidence-level");
+  result = applyQuestionAnswer(context, question, 0.95, rocProfile, answered);
+  context = result.studyContext; answered = result.answeredQuestionIds;
+
+  const decision = buildRecommendations(methods, rules, context);
+  assert.equal(decision.recommendations.some(item => item.methodId === "roc-auc-continuous-marker"), true);
+  assert.equal(decision.recommendations.find(item => item.methodId === "roc-auc-continuous-marker")?.runnable, false);
+});
+
+test("ROC role changes invalidate downstream answers", () => {
+  const context = {
+    analysisPurpose: "roc-analysis",
+    rocAnalysis: {
+      referenceStandardColumnId: "column:status",
+      markerColumnId: "column:marker",
+      referenceStandardDefinition: "Pathology",
+      caseLevel: "case",
+      direction: "<",
+      independentSubjectsConfirmed: "independent-one-row-per-subject",
+      confLevel: 0.95
+    }
+  };
+  const result = applyQuestionAnswer(context, {
+    id: "roc-reference-standard-column",
+    answerType: "single-select",
+    studyContextPath: "studyContext.rocAnalysis.referenceStandardColumnId"
+  }, "column:new-status", rocProfile, [
+    "roc-reference-standard-column", "roc-marker-column", "roc-reference-standard-definition",
+    "roc-case-level", "roc-marker-direction", "roc-independent-subjects", "roc-confidence-level"
+  ]);
+  assert.equal(result.studyContext.rocAnalysis.referenceStandardColumnId, "column:new-status");
+  assert.equal(result.studyContext.rocAnalysis.markerColumnId, undefined);
+  assert.equal(result.studyContext.rocAnalysis.direction, undefined);
+  assert.equal(result.answeredQuestionIds.includes("roc-marker-column"), false);
+  assert.equal(result.answeredQuestionIds.includes("roc-confidence-level"), false);
+});
+
+test("ROC recommendation abstains for unknown direction, dependent subjects, and unprespecified missingness", () => {
+  const base = {
+    analysisPurpose: "roc-analysis",
+    rocAnalysis: {
+      referenceStandardColumnId: "column:status", markerColumnId: "column:marker",
+      referenceStandardDefinition: "Pathology", caseLevel: "case", direction: "<",
+      independentSubjectsConfirmed: "independent-one-row-per-subject",
+      hasMissingValues: false, missingHandling: "no-missing-values", confLevel: 0.95,
+      columnsDistinct: true
+    }
+  };
+  for (const [patch, expectedRule] of [
+    [{ direction: "unsure" }, "roc-auc-abstain-unknown-direction"],
+    [{ independentSubjectsConfirmed: "repeated-or-clustered" }, "roc-auc-abstain-dependent-subjects"],
+    [{ hasMissingValues: true, missingHandling: "not-prespecified" }, "roc-auc-abstain-missing-not-prespecified"]
+  ]) {
+    const decision = buildRecommendations(methods, rules, { ...base, rocAnalysis: { ...base.rocAnalysis, ...patch } });
+    assert.equal(decision.abstentions.some(rule => rule.id === expectedRule), true);
+    assert.equal(decision.recommendations.some(item => item.methodId === "roc-auc-continuous-marker"), false);
+  }
+});
