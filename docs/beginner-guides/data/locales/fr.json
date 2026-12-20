@@ -2697,6 +2697,169 @@
         "Utiliser un modèle de Cox à covariables dépendantes du temps lorsque les covariables ou leurs effets changent au cours du suivi.",
         "Utiliser l'estimation de l'incidence cumulée lorsque la cible est la probabilité absolue d'un événement en présence de risques concurrents."
       ]
+    },
+    {
+      "id": "model.survival.time-dependent",
+      "title": "Modèles de Cox à covariables ou effets dépendants du temps",
+      "summary": "Utilise des intervalles start/stop à risque ou des transformations temporelles pour représenter des covariables changeantes ou des effets non proportionnels.",
+      "question": "Comment le risque instantané est-il lié à des prédicteurs dont les valeurs ou les effets changent pendant le suivi ?",
+      "whenToUse": [
+        "Utiliser des données de processus de comptage lorsque les valeurs des covariables d'un sujet changent au cours du temps ou lorsque l'entrée retardée/plusieurs intervalles doivent être représentés.",
+        "Utiliser un coefficient variant dans le temps lorsque l'effet d'un prédicteur lui-même change au cours du temps.",
+        "Utiliser tmerge pour construire des intervalles propres aux sujets (tstart, tstop] et ajouter des covariables/événements dépendants du temps ; utiliser survSplit pour découper les intervalles de survie existants aux temps spécifiés."
+      ],
+      "assumptions": [
+        "Les intervalles de chaque sujet sont ordonnés et sans chevauchement ; l'ensemble à risque utilise start < t ≤ stop.",
+        "Les covariables dépendantes du temps doivent être disponibles sans utiliser d'information postérieure au début de l'intervalle.",
+        "Les covariables variant dans le temps et les coefficients variant dans le temps sont des structures de modèle distinctes.",
+        "L'hypothèse ordinaire de risques proportionnels n'est assouplie que pour les termes auxquels un effet variant dans le temps est explicitement attribué.",
+        "Le premier appel de tmerge exige une ligne par sujet ; les données ultérieures sont appariées par id. Aux temps ex æquo, tdc/event conservent la dernière valeur tandis que cumtdc/cumevent additionnent les valeurs."
+      ],
+      "interpretation": [
+        "Une covariable dépendante du temps modifie la valeur du prédicteur tandis que le coefficient peut rester constant.",
+        "Un coefficient variant dans le temps modifie le rapport de risques instantanés au cours du temps, même si la valeur du prédicteur est fixe.",
+        "Le modèle estime les effets conditionnellement au fait d'être à risque à chaque temps d'événement.",
+        "Une mise à jour tdc s'applique à partir de son temps de mise à jour ; une mise à jour manquante est supprimée par défaut et la dernière valeur observée est reportée. Le délai par défaut est zéro."
+      ],
+      "cautions": [
+        "L'utilisation d'informations futures dans une covariable dépendante du temps peut introduire un biais de temps immortel ou d'anticipation.",
+        "Des bornes d'intervalle incorrectes modifient les sujets considérés comme étant à risque.",
+        "L'option de transformation temporelle de Cox développe les données aux temps d'événement et peut augmenter le coût de calcul.",
+        "survSplit ne découpe qu'aux points de coupure strictement à l'intérieur d'un intervalle et conserve l'événement sur le dernier segment ; vérifier le codage du statut et les bornes des épisodes obtenus."
+      ],
+      "alternatives": [
+        "Utiliser un modèle de Cox standard pour des covariables fixes à l'inclusion sous risques proportionnels.",
+        "Utiliser un modèle paramétrique de survie lorsque la distribution temporelle et les effets des covariables sont mieux représentés de façon paramétrique."
+      ]
+    },
+    {
+      "id": "model.survival.frailty",
+      "title": "Modèles de Cox à effets mixtes et à fragilité",
+      "summary": "Ajoute des effets aléatoires gaussiens à un modèle de Cox pour représenter les différences latentes de risque entre grappes ou sujets.",
+      "question": "Comment les covariables sont-elles liées aux risques d'événement après prise en compte de la variation non observée du risque au niveau des groupes ?",
+      "whenToUse": [
+        "À utiliser lorsque les sujets sont imbriqués dans des sites, familles ou autres groupes et qu'un effet latent de risque propre à la grappe a un sens scientifique.",
+        "Utiliser coxme pour des effets aléatoires gaussiens dans le modèle de Cox."
+      ],
+      "assumptions": [
+        "Les effets aléatoires suivent la distribution gaussienne spécifiée et représentent la structure de regroupement.",
+        "La vraisemblance partielle et son approximation numérique doivent être adéquates.",
+        "Le modèle estime des effets conditionnels aux effets aléatoires et non des effets moyens dans la population.",
+        "coxme exige un terme d'effet aléatoire et utilise des effets aléatoires gaussiens. Son approximation creuse par défaut est [50, 0.02] ; sparse = false demande l'approximation exacte de Laplace."
+      ],
+      "interpretation": [
+        "Les effets fixes décrivent les rapports de risques instantanés conditionnels aux effets aléatoires des groupes.",
+        "Les variances des effets aléatoires décrivent l'hétérogénéité du risque de base entre les groupes.",
+        "L'approximation creuse par défaut et le traitement exact des ex æquo temporels diffèrent de coxph."
+      ],
+      "cautions": [
+        "Une variance sandwich robuste dans coxph n'est pas équivalente à un modèle de fragilité/à effets aléatoires.",
+        "Une vraisemblance partielle monotone peut produire un avertissement indiquant qu'un coefficient est potentiellement infini ; un tel coefficient renvoyé n'est pas une estimation convergée.",
+        "L'approximation creuse peut affecter la précision numérique.",
+        "coxme compare les temps d'événement exactement, contrairement au comportement de correction temporelle de coxph. Les poids doivent être positifs et finis ; une vraisemblance partielle monotone peut renvoyer un coefficient non convergé avec avertissement."
+      ],
+      "alternatives": [
+        "Utiliser coxph avec une variance robuste aux grappes lorsque l'inférence robuste est souhaitée sans modéliser un effet aléatoire.",
+        "Utiliser un modèle de Cox standard lorsque les sujets sont indépendants."
+      ]
+    },
+    {
+      "id": "model.survival.competing",
+      "title": "Incidence cumulée des risques concurrents et régression de Fine–Gray",
+      "summary": "Estime la probabilité d'une cause d'événement particulière au cours du temps et modélise son risque instantané de sous-distribution lorsque d'autres causes d'événement peuvent survenir auparavant.",
+      "question": "Quelle est la probabilité de connaître l'événement d'intérêt avant le temps t lorsque d'autres types d'événements peuvent l'empêcher ?",
+      "whenToUse": [
+        "Utiliser l'estimation de l'incidence cumulée lorsque plusieurs causes d'événement mutuellement exclusives sont possibles.",
+        "Utiliser la régression de Fine–Gray lorsque les effets des covariables sur le risque instantané de sous-distribution sont la cible."
+      ],
+      "assumptions": [
+        "Les événements concurrents sont des résultats distincts et ne doivent pas être traités comme une censure ordinaire indépendante pour estimer le risque absolu.",
+        "L'estimateur d'Aalen–Johansen estime l'incidence cumulée.",
+        "La régression de Fine–Gray utilise des poids de censure et modélise un risque instantané de sous-distribution ; son rapport de risques instantanés diffère d'un rapport de risques instantanés de Cox spécifique à la cause.",
+        "La distribution de censure et le codage des causes doivent être correctement spécifiés.",
+        "Les poids de censure de Fine–Gray sont estimés à partir de la distribution de censure ; des courbes de censure distinctes peuvent être utilisées avec cengroup. Dans cuminc, strata affecte le test de Gray mais pas les courbes d'incidence cumulée estimées.",
+        "cuminc utilise par défaut cencode = 0 et traite tous les autres codes de statut comme des causes d'événement. Sans groupe, il renvoie des courbes mais ne calcule pas le test de Gray ; strata affecte uniquement le test."
+      ],
+      "interpretation": [
+        "Une courbe d'incidence cumulée estime la probabilité que l'événement d'intérêt survienne avant chaque temps en présence d'événements concurrents.",
+        "Un coefficient de Fine–Gray s'interprète sur l'échelle du risque instantané de sous-distribution.",
+        "L'incidence cumulée de toutes les causes est limitée par le fait qu'un sujet ne peut connaître qu'un seul premier événement.",
+        "crr utilise par défaut failcode = 1 et cencode = 0. Il estime les poids de censure avec survfit et peut estimer des courbes de censure distinctes par cengroup ; la variance sandwich au niveau sujet est activée par défaut."
+      ],
+      "cautions": [
+        "Ne pas utiliser Kaplan–Meier avec les événements concurrents traités comme censures pour estimer la probabilité absolue d'événement ; cela surestime généralement l'incidence.",
+        "Ne pas interpréter un rapport de risques instantanés de Fine–Gray comme un rapport de risques instantanés spécifique à la cause.",
+        "Spécifier explicitement l'événement d'intérêt et les causes concurrentes.",
+        "crr utilise par défaut 10 itérations de Newton et renvoie des coefficients même si la convergence n'est pas atteinte ; vérifier la convergence avant d'interpréter l'ajustement."
+      ],
+      "alternatives": [
+        "Utiliser une régression de Cox spécifique à la cause lorsque le risque instantané spécifique à la cause est l'estimand scientifique ; censurer les autres types d'événements n'estime pas l'incidence cumulée.",
+        "Utiliser le test de Gray pour comparer les courbes d'incidence cumulée entre groupes."
+      ]
+    },
+    {
+      "id": "test.survival.gray",
+      "title": "Test de Gray pour l'incidence cumulée en présence de risques concurrents",
+      "summary": "Compare les fonctions d'incidence cumulée d'une cause d'événement spécifiée entre groupes indépendants.",
+      "question": "Les groupes diffèrent-ils quant à la probabilité de connaître l'événement d'intérêt au cours du temps en présence d'événements concurrents ?",
+      "whenToUse": [
+        "À utiliser lorsque le résultat comprend des types d'événements concurrents et que l'objectif est de comparer l'incidence cumulée dans au moins deux groupes.",
+        "Spécifier la cause de l'événement et tout paramètre de pondération avant d'interpréter le test."
+      ],
+      "assumptions": [
+        "Les sujets sont indépendants entre les groupes.",
+        "Les codes de l'événement d'intérêt, des événements concurrents et de la censure sont correctement spécifiés.",
+        "Le test utilise l'estimateur d'incidence cumulée d'Aalen–Johansen et une statistique pondérée.",
+        "La pondération par défaut est rho = 0 (G(t-)^0) ; au moins deux groupes sont requis et cencode vaut 0 par défaut."
+      ],
+      "interpretation": [
+        "Une faible valeur p indique des éléments en faveur d'une différence entre les fonctions d'incidence cumulée pour la cause sélectionnée.",
+        "Le paramètre rho contrôle le poids G(t-)^rho dans le test ; il ne modifie pas les courbes estimées.",
+        "Le test utilise les estimations d'incidence cumulée d'Aalen–Johansen et des corrections de variance en échantillon fini pour les temps ex æquo des causes cible et concurrentes."
+      ],
+      "cautions": [
+        "Le test de Gray n'est pas le test du log-rank ordinaire pour la survie globale.",
+        "Sans variable de groupe, les courbes d'incidence cumulée sont renvoyées mais aucun test de Gray n'est calculé.",
+        "La définition des événements concurrents et de la cause d'intérêt détermine la question testée.",
+        "L'option strata modifie l'ajustement du test de Gray mais pas les courbes d'incidence cumulée ; sans variable de groupe, aucun test de Gray n'est calculé."
+      ],
+      "alternatives": [
+        "Utiliser le test du log-rank pour comparer les courbes globales de survie sans événement lorsque les risques concurrents ne sont pas la cible.",
+        "Utiliser la régression de Fine–Gray pour des effets ajustés sur les covariables sur le risque instantané de sous-distribution."
+      ]
+    },
+    {
+      "id": "model.survival.parametric",
+      "title": "Régression paramétrique de survie",
+      "summary": "Ajuste une distribution spécifiée du temps de survie et relie ses paramètres aux prédicteurs, souvent avec une interprétation de temps de survie accéléré.",
+      "question": "Comment les prédicteurs modifient-ils la distribution ou le temps typique jusqu'à l'événement sous un modèle paramétrique choisi ?",
+      "whenToUse": [
+        "À utiliser lorsqu'une distribution paramétrique du temps de survie est scientifiquement plausible ou utile pour l'extrapolation.",
+        "Choisir une distribution telle que Weibull, valeur extrême, logistique, gaussienne ou t selon la forme et l'interprétation requises.",
+        "Les types de censure pris en charge sont right, left, interval et interval2. Les données de processus de comptage start/stop ne sont pas prises en charge."
+      ],
+      "assumptions": [
+        "La distribution paramétrique choisie et le comportement de sa queue sont appropriés.",
+        "La censure à droite, à gauche ou par intervalle doit être correctement représentée.",
+        "L'implémentation actuelle ne prend pas en charge les données de processus de comptage start/stop.",
+        "La distribution par défaut est Weibull.",
+        "Le type de censure par défaut est right et la distribution par défaut est Weibull. La distribution t utilise par défaut 4 degrés de liberté (minimum 3) ; les données censurées par intervalle exigent une seconde valeur de temps."
+      ],
+      "interpretation": [
+        "Dans une interprétation AFT, les coefficients exponentiés sont des rapports de temps : des valeurs supérieures à un indiquent des temps jusqu'à l'événement plus longs selon le codage du modèle.",
+        "L'échelle et la distribution déterminent la relation entre le prédicteur linéaire et la distribution du temps de survie.",
+        "Les courbes de survie et quantiles prédits dépendent de la distribution ajustée."
+      ],
+      "cautions": [
+        "Les rapports de temps AFT ne sont pas des rapports de risques instantanés de Cox.",
+        "Une distribution de queue incorrecte peut rendre l'extrapolation à long terme peu fiable.",
+        "Le modèle Weibull par défaut ne doit pas être sélectionné sans vérifier l'ajustement.",
+        "Les poids de cas doivent être strictement positifs. Une échelle fixe ne peut pas être combinée à plusieurs strates ; les lignes du modèle comportant des valeurs manquantes sont omises."
+      ],
+      "alternatives": [
+        "Utiliser la régression de Cox lorsqu'il est préférable de laisser le risque de base non spécifié.",
+        "Utiliser les estimations de Kaplan–Meier pour des courbes descriptives de survie non paramétriques."
+      ]
     }
   ]
 }
