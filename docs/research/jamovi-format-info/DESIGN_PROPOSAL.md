@@ -231,3 +231,16 @@ jamoviのコード、ソース断片、独特な識別子・コメント構成�
 実装着手前の最小PoC: t検定、回帰係数表、ANOVA表、一般オブジェクトを `toBlocks()` で取得し、BlockごとのHTML描画、ロケール切替、developer noteの非表示/展開を試す。さらに、raw resultから数値型・列書式が必要な場合にどの情報が不足するかを記録する。
 
 **本書の先行する「Format Engineを最初から新設する」記述は、この節に従って読み替える。**
+
+
+### 13.1 HTML PoC
+
+実装前の最小PoCを `[format-blocks-poc.html](./format-blocks-poc.html)` に用意した。Studioの現行アプリ本体には手を加えず、調査資料ディレクトリ内で独立して開ける検証ページとする。
+
+- Studioと同じ rStats.js 1.43.0 のブラウザーbundleを読み込み、別entry `dist/entries/format.js` から `toBlocks()` / `format()` / `resolveText()` / `localeJa()` を利用する。
+- t検定・線形回帰・一元配置ANOVAの実結果と、汎用オブジェクトを入力例にする。
+- BlockをDOM APIで描画し、結果由来の文字列はすべて `textContent` へ渡す。HTML文字列として解釈しない。
+- 英語/日本語、桁数、full、explain、developer noteの表示切替を確認できる。
+- `format()` のテキスト出力とBlock JSONも並べて比較できる。
+
+このHTMLはPoCであり、本番Rendererではない。列の数値型を復元できるか、列単位精度やjamovi互換表示を実現できるかは別途評価する。
