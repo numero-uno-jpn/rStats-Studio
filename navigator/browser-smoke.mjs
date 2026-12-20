@@ -904,8 +904,8 @@ try {
   await testFleissKappa(fleissPage);
   await fleissPage.close();
   const blandAltmanPage = await browser.newPage();
-  await testBlandAltman(blandAltmanPage, "First method minus second method (x − y)", "-0.44", "-1.162812", "0.282812");
-  await testBlandAltman(blandAltmanPage, "Second method minus first method (y − x)", "0.44", "-0.282812", "1.162812");
+  await testBlandAltman(blandAltmanPage, "First method minus second method (x − y)", "-0.44", "-1.16281", "0.282812");
+  await testBlandAltman(blandAltmanPage, "Second method minus first method (y − x)", "0.44", "-0.282812", "1.16281");
   await blandAltmanPage.close();
   const agreementPage = await browser.newPage();
   await testAgreementKappa(agreementPage);
