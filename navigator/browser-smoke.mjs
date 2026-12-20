@@ -56,6 +56,8 @@ try {
   await page.waitForFunction(() => document.documentElement.lang === "ja");
   if (!(await page.locator("#navigatorFlow h3").count())) throw new Error("Language switch lost the active question");
   await page.locator("#language").selectOption("en");
+  const restoredPrompt = await page.locator("#navigatorFlow h3").first().textContent();
+  if (restoredPrompt !== nextPrompt) throw new Error("Language-only switching changed the active question or reset answers");
   await page.locator('[data-sheet="data"]').click();
   await page.locator("#csv").setInputFiles({
     name: "browser-smoke.csv",
