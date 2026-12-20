@@ -1577,3 +1577,10 @@
 - Preserved beta response-boundary and precision-link requirements, Tobit censoring versus truncation, quantile versus mean estimands, robust-regression leverage limitations, and nonlinear optimizer/start-value/bounds behavior.
 - Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
 - Next batch: concepts 71–75.
+
+## 2026-12-20 — German localization batch 15
+
+- German locale now contains **75/168** concepts. Concepts 71–75 cover penalized glmnet regression, log-linear contingency-table models, Bradley–Terry paired comparisons, custom maximum likelihood and the semiparametric free1way shift model.
+- Preserved penalty/fold-selection and leakage considerations, structural versus sampling zeros, latent ability identifiability, optimizer/Hessian limitations, and the restricted exact-permutation conditions for free1way.
+- Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
+- Next batch: concepts 76–80.
