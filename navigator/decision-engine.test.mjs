@@ -12,6 +12,8 @@ import {
   getAssociationOutcomeLevelCandidates,
   getAssociationGroupLevelCandidates,
   getAssociationPairedLevelCandidates,
+  getAgreementRaterCandidates,
+  getAgreementCategoryCandidates,
   getGroupingCandidates,
   getNextQuestion,
   getOutcomeCandidates,
@@ -48,6 +50,16 @@ const associationProfile = {
     { id: "column:score", name: "score", storageType: "number", inferredMeasurement: "continuous", nValid: 12, nMissing: 0, nUnique: 12, observedLevels: [], numericSummary: { min: 1, max: 12 }, possibleRoleSignals: [], possibleIdentifierSignals: [], distributionSignals: [] }
   ]
 };
+
+const agreementQuestions = [
+  { id: "agreement-rater-a-column", stage: "intake", priority: 190, answerType: "single-select", studyContextPath: "studyContext.agreement.raterAColumnId", optionsSource: "profile.agreementRaterCandidates", when: { not: { path: "studyContext.agreement.raterAColumnId", op: "exists", value: true } } },
+  { id: "agreement-rater-b-column", stage: "intake", priority: 189, answerType: "single-select", studyContextPath: "studyContext.agreement.raterBColumnId", optionsSource: "profile.agreementRaterCandidates", when: { all: [{ path: "studyContext.agreement.raterAColumnId", op: "exists", value: true }, { not: { path: "studyContext.agreement.raterBColumnId", op: "exists", value: true } }] } },
+  { id: "agreement-same-units-confirmation", stage: "intake", priority: 188, answerType: "single-select", studyContextPath: "studyContext.agreement.sameUnitsConfirmed", options: [{ value: true }, { value: false }], when: { all: [{ path: "studyContext.agreement.raterAColumnId", op: "exists", value: true }, { path: "studyContext.agreement.raterBColumnId", op: "exists", value: true }, { not: { path: "studyContext.agreement.sameUnitsConfirmed", op: "exists", value: true } }] } },
+  { id: "agreement-category-alignment", stage: "intake", priority: 187, answerType: "single-select", studyContextPath: "studyContext.agreement.categoryLabelsConfirmed", options: [{ value: true }, { value: false }], when: { all: [{ path: "studyContext.agreement.sameUnitsConfirmed", op: "eq", value: true }, { path: "studyContext.agreement.categoryLevelsMatch", op: "eq", value: true }, { not: { path: "studyContext.agreement.categoryLabelsConfirmed", op: "exists", value: true } }] } },
+  { id: "agreement-scale-type", stage: "intake", priority: 186, answerType: "single-select", studyContextPath: "studyContext.agreement.measurementScale", options: [{ value: "nominal" }, { value: "ordinal" }], when: { all: [{ path: "studyContext.agreement.categoryLabelsConfirmed", op: "eq", value: true }, { not: { path: "studyContext.agreement.measurementScale", op: "exists", value: true } }] } },
+  { id: "agreement-ordinal-order-confirmation", stage: "intake", priority: 185, answerType: "composite", when: { all: [{ path: "studyContext.agreement.measurementScale", op: "eq", value: "ordinal" }, { not: { path: "studyContext.agreement.categoryOrderConfirmed", op: "eq", value: true } }] }, fields: [{ id: "orderedLevelsText" }, { id: "categoryOrderConfirmed" }] },
+  { id: "agreement-kappa-weight", stage: "intake", priority: 184, answerType: "single-select", studyContextPath: "studyContext.agreement.weight", options: [{ value: "equal" }, { value: "squared" }], when: { all: [{ path: "studyContext.agreement.measurementScale", op: "eq", value: "ordinal" }, { path: "studyContext.agreement.categoryOrderConfirmed", op: "eq", value: true }, { not: { path: "studyContext.agreement.weight", op: "exists", value: true } }] } }
+];
 
 const associationQuestions = [
   { id: "analysis-purpose", stage: "intake", priority: 200, answerType: "single-select", studyContextPath: "studyContext.analysisPurpose", optionsSource: "profile.analysisPurposeCandidates" },
@@ -431,5 +443,56 @@ test("abstains from McNemar when paired category labels differ", () => {
   const result = buildRecommendations(methods, rules, mismatchContext);
   assert.equal(result.recommendations.length, 0);
   assert.equal(result.abstentions.some(x => x.id === "categorical-association-abstain-mcnemar-category-labels-mismatch"), true);
+});
+
+test("offers agreement purpose and guides nominal Cohen kappa with paired raters", () => {
+  const agreementProfile = { ...associationProfile, columns: associationProfile.columns.map(column => {
+    if (column.id === "column:exposure") return { ...column, id: "column:rater_a", name: "rater_a", inferredMeasurement: "nominal", observedLevels: ["low", "medium", "high"], nUnique: 3 };
+    if (column.id === "column:response") return { ...column, id: "column:rater_b", name: "rater_b", inferredMeasurement: "nominal", observedLevels: ["low", "medium", "high"], nUnique: 3 };
+    return column;
+  }) };
+  assert.equal(getAnalysisPurposeCandidates(agreementProfile).some(x => x.value === "agreement"), true);
+  let context = { analysisPurpose: "agreement" };
+  let answered = ["analysis-purpose"];
+  const raterA = getNextQuestion(agreementQuestions, [], agreementProfile, context, answered);
+  assert.equal(raterA.id, "agreement-rater-a-column");
+  context = applyQuestionAnswer(context, raterA, "column:rater_a", agreementProfile, answered).studyContext;
+  answered = [...answered, raterA.id];
+  const raterB = getNextQuestion(agreementQuestions, [], agreementProfile, context, answered);
+  assert.equal(raterB.id, "agreement-rater-b-column");
+  assert.deepEqual(getAgreementRaterCandidates(agreementProfile, context).map(x => x.value), ["column:rater_b"]);
+  context = applyQuestionAnswer(context, raterB, "column:rater_b", agreementProfile, answered).studyContext;
+  answered = [...answered, raterB.id];
+  assert.deepEqual(getAgreementCategoryCandidates(agreementProfile, context).map(x => x.value), ["low", "medium", "high"]);
+  const sameUnits = getNextQuestion(agreementQuestions, [], agreementProfile, context, answered);
+  context = applyQuestionAnswer(context, sameUnits, true, agreementProfile, [...answered, sameUnits.id]).studyContext;
+  const alignment = getNextQuestion(agreementQuestions, [], agreementProfile, context, [...answered, sameUnits.id]);
+  context = applyQuestionAnswer(context, alignment, true, agreementProfile, [...answered, sameUnits.id, alignment.id]).studyContext;
+  const scale = getNextQuestion(agreementQuestions, [], agreementProfile, context, [...answered, sameUnits.id, alignment.id]);
+  context = applyQuestionAnswer(context, scale, "nominal", agreementProfile, [...answered, sameUnits.id, alignment.id, scale.id]).studyContext;
+  assert.equal(context.agreement.weight, "unweighted");
+  const methods = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/method-knowledge.v0.json", import.meta.url), "utf8")).methods;
+  const rules = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/decision-rules.v0.json", import.meta.url), "utf8")).rules;
+  assert.deepEqual(buildRecommendations(methods, rules, synchronizeContext(context, agreementProfile)).recommendations.map(x => x.methodId), ["cohen-kappa-two-raters"]);
+});
+
+test("requires a validated ordinal order and explicit weighting for weighted Cohen kappa", () => {
+  const agreementProfile = { ...associationProfile, columns: associationProfile.columns.map(column => {
+    if (column.id === "column:exposure") return { ...column, id: "column:rater_a", name: "rater_a", inferredMeasurement: "ordinal", observedLevels: ["low", "medium", "high"], nUnique: 3 };
+    if (column.id === "column:response") return { ...column, id: "column:rater_b", name: "rater_b", inferredMeasurement: "ordinal", observedLevels: ["low", "medium", "high"], nUnique: 3 };
+    return column;
+  }) };
+  let context = { analysisPurpose: "agreement", agreement: { raterAColumnId: "column:rater_a", raterBColumnId: "column:rater_b", sameUnitsConfirmed: true, categoryLabelsConfirmed: true, measurementScale: "ordinal" } };
+  context = synchronizeContext(context, agreementProfile);
+  const orderQuestion = getNextQuestion(agreementQuestions, [], agreementProfile, context, []);
+  assert.equal(orderQuestion.id, "agreement-ordinal-order-confirmation");
+  context = applyQuestionAnswer(context, orderQuestion, { orderedLevelsText: "low > medium > high", categoryOrderConfirmed: true }, agreementProfile, [orderQuestion.id]).studyContext;
+  assert.deepEqual(context.agreement.orderedLevels, ["low", "medium", "high"]);
+  const weightQuestion = getNextQuestion(agreementQuestions, [], agreementProfile, context, [orderQuestion.id]);
+  assert.equal(weightQuestion.id, "agreement-kappa-weight");
+  context = applyQuestionAnswer(context, weightQuestion, "squared", agreementProfile, [orderQuestion.id, weightQuestion.id]).studyContext;
+  const methods = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/method-knowledge.v0.json", import.meta.url), "utf8")).methods;
+  const rules = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/decision-rules.v0.json", import.meta.url), "utf8")).rules;
+  assert.deepEqual(buildRecommendations(methods, rules, context).recommendations.map(x => x.methodId), ["cohen-kappa-two-raters"]);
 });
 
