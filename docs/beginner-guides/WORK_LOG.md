@@ -1620,3 +1620,9 @@
 - Preserved the conventional within-subject contrast-space requirement (X = ~1), Mauchly test dimensionality and epsilon-correction limitations; design-specific standardizers and partial/generalized ANOVA definitions; pooled versus paired d denominators and noncentral-t intervals; and Cohen h/w probability definitions, input normalization requirements and zero-null/zero-margin edge cases.
 - Validated all 45 French entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
 - Result: zero structural issues. Next: translate concepts 46–50.
+## 2026-12-20 — Step 221: French translation batch 10
+
+- Translated concepts 46–50 into French: risk differences/ratios and odds ratios, diagnostic test accuracy, time-dependent diagnostic accuracy, linear regression, and ANOVA.
+- Preserved risk-versus-odds estimands and case-control limits; diagnostic 2×2 table orientation, target-prevalence dependence, interval methods and zero-cell behavior; competing-risk AUC1/AUC2 control definitions, censoring-weight and iid restrictions, output-scale differences; regression reference-level, coefficient and WLS interpretation; and ANOVA Type I/II/III sums of squares, contrast coding and repeated-measures error strata.
+- Validated all 50 French entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
+- Result: zero structural issues. Next: translate concepts 51–55.
