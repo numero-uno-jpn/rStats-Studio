@@ -6985,6 +6985,263 @@
           }
         ]
       }
+    },
+    {
+      "id": "roc-comparison-cohort-column",
+      "stage": "intake",
+      "priority": 170,
+      "prompt": {
+        "en": "Which column identifies the two independent cohorts?",
+        "ja": "2つの独立コホートを識別する列はどれですか？"
+      },
+      "help": {
+        "en": "Choose a two-level categorical cohort variable. The two cohorts must not contain overlapping subjects.",
+        "ja": "2水準のカテゴリー型コホート変数を選択してください。2つのコホートに同じ対象者が重複して含まれていてはいけません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.rocComparison.cohortColumnId",
+      "optionsSource": "profile.rocComparisonCohortCandidates",
+      "allowNotSure": false,
+      "notSureBehavior": "leave-unset",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "roc-comparison"
+          },
+          {
+            "path": "studyContext.rocComparison.subjectDesign",
+            "op": "eq",
+            "value": "separate-independent-cohorts"
+          },
+          {
+            "not": {
+              "path": "studyContext.rocComparison.cohortColumnId",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "roc-comparison-cohort1-level",
+      "stage": "intake",
+      "priority": 169,
+      "prompt": {
+        "en": "Which cohort contains the first marker?",
+        "ja": "1つ目のマーカーを測定したコホートはどちらですか？"
+      },
+      "help": {
+        "en": "The first marker must be observed only in this cohort.",
+        "ja": "1つ目のマーカーはこのコホートでのみ観測される必要があります。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.rocComparison.cohort1Level",
+      "optionsSource": "profile.rocComparisonCohortLevelCandidates",
+      "allowNotSure": false,
+      "notSureBehavior": "leave-unset",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "roc-comparison"
+          },
+          {
+            "path": "studyContext.rocComparison.subjectDesign",
+            "op": "eq",
+            "value": "separate-independent-cohorts"
+          },
+          {
+            "path": "studyContext.rocComparison.cohortColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.rocComparison.cohort1Level",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "roc-comparison-cohort2-level",
+      "stage": "intake",
+      "priority": 168,
+      "prompt": {
+        "en": "Which cohort contains the second marker?",
+        "ja": "2つ目のマーカーを測定したコホートはどちらですか？"
+      },
+      "help": {
+        "en": "Select the other cohort. The two marker cohorts must be disjoint.",
+        "ja": "もう一方のコホートを選択してください。2つのマーカーのコホートは重複してはいけません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.rocComparison.cohort2Level",
+      "optionsSource": "profile.rocComparisonCohortLevelCandidates",
+      "allowNotSure": false,
+      "notSureBehavior": "leave-unset",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "roc-comparison"
+          },
+          {
+            "path": "studyContext.rocComparison.subjectDesign",
+            "op": "eq",
+            "value": "separate-independent-cohorts"
+          },
+          {
+            "path": "studyContext.rocComparison.cohort1Level",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.rocComparison.cohort2Level",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "roc-comparison-independent-cohorts",
+      "stage": "intake",
+      "priority": 167,
+      "prompt": {
+        "en": "Are the two cohorts disjoint, with independent subjects and no person appearing in both?",
+        "ja": "2つのコホートは対象者が重複せず、各対象者はどちらか一方にのみ属していますか？"
+      },
+      "help": {
+        "en": "A cohort label alone cannot prove independence. Confirm the sampling/design records; repeated or matched subjects across cohorts invalidate this unpaired route.",
+        "ja": "コホート列だけでは独立性を証明できません。標本抽出・研究デザインの記録で確認してください。コホート間に同一・対応対象がいる場合、この対応なし経路は使えません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.rocComparison.independentCohortsConfirmed",
+      "options": [
+        {
+          "value": "independent-disjoint-subjects",
+          "label": {
+            "en": "Yes — independent and disjoint subjects",
+            "ja": "はい — 対象者は独立・非重複"
+          }
+        },
+        {
+          "value": "overlap-or-uncertain",
+          "label": {
+            "en": "No or uncertain — possible overlap/dependence",
+            "ja": "いいえ・不明 — 重複または依存の可能性"
+          }
+        }
+      ],
+      "allowNotSure": false,
+      "notSureBehavior": "store-unsure",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "roc-comparison"
+          },
+          {
+            "path": "studyContext.rocComparison.subjectDesign",
+            "op": "eq",
+            "value": "separate-independent-cohorts"
+          },
+          {
+            "path": "studyContext.rocComparison.cohort2Level",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.rocComparison.independentCohortsConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "roc-comparison-unpaired-missing-policy",
+      "stage": "intake",
+      "priority": 166,
+      "prompt": {
+        "en": "Within each cohort, is exclusion of rows missing the reference result or that cohort's marker prespecified?",
+        "ja": "各コホート内で、参照基準または当該コホートのマーカーが欠測する行の除外は事前に定められていますか？"
+      },
+      "help": {
+        "en": "The other marker is structurally absent in each cohort by design; only missing reference/assigned-marker pairs within that cohort are counted as exclusions.",
+        "ja": "各コホートで他方のマーカーが構造的に存在しないのは設計上のものです。各コホート内で参照基準または割り当てられたマーカーが欠測するペアのみ除外数に数えます。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.rocComparison.missingHandling",
+      "options": [
+        {
+          "value": "exclude-complete-pairs-prespecified",
+          "label": {
+            "en": "Yes — within-cohort complete-case exclusion is prespecified",
+            "ja": "はい — コホート内の完全ケース除外を事前に定めています"
+          }
+        },
+        {
+          "value": "not-prespecified",
+          "label": {
+            "en": "No — not prespecified",
+            "ja": "いいえ — 事前に定めていません"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "わからない"
+          }
+        }
+      ],
+      "allowNotSure": false,
+      "notSureBehavior": "store-unsure",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "roc-comparison"
+          },
+          {
+            "path": "studyContext.rocComparison.subjectDesign",
+            "op": "eq",
+            "value": "separate-independent-cohorts"
+          },
+          {
+            "path": "studyContext.rocComparison.independentCohortsConfirmed",
+            "op": "eq",
+            "value": "independent-disjoint-subjects"
+          },
+          {
+            "path": "studyContext.rocComparison.hasMissingValues",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.rocComparison.missingHandling",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
     }
   ]
 }
