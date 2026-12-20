@@ -1833,3 +1833,9 @@
 - Translated concepts 71–80 into Brazilian Portuguese: glmnet penalized regression, log-linear contingency models, Bradley–Terry paired comparisons, custom maximum likelihood, free1way semiparametric shifts, projection pursuit, Tukey resistant line, median polish, weighted log-rank tests and Cox regression.
 - Preserved family/penalty/fold choices and implementation defaults; hierarchical margins and structural versus sampling zeros; relative abilities and reference constraints; numerical Hessian limitations; free1way permutation exactness; projection non-uniqueness; robust line scope; median decomposition; G-rho weighting; and Cox proportional-hazards, robust-variance and competing-risk interpretations.
 - Portuguese now contains 80/168 entries in exact English ID order. Next: translate concepts 81–90.
+
+## 2026-12-20 — Step 253: Brazilian Portuguese translation batch 9
+
+- Translated concepts 81–90 into Brazilian Portuguese: time-dependent Cox models, Cox frailty/mixed effects, competing-risk cumulative incidence and Fine–Gray, Gray's test, parametric survival regression, RMST, proportional-hazards diagnostics, meta-analysis effect-size calculation, fixed/random-effects meta-analysis, and meta-regression/subgroups.
+- Preserved start/stop risk-set boundaries and no-look-ahead requirements; conditional versus marginal frailty effects; Aalen–Johansen/Fine–Gray estimands and censoring weights; Gray versus log-rank; AFT time ratios and censoring types; RMST horizon; Schoenfeld diagnostics; study-level yi/vi transformations and corrections; tau-squared/prediction interpretation; and ecological-fallacy limitations.
+- Portuguese now contains 90/168 entries in exact English ID order. Next: translate concepts 91–100.
