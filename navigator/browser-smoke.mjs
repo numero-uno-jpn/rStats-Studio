@@ -156,6 +156,54 @@ async function testPairedRocComparison(page){
  process.stdout.write("Paired ROC comparison browser execution passed: both AUCs, AUC difference, paired DeLong inference, confidence interval, and complete-pair count.\n");
 }
 
+function buildUnpairedRocComparisonCsv(){
+ const rows=["reference_standard,cohort,marker1,marker2"];
+ const values=[
+  ["control","A",1.1,""],["case","A",2.8,""],["control","A",2.1,""],["case","A",4.1,""],["control","A",3.1,""],["case","A",5.1,""],
+  ["control","B","",1.2],["case","B","",2.2],["control","B","",2.2],["case","B","",3.5],["control","B","",3.2],["case","B","",4.5]
+ ];
+ for(const row of values)rows.push(row.join(","));
+ return rows.join("\n")+"\n";
+}
+async function testUnpairedRocComparison(page){
+ await page.goto(baseUrl);
+ await page.locator("#csv").setInputFiles({name:"unpaired-roc-comparison.csv",mimeType:"text/csv",buffer:Buffer.from(buildUnpairedRocComparisonCsv())});
+ await page.waitForFunction(()=>document.querySelector("#dataset")?.textContent==="unpaired-roc-comparison.csv");
+ await page.locator('[data-sheet="navigator"]').click();
+ await page.locator("#navQuestionForm").waitFor();
+ await answerQuestion(page,"What do you want to establish","Compare two continuous diagnostic markers");
+ await page.locator("#navQuestionForm textarea").fill("Compare markers evaluated in two independent cohorts against the same reference standard.");
+ await page.locator("#navQuestionForm button[type=submit]").click();
+ await answerProfileOption(page,"Which binary column defines the common reference standard","reference_standard (");
+ await answerProfileOption(page,"Which numeric column contains the first diagnostic marker","marker1 (");
+ await answerProfileOption(page,"Which numeric column contains the second diagnostic marker","marker2 (");
+ await page.locator("#navQuestionForm textarea").fill("Histopathology assessment within seven days.");
+ await page.locator("#navQuestionForm button[type=submit]").click();
+ await answerQuestion(page,"Which observed reference-standard level represents a case","case");
+ await answerQuestion(page,"What direction is expected for the first marker","Cases are expected to have higher values");
+ await answerQuestion(page,"What direction is expected for the second marker","Cases are expected to have higher values");
+ await answerQuestion(page,"Were both markers measured on the same subjects","No — different independent cohorts");
+ await answerProfileOption(page,"Which column identifies the two independent cohorts","cohort (");
+ await answerQuestion(page,"Which cohort contains the first marker","A");
+ await answerQuestion(page,"Which cohort contains the second marker","B");
+ await answerQuestion(page,"Are the two cohorts disjoint","Yes — independent and disjoint subjects");
+ await answerQuestion(page,"Within each cohort, is exclusion","Yes — within-cohort complete-case exclusion is prespecified");
+ const method=page.locator(".navigator-method").filter({hasText:"Comparison of two ROC curves / AUCs"});
+ await method.waitFor();
+ const runButton=page.locator('[data-navigator-run="compare-two-roc-curves"]');
+ await runButton.waitFor();
+ await runButton.click();
+ const rendered=page.locator("#navigatorFlow .navigator-execution-result, #navigatorFlow .navigator-error").first();
+ await rendered.waitFor();
+ const errors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
+ if(errors.length)throw new Error("Unpaired ROC comparison failed: "+errors.join(" | "));
+ const result=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+ for(const expected of ["0.888889","0.833333","AUC 1","AUC 2","D","df","Cohort 1","Cohort 2"]) {
+  if(!result.includes(expected))throw new Error("Unpaired ROC comparison result missing "+expected+": "+result);
+ }
+ process.stdout.write("Unpaired ROC comparison browser execution passed: disjoint cohort checks, independent DeLong test, separate class counts, and missingness accounting.\n");
+}
+
 async function testBinaryDiagnosticAccuracy(page, samplingLabel, targetPrevalence, expectedMode) {
   await page.goto(baseUrl);
   await page.locator("#csv").setInputFiles({
@@ -1272,6 +1320,9 @@ try {
   const rocComparisonPage = await browser.newPage();
   await testPairedRocComparison(rocComparisonPage);
   await rocComparisonPage.close();
+  const unpairedRocPage = await browser.newPage();
+  await testUnpairedRocComparison(unpairedRocPage);
+  await unpairedRocPage.close();
   const agreementPage = await browser.newPage();
   await testAgreementKappa(agreementPage);
   await agreementPage.close();
