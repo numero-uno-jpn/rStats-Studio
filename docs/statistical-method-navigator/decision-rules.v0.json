@@ -15376,6 +15376,13 @@
             "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
             "op": "eq",
             "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.multiplicityContext.requestedComparisonScope",
+              "op": "exists",
+              "value": true
+            }
           }
         ]
       },
