@@ -679,6 +679,13 @@
             "not-run",
             "unsure"
           ]
+        },
+        "steelDistributionShapesComparable": {
+          "enum": [
+            "yes",
+            "no",
+            "unsure"
+          ]
         }
       }
     },
