@@ -7151,24 +7151,39 @@
       "dependence": "independent",
       "design": "Multivariate analysis of variance tests whether groups or model terms are associated with a vector of quantitative outcomes jointly.",
       "requirements": [
-        "The response must contain at least two quantitative columns, specified as a multivariate response such as cbind(y1, y2, ...).",
-        "The current implementation uses sequential Type I sums of squares; term order in the formula changes the hypotheses.",
-        "The model assumes an appropriate multivariate residual distribution and covariance structure across outcomes.",
-        "The four classical test statistics—Pillai, Wilks, Hotelling–Lawley and Roy—summarize the multivariate effect differently.",
-        "The model matrix and residual matrix must both have sufficient rank; missing response rows are omitted, but infinite response values are rejected."
+        "Specify at least two quantitative responses with cbind(y1, y2, ...) on the left of the formula. Rows are independent subjects; predictors may be factors or quantitative covariates.",
+        "The current implementation fits sequential Type I terms in formula order. The sum-of-squares-and-cross-products matrix for each term is the increment after all preceding terms; changing term order changes the hypotheses and results.",
+        "The residual sum-of-squares-and-cross-products matrix must have full rank equal to the number of responses. The model matrix must also have sufficient rank; redundant terms with zero added rank contribute no term test.",
+        "Missing rows are omitted according to naAction (omit by default); infinite response values are rejected. The response must be finite after omission.",
+        "manova returns a fitted model with response names, sequential term names/degrees of freedom, residual degrees of freedom, term/residual SSP matrices, generalized roots and coefficients.",
+        "manovaSummary returns all four multivariate test tables: Pillai, Wilks, Hotelling–Lawley and Roy. The optional intercept = true adds the sequential intercept row; the default omits it. tol defaults to 1e−7.",
+        "Each statistic is converted to an approximate F statistic with numerator/denominator degrees of freedom and an upper-tail p-value. Roy's reported F approximation is an upper bound.",
+        "The multivariate tests assess each term jointly across the response vector. They are not separate univariate tests for each response.",
+        "The usual MANOVA model assumes independent multivariate-normal residual vectors with a common residual covariance structure across predictor groups and a correctly specified linear mean model.",
+        "The response SSP and coefficient matrices are on the original response scales; numerical response scaling is used internally for stability and then undone."
       ]
     },
     "sourceRefs": [
       {
         "path": "spec/rstats-cs/functions/multivariate/manova.json",
         "section": "semantics",
-        "purpose": "Multivariate response cbind, sequential Type I terms and test statistics."
+        "purpose": "Multivariate cbind response, sequential Type I terms, rank and residual assumptions."
+      },
+      {
+        "path": "spec/rstats-cs/functions/multivariate/manova-summary.json",
+        "section": "semantics",
+        "purpose": "Four multivariate test tables, optional intercept row and numerical tolerance."
+      },
+      {
+        "path": "src/multivariate/manova.ts",
+        "section": "manova/manovaSummary",
+        "purpose": "Sequential term SSPs, generalized roots, four approximate F tests, Roy upper-bound flag and missing handling."
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify output tests and term-order behavior, and clarify the multivariate normality/covariance assumptions.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed manova and manovaSummary contracts and implementation. Verified cbind response requirements, sequential Type I term projections/order dependence, residual full-rank constraint, missing/infinite handling, SSP matrices and generalized roots, four test statistics and approximate F conversions, optional intercept row, and Roy's upper-bound F approximation.",
+      "languageReview": "English explanation reviewed to distinguish the joint multivariate term tests from separate univariate ANOVAs and to make the sequential Type I order dependence explicit."
     },
     "schemaVersion": "0.1.0"
   },
