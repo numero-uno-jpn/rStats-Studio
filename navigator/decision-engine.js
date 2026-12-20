@@ -68,7 +68,8 @@ function columnOption(column, suffix = "") {
   const measurement = columnMeasurement(column);
   const n = column.nValid ?? 0;
   const levels = column.nUnique ?? 0;
-  const label = column.name + " (" + measurement + "; n=" + n + (levels ? "; levels=" + levels : "") + ")";
+  const storage = column.storageType || "unknown-storage";
+  const label = column.name + " (" + storage + "; " + measurement + "; n=" + n + (levels ? "; levels=" + levels : "") + ")";
   return {
     value: column.id,
     label: { en: label + suffix, ja: label + suffix },
