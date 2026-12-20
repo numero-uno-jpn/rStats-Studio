@@ -1451,3 +1451,10 @@
 - Preserved strict (0,1) beta-response support and precision-link defaults; Tobit censoring versus truncation and latent-error options; conditional-quantile estimands; robust residual weighting versus leverage; and nonlinear starting-value, identifiability, optimizer and bound constraints.
 - Validated all 70 German entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
 - Result: zero structural issues. Next: translate concepts 71–75.
+
+## 2026-12-20 — Step 193: German translation batch 15
+
+- Translated concepts 71–75: penalized regression with glmnet, log-linear contingency-table models, Bradley–Terry paired comparisons, custom maximum-likelihood estimation and the semiparametric free1way shift model.
+- Preserved lasso/ridge/elastic-net tuning and cross-validation leakage constraints; structural versus sampling zeros and model hierarchy; relative rather than absolute latent abilities; numerical optimizer/Hessian and profile-likelihood limitations; and free1way's logit special case and exact-permutation restrictions.
+- Validated all 75 German entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
+- Result: zero structural issues. Next: translate concepts 76–80.
