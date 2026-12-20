@@ -235,13 +235,13 @@ This checkpoint supersedes the older catalog counts in the initial implementatio
 - 28 questions.
 - 133 prespecified scenarios.
 - 32 distinct methods referenced by `prefer` / `include` rules; 54 remain knowledge-only with no direct method-selection rule.
-- 81 of 86 methods remain `not-integrated`. Pearson, Fisher, Boschloo, McNemar, and exact conditional McNemar are `implemented-and-verified`; the other 81 remain gated.
+- 80 of 86 methods remain `not-integrated`. Pearson, Fisher, Boschloo, McNemar, exact conditional McNemar, and Cohen's kappa are `implemented-and-verified`; the other 80 remain gated.
 - Integrity audit: zero duplicate IDs across the four catalogs; zero unresolved method/question references in rules; all 18 `ask` rules resolve to catalog question IDs; zero unresolved method/question references in the scenario ID fields checked.
 - The scenario catalog mentions 110 distinct methods in its inclusion/exclusion/primary expectations, so scenario coverage is broader than direct recommendation-rule linkage.
 
 The last verified CI checkpoint available during this review is commit `6cdc2b1474f0b92856df0444d6672438825fcc16` (workflow run [50559949642](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50559949642)): Node tests and the Chromium browser smoke job both completed successfully. This is a recorded checkpoint, not a claim that every method's numerical implementation has been validated.
 
-Recommendation-rule validation and positive, negative, and boundary coverage remain mandatory before broadening execution. Pearson, Fisher, Boschloo, asymptotic McNemar, and exact conditional McNemar are now the only runnable methods; do not expand the runnable set until each additional method's exact API contract, missing-data behavior, and numerical results are independently checked.
+Recommendation-rule validation and positive, negative, and boundary coverage remain mandatory before broadening execution. Pearson, Fisher, Boschloo, asymptotic McNemar, exact conditional McNemar, and Cohen's kappa are now the only runnable methods; do not expand the runnable set until each additional method's exact API contract, missing-data behavior, and numerical results are independently checked.
 
 ## Implementation update — categorical association path (2026-12-20)
 
@@ -257,13 +257,13 @@ The Navigator now has a dedicated, profile-driven association path for two categ
 6. For confirmed paired binary measurements, McNemar's test is the candidate.
 7. For unknown, clustered, nested, repeated, or time-dependent structures without a supported method, abstain.
 
-The method records and exact rStats.js API evidence already exist for the four methods. Pearson, Fisher, Boschloo, asymptotic McNemar, and exact conditional McNemar execution are integrated through the pinned v1.43.0 `tests.chisqTest`, `tests.fisherTest`, `tests.boschlooTest`, `tests.mcnemarTest`, and `tests.binomTest` exports. Chromium browser smoke coverage for the four routing paths and the unknown-framework abstention passed in GitHub Actions run [50568784939](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50568784939).
+The method records and exact rStats.js API evidence already exist for the four methods. Pearson, Fisher, Boschloo, asymptotic McNemar, exact conditional McNemar, and Cohen's kappa execution are integrated through the pinned v1.43.0 `tests.chisqTest`, `tests.fisherTest`, `tests.boschlooTest`, `tests.mcnemarTest`, `tests.binomTest`, and `tests.kappa2` exports. Chromium browser smoke coverage for the four routing paths and the unknown-framework abstention passed in GitHub Actions run [50568784939](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50568784939).
 
 For paired binary columns, a further gate is mandatory: the user must confirm that each row contains both measurements from the same observational unit. Row order is not accepted as a pairing key. McNemar is withheld, with a hard abstention, when row-level matching is absent or uncertain.
 
 ### Catalog counts after categorical-association work (2026-12-20)
 
-The current branch catalogs contain 86 methods, 75 decision rules, 40 questions, and 138 scenarios. The six new questions and eight new rules are dedicated to the categorical-association route and its dependence/sampling guards. Pearson and Fisher are integrated and verified; Boschloo and McNemar remain recommendation-only with `not-integrated` Studio status.
+The current branch catalogs contain 86 methods, 83 decision rules, 47 questions, and 138 scenarios. The six new questions and eight new rules are dedicated to the categorical-association route and its dependence/sampling guards. Pearson and Fisher are integrated and verified; Boschloo and McNemar remain recommendation-only with `not-integrated` Studio status.
 
 For a 2×2 independent table, an unknown sampling framework also triggers hard abstention. The Navigator must not silently default to Fisher or Boschloo when the user cannot establish whether both margins or only group sizes were fixed.
 
@@ -295,7 +295,7 @@ Boschloo's route requires explicit confirmation of all interpretation-defining r
 - Only the independent-binomial 2×2 path with explicit group, outcome, event, reference-group, and prespecified-alternative answers exposes Boschloo execution.
 - The adapter reorders the observed 2×2 count table using those confirmed roles and delegates the unconditional p-value and nuisance-parameter optimization to rStats.js v1.43.0 `tests.boschlooTest` with `tsmethod: "square"`.
 - The public API's documented reference table [[3, 7], [8, 2]] with alternative `less` is checked in Chromium against p = 0.020694732666015625 (documented as matching `Exact::exact.test` in R). The UI also displays the test statistic, difference in proportions, nuisance parameter, and observed counts.
-- The other 81 methods remain non-runnable.
+- The other 80 methods remain non-runnable.
 
 ### Fourth verified execution — McNemar paired-binary test (2026-12-20)
 
@@ -310,3 +310,12 @@ Boschloo's route requires explicit confirmation of all interpretation-defining r
 - The adapter extracts only the two discordant counts: negative→positive (`b`) and positive→negative (`c`). It delegates the exact two-sided conditional binomial test and Clopper–Pearson interval to rStats.js v1.43.0 `tests.binomTest`.
 - The 1,600-pair reference fixture has `b=86`, `c=150`, `n=236`; exact p ≈ 0.0000371594 and conditional 95% interval ≈ [0.3029404, 0.4293268]. The UI explicitly warns that this interval is not a marginal risk-difference interval.
 - The other 81 methods remain non-runnable.
+
+### Sixth verified execution — Cohen's kappa for two raters (2026-12-20)
+
+- The agreement path is offered when at least two categorical columns exist. Execution requires same-unit ratings, identical observed category labels, and user confirmation that those labels have the same meaning.
+- Nominal ratings use unweighted Cohen's kappa. Ordinal ratings require an explicitly validated lowest-to-highest category order and a prespecified linear/equal or quadratic/squared weight.
+- The adapter maps labels to numeric codes and delegates kappa, z statistic, and p-value to rStats.js v1.43.0 `tests.kappa2`. It displays the rater confusion matrix and descriptive observed agreement.
+- Weighted ordinal mappings are currently limited to nine categories because the pinned API sorts numeric codes by their string representation; larger ordinal scales are rejected rather than silently misordered.
+- The documented six-pair reference [[1,1], [2,2], [3,2], [1,1], [2,3], [3,3]] verifies κ = 0.5, z = 1.73205, p ≈ 0.0832645, observed agreement = 4/6.
+- The other 80 methods remain non-runnable.
