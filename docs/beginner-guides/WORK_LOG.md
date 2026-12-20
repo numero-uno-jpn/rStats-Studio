@@ -1337,3 +1337,10 @@
 - Preserved person-time versus participant denominator and Mantel–Haenszel continuity rules; PLOGIT zero/all-event correction and inverse-variance versus separate GLMM implementation; filtering versus smoothing versus forecasting and StructTS/low-level Kalman input restrictions; raw versus log mean scale and zero-SD exclusion; and IR/IRLN-specific zero-count increments plus person-time denominator validation caveat.
 - Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 160 of 168 entries.
 - Next: translate concepts 161–165, covering sparse single-proportion meta-analysis, product-of-coefficients mediation, moderated mediation, isotonic regression and running-median smoothing.
+
+## 2026-12-20 — Step 177: Spanish translation batch 33
+
+- Translated concepts 161–165 into Spanish: single-proportion logistic mixed-model meta-analysis, product-of-coefficients mediation, moderated mediation, isotonic regression and running-median/Tukey smoothing.
+- Preserved logit-scale random-intercept variance and GLMM versus inverse-variance distinction; a×b/Sobel standard error and Monte Carlo simulation defaults; conditional ACME/ADE and moderator default values; non-decreasing pool-adjacent-violators interpretation; and runmed +Big_alternate missing-value default versus na.omit behavior.
+- Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 165 of 168 entries.
+- Next: translate the final concepts 166–168, covering rank-based many-to-one post hoc comparisons, blocked many-to-one comparisons and pairwise t tests. Then perform full locale parity/content checks and fix any translation issues found.
