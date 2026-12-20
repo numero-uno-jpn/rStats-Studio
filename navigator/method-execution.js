@@ -51,6 +51,10 @@ function prepareCorrelationColumn(values, measurement, orderedLevels, columnLabe
       throw new RangeError("Ordinal correlation requires a validated order of every observed category.");
     }
     const code = new Map(orderedLevels.map((level, index) => [String(level), index + 1]));
+    const observed = new Set(values.filter(value => !correlationMissing(value)).map(String));
+    if (observed.size !== code.size || [...observed].some(level => !code.has(level))) {
+      throw new RangeError("The observed categories in " + columnLabel + " do not match the confirmed order.");
+    }
     return values.map(value => {
       if (correlationMissing(value)) return Number.NaN;
       const key = String(value);
