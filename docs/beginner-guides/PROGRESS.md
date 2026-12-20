@@ -1662,3 +1662,9 @@
 - Preserved parametric versus rank-based dose procedures and runtime permutation default; opposite ADF/PP versus KPSS nulls and OCSB requirements; Phillips–Ouliaris series-count/p-value limits; periodogram detrending and KS reference-band interpretation; and Teraesvirta/White lag, randomization and seed behavior.
 - Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
 - Next batch: concepts 141–145.
+## 2026-12-20 — German localization batch 29
+
+- German locale now contains **145/168** concepts. Concepts 141–145 cover the runs test, all-pairs rank comparisons for independent groups, blocked all-pairs post-hoc comparisons, pairwise Wilcoxon tests, and multiclass ROC analysis.
+- Preserved runs-test conditional null and order requirement; DSCF/Dunn/Conover/Nemenyi reference and tie-correction differences; complete unreplicated block requirements and Conover/Nemenyi formulas; paired/exact Wilcoxon behavior and method-field caveats; and Hand–Till pairwise AUC, score-column direction and class omission rules.
+- Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
+- Next batch: concepts 146–150.
