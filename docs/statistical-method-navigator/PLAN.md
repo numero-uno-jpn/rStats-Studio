@@ -207,7 +207,7 @@ A separate competitor/research review is maintained in [COMPETITIVE-LANDSCAPE.md
 
 The first profile-first navigator slice is now implemented on the dedicated feature branch:
 
-- Source-backed method knowledge: 86 method records, 52 deterministic rules, 130 prespecified scenarios, and 51 study-context fixtures.
+- Historical catalog checkpoint: 86 method records, 52 deterministic rules, 130 prespecified scenarios, and 51 study-context fixtures.
 - Browser-local dataset profiling is implemented in navigator/dataset-profile.js.
 - Adaptive question sequencing, dynamic options, role-binding synchronization, recommendation aggregation, and abstention are implemented in navigator/decision-engine.js.
 - The dedicated Navigator worksheet now renders the profile, questions, and method candidates from static catalog files.
@@ -224,7 +224,7 @@ The next work is validation and safe execution, not adding more untested recomme
 
 ### Recommendation-rule coverage gap
 
-The current engine routes to 32 of 86 method records; 54 are documented but not connected to prefer/include rules. The next expansion should be measured by both method evidence coverage and rule linkage, not by method-record count alone. Prioritize categorical association/proportions, correlation, paired rank methods, reliability/agreement, diagnostic accuracy, regression/survival, meta-analysis, planning, and post-hoc families. Keep unruled methods explicitly knowledge-only until their positive, negative, and boundary rules are verified.
+At an earlier recommendation-coverage checkpoint, the engine routed to 32 of 86 method records; 54 were documented but not connected to prefer/include rules. The current coverage is recorded in the implementation snapshot below and in `ROUTING-COVERAGE.md`. Expansion remains measured by both method evidence coverage and rule linkage, not by method-record count alone. Keep unruled methods explicitly knowledge-only until their positive, negative, and boundary rules are verified.
 
 ## Status reconciliation — 2026-12-20
 
@@ -235,13 +235,13 @@ This checkpoint supersedes the older catalog counts in the initial implementatio
 - 28 questions.
 - 133 prespecified scenarios.
 - 32 distinct methods referenced by `prefer` / `include` rules; 54 remain knowledge-only with no direct method-selection rule.
-- 80 of 86 methods remain `not-integrated`. Pearson, Fisher, Boschloo, McNemar, exact conditional McNemar, and Cohen's kappa are `implemented-and-verified`; the other 80 remain gated.
+- 72 of 86 methods remain `not-integrated`. Fourteen are `implemented-and-verified`: Pearson, Spearman, Kendall, independent proportions, Pearson chi-square, Fisher, Boschloo, asymptotic and exact conditional McNemar, Stuart–Maxwell, Bowker, Cohen's kappa, Fleiss kappa, and basic Bland–Altman. The remaining 72 stay gated.
 - Integrity audit: zero duplicate IDs across the four catalogs; zero unresolved method/question references in rules; all 18 `ask` rules resolve to catalog question IDs; zero unresolved method/question references in the scenario ID fields checked.
 - The scenario catalog mentions 110 distinct methods in its inclusion/exclusion/primary expectations, so scenario coverage is broader than direct recommendation-rule linkage.
 
-The last verified CI checkpoint available during this review is commit `6cdc2b1474f0b92856df0444d6672438825fcc16` (workflow run [50559949642](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50559949642)): Node tests and the Chromium browser smoke job both completed successfully. This is a recorded checkpoint, not a claim that every method's numerical implementation has been validated.
+The latest verified CI checkpoint is commit `3729d6aa23bb39c67856ae289c149108b00cdbc1` (workflow run [50584737791](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50584737791)): all Node.js tests and the full Chromium browser smoke suite passed. This does not imply that every catalogued method has been numerically validated.
 
-Recommendation-rule validation and positive, negative, and boundary coverage remain mandatory before broadening execution. Thirteen methods are now runnable: Pearson, Spearman, Kendall, independent proportions (propTest), Stuart–Maxwell, Bowker, Fleiss kappa, Pearson chi-square, Fisher, Boschloo, asymptotic McNemar, exact conditional McNemar, and Cohen's kappa. Do not expand the runnable set until each additional method's exact API contract, missing-data behavior, and numerical results are independently checked.
+Recommendation-rule validation and positive, negative, and boundary coverage remain mandatory before broadening execution. Fourteen methods are now runnable: Pearson, Spearman, Kendall, independent proportions (propTest), Stuart–Maxwell, Bowker, Fleiss kappa, Pearson chi-square, Fisher, Boschloo, asymptotic McNemar, exact conditional McNemar, Cohen's kappa, and basic Bland–Altman. Do not expand the runnable set until each additional method's exact API contract, missing-data behavior, and numerical results are independently checked.
 
 ## Implementation update — categorical association path (2026-12-20)
 
@@ -263,7 +263,7 @@ For paired binary columns, a further gate is mandatory: the user must confirm th
 
 ### Catalog counts after categorical-association work (2026-12-20)
 
-The current branch catalogs contain 86 methods, 83 decision rules, 47 questions, and 138 scenarios. The six new questions and eight new rules are dedicated to the categorical-association route and its dependence/sampling guards. Pearson and Fisher are integrated and verified; Boschloo and McNemar remain recommendation-only with `not-integrated` Studio status.
+Historical catalog checkpoint before the later correlation, proportions, paired multi-category, multi-rater, and measurement-agreement expansions: 86 methods, 83 decision rules, 47 questions, and 138 scenarios. The six questions and eight rules at that checkpoint were dedicated to categorical association and its dependence/sampling guards.
 
 For a 2×2 independent table, an unknown sampling framework also triggers hard abstention. The Navigator must not silently default to Fisher or Boschloo when the user cannot establish whether both margins or only group sizes were fixed.
 
@@ -333,9 +333,9 @@ Boschloo's route requires explicit confirmation of all interpretation-defining r
 
 ### Current implementation snapshot (2026-12-20)
 
-- Catalog totals: 86 methods, 111 decision rules, 70 questions, and 159 scenarios.
-- 43 methods are connected to at least one candidate-producing rule (50.0%); 43 methods remain documented but unroutable.
-- Thirteen methods are `implemented-and-verified`; 30 routed methods remain recommendation-only; 73 methods remain non-runnable.
+- Catalog totals: 86 methods, 119 decision rules, 77 questions, and 167 scenarios.
+- 45 methods are connected to at least one candidate-producing rule (52.3%); 41 methods remain documented but unroutable.
+- Fourteen methods are `implemented-and-verified`; 31 routed methods remain recommendation-only; 72 methods remain non-runnable.
 - The current routing inventory and next priorities are maintained in `ROUTING-COVERAGE.md`; the detailed source and implementation audit is maintained in `METHOD-COVERAGE-REGISTER.md`.
 
 
@@ -364,3 +364,12 @@ Boschloo's route requires explicit confirmation of all interpretation-defining r
 - The adapter maps the shared category labels to integer codes, keeps rows as subjects and columns as raters, rejects any missing rating, and delegates the coefficient and z test to rStats.js v1.43.0 `tests.kappamFleiss` with `exact:false`.
 - Browser reference example (5 subjects, 3 raters): κ = 0.391892, z = 2.13174, p = 0.0330284. The browser test also verified that selecting fewer than three rater columns is rejected.
 - GitHub Actions run [50581493540](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50581493540) passed all 79 Node.js tests and the full Chromium browser smoke suite.
+
+
+### Fourteenth verified execution — basic Bland–Altman agreement (2026-12-20)
+
+- Added the basic method-comparison route with explicit first/second measurement columns, same-quantity/same-unit confirmation, one-pair-per-independent-unit confirmation, difference direction, prespecified acceptable absolute difference, and constant-error-structure confirmation.
+- The execution adapter performs input validation and pair/missingness accounting only. It delegates mean bias, limits of agreement, and all supported confidence intervals to the pinned rStats.js v1.43.0 root export `blandAltman`, using the exact noncentral-t confidence-interval method.
+- The result panel reports bias, both limits, confidence intervals for the mean and each limit, complete/missing pair counts, and the prespecified margin. It explicitly avoids automatically declaring interchangeability.
+- Chromium checks verified both x−y and y−x directions against the published rStats.js example. GitHub Actions run [50584737791](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50584737791) passed all Node.js tests and the full browser smoke suite.
+- Basic Bland–Altman is now `implemented` / `implemented-and-verified`. Regression-based and repeated-measures Bland–Altman remain documented candidates and are not executable.
