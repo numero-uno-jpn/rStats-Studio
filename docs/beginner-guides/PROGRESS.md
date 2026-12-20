@@ -1758,3 +1758,9 @@
 - Preserved within-/between-subject factor and sphericity behavior; reference-grid weights, contrast direction and ordinal latent scale; GLM family/link support and quasi-likelihood limits; logistic event/reference coding and separation; and Poisson log-offset, overdispersion and dependence requirements.
 - Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
 - Next batch: concepts 56–60.
+## 2026-12-20 — French localization batch 12
+
+- French locale now contains **60/168** concepts. Concepts 56–60 cover quasi-Poisson, Gamma, negative-binomial, cumulative-link ordinal regression, and linear mixed-effects models.
+- Preserved quasi-likelihood dispersion and unavailable AIC; Gamma positivity and inverse-link default; negative-binomial variance/theta and Poisson-limit behavior; ordinal factor ordering, threshold and proportional-odds requirements; and mixed-model random-effect structure, REML/ML distinction and singular-fit diagnostics.
+- Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
+- Next batch: concepts 61–65.
