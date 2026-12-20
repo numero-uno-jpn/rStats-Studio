@@ -1674,3 +1674,9 @@
 - Preserved absolute/relative error and finite-population formulas; participant versus event and group-specific output units; discordant-pair exact-power assumptions and search limits; and interim information fractions, O'Brien–Fleming defaults, tie handling and sequential-search caveats.
 - Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
 - Next batch: concepts 151–155.
+## 2026-12-20 — German localization batch 31
+
+- German locale now contains **155/168** concepts. Concepts 151–155 cover intermittent-demand forecasting, time-series forecast evaluation, comparative binary-outcome meta-analysis, two-group continuous-outcome meta-analysis, and correlation meta-analysis.
+- Preserved Croston/SBA/SBJ rate formulas and terminal-demand implementation difference; rolling-origin validation and Diebold–Mariano horizon correction; measure-specific zero-event inclusion and Peto limitations; MD/SMD/ROM scale and zero-SD handling; and Fisher-z/COR sample-size and boundary-correlation behavior.
+- Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
+- Next: translate concepts 156–160, then complete the final eight entries and perform a full-locale review.
