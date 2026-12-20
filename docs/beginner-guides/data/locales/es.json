@@ -670,6 +670,166 @@
         "Use Kruskal–Wallis para grupos independientes.",
         "Use ANOVA de medidas repetidas o un modelo mixto cuando sea apropiado un modelo paramétrico de medidas repetidas."
       ]
+    },
+    {
+      "id": "test.rank.trend",
+      "title": "Prueba de tendencia ordenada de Jonckheere–Terpstra",
+      "summary": "Contrasta si las distribuciones de grupos independientes siguen un orden estocástico especificado de antemano.",
+      "question": "¿Las distribuciones del resultado siguen el orden creciente o decreciente hipotetizado entre los grupos independientes?",
+      "whenToUse": [
+        "Úsela cuando los grupos sean independientes y su orden tenga significado antes de examinar los resultados, por ejemplo, niveles crecientes de dosis.",
+        "Elija Jonckheere–Terpstra para una alternativa estocástica ordenada en vez de una comparación global sin orden."
+      ],
+      "assumptions": [
+        "Los grupos son independientes y su orden se especifica de antemano mediante los niveles previstos del factor ordenado.",
+        "La hipótesis nula se refiere a la igualdad de las distribuciones; la alternativa es un orden estocástico en la dirección especificada.",
+        "Los empates y el tamaño muestral afectan a la elección entre inferencia exacta y aproximación normal; la variante también afecta a la convención del valor p bilateral.",
+        "La variante predeterminada de DescTools ordena las etiquetas de grupo salvo que levels especifique el orden hipotetizado. Usa inferencia exacta sin empates y con un máximo de 100 observaciones; los empates activan una aproximación normal con advertencia."
+      ],
+      "interpretation": [
+        "Un valor p pequeño es evidencia contra la igualdad de las distribuciones y a favor de la alternativa ordenada especificada.",
+        "La prueba no estima una pendiente lineal ni la magnitud de una respuesta a la dosis; ajuste otro modelo si necesita una estimación del tamaño del efecto."
+      ],
+      "cautions": [
+        "No use una prueba de tendencia solo porque los resúmenes observados de los grupos resulten estar ordenados.",
+        "Williams y Shirley–Williams son procedimientos distintos, escalonados, que comparan dosis con un control y tienen supuestos y convenciones de resultado diferentes.",
+        "La variante clinfun usa otra convención para el valor p bilateral, descarta valores infinitos y no acepta una opción exacta."
+      ],
+      "alternatives": [
+        "Use una prueba global para k grupos cuando no se justifique un orden.",
+        "Use la prueba de Page para una tendencia ordenada preespecificada en un diseño de bloques completos.",
+        "Use Williams o Shirley–Williams cuando el diseño científico compare específicamente dosis ordenadas con un control de dosis cero."
+      ]
+    },
+    {
+      "id": "test.rank.trend.blocked",
+      "title": "Prueba de suma de rangos alineados y ordenados de Page",
+      "summary": "Contrasta una tendencia de tratamiento ordenada y preespecificada en un diseño de bloques completos mediante rangos alineados dentro de los bloques.",
+      "question": "¿Los tratamientos siguen el orden creciente o decreciente hipotetizado en los bloques emparejados?",
+      "whenToUse": [
+        "Úsela cuando cada bloque o sujeto aporte una observación bajo cada tratamiento y el orden de los tratamientos se haya especificado de antemano.",
+        "La forma matricial usa filas como bloques y columnas como tratamientos en el orden hipotetizado; la forma con fórmula es y ~ treatment | block."
+      ],
+      "assumptions": [
+        "Los bloques son independientes.",
+        "Cada bloque contiene exactamente una observación de cada tratamiento.",
+        "El orden de los tratamientos y la dirección de la alternativa se especifican de antemano.",
+        "Cada combinación tratamiento-bloque debe aparecer exactamente una vez. Las filas con variables faltantes en la forma con fórmula se omiten antes de comprobar la integridad; los faltantes en la matriz son un error de diseño."
+      ],
+      "interpretation": [
+        "La prueba combina rangos alineados dentro de cada bloque según el orden hipotetizado de los tratamientos.",
+        "Un valor p pequeño respalda una tendencia ordenada bajo la alternativa especificada."
+      ],
+      "cautions": [
+        "El diseño estándar debe ser completo y sin replicación; no se aceptan celdas tratamiento-bloque faltantes.",
+        "No use la prueba Jonckheere para grupos independientes con datos repetidos o emparejados.",
+        "Se rechazan las observaciones no finitas y las etiquetas de tratamiento/bloque faltantes; la alternativa predeterminada es bilateral."
+      ],
+      "alternatives": [
+        "Use Friedman para una comparación global de tratamientos sin orden especificado.",
+        "Use Jonckheere–Terpstra para una alternativa ordenada entre grupos independientes."
+      ]
+    },
+    {
+      "id": "test.variance",
+      "title": "Pruebas de igualdad de varianzas entre grupos",
+      "summary": "Evalúa si una variable cuantitativa tiene la misma varianza en grupos independientes.",
+      "question": "¿Es comparable la varianza poblacional entre los grupos?",
+      "whenToUse": [
+        "Úsela cuando la homogeneidad de varianzas sea relevante para el análisis previsto y los supuestos de la prueba elegida correspondan al diseño.",
+        "Elija el procedimiento según el número de grupos y los supuestos distributivos defendibles.",
+        "Levene usa por defecto la mediana de cada grupo como centro (la media es una opción); Fligner–Killeen ordena las desviaciones absolutas respecto de las medianas y es más robusta ante la no normalidad."
+      ],
+      "assumptions": [
+        "Las observaciones son independientes dentro de cada grupo y entre grupos.",
+        "La prueba F ordinaria de razón de varianzas compara dos poblaciones normales.",
+        "La prueba de Bartlett compara dos o más poblaciones normales y es sensible a desviaciones de la normalidad.",
+        "La prueba de Levene compara desviaciones absolutas respecto de un centro grupal; el centro predeterminado de rStats.js es la mediana.",
+        "Fligner–Killeen se basa en rangos y es más robusta ante la no normalidad que Bartlett.",
+        "La prueba F compara las varianzas de dos poblaciones normales y contrasta su razón (predeterminada 1). Bartlett también depende de muestras normales y es sensible a la no normalidad."
+      ],
+      "interpretation": [
+        "Un valor p pequeño es evidencia contra la hipótesis nula especificada de igualdad de varianzas.",
+        "Un resultado no significativo no demuestra que las varianzas de los grupos sean iguales.",
+        "El estadístico y los grados de libertad dependen de la prueba elegida.",
+        "Fligner–Killeen usa una distribución de referencia chi-cuadrado con k−1 grados de libertad."
+      ],
+      "cautions": [
+        "No elija una prueba solo a partir de una prueba preliminar de normalidad; considere el diseño y la robustez del análisis previsto.",
+        "Una prueba de varianzas no contrasta la igualdad de medias, medianas ni todos los aspectos de las distribuciones.",
+        "Una prueba con poca potencia puede no detectar diferencias de varianza relevantes en la práctica.",
+        "Bartlett elimina observaciones NaN e infinitas y requiere al menos dos observaciones en cada grupo; compruebe los tamaños muestrales retenidos."
+      ],
+      "alternatives": [
+        "Use métodos de Welch para dos muestras o un factor cuando no deba suponerse igualdad de varianzas.",
+        "Use regresión robusta o un modelo con una estructura de varianza adecuada cuando la heterocedasticidad forme parte del problema científico."
+      ]
+    },
+    {
+      "id": "test.scale.two-sample",
+      "title": "Pruebas de escala para dos muestras",
+      "summary": "Compara la dispersión de un resultado cuantitativo entre dos muestras independientes mediante procedimientos de escala basados en rangos.",
+      "question": "¿Difieren en escala o dispersión dos poblaciones independientes bajo los supuestos del procedimiento elegido?",
+      "whenToUse": [
+        "Use Ansari–Bradley o Mood cuando el objetivo sea comparar la escala de dos muestras y no sus medias.",
+        "Elija el procedimiento teniendo en cuenta sus condiciones de localización y distribución."
+      ],
+      "assumptions": [
+        "Las dos muestras son independientes.",
+        "Los procedimientos comparan exactamente dos muestras y no contrastan la igualdad de medias.",
+        "Ansari–Bradley se basa en rangos combinados; su intervalo opcional de razón de escalas se calcula fijando ambas localizaciones en cero y puede no estar definido si las localizaciones muestrales difieren.",
+        "La prueba de Mood utiliza rangos de las desviaciones respecto de la mediana combinada y tiene sus propias características de empates y tamaño muestral.",
+        "Ansari–Bradley usa inferencia exacta sin empates cuando ambas muestras tienen menos de 50 observaciones; en otro caso usa una aproximación normal."
+      ],
+      "interpretation": [
+        "Un valor p pequeño es evidencia contra la hipótesis nula de igualdad de escala de la prueba seleccionada.",
+        "Las pruebas no establecen que las distribuciones completas difieran únicamente en escala; interprete los resultados teniendo en cuenta las condiciones de localización y forma.",
+        "La estimación e intervalo opcionales de Ansari–Bradley se refieren a la razón de escalas, no a una diferencia de medias.",
+        "La estimación y el intervalo de razón de escalas opcionales de Ansari–Bradley se calculan con ambas localizaciones fijadas en cero y pueden no estar definidos si las localizaciones de los grupos difieren."
+      ],
+      "cautions": [
+        "No use estas pruebas para dos muestras como pruebas generales de varianza para varios grupos.",
+        "Una diferencia de escala no equivale a una diferencia de medias o medianas.",
+        "Compruebe los empates, los tamaños muestrales y si el intervalo de razón de escalas está definido.",
+        "La prueba de Mood elimina NaN, promedia las puntuaciones en caso de empate, requiere al menos tres observaciones en total y al menos una en cada muestra."
+      ],
+      "alternatives": [
+        "Use Levene o Fligner–Killeen al comparar la variabilidad de dos o más grupos independientes.",
+        "Use la prueba de Welch cuando el objetivo científico sea una diferencia de medias con varianzas desiguales."
+      ]
+    },
+    {
+      "id": "test.grubbs-outlier",
+      "title": "Prueba de Grubbs para un valor atípico",
+      "summary": "Contrasta si una observación extrema es incompatible con un modelo de una sola población normal.",
+      "question": "¿La observación más extrema está demasiado lejos de la media muestral para ser compatible con el modelo normal supuesto?",
+      "whenToUse": [
+        "Use esta prueba solo cuando preocupe una única observación extrema y sea razonable un modelo de población aproximadamente normal.",
+        "La implementación de rStats.js admite Grubbs tipo 10, que contrasta un extremo seleccionado; no implementa las variantes de dos valores atípicos.",
+        "Si un valor alto o bajo puede contar como atípico, solicite twoSided=true; el valor p predeterminado es unilateral."
+      ],
+      "assumptions": [
+        "Las observaciones deben ser independientes y proceder de una población aproximadamente normal bajo la hipótesis nula.",
+        "La prueba selecciona la observación más alejada de la media muestral; si los dos extremos están a la misma distancia, selecciona el valor más alto. opposite=true selecciona el otro extremo.",
+        "Se necesitan al menos tres observaciones finitas para obtener un valor p informativo. Con solo dos observaciones, la implementación devuelve estadísticos no definidos y un valor p faltante."
+      ],
+      "interpretation": [
+        "G es la distancia absoluta de la observación seleccionada respecto de la media, medida en desviaciones estándar muestrales. U es un estadístico de razón de varianzas para la muestra con y sin esa observación; ambos estadísticos están matemáticamente relacionados para el tipo 10.",
+        "La alternativa informada identifica el extremo seleccionado. Por defecto el valor p es unilateral; twoSided=true duplica la probabilidad de cola (hasta uno) para permitir un valor inusualmente alto o bajo.",
+        "Un valor p pequeño es evidencia contra el modelo de una sola población normal para la observación extrema seleccionada; no establece por qué es inusual."
+      ],
+      "cautions": [
+        "Una observación extrema no es automáticamente un error de registro ni un valor que deba eliminarse. Compruebe la fuente y el contexto del estudio antes de modificar los datos.",
+        "El supuesto de población normal importa: la asimetría, las colas pesadas o las mezclas pueden producir valores extremos sin que exista un error especial.",
+        "Eliminar repetidamente el valor más extremo y volver a ejecutar una prueba no ajustada para un solo valor cambia la tasa global de falsos positivos.",
+        "Se necesitan al menos tres observaciones finitas para una prueba informativa. Se omiten NaN, se rechazan infinitos y una muestra constante tiene estadísticos no definidos.",
+        "Una señal en un diagrama de caja es una regla exploratoria, no la misma prueba de hipótesis."
+      ],
+      "alternatives": [
+        "Use gráficos exploratorios y comprobaciones de calidad de datos antes de aplicar una prueba formal.",
+        "Use diagnósticos de influencia específicos del modelo cuando preocupe el efecto de una observación sobre un modelo ajustado.",
+        "Para varios posibles valores atípicos o una población no normal, elija un método diseñado para esa situación en vez de repetir esta prueba de un solo valor."
+      ]
     }
   ]
 }
