@@ -20,6 +20,64 @@ const server = createServer(async (request, response) => {
   }
 });
 
+
+async function answerQuestion(page, prompt, optionLabel) {
+  await page.locator("#navigatorFlow h3").filter({ hasText: prompt }).waitFor();
+  const form = page.locator("#navQuestionForm");
+  await form.locator("select").first().selectOption({ label: optionLabel });
+  await form.locator("button[type=submit]").click();
+}
+async function answerProfileOption(page, prompt, prefix) {
+  await page.locator("#navigatorFlow h3").filter({ hasText: prompt }).waitFor();
+  const select = page.locator("#navQuestionForm select").first();
+  const value = await select.locator("option").evaluateAll(options => options.find(option => option.textContent.trim().startsWith(prefix))?.value);
+  if (value === undefined) throw new Error("No option beginning with " + prefix + " for " + prompt);
+  await select.selectOption(value);
+  await page.locator("#navQuestionForm button[type=submit]").click();
+}
+async function answerQuadeRevisionField(page, measurement, additive) {
+  await page.goto("http://127.0.0.1:4173/");
+  await page.locator('[data-sheet="data"]').waitFor();
+  await page.locator("#csv").setInputFiles({
+    name: "quade-plan-revision.csv", mimeType: "text/csv",
+    buffer: Buffer.from(["subject_id,condition,score","S1,A,1","S1,B,2","S1,C,3","S2,A,2","S2,B,3","S2,C,4","S3,A,3","S3,B,4","S3,C,5","S4,A,4","S4,B,5","S4,C,1"].join("\\n"))
+  });
+  await page.locator('[data-sheet="navigator"]').click();
+  await page.locator("#navQuestionForm").waitFor();
+  await answerQuestion(page, "What do you want to establish", "Test a prespecified hypothesis");
+  await page.locator("#navQuestionForm textarea").fill("Compare the outcome across three repeated conditions.");
+  await page.locator("#navQuestionForm button[type=submit]").click();
+  await answerProfileOption(page, "Which column is the primary outcome", "score (");
+  await page.locator("#navigatorFlow h3").filter({ hasText: "What measurement scale" }).waitFor();
+  await page.locator('[data-answer-field="measurementType"]').selectOption({ label: measurement });
+  await page.locator('[data-answer-field="measurementTypeConfirmed"]').selectOption({ label: "Yes" });
+  await page.locator("#navQuestionForm button[type=submit]").click();
+  await answerQuestion(page, "What is the comparison structure", "Three or more conditions in complete blocks");
+  await answerProfileOption(page, "Which column defines the groups", "condition (");
+  await answerQuestion(page, "What quantity matters scientifically", "Rank-based / distributional comparison");
+  await page.locator("#navigatorFlow h3").filter({ hasText: "How are the observations related" }).waitFor();
+  await page.locator('[data-answer-field="dependence"]').selectOption({ label: "Paired observations" });
+  await page.locator('[data-answer-field="dependenceConfirmed"]').selectOption({ label: "Yes" });
+  await page.locator("#navQuestionForm button[type=submit]").click();
+  await answerQuestion(page, "Are the paired observations genuinely linked", "Yes, the same units are linked");
+  await answerProfileOption(page, "Which column identifies the paired", "subject_id (");
+  await answerQuestion(page, "Does every participant/block", "Yes");
+  await answerQuestion(page, "Which comparisons are part", "Only an overall group difference");
+  await answerQuestion(page, "Has your analysis plan specified", "Quade was prespecified");
+  const revisionPrompt = additive === false
+    ? "you confirmed that additive block effects are not defensible"
+    : "confirmed ordinal outcome does not support Quade";
+  await page.locator("#navigatorFlow h3").filter({ hasText: revisionPrompt }).waitFor();
+  await page.locator("#navNotSure").click();
+  await page.locator("#navigatorFlow .navigator-alert").filter({ hasText: "Quade" }).waitFor();
+  if (await page.locator("#navigatorFlow .navigator-method h4").filter({ hasText: "Friedman" }).count()) throw new Error("Friedman was released after an unsure plan-revision answer");
+  await page.locator("#navBack").click();
+  await page.locator("#navigatorFlow h3").filter({ hasText: revisionPrompt }).waitFor();
+  await answerQuestion(page, revisionPrompt, "Yes — amend the plan to Friedman");
+  await page.locator("#navigatorFlow .navigator-method h4").filter({ hasText: "Friedman" }).waitFor();
+  if (await page.locator("#navigatorFlow .navigator-method h4").filter({ hasText: "Quade" }).count()) throw new Error("Quade remained recommended after the explicit plan amendment");
+}
+
 const browser = await chromium.launch({ headless: true });
 let pageErrors = [];
 let consoleErrors = [];
@@ -70,6 +128,13 @@ try {
   if (await page.locator("#profileTable tbody tr").count() !== 2) throw new Error("CSV import did not refresh the profile columns");
   if (pageErrors.length) throw new Error("Browser runtime errors: " + pageErrors.join(" | "));
   process.stdout.write("Browser smoke passed: initial profile, catalog/question render, answer progression, language re-render, and CSV profile refresh.\n");
+  const ordinalRevisionPage = await browser.newPage();
+  await answerQuadeRevisionField(ordinalRevisionPage, "Ordered categories / ordinal score", true);
+  await ordinalRevisionPage.close();
+  const additiveRevisionPage = await browser.newPage();
+  await answerQuadeRevisionField(additiveRevisionPage, "Continuous / interval or ratio scale", false);
+  await additiveRevisionPage.close();
+  process.stdout.write("Quade plan-revision browser checks passed: both ineligible-plan paths retain abstention after unsure and release Friedman only after explicit amendment.\\n");
 } finally {
   await browser.close();
   await new Promise(resolveClose => server.close(resolveClose));
