@@ -95,7 +95,7 @@ import * as rs from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/
 import * as desc from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/descriptive.js";
 import * as tests from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/tests.js";
 import { buildDatasetProfile } from "./navigator/dataset-profile.js";
-import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeCronbachAlpha, executeIcc } from "./navigator/method-execution.js";
+import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeCronbachAlpha, executeIcc } from "./navigator/method-execution.js";
 import { createInitialStudyContext, applyQuestionAnswer, buildNavigatorState } from "./navigator/decision-engine.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const words={
@@ -472,6 +472,39 @@ function renderCronbachAlphaExecutionResult(execution){
   metric(lang==="ja"?"項目数":"Items",execution.itemCount);
  return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · cronbachAlpha</div><h3>"+esc(title)+"</h3><p class='navigator-muted'>"+esc(execution.itemColumns.join(" · "))+"</p><div class='cards'>"+metrics+"</div><p class='navigator-muted'>"+esc(caution)+"</p>"+itemTable+warnings+"</div>";
 }
+function renderBlandAltmanRegressionExecutionResult(execution){
+ const result=execution.result||{};
+ const display=value=>Number.isFinite(value)?fmt(value):(Number.isNaN(value)?(lang==="ja"?"算出不可":"NA"):(value===Infinity?"∞":"−∞"));
+ const lineRows=[
+  [lang==="ja"?"バイアス回帰":"Bias regression",display(result.bias.intercept),display(result.bias.slope)],
+  [lang==="ja"?"絶対残差回帰":"Absolute-residual regression",display(result.absResidual.intercept),display(result.absResidual.slope)],
+  [lang==="ja"?"残差SD線":"Residual SD line",display(result.sd.intercept),display(result.sd.slope)],
+  [lang==="ja"?"下側一致限界線":"Lower limit line",display(result.lower.intercept),display(result.lower.slope)],
+  [lang==="ja"?"上側一致限界線":"Upper limit line",display(result.upper.intercept),display(result.upper.slope)]
+ ];
+ const lineTable=table([lang==="ja"?"回帰線":"Fitted line",lang==="ja"?"切片":"Intercept",lang==="ja"?"傾き":"Slope"],lineRows);
+ const pairRows=result.means.slice(0,20).map((mean,index)=>[
+  display(mean),display(result.diffs[index]),display(result.fitted[index]),
+  display(result.lowerLimit[index]),display(result.upperLimit[index])
+ ]);
+ const pairTable=table(
+  [lang==="ja"?"ペア平均":"Pair mean",lang==="ja"?"観測差":"Observed difference",lang==="ja"?"推定バイアス":"Fitted bias",lang==="ja"?"下側限界":"Lower limit",lang==="ja"?"上側限界":"Upper limit"],
+  pairRows
+ );
+ const caution=lang==="ja"
+  ?"回帰式による一致限界に信頼区間は付属しません。観測されたペア平均の範囲内で解釈し、範囲外へ外挿しないでください。欠損ペアはAPIが除外するため、除外数を確認してください。事前に定めた許容差と範囲全体で比較し、自動的な合否判定は行いません。"
+  :"This API does not return confidence intervals for the regression limits. Interpret only within the observed pair-mean range; do not extrapolate. The API drops incomplete pairs, so review the excluded-pair count. Compare the fitted limits with the prespecified acceptable difference across the range; no automatic pass/fail decision is made.";
+ const warnings=(result.warnings||[]).map(warning=>"<div class='navigator-alert'>"+esc(warning)+"</div>").join("");
+ const direction=execution.mode===1?"x − y":"y − x";
+ const title=lang==="ja"?"回帰型Bland–Altman解析":"Regression-based Bland–Altman analysis";
+ const metrics=metric(lang==="ja"?"完全ペア数":"Complete pairs",execution.completePairs)+
+  metric(lang==="ja"?"欠損により除外":"Pairs excluded for missingness",execution.missingPairs)+
+  metric(lang==="ja"?"許容差":"Prespecified acceptable difference",display(execution.acceptableDifference))+
+  metric(lang==="ja"?"限界係数":"Limit multiplier",display(execution.two))+
+  metric(lang==="ja"?"差の方向":"Difference direction",direction);
+ const rowNote=result.means.length>20?"<p class='navigator-muted'>"+esc(lang==="ja"?"先頭20ペアを表示しています。":"Showing the first 20 complete pairs.")+"</p>":"";
+ return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · blandAltmanRegression</div><h3>"+esc(title)+"</h3><p class='navigator-muted'>"+esc(execution.xColumn)+" · "+esc(execution.yColumn)+"</p><div class='cards'>"+metrics+"</div>"+lineTable+"<h4>"+esc(lang==="ja"?"ペア別の推定値":"Pair-level fitted values")+"</h4>"+pairTable+rowNote+"<p class='navigator-muted'>"+esc(caution)+"</p>"+warnings+"</div>";
+}
 function renderBlandAltmanExecutionResult(execution){
  const result=execution.result||{};
  const interval=value=>Array.isArray(value)?fmt(value[0])+" – "+fmt(value[1]):"—";
@@ -535,6 +568,18 @@ function runNavigatorMethod(methodId){
    const scale=navContext.scaleReliability||{};
    const itemColumns=(scale.itemColumnIds||[]).map(columnName);
    navExecutionResult=executeCronbachAlpha(data,itemColumns,rs.cronbachAlpha);
+  }else if(methodId==="bland-altman-regression-agreement"){
+   const comparison=navContext.methodComparison||{};
+   const mode=comparison.differenceDirection==="x-minus-y"?1:(comparison.differenceDirection==="y-minus-x"?2:null);
+   if(mode===null)throw new Error("A confirmed difference direction is required.");
+   navExecutionResult=executeBlandAltmanRegression(
+    data,
+    columnName(comparison.firstColumnId),
+    columnName(comparison.secondColumnId),
+    mode,
+    comparison.acceptableDifference,
+    rs.blandAltmanRegression
+   );
   }else if(methodId==="bland-altman-method-agreement"){
    const comparison=navContext.methodComparison||{};
    const mode=comparison.differenceDirection==="x-minus-y"?1:(comparison.differenceDirection==="y-minus-x"?2:null);
@@ -620,6 +665,7 @@ function renderNavigatorResults(state){
   navExecutionResult.methodId==="independent-proportions-test"?renderIndependentProportionsExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="intraclass-correlation-reliability"?renderIccExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="cronbach-alpha-internal-consistency"?renderCronbachAlphaExecutionResult(navExecutionResult):
+  navExecutionResult.methodId==="bland-altman-regression-agreement"?renderBlandAltmanRegressionExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="bland-altman-method-agreement"?renderBlandAltmanExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="fleiss-kappa-multiple-raters"?renderFleissKappaExecutionResult(navExecutionResult):
   ["stuart-maxwell-marginal-homogeneity","bowker-symmetry-test"].includes(navExecutionResult.methodId)?renderPairedMultiCategoryExecutionResult(navExecutionResult):
