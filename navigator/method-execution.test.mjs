@@ -1344,7 +1344,7 @@ test("Tamhane T2 adapter delegates all-pairs Welch inference and maps the lower-
  const expected={method:"Tamhane's T2-test for unequal variances",statistic:[[fixture.expected.statistic[0][0],NaN],[fixture.expected.statistic[1][0],fixture.expected.statistic[1][1]]],
   pValue:[[fixture.expected.pValue[0][0],NaN],[fixture.expected.pValue[1][0],fixture.expected.pValue[1][1]]],
   rowNames:["TAMHANE_GROUP_0002","TAMHANE_GROUP_0003"],colNames:["TAMHANE_GROUP_0001","TAMHANE_GROUP_0002"],
-  pAdjustMethod:"T2 (Sidak)",dist:"t",alternative:"two.sided",warnings:[]};
+  pAdjustMethod:"T2 (Sidak)",warnings:[]};
  const result=executeTamhaneT2(data,"outcome","group",levels,"no-missing-values","continuous",true,false,"all-pairs","yes","tamhane-t2",
   (x,g,options)=>{call={x,g,options};return expected;});
  assert.deepEqual(call.x,data.outcome);
