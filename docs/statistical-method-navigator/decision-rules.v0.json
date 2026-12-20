@@ -4193,7 +4193,6 @@
             "path": "studyContext.estimand.kind",
             "op": "in",
             "value": [
-              "equivalence-of-means",
               "equivalence-of-ratio",
               "equivalence-location-shift"
             ]
@@ -4277,117 +4276,6 @@
       ],
       "status": "source-checked",
       "notes": "Require explicit confirmation and a source/rationale before any equivalence method is recommended."
-    },
-    {
-      "id": "t-tost-mean-equivalence-prespecified",
-      "version": "0.1",
-      "action": "prefer",
-      "methodIds": [
-        "t-tost-mean-equivalence"
-      ],
-      "when": {
-        "all": [
-          {
-            "path": "studyContext.analysisPurpose",
-            "op": "eq",
-            "value": "test-hypothesis"
-          },
-          {
-            "path": "studyContext.estimand.kind",
-            "op": "eq",
-            "value": "equivalence-of-means"
-          },
-          {
-            "path": "studyContext.primaryOutcome.roleConfirmed",
-            "op": "eq",
-            "value": true
-          },
-          {
-            "path": "studyContext.primaryOutcome.measurementType",
-            "op": "eq",
-            "value": "continuous"
-          },
-          {
-            "path": "studyContext.roleBindings.outcomeColumnIds",
-            "op": "exists",
-            "value": true
-          },
-          {
-            "path": "studyContext.design.comparisonStructure",
-            "op": "in",
-            "value": [
-              "one-sample-vs-reference",
-              "two-independent-groups",
-              "paired-two-conditions"
-            ]
-          },
-          {
-            "path": "studyContext.design.dependenceConfirmed",
-            "op": "eq",
-            "value": true
-          },
-          {
-            "any": [
-              {
-                "not": {
-                  "path": "studyContext.multiplicityContext.requestedEquivalenceProcedure",
-                  "op": "exists",
-                  "value": true
-                }
-              },
-              {
-                "path": "studyContext.multiplicityContext.requestedEquivalenceProcedure",
-                "op": "in",
-                "value": [
-                  "parametric-tost",
-                  "either",
-                  "unsure"
-                ]
-              }
-            ]
-          },
-          {
-            "path": "studyContext.estimand.equivalenceMarginConfirmed",
-            "op": "eq",
-            "value": true
-          },
-          {
-            "path": "studyContext.estimand.equivalenceMarginSource",
-            "op": "exists",
-            "value": true
-          },
-          {
-            "any": [
-              {
-                "path": "studyContext.estimand.equivalenceMargin",
-                "op": "exists",
-                "value": true
-              },
-              {
-                "path": "studyContext.estimand.equivalenceBounds",
-                "op": "exists",
-                "value": true
-              }
-            ]
-          }
-        ]
-      },
-      "reason": {
-        "en": "The target is mean equivalence and a scientifically justified margin/bounds is explicitly confirmed. tTOST supports one-sample, independent two-sample, and paired designs; Welch is default for independent samples.",
-        "ja": "平均値の同等性が目的で、科学的根拠のある限界が明示的に確認されています。tTOSTは1標本・独立2群・対応デザインに対応し、独立2群ではWelch法が既定です。"
-      },
-      "severity": "info",
-      "hardConstraint": false,
-      "priority": 130,
-      "evidenceRefs": [
-        "t-tost-mean-equivalence"
-      ],
-      "testCaseIds": [
-        "mean-equivalence-parametric-tost-independent",
-        "mean-equivalence-one-sample-tost"
-      ],
-      "status": "source-checked",
-      "notes": "A non-significant ordinary difference test is not evidence of equivalence."
     },
     {
       "id": "boot-t-tost-mean-equivalence-selected",
@@ -19147,6 +19035,905 @@
       ],
       "testCaseIds": [
         "proportion-equivalence-margin-ask"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "t-tost-mean-equivalence-one-sample",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "t-tost-mean-equivalence"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-means"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "continuous"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.tostMean.mu",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.tostMean.muConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.tostMean.muSource",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.tostMean.lowerBound",
+            "op": "lt",
+            "value": 0
+          },
+          {
+            "path": "studyContext.tostMean.upperBound",
+            "op": "gt",
+            "value": 0
+          },
+          {
+            "path": "studyContext.tostMean.boundsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.tostMean.boundsScale",
+            "op": "eq",
+            "value": "raw-difference"
+          },
+          {
+            "path": "studyContext.tostMean.boundsSource",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.tostMean.missingHandling",
+            "op": "in",
+            "value": [
+              "no-missing-values",
+              "exclude-complete-cases-prespecified"
+            ]
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "path": "studyContext.multiplicityContext.requestedEquivalenceProcedure",
+                  "op": "exists",
+                  "value": true
+                }
+              },
+              {
+                "path": "studyContext.multiplicityContext.requestedEquivalenceProcedure",
+                "op": "in",
+                "value": [
+                  "parametric-tost",
+                  "either",
+                  "unsure"
+                ]
+              }
+            ]
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "one-sample-vs-reference"
+          },
+          {
+            "path": "studyContext.tostMean.independentUnitsConfirmed",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      "reason": {
+        "en": "The one-sample mean-equivalence estimand, independent observations, reference mean, and prespecified raw bounds are confirmed.",
+        "ja": "事前指定された平均値同等性の参照値・限界と、デザインに必要な独立性・対応構造が確認されています。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 130,
+      "evidenceRefs": [
+        "t-tost-mean-equivalence"
+      ],
+      "testCaseIds": [
+        "mean-equivalence-one-sample-tost"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "t-tost-mean-equivalence-independent",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "t-tost-mean-equivalence"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-means"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "continuous"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.tostMean.mu",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.tostMean.muConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.tostMean.muSource",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.tostMean.lowerBound",
+            "op": "lt",
+            "value": 0
+          },
+          {
+            "path": "studyContext.tostMean.upperBound",
+            "op": "gt",
+            "value": 0
+          },
+          {
+            "path": "studyContext.tostMean.boundsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.tostMean.boundsScale",
+            "op": "eq",
+            "value": "raw-difference"
+          },
+          {
+            "path": "studyContext.tostMean.boundsSource",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.tostMean.missingHandling",
+            "op": "in",
+            "value": [
+              "no-missing-values",
+              "exclude-complete-cases-prespecified"
+            ]
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "path": "studyContext.multiplicityContext.requestedEquivalenceProcedure",
+                  "op": "exists",
+                  "value": true
+                }
+              },
+              {
+                "path": "studyContext.multiplicityContext.requestedEquivalenceProcedure",
+                "op": "in",
+                "value": [
+                  "parametric-tost",
+                  "either",
+                  "unsure"
+                ]
+              }
+            ]
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "two-independent-groups"
+          },
+          {
+            "path": "studyContext.design.groupColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.tostMean.group1Level",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.tostMean.independentUnitsConfirmed",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      "reason": {
+        "en": "The independent two-group mean-equivalence estimand, Group 1 order, independent units, reference difference, and prespecified raw bounds are confirmed.",
+        "ja": "事前指定された平均値同等性の参照値・限界と、デザインに必要な独立性・対応構造が確認されています。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 130,
+      "evidenceRefs": [
+        "t-tost-mean-equivalence"
+      ],
+      "testCaseIds": [
+        "mean-equivalence-independent-tost"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "t-tost-mean-equivalence-paired",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "t-tost-mean-equivalence"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-means"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "continuous"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.tostMean.mu",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.tostMean.muConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.tostMean.muSource",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.tostMean.lowerBound",
+            "op": "lt",
+            "value": 0
+          },
+          {
+            "path": "studyContext.tostMean.upperBound",
+            "op": "gt",
+            "value": 0
+          },
+          {
+            "path": "studyContext.tostMean.boundsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.tostMean.boundsScale",
+            "op": "eq",
+            "value": "raw-difference"
+          },
+          {
+            "path": "studyContext.tostMean.boundsSource",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.tostMean.missingHandling",
+            "op": "in",
+            "value": [
+              "no-missing-values",
+              "exclude-complete-cases-prespecified"
+            ]
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "path": "studyContext.multiplicityContext.requestedEquivalenceProcedure",
+                  "op": "exists",
+                  "value": true
+                }
+              },
+              {
+                "path": "studyContext.multiplicityContext.requestedEquivalenceProcedure",
+                "op": "in",
+                "value": [
+                  "parametric-tost",
+                  "either",
+                  "unsure"
+                ]
+              }
+            ]
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "paired-two-conditions"
+          },
+          {
+            "path": "studyContext.tostMean.secondColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.tostMean.pairingStructure",
+            "op": "eq",
+            "value": "same-unit-one-pair-per-row"
+          },
+          {
+            "path": "studyContext.tostMean.independentPairsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.tostMean.sameConstructConfirmed",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      "reason": {
+        "en": "The paired mean-equivalence estimand, same-unit one-pair-per-row structure, independent pairs, comparable measurements, reference difference, and prespecified raw bounds are confirmed.",
+        "ja": "事前指定された平均値同等性の参照値・限界と、デザインに必要な独立性・対応構造が確認されています。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 130,
+      "evidenceRefs": [
+        "t-tost-mean-equivalence"
+      ],
+      "testCaseIds": [
+        "mean-equivalence-paired-tost"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "tost-mean-missing-policy-needs-confirmation",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "tost-mean-missing-policy",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-means"
+          },
+          {
+            "path": "studyContext.tostMean.hasMissingValues",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.tostMean.missingHandling",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "Incomplete outcomes, groups, or pairs require an explicit prespecified complete-case policy.",
+        "ja": "アウトカム・群・対応ペアに欠測がある場合、事前指定された完全ケース方針が必要です。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 160,
+      "evidenceRefs": [
+        "t-tost-mean-equivalence"
+      ],
+      "testCaseIds": [
+        "mean-equivalence-missing-policy-ask"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "tost-mean-reference-value-needs-confirmation",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "tost-mean-reference-value",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-means"
+          },
+          {
+            "path": "studyContext.tostMean.missingHandling",
+            "op": "in",
+            "value": [
+              "no-missing-values",
+              "exclude-complete-cases-prespecified"
+            ]
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "path": "studyContext.design.comparisonStructure",
+                    "op": "eq",
+                    "value": "one-sample-vs-reference"
+                  },
+                  {
+                    "path": "studyContext.tostMean.independentUnitsConfirmed",
+                    "op": "eq",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.design.comparisonStructure",
+                    "op": "eq",
+                    "value": "two-independent-groups"
+                  },
+                  {
+                    "path": "studyContext.tostMean.group1Level",
+                    "op": "exists",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.tostMean.independentUnitsConfirmed",
+                    "op": "eq",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.design.comparisonStructure",
+                    "op": "eq",
+                    "value": "paired-two-conditions"
+                  },
+                  {
+                    "path": "studyContext.tostMean.secondColumnId",
+                    "op": "exists",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.tostMean.pairingStructure",
+                    "op": "eq",
+                    "value": "same-unit-one-pair-per-row"
+                  },
+                  {
+                    "path": "studyContext.tostMean.independentPairsConfirmed",
+                    "op": "eq",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.tostMean.sameConstructConfirmed",
+                    "op": "eq",
+                    "value": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "not": {
+              "path": "studyContext.tostMean.muConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "The reference mean or reference mean difference μ₀ must be explicit and prespecified.",
+        "ja": "参照平均または参照平均差 μ₀ を明示し、事前指定する必要があります。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 150,
+      "evidenceRefs": [
+        "t-tost-mean-equivalence"
+      ],
+      "testCaseIds": [
+        "mean-equivalence-reference-value-ask"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "tost-mean-bounds-needs-confirmation",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "tost-mean-bounds",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-means"
+          },
+          {
+            "path": "studyContext.tostMean.muConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.tostMean.missingHandling",
+            "op": "in",
+            "value": [
+              "no-missing-values",
+              "exclude-complete-cases-prespecified"
+            ]
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "path": "studyContext.design.comparisonStructure",
+                    "op": "eq",
+                    "value": "one-sample-vs-reference"
+                  },
+                  {
+                    "path": "studyContext.tostMean.independentUnitsConfirmed",
+                    "op": "eq",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.design.comparisonStructure",
+                    "op": "eq",
+                    "value": "two-independent-groups"
+                  },
+                  {
+                    "path": "studyContext.tostMean.group1Level",
+                    "op": "exists",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.tostMean.independentUnitsConfirmed",
+                    "op": "eq",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.design.comparisonStructure",
+                    "op": "eq",
+                    "value": "paired-two-conditions"
+                  },
+                  {
+                    "path": "studyContext.tostMean.secondColumnId",
+                    "op": "exists",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.tostMean.pairingStructure",
+                    "op": "eq",
+                    "value": "same-unit-one-pair-per-row"
+                  },
+                  {
+                    "path": "studyContext.tostMean.independentPairsConfirmed",
+                    "op": "eq",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.tostMean.sameConstructConfirmed",
+                    "op": "eq",
+                    "value": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "not": {
+              "path": "studyContext.tostMean.boundsConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "Both raw mean-difference equivalence bounds and their source must be justified and prespecified.",
+        "ja": "生の平均差の上下限とその根拠を明示し、事前指定する必要があります。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 145,
+      "evidenceRefs": [
+        "t-tost-mean-equivalence"
+      ],
+      "testCaseIds": [
+        "mean-equivalence-bounds-ask"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "tost-mean-missing-policy-abstain",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "t-tost-mean-equivalence"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-means"
+          },
+          {
+            "path": "studyContext.tostMean.missingHandling",
+            "op": "in",
+            "value": [
+              "not-prespecified",
+              "unsure"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "tTOST must not silently drop incomplete observations or pairs; complete-case exclusion was not prespecified.",
+        "ja": "不完全な観測・対応ペアを暗黙に除外できません。完全ケース除外が事前指定されていません。"
+      },
+      "severity": "error",
+      "hardConstraint": true,
+      "priority": 139,
+      "evidenceRefs": [
+        "t-tost-mean-equivalence"
+      ],
+      "testCaseIds": [
+        "mean-equivalence-missing-not-prespecified"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "tost-mean-invalid-bounds-abstain",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "t-tost-mean-equivalence"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-means"
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.tostMean.boundsConfirmed",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "not": {
+                  "path": "studyContext.tostMean.lowerBound",
+                  "op": "lt",
+                  "value": 0
+                }
+              },
+              {
+                "not": {
+                  "path": "studyContext.tostMean.upperBound",
+                  "op": "gt",
+                  "value": 0
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The prespecified raw bounds must be confirmed and strictly straddle zero.",
+        "ja": "事前指定された生の上下限を確認し、下限が0未満・上限が0超である必要があります。"
+      },
+      "severity": "error",
+      "hardConstraint": true,
+      "priority": 138,
+      "evidenceRefs": [
+        "t-tost-mean-equivalence"
+      ],
+      "testCaseIds": [
+        "mean-equivalence-invalid-bounds"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "tost-mean-dependent-units-abstain",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "t-tost-mean-equivalence"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-means"
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "path": "studyContext.design.comparisonStructure",
+                    "op": "in",
+                    "value": [
+                      "one-sample-vs-reference",
+                      "two-independent-groups"
+                    ]
+                  },
+                  {
+                    "path": "studyContext.tostMean.independentUnitsConfirmed",
+                    "op": "in",
+                    "value": [
+                      false,
+                      "unsure"
+                    ]
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.design.comparisonStructure",
+                    "op": "eq",
+                    "value": "paired-two-conditions"
+                  },
+                  {
+                    "any": [
+                      {
+                        "path": "studyContext.tostMean.pairingStructure",
+                        "op": "in",
+                        "value": [
+                          "matched-but-not-same-row",
+                          "repeated-measures-many-rows",
+                          "unsure"
+                        ]
+                      },
+                      {
+                        "path": "studyContext.tostMean.independentPairsConfirmed",
+                        "op": "in",
+                        "value": [
+                          false,
+                          "unsure"
+                        ]
+                      },
+                      {
+                        "path": "studyContext.tostMean.sameConstructConfirmed",
+                        "op": "in",
+                        "value": [
+                          false,
+                          "unsure"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The selected design does not meet the independent-unit or one-independent-pair-per-row assumptions supported by this tTOST route.",
+        "ja": "選択されたデザインは、このtTOSTルートが扱う独立単位または1行1対応ペアの仮定を満たしません。"
+      },
+      "severity": "error",
+      "hardConstraint": true,
+      "priority": 137,
+      "evidenceRefs": [
+        "t-tost-mean-equivalence"
+      ],
+      "testCaseIds": [
+        "mean-equivalence-dependent-units"
       ],
       "status": "source-checked"
     }
