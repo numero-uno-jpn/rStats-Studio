@@ -1461,3 +1461,13 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Changed only the smoke assertion from `6.86716e-5` to `0.0000686716`; no application code, statistical calculation, or reference value was changed.
 - GitHub Actions run [50608468034](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50608468034) passed **198/198 Node.js tests** and the complete Chromium browser smoke suite. The Welch one-way result matched the R 4.6.2 five-group reference (F, numerator/denominator df, p-value, group counts) and retained the omnibus-only interpretation warning.
 - Commit: `9d7ed68c5dc3e385effe0acd4d16b09d1202c683`.
+
+
+### Step 148 — Reconcile catalog coverage after Welch one-way integration (2026-12-20)
+
+- Re-read and counted all four versioned catalogs from the current branch: 86 methods, 191 rules, 156 questions, and 214 scenarios.
+- Candidate-producing rules connect 49 methods (57.0%); 37 remain unrouted. There are now 24 `implemented-and-verified` executions, 25 routed-but-not-executable methods, and 62 methods not executable overall.
+- Recomputed rule actions: 53 `prefer`, 5 `include`, 110 `abstain`, 20 `ask`, 2 `warn`, and 1 `label-exploratory`.
+- Integrity checks found zero duplicate IDs across methods, rules, questions, and scenarios; zero unresolved rule-to-method references; and zero unresolved question references in `ask` rules.
+- Updated `ROUTING-COVERAGE.md` and `PLAN.md` to move Welch one-way from the recommendation-only queue into the verified execution inventory. Welch one-way is the 24th verified execution.
+- Commits: coverage `8ced780c89b919f4b3e3a554970863dd52cb4320`; plan `d81c7b78773c1cd6ca98b63cd5d2b7c9ea76b0b1`.
