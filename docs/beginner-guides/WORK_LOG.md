@@ -1071,3 +1071,11 @@
 - Preserved absolute versus relative margin conventions and finite-population corrections; imperfect-test sensitivity/specificity and Youden adjustment; required events versus participants and function-specific survival output units; discordant-pair probabilities and exact McNemar power/search behavior; and interim-look information fractions, alpha spending, futility boundaries, Simon two-stage and randomized selection-design tie handling.
 - Checked JSON serialization, unique IDs, exact English locale field-key parity, non-empty required text and concept-ID membership. Korean locale now contains 150 of 168 entries; no structural errors were found.
 - Next: translate concepts 151–155, covering intermittent-demand forecasting, forecast accuracy/cross-validation, binary-outcome meta-analysis, continuous-outcome meta-analysis and correlation meta-analysis.
+
+
+## 2026-12-20 — Step 140: Korean translation batch 31
+
+- Translated concepts 151–155 into Korean: intermittent-demand forecasting, time-series forecast evaluation, comparative binary-outcome meta-analysis, two-group continuous-outcome meta-analysis and correlation meta-analysis.
+- Preserved Croston/SBA/SBJ corrections and final-observation convention; rolling-origin validation, horizon-dependent Diebold–Mariano variance behavior and benchmark scaling; binary measure-specific zero-cell inclusion and REML pooling; MD/SMD/ROM scale and zero-SD exclusion; and Fisher-z versus direct-correlation variance/boundary handling.
+- Checked JSON serialization, unique IDs, exact English locale field-key parity, non-empty required text and concept-ID membership. Korean locale now contains 155 of 168 entries; no structural errors were found.
+- Next: translate concepts 156–160, covering comparative incidence-rate meta-analysis, single-proportion meta-analysis, structural state-space/Kalman methods, single-mean meta-analysis and single-incidence-rate meta-analysis.
