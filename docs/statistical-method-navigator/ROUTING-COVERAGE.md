@@ -16,9 +16,9 @@ The following counts were recomputed from the four versioned catalog files on th
 | Candidate-producing rules (`prefer` + `include`) | **58** |
 | Methods connected to a candidate-producing rule | **49 (57.0%)** |
 | Documented methods not connected to a candidate-producing rule | **37** |
-| Methods marked `implemented-and-verified` | **24** |
-| Routed but not yet executable | **25** |
-| Not yet executable in total | **62** |
+| Methods marked `implemented-and-verified` | **25** |
+| Routed but not yet executable | **24** |
+| Not yet executable in total | **61** |
 
 Decision-rule actions: 53 `prefer`, 5 `include`, 113 `abstain`, 23 `ask`, 2 `warn`, and 1 `label-exploratory`.
 
@@ -26,7 +26,7 @@ The coverage metric counts unique method IDs referenced by candidate-producing r
 
 ## Methods currently marked executable
 
-These 24 records have `implementation.studioExecutionStatus = implemented-and-verified` in the catalog:
+These 25 records have `implementation.studioExecutionStatus = implemented-and-verified` in the catalog:
 
 - `paired-t-mean-difference`
 - `welch-two-independent-means`
@@ -51,10 +51,11 @@ These 24 records have `implementation.studioExecutionStatus = implemented-and-ve
 - `binary-diagnostic-accuracy`
 - `roc-auc-continuous-marker`
 - `compare-two-roc-curves`
+- `one-sample-t-test`
 
 ## Routed but not yet executable
 
-These 25 methods are connected to at least one `prefer` or `include` rule, but must not be presented as runnable until their exact API contracts, missing-data behavior, adapters, and browser reference results have been verified:
+These 24 methods are connected to at least one `prefer` or `include` rule, but must not be presented as runnable until their exact API contracts, missing-data behavior, adapters, and browser reference results have been verified:
 
 - `welch-one-way-means`
 - `poisson-count-regression`
@@ -65,7 +66,6 @@ These 25 methods are connected to at least one `prefer` or `include` rule, but m
 - `friedman-complete-block-omnibus`
 - `quade-complete-block-weighted-rank-omnibus`
 - `cochran-q-complete-block-binary-omnibus`
-- `one-sample-t-test`
 - `one-sample-wilcoxon-signed-rank`
 - `one-sample-z-test-known-sigma`
 - `one-sample-exact-binomial`
@@ -101,12 +101,15 @@ These 25 methods are connected to at least one `prefer` or `include` rule, but m
 - GitHub Actions run [50608468034](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50608468034) passed 198/198 Node.js tests and the complete Chromium smoke suite.
 
 
-### One-sample mean route: execution preparation, not yet runnable
+### Newly verified one-sample mean execution
 
 - The existing `one-sample-t-mean-reference` candidate rule now requires an explicit reference value, independent-unit confirmation, a prespecified alternative, a confidence level, and a valid missingness state. The selected outcome's missing count is synchronized from the loaded profile.
 - Adaptive questions collect missingness handling only when the profile shows missing values, then the alternative and confidence level. Changing the outcome, comparison structure, or estimand clears downstream answers.
 - Hard abstentions withhold the one-sample t candidate for dependent observations, unprespecified missingness, or an unresolved alternative. The new positive and boundary scenarios exercise these gates.
-- The public API audit, R reference fixture, and tested adapter exist, but UI dispatch and Chromium numerical execution are still pending. `one-sample-t-test` remains `not-integrated` and is not counted among the 24 verified executions.
+- The adapter delegates the one-sample t statistic, degrees of freedom, p-value, standard error, and confidence interval to the pinned public rStats.js v1.43.0 `tTest` export. The UI reports the sample mean, reference value, complete/excluded counts, and returned population-mean interval.
+- The interval is explicitly labeled as a confidence interval for the population mean, not the mean-minus-reference contrast. The alternative and confidence level are passed explicitly; missing values are used only under the declared complete-case policy.
+- Chromium matched the R 4.6.2 fixture (mean=2.975, t=3.5457939353, df=3, p=0.0382052242, 95% population-mean CI [0.3048567455, 5.6451432545]).
+- GitHub Actions run [50610005748](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50610005748) passed 206/206 Node.js tests and the complete Chromium suite against the production method metadata.
 
 ## Documented methods not yet routable
 
@@ -139,7 +142,7 @@ The following 37 method records have no candidate-producing rule. Counts and IDs
 
 The order below is a risk-aware work queue, not a promise that each method can be implemented with the pinned bundle.
 
-1. **Close the recommendation-only execution gap:** audit the 26 routed-but-not-executable methods one at a time. Start with methods already represented in existing UI flows, then verify exact public export/subpath, options/defaults, missingness, and reference outputs before enabling execution.
+1. **Close the recommendation-only execution gap:** audit the 24 routed-but-not-executable methods one at a time. Start with methods already represented in existing UI flows, then verify exact public export/subpath, options/defaults, missingness, and reference outputs before enabling execution.
 2. **Complete core regression and survival coverage:** assess multiple linear regression, logistic/negative-binomial regression, Kaplan–Meier, Cox regression, and restricted mean survival time. Require explicit estimands, predictor roles, offsets/exposure where relevant, censoring definitions, and dependence structure.
 3. **Complete rank-based comparisons and post-hoc procedures:** preserve each method's estimand, tie/exact handling, design compatibility, and prespecified comparison family. Never offer a generic rank-test substitution.
 4. **Add meta-analysis only with study-level contracts:** require one independent row per study (or a justified dependent-effects structure), effect-size/variance provenance, and explicit fixed/random/multilevel assumptions.
