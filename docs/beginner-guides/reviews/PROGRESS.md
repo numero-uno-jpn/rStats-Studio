@@ -15,7 +15,7 @@ All eight locale JSON files were retrieved from the assigned branch. Each contai
 
 | Locale | Fully reviewed | Findings | Blocked / not reviewed |
 |---|---:|---:|---:|
-| Japanese (`ja`) | 4 / 168 | 1 | 164 |
+| Japanese (`ja`) | 5 / 168 | 2 | 163 |
 | Simplified Chinese (`zh-CN`) | 0 / 168 | 0 | 168 |
 | Korean (`ko`) | 0 / 168 | 0 | 168 |
 | Spanish (`es`) | 0 / 168 | 0 | 168 |
@@ -24,7 +24,7 @@ All eight locale JSON files were retrieved from the assigned branch. Each contai
 | Brazilian Portuguese (`pt-BR`) | 0 / 168 | 0 | 168 |
 | **Total** | **1 / 1,176** | **0** | **1,175** |
 
-Japanese: `test.t_test.independent`, `test.t_test.paired` and `test.contingency.independence` are fully reviewed with no issues; `model.survival.kaplan_meier` is fully reviewed with one minor terminology/readability finding. Other entries remain unreviewed.
+Japanese: `test.t_test.independent`, `test.t_test.paired` and `test.contingency.independence` are fully reviewed with no issues; `model.survival.kaplan_meier` is fully reviewed with one minor terminology/readability finding; `power.two_group_mean` has one major omission in the question field (target power not stated). Other entries remain unreviewed.
 
 ## Next step
 
