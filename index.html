@@ -95,7 +95,7 @@ import * as rs from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/
 import * as desc from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/descriptive.js";
 import * as tests from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/tests.js";
 import { buildDatasetProfile } from "./navigator/dataset-profile.js";
-import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch, executeWelchOneWay, executeClassicalOneWay, executeKruskalWallis, executePairedMeanDifference, executeOneSampleTTest, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareCochranQInputs, executeCochranQ, executeFriedmanNemenyiManyOne, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, executeDunnett } from "./navigator/method-execution.js";
+import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch, executeWelchOneWay, executeClassicalOneWay, executeKruskalWallis, executePairedMeanDifference, executeOneSampleTTest, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareCochranQInputs, executeCochranQ, executeFriedmanNemenyiManyOne, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, executeDunnett, executeDunnManyOne } from "./navigator/method-execution.js";
 import { createInitialStudyContext, applyQuestionAnswer, buildNavigatorState } from "./navigator/decision-engine.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const words={
@@ -622,6 +622,22 @@ function renderFriedmanNemenyiManyOneResult(execution){
  return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · tests.frdManyOneNemenyiTest</div><h3>"+esc(lang==="ja"?"Friedman後のNemenyi many-to-one比較":"Friedman Nemenyi many-to-one follow-up")+"</h3><p class='navigator-muted'>"+esc(execution.outcomeColumn+" · "+execution.blockColumn+" · "+execution.conditionColumn)+"</p><p class='navigator-muted'>"+esc((lang==="ja"?"対照群: ":"Control: ")+execution.controlGroupLevel)+"</p><div class='cards'>"+comparisons+"</div><p class='navigator-muted'>"+esc((lang==="ja"?"多重性調整: ":"Multiplicity adjustment: ")+r.pAdjustMethod)+"</p><p class='navigator-muted'>"+esc(caution)+"</p></div>";
 }
 
+function renderDunnManyOneExecutionResult(execution){
+ const r=execution.result||{};
+ const comparisons=(execution.treatmentLevels||[]).map((level,index)=>metric(level+" − "+execution.controlGroupLevel,
+  "z = "+fmt(r.statistic[index][0])+" · "+(lang==="ja"?"同時p値":"simultaneous p")+" = "+fmt(r.pValue[index][0]))).join("");
+ const countByLevel=new Map((execution.groupCounts||[]).map(group=>[group.level,group.n]));
+ const counts=[execution.controlGroupLevel,...(execution.treatmentLevels||[])].map(level=>metric(level+" n",countByLevel.get(level))).join("")+metric(lang==="ja"?"処置群対対照群の比較数":"Number of treatment-control contrasts",(execution.treatmentLevels||[]).length);
+ const alternative=execution.alternative==="two.sided"?(lang==="ja"?"両側":"two-sided"):execution.alternative==="greater"?(lang==="ja"?"処置群平均順位 > 対照群":"treatment mean rank > control"):(lang==="ja"?"処置群平均順位 < 対照群":"treatment mean rank < control");
+ const ordinal=execution.ordinalOrderApplied?(lang==="ja"?"順序尺度の確認済みカテゴリ順: "+execution.orderedLevels.join(" < "):"Confirmed ordinal order: "+execution.orderedLevels.join(" < ")):(lang==="ja"?"連続値をそのまま順位化":"Continuous values ranked directly");
+ const warnings=Array.isArray(r.warnings)&&r.warnings.length?"<p class='navigator-muted'>"+esc(r.warnings.join(" "))+"</p>":"<p class='navigator-muted'>"+esc(lang==="ja"?"rStats.jsから同順位の警告は返されませんでした":"No tie warning was returned by rStats.js")+"</p>";
+ const sparse=(execution.sparseGroupLevels||[]).length?"<p class='navigator-muted'>"+esc((lang==="ja"?"標本数が少ない群: ":"Groups with n < 5: ")+execution.sparseGroupLevels.join(", "))+"</p>":"";
+ const caution=lang==="ja"
+  ?"Dunn法はプールした平均順位の差を、選択した対照群と各処置群の間で比較します。未調整の個別検定ではなく、指定ファミリーのsingle-step同時正規p値を表示します。処置群同士は比較せず、元尺度の平均差・中央値差や信頼区間は返しません。順序尺度の数値コードは順位を保持するためだけに使用します。"
+  :"Dunn's procedure compares pooled mean ranks for each treatment against the selected control. The displayed p-values are single-step simultaneous normal probabilities for the prespecified family, not unadjusted pairwise tests. It does not compare treatments with one another and does not return raw-scale mean/median differences or confidence intervals. Ordinal numeric codes preserve order only.";
+ return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · tests.kwManyOneDunnTest</div><h3>"+esc(lang==="ja"?"Dunn法による対照群との順位比較":"Dunn many-to-one rank comparison")+"</h3><p class='navigator-muted'>"+esc((lang==="ja"?"対照群: ":"Control: ")+execution.controlGroupLevel)+" · "+esc(alternative)+"</p><p class='navigator-muted'>"+esc(lang==="ja"?"比較ファミリー: 各処置群 対 選択した対照群":"Comparison family: each treatment versus the selected control")+"</p><p class='navigator-muted'>"+esc(ordinal)+"</p><div class='cards'>"+comparisons+"</div><h4>"+esc(lang==="ja"?"群別解析対象数（対照群を先頭に表示）":"Group sample sizes (selected control first)")+"</h4><div class='cards'>"+counts+"</div><p class='navigator-muted'>"+esc((lang==="ja"?"多重性調整: ":"Multiplicity adjustment: ")+r.pAdjustMethod)+"</p><p class='navigator-muted'>"+esc(caution)+"</p>"+sparse+warnings+"</div>";
+}
+
 function renderDunnettExecutionResult(execution){
  const r=execution.result||{};
  const comparisons=(execution.treatmentLevels||[]).map((level,index)=>metric(level+" − "+execution.controlGroupLevel,
@@ -1127,6 +1143,13 @@ function runNavigatorMethod(methodId){
     measurement.orderedLevels||[],measurement.categoryOrderConfirmed,posthoc.friedmanOmnibusRejected,
     posthoc.requestedRankPosthocProcedure,tests.frdManyOneNemenyiTest
    );
+  }else if(methodId==="dunn-many-to-one-after-kruskal"){
+   const design=navContext.design||{},multi=navContext.multiGroupComparison||{},outcome=navContext.primaryOutcome||{},measurement=navContext.measurementContext||{},posthoc=navContext.multiplicityContext||{};
+   navExecutionResult=executeDunnManyOne(
+    data,columnName(outcome.columnId),columnName(design.groupColumnId),design.groupLevelIds||[],design.controlGroupLevel,
+    multi.missingHandling,outcome.measurementType,outcome.measurementTypeConfirmed,measurement.orderedLevels||[],measurement.categoryOrderConfirmed,
+    posthoc.manyToOneRankAlternative,tests.kwManyOneDunnTest
+   );
   }else if(methodId==="dunnett-many-to-one-means"){
    const design=navContext.design||{},multi=navContext.multiGroupComparison||{},outcome=navContext.primaryOutcome||{},posthoc=navContext.multiplicityContext||{};
    navExecutionResult=executeDunnett(
@@ -1261,6 +1284,7 @@ function renderNavigatorResults(state){
   navExecutionResult.methodId==="one-sample-z-test-known-sigma"?renderOneSampleZTestResult(navExecutionResult):
   navExecutionResult.methodId==="one-sample-wilcoxon-signed-rank"?renderOneSampleWilcoxonResult(navExecutionResult):
   navExecutionResult.methodId==="nemenyi-many-to-one-after-friedman"?renderFriedmanNemenyiManyOneResult(navExecutionResult):
+  navExecutionResult.methodId==="dunn-many-to-one-after-kruskal"?renderDunnManyOneExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="dunnett-many-to-one-means"?renderDunnettExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="quade-complete-block-weighted-rank-omnibus"?renderQuadeExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="friedman-complete-block-omnibus"?renderFriedmanExecutionResult(navExecutionResult):
