@@ -708,3 +708,10 @@
 - Reviewed the public `mauchlyTest` contract and `src/models/mauchly.ts` against the R stats reference manual.
 - Corrected a consequential default distinction: `X: "~0"` is the API default, but the conventional repeated-measures contrast test uses `X: "~1"` to remove the intercept. Documented M/X/ idata spaces, group residualization, whole-row missingness, residual-df constraints, the asymptotic chi-square approximation and the absence of GG/HF epsilon outputs.
 - Clarified that sphericity is weaker than compound symmetry and is automatic for the usual two-level contrast. Marked `test.sphericity` reviewed; counts are now **125 reviewed, 43 draft**.
+
+
+## 2026-12-20 — Step 75: complete Cohen's d and Hedges' g review
+
+- Reviewed the `cohensD` and `hedgesG` contracts and the shared `standardizedDifference` implementation.
+- Specified the one-sample, pooled independent, unpooled independent and paired denominators; the appropriate degrees of freedom for Hedges' J correction; complete-pair/missing-value handling; and noncentral-t confidence intervals with one-sided open bounds.
+- Clarified that `cohensD({adjust: true})` returns the Hedges-corrected effect, while `hedgesG` always applies it. Marked `effect.standardized.mean` reviewed; counts are now **126 reviewed, 42 draft**.
