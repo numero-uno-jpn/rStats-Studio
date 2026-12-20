@@ -1343,7 +1343,7 @@ test("two-proportion equivalence adapter delegates Miettinen–Nurminen TOST and
  const args=[data,"group","outcome","yes",["B","A"],["no","yes"],"A","no-missing-values",true,"binary",true,
   fixture.args.margin,true,"Clinical protocol section 4.2","proportion-difference"];
  let call;
- const stub=(x1,n1,x2,n2,options)=>{call={x1,n1,x2,n2,options};return {...fixture.expected,warnings:[]};};
+ const stub=(x1,n1,x2,n2,options)=>{call={x1,n1,x2,n2,options};return {...fixture.expected,margin:fixture.args.margin,alpha:fixture.args.alpha,warnings:[]};};
  const execution=executeBinomDifferenceEquivalence(...args,stub);
  assert.deepEqual(call,{x1:80,n1:100,x2:78,n2:100,options:{margin:0.2,alpha:0.05,method:"mn"}});
  assert.equal(execution.methodId,"binom-difference-equivalence");
@@ -1358,7 +1358,7 @@ test("two-proportion equivalence adapter delegates Miettinen–Nurminen TOST and
 test("two-proportion equivalence excludes missing rows only under a prespecified complete-case policy",()=>{
  const data={outcome:["yes","no","yes",null,"yes","no"],group:["A","A","A","A","B","B"]};
  const args=[data,"group","outcome","yes",["A","B"],["no","yes"],"A","exclude-complete-cases-prespecified",true,"binary",true,0.2,true,"protocol","proportion-difference"];
- const result={method:"mn",estimate:0,margin:0.2,alpha:0.05,statistic:[1,-1],statisticName:"z",pValues:[0.1,0.1],pValue:0.1,result:"not rejected",confInt:[-0.2,0.2],confLevel:0.9,warnings:[]};
+ const result={method:"mn",estimate:(2/3)-(1/2),margin:0.2,alpha:0.05,statistic:[1,-1],statisticName:"z",pValues:[0.1,0.1],pValue:0.1,result:"not rejected",confInt:[-0.2,0.2],confLevel:0.9,warnings:[]};
  const execution=executeBinomDifferenceEquivalence(...args,()=>result);
  assert.equal(execution.missingRows,1);
  assert.equal(execution.completeRows,5);
