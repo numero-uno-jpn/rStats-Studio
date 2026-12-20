@@ -1416,3 +1416,23 @@ test("ordinal Kruskal-Wallis intake validates the complete scientific category o
  assert.equal(result.studyContext.measurementContext.categoryOrderConfirmed,true);
  assert.equal(evaluateRules(rules,result.studyContext).some(x=>x.id==="kruskal-wallis-independent-rank-omnibus"),true);
 });
+
+
+test("synchronizes one-sample proportion missingness only for a confirmed binary outcome",()=>{
+ const profile={rowCount:5,columns:[{id:"column:event",storageType:"string",inferredMeasurement:"binary",nValid:4,nMissing:1,nUnique:2,observedLevels:["no","yes"],possibleIdentifierSignals:[],distributionSignals:[]}]};
+ const base={estimand:{kind:"proportion-difference",referenceValue:0.5},primaryOutcome:{columnId:"column:event",measurementType:"binary",measurementTypeConfirmed:true},design:{comparisonStructure:"one-sample-vs-reference",dependence:"independent-units",dependenceConfirmed:true}};
+ const missing=synchronizeContext(base,profile);
+ assert.equal(missing.oneSampleProportion.outcomeColumnId,"column:event");assert.equal(missing.oneSampleProportion.missingCount,1);assert.equal(missing.oneSampleProportion.hasMissingValues,true);assert.equal(missing.oneSampleProportion.missingHandling,undefined);
+ const complete=synchronizeContext({...base,oneSampleProportion:{trialModelConfirmation:"independent-common-probability",alternative:"greater",confLevel:0.99,missingHandling:"exclude-complete-cases-prespecified"}},{rowCount:5,columns:[{...profile.columns[0],nValid:5,nMissing:0}]});
+ assert.equal(complete.oneSampleProportion.hasMissingValues,false);assert.equal(complete.oneSampleProportion.missingHandling,"no-missing-values");assert.equal(complete.oneSampleProportion.alternative,"greater");
+ const unconfirmed=synchronizeContext({...base,primaryOutcome:{...base.primaryOutcome,measurementTypeConfirmed:false}},profile);assert.equal(unconfirmed.oneSampleProportion,undefined);
+});
+
+test("changing the one-sample binary outcome clears downstream binomial confirmations",()=>{
+ const profile={rowCount:4,columns:[{id:"column:event",storageType:"string",inferredMeasurement:"binary",nValid:4,nMissing:0,nUnique:2,observedLevels:["no","yes"],possibleIdentifierSignals:[],distributionSignals:[]}]};
+ const context={estimand:{kind:"proportion-difference",referenceValue:0.5},primaryOutcome:{columnId:"column:event",measurementType:"binary",measurementTypeConfirmed:true},design:{comparisonStructure:"one-sample-vs-reference",dependence:"independent-units",dependenceConfirmed:true},oneSampleProportion:{outcomeColumnId:"column:event",trialModelConfirmation:"independent-common-probability",alternative:"greater",confLevel:0.95,missingHandling:"no-missing-values"}};
+ const question={id:"primary-outcome-column",studyContextPath:"studyContext.primaryOutcome.columnId"};
+ const answered=["one-sample-binomial-trial-model","one-sample-binomial-missing-policy","one-sample-binomial-alternative","one-sample-binomial-confidence-level"];
+ const result=applyQuestionAnswer(context,question,"column:other",profile,answered);assert.deepEqual(result.studyContext.oneSampleProportion,{});
+ for(const id of answered)assert.equal(result.answeredQuestionIds.includes(id),false);
+});

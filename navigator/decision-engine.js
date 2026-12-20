@@ -1161,6 +1161,24 @@ export function synchronizeContext(studyContext, profile) {
       if (missingCount === 0) context.oneSampleMean.missingHandling = "no-missing-values";
       else if (context.oneSampleMean.missingHandling === "no-missing-values") delete context.oneSampleMean.missingHandling;
     }
+    if (outcome && context.estimand?.kind === "proportion-difference" &&
+        context.primaryOutcome?.measurementType === "binary" && context.primaryOutcome?.measurementTypeConfirmed === true) {
+      const previous = context.oneSampleProportion || {};
+      const selectionChanged = previous.outcomeColumnId && previous.outcomeColumnId !== outcome.id;
+      const missingCount = Number.isFinite(Number(outcome.nMissing))
+        ? Math.max(0, Number(outcome.nMissing))
+        : Math.max(0, Number(profile?.rowCount ?? 0) - Number(outcome.nValid ?? 0));
+      context.oneSampleProportion = {
+        ...(selectionChanged ? {} : previous),
+        outcomeColumnId: outcome.id,
+        missingCount,
+        hasMissingValues: missingCount > 0
+      };
+      if (missingCount === 0) context.oneSampleProportion.missingHandling = "no-missing-values";
+      else if (context.oneSampleProportion.missingHandling === "no-missing-values") delete context.oneSampleProportion.missingHandling;
+    } else {
+      delete context.oneSampleProportion;
+    }
   }
   if (context.scaleReliability) {
     const itemIds = context.scaleReliability.itemColumnIds;
@@ -1397,7 +1415,11 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
   const multiGroupResetIds = [];
   const oneSampleMeanResetIds = [];
   const oneSampleMeanQuestions = ["one-sample-t-alternative", "one-sample-t-missing-policy", "one-sample-t-confidence-level"];
+  const oneSampleProportionResetIds = [];
+  const oneSampleProportionQuestions = ["one-sample-binomial-trial-model","one-sample-binomial-missing-policy","one-sample-binomial-alternative","one-sample-binomial-confidence-level"];
   if (question.id === "primary-outcome-column") {
+    context.oneSampleProportion = {};
+    oneSampleProportionResetIds.push(...oneSampleProportionQuestions);
     context.oneSampleMean = {};
     oneSampleMeanResetIds.push(...oneSampleMeanQuestions);
     context.primaryOutcome = context.primaryOutcome || {};
@@ -1409,11 +1431,26 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
     delete context.design?.commonVarianceAssumed;
     multiGroupResetIds.push("outcome-measurement-type-confirmation","estimand-kind","multi-group-comparison-scope","dunnett-common-variance-assumption","multi-group-missing-policy");
   } else if (question.id === "estimand-kind") {
+    context.oneSampleProportion = {};
+    oneSampleProportionResetIds.push(...oneSampleProportionQuestions);
     context.oneSampleMean = {};
     oneSampleMeanResetIds.push(...oneSampleMeanQuestions);
   } else if (question.id === "comparison-structure") {
+    context.oneSampleProportion = {};
+    oneSampleProportionResetIds.push(...oneSampleProportionQuestions);
     context.oneSampleMean = {};
     oneSampleMeanResetIds.push(...oneSampleMeanQuestions);
+  } else if (question.id === "one-sample-reference-value" && context.estimand?.kind === "proportion-difference") {
+    delete context.oneSampleProportion?.alternative;
+    delete context.oneSampleProportion?.confLevel;
+    oneSampleProportionResetIds.push("one-sample-binomial-alternative", "one-sample-binomial-confidence-level");
+  } else if (question.id === "one-sample-binomial-trial-model") {
+    delete context.oneSampleProportion?.alternative;
+    delete context.oneSampleProportion?.confLevel;
+    oneSampleProportionResetIds.push("one-sample-binomial-alternative", "one-sample-binomial-confidence-level");
+  } else if (question.id === "one-sample-binomial-alternative") {
+    delete context.oneSampleProportion?.confLevel;
+    oneSampleProportionResetIds.push("one-sample-binomial-confidence-level");
   } else if (question.id === "one-sample-reference-value" && context.estimand?.kind === "mean-difference") {
     delete context.oneSampleMean?.alternative;
     delete context.oneSampleMean?.confLevel;
@@ -1680,6 +1717,7 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
   for (const id of multiGroupResetIds) answered.delete(id);
   for (const id of pairedMeanResetIds) answered.delete(id);
   for (const id of oneSampleMeanResetIds) answered.delete(id);
+  for (const id of oneSampleProportionResetIds) answered.delete(id);
   for (const id of welchResetIds) answered.delete(id);
   answered.add(question.id);
   return {
