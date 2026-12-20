@@ -927,3 +927,11 @@
 - Preserved family-wise versus false-discovery-rate targets, EQU versus MET null directions, dual 1−2α intervals, estimand-specific assumptions, and the distinction between equivalence and non-inferiority.
 - Checked JSON parsing, unique IDs, exact locale field keys, non-empty required text, and that all 40 Korean IDs belong to the 168-entry English source. No structural or cross-reference errors were found.
 - Korean locale now contains 40 of 168 entries.
+
+
+## 2026-12-20 — Step 118: Korean translation batch 9
+
+- Translated concepts 41–45 into Korean, covering Mauchly's sphericity test and standardized effect-size concepts for general effects, means, ANOVA terms and proportions/categorical tables.
+- Preserved the conventional repeated-measures contrast-space specification, sphericity versus compound-symmetry distinction, partial/non-partial ANOVA denominators, design-specific d/g standardizers, and probability normalization requirements for categorical w measures.
+- Checked JSON parsing, unique IDs, exact locale field keys, non-empty required text, and that all 45 Korean IDs belong to the 168-entry English source. No structural or cross-reference errors were found.
+- Korean locale now contains 45 of 168 entries.
