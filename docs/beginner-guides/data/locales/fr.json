@@ -2029,6 +2029,179 @@
         "Utiliser GEE lorsque les effets moyens dans la population sont la cible et qu'un modèle marginal est préféré.",
         "Utiliser une ANOVA à mesures répétées pour un plan équilibré respectant ses hypothèses."
       ]
+    },
+    {
+      "id": "model.mixed.generalized",
+      "title": "Modèle linéaire généralisé mixte",
+      "summary": "Associe une distribution de réponse généralisée et une fonction de lien à des effets aléatoires pour modéliser des résultats non gaussiens regroupés ou répétés.",
+      "question": "Comment les prédicteurs sont-ils associés à un résultat binaire, de comptage ou autre résultat non gaussien tout en tenant compte de la variation entre groupes ?",
+      "whenToUse": [
+        "À utiliser pour des résultats binaires ou de comptage regroupés ou répétés lorsque les effets conditionnels propres aux sujets ou aux grappes sont la cible.",
+        "Choisir une famille et une fonction de lien adaptées à la réponse."
+      ],
+      "assumptions": [
+        "La famille de réponse et la fonction de lien correspondent au résultat.",
+        "Les effets aléatoires représentent la structure de regroupement et leurs hypothèses distributionnelles sont raisonnables.",
+        "Conditionnellement aux effets aléatoires, les observations suivent le modèle de réponse spécifié.",
+        "L'approximation de vraisemblance (Laplace ou quadrature adaptative) et la structure des effets aléatoires influencent l'estimation.",
+        "L'ajustement par défaut utilise l'approximation de Laplace ; la quadrature de Gauss–Hermite adaptative est limitée à un seul terme d'effet aléatoire scalaire et aux familles binomiale/Poisson."
+      ],
+      "interpretation": [
+        "Les effets fixes sont conditionnels aux effets aléatoires ; avec un lien logit, ils décrivent des rapports de cotes conditionnels.",
+        "Les effets aléatoires représentent les écarts propres aux groupes par rapport au prédicteur linéaire de la population.",
+        "Les probabilités ou taux prédits peuvent être calculés conditionnellement aux effets aléatoires ou moyennés sur leur distribution ; ces deux quantités sont différentes."
+      ],
+      "cautions": [
+        "Ne pas interpréter les coefficients conditionnels d'un modèle mixte comme des effets moyens dans la population sans transformation ou marginalisation.",
+        "Les ajustements singuliers et les problèmes de convergence nécessitent une attention particulière.",
+        "Le nombre de grappes et la complexité des effets aléatoires influencent la fiabilité.",
+        "L'implémentation ne prend pas en charge les familles binomiale négative ou quasi ; les modèles gaussiens à lien identité relèvent du modèle linéaire mixte.",
+        "Le résumé des coefficients de glmer ne fournit pas de valeurs p ; rapporter les estimations et leur incertitude ou utiliser une procédure de comparaison de modèles justifiée."
+      ],
+      "alternatives": [
+        "Utiliser GEE pour des effets marginaux moyens dans la population.",
+        "Utiliser un GLM standard lorsque les observations sont indépendantes.",
+        "Utiliser un modèle linéaire mixte pour des résultats quantitatifs approximativement gaussiens."
+      ]
+    },
+    {
+      "id": "model.mixed.ordinal",
+      "title": "Modèle mixte à liens cumulatifs",
+      "summary": "Étend la régression ordinale en ajoutant des effets aléatoires pour les réponses catégorielles ordonnées répétées ou regroupées.",
+      "question": "Comment les prédicteurs déplacent-ils les catégories de réponse ordonnées après prise en compte des différences entre sujets, évaluateurs ou grappes ?",
+      "whenToUse": [
+        "Utiliser un modèle mixte à liens cumulatifs pour des résultats catégoriels ordonnés mesurés à plusieurs reprises ou regroupés au sein d'évaluateurs, de sujets, de sites ou d'autres unités.",
+        "Utiliser des intercepts aléatoires pour modéliser les différences de niveau de base entre groupes et des pentes aléatoires lorsque l'effet d'un prédicteur est supposé varier selon les groupes.",
+        "Utiliser `clmmPredict` pour présenter les probabilités prédites des catégories à des valeurs de covariables spécifiées."
+      ],
+      "assumptions": [
+        "La réponse est ordinale et l'ordre de ses catégories a un sens substantiel ; définir explicitement cet ordre.",
+        "Le modèle à liens cumulatifs suppose une pente fixe commune des prédicteurs entre les seuils (odds proportionnels/régression parallèle), sauf si un autre modèle est utilisé.",
+        "Les effets aléatoires sont modélisés par une loi gaussienne et représentent la dépendance au sein des groupes spécifiés ; un nombre suffisant de groupes et d'observations est nécessaire pour estimer leur variance.",
+        "Le lien des effets fixes et la structure des seuils doivent être adaptés à l'échelle du résultat."
+      ],
+      "interpretation": [
+        "Le modèle est g{P(Y ≤ j)} = θ_j − η, où θ_j représente les seuils de catégorie et η contient les effets fixes et aléatoires. Un coefficient d'effet fixe positif déplace la probabilité vers les catégories de réponse supérieures.",
+        "Le lien par défaut est logit ; probit, cauchit, log-log complémentaire et log-log sont disponibles. La structure des seuils par défaut est flexible ; symmetric, symmetric2 et equidistant imposent des contraintes supplémentaires aux points de coupure.",
+        "`clmmSummary` rapporte les seuils et les effets fixes avec erreurs-types, statistiques z de Wald et valeurs p approximatives, ainsi que les composantes de variance des effets aléatoires. `clmmVcov` renvoie la matrice de covariance approximative des paramètres.",
+        "`clmmPredict` renvoie par défaut les probabilités des catégories. Son option `conditional: false` fixe les effets aléatoires à zéro ; `conditional: true` utilise les modes conditionnels ajustés pour les groupes connus et zéro pour les groupes inconnus.",
+        "`clmmAnova` compare des modèles à liens cumulatifs emboîtés au moyen d'un test du rapport de vraisemblance."
+      ],
+      "cautions": [
+        "L'hypothèse des odds proportionnels concerne l'égalité des pentes des effets fixes entre les seuils cumulatifs ; elle n'est pas équivalente au choix de seuils flexibles, symétriques ou équidistants.",
+        "La valeur par défaut nAGQ = 1 utilise l'approximation de Laplace. La quadrature de Gauss–Hermite adaptative ou non adaptative avec plus d'un point est limitée à un seul terme scalaire d'effets aléatoires.",
+        "Les prédictions de population avec effets aléatoires fixés à zéro ne sont pas des probabilités marginales moyennées sur la distribution des effets aléatoires.",
+        "Les valeurs p de Wald et la matrice de covariance utilisent une approximation par Hessienne numérique. Une Hessienne singulière ou non définie positive (code de convergence 1) peut indiquer une variance nulle ou un paramètre non identifié.",
+        "Les variances des effets aléatoires sont difficiles à estimer avec peu de groupes ; des estimations à la frontière et des erreurs-types instables sont possibles.",
+        "`clmmAnova` est une comparaison par rapport de vraisemblance de modèles emboîtés. Utiliser les mêmes observations et des structures de réponse et d'effets aléatoires compatibles ; ne pas comparer des modèles non emboîtés comme si le test était valide.",
+        "Les lignes manquantes sont omises par défaut ; utiliser `naAction: \"fail\"` pour rejeter les valeurs manquantes ou `\"exclude\"` pour préserver les positions dans les sorties par observation."
+      ],
+      "alternatives": [
+        "Utiliser un modèle à liens cumulatifs sans effets aléatoires lorsque les observations sont indépendantes.",
+        "Utiliser un modèle linéaire mixte uniquement si le traitement du résultat comme variable approximativement continue est défendable.",
+        "Utiliser un modèle mixte multinomial lorsque les catégories de réponse sont nominales plutôt qu'ordonnées."
+      ]
+    },
+    {
+      "id": "model.gee",
+      "title": "Équations d'estimation généralisées (GEE)",
+      "summary": "Estime les effets de régression moyens dans la population pour des résultats regroupés ou répétés à l'aide d'une corrélation de travail et d'erreurs-types robustes.",
+      "question": "Quelle est l'association moyenne entre les prédicteurs et la réponse dans la population cible, en tenant compte de la dépendance au sein des grappes ?",
+      "whenToUse": [
+        "À utiliser pour des résultats répétés ou regroupés lorsque les effets moyens dans la population sont la cible.",
+        "Fournir un identifiant de grappe et choisir une structure de corrélation de travail adaptée à l'organisation des données répétées."
+      ],
+      "assumptions": [
+        "Les grappes sont indépendantes les unes des autres.",
+        "Le modèle de moyenne marginale est correctement spécifié.",
+        "Sous des conditions asymptotiques appropriées, notamment avec un nombre suffisant de grappes indépendantes, l'erreur-type sandwich est robuste à une mauvaise spécification de la corrélation de travail.",
+        "La corrélation de travail choisie peut améliorer l'efficacité, mais ne définit pas l'estimand."
+      ],
+      "interpretation": [
+        "Les coefficients décrivent des relations marginales ou moyennes dans la population, et non des effets conditionnels propres aux sujets.",
+        "Les erreurs-types sandwich robustes permettent l'inférence lorsque le nombre de grappes indépendantes est suffisamment grand.",
+        "La corrélation de travail décrit l'association supposée au sein des grappes utilisée pendant l'estimation."
+      ],
+      "cautions": [
+        "Un petit nombre de grappes peut rendre les erreurs-types sandwich peu fiables.",
+        "GEE n'estime pas d'effets aléatoires propres aux sujets.",
+        "La méthode exige des identifiants de grappes corrects ; un identifiant erroné modifie la structure de dépendance.",
+        "L'implémentation actuelle fournit uniquement des erreurs-types sandwich et ne prend pas en charge la famille binomiale négative."
+      ],
+      "alternatives": [
+        "Utiliser un modèle linéaire généralisé mixte pour des effets conditionnels propres aux sujets et des effets aléatoires explicites.",
+        "Utiliser un GLM standard pour des observations indépendantes."
+      ]
+    },
+    {
+      "id": "model.weighted-glm",
+      "title": "Modèle linéaire généralisé pondéré avec erreurs-types sandwich",
+      "summary": "Ajuste un GLM pondéré et utilise un estimateur sandwich de variance fondé sur le plan pour le modèle pondéré simple pris en charge par rStats.js.",
+      "question": "Comment les prédicteurs sont-ils associés à la réponse lorsque les observations ont des poids d'analyse positifs et que des erreurs-types sandwich robustes sont nécessaires ?",
+      "whenToUse": [
+        "À utiliser lorsque chaque observation complète possède un poids positif et que le plan GLM pondéré pris en charge correspond à l'analyse.",
+        "À utiliser pour les familles et liens gaussiens, binomiaux ou de type Poisson pris en charge ; vérifier la prise en charge exacte de la famille dans le contrat de la fonction."
+      ],
+      "assumptions": [
+        "Les poids représentent le schéma de pondération des observations visé.",
+        "La fonction actuelle suit le plan simple `ids = ~1`, sans structure générale de strates ou d'unités primaires d'échantillonnage.",
+        "Toutes les lignes du modèle doivent être complètes ; les lignes manquantes influencent la correction de variance.",
+        "La variance sandwich et la référence t à n−p degrés de liberté reposent sur l'approximation de grand échantillon/plan documentée.",
+        "Quasibinomial est pris en charge et produit le même tableau de coefficients/erreurs-types que binomial ; les familles binomiale négative et les autres familles quasi telles que quasi-Poisson ne sont pas prises en charge.",
+        "La fonction exige des poids finis strictement positifs et des lignes complètes. Sa variance sandwich est l'estimateur HC0 du GLM pondéré multiplié par n/(n−1), avec des tests t à n−p degrés de liberté."
+      ],
+      "interpretation": [
+        "Les coefficients sont ceux d'un GLM ajusté avec les poids fournis.",
+        "Les erreurs-types utilisent la variance sandwich HC0 multipliée par n/(n−1).",
+        "Les tests utilisent des lois de référence t avec n−p degrés de liberté."
+      ],
+      "cautions": [
+        "Ne pas décrire cette fonction comme un modèle général d'enquête complexe permettant une stratification, des grappes ou des poids de réplication arbitraires.",
+        "Les poids nuls sont rejetés.",
+        "Binomial et quasibinomial produisent le même tableau ; les familles binomiale négative et quasi ne sont pas disponibles.",
+        "L'AIC n'est pas renvoyé.",
+        "Le contrat public concerne spécifiquement le plan pondéré simple `ids = ~1` ; il ne s'agit pas d'une analyse générale d'enquête stratifiée ou regroupée.",
+        "Les poids nuls sont rejetés plutôt que traités comme des lignes à supprimer ; préparer les données d'analyse avec des poids strictement positifs."
+      ],
+      "alternatives": [
+        "Utiliser glm ordinaire pour des observations indépendantes non pondérées.",
+        "Utiliser un modèle dédié aux plans d'enquête lorsque les strates, unités primaires d'échantillonnage ou poids de réplication doivent être représentés.",
+        "Utiliser GEE ou un modèle mixte lorsque la dépendance provient d'observations répétées ou regroupées plutôt que de poids d'échantillonnage."
+      ]
+    },
+    {
+      "id": "model.multinomial",
+      "title": "Régression logistique multinomiale",
+      "summary": "Modélise une réponse nominale comportant plusieurs catégories en comparant chaque catégorie autre que la référence à une catégorie de référence choisie.",
+      "question": "Comment les prédicteurs modifient-ils les odds relatives de chaque catégorie de résultat par rapport à la catégorie de référence ?",
+      "whenToUse": [
+        "À utiliser lorsque la réponse comporte au moins trois catégories sans ordre significatif.",
+        "Spécifier la catégorie de référence et le codage des prédicteurs avant d'interpréter les coefficients.",
+        "L'implémentation convertit également une réponse numérique en facteur et supprime les niveaux inutilisés ; vérifier l'ordre des catégories obtenu avant l'ajustement."
+      ],
+      "assumptions": [
+        "Les catégories de réponse sont nominales et non ordinales.",
+        "Les observations sont indépendantes dans le modèle ordinaire.",
+        "Le modèle utilise des logits de catégorie de base ; le premier niveau de réponse est la référence.",
+        "Les catégories clairsemées ou la séparation peuvent rendre les estimations instables.",
+        "Les poids de cas, s'ils sont fournis, doivent être finis et non négatifs. La pénalité de décroissance par défaut est nulle et le nombre maximal d'itérations par défaut est 100."
+      ],
+      "interpretation": [
+        "Chaque ligne de coefficients correspond à une catégorie autre que la référence, comparée à la catégorie de référence.",
+        "L'exponentielle d'un coefficient donne la variation multiplicative des odds de cette catégorie par rapport à la référence pour une augmentation d'une unité du prédicteur.",
+        "Les probabilités prédites des catégories fournissent un résumé plus clair de la distribution complète des résultats."
+      ],
+      "cautions": [
+        "Changer la catégorie de référence modifie les comparaisons des coefficients.",
+        "Ne pas utiliser la régression multinomiale lorsque les catégories ont un ordre significatif et qu'un modèle à liens cumulatifs est approprié.",
+        "Un ensemble de prédicteurs de grande dimension peut conduire au surajustement, surtout avec des catégories rares.",
+        "Lorsque decay est non nul, les estimations des coefficients incluent une pénalité sur les paramètres au carré, mais les erreurs-types rapportées utilisent la Hessienne de vraisemblance non pénalisée ; interpréter ces erreurs-types avec prudence.",
+        "L'interface multinom actuelle ne prend pas en charge les termes offset()."
+      ],
+      "alternatives": [
+        "Utiliser une régression ordinale pour des catégories ordonnées.",
+        "Utiliser une régression logistique binaire pour un résultat binaire."
+      ]
     }
   ]
 }
