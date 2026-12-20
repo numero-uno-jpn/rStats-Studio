@@ -1057,7 +1057,7 @@
         "Não compare contagens brutas de eventos quando os tempos de exposição diferem; compare taxas usando os denominadores de exposição correspondentes.",
         "Se as contagens forem mais variáveis do que o modelo de Poisson permite, agrupadas, heterogêneas ou geradas por uma taxa variável, o modelo exato de Poisson pode subestimar a incerteza ou ser inadequado.",
         "Para dois grupos, inverter sua ordem na entrada inverte a razão de taxas.",
-        "A base temporal deve ser positiva e finita. Com duas contagens zero, o teste retorna p = 1 e intervalo [0, 1], enquanto a razão de taxas observada é indefinida."
+        "O tempo de exposição deve ser positivo e finito. Com duas contagens zero, o teste retorna p = 1 e intervalo [0, 1], enquanto a razão de taxas observada é indefinida."
       ],
       "alternatives": [
         "Use regressão de Poisson com offset de exposição ao ajustar taxas por covariáveis ou vários preditores.",
@@ -4771,7 +4771,7 @@
     },
     {
       "id": "test.sequence-randomness",
-      "title": "Teste de runs para sequência com dois valores",
+      "title": "Teste de sequências (runs) para uma sequência binária",
       "summary": "Usa o número de runs em uma sequência binária ordenada para avaliar se sua ordem é compatível com hipótese nula de aleatoriedade.",
       "question": "As duas categorias estão intercaladas de modo compatível com a hipótese nula de aleatoriedade do teste?",
       "whenToUse": [
@@ -5622,7 +5622,7 @@
     },
     {
       "id": "test.posthoc.pairwise-t",
-      "title": "Testes t pareados para grupos independentes ou pareados",
+      "title": "Testes t por pares para grupos independentes ou pareados",
       "summary": "Executa todos os testes t pareados com ajuste de valores p por Holm ou outro método, usando variância combinada para grupos independentes ou pares correspondentes.",
       "question": "Quais pares de grupos diferem sob teste t para amostras independentes ou pareadas?",
       "whenToUse": [
