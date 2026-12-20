@@ -2340,24 +2340,41 @@
       "dependence": "design_dependent",
       "design": "Two one-sided Wilcoxon procedures assess equivalence of a rank-based location shift or symmetry centre within prespecified bounds; the function also supports a minimal-effect hypothesis with reversed alternatives.",
       "requirements": [
-        "Specify lower and upper bounds for the location shift or centre before analysis.",
-        "Choose independent, paired or one-sample form to match the design.",
-        "The procedure uses normal approximations with continuity correction and returns a Hodges–Lehmann estimate and interval.",
-        "The estimand is rank-based; it is not automatically a mean difference.",
-        "wilcoxTOST supports hypothesis=\"EQU\" (default) or \"MET\"; MET reverses the one-sided alternatives and uses the smaller one-sided p-value."
+        "Specify finite lower and upper bounds for the location shift or centre of symmetry before analysis; a single positive margin e gives symmetric bounds (−|e|, |e|). The default centre mu is 0 and the reported location/effect is relative to mu.",
+        "The two-sample form uses the Wilcoxon rank-sum/Mann–Whitney test and estimates a location shift; its simple shift interpretation assumes similarly shaped distributions differing primarily by location.",
+        "The one-sample and paired forms use the Wilcoxon signed-rank test; the location parameter is a centre of symmetry, so a symmetric distribution of the observations or paired differences is important.",
+        "The lower and upper tests use normal approximations with continuity correction; no exact conditional p-value is offered by wilcoxTOST. Midranks and tie-adjusted variance are used for tied observations.",
+        "For signed-rank p-values, zero differences are omitted from the rank test. The reported rank-biserial effect size ranks absolute differences including zeros (Pratt convention), so the effect-size calculation and test statistic handle zeros differently.",
+        "For EQU, the lower-bound alternative is greater and the upper-bound alternative is less; equivalence is concluded only when both reject and the p-value is the larger one-sided p-value. For MET, the alternatives reverse and the smaller one-sided p-value is reported.",
+        "The location estimate is Hodges–Lehmann: for two independent samples, the median of all pairwise x − y differences; for one-sample signed ranks, the pseudomedian (median of Walsh averages); for paired samples, the corresponding signed-rank location estimate of the within-pair differences.",
+        "The location interval is a 1 − 2 alpha interval (90% at alpha = 0.05). Its root search uses an absolute tolerance of 1e−4; values with magnitude near or below 1e−4 should be rescaled before analysis.",
+        "The default standardized effect is rank-biserial correlation. Alternatives are concordance probability (rb + 1)/2, WMW odds c/(1−c), and log WMW odds. The interval is based on Fisher's z approximation and transformed to the selected scale.",
+        "The rank-biserial effect is positive when x tends to exceed y (or mu); for paired/one-sample designs it is based on signed ranks of x − y − mu (or x − mu).",
+        "NaN values are omitted; paired observations with a missing value are dropped as a pair. Infinite values are rejected by wilcoxTOST.",
+        "The procedure tests a rank-based location/symmetry parameter, not equality of means. A minimal-effect test (MET) tests for a location effect outside the bounds, not equivalence."
       ]
     },
     "sourceRefs": [
       {
         "path": "spec/rstats-cs/functions/hypothesis-tests/wilcox-tost.json",
         "section": "semantics",
-        "purpose": "Equivalence hypotheses, location estimate and rank-based effect size."
+        "purpose": "EQU/MET hypotheses, location estimate, effect-size options and approximation behavior."
+      },
+      {
+        "path": "src/htest/tostExtra.ts",
+        "section": "wilcoxTOST",
+        "purpose": "Boundary tests, p-value combination, effect-size transformations and zero-difference handling."
+      },
+      {
+        "path": "src/htest/wilcoxTest.ts",
+        "section": "signedRank/rankSum",
+        "purpose": "Continuity correction, tie-adjusted variance, Hodges–Lehmann intervals and exact/approximate rank-test behavior."
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify the effect-size option and exact interpretation of one-sample/paired bounds.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed wilcoxTOST contract and implementation in tostExtra.ts together with wilcoxTest.ts. Verified independent rank-sum versus one/paired signed-rank estimands, location-shift/symmetry assumptions, normal approximation/continuity correction, tie handling, zero-difference discrepancy between test and effect size, Hodges–Lehmann estimators, Fisher-z effect-size intervals and root-tolerance note.",
+      "languageReview": "English explanation reviewed to distinguish location shift/centre of symmetry from mean difference and to describe rank-biserial/concordance/WMW odds without implying a mean-based effect."
     },
     "schemaVersion": "0.1.0"
   },
