@@ -3902,6 +3902,183 @@
         "Verwenden Sie logistische Regression, wenn adjustierte Klassenwahrscheinlichkeiten und Prädiktoreffekte wichtig sind.",
         "Verwenden Sie einen baumbasierten Klassifikator, wenn nichtlineare Interaktionen und Abhängigkeiten zwischen Prädiktoren wichtig sind."
       ]
+    },
+    {
+      "id": "multivariate.canonical",
+      "title": "Kanonische Korrelationsanalyse",
+      "summary": "Findet Paare linearer Kombinationen aus zwei Variablensätzen, die maximal miteinander korrelieren.",
+      "question": "Wie stark ist der lineare Zusammenhang zwischen zwei multivariaten Messdatensätzen?",
+      "whenToUse": [
+        "Verwenden Sie die kanonische Korrelationsanalyse, wenn dieselben Beobachtungen zwei konzeptionell unterschiedliche Sätze quantitativer Variablen aufweisen und deren stärkste lineare Zusammenhänge zusammengefasst werden sollen.",
+        "Verwenden Sie sie, wenn keiner der beiden Sätze natürlicherweise eine einzelne Antwortvariable darstellt; verwenden Sie multivariate Regression, wenn ein Satz ausdrücklich die Antwort- und der andere die Prädiktorensatz ist."
+      ],
+      "assumptions": [
+        "Beide Variablensätze müssen an denselben Beobachtungen gemessen werden, mit unabhängigen Zeilen und endlichen numerischen Werten.",
+        "Das Verfahren findet lineare Kombinationen; nichtlineare Beziehungen werden möglicherweise nicht gut dargestellt.",
+        "Der Rang jedes Variablensatzes muss unter der gewählten Toleranz positiv sein; stark kollineare Spalten können entfernt werden."
+      ],
+      "interpretation": [
+        "Jede kanonische Variable ist eine gewichtete lineare Kombination eines Variablensatzes. Das erste Paar maximiert die Korrelation; spätere Paare maximieren den verbleibenden Zusammenhang unter Orthogonalitätsbedingungen innerhalb jedes Satzes.",
+        "Die kanonischen Korrelationen werden von groß nach klein zurückgegeben; ihre Anzahl ist durch den kleineren Rang der beiden Sätze begrenzt.",
+        "Die Vorzeichen der Koeffizienten sind beliebig. Diese Implementierung richtet den größten absoluten x-Koeffizienten positiv aus und wählt das Vorzeichen des zugehörigen y-Satzes so, dass die kanonische Korrelation positiv ist.",
+        "Die Koeffizienten werden in den ursprünglichen Maßeinheiten der Variablen angegeben. Kanonische Korrelationen sind gegenüber nichtsingulärer Skalierung invariant, die Koeffizientenbeträge ändern sich jedoch mit den Einheiten."
+      ],
+      "cautions": [
+        "Standardmäßig wird jede Spalte um ihren Mittelwert zentriert. `xcenter: false` oder `ycenter: false` verwendet unzentrierte Kreuzprodukte, sodass die Mittelwerte in das Ergebnis eingehen; dies ist nicht die übliche zentrierte Analyse.",
+        "Die standardmäßige Rangtoleranz beträgt 1e−7. Nahezu kollineare Spalten können durch pivotierte QR-Zerlegung entfernt werden; Koeffizientenmatrizen enthalten dann nur beibehaltene Spalten, deren Namen sie kennzeichnen.",
+        "Die Funktion gibt kanonische Korrelationen und Koeffizienten zurück, aber keine p-Werte, Konfidenzintervalle oder Tests einzelner kanonischer Wurzeln.",
+        "Bei vielen Variablen im Verhältnis zur Zahl der Beobachtungen können die Stichproben-Korrelationen der kanonischen Variablen übermäßig optimistisch sein. Verwenden Sie Validierung oder ein geeignetes Inferenzverfahren außerhalb dieser Funktion.",
+        "Kanonische Variablen beschreiben lineare Zusammenhänge und keine kausalen Wirkpfade. Interpretieren Sie Koeffizientenmuster vorsichtig, wenn Prädiktoren innerhalb eines Satzes stark korreliert sind."
+      ],
+      "alternatives": [
+        "Verwenden Sie PCA, um einen Variablensatz zusammenzufassen, ohne ihn mit einem anderen in Beziehung zu setzen.",
+        "Verwenden Sie multivariate Regression, wenn ein Satz die Antwort und der andere der Prädiktorsatz ist.",
+        "Verwenden Sie Partial-Least-Squares, wenn die Vorhersage zwischen zwei Variablenblöcken das Hauptziel ist."
+      ]
+    },
+    {
+      "id": "multivariate.correspondence",
+      "title": "Korrespondenzanalyse und multiple Korrespondenzanalyse",
+      "summary": "Bildet kategoriale Profile mithilfe von Chi-Quadrat-Distanzen und Trägheit in einem niedrigdimensionalen Raum ab.",
+      "question": "Welche Zeilen- und Spaltenkategorien haben ähnliche Profile, und welche Hauptmuster gibt es in einem mehrdimensionalen kategorialen Datensatz?",
+      "whenToUse": [
+        "Verwenden Sie die einfache Korrespondenzanalyse für eine zweidimensionale Kontingenztafel, wenn Ähnlichkeiten zwischen Zeilen- und Spaltenprofilen untersucht werden sollen.",
+        "Verwenden Sie die multiple Korrespondenzanalyse für mehrere kategoriale Variablen, die bei denselben Personen gemessen wurden.",
+        "Verwenden Sie ergänzende Zeilen, Spalten oder Kategorien, wenn diese in der Karte dargestellt werden sollen, aber die aktive Lösung nicht bestimmen dürfen."
+      ],
+      "assumptions": [
+        "Die einfache Korrespondenzanalyse erfordert eine nichtnegative Häufigkeitstabelle mit positiven aktiven Zeilen- und Spaltensummen.",
+        "Die multiple Korrespondenzanalyse erfordert kategoriale Variablen und verwendet vollständige Fälle; Zeilen mit fehlenden oder nicht-stringförmigen Werten werden ausgelassen.",
+        "Die Geometrie basiert auf Chi-Quadrat-Distanzen zwischen Profilen und zerlegt Abweichungen von der Unabhängigkeit; sie ist deskriptiv und kein Kausalmodell."
+      ],
+      "interpretation": [
+        "Die einfache Korrespondenzanalyse zerlegt die standardisierten Residuen der Unabhängigkeit. Ihre Singulärwerte bestimmen die Hauptträgheiten, und die Gesamtträgheit entspricht der Pearson-Chi-Quadrat-Statistik geteilt durch die Gesamtsumme.",
+        "Zeilen- und Spaltenpunkte repräsentieren Profile. Chi-Quadrat-Distanzen messen, wie stark sich ein Profil von seinem entsprechenden Schwerpunkt unterscheidet; Masse und Trägheit beschreiben sein Gewicht und seinen Beitrag zum Gesamtzusammenhang.",
+        "Ergänzende Zeilen, Spalten oder Kategorien werden nach Berechnung der Achsen in die aktive Karte projiziert; sie beeinflussen die Lösung nicht.",
+        "MCA bietet drei Varianten: adjusted (die standardmäßige Greenacre-Korrektur), indicator (Korrespondenzanalyse der Indikatormatrix) und Burt (Korrespondenzanalyse der Burt-Kreuzprodukttabelle). Sie verwenden unterschiedliche Trägheitsdefinitionen.",
+        "Die Kategorienlabels von MCA kombinieren Variablenname und Stufe mit `ps` (standardmäßig ':'); die resultierende Kategorienreihenfolge wird von `subsetcat` verwendet."
+      ],
+      "cautions": [
+        "Nullsummen aktiver Zeilen oder Spalten machen die einfache Korrespondenzanalyse undefiniert; ergänzende Punkte benötigen ebenfalls ein positives Profil, um projiziert zu werden.",
+        "Seltene Kategorien können große Chi-Quadrat-Distanzen und starken Einfluss haben; prüfen Sie Massen, Beiträge und Repräsentationsqualität und nicht nur die Koordinaten.",
+        "Die niedrigdimensionale Karte nähert die vollständige Zusammenhangsgeometrie an. Ein Punkt nahe einem anderen ist nur in der gewählten Skalierung und den dargestellten Dimensionen aussagekräftig.",
+        "Die adjustierten, Indicator- und Burt-MCA-Varianten verwenden unterschiedliche Trägheits-/Eigenwertdefinitionen; vergleichen Sie ihre Prozentwerte nicht, als lägen sie auf derselben Skala.",
+        "MCA lässt unvollständige Zeilen aus; prüfen Sie `omitted`, bevor Sie das Ergebnis interpretieren. `subsetcat`-Indizes sind globale, einsbasierte Kategorieindizes und keine Stufennummern innerhalb einer Variablen.",
+        "Die JCA-Option lambda ist im Typ der akzeptierten Werte aufgeführt, wird von der Implementierung aber ausdrücklich zurückgewiesen; verwenden Sie adjusted, indicator oder Burt.",
+        "Diese Verfahren sind explorativ und liefern keinen p-Wert für den Gesamtzusammenhang oder einzelne Kategorienbeiträge."
+      ],
+      "alternatives": [
+        "Verwenden Sie log-lineare Modelle für formale Modellierung und Hypothesentests mehrdimensionaler Häufigkeitszusammenhänge.",
+        "Verwenden Sie Chi-Quadrat-Tests für einen gezielten Unabhängigkeitstest in einer zweidimensionalen Tabelle.",
+        "Verwenden Sie PCA für quantitative statt kategorialer Profile."
+      ]
+    },
+    {
+      "id": "multivariate.manova",
+      "title": "Multivariate Varianzanalyse (MANOVA)",
+      "summary": "Prüft Gruppen- oder Modelleffekte auf mehrere quantitative Antwortvariablen gemeinsam.",
+      "question": "Unterscheiden sich Gruppen in ihrem gemeinsamen multivariaten Antwortprofil und nicht nur bei jeweils einem Ergebnis?",
+      "whenToUse": [
+        "Verwenden Sie MANOVA, wenn mehrere quantitative Ergebnisse bei denselben unabhängigen Personen gemessen werden und die wissenschaftliche Fragestellung ihren gemeinsamen Zusammenhang mit Prädiktoren oder Gruppen betrifft.",
+        "Verwenden Sie sie, wenn eine multivariate Antwort sinnvoll ist; sie kann Korrelationen zwischen Ergebnissen berücksichtigen, statt für jedes Ergebnis einen separaten Test durchzuführen."
+      ],
+      "assumptions": [
+        "Die Antwort ist ein Vektor aus mindestens zwei quantitativen Ergebnissen, die bei jeder Person beobachtet werden.",
+        "Personen sind unabhängig; Residuenvektoren sind annähernd multivariat normalverteilt und haben über die Gruppen hinweg eine gemeinsame Kovarianzstruktur.",
+        "Die Mittelwertstruktur ist korrekt spezifiziert und die Residuen-SSP-Matrix hat vollen Rang."
+      ],
+      "interpretation": [
+        "MANOVA prüft jeden Modellterm gemeinsam über alle Antwortvariablen. Sie liefert vier ergänzende Statistiken: Pillai-Spur, Wilks-Lambda, Hotelling-Lawley-Spur und Roys größte Wurzel.",
+        "Jede Statistik wird in eine approximative F-Statistik und einen p-Wert umgerechnet. Roys F-Approximation wird als obere Schranke angegeben.",
+        "`manova` passt das Modell an; `manovaSummary` gibt alle vier Testtabellen, die SSP-Matrizen, verallgemeinerte Wurzeln und Koeffizienten zurück. Die Interzeptzeile wird nur aufgenommen, wenn `intercept: true` gesetzt ist.",
+        "Die aktuelle Implementierung verwendet sequenzielle Quadratsummen vom Typ I: Jeder Term wird nach den in der Formel davor stehenden Termen geprüft."
+      ],
+      "cautions": [
+        "Die Reihenfolge der Formelterme ist wichtig. Eine Umordnung der Prädiktoren verändert die sequenziellen Hypothesen und kann die MANOVA-Ergebnisse ändern.",
+        "Interpretieren Sie die vier Statistiken nicht als vier getrennte Ergebnisse; sie sind alternative Zusammenfassungen desselben multivariaten Termeffekts.",
+        "Die Residuen-SSP-Matrix muss vollen Rang entsprechend der Anzahl der Antwortvariablen haben. Kollineare Ergebnisse oder unzureichende Residueninformation können dazu führen, dass die Anpassung scheitert.",
+        "F- und p-Wert-Ergebnisse sind Approximationen unter dem multivariaten Modell; prüfen Sie Residuenverhalten, Kovarianzstruktur und Stichprobengröße.",
+        "Roys angegebene F-Approximation ist eine obere Schranke; interpretieren Sie den p-Wert mit dieser Einschränkung.",
+        "MANOVA entspricht nicht der Durchführung separater ANOVAs für jedes Ergebnis. Ohne Folgeanalysen identifiziert sie auch nicht, welche Antwortvariable ein signifikantes multivariates Ergebnis antreibt."
+      ],
+      "alternatives": [
+        "Verwenden Sie separate univariate Modelle mit Kontrolle für multiples Testen, wenn die Ergebnisse wissenschaftlich getrennt sind und kein gemeinsamer multivariater Test benötigt wird.",
+        "Verwenden Sie multivariate Regression, wenn die Schätzung antwortvariablenspezifischer Koeffizienten und ihrer Kovarianz im Mittelpunkt steht.",
+        "Verwenden Sie permutationsbasierte multivariate Verfahren, wenn die parametrischen MANOVA-Annahmen nicht glaubwürdig sind."
+      ]
+    },
+    {
+      "id": "control.shewhart",
+      "title": "Shewhart-Regelkarten",
+      "summary": "Überwachen geordnete Prozessmessungen oder Häufigkeiten anhand von Regelgrenzen, die aus einem Referenzzeitraum geschätzt werden.",
+      "question": "Verhält sich der Prozess im Einklang mit seiner Basisvariation, oder gibt es Hinweise auf Sonderursachen der Variation?",
+      "whenToUse": [
+        "Verwenden Sie Shewhart-Regelkarten, um einen Prozess im Zeitverlauf zu überwachen und gemeinsame Ursachen der Variation von Signalen zu unterscheiden, die auf eine Prozessänderung hindeuten könnten.",
+        "Wählen Sie die Karte nach Datentyp: xbar/R/S für Messungen in Untergruppen, xbar.one für Einzelwerte, p/np für fehlerhafte Einheiten, c/u für Fehleranzahlen und g für Intervalle zwischen seltenen Ereignissen.",
+        "Verwenden Sie `medianChart`, wenn ausdrücklich eine Median- und Spannweitenkarte mit den ReactiveStat-JIS-Faktoren gewünscht ist."
+      ],
+      "assumptions": [
+        "Die Phase-I-Basislinie sollte einen stabilen Prozess repräsentieren und rationale Untergruppen verwenden; Beobachtungen innerhalb einer Untergruppe sollten unter vergleichbaren Bedingungen erhoben werden.",
+        "Variablenkarten setzen voraus, dass der gewählte Schätzer der Streuung innerhalb von Untergruppen sinnvoll ist; Attributkarten verwenden binomiale, Poisson- oder geometrische Modelle.",
+        "Stichprobengrößen/Gelegenheiten müssen für p-, np- und u-Karten angegeben werden und die Untergruppen korrekt repräsentieren; c-Karten erfordern konstante Gelegenheiten."
+      ],
+      "interpretation": [
+        "Die Mittellinie ist das Prozessziel oder die Schätzung der Basislinie; Regelgrenzen beschreiben die erwartete Prozessvariation und keine Produktspezifikationen.",
+        "Die Standardgrenzen sind Drei-Sigma-Grenzen. Die Angabe von confidenceLevel verwendet stattdessen verteilungsbasierte Wahrscheinlichkeitsgrenzen, die bei Zählkarten asymmetrisch sein können.",
+        "`qcc` markiert standardmäßig Punkte außerhalb der Grenzen und Folgen von sieben aufeinanderfolgenden Punkten auf derselben Seite der Mittellinie.",
+        "`medianChart` erzeugt sowohl eine Mediankarte als auch eine Spannweitenkarte unter Verwendung der JIS-Faktoren A4/D3/D4; das Medianzentrum ist der Mittelwert der Untergruppenmediane und das Spannweitenzentrum die durchschnittliche Spannweite."
+      ],
+      "cautions": [
+        "Verwechseln Sie Regelgrenzen nicht mit technischen Spezifikationsgrenzen oder Akzeptanztoleranzen.",
+        "Die standardmäßige qcc-Karte ist xbar und gibt eine Warnung aus, wenn type nicht angegeben ist. Wählen Sie die Karte passend zur Datenstruktur.",
+        "Die c-Karte erfordert gleiche Stichprobengrößen/Gelegenheiten. p, np und u benötigen Größen; g ist stark schief verteilt und sollte confidenceLevel statt nsigmas verwenden.",
+        "Bei Untergruppengrößen über 25 wechselt der standardmäßige xbar-Sigma-Schätzer zu RMSDF; R-Kartengrenzen sind jenseits der d2/d3-Tabellen nicht verfügbar.",
+        "Die Regel umfasst nur sieben Punkte auf derselben Seite, nicht den vollständigen Satz von Western-Electric- oder Nelson-Regeln. Fehlende Statistiken beenden Folgen und werden aus den Verletzungsindizes ausgeschlossen.",
+        "`medianChart` ist nicht die Median-Karte von qcc in R (R-qcc hat keine medianChart); es ist ein separates ReactiveStat-Verfahren mit JIS-Faktoren und gleichen Untergruppengrößen von 2–10.",
+        "Untersuchen Sie ein Signal, bevor Sie den Prozess anpassen. Wiederholtes Neuberechnen der Grenzen nach jedem Signal kann Prozessänderungen verdecken."
+      ],
+      "alternatives": [
+        "Verwenden Sie CUSUM- oder EWMA-Karten, wenn kleine anhaltende Verschiebungen wichtiger sind als große abrupte Änderungen.",
+        "Verwenden Sie Prozessfähigkeitsanalysen erst, nachdem die Prozessstabilität festgestellt wurde und Spezifikationsgrenzen verfügbar sind.",
+        "Verwenden Sie multivariate Regelkarten, wenn mehrere korrelierte Prozessvariablen gemeinsam überwacht werden müssen."
+      ]
+    },
+    {
+      "id": "control.cusum-ewma",
+      "title": "CUSUM- und EWMA-Regelkarten",
+      "summary": "Akkumulieren Informationen aus aufeinanderfolgenden Beobachtungen, um anhaltende kleine Prozessverschiebungen zu erkennen.",
+      "question": "Hat sich der Prozess dauerhaft von seinem Zielwert verschoben, auch wenn einzelne Beobachtungen innerhalb der Shewhart-Grenzen bleiben?",
+      "whenToUse": [
+        "Verwenden Sie CUSUM- oder EWMA-Karten, wenn kleine anhaltende Verschiebungen wichtig sind und eine Shewhart-Karte möglicherweise zu langsam reagiert.",
+        "Verwenden Sie CUSUM, wenn sich Hinweise auf eine Verschiebung in beide Richtungen akkumulieren sollen; verwenden Sie EWMA, wenn ein gewichteter Verlauf jüngerer Beobachtungen gewünscht ist.",
+        "Verwenden Sie `ocCurves`, um für unterstützte Shewhart-Kartentypen die Wahrscheinlichkeit zu untersuchen, nach einer vorgegebenen Prozessverschiebung kein Signal zu geben."
+      ],
+      "assumptions": [
+        "Das Basislinienzentrum und die Standardabweichung innerhalb des Prozesses stammen aus einem stabilen Prozess und rationalen Untergruppen.",
+        "Die Beobachtungen sind zeitlich geordnet; Untergruppengrößen sind korrekt und in Basislinie und Überwachungsdaten wird dasselbe Messsystem verwendet.",
+        "Die Standardisierung setzt voraus, dass die gewählte Prozessstandardabweichung für die überwachte Statistik angemessen ist."
+      ],
+      "interpretation": [
+        "CUSUM akkumuliert standardisierte Abweichungen vom Zielwert nach Abzug eines Referenzwerts k = seShift/2. Ein Signal wird ausgegeben, wenn die positive oder negative kumulative Summe das Entscheidungsintervall überschreitet.",
+        "EWMA kombiniert rekursiv die aktuelle Beobachtung mit dem zuvor geglätteten Wert. Ein kleineres lambda gewichtet die Vergangenheit stärker; die Regelgrenzen wachsen von null auf ihre stationäre Breite an.",
+        "`newdata` setzt die CUSUM-Summen oder EWMA-Glättung am Ende der Basisliniendaten fort; die Karte wird nicht neu gestartet.",
+        "`ewmaSmooth` glättet nur Werte in sortierter x-Reihenfolge und gibt weder Regelgrenzen noch Signale zurück.",
+        "`ocCurves` gibt beta zurück, die Wahrscheinlichkeit, dass eine Gruppe nach einer vorgegebenen Verschiebung kein Signal ausgibt. Es gibt keine durchschnittliche Lauflänge zurück."
+      ],
+      "cautions": [
+        "CUSUM verwendet standardmäßig decisionInterval = 5, seShift = 1 und headStart = 0. Der Startwert muss kleiner als das Entscheidungsintervall sein; die Summen werden nach einem Signal nicht zurückgesetzt.",
+        "EWMA verwendet standardmäßig lambda = 0.2 und nsigmas = 3. lambda = 0 ist degeneriert (die geglättete Reihe bleibt im Zentrum); lambda = 1 bewirkt keine Glättung.",
+        "Mischen Sie nicht die Reihenfolge von Basislinien- und Überwachungsdaten oder Definitionen der Untergruppengröße. Ein fehlender Wert kann sich durch die kumulative/geglättete Reihe fortpflanzen.",
+        "`ewmaSmooth` sortiert x vor der Glättung; es ist keine Regelkarte und sollte nicht mit `ewma` verwechselt werden.",
+        "`ocCurves` unterstützt nur xbar, R, S, p, np, c und u und erfordert gleiche Gruppengrößen. xbar.one- und g-Karten werden zurückgewiesen.",
+        "Bei diskreten OC-Kurven für p/np/c/u werden beta-Werte durch das Binomial-/Poisson-Raster gerundet; ARL-Berechnungen auf Grundlage dieser Werte können bedeutungslos sein.",
+        "Ein OC-beta-Wert ist eine Nicht-Signal-Wahrscheinlichkeit an einem einzelnen Punkt und keine vollständige Lauflängenverteilung. Der Kehrwert 1/(1−beta) ist nur eine vereinfachte ARL bei konstanter unabhängiger Signalwahrscheinlichkeit."
+      ],
+      "alternatives": [
+        "Verwenden Sie Shewhart-Karten, wenn große abrupte Verschiebungen im Vordergrund stehen und Einfachheit wichtig ist.",
+        "Verwenden Sie eine multivariate Hotelling-T²-Karte, wenn mehrere korrelierte Prozessvariablen gemeinsam überwacht werden müssen.",
+        "Verwenden Sie ein dediziertes Zeitreihenmodell, wenn serielle Korrelation dem Prozess inhärent ist und explizit modelliert werden muss."
+      ]
     }
   ]
 }
