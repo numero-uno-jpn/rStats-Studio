@@ -1812,6 +1812,65 @@
           }
         ]
       }
+    },
+    {
+      "id": "association-boschloo-variable-roles",
+      "prompt": {
+        "en": "Which selected variable defines the two independent groups?",
+        "ja": "選択した2変数のうち、独立した2群を定義する列はどちらですか？"
+      },
+      "help": {
+        "en": "Boschloo's two-sample unconditional exact test compares a binary outcome between two independently sampled groups. Select the group variable; the other selected binary variable will be treated as the outcome. Do not choose based only on which orientation gives a smaller p-value.",
+        "ja": "Boschlooの2標本無条件正確検定は、独立に抽出された2群間で二値アウトカムを比較します。群を定義する変数を選択してください。もう一方を二値アウトカムとして扱います。p値が小さくなる向きを選んではいけません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.association.groupColumnId",
+      "optionsSource": "profile.associationSelectedVariables",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 185,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "association"
+          },
+          {
+            "path": "studyContext.association.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.association.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.categoryCountA",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.association.categoryCountB",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.association.inferenceFramework",
+            "op": "eq",
+            "value": "independent-binomial-samples"
+          },
+          {
+            "not": {
+              "path": "studyContext.association.groupColumnId",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
     }
   ]
 }
