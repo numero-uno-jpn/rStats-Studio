@@ -1022,3 +1022,24 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Current totals: 86 methods, 92 decision rules, 56 questions, and 139 scenarios. There are 39 routed methods (45.3%), 47 not yet routable, 9 runnable methods, 30 routed-but-not-runnable methods, and 77 non-runnable methods.
 - Updated the next-work priority: the remaining independent-proportions method, paired categorical/multiple-rater methods, reliability/agreement, diagnostic accuracy, regression/GLM/count, survival, meta-analysis, and planning methods.
 - Documentation commits: `253a0355` (routing coverage), `a1f3636f` (method register), `ef349048` (plan).
+
+
+### Step 93 — Source audit and decision route for independent proportions (2026-12-20)
+- Verified rStats.js v1.43.0 public `tests.propTest` semantics: k-group equality test uses a chi-square approximation; two-group output includes a risk-difference interval in input group order; continuity correction defaults on for two groups; the API emits an approximation warning for small expected counts but does not return an expected-count table.
+- Corrected the method record so it does not claim a risk ratio, odds ratio, or expected-count table from `propTest`. The route requires a binary event, group denominators, independent Bernoulli units, and an explicitly selected asymptotic framework.
+- Added separate two-group and multi-group estimand questions. Two groups require a user-selected first group and risk-difference target; three or more groups require an omnibus equality target. Exact inference, dependent units, unsupported effect measures, and pairwise multi-group requests abstain.
+- Added 8 adaptive questions, 5 decision rules, and 5 design/estimand scenarios. Key commits: method contract `f6de347b5e`; candidate helpers `05789642c1`; question catalog `b998994afb`; scenarios `9fbea9eaeb`; rules `87e55e9acd`.
+
+### Step 94 — Integrate and verify independent proportions execution (2026-12-20)
+- Added a data-preparation adapter that aggregates success/failure counts and missingness by group, preserves the user-selected two-group order, and delegates all inferential calculations to rStats.js `tests.propTest`.
+- Wired the method into the Navigator run action and result display. The result shows group denominators, observed proportions, test statistic, degrees of freedom, p-value, the two-group risk-difference interval when available, and API warnings. No expected counts or test statistics are calculated locally.
+- Added unit tests for three-group aggregation, two-group orientation, missingness, invalid levels, and unavailable API export. Added Chromium tests for both three-group omnibus and two-group risk-difference flows.
+- Final GitHub Actions run [50579442715](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50579442715) passed all 71 Node.js tests and the complete Chromium browser smoke suite.
+- Verified three-group browser result: proportions 0.5, 0.25, 0.75; X-squared = 2; df = 2; p = 0.367879; the API approximation warning was displayed. The two-group browser test confirmed that choosing treated as group 1 puts treated before control and displays the risk-difference interval.
+- Key commits: adapter `ed817802b8`; adapter tests `78b293bce9`; decision-engine tests `944dff3639`; UI integration `84ffbb3621`; browser checks `51ade52717`; question-order and browser option fixes `a2e17d5ca0`, `d2531c2a66`.
+
+### Step 95 — Reconcile current plan and coverage (2026-12-20)
+- Updated `ROUTING-COVERAGE.md`, `METHOD-COVERAGE-REGISTER.md`, and `PLAN.md` after propTest verification.
+- Current totals: 86 methods, 97 decision rules, 64 questions, and 144 scenarios. There are 40 routed methods (46.5%), 46 unrouted methods, 10 runnable methods, 30 routed-but-not-runnable methods, and 76 non-runnable methods.
+- Next priority is paired categorical and multiple-rater methods: Stuart–Maxwell, Bowker, and Fleiss kappa.
+- Documentation commits: routing coverage `8d2e4064a0`; method register `8a61d0fa51`; plan `a1a4825507`.
