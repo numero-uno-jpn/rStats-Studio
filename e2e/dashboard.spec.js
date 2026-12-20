@@ -701,7 +701,7 @@ test('Observable Plot builds a histogram and scatter plot from worksheet data', 
   await dataMenu(page, 'Chart');
   const chart = page.locator('.chart-builder');
   await expect(chart).toContainText('Create a chart');
-  const plot = chart.locator('.chart-plot > svg');
+  const plot = chart.locator('.chart-plot > svg, .chart-plot > figure > svg');
   const typeSelect = chart.locator('.chart-controls select').first();
   await expect(plot).toBeVisible({ timeout: 15000 });
   await expect(plot).toHaveAttribute('aria-label', /Histogram/);
@@ -995,7 +995,7 @@ test('distribution chart workflows use rStats.js plot data for density, ECDF, an
   await page.goto('/rStats-Studio/');
   await dataMenu(page, 'Chart');
   const chart = page.locator('.chart-builder');
-  const plot = chart.locator('.chart-plot > svg');
+  const plot = chart.locator('.chart-plot > svg, .chart-plot > figure > svg');
   const typeSelect = chart.locator('.chart-controls select').first();
   await expect(plot).toBeVisible({ timeout: 15000 });
   await typeSelect.selectOption('density');
@@ -1025,7 +1025,7 @@ test('scatter and line charts can be grouped by a categorical variable', async (
   const chart = page.locator('.chart-builder');
   const typeSelect = chart.locator('.chart-controls select').first();
   const groupSelect = chart.locator('.chart-controls label').filter({ hasText: 'Group by' }).locator('select');
-  const plot = chart.locator('.chart-plot > svg');
+  const plot = chart.locator('.chart-plot > svg, .chart-plot > figure > svg');
   await typeSelect.selectOption('scatter');
   await expect(groupSelect).toBeVisible();
   await groupSelect.selectOption('group');
@@ -1053,14 +1053,14 @@ test('chart grouping can be disabled and numeric axes expose scale controls', as
   await expect(groupSelect).toHaveValue('group');
   await groupSelect.selectOption('');
   await expect(groupSelect).toHaveValue('');
-  const xScale = controls.locator('label').filter({ hasText: 'X scale' }).locator('select');
-  const yScale = controls.locator('label').filter({ hasText: 'Y scale' }).locator('select');
+  const xScale = chart.locator('.chart-options label').filter({ hasText: 'X scale' }).locator('select');
+  const yScale = chart.locator('.chart-options label').filter({ hasText: 'Y scale' }).locator('select');
   await xScale.selectOption('log');
   await yScale.selectOption('sqrt');
-  await expect(chart.locator('.chart-plot > svg')).toBeVisible();
+  await expect(chart.locator('.chart-plot > svg, .chart-plot > figure > svg')).toBeVisible();
   await setUiLocale(page, 'ja');
-  await expect(controls.locator('label').filter({ hasText: 'X軸スケール' })).toBeVisible();
-  const xScaleJa = controls.locator('label').filter({ hasText: 'X軸スケール' }).locator('select');
+  await expect(chart.locator('.chart-options label').filter({ hasText: 'X軸スケール' })).toBeVisible();
+  const xScaleJa = chart.locator('.chart-options label').filter({ hasText: 'X軸スケール' }).locator('select');
   await expect(xScaleJa.locator('option[value="symlog"]')).toHaveText('対称対数');
 });
 
@@ -1073,8 +1073,8 @@ test('scatter plot adds rStats.js regression fit and confidence band, including 
   const typeSelect = controls.locator('select').first();
   await typeSelect.selectOption('scatter');
   const groupSelect = controls.locator('label').filter({ hasText: 'Group by' }).locator('select');
-  const toggle = controls.locator('label').filter({ hasText: 'Show linear fit and confidence band' }).locator('input');
-  const plot = chart.locator('.chart-plot > svg');
+  const toggle = chart.locator('.chart-options label').filter({ hasText: 'Show linear fit and confidence band' }).locator('input');
+  const plot = chart.locator('.chart-plot > svg, .chart-plot > figure > svg');
   await expect(plot).toBeVisible();
   const before = await plot.locator('path').count();
   await toggle.check();
@@ -1082,7 +1082,7 @@ test('scatter plot adds rStats.js regression fit and confidence band, including 
   await groupSelect.selectOption('group');
   await expect(plot).toBeVisible();
   await setUiLocale(page, 'ja');
-  await expect(controls.locator('label').filter({ hasText: '回帰直線と信頼帯を表示' })).toBeVisible();
+  await expect(chart.locator('.chart-options label').filter({ hasText: '回帰直線と信頼帯を表示' })).toBeVisible();
 });
 
 
@@ -1101,7 +1101,7 @@ test('ROC chart uses rStats.js and exposes positive class, direction, and AUC', 
   await expect(predictor).toBeVisible();
   await expect(positive).toHaveValue('Treatment');
   await direction.selectOption('higher');
-  await expect(chart.locator('.chart-plot > svg')).toHaveAttribute('aria-label', /ROC curve/);
+  await expect(chart.locator('.chart-plot > svg, .chart-plot > figure > svg')).toHaveAttribute('aria-label', /ROC curve/);
   await expect(chart.locator('.chart-summary')).toContainText('AUC:');
   await positive.selectOption('Control');
   await expect(chart.locator('.chart-summary')).toContainText('AUC:');
@@ -1125,7 +1125,7 @@ test('ACF and PACF charts use rStats.js with explicit lag and missing-data polic
   await lag.fill('5');
   await acfType.selectOption('covariance');
   await missing.selectOption('pass');
-  const plot = chart.locator('.chart-plot > svg');
+  const plot = chart.locator('.chart-plot > svg, .chart-plot > figure > svg');
   await expect(plot).toHaveAttribute('aria-label', /Autocorrelation \(ACF\)/);
   await expect(chart.locator('.chart-summary')).toContainText('Observations used: 24');
   await typeSelect.selectOption('pacf');
@@ -1154,7 +1154,7 @@ test('CCF chart compares two numeric series with explicit lag and missing-data s
   await lag.fill('4');
   await statistic.selectOption('covariance');
   await missing.selectOption('pass');
-  const plot = chart.locator('.chart-plot > svg');
+  const plot = chart.locator('.chart-plot > svg, .chart-plot > figure > svg');
   await expect(plot).toHaveAttribute('aria-label', /Cross-correlation \(CCF\)/);
   await expect(chart.locator('.chart-summary')).toContainText('Observations used: 24');
   await setUiLocale(page, 'ja');

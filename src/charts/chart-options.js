@@ -1,0 +1,77 @@
+// The settings of the chart builder (components/ChartBuilder.vue), as definitions the settings panel is drawn from
+// (components/ChartOptionsPanel.vue): "how to draw" for each chart type and "appearance" common to every type.
+// Each field: key, type ('text' | 'number' | 'range' | 'select' | 'checkbox'), default, choices or min/max/step,
+// `label` (a key of chartOptionMessages, i18n/app-copy.js; or of the app messages with `appLabel`), and `when`
+// ({ kind, hasGroup, numericX }) => whether it applies. Statistics never come from here: the values only choose what
+// rStats.js computes (a fit line, a reference curve) and how the result is drawn.
+
+const SCALES = ['linear', 'log', 'sqrt', 'symlog'];
+const FIXED_LINEAR = ['roc', 'acf', 'pacf', 'ccf'];
+const WITH_POINTS = ['qq', 'scatter', 'line', 'box', 'roc'];
+const WITH_LINES = ['density', 'ecdf', 'qq', 'roc', 'scatter', 'line', 'acf', 'pacf', 'ccf'];
+
+/** "How to draw": the settings of one chart type (later steps add the box plot, histogram, scatter and bar ones). */
+export const DRAWING_OPTIONS = [
+  { key: 'trend', type: 'checkbox', default: false, appLabel: 'showLinearFit', when: ({ kind }) => kind === 'scatter' },
+  { key: 'normalReference', type: 'checkbox', default: true, appLabel: 'normalReferenceCurve', when: ({ kind }) => kind === 'density' },
+];
+
+/** "Appearance": common to every chart type. */
+export const APPEARANCE_OPTIONS = [
+  { key: 'title', type: 'text', default: '', label: 'title' },
+  { key: 'xLabel', type: 'text', default: '', label: 'xLabel' },
+  { key: 'yLabel', type: 'text', default: '', label: 'yLabel' },
+  { key: 'colorMode', type: 'select', default: 'group', choices: ['group', 'single'], label: 'colorMode', when: ({ hasGroup }) => hasGroup },
+  { key: 'legend', type: 'checkbox', default: true, label: 'legend', when: ({ hasGroup }) => hasGroup },
+  { key: 'opacity', type: 'range', default: 1, min: 0.1, max: 1, step: 0.05, label: 'opacity' },
+  { key: 'pointSize', type: 'range', default: 3, min: 1, max: 10, step: 0.5, label: 'pointSize', when: ({ kind }) => WITH_POINTS.includes(kind) },
+  { key: 'lineWidth', type: 'range', default: 1.5, min: 0.5, max: 5, step: 0.5, label: 'lineWidth', when: ({ kind }) => WITH_LINES.includes(kind) },
+  { key: 'xScale', type: 'select', default: 'linear', choices: SCALES, appLabel: 'xScale', when: ({ kind, numericX }) => numericX && !FIXED_LINEAR.includes(kind) },
+  { key: 'yScale', type: 'select', default: 'linear', choices: SCALES, appLabel: 'yScale', when: ({ kind }) => !FIXED_LINEAR.includes(kind) },
+  { key: 'xMin', type: 'number', default: null, label: 'xMin', when: ({ numericX }) => numericX },
+  { key: 'xMax', type: 'number', default: null, label: 'xMax', when: ({ numericX }) => numericX },
+  { key: 'yMin', type: 'number', default: null, label: 'yMin' },
+  { key: 'yMax', type: 'number', default: null, label: 'yMax' },
+  { key: 'grid', type: 'checkbox', default: true, label: 'grid' },
+  { key: 'fontSize', type: 'range', default: 12, min: 9, max: 20, step: 1, label: 'fontSize' },
+];
+
+export const CHART_OPTIONS = [...DRAWING_OPTIONS, ...APPEARANCE_OPTIONS];
+
+/** The scale choices' labels in the app messages (the old X / Y scale selects used them). */
+export const SCALE_LABELS = { linear: 'scaleLinear', log: 'scaleLog', sqrt: 'scaleSqrt', symlog: 'scaleSymlog' };
+
+/** Every setting at its default. */
+export function defaultChartOptions() {
+  return Object.fromEntries(CHART_OPTIONS.map((field) => [field.key, field.default]));
+}
+
+/** The settings with the saved values that are still valid (a removed field or a choice that no longer exists is dropped). */
+export function normalizeChartOptions(saved) {
+  const options = defaultChartOptions();
+  for (const field of CHART_OPTIONS) {
+    const value = saved?.[field.key];
+    if (value === undefined) continue;
+    if (field.type === 'select' && !field.choices.includes(value)) continue;
+    if (field.type === 'checkbox' && typeof value !== 'boolean') continue;
+    if (field.type === 'text' && typeof value !== 'string') continue;
+    if ((field.type === 'range' || field.type === 'number') && value !== null && !Number.isFinite(value)) continue;
+    if (field.type === 'range' && (value < field.min || value > field.max)) continue;
+    options[field.key] = value;
+  }
+  return options;
+}
+
+/** The fields that apply to a chart, in their sections. */
+export function chartOptionSections(context) {
+  const applies = (field) => !field.when || field.when(context);
+  return [
+    { id: 'drawing', fields: DRAWING_OPTIONS.filter(applies) },
+    { id: 'appearance', fields: APPEARANCE_OPTIONS.filter(applies) },
+  ].filter((section) => section.fields.length);
+}
+
+/** An axis domain from the "from" / "to" settings, only when both are set and in order. */
+export function axisDomain(min, max) {
+  return Number.isFinite(min) && Number.isFinite(max) && min < max ? [min, max] : undefined;
+}

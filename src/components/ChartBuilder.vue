@@ -4,6 +4,8 @@ import { createTranslator } from '../i18n/messages.js';
 import { loadRStats, loadRStatsArea, loadRStatsPlot } from '../services/rstats.js';
 import PlotChart from './PlotChart.vue';
 import { chartBuilderSpec } from '../charts/chart-builder.js';
+import ChartOptionsPanel from './ChartOptionsPanel.vue';
+import { normalizeChartOptions } from '../charts/chart-options.js';
 
 const props = defineProps({
   dataset: { type: Object, required: true },
@@ -13,10 +15,20 @@ const chartType = ref('histogram');
 const xVariableId = ref('');
 const yVariableId = ref('');
 const groupVariableId = ref('');
-const xScale = ref('linear');
-const yScale = ref('linear');
-const showTrend = ref(false);
-const showNormalReference = ref(true);
+// The settings (charts/chart-options.js), kept for each chart type and remembered in this browser.
+const OPTIONS_STORAGE_KEY = 'rStatsStudioChartOptions';
+function readSavedOptions() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(OPTIONS_STORAGE_KEY) || '{}');
+    return Object.fromEntries(Object.entries(saved).map(([kind, values]) => [kind, normalizeChartOptions(values)]));
+  } catch { return {}; }
+}
+const optionsByKind = ref(readSavedOptions());
+const options = computed({
+  get: () => optionsByKind.value[chartType.value] ?? normalizeChartOptions({}),
+  set: (values) => { optionsByKind.value = { ...optionsByKind.value, [chartType.value]: normalizeChartOptions(values) }; },
+});
+watch(optionsByKind, (values) => { try { localStorage.setItem(OPTIONS_STORAGE_KEY, JSON.stringify(values)); } catch { /* a preference only */ } });
 const positiveLevel = ref('');
 const rocDirection = ref('auto');
 const acfType = ref('correlation');
@@ -39,6 +51,11 @@ const barVariables = computed(() => categoricalVariables.value.length ? categori
 const xVariable = computed(() => props.dataset.variables.find((v) => v.id === xVariableId.value));
 const yVariable = computed(() => props.dataset.variables.find((v) => v.id === yVariableId.value));
 const groupVariable = computed(() => props.dataset.variables.find((v) => v.id === groupVariableId.value));
+const optionContext = computed(() => ({
+  kind: chartType.value,
+  hasGroup: Boolean(groupVariable.value) && ['scatter', 'line'].includes(chartType.value),
+  numericX: !['bar', 'box'].includes(chartType.value),
+}));
 const responseLevels = computed(() => {
   if (!xVariable.value) return [];
   return [...new Set(props.dataset.rows.map((row) => row[xVariable.value.name]).filter((value) => value !== null && value !== undefined && value !== '').map(String))].sort();
@@ -81,7 +98,8 @@ function validRows() {
 
 const chartSpec = computed(() => {
   const payload = chartPayload.value;
-  return (Plot, context) => chartBuilderSpec(Plot, context, payload);
+  const settings = { ...options.value };
+  return (Plot, context) => chartBuilderSpec(Plot, context, { ...payload, options: settings });
 });
 const chartTable = computed(() => {
   const payload = chartPayload.value;
@@ -141,7 +159,7 @@ async function computeChart() {
       if (chartType.value === 'density') {
         yScaleValues = plotData.layers.curve.map((point) => Number(point.y));
         layers = { curve: plotData.layers.curve };
-        if (showNormalReference.value) {
+        if (options.value.normalReference) {
           const api = await loadRStats();
           const mean = api.core.mean(values);
           const sd = api.core.sd(values);
@@ -257,7 +275,7 @@ async function computeChart() {
       xScaleValues = valid.map((row) => Number(row[xVariable.value.name]));
       yScaleValues = valid.map((row) => Number(row[yVariable.value.name]));
       layers = { valid };
-      if (showTrend.value && valid.length >= 3) {
+      if (options.value.trend && valid.length >= 3) {
         if (!rStatsTestModule) rStatsTestModule = await loadRStatsArea('tests');
         if (!rStatsPlotModule) rStatsPlotModule = await loadRStatsPlot();
         const groups = groupVariable.value
@@ -295,8 +313,8 @@ async function computeChart() {
       if (scale === 'log' && values.some((value) => Number.isFinite(value) && value <= 0)) throw new Error(t.value('chartLogScalePositive').replace('{axis}', axis));
     };
     if (!['roc', 'acf', 'pacf', 'ccf'].includes(chartType.value)) {
-      validateScale(xScaleValues, xScale.value, t.value('xAxis'));
-      validateScale(yScaleValues, yScale.value, t.value('yAxis'));
+      validateScale(xScaleValues, options.value.xScale, t.value('xAxis'));
+      validateScale(yScaleValues, options.value.yScale, t.value('yAxis'));
     }
     if (version !== computeVersion) return;
     const fixedLinear = ['roc', 'acf', 'pacf', 'ccf'].includes(chartType.value);
@@ -306,8 +324,8 @@ async function computeChart() {
       xLabel,
       yLabel,
       needsNumericX,
-      xScaleType: fixedLinear ? 'linear' : xScale.value,
-      yScaleType: fixedLinear ? 'linear' : yScale.value,
+      xScaleType: fixedLinear ? 'linear' : options.value.xScale,
+      yScaleType: fixedLinear ? 'linear' : options.value.yScale,
       xField,
       yField,
       groupField,
@@ -322,7 +340,7 @@ async function computeChart() {
   }
 }
 
-watch(() => [props.dataset.revision, props.dataset.variables.map((v) => v.id + ':' + v.type + ':' + v.role).join('|'), chartType.value, xVariableId.value, yVariableId.value, groupVariableId.value, xScale.value, yScale.value, showTrend.value, showNormalReference.value, positiveLevel.value, rocDirection.value, acfType.value, naAction.value, lagMax.value, props.locale], computeChart);
+watch(() => [props.dataset.revision, props.dataset.variables.map((v) => v.id + ':' + v.type + ':' + v.role).join('|'), chartType.value, xVariableId.value, yVariableId.value, groupVariableId.value, options.value.xScale, options.value.yScale, options.value.trend, options.value.normalReference, positiveLevel.value, rocDirection.value, acfType.value, naAction.value, lagMax.value, props.locale], computeChart);
 onMounted(computeChart);
 onBeforeUnmount(() => { computeVersion += 1; });
 </script>
@@ -342,13 +360,14 @@ onBeforeUnmount(() => { computeVersion += 1; });
       <label v-if="['acf','pacf','ccf'].includes(chartType)"><span>{{ t('missingValues') }}</span><select v-model="naAction"><option value="fail">{{ t('missingFail') }}</option><option value="pass">{{ t('missingPairwise') }}</option></select></label>
       <label v-if="chartType === 'roc' && responseLevels.length"><span>{{ t('positiveClass') }}</span><select v-model="positiveLevel"><option v-for="level in responseLevels" :key="level" :value="level">{{ level }}</option></select></label>
       <label v-if="chartType === 'roc'"><span>{{ t('rocDirection') }}</span><select v-model="rocDirection"><option value="auto">{{ t('directionAuto') }}</option><option value="higher">{{ t('casesHigher') }}</option><option value="lower">{{ t('casesLower') }}</option></select></label>
-      <label v-if="chartType === 'scatter'" class="chart-checkbox"><input v-model="showTrend" type="checkbox"> <span>{{ t('showLinearFit') }}</span></label>
-      <label v-if="chartType === 'density'" class="chart-checkbox"><input v-model="showNormalReference" type="checkbox"> <span>{{ t('normalReferenceCurve') }}</span></label>
-      <label v-if="!['bar', 'box', 'roc', 'acf', 'pacf', 'ccf'].includes(chartType)"><span>{{ t('xScale') }}</span><select v-model="xScale"><option value="linear">{{ t('scaleLinear') }}</option><option value="log">{{ t('scaleLog') }}</option><option value="sqrt">{{ t('scaleSqrt') }}</option><option value="symlog">{{ t('scaleSymlog') }}</option></select></label>
-      <label v-if="!['roc','acf','pacf','ccf'].includes(chartType)"><span>{{ t('yScale') }}</span><select v-model="yScale"><option value="linear">{{ t('scaleLinear') }}</option><option value="log">{{ t('scaleLog') }}</option><option value="sqrt">{{ t('scaleSqrt') }}</option><option value="symlog">{{ t('scaleSymlog') }}</option></select></label>
     </div>
     <p v-if="chartSummary" class="chart-summary">{{ chartSummary }}</p>
-    <PlotChart v-if="chartPayload" :aria-busy="chartStatus==='loading'" :spec="chartSpec" :title="chartTitle" :table="chartTable" :locale="locale" :height="330" host-class="chart-plot" filename="rstats-studio-chart" />
+    <div class="chart-builder-body">
+      <div class="chart-builder-figure">
+        <PlotChart v-if="chartPayload" :aria-busy="chartStatus==='loading'" :spec="chartSpec" :title="chartTitle" :table="chartTable" :locale="locale" :height="330" host-class="chart-plot" filename="rstats-studio-chart" />
+      </div>
+      <ChartOptionsPanel v-model="options" :context="optionContext" :locale="locale" :t="t" />
+    </div>
     <p v-if="chartError" class="chart-error" role="alert">{{ chartError }}</p>
     <p v-else class="chart-hint">{{ ['acf','pacf','ccf'].includes(chartType) ? t('timeOrderHint') : t('chartHint') }}</p>
   </section>
