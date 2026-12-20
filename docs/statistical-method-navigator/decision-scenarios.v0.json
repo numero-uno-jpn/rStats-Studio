@@ -5110,7 +5110,8 @@
         },
         "multiplicityContext": {
           "requestedComparisonScope": "many-to-one",
-          "primaryComparisonFamilySpecified": "yes"
+          "primaryComparisonFamilySpecified": "yes",
+          "manyToOneAlternative": "two.sided"
         },
         "analysisPlan": {
           "hypothesisTiming": "specified-before-outcome-inspection",
@@ -14250,6 +14251,90 @@
         "nemenyi-many-to-one-after-friedman"
       ],
       "rationale": "The treatment-versus-control family was selected after examining results; confirmatory Nemenyi inference is not eligible."
+    },
+    {
+      "id": "dunnett-many-to-one-alternative-unsure",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 48
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "00-Control",
+          "01-Dose1",
+          "02-Dose2",
+          "03-Dose3"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "numberOfGroups": 4,
+        "controlGroup": "Control",
+        "commonVarianceAssumed": true
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "mean-difference",
+          "description": "Prespecified treatment-versus-control comparison family."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous"
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "numberOfGroups": 4,
+          "comparisonStructure": "multiple-independent-groups",
+          "sampleSize": 48,
+          "controlGroupLevel": "00-Control",
+          "commonVarianceAssumed": true
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "many-to-one",
+          "primaryComparisonFamilySpecified": "yes",
+          "manyToOneAlternative": "unsure"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        }
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "comparisonFamily": "treatment-vs-control"
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "compare-treatment-groups-to-each-other",
+        "ignore-first-sorted-group-control-convention"
+      ],
+      "rationale": "The design and control are confirmed, but the family-level alternative was not prespecified; the method must abstain rather than infer a direction from observed data.",
+      "expectedNotIncluded": [
+        "dunnett-many-to-one-means"
+      ],
+      "expectedAbstentions": [
+        "dunnett-many-to-one-alternative-unsure-abstain"
+      ]
     }
   ]
 }
