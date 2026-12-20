@@ -235,13 +235,13 @@ This checkpoint supersedes the older catalog counts in the initial implementatio
 - 28 questions.
 - 133 prespecified scenarios.
 - 32 distinct methods referenced by `prefer` / `include` rules; 54 remain knowledge-only with no direct method-selection rule.
-- 70 of 86 methods remain `not-integrated`. Sixteen are `implemented-and-verified`: Pearson, Spearman, Kendall, independent proportions, Pearson chi-square, Fisher, Boschloo, asymptotic and exact conditional McNemar, Stuart–Maxwell, Bowker, Cohen's kappa, Fleiss kappa, basic Bland–Altman, Cronbach's alpha, and ICC. The remaining 70 stay gated.
+- 69 of 86 methods remain `not-integrated`. Seventeen are `implemented-and-verified`: Pearson, Spearman, Kendall, independent proportions, Pearson chi-square, Fisher, Boschloo, asymptotic and exact conditional McNemar, Stuart–Maxwell, Bowker, Cohen's kappa, Fleiss kappa, basic Bland–Altman, Cronbach's alpha, ICC, and regression-based Bland–Altman. The remaining 69 stay gated.
 - Integrity audit: zero duplicate IDs across the four catalogs; zero unresolved method/question references in rules; all 18 `ask` rules resolve to catalog question IDs; zero unresolved method/question references in the scenario ID fields checked.
 - The scenario catalog mentions 110 distinct methods in its inclusion/exclusion/primary expectations, so scenario coverage is broader than direct recommendation-rule linkage.
 
-The latest verified CI checkpoint is commit `9544ec5e138a50388fbde7c4e030bb9f140c2830` (workflow run [50587035448](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50587035448)): all 114 Node.js tests and the full Chromium browser smoke suite passed, including ICC and Cronbach's alpha against production method metadata. This does not imply that every catalogued method has been numerically validated.
+The latest verified CI checkpoint is commit `520a70407aab896a41c94d358b662964842f1657` (workflow run [50588255646](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50588255646)): all 118 Node.js tests and the full Chromium browser smoke suite passed, including regression Bland–Altman, ICC, Cronbach's alpha, basic Bland–Altman, and Cohen's kappa against production method metadata. This does not imply that every catalogued method has been numerically validated.
 
-Recommendation-rule validation and positive, negative, and boundary coverage remain mandatory before broadening execution. Sixteen methods are now runnable: Pearson, Spearman, Kendall, independent proportions (propTest), Stuart–Maxwell, Bowker, Fleiss kappa, Pearson chi-square, Fisher, Boschloo, asymptotic McNemar, exact conditional McNemar, Cohen's kappa, basic Bland–Altman, Cronbach's alpha, and ICC. Do not expand the runnable set until each additional method's exact API contract, missing-data behavior, and numerical results are independently checked.
+Recommendation-rule validation and positive, negative, and boundary coverage remain mandatory before broadening execution. Seventeen methods are now runnable: Pearson, Spearman, Kendall, independent proportions (propTest), Stuart–Maxwell, Bowker, Fleiss kappa, Pearson chi-square, Fisher, Boschloo, asymptotic McNemar, exact conditional McNemar, Cohen's kappa, basic Bland–Altman, Cronbach's alpha, ICC, and regression-based Bland–Altman. Do not expand the runnable set until each additional method's exact API contract, missing-data behavior, and numerical results are independently checked.
 
 ## Implementation update — categorical association path (2026-12-20)
 
@@ -335,7 +335,7 @@ Boschloo's route requires explicit confirmation of all interpretation-defining r
 
 - Catalog totals: 86 methods, 133 decision rules, 88 questions, and 185 scenarios.
 - 47 methods are connected to at least one candidate-producing rule (54.7%); 39 methods remain documented but unroutable.
-- Sixteen methods are `implemented-and-verified`; 31 routed methods remain recommendation-only; 70 methods remain non-runnable.
+- Seventeen methods are `implemented-and-verified`; 30 routed methods remain recommendation-only; 69 methods remain non-runnable.
 - The current routing inventory and next priorities are maintained in `ROUTING-COVERAGE.md`; the detailed source and implementation audit is maintained in `METHOD-COVERAGE-REGISTER.md`.
 
 
@@ -394,4 +394,15 @@ Boschloo's route requires explicit confirmation of all interpretation-defining r
 - The adapter preserves the selected subject-by-rater matrix and delegates all inference to the lowercase rStats.js v1.43.0 root export `icc`. It rejects incomplete, nonnumeric, unbalanced, or insufficient matrices; it does not impute or calculate statistics locally.
 - Chromium verified the six-subject, four-rater R reference fixture for ICC(2,1): estimate 0.289764, 95% CI approximately [0.018787, 0.761084], F=11.0272, df1=5, df2=15, p=0.000134567. The result panel reports the exact ICC form and warns against universal cutoffs; it directs measurement-interchangeability questions toward Bland–Altman.
 - GitHub Actions run [50587035448](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50587035448) passed all 114 Node.js tests and the full Chromium browser smoke suite using production method metadata. ICC is now `implemented` / `implemented-and-verified`.
-- Remaining reliability/agreement priorities are regression-based and repeated-measures Bland–Altman.
+- At this checkpoint, remaining reliability/agreement priorities were regression-based and repeated-measures Bland–Altman; regression-based Bland–Altman is completed in the subsequent seventeenth section below.
+
+
+### Seventeenth verified execution — Regression-based Bland–Altman (2026-12-20)
+
+- Integrated the public rStats.js `blandAltmanRegression` export for paired quantitative measurements when constant bias/spread across magnitude is not scientifically plausible. The route requires same-quantity columns, one pair per independent unit, explicit x−y or y−x direction, and a positive prespecified acceptable difference.
+- The adapter passes the explicit direction (`mode`) and the documented 1.96 multiplier (`two`) to the API. It preserves paired row alignment; incomplete pairs are dropped by the API and the result explicitly reports complete and excluded pair counts.
+- The result panel reports bias, absolute-residual and SD regression coefficients, lower/upper limit lines, pair-level fitted values, the acceptable difference, and the 1.96 multiplier. It explicitly states that this API returns no confidence intervals for the regression limits and that interpretation must not be extrapolated beyond the observed pair-mean range.
+- Corrected a pre-existing hard abstention that globally suppressed every method when constant-error assumptions were not plausible. It now excludes only the fixed-limit Bland–Altman method, allowing the regression-based alternative when all its own design requirements are met.
+- Chromium verified the ten-pair R 4.6.2 `loaMore` fixture. The bias regression intercept/slope and first lower/upper fitted limits matched the reference values; the browser also verified the pair table, excluded-pair reporting, and no-CI/extrapolation cautions.
+- GitHub Actions run [50588255646](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50588255646) passed all 118 Node.js tests and the full Chromium smoke suite using production method metadata. Regression-based Bland–Altman is now `implemented` / `implemented-and-verified`.
+- The remaining reliability/agreement execution priority is repeated-measures Bland–Altman.
