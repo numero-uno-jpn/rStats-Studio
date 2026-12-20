@@ -5110,6 +5110,11 @@
             "path": "studyContext.association.categoryCountB",
             "op": "eq",
             "value": 2
+          },
+          {
+            "path": "studyContext.association.pairedRecordsConfirmed",
+            "op": "eq",
+            "value": true
           }
         ]
       },
@@ -5179,6 +5184,61 @@
       ],
       "status": "source-checked",
       "notes": "Abstain globally until a suitable clustered/repeated categorical method and design-specific data structure are available."
+    },
+    {
+      "id": "categorical-association-abstain-unverified-pairing",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [],
+      "hardConstraint": true,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "association"
+          },
+          {
+            "path": "studyContext.association.dependence",
+            "op": "eq",
+            "value": "paired"
+          },
+          {
+            "path": "studyContext.association.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.categoryCountA",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.association.categoryCountB",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.association.pairedRecordsConfirmed",
+            "op": "neq",
+            "value": true
+          }
+        ]
+      },
+      "reason": {
+        "en": "Paired binary measurements were declared, but row-level matching of both measurements to the same unit has not been confirmed. McNemar's test must not be recommended until genuine pairs are established.",
+        "ja": "対応のある二値測定と回答されていますが、両測定値が同一対象に行単位で対応することが確認されていません。真正なペアが確認されるまでMcNemar検定を推薦してはなりません。"
+      },
+      "severity": "warning",
+      "priority": 210,
+      "evidenceRefs": [
+        "mcnemar-paired-binary"
+      ],
+      "testCaseIds": [
+        "nominal-two-variable-paired-binary"
+      ],
+      "status": "source-checked",
+      "notes": "Wide paired records require explicit row-level confirmation; row order alone is not a matching key."
     }
   ],
   "selectionPolicy": {
