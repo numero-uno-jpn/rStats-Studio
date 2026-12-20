@@ -267,17 +267,24 @@ All eight fields and every array item were compared directly with English. No co
 - timeseries.spectral — reviewed, no issue
 - timeseries.nonlinearity — reviewed, no issue
 
-## Additional reviewed concepts (IDs 127–133)
+## Additional reviewed concepts (IDs 127–140)
 
-All eight fields and every array item were compared directly with English. No correction is proposed for these seven concepts:
+All eight fields and every array item were compared directly with English. No correction is proposed for these 14 concepts:
 
-- control.cusum-ewma — reviewed, no issue
-- control.multivariate — reviewed, no issue
-- control.count-overdispersion — reviewed, no issue
-- quality.pareto — reviewed, no issue
-- quality.process-capability — reviewed, no issue
-- test.z — reviewed, no issue
-- power.trial — reviewed, no issue
+- power.classical — reviewed, no issue
+- smoothing.loess-kernel — reviewed, no issue
+- smoothing.spline-isotonic — reviewed, no issue
+- timeseries.forecast — reviewed, no issue
+- timeseries.autocorrelation — reviewed, no issue
+- timeseries.autoregressive — reviewed, no issue
+- timeseries.decomposition — reviewed, no issue
+- timeseries.missing-data — reviewed, no issue
+- timeseries.outlier-cleaning — reviewed, no issue
+- test.dose-control.trend — reviewed, no issue
+- timeseries.stationarity — reviewed, no issue
+- timeseries.cointegration — reviewed, no issue
+- timeseries.spectral — reviewed, no issue
+- timeseries.nonlinearity — reviewed, no issue
 
 ## Not reviewed
 
