@@ -1283,7 +1283,19 @@
       "forbidden": [
         "choose-regression-after-searching-many-models"
       ],
-      "rationale": "Regression-based limits allow bias and spread to vary with the measurement magnitude when the pattern is scientifically and diagnostically supported."
+      "rationale": "Regression-based limits allow bias and spread to vary with the measurement magnitude when the pattern is scientifically and diagnostically supported.",
+      "studyContext": {
+        "analysisPurpose": "method-comparison-agreement",
+        "methodComparison": {
+          "firstColumnId": "column:method_a",
+          "secondColumnId": "column:method_b",
+          "sameQuantityConfirmed": true,
+          "pairingDesign": "one-pair-per-independent-unit",
+          "differenceDirection": "x-minus-y",
+          "acceptableDifference": 2,
+          "constantErrorStructureConfirmed": false
+        }
+      }
     },
     {
       "id": "repeated-method-comparison-per-subject",
