@@ -665,6 +665,23 @@ test("requires an explicit first group for two-group risk difference and abstain
     assert.equal(result.recommendations.length, 0);
     assert.equal(result.abstentions.some(x => x.id === expectedRule), true);
   }
+  const multigroupProfile = {
+    rowCount: 12,
+    columns: [
+      { id: "column:group", name: "group", storageType: "string", inferredMeasurement: "nominal", nValid: 12, nUnique: 3, observedLevels: ["A", "B", "C"] },
+      { id: "column:outcome", name: "outcome", storageType: "string", inferredMeasurement: "binary", nValid: 12, nUnique: 2, observedLevels: ["event", "none"] }
+    ]
+  };
+  const pairwise = synchronizeContext({
+    analysisPurpose: "independent-proportions",
+    independentProportions: {
+      groupColumnId: "column:group", outcomeColumnId: "column:outcome", eventLevel: "event",
+      independentUnitsConfirmed: true, inferenceFramework: "asymptotic-chi-square", omnibusTarget: "pairwise"
+    }
+  }, multigroupProfile);
+  const pairwiseResult = buildRecommendations(methods, rules, pairwise);
+  assert.equal(pairwiseResult.recommendations.length, 0);
+  assert.equal(pairwiseResult.abstentions.some(x => x.id === "independent-proportions-abstain-pairwise-multigroup"), true);
 });
 
 test("offers agreement purpose and guides nominal Cohen kappa with paired raters", () => {
