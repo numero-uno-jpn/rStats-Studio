@@ -1727,3 +1727,10 @@
 - Preserved design-specific output units and allocation conventions; distinct pwr effect-size scales and free1way assumptions; local-neighborhood/span/bandwidth defaults and inferential limitations; smoothing versus exact interpolation; and time ordering, rolling-origin validation, seasonal-frequency, prediction-interval and external-regressor requirements.
 - Added five entries in exact English ID order with all required locale fields. French now contains 130/168 entries.
 - Next: translate concepts 131–135.
+
+## 2026-12-20 — Step 237: French translation batch 27
+
+- Translated concepts 131–135 into French: autocorrelation/cross-correlation, autoregressive models, classical/STL decomposition, missing time-series interpolation, and time-series outlier detection/cleaning.
+- Preserved lag orientation and Box-test degrees of freedom; AR versus ARIMA scope and stationarity constraints; component extraction and cycle requirements; interpolation versus missingness modelling; and robust seasonal screening, zero-based flagged positions, replacement uncertainty and the risk of erasing real events.
+- Added five entries in exact English ID order with all required locale fields. French now contains 135/168 entries.
+- Next: translate concepts 136–140.
