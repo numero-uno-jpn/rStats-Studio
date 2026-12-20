@@ -5241,7 +5241,8 @@
         "primaryOutcome": {
           "columnId": "outcome",
           "roleConfirmed": true,
-          "measurementType": "ordinal"
+          "measurementType": "ordinal",
+          "measurementTypeConfirmed": true
         },
         "roleBindings": {
           "outcomeColumnIds": [
@@ -5265,7 +5266,8 @@
         "multiplicityContext": {
           "requestedComparisonScope": "many-to-one",
           "primaryComparisonFamilySpecified": "yes",
-          "requestedRankPosthocProcedure": "dunn"
+          "requestedRankPosthocProcedure": "dunn",
+          "manyToOneRankAlternative": "two.sided"
         },
         "analysisPlan": {
           "hypothesisTiming": "specified-before-outcome-inspection",
@@ -5732,7 +5734,8 @@
         "primaryOutcome": {
           "columnId": "outcome",
           "roleConfirmed": true,
-          "measurementType": "ordinal"
+          "measurementType": "ordinal",
+          "measurementTypeConfirmed": true
         },
         "roleBindings": {
           "outcomeColumnIds": [
@@ -5756,7 +5759,8 @@
         "multiplicityContext": {
           "requestedComparisonScope": "many-to-one",
           "primaryComparisonFamilySpecified": "yes",
-          "requestedRankPosthocProcedure": "dunn"
+          "requestedRankPosthocProcedure": "dunn",
+          "manyToOneRankAlternative": "two.sided"
         },
         "analysisPlan": {
           "hypothesisTiming": "specified-before-outcome-inspection",
@@ -14579,6 +14583,360 @@
       ],
       "rationale": "The independent-group mean-comparison design and many-to-one scope are confirmed, but the family-level prespecification status is missing; ask before selecting a control or method.",
       "expectedQuestion": "Was this treatment-versus-control comparison family specified in the analysis plan before examining the results?"
+    },
+    {
+      "id": "dunn-many-to-one-family-prespec-needs-confirmation",
+      "purpose": "posthoc-after-kruskal-wallis",
+      "outcome": {
+        "measurement": "ordinal",
+        "nValid": 96
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "00-Control",
+          "01-A",
+          "02-B",
+          "03-C"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "numberOfGroups": 4,
+        "controlGroup": "Control"
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "rank-based-comparison",
+          "description": "Prespecified treatment-versus-control comparison family."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "ordinal",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "numberOfGroups": 4,
+          "comparisonStructure": "multiple-independent-groups",
+          "sampleSize": 48
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "many-to-one",
+          "manyToOneRankAlternative": "two.sided"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "measurementContext": {
+          "categoryOrderConfirmed": true,
+          "orderedLevels": [
+            "low",
+            "medium",
+            "high"
+          ]
+        }
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "comparisonFamily": "treatment-vs-control"
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "run-all-pairs-dunn",
+        "use-control-first-without-reordering"
+      ],
+      "rationale": "The independent rank-based many-to-one design is confirmed, but family-level prespecification is missing; ask before selecting a control or rank post-hoc method.",
+      "expectedQuestion": "Was this treatment-versus-control comparison family specified in the analysis plan before examining the results?"
+    },
+    {
+      "id": "dunn-many-to-one-family-not-prespecified",
+      "purpose": "posthoc-after-kruskal-wallis",
+      "outcome": {
+        "measurement": "ordinal",
+        "nValid": 96
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "00-Control",
+          "01-A",
+          "02-B",
+          "03-C"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "numberOfGroups": 4,
+        "controlGroup": "Control"
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "rank-based-comparison",
+          "description": "Prespecified treatment-versus-control comparison family."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "ordinal",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "numberOfGroups": 4,
+          "comparisonStructure": "multiple-independent-groups",
+          "sampleSize": 48,
+          "controlGroupLevel": "00-Control"
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "many-to-one",
+          "primaryComparisonFamilySpecified": "no",
+          "requestedRankPosthocProcedure": "dunn",
+          "manyToOneRankAlternative": "two.sided"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "measurementContext": {
+          "categoryOrderConfirmed": true,
+          "orderedLevels": [
+            "low",
+            "medium",
+            "high"
+          ]
+        }
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "comparisonFamily": "treatment-vs-control"
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "run-all-pairs-dunn",
+        "use-control-first-without-reordering"
+      ],
+      "rationale": "The treatment-versus-control rank family was not specified before outcome inspection.",
+      "expectedNotIncluded": [
+        "dunn-many-to-one-after-kruskal"
+      ],
+      "expectedAbstentions": [
+        "dunn-many-to-one-family-not-prespecified-abstain"
+      ]
+    },
+    {
+      "id": "dunn-many-to-one-alternative-needs-confirmation",
+      "purpose": "posthoc-after-kruskal-wallis",
+      "outcome": {
+        "measurement": "ordinal",
+        "nValid": 96
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "00-Control",
+          "01-A",
+          "02-B",
+          "03-C"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "numberOfGroups": 4,
+        "controlGroup": "Control"
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "rank-based-comparison",
+          "description": "Prespecified treatment-versus-control comparison family."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "ordinal",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "numberOfGroups": 4,
+          "comparisonStructure": "multiple-independent-groups",
+          "sampleSize": 48,
+          "controlGroupLevel": "00-Control"
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "many-to-one",
+          "primaryComparisonFamilySpecified": "yes",
+          "requestedRankPosthocProcedure": "dunn"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "measurementContext": {
+          "categoryOrderConfirmed": true,
+          "orderedLevels": [
+            "low",
+            "medium",
+            "high"
+          ]
+        }
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "comparisonFamily": "treatment-vs-control"
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "run-all-pairs-dunn",
+        "use-control-first-without-reordering"
+      ],
+      "rationale": "The family, control, and Dunn procedure are confirmed, but the family-level rank alternative is missing.",
+      "expectedQuestion": "Which direction was prespecified for each treatment mean rank minus the control mean rank?"
+    },
+    {
+      "id": "dunn-many-to-one-alternative-unsure",
+      "purpose": "posthoc-after-kruskal-wallis",
+      "outcome": {
+        "measurement": "ordinal",
+        "nValid": 96
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "00-Control",
+          "01-A",
+          "02-B",
+          "03-C"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "numberOfGroups": 4,
+        "controlGroup": "Control"
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "rank-based-comparison",
+          "description": "Prespecified treatment-versus-control comparison family."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "ordinal",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "numberOfGroups": 4,
+          "comparisonStructure": "multiple-independent-groups",
+          "sampleSize": 48,
+          "controlGroupLevel": "00-Control"
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "many-to-one",
+          "primaryComparisonFamilySpecified": "yes",
+          "requestedRankPosthocProcedure": "dunn",
+          "manyToOneRankAlternative": "unsure"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "measurementContext": {
+          "categoryOrderConfirmed": true,
+          "orderedLevels": [
+            "low",
+            "medium",
+            "high"
+          ]
+        }
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "comparisonFamily": "treatment-vs-control"
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "run-all-pairs-dunn",
+        "use-control-first-without-reordering"
+      ],
+      "rationale": "The direction of the treatment-control rank hypotheses is unresolved.",
+      "expectedNotIncluded": [
+        "dunn-many-to-one-after-kruskal"
+      ],
+      "expectedAbstentions": [
+        "dunn-many-to-one-alternative-unsure-abstain"
+      ]
     }
   ]
 }
