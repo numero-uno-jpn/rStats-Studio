@@ -1366,3 +1366,11 @@
 - Preserved reference-value versus population-mean interpretation, goodness-of-fit versus independence, estimator conventions, geometric-mean domain, kurtosis-as-excess, ECDF meaning, histogram bin behavior and density bandwidth/FFT details.
 - Checked the accumulated German locale against English: 10 entries, exact ID order and field-key parity, non-empty required strings and arrays, and correct locale metadata. Result: zero structural issues.
 - Next: translate concepts 11–15 and repeat the batch-level checks.
+
+## 2026-12-20 — Step 181: German translation batch 3
+
+- Translated concepts 11–15: frequency/proportion tables, exploratory outlier flags, correlation, partial correlation and ordinal association.
+- Preserved denominator semantics and missing-value behavior; Pearson versus rank-based correlation; partial-correlation linear residualization; and the latent bivariate-normal threshold assumptions, gamma tie handling and model-fit interpretation.
+- Checked the accumulated 15-entry German locale against English for exact ID order, field-key parity, non-empty strings/arrays and locale metadata. The first wording scan caught a split-word typo in one contingency-table alternative; corrected it and repeated the scan.
+- Result after correction: zero structural or wording-pattern issues.
+- Next: translate concepts 16–20 and repeat the checks.
