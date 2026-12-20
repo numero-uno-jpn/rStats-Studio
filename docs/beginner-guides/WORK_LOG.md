@@ -1881,3 +1881,10 @@
 - Translated concepts 151–160 into Brazilian Portuguese: intermittent-demand forecasting, forecast evaluation, comparative binary meta-analysis, two-group continuous meta-analysis, correlation meta-analysis, comparative incidence-rate meta-analysis, single-proportion meta-analysis, structural/state-space time series, single-group mean meta-analysis and single-group incidence-rate meta-analysis.
 - Preserved Croston/SBA/SBJ corrections and terminal-demand convention; rolling-origin evaluation and horizon-dependent Diebold–Mariano variance; effect-measure-specific zero-study handling; raw/SMD/ROM distinctions; Fisher-z versus direct-correlation variance; person-time denominators; inverse-variance versus GLMM single-proportion methods; filtered versus smoothed versus forecast states; and group-only rather than comparative estimands for the final two concepts.
 - Portuguese now contains 160/168 entries in exact English ID order. Next: translate concepts 161–168, then run full locale parity validation and add pt-BR to the validator.
+
+## 2026-12-20 — Step 261: complete Brazilian Portuguese translation
+
+- Translated concepts 161–168 into Brazilian Portuguese: single-proportion logistic-GLMM meta-analysis, product-of-coefficients mediation, moderated mediation, isotonic regression, running-median smoothers, rank-based many-to-one comparisons, Friedman blocked many-to-one comparisons and pairwise t tests.
+- Preserved GLMM logit-scale heterogeneity; Sobel versus Monte Carlo uncertainty and causal limits; conditional ACME and moderator conventions; monotonicity constraints; runmed missing-value action; control ordering and simultaneous rank procedures; complete-block requirements; and paired alignment/pooled-variance restrictions.
+- Brazilian Portuguese now contains all 168/168 entries in exact English ID order. Translation is complete; validator integration and cross-locale checks remain.
+- Next: add pt-BR to the repeatable validator and run the complete eight-locale structural/cross-file validation.
