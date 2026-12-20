@@ -6028,7 +6028,8 @@
         "cohen-kappa-two-raters"
       ],
       "testCaseIds": [
-        "agreement-two-rater-nominal"
+        "two-raters-nominal-agreement",
+        "two-raters-ordinal-weighted-agreement"
       ],
       "status": "source-checked",
       "notes": "Agreement requires paired units and matching category semantics; ordinal weighting requires an explicit order."
@@ -6101,7 +6102,7 @@
         "cohen-kappa-two-raters"
       ],
       "testCaseIds": [
-        "agreement-two-rater-nominal"
+        "two-raters-ordinal-weighted-agreement"
       ],
       "status": "source-checked",
       "notes": "Agreement requires paired units and matching category semantics; ordinal weighting requires an explicit order."
@@ -6165,7 +6166,8 @@
         "cohen-kappa-two-raters"
       ],
       "testCaseIds": [
-        "agreement-two-rater-nominal"
+        "two-raters-nominal-agreement",
+        "two-raters-ordinal-weighted-agreement"
       ],
       "status": "source-checked",
       "notes": "Do not infer pairing, category alignment, scale type, ordinal order, or weights."
@@ -6229,7 +6231,8 @@
         "cohen-kappa-two-raters"
       ],
       "testCaseIds": [
-        "agreement-two-rater-nominal"
+        "two-raters-nominal-agreement",
+        "two-raters-ordinal-weighted-agreement"
       ],
       "status": "source-checked",
       "notes": "Do not infer pairing, category alignment, scale type, ordinal order, or weights."
@@ -6293,7 +6296,8 @@
         "cohen-kappa-two-raters"
       ],
       "testCaseIds": [
-        "agreement-two-rater-nominal"
+        "two-raters-nominal-agreement",
+        "two-raters-ordinal-weighted-agreement"
       ],
       "status": "source-checked",
       "notes": "Do not infer pairing, category alignment, scale type, ordinal order, or weights."
@@ -6353,7 +6357,8 @@
         "cohen-kappa-two-raters"
       ],
       "testCaseIds": [
-        "agreement-two-rater-nominal"
+        "two-raters-nominal-agreement",
+        "two-raters-ordinal-weighted-agreement"
       ],
       "status": "source-checked",
       "notes": "Do not infer pairing, category alignment, scale type, ordinal order, or weights."
@@ -6422,7 +6427,7 @@
         "cohen-kappa-two-raters"
       ],
       "testCaseIds": [
-        "agreement-two-rater-nominal"
+        "two-raters-ordinal-weighted-agreement"
       ],
       "status": "source-checked",
       "notes": "Do not infer pairing, category alignment, scale type, ordinal order, or weights."
@@ -6494,7 +6499,7 @@
         "cohen-kappa-two-raters"
       ],
       "testCaseIds": [
-        "agreement-two-rater-nominal"
+        "two-raters-ordinal-weighted-agreement"
       ],
       "status": "source-checked",
       "notes": "Do not infer pairing, category alignment, scale type, ordinal order, or weights."
