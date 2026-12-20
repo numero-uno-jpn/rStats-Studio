@@ -1437,3 +1437,10 @@
 - Preserved the lack of full likelihood for quasi families; Gamma's inverse-link default; negative-binomial theta/Poisson limit and glmNb versus general glm behavior; ordered-factor and proportional-odds requirements; and random-effects structure, singular fits and REML/ML distinctions.
 - Validated all 60 German entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
 - Result: zero structural issues. Next: translate concepts 61–65.
+
+## 2026-12-20 — Step 191: German translation batch 13
+
+- Translated concepts 61–65: generalized linear mixed models, cumulative-link mixed models, GEE, weighted GLM with sandwich standard errors, and multinomial logistic regression.
+- Preserved conditional versus marginal estimands; Laplace/adaptive quadrature restrictions; cumulative threshold and proportional-odds assumptions; GEE cluster independence and robust variance; the weighted GLM's ids = ~1 design, positive-weight requirement and HC0 × n/(n−1) variance; and multinomial baseline-category/reference coding.
+- Validated all 65 German entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
+- Result: zero structural issues. Next: translate concepts 66–70.
