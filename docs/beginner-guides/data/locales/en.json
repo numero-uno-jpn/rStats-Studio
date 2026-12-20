@@ -3890,27 +3890,35 @@
       "summary": "Maps categorical profiles into a low-dimensional space using chi-square distances and inertia.",
       "question": "Which row and column categories have similar profiles, and what are the main patterns in a multiway categorical data set?",
       "whenToUse": [
-        "Use simple correspondence analysis for a two-way contingency table.",
-        "Use multiple correspondence analysis for several categorical variables or an indicator matrix."
+        "Use simple correspondence analysis for a two-way contingency table when the goal is to explore similarities among row and column profiles.",
+        "Use multiple correspondence analysis for several categorical variables measured on the same individuals.",
+        "Use supplementary rows, columns or categories when they should be displayed in the map but should not determine the active solution."
       ],
       "assumptions": [
-        "The input table contains non-negative counts or a valid categorical indicator representation.",
-        "The geometry is based on chi-square distances between profiles.",
-        "Active categories determine the solution; supplementary categories are projected afterward."
+        "Simple CA requires a nonnegative count table with positive active row and column totals.",
+        "MCA requires categorical variables and uses complete cases; rows with missing or non-string values are omitted.",
+        "The geometry is based on chi-square distances between profiles and decomposes departures from independence; it is descriptive rather than a causal model."
       ],
       "interpretation": [
-        "Points close together have similar profiles under the chi-square geometry.",
-        "Inertia summarizes the variation represented by the dimensions.",
-        "The axes describe associations among categories; the map should be interpreted with contribution and quality-of-representation measures."
+        "Simple CA decomposes the standardized residuals from independence. Its singular values determine principal inertias, and total inertia equals the Pearson chi-square statistic divided by the grand total.",
+        "Row and column points represent profiles. Chi-square distances measure how different a profile is from its corresponding centroid; mass and inertia describe its weight and contribution to the total association.",
+        "Supplementary rows, columns or categories are projected into the active map after the axes are computed; they do not influence the solution.",
+        "MCA offers three variants: adjusted (the default Greenacre adjustment), indicator (CA of the indicator matrix) and Burt (CA of the Burt cross-product table). They use different inertia definitions.",
+        "The MCA category labels combine the variable name and level with `ps` (':' by default); the resulting category order is used by `subsetcat`."
       ],
       "cautions": [
-        "A low-dimensional map is an approximation and can distort distances.",
-        "Rare categories can have extreme coordinates and high influence.",
-        "The analysis is descriptive and does not establish causal relationships."
+        "Zero active row or column totals make simple CA undefined; supplementary points must also have a positive profile to be projected.",
+        "Rare categories can have large chi-square distances and strong influence; inspect masses, contributions and quality of representation, not coordinates alone.",
+        "The low-dimensional map approximates the full association geometry. A point close to another is meaningful only in the chosen scaling and represented dimensions.",
+        "The adjusted, indicator and Burt MCA variants use different inertia/eigenvalue definitions; do not compare their percentages as though they were on the same scale.",
+        "MCA omits incomplete rows; inspect `omitted` before interpreting the result. `subsetcat` indices are global one-based category indices, not within-variable level numbers.",
+        "The JCA lambda option is listed in the accepted-value type but is explicitly rejected by the implementation; use adjusted, indicator or Burt.",
+        "These methods are exploratory and do not return a p-value for the overall association or individual category contributions."
       ],
       "alternatives": [
-        "Use log-linear models for formal modelling of multiway count associations.",
-        "Use PCA for quantitative variables."
+        "Use log-linear models for formal modelling and hypothesis tests of multiway count associations.",
+        "Use chi-square tests for a focused test of independence in a two-way table.",
+        "Use PCA for quantitative variables rather than categorical profiles."
       ]
     },
     {
