@@ -7036,6 +7036,294 @@
       ],
       "status": "source-checked",
       "notes": "A nominal variable must not be treated as ordinal merely because labels or numeric codes can be sorted."
+    },
+    {
+      "id": "independent-proportions-prefer-prop-test",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "independent-proportions-test"
+      ],
+      "priority": 160,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "independent-proportions"
+          },
+          {
+            "path": "studyContext.independentProportions.groupColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.independentProportions.outcomeColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.independentProportions.eventLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.independentProportions.independentUnitsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.independentProportions.inferenceFramework",
+            "op": "eq",
+            "value": "asymptotic-chi-square"
+          },
+          {
+            "path": "studyContext.independentProportions.groupCount",
+            "op": "gte",
+            "value": 2
+          },
+          {
+            "any": [
+              {
+                "all": [
+                  {
+                    "path": "studyContext.independentProportions.groupCount",
+                    "op": "eq",
+                    "value": 2
+                  },
+                  {
+                    "path": "studyContext.independentProportions.referenceGroupLevel",
+                    "op": "exists",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.independentProportions.effectTarget",
+                    "op": "eq",
+                    "value": "risk-difference"
+                  }
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.independentProportions.groupCount",
+                    "op": "gt",
+                    "value": 2
+                  },
+                  {
+                    "path": "studyContext.independentProportions.omnibusTarget",
+                    "op": "eq",
+                    "value": "omnibus-equality"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The outcome is binary, the event and group denominators are defined, independent Bernoulli units are confirmed, and the prespecified asymptotic target is equality of proportions (with a risk-difference contrast for two groups).",
+        "ja": "二値アウトカムとイベント、群ごとの分母が定義され、独立した二項試行が確認され、事前規定された漸近法による比率の等しさ（2群ではリスク差）が目的です。"
+      },
+      "hardConstraint": false,
+      "evidenceRefs": [
+        "independent-proportions-test"
+      ],
+      "testCaseIds": [
+        "binary-proportions-three-independent-groups",
+        "independent-proportions-two-group-risk-difference"
+      ],
+      "status": "source-checked",
+      "notes": "propTest is not an exact test. Two-group CI is p1-p2 in the user-selected group order; k>=3 is omnibus only."
+    },
+    {
+      "id": "independent-proportions-abstain-dependent-units",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [],
+      "priority": 260,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "independent-proportions"
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.independentProportions.independentUnitsConfirmed",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "path": "studyContext.independentProportions.independentUnitsConfirmed",
+                "op": "eq",
+                "value": "unsure"
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "Independent Bernoulli units are not confirmed. Paired, repeated, clustered, or longitudinal binary observations require a dependence-aware method.",
+        "ja": "独立した二項試行が確認されていません。対応あり、反復、クラスター、縦断的な二値観測には依存構造を扱う方法が必要です。"
+      },
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "independent-proportions-test"
+      ],
+      "testCaseIds": [
+        "independent-proportions-dependent-units"
+      ],
+      "status": "source-checked",
+      "notes": "Do not treat repeated rows from one unit as independent trials."
+    },
+    {
+      "id": "independent-proportions-abstain-exact-framework",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [],
+      "priority": 255,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "independent-proportions"
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.independentProportions.inferenceFramework",
+                "op": "eq",
+                "value": "exact"
+              },
+              {
+                "path": "studyContext.independentProportions.inferenceFramework",
+                "op": "eq",
+                "value": "unsure"
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "propTest uses an asymptotic chi-square approximation. It must not be substituted when an exact procedure was prespecified or the inferential framework is unknown.",
+        "ja": "propTestは漸近カイ二乗近似を用います。正確法が事前規定されている場合や推測枠組みが不明な場合に代用してはいけません。"
+      },
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "independent-proportions-test",
+        "boschloo-unconditional-two-proportions",
+        "fisher-exact-conditional-2x2"
+      ],
+      "testCaseIds": [
+        "independent-proportions-exact-required"
+      ],
+      "status": "source-checked",
+      "notes": "For exactly two groups, the separate 2x2 association path contains conditional and unconditional exact alternatives; no k>2 exact method is implied."
+    },
+    {
+      "id": "independent-proportions-abstain-non-risk-difference-target",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [],
+      "priority": 250,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "independent-proportions"
+          },
+          {
+            "path": "studyContext.independentProportions.groupCount",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.independentProportions.effectTarget",
+                "op": "eq",
+                "value": "risk-ratio"
+              },
+              {
+                "path": "studyContext.independentProportions.effectTarget",
+                "op": "eq",
+                "value": "odds-ratio"
+              },
+              {
+                "path": "studyContext.independentProportions.effectTarget",
+                "op": "eq",
+                "value": "unsure"
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "propTest returns a risk-difference interval for two groups; it does not return a risk ratio or odds ratio.",
+        "ja": "propTestが2群で返す区間はリスク差です。リスク比やオッズ比は返しません。"
+      },
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "independent-proportions-test"
+      ],
+      "testCaseIds": [
+        "independent-proportions-risk-ratio-target"
+      ],
+      "status": "source-checked",
+      "notes": "Do not relabel a risk difference as a risk ratio or odds ratio."
+    },
+    {
+      "id": "independent-proportions-abstain-pairwise-multigroup",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [],
+      "priority": 245,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "independent-proportions"
+          },
+          {
+            "path": "studyContext.independentProportions.groupCount",
+            "op": "gt",
+            "value": 2
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.independentProportions.omnibusTarget",
+                "op": "eq",
+                "value": "pairwise"
+              },
+              {
+                "path": "studyContext.independentProportions.omnibusTarget",
+                "op": "eq",
+                "value": "unsure"
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "propTest provides an omnibus equality-of-proportions test for three or more groups but does not perform pairwise contrasts.",
+        "ja": "propTestは3群以上の比率の等しさをオムニバスで検定しますが、ペアごとの対比は行いません。"
+      },
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "independent-proportions-test"
+      ],
+      "testCaseIds": [
+        "independent-proportions-multigroup-pairwise"
+      ],
+      "status": "source-checked",
+      "notes": "Pairwise follow-up requires a prespecified contrast family and a suitable multiplicity procedure."
     }
   ],
   "selectionPolicy": {
