@@ -4589,12 +4589,15 @@
       "interpretation": [
         "MAE and RMSE summarize absolute and squared error; MASE scales errors relative to a training-series naive benchmark.",
         "Theil's U is available when a test set is supplied.",
-        "The Diebold–Mariano result tests a difference in expected loss under its assumptions; it does not establish which model is scientifically correct."
+        "The Diebold–Mariano result tests a difference in expected loss under its assumptions; it does not establish which model is scientifically correct.",
+        "tsCV defaults to one-step-ahead errors (h=1) and stores each forecast origin's errors in a separate row.",
+        "The Diebold–Mariano test uses the Harvey–Leybourne–Newbold correction and a t reference distribution with n−1 degrees of freedom."
       ],
       "cautions": [
         "Randomly shuffling time points leaks future information and is not ordinary time-series cross-validation.",
         "Overlapping multi-step forecast errors are dependent; horizon and variance-estimator choices matter.",
-        "Do not compare accuracy metrics calculated on different test periods or scales without adjustment."
+        "Do not compare accuracy metrics calculated on different test periods or scales without adjustment.",
+        "For h>1, a non-positive Diebold–Mariano variance triggers a warning and fallback to h=1; zero variance at h=1 is an error."
       ],
       "alternatives": [
         "Use residual diagnostics to check model adequacy, but do not substitute in-sample fit for out-of-sample accuracy.",
