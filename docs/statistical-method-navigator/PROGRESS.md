@@ -830,3 +830,14 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Reconciled the stale catalog counts in `PLAN.md`. The recorded CI checkpoint at commit `6cdc2b1474f0b92856df0444d6672438825fcc16` (run [50559949642](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50559949642)) passed the Node and Chromium jobs.
 - Scope: this is a catalog/reference integrity audit, not a review of the scientific correctness of every rule or a numerical validation of all 86 methods.
 - Commit: `712c352484f87672c3794324c2232e11680c694b`.
+
+### Step 71 — Profile-driven categorical-association intake and design routing (2026-12-20)
+- Added a distinct `association` research purpose only when the loaded profile contains at least two usable nominal/binary columns.
+- Added sequential, profile-derived selection of two distinct categorical columns. The second selector excludes the first selected column; profile facts (category counts and measurement types) are synchronized into the study context.
+- Added explicit confirmation of independent, paired, repeated, clustered, nested, or time-dependent observations. The profile alone is not treated as proof of independence.
+- Added a 2×2 sampling-framework question that distinguishes conditional inference on both margins from two independent binomial samples with group sizes fixed by design.
+- Added rule paths for Pearson chi-square (general tables beyond 2×2), Fisher exact (explicit conditional 2×2 framework), Boschloo unconditional exact (independent-binomial 2×2 framework), and McNemar (confirmed paired binary measurements). Unknown/unsupported dependence produces a hard abstention.
+- Added four decision scenarios for Fisher, Boschloo, paired binary, and clustered-abstention cases.
+- Added unit tests for candidate filtering, distinct variable selection, question progression, and method routing from the live JSON rule/method catalogs.
+- Validation: pending CI after this commit. All four methods remain marked `not-integrated`; this step adds recommendations only and does not enable execution.
+- Commits: engine `67da381f5042bcf769912f7fc351be82704e1da5`; questions `77c9a6025499c25f385d8af22769f81fb622bdfa`; rules `934d95477390579d14d176ac572e86efa7cf0178`; tests `8535930f07cf4398567a2129a481df100db5d379`; scenarios `6a37d5e3f6714622684caae4b1b7a28310e11ea7`.
