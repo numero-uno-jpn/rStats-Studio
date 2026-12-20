@@ -94,7 +94,7 @@ import * as rs from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/
 import * as desc from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/descriptive.js";
 import * as tests from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/tests.js";
 import { buildDatasetProfile } from "./navigator/dataset-profile.js";
-import { executePearsonChiSquare } from "./navigator/method-execution.js";
+import { executeFisherExact, executePearsonChiSquare } from "./navigator/method-execution.js";
 import { createInitialStudyContext, applyQuestionAnswer, buildNavigatorState } from "./navigator/decision-engine.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const words={
@@ -283,12 +283,29 @@ function renderPearsonExecutionResult(execution){
  const missingNote=lang==="ja"?"欠測を含むペアはrStats.js側で除外されます。":"Pairs with missing values are omitted by rStats.js.";
  return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0</div><h3>"+esc(title)+"</h3><div class='cards'>"+metric(t("stat"),result.statistic)+metric(t("df"),result.parameter)+metric(t("p"),result.pValue)+"</div>"+(observedTable?"<h4>"+esc(observedTitle)+"</h4>"+observedTable:"")+(expectedTable?"<h4>"+esc(expectedTitle)+"</h4>"+expectedTable:"")+"<p class='navigator-muted'>"+esc(missingNote)+"</p>"+warnings+"</div>";
 }
+function renderFisherExecutionResult(execution){
+ const result=execution.result||{},rowLevels=execution.rowLevels||[],colLevels=execution.colLevels||[];
+ const observed=execution.table||[];
+ const observedTable=observed.length?table(["",...colLevels],observed.map((row,i)=>[rowLevels[i]??String(i+1),...row])):"";
+ const interval=Array.isArray(result.confInt)?fmt(result.confInt[0])+" – "+fmt(result.confInt[1]):"—";
+ const warnings=(result.warnings||[]).map(w=>"<div class='navigator-alert'>"+esc(typeof w==="string"?w:(w.message||JSON.stringify(w)))+"</div>").join("");
+ const title=lang==="ja"?"Fisher正確検定の結果":"Fisher's exact test result";
+ const oddsLabel=lang==="ja"?"条件付きオッズ比":"Conditional odds ratio";
+ const intervalLabel=lang==="ja"?"95%信頼区間":"95% confidence interval";
+ const observedTitle=lang==="ja"?"観測度数":"Observed counts";
+ const orientation=lang==="ja"?"オッズ比の向きは、表示された行・列の水準順に従います。":"Odds-ratio orientation follows the displayed row and column level order.";
+ const missingNote=lang==="ja"?"欠測を含むペアは分割表の作成時に除外されます。":"Pairs with missing values are omitted when the contingency table is prepared.";
+ return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0</div><h3>"+esc(title)+"</h3><div class='cards'>"+metric(t("p"),result.pValue)+metric(oddsLabel,result.estimate)+metric(intervalLabel,interval)+"</div>"+(observedTable?"<h4>"+esc(observedTitle)+"</h4>"+observedTable:"")+"<p class='navigator-muted'>"+esc(orientation)+" "+esc(missingNote)+"</p>"+warnings+"</div>";
+}
 function runNavigatorMethod(methodId){
- if(methodId!=="pearson-chi-square-independence")return;
  try{
   const a=navContext.association?.variableAColumnId,b=navContext.association?.variableBColumnId;
   const columnName=id=>typeof id==="string"&&id.startsWith("column:")?id.slice(7):"";
-  navExecutionResult=executePearsonChiSquare(data,columnName(a),columnName(b),tests.chisqTest);
+  if(methodId==="pearson-chi-square-independence"){
+   navExecutionResult=executePearsonChiSquare(data,columnName(a),columnName(b),tests.chisqTest);
+  }else if(methodId==="fisher-exact-conditional-2x2"){
+   navExecutionResult=executeFisherExact(data,columnName(a),columnName(b),tests.fisherTest);
+  }else return;
   navExecutionError=null;
  }catch(error){navExecutionResult=null;navExecutionError=error?.message||String(error);}
  renderNavigatorFlow();
@@ -298,7 +315,7 @@ function renderNavigatorResults(state){
  const warnings=state.warnings.map(rule=>"<div class='navigator-alert'>"+esc(navLocal(rule.reason)||rule.id)+"</div>").join("");
  const abstentions=state.abstentions.map(rule=>"<div class='navigator-alert'>"+esc(navLocal(rule.reason)||rule.id)+"</div>").join("");
  const pending=state.pendingAsks.filter(rule=>!state.abstentions.some(abstention=>JSON.stringify(abstention.reason)===JSON.stringify(rule.reason))).map(rule=>"<div class='navigator-alert'>"+esc(navLocal(rule.reason)||rule.id)+"</div>").join("");
- const execution=navExecutionResult?renderPearsonExecutionResult(navExecutionResult):"";
+ const execution=navExecutionResult?(navExecutionResult.methodId==="fisher-exact-conditional-2x2"?renderFisherExecutionResult(navExecutionResult):renderPearsonExecutionResult(navExecutionResult)):"";
  const executionError=navExecutionError?"<div class='navigator-card navigator-error'>"+esc(navExecutionError)+"</div>":"";
  return "<div class='navigator-card'><div class='navigator-kicker'>"+esc(nt("recommendations"))+"</div><h3>"+esc(nt("recommendations"))+"</h3><p class='navigator-muted'>"+esc(navigatorCoverageNote())+"</p>"+(cards?"<div class='navigator-methods'>"+cards+"</div>":"<p class='navigator-muted'>"+esc(nt("noMethods"))+"</p>")+"<div class='navigator-actions'>"+(navHistory.length?"<button type='button' id='navBack'>"+esc(nt("back"))+"</button>":"")+"<button type='button' id='navRestart'>"+esc(nt("restart"))+"</button></div></div>"+execution+executionError+(warnings?"<div class='navigator-card'><h3>"+esc(nt("warnings"))+"</h3>"+warnings+"</div>":"")+(abstentions?"<div class='navigator-card'><h3>"+esc(nt("abstentions"))+"</h3>"+abstentions+"</div>":"")+(pending?"<div class='navigator-card'><h3>"+esc(nt("pending"))+"</h3>"+pending+"</div>":"");
 }
