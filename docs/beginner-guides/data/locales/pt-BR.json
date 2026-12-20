@@ -2029,6 +2029,341 @@
         "Use GEE quando o alvo forem efeitos médios populacionais e um modelo marginal for preferido.",
         "Use ANOVA de medidas repetidas para um delineamento balanceado sob suas hipóteses."
       ]
+    },
+    {
+      "id": "model.mixed.generalized",
+      "title": "Modelo linear generalizado misto",
+      "summary": "Combina uma distribuição de resposta generalizada e uma ligação com efeitos aleatórios para modelar resultados não gaussianos agrupados ou repetidos.",
+      "question": "Como os preditores se relacionam com um resultado binário, de contagem ou outro resultado não gaussiano considerando a variação entre grupos?",
+      "whenToUse": [
+        "Use para resultados binários ou de contagem agrupados ou repetidos quando efeitos condicionais específicos do sujeito ou conglomerado forem de interesse.",
+        "Escolha uma família e ligação apropriadas à resposta."
+      ],
+      "assumptions": [
+        "A família da resposta e a ligação correspondem ao resultado.",
+        "Efeitos aleatórios representam a estrutura de agrupamento e suas hipóteses distributivas são razoáveis.",
+        "Condicionalmente aos efeitos aleatórios, as observações seguem o modelo de resposta especificado.",
+        "A aproximação da verossimilhança (Laplace ou quadratura adaptativa) e a estrutura de efeitos aleatórios afetam a estimação.",
+        "O ajuste padrão usa a aproximação de Laplace; quadratura adaptativa de Gauss–Hermite é limitada a um termo escalar de efeito aleatório e famílias binomial/Poisson."
+      ],
+      "interpretation": [
+        "Efeitos fixos são condicionais aos efeitos aleatórios; com ligação logit, descrevem odds ratios condicionais.",
+        "Efeitos aleatórios representam desvios específicos de grupo em relação ao preditor linear de nível populacional.",
+        "Probabilidades ou taxas preditas podem ser calculadas condicionalmente aos efeitos aleatórios ou promediadas sobre sua distribuição; são quantidades diferentes."
+      ],
+      "cautions": [
+        "Não interprete coeficientes condicionais de modelos mistos como efeitos médios populacionais sem transformação ou marginalização.",
+        "Ajustes singulares e problemas de convergência exigem atenção.",
+        "O número de conglomerados e a complexidade dos efeitos aleatórios afetam a confiabilidade.",
+        "A implementação não aceita famílias binomial negativa ou quasi; modelos Gaussianos com ligação identidade pertencem ao modelo linear misto.",
+        "O resumo de coeficientes glmer não fornece valores p; relate estimativas e incerteza ou use um procedimento justificado de comparação de modelos."
+      ],
+      "alternatives": [
+        "Use GEE para efeitos marginais médios populacionais.",
+        "Use um GLM padrão quando as observações forem independentes.",
+        "Use um modelo linear misto para resultados quantitativos aproximadamente gaussianos."
+      ]
+    },
+    {
+      "id": "model.mixed.ordinal",
+      "title": "Modelo misto de ligação cumulativa",
+      "summary": "Estende a regressão ordinal com efeitos aleatórios para respostas categóricas ordenadas repetidas ou agrupadas.",
+      "question": "Como os preditores deslocam as categorias de resposta ordenadas após considerar diferenças entre sujeitos, avaliadores ou conglomerados?",
+      "whenToUse": [
+        "Use um modelo misto de ligação cumulativa para resultados categóricos ordenados medidos repetidamente ou agrupados em avaliadores, sujeitos, locais ou outras unidades.",
+        "Use interceptos aleatórios para modelar diferenças basais entre grupos e inclinações aleatórias quando se espera que o efeito de um preditor varie entre grupos.",
+        "Use `clmmPredict` para comunicar probabilidades preditas de categorias em valores especificados das covariáveis."
+      ],
+      "assumptions": [
+        "A resposta é ordinal e a ordem das categorias tem significado substantivo; defina-a explicitamente.",
+        "O modelo de ligação cumulativa supõe uma inclinação de efeito fixo comum entre limiares (odds proporcionais/regressão paralela), salvo se outro modelo for usado.",
+        "Efeitos aleatórios são modelados como gaussianos e representam dependência dentro dos grupos especificados; são necessários grupos e observações suficientes para estimar sua variância.",
+        "A ligação de efeito fixo e a estrutura dos limiares devem ser apropriadas à escala do resultado."
+      ],
+      "interpretation": [
+        "O modelo é g{P(Y ≤ j)} = θ_j − η, em que θ_j são limiares de categoria e η contém efeitos fixos e aleatórios. Um coeficiente de efeito fixo positivo desloca a probabilidade para categorias de resposta mais altas.",
+        "A ligação padrão é logit; probit, cauchit, log-log complementar e log-log também estão disponíveis. A estrutura padrão de limiares é flexível; symmetric, symmetric2 e equidistant impõem estrutura adicional aos pontos de corte.",
+        "`clmmSummary` relata limiares e efeitos fixos com erros-padrão, estatísticas z de Wald e valores p aproximados, além de componentes de variância dos efeitos aleatórios. `clmmVcov` retorna a matriz de covariância aproximada dos parâmetros.",
+        "`clmmPredict` retorna probabilidades de categoria por padrão. Seu `conditional: false` padrão define efeitos aleatórios como zero; `conditional: true` usa modos condicionais ajustados para grupos conhecidos e zero para grupos não vistos.",
+        "`clmmAnova` compara modelos de ligação cumulativa aninhados com um teste de razão de verossimilhanças."
+      ],
+      "cautions": [
+        "A hipótese de odds proporcionais diz respeito a inclinações de efeito fixo iguais entre limiares cumulativos; não é a mesma coisa que a opção flexível/simétrica/equidistante dos limiares.",
+        "O nAGQ = 1 padrão usa a aproximação de Laplace. Quadratura de Gauss–Hermite adaptativa ou não adaptativa com mais de um ponto é restrita a um único termo escalar de efeitos aleatórios.",
+        "Previsões populacionais com efeitos aleatórios iguais a zero não são probabilidades marginais promediadas sobre a distribuição dos efeitos aleatórios.",
+        "Valores p de Wald e a matriz de covariância usam uma aproximação de Hessiana numérica. Uma Hessiana singular ou não definida positiva (código de convergência 1) pode indicar variância zero ou parâmetro não identificado.",
+        "Variâncias de efeitos aleatórios são difíceis de estimar com poucos grupos; estimativas no limite e erros-padrão instáveis são possíveis.",
+        "`clmmAnova` é uma comparação de modelos aninhados por razão de verossimilhanças. Use as mesmas observações e estruturas compatíveis de resposta e efeitos aleatórios; não compare modelos não aninhados como se o teste fosse válido.",
+        "Linhas ausentes do modelo são omitidas por padrão; use `naAction: \"fail\"` para rejeitar valores ausentes ou `\"exclude\"` para preservar posições nas saídas por linha."
+      ],
+      "alternatives": [
+        "Use um modelo de ligação cumulativa sem efeitos aleatórios quando as observações forem independentes.",
+        "Use um modelo linear misto somente quando for defensável tratar o resultado como aproximadamente contínuo.",
+        "Use um modelo misto multinomial quando as categorias da resposta forem nominais, e não ordenadas."
+      ]
+    },
+    {
+      "id": "model.gee",
+      "title": "Equações de estimação generalizadas (GEE)",
+      "summary": "Estima efeitos de regressão médios populacionais para resultados agrupados ou repetidos usando uma correlação de trabalho e erros-padrão robustos.",
+      "question": "Qual é a associação média entre preditores e resposta na população-alvo, considerando a dependência dentro dos conglomerados?",
+      "whenToUse": [
+        "Use para resultados repetidos ou agrupados quando o alvo forem efeitos médios populacionais.",
+        "Forneça um identificador de conglomerado e escolha uma estrutura de correlação de trabalho apropriada à organização dos dados repetidos."
+      ],
+      "assumptions": [
+        "Os conglomerados são independentes entre si.",
+        "O modelo de média marginal está corretamente especificado.",
+        "O erro-padrão sanduíche é robusto à especificação incorreta da correlação de trabalho sob condições adequadas de grandes amostras, especialmente com muitos conglomerados independentes.",
+        "A correlação de trabalho escolhida pode melhorar a eficiência, mas não define o estimando."
+      ],
+      "interpretation": [
+        "Coeficientes descrevem relações marginais ou médias populacionais, não efeitos condicionais específicos de sujeitos.",
+        "Erros-padrão sanduíche robustos sustentam a inferência quando o número de conglomerados independentes é suficientemente grande.",
+        "A correlação de trabalho descreve a associação assumida dentro dos conglomerados usada na estimação."
+      ],
+      "cautions": [
+        "Um número pequeno de conglomerados pode tornar erros-padrão sanduíche pouco confiáveis.",
+        "GEE não estima efeitos aleatórios específicos de sujeitos.",
+        "O método exige IDs de conglomerado corretos; um ID incorreto altera a estrutura de dependência.",
+        "A implementação atual fornece somente erros-padrão sanduíche e não aceita a família binomial negativa."
+      ],
+      "alternatives": [
+        "Use um modelo linear generalizado misto para efeitos condicionais específicos de sujeitos e efeitos aleatórios explícitos.",
+        "Use um GLM padrão para observações independentes."
+      ]
+    },
+    {
+      "id": "model.weighted-glm",
+      "title": "Modelo linear generalizado ponderado com erros-padrão sanduíche",
+      "summary": "Ajusta um GLM ponderado e usa um estimador de variância sanduíche baseado no delineamento para o modelo ponderado simples aceito por rStats.js.",
+      "question": "Como os preditores se associam à resposta quando as observações têm pesos positivos de análise e são necessários erros-padrão sanduíche robustos?",
+      "whenToUse": [
+        "Use quando cada observação completa tiver um peso positivo e o delineamento GLM ponderado aceito corresponder à análise.",
+        "Use para famílias e ligações Gaussianas, binomiais ou do tipo Poisson aceitas; verifique o suporte exato da família no contrato da função."
+      ],
+      "assumptions": [
+        "Os pesos representam o esquema de ponderação pretendido para as observações.",
+        "A função atual segue o delineamento simples ids = ~1, sem estrutura geral de estratos/UPAs.",
+        "Todas as linhas do modelo devem estar completas; linhas ausentes afetam a correção de variância.",
+        "A variância sanduíche e a referência t com n-p graus de liberdade dependem da aproximação de grandes amostras/delineamento documentada.",
+        "Quasibinomial é aceita e produz a mesma tabela de coeficientes/erros-padrão que binomial; binomial negativa e outras famílias quasi, como quasi-Poisson, não são aceitas.",
+        "A função exige pesos positivos e finitos e linhas completas. Sua variância sanduíche é o estimador HC0 do GLM ponderado multiplicado por n/(n−1), com testes t em n−p graus de liberdade."
+      ],
+      "interpretation": [
+        "Coeficientes são os de um ajuste GLM usando os pesos fornecidos.",
+        "Erros-padrão usam a variância sanduíche HC0 multiplicada por n/(n−1).",
+        "Os testes usam distribuições t de referência com n-p graus de liberdade."
+      ],
+      "cautions": [
+        "Não descreva esta função como um modelo geral de pesquisa amostral complexa para estratificação arbitrária, conglomerados ou pesos replicados.",
+        "Pesos zero são rejeitados.",
+        "Binomial e quasibinomial produzem a mesma tabela; famílias binomial negativa e quasi não estão disponíveis.",
+        "AIC não é retornado.",
+        "O contrato público é especificamente para o delineamento ponderado simples ids = ~1; não é uma análise geral de pesquisa estratificada ou agrupada.",
+        "Pesos zero são rejeitados em vez de tratados como linhas a descartar; prepare os dados de análise com pesos estritamente positivos."
+      ],
+      "alternatives": [
+        "Use glm comum para observações independentes sem ponderação.",
+        "Use um modelo dedicado de delineamento amostral quando estratos, unidades primárias de amostragem ou pesos replicados precisarem ser representados.",
+        "Use GEE ou um modelo misto quando a dependência vier de observações repetidas ou agrupadas, e não de pesos amostrais."
+      ]
+    },
+    {
+      "id": "model.multinomial",
+      "title": "Regressão logística multinomial",
+      "summary": "Modela uma resposta nominal com várias categorias comparando cada categoria não de referência com uma categoria de referência escolhida.",
+      "question": "Como os preditores alteram as odds relativas de cada categoria do resultado em comparação com a categoria de referência?",
+      "whenToUse": [
+        "Use quando a resposta tem três ou mais categorias sem ordem significativa.",
+        "Especifique a categoria de referência e a codificação dos preditores antes de interpretar os coeficientes.",
+        "A implementação também converte uma resposta numérica em fator e descarta níveis não utilizados; verifique a ordem resultante das categorias antes do ajuste."
+      ],
+      "assumptions": [
+        "As categorias da resposta são nominais, não ordenadas.",
+        "As observações são independentes no modelo comum.",
+        "O modelo usa logits de categoria de referência; o primeiro nível da resposta é a referência.",
+        "Categorias esparsas ou separação podem tornar estimativas instáveis.",
+        "Pesos de caso, quando fornecidos, devem ser finitos e não negativos. A penalização decay padrão é zero e o padrão de iterações máximas é 100."
+      ],
+      "interpretation": [
+        "Cada linha de coeficientes corresponde a uma categoria não de referência em relação à categoria de referência.",
+        "Exponenciar um coeficiente fornece a mudança multiplicativa nas odds daquela categoria versus a referência para um aumento de uma unidade no preditor.",
+        "Probabilidades preditas das categorias fornecem um resumo mais claro da distribuição completa do resultado."
+      ],
+      "cautions": [
+        "Alterar a categoria de referência altera as comparações dos coeficientes.",
+        "Não use regressão multinomial quando as categorias tiverem uma ordem significativa e um modelo de ligação cumulativa for apropriado.",
+        "Um conjunto de preditores de alta dimensão pode causar sobreajuste, especialmente com categorias raras.",
+        "Quando decay é diferente de zero, as estimativas dos coeficientes incluem uma penalização quadrática, mas os erros-padrão relatados usam a Hessiana da verossimilhança não penalizada; interprete esses erros-padrão com cautela.",
+        "A interface multinom atual não aceita termos offset()."
+      ],
+      "alternatives": [
+        "Use regressão ordinal para categorias ordenadas.",
+        "Use regressão logística binária para um resultado binário."
+      ]
+    },
+    {
+      "id": "model.beta",
+      "title": "Regressão Beta",
+      "summary": "Modela um resultado contínuo proporcional estritamente entre zero e um, com um parâmetro de precisão separado que descreve a variabilidade.",
+      "question": "Como os preditores se relacionam com a média de uma proporção ou taxa contínua que está estritamente dentro de (0, 1)?",
+      "whenToUse": [
+        "Use para resultados fracionários contínuos, como taxas ou proporções, estritamente maiores que zero e menores que um.",
+        "Use um submodelo de precisão quando a variabilidade mudar sistematicamente com os preditores.",
+        "A implementação também oferece ajustes corrigidos por viés e com viés reduzido; informe o método de estimação porque ele altera o estimador.",
+        "O estimador padrão é máxima verossimilhança; estimadores corrigidos por viés e com viés reduzido também estão disponíveis e devem ser relatados."
+      ],
+      "assumptions": [
+        "Cada resposta deve estar estritamente dentro de (0, 1); a implementação atual rejeita zeros e uns exatos.",
+        "A relação média-precisão da distribuição Beta é apropriada aos dados.",
+        "A ligação padrão da média é logit; a ligação de precisão é identidade para precisão constante e log para uma fórmula de precisão.",
+        "A ligação padrão da média é logit. A ligação de precisão é identidade para precisão constante e log quando se usa um submodelo de precisão."
+      ],
+      "interpretation": [
+        "O modelo da média descreve a proporção esperada na escala da resposta após aplicar a ligação inversa.",
+        "O parâmetro de precisão controla a concentração em torno da média; maior precisão significa menor variabilidade para uma dada média.",
+        "Coeficientes estão na escala da ligação escolhida, não são mudanças diretas em pontos percentuais."
+      ],
+      "cautions": [
+        "Não use este modelo sem alterações quando os valores incluírem zeros ou uns exatos.",
+        "Os submodelos da média e da precisão devem usar linhas compatíveis.",
+        "Verifique convergência e valores ajustados próximos aos limites.",
+        "A interface de fórmula não aceita termos offset(), e uma resposta constante não tem estimativa finita de precisão."
+      ],
+      "alternatives": [
+        "Use regressão binomial para contagens de sucessos em tentativas conhecidas.",
+        "Use regressão logística para resultados binários."
+      ]
+    },
+    {
+      "id": "model.tobit",
+      "title": "Regressão Tobit para resultados censurados",
+      "summary": "Ajusta um modelo paramétrico de resposta latente quando um resultado quantitativo é censurado em limites inferiores ou superiores conhecidos; o Tobit Gaussiano clássico é o padrão.",
+      "question": "Como os preditores se relacionam com um resultado quantitativo subjacente quando alguns valores são conhecidos apenas por estarem além de um limite de censura?",
+      "whenToUse": [
+        "Use quando observações no limite conhecido ou além dele são registradas nesse limite, em vez de serem observadas em seus valores verdadeiros.",
+        "O modelo Tobit Gaussiano clássico supõe uma resposta linear latente normal com censura à esquerda em zero por padrão.",
+        "Os limites padrão são left = 0 e right = Infinity. Outras distribuições de erro aceitas incluem formas logística, t, valor extremo, Weibull e log-normal."
+      ],
+      "assumptions": [
+        "A resposta latente segue um modelo linear de média com erros normalmente distribuídos e variância constante na forma clássica.",
+        "Os limites de censura são conhecidos e especificados corretamente.",
+        "Censura é diferente de truncamento: unidades censuradas permanecem nos dados, mas seus valores exatos não são observados.",
+        "A distribuição de erro Gaussiana é o padrão clássico; distribuições alternativas impõem hipóteses diferentes sobre o erro latente. A distribuição t usa por padrão 4 graus de liberdade."
+      ],
+      "interpretation": [
+        "Coeficientes descrevem o modelo de resposta latente, não simplesmente a média dos valores observados truncados.",
+        "A verossimilhança combina contribuições de densidade para valores não censurados e probabilidades de cauda para valores censurados.",
+        "A saída de razão de verossimilhanças pode comparar o modelo ajustado com um modelo somente com intercepto.",
+        "A estatística de razão de verossimilhanças relatada compara o modelo ajustado com um modelo somente com intercepto."
+      ],
+      "cautions": [
+        "Não use Tobit apenas porque o resultado é assimétrico ou tem muitos zeros; os zeros devem representar censura em um limite conhecido.",
+        "O limite esquerdo padrão é zero; especifique limites que correspondam ao processo de medição.",
+        "A interface de fórmula atual não aceita termos offset.",
+        "Pesos de caso, se fornecidos, devem ser positivos. A interface de fórmula não aceita termos offset()."
+      ],
+      "alternatives": [
+        "Use um modelo hurdle ou inflacionado de zeros quando zeros forem um processo separado de geração de resultados.",
+        "Use métodos de sobrevivência para censura de tempo até evento, em vez de tratar o tempo do evento como resposta Tobit."
+      ]
+    },
+    {
+      "id": "model.quantile",
+      "title": "Regressão quantílica",
+      "summary": "Modela um quantil condicional selecionado de uma resposta quantitativa, em vez de sua média condicional.",
+      "question": "Como os preditores se relacionam com a parte inferior, mediana ou superior da distribuição do resultado?",
+      "whenToUse": [
+        "Use quando a mediana condicional ou outro quantil for o alvo científico.",
+        "Ajuste vários valores de tau para examinar como as associações dos preditores variam ao longo da distribuição condicional.",
+        "Vários valores de tau podem ser ajustados em uma chamada para comparar quantis condicionais."
+      ],
+      "assumptions": [
+        "A resposta é numérica e o quantil condicional é representado adequadamente pelo preditor linear selecionado.",
+        "Tau deve estar estritamente entre zero e um.",
+        "A matriz de delineamento deve ter posto completo; a implementação atual não aceita termos offset.",
+        "O tau padrão é 0,5, portanto uma chamada sem alterações estima a mediana condicional."
+      ],
+      "interpretation": [
+        "Em tau = 0,5, o modelo estima a mediana condicional.",
+        "Um coeficiente descreve a mudança no quantil condicional selecionado para um aumento de uma unidade no preditor, mantendo os demais termos fixos.",
+        "Valores diferentes de tau podem ter coeficientes diferentes, revelando heterogeneidade ao longo da distribuição do resultado."
+      ],
+      "cautions": [
+        "Coeficientes de regressão quantílica não são efeitos sobre a média.",
+        "Um coeficiente em um quantil não descreve toda a distribuição da resposta.",
+        "Verifique tamanho amostral e colinearidade dos preditores, especialmente para quantis extremos."
+      ],
+      "alternatives": [
+        "Use regressão linear para efeitos sobre a média condicional.",
+        "Use regressão robusta quando o alvo continuar sendo a média condicional, mas for necessária resistência a valores atípicos."
+      ]
+    },
+    {
+      "id": "model.robust",
+      "title": "Regressão robusta M e MM",
+      "summary": "Ajusta uma reta ou modelo de regressão que reduz a influência de resíduos grandes em comparação com mínimos quadrados ordinários.",
+      "question": "Como os preditores se associam a um resultado quantitativo quando alguns resíduos grandes poderiam dominar o ajuste por mínimos quadrados?",
+      "whenToUse": [
+        "Use quando a resposta contém valores atípicos verticais influentes e um ajuste linear robusto for cientificamente apropriado.",
+        "Escolha estimação M ou MM e sua função psi conforme a robustez e eficiência desejadas."
+      ],
+      "assumptions": [
+        "A estrutura da média condicional ainda é representada adequadamente pelos termos do modelo.",
+        "Procedimentos robustos reduzem o peso de resíduos grandes, mas valores de alta alavancagem nos preditores ainda podem ser influentes.",
+        "A estimação MM usa um ponto inicial robusto e uma etapa M redescendente; as opções disponíveis são mais restritas que na estimação M comum.",
+        "O ajuste M padrão usa psi de Huber; MM exige psi de Hampel ou bisquare e não aceita pesos de caso nem ponto inicial fornecido pelo usuário.",
+        "A estimativa de escala padrão é o desvio absoluto mediano; a estimação MM começa com um ajuste M robusto antes da etapa redescendente."
+      ],
+      "interpretation": [
+        "Coeficientes descrevem a relação linear robusta ajustada sob a função de perda selecionada.",
+        "A função psi determina como resíduos contribuem para a estimação.",
+        "O resultado não é idêntico a um ajuste de mínimos quadrados, mesmo quando a maioria das observações segue um modelo de erro normal."
+      ],
+      "cautions": [
+        "Regressão robusta não resolve automaticamente alavancagem, dependência, não linearidade ou variáveis omitidas.",
+        "O método MM atual não aceita pesos de caso nem um ponto inicial fornecido pelo usuário.",
+        "Investigue observações incomuns em vez de presumir que sejam erros."
+      ],
+      "alternatives": [
+        "Use mínimos quadrados quando suas hipóteses forem apropriadas e valores atípicos não forem influentes.",
+        "Use a reta resistente de Tukey para uma reta bivariada robusta simples.",
+        "Use regressão quantílica quando o alvo for um quantil condicional, e não a média."
+      ]
+    },
+    {
+      "id": "model.nonlinear",
+      "title": "Regressão não linear por mínimos quadrados",
+      "summary": "Ajusta uma função de média não linear especificada pelo usuário minimizando a soma dos quadrados dos resíduos.",
+      "question": "Como os parâmetros do modelo determinam uma resposta quantitativa por meio de uma função não linear?",
+      "whenToUse": [
+        "Use quando a teoria do domínio especificar uma função de média não linear, como saturação ou crescimento exponencial.",
+        "Use modelos auto-iniciais quando puderem fornecer valores iniciais razoáveis para os parâmetros.",
+        "Forneça valores iniciais para todos os parâmetros livres, a menos que um modelo SS auto-inicial aceito possa fornecê-los. O número de observações utilizáveis deve exceder o número de parâmetros."
+      ],
+      "assumptions": [
+        "A função não linear especificada é apropriada à média condicional.",
+        "Os parâmetros são identificáveis na faixa observada do preditor.",
+        "Os valores iniciais estão suficientemente próximos de uma região em que o otimizador possa convergir.",
+        "A inferência usual por mínimos quadrados depende de um modelo apropriado de variância residual.",
+        "O algoritmo padrão é Gauss–Newton; projeção variável e o algoritmo port com restrições de limites são alternativas. Limites são aceitos somente com port."
+      ],
+      "interpretation": [
+        "Parâmetros descrevem características da curva não linear, como uma assíntota ou ponto de meia saturação.",
+        "Erros-padrão e intervalos dependem da curvatura local do objetivo próximo da solução ajustada.",
+        "Previsões baseiam-se na função não linear ajustada."
+      ],
+      "cautions": [
+        "Valores iniciais ruins ou identificação fraca podem causar não convergência ou estimativas enganosas.",
+        "Um ajuste numericamente convergente não estabelece que a função escolhida seja cientificamente correta.",
+        "A interface de fórmula atual não aceita termos offset.",
+        "Pesos de observação zero são permitidos, pesos ausentes removem linhas, mas valores infinitos de resposta ou preditor são rejeitados."
+      ],
+      "alternatives": [
+        "Use regressão linear quando a relação média for adequadamente linear.",
+        "Use um modelo não linear generalizado ou baseado em verossimilhança quando a distribuição da resposta não for bem representada por mínimos quadrados."
+      ]
     }
   ]
 }
