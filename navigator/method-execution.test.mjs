@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareCochranQInputs, executeCochranQ, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, prepareFriedmanManyOneInputs, executeFriedmanNemenyiManyOne, prepareDunnettInputs, executeDunnett, prepareDunnManyOneInputs, executeDunnManyOne, prepareConoverManyOneInputs, executeConoverManyOne, prepareSteelManyOneInputs, executeSteelManyOne } from "./method-execution.js";
+import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareTamhaneT2Inputs, executeTamhaneT2, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareCochranQInputs, executeCochranQ, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, prepareFriedmanManyOneInputs, executeFriedmanNemenyiManyOne, prepareDunnettInputs, executeDunnett, prepareDunnManyOneInputs, executeDunnManyOne, prepareConoverManyOneInputs, executeConoverManyOne, prepareSteelManyOneInputs, executeSteelManyOne } from "./method-execution.js";
 
 test("delegates contingency statistics to rStats.js and normalizes category labels and missing values", () => {
   const data = {
@@ -1335,6 +1335,53 @@ test("one-sample execution permits one-sided infinite confidence limits and reje
  assert.throws(()=>executeOneSampleTTest(data,"score",0,"two.sided","no-missing-values",fake,0.8),/confidence level/);
 });
 
+
+test("Tamhane T2 adapter delegates all-pairs Welch inference and maps the lower-triangle labels",()=>{
+ const fixture=JSON.parse(readFileSync(new URL("../fixtures/tamhane-scipy-1.17.0.json",import.meta.url),"utf8"));
+ const levels=Object.keys(fixture.args.groups),data={outcome:[],group:[]};
+ levels.forEach(level=>fixture.args.groups[level].forEach(value=>{data.outcome.push(value);data.group.push(level);}));
+ let call;
+ const expected={method:"Tamhane's T2-test for unequal variances",statistic:[[fixture.expected.statistic[0][0],NaN],[fixture.expected.statistic[1][0],fixture.expected.statistic[1][1]]],
+  pValue:[[fixture.expected.pValue[0][0],NaN],[fixture.expected.pValue[1][0],fixture.expected.pValue[1][1]]],
+  rowNames:["TAMHANE_GROUP_0002","TAMHANE_GROUP_0003"],colNames:["TAMHANE_GROUP_0001","TAMHANE_GROUP_0002"],
+  pAdjustMethod:"T2 (Sidak)",dist:"t",alternative:"two.sided",warnings:[]};
+ const result=executeTamhaneT2(data,"outcome","group",levels,"no-missing-values","continuous",true,false,"all-pairs","yes","tamhane-t2",
+  (x,g,options)=>{call={x,g,options};return expected;});
+ assert.deepEqual(call.x,data.outcome);
+ assert.deepEqual(call.g,levels.flatMap((level,index)=>fixture.args.groups[level].map(()=> "TAMHANE_GROUP_"+String(index+1).padStart(4,"0"))));
+ assert.deepEqual(call.options,{welch:true});
+ assert.equal(result.methodId,"tamhane-t2-all-pairs-unequal-variance-means");
+ assert.deepEqual(result.result.rowNames,["B","C"]);
+ assert.deepEqual(result.result.colNames,["A","B"]);
+ assert.equal(result.result.pAdjustMethod,"T2 (Sidak)");
+ assert.equal(result.welch,true);
+ assert.deepEqual(result.groupCounts.map(group=>group.n),[4,5,6]);
+ assert.equal(result.completeRows,15);
+ assert.equal(result.result.statistic[0][0],fixture.expected.statistic[0][0]);
+ assert.equal(result.result.pValue[1][1],fixture.expected.pValue[1][1]);
+ assert.ok(Number.isNaN(result.result.statistic[0][1]));
+});
+
+test("Tamhane T2 preparation requires confirmed continuous independent all-pairs design and complete groups",()=>{
+ const data={outcome:[1,2,3,4,5,6],group:["A","A","B","B","C","C"]};
+ const args=[data,"outcome","group",["A","B","C"],"no-missing-values","continuous",true,false,"all-pairs","yes","tamhane-t2"];
+ assert.deepEqual(prepareTamhaneT2Inputs(...args).groups,[[1,2],[3,4],[5,6]]);
+ assert.throws(()=>prepareTamhaneT2Inputs(...args.slice(0,5).concat(["ordinal",true,false,"all-pairs","yes","tamhane-t2"])),/confirmed continuous/);
+ assert.throws(()=>prepareTamhaneT2Inputs(...args.slice(0,7).concat([true,"all-pairs","yes","tamhane-t2"])),/unequal-variance/);
+ assert.throws(()=>prepareTamhaneT2Inputs(...args.slice(0,8).concat(["many-to-one","yes","tamhane-t2"])),/all-pairs family/);
+ assert.throws(()=>prepareTamhaneT2Inputs(...args.slice(0,9).concat(["no","tamhane-t2"])),/all-pairs family/);
+ assert.throws(()=>prepareTamhaneT2Inputs(...args.slice(0,10).concat(["games-howell"])),/all-pairs family/);
+ assert.throws(()=>prepareTamhaneT2Inputs({...data,outcome:[1,2,3,4,5,null]},"outcome","group",["A","B","C"],"no-missing-values","continuous",true,false,"all-pairs","yes","tamhane-t2"),/prespecified complete-case/);
+ assert.throws(()=>prepareTamhaneT2Inputs({outcome:[1,2,3,4,5],group:["A","A","B","B","C"]},"outcome","group",["A","B","C"],"no-missing-values","continuous",true,false,"all-pairs","yes","tamhane-t2"),/at least two complete observations/);
+});
+
+test("Tamhane T2 validates the pinned public result and rejects malformed matrices or options",()=>{
+ const data={outcome:[1,2,3,4,5,6],group:["A","A","B","B","C","C"]};
+ const args=[data,"outcome","group",["A","B","C"],"no-missing-values","continuous",true,false,"all-pairs","yes","tamhane-t2"];
+ assert.throws(()=>executeTamhaneT2(...args,null),/tamhaneT2Test export/);
+ assert.throws(()=>executeTamhaneT2(...args,()=>({method:"Tamhane's T2-test for unequal variances",statistic:[[1,NaN],[2,3]],pValue:[[0.1,NaN],[0.2,1.1]],rowNames:["TAMHANE_GROUP_0002","TAMHANE_GROUP_0003"],colNames:["TAMHANE_GROUP_0001","TAMHANE_GROUP_0002"],pAdjustMethod:"T2 (Sidak)",dist:"t",alternative:"two.sided",warnings:[]})),/invalid Tamhane T2 result/);
+ assert.throws(()=>executeTamhaneT2(...args,()=>({method:"Tamhane's T2-test for unequal variances",statistic:[[1,0],[2,3]],pValue:[[0.1,NaN],[0.2,0.3]],rowNames:["TAMHANE_GROUP_0002","TAMHANE_GROUP_0003"],colNames:["TAMHANE_GROUP_0001","TAMHANE_GROUP_0002"],pAdjustMethod:"T2 (Sidak)",dist:"t",alternative:"two.sided",warnings:[]})),/invalid Tamhane T2 result/);
+});
 
 test("classical one-way adapter requires an explicit common-variance decision and delegates varEqual true",()=>{
  const fixture=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/fixtures/classical-oneway-anova-rstats-1.43.0.json",import.meta.url),"utf8"));
