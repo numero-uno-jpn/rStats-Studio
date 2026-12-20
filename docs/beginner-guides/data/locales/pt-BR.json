@@ -4539,7 +4539,7 @@
         "Interpolação de valores ausentes não é modelo geral de dados ausentes."
       ],
       "alternatives": [
-        "Use modelo estrutural espaço de estados quando estados latentes de nível/tendência/sazonalidade e ruído de observação devam ser modelados explicitamente.",
+        "Use modelo estrutural de espaço de estados quando estados latentes de nível/tendência/sazonalidade e ruído de observação devam ser modelados explicitamente.",
         "Use métodos de previsão quando o objetivo principal for prever observações futuras.",
         "Use análise espectral quando a questão principal envolver periodicidade e estrutura no domínio da frequência."
       ]
@@ -4569,7 +4569,7 @@
         "Mantenha registro de quais valores foram observados e quais foram preenchidos."
       ],
       "alternatives": [
-        "Use modelo espaço de estados capaz de lidar com instantes não observados quando suas hipóteses estocásticas forem adequadas.",
+        "Use modelo de espaço de estados capaz de lidar com instantes não observados quando suas hipóteses estocásticas forem adequadas.",
         "Para mecanismos complexos de ausência ou lacunas longas, use estratégia de imputação baseada em modelo que represente incerteza e mecanismo de ausência.",
         "Para substituir valores atípicos, use método de limpeza de série temporal somente após avaliar se valor incomum é erro ou evento real."
       ]
@@ -5311,7 +5311,7 @@
     },
     {
       "id": "timeseries.state-space",
-      "title": "Modelos estruturais de séries temporais e modelos espaço de estados de Kalman",
+      "title": "Modelos estruturais de séries temporais e modelos de espaço de estados de Kalman",
       "summary": "Representa série temporal como observações ruidosas de estados latentes evolutivos de nível, tendência ou sazonalidade, estimados e atualizados por métodos de Kalman.",
       "question": "Qual estado latente de nível, tendência ou sazonalidade explica melhor a série observada e como ele muda ao longo do tempo?",
       "whenToUse": [
@@ -5321,7 +5321,7 @@
       "assumptions": [
         "Equações de transição de estado e observação escolhidas descrevem razoavelmente evolução das componentes latentes e observações.",
         "Perturbações de estado e erros de observação são representados pelas componentes de variância do modelo; StructTS estima por máxima verossimilhança Gaussiana.",
-        "Estado inicial e sua covariância são apropriados. Rotinas Kalman de baixo nível exigem matrizes e vetores de espaço de estados mutuamente compatíveis.",
+        "Estado inicial e sua covariância são apropriados. Rotinas Kalman de baixo nível exigem matrizes e vetores do espaço de estados mutuamente compatíveis.",
         "Observações ausentes podem ser ignoradas pelo filtro após inicialização, mas StructTS exige primeira observação presente e pelo menos duas observações no total."
       ],
       "interpretation": [
