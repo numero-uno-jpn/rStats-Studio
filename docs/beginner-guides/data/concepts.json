@@ -9002,7 +9002,8 @@
         "The indirect effect is the product a × b; the product-of-coefficients approach is not the same as the full potential-outcomes ACME/ADE procedure.",
         "Sobel uses a normal approximation to the product; mediationMonteCarlo propagates uncertainty in the estimated path coefficients by simulation.",
         "The causal interpretation still requires strong no-unmeasured-confounding assumptions for treatment, mediator and outcome relationships.",
-        "Use the same analysis rows and a model specification appropriate to the variables; the helper does not automatically resolve confounding or model misspecification."
+        "Use the same analysis rows and a model specification appropriate to the variables; the helper does not automatically resolve confounding or model misspecification.",
+        "For Sobel, SE(ab) = sqrt(b² sa² + a² sb²) and z = ab/SE, using the treatment coefficient a from the mediator model and mediator coefficient b from the outcome model."
       ]
     },
     "sourceRefs": [
@@ -9015,6 +9016,11 @@
         "path": "docs/guide/16-levels.md",
         "section": "Treatment and control values in mediate",
         "purpose": "Treatment coding and mediator/outcome path interpretation."
+      },
+      {
+        "path": "spec/rstats-cs/functions/causal/sobel-test.json",
+        "section": "semantics",
+        "purpose": "Sobel indirect-effect formula, standard error, z statistic and required model coefficients."
       }
     ],
     "review": {
@@ -9062,7 +9068,10 @@
         "The helper reports ACME, ADE and total effects at low/high moderator values and an index equal to the difference in ACME across those values.",
         "Its default method is Monte Carlo for two linear models and otherwise delegates to mediate; the supported model combinations and data restrictions therefore matter.",
         "Causal interpretation requires the same strong treatment–outcome, treatment–mediator and mediator–outcome confounding assumptions as mediation, plus a justified moderator specification.",
-        "Do not confuse probing a predictor-by-moderator interaction with moderated mediation; the estimands and model paths differ."
+        "Do not confuse probing a predictor-by-moderator interaction with moderated mediation; the estimands and model paths differ.",
+        "By default, wLow and wHigh are moderator mean minus/plus one SD. For binary treatment, default controlValue/treatValue are the smaller/larger values; for non-binary numeric treatment, defaults are mean minus/plus one SD.",
+        "The index of moderated mediation is ACME(wHigh) minus ACME(wLow); the sign therefore depends on the chosen high/low values.",
+        "Monte Carlo mode draws coefficients from both linear models; mediate mode fits mediate separately at wLow and wHigh. nmc/sims and robustSE apply only to their corresponding method."
       ]
     },
     "sourceRefs": [
@@ -9075,6 +9084,11 @@
         "path": "docs/guide/16-levels.md",
         "section": "Treatment and control values in mediate",
         "purpose": "Treatment coding and conditional mediation interpretation."
+      },
+      {
+        "path": "spec/rstats-cs/functions/causal/moderated-mediation.json",
+        "section": "semantics",
+        "purpose": "Default treatment/moderator values, ACME/ADE formulas, index direction and method-specific options."
       }
     ],
     "review": {
