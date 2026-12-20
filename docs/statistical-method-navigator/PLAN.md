@@ -404,7 +404,7 @@ Boschloo's route requires explicit confirmation of all interpretation-defining r
 - Corrected a pre-existing hard abstention that globally suppressed every method when constant-error assumptions were not plausible. It now excludes only the fixed-limit Bland–Altman method, allowing the regression-based alternative when all its own design requirements are met.
 - Chromium verified the ten-pair R 4.6.2 `loaMore` fixture. The bias regression intercept/slope and first lower/upper fitted limits matched the reference values; the browser also verified the pair table, excluded-pair reporting, and no-CI/extrapolation cautions.
 - GitHub Actions run [50588255646](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50588255646) passed all 118 Node.js tests and the full Chromium smoke suite using production method metadata. Regression-based Bland–Altman is now `implemented` / `implemented-and-verified`.
-- Repeated-measures Bland–Altman has been integrated; the next method family to audit is diagnostic accuracy. The new Studio browser smoke cases passed in GitHub Actions run [50591095489](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50591095489).
+- Repeated-measures Bland–Altman has been integrated; the next method family to audit is diagnostic accuracy, starting with the fixed-threshold binary 2×2 method. The new Studio browser smoke cases passed in GitHub Actions run [50591095489](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50591095489).
 
 ### Eighteenth verified execution — repeated-measures Bland–Altman (2026-12-20)
 

@@ -1260,3 +1260,13 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - The constant/unpaired case passed with 42 x measurements, 22 y measurements, and 12 shared subjects: mean difference −2.425; limits −16.794 to 11.944; both MOVER intervals displayed.
 - Existing basic and regression Bland–Altman browser checks also passed. Repeated-measures Bland–Altman is now verified in Studio for both supported true-value structures.
 - Commits: UI integration `cf9362c59b493e51f82e376cae7c49555d861070`; smoke text-normalization fix `28c371d2d465d9fc2854faf42ed0938dd32b2b37`.
+
+
+### Step 124 — Audit binary diagnostic accuracy API and R reference (2026-12-20)
+
+- Inspected rStats.js v1.43.0 `diagnosticTests` implementation, its TSDoc and tests, the public `tests` entry, and the R 4.6.2 `epiTests` fixture/oracle notes. Confirmed that the API is available as `tests.diagnosticTests`; the method metadata now points to the directly imported `tests` entry.
+- Confirmed the required count-table orientation `[[TP, FP], [FN, TN]]`, with rows index-test positive/negative and columns reference-standard positive/negative. Input cells must be nonnegative integers and every row/column total must be positive.
+- Confirmed exact (Clopper–Pearson), Wilson, and Jeffreys proportion intervals; optional target prevalence returns PPV/NPV point estimates only. Agresti is not supported. LR intervals use Simel et al.; diagnostic OR uses Woolf; Youden/NND endpoint intervals have no stated coverage.
+- Reviewed the 117-case R 4.6.2 `epiTests` fixture and upstream tests for zero cells, invalid options, and target-prevalence calculations. Zero cells may yield infinite ratios and NaN interval endpoints without correction; zero margins are rejected.
+- Identified mandatory design guards: one independent subject per row; both binary test/reference results per subject; explicit positive levels; consistent reference-standard verification; visible missing/indeterminate counts; and explicit sampling/prevalence context. Case-control/enriched samples must not present sample PPV/NPV as population predictive values. Continuous markers without a prespecified threshold remain on the ROC path.
+- Added `diagnostic-accuracy-audit.md` and updated the method register. The method remains `needs-integration` / `not-integrated`; no recommendation or execution rule has been added in this audit step.

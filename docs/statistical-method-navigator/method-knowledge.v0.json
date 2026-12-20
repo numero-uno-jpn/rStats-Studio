@@ -3541,11 +3541,11 @@
       ],
       "implementation": {
         "package": "@numero-uno-jpn/rstats",
-        "entry": "root",
+        "entry": "tests",
         "export": "diagnosticTests",
         "verifiedVersion": "1.43.0",
         "status": "needs-integration",
-        "api": "diagnosticTests([[TP, FP], [FN, TN]], { method: 'exact', prevalence: targetPrevalence }); rows are index-test positive/negative and columns are reference-standard present/absent.",
+        "api": "tests.diagnosticTests([[TP, FP], [FN, TN]], { method: 'exact' | 'wilson' | 'jeffreys', confLevel, prevalence? }); exact is Clopper–Pearson; prevalence adds point estimates ppvAtPrevalence and npvAtPrevalence without intervals.",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/diagnosticTests.ts",
         "apiAvailability": "verified-public-export",
         "studioExecutionStatus": "not-integrated"
@@ -3568,7 +3568,7 @@
         "status": "source-checked",
         "reviewedOn": "2026-12-20",
         "confidence": "moderate",
-        "notes": "API and table orientation verified. Diagnostic study biases and reference-standard quality require contextual review."
+        "notes": "Verified the public rStats.js v1.43.0 tests/root export, 2×2 orientation, interval options, target-prevalence outputs, zero-cell behavior, and R 4.6.2 epiR fixture (117 cases). Case-control sampling, reference-standard quality, verification bias, and indeterminate results require explicit design guards."
       }
     },
     {
