@@ -65,6 +65,9 @@ async function testCategoricalAssociation(page, csv, dependenceLabel, frameworkL
   await page.locator('[data-answer-field="dependence"]').selectOption({ label: dependenceLabel });
   await page.locator('[data-answer-field="dependenceConfirmed"]').selectOption({ label: "Yes" });
   await page.locator("#navQuestionForm button[type=submit]").click();
+  if (dependenceLabel === "Paired measurements on the same units") {
+    await answerQuestion(page, "Are the two selected binary measurements", "Yes — each row contains both measurements from the same unit");
+  }
   if (frameworkLabel) {
     await answerQuestion(page, "For this 2×2 table", frameworkLabel);
   }
