@@ -1135,6 +1135,13 @@
               "op": "eq",
               "value": true
             }
+          },
+          {
+            "not": {
+              "path": "studyContext.estimand.kind",
+              "op": "eq",
+              "value": "equivalence-of-proportions"
+            }
           }
         ]
       }
