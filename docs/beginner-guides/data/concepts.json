@@ -944,39 +944,44 @@
       "dependence": "paired",
       "design": "Measures association for ordered categories; polychoric and polyserial coefficients use an underlying latent continuous-variable model, whereas Goodman–Kruskal gamma is based on concordant and discordant pairs.",
       "requirements": [
-        "Preserve the order of ordinal categories; nominal labels alone do not define the order.",
-        "Polychoric correlation assumes latent continuous variables divided by thresholds into observed categories.",
-        "Polyserial correlation uses a latent continuous variable for the ordinal measure and a quantitative observed partner.",
-        "Gamma ignores tied pairs, so it can differ materially from tie-adjusted rank measures.",
-        "Goodman–Kruskal gamma is (concordant − discordant pairs)/(concordant + discordant pairs); it provides an asymptotic standard error and Wald interval but no test of gamma = 0."
+        "Polychoric correlation is for two ordinal variables. It assumes each observed ordinal variable is formed by thresholding an underlying continuous normal variable, with the two latent variables jointly bivariate normal.",
+        "Polyserial correlation is for one continuous variable and one ordinal variable. It assumes the ordinal categories arise by thresholding a latent normal variable that is jointly bivariate normal with the continuous variable.",
+        "The default polychoric and polyserial estimates are two-step estimates: thresholds are estimated from the marginal category frequencies, then the correlation is estimated given those thresholds. ML = true estimates the correlation and thresholds jointly.",
+        "With stdErr = true, the result also includes estimate variances, thresholds and a chi-square test of bivariate normality. With stdErr alone, the correlation is maximised conditional on the two-step thresholds; this chi-square is a model-fit check, not a test that rho = 0.",
+        "For vector inputs, pairs with a missing value are dropped. Polychoric category values are sorted into row/column levels; polyserial categories are sorted and coded in order. Polychoric table inputs use the supplied row and column order.",
+        "Polychoric tables with zero-margin rows or columns have those margins removed with warnings; fewer than two retained rows or columns leave rho undefined. Polyserial requires at least two ordinal categories and a finite, nonconstant continuous variable.",
+        "The estimated polychoric/polyserial correlation is bounded to ±0.9999; estimates that reach the bound produce a warning.",
+        "Goodman–Kruskal gamma is a rank-based ordinal association measure for a contingency table whose row and column categories are in meaningful order. It is (C − D)/(C + D), using concordant and discordant pairs; pairs tied on either variable do not contribute.",
+        "Goodman–Kruskal gamma returns an estimate, an asymptotic standard error and a Wald confidence interval clipped to [−1, 1], but no p-value or test of gamma = 0. Its confidence level must be strictly between 0 and 1.",
+        "Polychoric/polyserial correlations rely on a latent bivariate-normal model; Goodman–Kruskal gamma does not use that latent-normal model and answers a different ordinal-association question."
       ]
     },
     "sourceRefs": [
       {
-        "path": "docs/r-functions.md",
-        "section": "Hypothesis tests and models",
-        "purpose": "polychor, polyserial and Goodman-Kruskal gamma descriptions."
-      },
-      {
-        "path": "spec/rstats-cs/functions/hypothesis-tests/goodman-kruskal-gamma.json",
-        "section": "semantics",
-        "purpose": "Concordant/discordant pair estimand, standard error and Wald interval; no null test."
-      },
-      {
         "path": "spec/rstats-cs/functions/hypothesis-tests/polychor.json",
         "section": "semantics",
-        "purpose": "Two-step and maximum-likelihood polychoric correlation and latent thresholds."
+        "purpose": "Polychoric latent-normal threshold model, two-step/ML estimates, standard-error outputs, missing pairs and zero margins."
       },
       {
         "path": "spec/rstats-cs/functions/hypothesis-tests/polyserial.json",
         "section": "semantics",
-        "purpose": "Polyserial latent correlation, ordinal category coding and missing-pair handling."
+        "purpose": "Polyserial latent-normal model, two-step/ML estimates, standard-error outputs, missing pairs and category requirements."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/goodman-kruskal-gamma.json",
+        "section": "semantics",
+        "purpose": "Concordant/discordant-pair definition, asymptotic standard error, Wald interval and absence of a null test."
+      },
+      {
+        "path": "docs/r-functions.md",
+        "section": "Hypothesis tests and models",
+        "purpose": "Public function overview and method family context."
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify the exact latent-normal assumptions and options of polychor/polyserial; confirm gamma's tie handling.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed polychor, polyserial and Goodman–Kruskal gamma contracts and implementations. Verified latent bivariate-normal threshold assumptions, two-step versus joint ML options, stdErr outputs and interpretation of the bivariate-normality chi-square, pairwise missing handling, zero margins/category limits, ±0.9999 bound warnings, gamma's concordant/discordant pairs, tie exclusion, non-null ASE1 Wald interval and lack of a p-value.",
+      "languageReview": "English explanation reviewed to distinguish latent-normal correlations from gamma and to avoid presenting the stdErr chi-square as a test of zero correlation."
     },
     "schemaVersion": "0.1.0"
   },
