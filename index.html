@@ -186,7 +186,7 @@ function renderNavigatorField(field,question,composite){
 }
 function renderNavigatorQuestion(question){
  const composite=question.answerType==="composite";
- const fields=composite?(question.fields||[]):[{id:"answer",type:question.answerType,options:question.options,label:question.prompt,required:question.answerType!=="text",minSelections:question.minSelections,maxSelections:question.maxSelections}];
+ const fields=composite?(question.fields||[]):[{id:"answer",type:question.answerType,options:question.options,label:question.prompt,required:question.answerType!=="text",minSelections:question.minSelections,maxSelections:question.maxSelections,min:question.min,max:question.max,minExclusive:question.minExclusive}];
  const body=fields.map(field=>renderNavigatorField(field,question,composite)).join("");
  const help=navLocal(question.help);
  const note=navLocal(question.validationNote);
@@ -223,7 +223,7 @@ function commitNavigatorAnswer(question,answer){
 function bindNavigatorQuestion(question){
  const root=$("#navigatorFlow"),form=$("#navQuestionForm");
  const composite=question.answerType==="composite";
- const fields=composite?(question.fields||[]):[{id:"answer",type:question.answerType,options:question.options,required:question.answerType!=="text",minSelections:question.minSelections,maxSelections:question.maxSelections}];
+ const fields=composite?(question.fields||[]):[{id:"answer",type:question.answerType,options:question.options,required:question.answerType!=="text",minSelections:question.minSelections,maxSelections:question.maxSelections,min:question.min,max:question.max,minExclusive:question.minExclusive}];
  form.addEventListener("submit",event=>{
   event.preventDefault();
   const answer={};let missing=false;
@@ -233,6 +233,8 @@ function bindNavigatorQuestion(question){
    if(field.required===true&&value===undefined){missing=true;continue;}
    if(field.minSelections!==undefined&&(!Array.isArray(value)||value.length<field.minSelections)){missing=true;continue;}
    if(field.maxSelections!==undefined&&Array.isArray(value)&&value.length>field.maxSelections){missing=true;continue;}
+   if(field.min!==undefined&&typeof value==="number"&&(field.minExclusive?value<=field.min:value<field.min)){missing=true;continue;}
+   if(field.max!==undefined&&typeof value==="number"&&value>field.max){missing=true;continue;}
    if(value!==undefined)answer[field.id]=value;
   }
   if(missing){$("#navQuestionError").textContent=nt("required");return;}
