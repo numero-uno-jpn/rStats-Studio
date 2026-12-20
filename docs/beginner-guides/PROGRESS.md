@@ -210,3 +210,10 @@
 - The matching and weighting descriptions could be read as if the functions themselves estimated the treatment effect.
 - Clarified that `match` constructs matched pairs and `weightit` estimates balancing weights; both require a subsequent outcome analysis to estimate the effect.
 - Reframed their guiding questions around design quality and covariate balance rather than a causal outcome estimand.
+
+## 2026-12-20 — Step 29: separate spline, isotonic and running-median objectives
+
+- Reviewed the public contracts for `interpSpline`, `smoothSpline`, `isoreg`, `runmed` and `tukeySmooth`.
+- Narrowed the spline concept to smoothing/interpolation splines; added separate concepts for non-decreasing isotonic regression and robust running-median smoothers.
+- Documented the key differences: roughness penalty vs exact interpolation, imposed monotonicity, and sequence-order/span/end-rule behavior.
+- Updated English explanations, export mappings and inventory. All remain draft pending option-by-option review.
