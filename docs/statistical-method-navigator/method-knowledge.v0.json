@@ -282,12 +282,7 @@
         "verifiedVersion": "1.43.0",
         "status": "implemented",
         "api": "tTest(\"Pair(before, after) ~ 1\", data); the formula form constructs the paired test from two columns. In the vector form, tTest(x, y, { paired: true }) is also supported.",
-        "verifiedSource": [
-          "rStats.js v1.43.0 public root export: src/index.ts -> src/entries/tests.ts -> src/htest/tTest.ts",
-          "R 4.6.2 fixture: test/fixtures/tTest.json",
-          "Studio execution: navigator/method-execution.js and index.html",
-          "Browser verification: navigator/browser-smoke.mjs"
-        ],
+        "verifiedSource": "rStats.js v1.43.0: src/index.ts -> src/entries/tests.ts -> src/htest/tTest.ts; R 4.6.2 test/fixtures/tTest.json; Studio navigator/method-execution.js and index.html; browser verification navigator/browser-smoke.mjs.",
         "apiAvailability": "verified-public-export",
         "studioExecutionStatus": "implemented-and-verified"
       },
