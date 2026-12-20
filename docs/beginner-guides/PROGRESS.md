@@ -345,3 +345,10 @@
 - Reviewed the public `poTest` contract.
 - Added the default intercept, short/long lag truncation rules and the tabulated p-value range [0.01, 0.15].
 - Reinforced that cointegration is a long-run relationship, not causality.
+
+## 2026-12-20 — Step 50: full structural, prose and source-path revalidation
+
+- Re-ran the schema-equivalent and cross-file checks after the latest time-series refinements: **168 concepts**, **168 English entries**, **168 inventory rows**, **923 audit entries** (383 method, 394 support, 146 context-only), **166 unique method concept IDs**; **0 errors**.
+- Re-ran English text lint: no duplicate statements, placeholders or empty required sections.
+- Rechecked all **270 unique source-reference paths** against the complete rStats.js `main` Git tree; **270/270 exist**, with no missing paths.
+- The checked-in Node.js validator remains corrected for the top-level concepts array; this validation was performed against the fetched branch contents in-session, not by running Node in a repository runtime.
