@@ -28,6 +28,7 @@ The coverage metric counts unique method IDs referenced by candidate-producing r
 
 These 41 records have `implementation.studioExecutionStatus = implemented-and-verified` in the catalog:
 - `binary-diagnostic-accuracy`
+- `binom-difference-equivalence`
 - `bland-altman-method-agreement`
 - `bland-altman-regression-agreement`
 - `bland-altman-repeated-measurements`
@@ -62,7 +63,9 @@ These 41 records have `implementation.studioExecutionStatus = implemented-and-ve
 - `quade-complete-block-weighted-rank-omnibus`
 - `roc-auc-continuous-marker`
 - `spearman-rank-correlation`
+- `steel-many-to-one-rank-sum`
 - `stuart-maxwell-marginal-homogeneity`
+- `tamhane-t2-all-pairs-unequal-variance-means`
 - `welch-one-way-means`
 - `welch-two-independent-means`
 
@@ -70,17 +73,14 @@ These 41 records have `implementation.studioExecutionStatus = implemented-and-ve
 
 These 8 methods are connected to at least one `prefer` or `include` rule, but must not be presented as runnable until their exact API contracts, missing-data behavior, adapters, and browser reference results have been verified:
 
-- `poisson-count-regression`
-- `ordinal-cumulative-link-regression`
-- `cox-proportional-hazards-regression`
-- `multinomial-logistic-regression`
-- `steel-many-to-one-rank-sum`
-- `tamhane-t2-all-pairs-unequal-variance-means`
-- `t-tost-mean-equivalence`
 - `boot-t-tost-mean-equivalence`
+- `cox-proportional-hazards-regression`
 - `log-tost-ratio-equivalence`
+- `multinomial-logistic-regression`
+- `ordinal-cumulative-link-regression`
+- `poisson-count-regression`
+- `t-tost-mean-equivalence`
 - `wilcox-tost-location-equivalence`
-- `binom-difference-equivalence`
 
 
 ### Newly verified paired mean comparison
