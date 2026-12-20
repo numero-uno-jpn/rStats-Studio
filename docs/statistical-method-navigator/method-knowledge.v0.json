@@ -2209,8 +2209,8 @@
           "User confirms the target is marginal distribution change/homogeneity."
         ],
         "profileSignals": [
-          "Show the full paired transition table, row/column marginal totals, and transition counts.",
-          "Identify categories with no off-diagonal transitions and warn about singularity/disconnected transitions."
+          "Show the full paired transition table, row/column marginal totals, and complete-pair count.",
+          "Surface API errors when the active-category covariance matrix is singular or the off-diagonal transition structure is not estimable; do not calculate a substitute statistic locally."
         ]
       },
       "assumptions": [
@@ -2272,11 +2272,11 @@
         "entry": "root",
         "export": "stuartMaxwellTest",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
-        "api": "stuartMaxwellTest(squareContingencyTable); tests marginal homogeneity, not Bowker symmetry.",
+        "status": "implemented",
+        "api": "stuartMaxwellTest(squareContingencyTable); returns the marginal-homogeneity chi-square statistic, df, pValue, active-category N, and warnings. It may throw when fewer than two active categories remain or the covariance matrix is singular.",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/tableTests.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "implemented-and-verified"
       },
       "evidence": [
         {
@@ -2299,10 +2299,10 @@
         }
       ],
       "review": {
-        "status": "source-checked",
+        "status": "verified",
         "reviewedOn": "2026-12-20",
-        "confidence": "moderate",
-        "notes": "The distinction from Bowker symmetry is explicit. Exact API and failure conditions checked against v1.43.0."
+        "confidence": "high",
+        "notes": "The distinction from Bowker symmetry is explicit. Exact API and failure conditions checked against v1.43.0. Studio builds a square table only after exact category-set validation and delegates inference to stuartMaxwellTest; incomplete pairs are excluded and counted."
       }
     },
     {
@@ -2353,8 +2353,8 @@
           "User confirms paired classification and that full transition symmetry is the target."
         ],
         "profileSignals": [
-          "Show the complete transition table and each pair of mirrored off-diagonal counts.",
-          "Display sparse transition pairs and the chi-square approximation caveat."
+          "Show the complete transition table and every mirrored off-diagonal count pair.",
+          "Display an explicit asymptotic chi-square caveat; the public API does not provide an exact option or expected-count table."
         ]
       },
       "assumptions": [
@@ -2411,11 +2411,11 @@
         "entry": "root",
         "export": "mcnemarTest",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
-        "api": "mcnemarTest(squareContingencyTable); for k>2 the implementation uses the Bowker symmetry statistic. For k=2 it is McNemar's test.",
+        "status": "implemented",
+        "api": "mcnemarTest(squareContingencyTable); for k>2 this is Bowker's symmetry statistic with df=k(k−1)/2 and no continuity correction. The k=2 special case is McNemar and is routed separately.",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/mcnemarTest.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "implemented-and-verified"
       },
       "evidence": [
         {
@@ -2438,10 +2438,10 @@
         }
       ],
       "review": {
-        "status": "source-checked",
+        "status": "verified",
         "reviewedOn": "2026-12-20",
-        "confidence": "moderate",
-        "notes": "Exact implementation formula and distinction from Stuart-Maxwell verified. Requires scenario tests with sparse transition cells."
+        "confidence": "high",
+        "notes": "Exact implementation formula and distinction from Stuart-Maxwell verified. Requires scenario tests with sparse transition cells. Studio calls mcnemarTest only for k>2 after exact category-set validation; UI labels the result Bowker rather than exposing the generic API method label."
       }
     },
     {
