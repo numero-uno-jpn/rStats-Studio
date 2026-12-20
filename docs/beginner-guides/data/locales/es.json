@@ -5071,6 +5071,162 @@
         "Use un diseño de tamaño fijo cuando no se planifiquen decisiones intermedias.",
         "Use métodos de planificación de supervivencia o de medias/proporciones para sus resultados correspondientes."
       ]
+    },
+    {
+      "id": "timeseries.forecast.intermittent",
+      "title": "Pronóstico de demanda intermitente",
+      "summary": "Pronostica series de demanda escasa suavizando por separado las cantidades de demanda positiva y los intervalos entre demandas.",
+      "question": "¿Qué demanda media cabe esperar cuando la demanda distinta de cero ocurre de forma irregular?",
+      "whenToUse": [
+        "Úselo para series de demanda observadas regularmente con muchos períodos de cero y valores positivos ocasionales.",
+        "Elija la corrección Croston, SBA o SBJ según la convención de pronóstico utilizada."
+      ],
+      "assumptions": [
+        "La serie está ordenada y se observa a intervalos regulares.",
+        "La implementación requiere al menos dos observaciones de demanda distintas de cero.",
+        "El método suaviza por separado las cantidades de demanda y los intervalos entre demandas usando el mismo parámetro de suavizado.",
+        "Los valores predeterminados son tipo Croston, alpha=0,1 y horizonte h=10; el mismo alpha suaviza las cantidades positivas y los intervalos entre demandas."
+      ],
+      "interpretation": [
+        "El pronóstico se basa en el tamaño suavizado de la demanda distinta de cero dividido por el intervalo suavizado entre demandas, con una corrección específica de la variante.",
+        "El resultado es una tasa media de demanda por período, no un modelo del momento o la probabilidad de cada demanda individual.",
+        "El pronóstico Croston es z/p; SBA usa (1−alpha/2)z/p y SBJ usa (1−alpha/(2−alpha))z/p. Los intervalos entre demandas se cuentan desde el tiempo 0 y no se devuelven."
+      ],
+      "cautions": [
+        "El método no usa covariables explicativas ni modela directamente efectos de calendario.",
+        "Los resultados dependen de la inicialización y de la última observación; compruebe la convención de la implementación cuando la serie termine con una demanda distinta de cero.",
+        "No lo aplique a series de demanda ordinaria y densa sin considerar métodos más sencillos.",
+        "Se requieren al menos dos observaciones distintas de cero después del tratamiento de valores faltantes. Cuando la última observación es distinta de cero, esta implementación pronostica a partir del estado posterior a esa observación, lo que difiere de la convención de pronóstico de R."
+      ],
+      "alternatives": [
+        "Use métodos ingenuos, ingenuos estacionales o de suavizado exponencial para series no intermitentes.",
+        "Use un modelo de recuento o de ocurrencia-tamaño cuando se necesiten pronósticos probabilísticos separados de la probabilidad y la magnitud de la demanda."
+      ]
+    },
+    {
+      "id": "timeseries.forecast.evaluation",
+      "title": "Evaluación y comparación de pronósticos de series temporales",
+      "summary": "Mide errores de pronóstico en observaciones reservadas, usa validación de origen móvil y compara pronósticos competidores.",
+      "question": "¿Con qué precisión pronostica un modelo observaciones no vistas y es un pronóstico más preciso que otro?",
+      "whenToUse": [
+        "Use un período de prueba posterior o validación cruzada de origen móvil para evaluar pronósticos sin utilizar información futura durante el ajuste.",
+        "Use medidas de precisión para resumir errores y la prueba de Diebold–Mariano para comparar dos secuencias de errores de pronóstico a un horizonte común."
+      ],
+      "assumptions": [
+        "Los valores pronosticados y observados están alineados en los mismos tiempos objetivo y horizontes.",
+        "La validación de origen móvil ajusta cada modelo usando solo las observaciones disponibles antes del origen de cada pronóstico.",
+        "La prueba de Diebold–Mariano compara errores de pronóstico emparejados para los mismos objetivos; la estimación de varianza debe tener en cuenta el horizonte de pronóstico."
+      ],
+      "interpretation": [
+        "MAE y RMSE resumen errores absolutos y cuadráticos; MASE escala los errores respecto de una referencia ingenua de la serie de entrenamiento.",
+        "Theil's U está disponible cuando se proporciona un conjunto de prueba.",
+        "La prueba de Diebold–Mariano contrasta una diferencia en la pérdida esperada bajo sus supuestos; no establece qué modelo es científicamente correcto.",
+        "tsCV usa por defecto errores a un paso (h=1) y almacena los errores de cada origen de pronóstico en una fila separada.",
+        "La prueba de Diebold–Mariano usa la corrección de Harvey–Leybourne–Newbold y una distribución t de referencia con n−1 grados de libertad."
+      ],
+      "cautions": [
+        "Mezclar aleatoriamente los puntos temporales filtra información futura y no es validación cruzada ordinaria de series temporales.",
+        "Los errores de pronósticos multietapa solapados son dependientes; importan el horizonte y la elección del estimador de varianza.",
+        "No compare métricas de precisión calculadas en distintos períodos de prueba o escalas sin ajuste.",
+        "Para h>1, una varianza de Diebold–Mariano no positiva genera una advertencia y una alternativa con h=1; una varianza cero con h=1 es un error."
+      ],
+      "alternatives": [
+        "Use diagnósticos residuales para comprobar la adecuación del modelo, pero no sustituya la precisión fuera de muestra por el ajuste dentro de muestra.",
+        "Use un pronóstico de referencia sencillo como comparación para modelos complejos."
+      ]
+    },
+    {
+      "id": "meta.binary-comparison",
+      "title": "Metaanálisis de resultados binarios comparativos",
+      "summary": "Combina efectos de tratamiento de estudios que informan recuentos de eventos y no eventos en dos grupos.",
+      "question": "¿Cuál es el efecto relativo o absoluto promedio entre estudios con resultados binarios?",
+      "whenToUse": [
+        "Úselo cuando cada estudio compare dos grupos respecto de un resultado de evento binario.",
+        "Elija una razón de riesgos, una razón de odds o una diferencia de riesgos y un método de combinación que correspondan a la frecuencia de eventos y al diseño del estudio.",
+        "El valor predeterminado es una razón de riesgos combinada mediante Mantel–Haenszel; la combinación de Peto solo está disponible para razones de odds."
+      ],
+      "assumptions": [
+        "Cada estudio aporta recuentos de eventos y totales para ambos grupos.",
+        "La medida del efecto y la orientación tratamiento/control son coherentes entre estudios.",
+        "Las celdas cero y los estudios con cero eventos se tratan según la medida seleccionada y las reglas de corrección de continuidad.",
+        "El incremento predeterminado de corrección de continuidad es 0,5 para celdas cero. La inclusión de estudios con cero eventos o todos los eventos depende de si se elige RR, OR o RD."
+      ],
+      "interpretation": [
+        "La estimación combinada resume el efecto de tratamiento seleccionado entre los estudios.",
+        "Un modelo de efectos aleatorios permite que los efectos verdaderos varíen entre estudios; el intervalo de predicción describe la variación esperada en un estudio nuevo.",
+        "El componente de efectos aleatorios se calcula a partir de los efectos y varianzas a nivel de estudio; el estimador predeterminado de tau cuadrado es REML."
+      ],
+      "cautions": [
+        "Los datos escasos y con eventos cero pueden hacer inestables las estimaciones de estudio por inversa de varianza.",
+        "El método de Peto puede estar sesgado bajo ciertas condiciones, incluidos efectos grandes o asignación desequilibrada.",
+        "No confunda una razón de odds con una razón de riesgos.",
+        "Por defecto, OR elimina estudios sin eventos o con todos los eventos en ambos grupos; RR elimina estudios con cero eventos en ambos grupos; RD conserva todos los estudios. Compruebe la regla de inclusión de la medida elegida."
+      ],
+      "alternatives": [
+        "Use modelos Mantel–Haenszel, Peto o binomial-normal para datos binarios escasos.",
+        "Use metaanálisis de una sola proporción cuando no haya grupo de comparación."
+      ]
+    },
+    {
+      "id": "meta.continuous",
+      "title": "Metaanálisis de resultados continuos de dos grupos",
+      "summary": "Combina diferencias de medias, diferencias de medias estandarizadas o razones de medias de estudios que comparan dos grupos.",
+      "question": "¿Cuál es el efecto promedio entre estudios que informan un resultado cuantitativo?",
+      "whenToUse": [
+        "Úselo para estudios que informan tamaños muestrales, medias y desviaciones estándar de los grupos de tratamiento y control.",
+        "Elija diferencia de medias cuando los estudios compartan una escala de medición, diferencia de medias estandarizada cuando las escalas difieran, o razón de medias para resultados positivos.",
+        "La medida de efecto predeterminada es diferencia de medias (MD); g de Hedges (SMD) y razón logarítmica de medias (ROM) son alternativas."
+      ],
+      "assumptions": [
+        "Los estadísticos resumidos de cada estudio describen poblaciones y definiciones de resultados comparables.",
+        "La medida de efecto y la fórmula de varianza seleccionadas corresponden al diseño del estudio.",
+        "Una DE cero o no positiva puede hacer que un estudio no reciba peso según las reglas de la implementación.",
+        "SMD usa una corrección exacta de muestra pequeña. ROM se calcula en la escala logarítmica de la razón y requiere medias positivas compatibles."
+      ],
+      "interpretation": [
+        "El efecto de cada estudio se calcula a partir de sus resúmenes muestrales y luego se combina con ponderaciones de inversa de varianza.",
+        "Una diferencia de medias estandarizada se expresa en unidades de DE; una razón de medias se interpreta en una escala de razón."
+      ],
+      "cautions": [
+        "No combine diferencias de medias estandarizadas y sin estandarizar como si fueran el mismo estimando.",
+        "Un estudio con una DE inválida o cero puede excluirse del análisis combinado.",
+        "La estimación combinada no elimina la heterogeneidad clínica o metodológica.",
+        "Un estudio con DE cero en cualquiera de los grupos no recibe peso; los estudios ROM con medias de signos opuestos tampoco tienen una estimación de efecto utilizable."
+      ],
+      "alternatives": [
+        "Use metaanálisis de inversa de varianza genérica cuando los efectos y errores estándar de los estudios ya estén disponibles.",
+        "Use síntesis de una sola media cuando los estudios no tengan grupo de comparación."
+      ]
+    },
+    {
+      "id": "meta.correlation",
+      "title": "Metaanálisis de coeficientes de correlación",
+      "summary": "Combina correlaciones a nivel de estudio usando z de Fisher o una varianza directa en la escala de correlación.",
+      "question": "¿Cuál es la asociación promedio entre estudios que miden el mismo par de constructos?",
+      "whenToUse": [
+        "Úselo cuando cada estudio informe un coeficiente de correlación y un tamaño muestral para variables comparables.",
+        "Elija z de Fisher por su aproximación de varianza habitual o la escala directa de correlación cuando el análisis lo requiera.",
+        "La medida predeterminada es z de Fisher (ZCOR), con varianza 1/(n−3) y tamaño muestral mayor que 3. La medida directa COR tiene otra varianza y requiere n mayor que 1."
+      ],
+      "assumptions": [
+        "Las correlaciones representan constructos y diseños de muestreo compatibles.",
+        "Cada estudio aporta una correlación y un tamaño muestral.",
+        "La escala de efecto y la fórmula de varianza seleccionadas se usan de manera coherente."
+      ],
+      "interpretation": [
+        "Las estimaciones z de Fisher se combinan en la escala transformada y se vuelven a transformar a una correlación para su interpretación.",
+        "El resultado combinado describe una asociación, no causalidad."
+      ],
+      "cautions": [
+        "z de Fisher es infinito para correlaciones exactamente −1 o 1; la opción de correlación directa usa otra fórmula de varianza.",
+        "Las diferencias entre poblaciones, la fiabilidad de la medición y la restricción de rango pueden contribuir a la heterogeneidad.",
+        "No interprete una correlación combinada como un efecto causal.",
+        "Las correlaciones exactamente −1 o 1 se rechazan con ZCOR porque z de Fisher es infinito; la opción directa COR tiene propiedades de muestreo distintas."
+      ],
+      "alternatives": [
+        "Use un modelo de inversa de varianza genérica cuando ya se haya calculado un efecto y un error estándar a nivel de estudio.",
+        "Use metaanálisis multivariado cuando los estudios aporten varias correlaciones relacionadas."
+      ]
     }
   ]
 }
