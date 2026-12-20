@@ -1,0 +1,229 @@
+# Korean translation review
+
+- Source: docs/beginner-guides/data/locales/en.json
+- Target: docs/beginner-guides/data/locales/ko.json
+- Source blob SHA: d643a4e517591338b8a4fea1e0e93d694e15e228
+- Target blob SHA: caca9db901254988f53f197589422fe1e3924a4e
+- Concepts blob SHA: 1fdd822ae4baf47fadff3d8d38bb3d069ce860b7
+
+## Coverage at this checkpoint
+
+| Measure | Result |
+|---|---:|
+| Concepts fully reviewed | 14 / 168 |
+| Reviewed — no issue | 13 |
+| Reviewed — findings | 1 |
+| Blocked / not reviewed | 154 |
+| Critical | 0 |
+| Major | 1 |
+| Minor | 0 |
+| Suggestion | 0 |
+
+All eight fields and every array item were compared directly with English for each reviewed ID.
+
+## Reviewed IDs
+
+- test.t_test.independent — reviewed — no issue
+- test.t_test.paired — reviewed — no issue
+- test.contingency.independence — reviewed — no issue
+- model.survival.kaplan_meier — reviewed — findings
+- power.two_group_mean — reviewed — no issue
+- test.t.one_sample — reviewed — no issue
+- test.goodness-of-fit — reviewed — no issue
+- describe.location-spread — reviewed — no issue
+- describe.distribution-shape — reviewed — no issue
+- describe.distribution-visual — reviewed — no issue
+- describe.frequency — reviewed — no issue
+- describe.outliers — reviewed — no issue
+- association.correlation — reviewed — no issue
+- association.partial-correlation — reviewed — no issue
+
+## Finding
+
+### model.survival.kaplan_meier
+
+- **Field:** whenToUse[3]
+- **Severity:** Major (semantic / input-contract error)
+- **Existing:** 「시작／종료 계수과정 자료에서 t 시점의 위험집합은 start < t ≤ stop입니다. id는 필수이며 같은 대상자의 구간을 연결합니다.」
+- **Recommended replacement:** 「시작／종료 계수과정 자료에서 t 시점의 위험집합은 start < t ≤ stop입니다. id를 지정하려면 start도 함께 제공해야 하며, id는 동일한 대상자에 속한 여러 구간을 연결합니다.」
+- **Reason:** The English source says that supplying id requires start; it does not say that id itself is mandatory. The current translation reverses the conditional input requirement and could mislead users about the data contract.
+- **Issue type:** Semantic / omission.
+
+## Reviewed concepts with no issue
+
+The following concepts preserve the source meaning, statistical conditions, defaults and caveats across all eight fields and all array items:
+
+- test.t_test.independent
+- test.t_test.paired
+- test.contingency.independence
+- power.two_group_mean
+- test.t.one_sample
+- test.goodness-of-fit
+- describe.location-spread
+- describe.distribution-shape
+- describe.distribution-visual
+- describe.frequency
+- describe.outliers
+- association.correlation
+- association.partial-correlation
+
+## Not reviewed
+
+The following 154 IDs remain unreviewed. No conclusion is made about them:
+
+- association.ordinal
+- test.rank.independent
+- test.brunner-munzel
+- test.rank.paired
+- test.rank.k-sample
+- test.rank.blocked
+- test.rank.trend
+- test.rank.trend.blocked
+- test.variance
+- test.scale.two-sample
+- test.grubbs-outlier
+- test.normality-distribution
+- test.distribution-equality
+- test.proportion.one
+- test.proportion.independent
+- test.proportion.paired
+- test.proportion.trend
+- test.poisson.rate
+- test.multiple-comparison
+- test.posthoc.all-pairs
+- test.posthoc.many-to-one
+- test.multiple-comparison-adjustment
+- test.equivalence
+- test.equivalence.mean
+- test.equivalence.rank
+- test.equivalence.proportion
+- test.sphericity
+- effect.standardized
+- effect.standardized.mean
+- effect.standardized.anova
+- effect.standardized.proportion
+- effect.odds-risk-rate
+- diagnostic.test-accuracy
+- diagnostic.time-dependent
+- model.linear.regression
+- model.anova
+- model.repeated-anova
+- model.emmeans
+- model.generalized-linear
+- model.logistic
+- model.poisson
+- model.quasi-poisson
+- model.gamma
+- model.negative-binomial
+- model.ordinal
+- model.mixed.linear
+- model.mixed.generalized
+- model.mixed.ordinal
+- model.gee
+- model.weighted-glm
+- model.multinomial
+- model.beta
+- model.tobit
+- model.quantile
+- model.robust
+- model.nonlinear
+- model.penalized
+- model.loglinear
+- model.paired-comparison
+- model.maximum-likelihood
+- model.free1way
+- model.projection-pursuit
+- model.resistant-line
+- model.medpolish
+- test.survival.log_rank
+- model.survival.cox
+- model.survival.time-dependent
+- model.survival.frailty
+- model.survival.competing
+- test.survival.gray
+- model.survival.parametric
+- model.survival.rmst
+- test.survival.ph
+- meta.effect-size
+- meta.random_effects
+- meta.moderator
+- meta.multilevel
+- meta.multivariate
+- meta.network
+- meta.sparse
+- meta.publication-bias
+- meta.influence
+- meta.heterogeneity
+- meta.robust
+- agreement.bland-altman
+- agreement.categorical
+- agreement.reliability
+- agreement.internal-consistency
+- agreement.method-comparison
+- diagnostic.roc
+- causal.matching
+- causal.weighting
+- causal.mediation
+- model.interaction-probing
+- multivariate.pca
+- multivariate.distance
+- multivariate.cluster
+- multivariate.mds
+- multivariate.factor-analysis
+- multivariate.lda
+- multivariate.bayes-classifier
+- multivariate.canonical
+- multivariate.correspondence
+- multivariate.manova
+- control.shewhart
+- control.cusum-ewma
+- control.multivariate
+- control.count-overdispersion
+- quality.pareto
+- quality.process-capability
+- test.z
+- power.trial
+- power.classical
+- smoothing.loess-kernel
+- smoothing.spline-isotonic
+- timeseries.forecast
+- timeseries.autocorrelation
+- timeseries.autoregressive
+- timeseries.decomposition
+- timeseries.missing-data
+- timeseries.outlier-cleaning
+- test.dose-control.trend
+- timeseries.stationarity
+- timeseries.cointegration
+- timeseries.spectral
+- timeseries.nonlinearity
+- test.sequence-randomness
+- test.posthoc.rank-all-pairs
+- test.posthoc.blocked-all-pairs
+- test.posthoc.pairwise-wilcox
+- diagnostic.roc.multiclass
+- power.trial.precision.mean
+- power.trial.precision.proportion
+- power.trial.survival
+- power.trial.paired-binary
+- power.trial.phase2-sequential
+- timeseries.forecast.intermittent
+- timeseries.forecast.evaluation
+- meta.binary-comparison
+- meta.continuous
+- meta.correlation
+- meta.incidence-rate
+- meta.proportion
+- timeseries.state-space
+- meta.single-mean
+- meta.single-incidence-rate
+- meta.sparse.single-proportion
+- causal.mediation.product
+- causal.moderated-mediation
+- smoothing.isotonic
+- smoothing.running-median
+- test.posthoc.rank-many-to-one
+- test.posthoc.blocked-many-to-one
+- test.posthoc.pairwise-t
+
+This is a partial review, not a pass. No locale-wide quality conclusion is made at this checkpoint.
