@@ -3658,7 +3658,7 @@
       "id": "quade-additivity-not-supported-use-friedman",
       "purpose": "test-hypothesis",
       "outcome": {
-        "measurement": "ordinal",
+        "measurement": "continuous",
         "nValid": 66
       },
       "grouping": {
@@ -3689,7 +3689,7 @@
         "primaryOutcome": {
           "columnId": "outcome",
           "roleConfirmed": true,
-          "measurementType": "ordinal",
+          "measurementType": "continuous",
           "measurementTypeConfirmed": true
         },
         "roleBindings": {
@@ -3739,7 +3739,7 @@
         "recommend-quade-without-additive-block-effects",
         "choose-by-smallest-p-value"
       ],
-      "rationale": "The complete-block design is confirmed but additive block effects are not supported; the Quade weighted-rank method is not eligible."
+      "rationale": "The outcome is interval-scale and the complete-block design is confirmed, but additive block effects are explicitly not defensible. Quade is therefore ineligible; Friedman remains the appropriate rank-only complete-block procedure."
     },
     {
       "id": "quade-additivity-unknown-do-not-assume",
