@@ -1491,6 +1491,195 @@
         "Use medidas de asociación de regresión logística cuando se necesite ajuste por covariables.",
         "Use razones de tasas para resultados de recuento con tiempos de exposición diferentes."
       ]
+    },
+    {
+      "id": "effect.odds-risk-rate",
+      "title": "Diferencias de riesgos, razones de riesgos y razones de odds",
+      "summary": "Mide las diferencias absolutas y relativas en la ocurrencia de eventos binarios entre grupos mediante proporciones o una tabla 2×2.",
+      "question": "¿Cuánto difiere la probabilidad del evento entre los grupos, en una escala absoluta o relativa?",
+      "whenToUse": [
+        "Use la diferencia de riesgos cuando el objetivo sea la diferencia absoluta de probabilidades; la razón de riesgos para comparar probabilidades multiplicativamente; y la razón de odds para comparar odds.",
+        "Use binomCI para una probabilidad, binomDiffCI para la diferencia entre dos proporciones independientes y binomRatioCI para su razón.",
+        "Use oddsRatio para una tabla 2×2 de exposición por resultado binario, incluidos diseños de casos y controles en los que se puede estimar una razón de odds."
+      ],
+      "assumptions": [
+        "Defina el evento, el no evento, la exposición y el grupo de referencia antes de construir los recuentos.",
+        "Los intervalos de proporciones de dos grupos suponen grupos independientes y requieren denominadores válidos.",
+        "Para oddsRatio, las filas representan exposición (fila 1 de referencia) y las columnas resultado (columna 1 no evento); la razón informada compara la exposición de la fila 2 con la referencia de la fila 1.",
+        "La diferencia y la razón de riesgos requieren un diseño de muestreo que identifique los riesgos de los grupos. En un estudio de casos y controles, las fracciones de muestreo basadas en el resultado no identifican riesgos absolutos ni una razón de riesgos sin información poblacional adicional."
+      ],
+      "interpretation": [
+        "Diferencia de riesgos = p1−p2; razón de riesgos = p1/p2; razón de odds = [p1/(1−p1)]/[p2/(1−p2)].",
+        "Los intervalos predeterminados son Wilson para una proporción, Agresti–Caffo para la diferencia de riesgos, Katz log para la razón de riesgos y mid-p para la razón de odds.",
+        "oddsRatio devuelve valores p mid-p exacto, exacto de Fisher y chi-cuadrado de Pearson sin corrección de continuidad, independientemente del método de intervalo elegido.",
+        "Una razón de odds de 1 indica odds iguales; una razón de riesgos de 1 indica riesgos iguales; una diferencia de riesgos de 0 indica riesgos iguales. Son medidas con escalas e interpretaciones distintas."
+      ],
+      "cautions": [
+        "Odds es p/(1−p), no p. Una razón de odds no suele ser igual a una razón de riesgos, especialmente cuando el evento es frecuente.",
+        "Para oddsRatio, [[a,b],[c,d]] usa filas como exposición (fila 1 de referencia) y columnas como resultado (columna 1 no evento); la estimación ad/(bc) compara la fila 2 con la fila 1.",
+        "El tratamiento predeterminado de celdas cero difiere según el método. El intervalo de Katz para razón de riesgos usa ajustes 0,5 especificados; Wald para razón de odds no aplica corrección y puede devolver 0 o Infinity con límites no definidos.",
+        "El valor p chi-cuadrado de Pearson de oddsRatio es aproximado y advierte si alguna frecuencia esperada es inferior a 5; también se devuelven Fisher exacto y mid-p.",
+        "En estudios de casos y controles, no interprete la fracción de casos de la muestra como riesgo poblacional ni calcule una razón de riesgos a partir de denominadores de muestreo.",
+        "Los métodos predeterminados no son la mejor opción universal para todos los tamaños o diseños; informe el método utilizado, especialmente con celdas escasas o cero.",
+        "Son medidas sin ajuste. Use un modelo de regresión apropiado para ajustar por confusores; los datos emparejados requieren métodos que tengan en cuenta el emparejamiento."
+      ],
+      "alternatives": [
+        "Use regresión logística para razones de odds ajustadas.",
+        "Use un modelo log-binomial o Poisson modificado para razones de riesgos ajustadas cuando sea apropiado.",
+        "Use métodos para pares emparejados o regresión logística condicional en diseños emparejados."
+      ]
+    },
+    {
+      "id": "diagnostic.test-accuracy",
+      "title": "Exactitud de pruebas diagnósticas",
+      "summary": "Resume cuánto coincide una clasificación binaria de una prueba con un estándar de referencia mediante sensibilidad, especificidad y medidas relacionadas.",
+      "question": "Entre las personas con y sin la condición según el estándar de referencia, ¿con qué frecuencia la prueba las clasifica correctamente?",
+      "whenToUse": [
+        "Úsela con un resultado binario de la prueba índice y un estándar de referencia binario definido de forma independiente, resumidos en una tabla 2×2.",
+        "Informe sensibilidad y especificidad para describir el rendimiento condicionado al estado de enfermedad de referencia; interprete los valores predictivos teniendo en cuenta la población objetivo y su prevalencia.",
+        "Cuando la muestra tenga una prevalencia artificial (por ejemplo, un muestreo de casos y controles), proporcione una prevalencia de la población objetivo adecuada para calcular VPP y VPN a esa prevalencia."
+      ],
+      "assumptions": [
+        "Las filas de la tabla son prueba positiva/negativa y las columnas enfermedad presente/ausente: [[VP, FP], [FN, VN]].",
+        "El estándar de referencia debe clasificar el estado de enfermedad independientemente de la prueba índice, y la verificación no debe limitarse a un grupo de resultados de la prueba.",
+        "La muestra debe representar el espectro de enfermedad y el entorno de pruebas previstos; la sensibilidad y especificidad pueden variar según el umbral, la población y la composición de casos.",
+        "Los VPP y VPN de la tabla muestral representan valores predictivos de la población objetivo solo cuando la prevalencia de la muestra es representativa."
+      ],
+      "interpretation": [
+        "Sensibilidad = VP/(VP+FN): entre quienes tienen la condición, proporción con prueba positiva. Especificidad = VN/(FP+VN): entre quienes no la tienen, proporción con prueba negativa.",
+        "VPP = VP/(VP+FP): entre pruebas positivas, proporción con la condición. VPN = VN/(FN+VN): entre pruebas negativas, proporción sin la condición.",
+        "LR+ = sensibilidad/(1−especificidad) y LR− = (1−sensibilidad)/especificidad describen cómo un resultado positivo o negativo cambia las odds de enfermedad. La razón de odds diagnóstica es LR+/LR−.",
+        "La exactitud es la proporción clasificada correctamente. La prevalencia verdadera es la fracción positiva según el estándar; la prevalencia aparente es la fracción con prueba positiva.",
+        "El índice de Youden es sensibilidad + especificidad − 1; el número necesario para diagnosticar es su recíproco. Valores cercanos a cero hacen que NND sea inestable.",
+        "Si se proporciona una prevalencia objetivo, VPP y VPN se recalculan mediante Bayes para esa prevalencia; son estimaciones puntuales sin intervalos."
+      ],
+      "cautions": [
+        "La opción method (exact, wilson o jeffreys) solo se aplica a los intervalos de proporciones. Los intervalos de razones de verosimilitud usan una aproximación logarítmica y el intervalo de OR diagnóstica usa el método de Woolf; seleccionar exact no hace exactos todos los intervalos.",
+        "El intervalo de Youden se construye combinando extremos de los intervalos de sensibilidad y especificidad y no tiene una garantía de cobertura indicada. NND se obtiene invirtiendo esos extremos y puede ser inestable o no acotado cerca de Youden=0.",
+        "Las celdas cero pueden producir razones de verosimilitud u odds diagnósticas infinitas y límites de confianza no definidos; no se añade corrección de celdas cero. Se rechaza una fila o columna con total cero.",
+        "Los valores predictivos dependen de la prevalencia. En estudios de casos y controles o muestreo estratificado por resultado, VPP y VPN muestrales no son valores predictivos poblacionales; use una prevalencia objetivo defendible.",
+        "La exactitud puede parecer alta cuando la condición es rara o las clases están desequilibradas; examine sensibilidad, especificidad y consecuencias de falsos positivos y falsos negativos.",
+        "Un estándar de referencia deficiente o dependiente, la verificación parcial, las diferencias de espectro o los cambios de umbral pueden sesgar las estimaciones.",
+        "diagnosticTests devuelve estimaciones e intervalos, no valores p de pruebas de hipótesis."
+      ],
+      "alternatives": [
+        "Use análisis ROC cuando un marcador continuo tenga varios umbrales posibles.",
+        "Use métodos de exactitud o ROC dependientes del tiempo cuando el estado de enfermedad se defina durante el seguimiento con censura.",
+        "Use un modelo de regresión cuando las medidas de exactitud deban ajustarse por características de pacientes o del entorno de prueba."
+      ]
+    },
+    {
+      "id": "diagnostic.time-dependent",
+      "title": "Exactitud diagnóstica dependiente del tiempo",
+      "summary": "Evalúa la discriminación de un marcador y la exactitud diagnóstica en tiempos de seguimiento especificados cuando los resultados pueden estar censurados o competir.",
+      "question": "¿Qué tan bien distingue un marcador a quienes experimentan el evento antes de un tiempo dado de quienes permanecen libres del evento según la definición elegida?",
+      "whenToUse": [
+        "Use ROC dependiente del tiempo cuando el resultado sea un tiempo hasta el evento con censura por la derecha y el marcador pretenda predecir cuándo ocurre el evento.",
+        "Use timeROC para estimaciones de AUC/ROC en varios tiempos y survivalROC para un único tiempo de predicción mediante estimación Kaplan–Meier o de vecino más cercano.",
+        "Use seSpPPVNPV para evaluar sensibilidad, especificidad y valores predictivos en un punto de corte del marcador y un tiempo preespecificados."
+      ],
+      "assumptions": [
+        "Los tiempos observados de seguimiento, indicadores de censura, causas del evento y valores del marcador deben estar correctamente alineados para cada sujeto.",
+        "La censura debe ser independiente bajo el modelo de ponderación elegido: marginalmente para los pesos Kaplan–Meier predeterminados, o condicionalmente al marcador y covariables opcionales para pesos Cox/Aalen.",
+        "Para timeROC, los valores mayores del marcador indican tiempos hasta el evento más tempranos; la regla de umbral fijo en seSpPPVNPV es marcador > punto de corte.",
+        "En riesgos competitivos, especifique el evento de interés y comprenda qué sujetos con eventos competitivos se cuentan como controles."
+      ],
+      "interpretation": [
+        "timeROC usa una definición acumulativa/dinámica: los casos han experimentado el evento de interés antes del tiempo t y los controles siguen libres de evento después de t.",
+        "Con riesgos competitivos, AUC1 usa solo sujetos libres de evento después de t como controles; AUC2 también incluye sujetos que experimentaron un evento competitivo antes de t. Son estimandos distintos.",
+        "Las ponderaciones por censura corrigen la observación incompleta del estado del evento. Los pesos Kaplan–Meier marginales predeterminados permiten errores estándar iid; los pesos condicionales Cox/Aalen no proporcionan esa representación iid en esta implementación.",
+        "timeROCCompare compara AUC de dos marcadores en los mismos tiempos y sujetos; la opción adjusted tiene en cuenta las pruebas en varios tiempos.",
+        "timeROCConfint devuelve intervalos puntuales y una banda bootstrap multiplicadora simultánea en porcentajes. timeROCAucCurve devuelve los valores correspondientes como proporciones y no dibuja un gráfico.",
+        "timeROCAucDiff devuelve diferencias AUC de x menos y con intervalos puntuales solamente; no devuelve una banda simultánea.",
+        "survivalROC estima una curva ROC en un tiempo de predicción usando estimación Kaplan–Meier o de vecino más cercano.",
+        "seSpPPVNPV evalúa un umbral fijo del marcador a lo largo del tiempo. Sus valores predictivos dependen de la incidencia acumulada y la supervivencia en cada tiempo; los riesgos competitivos producen definiciones alternativas de especificidad/VPN."
+      ],
+      "cautions": [
+        "timeROC no infiere automáticamente la dirección del marcador: supone que valores mayores predicen eventos más tempranos. Invierta o transforme el marcador si la dirección científica es opuesta.",
+        "AUC1 y AUC2 de riesgos competitivos usan definiciones de control diferentes; informe cuál interpreta.",
+        "timeROCConfint, timeROCCompare y las funciones de curvas/diferencias AUC requieren ajustes calculados con iid=true, disponible solo con pesos de censura marginales.",
+        "Dos ajustes timeROC solo pueden compararse si usan los mismos sujetos, tiempos de evaluación y configuración de riesgos competitivos, y conservan los mismos sujetos después de omitir faltantes.",
+        "timeROCConfint expresa los límites en porcentajes, mientras que timeROCAucCurve los expresa como proporciones. Compruebe la escala antes de graficar o comparar.",
+        "timeROCAucDiff proporciona intervalos puntuales, no una banda de confianza simultánea a lo largo de los tiempos.",
+        "survivalROC usa codificación de estado tipo Surv; con códigos 1/2, 2 es el evento cuando 2 es el código mayor. Establezca levels.status explícitamente si la codificación es ambigua.",
+        "Los modelos de censura marginal y condicional son supuestos, no garantías automáticas; un modelo de censura deficiente puede sesgar las estimaciones.",
+        "VPP y VPN dependientes del tiempo no son valores predictivos estáticos de una tabla 2×2 y varían con el riesgo de evento y el tiempo de seguimiento."
+      ],
+      "alternatives": [
+        "Use ROC binaria ordinaria cuando cada sujeto tenga un resultado binario de referencia completamente observado en un horizonte fijo.",
+        "Use un modelo de supervivencia con covariables dependientes del tiempo o métodos de predicción dinámica cuando el objetivo sea una probabilidad de supervivencia completa y no una medida de discriminación en un tiempo específico."
+      ]
+    },
+    {
+      "id": "model.linear.regression",
+      "title": "Regresión lineal",
+      "summary": "Modela el valor esperado de un resultado cuantitativo como función lineal de uno o más predictores.",
+      "question": "¿Cómo se asocia el resultado esperado con cada predictor después de tener en cuenta los demás términos del modelo?",
+      "whenToUse": [
+        "Úsela cuando la respuesta sea cuantitativa y un modelo lineal de la media condicional sea apropiado o una aproximación útil.",
+        "Incluya factores, interacciones y transformaciones justificadas para representar el diseño y la pregunta científica.",
+        "Hay un ajuste ponderado disponible cuando el análisis requiere mínimos cuadrados ponderados; compruebe qué representan los pesos en el diseño del estudio."
+      ],
+      "assumptions": [
+        "La media condicional está representada adecuadamente por los términos elegidos del modelo.",
+        "Los errores estándar convencionales dependen de una estructura residual apropiada, incluida la independencia y varianza constante, salvo que se use un método robusto.",
+        "En muestras pequeñas, los supuestos distributivos de los residuos pueden afectar las pruebas y los intervalos.",
+        "Para predictores categóricos, los contrastes de tratamiento predeterminados usan el primer nivel del factor como referencia; el significado de los coeficientes cambia con el orden de niveles y los contrastes."
+      ],
+      "interpretation": [
+        "Un coeficiente de pendiente es el cambio esperado en la respuesta por un aumento de una unidad en un predictor, manteniendo fijos los demás predictores incluidos.",
+        "Un coeficiente de factor compara su nivel con el nivel de referencia bajo los contrastes elegidos.",
+        "Los intervalos de confianza describen la incertidumbre de los coeficientes o predicciones; exponenciar u otras transformaciones cambian la interpretación.",
+        "Con intercepto, este es la respuesta esperada cuando los predictores cuantitativos valen cero y los factores están en sus niveles de referencia; puede carecer de significado científico si cero queda fuera del rango observado."
+      ],
+      "cautions": [
+        "El ajuste por regresión describe asociaciones condicionales y no establece causalidad por sí solo.",
+        "La extrapolación fuera del rango observado de predictores puede ser poco fiable.",
+        "Las interacciones cambian el significado de los efectos principales; interprételas en valores especificados de las variables que interactúan.",
+        "La opción weights define mínimos cuadrados ponderados; no suponga que proporciona automáticamente inferencia de encuestas, ponderación por probabilidad inversa o errores robustos por conglomerados."
+      ],
+      "alternatives": [
+        "Use un modelo lineal generalizado para respuestas binarias, de recuento u otras respuestas no gaussianas.",
+        "Use un modelo mixto o GEE para observaciones repetidas o agrupadas.",
+        "Use regresión robusta cuando los valores atípicos o errores de colas pesadas hagan inadecuada la inferencia por mínimos cuadrados."
+      ]
+    },
+    {
+      "id": "model.anova",
+      "title": "Análisis de varianza (ANOVA)",
+      "summary": "Contrasta los efectos de factores e interacciones sobre un resultado cuantitativo comparando la variación explicada por los términos del modelo con la variación residual.",
+      "question": "¿Los efectos de grupo o de factor explican diferencias sistemáticas en la media de la respuesta?",
+      "whenToUse": [
+        "Use ANOVA de un factor para comparar medias entre grupos independientes.",
+        "Use ANOVA factorial cuando varios factores categóricos y sus interacciones formen parte del diseño.",
+        "Use ANCOVA cuando deba incluirse una covariable cuantitativa en el modelo de la media.",
+        "Use aov para ajustar un modelo ANOVA; la forma de un factor acepta muestras separadas o una fórmula, y una fórmula puede incluir un término Error() para estratos de error separados."
+      ],
+      "assumptions": [
+        "Las observaciones son independientes en el ANOVA ordinario entre sujetos.",
+        "La varianza residual del modelo está representada adecuadamente; las pruebas convencionales suponen una varianza común entre grupos.",
+        "La estructura de la media condicional y las interacciones deben corresponder al diseño.",
+        "Los tipos I, II y III de sumas de cuadrados contrastan hipótesis diferentes en diseños desequilibrados.",
+        "El helper de un factor usa por defecto la prueba de Welch para varianzas desiguales; la prueba F clásica con varianza combinada se selecciona explícitamente. La forma aov con fórmula también puede especificar un término Error() para estratos de error separados."
+      ],
+      "interpretation": [
+        "Una prueba F de un término evalúa si ese término explica variación más allá del término de error especificado y de los demás términos del modelo.",
+        "Una prueba significativa de factor indica evidencia de algunas diferencias de medias, no qué grupos difieren.",
+        "Una interacción significativa significa que el efecto de un factor depende del nivel de otro factor.",
+        "Las sumas de cuadrados tipo I son secuenciales y dependen del orden de términos. Tipo II sigue la marginalidad; tipo III contrasta cada término después de los demás y depende de la codificación de contrastes."
+      ],
+      "cautions": [
+        "No trate una prueba F global significativa como identificación de los pares que difieren.",
+        "Indique el tipo de suma de cuadrados y la codificación de contrastes, especialmente en diseños desequilibrados.",
+        "Use un modelo de medidas repetidas o mixto cuando las filas del mismo sujeto sean dependientes.",
+        "anova(fit) devuelve sumas de cuadrados secuenciales tipo I; el helper Anova usa tipo II por defecto y admite tipo III. Las pruebas tipo III dependen de la codificación de contrastes, comúnmente contr.sum.",
+        "Para comparar varios modelos ajustados, use ajustes basados en las mismas filas, respuesta y pesos. La forma aov con varios estratos no admite pesos."
+      ],
+      "alternatives": [
+        "Use Kruskal–Wallis para una comparación global basada en rangos entre grupos independientes cuando su estimando sea apropiado.",
+        "Use un modelo mixto o de medidas repetidas para factores intra-sujeto.",
+        "Use contrastes planificados o comparaciones post hoc ajustadas para preguntas específicas de seguimiento."
+      ]
     }
   ]
 }
