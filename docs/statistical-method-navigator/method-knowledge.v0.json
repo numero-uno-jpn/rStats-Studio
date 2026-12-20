@@ -1724,14 +1724,14 @@
       ],
       "implementation": {
         "package": "@numero-uno-jpn/rstats",
-        "entry": "root",
+        "entry": "tests",
         "export": "boschlooTest",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
-        "api": "boschlooTest([[events1, nonEvents1], [events2, nonEvents2]], options); returns exact unconditional p-value and observed risk difference.",
+        "status": "implemented",
+        "api": "boschlooTest(table, { alternative, tsmethod: 'square' }) from the rStats.js tests entry. The 2×2 rows are reference group first and comparison group second; columns are event count first and non-event count second. The alternative is explicitly prespecified as two-sided, less, or greater relative to the reference group.",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/boschlooTest.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "implemented-and-verified"
       },
       "evidence": [
         {
@@ -1757,7 +1757,7 @@
         "status": "source-checked",
         "reviewedOn": "2026-12-20",
         "confidence": "moderate",
-        "notes": "Exact API and target are verified. Needs performance/edge-case tests and review of when unconditional sampling assumptions apply. The event category is an explicit user-confirmed role because the Boschloo API treats the first outcome column as the event count. The reference group and alternative must be prespecified; no one-sided direction may be chosen after inspecting the observed table."
+        "notes": "Exact API and target are verified. Needs performance/edge-case tests and review of when unconditional sampling assumptions apply. The event category is an explicit user-confirmed role because the Boschloo API treats the first outcome column as the event count. The reference group and alternative must be prespecified; no one-sided direction may be chosen after inspecting the observed table. Studio execution constructs the 2×2 table using user-confirmed group, outcome, event, reference-group, and alternative roles; p-value and nuisance-parameter optimization are delegated to rStats.js v1.43.0."
       }
     },
     {
