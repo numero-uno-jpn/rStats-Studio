@@ -31,7 +31,8 @@ Use the feature branch served from the repository root. Do not use the deployed 
 - [ ] A hard constraint produces a clear abstention rather than a forced recommendation.
 - [ ] Quade/Friedman questions ask about prespecification and additive block effects; observed p-values do not select the procedure.
 - [ ] Existing non-Navigator worksheets still work.
-- [ ] Keyboard navigation, focus visibility, labels, and narrow viewport layout are usable.
+- [x] Initial Navigator controls have visible associated labels and fit without horizontal page overflow at 320, 390, 768, and 1440 CSS-pixel widths.
+- [ ] Complete keyboard-only navigation, focus order/visibility, screen-reader announcements, and color-contrast audit.
 
 ## Dataset edit and answer reset regression
 
@@ -164,4 +165,13 @@ No checks are marked passed in this document at creation time. Append dated reco
 - Workflow run: [50561363665](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50561363665) — success.
 - Chromium intercepted and aborted the question-catalog JSON request. The UI showed a recoverable error and did not render a question form. After removing the route failure, the Retry control loaded the catalog and restored the first question.
 - The same run passed the existing root/subpath, CSV import/edit/reset, request-audit, and Quade plan-revision smoke cases.
+
+### Responsive layout and initial-control labels — 2026-12-20
+- Branch: `feature/statistical-method-navigator`
+- Tested commit: `6b4e95a08aff320a75a3ed58d3d56b4cb517b03a`
+- Workflow run: [50561578168](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50561578168) — success.
+- Node suite: 33 passed, 0 failed, 0 skipped.
+- Chromium tested 320, 390, 768, and 1440 CSS-pixel widths. No horizontal page overflow; the initial question control remained within the viewport and had a visible associated label.
+- A narrow-screen overflow in the three-column distribution rows was fixed by stacking those rows and reducing mobile padding.
+- Not covered: full keyboard-only operation, focus sequence, assistive-technology announcements, or contrast certification.
 
