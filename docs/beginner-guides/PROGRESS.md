@@ -552,3 +552,9 @@
 - Reviewed the public contracts for `chisqTest`, `fisherTest`, `boschlooTest` and `gTest`.
 - Distinguished Pearson's margin-based chi-square test, Fisher's fixed-margin exact test, Boschloo's unconditional 2×2 test and the likelihood-ratio G test; recorded Yates/simulation behavior, expected-count warnings, odds-ratio interval defaults and goodness-of-fit probability defaults.
 - Marked two concepts reviewed. Cumulative reviewed concepts: **90**; remaining drafts: **78**.
+
+## 2026-12-20 — Step 84: review Kaplan–Meier, log-rank, Cox and PH diagnostics
+
+- Reviewed the public contracts for `survfit`, `survdiff`, `coxph` and `coxZph`.
+- Added survival/event coding and counting-process risk-set rules, KM/Nelson–Aalen defaults, rho-weighted log-rank behavior, Efron/timefix defaults, robust-variance activation and the distinction between robust and model-based Cox inference; clarified the retained-row and covariance limitations of coxZph.
+- Marked four concepts reviewed. Cumulative reviewed concepts: **94**; remaining drafts: **74**.

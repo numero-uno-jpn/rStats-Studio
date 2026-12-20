@@ -113,12 +113,14 @@
       "whenToUse": [
         "Use for time-to-event outcomes when some units have not experienced the event by their last observation.",
         "Use separate curves to describe groups; a separate test is needed to formally compare groups.",
-        "Use Nelson–Aalen or Fleming–Harrington options when the cumulative hazard, rather than only the survival curve, is the target."
+        "Use Nelson–Aalen or Fleming–Harrington options when the cumulative hazard, rather than only the survival curve, is the target.",
+        "For start/stop counting-process data, the risk set at t is start < t ≤ stop; id requires start and links intervals from the same subject."
       ],
       "assumptions": [
         "Censoring is non-informative for the target survival experience, possibly conditional on defined groups or covariates.",
         "Units are independent under the ordinary estimator.",
-        "The time origin, event definition and censoring code are correctly specified."
+        "The time origin, event definition and censoring code are correctly specified.",
+        "The default is Kaplan–Meier survival (stype = 1) with Nelson–Aalen cumulative hazard (ctype = 1). Status may be coded 0/1, 1/2 or logical, with the event represented by 1, 2 or true."
       ],
       "interpretation": [
         "The curve is an estimate of event-free survival over time; a step occurs at event times, not censoring times.",
@@ -130,7 +132,8 @@
         "Censored units are not counted as event-free forever; they contribute information only while observed and at risk.",
         "Do not confuse survival probability with the hazard or cumulative incidence in the presence of competing events.",
         "The log-rank test is a group-comparison procedure, not the curve estimator itself.",
-        "When using counting-process start/stop data, the risk set at time t is defined by start < t and stop >= t; split rows and subject IDs affect censoring interpretation."
+        "When using counting-process start/stop data, the risk set at time t is defined by start < t and stop >= t; split rows and subject IDs affect censoring interpretation.",
+        "Rows missing time, status, group, id or weight are dropped. Without id, each split interval ending without an event is treated as a censoring."
       ],
       "alternatives": [
         "For adjusted covariate associations, consider Cox regression or an appropriate parametric survival model.",
@@ -2492,7 +2495,8 @@
         "Subjects are independent across groups.",
         "Censoring is non-informative within the groups under comparison.",
         "The time origin and event/censor coding are consistent.",
-        "The log-rank test is most sensitive when the hazard ratio is approximately constant over time."
+        "The log-rank test is most sensitive when the hazard ratio is approximately constant over time.",
+        "The default rho = 0 is the ordinary log-rank test. Other rho values weight event times by the pooled Kaplan–Meier estimate just before the event time raised to rho."
       ],
       "interpretation": [
         "The test compares observed and expected events across groups over event times.",
@@ -2502,7 +2506,8 @@
       "cautions": [
         "A non-significant result does not establish equal survival curves.",
         "Crossing survival curves can reduce the power of the ordinary log-rank test.",
-        "A log-rank test is not a model for adjusted covariate effects."
+        "A log-rank test is not a model for adjusted covariate effects.",
+        "At least two groups must remain after rows missing time, status or group are omitted."
       ],
       "alternatives": [
         "Use Cox regression for covariate-adjusted hazard ratios.",
@@ -2523,19 +2528,22 @@
         "The proportional-hazards assumption means covariate hazard ratios are constant over time unless a time-varying effect is fitted.",
         "Censoring is non-informative conditional on the model variables.",
         "The default tie method is Efron.",
-        "The ordinary model assumes independent subjects; robust sandwich variance can account for clustering under its conditions."
+        "The ordinary model assumes independent subjects; robust sandwich variance can account for clustering under its conditions.",
+        "The default tie method is Efron and near-identical event times are merged by timefix = true. Counting-process intervals require start < stop."
       ],
       "interpretation": [
         "Exponentiating a coefficient gives a hazard ratio conditional on the other model terms.",
         "A hazard ratio compares instantaneous hazards among subjects still at risk; it is not a risk ratio or survival-probability ratio.",
-        "A stratified model allows each stratum its own baseline hazard without estimating a coefficient for the stratum."
+        "A stratified model allows each stratum its own baseline hazard without estimating a coefficient for the stratum.",
+        "Robust sandwich variance defaults on with a cluster, repeated events within an id, or non-integer weights. Robust tests and intervals use robust standard errors, while likelihood-ratio and score tests ignore clustering."
       ],
       "cautions": [
         "A hazard ratio is not a direct difference in survival probability or median survival time.",
         "The robust variance option changes which standard errors are used for z, p, intervals and Wald tests; likelihood-ratio and score tests still ignore clustering.",
         "The implementation drops rows with missing time, status, covariates, weights, strata, cluster or ID.",
         "When robust variance is used, the returned se field remains model-based; robustSe is used for z statistics, p-values, confidence intervals and Wald tests.",
-        "When competing events are censored, the Cox model estimates a cause-specific hazard; it does not directly estimate the absolute probability of the event in the presence of competing risks."
+        "When competing events are censored, the Cox model estimates a cause-specific hazard; it does not directly estimate the absolute probability of the event in the presence of competing risks.",
+        "The model-based standard errors remain in the se field even when robust inference is active; robust standard errors are reported separately. Predicted survfit curves from a Cox fit do not support strata, clusters, counting-process data or offsets."
       ],
       "alternatives": [
         "Use a parametric AFT model when a parametric survival-time distribution is appropriate.",
@@ -2736,7 +2744,8 @@
         "The diagnostic uses the rows retained by the fitted Cox model.",
         "The test uses the score procedure of Grambsch and Therneau.",
         "The chosen time transformation determines how residual trends are assessed.",
-        "The default time transformation is Kaplan–Meier; multi-column terms are grouped into one test by default, and a global test row is included."
+        "The default time transformation is Kaplan–Meier; multi-column terms are grouped into one test by default, and a global test row is included.",
+        "The default time transform is km; grouped coefficient columns are collapsed into one term and the global test row is included by default."
       ],
       "interpretation": [
         "A small p-value for a term suggests its coefficient may vary over time.",
@@ -2746,7 +2755,8 @@
       "cautions": [
         "The diagnostic does not refit the Cox model.",
         "Robust or clustered variances from the original fit are not used by this test.",
-        "A non-significant test does not prove proportional hazards, especially with few events."
+        "A non-significant test does not prove proportional hazards, especially with few events.",
+        "coxZph requires a CoxphResult retaining its processed rows and at least one event. It does not use the fitted model's robust or clustered variance."
       ],
       "alternatives": [
         "Fit a time-varying coefficient model when the effect changes with time.",

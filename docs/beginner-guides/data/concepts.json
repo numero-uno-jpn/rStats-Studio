@@ -221,7 +221,10 @@
         "An event/censor indicator with explicit coding.",
         "Censoring should be independent of the event time, at least conditional on any variables used to define strata or groups.",
         "State the time origin and units; delayed entry or time-varying records require an appropriate counting-process representation.",
-        "survfit also supports counting-process start/stop data, integer case weights, pointwise intervals and restricted means; its coxph-fit prediction overload has additional restrictions."
+        "survfit also supports counting-process start/stop data, integer case weights, pointwise intervals and restricted means; its coxph-fit prediction overload has additional restrictions.",
+        "The default survival estimator is Kaplan–Meier (stype = 1) and the default cumulative-hazard estimator is Nelson–Aalen (ctype = 1); Fleming–Harrington and the exponential cumulative-hazard transform are alternatives.",
+        "Event status may be coded 0/1 (1 = event), 1/2 (2 = event) or boolean (true = event). Rows missing time, status, group, id or weight are dropped.",
+        "For counting-process data, the risk set at time t is start < t ≤ stop. id requires start; without id, each split interval ending without an event counts as a censoring."
       ]
     },
     "sourceRefs": [
@@ -242,9 +245,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify the distinction between Kaplan-Meier, exponential cumulative-hazard, Nelson-Aalen and Fleming-Harrington options, plus risk-set handling for counting-process data.",
-      "languageReview": "English pilot draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed survfit right-censored and counting-process forms, event coding, KM/Nelson–Aalen defaults, risk-set convention, id/start requirement and missing-row handling.",
+      "languageReview": "English explanation reviewed against the verified survival-analysis contracts."
     },
     "schemaVersion": "0.1.0"
   },
@@ -4557,7 +4560,9 @@
         "At least two distinct groups must remain after rows with missing time, status or group are removed.",
         "Censoring should be non-informative within the groups under comparison.",
         "rho = 0 gives the log-rank test; other rho values weight event times by the pooled Kaplan-Meier survival just before each time raised to rho.",
-        "The log-rank test is most sensitive to alternatives with broadly proportional hazards; weighted variants can emphasize different parts of follow-up."
+        "The log-rank test is most sensitive to alternatives with broadly proportional hazards; weighted variants can emphasize different parts of follow-up.",
+        "The default rho = 0 gives the log-rank test. Other rho values weight event times by the pooled Kaplan–Meier survival estimate immediately before the event time raised to rho.",
+        "Rows missing time, status or group are dropped, and at least two distinct groups must remain."
       ]
     },
     "sourceRefs": [
@@ -4573,9 +4578,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify the supported rho range and interpretation of weighted alternatives.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed survdiff G-rho family, rho=0 log-rank default, pooled KM weighting for rho>0, minimum groups and missing-row behavior.",
+      "languageReview": "English explanation reviewed against the verified survival-analysis contracts."
     },
     "schemaVersion": "0.1.0"
   },
@@ -4620,7 +4625,10 @@
         "When cluster, repeated events by ID or non-integer weights trigger robust variance, z/p/interval/Wald inference uses robust standard errors; likelihood-ratio and score tests still ignore clustering.",
         "The model supports strata and cluster terms; strata have separate baseline hazards and no coefficient.",
         "When robust variance is triggered, se remains the model-based standard error, while robustSe is used for z, p-values, confidence intervals and Wald tests; likelihood-ratio and score tests remain model-based.",
-        "For a cause-specific hazard analysis with competing events, other event types may be coded as censored at their occurrence; this estimates a cause-specific hazard, not the absolute cumulative incidence."
+        "For a cause-specific hazard analysis with competing events, other event types may be coded as censored at their occurrence; this estimates a cause-specific hazard, not the absolute cumulative incidence.",
+        "Right-censored data use Surv(time, status); counting-process data use Surv(start, stop, status) with start < stop and risk set start < t ≤ stop. Status coding accepts 0/1, 1/2 or logical values with the event coded as 1, 2 or true respectively.",
+        "The default tie method is Efron and event times within the aeqSurv tolerance are merged by default (timefix = true).",
+        "Robust sandwich variance defaults on when cluster is supplied, an id has repeated events among used rows, or weights are non-integer. Robust tests/intervals use robust standard errors, but likelihood-ratio and score tests ignore clustering."
       ]
     },
     "sourceRefs": [
@@ -4636,9 +4644,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify status coding, robust variance triggers and the different model-based se versus robust inference fields; distinguish cause-specific hazards from Fine–Gray subdistribution hazards.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed coxph right-censored/counting-process forms, event coding, Efron/timefix defaults, robust variance activation and distinction between robust and model-based inference.",
+      "languageReview": "English explanation reviewed against the verified survival-analysis contracts."
     },
     "schemaVersion": "0.1.0"
   },
@@ -4996,7 +5004,10 @@
         "The test uses the score test of Grambsch and Therneau.",
         "Robust or clustered variances from the original Cox fit are not used by this diagnostic.",
         "The time transformation changes the pattern being assessed and should be reported.",
-        "The default time transformation is Kaplan–Meier; multi-column terms are grouped into one test by default, and a global test row is included unless disabled."
+        "The default time transformation is Kaplan–Meier; multi-column terms are grouped into one test by default, and a global test row is included unless disabled.",
+        "coxZph requires a CoxphResult from coxph with retained processed rows and at least one event; it performs a Grambsch–Therneau score test.",
+        "The default time transform is km, grouped columns are collapsed into one term by default, and the global test row is included by default.",
+        "Robust and clustered variances from the fitted Cox model are not used by coxZph."
       ]
     },
     "sourceRefs": [
@@ -5007,9 +5018,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "The public contract confirms the Grambsch–Therneau score test, default KM time transformation, grouped multi-column terms, global test row and exclusion of robust/clustered variance.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed coxZph score test, retained-row requirement, transform/term/global defaults and exclusion of robust/clustered covariance.",
+      "languageReview": "English explanation reviewed against the verified survival-analysis contracts."
     },
     "schemaVersion": "0.1.0"
   },
