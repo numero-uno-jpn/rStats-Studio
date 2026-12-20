@@ -1846,6 +1846,167 @@
         "Use regresión binomial negativa para modelar variación extra-Poisson mediante un parámetro de forma estimado.",
         "Use GEE o un modelo mixto para recuentos agrupados."
       ]
+    },
+    {
+      "id": "model.quasi-poisson",
+      "title": "Regresión quasi-Poisson",
+      "summary": "Ajusta un modelo de media tipo Poisson y estima un parámetro de dispersión para escalar la incertidumbre en recuentos sobredispersos.",
+      "question": "¿Cómo se relacionan los predictores con el recuento medio cuando la variabilidad observada supera la permitida por el modelo Poisson?",
+      "whenToUse": [
+        "Úsela cuando la estructura de la media de los recuentos sea adecuada, pero la varianza sea mayor que la media.",
+        "Úsela cuando baste con escalar de forma robusta los errores estándar y no se necesite una verosimilitud completa.",
+        "La familia quasi-Poisson usa por defecto el enlace log."
+      ],
+      "assumptions": [
+        "La estructura de la media y el enlace son apropiados para el resultado de recuento.",
+        "El parámetro de dispersión resume adecuadamente la variación adicional para el objetivo inferencial.",
+        "Las observaciones son independientes salvo que se use un método que tenga en cuenta la dependencia."
+      ],
+      "interpretation": [
+        "Las estimaciones de los coeficientes son las mismas que en el ajuste Poisson correspondiente cuando se usa la misma estructura.",
+        "La dispersión estimada escala los errores estándar y cambia la distribución de referencia usada para las pruebas.",
+        "Con enlace log, los coeficientes pueden exponenciarse para obtener razones de tasas o de recuentos."
+      ],
+      "cautions": [
+        "Quasi-Poisson no tiene una verosimilitud completa, por lo que no están disponibles AIC ni pruebas de razón de verosimilitudes.",
+        "Un único multiplicador de dispersión no explica la agrupación ni todas las formas de variación extra-Poisson.",
+        "Una estimación grande de dispersión puede indicar predictores omitidos o una estructura de media inadecuada.",
+        "El GLM ajustado informa que AIC no está disponible para familias quasi porque carecen de una verosimilitud completa."
+      ],
+      "alternatives": [
+        "Use regresión binomial negativa cuando se desee un modelo de sobredispersión basado en verosimilitud.",
+        "Use GEE o un modelo mixto cuando la variación adicional se deba a grupos o mediciones repetidas."
+      ]
+    },
+    {
+      "id": "model.gamma",
+      "title": "Regresión Gamma",
+      "summary": "Modela un resultado continuo estrictamente positivo mediante una distribución de respuesta Gamma y un enlace especificado.",
+      "question": "¿Cómo se relacionan los predictores con el valor esperado de un resultado continuo positivo y asimétrico a la derecha?",
+      "whenToUse": [
+        "Úsela para mediciones continuas positivas, como costes, duraciones o concentraciones, cuando sea plausible una estructura media-varianza Gamma.",
+        "Elija un enlace, habitualmente log o inverso, que corresponda a la relación científica.",
+        "La familia Gamma usa por defecto el enlace inverso en esta implementación; elija explícitamente log cuando el objetivo sean efectos multiplicativos sobre la media."
+      ],
+      "assumptions": [
+        "La respuesta es continua y estrictamente positiva.",
+        "La varianza condicional sigue la relación de la familia Gamma con la media, escalada por un parámetro de dispersión.",
+        "El predictor lineal y el enlace describen adecuadamente la media condicional.",
+        "Las observaciones son independientes salvo que se use un modelo que tenga en cuenta la dependencia."
+      ],
+      "interpretation": [
+        "Con enlace log, los coeficientes exponenciados son razones multiplicativas de los resultados esperados.",
+        "Con otros enlaces, los coeficientes tienen otra escala y no deben exponenciarse como razones sin justificación."
+      ],
+      "cautions": [
+        "La regresión Gamma no es adecuada para recuentos ni para resultados que contengan cero sin un ajuste de modelo justificado.",
+        "Compruebe si la varianza crece con la media de una forma compatible con la familia Gamma.",
+        "Un modelo normal sobre el resultado log-transformado y un GLM Gamma son modelos distintos con interpretaciones diferentes de la media."
+      ],
+      "alternatives": [
+        "Use regresión log-normal cuando esté justificado científicamente un modelo normal sobre el logaritmo del resultado.",
+        "Use un modelo lineal cuando el resultado positivo sea razonablemente simétrico y los supuestos residuales sean aceptables."
+      ]
+    },
+    {
+      "id": "model.negative-binomial",
+      "title": "Regresión binomial negativa",
+      "summary": "Modela recuentos sobredispersos con una varianza mayor que la media mediante un parámetro de forma estimado.",
+      "question": "¿Cómo se relacionan los predictores con los recuentos o las tasas de eventos cuando el supuesto de varianza Poisson es demasiado restrictivo?",
+      "whenToUse": [
+        "Úsela para resultados de recuento con variabilidad extra-Poisson después de considerar la estructura de la media y la dependencia.",
+        "Incluya un offset para tiempo-persona u otra exposición cuando modele tasas.",
+        "La interfaz GLM general también admite una familia binomial negativa con theta proporcionado; la opción thetaEstimated solicita su estimación por máxima verosimilitud."
+      ],
+      "assumptions": [
+        "La respuesta condicional sigue una distribución binomial negativa con varianza mu + mu²/theta en la parametrización usada aquí.",
+        "El modelo de la media y el enlace son apropiados.",
+        "Las observaciones son independientes en el modelo de regresión ordinario.",
+        "El procedimiento dedicado glmNb estima theta por máxima verosimilitud alternando actualizaciones de coeficientes y theta; el máximo predeterminado de iteraciones es 100."
+      ],
+      "interpretation": [
+        "El parámetro de forma theta controla la sobredispersión; valores menores de theta permiten mayor variación adicional.",
+        "Con enlace log, los coeficientes exponenciados son razones condicionales de recuentos o tasas.",
+        "Cuando theta tiende a infinito, el modelo binomial negativo se aproxima al modelo Poisson.",
+        "Cuando no hay evidencia de sobredispersión, glmNb puede alcanzar el límite Poisson, informado como theta=Infinity con una advertencia."
+      ],
+      "cautions": [
+        "Un modelo binomial negativo no tiene en cuenta automáticamente la agrupación ni las observaciones repetidas.",
+        "Compare modelos mediante verosimilitudes y AIC solo cuando los modelos ajustados y sus verosimilitudes sean comparables.",
+        "Cuando los datos no muestran sobredispersión, la verosimilitud ajustada puede aproximarse al límite Poisson.",
+        "No suponga que la familia negative.binomial de glm general y glmNb gestionan theta de forma idéntica: glmNb estima theta por defecto, mientras que glm puede usar un theta proporcionado o solicitar explícitamente su estimación."
+      ],
+      "alternatives": [
+        "Use quasi-Poisson cuando baste un modelo de media con dispersión escalada y no se necesite comparación basada en verosimilitud.",
+        "Use un modelo mixto o GEE cuando la dependencia entre recuentos sea la principal fuente de variabilidad adicional."
+      ]
+    },
+    {
+      "id": "model.ordinal",
+      "title": "Regresión ordinal con enlaces acumulativos",
+      "summary": "Modela una respuesta categórica ordenada mediante probabilidades acumuladas y umbrales en una escala latente subyacente.",
+      "question": "¿Cómo desplazan los predictores la probabilidad de pertenecer a categorías de respuesta más altas o más bajas?",
+      "whenToUse": [
+        "Úsela para categorías ordenadas, como calificaciones, grados o respuestas Likert, cuando no se suponga que las distancias entre categorías sean iguales.",
+        "Use un modelo de enlace acumulativo con un enlace como logit o probit.",
+        "La respuesta debe almacenarse como factor ordenado, no como puntuación numérica. La interfaz clm puede ajustar dos o más niveles observados; polr requiere al menos tres."
+      ],
+      "assumptions": [
+        "Los niveles de respuesta deben estar correctamente ordenados y conservarse como categorías, en vez de tratarse como puntuaciones equidistantes.",
+        "El modelo de odds proporcionales supone un efecto común del predictor en todos los umbrales acumulativos; las extensiones pueden permitir efectos nominales o de escala.",
+        "El enlace y la estructura de umbrales deben ser apropiados para la respuesta.",
+        "El enlace predeterminado de clm es logit con umbrales flexibles; la interfaz polr usa por defecto un enlace logístico. clm puede incluir efectos nominales y de escala para relajar las restricciones de odds proporcionales.",
+        "La respuesta debe ser un factor. clm usa por defecto logit con umbrales flexibles; polr usa por defecto un enlace logístico. Los pesos de caso, si se utilizan, deben ser finitos y no negativos."
+      ],
+      "interpretation": [
+        "Los parámetros de umbral definen los puntos de corte entre regiones de respuesta latentes.",
+        "Con la parametrización logit acumulativa usada en esta guía, un coeficiente positivo desplaza la probabilidad hacia categorías más altas.",
+        "Las probabilidades predichas de cada categoría suelen ser más interpretables que los coeficientes en escala latente."
+      ],
+      "cautions": [
+        "No interprete los códigos ordinales como mediciones de intervalo igual sin justificación.",
+        "Compruebe el supuesto de odds proporcionales; un único coeficiente común puede ser inadecuado para algunos predictores.",
+        "Indique explícitamente el orden de las categorías, especialmente cuando las etiquetas se ordenen de forma distinta a la prevista.",
+        "clm y polr tienen distintos requisitos mínimos de niveles de respuesta; no suponga que todas las opciones o casos límite son idénticos."
+      ],
+      "alternatives": [
+        "Use regresión multinomial cuando las categorías sean nominales y no ordenadas.",
+        "Use un modelo mixto de enlace acumulativo para respuestas ordinales agrupadas o repetidas."
+      ]
+    },
+    {
+      "id": "model.mixed.linear",
+      "title": "Modelo lineal de efectos mixtos",
+      "summary": "Combina efectos fijos con efectos aleatorios específicos de grupo para modelar datos cuantitativos agrupados, repetidos o jerárquicos.",
+      "question": "¿Cómo se relacionan los predictores con el resultado cuantitativo teniendo en cuenta la similitud entre observaciones del mismo grupo?",
+      "whenToUse": [
+        "Úselo para mediciones repetidas, muestreo agrupado, datos anidados o estructuras cruzadas de sujetos e ítems.",
+        "Especifique interceptos y pendientes aleatorios según el diseño y la pregunta científica."
+      ],
+      "assumptions": [
+        "Los efectos aleatorios representan la estructura de agrupación y suelen modelarse con una distribución normal multivariante.",
+        "Los residuos condicionales siguen una estructura de error apropiada para un modelo lineal.",
+        "Los factores de agrupación y la estructura anidada/cruzada deben representarse correctamente.",
+        "Los componentes de varianza y la estructura de efectos aleatorios deben estar respaldados por el número disponible de grupos y observaciones.",
+        "El ajuste predeterminado usa REML; use máxima verosimilitud al comparar modelos con estructuras de efectos fijos diferentes."
+      ],
+      "interpretation": [
+        "Los efectos fijos describen la relación media condicional común del modelo mixto; los efectos aleatorios representan desviaciones específicas de grupos respecto de esa estructura.",
+        "Los interceptos y pendientes aleatorios describen cómo difieren los grupos o sujetos del modelo común.",
+        "REML es el criterio de ajuste predeterminado; suele usarse máxima verosimilitud al comparar modelos con efectos fijos diferentes."
+      ],
+      "cautions": [
+        "Un ajuste singular indica que uno o más componentes de varianza de efectos aleatorios están en el límite y puede señalar una estructura demasiado compleja.",
+        "El número de grupos es importante para estimar las varianzas de efectos aleatorios.",
+        "Un componente de varianza en el límite cero produce un ajuste singular; examine el diagnóstico de singularidad.",
+        "El resumen de coeficientes de lmer no proporciona valores p; no suponga que cada coeficiente de efecto fijo tiene una prueba de significación predeterminada.",
+        "No interprete los efectos fijos de un modelo mixto como efectos promedio poblacionales de GEE; los estimandos y modelos de dependencia son distintos."
+      ],
+      "alternatives": [
+        "Use regresión lineal ordinaria para observaciones independientes.",
+        "Use GEE cuando el objetivo sean efectos promedio poblacionales y se prefiera un modelo marginal.",
+        "Use ANOVA de medidas repetidas para un diseño equilibrado que cumpla sus supuestos."
+      ]
     }
   ]
 }
