@@ -6,20 +6,20 @@
 - Target blob SHA: 4e8bbca39a1dd6ff09a50759dc51b7b2a5e05609
 - Concepts blob SHA: 1fdd822ae4baf47fadff3d8d38bb3d069ce860b7
 
-## Coverage at this checkpoint
+## Coverage
 
 | Measure | Result |
 |---|---:|
-| Concepts fully reviewed | 70 / 168 |
-| Reviewed — no issue | 69 |
-| Reviewed — findings | 1 |
-| Blocked / not reviewed | 98 |
+| Concepts fully reviewed | 168 / 168 |
+| Reviewed — no issue | 164 |
+| Reviewed — findings | 4 |
+| Blocked / not reviewed | 0 |
 | Critical | 0 |
 | Major | 1 |
-| Minor | 0 |
+| Minor | 3 |
 | Suggestion | 0 |
 
-All eight fields and every array item were compared directly with English for each reviewed ID.
+All eight fields and every array item were compared directly with English for all 168 IDs.
 
 ## Reviewed IDs
 
@@ -93,191 +93,143 @@ All eight fields and every array item were compared directly with English for ea
 - model.quantile — reviewed — no issue
 - model.robust — reviewed — no issue
 - model.nonlinear — reviewed — no issue
+- model.penalized — reviewed — no issue
+- model.loglinear — reviewed — no issue
+- model.paired-comparison — reviewed — no issue
+- model.maximum-likelihood — reviewed — no issue
+- model.free1way — reviewed — no issue
+- model.projection-pursuit — reviewed — no issue
+- model.resistant-line — reviewed — no issue
+- model.medpolish — reviewed — no issue
+- test.survival.log_rank — reviewed — no issue
+- model.survival.cox — reviewed — no issue
+- model.survival.time-dependent — reviewed — no issue
+- model.survival.frailty — reviewed — no issue
+- model.survival.competing — reviewed — no issue
+- test.survival.gray — reviewed — no issue
+- model.survival.parametric — reviewed — no issue
+- model.survival.rmst — reviewed — no issue
+- test.survival.ph — reviewed — no issue
+- meta.effect-size — reviewed — no issue
+- meta.random_effects — reviewed — no issue
+- meta.moderator — reviewed — no issue
+- meta.multilevel — reviewed — no issue
+- meta.multivariate — reviewed — no issue
+- meta.network — reviewed — no issue
+- meta.sparse — reviewed — no issue
+- meta.publication-bias — reviewed — no issue
+- meta.influence — reviewed — no issue
+- meta.heterogeneity — reviewed — no issue
+- meta.robust — reviewed — no issue
+- agreement.bland-altman — reviewed — no issue
+- agreement.categorical — reviewed — no issue
+- agreement.reliability — reviewed — no issue
+- agreement.internal-consistency — reviewed — no issue
+- agreement.method-comparison — reviewed — no issue
+- diagnostic.roc — reviewed — no issue
+- causal.matching — reviewed — no issue
+- causal.weighting — reviewed — no issue
+- causal.mediation — reviewed — no issue
+- model.interaction-probing — reviewed — no issue
+- multivariate.pca — reviewed — no issue
+- multivariate.distance — reviewed — no issue
+- multivariate.cluster — reviewed — no issue
+- multivariate.mds — reviewed — no issue
+- multivariate.factor-analysis — reviewed — no issue
+- multivariate.lda — reviewed — no issue
+- multivariate.bayes-classifier — reviewed — no issue
+- multivariate.canonical — reviewed — no issue
+- multivariate.correspondence — reviewed — no issue
+- multivariate.manova — reviewed — no issue
+- control.shewhart — reviewed — no issue
+- control.cusum-ewma — reviewed — no issue
+- control.multivariate — reviewed — no issue
+- control.count-overdispersion — reviewed — no issue
+- quality.pareto — reviewed — no issue
+- quality.process-capability — reviewed — no issue
+- test.z — reviewed — no issue
+- power.trial — reviewed — no issue
+- power.classical — reviewed — no issue
+- smoothing.loess-kernel — reviewed — no issue
+- smoothing.spline-isotonic — reviewed — no issue
+- timeseries.forecast — reviewed — no issue
+- timeseries.autocorrelation — reviewed — no issue
+- timeseries.autoregressive — reviewed — no issue
+- timeseries.decomposition — reviewed — no issue
+- timeseries.missing-data — reviewed — no issue
+- timeseries.outlier-cleaning — reviewed — no issue
+- test.dose-control.trend — reviewed — no issue
+- timeseries.stationarity — reviewed — no issue
+- timeseries.cointegration — reviewed — no issue
+- timeseries.spectral — reviewed — no issue
+- timeseries.nonlinearity — reviewed — no issue
+- test.sequence-randomness — reviewed — no issue
+- test.posthoc.rank-all-pairs — reviewed — no issue
+- test.posthoc.blocked-all-pairs — reviewed — no issue
+- test.posthoc.pairwise-wilcox — reviewed — no issue
+- diagnostic.roc.multiclass — reviewed — no issue
+- power.trial.precision.mean — reviewed — findings
+- power.trial.precision.proportion — reviewed — findings
+- power.trial.survival — reviewed — no issue
+- power.trial.paired-binary — reviewed — no issue
+- power.trial.phase2-sequential — reviewed — no issue
+- timeseries.forecast.intermittent — reviewed — no issue
+- timeseries.forecast.evaluation — reviewed — no issue
+- meta.binary-comparison — reviewed — no issue
+- meta.continuous — reviewed — no issue
+- meta.correlation — reviewed — no issue
+- meta.incidence-rate — reviewed — no issue
+- meta.proportion — reviewed — no issue
+- timeseries.state-space — reviewed — no issue
+- meta.single-mean — reviewed — no issue
+- meta.single-incidence-rate — reviewed — no issue
+- meta.sparse.single-proportion — reviewed — no issue
+- causal.mediation.product — reviewed — no issue
+- causal.moderated-mediation — reviewed — no issue
+- smoothing.isotonic — reviewed — no issue
+- smoothing.running-median — reviewed — no issue
+- test.posthoc.rank-many-to-one — reviewed — no issue
+- test.posthoc.blocked-many-to-one — reviewed — no issue
+- test.posthoc.pairwise-t — reviewed — findings
 
-## Finding
+## Findings
 
 ### model.tobit
 
 - **Field:** interpretation[0]
 - **Severity:** Major (terminology / statistical distinction)
-- **Existing:** 「Os coeficientes descrevem o modelo de resposta latente, não simplesmente a média dos valores observados truncados.」
-- **Recommended replacement:** 「Os coeficientes descrevem o modelo de resposta latente, não simplesmente a média dos valores observados censurados.」
+- **Existing:** 「Coeficientes descrevem o modelo de resposta latente, não simplesmente a média dos valores observados truncados.」
+- **Recommended replacement:** 「Coeficientes descrevem o modelo de resposta latente, não simplesmente a média dos valores observados censurados.」
 - **Reason:** The English source explicitly distinguishes censoring from truncation. The Portuguese term “truncados” refers to truncation and changes the statistical meaning; use “censurados” consistently with the title and assumptions.
 - **Issue type:** Terminology / statistical meaning.
 
-## Reviewed concepts with no issue
+### power.trial.precision.mean
 
-- test.t_test.independent
-- test.t_test.paired
-- test.contingency.independence
-- model.survival.kaplan_meier
-- power.two_group_mean
-- test.t.one_sample
-- test.goodness-of-fit
-- describe.location-spread
-- describe.distribution-shape
-- describe.distribution-visual
-- describe.frequency
-- describe.outliers
-- association.correlation
-- association.partial-correlation
-- association.ordinal
-- test.rank.independent
-- test.brunner-munzel
-- test.rank.paired
-- test.rank.k-sample
-- test.rank.blocked
-- test.rank.trend
-- test.rank.trend.blocked
-- test.variance
-- test.scale.two-sample
-- test.grubbs-outlier
-- test.normality-distribution
-- test.distribution-equality
-- test.proportion.one
-- test.proportion.independent
-- test.proportion.paired
-- test.proportion.trend
-- test.poisson.rate
-- test.multiple-comparison
-- test.posthoc.all-pairs
-- test.posthoc.many-to-one
-- test.multiple-comparison-adjustment
-- test.equivalence
-- test.equivalence.mean
-- test.equivalence.rank
-- test.equivalence.proportion
-- test.sphericity
-- effect.standardized
-- effect.standardized.mean
-- effect.standardized.anova
-- effect.standardized.proportion
-- effect.odds-risk-rate
-- diagnostic.test-accuracy
-- diagnostic.time-dependent
-- model.linear.regression
-- model.anova
-- model.repeated-anova
-- model.emmeans
-- model.generalized-linear
-- model.logistic
-- model.poisson
-- model.quasi-poisson
-- model.gamma
-- model.negative-binomial
-- model.ordinal
-- model.mixed.linear
-- model.mixed.generalized
-- model.mixed.ordinal
-- model.gee
-- model.weighted-glm
-- model.multinomial
-- model.beta
-- model.quantile
-- model.robust
-- model.nonlinear
+- **Field:** assumptions[3]
+- **Severity:** Minor (terminology)
+- **Existing:** 「Erro padrão é relativo (epsilon × média antecipada); escolha erro absoluto quando média antecipada for zero.」
+- **Recommended replacement:** 「A margem de erro padrão é relativa (epsilon × média antecipada); escolha uma margem de erro absoluta quando a média antecipada for zero.」
+- **Reason:** The English source refers to the default margin of error. “Erro padrão” means standard error in Portuguese, which is a different quantity and can confuse the precision calculation.
+- **Issue type:** Terminology / statistical meaning.
 
-## Not reviewed
+### power.trial.precision.proportion
 
-The following 98 IDs remain unreviewed:
+- **Field:** assumptions[3]
+- **Severity:** Minor (terminology)
+- **Existing:** 「Erro padrão é relativo (epsilon × Py); use erro absoluto quando Py for zero.」
+- **Recommended replacement:** 「A margem de erro padrão é relativa (epsilon × Py); use uma margem de erro absoluta quando Py for zero.」
+- **Reason:** The source refers to margin of error, not standard error. The current wording changes the statistical quantity.
+- **Issue type:** Terminology / statistical meaning.
 
-- model.penalized
-- model.loglinear
-- model.paired-comparison
-- model.maximum-likelihood
-- model.free1way
-- model.projection-pursuit
-- model.resistant-line
-- model.medpolish
-- test.survival.log_rank
-- model.survival.cox
-- model.survival.time-dependent
-- model.survival.frailty
-- model.survival.competing
-- test.survival.gray
-- model.survival.parametric
-- model.survival.rmst
-- test.survival.ph
-- meta.effect-size
-- meta.random_effects
-- meta.moderator
-- meta.multilevel
-- meta.multivariate
-- meta.network
-- meta.sparse
-- meta.publication-bias
-- meta.influence
-- meta.heterogeneity
-- meta.robust
-- agreement.bland-altman
-- agreement.categorical
-- agreement.reliability
-- agreement.internal-consistency
-- agreement.method-comparison
-- diagnostic.roc
-- causal.matching
-- causal.weighting
-- causal.mediation
-- model.interaction-probing
-- multivariate.pca
-- multivariate.distance
-- multivariate.cluster
-- multivariate.mds
-- multivariate.factor-analysis
-- multivariate.lda
-- multivariate.bayes-classifier
-- multivariate.canonical
-- multivariate.correspondence
-- multivariate.manova
-- control.shewhart
-- control.cusum-ewma
-- control.multivariate
-- control.count-overdispersion
-- quality.pareto
-- quality.process-capability
-- test.z
-- power.trial
-- power.classical
-- smoothing.loess-kernel
-- smoothing.spline-isotonic
-- timeseries.forecast
-- timeseries.autocorrelation
-- timeseries.autoregressive
-- timeseries.decomposition
-- timeseries.missing-data
-- timeseries.outlier-cleaning
-- test.dose-control.trend
-- timeseries.stationarity
-- timeseries.cointegration
-- timeseries.spectral
-- timeseries.nonlinearity
-- test.sequence-randomness
-- test.posthoc.rank-all-pairs
-- test.posthoc.blocked-all-pairs
-- test.posthoc.pairwise-wilcox
-- diagnostic.roc.multiclass
-- power.trial.precision.mean
-- power.trial.precision.proportion
-- power.trial.survival
-- power.trial.paired-binary
-- power.trial.phase2-sequential
-- timeseries.forecast.intermittent
-- timeseries.forecast.evaluation
-- meta.binary-comparison
-- meta.continuous
-- meta.correlation
-- meta.incidence-rate
-- meta.proportion
-- timeseries.state-space
-- meta.single-mean
-- meta.single-incidence-rate
-- meta.sparse.single-proportion
-- causal.mediation.product
-- causal.moderated-mediation
-- smoothing.isotonic
-- smoothing.running-median
-- test.posthoc.rank-many-to-one
-- test.posthoc.blocked-many-to-one
-- test.posthoc.pairwise-t
+### test.posthoc.pairwise-t
 
-This is a partial review, not a pass. The English source has not been independently audited against external references in this translation-only pass.
+- **Field:** summary
+- **Severity:** Minor (terminology / consistency)
+- **Existing:** 「Executa todos os testes t pareados com ajuste de valores p por Holm ou outro método, usando variância combinada para grupos independentes ou pares correspondentes.」
+- **Recommended replacement:** 「Executa todos os testes t por pares com ajuste de valores p por Holm ou outro método; para grupos independentes usa o desvio-padrão combinado e, para grupos pareados, compara pares corretamente alinhados.」
+- **Reason:** “Testes t pareados” can be read as paired-sample t tests, whereas the source means pairwise t tests. The summary also says pooled variance while the assumptions correctly specify pooled standard deviation.
+- **Issue type:** Terminology / consistency.
+
+## Final assessment
+
+All 168 Brazilian Portuguese concepts are fully reviewed. No concept is blocked or unreviewed. Four concepts contain findings; therefore the locale is not marked as passed. The English source has not been independently audited against all external references in this translation-only pass.
