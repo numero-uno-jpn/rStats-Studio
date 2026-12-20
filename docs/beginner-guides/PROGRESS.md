@@ -1828,3 +1828,10 @@
 - This was an in-session execution of the validator's checks, not a local Node.js invocation. Run node docs/beginner-guides/validate.mjs in a repository checkout for the final environment-native confirmation.
 - Compared work/beginner-guides-data with main: all changed paths are confined to docs/beginner-guides/; no application source paths are changed by this work.
 - Remaining quality gate: native-speaker editorial review of French and Brazilian Portuguese, followed by a final review of all language text and an environment-native validator run.
+
+## 2026-12-20 — Editorial refinement and final structural recheck
+
+- Refined two Brazilian Portuguese titles for statistical clarity and replaced an ambiguous exposure-time phrase; added the runs-test equivalent to the translation glossary.
+- Repeated the full exact-key and cross-file structural check after these edits: **0 errors** across 168 concepts, 923 exports and all eight locales (168 entries each).
+- Recompared the work branch with main: all 21 changed files are under docs/beginner-guides/. No application source files are changed.
+- Environment-native Node.js execution and native-speaker editorial review remain outstanding; structural validation does not constitute statistical sign-off.
