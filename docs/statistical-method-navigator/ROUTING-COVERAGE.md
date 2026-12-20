@@ -253,10 +253,10 @@ Legacy scenario-reference audit: 36 unresolved rule `testCaseIds` references acr
 - The result reports each treatment-minus-control t statistic and simultaneous p-value, selected control, control-first group counts, number of contrasts, and the API's `single-step` marker. It states that treatment-treatment contrasts and confidence intervals are not returned.
 - The production-catalog Chromium run matched the pinned TSDoc values (t=3.38537203298 / 6.53455531946; p=0.02610339946 / 0.00111113163) and passed a tolerance-based independent SciPy 1.17.0 cross-check (p-value absolute tolerance 1e-4). This independent fixture is not an R oracle.
 - GitHub Actions run [50644184585](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50644184585) passed the Node.js suite and the complete Chromium smoke suite against production metadata, without a test-server metadata override.
-### Dunn many-to-one rank follow-up — adapter verified; production metadata check pending
+### Dunn many-to-one rank follow-up — implemented and production-browser-verified
 
 - Source/API audit completed for `kwManyOneDunnTest` in rStats.js v1.43.0. The selected control is re-encoded to sort first; the adapter delegates pooled ranks, tie correction, z statistics, and simultaneous single-step normal probabilities to the library.
 - The route now requires a prespecified treatment-control family, explicit control, Dunn procedure, rejected Kruskal–Wallis omnibus result, and prespecified rank-direction alternative. It withholds the route for unprespecified families, a non-rejected/not-run omnibus test, or unresolved direction.
-- Adapter tests cover control-first encoding, confirmed ordinal order, single-step option forwarding, warning preservation, missingness, malformed outputs, and omnibus gating. Production browser verification is pending.
+- Adapter tests cover control-first encoding, confirmed ordinal order, single-step option forwarding, warning preservation, missingness, malformed outputs, and omnibus gating. Production-catalog Chromium passed with no metadata override in [GitHub Actions run 50646085695](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50646085695).
 - Pinned TSDoc and independent SciPy 1.17.0 fixtures are in `docs/statistical-method-navigator/fixtures/dunn-rstats-1.43.0.json` and `fixtures/dunn-scipy-1.17.0.json`. The independent SciPy p-values agree within 1e-10; this is not an R oracle.
 
