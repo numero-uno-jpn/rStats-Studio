@@ -2033,7 +2033,10 @@
         "Specify the number of comparisons if it differs from the number of non-missing p-values.",
         "Bonferroni and Holm/Hochberg/Hommel target family-wise error; Benjamini–Hochberg and Benjamini–Yekutieli target false discovery rate under their respective dependence conditions.",
         "The adjustment method does not correct a misspecified model, biased estimate or post-hoc selection of the comparison family.",
-        "pAdjust defaults to Holm; n defaults to the number of non-NaN p-values and must be finite and at least that large."
+        "pAdjust defaults to Holm; n defaults to the number of non-NaN p-values and must be finite and at least that large.",
+        "The default method is Holm. Supported procedures are Bonferroni, Holm, Hochberg, Hommel, Benjamini–Hochberg (BH/fdr), Benjamini–Yekutieli (BY) and none.",
+        "NaN entries remain NaN and do not count toward the default n. A supplied n must be finite and at least the number of non-NaN p-values; it represents the full comparison-family size.",
+        "Hommel requires integer n and supports at most 65536 comparisons. The function preserves the input order and returns values in the same positions."
       ]
     },
     "sourceRefs": [
@@ -2044,9 +2047,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify method-specific dependence conditions and pAdjust's n parameter behavior before final review.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed pAdjust's method set and formulas, Holm default, NaN preservation, family-size n semantics, finite/lower-bound checks and Hommel's integer/maximum-size restriction.",
+      "languageReview": "English explanation reviewed against the verified pAdjust contract."
     },
     "schemaVersion": "0.1.0"
   },

@@ -540,3 +540,9 @@
 - Reviewed the public contracts for Steel, Conover and Dunn many-to-one tests, Friedman Nemenyi many-to-one comparisons, and `pairwiseTTest`.
 - Clarified method-specific control ordering, rank statistics and tie handling, single-step simultaneous normal/multivariate-t references, complete-block requirements, and pairwise t pooled-SD versus matched-position behavior.
 - Marked three concepts reviewed. Cumulative reviewed concepts: **87**; remaining drafts: **81**.
+
+## 2026-12-20 — Step 82: review standalone p-value adjustment
+
+- Reviewed the direct `pAdjust` concept separately from the umbrella multiple-comparison workflow.
+- Recorded the supported adjustment methods, Holm default, `fdr` alias, NaN preservation, family-size `n` semantics and Hommel's integer/maximum-size restriction; reiterated that adjustment does not create contrast estimates or simultaneous intervals.
+- Marked one concept reviewed. Cumulative reviewed concepts: **88**; remaining drafts: **80**.

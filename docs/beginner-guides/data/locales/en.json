@@ -1107,23 +1107,27 @@
       "question": "How should the reported p-values be adjusted to control a chosen family-wise error rate or false discovery rate?",
       "whenToUse": [
         "Use after obtaining valid p-values for a clearly defined family of hypotheses.",
-        "Choose a family-wise method such as Holm when controlling any false rejection is important, or an FDR method such as Benjamini–Hochberg when controlling the expected false-discovery proportion is appropriate."
+        "Choose a family-wise method such as Holm when controlling any false rejection is important, or an FDR method such as Benjamini–Hochberg when controlling the expected false-discovery proportion is appropriate.",
+        "Use pAdjust after obtaining a vector of p-values from a prespecified family; it does not fit a model or generate simultaneous contrast intervals."
       ],
       "assumptions": [
         "The p-values must be valid under their respective null hypotheses.",
         "The comparison family and its size must be specified correctly.",
         "Dependence assumptions differ among adjustment procedures; Benjamini–Yekutieli is more conservative and accommodates broader dependence than Benjamini–Hochberg.",
-        "The default pAdjust method is Holm; n defaults to the number of non-missing p-values and cannot be smaller than that count."
+        "The default pAdjust method is Holm; n defaults to the number of non-missing p-values and cannot be smaller than that count.",
+        "The default method is Holm. Available methods are Bonferroni, Holm, Hochberg, Hommel, Benjamini–Hochberg (BH or fdr), Benjamini–Yekutieli (BY) and none."
       ],
       "interpretation": [
         "Adjusted p-values can be compared with the chosen significance level while accounting for the family.",
         "Holm, Hochberg and Hommel control family-wise error under their conditions; BH and BY control false discovery rate under their conditions.",
-        "The adjustment does not change the underlying effect estimate."
+        "The adjustment does not change the underlying effect estimate.",
+        "NaN entries remain in their original positions and are excluded from the default family size n. Supplying a larger n treats the family as containing additional comparisons not represented by the non-missing values."
       ],
       "cautions": [
         "Do not adjust a set of p-values that does not correspond to the intended scientific family.",
         "Do not confuse family-wise error with false discovery rate.",
-        "Adjustment cannot repair invalid model assumptions or data-dependent selection that was not accounted for."
+        "Adjustment cannot repair invalid model assumptions or data-dependent selection that was not accounted for.",
+        "A supplied n must be finite and at least the number of non-NaN p-values. Hommel additionally requires integer n no greater than 65536."
       ],
       "alternatives": [
         "Use a simultaneous post-hoc procedure when it provides intervals or exploits the joint distribution of the contrasts.",
