@@ -1094,3 +1094,9 @@
 
 - Added Japanese translations for beta, Tobit, quantile, robust M/MM and nonlinear least-squares regression.
 - Extended the glossary for bounded proportions, censoring, quantiles, robust estimation and nonlinear fitting. Japanese coverage is now **70 / 168**.
+
+
+## 2026-12-20 — Step 132: Japanese translation batch 15
+
+- Added Japanese translations for penalized regression, log-linear contingency-table models, Bradley–Terry paired comparisons, custom maximum likelihood and the free1way semiparametric shift model.
+- Extended the glossary for regularization, structural/sampling zeros, paired-comparison ability, likelihood and semiparametric shifts. Japanese coverage is now **75 / 168**.

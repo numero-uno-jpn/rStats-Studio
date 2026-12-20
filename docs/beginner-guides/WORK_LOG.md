@@ -560,3 +560,10 @@
 - Translated five regression concepts covering beta proportions, censored outcomes, conditional quantiles, robust M/MM estimation and nonlinear least squares.
 - Preserved strict (0,1) beta-response support, censoring-versus-truncation distinction, quantile estimands, leverage limitations, robust psi options and nonlinear optimizer/starting-value requirements.
 - Added Japanese terminology. Japanese locale currently contains 70 of 168 entries.
+
+
+## 2026-12-20 — Step 68: Japanese translation batch 15
+
+- Translated five concepts covering glmnet regularization, log-linear models, Bradley–Terry contests, custom MLE and free1way shift models.
+- Preserved cross-validation leakage and penalty caveats, structural versus sampling zeros, reference ability identification, likelihood/Hessian limitations and exact-permutation restrictions.
+- Added Japanese terminology. Japanese locale currently contains 75 of 168 entries.

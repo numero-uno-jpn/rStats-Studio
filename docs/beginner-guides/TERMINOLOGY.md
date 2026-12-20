@@ -187,3 +187,17 @@ Use 「有意でない」 rather than 「差がない」 when describing a non-s
 | nonlinear least squares | 非線形最小二乗法 |
 | self-starting model | 自己開始型モデル |
 | asymptote | 漸近値 |
+
+| penalized regression | 罰則付き回帰 |
+| lasso | Lasso |
+| ridge regression | Ridge回帰 |
+| elastic net | Elastic Net |
+| shrinkage | 縮小 |
+| log-linear model | 対数線形モデル |
+| structural zero | 構造的ゼロ |
+| sampling zero | 標本ゼロ |
+| Bradley–Terry model | Bradley–Terryモデル |
+| maximum likelihood estimation (MLE) | 最尤推定（MLE） |
+| negative log-likelihood | 負の対数尤度 |
+| Hessian | Hessian行列 |
+| semiparametric shift model | 半パラメトリックなシフトモデル |
