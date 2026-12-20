@@ -433,7 +433,7 @@ async function testConoverManyOneExecution(page){
  await answerQuestion(page,"Which group is the control/reference group for the planned treatment-versus-control comparisons","a");
  await answerQuestion(page,"Which rank-based treatment-versus-control procedure was prespecified?","Conover many-to-one");
  await answerQuestion(page,"What was the result of the prespecified Kruskal–Wallis omnibus test?","Rejected at the prespecified significance level");
- await answerQuestion(page,"Which direction was prespecified for each treatment mean rank minus the control mean rank?","Two-sided: treatment mean ranks may be higher or lower");
+ await answerQuestion(page,"Which direction was prespecified for each treatment-versus-control rank comparison?","Two-sided: treatment mean ranks may be higher or lower");
  const method=page.locator("#navigatorFlow .navigator-method").filter({hasText:"Conover many-to-one rank comparison after Kruskal–Wallis"});
  await method.waitFor();
  const runButton=page.locator('[data-navigator-run="conover-many-to-one-after-kruskal"]');
@@ -482,7 +482,7 @@ async function testDunnManyOneExecution(page){
  await answerQuestion(page,"Which group is the control/reference group for the planned treatment-versus-control comparisons","a");
  await answerQuestion(page,"Which rank-based treatment-versus-control procedure was prespecified?","Dunn many-to-one");
  await answerQuestion(page,"What was the result of the prespecified Kruskal–Wallis omnibus test?","Rejected at the prespecified significance level");
- await answerQuestion(page,"Which direction was prespecified for each treatment mean rank minus the control mean rank?","Two-sided: treatment mean ranks may be higher or lower");
+ await answerQuestion(page,"Which direction was prespecified for each treatment-versus-control rank comparison?","Two-sided: treatment mean ranks may be higher or lower");
  const method=page.locator("#navigatorFlow .navigator-method").filter({hasText:"Dunn many-to-one rank comparison after Kruskal–Wallis"});
  await method.waitFor();
  const runButton=page.locator('[data-navigator-run="dunn-many-to-one-after-kruskal"]');
