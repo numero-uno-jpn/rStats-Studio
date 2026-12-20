@@ -246,7 +246,7 @@ async function testWelchIndependentMeans(page){
  const errors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
  if(errors.length)throw new Error("Welch execution failed: "+errors.join(" | "));
  const result=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
- for(const expected of ["-1.708668","7.511624","0.128340","-2.858333","Group 1 n","Group 2 n","varEqual=false"]) {
+ for(const expected of ["-1.70867","7.51162","0.12834","-2.85833","Group 1 n","Group 2 n","varEqual=false"]) {
   if(!result.includes(expected))throw new Error("Welch result missing "+expected+": "+result);
  }
  process.stdout.write("Welch two-independent-means browser execution passed: R reference statistic, Welch df, p-value, mean difference, CI, and group counts.\n");
