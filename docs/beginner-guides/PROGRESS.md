@@ -309,3 +309,5 @@
 - Reviewed the public `forecast` and `autoArima` contracts.
 - Added the forecast horizon defaults (10 non-seasonal; twice the seasonal period), default 80%/95% prediction levels, raw-series dispatch for very short/seasonal series, and the default stepwise AICc ARIMA search with differencing selection.
 - Clarified that `forecast()` on a raw series does not always fit ARIMA.
+
+- Follow-up to Step 43: recorded the exact raw-series dispatch thresholds for `forecast()`: meanf for at most three observations; STL-plus-ETS for frequency at least 13 and more than two periods; ETS for other seasonal raw series.
