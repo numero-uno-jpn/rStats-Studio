@@ -1336,7 +1336,21 @@
       "forbidden": [
         "basic-bland-altman-on-all-pairs-as-independent"
       ],
-      "rationale": "Repeated pairs are clustered within subject; the true-value structure must be specified."
+      "rationale": "Repeated pairs are clustered within subject; the true-value structure must be specified.",
+      "studyContext": {
+        "analysisPurpose": "method-comparison-agreement",
+        "methodComparison": {
+          "firstColumnId": "column:method_a",
+          "secondColumnId": "column:method_b",
+          "sameQuantityConfirmed": true,
+          "pairingDesign": "repeated-pairs-per-subject",
+          "differenceDirection": "x-minus-y",
+          "acceptableDifference": 0.5,
+          "subjectIdColumnId": "column:subject_id",
+          "trueValue": "varying",
+          "repeatedMethod": "anova"
+        }
+      }
     },
     {
       "id": "binary-index-test-reference-standard-fixed-cutoff",
@@ -7705,7 +7719,21 @@
       "forbidden": [
         "bland-altman-method-agreement"
       ],
-      "rationale": "Multiple paired readings per subject require a repeated-measures Bland–Altman method."
+      "rationale": "Multiple paired readings per subject require a repeated-measures Bland–Altman method.",
+      "studyContext": {
+        "analysisPurpose": "method-comparison-agreement",
+        "methodComparison": {
+          "firstColumnId": "column:method_a",
+          "secondColumnId": "column:method_b",
+          "sameQuantityConfirmed": true,
+          "pairingDesign": "repeated-pairs-per-subject",
+          "differenceDirection": "x-minus-y",
+          "acceptableDifference": 0.5,
+          "subjectIdColumnId": "column:subject_id",
+          "trueValue": "varying",
+          "repeatedMethod": "anova"
+        }
+      }
     },
     {
       "id": "bland-altman-proportional-bias",
@@ -8944,6 +8972,368 @@
         "What confidence level should be used for the ICC interval?"
       ],
       "rationale": "The confidence level changes the reported interval and must be explicit."
+    },
+    {
+      "id": "bland-altman-repeated-varying-anova",
+      "purpose": "method-comparison-agreement",
+      "variables": {
+        "first": {
+          "measurement": "continuous"
+        },
+        "second": {
+          "measurement": "continuous"
+        },
+        "subject": {
+          "measurement": "identifier"
+        }
+      },
+      "design": {
+        "sameQuantity": true,
+        "pairing": "repeated-pairs-per-subject",
+        "trueValue": "varying",
+        "estimator": "anova"
+      },
+      "expectedIncluded": [
+        "bland-altman-repeated-measurements"
+      ],
+      "forbidden": [
+        "bland-altman-method-agreement"
+      ],
+      "rationale": "Paired readings are repeated within subject, the true value changes by occasion, and ANOVA limits are prespecified.",
+      "studyContext": {
+        "analysisPurpose": "method-comparison-agreement",
+        "methodComparison": {
+          "firstColumnId": "column:method_a",
+          "secondColumnId": "column:method_b",
+          "sameQuantityConfirmed": true,
+          "pairingDesign": "repeated-pairs-per-subject",
+          "differenceDirection": "x-minus-y",
+          "acceptableDifference": 0.5,
+          "subjectIdColumnId": "column:subject_id",
+          "trueValue": "varying",
+          "repeatedMethod": "anova"
+        }
+      }
+    },
+    {
+      "id": "bland-altman-repeated-varying-zou",
+      "purpose": "method-comparison-agreement",
+      "variables": {
+        "first": {
+          "measurement": "continuous"
+        },
+        "second": {
+          "measurement": "continuous"
+        },
+        "subject": {
+          "measurement": "identifier"
+        }
+      },
+      "design": {
+        "sameQuantity": true,
+        "pairing": "repeated-pairs-per-subject",
+        "trueValue": "varying",
+        "estimator": "zou",
+        "confidenceLevel": 0.95
+      },
+      "expectedIncluded": [
+        "bland-altman-repeated-measurements"
+      ],
+      "forbidden": [
+        "bland-altman-method-agreement"
+      ],
+      "rationale": "Paired repeated readings have a varying true value and Zou MOVER confidence intervals are prespecified.",
+      "studyContext": {
+        "analysisPurpose": "method-comparison-agreement",
+        "methodComparison": {
+          "firstColumnId": "column:method_a",
+          "secondColumnId": "column:method_b",
+          "sameQuantityConfirmed": true,
+          "pairingDesign": "repeated-pairs-per-subject",
+          "differenceDirection": "x-minus-y",
+          "acceptableDifference": 0.5,
+          "subjectIdColumnId": "column:subject_id",
+          "trueValue": "varying",
+          "repeatedMethod": "zou",
+          "repeatedConfLevel": 0.95
+        }
+      }
+    },
+    {
+      "id": "bland-altman-repeated-constant-unpaired",
+      "purpose": "method-comparison-agreement",
+      "variables": {
+        "first": {
+          "measurement": "continuous"
+        },
+        "second": {
+          "measurement": "continuous"
+        },
+        "xSubject": {
+          "measurement": "identifier"
+        },
+        "ySubject": {
+          "measurement": "identifier"
+        }
+      },
+      "design": {
+        "sameQuantity": true,
+        "pairing": "unpaired-replicates-per-subject",
+        "trueValue": "constant",
+        "confidenceLevel": 0.95
+      },
+      "expectedIncluded": [
+        "bland-altman-repeated-measurements"
+      ],
+      "forbidden": [
+        "bland-altman-method-agreement"
+      ],
+      "rationale": "Each subject has unpaired replicate sets from both methods; the stable true-value branch uses separate subject labels for x and y.",
+      "studyContext": {
+        "analysisPurpose": "method-comparison-agreement",
+        "methodComparison": {
+          "firstColumnId": "column:method_a",
+          "secondColumnId": "column:method_b",
+          "sameQuantityConfirmed": true,
+          "pairingDesign": "unpaired-replicates-per-subject",
+          "differenceDirection": "x-minus-y",
+          "acceptableDifference": 0.5,
+          "subjectIdColumnId": "column:x_subject",
+          "trueValue": "constant",
+          "ySubjectColumnId": "column:y_subject",
+          "repeatedConfLevel": 0.95
+        }
+      }
+    },
+    {
+      "id": "bland-altman-repeated-no-subject-id",
+      "purpose": "method-comparison-agreement",
+      "variables": {
+        "first": {
+          "measurement": "continuous"
+        },
+        "second": {
+          "measurement": "continuous"
+        }
+      },
+      "design": {
+        "pairing": "repeated-pairs-per-subject",
+        "subjectId": "unknown"
+      },
+      "expectedIncluded": [],
+      "expectedAbstentions": [
+        "method-comparison-abstain-repeated-without-subject-id"
+      ],
+      "rationale": "Repeated observations cannot be clustered without an explicit subject identifier.",
+      "studyContext": {
+        "analysisPurpose": "method-comparison-agreement",
+        "methodComparison": {
+          "firstColumnId": "column:method_a",
+          "secondColumnId": "column:method_b",
+          "sameQuantityConfirmed": true,
+          "pairingDesign": "repeated-pairs-per-subject",
+          "differenceDirection": "x-minus-y",
+          "acceptableDifference": 0.5,
+          "subjectIdColumnId": "unsure",
+          "trueValue": "varying",
+          "repeatedMethod": "anova"
+        }
+      }
+    },
+    {
+      "id": "bland-altman-repeated-true-value-unknown",
+      "purpose": "method-comparison-agreement",
+      "variables": {
+        "first": {
+          "measurement": "continuous"
+        },
+        "second": {
+          "measurement": "continuous"
+        },
+        "subject": {
+          "measurement": "identifier"
+        }
+      },
+      "design": {
+        "pairing": "repeated-pairs-per-subject",
+        "trueValue": "unknown"
+      },
+      "expectedIncluded": [],
+      "expectedAbstentions": [
+        "method-comparison-abstain-repeated-true-value-unknown"
+      ],
+      "rationale": "The API requires an explicit varying-versus-constant true-value structure.",
+      "studyContext": {
+        "analysisPurpose": "method-comparison-agreement",
+        "methodComparison": {
+          "firstColumnId": "column:method_a",
+          "secondColumnId": "column:method_b",
+          "sameQuantityConfirmed": true,
+          "pairingDesign": "repeated-pairs-per-subject",
+          "differenceDirection": "x-minus-y",
+          "acceptableDifference": 0.5,
+          "subjectIdColumnId": "column:subject_id",
+          "trueValue": "unsure"
+        }
+      }
+    },
+    {
+      "id": "bland-altman-repeated-y-subject-unknown",
+      "purpose": "method-comparison-agreement",
+      "variables": {
+        "first": {
+          "measurement": "continuous"
+        },
+        "second": {
+          "measurement": "continuous"
+        },
+        "subject": {
+          "measurement": "identifier"
+        }
+      },
+      "design": {
+        "pairing": "unpaired-replicates-per-subject",
+        "trueValue": "constant",
+        "ySubject": "unknown"
+      },
+      "expectedIncluded": [],
+      "expectedAbstentions": [
+        "method-comparison-abstain-repeated-y-subject-unknown"
+      ],
+      "rationale": "The constant true-value branch needs an explicit subject identifier for the second method's replicate set.",
+      "studyContext": {
+        "analysisPurpose": "method-comparison-agreement",
+        "methodComparison": {
+          "firstColumnId": "column:method_a",
+          "secondColumnId": "column:method_b",
+          "sameQuantityConfirmed": true,
+          "pairingDesign": "unpaired-replicates-per-subject",
+          "differenceDirection": "x-minus-y",
+          "acceptableDifference": 0.5,
+          "subjectIdColumnId": "column:x_subject",
+          "trueValue": "constant",
+          "ySubjectColumnId": "unsure",
+          "repeatedConfLevel": 0.95
+        }
+      }
+    },
+    {
+      "id": "bland-altman-repeated-method-unknown",
+      "purpose": "method-comparison-agreement",
+      "variables": {
+        "first": {
+          "measurement": "continuous"
+        },
+        "second": {
+          "measurement": "continuous"
+        },
+        "subject": {
+          "measurement": "identifier"
+        }
+      },
+      "design": {
+        "pairing": "repeated-pairs-per-subject",
+        "trueValue": "varying",
+        "estimator": "unknown"
+      },
+      "expectedIncluded": [],
+      "expectedAbstentions": [
+        "method-comparison-abstain-repeated-method-unknown"
+      ],
+      "rationale": "The varying true-value branch requires an explicit ANOVA or Zou estimator.",
+      "studyContext": {
+        "analysisPurpose": "method-comparison-agreement",
+        "methodComparison": {
+          "firstColumnId": "column:method_a",
+          "secondColumnId": "column:method_b",
+          "sameQuantityConfirmed": true,
+          "pairingDesign": "repeated-pairs-per-subject",
+          "differenceDirection": "x-minus-y",
+          "acceptableDifference": 0.5,
+          "subjectIdColumnId": "column:subject_id",
+          "trueValue": "varying",
+          "repeatedMethod": "unsure"
+        }
+      }
+    },
+    {
+      "id": "bland-altman-repeated-confidence-unknown",
+      "purpose": "method-comparison-agreement",
+      "variables": {
+        "first": {
+          "measurement": "continuous"
+        },
+        "second": {
+          "measurement": "continuous"
+        },
+        "subject": {
+          "measurement": "identifier"
+        }
+      },
+      "design": {
+        "pairing": "unpaired-replicates-per-subject",
+        "trueValue": "constant",
+        "confidenceLevel": "unknown"
+      },
+      "expectedIncluded": [],
+      "expectedAbstentions": [
+        "method-comparison-abstain-repeated-confidence-unknown"
+      ],
+      "rationale": "The constant true-value branch always returns limit confidence intervals and therefore requires a confidence level.",
+      "studyContext": {
+        "analysisPurpose": "method-comparison-agreement",
+        "methodComparison": {
+          "firstColumnId": "column:method_a",
+          "secondColumnId": "column:method_b",
+          "sameQuantityConfirmed": true,
+          "pairingDesign": "unpaired-replicates-per-subject",
+          "differenceDirection": "x-minus-y",
+          "acceptableDifference": 0.5,
+          "subjectIdColumnId": "column:subject_id",
+          "trueValue": "constant",
+          "ySubjectColumnId": "same-as-x",
+          "repeatedConfLevel": "unsure"
+        }
+      }
+    },
+    {
+      "id": "bland-altman-repeated-design-mismatch",
+      "purpose": "method-comparison-agreement",
+      "variables": {
+        "first": {
+          "measurement": "continuous"
+        },
+        "second": {
+          "measurement": "continuous"
+        },
+        "subject": {
+          "measurement": "identifier"
+        }
+      },
+      "design": {
+        "pairing": "repeated-pairs-per-subject",
+        "trueValue": "constant"
+      },
+      "expectedIncluded": [],
+      "expectedAbstentions": [
+        "method-comparison-abstain-repeated-design-mismatch"
+      ],
+      "rationale": "Paired occasions correspond to the varying true-value branch; the constant branch represents unpaired replicate sets.",
+      "studyContext": {
+        "analysisPurpose": "method-comparison-agreement",
+        "methodComparison": {
+          "firstColumnId": "column:method_a",
+          "secondColumnId": "column:method_b",
+          "sameQuantityConfirmed": true,
+          "pairingDesign": "repeated-pairs-per-subject",
+          "differenceDirection": "x-minus-y",
+          "acceptableDifference": 0.5,
+          "subjectIdColumnId": "column:subject_id",
+          "trueValue": "constant",
+          "ySubjectColumnId": "same-as-x",
+          "repeatedConfLevel": 0.95
+        }
+      }
     }
   ]
 }
