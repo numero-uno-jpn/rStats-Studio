@@ -177,3 +177,9 @@ All eight fields and all array elements were checked. The translation correctly 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the complete-block design, within-block matching, distinction between Friedman and Quade, omnibus versus follow-up interpretation, and the requirement that formula data remain a complete non-duplicated block design after missing-row removal. No correction proposed.
+
+### `test.rank.trend`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation accurately preserves the prespecified group order, stochastic-ordering alternative, distinction from an unrestricted omnibus test, DescTools exact/normal-approximation selection, and differences in the clinfun variant. No correction proposed.
