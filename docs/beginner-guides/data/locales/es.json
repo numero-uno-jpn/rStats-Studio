@@ -2180,6 +2180,168 @@
         "Use regresión ordinal para categorías ordenadas.",
         "Use regresión logística binaria para un resultado con dos categorías."
       ]
+    },
+    {
+      "id": "model.beta",
+      "title": "Regresión beta",
+      "summary": "Modela una proporción continua estrictamente entre cero y uno mediante un parámetro de precisión separado que describe la variabilidad.",
+      "question": "¿Cómo se relacionan los predictores con la media de una proporción o tasa continua situada estrictamente dentro de (0, 1)?",
+      "whenToUse": [
+        "Úsela para resultados fraccionarios continuos, como tasas o proporciones estrictamente mayores que cero y menores que uno.",
+        "Use un submodelo de precisión cuando la variabilidad cambie sistemáticamente con los predictores.",
+        "La implementación también ofrece ajustes corregidos por sesgo y con sesgo reducido; indique el método de estimación porque cambia el estimador.",
+        "El estimador predeterminado es máxima verosimilitud; también están disponibles estimadores corregidos por sesgo y con sesgo reducido, que deben informarse."
+      ],
+      "assumptions": [
+        "Cada respuesta debe estar estrictamente dentro de (0, 1); la implementación actual rechaza ceros y unos exactos.",
+        "La relación media-precisión de la distribución beta es apropiada para los datos.",
+        "El enlace de media predeterminado es logit; el enlace de precisión es identidad para una precisión constante y log para una fórmula de precisión.",
+        "El enlace de media predeterminado es logit. El enlace de precisión es identidad para una precisión constante y log cuando se usa un submodelo de precisión."
+      ],
+      "interpretation": [
+        "El modelo de la media describe la proporción esperada en la escala de respuesta después de aplicar el enlace inverso.",
+        "El parámetro de precisión controla la concentración alrededor de la media; una precisión mayor implica menor variabilidad para una media dada.",
+        "Los coeficientes están en la escala del enlace seleccionado, no representan cambios directos en puntos porcentuales."
+      ],
+      "cautions": [
+        "No use este modelo sin cambios cuando los valores incluyan ceros o unos exactos.",
+        "Los submodelos de media y precisión deben usar filas compatibles.",
+        "Compruebe la convergencia y los valores ajustados cerca de los límites.",
+        "La interfaz de fórmula no admite términos offset() y una respuesta constante no tiene una estimación finita de precisión."
+      ],
+      "alternatives": [
+        "Use regresión binomial para recuentos de éxitos sobre un número conocido de ensayos.",
+        "Use regresión logística para resultados binarios."
+      ]
+    },
+    {
+      "id": "model.tobit",
+      "title": "Regresión Tobit para resultados censurados",
+      "summary": "Ajusta un modelo paramétrico de respuesta latente cuando un resultado cuantitativo está censurado en límites inferiores o superiores conocidos; el Tobit gaussiano clásico es el predeterminado.",
+      "question": "¿Cómo se relacionan los predictores con un resultado cuantitativo latente cuando algunos valores solo se conocen como situados más allá de un límite de censura?",
+      "whenToUse": [
+        "Úsela cuando las observaciones en el límite conocido o más allá se registren en ese límite en vez de observarse sus valores verdaderos.",
+        "El modelo Tobit clásico supone una respuesta lineal latente normal con censura izquierda en cero por defecto.",
+        "Los límites predeterminados son left=0 y right=Infinity. Otras distribuciones de error admitidas incluyen formas logística, t, de valor extremo, Weibull y log-normal."
+      ],
+      "assumptions": [
+        "La respuesta latente sigue un modelo de media lineal con errores normales y varianza constante en la forma clásica.",
+        "Los límites de censura son conocidos y están correctamente especificados.",
+        "La censura es distinta de la truncación: las unidades censuradas permanecen en los datos, pero sus valores exactos no se observan.",
+        "La distribución de error gaussiana es la predeterminada clásica; las distribuciones alternativas imponen supuestos distintos sobre el error latente. La distribución t usa por defecto 4 grados de libertad."
+      ],
+      "interpretation": [
+        "Los coeficientes describen el modelo de respuesta latente, no simplemente la media de los valores observados recortados.",
+        "La verosimilitud combina contribuciones de densidad para valores no censurados y probabilidades de cola para valores censurados.",
+        "La salida de razón de verosimilitudes puede comparar el modelo ajustado con un modelo que solo contiene intercepto.",
+        "El estadístico de razón de verosimilitudes informado compara el modelo ajustado con un modelo de solo intercepto."
+      ],
+      "cautions": [
+        "No use Tobit solo porque el resultado sea asimétrico o tenga muchos ceros; los ceros deben representar censura en un límite conocido.",
+        "El límite izquierdo predeterminado es cero; especifique límites que correspondan al proceso de medición.",
+        "La interfaz de fórmula actual no admite términos offset.",
+        "Los pesos de caso, si se proporcionan, deben ser positivos. La interfaz de fórmula no admite términos offset()."
+      ],
+      "alternatives": [
+        "Use un modelo hurdle o de inflación de ceros cuando los ceros sean un proceso generador de resultados separado.",
+        "Use métodos de supervivencia para censura de tiempos hasta el evento en vez de tratar el tiempo de evento como una respuesta Tobit."
+      ]
+    },
+    {
+      "id": "model.quantile",
+      "title": "Regresión cuantílica",
+      "summary": "Modela un cuantil condicional seleccionado de una respuesta cuantitativa en vez de su media condicional.",
+      "question": "¿Cómo se relacionan los predictores con la parte inferior, mediana o superior de la distribución del resultado?",
+      "whenToUse": [
+        "Úsela cuando la mediana condicional u otro cuantil sea el objetivo científico.",
+        "Ajuste varios valores de tau para examinar cómo varían las asociaciones de predictores a lo largo de la distribución condicional.",
+        "Se pueden ajustar varios valores de tau en una llamada para comparar cuantiles condicionales."
+      ],
+      "assumptions": [
+        "La respuesta es numérica y el cuantil condicional está representado adecuadamente por el predictor lineal seleccionado.",
+        "Tau debe estar estrictamente entre cero y uno.",
+        "La matriz de diseño debe tener rango completo; la implementación actual no admite términos offset.",
+        "El tau predeterminado es 0,5, por lo que una llamada sin modificaciones estima la mediana condicional."
+      ],
+      "interpretation": [
+        "En tau=0,5, el modelo estima la mediana condicional.",
+        "Un coeficiente describe el cambio en el cuantil condicional seleccionado por un aumento de una unidad del predictor, manteniendo fijos los demás términos.",
+        "Diferentes valores de tau pueden tener coeficientes distintos y revelar heterogeneidad a lo largo de la distribución del resultado."
+      ],
+      "cautions": [
+        "Los coeficientes de regresión cuantílica no son efectos sobre la media.",
+        "Un coeficiente en un cuantil no describe toda la distribución de respuesta.",
+        "Compruebe el tamaño muestral y la colinealidad de predictores, especialmente en cuantiles extremos."
+      ],
+      "alternatives": [
+        "Use regresión lineal para efectos sobre la media condicional.",
+        "Use regresión robusta cuando el objetivo siga siendo la media condicional, pero se necesite resistencia a valores atípicos."
+      ]
+    },
+    {
+      "id": "model.robust",
+      "title": "Regresión robusta M y MM",
+      "summary": "Ajusta una recta o modelo de regresión que reduce la influencia de residuos grandes en comparación con mínimos cuadrados ordinarios.",
+      "question": "¿Cómo se asocian los predictores con un resultado cuantitativo cuando unos pocos residuos grandes podrían dominar el ajuste por mínimos cuadrados?",
+      "whenToUse": [
+        "Úsela cuando la respuesta contenga valores atípicos verticales influyentes y un ajuste lineal robusto sea científicamente apropiado.",
+        "Elija la estimación M o MM y su función psi según la robustez y eficiencia deseadas."
+      ],
+      "assumptions": [
+        "La estructura de la media condicional sigue estando representada adecuadamente por los términos del modelo.",
+        "Los procedimientos robustos reducen el peso de residuos grandes, pero los valores de predictores con alto apalancamiento pueden seguir siendo influyentes.",
+        "La estimación MM usa un inicio robusto y un paso M redescendente; sus opciones disponibles son más restringidas que las de la estimación M ordinaria.",
+        "El ajuste M predeterminado usa psi de Huber; MM requiere psi de Hampel o bisquare y no acepta pesos de caso ni un inicio proporcionado por el usuario.",
+        "La estimación de escala predeterminada es la desviación absoluta mediana; la estimación MM comienza con un ajuste M robusto antes del paso redescendente."
+      ],
+      "interpretation": [
+        "Los coeficientes describen la relación lineal robusta ajustada bajo la función de pérdida seleccionada.",
+        "La función psi determina cómo contribuyen los residuos a la estimación.",
+        "El resultado no es idéntico a un ajuste por mínimos cuadrados, incluso cuando la mayoría de las observaciones siguen un modelo de errores normales."
+      ],
+      "cautions": [
+        "La regresión robusta no resuelve automáticamente el apalancamiento, la dependencia, la no linealidad ni las variables omitidas.",
+        "El método MM actual no acepta pesos de caso ni un valor inicial proporcionado por el usuario.",
+        "Investigue las observaciones inusuales en lugar de suponer que son errores."
+      ],
+      "alternatives": [
+        "Use mínimos cuadrados cuando sus supuestos sean apropiados y los valores atípicos no sean influyentes.",
+        "Use la recta resistente de Tukey para una recta bivariada robusta sencilla.",
+        "Use regresión cuantílica cuando el objetivo sea un cuantil condicional y no la media."
+      ]
+    },
+    {
+      "id": "model.nonlinear",
+      "title": "Regresión no lineal por mínimos cuadrados",
+      "summary": "Ajusta una función de media no lineal especificada por el usuario minimizando la suma de residuos cuadrados.",
+      "question": "¿Cómo determinan los parámetros del modelo una respuesta cuantitativa mediante una función no lineal?",
+      "whenToUse": [
+        "Úsela cuando la teoría del área especifique una función de media no lineal, como saturación o crecimiento exponencial.",
+        "Use modelos de inicio automático cuando puedan proporcionar valores iniciales razonables para los parámetros.",
+        "Proporcione valores iniciales para todos los parámetros libres salvo que un modelo SS de inicio automático admitido pueda suministrarlos. El número de observaciones utilizables debe superar el número de parámetros."
+      ],
+      "assumptions": [
+        "La función no lineal especificada es apropiada para la media condicional.",
+        "Los parámetros son identificables a partir del rango observado del predictor.",
+        "Los valores iniciales están suficientemente cerca de una región donde el optimizador pueda converger.",
+        "La inferencia habitual por mínimos cuadrados depende de un modelo de varianza residual apropiado.",
+        "El algoritmo predeterminado es Gauss–Newton; la proyección variable y el algoritmo port con restricciones de límites son alternativas. Los límites solo se admiten con port."
+      ],
+      "interpretation": [
+        "Los parámetros describen características de la curva no lineal, como una asíntota o un punto de semisaturación.",
+        "Los errores estándar e intervalos dependen de la curvatura local de la función objetivo cerca de la solución ajustada.",
+        "Las predicciones se basan en la función no lineal ajustada."
+      ],
+      "cautions": [
+        "Valores iniciales deficientes o una identificabilidad débil pueden causar falta de convergencia o estimaciones engañosas.",
+        "Un ajuste que converge numéricamente no demuestra que la función elegida sea científicamente correcta.",
+        "La interfaz de fórmula actual no admite términos offset.",
+        "Se permiten pesos de observación cero, los pesos faltantes eliminan filas, pero se rechazan valores infinitos de respuesta o predictor."
+      ],
+      "alternatives": [
+        "Use regresión lineal cuando la relación media sea adecuadamente lineal.",
+        "Use un modelo no lineal generalizado o basado en verosimilitud cuando la distribución de respuesta no esté bien representada por mínimos cuadrados."
+      ]
     }
   ]
 }
