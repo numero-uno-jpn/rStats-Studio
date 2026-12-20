@@ -94,7 +94,7 @@ import * as rs from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/
 import * as desc from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/descriptive.js";
 import * as tests from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/tests.js";
 import { buildDatasetProfile } from "./navigator/dataset-profile.js";
-import { executeBoschloo, executeFisherExact, executePearsonChiSquare } from "./navigator/method-execution.js";
+import { executeBoschloo, executeFisherExact, executeMcNemar, executePearsonChiSquare } from "./navigator/method-execution.js";
 import { createInitialStudyContext, applyQuestionAnswer, buildNavigatorState } from "./navigator/decision-engine.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const words={
@@ -311,6 +311,16 @@ function renderBoschlooExecutionResult(execution){
  const warnings=(result.warnings||[]).map(w=>"<div class='navigator-alert'>"+esc(typeof w==="string"?w:(w.message||JSON.stringify(w)))+"</div>").join("");
  return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0</div><h3>"+esc(title)+"</h3><div class='cards'>"+metric(t("p"),result.pValue)+metric(statisticLabel,result.statistic)+metric(estimateLabel,result.estimate)+metric(nuisanceLabel,result.nuisanceParameter)+"</div>"+(observedTable?"<h4>"+esc(observedTitle)+"</h4>"+observedTable:"")+"<p class='navigator-muted'>"+esc(alternativeText)+". "+esc(note)+"</p>"+warnings+"</div>";
 }
+function renderMcNemarExecutionResult(execution){
+ const result=execution.result||{},rowLevels=execution.rowLevels||[],colLevels=execution.colLevels||[];
+ const observed=execution.table||[];
+ const observedTable=observed.length?table(["",...colLevels],observed.map((row,i)=>[rowLevels[i]??String(i+1),...row])):"";
+ const title=lang==="ja"?"McNemar検定の結果":"McNemar test result";
+ const discordantLabel=lang==="ja"?"不一致ペア数":"Discordant pairs";
+ const note=lang==="ja"?"行はベースライン、列は追跡測定です。":"Rows are baseline; columns are follow-up.";
+ const warnings=(result.warnings||[]).map(w=>"<div class='navigator-alert'>"+esc(typeof w==="string"?w:(w.message||JSON.stringify(w)))+"</div>").join("");
+ return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0</div><h3>"+esc(title)+"</h3><div class='cards'>"+metric(t("stat"),result.statistic)+metric(t("df"),result.parameter)+metric(t("p"),result.pValue)+metric(discordantLabel,execution.discordantPairs)+"</div>"+(observedTable?"<h4>"+esc(lang==="ja"?"観測度数":"Observed counts")+"</h4>"+observedTable:"")+"<p class='navigator-muted'>"+esc(note)+" "+esc((lang==="ja"?"陽性カテゴリー: ":"Positive category: ")+execution.positiveLevel)+"</p>"+warnings+"</div>";
+}
 function runNavigatorMethod(methodId){
  try{
   const a=navContext.association?.variableAColumnId,b=navContext.association?.variableBColumnId;
@@ -329,6 +339,14 @@ function runNavigatorMethod(methodId){
     navContext.association?.alternative,
     tests.boschlooTest
    );
+  }else if(methodId==="mcnemar-paired-binary"){
+   navExecutionResult=executeMcNemar(
+    data,
+    columnName(navContext.association?.baselineColumnId),
+    columnName(navContext.association?.followUpColumnId),
+    String(navContext.association?.positiveLevel??""),
+    tests.mcnemarTest
+   );
   }else return;
   navExecutionError=null;
  }catch(error){navExecutionResult=null;navExecutionError=error?.message||String(error);}
@@ -342,6 +360,7 @@ function renderNavigatorResults(state){
  const execution=navExecutionResult?(
   navExecutionResult.methodId==="fisher-exact-conditional-2x2"?renderFisherExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="boschloo-unconditional-two-proportions"?renderBoschlooExecutionResult(navExecutionResult):
+  navExecutionResult.methodId==="mcnemar-paired-binary"?renderMcNemarExecutionResult(navExecutionResult):
   renderPearsonExecutionResult(navExecutionResult)
  ):"";
  const executionError=navExecutionError?"<div class='navigator-card navigator-error'>"+esc(navExecutionError)+"</div>":"";
