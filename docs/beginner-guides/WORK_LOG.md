@@ -847,3 +847,11 @@
 - Preserved person-time denominators, transformation-specific zero-event corrections, inverse-variance versus GLMM implementation distinctions, filtering versus smoothing versus forecasting, and model-specific null-effect and variance conventions.
 - Checked JSON parsing, unique IDs, exact locale field keys, non-empty required text, and that all 160 Chinese IDs belong to the 168-entry English source. No structural or cross-reference errors were found.
 - Chinese locale now contains 160 of 168 entries.
+
+
+## 2026-12-20 — Step 108: Simplified Chinese translation batch 20
+
+- Translated concepts 161–165 into zh-CN, covering logistic-GLMM single-proportion synthesis, product-of-coefficients mediation, moderated mediation, isotonic regression and running-median smoothing.
+- Preserved logit-scale heterogeneity and GLMM scope, causal-identification limitations, moderator-value/index conventions, monotonicity as a constraint rather than a test, and runmed's nonstandard default missing-value handling.
+- Checked JSON parsing, unique IDs, exact locale field keys, non-empty required text, and that all 165 Chinese IDs belong to the 168-entry English source. No structural or cross-reference errors were found.
+- Chinese locale now contains 165 of 168 entries.
