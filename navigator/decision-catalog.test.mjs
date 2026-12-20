@@ -1207,3 +1207,15 @@ test("Friedman Nemenyi requires a fully prespecified many-to-one family",()=>{
  const notPrespecified=buildRecommendations(methods,rules,byScenario("friedman-nemenyi-family-not-prespecified").studyContext);
  assert.equal(notPrespecified.recommendations.some(item=>item.methodId==="nemenyi-many-to-one-after-friedman"),false);
 });
+
+
+test("Dunnett requires an explicitly prespecified treatment-minus-control alternative",()=>{
+ const positive=recommend("dunnett-many-to-one-common-variance-control");
+ assert.equal(positive.recommendations.some(item=>item.methodId==="dunnett-many-to-one-means"),true);
+ const unsure=recommend("dunnett-many-to-one-alternative-unsure");
+ assert.equal(unsure.recommendations.some(item=>item.methodId==="dunnett-many-to-one-means"),false);
+ assert.equal(unsure.abstentions.some(item=>item.id==="dunnett-many-to-one-alternative-unsure-abstain"),true);
+ const question=questions.find(item=>item.id==="dunnett-many-to-one-alternative");
+ assert.equal(question?.studyContextPath,"studyContext.multiplicityContext.manyToOneAlternative");
+ assert.deepEqual(question?.options.map(item=>item.value),["two.sided","greater","less","unsure"]);
+});
