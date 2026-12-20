@@ -1800,3 +1800,9 @@
 - Preserved common-support tau and arm-coding requirements; cox.zph retained-row/global-test and robust-variance limits; supported escalc measures and continuity-correction/drop00 semantics; REML/within-study variance requirements and confidence versus prediction intervals; and study-level moderator alignment, ecological fallacy and subgroup Q statistics.
 - Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
 - Next batch: concepts 91–95.
+## 2026-12-20 — French localization batch 19
+
+- French locale now contains **95/168** concepts. Concepts 91–95 cover multilevel meta-analysis, multivariate meta-analysis, network meta-analysis, sparse/rare-event meta-analysis, and funnel-plot/small-study-effect diagnostics.
+- Preserved nested variance components versus sampling covariance; V versus true-effect covariance; network connectedness, transitivity/consistency and additive-component assumptions; common-effect MH/Peto versus GLMM estimands and zero-study correction behavior; and asymmetry-test limitations and trim-and-fill assumptions.
+- Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
+- Next batch: concepts 96–100.
