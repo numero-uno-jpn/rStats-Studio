@@ -73,3 +73,9 @@ All eight fields and all array elements were checked. The statistical descriptio
 - **Existing:** 「指定した有意水準と検出したい平均差を前提に、各群に何人（何単位）必要ですか。」
 - **Suggested replacement:** 「指定した平均差を、設定した有意水準と目標検出力のもとで検出するには、各群に何人（何単位）必要ですか。」
 - **Rationale:** The English source refers to the chosen error rates, which includes both the significance level and the power (equivalently, Type II error rate). The Japanese question mentions the significance level but omits the target power, a central input to sample-size planning. The proposed wording makes both planning criteria explicit.
+
+### `test.t.one_sample`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the one-sample population-mean question, sample-estimated standard deviation and t distribution, null/reference value, one-sided confidence-interval behavior, distinction between the population-mean interval and a difference interval, and missing-value handling. No correction proposed.
