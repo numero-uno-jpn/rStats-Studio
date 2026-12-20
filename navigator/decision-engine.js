@@ -125,6 +125,13 @@ export function getCorrelationMeasurementOptions(profile, studyContext = {}, var
       label: { en: "Quantitative measurement (interval / ratio scale)", ja: "量的測定（間隔・比例尺度）" },
       help: { en: "Choose only when numerical differences are scientifically meaningful; numeric storage alone is not enough.", ja: "数値の差に科学的な意味がある場合に選択します。数値として保存されているだけでは不十分です。" }
     });
+    if (typeof column.numericSummary?.min === "number" && column.numericSummary.min > 0) {
+      options.push({
+        value: "positive-continuous",
+        label: { en: "Strictly positive quantitative measurement (ratio scale)", ja: "正の量的測定（比例尺度）" },
+        help: { en: "Choose only when all values are positive and ratios have a meaningful interpretation.", ja: "すべての値が正で、比率に科学的な意味がある場合に選択してください。" }
+      });
+    }
   }
   options.push({
     value: "ordinal",
