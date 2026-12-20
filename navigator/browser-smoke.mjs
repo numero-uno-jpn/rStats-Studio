@@ -1654,7 +1654,7 @@ async function testBinomDifferenceEquivalence(page){
  const errors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
  if(errors.length)throw new Error("Two-proportion equivalence browser execution failed: "+errors.join(" | "));
  const result=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
- for(const expected of ["Equivalence supported","A · 80/100","B · 78/100","Risk difference p₁ − p₂","0.02","±0.2","TOST p-value (maximum)","0.00107414","Lower-bound z statistic","3.72277","Lower-bound p-value","0.0000985229","Upper-bound z statistic","-3.06893","Upper-bound p-value","90% confidence interval","[-0.075577, 0.115536]","MIETTINEN–NURMINEN","Excluded rows: 0"]){
+ for(const expected of ["Equivalence supported","A · 80/100","B · 78/100","Group order (p₁ − p₂)","A − B","Clinical protocol section 4.2","Risk difference p₁ − p₂","0.02","±0.2","TOST p-value (maximum)","0.00107414","Lower-bound z statistic","3.72277","Lower-bound p-value","0.0000985229","Upper-bound z statistic","-3.06893","Upper-bound p-value","90% confidence interval","[-0.075577, 0.115536]","MIETTINEN–NURMINEN","Excluded rows: 0"]){
   if(!result.includes(expected))throw new Error("Two-proportion equivalence result missing "+expected+": "+result);
  }
  process.stdout.write("Two-proportion risk-difference equivalence browser execution passed: both one-sided score tests, 90% dual interval, reference-group direction, and independent SciPy 1.17.0 cross-check.\n");
