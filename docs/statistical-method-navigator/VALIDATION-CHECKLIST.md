@@ -25,7 +25,7 @@ Use the feature branch served from the repository root. Do not use the deployed 
 - [ ] The first question is appropriate to the loaded profile; columns are offered with observed measurement/storage information.
 - [x] Small-integer numeric codes remain provisionally unclassified; the UI offers unknown/continuous/nominal/ordinal interpretations and requires explicit scale confirmation.
 - [x] Ordinal category order is entered by the user, checked against every observed level, and globally abstains when invalid, negative, or unsure.
-- [ ] Binary event/success level is explicitly chosen and validated against observed values.
+- [x] Binary event/success level is explicitly chosen from observed values; the browser test selects 0 as success rather than assuming 1.
 - [x] Pairing and repeated-unit identity are explicitly confirmed in the complete-block browser flow.
 - [ ] Dynamic options are restricted to eligible observed columns/levels.
 - [ ] Not sure/skip, Back, and Restart work and do not leave stale recommendations.
@@ -220,4 +220,12 @@ No checks are marked passed in this document at creation time. Append dated reco
 - Node suite: 34 passed, 0 failed, 0 skipped.
 - Chromium verified the ambiguous small-integer score column is shown as unknown with n/level counts, measurement-scale choices include unknown/continuous/nominal/ordinal, group options exclude the selected outcome and unit ID, and paired-unit options include the observed repeated subject identifier with a verification cue.
 - Remaining gap in this area: the binary event/success level question has not yet been exercised end-to-end.
+
+### One-sample binary event-level browser regression — 2026-12-20
+- Branch: `feature/statistical-method-navigator`
+- Tested commit: `631710ddc579db0213ef13cf44f655b9aa51e107`
+- Workflow run: [50563081464](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50563081464) — success.
+- Node suite: 36 passed, 0 failed, 0 skipped.
+- Chromium completed a one-sample binary proportion flow: binary outcome, one-sample reference structure, proportion estimand, independent-unit confirmation, p0 = 0.5, and explicit event-level selection from observed values 0 and 1. Selecting 0 released the exact one-sample binomial recommendation.
+- The study-design dependence question now also applies to one-sample designs, so independent units are not silently assumed.
 
