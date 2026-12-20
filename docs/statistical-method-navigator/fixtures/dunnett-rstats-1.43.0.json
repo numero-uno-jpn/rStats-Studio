@@ -1,0 +1,21 @@
+{
+  "source": "rStats.js v1.43.0 TSDoc example for dunnettTest",
+  "args": {
+    "x": [1.2, 2.3, 1.8, 2.9, 3.1, 3.6, 4.0, 4.4, 5.2],
+    "g": ["a", "a", "a", "b", "b", "b", "c", "c", "c"],
+    "alternative": "two.sided",
+    "control": "a"
+  },
+  "expected": {
+    "method": "Dunnett's-test for multiple comparisons with one control",
+    "statistic": [3.385372032975532, 6.534555319464403],
+    "pValue": [0.026103399464872296, 0.0011111316275120736],
+    "treatmentLevels": ["b", "c"],
+    "controlLevel": "a",
+    "pAdjustMethod": "single-step"
+  },
+  "notes": [
+    "Expected statistics and p-values are taken from the pinned rStats.js v1.43.0 public TSDoc example.",
+    "The separate SciPy 1.17.0 fixture is an independent approximate cross-check; it is not an R oracle."
+  ]
+}
