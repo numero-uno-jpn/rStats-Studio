@@ -1300,3 +1300,10 @@
 
 - Added Chinese guidance for Hotelling T² charts, count overdispersion, Pareto charts, process capability, known-SD z tests, trial planning, classical power, local/kernel smoothing, splines and forecasting.
 - Preserved Phase-I/II limits, overdispersion model selection, capability stability/normality, z-versus-t requirements, trial output units, smoother defaults and temporal validation. Simplified Chinese coverage is now **130 / 168**.
+
+## 2026-12-20 — Korean translation completion and locale status
+
+- Completed Korean explanations for all 168 concepts. The final batch covers rank-based many-to-one comparisons, blocked Friedman–Nemenyi comparisons and pairwise t tests.
+- A cross-locale structural pass confirms 168 entries with identical IDs and field keys in en, ja, zh-CN and ko; all required text fields are non-empty.
+- Current locale coverage: English 168/168; Japanese 168/168; Simplified Chinese 168/168; Korean 168/168. Spanish, German, French and Brazilian Portuguese have not yet been created.
+- Next localization target: Spanish (es), followed by German (de), French (fr) and Brazilian Portuguese (pt-BR). Statistical/editorial review remains distinct from structural parity validation.
