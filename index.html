@@ -94,7 +94,7 @@ import * as rs from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/
 import * as desc from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/descriptive.js";
 import * as tests from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/tests.js";
 import { buildDatasetProfile } from "./navigator/dataset-profile.js";
-import { executeBoschloo, executeExactMcNemar, executeFisherExact, executeMcNemar, executePearsonChiSquare } from "./navigator/method-execution.js";
+import { executeBoschloo, executeCohenKappa, executeExactMcNemar, executeFisherExact, executeMcNemar, executePearsonChiSquare } from "./navigator/method-execution.js";
 import { createInitialStudyContext, applyQuestionAnswer, buildNavigatorState } from "./navigator/decision-engine.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const words={
@@ -334,11 +334,33 @@ function renderExactMcNemarExecutionResult(execution){
  const note=lang==="ja"?"この信頼区間は条件付き方向確率の区間であり、周辺リスク差の区間ではありません。":"This interval is for the conditional direction probability, not the marginal risk difference.";
  return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · binomTest</div><h3>"+esc(title)+"</h3><div class='cards'>"+metric(t("p"),result.pValue)+metric(estimateLabel,result.estimate)+metric(intervalLabel,interval)+metric(bLabel,execution.b)+metric(cLabel,execution.c)+"</div>"+(observedTable?"<h4>"+esc(lang==="ja"?"観測度数":"Observed counts")+"</h4>"+observedTable:"")+"<p class='navigator-muted'>"+esc(note)+"</p></div>";
 }
+function renderCohenKappaExecutionResult(execution){
+ const result=execution.result||{},levels=execution.levels||[],observed=execution.table||[];
+ const observedTable=observed.length?table(["",...levels],observed.map((row,i)=>[levels[i]??String(i+1),...row])):"";
+ const title=lang==="ja"?"Cohenのκ係数の結果":"Cohen's kappa result";
+ const kappaLabel=lang==="ja"?"κ係数":"Kappa";
+ const agreementLabel=lang==="ja"?"観測一致率":"Observed agreement";
+ const weightLabel=lang==="ja"?"重み付け":"Weighting";
+ const weightName=execution.weight==="unweighted"?"Unweighted":(execution.weight==="equal"?"Linear (equal)":"Quadratic (squared)");
+ const note=execution.measurementScale==="ordinal"?(lang==="ja"?"順序カテゴリーと重み付けはユーザー確認済みです。":"Ordinal order and weighting were explicitly confirmed."): (lang==="ja"?"名義カテゴリーのため重みなしκを使用しています。":"Unweighted kappa is used for nominal categories.");
+ const warnings=(result.warnings||[]).map(w=>"<div class='navigator-alert'>"+esc(typeof w==="string"?w:(w.message||JSON.stringify(w)))+"</div>").join("");
+ return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · kappa2</div><h3>"+esc(title)+"</h3><div class='cards'>"+metric(kappaLabel,result.value)+metric(t("stat"),result.statistic)+metric(t("p"),result.pValue)+metric(agreementLabel,execution.observedAgreement)+metric(lang==="ja"?"完全ペア数":"Complete pairs",execution.completePairs)+metric(weightLabel,weightName)+"</div>"+(observedTable?"<h4>"+esc(lang==="ja"?"評価者間の混同行列":"Rater confusion matrix")+"</h4>"+observedTable:"")+"<p class='navigator-muted'>"+esc(note)+"</p>"+warnings+"</div>";
+}
 function runNavigatorMethod(methodId){
  try{
   const a=navContext.association?.variableAColumnId,b=navContext.association?.variableBColumnId;
   const columnName=id=>typeof id==="string"&&id.startsWith("column:")?id.slice(7):"";
-  if(methodId==="pearson-chi-square-independence"){
+  if(methodId==="cohen-kappa-two-raters"){
+   navExecutionResult=executeCohenKappa(
+    data,
+    columnName(navContext.agreement?.raterAColumnId),
+    columnName(navContext.agreement?.raterBColumnId),
+    navContext.agreement?.measurementScale,
+    navContext.agreement?.weight,
+    navContext.agreement?.orderedLevels||[],
+    tests.kappa2
+   );
+  }else if(methodId==="pearson-chi-square-independence"){
    navExecutionResult=executePearsonChiSquare(data,columnName(a),columnName(b),tests.chisqTest);
   }else if(methodId==="fisher-exact-conditional-2x2"){
    navExecutionResult=executeFisherExact(data,columnName(a),columnName(b),tests.fisherTest);
@@ -383,6 +405,7 @@ function renderNavigatorResults(state){
   navExecutionResult.methodId==="boschloo-unconditional-two-proportions"?renderBoschlooExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="mcnemar-paired-binary"?renderMcNemarExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="exact-mcnemar-binomial"?renderExactMcNemarExecutionResult(navExecutionResult):
+  navExecutionResult.methodId==="cohen-kappa-two-raters"?renderCohenKappaExecutionResult(navExecutionResult):
   renderPearsonExecutionResult(navExecutionResult)
  ):"";
  const executionError=navExecutionError?"<div class='navigator-card navigator-error'>"+esc(navExecutionError)+"</div>":"";
