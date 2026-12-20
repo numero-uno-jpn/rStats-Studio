@@ -95,7 +95,7 @@ import * as rs from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/
 import * as desc from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/descriptive.js";
 import * as tests from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/tests.js";
 import { buildDatasetProfile } from "./navigator/dataset-profile.js";
-import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison } from "./navigator/method-execution.js";
+import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch } from "./navigator/method-execution.js";
 import { createInitialStudyContext, applyQuestionAnswer, buildNavigatorState } from "./navigator/decision-engine.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const words={
@@ -565,6 +565,22 @@ function renderBlandAltmanExecutionResult(execution){
 
 
 
+function renderWelchExecutionResult(execution){
+ const r=execution.result||{},est=r.estimate||[],ci=r.confInt||[];
+ const metrics=metric(lang==="ja"?"第1群 平均":"Group 1 mean",fmt(est[0]))+
+  metric(lang==="ja"?"第2群 平均":"Group 2 mean",fmt(est[1]))+
+  metric(lang==="ja"?"平均差（第1群−第2群）":"Mean difference (Group 1 − Group 2)",fmt(est[0]-est[1]))+
+  metric((execution.confLevel*100)+"% CI","["+fmt(ci[0])+", "+fmt(ci[1])+"]")+
+  metric("t",fmt(r.statistic))+metric("df",fmt(r.parameter))+metric("p",fmt(r.pValue))+
+  metric(lang==="ja"?"第1群 n":"Group 1 n",execution.n1)+
+  metric(lang==="ja"?"第2群 n":"Group 2 n",execution.n2)+
+  metric(lang==="ja"?"欠測除外行":"Rows excluded",execution.missingRows);
+ const caution=lang==="ja"
+  ?"Welch検定は平均差を対象とし、中央値差や一般的な分布差を検定するものではありません。分散同等性の事前検定でStudent検定に切り替えないでください。観察研究の未調整比較は因果効果を示しません。群ごとの分布・外れ値・標本数を併せて確認してください。"
+  :"Welch's test targets a mean difference, not a median or general distributional difference. Do not switch to pooled Student testing after a variance pretest. An unadjusted observational comparison is not a causal effect. Review each group's distribution, outliers, and sample size.";
+ return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · tTest (Welch; varEqual=false)</div><h3>"+esc(lang==="ja"?"独立2群のWelch t検定":"Welch two-sample t-test")+"</h3><p class='navigator-muted'>"+esc(execution.outcomeColumn+" · "+execution.groupColumn+": "+execution.group1Level+" vs "+execution.group2Level+" · "+r.alternative)+"</p><div class='cards'>"+metrics+"</div><p class='navigator-muted'>"+esc(caution)+"</p></div>";
+}
+
 function renderRocComparisonExecutionResult(execution){
  const result=execution.comparison||{},estimates=result.estimate||[],ci=result.confInt||[];
  const paired=Array.isArray(result.confInt);
@@ -830,6 +846,18 @@ function runNavigatorMethod(methodId){
     controlLevel,caseLevel,roc.direction,roc.missingHandling,
     rs.roc,rs.auc,rs.ciAuc,roc.confLevel
    );
+  }else if(methodId==="welch-two-independent-means"){
+   const comparison=navContext.welchMeanComparison||{};
+   const groupProfile=datasetProfile.columns.find(column=>column.id===comparison.groupColumnId);
+   if(!groupProfile)throw new Error("The selected Welch group profile is unavailable.");
+   const levels=(groupProfile.observedLevels||[]).map(String);
+   const group1=String(comparison.group1Level??"");
+   const group2=levels.find(level=>level!==group1);
+   if(!group2||levels.length!==2)throw new Error("Two distinct confirmed group levels are required.");
+   navExecutionResult=executeWelch(
+    data,columnName(comparison.outcomeColumnId),columnName(comparison.groupColumnId),
+    group1,group2,comparison.alternative,comparison.missingHandling,rs.tTest,comparison.confLevel
+   );
   }else if(methodId==="compare-two-roc-curves"){
    const comparison=navContext.rocComparison||{};
    const referenceProfile=datasetProfile.columns.find(column=>column.id===comparison.referenceStandardColumnId);
@@ -887,6 +915,7 @@ function renderNavigatorResults(state){
  const abstentions=state.abstentions.map(rule=>"<div class='navigator-alert'>"+esc(navLocal(rule.reason)||rule.id)+"</div>").join("");
  const pending=state.pendingAsks.filter(rule=>!state.abstentions.some(abstention=>JSON.stringify(abstention.reason)===JSON.stringify(rule.reason))).map(rule=>"<div class='navigator-alert'>"+esc(navLocal(rule.reason)||rule.id)+"</div>").join("");
  const execution=navExecutionResult?(
+  navExecutionResult.methodId==="welch-two-independent-means"?renderWelchExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="compare-two-roc-curves"?renderRocComparisonExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="roc-auc-continuous-marker"?renderRocExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="binary-diagnostic-accuracy"?renderDiagnosticAccuracyExecutionResult(navExecutionResult):
