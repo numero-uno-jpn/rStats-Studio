@@ -883,3 +883,10 @@
 - Reviewed `clmm`, `clmmSummary`, `clmmVcov`, `clmmPredict` and `clmmAnova` contracts and implementations, plus the threshold parameterizations.
 - Verified the cumulative-link/proportional-odds equation and coefficient direction, factor order, links/threshold structures, crossed/nested random effects, Laplace/quadrature restrictions, Wald/Hessian outputs, population versus conditional prediction and nested likelihood-ratio comparisons.
 - Clarified that default predictions set random effects to zero rather than integrate over them, and documented Hessian/variance-boundary diagnostics. Marked `model.mixed.ordinal` reviewed; counts are now **150 reviewed, 18 draft**.
+
+
+## 2026-12-20 — Step 100: complete penalized-regression review
+
+- Reviewed `glmnet`, `cvGlmnet`, `glmnetCoef` and `glmnetPredict` contracts and implementation.
+- Resolved previously open defaults from runtime: alpha = 1, standardize = true and intercept = true. Confirmed Infinity penalty factors exclude predictors and supplied lambda values are sorted descending, contrary to stale contract details.
+- Verified family-specific response constraints, lambda-path defaults/stopping, grouped multinomial penalty, CV fold requirements/measures/lambdaMin/lambda1se and prediction types. Marked `model.penalized` reviewed; counts are now **151 reviewed, 17 draft**.
