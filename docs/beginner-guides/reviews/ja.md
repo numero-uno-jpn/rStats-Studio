@@ -1088,3 +1088,9 @@ All eight fields and all array elements were checked. The translation preserves 
 - **Existing:** 「2つのカテゴリは、検定のランダム性帰無仮説と整合するように交互に現れていますか。」
 - **Suggested replacement:** 「2つのカテゴリの並び方は、観測度数を条件としたランダムな順序という帰無仮説と整合していますか。」
 - **Rationale:** 「交互に現れる」は規則的なalternation（ラン数が多い状態）を連想させます。しかし、この検定の帰無仮説はカテゴリ度数を条件としたランダムな順序であり、交互出現そのものではありません。現行文は、少ないラン数によるクラスタリングも含む検定の目的を誤って狭めています。
+
+### `test.posthoc.rank-all-pairs`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the independent-group scope, rank-based rather than median/mean estimand, the DSCF/Dunn/Conover/Nemenyi method-specific defaults, and the tie-correction warning for Nemenyi's default Tukey option. No correction proposed.
