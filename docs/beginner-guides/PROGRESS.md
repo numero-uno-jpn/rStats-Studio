@@ -729,3 +729,10 @@
 - Reviewed `etaSquared`, `omegaSquared` and `epsilonSquared` contracts, the shared implementation, and R comparison tests for ordinary and repeated-measures ANOVA.
 - Clarified partial/non-partial formulas, generalized eta squared, repeated-measures error strata, noncentral-F intervals and dependence on the supplied sums-of-squares table.
 - Recorded the one-term ordinary-table exception: the returned value is non-partial and columns use `Omega2`/`Epsilon2` rather than partial names; this override does not apply to Error() strata or aovEz. Marked `effect.standardized.anova` reviewed; counts are now **128 reviewed, 40 draft**.
+
+
+## 2026-12-20 — Step 78: complete risk/odds measure review
+
+- Reviewed `binomCI`, `binomDiffCI`, `binomRatioCI` and `oddsRatio` contracts and implementations.
+- Verified risk difference/risk ratio/odds ratio estimands, interval defaults and alternatives, one-sided bounds, odds-ratio table orientation and its three p-values, expected-count warning and zero-cell conventions.
+- Added the case-control sampling distinction: absolute risks and risk ratios are not identified by outcome-based case-control sampling alone, while the odds ratio is estimable. Marked `effect.odds-risk-rate` reviewed; counts are now **129 reviewed, 39 draft**.
