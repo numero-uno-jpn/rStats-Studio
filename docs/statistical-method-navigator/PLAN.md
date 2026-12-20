@@ -332,9 +332,9 @@ Boschloo's route requires explicit confirmation of all interpretation-defining r
 
 ### Current implementation snapshot (2026-12-20)
 
-- Catalog totals: 86 methods, 133 decision rules, 88 questions, and 185 scenarios.
+- Catalog totals: 86 methods, 139 decision rules, 93 questions, and 194 scenarios.
 - 47 methods are connected to at least one candidate-producing rule (54.7%); 39 methods remain documented but unroutable.
-- Seventeen methods are `implemented-and-verified`; 30 routed methods remain recommendation-only; 69 methods remain non-runnable.
+- Eighteen methods are currently marked `implemented-and-verified`; 29 routed methods remain recommendation-only; 68 methods remain non-runnable.
 - The current routing inventory and next priorities are maintained in `ROUTING-COVERAGE.md`; the detailed source and implementation audit is maintained in `METHOD-COVERAGE-REGISTER.md`.
 
 
