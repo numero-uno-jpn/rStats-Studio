@@ -7360,35 +7360,49 @@
       "dependence": "time_ordered",
       "design": "Shewhart charts compare each subgroup statistic with a center line and control limits estimated from a phase I reference process.",
       "requirements": [
-        "Separate phase I data used to estimate the center/limits from phase II data monitored against those limits.",
-        "Choose chart type to match the data: Xbar/R/S for subgroup measurements, Xbar.one for individuals, and p/np/c/u/g for attribute counts.",
-        "Subgroup size and equality of subgroup sizes affect which limits and statistics are available.",
-        "The median chart uses JIS factors and requires equal subgroup sizes from 2 to 10; it is an rStats.js/ReactiveStat procedure, not an R qcc function.",
-        "Control limits describe process behavior, not customer specification limits.",
-        "qcc defaults to an Xbar chart; its default sigma estimator is UWAVE-R for Xbar/R, UWAVE-SD for S and moving range for Xbar.one. For Xbar subgroups larger than 25, the default switches to RMSDF and R-chart limits are unavailable."
+        "qcc supports xbar, R and S charts for subgroup matrices; xbar.one for individual measurements; p and np for defective proportions/counts; c for defect counts at constant opportunity; u for defects per varying unit; and g for units between rare events.",
+        "For xbar/R/S, each matrix row is a subgroup. A subgroup of size 1 is invalid when sigma is estimated. For xbar.one and attribute charts, supply one value per time point. p, np and u require sizes; c requires equal sizes; g charts count units between events.",
+        "The default type is xbar with a warning. The default nsigmas is 3. confidenceLevel, when supplied, replaces nsigmas and uses distribution-based probability limits; it must lie in (0, 1).",
+        "For variable charts, xbar estimates sigma by UWAVE-R by default (RMSDF for subgroup sizes above 25); R uses UWAVE-R; S uses UWAVE-SD; xbar.one uses moving ranges (MR). Other supported estimators include MVLUE-R, MVLUE-SD and SD.",
+        "For xbar/R/S, sizes may replace the number of observed values in each row for calculations; they should match the actual subgroup sizes. newdata is evaluated using the Phase-I center and sigma, with newsizes for new subgroups.",
+        "The c chart requires equal sizes/opportunity. p, np and u charts can use varying sample sizes/opportunities and therefore have point-specific limits. np with unequal sizes and an explicit center uses the supplied center and an average proportion over the sizes.",
+        "The g chart uses a geometric model and is strongly skewed; the implementation warns when nsigmas is used and recommends confidenceLevel for probability limits.",
+        "qcc violations include points beyond control limits and runs of runLength consecutive points strictly on one side of the center (7 by default). Every point from the run threshold onward is flagged. A point equal to center or a missing statistic breaks a run.",
+        "NaN statistics are excluded from violation indices and terminate a run. This differs from R qcc, which includes NA positions in its returned violation lists.",
+        "The run rule is the only supplementary rule implemented here; the function does not implement the full Western Electric or Nelson rule sets. runLength must be a positive integer and cannot be set to zero to disable it.",
+        "Explicit limits override computed limits. qcc returns statistics, center, standard deviation and method, limits, newdata statistics and violation indices; it does not draw a plot.",
+        "medianChart is a separate ReactiveStat procedure, not qcc and not an R qcc function. It requires equal subgroup sizes from 2 to 10 and groups are ordered by first appearance.",
+        "medianChart uses JIS factors: the median-chart center is the mean of subgroup medians with limits center ± A4 Rbar; the range-chart center is Rbar with limits D3 Rbar and D4 Rbar.",
+        "medianChart flags only subgroup medians/ranges outside their respective limits; it does not apply a run rule. Supply complete finite values because missing values are not removed by the implementation.",
+        "Control limits describe expected process variation under a stable process; they are not product specification limits or acceptance criteria."
       ]
     },
     "sourceRefs": [
       {
         "path": "spec/rstats-cs/functions/descriptive/qcc.json",
         "section": "semantics",
-        "purpose": "Shewhart chart families, sigma estimators and phase I/II limits."
+        "purpose": "Shewhart chart types, data shapes, estimators, limits and run rules."
       },
       {
         "path": "spec/rstats-cs/functions/descriptive/median-chart.json",
         "section": "semantics",
-        "purpose": "JIS median chart restrictions and not-an-R-function status."
+        "purpose": "JIS median/range chart factors and equal subgroup-size restrictions."
       },
       {
-        "path": "docs/guide/06-posthoc-agreement-diagnosis.md",
-        "section": "7. Control charts",
-        "purpose": "Phase I and phase II Xbar chart example."
+        "path": "src/descriptive/qcc.ts",
+        "section": "qcc/shewhartRules",
+        "purpose": "Chart type validation, sigma estimators, variable-size limits, violations and NA run handling."
+      },
+      {
+        "path": "src/descriptive/qccTools.ts",
+        "section": "medianChart",
+        "purpose": "JIS A4/D3/D4 constants, subgroup ordering and out-of-control flags."
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify exact chart-type names/defaults, unequal subgroup-size behavior and violation/run rules.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed qcc and medianChart contracts and implementations. Verified nine chart types, data-shape/sample-size constraints, sigma estimators and >25 subgroup behavior, confidence versus sigma limits, g-chart warning, runLength rule and NA differences, and the separate JIS median-chart factors/size constraints.",
+      "languageReview": "English explanation reviewed to distinguish variable and attribute charts, process control limits from specifications, and qcc's run rule from a full Western Electric/Nelson rule set."
     },
     "schemaVersion": "0.1.0"
   },
