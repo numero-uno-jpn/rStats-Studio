@@ -393,8 +393,8 @@ async function testFriedmanNemenyiManyOneExecution(page){
  await answerQuestion(page,"Does every participant/block have exactly one non-missing observation under every condition","Yes");
  await answerQuestion(page,"Are different participants/blocks independent of one another","Yes");
  await answerQuestion(page,"What is the primary comparison target across these related conditions","An overall Friedman test, then each treatment versus one control");
- await answerQuestion(page,"Which group is the control/reference group for the planned treatment-versus-control comparisons","00-Control");
  await answerQuestion(page,"Was this treatment-versus-control comparison family specified in the analysis plan before examining the results","Yes — specified before examining results");
+ await answerQuestion(page,"Which group is the control/reference group for the planned treatment-versus-control comparisons","00-Control");
  await answerQuestion(page,"Has your analysis plan specified a particular rank-based procedure for the overall comparison","Friedman was prespecified");
  await answerQuestion(page,"Which treatment-versus-control follow-up procedure was prespecified after Friedman","Friedman Nemenyi many-to-one");
  await answerQuestion(page,"Did the prespecified Friedman omnibus test reject its null hypothesis at the prespecified significance level","Yes — the omnibus null was rejected");
@@ -433,8 +433,8 @@ async function testDunnettExecution(page){
  await answerQuestion(page,"What quantity matters scientifically","Mean difference");
  await answerCompositeQuestion(page,"How are the observations related within this study",["Independent units","Yes"]);
  await answerQuestion(page,"Which comparisons are part of your research question?","Each treatment versus one control");
- await answerQuestion(page,"Which group is the control/reference group for the planned treatment-versus-control comparisons","a");
  await answerQuestion(page,"Was this treatment-versus-control comparison family specified in the analysis plan before examining the results","Yes — specified before examining results");
+ await answerQuestion(page,"Which group is the control/reference group for the planned treatment-versus-control comparisons","a");
  await answerQuestion(page,"Is a common within-group variance assumption scientifically defensible for these independent groups","Yes");
  await answerQuestion(page,"Which alternative was prespecified for each treatment mean minus the control mean?","Two-sided: treatment means may be higher or lower");
  const method=page.locator("#navigatorFlow .navigator-method").filter({hasText:"Dunnett many-to-one comparison of means"});
