@@ -1668,3 +1668,9 @@
 - Preserved counting-process (start, stop] risk sets, tmerge first-call/ID matching and tied-time update rules; coxme Gaussian frailty, sparse approximation and exact tie handling; Aalen–Johansen versus Fine–Gray subdistribution estimands, censoring weights and crr convergence; Gray rho weighting and strata-only-test behavior; and AFT time-ratio interpretation, supported censoring types and Weibull/t defaults.
 - Validated all 85 French entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
 - Result: zero structural issues. Next: translate concepts 86–90.
+## 2026-12-20 — Step 228: French translation batch 18
+
+- Translated concepts 86–90 into French: restricted mean survival time (RMST), proportional-hazards diagnostics, meta-analysis effect-size calculation, fixed/equal- and random-effects meta-analysis, and meta-regression/subgroup analysis.
+- Preserved common follow-up support for tau and 0/1 arm coding; cox.zph processed-row, event, global-test and robust-variance restrictions; escalc's 13 runtime measures, log-scale transformations, continuity-correction policies and drop00 NaN behavior; REML default, positive within-study variances and confidence versus prediction intervals; and study-level moderator alignment, ecological-fallacy limits, subgroup Q.b/Q.w and tauCommon behavior.
+- Validated all 90 French entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
+- Result: zero structural issues. Next: translate concepts 91–95.
