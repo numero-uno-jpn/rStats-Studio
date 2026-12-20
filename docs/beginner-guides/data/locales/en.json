@@ -1271,28 +1271,36 @@
       "summary": "Uses two one-sided Wilcoxon procedures for rank-based equivalence, with an optional minimal-effect mode.",
       "question": "Is the rank-based location effect entirely inside the prespecified equivalence range?",
       "whenToUse": [
-        "Use when a rank-based location estimand is appropriate for one sample, two independent samples or paired measurements.",
-        "Specify the lower and upper shift bounds before analysis."
+        "Use when a rank-based location or symmetry-centre estimand is more appropriate than a difference in means, and equivalence bounds can be stated on the original measurement scale.",
+        "Use the independent-sample form for a location-shift question between two groups; use the one-sample or paired form for a centre-of-symmetry question.",
+        "Specify the lower and upper bounds before analysis; use the default rank-biserial effect or choose concordance/WMW odds when that scale is easier to interpret."
       ],
       "assumptions": [
-        "Choose the one-sample, independent or paired form to match the data structure.",
-        "The underlying Wilcoxon procedures rely on their rank and location/symmetry assumptions.",
-        "The implementation uses normal approximations with continuity correction for the two one-sided tests.",
-        "wilcoxTOST supports EQU (default) or MET; MET reverses the one-sided alternatives and uses the smaller p-value."
+        "For two independent samples, the rank-sum test's location-shift interpretation is clearest when the distributions have similar shapes and differ mainly by a shift.",
+        "For one-sample or paired signed-rank tests, the distribution of observations or paired differences should be reasonably symmetric about the location parameter.",
+        "The two one-sided tests use a normal approximation with continuity correction. Ties receive midranks and tie-adjusted variance; the function does not offer an exact conditional p-value.",
+        "Paired observations must be matched correctly; incomplete pairs are omitted."
       ],
       "interpretation": [
-        "Equivalence is supported only when both one-sided tests reject their boundary null hypotheses.",
-        "The Hodges–Lehmann estimate and interval describe the rank-based location effect.",
-        "The effect-size option can express the result as rank-biserial correlation, concordance probability or odds."
+        "The parameter is a rank-based location shift (two independent samples) or centre of symmetry (one-sample/paired), not a difference in arithmetic means.",
+        "The Hodges–Lehmann estimate is the median of all pairwise differences for two independent samples and the pseudomedian (median of Walsh averages) for a signed-rank analysis.",
+        "For EQU, both one-sided boundary tests must reject; the combined p-value is the larger of their p-values. At alpha = 0.05, the dual interval is 90% and must lie inside the bounds.",
+        "The default effect size is rank-biserial correlation. Concordance probability is (rb + 1)/2; WMW odds are c/(1−c), and logodds is their logarithm.",
+        "For MET, the alternatives reverse and the smaller one-sided p-value is reported; this is evidence for a location effect outside the bounds, not evidence of equivalence."
       ],
       "cautions": [
-        "The estimand is not generally a difference in means.",
-        "The interval is a 1 - 2 alpha interval; with alpha 0.05 it is 90%.",
-        "The result can be sensitive to how the location shift and ties are handled."
+        "A rank-sum test is not automatically a test of medians when the group distributions have different shapes or spreads; the location-shift interpretation requires a common-shape shift model.",
+        "Signed-rank inference depends on symmetry of the observations or paired differences; it does not generally test equality of medians without that condition.",
+        "The test uses a normal approximation with continuity correction, not an exact p-value. Small samples and many ties can affect the approximation.",
+        "Zero differences are omitted from the signed-rank test statistic, but are assigned ranks in the rank-biserial effect-size calculation (Pratt convention); these outputs therefore use different zero handling.",
+        "The location interval root search uses an absolute tolerance of 1e−4; rescale measurements whose magnitudes are near or below 1e−4.",
+        "The reported interval is 1 − 2 alpha (90% at alpha = 0.05). The default effect-size interval uses a Fisher-z approximation.",
+        "MET is a minimal-effect test, not an equivalence test. Do not describe its smaller p-value as proof that the effect is inside the bounds."
       ],
       "alternatives": [
-        "Use t-based TOST when equivalence in means is the scientific target and its assumptions are appropriate.",
-        "Use proportion TOST for two independent binary outcomes."
+        "Use t-based TOST when equivalence in means is the scientific target and the t-model assumptions are appropriate.",
+        "Use a proportion-equivalence test for binary outcomes.",
+        "Use a permutation or robust location procedure if the shift/symmetry assumptions are not credible."
       ]
     },
     {
