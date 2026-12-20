@@ -486,7 +486,7 @@ async function testOrdinalCorrelation(page) {
 }
 
 async function testIndependentProportions(page) {
-  const csv = "group,outcome\\nA,event\\nA,event\\nA,none\\nA,none\\nB,event\\nB,none\\nB,none\\nB,none\\nC,event\\nC,event\\nC,event\\nC,none\\n";
+  const csv = "group,outcome\nA,event\nA,event\nA,none\nA,none\nB,event\nB,none\nB,none\nB,none\nC,event\nC,event\nC,event\nC,none\n";
   await page.goto(baseUrl);
   await page.locator("#csv").setInputFiles({ name: "three-group-proportions.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
   await page.waitForFunction(() => document.querySelector("#dataset")?.textContent === "three-group-proportions.csv");
@@ -510,7 +510,7 @@ async function testIndependentProportions(page) {
       !resultText.includes("Chi-squared approximation may be incorrect")) {
     throw new Error("Unexpected three-group propTest result: " + resultText);
   }
-  process.stdout.write("Three-group propTest browser check passed: X-squared=2, df=2, p=0.367879, warning displayed.\\n");
+  process.stdout.write("Three-group propTest browser check passed: X-squared=2, df=2, p=0.367879, warning displayed.\n");
 }
 
 async function testTwoGroupProportions(page) {
@@ -519,7 +519,7 @@ async function testTwoGroupProportions(page) {
   for (let i = 0; i < 2; i++) rows.push("control,none");
   for (let i = 0; i < 3; i++) rows.push("treated,event");
   for (let i = 0; i < 7; i++) rows.push("treated,none");
-  const csv = rows.join("\\n") + "\\n";
+  const csv = rows.join("\n") + "\n";
   await page.goto(baseUrl);
   await page.locator("#csv").setInputFiles({ name: "two-group-risk-difference.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
   await page.waitForFunction(() => document.querySelector("#dataset")?.textContent === "two-group-risk-difference.csv");
@@ -544,7 +544,7 @@ async function testTwoGroupProportions(page) {
       !resultText.includes("0.3") || !resultText.includes("0.8")) {
     throw new Error("Unexpected two-group risk-difference result: " + resultText);
   }
-  process.stdout.write("Two-group propTest browser check passed: selected first-group order and risk-difference interval displayed.\\n");
+  process.stdout.write("Two-group propTest browser check passed: selected first-group order and risk-difference interval displayed.\n");
 }
 
 async function testAgreementKappa(page) {
