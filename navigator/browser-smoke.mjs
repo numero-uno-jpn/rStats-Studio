@@ -453,6 +453,38 @@ async function testCorrelation(page, targetLabel, methodId, expectedEstimate, ex
   process.stdout.write(methodName + " execution passed: estimate=" + expectedEstimate + ", p=" + expectedP + ", complete pairs=6.\n");
 }
 
+async function testOrdinalCorrelation(page) {
+  const csv = "severity,score,other\\nlow,1,5\\nmedium,2,4\\nhigh,3,3\\nlow,4,2\\nmedium,5,1\\nhigh,6,6\\n";
+  await page.goto(baseUrl);
+  await page.locator("#csv").setInputFiles({ name: "ordinal-correlation.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+  await page.waitForFunction(() => document.querySelector("#dataset")?.textContent === "ordinal-correlation.csv");
+  await page.locator('[data-sheet="navigator"]').click();
+  await page.locator("#navQuestionForm").waitFor();
+  await page.waitForFunction(() => document.querySelectorAll("#profileTable tbody tr").length === 3);
+  await answerQuestion(page, "What do you want to establish", "Assess association between two quantitative or ordered variables");
+  await page.locator("#navQuestionForm textarea").fill("Is ordinal severity monotonically associated with the quantitative score?");
+  await page.locator("#navQuestionForm button[type=submit]").click();
+  await answerProfileOption(page, "Which is the first variable in the association", "severity (");
+  await answerProfileOption(page, "Which is the second variable", "score (");
+  await answerQuestion(page, "What is the measurement scale of the first variable", "Ordered categories / ordinal score");
+  await answerQuestion(page, "What is the measurement scale of the second variable", "Quantitative measurement (interval / ratio scale)");
+  await answerQuestion(page, "Does each row represent one distinct, independent unit", "Yes, one independent pair per unit");
+  await answerQuestion(page, "Is an unadjusted, two-variable association", "Yes, unadjusted association");
+  await answerQuestion(page, "Which form of association is the scientific target", "Monotonic rank association (Spearman correlation)");
+  await page.locator("#navigatorFlow h3").filter({ hasText: "Confirm the scientific order of categories in the first variable" }).waitFor();
+  await page.locator("#navQuestionForm textarea").fill("low > medium > high");
+  await page.locator("#navQuestionForm select").selectOption({ label: "Yes" });
+  await page.locator("#navQuestionForm button[type=submit]").click();
+  await page.locator("#navigatorFlow .navigator-method h4").filter({ hasText: "Spearman rank correlation" }).waitFor();
+  const runButton = page.locator('[data-navigator-run="spearman-rank-correlation"]');
+  await runButton.click();
+  const resultText = await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+  if (!resultText.includes("Estimate ρ") || !resultText.includes("Complete pairs") || !resultText.includes("6")) {
+    throw new Error("Unexpected ordinal Spearman execution: " + resultText);
+  }
+  process.stdout.write("Ordinal Spearman browser check passed: category order confirmed before rank coding and execution.\\n");
+}
+
 async function testAgreementKappa(page) {
   const csv = "raterA,raterB\nlow,low\nmedium,medium\nhigh,medium\nlow,low\nmedium,high\nhigh,high\n";
   await page.goto(baseUrl);
@@ -665,6 +697,7 @@ try {
   await testCorrelation(correlationPage, "Linear association (Pearson correlation)", "pearson-correlation", "0.90146", "0.0140868");
   await testCorrelation(correlationPage, "Monotonic rank association (Spearman correlation)", "spearman-rank-correlation", "0.885714", "0.0333333");
   await testCorrelation(correlationPage, "Pairwise concordance (Kendall tau)", "kendall-tau-correlation", "0.733333", "0.0555556");
+  await testOrdinalCorrelation(correlationPage);
   await correlationPage.close();
   const agreementPage = await browser.newPage();
   await testAgreementKappa(agreementPage);
