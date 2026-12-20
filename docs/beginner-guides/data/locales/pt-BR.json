@@ -3026,6 +3026,354 @@
         "Use meta-análise de dados individuais de participantes para modificação de efeito no nível do participante.",
         "Use um modelo multinível quando vários efeitos dependentes vierem de cada estudo."
       ]
+    },
+    {
+      "id": "meta.multilevel",
+      "title": "Meta-análise de três níveis e multinível",
+      "summary": "Modela vários tamanhos de efeito aninhados em estudos ou conglomerados superiores usando componentes separados de variância de efeitos aleatórios.",
+      "question": "Quanta variação ocorre entre estudos e dentro dos estudos quando cada estudo contribui com vários tamanhos de efeito relacionados?",
+      "whenToUse": [
+        "Use quando um estudo contribuir com vários efeitos, como várias escolas em um distrito ou vários resultados em um estudo.",
+        "Especifique a hierarquia dos tamanhos de efeito e os níveis em que os efeitos verdadeiros podem variar."
+      ],
+      "assumptions": [
+        "Cada efeito tem uma variância amostral e um identificador válido de estudo/conglomerado.",
+        "A estrutura de aninhamento e as distribuições dos efeitos aleatórios devem refletir o delineamento.",
+        "Se os erros amostrais forem correlacionados, um modelo multinível de efeitos aleatórios sozinho pode não representar completamente a covariância amostral.",
+        "A interface rma.mv exige mais de uma estimativa de efeito e um vetor de variâncias amostrais ou uma matriz de covariância amostral simétrica V de dimensão correspondente."
+      ],
+      "interpretation": [
+        "O modelo estima componentes de variância separados para os níveis da hierarquia.",
+        "Um modelo de três níveis pode distinguir variação de efeitos dentro dos estudos da variação entre estudos.",
+        "O efeito fixo estima uma média global condicional à estrutura do modelo."
+      ],
+      "cautions": [
+        "Tratar efeitos dependentes como independentes superestima a quantidade de informação.",
+        "O número de conglomerados em cada nível limita a precisão das estimativas de componentes de variância.",
+        "Use inferência robusta por conglomerado quando as hipóteses de dependência do modelo forem incertas e houver conglomerados independentes suficientes.",
+        "Uma estrutura multinível de efeitos aleatórios não substitui, por si só, uma matriz conhecida de covariância amostral dentro do estudo; especifique ambas as fontes de dependência quando necessário."
+      ],
+      "alternatives": [
+        "Use meta-análise multivariada quando a dependência for uma correlação conhecida de erros amostrais entre resultados.",
+        "Use estimação de variância robusta para inferência com tamanhos de efeito dependentes."
+      ]
+    },
+    {
+      "id": "meta.multivariate",
+      "title": "Meta-análise multivariada",
+      "summary": "Combina conjuntamente vários resultados ou tamanhos de efeito correlacionados usando sua matriz de covariância de erros amostrais.",
+      "question": "Quais são os efeitos em vários resultados relacionados quando estimativas do mesmo estudo são correlacionadas?",
+      "whenToUse": [
+        "Use quando cada estudo relatar vários resultados ou tamanhos de efeito que compartilham participantes ou grupos de controle.",
+        "Forneça ou estime a matriz de covariância amostral em vez de tratar resultados como independentes.",
+        "Use vcalc para construir V quando a dependência vier de participantes ou controles compartilhados, observações repetidas, vários tipos de resultado, momentos ou subgrupos."
+      ],
+      "assumptions": [
+        "A matriz de covariância V deve ser simétrica e compatível com o vetor de estimativas de efeito.",
+        "A covariância amostral dentro do estudo é distinta da covariância de efeitos verdadeiros entre estudos.",
+        "Escolha uma estrutura de covariância de efeitos aleatórios identificável pelo número de estudos e resultados.",
+        "A matriz de covariância amostral V deve ser simétrica e corresponder ao vetor de estimativas de efeito. Pode ser diagonal quando os erros amostrais forem independentes."
+      ],
+      "interpretation": [
+        "O modelo estima efeitos médios específicos de cada resultado e sua covariância.",
+        "A correlação entre efeitos verdadeiros descreve como efeitos de estudo em diferentes resultados variam em conjunto.",
+        "A modelagem conjunta pode melhorar a eficiência e evitar contar participantes duas vezes.",
+        "A verificação de definição positiva de vcalc fica ativada por padrão; um bloco não definido positivo indica que a estrutura de covariância amostral proposta precisa ser revista."
+      ],
+      "cautions": [
+        "Uma matriz de covariância amostral incorreta pode distorcer erros-padrão e testes.",
+        "Modelos de covariância não estruturada complexos podem ser instáveis com poucos estudos.",
+        "Não confunda correlação entre efeitos verdadeiros com correlação entre erros amostrais.",
+        "Não confunda covariância de erros amostrais (V) com covariância entre efeitos verdadeiros; representam fontes diferentes de dependência."
+      ],
+      "alternatives": [
+        "Use meta-análise multinível para tamanhos de efeito aninhados sem uma estrutura multivariada completa de resultados.",
+        "Use estimação de variância robusta quando houver dependência, mas sua covariância não for conhecida com precisão."
+      ]
+    },
+    {
+      "id": "meta.network",
+      "title": "Meta-análise em rede",
+      "summary": "Combina comparações diretas e indiretas de tratamentos em uma rede conectada de estudos.",
+      "question": "Como vários tratamentos se comparam quando nem todos os pares foram testados diretamente?",
+      "whenToUse": [
+        "Use meta-análise em rede frequentista quando vários tratamentos forem comparados em uma rede conectada de estudos randomizados e for necessário combinar evidências diretas e indiretas.",
+        "Use `netmeta` para efeitos relativos dos tratamentos e heterogeneidade; use `decompDesign` para examinar heterogeneidade dentro de delineamentos versus inconsistência entre delineamentos.",
+        "Use `netcomb` ou `discomb` somente quando uma questão de combinação de tratamentos puder ser representada razoavelmente por efeitos aditivos dos componentes."
+      ],
+      "assumptions": [
+        "A rede deve ser conectada para `netmeta`; estudos multi-braço devem ser representados com o mesmo rótulo de estudo e contrastes mutuamente consistentes.",
+        "Transitividade exige que modificadores importantes de efeito sejam suficientemente comparáveis entre comparações de tratamentos.",
+        "Consistência exige concordância entre evidências diretas e indiretas; conectividade sozinha não garante transitividade nem consistência.",
+        "Valores TE no nível do estudo devem usar uma medida de efeito consistente e orientação tratamento1 versus tratamento2."
+      ],
+      "interpretation": [
+        "`netmeta` estima todos os efeitos relativos de tratamento a partir do grafo da rede. Estimativas de efeito comum usam ponderação por variância inversa; estimativas de efeitos aleatórios acrescentam tau² às variâncias das comparações.",
+        "Quando tau² é omitido, é estimado por um método generalizado de DerSimonian–Laird se a rede tiver graus de liberdade Q positivos; caso contrário, permanece zero. Fornecer tau² fixa esse valor.",
+        "`decompDesign` particiona Q total em heterogeneidade dentro dos delineamentos e inconsistência entre delineamentos. O componente entre delineamentos reflete discordância entre delineamentos, não simplesmente heterogeneidade dentro de uma comparação.",
+        "`netcomb` decompõe uma rede ajustada em componentes aditivos de tratamento. `discomb` ajusta diretamente o modelo aditivo de componentes e pode lidar com redes desconectadas, mas somente para estudos de dois braços.",
+        "O modelo aditivo de componentes prevê o efeito de uma combinação como a soma dos efeitos de seus componentes; Q.additive mede falta de ajuste a essa hipótese."
+      ],
+      "cautions": [
+        "Os metadados de opção atuais de netmeta listam tau2 padrão 0, mas em execução tau² é estimado quando a opção é omitida e df.Q > 0; usa zero somente quando df.Q não é positivo. O guia segue o comportamento em execução.",
+        "Um intervalo de predição está disponível somente quando df.Q é pelo menos 2; caso contrário, seus limites são NaN.",
+        "Inverter treat1 e treat2 inverte o sinal de TE. Mantenha a ordem dos tratamentos consistente e declare qual direção favorece qual tratamento.",
+        "Estudos multi-braço contribuem contrastes correlacionados; tratá-los como independentes conta informação duas vezes e não equivale ao modelo de rede.",
+        "Transitividade é uma hipótese no nível do delineamento e não pode ser garantida por um teste de consistência significativo ou não significativo. Examine distribuições de modificadores de efeito entre comparações.",
+        "`netcomb` exige uma rede conectada ajustada. `discomb` pode lidar com uma rede desconectada, mas aceita somente estudos de dois braços; componentes não identificáveis retornam NaN e avisos.",
+        "O modelo aditivo de componentes é uma hipótese substantiva. Pode falhar quando combinações de tratamentos têm sinergia ou antagonismo; examine Q.additive e a identificabilidade dos componentes.",
+        "`decompDesign` exige graus de liberdade positivos para um valor p qui-quadrado; componentes com zero grau de liberdade têm valores p NaN.",
+        "Estimativas de rede são comparativas, não efeitos absolutos de tratamento. A escolha da referência altera a apresentação, não a evidência subjacente."
+      ],
+      "alternatives": [
+        "Use meta-análise pareada quando somente um contraste de tratamento for relevante e não houver rede conectada.",
+        "Use meta-análise em rede Bayesiana quando forem necessárias distribuições a priori ou uma estrutura hierárquica totalmente Bayesiana.",
+        "Use meta-análise de componentes em rede somente quando a decomposição aditiva for cientificamente justificada."
+      ]
+    },
+    {
+      "id": "meta.sparse",
+      "title": "Meta-análise de eventos binários esparsos ou raros",
+      "summary": "Combina resultados binários comparativos esparsos ou dados de eventos raros usando modelos Mantel–Haenszel, Peto ou binomial-normal.",
+      "question": "Qual é o efeito combinado do tratamento quando muitos estudos têm pouquíssimos eventos ou nenhum evento?",
+      "whenToUse": [
+        "Use métodos Mantel–Haenszel ou Peto para síntese de efeito comum de dados binários esparsos em dois grupos quando suas hipóteses forem apropriadas.",
+        "Use `rmaGlmm` quando desejar um modelo misto binomial/Poisson para tratar diretamente contagens esparsas e permitir heterogeneidade entre estudos ou moderadores.",
+        "Escolha a medida correspondente à questão: OR, RR, RD, IRR ou proporção/taxa de grupo único."
+      ],
+      "assumptions": [
+        "Os estudos são independentes e usam grupos tratamento/controle e codificação de resultado definidos consistentemente.",
+        "Métodos Mantel–Haenszel e Peto estimam um efeito comum; não modelam uma distribuição de efeitos verdadeiros entre estudos.",
+        "O método OR de uma etapa de Peto é mais adequado para efeitos pequenos e alocação razoavelmente balanceada.",
+        "As hipóteses do GLMM dependem do tipo de modelo: amostragem binomial ou Poisson com efeitos fixos/aleatórios de estudo e distribuição de efeito de tratamento especificados."
+      ],
+      "interpretation": [
+        "`rmaMh` combina um efeito comum com pesos Mantel–Haenszel. Aceita OR/RR/RD e medidas de taxa, mas não estima tau².",
+        "`rmaPeto` combina um log odds ratio de efeito comum usando o método de uma etapa O−E/V de Peto.",
+        "`rmaGlmm` ajusta modelos mistos binomial-normal ou Poisson-normal. UM.FS usa interceptos fixos de estudo; UM.RS usa interceptos aleatórios de estudo; CM.EL e CM.AL são alternativas de verossimilhança condicional para OR/IRR.",
+        "Para `rmaGlmm`, ML estima um efeito aleatório de tratamento; EE restringe o efeito de tratamento a ser comum. UM.RS também pode estimar variância e correlação do intercepto do estudo.",
+        "O GLMM relata estimativas de coeficientes, componentes/testes de heterogeneidade e I²/H²; correções `add` afetam yi/vi auxiliares para gráficos e I², não a verossimilhança de contagens brutas."
+      ],
+      "cautions": [
+        "Não descreva `rmaMh` ou `rmaPeto` como métodos de efeitos aleatórios; nenhum estima tau² entre estudos.",
+        "Peto pode ser enviesado quando efeitos de tratamento são grandes ou a alocação é muito desbalanceada; use outro método nessas condições.",
+        "O padrão em execução para `add` em rmaMh/rmaPeto é 0,5 para estimativas de estudo e 0 para o método combinado, apesar de metadados desatualizados do contrato indicarem 1. Uma opção com dois valores pode defini-los separadamente.",
+        "Para rmaMh/rmaPeto, o par padrão drop00 é [true, false]: estudos sem informação são excluídos de yi/vi auxiliares, mas mantidos na entrada combinada, onde não contribuem com informação. Relate qualquer substituição explícita de dois valores.",
+        "A opção `correct` de `rmaMh` afeta o teste CMH; não é a mesma correção de continuidade combinada controlada pelo segundo valor add/to.",
+        "`rmaGlmm` ajusta contagens brutas; sua correção add/to é somente para yi/vi auxiliares, gráficos e I². Não a interprete como correção de continuidade da verossimilhança do modelo.",
+        "UM.RS com ML usa Laplace (nAGQ = 1); um nAGQ maior solicitado é reduzido automaticamente com aviso.",
+        "A opção `btt` usa posições de coeficientes iniciadas em um em execução, embora a restrição do contrato atual descreva incorretamente índices iniciados em zero.",
+        "GLMMs podem ser instáveis com poucos estudos, separação ou componentes de variância próximos de zero. Verifique convergência, erros-padrão, diagnósticos da Hessiana e sensibilidade ao tipo de modelo.",
+        "RR/RD são marcados como experimentais em rmaGlmm; modelos condicionais CM.EL/CM.AL não são aceitos para eles."
+      ],
+      "alternatives": [
+        "Use `rma` com tamanhos de efeito logarítmicos e variâncias amostrais para síntese convencional de efeitos aleatórios por variância inversa.",
+        "Use modelos hierárquicos exatos ou Bayesianos quando dados esparsos e informação prévia justificarem uma análise mais especializada.",
+        "Use um modelo de meta-análise em rede quando os estudos compararem vários tratamentos em vez de um único contraste tratamento/controle."
+      ]
+    },
+    {
+      "id": "meta.publication-bias",
+      "title": "Gráficos de funil e efeitos de estudos pequenos",
+      "summary": "Explora se efeitos dos estudos estão relacionados à precisão usando gráficos de funil e testes estatísticos de assimetria.",
+      "question": "Estudos menores ou menos precisos mostram efeitos sistematicamente diferentes dos estudos maiores?",
+      "whenToUse": [
+        "Use como diagnóstico exploratório quando houver estudos suficientes para que a forma do funil e os testes de assimetria sejam informativos.",
+        "Combine inspeção visual com testes baseados em postos ou regressão quando apropriado.",
+        "O auxiliar metabias exige pelo menos três estudos. Egger é o padrão documentado para resultados contínuos; especifique o método explicitamente para resultados binários."
+      ],
+      "assumptions": [
+        "Assimetria do funil pode surgir de viés de publicação, mas também de heterogeneidade, qualidade do estudo, acaso ou modificação de efeito.",
+        "Testes de postos e regressão têm poder limitado quando o número de estudos é pequeno.",
+        "Trim-and-fill supõe um padrão particular de simetria e imputa estudos hipotéticos.",
+        "metabias exige pelo menos três estudos; trim-and-fill exige pelo menos três estudos com pesos utilizáveis. O método padrão de Egger é especificado para resultados contínuos, enquanto o padrão binário deve ser verificado.",
+        "Trim-and-fill exige pelo menos três estudos com pesos utilizáveis, usa o estimador L0 e usa REML por padrão para a meta-análise aumentada."
+      ],
+      "interpretation": [
+        "Um gráfico de funil simétrico é compatível com ausência de efeito de estudo pequeno, mas não prova ausência de viés de publicação.",
+        "Um teste de assimetria significativo indica associação entre efeito e precisão sob o modelo do teste, não a causa dessa associação.",
+        "Trim-and-fill produz uma estimativa de sensibilidade após adicionar estudos hipotéticos.",
+        "Quando nenhum lado é especificado, trim-and-fill escolhe o lado oposto à assimetria com base em uma regressão do tipo Egger do efeito sobre o erro-padrão."
+      ],
+      "cautions": [
+        "Não rotule assimetria do funil como prova de viés de publicação.",
+        "Com poucos estudos, testes de assimetria têm pouco poder; heterogeneidade pode criar padrões enganosos.",
+        "Trim-and-fill não deve ser apresentado como correção definitiva para viés de publicação.",
+        "O padrão de Egger para resultados contínuos não estabelece o método padrão para resultados binários; especifique o método quando a escolha for importante."
+      ],
+      "alternatives": [
+        "Use análises de sensibilidade e avaliação da qualidade dos estudos para investigar efeitos de estudos pequenos.",
+        "Considere modelos de seleção somente quando suas hipóteses e os dados os sustentarem."
+      ]
+    },
+    {
+      "id": "meta.influence",
+      "title": "Diagnósticos de influência e sensibilidade em meta-análise",
+      "summary": "Examina como estudos individuais ou sua ordem de inclusão afetam o resultado combinado e a heterogeneidade.",
+      "question": "A estimativa combinada ou a heterogeneidade mudariam substancialmente se um estudo específico fosse omitido?",
+      "whenToUse": [
+        "Use análise leave-one-out para avaliar a sensibilidade do resultado combinado a estudos individuais.",
+        "Use meta-análise cumulativa quando a ordem dos estudos tiver uma interpretação temporal ou sequencial significativa.",
+        "Use um gráfico Baujat para identificar estudos que contribuem para a heterogeneidade e a influência."
+      ],
+      "assumptions": [
+        "O diagnóstico baseia-se em uma meta-análise ajustada ou nas estimativas e variâncias correspondentes no nível do estudo.",
+        "A ordem cumulativa deve ser especificada e ter significado científico.",
+        "Medidas de influência dependem do modelo de meta-análise escolhido.",
+        "Leave-one-out e meta-análise cumulativa usam por padrão o modelo de efeito comum; solicite explicitamente combinação de efeitos aleatórios quando essa for a análise pretendida.",
+        "Procedimentos leave-one-out e cumulativos usam combinação de efeito comum por padrão; solicite pooled = random para etapas de efeitos aleatórios. O método principal é usado em cada novo ajuste."
+      ],
+      "interpretation": [
+        "Resultados leave-one-out mostram a estimativa combinada após omitir cada estudo, um por vez.",
+        "Resultados cumulativos mostram como a estimativa combinada evolui à medida que estudos são adicionados na ordem escolhida.",
+        "Uma função Baujat retorna coordenadas para um gráfico Baujat (contribuição para heterogeneidade e influência sobre a estimativa de efeito comum); a etapa de plotagem é separada.",
+        "A meta-análise cumulativa segue a ordem dos estudos no objeto ajustado; um estudo sem peso utilizável repete a etapa anterior, e etapas anteriores ao primeiro estudo utilizável são ausentes."
+      ],
+      "cautions": [
+        "Um estudo influente não significa que seja inválido.",
+        "Não remova um estudo apenas para obter significância estatística ou menor heterogeneidade.",
+        "Relate a análise original e os resultados de sensibilidade em conjunto."
+      ],
+      "alternatives": [
+        "Use meta-regressão para explicar diferenças sistemáticas entre estudos.",
+        "Use métodos de variância robusta quando vários efeitos dentro de um estudo forem dependentes."
+      ]
+    },
+    {
+      "id": "meta.heterogeneity",
+      "title": "Heterogeneidade em meta-análise",
+      "summary": "Quantifica a variação dos efeitos verdadeiros entre estudos e distingue incerteza na média de variação esperada em um novo estudo.",
+      "question": "Quanto os efeitos dos estudos variam além do erro amostral e qual faixa de efeitos pode ocorrer em um novo estudo?",
+      "whenToUse": [
+        "Use junto com uma estimativa combinada para descrever se os resultados dos estudos são mais variáveis do que o esperado apenas pelo erro amostral.",
+        "Relate tau-quadrado, I-quadrado e Q quando apropriado, e um intervalo de predição quando o modelo de efeitos aleatórios o sustentar."
+      ],
+      "assumptions": [
+        "As estatísticas de heterogeneidade dependem da escala do efeito dos estudos e do modelo selecionado.",
+        "Tau-quadrado estima a variância entre estudos; I-quadrado é uma medida relativa da variação observada.",
+        "Intervalos de predição também refletem a incerteza na média estimada e na heterogeneidade."
+      ],
+      "interpretation": [
+        "Q de Cochran testa a hipótese nula de efeitos iguais, mas pode ter baixo poder com poucos estudos e alto poder com muitos estudos.",
+        "Tau-quadrado é uma estimativa absoluta da variância entre estudos na escala do efeito.",
+        "I-quadrado é um resumo semelhante a uma proporção e não deve ser interpretado sem considerar a magnitude e o contexto dos efeitos.",
+        "O intervalo de predição estima onde o efeito verdadeiro de um novo estudo comparável pode estar.",
+        "O auxiliar de intervalo H e I-quadrado fornece intervalos para esses resumos de heterogeneidade; o intervalo de Q generalizado tem como alvo tau-quadrado, não o intervalo de predição para um novo estudo.",
+        "O auxiliar H e I-quadrado retorna intervalos para esses resumos (H é pelo menos 1); o auxiliar Q generalizado fornece um intervalo de confiança para tau-quadrado, não um intervalo de predição de novo estudo."
+      ],
+      "cautions": [
+        "I-quadrado sozinho não informa se a heterogeneidade é clinicamente importante.",
+        "Um intervalo de confiança estreito para a média pode coexistir com um intervalo de predição amplo.",
+        "Estimadores tau-quadrado diferentes podem produzir resultados diferentes, especialmente com poucos estudos."
+      ],
+      "alternatives": [
+        "Use meta-regressão para investigar fontes de heterogeneidade definidas previamente.",
+        "Use modelos multiníveis ou multivariados quando a dependência entre tamanhos de efeito contribuir para a variação."
+      ]
+    },
+    {
+      "id": "meta.robust",
+      "title": "Estimação de variância robusta para meta-análise",
+      "summary": "Usa erros-padrão e testes robustos por conglomerado quando uma meta-análise contém tamanhos de efeito dependentes.",
+      "question": "Quanta incerteza existe nos coeficientes combinados quando várias estimativas de efeito do mesmo estudo ou conglomerado são correlacionadas?",
+      "whenToUse": [
+        "Use após ajustar um modelo rma ou rmaMv quando vários tamanhos de efeito vierem do mesmo estudo ou conglomerado independente.",
+        "Forneça um identificador de conglomerado para cada estimativa de efeito usada no modelo ajustado."
+      ],
+      "assumptions": [
+        "Os rótulos dos conglomerados devem estar alinhados às estimativas de efeito ajustadas.",
+        "O estimador sanduíche CR1 padrão trata conglomerados como independentes.",
+        "CR2 com graus de liberdade de Satterthwaite e testes HTZ está disponível como alternativa.",
+        "O número de conglomerados independentes, não o número de tamanhos de efeito, determina a confiabilidade da inferência robusta.",
+        "O ajuste CR1 padrão multiplica o sanduíche por n/(n−p), em que n é o número de conglomerados independentes. A quantidade de conglomerados deve exceder o número de coeficientes do modelo."
+      ],
+      "interpretation": [
+        "O procedimento robusto altera erros-padrão, intervalos de confiança e testes, mas mantém inalteradas as estimativas dos coeficientes.",
+        "A variância CR1 ajustada padrão multiplica o estimador sanduíche por n/(n-p), com n conglomerados e p coeficientes.",
+        "A opção CR2 usa graus de liberdade de Satterthwaite e um teste HTZ para coeficientes conjuntos.",
+        "Com clubSandwich = true, CR2 usa graus de liberdade de Satterthwaite para testes t dos coeficientes e um teste HTZ conjunto; a opção comum adjust é ignorada."
+      ],
+      "cautions": [
+        "Poucos conglomerados independentes podem tornar a inferência robusta pouco confiável.",
+        "Variância robusta não corrige estimativas de efeito enviesadas nem um modelo de média especificado incorretamente.",
+        "Não confunda inferência robusta por conglomerado com um modelo multinível que estima componentes de variância de efeitos aleatórios.",
+        "A inferência robusta exige um rótulo de conglomerado para cada estimativa de efeito usada no modelo ajustado; rótulos desalinhados invalidam o cálculo."
+      ],
+      "alternatives": [
+        "Use uma meta-análise multinível ou multivariada quando a estrutura de dependência puder ser modelada explicitamente.",
+        "Use meta-análise comum de efeitos aleatórios quando cada estudo contribuir com um efeito independente."
+      ]
+    },
+    {
+      "id": "agreement.bland-altman",
+      "title": "Análise de concordância de Bland–Altman",
+      "summary": "Avalia a concordância entre dois métodos de medição examinando diferenças pareadas e sua relação com a magnitude da medida.",
+      "question": "Qual é a magnitude das diferenças sistemáticas entre os métodos e quão distantes podem estar medidas individuais?",
+      "whenToUse": [
+        "Use quando dois métodos medirem a mesma quantidade contínua e a intercambialidade for a questão.",
+        "Use variantes de medidas repetidas ou regressão quando houver várias medidas por sujeito ou a diferença mudar com a magnitude."
+      ],
+      "assumptions": [
+        "As medidas são pareadas nos mesmos sujeitos/amostras.",
+        "As diferenças são aproximadamente normais para os limites de concordância usuais de 95%.",
+        "A diferença média é uma medida significativa de viés sistemático.",
+        "Observações repetidas dentro dos sujeitos exigem um modelo que considere essa dependência.",
+        "A análise comum usa por padrão diferenças x−y, 1,96 desvios-padrão para os limites e intervalos de confiança de 95%; pares NaN incompletos são descartados, mas valores infinitos são rejeitados.",
+        "O método padrão para intervalos dos limites é a aproximação do pacote; o método t não central exato é mais amplo para amostras pequenas."
+      ],
+      "interpretation": [
+        "A diferença média estima o viés médio entre métodos.",
+        "Os limites de concordância estimam uma faixa que contém aproximadamente 95% das diferenças individuais sob o modelo.",
+        "Uma diferença que aumenta com a média sugere viés proporcional; uma variante de regressão pode modelar esse padrão.",
+        "A diferença padrão é método x menos método y; mode 2 inverte o sinal e troca os limites superior/inferior.",
+        "A variante de medidas repetidas usa por padrão valor verdadeiro variável e método ANOVA; escolha Zou ou o modelo de valor verdadeiro constante quando suas hipóteses de variância corresponderem ao delineamento."
+      ],
+      "cautions": [
+        "Um viés médio pequeno não garante que diferenças individuais sejam aceitavelmente pequenas.",
+        "Os limites de concordância devem ser avaliados em relação a tolerâncias práticas definidas previamente.",
+        "Não trate pares repetidos do mesmo sujeito como independentes.",
+        "A variante baseada em regressão de Bland–Altman modela viés e dispersão em função da média do par, mas não retorna intervalos de confiança para viés ou limites.",
+        "O método ANOVA de medidas repetidas não retorna intervalos de confiança para os limites; variantes Zou e de valor verdadeiro constante usam intervalos MOVER.",
+        "A variante baseada em regressão exige pelo menos três pares completos e não retorna intervalos de confiança para viés ou limites."
+      ],
+      "alternatives": [
+        "Use regressão de comparação de métodos quando ambos tiverem erro de medição e viés de inclinação/intercepto forem de interesse.",
+        "Use ICC quando o alvo for confiabilidade/consistência entre avaliadores ou escores repetidos."
+      ]
+    },
+    {
+      "id": "agreement.categorical",
+      "title": "Concordância para avaliações categóricas",
+      "summary": "Quantifica com que consistência dois ou mais avaliadores atribuem rótulos ou postos categóricos aos mesmos itens, ajustando pela concordância esperada ao acaso sob um modelo especificado.",
+      "question": "Quanto os avaliadores concordam além da concordância esperada a partir das distribuições marginais de suas avaliações?",
+      "whenToUse": [
+        "Use kappa de Cohen para dois avaliadores, kappa de Fleiss para vários avaliadores sob seu delineamento e kappa ponderado quando as distâncias de discordância tiverem ordem.",
+        "Use W de Kendall quando vários juízes classificarem os mesmos itens e o alvo for a concordância entre classificações."
+      ],
+      "assumptions": [
+        "Avaliadores examinam os mesmos itens ou seguem o delineamento aceito pelo coeficiente selecionado.",
+        "As categorias e sua ordem, se houver, são definidas antes da análise.",
+        "O modelo de concordância ao acaso e o esquema de ponderação devem corresponder ao delineamento das avaliações.",
+        "Kappa de Fleiss exige avaliações completas e finitas; kappa de Cohen descarta pares incompletos. A forma exata opcional de Fleiss retorna kappa exato de Conger sem o teste z usual.",
+        "Kappa de Cohen usa por padrão concordância sem pesos; pesos iguais e quadráticos dão crédito parcial a categorias próximas. Forneça uma ordem explícita de categorias para pesos ordinais."
+      ],
+      "interpretation": [
+        "Kappa compara a concordância observada com a concordância esperada a partir das proporções marginais das avaliações.",
+        "Kappa ponderado penaliza discordâncias de acordo com a matriz de pesos selecionada.",
+        "W de Kendall resume concordância entre classificações, e não concordância de rótulos categóricos.",
+        "W de Kendall ordena os escores de cada avaliador e testa concordância; sua correção de empates é opcional e fica desativada por padrão."
+      ],
+      "cautions": [
+        "Kappa é afetado pela prevalência das categorias e pelas distribuições marginais dos avaliadores.",
+        "Uma porcentagem alta de concordância bruta pode coexistir com um kappa modesto.",
+        "Não interprete kappa e W de Kendall como a mesma medida de confiabilidade.",
+        "Sem níveis explícitos, kappa2 ordena rótulos de categoria como texto, portanto uma categoria numérica \"10\" precede \"2\"; defina explicitamente a ordem pretendida.",
+        "O modo exato de Fleiss retorna kappa exato de Conger sem o teste z usual; a correção de empates de W de Kendall fica desativada por padrão."
+      ],
+      "alternatives": [
+        "Use ICC para avaliações quantitativas.",
+        "Use análise Bland–Altman quando dois métodos medirem uma quantidade contínua e a concordância absoluta for importante."
+      ]
     }
   ]
 }
