@@ -13,6 +13,8 @@ The dataset is split into language-neutral method metadata and locale-specific e
 - `locales/pt-BR.json`: completed Brazilian Portuguese translation (168/168 concepts).
 - `schema/concept.schema.json`: JSON Schema for language-neutral metadata.
 - `schema/locale.schema.json`: JSON Schema for translated text.
+- `TERMINOLOGY.md`: Japanese terminology guide.
+- `TRANSLATION_GLOSSARY.md`: preferred French and Brazilian Portuguese statistical terminology.
 
 ## Why the split exists
 
