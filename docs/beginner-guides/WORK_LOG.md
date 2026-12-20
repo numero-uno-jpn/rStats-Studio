@@ -1638,3 +1638,9 @@
 - Preserved quasi-likelihood dispersion scaling and unavailable likelihood-based AIC/LR tests; Gamma strict positivity and inverse-link default; negative-binomial variance parameterization, theta estimation and Poisson limit; ordinal ordered-factor requirement, threshold/link defaults and proportional-odds extensions; and mixed-model random-effect assumptions, REML versus ML use and singular-fit diagnostics.
 - Validated all 60 French entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
 - Result: zero structural issues. Next: translate concepts 61–65.
+## 2026-12-20 — Step 223: French translation batch 13
+
+- Translated concepts 61–65 into French: generalized linear mixed models, cumulative-link mixed models, GEE, weighted GLM with sandwich standard errors, and multinomial logistic regression.
+- Preserved conditional versus population-average estimands; clmm cumulative equation, threshold/link options, conditional prediction, numerical-Hessian inference and nested likelihood-ratio comparisons; GEE independence/working-correlation and robust-cluster requirements; weighted GLM ids=~1 design, strictly positive weights, HC0 × n/(n−1) covariance and family limitations; and multinomial baseline-category logits, decay penalty and unsupported offsets.
+- Validated all 65 French entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
+- Result: zero structural issues. Next: translate concepts 66–70.
