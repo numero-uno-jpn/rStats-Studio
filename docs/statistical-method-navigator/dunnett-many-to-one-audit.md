@@ -41,7 +41,7 @@ The pinned source TSDoc uses three groups with three observations each:
 
 The documented two-sided p-values are approximately 0.026103399464872296 (b vs a) and 0.0011111316275120736 (c vs a). This is a source example, not an independent R reference fixture. It is sufficient to pin the expected public result shape and orientation, but not to mark Studio execution as verified.
 
-Before enabling the method, add an independent numerical reference (preferably the package's R 4.6.2 oracle fixture), adapter tests for control-first reordering and missingness, and a production-catalog Chromium run against the exact pinned bundle. Also test a non-alphabetical selected control, each supported alternative, insufficient residual degrees of freedom, and zero pooled variance.
+An independent SciPy 1.17.0 cross-check is now recorded in [`fixtures/dunnett-scipy-1.17.0.json`](../../fixtures/dunnett-scipy-1.17.0.json). The pooled t statistics agree to numerical precision; the simultaneous p-values differ slightly between the independent integration implementations and are compared with an absolute tolerance of 1e-4. This is an independent-library check, not an R oracle fixture. Adapter tests now cover control-first reordering, alternative forwarding, missingness, and malformed result shapes. Before enabling the method, add a production-catalog Chromium run against the exact pinned bundle and test each supported alternative, insufficient residual degrees of freedom, and zero pooled variance.
 
 ## Evidence
 
@@ -52,4 +52,4 @@ Before enabling the method, add an independent numerical reference (preferably t
 
 ## Status
 
-Source/API audit complete. The method remains `needs-integration` / `not-integrated`. No execution status is changed by this document.
+Source/API audit and guarded adapter construction are complete. The method remains `needs-integration` / `not-integrated` until the pinned-bundle numerical browser run and remaining edge cases pass. No execution status is changed by this document.
