@@ -1125,7 +1125,7 @@
       ],
       "alternatives": [
         "Verwenden Sie rangbasierte Verfahren für alle Paare, wenn Zielgröße und Annahmen Rangvergleiche nahelegen.",
-        "Verwenden Sie ein Many-to-one-Verfahren, wenn jede Behandlung ausschließlich mit einer gemeinsamen Kontrollgruppe verglichen wird.",
+        "Verwenden Sie ein Verfahren für Vergleiche mehrerer Behandlungen mit einer gemeinsamen Kontrollgruppe, wenn jede Behandlung nur mit dieser Kontrolle verglichen wird.",
         "Verwenden Sie das separate Konzept für paarweise t-Tests, wenn die Vergleiche nach Versuchsperson oder gematchter Position gepaart sind."
       ]
     },
@@ -1157,8 +1157,8 @@
         "Wenn Sie die erste Gruppe ändern, ändert sich die Kontrollgruppe und damit die Richtung jedes Kontrasts Behandlung minus Kontrolle."
       ],
       "alternatives": [
-        "Verwenden Sie rangbasierte Many-to-one-Verfahren, wenn eine rangbasierte Zielgröße geeigneter ist.",
-        "Verwenden Sie Friedman-Many-to-one-Vergleiche für vollständige Blockdesigns mit wiederholten Messungen."
+        "Verwenden Sie rangbasierte Verfahren für Vergleiche mehrerer Behandlungen mit einer gemeinsamen Kontrollgruppe, wenn eine rangbasierte Zielgröße geeigneter ist.",
+        "Verwenden Sie paarweise Friedman-Vergleiche mit einer gemeinsamen Kontrolle für vollständige Blockdesigns mit wiederholten Messungen."
       ]
     },
     {
