@@ -1796,3 +1796,10 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Recomputed catalog integrity: 86 methods, 236 rules, 173 questions, 263 scenarios; no duplicate IDs; no unresolved method or ask-question references; 36 legacy unresolved rule testCaseIds remain across 31 unique IDs.
 - Updated `ROUTING-COVERAGE.md`: 36 implemented-and-verified methods, 13 routed-but-not-executable, 50 not executable overall. Added the Dunnett evidence and retained the explicit caveat that the independent SciPy fixture is not an R oracle.
 - The follow-up Node.js tests and complete Chromium smoke suite both passed in GitHub Actions run `50644637426`; the latest scenario/catalog state is verified against production metadata.
+
+### Step 189 — Audit Dunn many-to-one API and independent reference (2026-12-21)
+- Selected the next routed-but-not-executable method, `dunn-many-to-one-after-kruskal`, from the rank-based many-to-one family.
+- Verified the exact public `kwManyOneDunnTest` export in rStats.js v1.43.0, including sorted-label control semantics, `alternative` and `pAdjustMethod` options, tie correction/warning, pooled mean-rank z statistics, single-step simultaneous normal probabilities, result matrix shape, and no-CI limitation.
+- Added `dunn-many-to-one-audit.md`, the pinned TSDoc fixture, and an independent SciPy 1.17.0 bivariate-normal reference. For the shared three-group example, z=(1.3416407865, 2.6832815730) and simultaneous p=(0.30272579742071715, 0.013938744281312318); independent SciPy agrees within 1e-10.
+- Commits: audit `c71e219644a8f557ad09101ec25522a3c1d567e5`; pinned fixture `8ad2ebd80764effec273cc7c5fca70544553a4f8`; independent fixture `33c710b8c77253e34bcc109150e54190496729b5`.
+- Next: build the ordinal/continuous-aware adapter using the existing Kruskal input validator, with selected-control-first synthetic labels and strict validation of the single-step result.
