@@ -2050,6 +2050,42 @@ export function executeQuade(data,outcomeColumn,blockColumn,conditionColumn,cond
 }
 
 
+/** Prepare rank-based independent-group observations with the explicitly selected Dunn control encoded first. */
+export function prepareDunnManyOneInputs(data,outcomeColumn,groupColumn,groupLevels,controlGroupLevel,missingHandling,measurementType,measurementTypeConfirmed,orderedLevels,categoryOrderConfirmed){
+ const prepared=prepareKruskalInputs(data,outcomeColumn,groupColumn,groupLevels,missingHandling,measurementType,measurementTypeConfirmed,orderedLevels,categoryOrderConfirmed);
+ const controlIndex=prepared.groupLevels.indexOf(String(controlGroupLevel));
+ if(controlIndex<0)throw new RangeError("The explicitly selected Dunn control is not among the confirmed group levels.");
+ const order=[controlIndex,...prepared.groupLevels.map((_,i)=>i).filter(i=>i!==controlIndex)];
+ const apiLabels=order.map((_,i)=>i===0?"DUNN_CONTROL":"DUNN_TREATMENT_"+String(i).padStart(4,"0"));
+ const x=[],g=[];
+ order.forEach((groupIndex,apiIndex)=>{
+  for(const value of prepared.groups[groupIndex]){x.push(value);g.push(apiLabels[apiIndex]);}
+ });
+ return {...prepared,x,g,controlGroupLevel:prepared.groupLevels[controlIndex],
+  treatmentLevels:order.slice(1).map(index=>prepared.groupLevels[index]),apiGroupOrder:apiLabels,
+  apiToUserLevel:Object.fromEntries(apiLabels.map((label,i)=>[label,prepared.groupLevels[order[i]]]))};
+}
+
+/** Execute Dunn's many-to-one rank comparison with the pinned simultaneous single-step normal reference. */
+export function executeDunnManyOne(data,outcomeColumn,groupColumn,groupLevels,controlGroupLevel,missingHandling,measurementType,measurementTypeConfirmed,orderedLevels,categoryOrderConfirmed,alternative,kwManyOneDunnTest){
+ if(typeof kwManyOneDunnTest!=="function")throw new TypeError("The pinned rStats.js kwManyOneDunnTest export is required.");
+ if(!["two.sided","less","greater"].includes(alternative))throw new RangeError("A prespecified two-sided or one-sided rank alternative is required.");
+ const prepared=prepareDunnManyOneInputs(data,outcomeColumn,groupColumn,groupLevels,controlGroupLevel,missingHandling,measurementType,measurementTypeConfirmed,orderedLevels,categoryOrderConfirmed);
+ const apiResult=kwManyOneDunnTest(prepared.x,prepared.g,{pAdjustMethod:"single-step",alternative});
+ const k=prepared.numberOfGroups;
+ const validColumn=matrix=>Array.isArray(matrix)&&matrix.length===k-1&&matrix.every(row=>Array.isArray(row)&&row.length===1&&Number.isFinite(row[0]));
+ if(!apiResult||typeof apiResult.method!=="string"||!apiResult.method.includes("Dunn")||!apiResult.method.includes("many-to-one")||
+    apiResult.pAdjustMethod!=="single-step"||!validColumn(apiResult.statistic)||!validColumn(apiResult.pValue)||
+    apiResult.pValue.some(row=>row[0]<0||row[0]>1)||
+    !Array.isArray(apiResult.rowNames)||apiResult.rowNames.length!==k-1||
+    !Array.isArray(apiResult.colNames)||apiResult.colNames.length!==1||apiResult.colNames[0]!=="DUNN_CONTROL"||
+    apiResult.rowNames.some((label,i)=>label!==prepared.apiGroupOrder[i+1])||!Array.isArray(apiResult.warnings)){
+  throw new TypeError("rStats.js kwManyOneDunnTest returned an invalid Dunn many-to-one result.");
+ }
+ const result={...apiResult,rowNames:apiResult.rowNames.map(label=>prepared.apiToUserLevel[label]),colNames:[prepared.controlGroupLevel]};
+ return {methodId:"dunn-many-to-one-after-kruskal",...prepared,alternative,pAdjustMethod:"single-step",result};
+}
+
 /** Prepare independent-group observations with the user-selected Dunnett control encoded as the first API level. */
 export function prepareDunnettInputs(data,outcomeColumn,groupColumn,groupLevels,controlGroupLevel,missingHandling){
  const normalizeOutcome=raw=>{
