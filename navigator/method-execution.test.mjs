@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings } from "./method-execution.js";
+import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman } from "./method-execution.js";
 
 test("delegates contingency statistics to rStats.js and normalizes category labels and missing values", () => {
   const data = {
@@ -421,3 +421,72 @@ test("rejects Cohen kappa when category labels or ordinal order are invalid", ()
   }, "a", "b", "nominal", "equal", [], () => ({ value: 0.5 })), /Nominal ratings require unweighted/);
 });
 
+
+
+test("prepares paired quantitative measurements without calculating Bland–Altman statistics", () => {
+  const data = {
+    methodA: [10, 12, null, 15, 18, ""],
+    methodB: [10.2, 11.8, 13, 15.4, NaN, 17]
+  };
+  const prepared = prepareBlandAltmanPairs(data, "methodA", "methodB");
+  assert.deepEqual(prepared.x.slice(0, 2), [10, 12]);
+  assert.deepEqual(prepared.y.slice(0, 2), [10.2, 11.8]);
+  assert.ok(Number.isNaN(prepared.x[2]));
+  assert.ok(Number.isNaN(prepared.y[2]));
+  assert.ok(Number.isNaN(prepared.x[4]));
+  assert.ok(Number.isNaN(prepared.y[4]));
+  assert.ok(Number.isNaN(prepared.x[5]));
+  assert.ok(Number.isNaN(prepared.y[5]));
+  assert.equal(prepared.completePairs, 2);
+  assert.equal(prepared.missingPairs, 4);
+  assert.equal(prepared.totalRows, 6);
+  assert.deepEqual(data.methodA, [10, 12, null, 15, 18, ""]);
+});
+
+test("rejects invalid Bland–Altman measurement columns and non-finite values", () => {
+  const valid = (x, y) => ({ methodA: x, methodB: y });
+  assert.throws(() => prepareBlandAltmanPairs(null, "methodA", "methodB"), /column-oriented dataset/);
+  assert.throws(() => prepareBlandAltmanPairs(valid([1], [2]), "methodA", "methodA"), /different columns/);
+  assert.throws(() => prepareBlandAltmanPairs(valid([1], [2, 3]), "methodA", "methodB"), /different row counts/);
+  assert.throws(() => prepareBlandAltmanPairs(valid(["1"], [2]), "methodA", "methodB"), /must be numeric/);
+  assert.throws(() => prepareBlandAltmanPairs(valid([Infinity], [2]), "methodA", "methodB"), /must not contain infinite/);
+});
+
+test("delegates Bland–Altman inference and confidence intervals to rStats.js", () => {
+  const data = { methodA: [10, 12, 14, null], methodB: [10.5, 11.5, 15, 13] };
+  const expected = {
+    n: 3,
+    meanDiff: -0.3333333333333333,
+    lowerLimit: -2.5,
+    upperLimit: 1.8333333333333335,
+    means: [10.25, 11.75, 14.5],
+    diffs: [-0.5, 0.5, -1]
+  };
+  let call;
+  const execution = executeBlandAltman(data, "methodA", "methodB", 1, 0.75, (x, y, options) => {
+    call = { x, y, options };
+    return expected;
+  });
+  assert.deepEqual(call.x.slice(0, 3), [10, 12, 14]);
+  assert.deepEqual(call.y.slice(0, 3), [10.5, 11.5, 15]);
+  assert.ok(Number.isNaN(call.x[3]));
+  assert.ok(Number.isNaN(call.y[3]));
+  assert.deepEqual(call.options, { two: 1.96, mode: 1, confLevel: 0.95, ciMethod: "exact" });
+  assert.equal(execution.methodId, "bland-altman-method-agreement");
+  assert.equal(execution.xColumn, "methodA");
+  assert.equal(execution.yColumn, "methodB");
+  assert.equal(execution.mode, 1);
+  assert.equal(execution.acceptableDifference, 0.75);
+  assert.equal(execution.completePairs, 3);
+  assert.equal(execution.missingPairs, 1);
+  assert.equal(execution.result, expected);
+});
+
+test("requires an explicit difference direction, positive margin, and valid public API result", () => {
+  const data = { methodA: [1, 2], methodB: [1.1, 2.1] };
+  const validResult = { n: 2, meanDiff: -0.1, lowerLimit: -0.3, upperLimit: 0.1, means: [1.05, 2.05], diffs: [-0.1, -0.1] };
+  assert.throws(() => executeBlandAltman(data, "methodA", "methodB", 0, 1, () => validResult), /difference direction/);
+  assert.throws(() => executeBlandAltman(data, "methodA", "methodB", 1, 0, () => validResult), /positive prespecified/);
+  assert.throws(() => executeBlandAltman(data, "methodA", "methodB", 1, 1, null), /blandAltman export/);
+  assert.throws(() => executeBlandAltman(data, "methodA", "methodB", 1, 1, () => ({ ...validResult, n: 1 })), /invalid result/);
+});
