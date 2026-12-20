@@ -2031,12 +2031,13 @@
       },
       "predictors": [],
       "dependence": "design_dependent",
-      "design": "An umbrella framework for showing that an effect lies within prespecified bounds, or for testing a minimal effect outside those bounds.",
+      "design": "An umbrella framework for showing that a specified effect lies within prespecified equivalence bounds using two one-sided tests.",
       "requirements": [
         "Specify the estimand and lower/upper equivalence bounds before analysing the data.",
         "Equivalence is usually supported only when both one-sided tests reject their respective null hypotheses; a non-significant superiority test is not evidence of equivalence.",
         "The bounds must be scientifically justified and expressed on the same scale as the estimand.",
-        "Different outcome types and tests use different effect definitions and assumptions; use the matching specialized procedure."
+        "Different outcome types and tests use different effect definitions and assumptions; use the matching specialized procedure.",
+        "A test for a minimal effect outside the bounds reverses the hypotheses and is a different procedure; do not describe it as an equivalence test."
       ]
     },
     "sourceRefs": [
