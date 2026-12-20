@@ -1003,3 +1003,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the distinctions among LOESS, LOWESS, kernel smoothing and supsmu, the span/bandwidth trade-offs, boundary and sparse-region cautions, method-specific missing-data behavior, and the default settings. No correction proposed.
+
+### `smoothing.spline-isotonic`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the smoothing-versus-exact-interpolation distinction, the natural spline endpoint and extrapolation behavior, and the warning that interpolation can retain measurement noise. No correction proposed.
