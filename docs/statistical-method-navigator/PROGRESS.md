@@ -636,3 +636,12 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Extended the static-hosting failure-path check to require a full recovery cycle: simulate a failed catalog fetch, verify the explicit error state, make the resource available, and confirm the Retry control reloads the catalogs instead of leaving the Navigator stuck.
 - Checklist commit: `738920776f7929e367beb8acc2d200a01e4a4adb`.
 - The browser scenario is documented but remains unchecked until it is executed against the feature branch in a real browser.
+
+
+### Step 45 — Node.js test-runner execution and Quade fixture correction (2026-12-20)
+- Added a root `package.json` with `npm test` / `npm run test:navigator` scripts using Node's built-in test runner, plus a GitHub Actions workflow pinned to Node.js 22.
+- First CI run found 3 failures in the Quade/Friedman integration cases (22/25 passed). Root cause: the three scenarios declared an outcome measurement type but omitted the explicit `measurementTypeConfirmed: true` flag required by the global hard abstention gate. The gate was correct; weakening it would have been unsafe.
+- Corrected only the three scenario fixtures and re-ran CI.
+- Successful run: GitHub Actions run #2, Node v22.24.0, 25 tests, 25 passed, 0 failed, exit code 0. Run ID: `50557805836`; tested commit: `70505cc8e4c52f4b3725dbac117da0564066e71e`.
+- Commits: test entry point `2c380245d8d1320ec36ea0c8e30b753ea86f69e0`; CI workflow `2aa859942d2b9992d2d9edf098cc60cce01cb280`; fixture correction `70505cc8e4c52f4b3725dbac117da0564066e71e`.
+- This confirms the Node test-runner suite only. Browser smoke tests, static-hosting path checks, accessibility checks, and independent statistical reference/simulation checks remain pending.
