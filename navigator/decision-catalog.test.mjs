@@ -1061,3 +1061,51 @@ test("Welch one-way intake collects a confirmed omnibus independent-groups desig
  assert.ok(decision.recommendations.some(item=>item.methodId==="welch-one-way-means"));
  assert.equal(decision.recommendations.some(item=>item.methodId==="classical-one-way-anova-equal-variance"),false);
 });
+
+
+test("one-sample t-test requires prespecified direction, missingness handling, and confidence level",()=>{
+ const complete=byScenario("one-sample-mean-reference-unknown-sigma");
+ assert.ok(buildRecommendations(methods,rules,complete.studyContext).recommendations.some(x=>x.methodId==="one-sample-t-test"));
+ const missing=byScenario("one-sample-mean-missing-prespecified");
+ assert.ok(buildRecommendations(methods,rules,missing.studyContext).recommendations.some(x=>x.methodId==="one-sample-t-test"));
+ for(const [id,ruleId] of [
+  ["one-sample-mean-missing-not-prespecified","one-sample-t-abstain-missing-policy"],
+  ["one-sample-mean-alternative-unsure","one-sample-t-abstain-alternative"],
+  ["one-sample-mean-dependent-observations","one-sample-t-abstain-dependent-observations"]
+ ]){
+  const scenario=byScenario(id);
+  const decision=buildRecommendations(methods,rules,scenario.studyContext);
+  assert.equal(decision.recommendations.some(x=>x.methodId==="one-sample-t-test"),false,id);
+  assert.ok(decision.abstentions.some(x=>x.id===ruleId),id+" should trigger "+ruleId);
+ }
+});
+
+test("one-sample t adaptive intake asks missingness, alternative, and confidence in order",()=>{
+ const profile={rowCount:4,columns:[{
+  id:"column:score",name:"score",storageType:"number",inferredMeasurement:"continuous",
+  nValid:3,nMissing:1,nUnique:3,observedLevels:[],possibleIdentifierSignals:[],possibleRoleSignals:[],distributionSignals:[]
+ }],dataQuality:{}};
+ let context={
+  analysisPurpose:"test-hypothesis",
+  estimand:{kind:"mean-difference",referenceValue:5},
+  primaryOutcome:{columnId:"column:score",roleConfirmed:true,measurementType:"continuous",measurementTypeConfirmed:true},
+  roleBindings:{outcomeColumnIds:["column:score"]},
+  design:{comparisonStructure:"one-sample-vs-reference",dependence:"independent-units",dependenceConfirmed:true,sampleSize:3},
+  analysisPlan:{hypothesisTiming:"specified-before-outcome-inspection",primaryOutcomeTiming:"specified-before-outcome-inspection",analysisPlanStatus:"written-before-analysis"}
+ };
+ let answered=["analysis-purpose","research-question","primary-outcome-column","outcome-measurement-type-confirmation","comparison-structure","estimand-kind","study-design-dependence","one-sample-reference-value"];
+ let question=getNextQuestion(questions,rules,profile,context,answered);
+ assert.equal(question?.id,"one-sample-t-missing-policy");
+ let result=applyQuestionAnswer(context,question,"exclude-complete-cases-prespecified",profile,answered);
+ context=result.studyContext;answered=result.answeredQuestionIds;
+ question=getNextQuestion(questions,rules,profile,context,answered);
+ assert.equal(question?.id,"one-sample-t-alternative");
+ result=applyQuestionAnswer(context,question,"two.sided",profile,answered);
+ context=result.studyContext;answered=result.answeredQuestionIds;
+ question=getNextQuestion(questions,rules,profile,context,answered);
+ assert.equal(question?.id,"one-sample-t-confidence-level");
+ result=applyQuestionAnswer(context,question,0.95,profile,answered);
+ context=result.studyContext;answered=result.answeredQuestionIds;
+ assert.equal(getNextQuestion(questions,rules,profile,context,answered),null);
+ assert.ok(buildRecommendations(methods,rules,context).recommendations.some(x=>x.methodId==="one-sample-t-test"));
+});
