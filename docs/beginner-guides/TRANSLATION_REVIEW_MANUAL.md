@@ -22,9 +22,13 @@ Read these supporting files before reviewing:
 
 Always fetch the actual files from the requested branch. Do not rely on previous chat summaries or prior agents' claims.
 
-## 2. Independence and non-editing rule
+## 2. Independence, repository changes and commits
 
-This is a review-only task. Do not edit, commit, reformat, or otherwise change repository files. Do not create a fix branch. Report proposed corrections for a human to approve and implement separately.
+This is an independent quality review, not an instruction to leave all repository files untouched. Do not modify the translation data files (`data/locales/*.json`) as part of the review unless the repository owner separately asks for translation fixes. However, the reviewer MUST maintain the review record in the repository, including coverage, findings, proposed replacements and completion status. The reviewer MUST correct this manual if its instructions conflict with the repository owner's explicit directions.
+
+Save review records under `docs/beginner-guides/reviews/`. Use one report per locale and a concise overall progress/summary report. Reports must be durable, readable Markdown and include exact reviewed IDs, findings and unreviewed/blocked IDs. Do not claim completion based on partial inspection.
+
+Commit each completed work step to the assigned branch. A step is complete only when its report/manual change has been saved and committed successfully. After each commit, report the step and commit SHA in one concise line, then continue to the next step without waiting for another prompt. Do not commit translation-data changes unless explicitly authorized.
 
 Review each locale independently. Do not assume that a problem found in one language exists in another. Do not invent defects to make the report look useful. Correct translations should be marked as correct, not rewritten merely to express personal preference.
 
@@ -102,7 +106,9 @@ An ID is complete only after all eight fields and all array elements have been e
 
 If reviewing all seven translations, finish and report one locale at a time, then proceed to the next. Do not let one locale's findings stand in for another locale's review.
 
-## 7. Final report
+## 7. Saved reports and final report
+
+Persist each completed locale review in `docs/beginner-guides/reviews/<locale>.md`. Maintain `docs/beginner-guides/reviews/PROGRESS.md` with the branch, source/locale file SHAs, step history, exact coverage counts, report paths and commit SHAs. Update and commit the progress report at each completed step. The report must distinguish fully reviewed IDs from partially inspected IDs; only fully reviewed IDs count toward the 168.
 
 For each locale, report:
 
@@ -124,7 +130,7 @@ Then provide:
 - Areas requiring a native speaker or statistical specialist.
 - A clear statement of what was not checked.
 
-A locale must not be called “passed” if any concept is unreviewed or blocked. Structural JSON validation is useful but does not substitute for linguistic or statistical review. Likewise, a translation that reads naturally is not necessarily statistically correct.
+A locale must not be called “passed” if any concept is unreviewed or blocked. Commit each completed locale report and the final consolidated report to the assigned branch. Structural JSON validation is useful but does not substitute for linguistic or statistical review. Likewise, a translation that reads naturally is not necessarily statistically correct.
 
 ## 8. Review priorities
 
