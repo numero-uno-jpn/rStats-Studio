@@ -7083,29 +7083,46 @@
       "dependence": "not_applicable",
       "design": "Correspondence analysis and multiple correspondence analysis map categorical profiles into a low-dimensional space using chi-square geometry.",
       "requirements": [
-        "Simple correspondence analysis starts from a non-negative contingency table; multiple correspondence analysis starts from multiple categorical variables.",
-        "The geometry is based on row/column profiles and chi-square distances, with inertia summarizing variation from independence.",
-        "Supplementary rows/columns or categories are projected but do not determine the active solution.",
-        "The number of dimensions and active categories affect the interpretation; labels and category coding should be checked.",
-        "The map is descriptive and does not by itself establish a causal or inferential relationship."
+        "Simple correspondence analysis (ca) starts from a nonnegative finite contingency table with at least two active rows and columns for an informative solution. Every active row and column must have a positive total; zero active margins and missing/infinite/negative cells are rejected.",
+        "The standardized residual matrix is (P − r c') / sqrt(r c'), where P is the table divided by its grand total and r/c are row/column masses. Its singular values are the square roots of the principal inertias; total inertia equals Pearson chi-square divided by the grand total.",
+        "Row and column profiles are compared using chi-square distances from their respective profile centroids. Supplementary rows/columns are specified by one-based indices, excluded from the active decomposition, then projected into the active solution; they do not determine the axes.",
+        "ca nd controls the number of dimensions returned; when omitted, all available dimensions are returned. Row/column masses, distances, inertia and coordinates are returned; caSummary reports eigenvalue percentages, quality and contributions.",
+        "Multiple correspondence analysis (mjca) takes a data frame of categorical string columns, with one row per individual and one column per categorical variable. It omits any row with a missing or non-string value and reports the number omitted.",
+        "mjca requires at least two active categorical variables and active categories with positive counts. supcol uses one-based variable indices to exclude supplementary variables; subsetcat uses one-based global category indices in variable/level order to select categories for the active solution.",
+        "mjca lambda = adjusted (default) applies Greenacre's adjusted inertia; indicator performs CA of the indicator matrix; Burt performs CA of the Burt cross-product table. JCA is explicitly unsupported and raises an error.",
+        "mjca nd defaults to 2 and must be a positive integer. reti defaults false and includes the individual-by-category indicator matrix when true. ps defaults to ':' and joins variable names and category labels.",
+        "mjca category labels are generated as variable name + ps + level. The order of variables and sorted levels determines the global category index used by subsetcat.",
+        "The indicator, Burt and adjusted variants use different inertia definitions and eigenvalue transformations; their eigenvalues and percentages are not directly interchangeable.",
+        "In mjca, the adjusted method reports category coordinates/contributions/correlations; individual row contributions and squared correlations are only available for lambda = indicator. Supplementary categories are projected after the active solution.",
+        "CA/MCA are descriptive decompositions of chi-square association geometry. They do not by themselves provide a hypothesis test or establish causal relationships."
       ]
     },
     "sourceRefs": [
       {
         "path": "spec/rstats-cs/functions/multivariate/ca.json",
         "section": "semantics",
-        "purpose": "Simple correspondence analysis and supplementary rows/columns."
+        "purpose": "Simple correspondence analysis input, dimensions and supplementary row/column options."
       },
       {
         "path": "spec/rstats-cs/functions/multivariate/mjca.json",
         "section": "semantics",
-        "purpose": "Multiple correspondence analysis, active/supplementary categories and lambda."
+        "purpose": "MCA input, adjusted/indicator/Burt variants, active/supplementary categories and output options."
+      },
+      {
+        "path": "src/multivariate/ca.ts",
+        "section": "ca/caSummary",
+        "purpose": "Standardized residual matrix, chi-square distances, inertia, supplementary projections and summary measures."
+      },
+      {
+        "path": "src/multivariate/mjca.ts",
+        "section": "mjca",
+        "purpose": "Complete-case handling, category indexing, lambda variants, adjusted inertia and supplementary projection."
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify inertia scaling, supplementary category projection and mjca lambda options.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed ca and mjca contracts and implementations. Verified simple CA standardized residual/SVD and chi-square inertia, profile distances, supplementary row/column projections and nd behavior; MCA complete-case omission, active/supplementary variable/category indexing, adjusted/indicator/Burt inertia definitions, JCA rejection, category-label construction and lambda-dependent outputs.",
+      "languageReview": "English explanation reviewed to distinguish simple CA from MCA, explain profile geometry and inertia, and avoid treating adjusted/indicator/Burt outputs as directly comparable."
     },
     "schemaVersion": "0.1.0"
   },
