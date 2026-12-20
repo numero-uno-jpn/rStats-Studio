@@ -64,6 +64,7 @@ Use the feature branch served from the repository root. Do not use the deployed 
 - [x] Independently recompute the published NIST/Conover Quade example using midranks and compare the F statistic / p-value with the published reference. This validates the formula arithmetic, not the rStats.js executable implementation.
 
 - [x] Pinned public export and source-path presence verified for all 86 catalog methods at rStats.js v1.43.0; no method is currently marked runnable.
+- [x] Pinned API/argument contract is accessible from the recommendation card.
 - [ ] Complete argument-contract and parameter-semantics audit before any method is enabled for Studio execution.
 - [ ] Compare representative outputs against independent reference values, including edge cases and missing-data behavior.
 - [x] Suitability (preferred/candidate), public API availability (verified export/version), and Studio execution status (not integrated) are displayed and gated separately.
@@ -261,4 +262,12 @@ No checks are marked passed in this document at creation time. Append dated reco
 - Node workflow: [50564185773](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50564185773) — 37 passed, 0 failed.
 - Browser workflow: [50564157514](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50564157514) — success; verified separate API/Studio status display and no execution button.
 - Not covered: complete argument-contract review, numerical correctness, or edge-case equivalence.
+
+### Expandable API contract card — 2026-12-20
+- Branch: `feature/statistical-method-navigator`
+- Tested commit: `06a3ae949244db8fe94f50f454d7b2b50ba21c10`
+- Workflow run: [50564412974](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50564412974) — success.
+- Node suite: 37 passed, 0 failed, 0 skipped.
+- Chromium expanded the exact-binomial card's Public API / argument contract and verified the pinned `binomTest(successes, trials, { p: p0 })` contract and reference probability parameter are visible.
+- This does not replace a complete argument/default/alias/edge-case audit.
 
