@@ -1895,3 +1895,62 @@ export function executeOneSampleWilcoxon(data,outcomeColumn,referenceValue,alter
  return {methodId:"one-sample-wilcoxon-signed-rank",outcomeColumn,...prepared,referenceValue,alternative,confLevel:Number(confLevel),
   shiftEstimate:result.estimate-referenceValue,shiftConfInt,diagnostics:{positiveDifferences,negativeDifferences,zeroDifferences,tiedAbsoluteDeviationGroups,tiedAbsoluteDeviationPairs},result};
 }
+ 
+
+/** Build a confirmed blocks-by-conditions matrix for Cochran's Q without inferring pairing from row order. */
+export function prepareCochranQInputs(data,outcomeColumn,blockColumn,conditionColumn,conditionLevels,successLevel,missingHandling){
+ if(!data||typeof data!=="object"||Array.isArray(data))throw new TypeError("A column-oriented dataset is required.");
+ for(const value of [outcomeColumn,blockColumn,conditionColumn])if(typeof value!=="string"||!value)throw new Error("Explicit outcome, block, and condition columns are required.");
+ if(new Set([outcomeColumn,blockColumn,conditionColumn]).size!==3)throw new RangeError("Outcome, block, and condition columns must be distinct.");
+ const outcome=data[outcomeColumn],blocks=data[blockColumn],conditions=data[conditionColumn];
+ if(!Array.isArray(outcome)||!Array.isArray(blocks)||!Array.isArray(conditions))throw new Error("The selected outcome, block, and condition columns must be available.");
+ if(outcome.length!==blocks.length||outcome.length!==conditions.length)throw new RangeError("Outcome, block, and condition columns must have equal row counts.");
+ if(!Array.isArray(conditionLevels)||conditionLevels.length<3||new Set(conditionLevels).size!==conditionLevels.length||conditionLevels.some(v=>v===null||v===undefined||v===""))throw new RangeError("At least three distinct, explicitly selected condition levels are required.");
+ if(!conditionLevels.every(v=>["string","number"].includes(typeof v)&&!(typeof v==="number"&&!Number.isFinite(v))))throw new TypeError("Condition levels must be strings or finite numbers.");
+ if(!["no-missing-values","exclude-incomplete-blocks-prespecified"].includes(missingHandling))throw new RangeError("A prespecified complete-block exclusion policy is required when data are missing.");
+ if(successLevel===null||successLevel===undefined||successLevel==="")throw new RangeError("The binary success level must be explicitly selected.");
+ const missing=v=>v===null||v===undefined||(typeof v==="string"&&v.trim()==="")||(typeof v==="number"&&Number.isNaN(v));
+ const marker={};let failureLevel=marker;
+ const seen=new Map(),blockOrder=[],rowMissing=new Set();let missingRows=0;
+ for(let i=0;i<outcome.length;i++){
+  const b=blocks[i],c=conditions[i],y=outcome[i];
+  if(!missing(b)){
+   if(!["string","number"].includes(typeof b)||typeof b==="number"&&!Number.isFinite(b))throw new TypeError("Block identifiers must be strings or finite numbers.");
+   if(!blockOrder.includes(b))blockOrder.push(b);
+  }
+  if(missing(b)||missing(c)||missing(y)){missingRows++;if(!missing(b))rowMissing.add(b);continue;}
+  if(!conditionLevels.includes(c))throw new RangeError("An observed condition is not included in the explicitly selected condition levels.");
+  if(y!==successLevel&&failureLevel===marker)failureLevel=y;
+  if(y!==successLevel&&y!==failureLevel)throw new RangeError("The outcome must contain exactly the selected success and one failure level.");
+  let cells=seen.get(b);if(!cells){cells=new Map();seen.set(b,cells);}
+  if(cells.has(c))throw new RangeError("Duplicate block-condition observations are not supported.");
+  cells.set(c,y);
+ }
+ if(failureLevel===marker)throw new RangeError("Both binary outcome levels must be observed to identify success and failure.");
+ const completeBlocks=[],incompleteBlocks=[];
+ for(const b of blockOrder){
+  const cells=seen.get(b);
+  if(!rowMissing.has(b)&&cells&&conditionLevels.every(c=>cells.has(c)))completeBlocks.push(b);else incompleteBlocks.push(b);
+ }
+ if(missingRows>0&&missingHandling!=="exclude-incomplete-blocks-prespecified")throw new RangeError("Missing rows require a prespecified complete-block exclusion policy.");
+ if(completeBlocks.length<2)throw new RangeError("Cochran's Q requires at least two complete blocks.");
+ const matrix=completeBlocks.map(b=>conditionLevels.map(c=>seen.get(b).get(c)===successLevel?1:0));
+ const informativeBlocks=matrix.filter(row=>row.some(v=>v!==row[0])).length;
+ return {matrix,outcomeColumn,blockColumn,conditionColumn,conditionLevels:[...conditionLevels],successLevel,failureLevel,
+  totalRows:outcome.length,observedBlocks:blockOrder.length,completeBlocks:completeBlocks.length,
+  incompleteBlocks:incompleteBlocks.length,missingRows,informativeBlocks,
+  successCounts:conditionLevels.map((level,j)=>({level,successes:matrix.reduce((sum,row)=>sum+row[j],0),n:matrix.length}))};
+}
+
+/** Execute Cochran's Q; rStats.js performs the inferential calculation on the confirmed complete-block matrix. */
+export function executeCochranQ(data,outcomeColumn,blockColumn,conditionColumn,conditionLevels,successLevel,missingHandling,measurementType,measurementTypeConfirmed,independentBlocksConfirmed,cochranQTest){
+ if(typeof cochranQTest!=="function")throw new TypeError("The pinned rStats.js cochranQTest export is required.");
+ if(measurementType!=="binary"||measurementTypeConfirmed!==true)throw new RangeError("A confirmed binary outcome is required.");
+ if(independentBlocksConfirmed!==true)throw new RangeError("Independent blocks must be explicitly confirmed.");
+ const prepared=prepareCochranQInputs(data,outcomeColumn,blockColumn,conditionColumn,conditionLevels,successLevel,missingHandling);
+ const result=cochranQTest(prepared.matrix);
+ if(!result||result.method!=="Cochran's Q test"||result.statisticName!=="Q"||!Number.isFinite(result.statistic)||result.statistic<0||
+    result.parameter!==conditionLevels.length-1||!Number.isFinite(result.pValue)||result.pValue<0||result.pValue>1)
+  throw new TypeError("rStats.js cochranQTest returned an invalid Cochran's Q result.");
+ return {methodId:"cochran-q-complete-block-binary-omnibus",...prepared,result};
+}

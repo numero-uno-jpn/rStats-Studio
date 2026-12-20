@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon } from "./method-execution.js";
+import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareCochranQInputs, executeCochranQ } from "./method-execution.js";
 
 test("delegates contingency statistics to rStats.js and normalizes category labels and missing values", () => {
   const data = {
@@ -1560,4 +1560,27 @@ test("rejects unsupported signed-rank estimands, symmetry, dependence, and malfo
  assert.throws(()=>run(true,true,"median-or-quantile-difference",()=>fixture.expected),/explicitly selected/);
  const malformed={...fixture.expected,confInt:[-Infinity,Infinity]};
  assert.throws(()=>run(true,true,"signed-rank-location-shift",()=>malformed),/invalid one-sample signed-rank result/);
+});
+
+test("Cochran's Q builds only explicitly confirmed complete binary blocks and delegates inference",()=>{
+ const data={event:[1,0,1,0,1,0,1,1,0],subject:["a","a","a","b","b","b","c","c","c"],condition:["A","B","C","A","B","C","A","B","C"]};
+ let received;
+ const execution=executeCochranQ(data,"event","subject","condition",["A","B","C"],1,"no-missing-values","binary",true,true,matrix=>{
+  received=matrix;return {method:"Cochran's Q test",statistic:2,statisticName:"Q",parameter:2,pValue:0.36787944117144233};
+ });
+ assert.deepEqual(received,[[1,0,1],[0,1,0],[1,1,0]]);
+ assert.equal(execution.methodId,"cochran-q-complete-block-binary-omnibus");
+ assert.equal(execution.completeBlocks,3);assert.equal(execution.informativeBlocks,3);
+ assert.deepEqual(execution.successCounts,[{level:"A",successes:2,n:3},{level:"B",successes:2,n:3},{level:"C",successes:1,n:3}]);
+ assert.equal(execution.result.statistic,2);assert.equal(execution.result.parameter,2);
+});
+test("Cochran's Q rejects unconfirmed scale/dependence, missingness, duplicate cells, and malformed results",()=>{
+ const data={y:[1,0,1,0,1,0,1,null,0],b:["a","a","a","b","b","b","c","c","c"],c:["A","B","C","A","B","C","A","B","C"]};
+ const run=(scale,independent,fn=()=>({method:"Cochran's Q test",statistic:1,statisticName:"Q",parameter:2,pValue:0.5}))=>executeCochranQ(data,"y","b","c",["A","B","C"],1,"exclude-incomplete-blocks-prespecified",scale,true,independent,fn);
+ assert.throws(()=>run("continuous",true),/binary/);
+ assert.throws(()=>run("binary",false),/Independent blocks/);
+ assert.throws(()=>prepareCochranQInputs(data,"y","b","c",["A","B","C"],1,"no-missing-values"),/prespecified/);
+ const duplicate={y:[1,0,1,0,1,0,1,0,0],b:data.b,c:["A","B","C","A","B","C","A","A","C"]};
+ assert.throws(()=>prepareCochranQInputs(duplicate,"y","b","c",["A","B","C"],1,"no-missing-values"),/Duplicate/);
+ assert.throws(()=>run("binary",true,()=>({method:"wrong",statistic:1,statisticName:"Q",parameter:2,pValue:0.5})),/invalid Cochran's Q/);
 });
