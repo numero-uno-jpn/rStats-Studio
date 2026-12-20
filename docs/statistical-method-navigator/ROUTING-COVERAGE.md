@@ -52,6 +52,7 @@ These 36 records have `implementation.studioExecutionStatus = implemented-and-ve
 - `roc-auc-continuous-marker`
 - `compare-two-roc-curves`
 - `kruskal-wallis-independent-groups`
+- `dunnett-many-to-one-means`
 - `one-sample-t-test`
 - `one-sample-exact-binomial`
 - `one-sample-proportion-chi-square`
@@ -60,6 +61,7 @@ These 36 records have `implementation.studioExecutionStatus = implemented-and-ve
 - `cochran-q-complete-block-binary-omnibus`
 - `friedman-complete-block-omnibus`
 - `quade-complete-block-weighted-rank-omnibus`
+- `nemenyi-many-to-one-after-friedman`
 - `classical-one-way-anova-equal-variance`
 - `welch-one-way-means`
 
@@ -71,10 +73,8 @@ These 13 methods are connected to at least one `prefer` or `include` rule, but m
 - `ordinal-cumulative-link-regression`
 - `cox-proportional-hazards-regression`
 - `multinomial-logistic-regression`
-- `dunnett-many-to-one-means`
 - `dunn-many-to-one-after-kruskal`
 - `conover-many-to-one-after-kruskal`
-- `nemenyi-many-to-one-after-friedman`
 - `steel-many-to-one-rank-sum`
 - `tamhane-t2-all-pairs-unequal-variance-means`
 - `t-tost-mean-equivalence`
