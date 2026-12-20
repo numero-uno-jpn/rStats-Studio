@@ -704,3 +704,12 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Updated the Quade method record and statistical validation note to explain that Friedman is not an automatic substitute when a prespecified Quade procedure becomes ineligible because either measurement scale or additive-block assumption fails.
 - Commits: additivity plan-revision question `e28e1dcc845ea023f156eac7d5eb13c7df3e0b45`; ask/abstain rules `935dc58485476c3cedc2ec81bc219b659d81866e`; scenario `8c66d5a9940016817db706ba51a8ad51999a3c26`; tests `198737f2b8d204fd6d7da5d22846855ebe0cb94f`; method record `10dd7ac1a4534e6cac956bfc6ca926e6cc61a5ff`; validation note `5d5ac7d505a55ddddae09cea606517591df4d3d6`.
 - Remaining: browser-level exercise of the two new plan-revision questions; broader statistical simulation and actual method execution remain pending.
+
+
+### Step 52 — Preserve abstention after an unsure plan-revision answer (2026-12-20)
+- Found and fixed a follow-up edge case: the additivity-failure abstention originally matched only `requestedRankOmnibusProcedure = quade`. Because the plan-revision question allows an `unsure` answer, that response could have released Friedman accidentally. Both the ask and abstain rules now match `quade` or `unsure`.
+- Added a regression test proving an unsure response keeps the abstention active. The ordinal-scale plan-revision path already used the same `quade` / `unsure` behavior.
+- CI run #48 passed: **32/32 Node tests**, 0 failures; Chromium browser smoke passed. Run ID `50559740818`, tested commit `f44bc5b85e17a9068997c85836fdc57f9797f305`.
+- Catalog integrity remains 86 methods, 58 rules, 27 questions, 133 scenarios; no duplicate IDs or unresolved references.
+- Remaining: browser-level interaction tests for both plan-revision questions; broader simulation and actual rStats.js method execution remain pending.
+- Commits: rule correction `3b5ad679da2f55cbc5439fe723275f1b9d0f4b06`; unsure-response test `f44bc5b85e17a9068997c85836fdc57f9797f305`.
