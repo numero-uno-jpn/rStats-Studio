@@ -12,7 +12,7 @@ The following counts were recomputed from the four versioned catalog files on th
 | Method knowledge records | **86** |
 | Decision rules | **197** |
 | Question catalog entries | **159** |
-| Prespecified scenarios | **218** |
+| Prespecified scenarios | **222** |
 | Candidate-producing rules (`prefer` + `include`) | **58** |
 | Methods connected to a candidate-producing rule | **49 (57.0%)** |
 | Documented methods not connected to a candidate-producing rule | **37** |
@@ -101,6 +101,15 @@ These 23 methods are connected to at least one `prefer` or `include` rule, but m
 - GitHub Actions run [50608468034](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50608468034) passed 198/198 Node.js tests and the complete Chromium smoke suite.
 
 
+
+
+### Kruskal–Wallis routing safeguards added
+
+- The existing independent-groups Kruskal–Wallis route now requires explicit measurement-scale confirmation, a confirmed scientific category order for ordinal outcomes, and either no missing values or a prespecified complete-case policy.
+- The shared multi-group missingness abstention now also blocks Kruskal–Wallis when missing values are present and complete-case exclusion was not prespecified. The existing global ordinal-order abstention remains in force.
+- Added scenarios for ordinal and continuous outcomes, prespecified and unprespecified missingness, and unconfirmed ordinal ordering. No execution status changed; Kruskal–Wallis remains recommendation-only until its adapter and browser checks pass.
+- Integrity check: 86 methods, 197 rules, 159 questions, 222 scenarios; zero duplicate IDs and zero unresolved method, ask-question, or scenario-abstention references.
+- GitHub Actions run [50611960868](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50611960868) passed 212/212 Node.js tests and the complete Chromium suite.
 
 ### Newly verified classical one-way ANOVA
 
