@@ -363,6 +363,46 @@ async function testOneSampleZTestKnownSigmaExecution(page){
 }
 
 
+async function testFriedmanExecution(page){
+ const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/friedman-rstats-1.43.0.json"),"utf8"));
+ const rows=["participant_id,condition,outcome"];
+ fixture.args.matrix.forEach((values,index)=>values.forEach((value,j)=>rows.push("P"+(index+1)+","+["A","B","C"][j]+","+value)));
+ const csv=rows.join("\n")+"\n";
+ await page.goto(baseUrl);
+ await page.locator("#csv").setInputFiles({name:"friedman-complete-blocks.csv",mimeType:"text/csv",buffer:Buffer.from(csv)});
+ await page.waitForFunction(()=>document.querySelector("#dataset")?.textContent==="friedman-complete-blocks.csv");
+ await page.locator('[data-sheet="navigator"]').click();
+ await page.locator("#navQuestionForm").waitFor();
+ await answerQuestion(page,"What do you want to establish","Test a prespecified hypothesis");
+ await page.locator("#navQuestionForm textarea").fill("Compare the overall outcome ranks across three repeated conditions.");
+ await page.locator("#navQuestionForm button[type=submit]").click();
+ await answerProfileOption(page,"Which column is the primary outcome","outcome (");
+ await answerCompositeQuestion(page,"What measurement scale is scientifically appropriate for this outcome",["Continuous / interval or ratio scale","Yes"]);
+ await answerProfileOption(page,"What is the comparison structure in the study","Three or more conditions in complete blocks");
+ await answerProfileOption(page,"Which column defines the groups or conditions to compare","condition (");
+ await answerQuestion(page,"What quantity matters scientifically","Rank-based / distributional comparison");
+ await answerCompositeQuestion(page,"How are the observations related within this study",["Paired observations","Yes"]);
+ await answerQuestion(page,"Are the paired observations genuinely linked to the same unit","Yes, the same units are linked");
+ await answerProfileOption(page,"Which column identifies the paired or repeated unit","participant_id (");
+ await answerQuestion(page,"Does every participant/block have exactly one non-missing observation under every condition","Yes");
+ await answerQuestion(page,"Are different participants/blocks independent of one another","Yes");
+ await answerQuestion(page,"What is the primary comparison target across these related conditions","An overall omnibus comparison across conditions");
+ await answerQuestion(page,"Has your analysis plan specified a particular rank-based procedure for the overall comparison","Friedman was prespecified");
+ const method=page.locator("#navigatorFlow .navigator-method").filter({hasText:"Friedman rank sum test"});
+ await method.waitFor();
+ const runButton=page.locator('[data-navigator-run="friedman-complete-block-omnibus"]');
+ await runButton.waitFor();await runButton.click();
+ const rendered=page.locator("#navigatorFlow .navigator-execution-result, #navigatorFlow .navigator-error").first();
+ await rendered.waitFor();
+ const errors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
+ if(errors.length)throw new Error("Friedman browser execution failed: "+errors.join(" | "));
+ const result=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+ for(const expected of ["0.4","0.818731","Complete blocks","5","Informative blocks","5","Blocks containing within-block ties","0"]){
+  if(!result.includes(expected))throw new Error("Friedman result missing "+expected+": "+result);
+ }
+ process.stdout.write("Friedman browser execution passed: rStats.js v1.43.0 TSDoc example, chi-square=0.4, df=2, p≈0.818731, five complete blocks, and tie diagnostics.\n");
+}
+
 async function testCochranQExecution(page){
  const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/cochran-q-rstats-1.43.0.json"),"utf8"));
  const rows=["participant_id,condition,response"];
@@ -1823,6 +1863,9 @@ try {
   const oneSampleWilcoxonPage = await browser.newPage();
   await testOneSampleWilcoxonExecution(oneSampleWilcoxonPage);
   await oneSampleWilcoxonPage.close();
+  const friedmanPage = await browser.newPage();
+  await testFriedmanExecution(friedmanPage);
+  await friedmanPage.close();
   const cochranQPage = await browser.newPage();
   await testCochranQExecution(cochranQPage);
   await cochranQPage.close();

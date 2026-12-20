@@ -9291,11 +9291,11 @@
         "entry": "tests",
         "export": "friedmanTest",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
-        "api": "friedmanTest(y) for a blocks-by-treatments matrix, or friedmanTest(\"outcome ~ treatment | block\", data). Matrix input drops incomplete rows and requires at least two complete blocks/two treatments; formula input requires every block-treatment combination exactly once after NA handling.",
+        "status": "implemented",
+        "api": "The navigator constructs a blocks-by-conditions matrix from explicitly selected outcome, block-ID, and condition columns. It requires at least three conditions and two complete blocks, rejects duplicate cells and unsupported values, and excludes incomplete blocks only under a prespecified policy. Continuous outcomes retain their numeric values; ordinal outcomes are converted to ranks only after every observed category is explicitly ordered and confirmed. The adapter calls friedmanTest(matrix), which returns a tie-corrected asymptotic chi-square statistic and p-value with k−1 degrees of freedom; the omnibus result does not include pairwise follow-up.",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/entries/tests.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "implemented-and-verified"
       },
       "evidence": [
         {
