@@ -1700,6 +1700,335 @@
         "Use um modelo misto ou de medidas repetidas para fatores intrassujeitos.",
         "Use contrastes planejados ou comparações post-hoc ajustadas para responder a questões específicas de acompanhamento."
       ]
+    },
+    {
+      "id": "model.repeated-anova",
+      "title": "ANOVA de medidas repetidas e delineamento misto",
+      "summary": "Analisa resultados quantitativos medidos repetidamente nos mesmos sujeitos, com fatores opcionais entre sujeitos.",
+      "question": "As respostas médias diferem entre condições intrassujeitos, grupos entre sujeitos ou sua interação?",
+      "whenToUse": [
+        "Use quando cada sujeito é medido sob várias condições ou momentos e uma ANOVA univariada de medidas repetidas for adequada.",
+        "Use ANOVA de delineamento misto quando houver fatores intrassujeitos e entre sujeitos."
+      ],
+      "assumptions": [
+        "Medidas dentro de um sujeito são dependentes e devem ser vinculadas pelo ID do sujeito.",
+        "A abordagem univariada padrão exige esfericidade para fatores intrassujeitos com três ou mais níveis.",
+        "O modelo também depende de hipóteses residuais apropriadas e de um delineamento de medidas repetidas suficientemente completo.",
+        "A função aovEz de rStats.js calcula a média de células sujeito-condição duplicadas e remove sujeitos com alguma célula obrigatória ausente, emitindo avisos.",
+        "Os níveis do fator intrassujeitos seguem a ordem da primeira ocorrência; os níveis dos fatores entre sujeitos são ordenados. Verifique essas ordens antes de interpretar contrastes."
+      ],
+      "interpretation": [
+        "A tabela ANOVA relata testes para termos intrassujeitos, entre sujeitos e de interação.",
+        "O teste de Mauchly avalia esfericidade; correções de Greenhouse–Geisser ou Huynh–Feldt ajustam os graus de liberdade quando necessário.",
+        "Tamanhos de efeito devem usar o estrato de erro correto para cada termo de medidas repetidas.",
+        "Os padrões de aovEz são somas de quadrados tipo III, correção de Greenhouse–Geisser e eta ao quadrado generalizado; podem ser alterados por opções.",
+        "A saída padrão usa somas de quadrados tipo III, correção de Greenhouse–Geisser e eta ao quadrado generalizado; essas configurações podem ser alteradas."
+      ],
+      "cautions": [
+        "Não trate observações repetidas como linhas independentes.",
+        "A esfericidade é automaticamente satisfeita com apenas dois níveis intrassujeitos.",
+        "Remover sujeitos com células incompletas pode alterar a população-alvo e reduzir a informação.",
+        "A implementação calcula médias de linhas sujeito-condição duplicadas e remove sujeitos com uma célula obrigatória ausente, emitindo avisos; examine o uso efetivo dos dados antes de interpretar a análise."
+      ],
+      "alternatives": [
+        "Use um modelo linear misto quando dados repetidos incompletos ou uma estrutura de covariância mais flexível forem importantes.",
+        "Use um teste t pareado para exatamente duas condições repetidas quando a diferença média for o alvo."
+      ]
+    },
+    {
+      "id": "model.emmeans",
+      "title": "Médias marginais estimadas e contrastes do modelo",
+      "summary": "Calcula previsões baseadas no modelo em uma grade de referência, faz médias sobre variáveis selecionadas e compara valores por meio de contrastes.",
+      "question": "Quais são as médias ajustadas pelo modelo ou valores preditos para grupos selecionados e como esses valores diferem?",
+      "whenToUse": [
+        "Use após ajustar um modelo compatível quando as comparações precisarem ser ajustadas por outros fatores ou covariáveis do modelo.",
+        "Use tendências estimadas quando a questão envolver como uma resposta muda com um preditor quantitativo.",
+        "Escolha os valores da grade de referência e os pesos de média de acordo com a questão científica."
+      ],
+      "assumptions": [
+        "As médias e os contrastes herdam as hipóteses e estimativas de covariância do modelo ajustado.",
+        "A grade de referência determina as configurações das covariáveis e as combinações de fatores comparadas.",
+        "Pesos iguais são o padrão; pesos proporcionais, outer, cell, flat ou explícitos definem estimandos diferentes.",
+        "Por padrão, covariáveis são reduzidas às suas médias e os pesos de média são iguais. Para modelos lineares mistos, o método padrão de graus de liberdade é Kenward–Roger."
+      ],
+      "interpretation": [
+        "Uma média marginal estimada é uma previsão do modelo calculada como média sobre variáveis não especificadas nas médias solicitadas.",
+        "Um contraste é uma combinação linear de médias estimadas; seu sinal segue a ordem do contraste.",
+        "Os resultados podem ser relatados na escala do preditor linear ou transformados para a escala da resposta, como probabilidades ou taxas.",
+        "Uma fórmula bilateral como pairwise ~ A retorna as médias e seus contrastes em conjunto; o ajuste padrão se aplica aos contrastes."
+      ],
+      "cautions": [
+        "Com interações, calcular médias sobre um fator que interage pode ser enganoso; examine efeitos simples ou contrastes de interação.",
+        "Pesos de média e configurações de covariáveis devem ser relatados porque definem o estimando.",
+        "Contrastes por pares exigem um ajuste de multiplicidade definido.",
+        "Para modelos ordinais, a escala padrão da grade de referência é latente, e não uma probabilidade de categoria; escolha a escala correspondente à questão."
+      ],
+      "alternatives": [
+        "Use médias brutas dos grupos para uma comparação descritiva não ajustada.",
+        "Use coeficientes de regressão quando a questão científica disser respeito diretamente aos parâmetros condicionais do modelo."
+      ]
+    },
+    {
+      "id": "model.generalized-linear",
+      "title": "Modelos lineares generalizados",
+      "summary": "Modela a média de uma resposta por meio de uma função de ligação e um componente linear baseado em preditores, usando uma distribuição da família exponencial ou uma relação média-variância de quase-verossimilhança.",
+      "question": "Como a resposta esperada depende dos preditores quando o resultado não é bem representado por um modelo linear com erros normais?",
+      "whenToUse": [
+        "Use a família binomial para resultados binários ou sucessos/falhas, modelos de Poisson ou binomial negativo para contagens e modelos Gamma para resultados contínuos positivos.",
+        "Escolha a função de ligação de acordo com a interpretação científica e a estrutura da média.",
+        "A interface geral GLM aceita entradas por fórmula/data frame e por matriz; escolha explicitamente a família e a ligação correspondentes à resposta e à questão."
+      ],
+      "assumptions": [
+        "A distribuição condicional da resposta e sua função de variância são apropriadas aos dados.",
+        "O preditor linear representa adequadamente a relação na escala da ligação.",
+        "As observações são independentes, salvo se o modelo considerar explicitamente agrupamento ou medidas repetidas.",
+        "A combinação de ligação e família deve ser compatível com a implementação.",
+        "A família padrão é Gaussiana; especifique a família da resposta para resultados binários, de contagem, contínuos positivos ou de quase-verossimilhança.",
+        "A combinação de família e ligação deve ser compatível. O padrão é Gaussiano com ligação identidade, não um modelo binário ou de contagem."
+      ],
+      "interpretation": [
+        "Coeficientes descrevem mudanças na escala da ligação; transformações inversas da ligação fornecem médias ou probabilidades ajustadas na escala da resposta.",
+        "Com ligação log, coeficientes exponenciados são efeitos multiplicativos, como razões de taxas.",
+        "Pesos e offsets alteram a interpretação do modelo e devem ser documentados."
+      ],
+      "cautions": [
+        "Uma família correta não garante um preditor linear correto nem uma estrutura de independência adequada.",
+        "Sobredispersão pode tornar erros-padrão pequenos demais sob uma hipótese de variância Poisson ou binomial.",
+        "Famílias quasi não têm verossimilhança completa, portanto AIC e testes de razão de verossimilhanças não estão disponíveis.",
+        "Famílias quasi especificam uma relação média-variância em vez de uma distribuição probabilística completa e uma verossimilhança.",
+        "Famílias quasi modelam uma relação média-variância em vez de uma verossimilhança probabilística completa; seu AIC não está disponível."
+      ],
+      "alternatives": [
+        "Use um modelo linear para uma resposta quantitativa com estrutura de erro condicional aproximadamente normal.",
+        "Use um modelo misto ou GEE para respostas agrupadas.",
+        "Use regressão binomial negativa quando a sobredispersão de contagens for substancial."
+      ]
+    },
+    {
+      "id": "model.logistic",
+      "title": "Regressão logística",
+      "summary": "Modela a probabilidade de um resultado binário usando um modelo linear generalizado binomial, geralmente com ligação logit.",
+      "question": "Como os preditores se relacionam com a probabilidade ou as odds do evento de interesse?",
+      "whenToUse": [
+        "Use para um resultado binário ou sucessos e falhas agrupados.",
+        "Defina qual resultado é o evento/sucesso e especifique os níveis de referência dos preditores categóricos.",
+        "Com uma resposta fator, defina deliberadamente a ordem dos níveis: o primeiro é tratado como falha e o nível seguinte como sucesso. Uma resposta de duas colunas pode fornecer sucessos e falhas."
+      ],
+      "assumptions": [
+        "A resposta segue um modelo binomial condicional aos preditores; tentativas individuais são independentes, salvo quando a dependência é modelada.",
+        "O preditor linear é apropriado na escala de ligação escolhida.",
+        "Deve haver informação suficiente nos dados para estimar os coeficientes; separação completa ou quase completa pode produzir estimativas instáveis.",
+        "A família binomial usa por padrão ligação logit; também são suportadas ligações probit, cauchit, log e log-log complementar."
+      ],
+      "interpretation": [
+        "Com ligação logit, um coeficiente é uma mudança nas log-odds para um aumento de uma unidade no preditor, mantendo os demais termos fixos.",
+        "Exponenciar um coeficiente fornece um odds ratio condicional.",
+        "Probabilidades preditas costumam ser mais fáceis de comunicar, mas dependem dos valores dos demais preditores."
+      ],
+      "cautions": [
+        "Um odds ratio geralmente não é uma razão de riscos, especialmente para resultados comuns.",
+        "A codificação do evento e os níveis de referência dos fatores determinam a direção dos coeficientes.",
+        "A regressão logística comum não considera automaticamente agrupamento ou resultados repetidos."
+      ],
+      "alternatives": [
+        "Use um modelo misto binomial para efeitos específicos de sujeito em dados agrupados.",
+        "Use GEE para efeitos médios populacionais em dados binários repetidos.",
+        "Use abordagens de Poisson ou log-binomial quando a razão de riscos for o estimando desejado e o modelo for apropriado."
+      ]
+    },
+    {
+      "id": "model.poisson",
+      "title": "Regressão de Poisson",
+      "summary": "Modela a contagem esperada ou a taxa de eventos usando uma distribuição de resposta de Poisson e uma ligação, geralmente log.",
+      "question": "Como os preditores se relacionam com o número esperado de eventos ou com a taxa de eventos por unidade de exposição?",
+      "whenToUse": [
+        "Use para resultados de contagem não negativos quando a relação condicional entre média e variância for compatível com um modelo de Poisson.",
+        "Inclua um offset, como log do tempo-pessoa ou do tamanho populacional, ao modelar taxas em vez de contagens brutas.",
+        "A família de Poisson usa por padrão a ligação log; outra ligação compatível altera a escala e a interpretação dos coeficientes."
+      ],
+      "assumptions": [
+        "Condicionalmente aos preditores, a resposta segue uma distribuição de Poisson com variância igual à média.",
+        "As observações são independentes no GLM comum.",
+        "A estrutura média-log-linear é apropriada; o offset é medido corretamente.",
+        "A interface GLM permite pesos prévios finitos não negativos e um offset finito; por padrão, linhas com variáveis do modelo, pesos ou offset ausentes são omitidas."
+      ],
+      "interpretation": [
+        "Com ligação log, coeficientes exponenciados são razões condicionais de contagens ou taxas.",
+        "Um offset fixa o coeficiente de log da exposição em um, portanto as previsões escalam com a exposição.",
+        "Contagens ou taxas preditas podem ser transformadas para a escala da resposta para apresentação."
+      ],
+      "cautions": [
+        "Sobredispersão pode tornar erros-padrão de Poisson pequenos demais.",
+        "Um modelo sem offset estima contagens esperadas, não taxas.",
+        "Contagens agrupadas ou repetidas exigem um modelo que considere dependência."
+      ],
+      "alternatives": [
+        "Use quasi-Poisson para escalar erros-padrão quando houver sobredispersão, mas não for necessária uma verossimilhança.",
+        "Use regressão binomial negativa para modelar variação extra-Poisson com um parâmetro de forma estimado.",
+        "Use GEE ou um modelo misto para contagens agrupadas."
+      ]
+    },
+    {
+      "id": "model.quasi-poisson",
+      "title": "Regressão quasi-Poisson",
+      "summary": "Ajusta um modelo de média do tipo Poisson enquanto estima um parâmetro de dispersão para escalar a incerteza em contagens sobredispersas.",
+      "question": "Como os preditores se relacionam com a contagem média quando a variabilidade observada é maior do que o modelo de Poisson permite?",
+      "whenToUse": [
+        "Use quando a estrutura da média de contagem for apropriada, mas a variância for maior que a média.",
+        "Use quando escalar robustamente erros-padrão for suficiente e uma verossimilhança completa não for necessária.",
+        "A família quasi-Poisson usa por padrão a ligação log."
+      ],
+      "assumptions": [
+        "A estrutura da média e a ligação são apropriadas ao resultado de contagem.",
+        "O parâmetro de dispersão resume adequadamente a variação extra para o objetivo inferencial.",
+        "As observações são independentes, salvo quando se usa um método que considera dependência."
+      ],
+      "interpretation": [
+        "As estimativas dos coeficientes são as mesmas do ajuste de Poisson correspondente quando a mesma estrutura é usada.",
+        "A dispersão estimada escala os erros-padrão e altera a distribuição de referência usada nos testes.",
+        "Os coeficientes podem ser exponenciados para razões de taxas ou contagens sob ligação log."
+      ],
+      "cautions": [
+        "Quasi-Poisson não tem verossimilhança completa, portanto AIC e testes de razão de verossimilhanças não estão disponíveis.",
+        "Um único multiplicador de dispersão não explica agrupamento nem todas as formas de variação extra-Poisson.",
+        "Uma estimativa de dispersão grande pode sinalizar preditores omitidos ou estrutura de média inadequada.",
+        "O GLM ajustado relata AIC como indisponível para famílias quasi porque elas não têm verossimilhança completa."
+      ],
+      "alternatives": [
+        "Use regressão binomial negativa quando for desejado um modelo de sobredispersão baseado em verossimilhança.",
+        "Use GEE ou um modelo misto quando a variação extra vier de conglomerados ou observações repetidas."
+      ]
+    },
+    {
+      "id": "model.gamma",
+      "title": "Regressão Gamma",
+      "summary": "Modela um resultado contínuo estritamente positivo usando uma distribuição de resposta Gamma e uma ligação especificada.",
+      "question": "Como os preditores se relacionam com o valor esperado de um resultado contínuo positivo e assimétrico à direita?",
+      "whenToUse": [
+        "Use para medidas contínuas positivas, como custos, durações ou concentrações, quando uma estrutura média-variância Gamma for plausível.",
+        "Escolha uma ligação, geralmente log ou inversa, que corresponda à relação científica.",
+        "A família Gamma usa por padrão a ligação inversa nesta implementação; escolha log explicitamente quando efeitos multiplicativos sobre a média forem o alvo.",
+        "Nesta implementação, a família Gamma usa por padrão a ligação inversa; especifique log explicitamente para um modelo da média em escala log."
+      ],
+      "assumptions": [
+        "A resposta é contínua, estritamente positiva.",
+        "A variância condicional segue a relação da família Gamma com a média, escalada por um parâmetro de dispersão.",
+        "O preditor linear e a ligação descrevem adequadamente a média condicional.",
+        "As observações são independentes, salvo quando se usa um modelo que considera dependência."
+      ],
+      "interpretation": [
+        "Com ligação log, coeficientes exponenciados são razões multiplicativas dos resultados esperados.",
+        "Com outras ligações, os coeficientes têm outra escala e não devem ser exponenciados como razões sem justificativa."
+      ],
+      "cautions": [
+        "Regressão Gamma não é apropriada para contagens nem para resultados contendo zero sem um ajuste de modelo justificado.",
+        "Verifique se a variância cresce com a média de modo compatível com a família Gamma.",
+        "Um modelo normal com resposta log-transformada e um GLM Gamma são modelos diferentes, com interpretações diferentes da média."
+      ],
+      "alternatives": [
+        "Use regressão log-normal quando um modelo normal sobre o resultado logarítmico for cientificamente justificado.",
+        "Use um modelo linear quando o resultado positivo for razoavelmente simétrico e as hipóteses dos resíduos forem aceitáveis."
+      ]
+    },
+    {
+      "id": "model.negative-binomial",
+      "title": "Regressão binomial negativa",
+      "summary": "Modela contagens sobredispersas com uma variância maior que a média por meio de um parâmetro de forma estimado.",
+      "question": "Como os preditores se relacionam com contagens ou taxas de eventos quando a hipótese de variância de Poisson é restritiva demais?",
+      "whenToUse": [
+        "Use para resultados de contagem com variabilidade extra-Poisson após considerar a estrutura da média e a dependência.",
+        "Use um offset para tempo-pessoa ou outra exposição ao modelar taxas.",
+        "A interface GLM geral também aceita uma família binomial negativa com theta fornecido; sua opção thetaEstimated solicita estimação por máxima verossimilhança."
+      ],
+      "assumptions": [
+        "Condicionalmente aos preditores, a resposta segue uma distribuição binomial negativa com variância mu + mu ao quadrado dividido por theta na parametrização usada aqui.",
+        "O modelo da média e a ligação são apropriados.",
+        "As observações são independentes no modelo de regressão comum.",
+        "O procedimento dedicado glmNb estima theta por máxima verossimilhança alternando atualizações dos coeficientes e de theta; o padrão de iterações máximas é 100."
+      ],
+      "interpretation": [
+        "O parâmetro de forma theta controla a sobredispersão; valores menores de theta permitem maior variação extra.",
+        "Com ligação log, coeficientes exponenciados são razões condicionais de contagens ou taxas.",
+        "Quando theta tende ao infinito, o modelo binomial negativo se aproxima do modelo de Poisson.",
+        "Quando não há evidência de sobredispersão, glmNb pode atingir o limite de Poisson, relatado como theta = Infinity com um aviso."
+      ],
+      "cautions": [
+        "Um modelo binomial negativo não considera automaticamente agrupamento ou observações repetidas.",
+        "Compare modelos usando verossimilhanças e AIC somente quando os modelos ajustados e suas verossimilhanças forem comparáveis.",
+        "Quando os dados não mostram sobredispersão, a verossimilhança ajustada pode se aproximar do limite de Poisson.",
+        "Não suponha que a família negative.binomial do GLM geral e glmNb tratem theta de modo idêntico: glmNb estima theta por padrão, enquanto glm pode usar um theta fornecido ou solicitar estimação explicitamente."
+      ],
+      "alternatives": [
+        "Use quasi-Poisson quando um modelo de média com dispersão escalada for suficiente e não for necessária comparação baseada em verossimilhança.",
+        "Use um modelo misto ou GEE quando a dependência entre contagens for a principal fonte de variabilidade extra."
+      ]
+    },
+    {
+      "id": "model.ordinal",
+      "title": "Regressão ordinal com ligações cumulativas",
+      "summary": "Modela uma resposta categórica ordenada usando probabilidades cumulativas e limiares em uma escala latente subjacente.",
+      "question": "Como os preditores alteram a probabilidade de estar em categorias de resposta mais altas ou mais baixas?",
+      "whenToUse": [
+        "Use para categorias ordenadas, como avaliações, notas ou respostas Likert, quando não se supõe espaçamento igual entre categorias.",
+        "Use um modelo de ligação cumulativa com uma ligação como logit ou probit.",
+        "A resposta deve ser armazenada como fator ordenado, não como escore numérico. A interface clm pode ajustar dois ou mais níveis observados; polr exige pelo menos três."
+      ],
+      "assumptions": [
+        "Os níveis da resposta devem estar corretamente ordenados e mantidos como categorias, em vez de tratados como escores igualmente espaçados.",
+        "O modelo de odds proporcionais supõe um efeito comum do preditor entre limiares cumulativos; extensões podem permitir efeitos nominais ou de escala.",
+        "A ligação e a estrutura dos limiares devem ser apropriadas à resposta.",
+        "A ligação padrão de clm é logit com limiares flexíveis; a interface polr usa por padrão uma ligação logística. clm pode incluir efeitos nominais e de escala para relaxar as restrições de odds proporcionais.",
+        "A resposta deve ser um fator. clm usa por padrão logit com limiares flexíveis; polr usa por padrão uma ligação logística. Pesos de caso, se utilizados, devem ser finitos e não negativos."
+      ],
+      "interpretation": [
+        "Parâmetros de limiar definem os pontos de corte entre regiões da resposta latente.",
+        "Com a parametrização de logit cumulativo usada no guia, um coeficiente positivo desloca a probabilidade em direção a categorias mais altas.",
+        "Probabilidades preditas das categorias costumam ser mais interpretáveis que coeficientes na escala latente."
+      ],
+      "cautions": [
+        "Não interprete códigos ordinais como medidas de intervalos iguais sem justificativa.",
+        "Verifique a hipótese de odds proporcionais; um único coeficiente comum pode ser inadequado para alguns preditores.",
+        "Declare explicitamente a ordem das categorias, especialmente quando os rótulos forem ordenados de modo diferente do pretendido.",
+        "clm e polr têm requisitos mínimos diferentes para níveis da resposta; não suponha que todas as opções ou situações-limite sejam idênticas entre eles."
+      ],
+      "alternatives": [
+        "Use regressão multinomial quando as categorias forem nominais, e não ordenadas.",
+        "Use um modelo de ligação cumulativa misto para respostas ordinais agrupadas ou repetidas."
+      ]
+    },
+    {
+      "id": "model.mixed.linear",
+      "title": "Modelo linear de efeitos mistos",
+      "summary": "Combina efeitos fixos com efeitos aleatórios específicos de grupo para modelar dados quantitativos agrupados, repetidos ou hierárquicos.",
+      "question": "Como os preditores se relacionam com o resultado quantitativo considerando as semelhanças entre observações do mesmo grupo?",
+      "whenToUse": [
+        "Use para medidas repetidas, amostragem agrupada, dados aninhados ou estruturas cruzadas de sujeitos/itens.",
+        "Especifique interceptos e inclinações aleatórios de acordo com o delineamento e a questão científica."
+      ],
+      "assumptions": [
+        "Efeitos aleatórios representam a estrutura de agrupamento e são comumente modelados por uma distribuição normal multivariada.",
+        "Resíduos condicionais seguem uma estrutura de erro de modelo linear apropriada.",
+        "Os fatores de agrupamento e sua estrutura de aninhamento/cruzamento devem ser representados corretamente.",
+        "Componentes de variância e estrutura de efeitos aleatórios devem ser compatíveis com o número disponível de grupos e observações.",
+        "O ajuste padrão usa REML; use máxima verossimilhança ao comparar modelos com estruturas diferentes de efeitos fixos."
+      ],
+      "interpretation": [
+        "Efeitos fixos descrevem a relação média condicional comum no modelo misto; efeitos aleatórios representam desvios específicos de grupos em relação a essa estrutura.",
+        "Interceptos e inclinações aleatórios descrevem como grupos ou sujeitos diferem do modelo comum.",
+        "REML é o critério de ajuste padrão; máxima verossimilhança é geralmente usada ao comparar modelos com efeitos fixos diferentes."
+      ],
+      "cautions": [
+        "Um ajuste singular indica que um ou mais componentes de variância de efeitos aleatórios estão no limite e pode sinalizar uma estrutura excessivamente complexa.",
+        "O número de grupos é importante para estimar variâncias de efeitos aleatórios.",
+        "Um componente de variância no limite zero produz um ajuste singular; examine o diagnóstico de singularidade.",
+        "O resumo de coeficientes lmer não fornece valores p; não suponha que cada coeficiente de efeito fixo tenha um teste de significância padrão.",
+        "Não interprete efeitos fixos de modelos mistos como efeitos médios populacionais de GEE; os estimandos e modelos de dependência diferem."
+      ],
+      "alternatives": [
+        "Use regressão linear comum para observações independentes.",
+        "Use GEE quando o alvo forem efeitos médios populacionais e um modelo marginal for preferido.",
+        "Use ANOVA de medidas repetidas para um delineamento balanceado sob suas hipóteses."
+      ]
     }
   ]
 }
