@@ -1812,3 +1812,9 @@
 - Preserved leave-one-out/cumulative model defaults and study ordering; Q/tau²/I² and prediction-interval distinctions; CR1/CR2 cluster-count requirements; Bland–Altman difference direction, limits and repeated-measures variants; and chance-corrected kappa/Kendall W design, weighting and tie-handling details.
 - Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
 - Next batch: concepts 101–105.
+## 2026-12-20 — French localization batch 21
+
+- French locale now contains **105/168** concepts. Concepts 101–105 cover intraclass correlation, internal consistency, measurement-method comparison regression, ROC/AUC diagnostics, and nearest-neighbour matching.
+- Preserved ICC model/type and missing-data distinctions; alpha/omega factor-model defaults; Deming error-variance ratio and interval defaults; ROC level/direction, partial-AUC axis, DeLong/bootstrap and curve-comparison restrictions; and matching score/estimand, no-replacement and balance requirements.
+- Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
+- Next batch: concepts 106–110.
