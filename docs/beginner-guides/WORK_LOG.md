@@ -1409,3 +1409,10 @@
 - Preserved the distinction between family-wise error and FDR; EQU, MET and non-inferiority hypotheses; the dual 1−2α interval interpretation; design-specific t/rank assumptions; and Miettinen–Nurminen, Farrington–Manning and Wald variance conventions.
 - Validated the accumulated 40-entry German locale against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. Result: zero structural issues and no placeholder/obvious wording-pattern findings.
 - Next: translate concepts 41–45.
+
+## 2026-12-20 — Step 187: German translation batch 9
+
+- Translated concepts 41–45: Mauchly's test of sphericity; standardized effect sizes; Cohen's d/Hedges' g; eta-, omega- and epsilon-squared; and effect sizes for proportions and categorical tables.
+- Preserved Mauchly's tested contrast space and API defaults, distinction between sphericity and compound symmetry, the special one-term non-partial ANOVA outputs, design-specific standardized-mean denominators, and probability-vector/matrix normalization requirements for categorical effect sizes.
+- Validated all 45 German entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. The terminology pass also replaced remaining English "many-to-one" wording in user-facing alternatives with clear German descriptions.
+- Result: zero structural issues and no placeholder/obvious wording-pattern findings. Next: translate concepts 46–50.
