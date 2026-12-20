@@ -188,3 +188,10 @@
 - A regression-family review found potentially ambiguous wording that described linear mixed-model fixed effects as "population-level conditional" effects.
 - Reworded the interpretation to distinguish the common conditional mean structure plus group-specific random deviations from GEE population-average effects.
 - Added the distinction to the data contract and review note; no API coverage changed.
+
+## 2026-12-20 — Step 26: separate mediation estimands and helper procedures
+
+- Reviewed the public contracts for `mediate`, `mediationMonteCarlo`, `sobelTest` and `moderatedMediation`.
+- Restricted `causal.mediation` to the potential-outcomes ACME/ADE procedure `mediate`.
+- Added separate concepts for the a×b product-of-coefficients helpers (Sobel/Monte Carlo) and moderated mediation (conditional ACME/ADE and index).
+- Updated English explanations, export mappings and inventory. The strong causal-identification assumptions remain explicit; all records remain draft.
