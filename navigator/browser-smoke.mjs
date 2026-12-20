@@ -541,7 +541,7 @@ async function testSteelManyOneExecution(page){
  const errors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
  if(errors.length)throw new Error("Steel many-to-one browser execution failed: "+errors.join(" | "));
  const result=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
- for(const expected of ["Control: a","b − a","z = 1.96396","simultaneous p = 0.0899355","c − a","Group sample sizes (selected control first)","single-step","Distribution-shape comparability: confirmed","normal approximation","does not compare treatments with one another","does not return raw U values or confidence intervals"]){
+ for(const expected of ["Control: a","b − a","z = 1.96396","simultaneous p = 0.0899355","c − a","Group sample sizes (selected control first)","single-step","Distribution-shape comparability: confirmed","normal approximation","does not compare treatments with one another","not raw U values or confidence intervals"]){
   if(!result.includes(expected))throw new Error("Steel result missing "+expected+": "+result);
  }
  const independent=JSON.parse(await readFile(resolve(root,"fixtures/steel-scipy-1.17.0.json"),"utf8"));
