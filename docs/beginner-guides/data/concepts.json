@@ -2405,10 +2405,14 @@
       "dependence": "independent",
       "design": "Tests whether the absolute difference between two independent population proportions lies within a prespecified equivalence margin.",
       "requirements": [
-        "Provide successes and total trials in each group.",
-        "Specify a positive equivalence margin on the absolute proportion-difference scale before analysis.",
-        "The two one-sided tests use a score-based variance under each boundary null; the selected method affects the result.",
-        "Equivalence is supported only when both one-sided tests reject; a confidence interval at level 1 - 2 alpha should lie inside the margin."
+        "Provide independent-group integer success counts x1 and x2 and positive integer trial totals n1 and n2, with 0 ≤ xᵢ ≤ nᵢ. The success definition must be the same in both groups.",
+        "Specify a positive equivalence margin in (0, 1) on the absolute risk-difference scale before examining the data; the target interval is (−margin, margin) for p1 − p2.",
+        "The two boundary nulls are H01: p1 − p2 ≤ −margin and H02: p1 − p2 ≥ margin. Each is tested at alpha (default 0.05); equivalence is concluded only when both one-sided p-values are below alpha.",
+        "The reported equivalence p-value is the larger of the two one-sided p-values. The returned confidence interval is the dual 1 − 2 alpha interval; at alpha = 0.05 it is 90%, and equivalence is shown exactly when it lies inside (−margin, margin).",
+        "The default method is Miettinen–Nurminen (mn), using the variance at the constrained maximum-likelihood estimates multiplied by N/(N − 1). Farrington–Manning (mee) uses the constrained maximum-likelihood variance without that multiplier; Wald uses the variance at the observed proportions.",
+        "The confidence interval is the corresponding binomDiffCI interval using the same method and confidence level 1 − 2 alpha. The method changes both boundary-test variance and the dual interval.",
+        "For Wald, when both observed proportions are at a boundary (0 or 1), the variance is zero; the test statistics are infinite and the p-values are 0 or 1. The score methods avoid that zero-variance boundary for a margin strictly between 0 and 1.",
+        "This function is for two independent proportions only; it does not support paired or repeated binary outcomes and does not test a one-sided non-inferiority hypothesis."
       ]
     },
     "sourceRefs": [
@@ -2419,9 +2423,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify the exact alpha, CI level and zero-variance edge cases for each method.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed binomDiffEquivalenceTest contract and implementation. Verified integer count constraints, absolute risk-difference bounds, two boundary nulls and one-sided normal-tail p-values, strict both-p-values-below-alpha decision, 1−2alpha dual interval, Miettinen–Nurminen/Farrington–Manning/Wald variance formulas and Wald zero-variance edge.",
+      "languageReview": "English explanation reviewed to distinguish the absolute risk-difference margin, two one-sided nulls and equivalence from superiority or non-inferiority."
     },
     "schemaVersion": "0.1.0"
   },
