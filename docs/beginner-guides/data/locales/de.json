@@ -3546,6 +3546,178 @@
         "Verwenden Sie Propensity-Score-Gewichtung, wenn alle Einheiten mit geeigneten Gewichten erhalten bleiben sollen.",
         "Verwenden Sie ein randomisiertes Experiment, wenn die Behandlungszuweisung kontrolliert werden kann."
       ]
+    },
+    {
+      "id": "causal.weighting",
+      "title": "Propensity-Score- und Balancing-Gewichte",
+      "summary": "Schätzt Gewichte, die gemessene Kovariaten vor der Behandlung zwischen Behandlungsgruppen für eine festgelegte Zielpopulation ausgleichen.",
+      "question": "Erzeugen die geschätzten Gewichte eine ausgeglichene Pseudopopulation für den gewählten Estimand des Behandlungseffekts?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren bei einer binären Behandlung, wenn der Ziel-Estimand ATE, ATT, ATC oder der Effekt in der Überlappungspopulation ist.",
+        "Wählen Sie Gewichtungsmethode und Estimand, bevor Sie Unterschiede der Ergebnisse betrachten."
+      ],
+      "assumptions": [
+        "Alle wichtigen Confounder sind gemessen und im Ausgleichsmodell enthalten.",
+        "Positivität/Überlappung erfordert eine von null verschiedene Wahrscheinlichkeit für jede Behandlung über die Kovariatenmuster der Zielpopulation hinweg.",
+        "Behandlung und Kovariaten sind korrekt kodiert; die aktuelle Funktion weist fehlende Kovariatenwerte zurück.",
+        "Die gewählte Methode hat eigene Annahmen zu Balance und Gewichten: glm verwendet Propensity Scores, CBPS gleicht Kovariaten aus, IPT kippt Gewichte und EBAL minimiert Entropie.",
+        "Die Standardeinstellungen sind Propensity Scores aus logistischer Regression (method=\"glm\") und der ATE-Estimand."
+      ],
+      "interpretation": [
+        "ATE-Gewichte zielen auf die Gesamtpopulation; ATT-Gewichte auf die Behandelten; ATC-Gewichte auf die Kontrollen; ATO-Gewichte auf die Überlappungspopulation.",
+        "Vergleichen Sie nach der Gewichtung die Kovariatenbalance zwischen Gruppen anhand standardisierter Differenzen und weiterer Diagnostik.",
+        "Die gewichtete Ergebnisanalyse sollte Gewichte und Varianzverfahren verwenden, die zum Estimand und Design passen.",
+        "Die Gewichtungsfunktion gibt Gewichte zurück; zur Schätzung des Behandlungseffekts ist eine separate gewichtete Ergebnisanalyse erforderlich."
+      ],
+      "cautions": [
+        "Extreme Gewichte weisen auf eine schlechte Überlappung hin und können Schätzungen instabil machen.",
+        "Das Trimmen von Gewichten verändert die Zielpopulation und sollte begründet und berichtet werden.",
+        "Eine gute Balance bei gemessenen Kovariaten schließt unbeobachtete Confounder nicht aus.",
+        "Die IPT- und EBAL-Methoden der Implementierung unterstützen ATO nicht; Stabilisierung wird bei diesen Methoden ignoriert."
+      ],
+      "alternatives": [
+        "Verwenden Sie Nearest-Neighbor-Matching für ein Design mit gematchter Stichprobe.",
+        "Verwenden Sie Regressionsadjustierung oder doppelt robuste Methoden, wenn diese unterstützt und begründet sind."
+      ]
+    },
+    {
+      "id": "causal.mediation",
+      "title": "Kausale Mediationsanalyse",
+      "summary": "Zerlegt einen Behandlungseffekt in indirekte Effekte über einen Mediator und direkte Effekte, die nicht über diesen Mediator verlaufen.",
+      "question": "Wie groß sind der durchschnittliche kausale Mediationseffekt, der durchschnittliche direkte Effekt und der Gesamteffekt unter dem angegebenen Behandlungsvergleich?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren, wenn der Mediator nach der Behandlung gemessen wird und ein kausaler Wirkpfad eine vorab festgelegte wissenschaftliche Fragestellung ist.",
+        "Verwenden Sie das quasi-bayesianische oder Bootstrap-Verfahren mediate für unterstützte Kombinationen linearer/binomialer Modelle."
+      ],
+      "assumptions": [
+        "Eine kausale Interpretation erfordert, dass keine unbeobachteten Confounder die Beziehungen zwischen Behandlung und Ergebnis, Behandlung und Mediator sowie Mediator und Ergebnis beeinflussen.",
+        "Unter den üblichen Identifikationsannahmen darf es keinen durch die Behandlung verursachten Confounder der Beziehung zwischen Mediator und Ergebnis geben.",
+        "Das Mediator- und das Ergebnismodell müssen korrekt spezifiziert sein und dieselben Analysezeilen verwenden.",
+        "In rStats.js unterstützt die aktuelle Funktion mediate lm-Modelle sowie Gaussian- oder binomiale logit/probit-glm-Modelle, benötigt numerische Behandlung und numerischen Mediator und akzeptiert weder Gewichte noch Offsets.",
+        "Der standardmäßige Behandlungsvergleich ist 1 gegenüber 0, mit 1.000 Simulationen, ohne Bootstrap und mit 95%-Intervallen; robustSE ist standardmäßig false."
+      ],
+      "interpretation": [
+        "ACME ist der durchschnittliche kausale Mediationseffekt; ADE ist der durchschnittliche direkte Effekt; tau ist der Gesamteffekt.",
+        "Der vermittelte Anteil ist ein Quotient aus indirektem und Gesamteffekt und kann instabil sein, wenn der Gesamteffekt nahe null liegt.",
+        "Die standardmäßige quasi-bayesianische Methode simuliert Modellparameter; Bootstrap ist eine Alternative."
+      ],
+      "cautions": [
+        "Die für kausale Mediation erforderlichen Annahmen sind stark und lassen sich allein anhand der beobachteten Daten nicht überprüfen.",
+        "Ein signifikanter Sobel-Test ersetzt keine vollständige kausale Mediationsanalyse.",
+        "Die Einschränkungen der aktuellen Implementierung begrenzen die analysierbaren Designs und Ergebnisse.",
+        "Die Hilfsfunktionen für das Produkt der Koeffizienten und die moderierte Mediation haben eigene Estimands und werden separat dokumentiert."
+      ],
+      "alternatives": [
+        "Verwenden Sie eine Sensitivitätsanalyse, um zu prüfen, wie unbeobachtetes Confounding zwischen Mediator und Ergebnis den ACME verändern könnte.",
+        "Verwenden Sie das Produkt der Koeffizienten für eine Sobel- oder Monte-Carlo-Berechnung von a × b unter Berücksichtigung ihrer eigenen Annahmen."
+      ]
+    },
+    {
+      "id": "model.interaction-probing",
+      "title": "Einfache Steigungen und Johnson-Neyman-Analyse",
+      "summary": "Erläutert eine Interaktion, indem die bedingte Steigung eines Prädiktors bei ausgewählten Moderatorwerten oder über einen Bereich von Moderatorwerten geschätzt wird.",
+      "question": "Bei welchen Moderatorwerten hängt der Prädiktor mit dem Ergebnis zusammen, und wie verändert sich diese Steigung über den Moderator hinweg?",
+      "whenToUse": [
+        "Verwenden Sie die Analyse einfacher Steigungen, um zu beschreiben, wie sich die bedingte Regressionssteigung eines Prädiktors über Werte eines numerischen Moderators in einem angepassten Interaktionsmodell verändert.",
+        "Verwenden Sie das Johnson-Neyman-Verfahren, um Moderatorwerte zu bestimmen, bei denen sich die bedingte Steigung statistisch von null unterscheidet.",
+        "Verwenden Sie diese Verfahren nach Anpassung eines lm- oder unterstützten glm-Modells mit der Interaktion zwischen Prädiktor und Moderator."
+      ],
+      "assumptions": [
+        "Das angepasste Modell enthält numerische Haupteffekte von Prädiktor und Moderator sowie deren Zweiwegeinteraktion.",
+        "Die funktionale Form des Regressionsmodells und die Fehlerannahmen sind angemessen; HC3-Standardfehler können Heteroskedastizität in der Kovarianzschätzung berücksichtigen, beheben aber keine Fehlspezifikation des Modells.",
+        "Die bereitgestellten Daten müssen die ursprünglichen Anpassungsdaten in derselben Zeilenreihenfolge sein, da die im Modell beibehaltenen Zeilenindizes zum Abrufen der Moderatorwerte verwendet werden."
+      ],
+      "interpretation": [
+        "Beim Moderatorwert w ist die Steigung des Prädiktors b_pred + b_interaction × w. Ihr Standardfehler verwendet die vollständige Kovarianz zwischen Prädiktor- und Interaktionskoeffizient.",
+        "Standardmäßig berichtet `simSlopes` die Steigung beim Moderator-Mittelwert − SD, beim Mittelwert und beim Mittelwert + SD, mit 95%-Intervallen und zweiseitigen p-Werten.",
+        "Intervalle und p-Werte einfacher Steigungen verwenden t-Referenzverteilungen für lm und Gaussian-glm sowie normale z-Referenzverteilungen für binomiale glm-Modelle.",
+        "`johnsonNeyman` bestimmt die Moderatorwerte, bei denen die bedingte Steigung die Signifikanzgrenze überschreitet. Es verwendet für lm- und glm-Anpassungen einen t-Kritischen Wert auf Grundlage der Residual-Freiheitsgrade.",
+        "`inside` gibt an, ob der signifikante Bereich zwischen den Grenzen oder außerhalb liegt; `modrange` berichtet den beobachteten Moderatorbereich."
+      ],
+      "cautions": [
+        "Verwenden Sie exakt die Daten, mit denen das Modell angepasst wurde, und zwar in derselben Zeilenreihenfolge. Eine andere Reihenfolge kann Moderatorwerte unbemerkt den falschen angepassten Beobachtungen zuordnen.",
+        "Die standardmäßigen Werte Mittelwert ± SD werden anhand der vom Modell beibehaltenen Zeilen berechnet. Explizite Moderatorwerte können außerhalb des beobachteten Bereichs liegen; die entsprechenden Steigungen sind Extrapolationen.",
+        "Der Johnson-Neyman-Bereich sollte innerhalb des beobachteten Moderatorbereichs interpretiert werden. Grenzen außerhalb dieses Bereichs liefern keine empirische Grundlage für Extrapolationen.",
+        "Die Implementierung verwendet t für einfache Steigungen bei Gaussian-glm, aber z für binomiale glm-Modelle; der Vertrag gibt derzeit an, dass alle glm-Anpassungen normale Referenzverteilungen verwenden. Die Johnson-Neyman-Grenzen verwenden für beide t.",
+        "Wenn keine reellen Johnson-Neyman-Grenzen existieren, ist `failed` true und die Grenzen sind unendlich. `allSig` bedeutet, dass keine Grenze innerhalb des beobachteten Moderatorbereichs liegt; es belegt allein nicht, dass die Steigung im gesamten Bereich signifikant ist.",
+        "HC3 verändert die Kovarianzschätzung, nicht die angepassten Koeffizienten oder die kausalen Annahmen des Modells.",
+        "Eine signifikante bedingte Steigung ist nicht automatisch ein kausaler Effekt. Confounding, Selektion, Messung und Designannahmen bleiben relevant."
+      ],
+      "alternatives": [
+        "Verwenden Sie Diagramme vorhergesagter Werte über Moderatorwerte hinweg, um die Interaktion auf der Antwortskala zu vermitteln.",
+        "Verwenden Sie marginale Effekte oder Kontraste, wenn der Prädiktor oder Moderator kategorial ist.",
+        "Verwenden Sie Verfahren zur kausalen Moderation nur, wenn Studiendesign und Identifikationsannahmen eine kausale Interpretation unterstützen."
+      ]
+    },
+    {
+      "id": "multivariate.pca",
+      "title": "Hauptkomponentenanalyse (PCA)",
+      "summary": "Ersetzt korrelierte quantitative Variablen durch orthogonale Komponenten, die nacheinander möglichst viel der Gesamtvarianz erfassen.",
+      "question": "Lassen sich die wichtigsten Muster vieler korrelierter Variablen durch eine kleinere Anzahl von Komponenten zusammenfassen?",
+      "whenToUse": [
+        "Verwenden Sie PCA, um korrelierte quantitative Variablen durch eine kleinere Zahl linearer Komponenten zusammenzufassen, die die Gesamtvarianz erfassen.",
+        "Verwenden Sie eine kovarianzbasierte PCA, wenn die ursprünglichen Skalen der Variablen vergleichbar und sinnvoll sind; verwenden Sie eine korrelationsbasierte PCA, wenn Variablen auf einer standardisierten Skala gleich gewichtet werden sollen.",
+        "Verwenden Sie Varimax oder Promax erst, nachdem Sie entschieden haben, dass eine Rotation der Ladungsachsen die Interpretation verbessert; verwenden Sie stattdessen eine Faktorenanalyse gemeinsamer Faktoren, wenn latente gemeinsame Faktoren das Ziel sind."
+      ],
+      "assumptions": [
+        "Die Eingabe ist eine vollständige endliche numerische Matrix mit Beobachtungen in Zeilen und Variablen in Spalten; die Zahl der Beobachtungen muss mindestens der Zahl der Variablen entsprechen.",
+        "PCA ist eine deskriptive lineare Transformation und erfordert nicht allein zur Berechnung der Komponenten multivariate Normalverteilung.",
+        "Die Kovarianzmatrix muss positiv semidefinit sein. Bei cor = true muss jede Variable eine von null verschiedene Varianz haben.",
+        "Die Standardkovarianz verwendet den Divisor n (nicht n − 1); die Wahl zwischen Kovarianz- und Korrelationsmatrix verändert die Komponenten."
+      ],
+      "interpretation": [
+        "Die erste Komponente ist die Linearkombination der Länge eins mit der größten Varianz; jede weitere Komponente erfasst die größtmögliche verbleibende Varianz unter der Nebenbedingung der Orthogonalität.",
+        "Ladungen beschreiben den Beitrag jeder ursprünglichen Variablen zu einer Komponente. Scores sind die Koordinaten der Beobachtungen auf den Komponenten.",
+        "Komponentenstandardabweichungen sind Quadratwurzeln der Eigenwerte; quadrierte Standardabweichungen sind Komponentenvarianzen. `princompSummary` liefert den Anteil und den kumulierten Anteil der Gesamtvarianz.",
+        "Die Vorzeichen der Komponenten sind beliebig. rStats.js richtet jede Ladungsspalte so aus, dass ihr Eintrag mit dem größten Absolutwert positiv ist; eine andere Implementierung kann das entgegengesetzte Vorzeichen zurückgeben.",
+        "Varimax rotiert Ladungen orthogonal und verwendet standardmäßig Kaiser-Normalisierung. Promax beginnt mit normalisiertem Varimax und wendet anschließend standardmäßig eine schiefe Rotation mit m = 4 an."
+      ],
+      "cautions": [
+        "Kovarianzbasierte PCA ist empfindlich gegenüber Maßeinheiten und Skalierung; korrelationsbasierte PCA standardisiert Variablen und kann die inhaltliche Gewichtung von Variablen mit geringer Varianz verändern.",
+        "Die Kovarianzmatrix verwendet den Divisor n; daher können ihre Eigenwerte von Software abweichen, die den Divisor n − 1 verwendet.",
+        "Wenn eine Kovarianzmatrix über `covmat` bereitgestellt wird, gibt die Funktion weder ein Zentrum noch Stichprobengröße oder Scores zurück. Wenn x und covmat gemeinsam angegeben werden, wird x mit einer Warnung ignoriert.",
+        "Varimax hält die rotierten Achsen orthogonal; Promax erlaubt korrelierte Achsen. Rotierte Ladungen verändern die Orientierung, und die ursprüngliche Reihenfolge der Komponentenvarianzen beschreibt die rotierten Achsen nicht mehr.",
+        "PCA erklärt die Gesamtvarianz und ist nicht dasselbe wie eine Faktorenanalyse gemeinsamer Faktoren, die gemeinsame Varianz mithilfe latenter Faktoren modelliert.",
+        "Ein hoher kumulierter Varianzanteil garantiert weder wissenschaftliche Interpretierbarkeit noch Vorhersageleistung; prüfen Sie Ladungen, Stabilität und den vorgesehenen Verwendungszweck."
+      ],
+      "alternatives": [
+        "Verwenden Sie eine Faktorenanalyse gemeinsamer Faktoren, wenn latente gemeinsame Faktoren statt einer Zusammenfassung der Gesamtvarianz modelliert werden sollen.",
+        "Verwenden Sie Korrespondenzanalyse für kategoriale Kontingenztafeln.",
+        "Verwenden Sie überwachte Dimensionsreduktion, wenn das Ziel die Vorhersage eines bestimmten Ergebnisses ist."
+      ]
+    },
+    {
+      "id": "multivariate.distance",
+      "title": "Mahalanobis-Distanz",
+      "summary": "Misst, wie ungewöhnlich eine multivariate Beobachtung relativ zu einem Zentrum ist, wobei Skalen und Korrelationen der Variablen berücksichtigt werden.",
+      "question": "Wie weit liegt eine Beobachtung vom multivariaten Zentrum entfernt, nachdem die Kovarianz zwischen Variablen berücksichtigt wurde?",
+      "whenToUse": [
+        "Verwenden Sie die quadrierte Mahalanobis-Distanz, um zu messen, wie ungewöhnlich eine multivariate Beobachtung relativ zu einem festgelegten Zentrum ist, wobei Skalen und Korrelationen der Variablen berücksichtigt werden.",
+        "Verwenden Sie ein robustes Zentrum und eine robuste Kovarianzschätzung, wenn Kontamination oder Ausreißer den gewöhnlichen Mittelwert und die Kovarianz verzerren könnten; berechnen Sie diese Schätzungen separat und übergeben Sie sie an `mahalanobis`."
+      ],
+      "assumptions": [
+        "Die Variablen sind numerisch und in den Beobachtungen, im Zentrum und in der Kovarianzmatrix in derselben Reihenfolge ausgerichtet.",
+        "Die Kovarianzmatrix sollte symmetrisch und positiv definit sein, damit ihre Inverse eine gültige Distanzmetrik definiert.",
+        "Eine Chi-Quadrat-Referenz mit p Freiheitsgraden ist unter multivariater Normalverteilung exakt, wenn das Populationszentrum und die Populationskovarianz bekannt sind; sie ist nicht automatisch exakt, wenn beide anhand derselben Stichprobe geschätzt werden."
+      ],
+      "interpretation": [
+        "Die Funktion gibt die quadrierte Mahalanobis-Distanz zurück: D² = (x − center)' Σ⁻¹ (x − center). Größere Werte zeigen eine größere Entfernung vom Zentrum unter Berücksichtigung der Kovarianz an.",
+        "Eine Vektoreingabe ist eine Beobachtung; eine Matrixeingabe liefert eine quadrierte Distanz für jede Zeile.",
+        "`center: false` lässt die Zentrierung aus und berechnet x' Σ⁻¹ x. Standardmäßig wird `cov` intern invertiert; mit `inverted: true` wird die bereitgestellte Matrix direkt als Σ⁻¹ verwendet.",
+        "Die Funktion gibt nur Distanzen zurück. Sie berechnet weder p-Werte noch Chi-Quadrat-Grenzwerte oder Ausreißerkennzeichnungen."
+      ],
+      "cautions": [
+        "Die Kovarianzmatrix muss dieselbe Variablenreihenfolge wie die Spalten von x verwenden. Eine Umordnung oder Skalierung der Variablen erfordert eine entsprechende Änderung der Kovarianzmatrix.",
+        "Die Funktion schätzt weder Zentrum noch Kovarianz und macht sie auch nicht robust. Für ein robustes multivariates Ausreißerscreening muss der Aufrufer eine robuste Zentrum-/Kovarianzschätzung bereitstellen.",
+        "Eine singuläre Kovarianzmatrix führt zu einem Fehler, wenn die Funktion sie invertieren muss. Die Implementierung prüft Symmetrie und positive Definitheit nicht vollständig; der Aufrufer muss daher eine gültige Kovarianzmatrix (oder deren Inverse) bereitstellen.",
+        "Behandeln Sie einen Chi-Quadrat-Grenzwert nicht als exakt, wenn Zentrum und Kovarianz anhand derselben Beobachtungen geschätzt werden; verwenden Sie für dieses Design eine geeignete Kalibrierung für endliche Stichproben.",
+        "Unvollständige oder nicht endliche Beobachtungen werden nicht automatisch ausgelassen; bereiten Sie vor der Berechnung zueinander passende vollständige Eingaben vor.",
+        "Eine große Distanz ist ein diagnostisches Signal und kein Beweis für eine fehlerhafte Beobachtung. Untersuchen Sie das multivariate Muster und den datenerzeugenden Kontext, bevor Sie einen Fall ausschließen."
+      ],
+      "alternatives": [
+        "Verwenden Sie robuste multivariate Distanzen, wenn gewöhnlicher Mittelwert und gewöhnliche Kovarianz empfindlich gegenüber Kontamination sind.",
+        "Verwenden Sie univariate Diagnostik, wenn ein Extremwert in einer einzelnen Variablen und keine multivariate Kombination das Problem ist."
+      ]
     }
   ]
 }
