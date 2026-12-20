@@ -1746,12 +1746,12 @@
     {
       "id": "association-paired-records-confirmation",
       "prompt": {
-        "en": "Are the two selected binary measurements matched to the same observational unit on each row?",
-        "ja": "選択した2つの二値測定値は、各行で同じ観測単位に対応づけられていますか？"
+        "en": "Are the two selected categorical measurements matched to the same observational unit on each row?",
+        "ja": "各行の2つのカテゴリー測定値は、同じ観測単位に対応していますか？"
       },
       "help": {
-        "en": "McNemar's test requires a genuine pair for every unit. Confirm that each row contains the two measurements from the same person/item (wide paired data). Row order alone is not evidence of matching. If the data are in long format or the pairing cannot be verified, do not proceed with this recommendation.",
-        "ja": "McNemar検定には各対象の真正なペアが必要です。各行に同一人物・対象の2測定値があること（ワイド形式の対応データ）を確認してください。行順だけでは対応の根拠になりません。ロング形式、または対応を確認できない場合、この推薦には進みません。"
+        "en": "Each row must represent one paired unit with both measurements observed. Do not treat repeated rows from one unit as independent pairs.",
+        "ja": "各行は両方の測定値を持つ1つの対応単位を表す必要があります。同一対象の反復行を独立したペアとして扱わないでください。"
       },
       "answerType": "single-select",
       "studyContextPath": "studyContext.association.pairedRecordsConfirmed",
@@ -1793,21 +1793,21 @@
             "value": true
           },
           {
-            "path": "studyContext.association.categoryCountA",
-            "op": "eq",
-            "value": 2
-          },
-          {
-            "path": "studyContext.association.categoryCountB",
-            "op": "eq",
-            "value": 2
-          },
-          {
             "not": {
               "path": "studyContext.association.pairedRecordsConfirmed",
               "op": "eq",
               "value": true
             }
+          },
+          {
+            "path": "studyContext.association.categoryCountA",
+            "op": "gte",
+            "value": 2
+          },
+          {
+            "path": "studyContext.association.categoryCountB",
+            "op": "gte",
+            "value": 2
           }
         ]
       }
