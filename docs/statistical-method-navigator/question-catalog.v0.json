@@ -6029,6 +6029,433 @@
           }
         ]
       }
+    },
+    {
+      "id": "roc-reference-standard-column",
+      "stage": "intake",
+      "priority": 190,
+      "prompt": {
+        "en": "Which binary column defines the reference-standard result?",
+        "ja": "参照基準の結果を示す二値列はどれですか？"
+      },
+      "help": {
+        "en": "Choose the reference standard that defines cases and controls. The Navigator cannot establish that the reference standard is valid.",
+        "ja": "症例と対照を定義する参照基準を選択してください。参照基準自体の妥当性をナビゲーターが証明することはできません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.rocAnalysis.referenceStandardColumnId",
+      "optionsSource": "profile.rocReferenceCandidates",
+      "allowNotSure": false,
+      "notSureBehavior": "leave-unset",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "roc-analysis"
+          },
+          {
+            "not": {
+              "path": "studyContext.rocAnalysis.referenceStandardColumnId",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "roc-marker-column",
+      "stage": "intake",
+      "priority": 189,
+      "prompt": {
+        "en": "Which numeric column contains the diagnostic marker?",
+        "ja": "診断マーカーの数値が記録されている列はどれですか？"
+      },
+      "help": {
+        "en": "Select one continuous quantitative marker. Numeric storage alone does not establish that a variable is a meaningful measurement.",
+        "ja": "連続量として解釈できる診断マーカーを1列選択します。数値形式で保存されているだけでは量的測定とは限りません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.rocAnalysis.markerColumnId",
+      "optionsSource": "profile.rocMarkerCandidates",
+      "allowNotSure": false,
+      "notSureBehavior": "leave-unset",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "roc-analysis"
+          },
+          {
+            "path": "studyContext.rocAnalysis.referenceStandardColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.rocAnalysis.markerColumnId",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "roc-reference-standard-definition",
+      "stage": "intake",
+      "priority": 188,
+      "prompt": {
+        "en": "Briefly describe the reference standard and assessment timing.",
+        "ja": "参照基準と評価時期を簡潔に説明してください。"
+      },
+      "help": {
+        "en": "State how the target condition was classified and when it was assessed relative to the marker. An undefined or inconsistent reference standard prevents a defensible ROC interpretation.",
+        "ja": "対象状態の判定方法と、マーカー測定に対する評価時期を記載してください。参照基準が未定義または不統一の場合、妥当なROC解釈はできません。"
+      },
+      "answerType": "text",
+      "studyContextPath": "studyContext.rocAnalysis.referenceStandardDefinition",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "roc-analysis"
+          },
+          {
+            "path": "studyContext.rocAnalysis.referenceStandardColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.rocAnalysis.markerColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.rocAnalysis.referenceStandardDefinition",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "roc-case-level",
+      "stage": "intake",
+      "priority": 187,
+      "prompt": {
+        "en": "Which observed reference-standard level represents a case (condition present)?",
+        "ja": "参照基準のどの観測水準を症例（対象状態あり）としますか？"
+      },
+      "help": {
+        "en": "Select the case level explicitly. The other observed level becomes the control. Do not infer the case level from numeric or alphabetical order.",
+        "ja": "症例水準を明示的に選択してください。もう一方を対照とします。数値順・アルファベット順から症例を推測してはいけません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.rocAnalysis.caseLevel",
+      "optionsSource": "profile.rocCaseLevelCandidates",
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "roc-analysis"
+          },
+          {
+            "path": "studyContext.rocAnalysis.referenceStandardDefinition",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.rocAnalysis.caseLevel",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "roc-marker-direction",
+      "stage": "intake",
+      "priority": 186,
+      "prompt": {
+        "en": "What direction is expected for the marker in cases compared with controls?",
+        "ja": "症例のマーカー値は対照と比べてどちら向きになると想定していますか？"
+      },
+      "help": {
+        "en": "Choose the direction from scientific/clinical knowledge or the analysis plan, not from which direction gives a larger AUC. '<' means cases are expected to have higher values; '>' means lower values.",
+        "ja": "科学的・臨床的知見または解析計画に基づいて選択し、AUCが大きくなる方向をデータから選んではいけません。「<」は症例の値が高い想定、「>」は低い想定です。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.rocAnalysis.direction",
+      "options": [
+        {
+          "value": "<",
+          "label": {
+            "en": "Cases are expected to have higher marker values",
+            "ja": "症例のマーカー値が高い想定"
+          }
+        },
+        {
+          "value": ">",
+          "label": {
+            "en": "Cases are expected to have lower marker values",
+            "ja": "症例のマーカー値が低い想定"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Direction is not known / not prespecified",
+            "ja": "方向が不明・事前に定めていない"
+          }
+        }
+      ],
+      "allowNotSure": false,
+      "notSureBehavior": "store-unsure",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "roc-analysis"
+          },
+          {
+            "path": "studyContext.rocAnalysis.caseLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.rocAnalysis.direction",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "roc-independent-subjects",
+      "stage": "intake",
+      "priority": 185,
+      "prompt": {
+        "en": "Does each row represent one different independent subject?",
+        "ja": "各行は異なる独立した対象者1人を表していますか？"
+      },
+      "help": {
+        "en": "This first ROC implementation requires independent subjects. Repeated measurements, matched rows, or clustering need a design-appropriate method.",
+        "ja": "初期のROC実装は独立した対象者を前提とします。反復測定、行間マッチング、クラスター構造には別の方法が必要です。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.rocAnalysis.independentSubjectsConfirmed",
+      "options": [
+        {
+          "value": "independent-one-row-per-subject",
+          "label": {
+            "en": "Yes — one row per independent subject",
+            "ja": "はい — 独立した対象者1人につき1行"
+          }
+        },
+        {
+          "value": "repeated-or-clustered",
+          "label": {
+            "en": "No — repeated, matched, or clustered observations",
+            "ja": "いいえ — 反復・マッチング・クラスター構造がある"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "わからない"
+          }
+        }
+      ],
+      "allowNotSure": false,
+      "notSureBehavior": "store-unsure",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "roc-analysis"
+          },
+          {
+            "path": "studyContext.rocAnalysis.direction",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.rocAnalysis.direction",
+            "op": "in",
+            "value": [
+              "<",
+              ">",
+              "unsure"
+            ]
+          },
+          {
+            "not": {
+              "path": "studyContext.rocAnalysis.independentSubjectsConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "roc-missing-policy",
+      "stage": "intake",
+      "priority": 184,
+      "prompt": {
+        "en": "The selected columns contain missing values. Is complete-pair exclusion prespecified?",
+        "ja": "選択した列に欠測があります。不完全な参照基準・マーカーペアの除外は事前に定められていますか？"
+      },
+      "help": {
+        "en": "If confirmed, rows missing either the reference result or marker are omitted and counted. Do not recode missing or indeterminate reference results as controls.",
+        "ja": "確認した場合、参照基準またはマーカーが欠測している行を除外し、その件数を報告します。欠測・判定不能を対照に置き換えてはいけません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.rocAnalysis.missingHandling",
+      "options": [
+        {
+          "value": "exclude-complete-pairs-prespecified",
+          "label": {
+            "en": "Yes — complete-pair exclusion is prespecified",
+            "ja": "はい — 完全ペアのみを使う方針を事前に定めています"
+          }
+        },
+        {
+          "value": "not-prespecified",
+          "label": {
+            "en": "No — no prespecified exclusion rule",
+            "ja": "いいえ — 事前の除外規則はありません"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "わからない"
+          }
+        }
+      ],
+      "allowNotSure": false,
+      "notSureBehavior": "store-unsure",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "roc-analysis"
+          },
+          {
+            "path": "studyContext.rocAnalysis.independentSubjectsConfirmed",
+            "op": "eq",
+            "value": "independent-one-row-per-subject"
+          },
+          {
+            "path": "studyContext.rocAnalysis.hasMissingValues",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.rocAnalysis.missingHandling",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "roc-confidence-level",
+      "stage": "intake",
+      "priority": 183,
+      "prompt": {
+        "en": "Which confidence level was specified for the AUC interval?",
+        "ja": "AUCの信頼区間について、どの信頼水準を指定しましたか？"
+      },
+      "help": {
+        "en": "Select the level in the analysis plan. This first implementation uses the DeLong interval.",
+        "ja": "解析計画で指定した水準を選択してください。この初期実装ではDeLong法の信頼区間を使用します。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.rocAnalysis.confLevel",
+      "options": [
+        {
+          "value": 0.9,
+          "label": {
+            "en": "90%",
+            "ja": "90%"
+          }
+        },
+        {
+          "value": 0.95,
+          "label": {
+            "en": "95%",
+            "ja": "95%"
+          }
+        },
+        {
+          "value": 0.99,
+          "label": {
+            "en": "99%",
+            "ja": "99%"
+          }
+        }
+      ],
+      "allowNotSure": false,
+      "notSureBehavior": "leave-unset",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "roc-analysis"
+          },
+          {
+            "path": "studyContext.rocAnalysis.independentSubjectsConfirmed",
+            "op": "eq",
+            "value": "independent-one-row-per-subject"
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.rocAnalysis.hasMissingValues",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "path": "studyContext.rocAnalysis.missingHandling",
+                "op": "eq",
+                "value": "exclude-complete-pairs-prespecified"
+              }
+            ]
+          },
+          {
+            "not": {
+              "path": "studyContext.rocAnalysis.confLevel",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
     }
   ]
 }
