@@ -1105,3 +1105,42 @@ test("paired ROC comparison rejects unavailable exports and malformed results",(
  assert.throws(()=>executePairedRocComparison(data,"status","m1","m2","control","case","<","<","no-missing-values",null,()=>({})),/exports are required/);
  assert.throws(()=>executePairedRocComparison(data,"status","m1","m2","control","case","<","<","no-missing-values",()=>({}),()=>({})),/invalid curve/);
 });
+
+
+test("prepares disjoint independent ROC cohorts with separate class counts",()=>{
+ const prepared=prepareUnpairedRocComparisonInputs(
+  {status:["control","case","control","case","control","case","control","case"],cohort:["A","A","A","A","B","B","B","B"],m1:[1.1,4.1,2.1,5.1,null,null,null,null],m2:[null,null,null,null,1.2,3.9,2.2,4.9]},
+  "status","cohort","m1","m2","control","case","A","B","<","<","no-missing-values"
+ );
+ assert.equal(prepared.controls1,2);assert.equal(prepared.cases1,2);
+ assert.equal(prepared.controls2,2);assert.equal(prepared.cases2,2);
+ assert.equal(prepared.completeRows1,4);assert.equal(prepared.completeRows2,4);
+});
+
+test("unpaired ROC comparison rejects overlapping markers, wrong cohort assignment, and invalid directions",()=>{
+ const data={status:["control","case","control","case","control","case","control","case"],cohort:["A","A","A","A","B","B","B","B"],m1:[1,4,2,5,null,null,null,null],m2:[null,null,null,null,1,4,2,5]};
+ assert.throws(()=>prepareUnpairedRocComparisonInputs({...data,m2:[1,4,2,5,1,4,2,5]},"status","cohort","m1","m2","control","case","A","B","<","<","no-missing-values"),/overlap/);
+ assert.throws(()=>prepareUnpairedRocComparisonInputs({...data,m2:[null,null,null,null,1,4,2,5],m1:[1,4,2,5,1,4,2,5]},"status","cohort","m1","m2","control","case","A","B","<","<","no-missing-values"),/second marker must be missing/);
+ assert.throws(()=>prepareUnpairedRocComparisonInputs(data,"status","cohort","m1","m2","control","case","A","B","<",">","no-missing-values"),/same prespecified marker direction/);
+});
+
+test("unpaired ROC comparison requires prespecified missingness and two cases and controls per cohort",()=>{
+ const data={status:["control","case","control","case","control","case","control","case"],cohort:["A","A","A","A","B","B","B","B"],m1:[1.1,4.1,2.1,null,null,null,null,null],m2:[null,null,null,null,1.2,3.9,2.2,4.9]};
+ assert.throws(()=>prepareUnpairedRocComparisonInputs(data,"status","cohort","m1","m2","control","case","A","B","<","<","no-missing-values"),/prespecified within-cohort/);
+ const prepared=prepareUnpairedRocComparisonInputs(data,"status","cohort","m1","m2","control","case","A","B","<","<","exclude-complete-pairs-prespecified");
+ assert.equal(prepared.missingRows1,1);assert.equal(prepared.missingRows2,0);
+});
+
+test("delegates independent cohort curves and unpaired DeLong test to rStats.js",()=>{
+ let rocCalls=0,comparisonArgs;
+ const curve=(auc)=>({thresholds:[-Infinity,2,Infinity],sensitivities:[1,0.5,0],specificities:[0,0.5,1],auc});
+ const comparison={estimate:[0.9,0.8],statistic:2.1,parameter:8,pValue:0.035,method:"DeLong's test for two ROC curves",warnings:[]};
+ const result=executeUnpairedRocComparison(
+  {status:["control","case","control","case","control","case","control","case"],cohort:["A","A","A","A","B","B","B","B"],m1:[1,4,2,5,null,null,null,null],m2:[null,null,null,null,1.5,3.9,2.4,4.8]},
+  "status","cohort","m1","m2","control","case","A","B","<","<","no-missing-values",
+  (...args)=>{rocCalls++;return curve(rocCalls===1?0.9:0.8);},
+  (...args)=>{comparisonArgs=args;return comparison;}
+ );
+ assert.equal(rocCalls,2);assert.equal(comparisonArgs[2].paired,false);
+ assert.equal(result.methodId,"compare-two-roc-curves");assert.equal(result.comparison,comparison);
+});
