@@ -1700,6 +1700,173 @@
         "Utiliser un modèle mixte ou à mesures répétées pour les facteurs intra-sujets.",
         "Utiliser des contrastes planifiés ou des comparaisons post-hoc ajustées pour répondre à des questions de suivi précises."
       ]
+    },
+    {
+      "id": "model.repeated-anova",
+      "title": "ANOVA à mesures répétées et à plan mixte",
+      "summary": "Analyse des résultats quantitatifs mesurés à plusieurs reprises chez les mêmes sujets, avec possibilité d'inclure des facteurs inter-sujets.",
+      "question": "Les réponses moyennes diffèrent-elles entre les conditions intra-sujets, les groupes inter-sujets ou leur interaction ?",
+      "whenToUse": [
+        "À utiliser lorsque chaque sujet est mesuré dans plusieurs conditions ou à plusieurs moments et qu'une ANOVA univariée à mesures répétées convient.",
+        "Utiliser une ANOVA à plan mixte lorsque des facteurs intra-sujets et inter-sujets sont tous deux présents."
+      ],
+      "assumptions": [
+        "Les mesures d'un même sujet sont dépendantes et doivent être reliées par l'identifiant du sujet.",
+        "L'approche univariée standard exige la sphéricité pour les facteurs intra-sujets ayant trois niveaux ou plus.",
+        "Le modèle repose également sur des hypothèses résiduelles appropriées et un plan à mesures répétées suffisamment complet.",
+        "La fonction aovEz de rStats.js moyenne les cellules sujet-condition dupliquées et supprime les sujets auxquels manque une cellule requise, avec avertissements.",
+        "Les niveaux des facteurs intra-sujets sont pris dans l'ordre de leur première apparition ; les niveaux des facteurs inter-sujets sont triés. Vérifier ces ordres avant d'interpréter les contrastes."
+      ],
+      "interpretation": [
+        "Le tableau d'ANOVA rapporte les tests pour les termes intra-sujets, inter-sujets et d'interaction.",
+        "Le test de Mauchly évalue la sphéricité ; les corrections de Greenhouse–Geisser ou de Huynh–Feldt ajustent les degrés de liberté si nécessaire.",
+        "Les tailles d'effet doivent utiliser la strate d'erreur correcte pour chaque terme à mesures répétées.",
+        "Les valeurs par défaut de aovEz sont les sommes des carrés de type III, la correction de Greenhouse–Geisser et eta carré généralisé ; elles peuvent être modifiées par les options.",
+        "La sortie par défaut utilise les sommes des carrés de type III, la correction de Greenhouse–Geisser et eta carré généralisé ; ces réglages peuvent être modifiés."
+      ],
+      "cautions": [
+        "Ne pas traiter les observations répétées comme des lignes indépendantes.",
+        "La sphéricité est automatiquement satisfaite lorsqu'il n'y a que deux niveaux intra-sujets.",
+        "La suppression des sujets ayant des cellules incomplètes peut modifier la population cible et réduire l'information.",
+        "L'implémentation moyenne les lignes sujet-condition dupliquées et supprime les sujets auxquels manque une cellule requise, avec avertissements ; examiner l'utilisation effective des données avant d'interpréter l'analyse."
+      ],
+      "alternatives": [
+        "Utiliser un modèle linéaire mixte lorsque des données répétées incomplètes ou une structure de covariance plus souple sont importantes.",
+        "Utiliser un test t apparié pour exactement deux conditions répétées lorsque la différence moyenne est la cible."
+      ]
+    },
+    {
+      "id": "model.emmeans",
+      "title": "Moyennes marginales estimées et contrastes de modèle",
+      "summary": "Calcule des prédictions fondées sur le modèle sur une grille de référence, les moyenne sur certaines variables et les compare à l'aide de contrastes.",
+      "question": "Quelles sont les moyennes ajustées par le modèle ou les valeurs prédites pour les groupes sélectionnés, et comment ces valeurs diffèrent-elles ?",
+      "whenToUse": [
+        "À utiliser après l'ajustement d'un modèle pris en charge lorsque les comparaisons doivent tenir compte d'autres facteurs ou covariables du modèle.",
+        "Utiliser les tendances estimées lorsque la question porte sur la manière dont une réponse évolue avec un prédicteur quantitatif.",
+        "Choisir les valeurs de la grille de référence et les poids de moyenne pour correspondre à la question scientifique."
+      ],
+      "assumptions": [
+        "Les moyennes et les contrastes héritent des hypothèses et des estimations de covariance du modèle ajusté.",
+        "La grille de référence détermine les réglages des covariables et les combinaisons de facteurs comparées.",
+        "Les poids de moyenne égaux sont utilisés par défaut ; les poids proportionnels, outer, cell, flat ou explicites définissent des estimands différents.",
+        "Par défaut, les covariables sont ramenées à leurs moyennes et les poids de moyenne sont égaux. Pour les modèles linéaires mixtes, la méthode de degrés de liberté par défaut est Kenward–Roger."
+      ],
+      "interpretation": [
+        "Une moyenne marginale estimée est une prédiction du modèle moyennée sur les variables non spécifiées dans les moyennes demandées.",
+        "Un contraste est une combinaison linéaire de moyennes estimées ; son signe suit l'ordre du contraste.",
+        "Les résultats peuvent être rapportés sur l'échelle du prédicteur linéaire ou transformés sur l'échelle de réponse, par exemple en probabilités ou en taux.",
+        "Une formule bilatérale telle que pairwise ~ A renvoie ensemble les moyennes et leurs contrastes ; l'ajustement par défaut s'applique aux contrastes."
+      ],
+      "cautions": [
+        "Avec des interactions, faire une moyenne sur un facteur en interaction peut être trompeur ; examiner les effets simples ou les contrastes d'interaction.",
+        "Les poids de moyenne et les valeurs des covariables doivent être rapportés, car ils définissent l'estimand.",
+        "Les contrastes par paires nécessitent un ajustement de multiplicité défini.",
+        "Pour les modèles ordinaux, l'échelle par défaut de la grille de référence est latente plutôt qu'une probabilité de catégorie ; choisir l'échelle correspondant à la question."
+      ],
+      "alternatives": [
+        "Utiliser les moyennes de groupe brutes pour une comparaison descriptive non ajustée.",
+        "Utiliser les coefficients de régression lorsque la question scientifique porte directement sur les paramètres conditionnels du modèle."
+      ]
+    },
+    {
+      "id": "model.generalized-linear",
+      "title": "Modèles linéaires généralisés",
+      "summary": "Modélise la moyenne d'une réponse au moyen d'une fonction de lien et d'une composante linéaire fondée sur les prédicteurs, avec une distribution de la famille exponentielle ou une relation moyenne-variance de quasi-vraisemblance.",
+      "question": "Comment la réponse attendue dépend-elle des prédicteurs lorsque le résultat est mal représenté par un modèle linéaire à erreurs normales ?",
+      "whenToUse": [
+        "Utiliser une famille binomiale pour les résultats binaires ou les succès/échecs, les modèles de Poisson ou binomiaux négatifs pour les comptages, et les modèles Gamma pour les résultats continus positifs.",
+        "Choisir la fonction de lien selon l'interprétation scientifique et la structure de la moyenne.",
+        "L'interface GLM générale prend en charge les entrées sous forme de formule/table de données et de matrice ; choisir explicitement la famille et le lien pour correspondre à la réponse et à la question."
+      ],
+      "assumptions": [
+        "La distribution conditionnelle de la réponse et sa fonction de variance sont appropriées aux données.",
+        "Le prédicteur linéaire représente adéquatement la relation sur l'échelle du lien.",
+        "Les observations sont indépendantes sauf si le modèle tient explicitement compte du regroupement ou des mesures répétées.",
+        "La combinaison lien-famille doit être prise en charge.",
+        "La famille par défaut est gaussienne ; spécifier explicitement la famille de réponse pour les résultats binaires, les comptages, les réponses continues positives ou les résultats de quasi-vraisemblance.",
+        "La famille et le lien doivent former une combinaison prise en charge. La valeur par défaut est gaussienne avec lien identité, et non un modèle binaire ou de comptage."
+      ],
+      "interpretation": [
+        "Les coefficients décrivent les changements sur l'échelle du lien ; les transformations par le lien inverse donnent les moyennes ajustées ou probabilités sur l'échelle de réponse.",
+        "Avec un lien logarithmique, les coefficients exponentiés sont des effets multiplicatifs tels que des rapports de taux.",
+        "Les poids et les offsets modifient l'interprétation du modèle et doivent être documentés."
+      ],
+      "cautions": [
+        "Une famille correcte ne garantit pas un prédicteur linéaire ou une structure d'indépendance corrects.",
+        "La surdispersion peut rendre les erreurs-types trop faibles sous une hypothèse de variance de Poisson ou binomiale.",
+        "Les familles quasi n'ont pas de vraisemblance complète ; les AIC et tests du rapport de vraisemblance fondés sur la vraisemblance ne sont donc pas disponibles.",
+        "Les familles quasi spécifient une relation moyenne-variance plutôt qu'une distribution de probabilité complète et une vraisemblance.",
+        "Les familles quasi modélisent une relation moyenne-variance plutôt qu'une vraisemblance probabiliste complète ; leur AIC n'est pas disponible."
+      ],
+      "alternatives": [
+        "Utiliser un modèle linéaire pour une réponse quantitative avec une structure d'erreur conditionnelle approximativement normale.",
+        "Utiliser un modèle mixte ou GEE pour des réponses regroupées.",
+        "Utiliser un modèle binomial négatif lorsque la surdispersion des comptages est importante."
+      ]
+    },
+    {
+      "id": "model.logistic",
+      "title": "Régression logistique",
+      "summary": "Modélise la probabilité d'un résultat binaire à l'aide d'un modèle linéaire généralisé binomial, généralement avec le lien logit.",
+      "question": "Comment les prédicteurs sont-ils associés à la probabilité ou aux cotes de l'événement d'intérêt ?",
+      "whenToUse": [
+        "À utiliser pour un résultat binaire ou des succès et échecs regroupés.",
+        "Définir quel résultat correspond à l'événement/succès et spécifier les niveaux de référence des prédicteurs catégoriels.",
+        "Avec une réponse facteur, définir délibérément l'ordre de ses niveaux : le premier niveau est traité comme un échec et le niveau suivant comme un succès. Une réponse à deux colonnes peut fournir directement les succès et les échecs."
+      ],
+      "assumptions": [
+        "La réponse suit un modèle binomial conditionnellement aux prédicteurs ; les essais individuels sont indépendants sauf si la dépendance est modélisée.",
+        "Le prédicteur linéaire est approprié sur l'échelle du lien choisi.",
+        "Les données doivent contenir suffisamment d'information pour estimer les coefficients ; une séparation complète ou quasi complète peut entraîner des estimations instables.",
+        "La famille binomiale utilise par défaut le lien logit ; les liens probit, cauchit, log et log-log complémentaire sont également pris en charge."
+      ],
+      "interpretation": [
+        "Avec le lien logit, un coefficient est une variation des log-cotes pour une augmentation d'une unité du prédicteur, les autres termes étant maintenus constants.",
+        "L'exponentielle d'un coefficient donne un rapport des cotes conditionnel.",
+        "Les probabilités prédites sont souvent plus faciles à communiquer, mais dépendent des valeurs des autres prédicteurs."
+      ],
+      "cautions": [
+        "Un rapport des cotes n'est généralement pas un rapport de risques, en particulier pour les événements fréquents.",
+        "Le codage de l'événement et les niveaux de référence des facteurs déterminent le sens des coefficients.",
+        "La régression logistique ordinaire ne tient pas automatiquement compte du regroupement ou des résultats répétés."
+      ],
+      "alternatives": [
+        "Utiliser un modèle mixte binomial pour les effets spécifiques aux sujets dans des données regroupées.",
+        "Utiliser GEE pour les effets moyens dans la population dans des données binaires répétées.",
+        "Utiliser des approches de Poisson ou log-binomiales lorsque le rapport de risques est l'estimand souhaité et que le modèle convient."
+      ]
+    },
+    {
+      "id": "model.poisson",
+      "title": "Régression de Poisson",
+      "summary": "Modélise le nombre attendu d'événements ou le taux d'événements à l'aide d'une distribution de réponse de Poisson et d'un lien, généralement logarithmique.",
+      "question": "Comment les prédicteurs sont-ils associés au nombre attendu d'événements ou au taux d'événements par unité d'exposition ?",
+      "whenToUse": [
+        "À utiliser pour des résultats de comptage non négatifs lorsque la relation moyenne-variance conditionnelle est compatible avec un modèle de Poisson.",
+        "Inclure un offset tel que le logarithme du temps-personne ou de la taille de population lorsque les taux plutôt que les nombres bruts sont modélisés.",
+        "La famille de Poisson utilise par défaut le lien logarithmique ; un autre lien pris en charge modifie l'échelle et l'interprétation des coefficients."
+      ],
+      "assumptions": [
+        "Conditionnellement aux prédicteurs, la réponse suit une loi de Poisson dont la variance est égale à la moyenne.",
+        "Les observations sont indépendantes dans le GLM ordinaire.",
+        "La structure de moyenne log-linéaire est appropriée ; l'offset est mesuré correctement.",
+        "L'interface GLM autorise des poids a priori finis non négatifs et un offset fini ; par défaut, les lignes où des variables du modèle, des poids ou un offset sont manquants sont omises."
+      ],
+      "interpretation": [
+        "Avec un lien logarithmique, les coefficients exponentiés sont des rapports de comptages ou de taux conditionnels.",
+        "Un offset fixe le coefficient du logarithme de l'exposition à un, de sorte que les prédictions évoluent avec l'exposition.",
+        "Les nombres ou taux prédits peuvent être transformés sur l'échelle de réponse pour être rapportés."
+      ],
+      "cautions": [
+        "La surdispersion peut rendre les erreurs-types de Poisson trop faibles.",
+        "Un modèle sans offset estime des nombres attendus, et non des taux.",
+        "Les comptages regroupés ou répétés exigent un modèle tenant compte de la dépendance."
+      ],
+      "alternatives": [
+        "Utiliser quasi-Poisson pour ajuster les erreurs-types en présence de surdispersion lorsqu'une vraisemblance n'est pas nécessaire.",
+        "Utiliser une régression binomiale négative pour modéliser la variation supplémentaire par rapport à Poisson avec un paramètre de forme estimé.",
+        "Utiliser GEE ou un modèle mixte pour des comptages regroupés."
+      ]
     }
   ]
 }
