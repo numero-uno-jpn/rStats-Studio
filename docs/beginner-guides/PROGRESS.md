@@ -653,3 +653,10 @@
 - Reviewed the public contracts and implementations of `mcnemarTest`, `cochranQTest` and `stuartMaxwellTest`.
 - Corrected the family explanation to distinguish binary McNemar, multi-category Bowker symmetry, Cochran Q for repeated binary complete blocks, and Stuart–Maxwell marginal homogeneity. Documented the different null hypotheses, correction scope, missing-block handling, degrees of freedom and singular-table limitation.
 - Added the three method-specific API contracts as provenance references. Marked `test.proportion.paired` reviewed; counts are now **117 reviewed, 51 draft**.
+
+
+## 2026-12-20 — Step 67: complete independent-proportion review
+
+- Reviewed the public contracts and implementations of `propTest` and `pairwisePropTest` for independent groups.
+- Clarified equality versus specified-proportion nulls, omnibus degrees of freedom, directional-alternative restrictions, continuity-correction scope, expected-count warnings, and Holm-adjusted pairwise follow-up.
+- Added the pairwise API contract as a provenance reference. Marked `test.proportion.independent` reviewed; counts are now **118 reviewed, 50 draft**.
