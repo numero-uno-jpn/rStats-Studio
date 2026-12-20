@@ -1253,3 +1253,10 @@
 - Preserved common-effect defaults for influence diagnostics and cumulative-order behavior; Q/tau²/I²/H versus prediction-interval distinctions; CR1 versus CR2/HTZ and cluster-count requirements; x−y orientation, repeated-measures and regression Bland–Altman limitations; and Cohen/Fleiss/weighted kappa versus Kendall W assumptions and tie/order conventions.
 - Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 100 of 168 entries.
 - Next: translate concepts 101–105, covering reliability/ICC, internal consistency, method-comparison agreement, ROC analysis and propensity-score matching.
+
+## 2026-12-20 — Step 165: Spanish translation batch 21
+
+- Translated concepts 101–105 into Spanish: intraclass correlation/reliability, internal consistency, method-comparison regression, ROC/AUC analysis and nearest-neighbour matching.
+- Preserved ICC model/target and missingness differences between irr/psych variants; alpha versus omega factor-model assumptions and omega defaults; Deming error-variance ratio and paired-data requirements; ROC class order/direction, partial-AUC specificity scale and paired/whole-curve comparison choices; and ATT/ATC/ATE target populations, no-replacement matching and post-match balance assessment.
+- Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 105 of 168 entries.
+- Next: translate concepts 106–110, covering propensity-score weighting, mediation, interaction probing, principal component analysis and multivariate distance.
