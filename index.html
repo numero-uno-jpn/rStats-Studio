@@ -627,7 +627,7 @@ function renderDunnettExecutionResult(execution){
  const comparisons=(execution.treatmentLevels||[]).map((level,index)=>metric(level+" − "+execution.controlGroupLevel,
   "t = "+fmt(r.statistic[index][0])+" · "+(lang==="ja"?"同時p値":"simultaneous p")+" = "+fmt(r.pValue[index][0]))).join("");
  const countByLevel=new Map((execution.groupCounts||[]).map(group=>[group.level,group.n]));
- const counts=[execution.controlGroupLevel,...(execution.treatmentLevels||[])].map(level=>metric(level+" n",countByLevel.get(level))).join("");
+ const counts=[execution.controlGroupLevel,...(execution.treatmentLevels||[])].map(level=>metric(level+" n",countByLevel.get(level))).join("")+metric(lang==="ja"?"処置群対対照群の比較数":"Treatment-control contrasts",(execution.treatmentLevels||[]).length);
  const alternative=execution.alternative==="two.sided"?(lang==="ja"?"両側":"two-sided"):execution.alternative==="greater"?(lang==="ja"?"処置群 > 対照群":"treatment > control"):(lang==="ja"?"処置群 < 対照群":"treatment < control");
  const warnings=Array.isArray(r.warnings)&&r.warnings.length?"<p class='navigator-muted'>"+esc(r.warnings.join(" "))+"</p>":"";
  const caution=lang==="ja"
