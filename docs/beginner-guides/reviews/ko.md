@@ -10,10 +10,10 @@
 
 | Measure | Result |
 |---|---:|
-| Concepts fully reviewed | 42 / 168 |
-| Reviewed — no issue | 41 |
+| Concepts fully reviewed | 56 / 168 |
+| Reviewed — no issue | 55 |
 | Reviewed — findings | 1 |
-| Blocked / not reviewed | 126 |
+| Blocked / not reviewed | 112 |
 | Critical | 0 |
 | Major | 1 |
 | Minor | 0 |
@@ -124,24 +124,29 @@ All eight fields and every array item were compared directly with English. No co
 - test.sphericity — reviewed, no issue
 - effect.standardized — reviewed, no issue
 
+## Additional reviewed concepts (IDs 43–56)
+
+All eight fields and every array item were compared directly with English. No correction is proposed for these 14 concepts:
+
+- effect.standardized.mean — reviewed, no issue
+- effect.standardized.anova — reviewed, no issue
+- effect.standardized.proportion — reviewed, no issue
+- effect.odds-risk-rate — reviewed, no issue
+- diagnostic.test-accuracy — reviewed, no issue
+- diagnostic.time-dependent — reviewed, no issue
+- model.linear.regression — reviewed, no issue
+- model.anova — reviewed, no issue
+- model.repeated-anova — reviewed, no issue
+- model.emmeans — reviewed, no issue
+- model.generalized-linear — reviewed, no issue
+- model.logistic — reviewed, no issue
+- model.poisson — reviewed, no issue
+- model.quasi-poisson — reviewed, no issue
+
 ## Not reviewed
 
-The following 126 IDs remain unreviewed. No conclusion is made about them:
+The following 112 IDs remain unreviewed. No conclusion is made about them:
 
-- `effect.standardized.mean`
-- `effect.standardized.anova`
-- `effect.standardized.proportion`
-- `effect.odds-risk-rate`
-- `diagnostic.test-accuracy`
-- `diagnostic.time-dependent`
-- `model.linear.regression`
-- `model.anova`
-- `model.repeated-anova`
-- `model.emmeans`
-- `model.generalized-linear`
-- `model.logistic`
-- `model.poisson`
-- `model.quasi-poisson`
 - `model.gamma`
 - `model.negative-binomial`
 - `model.ordinal`
