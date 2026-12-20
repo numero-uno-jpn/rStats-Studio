@@ -487,3 +487,16 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the Poisson mean-variance assumption, offset interpretation, log-link coefficient interpretation, prior-weight and missing-row behavior, and the distinctions among quasi-Poisson, negative-binomial and dependence-aware alternatives. No correction proposed.
+
+### `model.quasi-poisson`
+
+**Status:** reviewed — findings.
+
+All eight fields and all array elements were checked. The translation preserves the mean-model equivalence to Poisson, the role of the dispersion parameter, the log-link interpretation, and the lack of a full likelihood/AIC.
+
+**Finding 1**
+- **Field:** `whenToUse[1]`
+- **Severity:** Minor (readability)
+- **Existing:** 「完全な尤度は不要で、標準誤差を頑健に拡大するだけで十分な場合に使います。」
+- **Suggested replacement:** 「完全な尤度は不要で、過分散に応じて標準誤差を調整すれば十分な場合に使います。」
+- **Rationale:** 「頑健に拡大する」は日本語として不自然で、何に対して頑健なのかも曖昧です。準Poissonの役割である、過分散を反映した標準誤差の調整を直接述べる方が明確です。
