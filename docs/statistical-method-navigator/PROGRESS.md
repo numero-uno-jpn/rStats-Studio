@@ -1533,3 +1533,12 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - GitHub Actions run [50610005748](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50610005748) passed **206/206 Node.js tests** and the complete Chromium suite. The one-sample R 4.6.2 numerical check passed with the production run button enabled.
 - Reconciled coverage: 86 methods, 197 rules, 159 questions, 218 scenarios; 49 routed, 37 unrouted, 25 verified executions, 24 routed-but-not-executable, and 61 not executable overall.
 - Updated `ROUTING-COVERAGE.md` and `PLAN.md`. Commits: method status `a61d448efe0c5396f24d85ba927126e3953036f0`; schema `0e587997b7bcca713c19d8150b860fb7cade2fe8`; execution allowlist `bf148964b7154ab8796f8823eeb47bf7113f7971`; production smoke `e13d03f2c5cf18ef7122f879098a31221a4cf64f`; coverage `b497bfb3261759f61cd8fa776055c0252c04365d`; plan `ba8ffecc1691839eb664e9cf9ff4d0852c4243ac`.
+
+
+### Step 155 — Audit classical one-way ANOVA API and R reference (2026-12-20)
+
+- Rechecked rStats.js v1.43.0 `onewayTest` source/TSDoc and the public tests export. Confirmed `varEqual` defaults to false (Welch), so classical ANOVA must pass `{ varEqual: true }` explicitly; the group-array overload requires at least two observations per group and errors when pooled within-group variance is zero.
+- Confirmed the result contract is omnibus F, numerator/denominator df, p-value, method label, and warnings; no post-hoc contrasts are returned. The Studio adapter will prepare complete cases explicitly rather than relying on API-side missing-value behavior.
+- Extracted R 4.6.2 `aovOneway` fixture case 10 into `fixtures/classical-oneway-anova-rstats-1.43.0.json`: four groups (n=40,35,38,33), F=3.2439617537471075, df=(3,142), p=0.023915449860525916. For a one-factor independent-groups design, this is the classical equal-variance F test equivalent to `onewayTest(groups, { varEqual: true })`.
+- Added `classical-oneway-anova-audit.md` with design/assumption gates and the R reference. Updated the method record's review confidence and evidence; execution status remains `not-integrated`.
+- Commits: fixture `e3bfba4babeb51b131e9fb16db80fa24453bbee9`; audit `04640738ffe44beb9cd5e089acbb4a057be392b8`; method evidence `3b43d3ee9b28db8917c44bd764a2f32d7e6ead63`.
