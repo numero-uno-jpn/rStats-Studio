@@ -279,3 +279,8 @@
 - Confirmed that `work/beginner-guides-data` has merge base `dd2c6c29f9db346df6c9a833fb03aca7ce29f4d0`, the recorded initial commit of the intended `chatgpt/beginner-guides-data` work.
 - The dedicated work branch is 404 commits ahead of that base and 0 behind; it is also 0 behind `main`. No changes were made directly to `main`.
 - The original `chatgpt/beginner-guides-data` branch name is no longer listed on GitHub; all current changes remain on the dedicated `work/beginner-guides-data` branch.
+
+## 2026-12-20 — Step 39: verify every source-reference path against rStats.js
+
+- Compared all **267 unique source-reference paths** used by the 168 concepts against the recursive file tree of rStats.js `main`.
+- All 267 paths exist; the Git tree response was complete (not truncated). No broken source-reference paths were found.
