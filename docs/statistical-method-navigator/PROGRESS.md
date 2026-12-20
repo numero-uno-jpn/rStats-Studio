@@ -897,3 +897,10 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - No public Cramér's V export is present in those declaration surfaces. Recorded this as an upstream capability gap in the Pearson method knowledge and plan.
 - The Navigator will not hand-code Cramér's V in Studio or present it as a computed output until a separately tested public rStats.js implementation exists. This preserves the project rule that statistical calculations belong in rStats.js.
 - Commits: method knowledge `18dc21ad482c4f5391caf2f18f06fa4d7e26c5a4`; plan `c266a2be058b9e01ec5248def621fba44986e588`.
+
+### Step 79 — Cover no-data, all-missing, and positive-continuous boundaries (2026-12-20)
+- Added dataset-profile unit coverage for zero-row and all-missing columns; all remain unclassified with no invented levels or numeric summaries.
+- Added browser checks for header-only CSV rejection without replacing the active dataset, all-missing outcome suppression of hypothesis testing, and explicit positive-continuous scale confirmation.
+- Existing browser checks continue to cover binary event-level confirmation and ordinal category-order confirmation.
+- Validation: GitHub Actions run [50569376578](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50569376578) passed Node.js tests and the full Chromium browser smoke suite.
+- Commit: browser and dataset-profile tests `43f3017004540e9729bc17e960300f44f4bcd115`; this log update follows.
