@@ -1491,3 +1491,13 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Added tests for missingness accounting, input validation, reference/option forwarding, the extracted R fixture, one-sided intervals, unavailable API, and malformed results.
 - GitHub Actions run [50608830753](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50608830753) passed **202/202 Node.js tests** and the complete existing Chromium smoke suite. Browser execution of this new method is not yet wired and remains a later gate.
 - Commits: adapter `e4a349e5233530f2fc10b0b30aae8bbd8a15446e`; tests `fb46355d4d322b7a0a2eb9c9297f2f533bf7ad74`.
+
+
+### Step 151 — Add adaptive one-sample mean questions and synchronized context (2026-12-20)
+
+- Added bilingual adaptive questions for the one-sample t alternative, prespecified complete-case policy when the selected outcome has missing values, and confidence level for the population-mean interval.
+- Added the `oneSampleMean` context schema and profile synchronization for selected outcome, missing count, and missingness state. When no values are missing, the context records `no-missing-values`; when values are missing, it does not assume a policy.
+- Changing the selected outcome, comparison structure, or estimand clears dependent one-sample answers and their answered-question IDs. Changing the alternative clears the downstream confidence-level answer.
+- Added tests for profile-derived missingness, no-missing defaults, and stale-answer invalidation.
+- GitHub Actions run [50609110850](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50609110850) passed **204/204 Node.js tests** and the complete Chromium browser smoke suite.
+- The new questions are not yet exposed by adaptive ask rules; that is the next step. Commits: questions `2728552dfcb7b70a7ba9932bf3fd32c695d64fa4`; context schema `da9513950a3980235a226a1a20f40b5cdcae0c4a`; context synchronization `aac6ecc7c7a6fbe740c5555b1b7c34051fb856ad`; tests `f8d04fb563036f33ab25ad5bfd18255aef42a6a5`.
