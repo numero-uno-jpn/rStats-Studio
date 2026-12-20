@@ -10887,7 +10887,7 @@
         "status": "source-checked",
         "reviewedOn": "2026-12-21",
         "confidence": "moderate",
-        "notes": "Pinned rStats.js v1.43.0 public export and result shape are source-verified. Studio execution passed the production-flow Playwright test against the pinned bundle, including the TSDoc example and independent SciPy 1.17.0 conditional-t cross-check. The route requires a prespecified family, explicit control, Conover procedure, rejected Kruskal–Wallis omnibus result, and prespecified rank alternative. The independent fixture is not an R oracle."
+        "notes": "Pinned rStats.js v1.43.0 public export and result shape are source-verified. Studio execution passed the production-catalog Playwright test in GitHub Actions run 50647489425 with no test-server metadata override, including the TSDoc example and independent SciPy 1.17.0 conditional-t cross-check. The route requires a prespecified family, explicit control, Conover procedure, rejected Kruskal–Wallis omnibus result, and prespecified rank alternative. The independent fixture is not an R oracle."
       }
     },
     {
