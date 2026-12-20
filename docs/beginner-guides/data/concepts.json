@@ -4449,29 +4449,51 @@
       "dependence": "independent",
       "design": "Hierarchical log-linear models represent associations among categorical variables through terms corresponding to fitted margins and interactions.",
       "requirements": [
-        "Provide a non-negative count table with clearly named dimensions and category levels.",
-        "Specify the hierarchical margins/interactions to fit; independence models omit selected interaction terms.",
-        "Structural zeros are different from sampling zeros and affect the model's degrees of freedom.",
-        "The iterative proportional-fitting algorithm estimates expected cell counts that match the selected margins.",
-        "A log-linear model describes association in a multiway table; it does not designate one variable as a response in the same way as logistic regression."
+        "The table contains nonnegative cell counts for two or more categorical dimensions. `loglin` accepts a table and explicit margins; `loglm` accepts a formula and either a table or a frequency data frame.",
+        "The specified margins are maximal terms of a hierarchical log-linear model. Lower-order terms implied by a maximal margin are included automatically. For example, [AB][AC] includes A, AB and AC and represents conditional independence of B and C given A.",
+        "For `loglin`, margin dimensions may be names or one-based indices. The default start table is all ones; a zero in start marks a structural zero and remains zero in the fitted table. An observed zero count with positive start is a sampling zero, not a structural zero.",
+        "For `loglm` with a contingency table, start zeros mark structural zeros and each reduces residual degrees of freedom by one. With a frequency data frame, any cell combination absent from the data is treated as a structural zero; rows with missing frequency or factor are omitted, and an explicitly present zero-frequency cell is a sampling zero.",
+        "The `loglin` result reports likelihood-ratio (G²) and Pearson (X²) statistics, df, fitted counts, zero-sum log-linear parameters, iteration count and final margin deviation. Its df does not adjust for structural zeros; `loglm` subtracts their count from df.",
+        "The likelihood-ratio statistic compares the fitted model with the saturated model. `loglm` stores it as deviance; `loglmAnova` compares nested fits sequentially and tests the last fit against the saturated model.",
+        "loglmAnova requires fits to be nested and based on the same table/cell structure. It reports differences in deviance and df with chi-square p-values; the first row has no comparison and its p-value is NaN. A single fit is accepted and tested against the saturated model.",
+        "loglmResiduals returns one residual per table cell in R's cell order; type = deviance by default, or pearson or response.",
+        "Iterative proportional fitting stops when the largest absolute difference between observed and fitted margins is below eps (0.1 by default) or when iter is reached. loglin defaults to 20 iterations; loglm defaults to 40.",
+        "The default eps = 0.1 is an absolute, relatively loose tolerance. Inspect iterations, deviation and warnings; increase iter and tighten eps when fitted margins are not sufficiently close.",
+        "A missing count in a table passed to loglin yields NaN statistics, fit and parameters; negative counts are rejected. In loglm data-frame input, rows with missing frequency or factor are omitted.",
+        "If any fitted cell is zero, the returned zero-sum log-linear parameter arrays are NaN. Structural zeros constrain the model and its degrees of freedom; they are not interchangeable with observed sampling zeros."
       ]
     },
     "sourceRefs": [
       {
         "path": "spec/rstats-cs/functions/models/loglin.json",
         "section": "semantics",
-        "purpose": "Iterative proportional fitting, fitted margins and structural zeros."
+        "purpose": "Hierarchical margins, IPF, start-table structural zeros, convergence and statistics."
       },
       {
         "path": "spec/rstats-cs/functions/models/loglm.json",
         "section": "semantics",
-        "purpose": "Formula interface and structural-zero degrees of freedom."
+        "purpose": "Formula interface, frequency data-frame missing cells and structural-zero df adjustment."
+      },
+      {
+        "path": "spec/rstats-cs/functions/models/loglm-anova.json",
+        "section": "semantics",
+        "purpose": "Nested-model likelihood-ratio comparisons and saturated-model test."
+      },
+      {
+        "path": "spec/rstats-cs/functions/models/loglm-residuals.json",
+        "section": "semantics",
+        "purpose": "Deviance, Pearson and response residuals."
+      },
+      {
+        "path": "src/models/loglin.ts",
+        "section": "loglin/loglm/loglmAnova/loglmResiduals",
+        "purpose": "IPF stopping rule, degrees-of-freedom calculation, structural-zero handling and residual/model comparison outputs."
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify hierarchy rules, zero-cell behavior and likelihood-ratio/df output against the guide and contracts.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed loglin/loglm contracts and implementation plus loglmAnova/loglmResiduals. Verified maximal-margin hierarchy, IPF, default start and structural-zero distinctions, sampling-zero behavior, df adjustment difference between loglin and loglm, G²/Pearson statistics, saturated and nested model comparisons, residual definitions, missing handling and the loose absolute convergence tolerance.",
+      "languageReview": "English explanation reviewed to distinguish sampling from structural zeros, explain hierarchical margins/conditional independence and clarify that log-linear models do not designate a response variable."
     },
     "schemaVersion": "0.1.0"
   },
