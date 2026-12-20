@@ -20,6 +20,7 @@ import {
   getIndependentProportionsReferenceGroupCandidates,
   getFleissRaterCandidates,
   getCronbachItemCandidates,
+  getIccRatingCandidates,
   getAssociationOutcomeLevelCandidates,
   getAssociationGroupLevelCandidates,
   getAssociationPairedLevelCandidates,
@@ -953,5 +954,65 @@ test("synchronizes selected Cronbach item count, respondent count, numeric stora
     scaleReliability: { itemColumnIds: ["column:item_a", "column:missing"] }
   }, scaleProfile).scaleReliability;
   assert.equal(unavailable.selectedItemsAvailable, false);
+  assert.equal(unavailable.completeData, false);
+});
+
+
+test("ICC candidates expose numeric quantitative rating columns and omit nominal or identifier columns", () => {
+  const iccProfile = {
+    rowCount: 5,
+    columns: [
+      { id: "column:rater_a", name: "rater_a", storageType: "number", inferredMeasurement: "continuous", nValid: 5, nMissing: 0, nUnique: 5, possibleIdentifierSignals: [], distributionSignals: [] },
+      { id: "column:rater_b", name: "rater_b", storageType: "number", inferredMeasurement: "positive-continuous", nValid: 5, nMissing: 0, nUnique: 5, possibleIdentifierSignals: [], distributionSignals: [] },
+      { id: "column:rater_c", name: "rater_c", storageType: "number", inferredMeasurement: "ordinal", nValid: 5, nMissing: 0, nUnique: 5, possibleIdentifierSignals: [], distributionSignals: [] },
+      { id: "column:category", name: "category", storageType: "number", inferredMeasurement: "nominal", nValid: 5, nMissing: 0, nUnique: 3, possibleIdentifierSignals: [], distributionSignals: [] },
+      { id: "column:subject_id", name: "subject_id", storageType: "number", inferredMeasurement: "identifier", nValid: 5, nMissing: 0, nUnique: 5, possibleIdentifierSignals: ["identifier-like-column-name"], distributionSignals: [] },
+      { id: "column:text_rating", name: "text_rating", storageType: "string", inferredMeasurement: "ordinal", nValid: 5, nMissing: 0, nUnique: 5, possibleIdentifierSignals: [], distributionSignals: [] }
+    ]
+  };
+  const candidates = getIccRatingCandidates(iccProfile);
+  assert.deepEqual(candidates.map(option => option.value), ["column:rater_a", "column:rater_b", "column:rater_c"]);
+  assert.ok(getAnalysisPurposeCandidates(iccProfile).some(option => option.value === "quantitative-reliability"));
+  assert.deepEqual(
+    resolveOptionsSource("profile.iccRatingCandidates", iccProfile, {}).map(option => option.value),
+    ["column:rater_a", "column:rater_b", "column:rater_c"]
+  );
+  assert.deepEqual(getIccRatingCandidates({ ...iccProfile, rowCount: 1 }), []);
+});
+
+test("synchronizes ICC rating matrix size, numeric storage, availability, and completeness from the loaded profile", () => {
+  const iccProfile = {
+    rowCount: 5,
+    columns: [
+      { id: "column:rater_a", name: "rater_a", storageType: "number", inferredMeasurement: "continuous", nValid: 5, nMissing: 0, nUnique: 5 },
+      { id: "column:rater_b", name: "rater_b", storageType: "number", inferredMeasurement: "continuous", nValid: 5, nMissing: 0, nUnique: 5 }
+    ]
+  };
+  const complete = synchronizeContext({
+    iccReliability: { ratingColumnIds: ["column:rater_a", "column:rater_b"] }
+  }, iccProfile).iccReliability;
+  assert.equal(complete.raterCount, 2);
+  assert.equal(complete.subjectCount, 5);
+  assert.equal(complete.selectedColumnsAvailable, true);
+  assert.equal(complete.numericRatings, true);
+  assert.equal(complete.completeData, true);
+  assert.equal(complete.hasMissingRatings, false);
+
+  const incompleteProfile = {
+    ...iccProfile,
+    columns: iccProfile.columns.map(column => column.id === "column:rater_b"
+      ? { ...column, nValid: 4, nMissing: 1 }
+      : column)
+  };
+  const incomplete = synchronizeContext({
+    iccReliability: { ratingColumnIds: ["column:rater_a", "column:rater_b"] }
+  }, incompleteProfile).iccReliability;
+  assert.equal(incomplete.completeData, false);
+  assert.equal(incomplete.hasMissingRatings, true);
+
+  const unavailable = synchronizeContext({
+    iccReliability: { ratingColumnIds: ["column:rater_a", "column:missing"] }
+  }, iccProfile).iccReliability;
+  assert.equal(unavailable.selectedColumnsAvailable, false);
   assert.equal(unavailable.completeData, false);
 });
