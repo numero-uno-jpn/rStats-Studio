@@ -343,6 +343,173 @@
         "Verwenden Sie einen Boxplot für eine kompakte Zusammenfassung von Zentrum, Streuung und möglichen Ausreißern.",
         "Verwenden Sie einen Q-Q-Plot, wenn Sie eine Stichprobe mit einer bestimmten Referenzverteilung vergleichen möchten."
       ]
+    },
+    {
+      "id": "describe.frequency",
+      "title": "Häufigkeits- und Anteilstabellen",
+      "summary": "Zählt, wie oft jede Kategorie oder jede Kombination von Kategorien vorkommt, und kann diese Häufigkeiten als Anteile einer angegebenen Gesamtheit ausdrücken.",
+      "question": "Wie viele Beobachtungen entfallen auf jede Kategorie, und welchen Anteil an einer klar definierten Gesamtzahl stellen sie dar?",
+      "whenToUse": [
+        "Verwenden Sie diese Tabellen für nominale oder ordinale Variablen sowie für Kreuztabellierungen von zwei oder mehr kategorialen Variablen.",
+        "Häufigkeiten bewahren die Information über den Stichprobenumfang; ergänzen Sie Anteile, wenn relative Häufigkeiten verglichen werden sollen."
+      ],
+      "assumptions": [
+        "Bei einer einfaktoriellen Häufigkeitstabelle sollten sich die Kategorien gegenseitig ausschließen.",
+        "Ein Anteil ist nur sinnvoll interpretierbar, wenn sein Nenner angegeben wird.",
+        "Bei mehrdimensionalen Tabellen verändert die Wahl des Zeilen-, Spalten- oder Gesamtnenners die Interpretation.",
+        "table schließt fehlende Werte standardmäßig aus; xtabs entfernt Zeilen mit fehlenden Werten in einer Formelvariablen, sofern addNA nicht aktiviert ist. tabulate ist für ganzzahlige Klassen vorgesehen und schneidet Eingabewerte gegen null ab."
+      ],
+      "interpretation": [
+        "Eine Häufigkeit ist die Anzahl der Beobachtungen in einer Kategorie oder Tabellenzelle.",
+        "Eine Anteiltabelle dividiert die Häufigkeiten durch eine festgelegte Gesamtzahl oder ausgewählte Randhäufigkeiten.",
+        "Randhäufigkeiten fassen Beobachtungen über eine oder mehrere Dimensionen zusammen; dabei können Unterschiede innerhalb von Schichten verborgen bleiben.",
+        "table schließt fehlende Werte standardmäßig aus; useNA fügt sie als letzte Kategorie hinzu. Numerische Werte mit identischem Text bei 15 signifikanten Stellen werden unter dem kleinsten Wert zusammengefasst."
+      ],
+      "cautions": [
+        "Verwenden Sie Prozentwerte in einem nachfolgenden Test nicht so, als wären es Häufigkeiten.",
+        "Geben Sie stets an, ob Prozentwerte sich auf die gesamte Stichprobe, auf Zeilen, Spalten oder eine andere Untergruppe beziehen.",
+        "Eine Häufigkeit von null bedeutet, dass eine mögliche Kategorie nicht beobachtet wurde; eine fehlende Kategorie kann dagegen bedeuten, dass sie in den Daten gar nicht vertreten war.",
+        "tabulate schneidet Werte gegen null ab und zählt nur ganzzahlige Klassen 1..nbins; es ist keine allgemeine kategoriale Häufigkeitstabelle. xtabs entfernt Zeilen mit fehlenden Formelvariablen, sofern addNA nicht aktiviert ist, und behält ungenutzte Faktorstufen bei, sofern dropUnusedLevels nicht true ist."
+      ],
+      "alternatives": [
+        "Für den Test auf Zusammenhang zwischen zwei kategorialen Variablen verwenden Sie einen geeigneten Kontingenztaf eltest.",
+        "Für den Vergleich eines oder zweier Anteile verwenden Sie ein Verfahren, das zum jeweiligen unabhängigen oder gepaarten Stichprobendesign passt."
+      ]
+    },
+    {
+      "id": "describe.outliers",
+      "title": "Explorative Kennzeichnung von Ausreißern",
+      "summary": "Verwendet Quartile und den Interquartilsabstand, um Beobachtungen zu kennzeichnen, die weit vom zentralen Bereich einer Stichprobe entfernt liegen.",
+      "question": "Welche beobachteten Werte liegen nach einer deskriptiven Regel ungewöhnlich weit vom Großteil der Daten entfernt?",
+      "whenToUse": [
+        "Verwenden Sie Boxplot-Kennzahlen als explorative Zusammenfassung eines quantitativen Merkmals, bei Bedarf getrennt nach Gruppen.",
+        "Nutzen Sie die Kennzeichnungen als Anlass zur Datenprüfung und weiteren Untersuchung, nicht als automatische Löschregel."
+      ],
+      "assumptions": [
+        "Die verbreitete 1,5-IQR-Regel ist eine deskriptive Konvention und kein probabilistischer Test.",
+        "Die Zahl der gekennzeichneten Beobachtungen hängt von der Verteilungsform, dem Stichprobenumfang und der verwendeten Regel ab.",
+        "boxplotStats verwendet standardmäßig coef = 1.5, doConf = true und doOut = true; mit coef = 0 reichen die Whisker bis zu den Extremwerten."
+      ],
+      "interpretation": [
+        "Die Box reicht vom ersten bis zum dritten Quartil; die Linie markiert den Median.",
+        "Der IQR ist der Abstand zwischen dem dritten und dem ersten Quartil.",
+        "Werte außerhalb der Whisker-Regel werden als mögliche Ausreißer gekennzeichnet, können aber gültige Beobachtungen sein."
+      ],
+      "cautions": [
+        "Schiefe oder schwer schwänzige Daten können viele Kennzeichnungen erzeugen, auch wenn keine Datenfehler vorliegen.",
+        "Ein ungewöhnlicher Ergebniswert ist nicht zwangsläufig einflussreich in einem Regressionsmodell; der Einfluss hängt auch von den Prädiktorwerten und der Modellstruktur ab.",
+        "Entfernen Sie gekennzeichnete Beobachtungen nicht ohne dokumentierten wissenschaftlichen oder datenqualitätsbezogenen Grund.",
+        "boxplotStats entfernt NaN-Werte, behält aber Unendlichkeiten bei; diese können nach der standardmäßigen 1,5-IQR-Regel als Ausreißer erscheinen.",
+        "NaN-Werte werden entfernt, positive und negative Unendlichkeit bleiben jedoch erhalten und können als Ausreißer gekennzeichnet werden."
+      ],
+      "alternatives": [
+        "Verwenden Sie einen formalen Ausreißertest nur, wenn seine Verteilungsannahmen und der Testkontext geeignet sind.",
+        "Für modellspezifischen Einfluss untersuchen Sie Hebelwerte, Residuen und Einflussmaße, statt sich allein auf einen Boxplot zu stützen."
+      ]
+    },
+    {
+      "id": "association.correlation",
+      "title": "Korrelation zwischen zwei Variablen",
+      "summary": "Quantifiziert Richtung und Stärke des Zusammenhangs zwischen gepaarten Messungen zweier Variablen.",
+      "question": "Treten größere Werte der einen Variablen tendenziell gemeinsam mit größeren oder kleineren Werten der anderen auf?",
+      "whenToUse": [
+        "Verwenden Sie die Pearson-Korrelation für einen linearen Zusammenhang zwischen quantitativen Variablen.",
+        "Verwenden Sie die Spearman-Korrelation für einen monotonen Zusammenhang, der anhand von Rängen beurteilt wird.",
+        "Verwenden Sie Kendalls Tau-b für einen Rangzusammenhang mit Berücksichtigung von Bindungen.",
+        "Verwenden Sie cor, um eine einzelne Korrelation oder eine Korrelationsmatrix zu schätzen; verwenden Sie corTest, wenn inferenzstatistisch geprüft werden soll, ob eine Populationskorrelation null ist."
+      ],
+      "assumptions": [
+        "Die beiden Werte jedes Paares müssen zur selben Untersuchungseinheit gehören.",
+        "Für die üblichen Inferenztests sollten die Paare zwischen den Einheiten unabhängig sein.",
+        "Die Pearson-Korrelation fasst lineare Zusammenhänge zusammen; ein starker nichtlinearer Zusammenhang kann einen kleinen Pearson-Koeffizienten haben.",
+        "p-Wert und Konfidenzintervall hängen von der Methode und ihren Annahmen ab.",
+        "Bei der Pearson-Korrelation verwenden der übliche t-Test und das Fisher-z-Intervall die angegebenen Referenzapproximationen; bei kleinen Stichproben und einflussreichen Beobachtungen ist besondere Vorsicht geboten. Kendall und Spearman verwenden stattdessen rangbasierte Verfahren."
+      ],
+      "interpretation": [
+        "Ein positiver Koeffizient zeigt an, dass größere Werte tendenziell gemeinsam auftreten; ein negativer Koeffizient bedeutet, dass größere Werte der einen Variablen tendenziell mit kleineren Werten der anderen einhergehen.",
+        "Der Betrag beschreibt den Zusammenhang auf einer Skala von −1 bis 1; Werte nahe null weisen auf einen geringen Zusammenhang der durch diesen Koeffizienten gemessenen Art hin.",
+        "Ein Korrelationstest prüft die Evidenz gegen seinen festgelegten Nullwert; er schätzt keinen kausalen Effekt.",
+        "corTest prüft die Nullhypothese, dass die Populationskorrelation null ist; Pearson, Spearman und Kendall verwenden jeweils methodenspezifische Test- und Intervallverfahren.",
+        "Die Nullhypothese von corTest lautet, dass die Populationskorrelation null ist. Ein Pearson-Konfidenzintervall wird bei Kendall- oder Spearman-Tests nicht zurückgegeben."
+      ],
+      "cautions": [
+        "Korrelation belegt keine Kausalität.",
+        "Ausreißer und Mischungen von Untergruppen können einen Korrelationskoeffizienten erheblich verändern.",
+        "Paarweiser Ausschluss fehlender Werte kann dazu führen, dass verschiedene Einträge einer Korrelationsmatrix auf unterschiedlichen Beobachtungsgruppen beruhen.",
+        "Bei paarweise vollständiger Behandlung fehlender Werte in einer Korrelationsmatrix können verschiedene Einträge unterschiedliche Untersuchungseinheiten verwenden; die resultierende Matrix muss deshalb nicht positiv semidefinit sein."
+      ],
+      "alternatives": [
+        "Verwenden Sie eine partielle Korrelation, wenn der Zusammenhang nach linearer Adjustierung für festgelegte Kovariaten untersucht werden soll.",
+        "Bei ordinalen latenten Variablen kommen polychorische oder polyseriale Korrelationen infrage, die zusätzliche Annahmen erfordern."
+      ]
+    },
+    {
+      "id": "association.partial-correlation",
+      "title": "Partielle Korrelation",
+      "summary": "Misst den linearen Zusammenhang zwischen zwei Variablen, nachdem ihre linearen Beziehungen zu einer oder mehreren weiteren Variablen herausgerechnet wurden.",
+      "question": "Wie stark hängen zwei Variablen zusammen, wenn die angegebenen Kovariaten berücksichtigt werden?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren, wenn der lineare Zusammenhang zweier quantitativer Variablen nach Adjustierung für weitere gemessene quantitative Variablen interessiert.",
+        "Nehmen Sie nur die Variablen als zusätzliche Spalten auf, auf die Sie konditionieren möchten; partialR adjustiert für jede Spalte außer dem ausgewählten Variablenpaar."
+      ],
+      "assumptions": [
+        "Alle Spalten müssen dieselben, korrekt ausgerichteten Untersuchungseinheiten beschreiben; für die übliche Inferenzinterpretation müssen die Zeilen unabhängig sein.",
+        "Die Adjustierung ist linear: Jede ausgewählte Variable wird um ihre linearen Zusammenhänge mit allen übrigen Spalten bereinigt.",
+        "Die Eingabematrix muss vollständig sein und endliche Werte enthalten; fehlende Werte werden nicht automatisch ausgelassen oder imputiert."
+      ],
+      "interpretation": [
+        "Das Ergebnis ist die partielle Korrelation zwischen den ausgewählten Spalten, nachdem ihre linearen Zusammenhänge mit allen übrigen Spalten entfernt wurden.",
+        "Äquivalent dazu ist sie die Pearson-Korrelation zwischen den Residuen, die entstehen, wenn jede der ausgewählten Variablen separat auf die Kontrollvariablen regressiert wird.",
+        "Bei nur zwei Spalten gibt es keine Kontrollvariablen; das Ergebnis ist dann die gewöhnliche Pearson-Korrelation.",
+        "Der Koeffizient liegt zwischen −1 und 1 und beschreibt Richtung und Stärke des verbleibenden linearen Zusammenhangs."
+      ],
+      "cautions": [
+        "partialR gibt nur einen Koeffizienten zurück; ein p-Wert oder Konfidenzintervall wird nicht berechnet.",
+        "Kollineare Kontrollvariablen, eine singuläre Korrelationsmatrix oder Spalten mit Varianz null können die Berechnung undefiniert machen.",
+        "Das Ergebnis hängt davon ab, welche Variablen als Kontrollen einbezogen werden und welche lineare Adjustierung verwendet wird.",
+        "Die Adjustierung für gemessene Variablen beseitigt für sich genommen weder unbeobachtetes Confounding noch belegt sie einen kausalen Effekt."
+      ],
+      "alternatives": [
+        "Verwenden Sie eine gewöhnliche Korrelation, wenn keine Adjustierungsvariablen benötigt werden.",
+        "Verwenden Sie ein Regressionsmodell, wenn ein Ergebniszusammenhang mit Kovariatenadjustierung geschätzt werden soll und Standardfehler oder Konfidenzintervalle benötigt werden."
+      ]
+    },
+    {
+      "id": "association.ordinal",
+      "title": "Zusammenhang zwischen ordinalen Variablen",
+      "summary": "Misst den Zusammenhang zwischen geordneten Kategorien anhand von Rangübereinstimmung oder einem latenten Modell kontinuierlicher Variablen.",
+      "question": "Treten höhere Kategorien der einen Variablen tendenziell gemeinsam mit höheren oder niedrigeren Kategorien der anderen auf?",
+      "whenToUse": [
+        "Verwenden Sie die polychorische Korrelation für zwei ordinale Variablen, wenn ein latentes bivariates Normalmodell wissenschaftlich plausibel ist.",
+        "Verwenden Sie die polyseriale Korrelation für eine kontinuierliche und eine ordinale Variable unter dem entsprechenden latenten bivariaten Normalmodell.",
+        "Verwenden Sie Goodman–Kruskals Gamma für einen ordinalen Zusammenhang, wenn ein rangbasiertes Maß auf Grundlage konkordanter und diskordanter Paare geeignet ist und kein latentes Normalmodell gewünscht wird."
+      ],
+      "assumptions": [
+        "Die polychorische Korrelation setzt voraus, dass beide ordinalen Variablen durch Schwellenbildung aus latenten kontinuierlichen normalverteilten Variablen entstehen, die einer bivariaten Normalverteilung folgen.",
+        "Die polyseriale Korrelation setzt voraus, dass die kontinuierliche Variable und die latente Variable hinter den ordinalen Kategorien gemeinsam bivariat normalverteilt sind.",
+        "Die standardmäßige polychorische/polyseriale Schätzung erfolgt zweistufig; ML: true schätzt Schwellen und Korrelation gemeinsam. stdErr: true ergänzt Unsicherheitsschätzungen und einen Chi-Quadrat-Anpassungstest der bivariaten Normalverteilung.",
+        "Goodman–Kruskals Gamma erfordert eine sinnvolle ordinale Reihenfolge beider Tabellendimensionen; es basiert auf konkordanten und diskordanten Paaren und schließt Paare aus, die bei einer der Variablen gebunden sind."
+      ],
+      "interpretation": [
+        "Polychorisches und polyseriales rho schätzen die Korrelation zwischen den zugrunde liegenden kontinuierlichen Variablen, nicht die Pearson-Korrelation zwischen den beobachteten Kategoriecodes.",
+        "Bei der Standardschätzung werden zunächst die Kategorieschwellen anhand der Randverteilungen geschätzt; anschließend wird die Korrelation bedingt auf diese Schwellen geschätzt. Mit ML: true ist gemeinsame Maximum-Likelihood-Schätzung verfügbar.",
+        "Mit stdErr: true enthält das Ergebnis Varianzen, Schwellen und einen Chi-Quadrat-Test der bivariaten Normalverteilung. Dieser Chi-Quadrat-Test beurteilt die Anpassung des latenten Modells; er prüft nicht, ob die Korrelation null ist.",
+        "Goodman–Kruskals Gamma ist (C − D)/(C + D), wobei C und D konkordante bzw. diskordante Paare zählen. Positive Werte zeigen Konkordanz, negative Werte Diskordanz und Werte nahe null wenig Netto-Zusammenhang unter den vergleichbaren Paaren an.",
+        "Gamma gibt außerdem einen asymptotischen Standardfehler und ein auf [−1, 1] begrenztes Wald-Konfidenzintervall zurück; ein p-Wert wird nicht ausgegeben."
+      ],
+      "cautions": [
+        "Verwenden Sie polychorische/polyseriale Korrelationen nicht allein deshalb, weil Variablen mit Zahlen codiert sind; das latente bivariate Schwellen-Normalmodell ist eine inhaltliche Annahme.",
+        "Die polychorische/polyseriale Korrelation ist nicht dasselbe wie die Pearson-Korrelation auf beliebigen ordinalen Kategoriecodes.",
+        "Bei Vektoreingaben werden Paare ausgelassen, bei denen eine der beiden Variablen fehlt. Bei polychorischen Tabelleneingaben werden Zeilen oder Spalten mit Randsumme null entfernt und Warnungen ausgegeben.",
+        "Polyserial erfordert eine endliche, nicht konstante kontinuierliche Variable und mindestens zwei ordinale Kategorien. Erreicht die geschätzte Korrelation ±0.9999, wird der Schätzwert begrenzt und eine Warnung ausgegeben.",
+        "Der mit stdErr: true zurückgegebene Chi-Quadrat-Wert ist eine Anpassungsprüfung des bivariaten Normalmodells und kein Signifikanztest der Korrelation.",
+        "Gamma ignoriert Paare, die bei mindestens einer ordinalen Variablen gebunden sind; daher kann es sich deutlich von Maßen unterscheiden, die Bindungen ausdrücklich berücksichtigen. Gibt es keine vergleichbaren konkordanten oder diskordanten Paare, sind Schätzung und Intervall undefiniert."
+      ],
+      "alternatives": [
+        "Verwenden Sie Spearman- oder Kendall-Korrelationen für Rangzusammenhänge ohne latentes Normal-Schwellenmodell.",
+        "Verwenden Sie Pearson-Korrelation für zwei quantitative Variablen, wenn ein linearer Zusammenhang das Ziel ist.",
+        "Verwenden Sie ein ordinales Regressionsmodell, wenn eine ordinale Zielvariable durch Prädiktoren erklärt werden soll."
+      ]
     }
   ]
 }
