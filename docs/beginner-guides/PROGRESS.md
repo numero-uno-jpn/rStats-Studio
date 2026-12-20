@@ -473,3 +473,10 @@
 - Corrected the export mapping for `decompDesign`: its Q decomposition is a network meta-analysis procedure, not a general multivariate meta-analysis method. Added the corresponding source reference to `meta.network`.
 - Kept `meta.effect-size` in draft because the `escalc` public contract's prose measure list conflicts with its accepted-values list; recorded the default continuity-correction behavior without guessing the unresolved catalogue.
 - Marked four concepts reviewed. Cumulative reviewed concepts: **53**; remaining drafts: **115**.
+
+## 2026-12-20 — Step 71: review publication-bias, influence and heterogeneity diagnostics
+
+- Reviewed the public contracts for `metabias`, `trimfill`, `metainf`, `metacum`, `baujat`, `heterogeneityIntervals`, `genqInterval` and `robustRma`.
+- Added minimum-study requirements and the continuous-outcome-only Egger default; documented trim-and-fill's L0/REML behavior, common-effect defaults for influence analyses, cumulative study-order handling, Baujat's coordinate-only output, heterogeneity interval targets and CR1/CR2 cluster-robust inference.
+- Rechecked network and sparse-event contracts but kept both concepts in draft because their public metadata contain unresolved defaults (netmeta tau-squared and Mantel–Haenszel/Peto continuity correction). Their known method distinctions and warnings were added without guessing.
+- Marked four concepts reviewed. Cumulative reviewed concepts: **57**; remaining drafts: **111**.

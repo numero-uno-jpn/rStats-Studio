@@ -2863,7 +2863,8 @@
       "whenToUse": [
         "Use when studies compare multiple treatments and the treatment network is connected.",
         "Use direct and indirect evidence together when the transitivity and consistency assumptions are scientifically defensible.",
-        "Use discomb for additive component network analysis when the network may be disconnected; it is limited to two-arm studies and is distinct from netmeta."
+        "Use discomb for additive component network analysis when the network may be disconnected; it is limited to two-arm studies and is distinct from netmeta.",
+        "netmeta requires a connected network and handles multi-arm comparisons as correlated. netcomb decomposes a fitted network; discomb estimates additive treatment components, permits disconnected networks, and is limited to two-arm studies."
       ],
       "assumptions": [
         "The network must be connected and treatment contrasts consistently oriented.",
@@ -2874,13 +2875,15 @@
       "interpretation": [
         "A relative effect compares one treatment with another in the specified direction.",
         "Network estimates combine direct comparisons with indirect paths through other treatments.",
-        "Treatment rankings summarize relative ordering but do not by themselves establish clinically meaningful differences."
+        "Treatment rankings summarize relative ordering but do not by themselves establish clinically meaningful differences.",
+        "decompDesign partitions network Q into within-design and between-design components; this is distinct from multivariate meta-analysis of correlated outcomes."
       ],
       "cautions": [
         "Disconnected subnetworks cannot be estimated as one connected network.",
         "Inconsistency between direct and indirect evidence is distinct from heterogeneity within comparisons.",
         "Ranking probabilities can be uncertain and should not replace effect estimates and intervals.",
-        "netmeta requires a connected network; discomb is a separate additive component analysis that can handle disconnected networks. Do not generalize the connected-network requirement to every network-related function."
+        "netmeta requires a connected network; discomb is a separate additive component analysis that can handle disconnected networks. Do not generalize the connected-network requirement to every network-related function.",
+        "The public netmeta summary says omitted tau-squared is estimated, while its option metadata lists a default of zero; verify the effective behavior before relying on that default."
       ],
       "alternatives": [
         "Use pairwise meta-analysis when only one treatment contrast is relevant.",
@@ -2894,13 +2897,15 @@
       "question": "What is the pooled treatment effect when many studies have very few or zero events?",
       "whenToUse": [
         "Use when two-arm binary outcomes are rare and study-level effect estimates may be unstable or undefined.",
-        "Choose the method according to event rarity, treatment effect size, allocation balance and the desired equal-effects or random-effects structure."
+        "Choose the method according to event rarity, treatment effect size, allocation balance and the desired equal-effects or random-effects structure.",
+        "rmaMh is an equal-effects Mantel–Haenszel method for odds ratios, risk ratios, risk differences, incidence-rate ratios or differences; rmaPeto is an equal-effects odds-ratio method."
       ],
       "assumptions": [
         "The event and non-event counts for both arms must be correctly coded.",
         "Mantel–Haenszel pools study tables directly; Peto uses an approximation that works best under particular conditions.",
         "Binomial-normal models can analyze arm-level counts with study-level random effects.",
-        "Zero-event and double-zero studies are handled differently across methods; inspect the method's inclusion rules."
+        "Zero-event and double-zero studies are handled differently across methods; inspect the method's inclusion rules.",
+        "The binomial-normal/Poisson-normal rmaGlmm models have their own model and method options; the defaults are UM.FS and random-effects maximum likelihood."
       ],
       "interpretation": [
         "The pooled result is usually reported as a risk ratio or odds ratio after back-transformation from the log scale.",
@@ -2911,7 +2916,8 @@
         "Peto's method can be biased when treatment effects are large or allocation is unbalanced.",
         "A continuity correction can materially change rare-event results.",
         "Different rare-event methods can yield different answers because they make different assumptions.",
-        "The Mantel–Haenszel implementation also supports incidence-rate measures using person-time; these are rates, not risks."
+        "The Mantel–Haenszel implementation also supports incidence-rate measures using person-time; these are rates, not risks.",
+        "The rmaMh and rmaPeto public contracts disagree about the default continuity-correction amount. Do not assume a particular default without checking the effective option behavior."
       ],
       "alternatives": [
         "Use inverse-variance random-effects meta-analysis when study-level effect estimates are stable.",
@@ -2925,18 +2931,21 @@
       "question": "Are smaller or less precise studies showing systematically different effects from larger studies?",
       "whenToUse": [
         "Use as exploratory diagnostics when there are enough studies for funnel shape and asymmetry tests to be informative.",
-        "Combine visual inspection with rank-based or regression-based tests where appropriate."
+        "Combine visual inspection with rank-based or regression-based tests where appropriate.",
+        "The metabias helper requires at least three studies. Egger is the documented default for continuous outcomes; specify the method explicitly for binary outcomes."
       ],
       "assumptions": [
         "Funnel asymmetry can arise from publication bias, but also from heterogeneity, study quality, chance or effect modification.",
         "Rank and regression tests have limited power when the number of studies is small.",
         "Trim-and-fill assumes a particular symmetry pattern and imputes hypothetical studies.",
-        "metabias requires at least three studies; trim-and-fill requires at least three studies with usable weights. The default Egger method is specified for continuous outcomes, while the binary default should be checked."
+        "metabias requires at least three studies; trim-and-fill requires at least three studies with usable weights. The default Egger method is specified for continuous outcomes, while the binary default should be checked.",
+        "Trim-and-fill requires at least three studies with usable weights, uses the L0 estimator, and defaults to REML for the augmented meta-analysis."
       ],
       "interpretation": [
         "A symmetric funnel plot is compatible with no small-study effect but does not prove absence of publication bias.",
         "A significant asymmetry test indicates an association between effect and precision under the test model, not the cause of that association.",
-        "Trim-and-fill produces a sensitivity estimate after adding hypothetical studies."
+        "Trim-and-fill produces a sensitivity estimate after adding hypothetical studies.",
+        "When no side is specified, trim-and-fill chooses the side opposite the asymmetry based on an Egger-type regression of effect on standard error."
       ],
       "cautions": [
         "Do not label funnel asymmetry as proof of publication bias.",
@@ -2963,12 +2972,14 @@
         "The diagnostic is based on a fitted meta-analysis or the corresponding study-level estimates and variances.",
         "The cumulative order must be specified and scientifically meaningful.",
         "Influence measures depend on the chosen meta-analysis model.",
-        "Leave-one-out and cumulative meta-analysis default to the common-effect model; request random-effects pooling explicitly when that is the intended analysis."
+        "Leave-one-out and cumulative meta-analysis default to the common-effect model; request random-effects pooling explicitly when that is the intended analysis.",
+        "Leave-one-out and cumulative procedures default to common-effect pooling; request pooled = random for random-effects steps. The parent method is used for each refit."
       ],
       "interpretation": [
         "Leave-one-out results show the pooled estimate after omitting each study in turn.",
         "Cumulative results show how the pooled estimate evolves as studies are added in the chosen order.",
-        "A Baujat function returns the coordinates for a Baujat plot (heterogeneity contribution and influence on the common-effect estimate); a plotting step is separate."
+        "A Baujat function returns the coordinates for a Baujat plot (heterogeneity contribution and influence on the common-effect estimate); a plotting step is separate.",
+        "Cumulative meta-analysis follows the study order in the fitted object; a study without usable weight repeats the preceding step, and steps before the first usable study are missing."
       ],
       "cautions": [
         "A study being influential does not mean it is invalid.",
@@ -2999,7 +3010,8 @@
         "Tau-squared is an absolute estimate of between-study variance on the effect scale.",
         "I-squared is a proportion-like summary and should not be interpreted without considering the magnitude and context of effects.",
         "The prediction interval estimates where the true effect of a new comparable study may lie.",
-        "The H and I-squared interval helper gives intervals for those heterogeneity summaries; the generalized-Q interval targets tau-squared, not the prediction interval for a new study."
+        "The H and I-squared interval helper gives intervals for those heterogeneity summaries; the generalized-Q interval targets tau-squared, not the prediction interval for a new study.",
+        "The H and I-squared helper returns intervals for those heterogeneity summaries (H is at least 1); the generalized-Q helper gives a confidence interval for tau-squared, not a new-study prediction interval."
       ],
       "cautions": [
         "I-squared alone does not tell whether heterogeneity is clinically important.",
@@ -3024,17 +3036,20 @@
         "The cluster labels must align with the fitted effect estimates.",
         "The default CR1 sandwich estimator treats clusters as independent.",
         "CR2 with Satterthwaite degrees of freedom and HTZ tests is available as an alternative.",
-        "The number of independent clusters, not the number of effect sizes, governs the reliability of robust inference."
+        "The number of independent clusters, not the number of effect sizes, governs the reliability of robust inference.",
+        "The default CR1 adjustment multiplies the sandwich by n/(n−p), where n is the number of independent clusters. The cluster count must exceed the number of model coefficients."
       ],
       "interpretation": [
         "The robust procedure changes standard errors, confidence intervals and tests but leaves the coefficient estimates unchanged.",
         "The default adjusted CR1 variance multiplies the sandwich estimator by n/(n-p), with n clusters and p coefficients.",
-        "The CR2 option uses Satterthwaite degrees of freedom and an HTZ test for joint coefficients."
+        "The CR2 option uses Satterthwaite degrees of freedom and an HTZ test for joint coefficients.",
+        "With clubSandwich = true, CR2 uses Satterthwaite degrees of freedom for coefficient t tests and an HTZ joint test; the ordinary adjust option is ignored."
       ],
       "cautions": [
         "Few independent clusters can make robust inference unreliable.",
         "Robust variance does not fix biased effect estimates or a wrongly specified mean model.",
-        "Do not confuse cluster-robust inference with a multilevel model that estimates random-effect variance components."
+        "Do not confuse cluster-robust inference with a multilevel model that estimates random-effect variance components.",
+        "Robust inference requires a cluster label for every effect estimate used by the fitted model; misaligned labels invalidate the calculation."
       ],
       "alternatives": [
         "Use a multilevel or multivariate meta-analysis when the dependence structure can be modelled explicitly.",

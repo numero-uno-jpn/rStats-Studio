@@ -5300,7 +5300,10 @@
         "Multi-arm trials contribute correlated comparisons and must be represented consistently.",
         "The transitivity assumption requires that effect modifiers are sufficiently comparable across treatment comparisons.",
         "Consistency requires direct and indirect evidence to agree; network inconsistency is distinct from within-comparison heterogeneity.",
-        "netmeta requires a connected network and models multi-arm comparisons as correlated; netcomb decomposes a fitted network, while discomb estimates additive treatment components and can handle disconnected networks but is limited to two-arm studies."
+        "netmeta requires a connected network and models multi-arm comparisons as correlated; netcomb decomposes a fitted network, while discomb estimates additive treatment components and can handle disconnected networks but is limited to two-arm studies.",
+        "netmeta uses the treatment contrast orientation treat1 versus treat2; multi-arm studies contribute correlated comparisons and must be mutually consistent.",
+        "The network must be connected for netmeta. discomb is a separate additive component method that can handle disconnected networks but only two-arm studies; netcomb decomposes a fitted network.",
+        "decompDesign partitions network Q into within-design and between-design components."
       ]
     },
     "sourceRefs": [
@@ -5317,7 +5320,7 @@
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "The public contracts distinguish connected-network netmeta, netcomb decomposition of a fitted network, and discomb additive component analysis, which can handle disconnected networks but only two-arm studies.",
+      "statisticalReview": "Reviewed netmeta, netcomb, discomb and decompDesign distinctions, connectedness, multi-arm comparisons, treatment orientation and within/between-design Q. The omitted-tau2 default remains unresolved between the netmeta summary and option metadata; keep draft until reconciled.",
       "languageReview": "English draft."
     },
     "schemaVersion": "0.1.0"
@@ -5353,7 +5356,10 @@
         "Mantel–Haenszel and Peto procedures pool study tables directly and have different assumptions from inverse-variance random-effects models.",
         "Peto's method is an approximation and can be biased when treatment effects are large or allocation is unbalanced.",
         "Zero-event studies and double-zero studies require a method that handles them explicitly; do not add arbitrary continuity corrections without justification.",
-        "The binomial-normal rmaGlmm family supports several arm-level structures (2x2 tables, event counts or proportions); verify the selected model and link before interpreting it."
+        "The binomial-normal rmaGlmm family supports several arm-level structures (2x2 tables, event counts or proportions); verify the selected model and link before interpreting it.",
+        "rmaMh is an equal-effects Mantel–Haenszel procedure for OR, RR, RD, IRR or IRD; its default measure is OR. rmaPeto is an equal-effects odds-ratio method.",
+        "rmaGlmm fits binomial-normal or Poisson-normal models; its default model is UM.FS, default method is random-effects ML, and double-zero/double-all-event tables are dropped by default where applicable.",
+        "The public rmaMh/rmaPeto contracts disagree between the option metadata and descriptions about the default continuity-correction amount; do not state a single default until reconciled."
       ]
     },
     "sourceRefs": [
@@ -5380,7 +5386,7 @@
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "Verify zero-event handling, rate versus binary input forms, and the equal/random-effects variants of each sparse comparative method. Single-group proportion GLMM is documented separately.",
+      "statisticalReview": "Reviewed rmaMh, rmaPeto and rmaGlmm measure families, equal/random-effects distinctions and zero-event handling. The continuity-correction default is internally inconsistent in the public contracts, so keep draft pending reconciliation.",
       "languageReview": "English draft."
     },
     "schemaVersion": "0.1.0"
@@ -5419,7 +5425,9 @@
         "These tests have low power with few studies and can be confounded by heterogeneity or true effect modification.",
         "Trim-and-fill imputes hypothetical studies under a symmetry assumption; it is a sensitivity analysis, not a correction that recovers the true effect.",
         "Report the number of studies and interpret tests cautiously, especially for small meta-analyses.",
-        "metabias requires at least three studies; trimfill requires at least three studies with usable weights. The default Egger test is specified for continuous outcomes; binary-method defaults must be checked explicitly."
+        "metabias requires at least three studies; trimfill requires at least three studies with usable weights. The default Egger test is specified for continuous outcomes; binary-method defaults must be checked explicitly.",
+        "metabias requires at least three studies. Egger is the default for continuous outcomes; the public contract does not settle the default method for binary outcomes.",
+        "Trim-and-fill requires at least three studies with usable weights, uses the L0 estimator and selects the side opposite the asymmetry by default. Its augmented meta-analysis defaults to REML."
       ]
     },
     "sourceRefs": [
@@ -5440,9 +5448,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Check metabias options and distinguish asymmetry tests from selection models; confirm trimfill assumptions.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed metabias and trimfill contracts: minimum study counts, Egger default only for continuous outcomes, rank/regression asymmetry interpretation, L0 trim-and-fill, default side selection and REML augmented fit.",
+      "languageReview": "English explanation reviewed against the verified public meta-analysis contracts."
     },
     "schemaVersion": "0.1.0"
   },
@@ -5480,7 +5488,10 @@
         "Baujat plots show each study's contribution to heterogeneity and influence on the pooled effect.",
         "A study flagged as influential should be investigated; it should not be deleted automatically.",
         "metainf and metacum default to the common-effect model unless pooled='random' is requested; metacum follows the study order in the fitted object.",
-        "baujat returns aligned x/y/study-label coordinates for a Baujat plot; it does not draw the plot itself."
+        "baujat returns aligned x/y/study-label coordinates for a Baujat plot; it does not draw the plot itself.",
+        "metainf and metacum default to common-effect pooling; request pooled = random for random-effects steps. Both use the parent meta-analysis method for each refit.",
+        "Cumulative analysis follows the study order in the fitted object. Studies without a usable weight repeat the prior cumulative result; before the first usable study the result is missing.",
+        "Baujat returns study-aligned coordinates for heterogeneity contribution and influence on the common-effect estimate; plotting is a separate operation."
       ]
     },
     "sourceRefs": [
@@ -5496,9 +5507,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify how each diagnostic treats missing study effects and whether it refits fixed or random effects.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed metainf, metacum and baujat: common-effect default, explicit random-effects option, parent method refitting, cumulative study order/missing-weight behavior and coordinate-only Baujat output.",
+      "languageReview": "English explanation reviewed against the verified public meta-analysis contracts."
     },
     "schemaVersion": "0.1.0"
   },
@@ -5530,7 +5541,9 @@
         "I-squared describes the proportion of observed variation attributed to heterogeneity under its definition; it is not an absolute measure of importance.",
         "A confidence interval for the mean effect and a prediction interval for a new study answer different questions.",
         "The heterogeneity estimator and number of studies affect uncertainty; prediction intervals can be wide even when the mean effect is precise.",
-        "heterogeneityIntervals returns H and I-squared intervals; genqInterval returns a generalized-Q confidence interval for tau-squared, not a prediction interval for a new study."
+        "heterogeneityIntervals returns H and I-squared intervals; genqInterval returns a generalized-Q confidence interval for tau-squared, not a prediction interval for a new study.",
+        "The heterogeneity-interval helper returns H and I-squared intervals, with H constrained to be at least 1.",
+        "The generalized-Q interval is a confidence interval for tau-squared based on a weighted generalized Q statistic; it is not a prediction interval for a new study."
       ]
     },
     "sourceRefs": [
@@ -5556,9 +5569,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify heterogeneityIntervals/genqInterval confidence/prediction targets and estimator assumptions.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed rma, heterogeneityIntervals and genqInterval: Q/tau-squared/I-squared distinctions, H and I-squared intervals, and generalized-Q confidence interval target.",
+      "languageReview": "English explanation reviewed against the verified public meta-analysis contracts."
     },
     "schemaVersion": "0.1.0"
   },
@@ -5592,7 +5605,10 @@
         "The default CR1 sandwich estimator can be adjusted by n/(n-p), where n is the number of clusters and p the number of coefficients.",
         "The optional CR2 estimator uses Satterthwaite degrees of freedom and HTZ tests.",
         "The number of independent clusters, not the number of effect sizes, determines the effective information for robust inference.",
-        "Robust variance changes standard errors and tests; it does not change the fitted effect estimates."
+        "Robust variance changes standard errors and tests; it does not change the fitted effect estimates.",
+        "The default CR1 sandwich is multiplied by n/(n−p) because adjust defaults to true; n is the number of independent clusters and p the number of fitted coefficients.",
+        "The CR2 option (clubSandwich = true) uses Satterthwaite degrees of freedom for t tests and an HTZ joint test; the adjust option is ignored in this mode.",
+        "The cluster vector must have one label for every effect estimate used in the fit, and the number of clusters must exceed the number of coefficients."
       ]
     },
     "sourceRefs": [
@@ -5608,9 +5624,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify cluster counts, CR2 options and the exact interpretation of HTZ tests.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed robustRma: CR1 default and n/(n-p) adjustment, CR2/Satterthwaite/HTZ alternative, cluster alignment and minimum cluster count.",
+      "languageReview": "English explanation reviewed against the verified public meta-analysis contracts."
     },
     "schemaVersion": "0.1.0"
   },
