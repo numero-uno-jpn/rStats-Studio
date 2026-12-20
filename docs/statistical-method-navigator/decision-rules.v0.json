@@ -10588,6 +10588,11 @@
             "path": "studyContext.rocComparison.marker2Direction",
             "op": "eq",
             "value": "<"
+          },
+          {
+            "path": "studyContext.rocComparison.comparisonTarget",
+            "op": "eq",
+            "value": "auc-difference"
           }
         ]
       },
@@ -10688,6 +10693,11 @@
             "path": "studyContext.rocComparison.marker2Direction",
             "op": "eq",
             "value": ">"
+          },
+          {
+            "path": "studyContext.rocComparison.comparisonTarget",
+            "op": "eq",
+            "value": "auc-difference"
           }
         ]
       },
@@ -10914,6 +10924,11 @@
             "path": "studyContext.rocComparison.marker2Direction",
             "op": "eq",
             "value": "<"
+          },
+          {
+            "path": "studyContext.rocComparison.comparisonTarget",
+            "op": "eq",
+            "value": "auc-difference"
           }
         ]
       },
@@ -11020,6 +11035,11 @@
             "path": "studyContext.rocComparison.marker2Direction",
             "op": "eq",
             "value": ">"
+          },
+          {
+            "path": "studyContext.rocComparison.comparisonTarget",
+            "op": "eq",
+            "value": "auc-difference"
           }
         ]
       },
@@ -11114,6 +11134,150 @@
       ],
       "testCaseIds": [
         "roc-comparison-unpaired-missing-policy"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "roc-comparison-abstain-whole-curve",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "compare-two-roc-curves"
+      ],
+      "priority": 270,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "roc-comparison"
+          },
+          {
+            "path": "studyContext.rocComparison.comparisonTarget",
+            "op": "eq",
+            "value": "whole-curve"
+          }
+        ]
+      },
+      "reason": {
+        "en": "Whole-curve permutation is not offered until the public RNG can be seeded reproducibly.",
+        "ja": "公開APIから乱数シードを再現可能に指定できるようになるまで、曲線全体の置換検定は提供しません。"
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "roc-analysis-audit"
+      ],
+      "testCaseIds": [
+        "roc-comparison-abstain-whole-curve"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "roc-comparison-abstain-fixed-specificity",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "compare-two-roc-curves"
+      ],
+      "priority": 270,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "roc-comparison"
+          },
+          {
+            "path": "studyContext.rocComparison.comparisonTarget",
+            "op": "eq",
+            "value": "sensitivity-at-specificity"
+          }
+        ]
+      },
+      "reason": {
+        "en": "Fixed-operating-point ROC comparisons use bootstrap in the pinned API; the RNG cannot currently be seeded through a public export.",
+        "ja": "固定バージョンのAPIでは固定運用点のROC比較にブートストラップが使われますが、公開エクスポートから乱数シードを指定できません。"
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "roc-analysis-audit"
+      ],
+      "testCaseIds": [
+        "roc-comparison-abstain-fixed-specificity"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "roc-comparison-abstain-fixed-sensitivity",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "compare-two-roc-curves"
+      ],
+      "priority": 270,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "roc-comparison"
+          },
+          {
+            "path": "studyContext.rocComparison.comparisonTarget",
+            "op": "eq",
+            "value": "specificity-at-sensitivity"
+          }
+        ]
+      },
+      "reason": {
+        "en": "Fixed-operating-point ROC comparisons use bootstrap in the pinned API; the RNG cannot currently be seeded through a public export.",
+        "ja": "固定バージョンのAPIでは固定運用点のROC比較にブートストラップが使われますが、公開エクスポートから乱数シードを指定できません。"
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "roc-analysis-audit"
+      ],
+      "testCaseIds": [
+        "roc-comparison-abstain-fixed-sensitivity"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "roc-comparison-abstain-partial-auc",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "compare-two-roc-curves"
+      ],
+      "priority": 270,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "roc-comparison"
+          },
+          {
+            "path": "studyContext.rocComparison.comparisonTarget",
+            "op": "eq",
+            "value": "partial-auc"
+          }
+        ]
+      },
+      "reason": {
+        "en": "Partial AUC requires bootstrap in the pinned API; the RNG cannot currently be seeded through a public export.",
+        "ja": "固定バージョンのAPIでは部分AUCにブートストラップが必要ですが、公開エクスポートから乱数シードを指定できません。"
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "roc-analysis-audit"
+      ],
+      "testCaseIds": [
+        "roc-comparison-abstain-partial-auc"
       ],
       "status": "source-checked"
     }
