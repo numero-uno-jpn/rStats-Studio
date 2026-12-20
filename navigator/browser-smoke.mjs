@@ -57,6 +57,7 @@ async function answerProfileOption(page, prompt, prefix) {
 
 async function testCategoricalAssociation(page, csv, dependenceLabel, frameworkLabel, expectedMethod, forbiddenMethods = []) {
   await page.goto(baseUrl);
+  await page.locator('[data-sheet="data"]').click();
   await page.locator("#csv").setInputFiles({ name: "categorical-association.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
   await page.waitForFunction(() => document.querySelector("#shape")?.textContent.includes("8 rows") && document.querySelector("#shape")?.textContent.includes("2 variables"));
   await page.locator('[data-sheet="navigator"]').click();
