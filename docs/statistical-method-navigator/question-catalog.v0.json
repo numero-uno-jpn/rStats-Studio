@@ -1355,6 +1355,39 @@
         }
       ],
       "stage": "adaptive"
+    },
+    {
+      "id": "quade-additive-plan-revision-confirmation",
+      "prompt": {
+        "en": "Your plan names Quade, but you confirmed that additive block effects are not defensible. Do you explicitly want to amend the analysis plan to use Friedman?",
+        "ja": "解析計画ではQuade検定が指定されていますが、ブロック効果の加法性は妥当でないと確認されました。Friedman検定を使うよう解析計画を明示的に変更しますか？"
+      },
+      "help": {
+        "en": "Quade relies on the additive block-effects assumption. Do not silently substitute Friedman for a prespecified Quade procedure. If you keep the original plan, the navigator will pause for review.",
+        "ja": "Quade検定はブロック効果の加法性を前提とします。事前指定されたQuade検定をFriedman検定へ黙って置き換えてはいけません。元の計画を維持する場合、レビューのため停止します。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.multiplicityContext.requestedRankOmnibusProcedure",
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "priority": 132,
+      "options": [
+        {
+          "value": "friedman",
+          "label": {
+            "en": "Yes — amend the plan to Friedman",
+            "ja": "はい — Friedman検定に計画を変更する"
+          }
+        },
+        {
+          "value": "quade",
+          "label": {
+            "en": "No — keep Quade prespecified and pause for review",
+            "ja": "いいえ — Quadeの事前指定を維持してレビューを依頼する"
+          }
+        }
+      ],
+      "stage": "adaptive"
     }
   ]
 }
