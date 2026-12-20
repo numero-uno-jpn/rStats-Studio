@@ -1519,7 +1519,7 @@ test("delegates a provenance-confirmed one-sample z-test to the public zTest API
  const execution=executeOneSampleZTest({outcome:fixture.args.x},"outcome",fixture.args.mu,fixture.args.sigmaX,fixture.args.alternative,"no-missing-values",fixture.args.confLevel,"continuous",true,true,true,"Validated external population reference for the same process",(x,options)=>{call={x,options};return fixture.expected;});
  assert.deepEqual(call,{x:fixture.args.x,options:{mu:0,sigmaX:1,alternative:"two.sided",confLevel:0.95}});
  assert.equal(execution.methodId,"one-sample-z-test-known-sigma");assert.equal(execution.completeRows,10);assert.equal(execution.result.statistic,-0.5685916260598888);
- assert.equal(execution.result.pValue,0.569633308985211);assert.equal(execution.result.estimate,-0.1798044596847999);assert.deepEqual(execution.result.confInt,[-0.7995994919893612,0.4399905726197614]);
+ assert.equal(execution.result.pValue,0.569633308985211);assert.equal(execution.result.estimate,-0.1798044596847999);assert.deepEqual(execution.result.confInt,[-0.7995994919893612,0.43999057261976143]);
 });
 
 test("rejects an unconfirmed or undocumented population SD and malformed zTest results",()=>{
