@@ -1103,3 +1103,13 @@
 - Preserved control-group ordering differences across Steel/Conover versus Dunn; single-step normal versus multivariate-t/Dunnett adjustment; complete unreplicated block requirements and the Nemenyi statistic; and independent versus position-matched paired t-test variance, Holm adjustment, matrix triangle and residual-degrees-of-freedom behavior.
 - Checked JSON serialization, unique IDs, exact English locale field-key parity, non-empty required text and concept-ID membership. Korean locale now contains 168 of 168 entries; translation coverage is complete, pending a full cross-file validation pass.
 - Next: run full locale integrity checks against concepts.json and en.json, inspect the final branch diff and verify no files outside the designated branch were changed.
+
+
+## 2026-12-20 — Step 144: cross-locale integrity and branch-scope validation
+
+- Checked concepts.json and the English, Japanese, Simplified Chinese and Korean locale files together: 168 unique concepts; 168 entries in each locale; IDs in identical order; exact field-key parity; all required strings and arrays non-empty.
+- Checked that all concept related IDs resolve and every concept export name exists in the 923-entry export audit. The audit has no review_required entries and no method exports without concept mappings.
+- Confirmed the locale schema supports eight codes: en, ja, zh-CN, ko, es, de, fr and pt-BR. Four locale files remain to be created and translated: es, de, fr and pt-BR.
+- Compared work/beginner-guides-data with main. The branch diff contains only 16 added files under docs/beginner-guides; no files outside the designated work area are changed in the branch diff. The branch is ahead of main by 841 commits from its recorded base; this comparison is a path-scope check, not a claim that those commits are all part of the current translation work.
+- This was an in-session structural/cross-file check; the repository's dependency-free validate.mjs has not yet been extended to validate all locale files or run as a local Node process.
+- Next: begin Spanish (es) translation in batches, then German, French and Brazilian Portuguese; extend the repeatable validator and perform final locale-wide validation after all seven companion locales are complete.
