@@ -311,3 +311,9 @@
 - Clarified that `forecast()` on a raw series does not always fit ARIMA.
 
 - Follow-up to Step 43: recorded the exact raw-series dispatch thresholds for `forecast()`: meanf for at most three observations; STL-plus-ETS for frequency at least 13 and more than two periods; ETS for other seasonal raw series.
+
+## 2026-12-20 — Step 44: verify forecast evaluation defaults and DM-test behavior
+
+- Checked the public contracts for `accuracy`, `dmTest` and `tsCV`.
+- Added the one-step `tsCV` default and row-by-origin error layout; documented the Harvey–Leybourne–Newbold correction, loss differential and t(n−1) reference for Diebold–Mariano.
+- Added the h>1 non-positive variance fallback and h=1 zero-variance error behavior.
