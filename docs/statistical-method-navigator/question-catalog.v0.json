@@ -309,6 +309,53 @@
       "stage": "adaptive"
     },
     {
+      "id": "blocks-independence-confirmation",
+      "prompt": {
+        "en": "Are different participants/blocks independent of one another?",
+        "ja": "異なる参加者・ブロック同士は互いに独立していますか？"
+      },
+      "help": {
+        "en": "Cochran's Q treats each participant/block as an independent sampling unit. Repeated conditions are paired within a block, but different blocks must be independent.",
+        "ja": "CochranのQ検定では各参加者・ブロックを独立した標本単位として扱います。条件間はブロック内で対応しますが、異なるブロック同士は独立している必要があります。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.design.blocksIndependentConfirmed",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 128,
+      "options": [
+        {
+          "value": true,
+          "label": {
+            "en": "Yes",
+            "ja": "はい"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No",
+            "ja": "いいえ"
+          }
+        }
+      ],
+      "stage": "adaptive",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.design.completeBlockConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "paired"
+          }
+        ]
+      }
+    },
+    {
       "id": "one-sample-reference-value",
       "prompt": {
         "en": "What is the prespecified reference value for this one-sample hypothesis (μ₀ for a mean or p₀ for a proportion)?",

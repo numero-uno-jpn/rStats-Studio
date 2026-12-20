@@ -4127,7 +4127,8 @@
           "unitIdColumnIds": [
             "participant_id"
           ],
-          "completeBlockConfirmed": true
+          "completeBlockConfirmed": true,
+          "blocksIndependentConfirmed": true
         },
         "multiplicityContext": {
           "requestedComparisonScope": "omnibus",

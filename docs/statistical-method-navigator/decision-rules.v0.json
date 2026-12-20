@@ -1631,6 +1631,11 @@
             "path": "studyContext.design.completeBlockConfirmed",
             "op": "eq",
             "value": true
+          },
+          {
+            "path": "studyContext.design.blocksIndependentConfirmed",
+            "op": "eq",
+            "value": true
           }
         ]
       },
@@ -15170,6 +15175,121 @@
         "one-sample-signed-rank-insufficient-sample"
       ],
       "status": "source-checked"
+    },
+    {
+      "id": "cochran-q-block-independence-needs-confirmation",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "blocks-independence-confirmation",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "proportion-difference"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "binary"
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.groupColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "paired"
+          },
+          {
+            "path": "studyContext.design.pairingConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.unitIdColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "path": "studyContext.measurementContext.positiveOutcomeLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "omnibus"
+          },
+          {
+            "not": {
+              "path": "studyContext.design.completeBlockConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          },
+          {
+            "path": "studyContext.design.completeBlockConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.design.blocksIndependentConfirmed",
+              "op": "exists"
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "Within-block pairing does not establish independence between blocks. Confirm that different participants/blocks are independent before Cochran's Q can be recommended.",
+        "ja": "ブロック内の対応が確認されても、ブロック間の独立性が確認されたことにはなりません。Cochran Q検定を候補にする前に、異なる参加者・ブロック同士が独立しているか確認してください。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 120,
+      "evidenceRefs": [
+        "cochran-q-complete-block-binary-omnibus",
+        "https://doi.org/10.1093/biomet/37.3-4.256"
+      ],
+      "testCaseIds": [
+        "cochran-q-complete-block-status-unknown",
+        "cochran-q-incomplete-blocks-not-eligible",
+        "two-related-binary-conditions-mcnemar-not-cochran-q"
+      ],
+      "status": "source-checked",
+      "notes": "Ask separately from within-block pairing and complete-block structure; if independence is false or uncertain, do not recommend Cochran's Q."
     }
   ],
   "selectionPolicy": {

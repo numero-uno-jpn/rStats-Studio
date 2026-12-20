@@ -1069,7 +1069,7 @@ function runNavigatorMethod(methodId){
     data,columnName(navContext.primaryOutcome?.columnId),columnName(blockColumnId),columnName(design.groupColumnId),
     design.groupLevelIds||[],navContext.measurementContext?.positiveOutcomeLevel,missingPolicy,
     navContext.primaryOutcome?.measurementType,navContext.primaryOutcome?.measurementTypeConfirmed,
-    design.dependence==="paired"&&design.dependenceConfirmed===true&&design.pairingConfirmed===true,tests.cochranQTest
+    design.dependence==="paired"&&design.dependenceConfirmed===true&&design.pairingConfirmed===true&&design.blocksIndependentConfirmed===true,tests.cochranQTest
    );
   }else if(methodId==="paired-t-mean-difference"){
    const comparison=navContext.pairedMeanComparison||{};
