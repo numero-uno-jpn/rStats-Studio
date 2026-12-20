@@ -3916,6 +3916,357 @@
           }
         ]
       }
+    },
+    {
+      "id": "method-comparison-first-measurement",
+      "prompt": {
+        "en": "Which quantitative column contains measurements from the first method?",
+        "ja": "第1の測定法による測定値が入っている量的列はどれですか？"
+      },
+      "help": {
+        "en": "Choose one numeric continuous measurement column. This defines method x; the direction of differences will be confirmed separately.",
+        "ja": "数値の連続測定列を1つ選択します。これを測定法xとし、差の方向は別途確認します。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.methodComparison.firstColumnId",
+      "optionsSource": "profile.methodComparisonCandidates",
+      "priority": 194,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "method-comparison-agreement"
+          },
+          {
+            "not": {
+              "path": "studyContext.methodComparison.firstColumnId",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "method-comparison-second-measurement",
+      "prompt": {
+        "en": "Which different quantitative column contains measurements from the second method?",
+        "ja": "第2の測定法による測定値が入っている別の量的列はどれですか？"
+      },
+      "help": {
+        "en": "The second column must measure the same underlying quantity on the same units as the first method.",
+        "ja": "第2列は、第1の測定法と同じ対象・同じ単位を同じ測定単位に対して測定している必要があります。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.methodComparison.secondColumnId",
+      "optionsSource": "profile.methodComparisonSecondCandidates",
+      "priority": 193,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "method-comparison-agreement"
+          },
+          {
+            "path": "studyContext.methodComparison.firstColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.methodComparison.secondColumnId",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "method-comparison-same-quantity-confirmation",
+      "prompt": {
+        "en": "Do both methods measure the same underlying quantity in the same units?",
+        "ja": "両方の測定法は、同じ量を同じ単位で測定していますか？"
+      },
+      "help": {
+        "en": "Bland–Altman agreement is not defined by correlation. The two measurements must be paired readings of the same quantity and expressed in the same units.",
+        "ja": "Bland–Altman一致性は相関で定義されません。2つの測定値は同じ量を測った対応測定値であり、同じ単位で表されている必要があります。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.methodComparison.sameQuantityConfirmed",
+      "options": [
+        {
+          "value": true,
+          "label": {
+            "en": "Yes",
+            "ja": "はい"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No",
+            "ja": "いいえ"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "分かりません"
+          }
+        }
+      ],
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "priority": 192,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "method-comparison-agreement"
+          },
+          {
+            "path": "studyContext.methodComparison.secondColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.methodComparison.sameQuantityConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "method-comparison-pairing-design",
+      "prompt": {
+        "en": "How are the two measurements paired across observational units?",
+        "ja": "観測単位ごとの2つの測定値は、どのように対応していますか？"
+      },
+      "help": {
+        "en": "The basic Bland–Altman method requires exactly one pair per independent unit. Multiple pairs per subject require repeated-measures Bland–Altman; independent samples are not suitable.",
+        "ja": "基本Bland–Altman法は、独立した各対象につき1組の測定値を要求します。対象ごとに複数組ある場合は反復測定版が必要で、独立標本には適しません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.methodComparison.pairingDesign",
+      "options": [
+        {
+          "value": "one-pair-per-independent-unit",
+          "label": {
+            "en": "One pair per independent unit",
+            "ja": "独立した各対象につき1組"
+          }
+        },
+        {
+          "value": "repeated-pairs-per-subject",
+          "label": {
+            "en": "Multiple pairs per subject",
+            "ja": "対象ごとに複数組の反復測定"
+          }
+        },
+        {
+          "value": "independent-samples",
+          "label": {
+            "en": "Independent samples; measurements are not paired",
+            "ja": "独立標本で対応していない"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "分かりません"
+          }
+        }
+      ],
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "priority": 191,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "method-comparison-agreement"
+          },
+          {
+            "path": "studyContext.methodComparison.sameQuantityConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.methodComparison.pairingDesign",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "method-comparison-difference-direction",
+      "prompt": {
+        "en": "Which direction should the method differences use?",
+        "ja": "測定法間の差は、どちらの向きで定義しますか？"
+      },
+      "help": {
+        "en": "Mode 1 computes first method minus second method (x − y). Mode 2 computes second method minus first method (y − x). This reverses the sign of the bias and limits.",
+        "ja": "mode 1は第1法−第2法（x−y）、mode 2は第2法−第1法（y−x）です。偏りと一致限界の符号が反転します。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.methodComparison.differenceDirection",
+      "options": [
+        {
+          "value": "x-minus-y",
+          "label": {
+            "en": "First method minus second method (x − y)",
+            "ja": "第1法−第2法（x−y）"
+          }
+        },
+        {
+          "value": "y-minus-x",
+          "label": {
+            "en": "Second method minus first method (y − x)",
+            "ja": "第2法−第1法（y−x）"
+          }
+        }
+      ],
+      "priority": 190,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "method-comparison-agreement"
+          },
+          {
+            "path": "studyContext.methodComparison.pairingDesign",
+            "op": "eq",
+            "value": "one-pair-per-independent-unit"
+          },
+          {
+            "not": {
+              "path": "studyContext.methodComparison.differenceDirection",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "method-comparison-acceptable-margin",
+      "prompt": {
+        "en": "What is the prespecified maximum acceptable absolute difference?",
+        "ja": "事前に定めた許容可能な絶対差の最大値はいくつですか？"
+      },
+      "help": {
+        "en": "Enter a positive margin in the same units as the measurements. This is a domain-specific acceptance criterion, not estimated from the observed data. It will be compared descriptively with the limits of agreement.",
+        "ja": "測定値と同じ単位で正の許容幅を入力してください。これは観測データから推定する値ではなく、領域知識に基づく事前の基準です。一致限界と記述的に比較します。"
+      },
+      "answerType": "number",
+      "studyContextPath": "studyContext.methodComparison.acceptableDifference",
+      "min": 0,
+      "minExclusive": true,
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "priority": 189,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "method-comparison-agreement"
+          },
+          {
+            "path": "studyContext.methodComparison.differenceDirection",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.methodComparison.acceptableDifference",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "method-comparison-constant-error-structure",
+      "prompt": {
+        "en": "Is it scientifically plausible that the mean bias and spread of differences remain roughly constant across the measurement range?",
+        "ja": "測定範囲全体で、差の平均的な偏りとばらつきがおおむね一定と考えることは科学的に妥当ですか？"
+      },
+      "help": {
+        "en": "The basic Bland–Altman method summarizes a constant bias and fixed limits. If bias or spread changes with measurement magnitude, regression-based Bland–Altman is more appropriate; do not infer this choice automatically from the profile.",
+        "ja": "基本Bland–Altman法は一定の偏りと固定された一致限界を要約します。測定値の大きさに応じて偏りやばらつきが変化する場合は回帰型Bland–Altmanが適切です。プロファイルだけで自動判定してはいけません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.methodComparison.constantErrorStructureConfirmed",
+      "options": [
+        {
+          "value": true,
+          "label": {
+            "en": "Yes, a constant error structure is plausible",
+            "ja": "はい、誤差構造は一定と考えられます"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No, bias or spread changes with magnitude",
+            "ja": "いいえ、測定値の大きさで偏り・ばらつきが変化します"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "分かりません"
+          }
+        }
+      ],
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "priority": 188,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "method-comparison-agreement"
+          },
+          {
+            "path": "studyContext.methodComparison.acceptableDifference",
+            "op": "gt",
+            "value": 0
+          },
+          {
+            "not": {
+              "path": "studyContext.methodComparison.constantErrorStructureConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
     }
   ]
 }
