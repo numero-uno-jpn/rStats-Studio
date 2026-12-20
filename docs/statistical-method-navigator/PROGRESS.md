@@ -1351,3 +1351,13 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - GitHub Actions run [50597425926](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50597425926) passed all 155 Node.js tests and the complete Chromium smoke suite. A subsequent smoke-output-only correction aligns the success message with the asserted AUC.
 - Plan updated: single-marker ROC/AUC is complete; next is paired/unpaired comparison of two ROC curves using `rocTest`.
 - Key commits: execution wiring `8a57a11d7a8cb8a7b11d4ddae3400540cb382452`; plan `87710a773bae7546c79700d09bd5d6a6cd2c994b`.
+
+
+### Step 135 — Verify paired and unpaired two-curve ROC comparison (2026-12-20)
+
+- Added paired and unpaired data-preparation/execution adapters. Both construct ROC curves through the pinned rStats.js `roc` export and delegate the AUC comparison to `rocTest`; no AUC, variance, test-statistic, or p-value formula is duplicated in Studio code.
+- Paired route: same subjects, shared complete-pair set, explicit case level, same prespecified direction, paired DeLong test and confidence interval.
+- Unpaired route: two explicitly selected, disjoint cohorts; a cohort column and distinct cohort levels; one marker structurally present only in its assigned cohort; user confirmation of independent subjects; within-cohort missing-pair policy; unpaired DeLong test. Mixed or uncertain overlap is blocked.
+- Added bilingual questions, context schema, dynamic cohort/marker candidates, answer invalidation, recommendation/abstention rules, and result rendering for both designs.
+- GitHub Actions run [50598622779](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50598622779) passed **170/170 Node.js tests** and Chromium smoke checks for both paired and unpaired comparisons.
+- Plan updated. Remaining ROC extensions: bootstrap, whole-curve comparison, fixed operating-point comparison, and partial AUC.
