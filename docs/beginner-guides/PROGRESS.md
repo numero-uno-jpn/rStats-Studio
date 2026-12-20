@@ -182,3 +182,9 @@
 - Removed stale references to Dunn from parametric mean post-hoc comparisons; to accuracy/tsCV from forecast-model fitting; to StructTS from decomposition; and to metamean/metarate from the two-group continuous/comparative-rate records.
 - Replaced duplicate guide-only sparse-meta references with the specific Mantel–Haenszel, Peto and binomial-normal API contracts.
 - No concept IDs or API mappings changed.
+
+## 2026-12-20 — Step 25: distinguish conditional mixed-model and marginal GEE effects
+
+- A regression-family review found potentially ambiguous wording that described linear mixed-model fixed effects as "population-level conditional" effects.
+- Reworded the interpretation to distinguish the common conditional mean structure plus group-specific random deviations from GEE population-average effects.
+- Added the distinction to the data contract and review note; no API coverage changed.
