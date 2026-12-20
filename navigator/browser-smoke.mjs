@@ -362,6 +362,47 @@ async function testOneSampleZTestKnownSigmaExecution(page){
  process.stdout.write("One-sample z-test browser execution passed: known-SD provenance, R 4.6.2 z/p/CI reference, and external-source disclosure.\n");
 }
 
+
+async function testCochranQExecution(page){
+ const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/cochran-q-rstats-1.43.0.json"),"utf8"));
+ const rows=["participant_id,condition,response"];
+ fixture.args.matrix.forEach((values,index)=>values.forEach((value,j)=>rows.push("P"+(index+1)+","+["A","B","C"][j]+","+value)));
+ const csv=rows.join("\n")+"\n";
+ await page.goto(baseUrl);
+ await page.locator("#csv").setInputFiles({name:"cochran-q-complete-blocks.csv",mimeType:"text/csv",buffer:Buffer.from(csv)});
+ await page.waitForFunction(()=>document.querySelector("#dataset")?.textContent==="cochran-q-complete-blocks.csv");
+ await page.locator('[data-sheet="navigator"]').click();
+ await page.locator("#navQuestionForm").waitFor();
+ await answerQuestion(page,"What do you want to establish","Test a prespecified hypothesis");
+ await page.locator("#navQuestionForm textarea").fill("Compare the marginal success proportions across three repeated conditions.");
+ await page.locator("#navQuestionForm button[type=submit]").click();
+ await answerProfileOption(page,"Which column is the primary outcome","response (");
+ await answerCompositeQuestion(page,"What measurement scale is scientifically appropriate for this outcome",["Binary outcome","Yes"]);
+ await answerProfileOption(page,"What is the comparison structure in the study","Three or more conditions in complete blocks");
+ await answerProfileOption(page,"Which column defines the groups or conditions to compare","condition (");
+ await answerQuestion(page,"What quantity matters scientifically","Proportion / risk difference");
+ await answerCompositeQuestion(page,"How are the observations related within this study",["Paired observations","Yes"]);
+ await answerQuestion(page,"Are the paired observations genuinely linked to the same unit","Yes, the same units are linked");
+ await answerProfileOption(page,"Which column identifies the paired or repeated unit","participant_id (");
+ await answerQuestion(page,"Which observed binary value represents the event or success being counted","1");
+ await answerQuestion(page,"For each independent participant/block, is there exactly one binary response (0/1) under every condition","Yes");
+ await answerQuestion(page,"Are different participants/blocks independent of one another","Yes");
+ await answerQuestion(page,"What is the primary comparison target across the related conditions","An overall omnibus comparison across conditions");
+ const method=page.locator("#navigatorFlow .navigator-method").filter({hasText:"Cochran's Q test for related binary proportions"});
+ await method.waitFor();
+ const runButton=page.locator('[data-navigator-run="cochran-q-complete-block-binary-omnibus"]');
+ await runButton.waitFor();await runButton.click();
+ const rendered=page.locator("#navigatorFlow .navigator-execution-result, #navigatorFlow .navigator-error").first();
+ await rendered.waitFor();
+ const errors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
+ if(errors.length)throw new Error("Cochran's Q browser execution failed: "+errors.join(" | "));
+ const result=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+ for(const expected of ["3.5","0.173774","Complete blocks","6","Informative blocks","4","Success proportion · A","5/6"]){
+  if(!result.includes(expected))throw new Error("Cochran's Q result missing "+expected+": "+result);
+ }
+ process.stdout.write("Cochran's Q browser execution passed: rStats.js v1.43.0 TSDoc example, Q=3.5, df=2, p≈0.173774, six complete blocks, and explicit condition-level success summaries.\n");
+}
+
 async function testOneSampleWilcoxonExecution(page){
  const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/one-sample-wilcoxon-rstats-1.43.0.json"),"utf8"));
  const csv=["score",...fixture.args.x.map(value=>String(value))].join("\n")+"\n";
@@ -1782,6 +1823,9 @@ try {
   const oneSampleWilcoxonPage = await browser.newPage();
   await testOneSampleWilcoxonExecution(oneSampleWilcoxonPage);
   await oneSampleWilcoxonPage.close();
+  const cochranQPage = await browser.newPage();
+  await testCochranQExecution(cochranQPage);
+  await cochranQPage.close();
   const pairedMeanPage = await browser.newPage();
   await testPairedMeanDifference(pairedMeanPage);
   await pairedMeanPage.close();

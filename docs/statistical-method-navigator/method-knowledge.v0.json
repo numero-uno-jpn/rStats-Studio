@@ -9633,11 +9633,11 @@
         "entry": "tests",
         "export": "cochranQTest",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
-        "api": "cochranQTest(y) for a blocks-by-conditions binary matrix. Each value must be 0 or 1 (NaN is treated as missing); rows with any missing value are dropped. The implementation delegates to friedmanTest on the binary matrix, so it requires at least two complete rows and two condition columns and returns an asymptotic chi-square statistic/p-value with k−1 degrees of freedom. There is no formula overload; the navigator must build the matrix from confirmed block IDs.",
+        "status": "implemented",
+        "api": "The navigator constructs a blocks-by-conditions matrix only from explicitly selected outcome, block-ID, and condition columns. It requires at least three conditions and two complete blocks, rejects duplicate block-condition cells and non-binary coding, and excludes incomplete blocks only under a prespecified policy. It calls cochranQTest(matrix), which returns an asymptotic chi-square Q statistic and p-value with k−1 degrees of freedom; no exact small-sample procedure or formula overload is exposed.",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/rankTests.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "implemented-and-verified"
       },
       "evidence": [
         {

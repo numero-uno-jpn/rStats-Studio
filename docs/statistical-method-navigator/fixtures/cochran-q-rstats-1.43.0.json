@@ -1,0 +1,50 @@
+{
+  "source": "rStats.js v1.43.0 cochranQTest TSDoc example, cross-checked against the pinned public implementation.",
+  "sourceUrl": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/rankTests.ts",
+  "args": {
+    "matrix": [
+      [
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        0,
+        1
+      ]
+    ]
+  },
+  "expected": {
+    "method": "Cochran's Q test",
+    "statistic": 3.5,
+    "statisticName": "Q",
+    "parameter": 2,
+    "pValue": 0.17377394345044514
+  },
+  "notes": [
+    "Binary 0/1 response matrix with blocks as rows and conditions as columns.",
+    "The public API delegates to the Friedman implementation on this binary matrix.",
+    "The reference p-value is asymptotic, not an exact small-sample result."
+  ]
+}
