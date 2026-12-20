@@ -227,3 +227,37 @@ test("asks which observed binary level is the event for a one-sample proportion"
   assert.deepEqual(next.options.map(option => option.value), [0, 1]);
 });
 
+test("method metadata separates verified public API availability from Studio execution", () => {
+  assert.ok(methods.length > 0);
+  for (const method of methods) {
+    assert.equal(method.implementation.apiAvailability, "verified-public-export", method.id);
+    assert.equal(method.implementation.studioExecutionStatus, "not-integrated", method.id);
+    assert.equal(method.implementation.status, "needs-integration", method.id);
+    assert.equal(method.implementation.verifiedVersion, "1.43.0", method.id);
+    assert.ok(method.implementation.export, method.id + " has no public export name");
+    assert.ok(method.implementation.verifiedSource, method.id + " has no pinned source reference");
+  }
+
+  const rule = {
+    id: "runnable-gate-probe",
+    action: "prefer",
+    methodIds: ["runnable-gate-probe"],
+    when: { all: [{ path: "studyContext.analysisPurpose", op: "eq", value: "test-hypothesis" }] }
+  };
+  const context = { analysisPurpose: "test-hypothesis" };
+  const methodFor = implementation => ({
+    id: "runnable-gate-probe",
+    family: "validation",
+    implementation
+  });
+  const base = {
+    status: "implemented",
+    apiAvailability: "verified-public-export",
+    studioExecutionStatus: "implemented-and-verified"
+  };
+  assert.equal(buildRecommendations([methodFor(base)], [rule], context).recommendations[0].runnable, true);
+  assert.equal(buildRecommendations([methodFor({ ...base, apiAvailability: "unverified" })], [rule], context).recommendations[0].runnable, false);
+  assert.equal(buildRecommendations([methodFor({ ...base, studioExecutionStatus: "not-integrated" })], [rule], context).recommendations[0].runnable, false);
+  assert.equal(buildRecommendations([methodFor({ ...base, status: "needs-integration" })], [rule], context).recommendations[0].runnable, false);
+});
+
