@@ -3718,6 +3718,190 @@
         "Verwenden Sie robuste multivariate Distanzen, wenn gewöhnlicher Mittelwert und gewöhnliche Kovarianz empfindlich gegenüber Kontamination sind.",
         "Verwenden Sie univariate Diagnostik, wenn ein Extremwert in einer einzelnen Variablen und keine multivariate Kombination das Problem ist."
       ]
+    },
+    {
+      "id": "multivariate.cluster",
+      "title": "Clusteranalyse",
+      "summary": "Gruppiert Objekte anhand ihrer Ähnlichkeit ohne bekannte Klassenlabels mithilfe hierarchischer, k-means- oder optimaler eindimensionaler Algorithmen.",
+      "question": "Welche Beobachtungen bilden anhand der ausgewählten Variablen und des Distanzmaßes relativ homogene Gruppen?",
+      "whenToUse": [
+        "Verwenden Sie hierarchisches Clustering, wenn ein verschachteltes Dendrogramm nützlich ist; wählen Sie eine Verknüpfungsmethode, die zur beabsichtigten Definition der Unähnlichkeit zwischen Clustern passt.",
+        "Verwenden Sie k-means für multivariate numerische Daten, wenn zentroidbasierte euklidische Cluster und ein festgelegtes k angemessen sind.",
+        "Verwenden Sie ckmeans nur für eine numerische Variable, wenn eine optimale Partition in aufeinanderfolgende Intervalle gesucht wird; verwenden Sie Silhouettenbreiten, um die interne Trennung einer vorgeschlagenen Partition zu beurteilen."
+      ],
+      "assumptions": [
+        "Merkmalsskalen und Distanzmaß sollten die für das Problem relevante Ähnlichkeit abbilden; standardisieren Sie Variablen, wenn Einheiten oder Varianzen sonst dominieren würden.",
+        "Hierarchisches Clustering hängt von der Verknüpfungsmethode ab. Die Interpretation von Wards Minimum-Varianz-Methode verwendet ward.D2 mit euklidischen Distanzen.",
+        "K-means minimiert die Summe der quadrierten euklidischen Abstände innerhalb der Cluster und reagiert empfindlich auf die Initialisierung; Hartigan–Wong ist die Standardeinstellung, standardmäßig mit einem zufälligen Start.",
+        "ckmeans ist ein deterministischer, gewichteter eindimensionaler Algorithmus mit dynamischer Programmierung; es ist kein allgemeines multivariates k-means.",
+        "Silhouettenbreiten erfordern Unähnlichkeiten für genau dieselben Beobachtungen und ganzzahlige Clusterzuordnungen."
+      ],
+      "interpretation": [
+        "Ein Dendrogramm zeigt die Reihenfolge und Unähnlichkeit, bei der Cluster zusammengeführt werden. Clusterlabels sind beliebige Kennungen und keine geordnete Skala.",
+        "K-means-Zentren sind die Merkmalsmittelwerte innerhalb jedes Clusters; withinss und betweenss beschreiben die Zerlegung der gesamten quadrierten Variation.",
+        "ckmeans wählt für ein festes k aufeinanderfolgende sortierte Intervalle, die die gewichtete Summe der quadrierten Abweichungen innerhalb der Cluster minimieren; bei einem k-Bereich wählt standardmäßig das BIC-Kriterium das k mit dem höchsten Wert.",
+        "Eine Silhouettenbreite nahe 1 bedeutet, dass eine Beobachtung ihrem eigenen Cluster viel näher liegt als dem nächstgelegenen alternativen Cluster; nahe 0 bedeutet, dass sie zwischen Clustern liegt; negative Werte deuten darauf hin, dass ein anderes Cluster näher liegt."
+      ],
+      "cautions": [
+        "Die standardmäßige hclust-Verknüpfung ist complete. Die acht Auswahlmöglichkeiten unterscheiden sich; ward.D2 ist die Ward-Variante mit minimaler Varianz, während der Alias ward mit einer Warnung auf ward.D abgebildet wird.",
+        "Zentroid- und Medianverknüpfung können nicht-monotone Fusionshöhen erzeugen; ein Schnitt dieses Baums nach Höhe kann fehlschlagen. Prüfen Sie die Fusionshöhen, bevor Sie einen Höhenschnitt verwenden.",
+        "K-means kann in einer lokalen Lösung konvergieren. Verwenden Sie mehrere zufällige Starts und einen festen Seed; nstart hat keinen Effekt, wenn explizite Zentren angegeben werden.",
+        "K-means reagiert empfindlich auf Ausreißer und Merkmalsmaßstäbe und ist nicht für beliebige kategoriale Merkmale ausgelegt.",
+        "ckmeans ist nur eindimensional. Bei einem k-Bereich wählt es anhand von BIC, einer Heuristik zur Modellauswahl und keinem Beweis für die wahre Gruppenzahl; prüfen Sie Warnungen zu Randwerten, wenn das gewählte k an einem Endpunkt liegt.",
+        "Silhouette ist ein internes Kriterium und kein Beleg dafür, dass Cluster realen Populationen entsprechen. Bei einem Cluster oder einem Cluster pro Beobachtung wird null zurückgegeben; die Breite eines Einzelobjekt-Clusters beträgt null.",
+        "Eine hohe durchschnittliche Silhouette belegt weder Stabilität noch externe Validität oder Kausalität. Prüfen Sie Clusterstabilität und inhaltliche Interpretierbarkeit."
+      ],
+      "alternatives": [
+        "Verwenden Sie multidimensionale Skalierung, um eine Unähnlichkeitsstruktur ohne Clusterzuweisung darzustellen.",
+        "Verwenden Sie Diskriminanzanalyse, wenn Klassenlabels bekannt sind und Vorhersagen das Ziel sind.",
+        "Verwenden Sie dichtebasierte oder modellbasierte Clusterverfahren, wenn zentroid- oder hierarchiebasierte Geometrie ungeeignet ist."
+      ]
+    },
+    {
+      "id": "multivariate.mds",
+      "title": "Multidimensionale Skalierung (MDS)",
+      "summary": "Bildet paarweise Unähnlichkeiten in einer Konfiguration mit niedriger Dimension ab, sodass die Abstände in der Darstellung die ursprünglichen Unähnlichkeiten möglichst gut wiedergeben.",
+      "question": "Lassen sich die Beziehungen zwischen Objekten in zwei oder drei Dimensionen darstellen, wobei ihre paarweisen Unähnlichkeiten erhalten bleiben?",
+      "whenToUse": [
+        "Verwenden Sie klassische MDS, wenn die Unähnlichkeiten metrisch sein sollen und eine einbettende Darstellung auf Grundlage von Eigenwerten nützlich ist.",
+        "Verwenden Sie nicht-metrische MDS, wenn die Rangfolge der Unähnlichkeiten wichtiger ist als die Übereinstimmung ihrer numerischen Größen.",
+        "Verwenden Sie Sammon-Mapping, wenn kleine Unähnlichkeiten in der niedrigdimensionalen Darstellung stärker gewichtet werden sollen."
+      ],
+      "assumptions": [
+        "Die Unähnlichkeitsstruktur muss auf dieselben n Objekte ausgerichtet, symmetrisch und mit einer Nulldiagonale versehen sein; für fehlende und nullwertige Distanzen gelten methodenspezifische Anforderungen.",
+        "Klassische MDS stellt euklidische Distanzen nur dann exakt dar, wenn die Eingabe-Unähnlichkeiten euklidisch sind; negative Eigenwerte weisen auf eine nicht-euklidische Struktur hin.",
+        "Nicht-metrische MDS und Sammon-Mapping sind iterativ und können von ihren Anfangskonfigurationen abhängen."
+      ],
+      "interpretation": [
+        "Klassische MDS zentriert die quadrierten Unähnlichkeiten doppelt und bettet Objekte mithilfe von Eigenvektoren ein, die mit den Quadratwurzeln positiver Eigenwerte skaliert werden.",
+        "Negative Eigenwerte zeigen an, dass die Unähnlichkeiten nicht exakt euklidisch sind. `add: true` wendet die additive Cailliez-Korrektur an; `ac` gibt die verwendete Konstante an.",
+        "Nicht-metrische MDS ersetzt die numerischen Unähnlichkeiten durch monoton angepasste Disparitäten und minimiert Kruskals Stress-1, der als Prozentwert ausgegeben wird.",
+        "Sammon-Mapping minimiert ein Stresskriterium, das Fehler quadrierter Abstände mit dem Kehrwert jeder Eingabe-Unähnlichkeit gewichtet und dadurch kleinere Abstände stärker betont.",
+        "Orientierung, Rotation, Spiegelung und Translation der Karte sind beliebig. Interpretieren Sie relative Punktabstände und nicht die Bedeutung der horizontalen oder vertikalen Achse."
+      ],
+      "cautions": [
+        "Klassische MDS behält nur Dimensionen mit positiven Eigenwerten bei; sie kann weniger Dimensionen als angefordert zurückgeben und eine Warnung ausgeben. Die GOF-Ausgabe liefert zwei unterschiedliche Verhältnisse positiver Eigenwerte.",
+        "Die Cailliez-Option addiert eine Konstante zu den Unähnlichkeiten; sie verändert die Eingabegeometrie und sollte berichtet werden.",
+        "isoMDS kann fehlende/unendliche Unähnlichkeiten nur dann auslassen, wenn eine endliche Anfangskonfiguration bereitgestellt wird; nullwertige oder negative endliche paarweise Distanzen werden zurückgewiesen.",
+        "Sammon-Mapping erfordert strikt positive außerdiagonale Unähnlichkeiten. Die standardmäßige Anfangskonfiguration wird durch klassische MDS erzeugt; eine explizite Anfangskonfiguration muss unterschiedliche endliche Punkte enthalten.",
+        "Stressdefinitionen und -skalen unterscheiden sich zwischen klassischer, nicht-metrischer und Sammon-Methode. Vergleichen Sie ihre Stresswerte nicht, als wären sie dieselbe Statistik.",
+        "Iterative Verfahren können in lokalen Minima konvergieren; probieren Sie alternative Anfangskonfigurationen aus und prüfen Sie die Stabilität, wenn die Karte wichtig ist.",
+        "MDS ist ein Ordinationsverfahren und kein Clusteralgorithmus. Ein niedriger Stress beweist nicht, dass die Karte jede Beziehung erhält oder dass scheinbare Gruppen real sind."
+      ],
+      "alternatives": [
+        "Verwenden Sie PCA, wenn die Eingabe eine Matrix quantitativer Merkmale ist und die Erhaltung der Varianz das Ziel ist.",
+        "Verwenden Sie Clusteranalyse, wenn diskrete Gruppenzuordnungen erforderlich sind.",
+        "Verwenden Sie ein Graph-Embedding oder ein anderes nichtlineares Mannigfaltigkeitsverfahren, wenn die Geometrie durch diese MDS-Kriterien nicht gut dargestellt wird."
+      ]
+    },
+    {
+      "id": "multivariate.factor-analysis",
+      "title": "Faktorenanalyse mit Maximum-Likelihood-Schätzung",
+      "summary": "Erklärt Korrelationen zwischen beobachteten Variablen mithilfe einer kleineren Zahl latenter gemeinsamer Faktoren sowie variablenspezifischer Einzigartigkeit.",
+      "question": "Lassen sich die Korrelationen zwischen gemessenen Variablen durch einige wenige zugrunde liegende latente Dimensionen erklären?",
+      "whenToUse": [
+        "Verwenden Sie die Maximum-Likelihood-Faktorenanalyse, wenn Korrelationen zwischen gemessenen Variablen durch eine kleinere Zahl latenter gemeinsamer Faktoren und variablenspezifische Einzigartigkeit erklärt werden sollen.",
+        "Wählen Sie die Faktoranzahl anhand von Theorie, Interpretierbarkeit und Modellgüte; verlassen Sie sich nicht auf eine einzelne Regel.",
+        "Verwenden Sie eine Korrelationsmatrix, wenn Variablen unterschiedliche Einheiten haben und auf standardisierter Skala analysiert werden sollen; verwenden Sie eine Kovarianzmatrix, wenn die ursprüngliche Skala sinnvoll ist."
+      ],
+      "assumptions": [
+        "Das klassische Maximum-Likelihood-Faktorenmodell setzt unabhängige multivariat normalverteilte Beobachtungen voraus.",
+        "Das Modell stellt die beobachtete Korrelationsmatrix mithilfe gemeinsamer Faktoren und variablenspezifischer Einzigartigkeiten dar.",
+        "Mindestens drei Variablen sind erforderlich, und die Zahl der Faktoren muss nichtnegative Modellfreiheitsgrade belassen.",
+        "Die Einzigartigkeiten sind auf positive Werte beschränkt; die Likelihood wird numerisch optimiert und kann bei ungeeigneten Startwerten oder schwach identifizierten Modellen möglicherweise nicht konvergieren."
+      ],
+      "interpretation": [
+        "Faktorladungen beschreiben, wie beobachtete Variablen mit den latenten Faktoren zusammenhängen; Einzigartigkeiten beschreiben die Varianz jeder Variablen, die nicht durch die gemeinsamen Faktoren erklärt wird.",
+        "Die Likelihood-Ratio-Statistik und der Chi-Quadrat-p-Wert beurteilen, ob das gewählte Faktorenmodell die beobachtete Kovarianzstruktur reproduziert. Ein kleiner p-Wert spricht für eine unzureichende Anpassung.",
+        "Varimax (Standardeinstellung) hält Faktoren orthogonal; Promax erlaubt korrelierte Faktoren; none lässt die Maximum-Likelihood-Ladungen unrotiert.",
+        "Regressions- (Thomson-) und Bartlett-Scores schätzen Faktorwerte für jede Beobachtung. Sie sind nur verfügbar, wenn die ursprüngliche Datenmatrix bereitgestellt wird."
+      ],
+      "cautions": [
+        "Faktorenanalyse ist nicht PCA: PCA fasst die Gesamtvarianz zusammen, während die Faktorenanalyse gemeinsamer Faktoren die gemeinsame Kovarianz und die variablenspezifische Einzigartigkeit modelliert.",
+        "Der Modellanpassungstest erfordert positive Freiheitsgrade und die Beobachtungszahl. Bei Eingabe einer Kovarianzmatrix ist `nObs` anzugeben; andernfalls sind Statistik und p-Wert NaN. Bei null Freiheitsgraden sind sie ebenfalls NaN.",
+        "Faktorscores sind keine beobachteten Merkmale und hängen von der Bewertungsmethode ab; Regressions- und Bartlett-Scores können sich unterscheiden.",
+        "Promax erlaubt korrelierte Faktoren, aber das zurückgegebene Ergebnis enthält keine separate Faktorkorrelationsmatrix. Interpretieren Sie die rotierten Ladungen und die Rotationsmatrix gemeinsam.",
+        "Die untere Standardgrenze der Einzigartigkeit beträgt 0.005. Der numerische Optimierer kann bei einem ungeeigneten Startwert oder einer schlecht konditionierten Korrelationsmatrix scheitern; prüfen Sie die Konvergenz.",
+        "Ein statistisch signifikanter Modellanpassungstest kann bei großen Stichproben bereits bei geringfügiger Fehlanpassung auftreten; ein nicht signifikanter Test beweist nicht, dass das Faktorenmodell wahr ist.",
+        "Faktorbezeichnungen sind Interpretationen des Ladungsmusters und keine direkt beobachteten Variablen. Validieren Sie sie anhand der Theorie und, wenn möglich, unabhängiger Daten."
+      ],
+      "alternatives": [
+        "Verwenden Sie PCA, wenn die Gesamtvarianz reduziert werden soll, ohne latente gemeinsame Faktoren anzunehmen.",
+        "Verwenden Sie konfirmatorische Faktorenanalyse oder Strukturgleichungsmodellierung, wenn eine vorab festgelegte Ladungsstruktur geprüft werden soll.",
+        "Verwenden Sie explorative Strukturgleichungsmodelle, wenn Kreuzladungen und korrelierte Faktoren einen flexibleren Rahmen erfordern."
+      ]
+    },
+    {
+      "id": "multivariate.lda",
+      "title": "Lineare Diskriminanzanalyse (LDA)",
+      "summary": "Klassifiziert Beobachtungen anhand linearer Kombinationen numerischer Prädiktoren, die bekannte Gruppen trennen.",
+      "question": "Zu welcher bekannten Klasse gehört eine neue Beobachtung aufgrund ihrer Prädiktorwerte am wahrscheinlichsten?",
+      "whenToUse": [
+        "Verwenden Sie die lineare Diskriminanzanalyse, wenn Klassenlabels bekannt sind und neue Beobachtungen anhand mehrerer quantitativer Prädiktoren klassifiziert werden sollen.",
+        "Verwenden Sie LDA, wenn ein gemeinsames Kovarianzmodell innerhalb der Klassen plausibel ist; verwenden Sie Leave-one-out-CV, um den Klassifikator anhand der verfügbaren Trainingsdaten zu beurteilen.",
+        "Legen Sie die Klassenprior-Wahrscheinlichkeiten auf die Anteile der Zielpopulation fest, wenn die Trainingsstichprobe künstlich ausgeglichene oder anderweitig nicht repräsentative Klassenhäufigkeiten aufweist."
+      ],
+      "assumptions": [
+        "Innerhalb jeder Klasse sind die Prädiktoren annähernd multivariat normalverteilt und haben über die Klassen hinweg eine gemeinsame Kovarianzmatrix.",
+        "Trainingsbeobachtungen sind unabhängig und Klassenlabels korrekt zugeordnet.",
+        "Die gepoolte Kovarianz innerhalb der Klassen muss genügend Information zur Schätzung der Diskriminanzrichtungen enthalten; deren Anzahl ist durch den Rang der Kovarianzmatrix und die Anzahl der Klassen begrenzt."
+      ],
+      "interpretation": [
+        "LDA schätzt Klassenmittelwerte und eine gepoolte Kovarianzmatrix innerhalb der Klassen und kombiniert diese mit Klassenprioren, um posteriore Klassenwahrscheinlichkeiten zu berechnen.",
+        "Die resultierenden Entscheidungsgrenzen sind linear in den Prädiktoren. Die maximale Anzahl der Diskriminanzrichtungen ist das Minimum aus Prädiktoranzahl, Kovarianzrang und Klassenanzahl minus eins.",
+        "Die Standardprioren sind die beobachteten Klassenanteile. Eine Änderung der Prioren verändert posteriore Wahrscheinlichkeiten und kann die vorhergesagte Klasse ändern.",
+        "`lda(..., CV: true)` gibt Leave-one-out-Vorhersagen und posteriore Wahrscheinlichkeiten zurück; es gibt kein wiederverwendbares angepasstes Modell zurück. Passen Sie mit `CV: false` an und verwenden Sie `ldaPredict` für neue Beobachtungen."
+      ],
+      "cautions": [
+        "LDA setzt eine gemeinsame Kovarianzmatrix voraus. Wenn sich die Kovarianzstrukturen der Klassen stark unterscheiden, können quadratische Diskriminanzanalyse oder ein anderer Klassifikator geeigneter sein.",
+        "Wenn die Trainingsklassen in künstlichen Anteilen gezogen wurden, spiegeln empirische Prioren möglicherweise nicht die Zielpopulation wider; geben Sie geeignete Prioren an.",
+        "Fehlende Trainingszeilen werden standardmäßig ausgelassen. Eine newdata-Zeile mit NaN gibt eine Nullklasse und NaN-posterior-Werte zurück; unendliche Werte werden zurückgewiesen.",
+        "Eine singuläre oder rangarme gepoolte Kovarianzmatrix begrenzt die Anzahl der Diskriminanzrichtungen und kann einige Prädiktoren redundant machen.",
+        "Vorhersagen innerhalb der Trainingsstichprobe sind optimistisch; verwenden Sie Kreuzvalidierung oder externe Validierung zur Leistungsbeurteilung.",
+        "Verwechseln Sie posteriore Wahrscheinlichkeit nicht mit einem kalibrierten Populationsrisiko, sofern Modell, Prioren und Stichprobendesign diese Interpretation nicht stützen."
+      ],
+      "alternatives": [
+        "Verwenden Sie quadratische Diskriminanzanalyse, wenn sich die Kovarianzmatrizen der Klassen unterscheiden.",
+        "Verwenden Sie logistische Regression für binäre Ergebnisse, wenn die direkte Interpretation von Kovariateneffekten wichtig ist.",
+        "Verwenden Sie regularisierte Diskriminanzanalyse oder Dimensionsreduktion, wenn die Zahl der Prädiktoren im Verhältnis zur Stichprobengröße groß ist."
+      ]
+    },
+    {
+      "id": "multivariate.bayes-classifier",
+      "title": "Naive-Bayes-Klassifikation",
+      "summary": "Klassifiziert Beobachtungen mithilfe von Klassenprioren und Prädiktor-Likelihoods unter der Annahme bedingter Unabhängigkeit der Prädiktoren gegeben die Klasse.",
+      "question": "Welche Klasse hat angesichts der beobachteten Prädiktorwerte die höchste posteriore Wahrscheinlichkeit?",
+      "whenToUse": [
+        "Verwenden Sie Naive Bayes zur Klassifikation mit einer Mischung numerischer und kategorialer Prädiktoren, wenn eine einfache probabilistische Ausgangsbasis nützlich ist.",
+        "Verwenden Sie Laplace-Glättung für kategoriale Prädiktoren, wenn einige beobachtete Stufen in einer Klasse fehlen; sie behandelt keine Kategorie, die im Training nie vorkam.",
+        "Verwenden Sie `naiveBayesPredict`, um die wahrscheinlichste Klasse oder posteriore Wahrscheinlichkeiten für neue Zeilen zu erhalten."
+      ],
+      "assumptions": [
+        "Prädiktoren sind bedingt auf die Klasse unabhängig voneinander.",
+        "Numerische Prädiktoren folgen einer klassenspezifischen Normalverteilung; kategoriale Prädiktoren folgen klassenspezifischen Anteilen der Stufen.",
+        "Klassenprioren werden aus den Klassenhäufigkeiten der Trainingsdaten geschätzt; diese Implementierung bietet keine benutzerdefinierte Prior-Option.",
+        "Jede Klasse sollte für jeden numerischen Prädiktor mindestens zwei nicht fehlende Beobachtungen enthalten, damit die Standardabweichung innerhalb der Klasse geschätzt werden kann."
+      ],
+      "interpretation": [
+        "Die posteriore Wahrscheinlichkeit einer Klasse kombiniert ihre vorherige Häufigkeit mit dem Produkt der Prädiktor-Likelihoods unter dieser Klasse.",
+        "Die vorhergesagte Klasse ist diejenige mit der höchsten posterioren Wahrscheinlichkeit. `type: \"raw\"` gibt posteriore Wahrscheinlichkeiten statt Klassenlabels zurück.",
+        "`laplace` addiert zu jeder beobachteten kategorialen Stufe innerhalb jeder Klasse eine Anzahl, bevor Häufigkeiten in Anteile umgerechnet werden.",
+        "Ein fehlender Prädiktor oder eine im Training unbekannte Kategorien-Stufe wird bei der Likelihood-Berechnung dieser Zeile ausgelassen; wenn alle Prädiktoren ausgelassen werden, wird die posteriore Wahrscheinlichkeit durch die Klassenprioren bestimmt."
+      ],
+      "cautions": [
+        "Eine starke Abhängigkeit zwischen Prädiktoren kann zu übermäßig sicheren oder schlecht kalibrierten posterioren Wahrscheinlichkeiten führen, weil dieselbe Information möglicherweise mehrfach gezählt wird.",
+        "Normalverteilungen können für schiefe, multimodale oder stark schwänzige numerische Prädiktoren ungeeignet sein.",
+        "Eine Klasse mit weniger als zwei Beobachtungen für einen numerischen Prädiktor hat eine undefinierte Standardabweichung und kann NaN-posterior-Werte erzeugen. Eine SD von null wird durch den Vorhersageschwellenwert ersetzt (standardmäßig 0.001).",
+        "Laplace-Glättung erzeugt keine Wahrscheinlichkeit für eine Kategorie, die im Trainings-Stufensatz nie vorkam; eine solche unbekannte Stufe wird bei der Vorhersage ignoriert.",
+        "Wenn naAction nicht angegeben wird, werden fehlende Prädiktorwerte je Prädiktor übersprungen; bei expliziter Angabe von omit/exclude wird jede Zeile mit fehlender Klasse oder fehlendem Prädiktor entfernt. Die API-Optionsbeschreibung nennt derzeit omit als Standard, zur Laufzeit wird das zeilenweise Auslassen aber nur angewendet, wenn naAction angegeben wird.",
+        "Wenn ein Prädiktor in newdata fehlt, wird er mit einer Warnung übersprungen. Halten Sie kategoriale Labels und Datentypen konsistent; numerische Eingaben für kategoriale Prädiktoren werden mit einer Warnung als einsbasierte Stufenindizes interpretiert.",
+        "Die Standardklassenprioren spiegeln die Trainingshäufigkeiten wider. Wenn die Klassenhäufigkeiten durch Fall-Kontroll- oder ausgeglichene Stichproben festgelegt wurden, spiegeln posteriore Wahrscheinlichkeiten möglicherweise nicht die Wahrscheinlichkeiten in der Zielpopulation wider."
+      ],
+      "alternatives": [
+        "Verwenden Sie LDA, wenn ein gemeinsames Kovarianzmodell innerhalb der Klassen plausibel ist und korrelierte Prädiktoren gemeinsam modelliert werden sollen.",
+        "Verwenden Sie logistische Regression, wenn adjustierte Klassenwahrscheinlichkeiten und Prädiktoreffekte wichtig sind.",
+        "Verwenden Sie einen baumbasierten Klassifikator, wenn nichtlineare Interaktionen und Abhängigkeiten zwischen Prädiktoren wichtig sind."
+      ]
     }
   ]
 }
