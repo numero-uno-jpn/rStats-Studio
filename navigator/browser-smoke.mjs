@@ -670,15 +670,6 @@ async function testBlandAltman(page, directionLabel, expectedMean, expectedLower
 }
 
 async function testIcc(page) {
-  await page.route("**/method-knowledge.v0.json", async route => {
-    const response = await route.fetch();
-    const catalog = await response.json();
-    const method = catalog.methods.find(item => item.id === "intraclass-correlation-reliability");
-    if (!method) throw new Error("ICC method record is missing from the test catalog.");
-    method.implementation.status = "implemented";
-    method.implementation.studioExecutionStatus = "implemented-and-verified";
-    await route.fulfill({ response, body: JSON.stringify(catalog) });
-  });
   const csv = [
     "rater1,rater2,rater3,rater4",
     "9,2,5,8",
