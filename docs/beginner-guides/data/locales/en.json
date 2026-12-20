@@ -1448,28 +1448,33 @@
       "summary": "Uses arcsine or chi-square-based measures to express the magnitude of differences in proportions or categorical association.",
       "question": "How large is the difference between two proportions, or the departure of a categorical probability table from its null model?",
       "whenToUse": [
-        "Use Cohen's h for the difference between two proportions on the arcsine-square-root scale.",
-        "Use Cohen's w for goodness-of-fit or association designs, choosing the version that matches the null probability table."
+        "Use Cohen's h for the standardized difference between two binary proportions.",
+        "Use Cohen's w1 for a goodness-of-fit design comparing a categorical distribution with a specified null distribution.",
+        "Use Cohen's w2 for a two-way categorical association design, comparing the joint table with the independence table formed from its margins."
       ],
       "assumptions": [
-        "The effect-size definition must match the underlying binomial, goodness-of-fit or contingency-table design.",
-        "Inputs represent the relevant probabilities or category proportions.",
-        "Conventional thresholds are heuristics and depend on the design."
+        "Inputs must represent valid probability distributions, not just numbers that happen to lie between zero and one.",
+        "For w1, the null and alternative probability vectors must have the same category order and each must sum to one.",
+        "For w2, the joint cell-probability matrix must be rectangular and its cells must sum to one; the independence probabilities are the products of the row and column margins."
       ],
       "interpretation": [
-        "Cohen's h is 2 asin(sqrt(p1)) minus 2 asin(sqrt(p2)); its sign follows the order of the proportions.",
-        "Cohen's w1 summarizes discrepancy between observed and null category probabilities.",
-        "Cohen's w2 summarizes discrepancy between a joint table and the table expected under independence."
+        "Cohen's h = 2 asin(sqrt(p1)) − 2 asin(sqrt(p2)); it is signed, so its sign follows the order of the two proportions.",
+        "Cohen's w1 = sqrt(Σ (p1ᵢ − p0ᵢ)² / p0ᵢ) measures the discrepancy between an alternative category distribution and its null distribution.",
+        "Cohen's w2 compares the joint cell probabilities with the probabilities expected under independence, p0ᵢⱼ = pᵢ+ p+ⱼ.",
+        "h can be positive or negative; w1 and w2 are nonnegative. None of these functions returns a p-value or confidence interval."
       ],
       "cautions": [
-        "The h, w1 and w2 measures are not interchangeable.",
-        "A standardized effect size does not show uncertainty unless an interval or sampling analysis is also supplied.",
-        "Use the correct null probability table for goodness-of-fit or association.",
-        "The functions check individual probabilities but do not verify that the supplied probability vectors or table sum to one; ensure inputs are valid normalized probabilities."
+        "The functions validate individual entries against [0, 1] but do not check that the supplied probability vectors or matrix sum to one. Normalize the inputs before using them.",
+        "The three measures answer different questions and are not interchangeable.",
+        "For w1, if a category has null probability zero but positive alternative probability, the effect is infinite; if both are zero, that category contributes nothing.",
+        "For w2, zero-marginal rows or columns contain no probability mass and contribute no cells to the discrepancy.",
+        "A standardized effect size does not show uncertainty unless a separate sampling analysis or interval is supplied.",
+        "Conventional small/medium/large thresholds are heuristics, not universal scientific cutoffs."
       ],
       "alternatives": [
-        "Report the raw proportion difference or risk ratio for an interpretable original-scale effect.",
-        "Use odds ratio or another association measure for a 2x2 table when that estimand is appropriate."
+        "Report the raw difference in proportions for an original-scale comparison.",
+        "Use a risk ratio or odds ratio when that is the scientific estimand for a binary outcome.",
+        "Use an ordinal association measure when category ordering is meaningful and nominal probability-table effect sizes do not match the question."
       ]
     },
     {
