@@ -1507,3 +1507,10 @@
 - Preserved the distinctions among distribution equality, relative effects, symmetric paired differences, omnibus rank comparisons and complete-block designs.
 - Rechecked exact ID order, field-key parity, required non-empty text/arrays and locale metadata against English: **0 issues**.
 - Next batch: concepts 21–25 (ordered rank trends, blocked rank trends, variance homogeneity, two-sample scale comparison and Grubbs' test).
+
+## 2026-12-20 — German localization batch 5
+
+- German locale now contains **25/168** concepts. Concepts 21–25 cover Jonckheere–Terpstra ordered trends, Page's blocked trend test, variance homogeneity, two-sample scale comparisons and Grubbs' single-outlier test.
+- Preserved the distinction between independent and blocked ordered designs, variance versus scale hypotheses, and the normal-population assumption and single-outlier scope of Grubbs' test.
+- Rechecked exact ID order, field-key parity, non-empty required text/arrays and locale metadata against English: **0 issues**.
+- Next batch: concepts 26–30 (normality, equality of distributions, one-sample proportion inference, independent two-proportion comparison and paired-proportion inference).
