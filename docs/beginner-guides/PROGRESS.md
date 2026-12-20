@@ -820,3 +820,10 @@
 - Reviewed `princomp`, `varimax` and `promax` contracts and implementation.
 - Verified divisor-n covariance, correlation scaling, sample/variable and constant-column constraints, covmat/no-scores behavior, loading sign convention, score calculation, Kaiser normalization and promax power.
 - Clarified orthogonal versus oblique rotation and the distinction between PCA (total variance) and common-factor analysis (latent shared variance). Marked `multivariate.pca` reviewed; counts are now **141 reviewed, 27 draft**.
+
+
+## 2026-12-20 — Step 91: complete clustering-method review
+
+- Reviewed `hclust`, `kmeans`, `ckmeans` and `silhouette` contracts and implementations.
+- Verified the eight linkage methods/default and Ward variants, centroid/median inversions, k-means initialization/objective/algorithm limits, deterministic one-dimensional ckmeans/BIC selection and the silhouette formula/degenerate cases.
+- Clarified that ckmeans is not multivariate k-means and that silhouette is internal validation, not proof of real clusters. Marked `multivariate.cluster` reviewed; counts are now **142 reviewed, 26 draft**.
