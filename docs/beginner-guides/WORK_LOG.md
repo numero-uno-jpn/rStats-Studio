@@ -1920,3 +1920,11 @@
 - Refined the Brazilian Portuguese title for the runs test to “Teste de sequências (runs) para uma sequência binária” to avoid an English-only title and make the method clearer; refined pairwise t-test wording to distinguish “por pares” from a paired-sample test.
 - Replaced the ambiguous Portuguese “base temporal” wording in the Poisson rate caution with “tempo de exposição” and added the preferred runs-test terms to the multilingual glossary.
 - Next: continue a targeted review of technical prose and then re-run the full structural checks after the final text edits.
+
+## 2026-12-20 — Step 266: post-edit structural and scope recheck
+
+- Re-ran exact-key and cross-file checks after the Portuguese title/terminology refinements. Result: **0 errors** across 168 concepts, 923 API exports and eight locales (168 entries each).
+- Rechecked branch comparison against main: 21 changed files, all under docs/beginner-guides/. No application source files changed.
+- The branch comparison reports divergence from main (1 commit behind and 1,226 commits ahead); this reflects the existing branch history and is not a merge or rebase. No other branch was modified by these updates.
+- Remaining gates are explicit: run the committed validator under Node.js in a repository checkout and obtain native-speaker editorial review. The in-session structural checks do not certify statistical correctness or idiomatic translation.
+- Next: continue the final editorial pass, preserve the draft review status until substantive statistical review is complete, and avoid merging/rebasing without instruction.
