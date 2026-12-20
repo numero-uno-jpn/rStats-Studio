@@ -1720,7 +1720,7 @@ test("Dunn many-to-one preserves explicitly confirmed ordinal category order",()
 test("Dunn many-to-one delegates single-step simultaneous inference and maps tie warnings",()=>{
  const data={y:[1.2,2.3,1.8,2.9,3.1,3.6,4,4.4,5.2],group:["A","A","A","B","B","B","C","C","C"]};
  let call;
- const result=executeDunnManyOne(data,"y","group",["A","B","C"],"B","no-missing-values","continuous",true,[],false,"less",(x,g,options)=>{
+ const result=executeDunnManyOne(data,"y","group",["A","B","C"],"B","no-missing-values","continuous",true,[],false,"less","rejected",(x,g,options)=>{
   call={x,g,options};
   return {method:"Dunn's many-to-one test",statistic:[[1.34],[2.68]],pValue:[[0.30],[0.01]],
    rowNames:["DUNN_TREATMENT_0001","DUNN_TREATMENT_0002"],colNames:["DUNN_CONTROL"],
@@ -1738,6 +1738,7 @@ test("Dunn many-to-one rejects unconfirmed ordinal order, missingness, bad alter
  const data={y:["low","high","medium","medium","low","high","high","medium","low"],group:["A","A","A","B","B","B","C","C","C"]};
  assert.throws(()=>prepareDunnManyOneInputs(data,"y","group",["A","B","C"],"A","no-missing-values","ordinal",true,["low","medium","high"],false),/confirmed complete category order/);
  assert.throws(()=>prepareDunnManyOneInputs({y:["low",null,"medium","medium","low","high","high","medium","low"],group:data.group},"y","group",["A","B","C"],"A","no-missing-values","ordinal",true,["low","medium","high"],true),/prespecified complete-case policy/);
- assert.throws(()=>executeDunnManyOne({y:[1,2,3,4,5,6,7,8,9],group:data.group},"y","group",["A","B","C"],"A","no-missing-values","continuous",true,[],false,"unsure",()=>({})),/prespecified/);
- assert.throws(()=>executeDunnManyOne({y:[1,2,3,4,5,6,7,8,9],group:data.group},"y","group",["A","B","C"],"A","no-missing-values","continuous",true,[],false,"two.sided",()=>({method:"Dunn's many-to-one test",statistic:[[1],[2]],pValue:[[0.5],[0.6]],rowNames:["B","C"],colNames:["A"],pAdjustMethod:"holm",warnings:[]})),/invalid Dunn many-to-one result/);
+ assert.throws(()=>executeDunnManyOne({y:[1,2,3,4,5,6,7,8,9],group:data.group},"y","group",["A","B","C"],"A","no-missing-values","continuous",true,[],false,"unsure","rejected",()=>({})),/prespecified/);
+ assert.throws(()=>executeDunnManyOne({y:[1,2,3,4,5,6,7,8,9],group:data.group},"y","group",["A","B","C"],"A","no-missing-values","continuous",true,[],false,"two.sided","not-rejected",()=>({})),/requires a rejected prespecified Kruskal-Wallis omnibus test/);
+ assert.throws(()=>executeDunnManyOne({y:[1,2,3,4,5,6,7,8,9],group:data.group},"y","group",["A","B","C"],"A","no-missing-values","continuous",true,[],false,"two.sided","rejected",()=>({method:"Dunn's many-to-one test",statistic:[[1],[2]],pValue:[[0.5],[0.6]],rowNames:["B","C"],colNames:["A"],pAdjustMethod:"holm",warnings:[]})),/invalid Dunn many-to-one result/);
 });
