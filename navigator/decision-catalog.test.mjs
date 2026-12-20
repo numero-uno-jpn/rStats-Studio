@@ -107,6 +107,7 @@ test("records an ordinal outcome's prespecified Quade plan and asks for explicit
   delete context.multiplicityContext.requestedRankOmnibusProcedure;
   context.researchQuestion = "Compare an ordinal outcome across repeated conditions.";
   context.design.comparisonStructure = "complete-block";
+  context.measurementContext = { ...(context.measurementContext || {}), categoryOrderConfirmed: true, orderedLevels: [1, 2, 3, 4, 5] };
 
   const preference = getNextQuestion(questions, rules, { columns: [] }, context);
   assert.equal(preference?.id, "rank-omnibus-procedure-preference");
@@ -118,5 +119,61 @@ test("records an ordinal outcome's prespecified Quade plan and asks for explicit
   const result = buildRecommendations(methods, rules, answered.studyContext);
   assert.equal(result.recommendations.length, 0);
   assert.equal(result.abstentions.some(item => item.id === "quade-prespecified-ordinal-outcome-abstain"), true);
+});
+
+test("ordinal outcomes require an exact user-confirmed order of all observed levels", () => {
+  const question = questions.find(item => item.id === "ordinal-category-order-confirmation");
+  const profile = {
+    rowCount: 3,
+    columns: [{
+      id: "column:severity_code",
+      name: "severity_code",
+      storageType: "number",
+      inferredMeasurement: "unknown",
+      inferenceConfidence: "low",
+      nValid: 3,
+      nMissing: 0,
+      nUnique: 3,
+      observedLevels: [2, 1, 3],
+      possibleIdentifierSignals: [],
+      possibleRoleSignals: [],
+      distributionSignals: []
+    }],
+    dataQuality: {}
+  };
+  const context = {
+    contextVersion: "0.1",
+    analysisPurpose: "test-hypothesis",
+    primaryOutcome: {
+      columnId: "column:severity_code",
+      measurementType: "ordinal",
+      measurementTypeConfirmed: true,
+      roleConfirmed: true
+    }
+  };
+
+  assert.equal(getNextQuestion([question], rules, profile, context)?.id, question.id);
+
+  const valid = applyQuestionAnswer(context, question, {
+    orderedLevelsText: "1 > 2 > 3",
+    categoryOrderConfirmed: true
+  }, profile);
+  assert.equal(valid.studyContext.measurementContext.categoryOrderConfirmed, true);
+  assert.deepEqual(valid.studyContext.measurementContext.orderedLevels, [1, 2, 3]);
+  assert.equal(valid.studyContext.measurementContext.categoryOrderValidationStatus, "confirmed");
+
+  const invalid = applyQuestionAnswer(context, question, {
+    orderedLevelsText: "1 > 2",
+    categoryOrderConfirmed: true
+  }, profile);
+  assert.equal(invalid.studyContext.measurementContext.categoryOrderConfirmed, false);
+  assert.equal(invalid.studyContext.measurementContext.orderedLevels, undefined);
+  const blocked = buildRecommendations(methods, rules, invalid.studyContext);
+  assert.equal(blocked.recommendations.length, 0);
+  assert.equal(blocked.abstentions.some(rule => rule.id === "ordinal-category-order-not-confirmed-abstain"), true);
+
+  const unsure = applyQuestionAnswer(context, question, {}, profile);
+  assert.equal(unsure.studyContext.measurementContext.categoryOrderConfirmed, false);
+  assert.equal(buildRecommendations(methods, rules, unsure.studyContext).recommendations.length, 0);
 });
 
