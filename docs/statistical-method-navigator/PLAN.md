@@ -450,3 +450,14 @@ Boschloo's route requires explicit confirmation of all interpretation-defining r
 - Only full-AUC difference proceeds to the verified paired/unpaired DeLong routes. Other estimands trigger method-specific abstentions and stop the comparison question flow; the Navigator does not silently substitute an AUC test for a different scientific target.
 - The unsupported stochastic estimands remain gated by the public RNG-seed limitation documented in `roc-analysis-audit.md`.
 - GitHub Actions run [50599074640](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50599074640) passed all 171 Node.js tests and Chromium execution for paired and unpaired DeLong comparisons.
+
+
+### Twenty-third verified execution — paired mean-difference t-test (2026-12-20)
+
+- Audited the pinned rStats.js v1.43.0 public export chain and exact `tTest(x, y, { paired: true, mu, alternative, confLevel })` contract. The tested orientation is first column minus second column; all inferential calculations remain in rStats.js.
+- Added an adaptive, profile-aware route for wide-format paired measurements. The user confirms that both columns are actual measured values (not identifiers/codes), that each row contains one same-unit pair, that the measurements share a meaningful quantitative construct and compatible units, and that pairs are independent across units.
+- The remaining intake confirms the mean within-pair difference estimand, non-causal interpretation, complete-pair missingness policy, null mean difference, prespecified alternative, and confidence level. Unverified pairing, ID/code columns, incompatible scales, clustered/repeated pairs, causal claims, non-mean estimands, and unprespecified missingness hard-abstain.
+- Added a guarded adapter that preserves row alignment, counts and excludes only incomplete pairs under a prespecified complete-pair policy, requires at least two complete pairs, and rejects invalid numeric data. Long-format reshaping and multiple/clustered pairs per unit remain explicitly unsupported.
+- The result panel reports first-minus-second mean difference, confidence interval, t statistic, df, p-value, complete pairs, and excluded pairs, with explicit non-causal and difference-distribution cautions.
+- Chromium verified the pinned R 4.6.2 reference fixture: mean difference -2.275, t=-2.7732883774, df=3, p=0.0693778274, 95% CI [-5.1725266281, 0.6225266281]. GitHub Actions run [50604672217](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50604672217) passed **191/191 Node.js tests** and the complete Chromium smoke suite.
+- `paired-t-mean-difference` is now `implemented` / `implemented-and-verified`; see `paired-mean-audit.md` and the refreshed `ROUTING-COVERAGE.md`.
