@@ -3880,6 +3880,183 @@
         "Use regresión logística cuando sean importantes las probabilidades de clase ajustadas y los efectos de predictores.",
         "Use un clasificador basado en árboles cuando sean importantes las interacciones no lineales y la dependencia entre predictores."
       ]
+    },
+    {
+      "id": "multivariate.canonical",
+      "title": "Análisis de correlación canónica",
+      "summary": "Encuentra pares de combinaciones lineales de dos conjuntos de variables que tienen la máxima correlación entre sí.",
+      "question": "¿Cuál es la asociación lineal más fuerte entre dos conjuntos multivariantes de mediciones?",
+      "whenToUse": [
+        "Use análisis de correlación canónica cuando las mismas observaciones tengan dos conjuntos de variables cuantitativas conceptualmente distintos y el objetivo sea resumir sus relaciones lineales más fuertes.",
+        "Úselo cuando ninguno de los conjuntos sea naturalmente una única respuesta; use regresión multivariante cuando un conjunto sea explícitamente la respuesta y el otro el conjunto de predictores."
+      ],
+      "assumptions": [
+        "Ambos conjuntos de variables deben medirse en las mismas observaciones, con filas independientes y valores numéricos finitos.",
+        "El método encuentra combinaciones lineales; las relaciones no lineales pueden no representarse bien.",
+        "El rango de cada conjunto de variables debe ser positivo bajo la tolerancia seleccionada; las columnas muy colineales pueden descartarse."
+      ],
+      "interpretation": [
+        "Cada variate canónica es una combinación lineal ponderada de un conjunto de variables. El primer par maximiza su correlación; los pares posteriores maximizan la asociación restante, sujetos a ortogonalidad dentro de cada conjunto.",
+        "Las correlaciones canónicas se devuelven de mayor a menor; el número está limitado por el menor rango de los dos conjuntos.",
+        "Los signos de los coeficientes son arbitrarios. Esta implementación orienta el coeficiente x de mayor valor absoluto para que sea positivo y elige el signo y emparejado para que la correlación canónica sea positiva.",
+        "Los coeficientes se expresan en las unidades originales de las variables. Las correlaciones canónicas son invariantes ante reescalados no singulares, pero las magnitudes de los coeficientes cambian con las unidades."
+      ],
+      "cautions": [
+        "El valor predeterminado centra cada columna por su media. Establecer xcenter:false o ycenter:false usa productos cruzados sin centrar, por lo que las medias contribuyen al resultado; no es el análisis centrado habitual.",
+        "La tolerancia de rango predeterminada es 1e−7. Las columnas casi colineales pueden eliminarse mediante QR con pivoteo; las matrices de coeficientes contienen entonces solo las columnas retenidas, cuyos nombres las identifican.",
+        "La función devuelve correlaciones canónicas y coeficientes, pero no valores p, intervalos de confianza ni pruebas de raíces canónicas individuales.",
+        "Con muchas variables en relación con las observaciones, las correlaciones canónicas muestrales pueden ser demasiado optimistas. Use validación o un procedimiento inferencial adecuado fuera de esta función.",
+        "Las variates canónicas son asociaciones lineales descriptivas, no vías causales. Interprete con cuidado los patrones de coeficientes cuando los predictores dentro de un conjunto estén muy correlacionados."
+      ],
+      "alternatives": [
+        "Use PCA para resumir un conjunto de variables sin relacionarlo con otro.",
+        "Use regresión multivariante cuando un conjunto sea la respuesta y el otro el conjunto de predictores.",
+        "Use mínimos cuadrados parciales cuando el objetivo principal sea la predicción entre dos bloques de variables."
+      ]
+    },
+    {
+      "id": "multivariate.correspondence",
+      "title": "Análisis de correspondencias y análisis de correspondencias múltiples",
+      "summary": "Representa perfiles categóricos en un espacio de baja dimensión mediante distancias chi-cuadrado e inercia.",
+      "question": "¿Qué categorías de filas y columnas tienen perfiles similares y cuáles son los patrones principales en un conjunto de datos categóricos multidimensional?",
+      "whenToUse": [
+        "Use análisis de correspondencias simple para una tabla de contingencia de dos vías cuando el objetivo sea explorar similitudes entre perfiles de filas y columnas.",
+        "Use análisis de correspondencias múltiples para varias variables categóricas medidas en los mismos individuos.",
+        "Use filas, columnas o categorías suplementarias cuando deban mostrarse en el mapa, pero no determinar la solución activa."
+      ],
+      "assumptions": [
+        "El análisis de correspondencias simple requiere una tabla de recuentos no negativos con totales activos de fila y columna positivos.",
+        "El análisis de correspondencias múltiples requiere variables categóricas y usa casos completos; se omiten filas con valores faltantes o no textuales.",
+        "La geometría se basa en distancias chi-cuadrado entre perfiles y descompone desviaciones de la independencia; es descriptiva, no un modelo causal."
+      ],
+      "interpretation": [
+        "El análisis simple descompone los residuos estandarizados respecto de la independencia. Sus valores singulares determinan las inercias principales, y la inercia total equivale al estadístico chi-cuadrado de Pearson dividido por el total general.",
+        "Los puntos de fila y columna representan perfiles. Las distancias chi-cuadrado miden cuánto difiere un perfil de su centroide correspondiente; la masa y la inercia describen su peso y contribución a la asociación total.",
+        "Las filas, columnas o categorías suplementarias se proyectan en el mapa activo después de calcular los ejes; no influyen en la solución.",
+        "MCA ofrece tres variantes: ajustada (ajuste Greenacre predeterminado), indicadora (CA de la matriz indicadora) y Burt (CA de la tabla de productos cruzados de Burt). Usan definiciones de inercia diferentes.",
+        "Las etiquetas de categorías de MCA combinan el nombre de variable y nivel con ps (':' por defecto); el orden resultante de categorías se usa en subsetcat."
+      ],
+      "cautions": [
+        "Los totales activos de fila o columna iguales a cero hacen que el análisis simple no esté definido; los puntos suplementarios también necesitan un perfil positivo para proyectarse.",
+        "Las categorías raras pueden tener grandes distancias chi-cuadrado e influencia fuerte; inspeccione masas, contribuciones y calidad de representación, no solo coordenadas.",
+        "El mapa de baja dimensión aproxima la geometría completa de asociación. Un punto cercano a otro solo tiene significado en la escala y dimensiones representadas elegidas.",
+        "Las variantes MCA ajustada, indicadora y Burt usan definiciones de inercia/autovalores distintas; no compare sus porcentajes como si estuvieran en la misma escala.",
+        "MCA omite filas incompletas; inspeccione omitted antes de interpretar el resultado. Los índices subsetcat son índices globales de categoría basados en uno, no números de nivel dentro de cada variable.",
+        "La opción lambda de JCA aparece en el tipo de valores aceptados, pero la implementación la rechaza explícitamente; use adjusted, indicator o Burt.",
+        "Estos métodos son exploratorios y no devuelven un valor p para la asociación global ni para contribuciones individuales de categorías."
+      ],
+      "alternatives": [
+        "Use modelos log-lineales para modelado formal y pruebas de hipótesis de asociaciones de recuentos multidimensionales.",
+        "Use pruebas chi-cuadrado para una prueba focalizada de independencia en una tabla de dos vías.",
+        "Use PCA para variables cuantitativas en vez de perfiles categóricos."
+      ]
+    },
+    {
+      "id": "multivariate.manova",
+      "title": "Análisis multivariante de la varianza (MANOVA)",
+      "summary": "Contrasta efectos de grupos o del modelo sobre varias variables de respuesta cuantitativas de forma conjunta.",
+      "question": "¿Difieren los grupos en su perfil multivariante combinado de respuesta, y no solo en un resultado a la vez?",
+      "whenToUse": [
+        "Use MANOVA cuando se midan varios resultados cuantitativos en los mismos sujetos independientes y la pregunta científica se refiera a su asociación conjunta con predictores o grupos.",
+        "Úsela cuando una respuesta multivariante tenga significado; puede tener en cuenta correlaciones entre resultados en vez de ejecutar una prueba separada para cada uno."
+      ],
+      "assumptions": [
+        "La respuesta es un vector de al menos dos resultados cuantitativos observados en cada sujeto.",
+        "Los sujetos son independientes; los vectores residuales son aproximadamente normales multivariantes y comparten una estructura de covarianza común entre grupos.",
+        "La estructura de medias está correctamente especificada y la matriz SSP residual tiene rango completo."
+      ],
+      "interpretation": [
+        "MANOVA contrasta cada término del modelo conjuntamente en todas las variables de respuesta. Produce cuatro estadísticas complementarias: traza de Pillai, lambda de Wilks, traza de Hotelling–Lawley y raíz mayor de Roy.",
+        "Cada estadística se convierte en una estadística F aproximada y un valor p. La aproximación F de Roy se informa como límite superior.",
+        "manova ajusta el modelo; manovaSummary devuelve las cuatro tablas de prueba, las matrices SSP, raíces generalizadas y coeficientes. La fila del intercepto se omite salvo que se establezca intercept:true.",
+        "La implementación actual usa sumas de cuadrados secuenciales tipo I: cada término se contrasta después de los términos anteriores en la fórmula."
+      ],
+      "cautions": [
+        "El orden de términos en la fórmula importa. Reordenar predictores cambia las hipótesis secuenciales y puede cambiar los resultados MANOVA.",
+        "No interprete las cuatro estadísticas como cuatro resultados separados; son resúmenes alternativos del mismo efecto multivariante del término.",
+        "La matriz SSP residual debe tener rango completo igual al número de variables de respuesta. Los resultados colineales o información residual insuficiente pueden hacer fallar el ajuste.",
+        "Los resultados F y valores p son aproximaciones bajo el modelo multivariante; compruebe el comportamiento residual, la estructura de covarianza y el tamaño muestral.",
+        "La aproximación F de Roy informada es un límite superior; interprete su valor p con esa salvedad.",
+        "MANOVA no equivale a ejecutar ANOVA separados para cada resultado, y no identifica qué respuesta impulsa un resultado multivariante significativo sin análisis posteriores."
+      ],
+      "alternatives": [
+        "Use modelos univariantes separados con control de multiplicidad cuando los resultados sean científicamente distintos y no se necesite una prueba multivariante conjunta.",
+        "Use regresión multivariante cuando el foco sea estimar coeficientes específicos de respuesta y su covarianza.",
+        "Use métodos multivariantes basados en permutaciones cuando los supuestos paramétricos de MANOVA no sean creíbles."
+      ]
+    },
+    {
+      "id": "control.shewhart",
+      "title": "Gráficos de control de Shewhart",
+      "summary": "Supervisa mediciones o recuentos de procesos ordenados en el tiempo frente a límites de control estimados a partir de un período de referencia.",
+      "question": "¿El proceso se comporta de forma coherente con su variación de referencia o hay señales de variación por causas especiales?",
+      "whenToUse": [
+        "Use gráficos Shewhart para supervisar un proceso a lo largo del tiempo y distinguir variación por causas comunes de señales que pueden indicar un cambio del proceso.",
+        "Elija el gráfico según el tipo de datos: xbar/R/S para mediciones de subgrupos, xbar.one para valores individuales, p/np para unidades defectuosas, c/u para recuentos de defectos y g para intervalos entre eventos raros.",
+        "Use medianChart cuando se desee específicamente un gráfico de mediana y rango con los factores JIS de ReactiveStat."
+      ],
+      "assumptions": [
+        "La línea base de Fase I debe representar un proceso estable y usar subgrupos racionales; las observaciones dentro de un subgrupo deben recogerse en condiciones comparables.",
+        "Los gráficos de variables suponen que el estimador de dispersión dentro del subgrupo seleccionado es significativo; los gráficos de atributos usan modelos binomial, Poisson o geométrico.",
+        "Los tamaños de muestra/oportunidades deben proporcionarse y representar con precisión los subgrupos para gráficos p, np y u; los gráficos c requieren oportunidades constantes."
+      ],
+      "interpretation": [
+        "La línea central es el objetivo del proceso o la estimación de referencia; los límites de control describen la variación esperada del proceso, no las especificaciones del producto.",
+        "Los límites predeterminados son límites de tres sigmas. Proporcionar confidenceLevel en su lugar usa límites de probabilidad basados en distribución, que pueden ser asimétricos para gráficos de recuentos.",
+        "qcc señala puntos fuera de los límites y rachas de siete puntos consecutivos en el mismo lado de la línea central por defecto.",
+        "medianChart produce tanto un gráfico de mediana como uno de rango usando factores JIS A4/D3/D4; el centro de mediana es la media de las medianas de subgrupo y el centro de rango es el rango promedio."
+      ],
+      "cautions": [
+        "No confunda límites de control con límites de especificación de ingeniería o tolerancias de aceptación.",
+        "El gráfico qcc predeterminado es xbar y emite una advertencia cuando se omite type. Seleccione el gráfico que corresponda a la estructura de datos.",
+        "El gráfico c requiere tamaños/oportunidades de muestra iguales. p, np y u necesitan tamaños; g es muy asimétrico y debe usar confidenceLevel en vez de nsigmas.",
+        "Para tamaños de subgrupo superiores a 25, el estimador sigma predeterminado de xbar cambia a RMSDF; los límites del gráfico R no están disponibles más allá de las tablas d2/d3.",
+        "La regla de rachas es solo una regla de siete puntos en el mismo lado, no el conjunto completo de Western Electric o Nelson. Las estadísticas faltantes terminan las rachas y se excluyen de los índices de violación.",
+        "medianChart no es el gráfico de mediana de qcc de R (qcc de R no tiene medianChart); es un procedimiento ReactiveStat separado con factores JIS y tamaños de subgrupo iguales de 2–10.",
+        "Investigue una señal antes de ajustar el proceso. Recalcular repetidamente los límites después de cada señal puede ocultar cambios del proceso."
+      ],
+      "alternatives": [
+        "Use gráficos CUSUM o EWMA cuando los pequeños desplazamientos sostenidos sean más importantes que los grandes cambios abruptos.",
+        "Use análisis de capacidad solo después de establecer la estabilidad del proceso y cuando existan límites de especificación.",
+        "Use gráficos de control multivariantes cuando deban supervisarse conjuntamente varias variables de proceso correlacionadas."
+      ]
+    },
+    {
+      "id": "control.cusum-ewma",
+      "title": "Gráficos de control CUSUM y EWMA",
+      "summary": "Acumula información de observaciones secuenciales para detectar pequeños desplazamientos sostenidos del proceso.",
+      "question": "¿Se ha desplazado el proceso persistentemente respecto de su objetivo, aunque las observaciones individuales permanezcan dentro de los límites Shewhart?",
+      "whenToUse": [
+        "Use gráficos CUSUM o EWMA cuando sean importantes los pequeños desplazamientos sostenidos y un gráfico Shewhart pueda reaccionar demasiado lentamente.",
+        "Use CUSUM cuando sea útil acumular evidencia de un desplazamiento en cualquiera de las direcciones; use EWMA cuando se desee una historia ponderada de observaciones recientes.",
+        "Use ocCurves para estudiar la probabilidad de no señalar después de un desplazamiento de proceso especificado para tipos de gráficos Shewhart admitidos."
+      ],
+      "assumptions": [
+        "El centro de referencia y la desviación estándar dentro del proceso proceden de un proceso estable y subgrupos racionales.",
+        "Las observaciones están ordenadas en el tiempo; los tamaños de subgrupo son correctos y se usa el mismo sistema de medición en los datos de referencia y seguimiento.",
+        "La estandarización supone que la desviación estándar del proceso seleccionada es apropiada para la estadística supervisada."
+      ],
+      "interpretation": [
+        "CUSUM acumula desviaciones estandarizadas del objetivo después de restar un valor de referencia k=seShift/2. Señala cuando la suma acumulada positiva o negativa supera el intervalo de decisión.",
+        "EWMA combina recursivamente la observación actual con el valor suavizado anterior. Un lambda menor da más peso al historial; sus límites de control se amplían desde cero hasta su anchura de estado estable.",
+        "newdata continúa las sumas CUSUM o el suavizado EWMA desde el final de los datos de referencia; no reinicia el gráfico.",
+        "ewmaSmooth solo suaviza valores en orden x ascendente y no devuelve límites de control ni señales.",
+        "ocCurves devuelve beta, la probabilidad de no señalar para un grupo después de un desplazamiento especificado. No devuelve la longitud media de racha."
+      ],
+      "cautions": [
+        "CUSUM usa por defecto decisionInterval=5, seShift=1 y headStart=0. El inicio debe ser menor que el intervalo de decisión; las sumas no se reinician después de una señal.",
+        "EWMA usa por defecto lambda=0,2 y nsigmas=3. lambda=0 es degenerado (la serie suavizada permanece en el centro); lambda=1 elimina el suavizado.",
+        "No mezcle el orden de los datos de referencia y seguimiento ni las definiciones de tamaño de subgrupo. Un valor faltante puede propagarse por la serie acumulada/suavizada.",
+        "ewmaSmooth ordena x antes de suavizar; no es un gráfico de control y no debe confundirse con ewma.",
+        "ocCurves admite solo xbar, R, S, p, np, c y u, y requiere tamaños de grupo iguales. Rechaza gráficos xbar.one y g.",
+        "Para curvas OC discretas p/np/c/u, los valores beta se redondean en la cuadrícula binomial/Poisson; los cálculos de ARL a partir de esos valores pueden carecer de sentido.",
+        "Una beta OC es una probabilidad puntual de no señalar, no una distribución completa de longitud de racha. El recíproco 1/(1−beta) solo es una ARL simplificada bajo una probabilidad de señal independiente y constante."
+      ],
+      "alternatives": [
+        "Use gráficos Shewhart cuando la preocupación principal sean grandes cambios abruptos y la simplicidad sea importante.",
+        "Use un gráfico multivariante T² de Hotelling cuando deban supervisarse conjuntamente varias variables de proceso correlacionadas.",
+        "Use un modelo de series temporales dedicado cuando la correlación serial sea intrínseca al proceso y deba modelarse explícitamente."
+      ]
     }
   ]
 }
