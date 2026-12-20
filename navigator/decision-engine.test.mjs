@@ -978,7 +978,7 @@ test("ICC candidates expose numeric quantitative rating columns and omit nominal
   assert.ok(getAnalysisPurposeCandidates(iccProfile).some(option => option.value === "quantitative-reliability"));
   assert.deepEqual(
     resolveOptionsSource("profile.iccRatingCandidates", iccProfile, {}).map(option => option.value),
-    ["column:rater_a", "column:rater_b", "column:rater_c"]
+    ["column:rater_a", "column:rater_b", "column:rater_c", "column:count_score", "column:unknown_score"]
   );
   assert.deepEqual(getIccRatingCandidates({ ...iccProfile, rowCount: 1 }), []);
 });
