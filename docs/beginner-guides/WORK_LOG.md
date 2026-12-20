@@ -1381,3 +1381,10 @@
 - Preserved the different null hypotheses and estimands (distribution equality versus relative effect), the symmetry condition for paired location-shift interpretation, tie/zero handling, multiplicity after omnibus tests, and complete-block requirements.
 - Validated the accumulated 20-entry German locale against English for exact ID order, field-key parity, non-empty strings/arrays and locale metadata. A wording-pattern scan found no placeholders or obvious split-word artifacts.
 - Result: zero structural issues. Next: translate concepts 21–25.
+
+## 2026-12-20 — Step 183: German translation batch 5
+
+- Translated concepts 21–25: Jonckheere–Terpstra ordered trend, Page's blocked ordered trend, variance homogeneity, two-sample scale tests and Grubbs' test for one outlier.
+- Preserved the prespecified-order requirement, complete-block design, distinct variance-homogeneity versus two-sample scale estimands, and Grubbs' single-extreme-observation normal-population model.
+- Validated the accumulated 25-entry German locale against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. A targeted wording scan found no placeholders or split-word artifacts.
+- Result: zero structural issues. Next: translate concepts 26–30.
