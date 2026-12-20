@@ -911,8 +911,12 @@ export function synchronizeContext(studyContext, profile) {
     const comparison = context.pairedMeanComparison;
     const first = findColumn(profile, context.primaryOutcome?.columnId);
     const second = findColumn(profile, comparison.secondColumnId);
-    const validMeasurement = column => column && column.storageType === "number" &&
-      ["continuous", "positive-continuous", "unknown"].includes(columnMeasurement(column)) && !(column.possibleIdentifierSignals || []).length;
+    const validMeasurement = column => {
+      const signals = column?.possibleIdentifierSignals || [];
+      const explicitIdentifier = signals.includes("identifier-like-column-name") || signals.includes("repeated-identifier-values");
+      return column && column.storageType === "number" &&
+        ["continuous", "positive-continuous", "unknown"].includes(columnMeasurement(column)) && !explicitIdentifier;
+    };
     if (!validMeasurement(first)) {
       if (context.primaryOutcome) {
         delete context.primaryOutcome.columnId;
