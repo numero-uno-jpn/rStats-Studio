@@ -5245,6 +5245,166 @@
         "Utiliser un modèle générique à variance inverse lorsqu’un effet d’étude et son erreur-type ont déjà été calculés.",
         "Utiliser une méta-analyse multivariée lorsque les études fournissent plusieurs corrélations liées."
       ]
+    },
+    {
+      "id": "meta.incidence-rate",
+      "title": "Méta-analyse de taux d’incidence comparatifs",
+      "summary": "Combine les taux d’événements comparatifs d’études à deux bras au moyen de rapports ou de différences de taux.",
+      "question": "Quel est le taux d’événement moyen ou le rapport de taux moyen entre les études ?",
+      "whenToUse": [
+        "Utiliser cette méthode lorsque les études rapportent les nombres d’événements et les personnes-temps dans deux bras comparatifs.",
+        "Choisir un rapport de taux ou une différence de taux ainsi qu’une méthode de combinaison correspondant au plan.",
+        "La mesure par défaut est le rapport de taux d’incidence (IRR), combiné par Mantel–Haenszel ; la différence de taux d’incidence (IRD) et la combinaison par variance inverse sont des alternatives."
+      ],
+      "assumptions": [
+        "Les nombres d’événements et les personnes-temps sont correctement enregistrés et utilisent des unités cohérentes.",
+        "La mesure d’effet et la méthode de combinaison correspondent au plan de l’étude.",
+        "Le traitement des événements nuls et les incréments de continuité dépendent de la mesure de taux choisie.",
+        "La comparaison combinée de Mantel–Haenszel n’utilise aucun incrément de continuité ; l’incrément par défaut de 0,5 est utilisé pour les estimations et variances au niveau des études comportant des événements nuls."
+      ],
+      "interpretation": [
+        "Un rapport de taux compare les taux d’événements par unité de personnes-temps ; une différence de taux compare leur différence absolue.",
+        "Un taux combiné à un seul groupe résume les événements par personne-temps entre les études.",
+        "La composante à effets aléatoires utilise REML par défaut. Les niveaux des intervalles d’étude, combiné, de prédiction et d’hétérogénéité sont contrôlés séparément."
+      ],
+      "cautions": [
+        "Un taux n’est pas un risque ni une proportion ; le dénominateur est le temps-personne et non le nombre de participants.",
+        "Ne pas mélanger des unités de temps-personne sans conversion.",
+        "Les études sans événement peuvent être traitées différemment selon la transformation choisie."
+      ],
+      "alternatives": [
+        "Utiliser une méta-analyse de résultats binaires lorsque le résultat est une proportion d’événements au niveau du participant sur une période fixe.",
+        "Utiliser une méta-analyse générique par variance inverse lorsque les effets de taux et leurs erreurs-types sont déjà disponibles."
+      ]
+    },
+    {
+      "id": "meta.proportion",
+      "title": "Méta-analyse de proportions uniques",
+      "summary": "Combine les proportions d’événements d’études à un seul groupe à l’aide d’une transformation choisie.",
+      "question": "Quelle est la prévalence ou la proportion moyenne d’événements entre les études ?",
+      "whenToUse": [
+        "Utiliser cette méthode lorsque chaque étude rapporte un nombre d’événements et un dénominateur pour une population ou un bras unique.",
+        "Choisir une transformation telle que logit, Freeman–Tukey, arcsinus, brute ou logarithmique selon les données et le plan d’analyse.",
+        "La méthode par défaut est la variance inverse avec transformation PLOGIT ; l’implémentation GLMM est une fonction distincte, metapropGlmm."
+      ],
+      "assumptions": [
+        "Chaque étude fournit un nombre d’événements et un dénominateur.",
+        "La transformation choisie et les règles de correction de continuité conviennent aux études avec zéro événement ou tous les événements.",
+        "Les études sont indépendantes ; plusieurs proportions provenant d’une même étude nécessitent une approche multiniveau ou multivariée.",
+        "Pour les études avec zéro événement ou tous les événements, PLOGIT utilise (x+0,5)/(n+1). Par défaut, nullEffect est manquant, donc aucun test contre une proportion nulle n’est effectué."
+      ],
+      "interpretation": [
+        "L’estimation combinée est retransférée sur l’échelle des proportions lorsque cela convient.",
+        "La transformation influence les variances des études et le traitement des proportions aux bornes."
+      ],
+      "cautions": [
+        "Une synthèse de proportions uniques n’est pas un effet comparatif de traitement.",
+        "Les études avec zéro événement ou tous les événements peuvent fortement influencer les estimations transformées.",
+        "L’approche GLMM est une méthode distincte avec des hypothèses différentes.",
+        "Bien que la méthode par défaut du package meta soit GLMM, cette fonction metaprop de rStats.js utilise une combinaison par variance inverse ; utiliser explicitement metapropGlmm pour l’approche GLMM."
+      ],
+      "alternatives": [
+        "Utiliser une méta-analyse binaire comparative lorsque les études comprennent des bras traitement et témoin.",
+        "Utiliser une estimation fondée sur la précision lorsque l’objectif est de planifier une nouvelle étude de prévalence."
+      ]
+    },
+    {
+      "id": "timeseries.state-space",
+      "title": "Modèles structurels de séries temporelles et modèles espace-état de Kalman",
+      "summary": "Représente une série temporelle comme des observations bruitées d’états latents de niveau, de tendance ou saisonniers évolutifs, estimés et actualisés par des méthodes de Kalman.",
+      "question": "Quel état latent de niveau, de tendance ou saisonnier explique le mieux la série observée, et comment évolue-t-il au cours du temps ?",
+      "whenToUse": [
+        "Utiliser un modèle structurel de série temporelle lorsque le niveau latent, la pente ou la composante saisonnière évolutive présente un intérêt en soi, et pas seulement la prévision.",
+        "Utiliser le filtrage pour des estimations en temps réel fondées uniquement sur les observations disponibles jusqu’à chaque instant, le lissage pour des estimations rétrospectives utilisant toute la série observée, et la prévision de Kalman pour les observations futures."
+      ],
+      "assumptions": [
+        "Les équations de transition d’état et d’observation choisies décrivent raisonnablement l’évolution des composantes latentes et des observations.",
+        "Les perturbations d’état et les erreurs d’observation sont représentées par les composantes de variance du modèle ; StructTS les estime par maximum de vraisemblance gaussien.",
+        "L’état initial et sa covariance sont appropriés. Les routines Kalman de bas niveau exigent des matrices et vecteurs d’espace-état mutuellement compatibles.",
+        "Les observations manquantes peuvent être ignorées par le filtre après l’initialisation, mais StructTS exige que la première observation soit présente et au moins deux observations au total."
+      ],
+      "interpretation": [
+        "Le modèle à niveau local permet au niveau sous-jacent d’évoluer dans le temps ; le modèle à tendance linéaire locale permet également à la pente d’évoluer ; le modèle structurel de base ajoute un état saisonnier.",
+        "Les coefficients de variance décrivent la variabilité des perturbations de niveau, de pente, saisonnières et d’observation ; ce sont des variances, pas des écarts-types.",
+        "Un état filtré utilise uniquement les observations disponibles jusqu’à l’instant courant et convient à une mise à jour séquentielle.",
+        "Un état lissé à intervalle fixe utilise toute la série observée et peut réviser les estimations d’états antérieurs. tsSmooth renvoie les composantes lissées de niveau et, lorsqu’elles existent, de pente et de saisonnalité.",
+        "Une prévision de Kalman propage l’état filtré et sa covariance actuels vers le futur. kalmanForecast renvoie les observations prédites et leurs variances, pas des intervalles de confiance directement prêts à l’emploi."
+      ],
+      "cautions": [
+        "Ne pas utiliser des états historiques lissés dans un exercice de prévision en temps réel, car ils incorporent des observations futures.",
+        "Filtrage, lissage et prévision répondent à des questions différentes : information actuelle, estimation rétrospective d’états latents et prédiction future.",
+        "StructTS utilise par défaut un modèle de tendance lorsque la fréquence vaut 1 et un modèle structurel saisonnier de base lorsque la fréquence dépasse 1. BSM exige une période saisonnière entière d’au moins 2.",
+        "StructTS rejette une première observation manquante, moins de deux valeurs observées, les valeurs infinies et une série constante ; les observations manquantes après la première peuvent être ignorées.",
+        "Les fonctions Kalman de bas niveau exigent des matrices de transition, d’observation et de covariance correctement dimensionnées ainsi que des états initiaux compatibles.",
+        "kalmanForecast renvoie des variances ; pour un modèle StructTS ajusté, celles-ci sont sur une base de variance non mise à l’échelle et nécessitent l’échelle de variance du modèle avant de construire des intervalles.",
+        "Un état latent est une représentation fondée sur un modèle, pas la preuve d’une cause ou d’un mécanisme physique unique."
+      ],
+      "alternatives": [
+        "Utiliser une décomposition classique ou STL pour décrire les composantes de tendance et saisonnières sans modèle explicite d’état latent.",
+        "Utiliser des prévisions ARIMA ou ETS lorsque l’objectif principal est la prédiction plutôt que l’interprétation d’états latents évolutifs."
+      ]
+    },
+    {
+      "id": "meta.single-mean",
+      "title": "Méta-analyse de moyennes à un seul groupe",
+      "summary": "Combine les moyennes de populations uniques entre études sur l’échelle des moyennes brutes ou logarithmiques.",
+      "question": "Quelle est la moyenne de population entre les études qui rapportent chacune un seul groupe ?",
+      "whenToUse": [
+        "Utiliser cette méthode lorsque chaque étude rapporte une taille d’échantillon, une moyenne et un écart-type pour un seul groupe, sans contraste traitement/témoin.",
+        "Choisir une moyenne brute ou logarithmique selon l’échelle du résultat et selon que des valeurs positives sont nécessaires.",
+        "L’échelle d’effet par défaut est la moyenne brute (MRAW) ; une moyenne logarithmique (MLN) est disponible lorsqu’une échelle multiplicative convient mieux."
+      ],
+      "assumptions": [
+        "Les études estiment une moyenne de population comparable avec des unités de mesure compatibles.",
+        "Chaque étude fournit n, une moyenne et un écart-type.",
+        "Un écart-type nul ne reçoit aucun poids selon les règles de l’implémentation.",
+        "Un écart-type nul donne un poids nul à l’étude et l’exclut de la combinaison. Les moyennes doivent être finies et les écarts-types finis et non négatifs."
+      ],
+      "interpretation": [
+        "L’estimation combinée résume une moyenne à un seul groupe entre les études.",
+        "L’échelle brute ou logarithmique choisie détermine le calcul de l’effet et de la variance."
+      ],
+      "cautions": [
+        "Il ne s’agit pas d’une méta-analyse de différence de moyennes entre traitement et témoin.",
+        "Un écart-type nul peut exclure une étude du résultat combiné.",
+        "Le réglage par défaut de l’effet nul n’effectue pas de test par rapport à une valeur de référence.",
+        "Par défaut, nullEffect est manquant ; aucun test d’effet nul n’est effectué sauf si une moyenne nulle sur l’échelle des données est fournie."
+      ],
+      "alternatives": [
+        "Utiliser une méta-analyse de résultats continus à deux groupes pour les études comparatives.",
+        "Utiliser une combinaison générique par variance inverse lorsque les effets d’étude et erreurs-types sont déjà disponibles."
+      ]
+    },
+    {
+      "id": "meta.single-incidence-rate",
+      "title": "Méta-analyse de taux d’incidence à un seul groupe",
+      "summary": "Combine les nombres d’événements et les personnes-temps d’études à un seul groupe afin d’estimer un taux d’incidence global.",
+      "question": "Quel est le taux moyen d’événements par unité de personnes-temps entre les études ?",
+      "whenToUse": [
+        "Utiliser cette méthode lorsque chaque étude rapporte des nombres d’événements et des personnes-temps pour une seule population ou un seul bras.",
+        "Choisir une transformation correspondant à l’échelle de taux souhaitée et traitant correctement les effectifs nuls.",
+        "L’échelle par défaut est le taux logarithmique (IRLN) ; le taux brut (IR), le taux racine carrée (IRS) et Freeman–Tukey (IRFT) sont des alternatives."
+      ],
+      "assumptions": [
+        "Les nombres d’événements et les personnes-temps sont correctement enregistrés et utilisent des unités cohérentes.",
+        "La transformation et la correction des effectifs nuls conviennent aux études.",
+        "Les études sont indépendantes et estiment des taux sous-jacents comparables.",
+        "L’incrément par défaut de 0,5 est appliqué aux seuls nombres d’événements nuls pour IR et IRLN. Par défaut, nullEffect est manquant, donc aucun test contre un taux nul n’est effectué."
+      ],
+      "interpretation": [
+        "L’estimation combinée est un taux d’incidence par unité de personnes-temps après toute retransformation nécessaire.",
+        "La transformation choisie modifie les variances des études et le traitement des événements nuls."
+      ],
+      "cautions": [
+        "Un taux à un seul groupe n’est ni un rapport ni une différence de taux comparatifs.",
+        "Le dénominateur est le temps-personne ; ne pas le remplacer par le nombre de participants.",
+        "Les incréments pour effectifs nuls dépendent de la transformation.",
+        "Le contrat public vérifie les nombres d’événements mais ne valide pas les valeurs de personnes-temps ; vérifier que les dénominateurs sont finis, positifs et exprimés dans des unités cohérentes avant l’analyse."
+      ],
+      "alternatives": [
+        "Utiliser une méta-analyse de taux d’incidence comparatifs lorsque chaque étude comporte deux bras.",
+        "Utiliser une méta-analyse de résultats binaires lorsque le résultat est une proportion d’événements sur une période fixe."
+      ]
     }
   ]
 }
