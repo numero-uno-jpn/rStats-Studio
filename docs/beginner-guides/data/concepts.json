@@ -3456,9 +3456,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify random-effect syntax, REML/ML behavior and singular-fit diagnostics; keep conditional mixed-model interpretation distinct from marginal GEE.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed against the lmer contract. Verified grouping-factor/random-effect syntax, REML default, covariance structure choices and the distinction between conditional subject-level effects and population-level summaries.",
+      "languageReview": "Reviewed for accurate estimand, dependence structure, defaults and interpretation."
     },
     "schemaVersion": "0.1.0"
   },
@@ -3515,9 +3515,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify approximation defaults, response-family support and interpretation of conditional effects.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed against the glmer contract. Verified family/link requirements, random-effect terms, Laplace default nAGQ=1 and the distinction from GEE population-average models.",
+      "languageReview": "Reviewed for accurate estimand, dependence structure, defaults and interpretation."
     },
     "schemaVersion": "0.1.0"
   },
@@ -3628,9 +3628,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify supported correlation structures, family options and cluster-size requirements against the full contract.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed against the geeglm contract. Verified clustered/repeated observations, working-correlation role, robust sandwich standard errors and population-average estimand; no undocumented default working correlation is claimed.",
+      "languageReview": "Reviewed for accurate estimand, dependence structure, defaults and interpretation."
     },
     "schemaVersion": "0.1.0"
   },
@@ -3898,9 +3898,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify supported inference/standard-error methods and whether multiple tau values share a fit.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed against the rq contract. Verified conditional-quantile estimand, tau=0.5 default and the distinction from conditional-mean regression.",
+      "languageReview": "Reviewed for accurate estimand, dependence structure, defaults and interpretation."
     },
     "schemaVersion": "0.1.0"
   },
@@ -3955,9 +3955,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify default method/psi/scale and clarify what types of outliers the implementation protects against.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed against the rlm contract. Verified M/Huber default, MAD scale, MM initialization and restrictions on case weights/starting values; retained the high-leverage caveat.",
+      "languageReview": "Reviewed for accurate estimand, dependence structure, defaults and interpretation."
     },
     "schemaVersion": "0.1.0"
   },
