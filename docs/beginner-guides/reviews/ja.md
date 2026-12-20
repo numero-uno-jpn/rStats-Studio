@@ -1057,3 +1057,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the opposite null hypotheses of ADF/PP versus KPSS, OCSB's seasonal-root scope, the ADF lag default, the KPSS critical-table p-value bound, and the need to report deterministic terms and lag selection. No correction proposed.
+
+### `timeseries.cointegration`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the two-to-six-series implementation limit, first-series-on-others regression setup, demean/intercept default, Phillips–Ouliaris residual-based test, bounded p-value table range, and the warning that cointegration does not establish causality. No correction proposed.
