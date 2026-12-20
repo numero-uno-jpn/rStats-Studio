@@ -746,3 +746,84 @@ test("ROC comparison explicitly asks for the estimand and abstains from unsuppor
   assert.equal(decision.recommendations.some(item=>item.methodId==="compare-two-roc-curves"),false);
  }
 });
+
+
+const welchProfile={
+ rowCount:10,
+ columns:[
+  {id:"column:outcome",name:"outcome",storageType:"number",inferredMeasurement:"continuous",nValid:10,nMissing:0,nUnique:10,observedLevels:[1,2,3,4,5,6,7,8,9,10],possibleIdentifierSignals:[],distributionSignals:[]},
+  {id:"column:group",name:"group",storageType:"string",inferredMeasurement:"binary",nValid:10,nMissing:0,nUnique:2,observedLevels:["A","B"],categoryCounts:{A:4,B:6},possibleIdentifierSignals:[],possibleRoleSignals:["name-suggests-group-or-condition"],distributionSignals:[]}
+ ]
+};
+
+test("Welch mean-comparison purpose requires a continuous outcome and two adequately populated independent groups",()=>{
+ assert.equal(getAnalysisPurposeCandidates(welchProfile).some(item=>item.value==="compare-two-independent-means"),true);
+ assert.deepEqual(getWelchOutcomeCandidates(welchProfile).map(item=>item.value),["column:outcome"]);
+ assert.deepEqual(getWelchGroupCandidates(welchProfile).map(item=>item.value),["column:group"]);
+ assert.deepEqual(getWelchGroupLevelCandidates(welchProfile,{welchMeanComparison:{groupColumnId:"column:group"}}).map(item=>item.value),["A","B"]);
+ const tooSmall={...welchProfile,columns:welchProfile.columns.map(column=>column.id==="column:group"?{...column,categoryCounts:{A:1,B:9}}:column)};
+ assert.equal(getAnalysisPurposeCandidates(tooSmall).some(item=>item.value==="compare-two-independent-means"),false);
+});
+
+test("Welch intake confirms quantitative scale, independence, mean estimand, zero null, and prespecified alternative",()=>{
+ let context={analysisPurpose:"compare-two-independent-means"},answered=[];
+ let question=getNextQuestion(questions,rules,welchProfile,context,answered);
+ assert.equal(question?.id,"research-question");
+ let result=applyQuestionAnswer(context,question,"Compare mean outcome between two independent groups.",welchProfile,answered);
+ context=result.studyContext;answered=result.answeredQuestionIds;
+ question=getNextQuestion(questions,rules,welchProfile,context,answered);assert.equal(question?.id,"welch-outcome-column");
+ result=applyQuestionAnswer(context,question,"column:outcome",welchProfile,answered);context=result.studyContext;answered=result.answeredQuestionIds;
+ question=getNextQuestion(questions,rules,welchProfile,context,answered);assert.equal(question?.id,"welch-group-column");
+ result=applyQuestionAnswer(context,question,"column:group",welchProfile,answered);context=result.studyContext;answered=result.answeredQuestionIds;
+ question=getNextQuestion(questions,rules,welchProfile,context,answered);assert.equal(question?.id,"welch-group1-level");
+ result=applyQuestionAnswer(context,question,"A",welchProfile,answered);context=result.studyContext;answered=result.answeredQuestionIds;
+ question=getNextQuestion(questions,rules,welchProfile,context,answered);assert.equal(question?.id,"welch-group-meaning");
+ result=applyQuestionAnswer(context,question,"Group A is usual care; Group B is intervention.",welchProfile,answered);context=result.studyContext;answered=result.answeredQuestionIds;
+ question=getNextQuestion(questions,rules,welchProfile,context,answered);assert.equal(question?.id,"welch-scale-confirmation");
+ result=applyQuestionAnswer(context,question,"meaningful-quantitative-scale",welchProfile,answered);context=result.studyContext;answered=result.answeredQuestionIds;
+ question=getNextQuestion(questions,rules,welchProfile,context,answered);assert.equal(question?.id,"welch-independence-confirmation");
+ result=applyQuestionAnswer(context,question,"independent-one-row-per-unit",welchProfile,answered);context=result.studyContext;answered=result.answeredQuestionIds;
+ question=getNextQuestion(questions,rules,welchProfile,context,answered);assert.equal(question?.id,"welch-mean-estimand-confirmation");
+ result=applyQuestionAnswer(context,question,"mean-difference-intended",welchProfile,answered);context=result.studyContext;answered=result.answeredQuestionIds;
+ question=getNextQuestion(questions,rules,welchProfile,context,answered);assert.equal(question?.id,"welch-causal-intent");
+ result=applyQuestionAnswer(context,question,"descriptive-association",welchProfile,answered);context=result.studyContext;answered=result.answeredQuestionIds;
+ question=getNextQuestion(questions,rules,welchProfile,context,answered);assert.equal(question?.id,"welch-null-difference");
+ result=applyQuestionAnswer(context,question,"zero-difference",welchProfile,answered);context=result.studyContext;answered=result.answeredQuestionIds;
+ question=getNextQuestion(questions,rules,welchProfile,context,answered);assert.equal(question?.id,"welch-alternative");
+ result=applyQuestionAnswer(context,question,"two.sided",welchProfile,answered);context=result.studyContext;answered=result.answeredQuestionIds;
+ question=getNextQuestion(questions,rules,welchProfile,context,answered);assert.equal(question?.id,"welch-confidence-level");
+ result=applyQuestionAnswer(context,question,0.95,welchProfile,answered);context=result.studyContext;answered=result.answeredQuestionIds;
+ assert.equal(getNextQuestion(questions,rules,welchProfile,context,answered),null);
+ const decision=buildRecommendations(methods,rules,context);
+ assert.equal(decision.recommendations.some(item=>item.methodId==="welch-two-independent-means"),true);
+ assert.equal(decision.recommendations.find(item=>item.methodId==="welch-two-independent-means")?.runnable,false);
+});
+
+test("Welch routing abstains for nonquantitative, dependent, non-mean, causal, or unprespecified designs",()=>{
+ const base={analysisPurpose:"compare-two-independent-means",welchMeanComparison:{
+  outcomeColumnId:"column:outcome",groupColumnId:"column:group",group1Level:"A",groupMeaning:"Two groups",
+  scaleConfirmation:"meaningful-quantitative-scale",independenceConfirmation:"independent-one-row-per-unit",
+  meanEstimandConfirmation:"mean-difference-intended",causalIntent:"descriptive-association",nullDifferenceConfirmation:"zero-difference",
+  alternative:"two.sided",hasMissingValues:false,missingHandling:"no-missing-values",confLevel:0.95
+ }};
+ for(const [patch,id] of [
+  [{scaleConfirmation:"not-meaningful-or-ordinal"},"welch-abstain-nonquantitative"],
+  [{independenceConfirmation:"paired-repeated-or-clustered"},"welch-abstain-dependent-units"],
+  [{meanEstimandConfirmation:"other-estimand"},"welch-abstain-other-estimand"],
+  [{causalIntent:"causal-effect-intended"},"welch-abstain-causal-intent"],
+  [{nullDifferenceConfirmation:"nonzero-or-uncertain"},"welch-abstain-nonzero-null"],
+  [{alternative:"unsure"},"welch-abstain-alternative-unknown"]
+ ]){
+  const decision=buildRecommendations(methods,rules,{...base,welchMeanComparison:{...base.welchMeanComparison,...patch}});
+  assert.equal(decision.abstentions.some(rule=>rule.id===id),true);
+  assert.equal(decision.recommendations.some(item=>item.methodId==="welch-two-independent-means"),false);
+ }
+});
+
+test("Welch intake asks for complete-case policy when profile reports missing outcome values",()=>{
+ const profile={...welchProfile,rowCount:10,columns:welchProfile.columns.map(column=>column.id==="column:outcome"?{...column,nValid:8,nMissing:2}:column)};
+ let context={analysisPurpose:"compare-two-independent-means",welchMeanComparison:{outcomeColumnId:"column:outcome",groupColumnId:"column:group",group1Level:"A",groupMeaning:"Two groups",scaleConfirmation:"meaningful-quantitative-scale",independenceConfirmation:"independent-one-row-per-unit",meanEstimandConfirmation:"mean-difference-intended",causalIntent:"descriptive-association",nullDifferenceConfirmation:"zero-difference",alternative:"two.sided"}};
+ let answered=["research-question","welch-outcome-column","welch-group-column","welch-group1-level","welch-group-meaning","welch-scale-confirmation","welch-independence-confirmation","welch-mean-estimand-confirmation","welch-causal-intent","welch-null-difference","welch-alternative"];
+ const question=getNextQuestion(questions,rules,profile,context,answered);
+ assert.equal(question?.id,"welch-missing-policy");
+});
