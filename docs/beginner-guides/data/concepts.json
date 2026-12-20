@@ -5966,15 +5966,14 @@
     "id": "causal.mediation",
     "topic": "Causal inference",
     "exports": [
-      "mediate",
-      "mediationMonteCarlo",
-      "moderatedMediation",
-      "sobelTest"
+      "mediate"
     ],
     "related": [
       "causal.matching",
       "causal.weighting",
-      "model.interaction-probing"
+      "model.interaction-probing",
+      "causal.mediation.product",
+      "causal.moderated-mediation"
     ],
     "dataContract": {
       "observationalUnit": "One unit with treatment, mediator, outcome and any prespecified pretreatment covariates; mediator and outcome models use the same rows.",
@@ -6001,9 +6000,7 @@
         "The current implementation requires numeric treatment and mediator variables; the binomial mediator must be binomial and the outcome models Gaussian or supported binomial.",
         "The default quasi-Bayesian Monte Carlo method draws model parameters; nonparametric bootstrap is available.",
         "Causal interpretation requires strong assumptions, including no unmeasured treatment–outcome, treatment–mediator or mediator–outcome confounding and no treatment-induced mediator–outcome confounder.",
-        "Treatment and control values must be specified correctly; defaults are 1 and 0.",
-        "The Sobel and product-of-coefficients helpers use a normal approximation and are not equivalent to the quasi-Bayesian/bootstrapped mediation procedure.",
-        "moderatedMediation is a separate helper: it reports ACME/ADE/total effects at low and high moderator values and an index equal to the difference in ACME; its default method is Monte Carlo for two linear models and mediate otherwise."
+        "Treatment and control values must be specified correctly; defaults are 1 and 0."
       ]
     },
     "sourceRefs": [
@@ -6013,11 +6010,6 @@
         "purpose": "Supported model families, same-row requirement, no weights/offsets, ACME/ADE/tau and simulation."
       },
       {
-        "path": "spec/rstats-cs/functions/causal/mediation-monte-carlo.json",
-        "section": "semantics",
-        "purpose": "Product-of-coefficients Monte Carlo calculation."
-      },
-      {
         "path": "docs/guide/16-levels.md",
         "section": "Treatment and control values in mediate",
         "purpose": "treatValue/controlValue level orientation."
@@ -6025,7 +6017,7 @@
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "The mediate identification assumptions remain a high-risk area. The public contracts confirm supported model combinations, same-row/no-weight/no-offset restrictions, and the distinct moderatedMediation and product-of-coefficients helpers.",
+      "statisticalReview": "Restricted to the causal mediation procedure mediate. Verify supported model combinations, same-row/no-weight/no-offset restrictions and identification assumptions.",
       "languageReview": "English draft."
     },
     "schemaVersion": "0.1.0"
@@ -8972,6 +8964,122 @@
     "review": {
       "status": "draft",
       "statisticalReview": "Verify random-intercept model fitting, logit-scale interpretation, prediction interval and heterogeneity test definitions.",
+      "languageReview": "English source draft."
+    }
+  },
+  {
+    "schemaVersion": "0.1.0",
+    "id": "causal.mediation.product",
+    "topic": "Causal inference",
+    "exports": [
+      "mediationMonteCarlo",
+      "sobelTest"
+    ],
+    "related": [
+      "causal.mediation",
+      "causal.moderated-mediation"
+    ],
+    "dataContract": {
+      "observationalUnit": "One unit with numeric treatment/predictor, mediator and outcome variables used in linear mediator and outcome models.",
+      "outcome": {
+        "role": "Numeric outcome in a linear mediator/outcome model",
+        "measurement": "quantitative_continuous"
+      },
+      "predictors": [
+        {
+          "role": "Numeric treatment or exposure",
+          "measurement": "quantitative_continuous"
+        },
+        {
+          "role": "Numeric mediator",
+          "measurement": "quantitative_continuous"
+        }
+      ],
+      "dependence": "independent",
+      "design": "Product-of-coefficients mediation calculations using the estimated a and b paths, with either a Sobel normal approximation or Monte Carlo uncertainty propagation.",
+      "requirements": [
+        "The mediator model estimates the a path from treatment to mediator; the outcome model estimates the b path from mediator to outcome while adjusting for treatment.",
+        "The indirect effect is the product a × b; the product-of-coefficients approach is not the same as the full potential-outcomes ACME/ADE procedure.",
+        "Sobel uses a normal approximation to the product; mediationMonteCarlo propagates uncertainty in the estimated path coefficients by simulation.",
+        "The causal interpretation still requires strong no-unmeasured-confounding assumptions for treatment, mediator and outcome relationships.",
+        "Use the same analysis rows and a model specification appropriate to the variables; the helper does not automatically resolve confounding or model misspecification."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/causal/mediation-monte-carlo.json",
+        "section": "semantics",
+        "purpose": "Monte Carlo product-of-coefficients calculation."
+      },
+      {
+        "path": "docs/guide/16-levels.md",
+        "section": "Treatment and control values in mediate",
+        "purpose": "Treatment coding and mediator/outcome path interpretation."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify path-coefficient input conventions, simulation settings and Sobel standard-error formula; do not present this as equivalent to mediate.",
+      "languageReview": "English source draft."
+    }
+  },
+  {
+    "schemaVersion": "0.1.0",
+    "id": "causal.moderated-mediation",
+    "topic": "Causal inference",
+    "exports": [
+      "moderatedMediation"
+    ],
+    "related": [
+      "causal.mediation",
+      "model.interaction-probing"
+    ],
+    "dataContract": {
+      "observationalUnit": "One unit with treatment, mediator, outcome and a numeric moderator, using supported mediator and outcome models.",
+      "outcome": {
+        "role": "Outcome in the mediation model",
+        "measurement": "none",
+        "notes": "The helper delegates to mediate under supported linear or generalized-linear model combinations."
+      },
+      "predictors": [
+        {
+          "role": "Treatment",
+          "measurement": "quantitative_continuous"
+        },
+        {
+          "role": "Mediator",
+          "measurement": "quantitative_continuous"
+        },
+        {
+          "role": "Numeric moderator",
+          "measurement": "quantitative_continuous"
+        }
+      ],
+      "dependence": "independent",
+      "design": "Moderated mediation estimates mediation effects at selected low/high moderator values and an index of moderated mediation.",
+      "requirements": [
+        "The moderator must be numeric and the model must include the hypothesized moderation structure.",
+        "The helper reports ACME, ADE and total effects at low/high moderator values and an index equal to the difference in ACME across those values.",
+        "Its default method is Monte Carlo for two linear models and otherwise delegates to mediate; the supported model combinations and data restrictions therefore matter.",
+        "Causal interpretation requires the same strong treatment–outcome, treatment–mediator and mediator–outcome confounding assumptions as mediation, plus a justified moderator specification.",
+        "Do not confuse probing a predictor-by-moderator interaction with moderated mediation; the estimands and model paths differ."
+      ]
+    },
+    "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/causal/mediate.json",
+        "section": "semantics",
+        "purpose": "Underlying ACME/ADE/total-effect model restrictions and causal assumptions."
+      },
+      {
+        "path": "docs/guide/16-levels.md",
+        "section": "Treatment and control values in mediate",
+        "purpose": "Treatment coding and conditional mediation interpretation."
+      }
+    ],
+    "review": {
+      "status": "draft",
+      "statisticalReview": "Verify low/high moderator defaults, index sign convention and delegated mediate behavior; keep distinct from simple-slopes/Johnson–Neyman interaction probing.",
       "languageReview": "English source draft."
     }
   }
