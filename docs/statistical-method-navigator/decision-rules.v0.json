@@ -2046,11 +2046,6 @@
             "value": true
           },
           {
-            "path": "studyContext.design.sampleSize",
-            "op": "gte",
-            "value": 3
-          },
-          {
             "path": "studyContext.oneSampleMean.alternative",
             "op": "in",
             "value": [
@@ -2095,8 +2090,7 @@
         "one-sample-z-test-known-sigma"
       ],
       "testCaseIds": [
-        "one-sample-mean-reference-known-sigma",
-        "one-sample-known-sigma-source-unknown"
+        "one-sample-mean-reference-known-sigma"
       ],
       "status": "source-checked",
       "notes": "Never treat the sample SD as a known population SD."
@@ -14049,7 +14043,7 @@
         "one-sample-z-test-known-sigma"
       ],
       "testCaseIds": [
-        "one-sample-mean-reference-unknown-sigma"
+        "one-sample-mean-known-sigma-needs-initial-provenance"
       ],
       "status": "source-checked"
     },
@@ -14159,7 +14153,7 @@
         "one-sample-z-test-known-sigma"
       ],
       "testCaseIds": [
-        "one-sample-mean-reference-known-sigma"
+        "one-sample-z-needs-missing-policy"
       ],
       "status": "source-checked"
     },
@@ -14278,7 +14272,7 @@
         "one-sample-z-test-known-sigma"
       ],
       "testCaseIds": [
-        "one-sample-mean-reference-known-sigma"
+        "one-sample-z-needs-alternative"
       ],
       "status": "source-checked"
     },
@@ -14392,7 +14386,7 @@
         "one-sample-z-test-known-sigma"
       ],
       "testCaseIds": [
-        "one-sample-mean-reference-known-sigma"
+        "one-sample-z-needs-confidence"
       ],
       "status": "source-checked"
     },
@@ -14440,7 +14434,7 @@
         "one-sample-z-test-known-sigma"
       ],
       "testCaseIds": [
-        "one-sample-mean-reference-known-sigma"
+        "one-sample-z-dependent-observations"
       ],
       "status": "source-checked"
     },
@@ -14488,7 +14482,7 @@
         "one-sample-z-test-known-sigma"
       ],
       "testCaseIds": [
-        "one-sample-mean-reference-known-sigma"
+        "one-sample-z-missing-not-prespecified"
       ],
       "status": "source-checked"
     },
@@ -14529,7 +14523,58 @@
         "one-sample-z-test-known-sigma"
       ],
       "testCaseIds": [
-        "one-sample-mean-reference-known-sigma"
+        "one-sample-z-alternative-unsure"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "one-sample-z-abstain-insufficient-complete-observations",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "one-sample-z-test-known-sigma"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "mean-difference"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "one-sample-vs-reference"
+          },
+          {
+            "path": "studyContext.primaryOutcome.knownPopulationSD",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.measurementContext.knownPopulationSDConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.sampleSize",
+            "op": "lt",
+            "value": 3
+          }
+        ]
+      },
+      "reason": {
+        "en": "The pinned zTest API requires at least three complete observations. Do not run the known-SD z-test with fewer than three.",
+        "ja": "固定したzTest APIでは完全観測が3件以上必要です。3件未満で既知母SDのz検定を実行しないでください。"
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "priority": 245,
+      "evidenceRefs": [
+        "one-sample-z-test-known-sigma"
+      ],
+      "testCaseIds": [
+        "one-sample-z-insufficient-sample"
       ],
       "status": "source-checked"
     }

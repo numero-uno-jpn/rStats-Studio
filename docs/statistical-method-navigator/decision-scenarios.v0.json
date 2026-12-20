@@ -12107,6 +12107,522 @@
       "expectedIncluded": [],
       "rationale": "The population SD has not been confirmed either way; ask whether a genuinely external, applicable value exists before choosing z versus t.",
       "expectedQuestion": "What external source establishes that this population standard deviation is known and applicable?"
+    },
+    {
+      "id": "one-sample-z-needs-missing-policy",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 34
+      },
+      "grouping": {
+        "measurement": "fixed-reference",
+        "levels": [
+          "5"
+        ]
+      },
+      "design": {
+        "comparisonStructure": "one-sample-vs-reference",
+        "dependence": "independent-units",
+        "dependenceConfirmed": true,
+        "numberOfGroups": 1,
+        "sampleSize": 34
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "mean-difference",
+          "referenceValue": 5,
+          "description": "Population mean compared with μ0=5; externally known population SD=0.5."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "knownPopulationSD": 0.5,
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant-or-trial",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "one-sample-vs-reference",
+          "numberOfGroups": 1,
+          "sampleSize": 34
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "measurementContext": {
+          "knownPopulationSDSource": "Externally validated process specification based on historical process data.",
+          "knownPopulationSDConfirmed": true
+        },
+        "oneSampleMean": {
+          "outcomeColumnId": "outcome",
+          "missingCount": 2,
+          "hasMissingValues": true,
+          "alternative": "two.sided",
+          "confLevel": 0.95
+        }
+      },
+      "expectedIncluded": [],
+      "rationale": "The population SD is explicitly known from external process data and n≥3; the z-test is eligible.",
+      "expectedQuestion": "The selected outcome contains missing values. Was complete-case exclusion prespecified?"
+    },
+    {
+      "id": "one-sample-z-needs-alternative",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 36
+      },
+      "grouping": {
+        "measurement": "fixed-reference",
+        "levels": [
+          "5"
+        ]
+      },
+      "design": {
+        "comparisonStructure": "one-sample-vs-reference",
+        "dependence": "independent-units",
+        "dependenceConfirmed": true,
+        "numberOfGroups": 1,
+        "sampleSize": 36
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "mean-difference",
+          "referenceValue": 5,
+          "description": "Population mean compared with μ0=5; externally known population SD=0.5."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "knownPopulationSD": 0.5,
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant-or-trial",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "one-sample-vs-reference",
+          "numberOfGroups": 1,
+          "sampleSize": 36
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "measurementContext": {
+          "knownPopulationSDSource": "Externally validated process specification based on historical process data.",
+          "knownPopulationSDConfirmed": true
+        },
+        "oneSampleMean": {
+          "outcomeColumnId": "outcome",
+          "missingCount": 0,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "confLevel": 0.95
+        }
+      },
+      "expectedIncluded": [],
+      "rationale": "The population SD is explicitly known from external process data and n≥3; the z-test is eligible.",
+      "expectedQuestion": "Which alternative hypothesis was specified for the population mean relative to μ₀?"
+    },
+    {
+      "id": "one-sample-z-needs-confidence",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 36
+      },
+      "grouping": {
+        "measurement": "fixed-reference",
+        "levels": [
+          "5"
+        ]
+      },
+      "design": {
+        "comparisonStructure": "one-sample-vs-reference",
+        "dependence": "independent-units",
+        "dependenceConfirmed": true,
+        "numberOfGroups": 1,
+        "sampleSize": 36
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "mean-difference",
+          "referenceValue": 5,
+          "description": "Population mean compared with μ0=5; externally known population SD=0.5."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "knownPopulationSD": 0.5,
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant-or-trial",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "one-sample-vs-reference",
+          "numberOfGroups": 1,
+          "sampleSize": 36
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "measurementContext": {
+          "knownPopulationSDSource": "Externally validated process specification based on historical process data.",
+          "knownPopulationSDConfirmed": true
+        },
+        "oneSampleMean": {
+          "outcomeColumnId": "outcome",
+          "missingCount": 0,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "alternative": "two.sided"
+        }
+      },
+      "expectedIncluded": [],
+      "rationale": "The population SD is explicitly known from external process data and n≥3; the z-test is eligible.",
+      "expectedQuestion": "Which confidence level was prespecified for the population-mean interval?"
+    },
+    {
+      "id": "one-sample-z-dependent-observations",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 36
+      },
+      "grouping": {
+        "measurement": "fixed-reference",
+        "levels": [
+          "5"
+        ]
+      },
+      "design": {
+        "comparisonStructure": "one-sample-vs-reference",
+        "dependence": "paired",
+        "dependenceConfirmed": true,
+        "numberOfGroups": 1,
+        "sampleSize": 36
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "mean-difference",
+          "referenceValue": 5,
+          "description": "Population mean compared with μ0=5; externally known population SD=0.5."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "knownPopulationSD": 0.5,
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant-or-trial",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "paired",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "one-sample-vs-reference",
+          "numberOfGroups": 1,
+          "sampleSize": 36
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "measurementContext": {
+          "knownPopulationSDSource": "Externally validated process specification based on historical process data.",
+          "knownPopulationSDConfirmed": true
+        },
+        "oneSampleMean": {
+          "outcomeColumnId": "outcome",
+          "missingCount": 0,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "alternative": "two.sided",
+          "confLevel": 0.95
+        }
+      },
+      "expectedIncluded": [],
+      "rationale": "Paired observations violate the independent-unit assumption of the one-sample z-test.",
+      "expectedNotIncluded": [
+        "one-sample-z-test-known-sigma"
+      ]
+    },
+    {
+      "id": "one-sample-z-missing-not-prespecified",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 34
+      },
+      "grouping": {
+        "measurement": "fixed-reference",
+        "levels": [
+          "5"
+        ]
+      },
+      "design": {
+        "comparisonStructure": "one-sample-vs-reference",
+        "dependence": "independent-units",
+        "dependenceConfirmed": true,
+        "numberOfGroups": 1,
+        "sampleSize": 34
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "mean-difference",
+          "referenceValue": 5,
+          "description": "Population mean compared with μ0=5; externally known population SD=0.5."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "knownPopulationSD": 0.5,
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant-or-trial",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "one-sample-vs-reference",
+          "numberOfGroups": 1,
+          "sampleSize": 34
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "measurementContext": {
+          "knownPopulationSDSource": "Externally validated process specification based on historical process data.",
+          "knownPopulationSDConfirmed": true
+        },
+        "oneSampleMean": {
+          "outcomeColumnId": "outcome",
+          "missingCount": 2,
+          "hasMissingValues": true,
+          "missingHandling": "not-prespecified",
+          "alternative": "two.sided",
+          "confLevel": 0.95
+        }
+      },
+      "expectedIncluded": [],
+      "rationale": "Missing outcomes cannot be excluded without a prespecified complete-case policy.",
+      "expectedNotIncluded": [
+        "one-sample-z-test-known-sigma"
+      ]
+    },
+    {
+      "id": "one-sample-z-alternative-unsure",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 36
+      },
+      "grouping": {
+        "measurement": "fixed-reference",
+        "levels": [
+          "5"
+        ]
+      },
+      "design": {
+        "comparisonStructure": "one-sample-vs-reference",
+        "dependence": "independent-units",
+        "dependenceConfirmed": true,
+        "numberOfGroups": 1,
+        "sampleSize": 36
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "mean-difference",
+          "referenceValue": 5,
+          "description": "Population mean compared with μ0=5; externally known population SD=0.5."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "knownPopulationSD": 0.5,
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant-or-trial",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "one-sample-vs-reference",
+          "numberOfGroups": 1,
+          "sampleSize": 36
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "measurementContext": {
+          "knownPopulationSDSource": "Externally validated process specification based on historical process data.",
+          "knownPopulationSDConfirmed": true
+        },
+        "oneSampleMean": {
+          "outcomeColumnId": "outcome",
+          "missingCount": 0,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "alternative": "unsure",
+          "confLevel": 0.95
+        }
+      },
+      "expectedIncluded": [],
+      "rationale": "An uncertain alternative does not authorize choosing the direction after seeing the data.",
+      "expectedNotIncluded": [
+        "one-sample-z-test-known-sigma"
+      ]
+    },
+    {
+      "id": "one-sample-z-insufficient-sample",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 2
+      },
+      "grouping": {
+        "measurement": "fixed-reference",
+        "levels": [
+          "5"
+        ]
+      },
+      "design": {
+        "comparisonStructure": "one-sample-vs-reference",
+        "dependence": "independent-units",
+        "dependenceConfirmed": true,
+        "numberOfGroups": 1,
+        "sampleSize": 2
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "mean-difference",
+          "referenceValue": 5,
+          "description": "Population mean compared with μ0=5; externally known population SD=0.5."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "knownPopulationSD": 0.5,
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant-or-trial",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "one-sample-vs-reference",
+          "numberOfGroups": 1,
+          "sampleSize": 2
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "measurementContext": {
+          "knownPopulationSDSource": "Externally validated process specification based on historical process data.",
+          "knownPopulationSDConfirmed": true
+        },
+        "oneSampleMean": {
+          "outcomeColumnId": "outcome",
+          "missingCount": 0,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "alternative": "two.sided",
+          "confLevel": 0.95
+        }
+      },
+      "expectedIncluded": [],
+      "rationale": "The pinned zTest implementation requires at least three complete observations.",
+      "expectedNotIncluded": [
+        "one-sample-z-test-known-sigma"
+      ]
     }
   ]
 }
