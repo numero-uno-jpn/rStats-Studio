@@ -2364,6 +2364,177 @@
         "Utiliser une régression linéaire lorsque la relation moyenne est suffisamment linéaire.",
         "Utiliser un modèle non linéaire généralisé ou fondé sur la vraisemblance lorsque la distribution de réponse est mal représentée par les moindres carrés."
       ]
+    },
+    {
+      "id": "model.penalized",
+      "title": "Régression pénalisée avec glmnet",
+      "summary": "Ajuste une trajectoire de modèles de régression avec pénalités lasso, ridge ou elastic net afin de réduire les coefficients et éventuellement sélectionner les prédicteurs.",
+      "question": "Quels prédicteurs contribuent à la prédiction lorsqu'il existe de nombreuses variables candidates ou des variables corrélées ?",
+      "whenToUse": [
+        "Utiliser la régression pénalisée lorsqu'il existe de nombreux prédicteurs, une colinéarité importante ou un besoin de régulariser un modèle prédictif.",
+        "Utiliser le lasso lorsqu'une sélection parcimonieuse de variables est souhaitée, ridge lorsque l'on préfère conserver les prédicteurs corrélés tout en réduisant leurs coefficients, et elastic net pour combiner les deux pénalités.",
+        "Utiliser `cvGlmnet` avec des plis fixés pour choisir lambda ; utiliser `glmnetPredict` et `glmnetCoef` pour examiner les prédictions et les coefficients le long de la trajectoire ajustée."
+      ],
+      "assumptions": [
+        "Choisir la famille adaptée à la réponse : gaussienne pour les résultats continus, binomiale pour les résultats binaires/de proportion, Poisson pour les comptages non négatifs et multinomiale pour les résultats nominaux comportant plus de deux classes.",
+        "Les prédicteurs doivent être des colonnes numériques finies. La standardisation est activée par défaut afin que les prédicteurs d'échelles différentes soient pénalisés de façon comparable.",
+        "L'interception est incluse et non pénalisée par défaut. alpha vaut 1 par défaut (lasso) ; définir alpha = 0 pour ridge ou une valeur intermédiaire pour elastic net.",
+        "La validation croisée exige un foldid fixe comportant au moins trois plis. L'affectation aux plis doit respecter les grappes, mesures répétées ou autres dépendances afin d'éviter les fuites d'information."
+      ],
+      "interpretation": [
+        "La pénalité combine des composantes L1 et L2 : alpha = 1 correspond au lasso, alpha = 0 à ridge et les valeurs intermédiaires à elastic net.",
+        "Lorsque lambda augmente, les coefficients sont de plus en plus réduits ; la composante L1 peut fixer certains coefficients exactement à zéro. La trajectoire lambda est ajustée dans l'ordre décroissant.",
+        "`cvGlmnet` rapporte lambdaMin (perte moyenne de validation croisée minimale) et lambda1se (plus grand lambda situé à un écart-type du minimum, donnant généralement un modèle plus simple).",
+        "`glmnetPredict` renvoie par défaut le prédicteur linéaire, les valeurs sur l'échelle de réponse avec `type: \"response\"`, les étiquettes de classe avec `type: \"class\"` pour les ajustements binomiaux/multinomiaux et les indices des coefficients non nuls avec `type: \"nonzero\"`.",
+        "`glmnetCoef` renvoie les coefficients aux valeurs lambda sélectionnées ; sans s, il renvoie la trajectoire complète. Les coefficients multinomiaux sont renvoyés séparément pour chaque classe."
+      ],
+      "cautions": [
+        "Le contrat API actuel omet les valeurs par défaut de alpha et standardize ; les valeurs par défaut à l'exécution sont alpha = 1, standardize = true et intercept = true.",
+        "Le contrat indique que penaltyFactor rejette les valeurs non finies, mais l'implémentation accepte Infinity pour exclure un prédicteur. Ne pas se fier à cette note de rejet obsolète du contrat.",
+        "Le contrat indique que les valeurs lambda fournies doivent déjà être strictement décroissantes, mais l'implémentation les trie par ordre décroissant avant l'ajustement.",
+        "La trajectoire lambda automatique utilise par défaut 100 valeurs ; lambdaMinRatio vaut 1e−4 lorsque n > p et 1e−2 lorsque n ≤ p. dfmax, pmax, fdev et devmax peuvent raccourcir la trajectoire.",
+        "Pour les ajustements multinomiaux, `typeMultinomial: \"grouped\"` pénalise un prédicteur conjointement entre les classes ; `\"ungrouped\"` (par défaut) traite séparément les coefficients de chaque classe.",
+        "Les identifiants de plis de validation croisée sont obligatoires et ne sont pas générés automatiquement. Pour des données répétées ou regroupées, placer toutes les observations d'un même sujet/groupe dans le même pli.",
+        "La validation croisée par AUC n'est disponible que pour les ajustements binomiaux et revient à la déviance lorsque la taille moyenne des plis est inférieure à 10 ou qu'un pli ne contient pas les deux classes.",
+        "lambda1se est plus régularisé que lambdaMin ; il s'agit d'une règle de sélection à un écart-type et non d'une garantie de prédiction optimale.",
+        "Ne pas rapporter l'erreur CV minimale calculée sur les mêmes plis comme une estimation finale non biaisée de la performance ; utiliser une validation croisée imbriquée ou un jeu de test externe.",
+        "Les coefficients pénalisés ne sont pas accompagnés des erreurs-types ou valeurs p ordinaires non pénalisées. Ne pas présenter la sélection de variables et la réduction des coefficients comme une inférence confirmatoire standard."
+      ],
+      "alternatives": [
+        "Utiliser un GLM ordinaire lorsque l'ensemble de prédicteurs est réduit et que l'inférence non pénalisée sur les coefficients est l'objectif principal.",
+        "Utiliser le group lasso ou d'autres pénalités structurées lorsque les prédicteurs appartiennent à des groupes significatifs.",
+        "Utiliser un modèle arborescent ou non linéaire lorsque la relation est fortement non linéaire et que les interactions sont centrales."
+      ]
+    },
+    {
+      "id": "model.loglinear",
+      "title": "Modèles log-linéaires pour tableaux de contingence",
+      "summary": "Modélise les effectifs attendus des cellules d'un tableau catégoriel multidimensionnel au moyen d'effets principaux et de termes d'interaction.",
+      "question": "Quelles associations entre variables catégorielles sont nécessaires pour expliquer les fréquences observées dans les cellules ?",
+      "whenToUse": [
+        "Utiliser les modèles log-linéaires pour les effectifs d'un tableau de contingence multidimensionnel lorsque l'objectif est de décrire les associations entre variables catégorielles sans désigner l'une d'elles comme réponse.",
+        "Utiliser `loglin` lorsque les marges sont faciles à spécifier directement ; utiliser `loglm` lorsqu'une formule est plus claire ou lorsque les données sont au format lignes de fréquences.",
+        "Utiliser `loglmAnova` pour comparer des modèles log-linéaires emboîtés et tester un modèle ajusté par rapport au modèle saturé."
+      ],
+      "assumptions": [
+        "Les effectifs des cellules proviennent d'unités indépendantes classées selon les dimensions catégorielles du tableau, sous un schéma d'échantillonnage de Poisson ou multinomial approprié.",
+        "Les marges maximales choisies définissent un modèle hiérarchique et reflètent les associations d'intérêt.",
+        "Les zéros structurels représentent des combinaisons impossibles ; les zéros d'échantillonnage représentent des combinaisons possibles qui ne se sont simplement pas produites."
+      ],
+      "interpretation": [
+        "Les effectifs attendus ajustés reproduisent les marges spécifiées par le modèle au moyen de l'ajustement proportionnel itératif.",
+        "Un modèle avec les marges [AB][AC] inclut les termes A, AB et AC ; il indique que B et C sont conditionnellement indépendants sachant A.",
+        "La statistique du rapport de vraisemblance G² et le chi-deux de Pearson X² comparent les effectifs ajustés au tableau observé par rapport au modèle saturé. `loglmAnova` utilise les différences de déviance et de degrés de liberté pour comparer les modèles emboîtés.",
+        "`loglmResiduals` renvoie un résidu par cellule : déviance par défaut, ou résidus de Pearson ou de réponse."
+      ],
+      "cautions": [
+        "Un zéro d'échantillonnage n'est pas automatiquement un zéro structurel. Avec `loglin`, le tableau initial par défaut contient uniquement des uns ; spécifier les zéros dans `start` uniquement pour les cellules impossibles.",
+        "Avec une entrée `loglm` sous forme de data frame, les combinaisons de cellules absentes des données sont traitées comme des zéros structurels. Une ligne explicitement présente avec une fréquence nulle est un zéro d'échantillonnage.",
+        "Les degrés de liberté de `loglin` ne sont pas corrigés pour les zéros structurels, tandis que `loglm` soustrait leur nombre. Utiliser `loglm` lorsque cet ajustement est nécessaire.",
+        "La tolérance de convergence par défaut eps = 0.1 est une borne absolue relativement lâche ; la limite d'itérations par défaut est 20 pour `loglin` et 40 pour `loglm`. Examiner les avertissements, les itérations et la déviance finale.",
+        "La première ligne de `loglmAnova` ne comporte aucune comparaison et possède une valeur p NaN. Fournir des modèles emboîtés ajustés au même tableau et à la même structure de cellules.",
+        "Si une cellule ajustée est nulle, les tableaux de paramètres log-linéaires à somme nulle renvoyés sont NaN.",
+        "Un test global d'ajustement significatif indique un défaut d'ajustement par rapport au modèle saturé ; il n'identifie pas l'interaction responsable sans comparaisons de modèles ou diagnostics des résidus."
+      ],
+      "alternatives": [
+        "Utiliser une régression logistique ou multinomiale lorsqu'une variable catégorielle est la réponse et que les autres ont un rôle explicatif désigné.",
+        "Utiliser un test du chi-deux d'indépendance pour une question ciblée portant sur un tableau à deux dimensions.",
+        "Utiliser une régression de Poisson avec offsets lorsque les effectifs des cellules ont des dénominateurs d'exposition ou d'effort d'échantillonnage."
+      ]
+    },
+    {
+      "id": "model.paired-comparison",
+      "title": "Modèle de Bradley–Terry pour comparaisons par paires",
+      "summary": "Modélise la probabilité qu'un joueur ou un élément gagne un duel en fonction de ses capacités latentes relatives.",
+      "question": "Quels joueurs ou éléments ont tendance à gagner plus souvent, et comment leurs capacités relatives se comparent-elles ?",
+      "whenToUse": [
+        "Utiliser ce modèle pour des compétitions répétées par paires, des choix de préférence ou des comparaisons appariées avec un gagnant et un perdant.",
+        "Inclure des covariables relatives aux joueurs/éléments lorsque des caractéristiques mesurées sont censées expliquer leur capacité."
+      ],
+      "assumptions": [
+        "Chaque compétition enregistre deux joueurs distincts et un résultat gagnant/perdant ; l'interface actuelle ne modélise pas les matchs nuls.",
+        "Le lien logit modélise la probabilité de victoire à partir de la différence de capacités latentes ; les autres liens pris en charge modifient cette relation.",
+        "Une capacité de référence est fixée à zéro, car seules les différences de capacités sont identifiables.",
+        "Les compétitions répétées impliquant les mêmes joueurs peuvent induire une dépendance ; utiliser la structure de joueurs aléatoires prise en charge lorsque cela convient.",
+        "La formule par défaut attribue une capacité à chaque joueur et fixe à zéro la capacité du joueur de référence ; le lien par défaut est logit. Les effets aléatoires des joueurs avec covariables de joueurs sont ajustés par PQL."
+      ],
+      "interpretation": [
+        "Le modèle estime des capacités relatives et non des scores absolus.",
+        "La probabilité que le joueur A batte le joueur B est le lien inverse de leur différence de capacités.",
+        "Avec le lien logit, l'exponentielle des différences de capacités est le rapport des cotes du résultat de la compétition."
+      ],
+      "cautions": [
+        "Changer le joueur de référence décale l'échelle des capacités rapportées, mais pas les différences de capacités par paires.",
+        "Le modèle n'est pas un test t apparié ; le résultat est une comparaison victoire/défaite.",
+        "Un réseau de compétitions clairsemé peut rendre certaines capacités faiblement identifiées."
+      ],
+      "alternatives": [
+        "Utiliser un modèle logistique pour des résultats binaires indépendants avec prédicteurs ordinaires.",
+        "Utiliser une méthode d'agrégation de rangs lorsqu'un simple classement est nécessaire et qu'un modèle probabiliste de compétition n'est pas justifié."
+      ]
+    },
+    {
+      "id": "model.maximum-likelihood",
+      "title": "Estimation du maximum de vraisemblance personnalisée",
+      "summary": "Estime des paramètres nommés en minimisant une log-vraisemblance négative fournie par l'utilisateur.",
+      "question": "Quelles valeurs de paramètres rendent les données observées les plus vraisemblables selon le modèle que j'ai spécifié ?",
+      "whenToUse": [
+        "À utiliser lorsqu'aucun modèle prédéfini ne représente la vraisemblance nécessaire au problème scientifique.",
+        "Écrire une fonction de log-vraisemblance et fournir des valeurs initiales, des paramètres fixés ou des bornes selon les besoins."
+      ],
+      "assumptions": [
+        "La vraisemblance doit représenter correctement le processus d'échantillonnage et la structure de dépendance.",
+        "Les paramètres doivent être identifiables et l'optimum doit se trouver dans une région bien comportée.",
+        "L'estimation de covariance utilise l'inverse de la Hessienne numérique et peut être peu fiable près des bornes ou des points singuliers.",
+        "L'optimiseur par défaut est BFGS ; fournir des bornes de paramètres sélectionne la méthode L-BFGS-B. Les paramètres fixés conservent les valeurs fournies."
+      ],
+      "interpretation": [
+        "L'estimateur du maximum de vraisemblance est la valeur des paramètres qui maximise la vraisemblance ou, de façon équivalente, minimise la log-vraisemblance négative.",
+        "Les erreurs-types sont dérivées de la courbure de la log-vraisemblance négative à l'optimum.",
+        "Les intervalles de vraisemblance profilée peuvent être asymétriques et plus informatifs que les intervalles de Wald."
+      ],
+      "cautions": [
+        "Un optimiseur numérique ne peut pas corriger une vraisemblance incorrecte.",
+        "Des valeurs initiales différentes peuvent révéler plusieurs optima locaux ou une faible identifiabilité.",
+        "Les contraintes de bornes et les paramètres fixés modifient le problème inférentiel.",
+        "Une Hessienne numérique singulière provoque une erreur. L'option nobs affecte uniquement le BIC et doit être un entier."
+      ],
+      "alternatives": [
+        "Utiliser une fonction de modèle standard lorsqu'elle représente déjà la vraisemblance et la structure des données.",
+        "Utiliser la vraisemblance profilée lorsqu'un intervalle de Wald est trop symétrique ou instable."
+      ]
+    },
+    {
+      "id": "model.free1way",
+      "title": "free1way : modèle de décalage semi-paramétrique",
+      "summary": "Modélise les distributions des groupes comme des décalages d'une distribution latente commune et fournit des tests de Wald, du rapport de vraisemblance, du score et de permutation.",
+      "question": "Les distributions des groupes sont-elles décalées les unes par rapport aux autres sur une échelle latente de lien choisie ?",
+      "whenToUse": [
+        "Utiliser ce modèle pour des comparaisons de groupes à un facteur lorsqu'un modèle de décalage semi-paramétrique convient mieux qu'un modèle paramétrique de moyenne.",
+        "Choisir le lien selon l'interprétation souhaitée en termes de rangs ou d'échelle latente.",
+        "Le lien par défaut est logit et le décalage nul du groupe est zéro. La permutation exacte n'est disponible que pour deux groupes, un bloc et des données non censurées ; elle n'est pas activée par défaut."
+      ],
+      "assumptions": [
+        "Le modèle suppose une distribution sous-jacente commune décalée par les effets de groupe sur l'échelle de lien choisie.",
+        "Le test par permutation a des conditions d'exactitude spécifiques ; la forme exacte est limitée à deux groupes, un bloc et des données non censurées.",
+        "Les blocs, les poids et le choix du lien modifient l'estimand et les méthodes d'inférence disponibles."
+      ],
+      "interpretation": [
+        "Avec un lien logit, le test par permutation correspond au test de Wilcoxon pour deux groupes ou à Kruskal–Wallis pour plusieurs groupes dans le plan non bloqué.",
+        "Les coefficients de groupe estiment les décalages sur l'échelle latente par rapport au groupe de référence.",
+        "Les autres liens correspondent à différentes procédures fondées sur les rangs, telles que van der Waerden ou Savage.",
+        "Avec B = 0, la valeur p de permutation utilise la référence asymptotique ; les permutations Monte-Carlo utilisent le flux aléatoire de rStats.js et peuvent différer de R pour la même graine."
+      ],
+      "cautions": [
+        "Ne pas décrire tous les ajustements free1way comme des tests de Wilcoxon ; cette équivalence se limite au cas particulier logit indiqué.",
+        "La séparation peut produire des estimations infinies accompagnées d'un avertissement.",
+        "Les valeurs p de permutation dépendent du flux aléatoire et des conditions d'exactitude.",
+        "Avec la pénalisation MPL_Jeffreys, seul le test de Wald est disponible."
+      ],
+      "alternatives": [
+        "Utiliser Wilcoxon ou Kruskal–Wallis pour la question plus simple de test de rang correspondante.",
+        "Utiliser un modèle linéaire ou généralisé lorsqu'un modèle paramétrique de réponse est approprié."
+      ]
     }
   ]
 }
