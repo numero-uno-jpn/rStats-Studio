@@ -1408,3 +1408,8 @@
 
 - Spanish locale now contains 100/168 concepts. Concepts 96–100 cover influence diagnostics, heterogeneity, robust meta-analysis, Bland–Altman and categorical agreement.
 - Next batch: concepts 101–105 (reliability/ICC, internal consistency, method-comparison agreement, ROC analysis and propensity-score matching).
+
+## 2026-12-20 — Spanish localization batch 21
+
+- Spanish locale now contains 105/168 concepts. Concepts 101–105 cover ICC/reliability, internal consistency, method-comparison regression, ROC/AUC and nearest-neighbour matching.
+- Next batch: concepts 106–110 (propensity-score weighting, mediation, interaction probing, PCA and multivariate distance).
