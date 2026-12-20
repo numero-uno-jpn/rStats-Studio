@@ -1187,3 +1187,38 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Reconciled current inventory across PLAN, ROUTING-COVERAGE, and METHOD-COVERAGE-REGISTER: 86 methods, 133 rules, 88 questions, 185 scenarios, 47 routed methods (54.7%), 39 unrouted, 16 verified, 31 routed-but-not-executable, and 70 non-runnable. The unrouted family table was cross-checked against the actual rule graph and sums to 39.
 - Documentation-only final checkpoint [50587281905](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50587281905) passed the full Node.js and Chromium workflows.
 - Commits: method record `8961bcbdc912f7850f34b9dbd6d9919f5419b3f8`; allowlist `bbc0b904952de0fcadf42dc69ab683dd16ab219e`; production browser check `9544ec5e138a50388fbde7c4e030bb9f140c2830`; PLAN `a168c177cb497a5ddb6bb1dd9e67f48768ed8bca`; routing coverage `29aeb8d3e5f4cbdd755421acaa99d83ccfbcb0c8`; method register `48a97141e53a92386399b9a11c5e269ca71b5439`; chronological PLAN note `866666ef3f9fa20e4bb228e5353ddff784bdb77a`; unrouted-inventory reconciliation `25dbcbf5d239ef51dada385f619d012e4eb345a0`.
+
+
+### Step 115 — Audit regression-based Bland–Altman API and R reference (2026-12-20)
+
+- Confirmed the public rStats.js `blandAltmanRegression` signature and output: `mode` controls x−y/y−x; `two` is a positive limit multiplier (default 1.96); the API fits bias and absolute-residual regressions and returns lower/upper limits as functions of pair mean.
+- Confirmed source behavior: at least three complete pairs are required, pair means must vary, incomplete pairs are dropped, and regression-limit confidence intervals are not returned.
+- Verified the ten-pair reference fixture in `test/fixtures/loaMore.json` (R 4.6.2), including bias regression coefficients and conditional lower/upper limits.
+
+### Step 116 — Add regression Bland–Altman adapter and tests (2026-12-20)
+
+- Added `executeBlandAltmanRegression` using the existing pair-preparation path. It passes `mode` and `two=1.96` to the public API and validates the returned regression lines and pair-level arrays.
+- Preserves paired row order and exposes both complete-pair and missing-pair counts; the API performs the documented incomplete-pair exclusion. No regression calculations are duplicated in Studio.
+- Added tests for mode 1/2, explicit multiplier, missing-pair accounting, acceptable-difference validation, unavailable API, and result-shape validation.
+- Commits: adapter `5704fc3fe8a37bef7e8bdf3c291a38963ef2de81`; tests `98b2fe0fcf5f1c455e04fd315d5053e404a5bd10`.
+
+### Step 117 — Integrate regression Bland–Altman result display and Chromium reference check (2026-12-20)
+
+- Added a bilingual result panel with bias, absolute-residual and SD regression coefficients, lower/upper limit lines, pair-level fitted values, complete/excluded pair counts, difference direction, multiplier, and acceptable difference.
+- The panel states that regression-limit confidence intervals are unavailable from this API and prohibits extrapolation beyond the observed pair-mean range.
+- Chromium verified the ten-pair R 4.6.2 fixture. The bias regression intercept/slope and first lower/upper fitted limits match the reference.
+- Commits: UI `5cfef10639fd859204d50a9ec919c7f58d6cd5fe`; browser test `387e543061c21e3beee8894e786e1b1c15833112`; expected lower-limit rounding `8207601d15800cb2174a41a0541d2e24e13e8934`.
+
+### Step 118 — Correct nonconstant-error routing and strengthen scenario context (2026-12-20)
+
+- Fixed a pre-existing global abstention: when constant-error assumptions are not plausible, the rule now excludes only fixed-limit Bland–Altman instead of suppressing every candidate. The regression alternative remains eligible when all its own design conditions are met.
+- Strengthened the regression include rule to require same-quantity paired columns, one pair per independent unit, explicit difference direction, positive acceptable difference, and confirmed magnitude-dependent error.
+- Added explicit study context to positive and uncertain proportional-bias scenarios and tests ensuring uncertainty abstains without a global block.
+- Commits: abstention scope fix `328164846dd7bd6be754f598a921082c760b4cfa`; rule guard `3e8338a31976b04580dcdb4d425d7121c20307f2`; positive/uncertain scenario context `4cff11639b39ac38ed60cad0b7fb08504bdd708d`; generic scenario context `2efde9699d53bde0840bc827221dd860728af6a0`.
+
+### Step 119 — Verify production regression Bland–Altman metadata and reconcile coverage (2026-12-20)
+
+- Marked regression-based Bland–Altman `implemented` / `implemented-and-verified`, added it to the execution metadata audit allowlist, and removed the temporary browser metadata override.
+- GitHub Actions run [50588255646](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50588255646) passed all 118 Node.js tests and the full Chromium browser smoke suite against production method metadata. Regression Bland–Altman, ICC, Cronbach alpha, basic Bland–Altman in both directions, and Cohen kappa checks passed.
+- Current catalog totals remain 86 methods, 133 rules, 88 questions, and 185 scenarios. There are 47 routed methods (54.7%), 39 unrouted methods, 17 verified executions, 30 routed-but-not-executable methods, and 69 non-runnable methods.
+- Commits: method record `732411671bcdf71bf0d7723f4e723c3aabcc68db`; allowlist `e608f4a572bab6ae1f7130a9d6c878f4886c4e8b`; production browser check `520a70407aab896a41c94d358b662964842f1657`; PLAN `ee11a78fe5c5b6b6807ea6de33ccff0750dbc15f`; routing coverage `d0e3dd3e386e2f72b477f6e99b5427bd0868ab21`; method register `3b9358bc2cac54839dc0aca449c98e6027d96a3b`.
