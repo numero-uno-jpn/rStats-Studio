@@ -1127,3 +1127,17 @@ test("Kruskal-Wallis routing requires confirmed ordinal order and prespecified m
   assert.ok(decision.abstentions.some(x=>x.id===ruleId),id+" should trigger "+ruleId);
  }
 });
+
+
+test("Cochran's Q requires explicit independence between complete blocks",()=>{
+ const confirmed=recommend("cochran-q-three-related-binary-conditions");
+ assert.equal(confirmed.recommendations.some(item=>item.methodId==="cochran-q-complete-block-binary-omnibus"),true);
+ const unknown=byScenario("cochran-q-block-independence-unknown");
+ const answered=questions.map(question=>question.id).filter(id=>id!=="blocks-independence-confirmation");
+ const next=getNextQuestion(questions,rules,{rowCount:90,columns:[]},unknown.studyContext,answered);
+ assert.equal(next?.id,"blocks-independence-confirmation");
+ const dependent=structuredClone(unknown.studyContext);
+ dependent.design.blocksIndependentConfirmed=false;
+ const rejected=buildRecommendations(methods,rules,dependent);
+ assert.equal(rejected.recommendations.some(item=>item.methodId==="cochran-q-complete-block-binary-omnibus"),false);
+});
