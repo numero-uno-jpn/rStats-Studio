@@ -5539,6 +5539,98 @@
         "Use regresión local o suavizado kernel cuando el objetivo sea la relación predictor-respuesta.",
         "Use un modelo de series temporales cuando sea necesario modelar explícitamente la dependencia serial y la incertidumbre del pronóstico."
       ]
+    },
+    {
+      "id": "test.posthoc.rank-many-to-one",
+      "title": "Comparaciones de rangos de muchos tratamientos frente a un control",
+      "summary": "Compara cada grupo de tratamiento independiente con un control común mediante procedimientos de rangos de Steel, Conover o Dunn.",
+      "question": "¿Qué grupos de tratamiento difieren del control según las comparaciones basadas en rangos?",
+      "whenToUse": [
+        "Úsela para grupos independientes cuando cada tratamiento se compare con un control común y sea apropiado un procedimiento basado en rangos.",
+        "Elija Steel, Conover o Dunn según el estadístico de rangos y el ajuste requerido."
+      ],
+      "assumptions": [
+        "Los grupos son independientes y el resultado es cuantitativo u ordinal cuando el procedimiento lo admite.",
+        "El control se selecciona según la convención de ordenación de grupos de la función; compruebe si usa etiquetas ordenadas o el orden de primera aparición.",
+        "Steel, Conover y Dunn usan estadísticos de rangos y ajustes predeterminados de un solo paso diferentes.",
+        "Steel y Conover ordenan las etiquetas de grupo y usan la primera como control; Dunn usa la primera aparición en g. Steel asigna rangos medios por separado a cada par tratamiento-control y usa una varianza corregida por empates."
+      ],
+      "interpretation": [
+        "Cada comparación es tratamiento frente a control; el signo o la dirección del estadístico dependen del procedimiento y de su convención de orden.",
+        "Los valores p de un solo paso tienen en cuenta la dependencia entre comparaciones que comparten el control.",
+        "Steel y Dunn usan por defecto probabilidades normales simultáneas; Conover usa por defecto probabilidades t multivariantes simultáneas con N−k grados de libertad y correlaciones de Dunnett."
+      ],
+      "cautions": [
+        "El método predeterminado de un solo paso para manyOneU requiere al menos tres grupos.",
+        "No use estos métodos para grupos independientes en observaciones repetidas o por bloques.",
+        "El primer grupo es el control; reordene o cambie deliberadamente las etiquetas antes del análisis.",
+        "El ajuste predeterminado de un solo paso de Steel requiere al menos tres grupos, incluido el control; proporcione otro ajuste cuando solo haya dos grupos."
+      ],
+      "alternatives": [
+        "Use la prueba de Dunnett para comparaciones paramétricas de medias.",
+        "Use Nemenyi de Friedman de muchos tratamientos frente a un control para diseños de bloques completos."
+      ]
+    },
+    {
+      "id": "test.posthoc.blocked-many-to-one",
+      "title": "Comparaciones Nemenyi de Friedman de muchos tratamientos frente a un control",
+      "summary": "Compara los rangos medios de los tratamientos con un control después de un diseño de Friedman con bloques completos.",
+      "question": "¿Qué tratamientos difieren del control cuando cada bloque recibe todos los tratamientos?",
+      "whenToUse": [
+        "Úsela después de un análisis de Friedman cuando la pregunta científica sea tratamiento frente a control y no todas las comparaciones por pares.",
+        "Úsela cuando cada bloque contenga una observación de cada tratamiento."
+      ],
+      "assumptions": [
+        "Los bloques son independientes; las observaciones de cada bloque se ordenan conjuntamente.",
+        "El primer tratamiento o la primera columna de la matriz es el control.",
+        "El método usa probabilidades normales simultáneas con correlación de un medio.",
+        "El primer nivel de tratamiento o la primera columna de la matriz es el control, y cada bloque debe contener exactamente una observación de cada tratamiento."
+      ],
+      "interpretation": [
+        "El estadístico compara el rango medio de cada tratamiento con el rango medio del control.",
+        "Los valores p tienen en cuenta la familia de comparaciones tratamiento-control.",
+        "El estadístico es z = (R̄i−R̄0)/sqrt(k(k+1)/(6b)); las probabilidades normales simultáneas usan correlación 1/2. Con dos grupos, la única comparación es una prueba normal ordinaria."
+      ],
+      "cautions": [
+        "No use procedimientos de muchos tratamientos frente a un control para grupos independientes en datos repetidos o por bloques.",
+        "La variante de datos en formato largo requiere exactamente una observación para cada combinación tratamiento-bloque.",
+        "Cambiar el control cambia los contrastes."
+      ],
+      "alternatives": [
+        "Use Nemenyi o Conover de Friedman de todos los pares cuando interesen todas las parejas de tratamientos.",
+        "Use comparaciones paramétricas de Dunnett para grupos independientes bajo un modelo de un factor adecuado."
+      ]
+    },
+    {
+      "id": "test.posthoc.pairwise-t",
+      "title": "Pruebas t por pares para grupos independientes o emparejados",
+      "summary": "Ejecuta todas las pruebas t por pares con ajuste de valores p Holm u otro, usando varianza combinada para grupos independientes o pares emparejados.",
+      "question": "¿Qué pares de grupos difieren según la prueba t para muestras independientes o emparejadas?",
+      "whenToUse": [
+        "Úsela cuando se necesiten todas las comparaciones por pares y el estimando de la prueba t corresponda al diseño.",
+        "Establezca paired=true solo cuando las observaciones de cada par de grupos estén alineadas por posición o sujeto."
+      ],
+      "assumptions": [
+        "El modo independiente usa por defecto una desviación estándar combinada entre todos los grupos.",
+        "El modo emparejado compara observaciones emparejadas dentro de cada par y no combina las desviaciones estándar.",
+        "El ajuste predeterminado de valores p es Holm y la alternativa predeterminada es bilateral.",
+        "Los valores predeterminados son grupos independientes, desviación estándar combinada entre todos los grupos, ajuste Holm y alternativas bilaterales. Con paired = true, los grupos se emparejan por posición y no se permite combinar las desviaciones estándar."
+      ],
+      "interpretation": [
+        "Cada celda de la matriz contiene el valor p ajustado para el par de grupos correspondiente.",
+        "La dirección de fila/columna determina el signo de una alternativa unilateral; el triángulo superior y la diagonal son NaN.",
+        "El resultado es una matriz cuadrada de valores p con entradas faltantes en la diagonal y por encima de ella."
+      ],
+      "cautions": [
+        "Un orden incorrecto de filas en el modo emparejado crea emparejamientos inválidos.",
+        "No use el modo emparejado para grupos no relacionados ni la DE combinada para comparaciones emparejadas.",
+        "Un resultado por pares no significativo no demuestra equivalencia.",
+        "Los datos deben estar alineados por posición para comparaciones emparejadas. Una observación por grupo no deja grados de libertad residuales y una varianza intragrupo combinada cero genera un error."
+      ],
+      "alternatives": [
+        "Use Tukey o Games–Howell para comparaciones de medias de todos los pares independientes bajo sus supuestos de varianza.",
+        "Use Wilcoxon por pares para comparaciones basadas en rangos, independientes o emparejadas."
+      ]
     }
   ]
 }
