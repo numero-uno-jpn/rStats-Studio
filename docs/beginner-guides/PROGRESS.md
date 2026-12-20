@@ -890,3 +890,10 @@
 - Reviewed `glmnet`, `cvGlmnet`, `glmnetCoef` and `glmnetPredict` contracts and implementation.
 - Resolved previously open defaults from runtime: alpha = 1, standardize = true and intercept = true. Confirmed Infinity penalty factors exclude predictors and supplied lambda values are sorted descending, contrary to stale contract details.
 - Verified family-specific response constraints, lambda-path defaults/stopping, grouped multinomial penalty, CV fold requirements/measures/lambdaMin/lambda1se and prediction types. Marked `model.penalized` reviewed; counts are now **151 reviewed, 17 draft**.
+
+
+## 2026-12-20 — Step 101: complete log-linear model review
+
+- Reviewed `loglin`, `loglm`, `loglmAnova` and `loglmResiduals` contracts and implementation.
+- Verified maximal-margin hierarchy, conditional-independence interpretation, IPF stopping rule, sampling/structural-zero distinction, df adjustment difference between loglin and loglm, G²/Pearson outputs, nested/saturated likelihood-ratio tests and residual definitions.
+- Documented the relatively loose default eps = 0.1 and iteration limits. Marked `model.loglinear` reviewed; counts are now **152 reviewed, 16 draft**.
