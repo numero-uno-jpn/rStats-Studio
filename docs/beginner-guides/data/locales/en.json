@@ -9,13 +9,15 @@
       "question": "How large is the difference between the two group means, and how uncertain is that estimate?",
       "whenToUse": [
         "Use when each unit belongs to one of two groups and contributes one quantitative measurement.",
-        "Use Welch's version when equal population variances should not be assumed; use the pooled-variance Student version only when a common variance is defensible."
+        "Use Welch's version when equal population variances should not be assumed; use the pooled-variance Student version only when a common variance is defensible.",
+        "The formula form is y ~ g; the first ordered group level is x and the second is y. The reported difference follows mean(x) − mean(y)."
       ],
       "assumptions": [
         "Observations are independent within and between groups.",
         "The outcome is quantitative; for small samples, the group distributions should be reasonably compatible with the t-based model.",
         "rStats.js defaults to Welch's two-sample test, which does not assume equal population variances. Set varEqual=true to request the pooled-variance Student test, which does assume equal variances.",
-        "Choose the lower-tailed, upper-tailed or two-sided alternative to match a prespecified scientific question; a one-sided alternative produces a one-sided confidence interval."
+        "Choose the lower-tailed, upper-tailed or two-sided alternative to match a prespecified scientific question; a one-sided alternative produces a one-sided confidence interval.",
+        "Welch's procedure is the default. Set varEqual = true only when the pooled-variance Student model is justified."
       ],
       "interpretation": [
         "The result reports the sample mean in each group; the test statistic and confidence interval concern mean(x) − mean(y), using the groups in the supplied order.",
@@ -27,7 +29,8 @@
         "A non-significant result does not show that the means are equal.",
         "Check the units and group order before interpreting the sign.",
         "Do not select the pooled Student test merely because a preliminary variance test is non-significant; consider the design and robustness of Welch's method.",
-        "Do not choose a one-sided alternative after seeing the direction of the observed result; the direction must be prespecified."
+        "Do not choose a one-sided alternative after seeing the direction of the observed result; the direction must be prespecified.",
+        "For formula input, missing rows are omitted by default or rejected with naAction = fail; vector input omits NaN observations."
       ],
       "alternatives": [
         "For paired measurements, use a paired t-test on within-pair differences.",
@@ -41,12 +44,14 @@
       "question": "Is the average change or matched difference different from the reference value, usually zero?",
       "whenToUse": [
         "Use for before-and-after measurements on the same units or for deliberately matched pairs.",
-        "Reduce each pair to one difference and analyse those differences."
+        "Reduce each pair to one difference and analyse those differences.",
+        "The formula form is Pair(a, b) ~ 1; the vector form uses x and y with paired = true. Both test the mean difference x − y."
       ],
       "assumptions": [
         "Pairs are correctly matched and independent of other pairs.",
         "The differences, rather than the two sets of raw measurements separately, should be reasonably compatible with the t-based model, especially in small samples.",
-        "Choose the lower-tailed, upper-tailed or two-sided alternative to match a prespecified scientific question; a one-sided alternative produces a one-sided confidence interval."
+        "Choose the lower-tailed, upper-tailed or two-sided alternative to match a prespecified scientific question; a one-sided alternative produces a one-sided confidence interval.",
+        "A pair with a missing value in either measurement is omitted as a whole; pairing must be aligned correctly."
       ],
       "interpretation": [
         "The estimate is the mean of the within-pair differences in the chosen order.",
@@ -56,7 +61,8 @@
         "Do not treat the two measurements in a pair as independent observations.",
         "Pairing does not remove confounding or other design bias.",
         "A non-significant result is not evidence of equivalence.",
-        "Do not choose a one-sided alternative after seeing the direction of the observed result; the direction must be prespecified."
+        "Do not choose a one-sided alternative after seeing the direction of the observed result; the direction must be prespecified.",
+        "The paired option is not accepted in formula form; use the Pair(a, b) formula syntax instead."
       ],
       "alternatives": [
         "For two unrelated groups, use an independent two-sample test.",
@@ -162,13 +168,15 @@
       "question": "Is the population mean different from the value stated in the null hypothesis?",
       "whenToUse": [
         "Use when there is one sample and the scientific question concerns its population mean relative to a meaningful reference value.",
-        "The population standard deviation is estimated from the sample, so the t distribution is used."
+        "The population standard deviation is estimated from the sample, so the t distribution is used.",
+        "The formula form is y ~ 1; the vector form supplies the sample values directly."
       ],
       "assumptions": [
         "Observations are independent and representative of the target population.",
         "For small samples, the outcome distribution should not be severely incompatible with the t model; large outliers can strongly affect the mean and test.",
         "The reference value and one- or two-sided alternative should be specified before interpreting the result.",
-        "Choose the lower-tailed, upper-tailed or two-sided alternative to match a prespecified scientific question; a one-sided alternative produces a one-sided confidence interval."
+        "Choose the lower-tailed, upper-tailed or two-sided alternative to match a prespecified scientific question; a one-sided alternative produces a one-sided confidence interval.",
+        "The default null mean is zero, the default alternative is two-sided and the default confidence level is 0.95."
       ],
       "interpretation": [
         "The estimate is the sample mean. The null value is the reference mean against which that sample mean is tested.",
@@ -178,7 +186,8 @@
       "cautions": [
         "Do not use this procedure for paired before-and-after measurements without first forming within-pair differences.",
         "A non-significant result does not establish that the population mean equals the reference value.",
-        "Do not choose a one-sided alternative after seeing the direction of the observed result; the direction must be prespecified."
+        "Do not choose a one-sided alternative after seeing the direction of the observed result; the direction must be prespecified.",
+        "Vector NaN values are omitted; formula rows with missing outcomes are omitted by default or rejected with naAction = fail."
       ],
       "alternatives": [
         "For two independent groups, use a two-sample procedure.",

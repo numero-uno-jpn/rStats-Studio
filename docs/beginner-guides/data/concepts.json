@@ -30,7 +30,9 @@
         "A group label for each unit.",
         "For a pooled-variance Student test, a common population variance is additionally assumed; Welch's default does not require equal variances.",
         "Welch's two-sample test is the default; set varEqual=true to request the pooled-variance Student test.",
-        "The alternative may be lower-tailed, upper-tailed or two-sided; a one-sided alternative produces a one-sided confidence interval. Specify the direction before examining the data."
+        "The alternative may be lower-tailed, upper-tailed or two-sided; a one-sided alternative produces a one-sided confidence interval. Specify the direction before examining the data.",
+        "The vector form tests mean(x) − mean(y); the formula form is y ~ g, with the first explicitly ordered group level treated as x and the second as y.",
+        "Welch's procedure is the default; varEqual = true requests the pooled-variance Student procedure. Formula rows with missing values are omitted by default or rejected with naAction = fail; vector NaN values are omitted."
       ]
     },
     "sourceRefs": [
@@ -51,9 +53,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "The public tTest contract confirms the null estimand for this design, Welch default for two independent samples, alternative-specific one-/two-sided intervals and paired missing-pair omission; remaining review concerns overload and edge-case details.",
-      "languageReview": "English pilot draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed both vector and formula overloads, x-minus-y estimate convention, first factor level as x, Welch default, pooled varEqual option, alternative-specific interval and missing-row handling.",
+      "languageReview": "English explanation reviewed against both public tTest overloads."
     },
     "schemaVersion": "0.1.0"
   },
@@ -85,7 +87,9 @@
         "Both measurements must belong to the same matched unit.",
         "Pairs are independent of other pairs.",
         "The paired differences should be reasonably compatible with the t model; normality concerns the differences, not each raw measurement separately.",
-        "The alternative may be lower-tailed, upper-tailed or two-sided; a one-sided alternative produces a one-sided confidence interval. Specify the direction before examining the data."
+        "The alternative may be lower-tailed, upper-tailed or two-sided; a one-sided alternative produces a one-sided confidence interval. Specify the direction before examining the data.",
+        "The vector form requires both x and y and tests the mean of paired differences x − y; pairs with a missing value in either measurement are omitted together.",
+        "The formula form is Pair(a, b) ~ 1; the paired option is not allowed in formula form. Pairs must be correctly aligned and independent of other pairs."
       ]
     },
     "sourceRefs": [
@@ -101,9 +105,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "The public tTest contract confirms the null estimand for this design, Welch default for two independent samples, alternative-specific one-/two-sided intervals and paired missing-pair omission; remaining review concerns overload and edge-case details.",
-      "languageReview": "English pilot draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed vector paired=true and Pair(a,b) formula forms, x-minus-y difference estimand, pairwise missing omission, formula-option restriction and paired-design assumptions.",
+      "languageReview": "English explanation reviewed against both public tTest overloads."
     },
     "schemaVersion": "0.1.0"
   },
@@ -311,7 +315,9 @@
         "A quantitative outcome and a reference mean under the null hypothesis.",
         "Observations are independent and sampled from the target population.",
         "For small samples, the outcome distribution should be reasonably compatible with the t model; the t procedure does not require the population standard deviation to be known.",
-        "The alternative may be lower-tailed, upper-tailed or two-sided; a one-sided alternative produces a one-sided confidence interval. Specify the direction before examining the data."
+        "The alternative may be lower-tailed, upper-tailed or two-sided; a one-sided alternative produces a one-sided confidence interval. Specify the direction before examining the data.",
+        "The vector form tests the sample mean against mu; the formula form is y ~ 1. The default null mean is zero, alternative is two-sided and confidence level is 0.95.",
+        "Vector NaN observations are omitted; formula rows with missing outcome values are omitted by default or rejected with naAction = fail."
       ]
     },
     "sourceRefs": [
@@ -327,9 +333,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "The public tTest contract confirms the null estimand for this design, Welch default for two independent samples, alternative-specific one-/two-sided intervals and paired missing-pair omission; remaining review concerns overload and edge-case details.",
-      "languageReview": "English pilot draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed vector and y~1 formula forms, null mean and alternative defaults, confidence interval behavior and vector/formula missing-value handling.",
+      "languageReview": "English explanation reviewed against both public tTest overloads."
     }
   },
   {

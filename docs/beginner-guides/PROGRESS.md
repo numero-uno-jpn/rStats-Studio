@@ -492,3 +492,9 @@
 - Reviewed the public contracts for `metamean`, `metarate` and `metapropGlmm`.
 - Added raw/log mean scales and zero-SD exclusion; single-rate transformations, zero-count correction scope and the missing time-denominator validation; and the single-proportion random-intercept logistic GLMM, quadrature default, common-effect comparator and heterogeneity tests.
 - Marked three concepts reviewed. Cumulative reviewed concepts: **65**; remaining drafts: **103**.
+
+## 2026-12-20 — Step 74: review one-sample, independent and paired t tests
+
+- Reviewed the public `tTest` vector and formula overloads.
+- Clarified the `y ~ g`, `y ~ 1` and `Pair(a, b) ~ 1` formula forms; x-minus-y direction; first group level convention; Welch versus pooled-variance behavior; and paired missing-row handling.
+- Marked three concepts reviewed. Cumulative reviewed concepts: **68**; remaining drafts: **100**.
