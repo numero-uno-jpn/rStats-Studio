@@ -1755,3 +1755,10 @@
 - Preserved precision versus power, relative/absolute error and distinct finite-population corrections; apparent versus true prevalence under imperfect tests; participants versus events and Cox versus exponential group-size conventions; discordant-pair inputs and exact search limits; and interim information fractions, stopping boundaries and selection-probability tie behavior.
 - Added five entries in exact English ID order with all required locale fields. French now contains 150/168 entries.
 - Next: translate concepts 151–155.
+
+## 2026-12-20 — Step 241: French translation batch 31
+
+- Translated concepts 151–155 into French: intermittent-demand forecasting, forecast evaluation/comparison, comparative binary-outcome meta-analysis, two-group continuous-outcome meta-analysis, and correlation-coefficient meta-analysis.
+- Preserved Croston/SBA/SBJ corrections and terminal-demand convention; held-out/rolling-origin evaluation and horizon-dependent Diebold–Mariano variance; binary effect-measure-specific zero-study inclusion and REML; raw versus standardized mean effects and ROM positivity; and Fisher-z versus direct-correlation variance/sample-size requirements.
+- Added five entries in exact English ID order with all required locale fields. French now contains 155/168 entries.
+- Next: translate concepts 156–160.
