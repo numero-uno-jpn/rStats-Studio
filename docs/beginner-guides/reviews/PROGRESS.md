@@ -24,7 +24,7 @@ All eight locale JSON files were retrieved from the assigned branch. Each contai
 | Brazilian Portuguese (`pt-BR`) | 0 / 168 | 0 | 168 |
 | **Total** | **168 / 1,176** | **36** | **1,008** |
 
-Japanese (`ja`): all 168 concepts are fully reviewed. 132 have no issue and 36 have findings (0 critical, 2 major, 34 minor; 0 suggestions). The full review and proposed replacements are in `docs/beginner-guides/reviews/ja.md`. The earlier report's stale opening coverage table and “not yet reviewed” note were corrected.
+Japanese (`ja`): all 168 concepts are fully reviewed. 132 have no issue and 36 concepts have findings, comprising 37 findings (0 critical, 9 major, 28 minor; 0 suggestions). The full review and proposed replacements are in `docs/beginner-guides/reviews/ja.md`. The earlier report's stale opening coverage table and “not yet reviewed” note were corrected.
 
 ## Review inputs and commits
 
