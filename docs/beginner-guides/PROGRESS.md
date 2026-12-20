@@ -1842,3 +1842,9 @@
 - Standardized Brazilian Portuguese state-space and runs-test terminology.
 - Full exact-key/cross-file structural check repeated after edits: **0 errors** across 168 concepts, 923 exports and eight locales.
 - Local Node.js execution and native-speaker review remain open quality gates.
+
+## 2026-12-20 — Independent translation review preparation
+
+- Added `TRANSLATION_REVIEW_MANUAL.md`, the detailed review procedure for the seven translated locales.
+- The manual requires all 168 concepts and all eight content fields to be checked per locale, with traceable findings, severity, suggested replacement text and separate reporting of source-text concerns.
+- Review agents are instructed not to modify repository files; proposed changes must be reviewed and applied separately.
