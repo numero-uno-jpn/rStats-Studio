@@ -1359,3 +1359,10 @@
 - Preserved stable IDs and the English field structure; translated all user-facing strings while retaining function names, options, formulas, symbols and output conventions.
 - Checked the batch's intended ID order against the English source before creating the file. The new locale contains 5/168 entries.
 - Next: translate concepts 6–10, then run a structural check on the accumulated German entries.
+
+## 2026-12-20 — Step 180: German translation batch 2
+
+- Translated concepts 6–10: one-sample t test, chi-square goodness of fit, location/spread summaries, distribution shape and distribution plots.
+- Preserved reference-value versus population-mean interpretation, goodness-of-fit versus independence, estimator conventions, geometric-mean domain, kurtosis-as-excess, ECDF meaning, histogram bin behavior and density bandwidth/FFT details.
+- Checked the accumulated German locale against English: 10 entries, exact ID order and field-key parity, non-empty required strings and arrays, and correct locale metadata. Result: zero structural issues.
+- Next: translate concepts 11–15 and repeat the batch-level checks.
