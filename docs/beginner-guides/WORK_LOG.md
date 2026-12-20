@@ -1590,3 +1590,9 @@
 - Preserved rank-sum distributional versus location-shift interpretation and exact/tie handling; Brunner–Munzel relative-effect orientation, NaN handling and unclipped interval; Pratt convention and Hodges–Lehmann option; Kruskal–Wallis omnibus/chi-square interpretation and formula missingness; and Friedman/Quade complete-block, within-block ranking and post-hoc distinctions.
 - Validated all 20 French entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
 - Result: zero structural issues. Next: translate concepts 21–25.
+## 2026-12-20 — Step 216: French translation batch 5
+
+- Translated concepts 21–25 into French: Jonckheere–Terpstra ordered trend, Page's blocked aligned-rank trend, variance-homogeneity tests, two-sample scale tests, and Grubbs' single-outlier test.
+- Preserved prespecified group order and exact-versus-normal fallback; complete unreplicated treatment-by-block structure; F/Bartlett/Levene/Fligner–Killeen assumptions and tie handling; Ansari–Bradley scale-ratio interval limitations and Mood sample/tie requirements; and Grubbs type-10 endpoint selection, normality assumption and one-/two-sided p-value behavior.
+- Validated all 25 French entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
+- Result: zero structural issues. Next: translate concepts 26–30.
