@@ -1934,3 +1934,10 @@
 - Standardized state-space terminology across the Portuguese locale to “modelo de espaço de estados” / “modelos de espaço de estados”, correcting title and prose grammar rather than retaining a literal compound calque.
 - Added the state-space equivalent to the French/Portuguese terminology glossary.
 - Next: continue targeted review of domain-specific terms and repeat structural checks after wording updates.
+
+## 2026-12-20 — Step 268: remove redundant localized explanations
+
+- Reviewed high-overlap sentences in French and Brazilian Portuguese across assumptions, interpretation and cautions.
+- Removed repeated statements about the Brunner–Munzel default alternative, beta-regression link defaults, Gray-test group/strata behavior and the proportional-hazards diagnostic time transform. In Portuguese also consolidated repeated sample-size/NaN handling, quasi-family likelihood/AIC caveats and multivariate-meta-analysis covariance warnings.
+- Kept distinct method-specific explanations where the shared vocabulary reflected different statistical points (for example, ADF versus KPSS null hypotheses and binomial versus Poisson overdispersion alternatives).
+- Next: scan for remaining near-duplicates and rerun exact structural/cross-file validation.
