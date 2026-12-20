@@ -5387,6 +5387,158 @@
         "Use metaanálisis comparativo de tasas de incidencia cuando cada estudio tenga dos grupos.",
         "Use metaanálisis de resultados binarios cuando el resultado sea una proporción de eventos en un período fijo."
       ]
+    },
+    {
+      "id": "meta.sparse.single-proportion",
+      "title": "Metaanálisis de una proporción con un modelo logístico mixto",
+      "summary": "Combina proporciones de estudios individuales mediante un modelo lineal generalizado mixto logístico con intercepto aleatorio.",
+      "question": "¿Cuál es la proporción promedio de eventos de un solo grupo cuando la variación entre estudios se modela en la escala logit?",
+      "whenToUse": [
+        "Úselo cuando cada estudio informe un único recuento de eventos y denominador y se desee un modelo logístico con intercepto aleatorio.",
+        "Use métodos de proporciones por inversa de varianza para un enfoque diferente basado en transformaciones.",
+        "Use el método GLMM cuando se desee una síntesis de una sola proporción con intercepto aleatorio por estudio; se requieren al menos dos estudios."
+      ],
+      "assumptions": [
+        "Cada estudio aporta un recuento de eventos y un denominador para una población.",
+        "El modelo de efectos aleatorios incluye un intercepto aleatorio por estudio en la escala logit.",
+        "Los estudios son independientes y estiman proporciones comparables.",
+        "El ajuste de efectos aleatorios es un GLMM logístico con intercepto aleatorio por estudio y cuadratura adaptativa de Gauss–Hermite de siete puntos por defecto; el comparador de efecto común es un modelo logístico sin término de estudio."
+      ],
+      "interpretation": [
+        "La proporción combinada se obtiene transformando inversamente el intercepto estimado en la escala logit.",
+        "La varianza de efectos aleatorios describe la variación entre estudios en la escala logit.",
+        "El modelo de efecto común y las pruebas de heterogeneidad están definidos por la implementación GLMM.",
+        "La salida de heterogeneidad incluye una prueba de Wald de igualdad de efectos de estudio y un estadístico de razón de verosimilitudes/devianza; H e I cuadrado se derivan de Q de Wald."
+      ],
+      "cautions": [
+        "Esta es una síntesis de proporciones de un solo grupo, no una comparación tratamiento-control.",
+        "No interprete la varianza en escala logit como una varianza en la escala de proporción.",
+        "El modelo y su intervalo de predicción difieren de los métodos de proporciones por inversa de varianza.",
+        "Esta función fija el método GLMM y no expone las opciones de estimador tau cuadrado usadas en metaanálisis por inversa de varianza."
+      ],
+      "alternatives": [
+        "Use metaanálisis de proporciones de un solo grupo por inversa de varianza para logit, Freeman–Tukey u otras transformaciones admitidas.",
+        "Use metaanálisis binario comparativo cuando cada estudio tenga dos grupos."
+      ]
+    },
+    {
+      "id": "causal.mediation.product",
+      "title": "Mediación mediante el producto de coeficientes",
+      "summary": "Estima un efecto indirecto como el producto de las vías tratamiento-mediador y mediador-resultado, usando incertidumbre de Sobel o Monte Carlo.",
+      "question": "¿Cuál es el efecto indirecto estimado a × b bajo los modelos lineales especificados para mediador y resultado?",
+      "whenToUse": [
+        "Úselo para calcular un efecto indirecto mediante el producto de coeficientes cuando las vías del mediador y del resultado estén representadas por los modelos admitidos.",
+        "Elija la aproximación normal de Sobel o la propagación de incertidumbre mediante Monte Carlo."
+      ],
+      "assumptions": [
+        "El modelo del mediador estima la vía a, de tratamiento a mediador.",
+        "El modelo del resultado estima la vía b, de mediador a resultado, ajustando por tratamiento.",
+        "El producto a × b es la estimación del efecto indirecto; su interpretación causal requiere supuestos fuertes de ausencia de confusión no medida.",
+        "Los métodos Monte Carlo y Sobel usan aproximaciones de incertidumbre diferentes.",
+        "Para el cálculo de Sobel, ambos modelos deben contener los coeficientes requeridos de tratamiento y mediador; su error estándar es sqrt(b² sa² + a² sb²) y su estadístico z es ab dividido por ese error estándar.",
+        "El helper Monte Carlo usa por defecto 20.000 simulaciones e intervalos de confianza del 95%; se requieren los nombres de coeficiente de ambos modelos (tratamiento y mediador)."
+      ],
+      "interpretation": [
+        "El producto a × b resume la vía indirecta a través del mediador bajo los modelos ajustados.",
+        "La prueba de Sobel usa una aproximación normal; el helper Monte Carlo propaga por simulación la incertidumbre de los coeficientes de las vías."
+      ],
+      "cautions": [
+        "Este no es el mismo procedimiento ni estimando que el análisis completo ACME/ADE de mediate.",
+        "El cálculo no aborda confusión no medida, especificación incorrecta del modelo ni confusión mediador–resultado inducida por el tratamiento.",
+        "Un producto significativo no establece por sí solo un mecanismo causal."
+      ],
+      "alternatives": [
+        "Use mediate para estimar ACME/ADE mediante los resultados potenciales en los modelos admitidos.",
+        "Use mediación moderada cuando se plantee que el efecto indirecto varía con un moderador numérico."
+      ]
+    },
+    {
+      "id": "causal.moderated-mediation",
+      "title": "Mediación moderada",
+      "summary": "Estima efectos de mediación en valores seleccionados del moderador y un índice que describe cómo cambia el efecto indirecto con un moderador numérico.",
+      "question": "¿Varía el efecto indirecto a través del mediador según los valores de un moderador?",
+      "whenToUse": [
+        "Úsela cuando una teoría preespecificada prediga que la vía de mediación cambia con un moderador numérico.",
+        "Use los valores bajo/alto del moderador y el índice de mediación moderada del helper para describir los efectos condicionales."
+      ],
+      "assumptions": [
+        "El moderador es numérico y los modelos del mediador/resultado corresponden a las combinaciones admitidas por el helper.",
+        "Los supuestos de identificación causal de la mediación siguen siendo aplicables en los valores del moderador.",
+        "Los valores del moderador y la dirección del índice deben interpretarse en la escala usada por el helper.",
+        "Por defecto, el moderador se evalúa en su media menos y más una desviación estándar. Para un tratamiento binario, control y tratamiento toman por defecto los valores menor y mayor; para un tratamiento numérico, toman por defecto la media menos y más una desviación estándar."
+      ],
+      "interpretation": [
+        "El helper informa ACME, ADE y efectos totales en valores bajo y alto del moderador.",
+        "El índice de mediación moderada es la diferencia de ACME entre los valores alto y bajo del moderador según la convención del helper.",
+        "El método predeterminado es Monte Carlo para dos modelos lineales y, en los demás casos, delega en mediate."
+      ],
+      "cautions": [
+        "La mediación moderada no es lo mismo que un análisis de pendientes simples o Johnson–Neyman de una interacción en el resultado.",
+        "Los supuestos causales son fuertes y no pueden verificarse solo a partir de los modelos ajustados.",
+        "Deben informarse los valores bajo/alto y la convención de signo del índice."
+      ],
+      "alternatives": [
+        "Use mediación ordinaria cuando no se plantee que el efecto indirecto varía con un moderador.",
+        "Use análisis de pendientes simples y Johnson–Neyman para una interacción predictor-moderador sin mediador."
+      ]
+    },
+    {
+      "id": "smoothing.isotonic",
+      "title": "Regresión isotónica",
+      "summary": "Ajusta una secuencia no decreciente por mínimos cuadrados sujeta a una restricción de orden.",
+      "question": "¿Cuál es la secuencia ajustada no decreciente más cercana a los valores de respuesta observados?",
+      "whenToUse": [
+        "Úsela cuando una relación no decreciente esté justificada por la teoría, el diseño o una restricción científica preespecificada.",
+        "Use un vector de respuesta cuando el orden de observación sea el predictor, o proporcione un vector x ordenado."
+      ],
+      "assumptions": [
+        "El método especifica la dirección monótona; el ajuste predeterminado es no decreciente.",
+        "El orden de las observaciones tiene significado y las longitudes de x/y coinciden.",
+        "Los valores x empatados comparten un mismo valor ajustado; no se admiten valores faltantes."
+      ],
+      "interpretation": [
+        "El algoritmo de violadores adyacentes agrupados combina valores contiguos cuando es necesario para imponer la monotonía.",
+        "Los tramos planos ajustados indican observaciones adyacentes agrupadas por la restricción de mínimos cuadrados."
+      ],
+      "cautions": [
+        "La regresión isotónica impone monotonía; no contrasta si la relación subyacente es monótona.",
+        "Una restricción puede ocultar inversiones reales si no está justificada científicamente.",
+        "El método no proporciona automáticamente incertidumbre inferencial."
+      ],
+      "alternatives": [
+        "Use un spline de suavizado cuando se prefiera una curva suave sin restricciones.",
+        "Use regresión local cuando la relación pueda subir y bajar."
+      ]
+    },
+    {
+      "id": "smoothing.running-median",
+      "title": "Suavizadores de mediana móvil",
+      "summary": "Usa medianas móviles o procedimientos repetidos de mediana móvil de Tukey para resumir niveles locales en una secuencia ordenada.",
+      "question": "¿Qué tendencia local permanece después de reducir la influencia de valores extremos aislados?",
+      "whenToUse": [
+        "Úselo para suavizado descriptivo robusto de una secuencia cuantitativa ordenada.",
+        "Elija runmed para una mediana móvil o el suavizado de Tukey para etapas repetidas de mediana móvil y twicing."
+      ],
+      "assumptions": [
+        "El orden de las observaciones tiene significado; los métodos suavizan valores vecinos en vez de ajustar una regresión sobre un predictor numérico.",
+        "El intervalo, el tipo de suavizador y la regla de extremos determinan el grado de suavizado y el comportamiento en los límites.",
+        "Los valores faltantes se tratan según la acción de faltantes de la función seleccionada.",
+        "runmed usa por defecto la acción de valores faltantes +Big_alternate, que reemplaza los faltantes por valores grandes positivos y negativos alternados; na.omit suaviza solo los valores presentes y deja sin rellenar las posiciones faltantes."
+      ],
+      "interpretation": [
+        "La secuencia suavizada estima niveles locales y reduce la sensibilidad a valores extremos aislados.",
+        "El suavizado de Tukey combina etapas de medianas móviles y puede añadir opcionalmente residuos suavizados mediante twicing."
+      ],
+      "cautions": [
+        "Son suavizadores descriptivos y por sí solos no modelan dependencia serial ni proporcionan incertidumbre inferencial.",
+        "Un intervalo demasiado pequeño conserva ruido; uno demasiado grande puede eliminar estructura local significativa.",
+        "Las estimaciones en los extremos dependen mucho de la regla de extremos.",
+        "La acción predeterminada de valores faltantes de runmed no es una interpolación ordinaria; elija na.omit o fail explícitamente cuando los valores grandes alternados no sean apropiados."
+      ],
+      "alternatives": [
+        "Use regresión local o suavizado kernel cuando el objetivo sea la relación predictor-respuesta.",
+        "Use un modelo de series temporales cuando sea necesario modelar explícitamente la dependencia serial y la incertidumbre del pronóstico."
+      ]
     }
   ]
 }
