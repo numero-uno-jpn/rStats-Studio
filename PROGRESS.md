@@ -3369,3 +3369,9 @@ rStats.js 1.44.0の `src/entries/plot.ts` を確認し、公開plot-data APIを�
 - 置き場所は未決 (ユーザーと明日相談): データは rStats.js の関数と概念を軸にしているので、本来は rStats.js / rstats-ui の側 (か独立したパッケージ)。当面 Studio に置くなら `src/data/beginner-guides/` に移し、形を変えず、1 つの読み込み口から読む案。いまの文の置き場所は分かれている (欄の文は rstats-ui の 8 言語、関数の題名・検索語は Studio のバインディングに英日だけ、分析と画面の説明は Studio の 8 言語)
 - 明日 (予定): rStats.js 1.47.0 と rstats-ui の最新版が公開される。そのあとで、(1) 依存の版を上げる、(2) `cor`・`cov` の結果に列の名前が付いたか確かめる (依頼の下書き `docs/rstats-ui/FEEDBACK_FORMAT_1.46.0.ja.md` §7、未送付。付いていれば相関行列を生成フォームに出す)、(3) 解説のデータの置き場所を決めて取り込む
 - 残っている小さなこと: 古いロックのファイル `node_modules/.vite/lock/a9b05aefd7d1e94b.json` (前の E2E の打ち切りで残った。今は邪魔になっていないので消していない)
+- `feature/statistical-method-navigator` (GitHub、別の ChatGPT が作業中、未マージ。ユーザーは完成後に Studio へ正式に組み込みたい。ChatGPT は事情を十分に知らずに作り始めたので、終わったら Claude が管理して直す): 統計手法の選択の機能 (`navigator/` の decision-engine・dataset-profile・method-execution とテスト、`docs/statistical-method-navigator/` の資料・スキーマ・JSON のデータ、専用の CI `navigator-tests.yml`)
+  - 注意 1: 元は 12-12 の古い `main` (`b28f0f4a`、Vue の Studio より前) で、`index.html` を書き換え、`package.json` を新しく作っている。そのままマージすると今の Studio を上書きする。組み込みは、画面に依存しないエンジン・データ・テストを `src/` に移し、画面は Studio の Vue の部品として作り直す
+  - 注意 2: `method-knowledge.v0.json` (手法の知識) が、`work/beginner-guides-data` の `concepts.json` (168 の概念) と同じ種類のデータを別の ID で持っている
+  - 注意 3: `method-execution.js` の手法ごとのアダプターが rStats.js を呼ぶだけか確かめる (統計の計算を Studio で作り直さない方針)
+  - `work/` で始まらないので Studio の `pages.yml` の CI は走らない。組み込むなら CLAUDE.md の「ブランチと PR」に書き足す
+- データを重ねない方針 (たたき台、ユーザーと明日以降に決める): 手法の「概念」を 1 つの一覧 (ID・rStats.js の関数・データの条件) にまとめて唯一の正とし、解説の文と手法の選択の決まりは概念の ID で参照するだけにする。どちらを土台にするかは、2 つを突き合わせた対応表 (ID・項目の重なりと食い違い) を作ってから決める。土台の置き場所は rStats.js / rstats-ui の側が本来の形 (1.47.0 を見て決める)
