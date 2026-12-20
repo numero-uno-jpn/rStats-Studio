@@ -58,8 +58,10 @@ async function answerProfileOption(page, prompt, prefix) {
 async function testCategoricalAssociation(page, csv, dependenceLabel, frameworkLabel, expectedMethod, forbiddenMethods = []) {
   await page.goto(baseUrl);
   await page.locator("#csv").setInputFiles({ name: "categorical-association.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+  await page.waitForFunction(() => document.querySelector("#shape")?.textContent.includes("8 rows") && document.querySelector("#shape")?.textContent.includes("2 variables"));
   await page.locator('[data-sheet="navigator"]').click();
   await page.locator("#navQuestionForm").waitFor();
+  await page.waitForFunction(() => document.querySelectorAll("#profileTable tbody tr").length === 2);
   await answerQuestion(page, "What do you want to establish", "Assess association between two categorical variables");
   await page.locator("#navQuestionForm textarea").fill("Assess the association between exposure and response categories.");
   await page.locator("#navQuestionForm button[type=submit]").click();
