@@ -3418,7 +3418,8 @@
         "Observations within a group are correlated through shared random effects; do not assume rows are independent.",
         "REML is commonly used for variance-component estimation; use maximum likelihood for comparing models with different fixed effects.",
         "Check singular fits, convergence, residual assumptions and whether the random-effects structure is supported by the data.",
-        "The lmer coefficient summary does not provide p-values; use confidence intervals, likelihood comparisons or a justified inferential procedure rather than assuming a coefficient p-value is available."
+        "The lmer coefficient summary does not provide p-values; use confidence intervals, likelihood comparisons or a justified inferential procedure rather than assuming a coefficient p-value is available.",
+        "Interpret fixed effects as the common conditional mean structure with group-specific random deviations; do not equate them with GEE population-average effects."
       ]
     },
     "sourceRefs": [
@@ -3435,7 +3436,7 @@
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "Verify supported random-effect syntax, REML defaults, crossed/nested grouping and singular-fit diagnostics.",
+      "statisticalReview": "Verify random-effect syntax, REML/ML behavior and singular-fit diagnostics; keep conditional mixed-model interpretation distinct from marginal GEE.",
       "languageReview": "English draft."
     },
     "schemaVersion": "0.1.0"
