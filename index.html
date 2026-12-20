@@ -571,7 +571,8 @@ function renderNavigatorResults(state){
  const pending=state.pendingAsks.filter(rule=>!state.abstentions.some(abstention=>JSON.stringify(abstention.reason)===JSON.stringify(rule.reason))).map(rule=>"<div class='navigator-alert'>"+esc(navLocal(rule.reason)||rule.id)+"</div>").join("");
  const execution=navExecutionResult?(
   navExecutionResult.methodId==="independent-proportions-test"?renderIndependentProportionsExecutionResult(navExecutionResult):
-  navExecutionResult.methodId==="bland-altman-method-agreement"?renderBlandAltmanExecutionResult(navExecutionResult):\n  navExecutionResult.methodId==="fleiss-kappa-multiple-raters"?renderFleissKappaExecutionResult(navExecutionResult):
+  navExecutionResult.methodId==="bland-altman-method-agreement"?renderBlandAltmanExecutionResult(navExecutionResult):
+  navExecutionResult.methodId==="fleiss-kappa-multiple-raters"?renderFleissKappaExecutionResult(navExecutionResult):
   ["stuart-maxwell-marginal-homogeneity","bowker-symmetry-test"].includes(navExecutionResult.methodId)?renderPairedMultiCategoryExecutionResult(navExecutionResult):
   ["pearson-correlation","spearman-rank-correlation","kendall-tau-correlation"].includes(navExecutionResult.methodId)?renderCorrelationExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="fisher-exact-conditional-2x2"?renderFisherExecutionResult(navExecutionResult):
