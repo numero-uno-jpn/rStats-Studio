@@ -1700,6 +1700,173 @@
         "Verwenden Sie ein gemischtes Modell oder ein Modell für Messwiederholungen bei Innersubjektfaktoren.",
         "Verwenden Sie geplante Kontraste oder adjustierte Post-hoc-Vergleiche, um konkrete Anschlussfragen zu beantworten."
       ]
+    },
+    {
+      "id": "model.repeated-anova",
+      "title": "ANOVA mit Messwiederholung und gemischtem Design",
+      "summary": "Analysiert quantitative Ergebnisse, die wiederholt an denselben Versuchspersonen gemessen werden, optional mit zusätzlichen Faktoren zwischen Versuchspersonen.",
+      "question": "Unterscheiden sich die mittleren Antworten zwischen Innersubjektbedingungen, Gruppen zwischen Versuchspersonen oder durch deren Interaktion?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren, wenn jede Versuchsperson unter mehreren Bedingungen oder zu mehreren Zeitpunkten gemessen wird und eine univariate ANOVA mit Messwiederholung geeignet ist.",
+        "Verwenden Sie eine ANOVA mit gemischtem Design, wenn sowohl Innersubjekt- als auch Zwischensubjektfaktoren vorliegen."
+      ],
+      "assumptions": [
+        "Messungen derselben Versuchsperson sind abhängig und müssen über eine Personen-ID verknüpft werden.",
+        "Der standardmäßige univariate Ansatz erfordert bei Innersubjektfaktoren mit mindestens drei Stufen Sphärizität.",
+        "Das Modell setzt außerdem geeignete Residualannahmen und ein hinreichend vollständiges Messwiederholungsdesign voraus.",
+        "Die Funktion aovEz von rStats.js mittelt doppelte Zellen aus Versuchsperson und Bedingung und entfernt Versuchspersonen mit einer fehlenden erforderlichen Zelle; dabei werden Warnungen ausgegeben.",
+        "Die Stufen der Innersubjektfaktoren werden in der Reihenfolge ihres ersten Auftretens übernommen; die Stufen der Zwischensubjektfaktoren werden sortiert. Prüfen Sie diese Reihenfolgen, bevor Sie Kontraste interpretieren."
+      ],
+      "interpretation": [
+        "Die ANOVA-Tabelle berichtet Tests für Innersubjekt-, Zwischensubjekt- und Interaktionsterme.",
+        "Mauchlys Test prüft Sphärizität; Greenhouse–Geisser- oder Huynh–Feldt-Korrekturen passen bei Bedarf die Freiheitsgrade an.",
+        "Effektgrößen sollten für jeden Term mit Messwiederholung das korrekte Fehlerstratum verwenden.",
+        "Die Standardwerte von aovEz sind Quadratsummen vom Typ III, Greenhouse–Geisser-Korrektur und generalisiertes Eta-Quadrat. Diese Einstellungen können über Optionen geändert werden.",
+        "Die Standardausgabe verwendet Quadratsummen vom Typ III, Greenhouse–Geisser-Korrektur und generalisiertes Eta-Quadrat; diese Einstellungen lassen sich ändern."
+      ],
+      "cautions": [
+        "Behandeln Sie wiederholte Beobachtungen nicht als unabhängige Zeilen.",
+        "Bei nur zwei Innersubjektstufen ist Sphärizität automatisch erfüllt.",
+        "Das Entfernen von Versuchspersonen mit unvollständigen Zellen kann die Zielpopulation verändern und die verfügbare Information verringern.",
+        "Die Implementierung mittelt doppelte Zeilen für Versuchsperson-Bedingung-Kombinationen und entfernt Versuchspersonen mit fehlenden erforderlichen Zellen unter Ausgabe von Warnungen. Prüfen Sie, welche Daten tatsächlich in die Analyse eingegangen sind."
+      ],
+      "alternatives": [
+        "Verwenden Sie ein lineares gemischtes Modell, wenn unvollständige Messwiederholungsdaten oder eine flexiblere Kovarianzstruktur wichtig sind.",
+        "Verwenden Sie einen gepaarten t-Test für genau zwei wiederholte Bedingungen, wenn die mittlere Differenz die Zielgröße ist."
+      ]
+    },
+    {
+      "id": "model.emmeans",
+      "title": "Geschätzte Randmittel und Modellkontraste",
+      "summary": "Berechnet modellbasierte Vorhersagen über ein Referenzraster, mittelt über ausgewählte Variablen und vergleicht die Ergebnisse mithilfe von Kontrasten.",
+      "question": "Wie groß sind die modelladjustierten Mittelwerte oder vorhergesagten Werte ausgewählter Gruppen, und worin unterscheiden sie sich?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren nach Anpassung eines unterstützten Modells, wenn Vergleiche für weitere Faktoren oder Kovariaten des Modells adjustiert werden sollen.",
+        "Verwenden Sie geschätzte Trends, wenn die Fragestellung betrifft, wie sich eine Antwortvariable mit einem quantitativen Prädiktor verändert.",
+        "Wählen Sie die Werte des Referenzrasters und die Mittelungsgewichte passend zur wissenschaftlichen Fragestellung."
+      ],
+      "assumptions": [
+        "Mittelwerte und Kontraste übernehmen die Annahmen und Kovarianzschätzungen des angepassten Modells.",
+        "Das Referenzraster bestimmt die Kovariatenwerte und Faktorkombinationen, die verglichen werden.",
+        "Gleiche Mittelungsgewichte sind der Standard. Proportionale, äußere, zellbezogene, flache oder ausdrücklich angegebene Gewichte definieren unterschiedliche Zielgrößen.",
+        "Standardmäßig werden Kovariaten auf ihre Mittelwerte gesetzt und gleiche Mittelungsgewichte verwendet. Bei linearen gemischten Modellen ist Kenward–Roger die Standardmethode für die Freiheitsgrade."
+      ],
+      "interpretation": [
+        "Ein geschätzter Randmittelwert ist eine Modellvorhersage, die über Variablen gemittelt wird, die in der angeforderten Mittelwertdefinition nicht angegeben sind.",
+        "Ein Kontrast ist eine Linearkombination geschätzter Mittelwerte; sein Vorzeichen folgt der Reihenfolge des Kontrasts.",
+        "Ergebnisse können auf der Skala des linearen Prädiktors oder transformiert auf der Antwortskala, etwa als Wahrscheinlichkeiten oder Raten, berichtet werden.",
+        "Eine zweiseitige Formel wie pairwise ~ A gibt Mittelwerte und ihre Kontraste gemeinsam zurück; die Standardadjustierung wird auf die Kontraste angewendet."
+      ],
+      "cautions": [
+        "Bei Interaktionen kann die Mittelung über einen interagierenden Faktor irreführend sein. Untersuchen Sie einfache Effekte oder Interaktionskontraste.",
+        "Mittelungsgewichte und Kovariateneinstellungen müssen berichtet werden, weil sie die Zielgröße definieren.",
+        "Paarweise Kontraste benötigen eine festgelegte Adjustierung für multiples Testen.",
+        "Bei ordinalen Modellen ist die Standardskala des Referenzrasters latent und nicht die Wahrscheinlichkeit einer Kategorie. Wählen Sie die zur Fragestellung passende Skala."
+      ],
+      "alternatives": [
+        "Verwenden Sie rohe Gruppenmittelwerte für einen nicht adjustierten deskriptiven Vergleich.",
+        "Verwenden Sie Regressionskoeffizienten, wenn die wissenschaftliche Fragestellung unmittelbar die bedingten Modellparameter betrifft."
+      ]
+    },
+    {
+      "id": "model.generalized-linear",
+      "title": "Verallgemeinerte lineare Modelle",
+      "summary": "Modelliert einen Antwortmittelwert über eine Linkfunktion und einen prädiktorbasierten linearen Anteil, unter Verwendung einer Verteilung aus der Exponentialfamilie oder einer Quasi-Likelihood-Mittelwert-Varianz-Beziehung.",
+      "question": "Wie hängt die erwartete Antwort von den Prädiktoren ab, wenn sich das Ergebnis nicht gut durch ein lineares Modell mit normalverteilten Fehlern darstellen lässt?",
+      "whenToUse": [
+        "Verwenden Sie eine Binomialfamilie für binäre Ergebnisse oder Erfolge/Misserfolge, Poisson- oder negativ-binomiale Modelle für Zählwerte und Gamma-Modelle für positive stetige Ergebnisse.",
+        "Wählen Sie die Linkfunktion passend zur wissenschaftlichen Interpretation und zur Struktur des Mittelwerts.",
+        "Die allgemeine GLM-Schnittstelle unterstützt sowohl Formeln mit Data Frames als auch Matrixeingaben. Wählen Sie Familie und Link ausdrücklich passend zur Antwortvariable und Fragestellung."
+      ],
+      "assumptions": [
+        "Die bedingte Verteilung der Antwortvariable und ihre Varianzfunktion müssen zu den Daten passen.",
+        "Der lineare Prädiktor muss den Zusammenhang auf der Skala der Linkfunktion angemessen darstellen.",
+        "Die Beobachtungen sind unabhängig, sofern das Modell nicht ausdrücklich Cluster oder Messwiederholungen berücksichtigt.",
+        "Familie und Link müssen eine unterstützte Kombination bilden.",
+        "Die Standardfamilie ist Gaussian. Geben Sie die Antwortfamilie für binäre, Zähl-, positive stetige oder Quasi-Likelihood-Ergebnisse ausdrücklich an.",
+        "Familie und Link müssen eine unterstützte Kombination bilden. Der Standard ist Gaussian mit Identitätslink, kein Modell für binäre Ergebnisse oder Zählwerte."
+      ],
+      "interpretation": [
+        "Koeffizienten beschreiben Veränderungen auf der Linkskala; inverse Linktransformationen ergeben angepasste Mittelwerte oder Wahrscheinlichkeiten auf der Antwortskala.",
+        "Bei einem Log-Link sind exponentierte Koeffizienten multiplikative Effekte, etwa Ratenverhältnisse.",
+        "Gewichte und Offsets verändern die Interpretation des Modells und sollten dokumentiert werden."
+      ],
+      "cautions": [
+        "Eine passende Verteilungsfamilie garantiert weder einen korrekten linearen Prädiktor noch eine angemessene Unabhängigkeitsstruktur.",
+        "Überdispersion kann Standardfehler unter einer Poisson- oder Binomial-Varianzannahme zu klein erscheinen lassen.",
+        "Quasi-Familien besitzen keine vollständige Likelihood; daher sind likelihoodbasierte AIC- und Likelihood-Ratio-Tests nicht verfügbar.",
+        "Quasi-Familien legen eine Mittelwert-Varianz-Beziehung statt einer vollständigen Wahrscheinlichkeitsverteilung fest.",
+        "Quasi-Familien modellieren eine Mittelwert-Varianz-Beziehung und keine vollständige Wahrscheinlichkeits-Likelihood; ihr AIC ist nicht verfügbar."
+      ],
+      "alternatives": [
+        "Verwenden Sie ein lineares Modell für eine quantitative Antwortvariable mit annähernd normalverteilter bedingter Fehlerstruktur.",
+        "Verwenden Sie ein gemischtes Modell oder GEE für geclusterte Antwortvariablen.",
+        "Verwenden Sie eine negativ-binomiale Regression, wenn eine erhebliche Überdispersion der Zähldaten vorliegt."
+      ]
+    },
+    {
+      "id": "model.logistic",
+      "title": "Logistische Regression",
+      "summary": "Modelliert die Wahrscheinlichkeit eines binären Ergebnisses mithilfe eines binomialen verallgemeinerten linearen Modells, üblicherweise mit Logit-Link.",
+      "question": "Wie hängen die Prädiktoren mit der Wahrscheinlichkeit oder den Chancen des interessierenden Ereignisses zusammen?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren für ein binäres Ergebnis oder gruppierte Erfolgs- und Misserfolgszahlen.",
+        "Definieren Sie, welches Ergebnis als Ereignis beziehungsweise Erfolg gilt, und legen Sie die Referenzstufen kategorialer Prädiktoren fest.",
+        "Legen Sie bei einer Faktor-Antwortvariable ihre Stufenreihenfolge bewusst fest: Die erste Stufe gilt als Misserfolg, die nachfolgenden als Erfolg. Eine Antwortvariable mit zwei Spalten kann alternativ Erfolge und Misserfolge angeben."
+      ],
+      "assumptions": [
+        "Die Antwortvariable folgt bedingt auf die Prädiktoren einem Binomialmodell; einzelne Versuche sind unabhängig, sofern Abhängigkeiten nicht modelliert werden.",
+        "Der lineare Prädiktor ist auf der gewählten Linkskala angemessen.",
+        "Die Daten müssen genügend Information zur Schätzung der Koeffizienten enthalten. Vollständige oder quasi-vollständige Separation kann instabile Schätzungen verursachen.",
+        "Die Binomialfamilie verwendet standardmäßig den Logit-Link; auch Probit-, Cauchit-, Log- und komplementäre Log-Log-Links werden unterstützt."
+      ],
+      "interpretation": [
+        "Beim Logit-Link ist ein Koeffizient die Veränderung der Log-Odds bei einer Erhöhung des Prädiktors um eine Einheit, während die übrigen Terme konstant gehalten werden.",
+        "Das Exponenzieren eines Koeffizienten ergibt ein bedingtes Odds Ratio.",
+        "Vorhergesagte Wahrscheinlichkeiten sind oft leichter zu kommunizieren, hängen jedoch von den Werten der übrigen Prädiktoren ab."
+      ],
+      "cautions": [
+        "Ein Odds Ratio ist im Allgemeinen kein Risikoverhältnis, insbesondere bei häufigen Ereignissen.",
+        "Die Codierung des Ereignisses und die Referenzstufen der Faktoren bestimmen die Richtung der Koeffizienten.",
+        "Eine gewöhnliche logistische Regression berücksichtigt Cluster oder wiederholte Ergebnisse nicht automatisch."
+      ],
+      "alternatives": [
+        "Verwenden Sie ein binomiales gemischtes Modell für gruppenspezifische Cluster-Effekte.",
+        "Verwenden Sie GEE für populationsgemittelte Effekte bei wiederholten binären Daten.",
+        "Verwenden Sie Poisson- oder Log-Binomial-Ansätze, wenn ein Risikoverhältnis die gewünschte Zielgröße ist und das Modell angemessen ist."
+      ]
+    },
+    {
+      "id": "model.poisson",
+      "title": "Poisson-Regression",
+      "summary": "Modelliert die erwartete Ereigniszahl oder Ereignisrate mithilfe einer Poisson-Antwortverteilung und einer Linkfunktion, üblicherweise des Log-Links.",
+      "question": "Wie hängen die Prädiktoren mit der erwarteten Anzahl von Ereignissen oder der Ereignisrate pro Expositionseinheit zusammen?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren für nichtnegative Zählvariablen, wenn die bedingte Mittelwert-Varianz-Beziehung mit einem Poisson-Modell vereinbar ist.",
+        "Nehmen Sie einen Offset wie den Logarithmus der Personenzeit oder Populationsgröße auf, wenn Raten statt roher Zählwerte modelliert werden.",
+        "Die Poisson-Familie verwendet standardmäßig den Log-Link. Eine andere unterstützte Linkfunktion verändert die Skala und Interpretation der Koeffizienten."
+      ],
+      "assumptions": [
+        "Bedingt auf die Prädiktoren folgt die Antwortvariable einer Poisson-Verteilung, deren Varianz dem Mittelwert entspricht.",
+        "Bei einem gewöhnlichen GLM sind die Beobachtungen unabhängig.",
+        "Die log-lineare Mittelwertstruktur ist angemessen; der Offset wird korrekt gemessen.",
+        "Die GLM-Schnittstelle erlaubt endliche, nichtnegative a-priori-Gewichte und einen endlichen Offset. Standardmäßig werden Zeilen mit fehlenden Modellvariablen, Gewichten oder Offsets ausgelassen."
+      ],
+      "interpretation": [
+        "Bei einem Log-Link sind exponentierte Koeffizienten bedingte Zählwertverhältnisse oder Ratenverhältnisse.",
+        "Ein Offset fixiert den Koeffizienten des Logarithmus der Exposition auf eins, sodass Vorhersagen proportional mit der Exposition skalieren.",
+        "Vorhergesagte Zählwerte oder Raten können zur Berichterstattung auf die Antwortskala transformiert werden."
+      ],
+      "cautions": [
+        "Überdispersion kann dazu führen, dass Poisson-Standardfehler zu klein sind.",
+        "Ein Modell ohne Offset schätzt erwartete Zählwerte und keine Raten.",
+        "Geclusterte oder wiederholte Zählwerte erfordern ein Modell, das Abhängigkeiten berücksichtigt."
+      ],
+      "alternatives": [
+        "Verwenden Sie Quasi-Poisson, um Standardfehler bei Überdispersion zu skalieren, wenn keine Likelihood benötigt wird.",
+        "Verwenden Sie negativ-binomiale Regression, um zusätzliche Poisson-Variation mit einem geschätzten Formparameter zu modellieren.",
+        "Verwenden Sie GEE oder ein gemischtes Modell für geclusterte Zählwerte."
+      ]
     }
   ]
 }
