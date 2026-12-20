@@ -869,3 +869,10 @@
 - Reviewed `ca` and `mjca` contracts and implementations.
 - Verified simple CA's standardized residual/SVD geometry, chi-square inertia, profile distances and supplementary projections; verified MCA complete-case handling, global category indexing, adjusted/indicator/Burt variants, JCA rejection and lambda-specific outputs.
 - Clarified that the MCA variants use different inertia definitions and should not be compared directly. Marked `multivariate.correspondence` reviewed; counts are now **148 reviewed, 20 draft**.
+
+
+## 2026-12-20 — Step 98: complete MANOVA review
+
+- Reviewed `manova` and `manovaSummary` contracts and implementation.
+- Verified the multivariate cbind response, sequential Type I term SSPs and formula-order dependence, residual full-rank constraint, four multivariate statistics and approximate F tests, optional intercept row and Roy upper-bound approximation.
+- Clarified that the tests are joint across responses and are not separate univariate ANOVAs. Marked `multivariate.manova` reviewed; counts are now **149 reviewed, 19 draft**.
