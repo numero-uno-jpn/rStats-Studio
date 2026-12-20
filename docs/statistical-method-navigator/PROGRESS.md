@@ -1542,3 +1542,12 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Extracted R 4.6.2 `aovOneway` fixture case 10 into `fixtures/classical-oneway-anova-rstats-1.43.0.json`: four groups (n=40,35,38,33), F=3.2439617537471075, df=(3,142), p=0.023915449860525916. For a one-factor independent-groups design, this is the classical equal-variance F test equivalent to `onewayTest(groups, { varEqual: true })`.
 - Added `classical-oneway-anova-audit.md` with design/assumption gates and the R reference. Updated the method record's review confidence and evidence; execution status remains `not-integrated`.
 - Commits: fixture `e3bfba4babeb51b131e9fb16db80fa24453bbee9`; audit `04640738ffe44beb9cd5e089acbb4a057be392b8`; method evidence `3b43d3ee9b28db8917c44bd764a2f32d7e6ead63`.
+
+
+### Step 156 — Add shared one-way input preparation and guarded classical ANOVA adapter (2026-12-20)
+
+- Refactored Welch one-way input preparation into a shared profile-confirmed grouping/complete-case helper while preserving the existing Welch public adapter and error semantics.
+- Added `prepareClassicalOneWayInputs` and `executeClassicalOneWay`. The adapter requires `commonVarianceAssumed === true`, explicitly calls `onewayTest(groups, { varEqual: true })`, and validates the classical method label, F statistic, df1=k−1, df2=N−k, and p-value. It surfaces zero pooled-variance/API errors rather than fabricating results.
+- Added tests for explicit common-variance confirmation, exact option forwarding, group-level and minimum-size validation, prespecified complete-case handling, invalid result shapes, and the R 4.6.2 reference fixture.
+- GitHub Actions run [50610502130](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50610502130) passed **209/209 Node.js tests** and the complete Chromium browser smoke suite.
+- Commits: shared adapter/classical executor `306f9efdf5b8386e12212b3c0bf2e413436ae881`; tests `b6c9fe8027e27d2d2275cc126aaa6345b1db094c`.
