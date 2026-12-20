@@ -857,3 +857,10 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Updated the paired scenario, unit test, and browser flow to cover the additional gate.
 - Commits: question `7f374b8a8e5c588c61b6529337ae1787ee0ae8e2`; rule `de2b4f23254eab8c023152c7bc29db20bf94f9cf`; test `801e80a2a70f6fb965c7d624e6bb83f04e197b0f`; browser `124be56f1ed4fed06810be07e315c8f1432647a4`; scenario `883d57bd1ad1c2fa2e86e6556766203319b536a2`.
 - Expanded Chromium validation is pending on the latest branch commit.
+
+### Step 74 — Stabilize browser test data-profile timing (2026-12-20)
+- The first expanded browser run exposed a test-harness race: the new CSV scenario attempted to select the association purpose before the imported dataset profile had refreshed. The Node test suite passed; the browser flow failed at the first purpose selection.
+- Added an explicit wait for the expected 8-row / 2-column data shape and the refreshed two-column profile before starting the question flow. Added a clearer option-mismatch diagnostic to the shared browser helper.
+- This is a test synchronization correction, not a change to the Navigator's recommendation logic.
+- Latest validation run for the CSV-profile wait is [50568008666](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50568008666); Node tests passed and Chromium installation/browser smoke are in progress.
+- Plan catalog-count update: `7d6d6584093d46b6fa1291a419cc68f99ee617b2`; CSV-profile wait: `f9af12d0d136d4f61d1236f45f958f291a52193f`.
