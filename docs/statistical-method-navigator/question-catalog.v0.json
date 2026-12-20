@@ -2588,6 +2588,411 @@
           }
         ]
       }
+    },
+    {
+      "id": "correlation-first-variable",
+      "prompt": {
+        "en": "Which is the first variable in the association you want to study?",
+        "ja": "評価したい関連の第1変数はどの列ですか？"
+      },
+      "help": {
+        "en": "Choose a quantitative or explicitly ordered variable. Column names and storage types are hints only; confirm the scientific measurement scale.",
+        "ja": "量的変数または順序を明示した変数を選択してください。列名や保存形式だけで尺度を決めないでください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.correlation.variableAColumnId",
+      "optionsSource": "profile.correlationCandidates",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 194,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "correlation"
+          },
+          {
+            "not": {
+              "path": "studyContext.correlation.variableAColumnId",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "correlation-second-variable",
+      "prompt": {
+        "en": "Which is the second variable?",
+        "ja": "第2変数はどの列ですか？"
+      },
+      "help": {
+        "en": "Choose a different variable measured on the same observational units.",
+        "ja": "同じ観測単位で測定された、別の変数を選択してください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.correlation.variableBColumnId",
+      "optionsSource": "profile.correlationSelectedVariables",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 193,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "correlation"
+          },
+          {
+            "path": "studyContext.correlation.variableAColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.correlation.variableBColumnId",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "correlation-independent-pairs-confirmation",
+      "prompt": {
+        "en": "Does each row represent one distinct, independent unit with one pair of measurements?",
+        "ja": "各行は互いに独立した別の対象を表し、各対象につき測定値のペアが1組だけありますか？"
+      },
+      "help": {
+        "en": "Ordinary correlation assumes independent pairs. Repeated measurements, clustered observations, time series, or multiple rows per person need a dependence-aware method.",
+        "ja": "通常の相関はペア間の独立性を前提とします。反復測定、クラスター、時系列、同一人物の複数行には依存構造を扱う方法が必要です。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.correlation.independentPairsConfirmed",
+      "options": [
+        {
+          "value": true,
+          "label": {
+            "en": "Yes, one independent pair per unit",
+            "ja": "はい、独立した各対象につき1組です"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No, repeated / clustered / time-dependent",
+            "ja": "いいえ、反復・クラスター・時間依存があります"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "分かりません"
+          }
+        }
+      ],
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "priority": 192,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "correlation"
+          },
+          {
+            "path": "studyContext.correlation.variableAColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.correlation.variableBColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.correlation.independentPairsConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "correlation-adjustment-confirmation",
+      "prompt": {
+        "en": "Is an unadjusted, two-variable association the scientific target?",
+        "ja": "調整を行わない2変数間の関連が、科学的に知りたい対象ですか？"
+      },
+      "help": {
+        "en": "Ordinary Pearson, Spearman, and Kendall correlations are unadjusted. If you need to adjust for confounders or other variables, use an appropriate regression or partial-association model instead.",
+        "ja": "通常のPearson・Spearman・Kendall相関は未調整です。交絡因子などを調整する必要がある場合は、適切な回帰モデルや偏関連モデルが必要です。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.correlation.adjustmentTarget",
+      "options": [
+        {
+          "value": "unadjusted",
+          "label": {
+            "en": "Yes, unadjusted association",
+            "ja": "はい、未調整の関連"
+          }
+        },
+        {
+          "value": "adjusted",
+          "label": {
+            "en": "No, adjustment is required",
+            "ja": "いいえ、調整が必要"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "分かりません"
+          }
+        }
+      ],
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "priority": 191,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "correlation"
+          },
+          {
+            "path": "studyContext.correlation.independentPairsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.correlation.adjustmentTarget",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "correlation-target-confirmation",
+      "prompt": {
+        "en": "Which form of association is the scientific target?",
+        "ja": "科学的に評価したい関連の形はどれですか？"
+      },
+      "help": {
+        "en": "Choose from the research question, not from whichever coefficient is largest or has the smallest p-value. A U-shaped or otherwise non-monotonic pattern should not be forced into one correlation coefficient.",
+        "ja": "係数の大きさやp値ではなく、研究課題に基づいて選択してください。U字型などの非単調な関係を単一の相関係数に無理に当てはめないでください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.correlation.target",
+      "optionsSource": "profile.correlationTargetOptions",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 190,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "correlation"
+          },
+          {
+            "path": "studyContext.correlation.adjustmentTarget",
+            "op": "eq",
+            "value": "unadjusted"
+          },
+          {
+            "not": {
+              "path": "studyContext.correlation.target",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "correlation-ordinal-order-a-confirmation",
+      "prompt": {
+        "en": "Confirm the scientific order of categories in the first variable",
+        "ja": "第1変数のカテゴリーの科学的な順序を確認してください"
+      },
+      "help": {
+        "en": "Enter every observed category exactly once from lowest to highest, separated by >. The order must come from the measurement protocol or subject-matter definition, not alphabetical or numeric storage order.",
+        "ja": "観測された全カテゴリーを最低から最高の順に、各1回ずつ > で区切って入力してください。順序は保存順ではなく測定手順や専門的定義に基づく必要があります。"
+      },
+      "answerType": "composite",
+      "fields": [
+        {
+          "id": "orderedLevelsText",
+          "label": {
+            "en": "Observed categories, lowest to highest",
+            "ja": "観測カテゴリー（最低から最高）"
+          },
+          "type": "text",
+          "studyContextPath": "studyContext.correlation.orderedLevelsAText",
+          "required": true
+        },
+        {
+          "id": "categoryOrderConfirmed",
+          "label": {
+            "en": "Is this the scientifically justified order?",
+            "ja": "この順序は科学的に妥当ですか？"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.correlation.ordinalOrderAInputConfirmed",
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes",
+                "ja": "はい"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / not sure",
+                "ja": "いいえ・不明"
+              }
+            }
+          ],
+          "required": true
+        }
+      ],
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 189,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "correlation"
+          },
+          {
+            "path": "studyContext.correlation.measurementA",
+            "op": "eq",
+            "value": "ordinal"
+          },
+          {
+            "path": "studyContext.correlation.target",
+            "op": "in",
+            "value": [
+              "monotonic",
+              "concordance"
+            ]
+          },
+          {
+            "not": {
+              "path": "studyContext.correlation.ordinalOrderAConfirmed",
+              "op": "eq",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "correlation-ordinal-order-b-confirmation",
+      "prompt": {
+        "en": "Confirm the scientific order of categories in the second variable",
+        "ja": "第2変数のカテゴリーの科学的な順序を確認してください"
+      },
+      "help": {
+        "en": "Enter every observed category exactly once from lowest to highest, separated by >. The order must come from the measurement protocol or subject-matter definition, not alphabetical or numeric storage order.",
+        "ja": "観測された全カテゴリーを最低から最高の順に、各1回ずつ > で区切って入力してください。順序は保存順ではなく測定手順や専門的定義に基づく必要があります。"
+      },
+      "answerType": "composite",
+      "fields": [
+        {
+          "id": "orderedLevelsText",
+          "label": {
+            "en": "Observed categories, lowest to highest",
+            "ja": "観測カテゴリー（最低から最高）"
+          },
+          "type": "text",
+          "studyContextPath": "studyContext.correlation.orderedLevelsBText",
+          "required": true
+        },
+        {
+          "id": "categoryOrderConfirmed",
+          "label": {
+            "en": "Is this the scientifically justified order?",
+            "ja": "この順序は科学的に妥当ですか？"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.correlation.ordinalOrderBInputConfirmed",
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes",
+                "ja": "はい"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / not sure",
+                "ja": "いいえ・不明"
+              }
+            }
+          ],
+          "required": true
+        }
+      ],
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 188,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "correlation"
+          },
+          {
+            "path": "studyContext.correlation.measurementB",
+            "op": "eq",
+            "value": "ordinal"
+          },
+          {
+            "path": "studyContext.correlation.target",
+            "op": "in",
+            "value": [
+              "monotonic",
+              "concordance"
+            ]
+          },
+          {
+            "not": {
+              "path": "studyContext.correlation.ordinalOrderBConfirmed",
+              "op": "eq",
+              "value": true
+            }
+          }
+        ]
+      }
     }
   ]
 }
