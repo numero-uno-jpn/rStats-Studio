@@ -1388,3 +1388,8 @@
 
 - Spanish locale now contains 80/168 concepts. Concepts 76–80 cover projection-pursuit regression, Tukey's resistant line, median polish, log-rank tests and Cox regression.
 - Next batch: concepts 81–85 (time-dependent Cox/ROC, frailty models, competing-risks regression, Gray's test and parametric survival models).
+
+## 2026-12-20 — Spanish localization batch 17
+
+- Spanish locale now contains 85/168 concepts. Concepts 81–85 cover time-dependent Cox models, frailty models, competing-risk incidence/Fine–Gray, Gray's test and parametric survival regression.
+- Next batch: concepts 86–90 (restricted mean survival time, proportional-hazards diagnostics, effect-size meta-analysis, random-effects meta-analysis and meta-regression/moderator analysis).
