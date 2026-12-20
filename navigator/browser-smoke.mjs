@@ -436,6 +436,7 @@ async function testDunnManyOneExecution(page){
  await answerQuestion(page,"Was this treatment-versus-control comparison family specified in the analysis plan before examining the results","Yes — specified before examining results");
  await answerQuestion(page,"Which group is the control/reference group for the planned treatment-versus-control comparisons","a");
  await answerQuestion(page,"Which rank-based treatment-versus-control procedure was prespecified?","Dunn many-to-one");
+ await answerQuestion(page,"What was the result of the prespecified Kruskal–Wallis omnibus test?","Rejected at the prespecified significance level");
  await answerQuestion(page,"Which direction was prespecified for each treatment mean rank minus the control mean rank?","Two-sided: treatment mean ranks may be higher or lower");
  const method=page.locator("#navigatorFlow .navigator-method").filter({hasText:"Dunn many-to-one rank comparison after Kruskal–Wallis"});
  await method.waitFor();
@@ -446,7 +447,7 @@ async function testDunnManyOneExecution(page){
  const errors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
  if(errors.length)throw new Error("Dunn many-to-one browser execution failed: "+errors.join(" | "));
  const result=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
- for(const expected of ["Control: a","b − a","z = 1.34164","simultaneous p = 0.302726","c − a","z = 2.68328","simultaneous p = 0.0139387","Group sample sizes (selected control first)","single-step","No tie warning was returned by rStats.js","does not compare treatments with one another","does not return raw-scale mean/median differences or confidence intervals"]){
+ for(const expected of ["Control: a","Kruskal–Wallis omnibus: rejected","b − a","z = 1.34164","simultaneous p = 0.302726","c − a","z = 2.68328","simultaneous p = 0.0139387","Group sample sizes (selected control first)","single-step","No tie warning was returned by rStats.js","does not compare treatments with one another","does not return raw-scale mean/median differences or confidence intervals"]){
   if(!result.includes(expected))throw new Error("Dunn result missing "+expected+": "+result);
  }
  const independent=JSON.parse(await readFile(resolve(root,"fixtures/dunn-scipy-1.17.0.json"),"utf8"));
