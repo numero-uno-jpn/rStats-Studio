@@ -831,3 +831,11 @@
 - Preserved precision versus power, true versus apparent prevalence and imperfect-test correction, participants versus events and implementation-specific output conventions, discordant-pair dependence, and prespecified sequential boundaries/tie behavior.
 - Checked JSON parsing, unique IDs, exact locale field keys, non-empty required text, and that all 150 Chinese IDs belong to the 168-entry English source. No structural or cross-reference errors were found.
 - Chinese locale now contains 150 of 168 entries.
+
+
+## 2026-12-20 — Step 106: Simplified Chinese translation batch 18
+
+- Translated concepts 151–155 into zh-CN, covering intermittent-demand forecasting, forecast evaluation, and meta-analysis of binary, continuous and correlation outcomes.
+- Preserved Croston/SBA/SBJ forecast conventions, out-of-sample and rolling-origin validation, zero-event inclusion differences by effect measure, MD/SMD/ROM estimands, and Fisher-z versus direct-correlation variance requirements.
+- Checked JSON parsing, unique IDs, exact locale field keys, non-empty required text, and that all 155 Chinese IDs belong to the 168-entry English source. No structural or cross-reference errors were found.
+- Chinese locale now contains 155 of 168 entries.
