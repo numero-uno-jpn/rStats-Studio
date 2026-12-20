@@ -8098,6 +8098,359 @@
       ],
       "status": "source-checked",
       "notes": "The multi-select UI enforces a minimum of three selected columns."
+    },
+    {
+      "version": "0.1",
+      "id": "method-comparison-prefer-bland-altman-basic",
+      "action": "prefer",
+      "methodIds": [
+        "bland-altman-method-agreement"
+      ],
+      "priority": 170,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "method-comparison-agreement"
+          },
+          {
+            "path": "studyContext.methodComparison.firstColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.methodComparison.secondColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.methodComparison.sameQuantityConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.methodComparison.pairingDesign",
+            "op": "eq",
+            "value": "one-pair-per-independent-unit"
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.methodComparison.differenceDirection",
+                "op": "eq",
+                "value": "x-minus-y"
+              },
+              {
+                "path": "studyContext.methodComparison.differenceDirection",
+                "op": "eq",
+                "value": "y-minus-x"
+              }
+            ]
+          },
+          {
+            "path": "studyContext.methodComparison.acceptableDifference",
+            "op": "gt",
+            "value": 0
+          },
+          {
+            "path": "studyContext.methodComparison.constantErrorStructureConfirmed",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      "reason": {
+        "en": "Two quantitative methods measure the same quantity in the same units on one paired observation per independent subject, with a prespecified acceptable difference and a plausible constant error structure.",
+        "ja": "2つの量的方法が同じ量・単位を独立対象ごとに1組ずつ測定し、事前許容差と一定の誤差構造が確認されています。"
+      },
+      "hardConstraint": false,
+      "evidenceRefs": [
+        "bland-altman-method-agreement"
+      ],
+      "testCaseIds": [
+        "bland-altman-basic-eligible",
+        "bland-altman-mode-two"
+      ],
+      "status": "source-checked",
+      "notes": "Call blandAltman with two=1.96, confLevel=0.95, ciMethod='exact', and mode selected by the user. The margin is interpretive context, not an API argument."
+    },
+    {
+      "version": "0.1",
+      "id": "method-comparison-include-bland-altman-repeated",
+      "action": "include",
+      "methodIds": [
+        "bland-altman-repeated-measurements"
+      ],
+      "priority": 190,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "method-comparison-agreement"
+          },
+          {
+            "path": "studyContext.methodComparison.pairingDesign",
+            "op": "eq",
+            "value": "repeated-pairs-per-subject"
+          }
+        ]
+      },
+      "reason": {
+        "en": "Multiple pairs per subject require a repeated-measures Bland–Altman method; the basic independent-pair method is not appropriate.",
+        "ja": "対象ごとに複数組の測定がある場合は反復測定Bland–Altman法が必要で、基本の独立ペア法は適切ではありません。"
+      },
+      "hardConstraint": false,
+      "evidenceRefs": [
+        "bland-altman-repeated-measurements"
+      ],
+      "testCaseIds": [
+        "bland-altman-repeated-pairs"
+      ],
+      "status": "source-checked",
+      "notes": "Candidate only; repeated-measures execution is not yet integrated."
+    },
+    {
+      "version": "0.1",
+      "id": "method-comparison-include-bland-altman-regression",
+      "action": "include",
+      "methodIds": [
+        "bland-altman-regression-agreement"
+      ],
+      "priority": 190,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "method-comparison-agreement"
+          },
+          {
+            "path": "studyContext.methodComparison.pairingDesign",
+            "op": "eq",
+            "value": "one-pair-per-independent-unit"
+          },
+          {
+            "path": "studyContext.methodComparison.constantErrorStructureConfirmed",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      },
+      "reason": {
+        "en": "Bias or spread changes with measurement magnitude; regression-based Bland–Altman is a more suitable candidate than fixed limits.",
+        "ja": "測定値の大きさに応じて偏り・ばらつきが変化するため、固定限界より回帰型Bland–Altmanが適切な候補です。"
+      },
+      "hardConstraint": false,
+      "evidenceRefs": [
+        "bland-altman-regression-agreement"
+      ],
+      "testCaseIds": [
+        "bland-altman-proportional-bias"
+      ],
+      "status": "source-checked",
+      "notes": "Candidate only; regression-based execution is not yet integrated."
+    },
+    {
+      "version": "0.1",
+      "id": "method-comparison-abstain-different-quantity",
+      "action": "abstain",
+      "methodIds": [],
+      "priority": 255,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "method-comparison-agreement"
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.methodComparison.sameQuantityConfirmed",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "path": "studyContext.methodComparison.sameQuantityConfirmed",
+                "op": "eq",
+                "value": "unsure"
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The two columns are not confirmed to measure the same underlying quantity in the same units.",
+        "ja": "2列が同じ量を同じ単位で測定していることが確認されていません。"
+      },
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "bland-altman-method-agreement"
+      ],
+      "testCaseIds": [
+        "bland-altman-different-quantity-or-units"
+      ],
+      "status": "source-checked",
+      "notes": "Do not use Bland–Altman to compare unrelated quantities."
+    },
+    {
+      "version": "0.1",
+      "id": "method-comparison-abstain-unpaired-or-unknown",
+      "action": "abstain",
+      "methodIds": [],
+      "priority": 250,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "method-comparison-agreement"
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.methodComparison.pairingDesign",
+                "op": "eq",
+                "value": "independent-samples"
+              },
+              {
+                "path": "studyContext.methodComparison.pairingDesign",
+                "op": "eq",
+                "value": "unsure"
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The measurements are not confirmed as paired within the same units. Independent samples are not suitable for Bland–Altman analysis.",
+        "ja": "同一対象内で対応していることが確認されていません。独立標本にはBland–Altman分析は適しません。"
+      },
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "bland-altman-method-agreement"
+      ],
+      "testCaseIds": [
+        "bland-altman-independent-samples"
+      ],
+      "status": "source-checked",
+      "notes": "The basic method requires one paired reading per independent unit."
+    },
+    {
+      "version": "0.1",
+      "id": "method-comparison-abstain-margin-unavailable",
+      "action": "abstain",
+      "methodIds": [],
+      "priority": 245,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "method-comparison-agreement"
+          },
+          {
+            "path": "studyContext.methodComparison.acceptableDifference",
+            "op": "eq",
+            "value": "unsure"
+          }
+        ]
+      },
+      "reason": {
+        "en": "A prespecified acceptable difference margin is not available. The limits can be described, but interchangeability cannot be judged responsibly.",
+        "ja": "事前に定めた許容差がありません。一致限界の記述はできますが、互換性を責任を持って判断できません。"
+      },
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "bland-altman-method-agreement"
+      ],
+      "testCaseIds": [
+        "bland-altman-margin-unspecified"
+      ],
+      "status": "source-checked",
+      "notes": "The margin is a domain-specific clinical/scientific criterion and must not be inferred from the observed data."
+    },
+    {
+      "version": "0.1",
+      "id": "method-comparison-abstain-nonconstant-error-structure",
+      "action": "abstain",
+      "methodIds": [],
+      "priority": 240,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "method-comparison-agreement"
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.methodComparison.constantErrorStructureConfirmed",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "path": "studyContext.methodComparison.constantErrorStructureConfirmed",
+                "op": "eq",
+                "value": "unsure"
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "A constant bias and spread across the measurement range are not justified. Use a regression-based agreement analysis or resolve the error structure first.",
+        "ja": "測定範囲全体で一定の偏り・ばらつきが妥当と確認されていません。回帰型一致性分析を検討するか、誤差構造を先に確認してください。"
+      },
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "bland-altman-method-agreement",
+        "bland-altman-regression-agreement"
+      ],
+      "testCaseIds": [
+        "bland-altman-proportional-bias",
+        "bland-altman-error-structure-uncertain"
+      ],
+      "status": "source-checked",
+      "notes": "Do not infer constant error structure from a correlation coefficient or profile alone."
+    },
+    {
+      "version": "0.1",
+      "id": "method-comparison-abstain-repeated-pairs-for-basic",
+      "action": "abstain",
+      "methodIds": [],
+      "priority": 235,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "method-comparison-agreement"
+          },
+          {
+            "path": "studyContext.methodComparison.pairingDesign",
+            "op": "eq",
+            "value": "repeated-pairs-per-subject"
+          }
+        ]
+      },
+      "reason": {
+        "en": "Repeated pairs within subjects violate the independent-pair structure of the basic Bland–Altman method.",
+        "ja": "対象内の反復ペアは基本Bland–Altman法の独立ペア構造に適合しません。"
+      },
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "bland-altman-method-agreement",
+        "bland-altman-repeated-measurements"
+      ],
+      "testCaseIds": [
+        "bland-altman-repeated-pairs"
+      ],
+      "status": "source-checked",
+      "notes": "The repeated-measures alternative is listed as a pending, non-runnable candidate."
     }
   ],
   "selectionPolicy": {
