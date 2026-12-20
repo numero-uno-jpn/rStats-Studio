@@ -16,9 +16,9 @@ The following counts were recomputed from the four versioned catalog files on th
 | Candidate-producing rules (`prefer` + `include`) | **58** |
 | Methods connected to a candidate-producing rule | **49 (57.0%)** |
 | Documented methods not connected to a candidate-producing rule | **37** |
-| Methods marked `implemented-and-verified` | **25** |
-| Routed but not yet executable | **24** |
-| Not yet executable in total | **61** |
+| Methods marked `implemented-and-verified` | **26** |
+| Routed but not yet executable | **23** |
+| Not yet executable in total | **60** |
 
 Decision-rule actions: 53 `prefer`, 5 `include`, 113 `abstain`, 23 `ask`, 2 `warn`, and 1 `label-exploratory`.
 
@@ -26,7 +26,7 @@ The coverage metric counts unique method IDs referenced by candidate-producing r
 
 ## Methods currently marked executable
 
-These 25 records have `implementation.studioExecutionStatus = implemented-and-verified` in the catalog:
+These 26 records have `implementation.studioExecutionStatus = implemented-and-verified` in the catalog:
 
 - `paired-t-mean-difference`
 - `welch-two-independent-means`
@@ -55,7 +55,7 @@ These 25 records have `implementation.studioExecutionStatus = implemented-and-ve
 
 ## Routed but not yet executable
 
-These 24 methods are connected to at least one `prefer` or `include` rule, but must not be presented as runnable until their exact API contracts, missing-data behavior, adapters, and browser reference results have been verified:
+These 23 methods are connected to at least one `prefer` or `include` rule, but must not be presented as runnable until their exact API contracts, missing-data behavior, adapters, and browser reference results have been verified:
 
 - `welch-one-way-means`
 - `poisson-count-regression`
@@ -100,6 +100,14 @@ These 24 methods are connected to at least one `prefer` or `include` rule, but m
 - Chromium matched the five-group R 4.6.2 fixture (F=9.6623138302, df1=4, df2=25.3930564405, p=0.0000686716203) and verified the omnibus-only interpretation.
 - GitHub Actions run [50608468034](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50608468034) passed 198/198 Node.js tests and the complete Chromium smoke suite.
 
+
+
+### Newly verified classical one-way ANOVA
+
+- `classical-one-way-anova-equal-variance` is integrated only after explicit confirmation that a common within-group variance model is scientifically defensible. The alternative Welch route remains available when this assumption is not accepted.
+- The adapter calls the public rStats.js v1.43.0 `onewayTest(groups, { varEqual: true })` overload, validates the classical method label and df=(k−1,N−k), and reports per-group complete counts. It does not use variance-test p-values to select the model or fabricate post-hoc contrasts.
+- Chromium matched the R 4.6.2 one-factor `aov` reference (F=3.2439617537, df=(3,142), p=0.0239154499; group n=40/35/38/33) against production method metadata.
+- GitHub Actions run [50610959600](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50610959600) passed 209/209 Node.js tests and the complete Chromium suite.
 
 ### Newly verified one-sample mean execution
 
