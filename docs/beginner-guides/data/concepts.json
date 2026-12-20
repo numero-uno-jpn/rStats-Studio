@@ -2528,10 +2528,14 @@
       "dependence": "design_dependent",
       "design": "An umbrella for effect-size measures that express the magnitude of a difference or association on a design-specific standardized scale.",
       "requirements": [
-        "Choose an effect-size definition that matches the design and estimand.",
-        "State the denominator or reference variance used for standardization.",
-        "Report uncertainty intervals when available; an effect-size point estimate alone does not show precision.",
-        "Do not assume effect-size labels or conventional small/medium/large thresholds have universal substantive meaning."
+        "Choose the effect-size definition by estimand and design, not by a generic label: Cohen's d/Hedges' g for standardized mean differences; eta/omega/epsilon squared for ANOVA terms; Cohen's h for two proportions; Cohen's w1 for categorical goodness-of-fit; and w2 for categorical association.",
+        "For mean differences, state whether the denominator is the one-sample SD, pooled independent-groups SD, root mean of group variances, paired-difference SD or another specified reference SD.",
+        "For ANOVA, state whether the result is partial, non-partial or generalized and identify the sums-of-squares/error-stratum definition used.",
+        "For categorical effects, supply valid probability inputs that sum to one where required; h is signed, while w1 and w2 are nonnegative.",
+        "Report the original-scale difference or association alongside a standardized effect whenever the original scale is interpretable.",
+        "Report a confidence interval or other uncertainty summary when the function provides one. cohensD/hedgesG and ANOVA effect-size functions provide intervals; esH/esW1/esW2 return point estimates only.",
+        "Effect sizes describe magnitude, not evidence against a null hypothesis; statistical significance depends on uncertainty and sample size.",
+        "Conventional small/medium/large labels are context-dependent heuristics and are not universal substantive thresholds."
       ]
     },
     "sourceRefs": [
@@ -2547,9 +2551,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Keep the umbrella only as a navigation concept; detailed definitions belong to the specialized records.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed the umbrella against all specialized mean, ANOVA and categorical effect-size records. Verified the method-selection map, design-specific denominator requirement, partial/generalized ANOVA distinctions, probability normalization for categorical w effects, and which functions return uncertainty intervals.",
+      "languageReview": "English overview reviewed to avoid implying that all standardized effects use an SD denominator or are directly comparable across designs."
     },
     "schemaVersion": "0.1.0"
   },
