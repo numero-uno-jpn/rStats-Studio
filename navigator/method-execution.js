@@ -246,7 +246,8 @@ export function buildFleissRatingsMatrix(data, raterColumns, categoryLevelsByCol
       raterColumns.some(name => typeof name !== "string" || !name)) {
     throw new RangeError("At least three distinct rater columns are required.");
   }
-  if (!Array.isArray(categoryLevelsByColumn) || categoryLevelsByColumn.length !== raterColumns.length) {
+  if (!Array.isArray(categoryLevelsByColumn) || categoryLevelsByColumn.length !== raterColumns.length ||
+      categoryLevelsByColumn.some(levels => !Array.isArray(levels))) {
     throw new RangeError("Category-level metadata is required for every rater column.");
   }
   const columns = raterColumns.map(name => data[name]);
