@@ -1679,7 +1679,7 @@ export function executeTamhaneT2(data,outcomeColumn,groupColumn,groupLevels,miss
    return Number.isFinite(value)||Number.isNaN(value);
   }));
  if(!apiResult||apiResult.method!=="Tamhane's T2-test for unequal variances"||apiResult.pAdjustMethod!=="T2 (Sidak)"||
-  apiResult.dist!=="t"||apiResult.alternative!=="two.sided"||
+  (apiResult.dist!==undefined&&apiResult.dist!=="t")||(apiResult.alternative!==undefined&&apiResult.alternative!=="two.sided")||
   !matrixValid(apiResult.statistic)||!matrixValid(apiResult.pValue)||
   apiResult.pValue.some((row,rowIndex)=>row.some((value,columnIndex)=>columnIndex<=rowIndex&&Number.isFinite(value)&&(value<0||value>1)))||
   !Array.isArray(apiResult.rowNames)||apiResult.rowNames.length!==k-1||
