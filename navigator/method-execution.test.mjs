@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareCochranQInputs, executeCochranQ, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, prepareFriedmanManyOneInputs, executeFriedmanNemenyiManyOne } from "./method-execution.js";
+import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareCochranQInputs, executeCochranQ, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, prepareFriedmanManyOneInputs, executeFriedmanNemenyiManyOne, prepareDunnettInputs, executeDunnett } from "./method-execution.js";
 
 test("delegates contingency statistics to rStats.js and normalizes category labels and missing values", () => {
   const data = {
@@ -1656,4 +1656,42 @@ test("Friedman Nemenyi many-to-one refuses unconfirmed omnibus results and inval
  assert.throws(()=>run(false,"nemenyi"),/must reject/);
  assert.throws(()=>run(true,"dunn"),/explicitly prespecified/);
  assert.throws(()=>run(true,"nemenyi",()=>({method:"wrong",dist:"z",pAdjustMethod:"single-step",statistic:[[1],[2]],pValue:[[0.5],[0.6]]})),/invalid many-to-one result/);
+});
+
+
+test("Dunnett reorders the selected control before all treatments without changing observations",()=>{
+ const data={y:[10,11,9,20,21,19,30,31,29],group:["Z","Z","Z","A","A","A","M","M","M"]};
+ const prepared=prepareDunnettInputs(data,"y","group",["A","M","Z"],"Z","no-missing-values");
+ assert.deepEqual(prepared.controlGroupLevel,"Z");
+ assert.deepEqual(prepared.treatmentLevels,["A","M"]);
+ assert.deepEqual(prepared.apiGroupOrder,["DUNNETT_CONTROL","DUNNETT_TREATMENT_0001","DUNNETT_TREATMENT_0002"]);
+ assert.deepEqual(prepared.x,[10,11,9,20,21,19,30,31,29]);
+ assert.deepEqual(prepared.g,["DUNNETT_CONTROL","DUNNETT_CONTROL","DUNNETT_CONTROL",
+  "DUNNETT_TREATMENT_0001","DUNNETT_TREATMENT_0001","DUNNETT_TREATMENT_0001",
+  "DUNNETT_TREATMENT_0002","DUNNETT_TREATMENT_0002","DUNNETT_TREATMENT_0002"]);
+});
+
+test("Dunnett delegates simultaneous inference and maps returned contrasts to the selected control",()=>{
+ const data={y:[1.2,2.3,1.8,2.9,3.1,3.6,4,4.4,5.2],group:["A","A","A","B","B","B","C","C","C"]};
+ let call;
+ const result=executeDunnett(data,"y","group",["A","B","C"],"B","greater","no-missing-values",(x,g,options)=>{
+  call={x,g,options};
+  return {method:"Dunnett's-test for multiple comparisons with one control",
+   statistic:[[2.1],[3.2]],pValue:[[0.04],[0.01]],rowNames:["DUNNETT_TREATMENT_0001","DUNNETT_TREATMENT_0002"],
+   colNames:["DUNNETT_CONTROL"],pAdjustMethod:"single-step",warnings:[]};
+ });
+ assert.deepEqual(call.options,{alternative:"greater"});
+ assert.equal(call.g[0],"DUNNETT_CONTROL");
+ assert.equal(result.methodId,"dunnett-many-to-one-means");
+ assert.deepEqual(result.result.colNames,["B"]);
+ assert.deepEqual(result.result.rowNames,["A","C"]);
+ assert.deepEqual(result.treatmentLevels,["A","C"]);
+});
+
+test("Dunnett rejects unprespecified missingness, insufficient groups, bad alternatives, and malformed API results",()=>{
+ const data={y:[1,2,3,4,5,6,7,8,9],group:["A","A","A","B","B","B","C","C","C"]};
+ assert.throws(()=>prepareDunnettInputs({...data,y:[1,null,3,4,5,6,7,8,9]},"y","group",["A","B","C"],"A","no-missing-values"),/prespecified complete-case policy/);
+ assert.throws(()=>prepareDunnettInputs(data,"y","group",["A","B"],"A","no-missing-values"),/at least three/);
+ assert.throws(()=>executeDunnett(data,"y","group",["A","B","C"],"A","unsure","no-missing-values",()=>({})),/prespecified/);
+ assert.throws(()=>executeDunnett(data,"y","group",["A","B","C"],"A","two.sided","no-missing-values",()=>({method:"wrong",pAdjustMethod:"single-step",statistic:[[1],[2]],pValue:[[0.5],[0.6]],rowNames:["B","C"],colNames:["A"]})),/invalid Dunnett result/);
 });
