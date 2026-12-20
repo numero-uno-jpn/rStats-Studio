@@ -10692,11 +10692,11 @@
         "entry": "tests",
         "export": "kwManyOneDunnTest",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
+        "status": "implemented",
         "api": "kwManyOneDunnTest(x, g, { pAdjustMethod: \"single-step\", alternative }); alternatives are two.sided, less, and greater. The adapter maps the selected control to a synthetic group label that sorts first, because the API sorts group labels and treats the first as control. The API returns one-column z-statistic and simultaneous pValue matrices, pAdjustMethod 'single-step', and tie warnings when applicable; it returns no confidence intervals.",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/multipleComparisons.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "implemented-and-verified"
       },
       "evidence": [
         {
@@ -10722,7 +10722,7 @@
         "status": "source-checked",
         "reviewedOn": "2026-12-21",
         "confidence": "moderate",
-        "notes": "The v1.43.0 public export, default single-step simultaneous normal inference, tie correction/warning, and result shape are source-verified. Studio execution requires a confirmed ordinal category order where applicable, a prespecified family, explicit control, a prespecified Dunn procedure, a rejected Kruskal–Wallis omnibus result, and a prespecified rank alternative. Independent SciPy bivariate-normal reference fixture added; it is not an R oracle."
+        "notes": "Pinned rStats.js v1.43.0 public export and result shape are source-verified. Studio execution passed the production-catalog Playwright flow against the pinned bundle, including the TSDoc reference example, selected-control ordering, confirmed ordinal order adapter tests, tie-warning handling, and an independent SciPy 1.17.0 bivariate-normal cross-check. The route requires a rejected Kruskal–Wallis omnibus result, a prespecified comparison family, and a prespecified rank alternative. The independent fixture is not an R oracle."
       }
     },
     {
