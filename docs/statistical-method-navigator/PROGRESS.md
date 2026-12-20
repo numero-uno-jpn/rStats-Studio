@@ -998,3 +998,27 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Final validation: GitHub Actions run [50577170999](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50577170999) passed all 60 Node.js tests and the complete Chromium browser smoke suite. Browser logs confirm Cohen's kappa execution (κ=0.5, z=1.73205, p≈0.0832645, observed agreement=4/6), in addition to the existing Pearson, Fisher, Boschloo, McNemar, and exact McNemar checks.
 - Current catalog audit: 86 methods, 83 decision rules, 47 questions, 138 scenarios. Six methods are `implemented-and-verified` (Pearson, Fisher, Boschloo, asymptotic McNemar, exact conditional McNemar, and Cohen's kappa); the remaining 80 are not runnable.
 - Commits: eligibility fix `7280f20052eb400e508edfcca64c528834e7bc90`; regression test `1af1f685330fa7d8852e1da90b3c90e15392c4b6`; test-fixture scope correction `74476d8b19cef3d9d912920ab9c788d21b1156c3`.
+
+
+### Step 90 — Add evidence-backed correlation decision path (2026-12-20)
+- Verified the pinned rStats.js v1.43.0 public `tests.corTest` export and its Pearson, Spearman, and Kendall method contracts before adding the route.
+- Added adaptive selection of two variables, explicit per-variable measurement-scale confirmation, independent-pair confirmation, adjustment-target confirmation, and a target-estimand question. Numeric storage alone is not accepted as proof of a quantitative scale; nominal categories are explicitly excluded.
+- Added explicit category-order entry for each ordinal variable. The engine validates the order against every observed category and revalidates it against the current profile before any rank method is eligible.
+- Added hard abstentions for nominal/uncertain scales, dependent or unknown pairs, adjustment requests, unconfirmed ordinal order, Pearson with ordinal variables, and non-monotonic patterns.
+- Added positive and negative decision-engine tests and an adjusted-correlation scenario. Current correlation route has 9 dedicated questions and 9 decision rules across the three methods and abstention boundaries.
+- Node.js decision tests passed in final run [50578333084](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50578333084).
+- Key commits: profile helpers `dbaf561`; adaptive questions `3fbb41b`; correlation rules `cc1def5`; scale-confirmation safeguards `7afb09d`, `640e1ad`, `5f450c4`; purpose/candidate handling `b88337a`, `70a8109`.
+
+### Step 91 — Integrate and numerically verify three correlation methods (2026-12-20)
+- Added a browser-only execution adapter that delegates all coefficients, statistics, p-values, and available confidence intervals to rStats.js v1.43.0 `tests.corTest`. Local code is limited to input validation, mapping explicitly ordered ordinal labels to rank codes, and counting complete pairs.
+- Wired Pearson, Spearman, and Kendall into the Navigator's run action and result display. Method metadata now marks these three methods `implemented-and-verified`.
+- Added Node tests for missingness, exact ordinal category-set validation, role/scale restrictions, and delegation options. Added Chromium tests for all three continuous-variable methods and a separate ordinal Spearman flow that confirms category order before execution.
+- Final GitHub Actions run [50578333084](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50578333084) passed all 66 Node.js tests and the full Chromium browser smoke suite.
+- Verified browser results (six complete pairs): Pearson r = 0.90146, p = 0.0140868; Spearman ρ = 0.885714, p = 0.0333333; Kendall τ = 0.733333, p = 0.0555556. The ordinal Spearman flow also passed.
+- Key commits: adapter `e9f4913`; adapter tests `2dbf3df`; browser integration `bf4efa3`; runnable metadata `c3e294f`; continuous/ordinal browser coverage `4706c25`, `6bd0e1b`; strict ordinal validation `d20c5dc`.
+
+### Step 92 — Reconcile plan and coverage documentation (2026-12-20)
+- Refreshed `ROUTING-COVERAGE.md`, `METHOD-COVERAGE-REGISTER.md`, and `PLAN.md` to reflect the current source-backed inventory and verified execution status.
+- Current totals: 86 methods, 92 decision rules, 56 questions, and 139 scenarios. There are 39 routed methods (45.3%), 47 not yet routable, 9 runnable methods, 30 routed-but-not-runnable methods, and 77 non-runnable methods.
+- Updated the next-work priority: the remaining independent-proportions method, paired categorical/multiple-rater methods, reliability/agreement, diagnostic accuracy, regression/GLM/count, survival, meta-analysis, and planning methods.
+- Documentation commits: `253a0355` (routing coverage), `a1f3636f` (method register), `ef349048` (plan).
