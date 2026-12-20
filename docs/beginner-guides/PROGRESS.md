@@ -1313,3 +1313,8 @@
 - Created data/locales/es.json and translated concepts 1–5. Spanish structural parity with the English source is checked for each batch.
 - Spanish progress: 5/168 concepts. Next batch: concepts 6–10 (one-sample t test, chi-square goodness of fit, location/spread, distribution shape and distribution plots).
 - Locale totals currently: en 168/168, ja 168/168, zh-CN 168/168, ko 168/168, es 5/168; de, fr and pt-BR pending.
+
+## 2026-12-20 — Spanish localization batch 2
+
+- Spanish locale now contains 10/168 concepts. Concepts 6–10 cover one-sample t tests, chi-square goodness of fit, location/spread summaries, distribution shape and distribution plots.
+- Next batch: concepts 11–15 (frequency summaries, outlier summaries, correlation, partial correlation and ordinal association).
