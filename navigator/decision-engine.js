@@ -124,6 +124,29 @@ export function getDiagnosticReferencePositiveLevels(profile, studyContext = {})
   }));
 }
 
+
+export function getRocReferenceCandidates(profile) {
+  return getDiagnosticBinaryCandidates(profile);
+}
+
+export function getRocMarkerCandidates(profile, excludedColumnId) {
+  return (profile?.columns || [])
+    .filter(column => isUsableColumn(column) &&
+      column.storageType === "number" &&
+      ["continuous", "positive-continuous"].includes(columnMeasurement(column)) &&
+      column.id !== excludedColumnId)
+    .map(column => columnOption(column));
+}
+
+export function getRocCaseLevelCandidates(profile, studyContext = {}) {
+  const column = findColumn(profile, studyContext.rocAnalysis?.referenceStandardColumnId);
+  if (!column || columnMeasurement(column) !== "binary") return [];
+  return (column.observedLevels || []).map(level => ({
+    value: String(level),
+    label: { en: String(level), ja: String(level) }
+  }));
+}
+
 export function getCategoricalAssociationCandidates(profile, excludedColumnId) {
   return (profile?.columns || [])
     .filter(column => isUsableColumn(column) &&
@@ -467,7 +490,7 @@ export function getAnalysisPurposeCandidates(profile) {
   if (outcomes.length && distinctGroupCandidate) {
     purposes.push(purposeOption("causal-effect", "Estimate a causal effect", "因果効果を推定する", "A group column alone does not establish causality; assignment, confounding, and target-trial details are required.", "群を示す列だけでは因果性は成立しません。割付、交絡、ターゲット試験の情報が必要です。"));
   }
-  if (diagnosticBinary.length >= 2) {
+  const rocMarkers = getRocMarkerCandidates(profile);\n  if (diagnosticBinary.length >= 1 && rocMarkers.length >= 1) {\n    purposes.push(purposeOption("roc-analysis", "Evaluate a continuous diagnostic marker", "連続診断マーカーを評価する", "Choose a binary reference standard and a continuous marker. The case level and expected marker direction must be prespecified; repeated or clustered subjects are not supported in this first implementation.", "二値の参照基準と連続マーカーを選択します。症例水準とマーカーの期待方向を事前に指定します。この初期実装は反復・クラスター対象には対応しません。"));\n  }\n  if (diagnosticBinary.length >= 2) {
     purposes.push(purposeOption("diagnostic-accuracy", "Evaluate diagnostic accuracy", "診断精度を評価する", "The reference standard and index test roles must be identified explicitly.", "参照基準とインデックス検査の役割を明示する必要があります。"));
   }
   const categoricalRaters = (profile?.columns || []).filter(column =>
@@ -596,7 +619,7 @@ export function getEstimandCandidates(profile, studyContext = {}) {
 export function resolveOptionsSource(source, profile, studyContext = {}) {
   switch (source) {
     case "profile.analysisPurposeCandidates": return getAnalysisPurposeCandidates(profile);
-    case "profile.diagnosticBinaryCandidates":
+    case "profile.rocReferenceCandidates": return getRocReferenceCandidates(profile);\n    case "profile.rocMarkerCandidates": return getRocMarkerCandidates(profile, studyContext.rocAnalysis?.referenceStandardColumnId);\n    case "profile.rocCaseLevelCandidates": return getRocCaseLevelCandidates(profile, studyContext);\n    case "profile.diagnosticBinaryCandidates":
       return getDiagnosticBinaryCandidates(profile, studyContext.roleBindings?.referenceStandardColumnId);
     case "profile.diagnosticReferenceCandidates":
       return getDiagnosticReferenceCandidates(profile, studyContext);
@@ -756,6 +779,31 @@ export function synchronizeContext(studyContext, profile) {
     context.diagnosticAccuracy.hasMissingValues = Boolean(diagnosticIndexTest && diagnosticReference &&
       (context.diagnosticAccuracy.indexTestMissingCount > 0 ||
        context.diagnosticAccuracy.referenceStandardMissingCount > 0));
+  }
+
+  if (context.rocAnalysis) {
+    const roc = context.rocAnalysis;
+    const reference = findColumn(profile, roc.referenceStandardColumnId);
+    const marker = findColumn(profile, roc.markerColumnId);
+    if (!reference || columnMeasurement(reference) !== "binary") {
+      delete roc.referenceStandardColumnId;
+      delete roc.caseLevel;
+    } else {
+      const levels = (reference.observedLevels || []).map(String);
+      if (roc.caseLevel !== "unsure" && !levels.includes(String(roc.caseLevel))) delete roc.caseLevel;
+      roc.referenceMissingCount = Math.max(0, Number(reference.nMissing ?? (Number(profile?.rowCount || 0) - Number(reference.nValid || 0))) || 0);
+    }
+    if (!marker || marker.storageType !== "number" ||
+        !["continuous", "positive-continuous"].includes(columnMeasurement(marker))) {
+      delete roc.markerColumnId;
+    } else {
+      roc.markerMissingCount = Math.max(0, Number(marker.nMissing ?? (Number(profile?.rowCount || 0) - Number(marker.nValid || 0))) || 0);
+    }
+    roc.columnsDistinct = Boolean(reference && marker && reference.id !== marker.id);
+    roc.missingRows = Math.max(roc.referenceMissingCount || 0, roc.markerMissingCount || 0);
+    roc.hasMissingValues = Boolean(roc.missingRows > 0);
+    if (!roc.hasMissingValues) roc.missingHandling = "no-missing-values";
+    else if (roc.missingHandling === "no-missing-values") delete roc.missingHandling;
   }
   if (context.agreement?.raterAColumnId) {
     const raterA = findColumn(profile, context.agreement.raterAColumnId);
@@ -1125,8 +1173,47 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
     context.agreement = context.agreement || {};
     context.agreement.weight = "unweighted";
   }
+
+  const rocResetIds = [];
+  if (question.id === "roc-reference-standard-column") {
+    context.rocAnalysis = { referenceStandardColumnId: answer };
+    rocResetIds.push("roc-marker-column", "roc-reference-standard-definition", "roc-case-level",
+      "roc-marker-direction", "roc-independent-subjects", "roc-missing-policy", "roc-confidence-level");
+  } else if (question.id === "roc-marker-column") {
+    context.rocAnalysis = { ...context.rocAnalysis, markerColumnId: answer };
+    delete context.rocAnalysis.direction;
+    delete context.rocAnalysis.independentSubjectsConfirmed;
+    delete context.rocAnalysis.missingHandling;
+    delete context.rocAnalysis.confLevel;
+    rocResetIds.push("roc-marker-direction", "roc-independent-subjects", "roc-missing-policy", "roc-confidence-level");
+  } else if (question.id === "roc-reference-standard-definition") {
+    delete context.rocAnalysis.caseLevel;
+    delete context.rocAnalysis.direction;
+    delete context.rocAnalysis.independentSubjectsConfirmed;
+    delete context.rocAnalysis.missingHandling;
+    delete context.rocAnalysis.confLevel;
+    rocResetIds.push("roc-case-level", "roc-marker-direction", "roc-independent-subjects", "roc-missing-policy", "roc-confidence-level");
+  } else if (question.id === "roc-case-level") {
+    delete context.rocAnalysis.direction;
+    delete context.rocAnalysis.independentSubjectsConfirmed;
+    delete context.rocAnalysis.missingHandling;
+    delete context.rocAnalysis.confLevel;
+    rocResetIds.push("roc-marker-direction", "roc-independent-subjects", "roc-missing-policy", "roc-confidence-level");
+  } else if (question.id === "roc-marker-direction") {
+    delete context.rocAnalysis.independentSubjectsConfirmed;
+    delete context.rocAnalysis.missingHandling;
+    delete context.rocAnalysis.confLevel;
+    rocResetIds.push("roc-independent-subjects", "roc-missing-policy", "roc-confidence-level");
+  } else if (question.id === "roc-independent-subjects") {
+    delete context.rocAnalysis.missingHandling;
+    delete context.rocAnalysis.confLevel;
+    rocResetIds.push("roc-missing-policy", "roc-confidence-level");
+  } else if (question.id === "roc-missing-policy") {
+    delete context.rocAnalysis.confLevel;
+    rocResetIds.push("roc-confidence-level");
+  }
   const answered = new Set(answeredQuestionIds);
-  for (const id of diagnosticQuestionsToReset) answered.delete(id);
+  for (const id of diagnosticQuestionsToReset) answered.delete(id);\n  for (const id of rocResetIds) answered.delete(id);
   answered.add(question.id);
   return {
     studyContext: synchronizeContext(context, profile),
