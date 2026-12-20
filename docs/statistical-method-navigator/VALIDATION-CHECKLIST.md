@@ -48,3 +48,15 @@ Use the feature branch served from the repository root. Do not use the deployed 
 ## Execution record
 
 No checks are marked passed in this document at creation time. Append dated records with environment, exact commands/actions, outcomes, and relevant commit SHA after actual execution.
+
+
+## Execution record
+
+### Node.js automated tests — 2026-12-20
+- Branch: `feature/statistical-method-navigator`
+- Tested commit: `70505cc8e4c52f4b3725dbac117da0564066e71e`
+- Environment: GitHub Actions, Ubuntu 26.04, Node.js v22.24.0, npm 10.9.9
+- Command: `npm test` (runs `node --test navigator/*.test.mjs`)
+- Result: exit code 0; 25 tests passed; 0 failed; 0 skipped.
+- Workflow run: [50557805836](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50557805836)
+- Scope: dataset-profile, decision-engine, and decision-catalog Node tests. This does not mark any browser, hosting, accessibility, or statistical-reference item as passed.
