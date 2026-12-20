@@ -8262,32 +8262,39 @@
       "dependence": "independent",
       "design": "Step-down dose-versus-control trend procedures: Williams' parametric test for normal data with a common variance, and Shirley–Williams' nonparametric rank-based version.",
       "requirements": [
-        "Use independent groups with a meaningful zero-dose control and ordered active dose levels.",
-        "Williams' test assumes normal errors with a common variance and tests a one-sided increasing or decreasing dose trend using isotonic means and critical values.",
-        "Shirley–Williams is rank-based and re-ranks for each dose comparison; the selected method may return look-up critical values or permutation p-values.",
-        "Keep the control as the first group and specify the dose order and alternative direction correctly.",
-        "The two procedures have different assumptions and result conventions; Williams' output has no p-values, so interpret its statistics against the supplied critical values.",
-        "Williams' parametric test uses a one-sided increasing or decreasing alternative (greater by default), a normal common-variance model and isotonic means; it returns statistics and critical values, not p-values.",
-        "Williams critical values are available for at most 10 dose levels and require at least 5 degrees of freedom; warnings are issued when the control-to-dose sample-size ratio is outside [1, 6].",
-        "Shirley–Williams orders groups by sorted labels with the first as control, drops missing responses and limits the number of dose levels to 10. Its two-sided default implies a permutation method with nperm = 10000, but the method/default documentation is internally inconsistent and remains open."
+        "Use independent groups with one zero-dose control and one or more ordered active dose levels. The first group is the control; specify levels = { g: [...] } to enforce the intended numeric dose order rather than relying on sorted labels.",
+        "Williams' test assumes a normal response model with a common variance. It applies the pool-adjacent-violators algorithm to obtain isotonic group means and compares each dose with the control using step-down critical values.",
+        "Williams' alternative is one-sided: greater (default) tests an increasing trend and less a decreasing trend. It returns one statistic and critical value per dose, with no p-values; reject is determined by statistic > critical value.",
+        "Williams' critical values are available for at most 10 active dose levels and require at least 5 residual degrees of freedom. A warning is issued when the control-to-dose sample-size ratio n0/ni is outside [1, 6]. With one dose, the calculation reduces to a one-sided t test.",
+        "Shirley–Williams is rank-based and re-ranks the control and doses for each step-down comparison. It requires independent groups and an ordered dose design; its rank interpretation is not a general test of medians when group distributions have different shapes.",
+        "Shirley–Williams' default alternative is two.sided. Although method is documented as look-up by default, the implementation automatically changes look-up to boot for a two-sided alternative and issues a warning; therefore the actual default is the permutation method.",
+        "For Shirley–Williams, method = look-up is used with a one-sided greater/less alternative and returns statistics, critical values and reject flags but no p-values. It uses infinite-df Williams critical values corrected for n0/ni.",
+        "For Shirley–Williams, method = boot uses two-sided permutation p-values (nperm = 10000 by default); it forces alternative to two.sided and warns if a one-sided alternative was requested. The first-dose p-value uses a two-sided normal approximation.",
+        "Shirley–Williams supports at most 10 active dose levels. Missing response values are dropped; ties are handled by midranks and tie-adjusted variance.",
+        "Both procedures compare each active dose with the control under an ordered trend structure; they are not unrestricted all-pairs comparisons or omnibus tests of any group difference."
       ]
     },
     "sourceRefs": [
       {
         "path": "spec/rstats-cs/functions/hypothesis-tests/williams-test.json",
         "section": "semantics",
-        "purpose": "Isotonic means, common-variance normal model, step-down dose comparisons and critical-value output."
+        "purpose": "Parametric isotonic dose trend, one-sided alternatives, critical-value limits and sample-size-ratio warning."
       },
       {
         "path": "spec/rstats-cs/functions/hypothesis-tests/shirley-williams-test.json",
         "section": "semantics",
-        "purpose": "Nonparametric re-ranking, look-up critical values and permutation method."
+        "purpose": "Rank-based re-ranking, look-up critical values, permutation method and options."
+      },
+      {
+        "path": "src/htest/williams.ts",
+        "section": "williamsTest/shirleyWilliamsTest",
+        "purpose": "Runtime resolution of Shirley-Williams default method, alternative coercion, statistics and output conventions."
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Reviewed Williams and Shirley–Williams contracts. Williams behavior is clear; Shirley–Williams documentation conflicts between a look-up default and the two-sided alternative implying boot/permutation. Keep draft until this is reconciled.",
-      "languageReview": "English source draft; distinguish the parametric Williams test from the rank-based Shirley–Williams procedure."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed both public contracts and src/htest/williams.ts. Resolved the Shirley-Williams default documentation conflict by verifying runtime logic: default two.sided + method look-up is automatically changed to boot with a warning; boot forces two.sided. Verified Williams isotonic means, one-sided critical values, df/dose/ratio limits and Shirley-Williams re-ranking, midranks, permutation outputs and method-specific result fields.",
+      "languageReview": "English explanation reviewed to distinguish the parametric common-variance Williams test from the rank-based Shirley-Williams procedure and to state the actual Shirley-Williams default behavior."
     }
   },
   {
