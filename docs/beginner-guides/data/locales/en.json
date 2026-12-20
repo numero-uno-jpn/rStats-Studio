@@ -1428,7 +1428,6 @@
       "assumptions": [
         "Follow-up time, event indicator and marker values must be correctly coded.",
         "The method's censoring weights and case/control definitions must match the scientific estimand.",
-        "With competing risks, definitions of controls and predictive values depend on the competing-event framework.",
         "Censoring weights may be marginal Kaplan–Meier, Cox or Aalen; iid standard errors are available only with marginal weights. Comparing two timeROC curves requires the same subjects and evaluation times.",
         "The seSpPPVNPV rule is marker > cutpoint; the marker direction and event coding must match the intended clinical decision rule. Event-time ties at the evaluation time need careful handling."
       ],
@@ -3140,8 +3139,7 @@
       "interpretation": [
         "AUC is the probability that a randomly selected case receives a more case-like score than a randomly selected control, with the implementation's tie convention.",
         "Sensitivity and specificity depend on the selected threshold; AUC summarizes discrimination across thresholds.",
-        "A paired ROC test compares correlated AUC estimates; an unpaired test compares AUCs from independent samples.",
-        "Tied marker values contribute one half to AUC. Multiclass AUC uses the Hand–Till average over class pairs; ROC tests can compare AUCs or compare whole curves."
+        "A paired ROC test compares correlated AUC estimates; an unpaired test compares AUCs from independent samples."
       ],
       "cautions": [
         "AUC does not identify a clinically useful threshold or describe calibration.",
