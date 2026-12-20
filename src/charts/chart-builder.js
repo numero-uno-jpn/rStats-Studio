@@ -24,6 +24,7 @@ export function chartBuilderSpec(Plot, context, data) {
   const strokeWidth = o.lineWidth;
   const opacity = o.opacity;
   let marks = [];
+  let xAxis = {};
   if (kind === 'histogram') {
     marks = [Plot.rectY(layers.bars, { x1: 'x0', x2: 'x1', y: 'count', fillOpacity: opacity }), Plot.ruleY([0])];
   } else if (kind === 'density') {
@@ -51,12 +52,25 @@ export function chartBuilderSpec(Plot, context, data) {
   } else if (kind === 'bar') {
     marks = [Plot.barY(layers.rows, Plot.groupX({ y: 'count' }, { x: xField, sort: { x: '-y' }, fillOpacity: opacity }))];
   } else if (kind === 'box') {
+    // Groups sit at 0, 1, 2, … on the x axis, so points can be spread across their box.
+    const groups = layers.groups ?? [...new Set(layers.boxes.map((box) => box.group))];
+    const at = (group) => groups.indexOf(group);
+    const half = 0.3;
+    const colour = colourField ? { fill: 'group' } : { fill: 'currentColor' };
+    const outline = colourField ? { stroke: 'group' } : { stroke: 'currentColor' };
+    const boxes = layers.boxes.map((box) => ({ ...box, xi: at(box.group) }));
     marks = [
-      Plot.ruleX(layers.boxes, { x: 'group', y1: 'lower', y2: 'upper', stroke: 'currentColor' }),
-      Plot.rectY(layers.boxes, { x: 'group', y1: 'q1', y2: 'q3', fill: 'currentColor', fillOpacity: 0.14 * opacity, inset: 10 }),
-      Plot.tickY(layers.boxes, { x: 'group', y: 'median', stroke: 'currentColor', strokeWidth: 2 }),
-      Plot.dot(layers.outliers, { x: 'group', y: 'y', fill: 'currentColor', r, fillOpacity: opacity }),
+      ...(layers.violin ? [Plot.areaX(layers.violin, { y: 'y', x1: (d) => at(d.group) - d.half, x2: (d) => at(d.group) + d.half, z: 'group', ...colour, fillOpacity: 0.18 * opacity, curve: 'basis' })] : []),
+      Plot.ruleX(boxes, { x: 'xi', y1: 'lower', y2: 'upper', ...outline, strokeWidth }),
+      Plot.rect(boxes, { x1: (d) => d.xi - half, x2: (d) => d.xi + half, y1: 'q1', y2: 'q3', ...colour, fillOpacity: 0.16 * opacity, ...outline, strokeWidth, tip: true }),
+      ...(o.notch ? [Plot.rect(boxes.filter((d) => Number.isFinite(d.notchLower) && Number.isFinite(d.notchUpper)), { x1: (d) => d.xi - half * 0.55, x2: (d) => d.xi + half * 0.55, y1: 'notchLower', y2: 'notchUpper', fill: 'currentColor', fillOpacity: 0.22 * opacity })] : []),
+      Plot.ruleY(boxes, { y: 'median', x1: (d) => d.xi - half, x2: (d) => d.xi + half, stroke: 'currentColor', strokeWidth: strokeWidth + 1 }),
+      ...(o.boxPoints === 'all' && layers.points ? [Plot.dot(layers.points, { x: (d) => at(d.group) + d.offset, y: 'y', r, ...colour, fillOpacity: 0.55 * opacity })] : []),
+      ...(o.boxPoints === 'outliers' ? [Plot.dot(layers.outliers, { x: (d) => at(d.group), y: 'y', r, ...colour, fillOpacity: opacity })] : []),
+      ...(layers.means && o.boxMean !== 'none' ? [Plot.dot(layers.means, { x: (d) => at(d.group), y: 'mean', symbol: 'diamond', r: r + 2, fill: context.colors?.background || 'white', stroke: 'currentColor', strokeWidth: 1.5, tip: true })] : []),
+      ...(layers.means && o.boxMean === 'meanSd' ? [Plot.ruleX(layers.means.filter((d) => Number.isFinite(d.sd)), { x: (d) => at(d.group) + half + 0.08, y1: (d) => d.mean - d.sd, y2: (d) => d.mean + d.sd, stroke: 'currentColor', strokeWidth })] : []),
     ];
+    xAxis = { domain: [-0.6, groups.length - 0.4], ticks: groups.map((_, index) => index), tickFormat: (index) => groups[index] ?? '' };
   } else if (kind === 'scatter') {
     const points = Plot.dot(layers.valid, { x: data.xField, y: data.yField, tip: true, r, fillOpacity: opacity, ...(colourField ? { fill: colourField } : {}) });
     marks = layers.bands?.length
@@ -81,7 +95,7 @@ export function chartBuilderSpec(Plot, context, data) {
     ...(o.title ? { title: o.title } : {}),
     style: { fontSize: o.fontSize + 'px' },
     ...(colourField ? { color: { legend: o.legend } } : {}),
-    x: { label: o.xLabel || xLabel, ...(needsNumericX ? { nice: !xDomain, type: xScaleType } : {}), ...(xDomain ? { domain: xDomain, clamp: true } : {}) },
+    x: { label: o.xLabel || xLabel, ...(needsNumericX ? { nice: !xDomain, type: xScaleType } : {}), ...(xDomain ? { domain: xDomain, clamp: true } : {}), ...xAxis },
     y: { label: o.yLabel || yLabel, nice: !yDomain, type: yScaleType, ...(yDomain ? { domain: yDomain, clamp: true } : {}) },
     marks,
   };

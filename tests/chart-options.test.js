@@ -71,3 +71,37 @@ test('the settings reach the figure: title, axis names and ranges, grid, text si
   assert.equal(single.marks.find((mark) => mark.mark === 'dot').options.fill, undefined);
   assert.equal(single.color, undefined);
 });
+
+test('box plot points are spread within their box, the same way every time', async () => {
+  const { beeswarmOffsets, jitterOffsets } = await import('../src/charts/chart-layout.js');
+  const jitter = jitterOffsets(20, 0.2);
+  assert.deepEqual(jitter, jitterOffsets(20, 0.2));
+  assert.ok(jitter.every((offset) => Math.abs(offset) <= 0.2));
+  assert.ok(new Set(jitter.map((offset) => offset.toFixed(6))).size === 20);
+  const swarm = beeswarmOffsets([5, 5, 5, 5, 9], 0.3);
+  assert.equal(swarm[0], 0);
+  assert.ok(swarm[1] > 0 && swarm[2] < 0, 'equal values go to both sides');
+  assert.equal(swarm[4], 0, 'a lone value stays in the centre');
+  assert.ok(swarm.every((offset) => Math.abs(offset) <= 0.3));
+});
+
+test('box plot settings choose the marks: all points, mean ± SD, notch, violin', () => {
+  const layers = {
+    groups: ['A', 'B'],
+    boxes: [{ group: 'A', lower: 1, q1: 2, median: 3, q3: 4, upper: 5, notchLower: 2.5, notchUpper: 3.5 }, { group: 'B', lower: 2, q1: 3, median: 4, q3: 5, upper: 6, notchLower: 3.5, notchUpper: 4.5 }],
+    outliers: [{ group: 'A', y: 9 }],
+    points: [{ group: 'A', offset: 0.1, y: 3 }, { group: 'B', offset: -0.1, y: 4 }],
+    means: [{ group: 'A', mean: 3, sd: 1 }, { group: 'B', mean: 4, sd: 1 }],
+    violin: [{ group: 'A', y: 3, half: 0.2 }],
+  };
+  const base = { kind: 'box', xLabel: 'G', yLabel: 'Y', needsNumericX: false, xScaleType: 'linear', yScaleType: 'linear', layers };
+  const marks = (options) => chartBuilderSpec(Plot, {}, { ...base, options }).marks.map((mark) => mark.mark);
+  assert.deepEqual(marks({}).filter((m) => m === 'dot').length, 1, 'outliers only by default');
+  assert.ok(marks({ boxPoints: 'all', boxMean: 'meanSd', notch: true, violin: true }).includes('areaX'));
+  const all = chartBuilderSpec(Plot, {}, { ...base, options: { boxPoints: 'all', boxMean: 'meanSd', notch: true } });
+  assert.equal(all.marks.filter((mark) => mark.mark === 'dot').length, 2, 'all points and the mean');
+  assert.equal(all.marks.filter((mark) => mark.mark === 'rect').length, 2, 'the boxes and the notches');
+  assert.deepEqual(all.x.ticks, [0, 1]);
+  assert.equal(all.x.tickFormat(1), 'B');
+  assert.equal(marks({ boxPoints: 'none' }).includes('dot'), false);
+});

@@ -1053,17 +1053,37 @@ test('chart grouping can be disabled and numeric axes expose scale controls', as
   await expect(groupSelect).toHaveValue('group');
   await groupSelect.selectOption('');
   await expect(groupSelect).toHaveValue('');
-  const xScale = chart.locator('.chart-options label').filter({ hasText: 'X scale' }).locator('select');
-  const yScale = chart.locator('.chart-options label').filter({ hasText: 'Y scale' }).locator('select');
+  const xScale = chart.locator('.chart-options').getByLabel('X scale');
+  const yScale = chart.locator('.chart-options').getByLabel('Y scale');
   await xScale.selectOption('log');
   await yScale.selectOption('sqrt');
   await expect(chart.locator('.chart-plot > svg, .chart-plot > figure > svg')).toBeVisible();
   await setUiLocale(page, 'ja');
-  await expect(chart.locator('.chart-options label').filter({ hasText: 'X軸スケール' })).toBeVisible();
-  const xScaleJa = chart.locator('.chart-options label').filter({ hasText: 'X軸スケール' }).locator('select');
+  await expect(chart.locator('.chart-options').getByLabel('X軸スケール')).toBeVisible();
+  const xScaleJa = chart.locator('.chart-options').getByLabel('X軸スケール');
   await expect(xScaleJa.locator('option[value="symlog"]')).toHaveText('対称対数');
 });
 
+
+test('box plot settings: all points spread across their box, mean ± SD and a violin behind', async ({ page }) => {
+  await page.goto('/rStats-Studio/');
+  await dataMenu(page, 'Chart');
+  const chart = page.locator('.chart-builder');
+  const controls = chart.locator('.chart-controls');
+  await controls.locator('select').first().selectOption('box');
+  await controls.locator('label').filter({ hasText: 'Group by' }).locator('select').selectOption('group');
+  const plot = chart.locator('.chart-plot > svg, .chart-plot > figure > svg');
+  const panel = chart.locator('.chart-options');
+  await expect(plot).toBeVisible();
+  await expect(panel.getByLabel('Spread the points')).toHaveCount(0);
+  await panel.getByLabel('Points', { exact: true }).selectOption('all');
+  await expect.poll(() => plot.locator('circle').count()).toBeGreaterThanOrEqual(24);
+  await panel.getByLabel('Spread the points').selectOption('beeswarm');
+  await panel.getByLabel('Mean', { exact: true }).selectOption('meanSd');
+  await expect(plot.locator('[aria-label="area"]')).toHaveCount(0);
+  await panel.getByLabel('Violin (density) behind the box').check();
+  await expect(plot.locator('[aria-label="area"]')).toHaveCount(1);
+});
 
 test('scatter plot adds rStats.js regression fit and confidence band, including grouped fits', async ({ page }) => {
   await page.goto('/rStats-Studio/');

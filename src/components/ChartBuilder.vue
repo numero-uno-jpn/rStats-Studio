@@ -6,6 +6,7 @@ import PlotChart from './PlotChart.vue';
 import { chartBuilderSpec } from '../charts/chart-builder.js';
 import ChartOptionsPanel from './ChartOptionsPanel.vue';
 import { normalizeChartOptions } from '../charts/chart-options.js';
+import { beeswarmOffsets, jitterOffsets } from '../charts/chart-layout.js';
 
 const props = defineProps({
   dataset: { type: Object, required: true },
@@ -53,7 +54,7 @@ const yVariable = computed(() => props.dataset.variables.find((v) => v.id === yV
 const groupVariable = computed(() => props.dataset.variables.find((v) => v.id === groupVariableId.value));
 const optionContext = computed(() => ({
   kind: chartType.value,
-  hasGroup: Boolean(groupVariable.value) && ['scatter', 'line'].includes(chartType.value),
+  hasGroup: Boolean(groupVariable.value) && ['scatter', 'line', 'box'].includes(chartType.value),
   numericX: !['bar', 'box'].includes(chartType.value),
 }));
 const responseLevels = computed(() => {
@@ -259,11 +260,38 @@ async function computeChart() {
         group,
         valid.filter((row) => useGrouping ? String(row[groupVariable.value.name]) === group : true).map((row) => Number(row[yVariable.value.name])),
       ]));
-      const boxData = rStatsPlotModule.boxplotData(groupedValues);
+      // rStats.js computes the boxes (whiskers at 1.5 IQR, or coef 0 for minimum to maximum), notches, densities and
+      // means; Studio only places the points across their box (charts/chart-layout.js).
+      const settings = options.value;
+      const boxData = rStatsPlotModule.boxplotData(groupedValues, { coef: settings.whisker === 'range' ? 0 : 1.5 });
       const boxes = boxData.layers.boxes;
       const outliers = boxData.layers.outliers;
       yScaleValues = boxes.flatMap((box) => [box.lower, box.q1, box.median, box.q3, box.upper]).concat(outliers.map((point) => point.y));
-      layers = { boxes, outliers };
+      layers = { boxes, outliers, groups };
+      if (settings.boxPoints === 'all') {
+        const half = 0.28;
+        layers.points = groups.flatMap((group) => {
+          const values = groupedValues[group];
+          const offsets = settings.pointLayout === 'beeswarm' ? beeswarmOffsets(values, half) : jitterOffsets(values.length, half * settings.jitterWidth);
+          return values.map((y, index) => ({ group, offset: offsets[index], y }));
+        });
+      }
+      if (settings.boxMean !== 'none') {
+        const api = await loadRStats();
+        layers.means = groups.map((group) => ({ group, mean: api.core.mean(groupedValues[group]), sd: api.core.sd(groupedValues[group]) }))
+          .filter((item) => Number.isFinite(item.mean));
+        if (settings.boxMean === 'meanSd') yScaleValues.push(...layers.means.filter((item) => Number.isFinite(item.sd)).flatMap((item) => [item.mean - item.sd, item.mean + item.sd]));
+      }
+      if (settings.violin) {
+        const curves = groups.filter((group) => groupedValues[group].length >= 2)
+          .map((group) => ({ group, curve: rStatsPlotModule.densityPlotData(groupedValues[group]).layers.curve }));
+        const peak = Math.max(...curves.flatMap(({ curve }) => curve.map((point) => point.y)), 0);
+        if (peak > 0) {
+          layers.violin = curves.flatMap(({ group, curve }) => curve.map((point) => ({ group, y: point.x, half: (point.y / peak) * 0.42 })));
+          yScaleValues.push(...layers.violin.map((point) => point.y));
+        }
+      }
+      groupField = useGrouping ? groupVariable.value.name : undefined;
       xLabel = useGrouping ? (groupVariable.value.label || groupVariable.value.name) : t.value('allObservations');
     } else if (chartType.value === 'scatter') {
       if (!xVariable.value || !yVariable.value || xVariable.value.id === yVariable.value.id) throw new Error(t.value('chartNeedsTwoNumeric'));
@@ -340,7 +368,7 @@ async function computeChart() {
   }
 }
 
-watch(() => [props.dataset.revision, props.dataset.variables.map((v) => v.id + ':' + v.type + ':' + v.role).join('|'), chartType.value, xVariableId.value, yVariableId.value, groupVariableId.value, options.value.xScale, options.value.yScale, options.value.trend, options.value.normalReference, positiveLevel.value, rocDirection.value, acfType.value, naAction.value, lagMax.value, props.locale], computeChart);
+watch(() => [props.dataset.revision, props.dataset.variables.map((v) => v.id + ':' + v.type + ':' + v.role).join('|'), chartType.value, xVariableId.value, yVariableId.value, groupVariableId.value, options.value.xScale, options.value.yScale, options.value.trend, options.value.normalReference, options.value.boxPoints, options.value.pointLayout, options.value.jitterWidth, options.value.boxMean, options.value.whisker, options.value.violin, positiveLevel.value, rocDirection.value, acfType.value, naAction.value, lagMax.value, props.locale], computeChart);
 onMounted(computeChart);
 onBeforeUnmount(() => { computeVersion += 1; });
 </script>

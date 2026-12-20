@@ -14,7 +14,7 @@ const props = defineProps({
 });
 const emit = defineEmits(['update:modelValue']);
 const copy = computed(() => chartOptionMessages[props.locale] || chartOptionMessages.en);
-const sections = computed(() => chartOptionSections(props.context));
+const sections = computed(() => chartOptionSections(props.context, props.modelValue));
 const label = (field) => (field.appLabel ? props.t(field.appLabel) : copy.value[field.label]);
 const choiceLabel = (field, choice) => (field.key.endsWith('Scale') ? props.t(SCALE_LABELS[choice]) : copy.value[`${field.label}.${choice}`]);
 const id = (field) => 'chart-option-' + field.key;
@@ -40,15 +40,15 @@ function reset() {
             <input :id="id(field)" type="checkbox" :checked="modelValue[field.key]" @change="set(field, $event.target.checked)">
             <span>{{ label(field) }}</span>
           </label>
-          <label v-else class="chart-options-field" :for="id(field)">
-            <span>{{ label(field) }}<output v-if="field.type === 'range'" :for="id(field)">{{ modelValue[field.key] }}</output></span>
+          <div v-else class="chart-options-field">
+            <span><label :for="id(field)">{{ label(field) }}</label><output v-if="field.type === 'range'" :for="id(field)">{{ modelValue[field.key] }}</output></span>
             <select v-if="field.type === 'select'" :id="id(field)" :value="modelValue[field.key]" @change="set(field, $event.target.value)">
               <option v-for="choice in field.choices" :key="choice" :value="choice">{{ choiceLabel(field, choice) }}</option>
             </select>
             <input v-else-if="field.type === 'range'" :id="id(field)" type="range" :min="field.min" :max="field.max" :step="field.step" :value="modelValue[field.key]" @input="set(field, $event.target.value)">
             <input v-else-if="field.type === 'number'" :id="id(field)" type="number" step="any" :placeholder="copy.auto" :value="modelValue[field.key] ?? ''" @change="set(field, $event.target.value)">
             <input v-else :id="id(field)" type="text" :placeholder="copy.auto" :value="modelValue[field.key]" @change="set(field, $event.target.value)">
-          </label>
+          </div>
         </template>
       </div>
     </details>

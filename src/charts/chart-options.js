@@ -2,7 +2,7 @@
 // (components/ChartOptionsPanel.vue): "how to draw" for each chart type and "appearance" common to every type.
 // Each field: key, type ('text' | 'number' | 'range' | 'select' | 'checkbox'), default, choices or min/max/step,
 // `label` (a key of chartOptionMessages, i18n/app-copy.js; or of the app messages with `appLabel`), and `when`
-// ({ kind, hasGroup, numericX }) => whether it applies. Statistics never come from here: the values only choose what
+// ({ kind, hasGroup, numericX }, settings) => whether it applies. Statistics never come from here: the values only choose what
 // rStats.js computes (a fit line, a reference curve) and how the result is drawn.
 
 const SCALES = ['linear', 'log', 'sqrt', 'symlog'];
@@ -10,8 +10,18 @@ const FIXED_LINEAR = ['roc', 'acf', 'pacf', 'ccf'];
 const WITH_POINTS = ['qq', 'scatter', 'line', 'box', 'roc'];
 const WITH_LINES = ['density', 'ecdf', 'qq', 'roc', 'scatter', 'line', 'acf', 'pacf', 'ccf'];
 
-/** "How to draw": the settings of one chart type (later steps add the box plot, histogram, scatter and bar ones). */
+const box = ({ kind }) => kind === 'box';
+const allPoints = (context, options) => box(context) && options?.boxPoints === 'all';
+
+/** "How to draw": the settings of one chart type. */
 export const DRAWING_OPTIONS = [
+  { key: 'boxPoints', type: 'select', default: 'outliers', choices: ['outliers', 'all', 'none'], label: 'boxPoints', when: box },
+  { key: 'pointLayout', type: 'select', default: 'jitter', choices: ['jitter', 'beeswarm'], label: 'pointLayout', when: allPoints },
+  { key: 'jitterWidth', type: 'range', default: 0.6, min: 0.1, max: 1, step: 0.05, label: 'jitterWidth', when: (context, options) => allPoints(context, options) && options.pointLayout === 'jitter' },
+  { key: 'boxMean', type: 'select', default: 'none', choices: ['none', 'mean', 'meanSd'], label: 'boxMean', when: box },
+  { key: 'whisker', type: 'select', default: 'iqr', choices: ['iqr', 'range'], label: 'whisker', when: box },
+  { key: 'notch', type: 'checkbox', default: false, label: 'notch', when: box },
+  { key: 'violin', type: 'checkbox', default: false, label: 'violin', when: box },
   { key: 'trend', type: 'checkbox', default: false, appLabel: 'showLinearFit', when: ({ kind }) => kind === 'scatter' },
   { key: 'normalReference', type: 'checkbox', default: true, appLabel: 'normalReferenceCurve', when: ({ kind }) => kind === 'density' },
 ];
@@ -63,8 +73,8 @@ export function normalizeChartOptions(saved) {
 }
 
 /** The fields that apply to a chart, in their sections. */
-export function chartOptionSections(context) {
-  const applies = (field) => !field.when || field.when(context);
+export function chartOptionSections(context, options = defaultChartOptions()) {
+  const applies = (field) => !field.when || field.when(context, options);
   return [
     { id: 'drawing', fields: DRAWING_OPTIONS.filter(applies) },
     { id: 'appearance', fields: APPEARANCE_OPTIONS.filter(applies) },
