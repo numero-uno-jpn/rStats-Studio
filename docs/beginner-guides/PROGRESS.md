@@ -352,3 +352,8 @@
 - Re-ran English text lint: no duplicate statements, placeholders or empty required sections.
 - Rechecked all **270 unique source-reference paths** against the complete rStats.js `main` Git tree; **270/270 exist**, with no missing paths.
 - The checked-in Node.js validator remains corrected for the top-level concepts array; this validation was performed against the fetched branch contents in-session, not by running Node in a repository runtime.
+
+## 2026-12-20 — Step 51: distinguish KS reference CDF from a second sample in the data contract
+
+- The one-sample KS form takes a specified reference CDF, while the two-sample form takes a second quantitative sample. The previous predictor field conflated these two inputs.
+- Split them into separate optional predictor roles with appropriate measurement types; the English explanation already distinguished the two forms.
