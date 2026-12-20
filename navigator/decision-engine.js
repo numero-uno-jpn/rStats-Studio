@@ -1424,9 +1424,19 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
   const multiGroupResetIds = [];
   const oneSampleMeanResetIds = [];
   const oneSampleMeanQuestions = ["one-sample-t-alternative", "one-sample-t-missing-policy", "one-sample-t-confidence-level"];
+  const knownSigmaResetIds = [];
+  const resetKnownSigma = () => {
+    delete context.primaryOutcome?.knownPopulationSD;
+    if (context.measurementContext) {
+      delete context.measurementContext.knownPopulationSDConfirmed;
+      delete context.measurementContext.knownPopulationSDSource;
+    }
+    knownSigmaResetIds.push("known-population-sd-provenance");
+  };
   const oneSampleProportionResetIds = [];
   const oneSampleProportionQuestions = ["one-sample-binomial-trial-model","one-sample-binomial-missing-policy","one-sample-binomial-alternative","one-sample-binomial-confidence-level","one-sample-proportion-asymptotic-prespecification"];
   if (question.id === "primary-outcome-column") {
+    resetKnownSigma();
     context.oneSampleProportion = {};
     oneSampleProportionResetIds.push(...oneSampleProportionQuestions);
     context.oneSampleMean = {};
@@ -1440,11 +1450,13 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
     delete context.design?.commonVarianceAssumed;
     multiGroupResetIds.push("outcome-measurement-type-confirmation","estimand-kind","multi-group-comparison-scope","dunnett-common-variance-assumption","multi-group-missing-policy");
   } else if (question.id === "estimand-kind") {
+    resetKnownSigma();
     context.oneSampleProportion = {};
     oneSampleProportionResetIds.push(...oneSampleProportionQuestions);
     context.oneSampleMean = {};
     oneSampleMeanResetIds.push(...oneSampleMeanQuestions);
   } else if (question.id === "comparison-structure" || question.id === "outcome-measurement-type-confirmation" || question.id === "study-design-dependence") {
+    resetKnownSigma();
     context.oneSampleProportion = {};
     oneSampleProportionResetIds.push(...oneSampleProportionQuestions);
     context.oneSampleMean = {};
@@ -1727,6 +1739,7 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
   for (const id of pairedMeanResetIds) answered.delete(id);
   for (const id of oneSampleMeanResetIds) answered.delete(id);
   for (const id of oneSampleProportionResetIds) answered.delete(id);
+  for (const id of knownSigmaResetIds) answered.delete(id);
   for (const id of welchResetIds) answered.delete(id);
   answered.add(question.id);
   return {

@@ -4469,6 +4469,9 @@
           "missingHandling": "no-missing-values",
           "alternative": "two.sided",
           "confLevel": 0.95
+        },
+        "measurementContext": {
+          "knownPopulationSDConfirmed": false
         }
       },
       "expectedIncluded": [
@@ -4533,7 +4536,16 @@
           "analysisPlanStatus": "written-before-analysis"
         },
         "measurementContext": {
-          "knownPopulationSDSource": "Externally validated process specification based on historical process data."
+          "knownPopulationSDSource": "Externally validated process specification based on historical process data.",
+          "knownPopulationSDConfirmed": true
+        },
+        "oneSampleMean": {
+          "outcomeColumnId": "outcome",
+          "missingCount": 0,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "alternative": "two.sided",
+          "confLevel": 0.95
         }
       },
       "expectedIncluded": [
@@ -12026,6 +12038,75 @@
         "one-sample-proportion-chi-square"
       ],
       "expectedQuestion": "Was the continuity-corrected chi-square approximation prespecified in your analysis plan or protocol?"
+    },
+    {
+      "id": "one-sample-mean-known-sigma-needs-initial-provenance",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 24
+      },
+      "grouping": {
+        "measurement": "fixed-reference",
+        "levels": [
+          "5"
+        ]
+      },
+      "design": {
+        "comparisonStructure": "one-sample-vs-reference",
+        "dependence": "independent-units",
+        "dependenceConfirmed": true,
+        "numberOfGroups": 1,
+        "sampleSize": 24
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "mean-difference",
+          "referenceValue": 5,
+          "description": "Population mean compared with μ0=5."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant-or-trial",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "one-sample-vs-reference",
+          "numberOfGroups": 1,
+          "sampleSize": 24
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "oneSampleMean": {
+          "outcomeColumnId": "outcome",
+          "missingCount": 0,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "alternative": "two.sided",
+          "confLevel": 0.95
+        },
+        "measurementContext": {}
+      },
+      "expectedIncluded": [],
+      "rationale": "The population SD has not been confirmed either way; ask whether a genuinely external, applicable value exists before choosing z versus t.",
+      "expectedQuestion": "What external source establishes that this population standard deviation is known and applicable?"
     }
   ]
 }

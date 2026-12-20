@@ -2030,6 +2030,48 @@
             "path": "studyContext.measurementContext.knownPopulationSDConfirmed",
             "op": "eq",
             "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.sampleSize",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "path": "studyContext.oneSampleMean.alternative",
+            "op": "in",
+            "value": [
+              "two.sided",
+              "less",
+              "greater"
+            ]
+          },
+          {
+            "path": "studyContext.oneSampleMean.confLevel",
+            "op": "in",
+            "value": [
+              0.9,
+              0.95,
+              0.99
+            ]
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.oneSampleMean.hasMissingValues",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "path": "studyContext.oneSampleMean.missingHandling",
+                "op": "eq",
+                "value": "exclude-complete-cases-prespecified"
+              }
+            ]
           }
         ]
       },
@@ -12662,11 +12704,20 @@
             }
           },
           {
-            "not": {
-              "path": "studyContext.primaryOutcome.knownPopulationSD",
-              "op": "exists",
-              "value": true
-            }
+            "any": [
+              {
+                "not": {
+                  "path": "studyContext.primaryOutcome.knownPopulationSD",
+                  "op": "exists",
+                  "value": true
+                }
+              },
+              {
+                "path": "studyContext.measurementContext.knownPopulationSDConfirmed",
+                "op": "eq",
+                "value": false
+              }
+            ]
           }
         ]
       },
@@ -12759,11 +12810,20 @@
             }
           },
           {
-            "not": {
-              "path": "studyContext.primaryOutcome.knownPopulationSD",
-              "op": "exists",
-              "value": true
-            }
+            "any": [
+              {
+                "not": {
+                  "path": "studyContext.primaryOutcome.knownPopulationSD",
+                  "op": "exists",
+                  "value": true
+                }
+              },
+              {
+                "path": "studyContext.measurementContext.knownPopulationSDConfirmed",
+                "op": "eq",
+                "value": false
+              }
+            ]
           }
         ]
       },
@@ -12850,11 +12910,20 @@
             }
           },
           {
-            "not": {
-              "path": "studyContext.primaryOutcome.knownPopulationSD",
-              "op": "exists",
-              "value": true
-            }
+            "any": [
+              {
+                "not": {
+                  "path": "studyContext.primaryOutcome.knownPopulationSD",
+                  "op": "exists",
+                  "value": true
+                }
+              },
+              {
+                "path": "studyContext.measurementContext.knownPopulationSDConfirmed",
+                "op": "eq",
+                "value": false
+              }
+            ]
           }
         ]
       },
@@ -13882,6 +13951,576 @@
       ],
       "testCaseIds": [
         "one-sample-binary-asymptotic-needs-prespecification"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "one-sample-known-sigma-provenance-initial",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "known-population-sd-provenance",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "mean-difference"
+          },
+          {
+            "path": "studyContext.estimand.referenceValue",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "continuous"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "one-sample-vs-reference"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.sampleSize",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.measurementContext.knownPopulationSDConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "Before choosing a one-sample mean procedure, establish whether the population SD is genuinely known from an external source. A sample SD is not a known population SD.",
+        "ja": "1標本平均の手法を選ぶ前に、母標準偏差が外部資料から本当に既知か確認してください。標本SDは既知の母標準偏差ではありません。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 134,
+      "evidenceRefs": [
+        "one-sample-z-test-known-sigma"
+      ],
+      "testCaseIds": [
+        "one-sample-mean-reference-unknown-sigma"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "one-sample-z-missing-policy-needs-specification",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "one-sample-t-missing-policy",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "mean-difference"
+          },
+          {
+            "path": "studyContext.estimand.referenceValue",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "continuous"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "one-sample-vs-reference"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.sampleSize",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.knownPopulationSD",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.measurementContext.knownPopulationSDConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.measurementContext.knownPopulationSDSource",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.oneSampleMean.hasMissingValues",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.oneSampleMean.missingHandling",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "The continuous outcome contains missing values. Confirm that complete-case exclusion was prespecified before the known-SD z-test can be considered.",
+        "ja": "The continuous outcome contains missing values. Confirm that complete-case exclusion was prespecified before the known-SD z-test can be considered."
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 133,
+      "evidenceRefs": [
+        "one-sample-z-test-known-sigma"
+      ],
+      "testCaseIds": [
+        "one-sample-mean-reference-known-sigma"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "one-sample-z-alternative-needs-specification",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "one-sample-t-alternative",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "mean-difference"
+          },
+          {
+            "path": "studyContext.estimand.referenceValue",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "continuous"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "one-sample-vs-reference"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.sampleSize",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.knownPopulationSD",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.measurementContext.knownPopulationSDConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.measurementContext.knownPopulationSDSource",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.oneSampleMean.hasMissingValues",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "path": "studyContext.oneSampleMean.missingHandling",
+                "op": "eq",
+                "value": "exclude-complete-cases-prespecified"
+              }
+            ]
+          },
+          {
+            "not": {
+              "path": "studyContext.oneSampleMean.alternative",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "The direction of the one-sample z-test must be prespecified; do not choose a one-sided alternative after inspecting the sample mean.",
+        "ja": "The direction of the one-sample z-test must be prespecified; do not choose a one-sided alternative after inspecting the sample mean."
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 132,
+      "evidenceRefs": [
+        "one-sample-z-test-known-sigma"
+      ],
+      "testCaseIds": [
+        "one-sample-mean-reference-known-sigma"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "one-sample-z-confidence-level-needs-specification",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "one-sample-t-confidence-level",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "mean-difference"
+          },
+          {
+            "path": "studyContext.estimand.referenceValue",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "continuous"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "one-sample-vs-reference"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.sampleSize",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.knownPopulationSD",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.measurementContext.knownPopulationSDConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.measurementContext.knownPopulationSDSource",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.oneSampleMean.alternative",
+            "op": "in",
+            "value": [
+              "two.sided",
+              "less",
+              "greater"
+            ]
+          },
+          {
+            "not": {
+              "path": "studyContext.oneSampleMean.confLevel",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "Specify the confidence level for the known-SD mean interval instead of relying on a library default.",
+        "ja": "Specify the confidence level for the known-SD mean interval instead of relying on a library default."
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 131,
+      "evidenceRefs": [
+        "one-sample-z-test-known-sigma"
+      ],
+      "testCaseIds": [
+        "one-sample-mean-reference-known-sigma"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "one-sample-z-abstain-dependent-observations",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "one-sample-z-test-known-sigma"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "mean-difference"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "one-sample-vs-reference"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.design.dependence",
+              "op": "eq",
+              "value": "independent-units"
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "The one-sample z-test requires independent observations; paired, clustered, or repeated measurements need a different model.",
+        "ja": "The one-sample z-test requires independent observations; paired, clustered, or repeated measurements need a different model."
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "priority": 245,
+      "evidenceRefs": [
+        "one-sample-z-test-known-sigma"
+      ],
+      "testCaseIds": [
+        "one-sample-mean-reference-known-sigma"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "one-sample-z-abstain-missing-policy",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "one-sample-z-test-known-sigma"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "mean-difference"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "one-sample-vs-reference"
+          },
+          {
+            "path": "studyContext.oneSampleMean.hasMissingValues",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.oneSampleMean.missingHandling",
+              "op": "eq",
+              "value": "exclude-complete-cases-prespecified"
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "Missing observations cannot be silently removed or imputed for the known-SD z-test; complete-case exclusion must be prespecified.",
+        "ja": "Missing observations cannot be silently removed or imputed for the known-SD z-test; complete-case exclusion must be prespecified."
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "priority": 245,
+      "evidenceRefs": [
+        "one-sample-z-test-known-sigma"
+      ],
+      "testCaseIds": [
+        "one-sample-mean-reference-known-sigma"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "one-sample-z-abstain-alternative",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "one-sample-z-test-known-sigma"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "mean-difference"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "one-sample-vs-reference"
+          },
+          {
+            "path": "studyContext.oneSampleMean.alternative",
+            "op": "eq",
+            "value": "unsure"
+          }
+        ]
+      },
+      "reason": {
+        "en": "The alternative hypothesis is not prespecified; do not select its direction after examining the sample.",
+        "ja": "The alternative hypothesis is not prespecified; do not select its direction after examining the sample."
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "priority": 245,
+      "evidenceRefs": [
+        "one-sample-z-test-known-sigma"
+      ],
+      "testCaseIds": [
+        "one-sample-mean-reference-known-sigma"
       ],
       "status": "source-checked"
     }
