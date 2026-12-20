@@ -19812,18 +19812,31 @@
                 "value": false
               },
               {
-                "not": {
-                  "path": "studyContext.tostMean.lowerBound",
-                  "op": "lt",
-                  "value": 0
-                }
-              },
-              {
-                "not": {
-                  "path": "studyContext.tostMean.upperBound",
-                  "op": "gt",
-                  "value": 0
-                }
+                "all": [
+                  {
+                    "path": "studyContext.tostMean.boundsConfirmed",
+                    "op": "eq",
+                    "value": true
+                  },
+                  {
+                    "any": [
+                      {
+                        "not": {
+                          "path": "studyContext.tostMean.lowerBound",
+                          "op": "lt",
+                          "value": 0
+                        }
+                      },
+                      {
+                        "not": {
+                          "path": "studyContext.tostMean.upperBound",
+                          "op": "gt",
+                          "value": 0
+                        }
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -19934,6 +19947,42 @@
       ],
       "testCaseIds": [
         "mean-equivalence-dependent-units"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "tost-mean-reference-value-abstain",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "t-tost-mean-equivalence"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-means"
+          },
+          {
+            "path": "studyContext.tostMean.muConfirmed",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      },
+      "reason": {
+        "en": "The reference mean or mean difference was not prespecified; tTOST must not use an inferred or default reference value.",
+        "ja": "参照平均または平均差が事前指定されていません。推測値や既定値をtTOSTに使用できません。"
+      },
+      "severity": "error",
+      "hardConstraint": true,
+      "priority": 139,
+      "evidenceRefs": [
+        "t-tost-mean-equivalence"
+      ],
+      "testCaseIds": [
+        "mean-equivalence-reference-not-prespecified"
       ],
       "status": "source-checked"
     }
