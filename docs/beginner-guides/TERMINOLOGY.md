@@ -388,3 +388,13 @@ Use 「有意でない」 rather than 「差がない」 when describing a non-s
 | standardized mean difference | 標準化平均差 |
 | ratio of means | 平均比 |
 | Fisher's z transformation | Fisherのz変換 |
+
+| incidence rate | 発生率 |
+| person-time | 人時間 |
+| single-proportion meta-analysis | 単一比率のメタ分析 |
+| state-space model | 状態空間モデル |
+| Kalman filter | Kalmanフィルター |
+| filtering | フィルタリング |
+| smoothing | 平滑化 |
+| latent state | 潜在状態 |
+| single-mean meta-analysis | 単一平均のメタ分析 |

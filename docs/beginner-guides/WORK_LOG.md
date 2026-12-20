@@ -679,3 +679,10 @@
 - Translated five concepts covering Croston-family intermittent demand, forecast evaluation/DM testing and meta-analysis of binary, continuous and correlation outcomes.
 - Preserved Croston/SBA/SBJ formulas and implementation convention, out-of-sample validation, measure-specific zero-cell inclusion, MD/SMD/ROM estimands and Fisher-z/COR variance differences.
 - Added Japanese terminology. Japanese locale currently contains 155 of 168 entries.
+
+
+## 2026-12-20 — Step 85: Japanese translation batch 32
+
+- Translated five concepts covering comparative and single-group meta-analysis of rates/proportions/means plus structural state-space models.
+- Preserved person-time versus participant denominators, transformation-specific zero corrections, single-group versus comparative estimands, filtering versus smoothing and Kalman forecast variance scaling.
+- Added Japanese terminology. Japanese locale currently contains 160 of 168 entries.

@@ -1196,3 +1196,9 @@
 
 - Added Japanese translations for intermittent-demand forecasting, forecast evaluation, binary-outcome meta-analysis, continuous-outcome meta-analysis and correlation meta-analysis.
 - Extended the glossary for intermittent demand, forecast accuracy and pooled effect measures. Japanese coverage is now **155 / 168**.
+
+
+## 2026-12-20 — Step 149: Japanese translation batch 32
+
+- Added Japanese translations for comparative incidence-rate meta-analysis, single-proportion meta-analysis, structural/Kalman state-space models, single-mean meta-analysis and single-group incidence-rate meta-analysis.
+- Extended the glossary for rate denominators, state-space inference and single-group synthesis. Japanese coverage is now **160 / 168**.
