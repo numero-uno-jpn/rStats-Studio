@@ -694,3 +694,10 @@
 
 - Reviewed the public `partialR` contract and implementation. Confirmed the selected pair is linearly adjusted for every other matrix column, with 0-based indices and a complete finite matrix requirement.
 - Clarified the residual-correlation interpretation, two-column Pearson special case, coefficient-only output and singularity/zero-variance cautions. Marked `association.partial-correlation` reviewed; counts are now **123 reviewed, 45 draft**.
+
+
+## 2026-12-20 — Step 73: complete ordinal-association review
+
+- Reviewed the contracts and implementations of `polychor`, `polyserial` and `goodmanKruskalGamma`.
+- Distinguished latent bivariate-normal polychoric/polyserial correlations from rank-based gamma. Clarified two-step versus joint-ML estimates, `stdErr` model-fit output, missing/category handling, correlation-bound warnings, tie exclusion and gamma's Wald interval/no-p-value behavior.
+- Added all three method-specific contracts as provenance references. Marked `association.ordinal` reviewed; counts are now **124 reviewed, 44 draft**.
