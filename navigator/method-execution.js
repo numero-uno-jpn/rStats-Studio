@@ -36,6 +36,101 @@ export function executePearsonChiSquare(data, columnA, columnB, chisqTest) {
   return { methodId: "pearson-chi-square-independence", columnA, columnB, result };
 }
 
+
+function correlationMissing(value) {
+  return value === null || value === undefined ||
+    (typeof value === "string" && value.trim() === "") ||
+    (typeof value === "number" && Number.isNaN(value));
+}
+
+function prepareCorrelationColumn(values, measurement, orderedLevels, columnLabel) {
+  if (!Array.isArray(values)) throw new TypeError("A selected correlation column is unavailable.");
+  if (measurement === "ordinal") {
+    if (!Array.isArray(orderedLevels) || orderedLevels.length < 2 ||
+        new Set(orderedLevels.map(String)).size !== orderedLevels.length) {
+      throw new RangeError("Ordinal correlation requires a validated order of every observed category.");
+    }
+    const code = new Map(orderedLevels.map((level, index) => [String(level), index + 1]));
+    return values.map(value => {
+      if (correlationMissing(value)) return Number.NaN;
+      const key = String(value);
+      if (!code.has(key)) throw new RangeError("The observed categories in " + columnLabel + " do not match the confirmed order.");
+      return code.get(key);
+    });
+  }
+  if (!["continuous", "positive-continuous"].includes(measurement)) {
+    throw new RangeError("Correlation requires quantitative or explicitly ordered variables.");
+  }
+  return values.map(value => {
+    if (correlationMissing(value)) return Number.NaN;
+    if (typeof value !== "number" || !Number.isFinite(value)) {
+      throw new RangeError("Non-missing values in " + columnLabel + " must be finite numbers.");
+    }
+    return value;
+  });
+}
+
+/**
+ * Execute a prespecified Pearson, Spearman, or Kendall correlation using the
+ * pinned rStats.js corTest export. This adapter only validates roles, maps
+ * explicitly ordered categories to numeric ranks, and counts complete pairs;
+ * the coefficient, test statistic, p-value, and confidence interval are
+ * calculated by rStats.js.
+ */
+export function executeCorrelation(
+  data, columnA, columnB, measurementA, measurementB, target,
+  orderedLevelsA, orderedLevelsB, corTest
+) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    throw new TypeError("A column-oriented dataset is required.");
+  }
+  if (typeof columnA !== "string" || !columnA || typeof columnB !== "string" || !columnB) {
+    throw new TypeError("Two selected correlation columns are required.");
+  }
+  if (columnA === columnB) throw new Error("Select two distinct correlation variables.");
+  const valuesA = data[columnA], valuesB = data[columnB];
+  if (!Array.isArray(valuesA) || !Array.isArray(valuesB)) {
+    throw new Error("A selected correlation column is unavailable.");
+  }
+  if (valuesA.length !== valuesB.length) {
+    throw new Error("Selected correlation columns have different row counts.");
+  }
+  if (typeof corTest !== "function") throw new TypeError("The pinned rStats.js corTest export is unavailable.");
+
+  const methods = { linear: "pearson", monotonic: "spearman", concordance: "kendall" };
+  const method = methods[target];
+  if (!method) throw new RangeError("A supported correlation target must be prespecified.");
+  if (target === "linear" &&
+      (!["continuous", "positive-continuous"].includes(measurementA) ||
+       !["continuous", "positive-continuous"].includes(measurementB))) {
+    throw new RangeError("Pearson correlation requires two quantitative variables.");
+  }
+  const x = prepareCorrelationColumn(valuesA, measurementA, orderedLevelsA, columnA);
+  const y = prepareCorrelationColumn(valuesB, measurementB, orderedLevelsB, columnB);
+  const completePairs = x.reduce((count, value, index) =>
+    count + (!Number.isNaN(value) && !Number.isNaN(y[index]) ? 1 : 0), 0);
+  const options = method === "pearson"
+    ? { method, alternative: "two.sided", confLevel: 0.95 }
+    : { method, alternative: "two.sided" };
+  const result = corTest(x, y, options);
+  if (!result || typeof result !== "object") throw new TypeError("rStats.js corTest returned an invalid result.");
+  return {
+    methodId: method === "pearson" ? "pearson-correlation" :
+      method === "spearman" ? "spearman-rank-correlation" : "kendall-tau-correlation",
+    columnA,
+    columnB,
+    measurementA,
+    measurementB,
+    target,
+    method,
+    completePairs,
+    totalRows: valuesA.length,
+    orderedLevelsA: measurementA === "ordinal" ? [...orderedLevelsA] : [],
+    orderedLevelsB: measurementB === "ordinal" ? [...orderedLevelsB] : [],
+    result
+  };
+}
+
 function compareCodePoints(a, b) {
   const left = [...a].map(character => character.codePointAt(0));
   const right = [...b].map(character => character.codePointAt(0));
