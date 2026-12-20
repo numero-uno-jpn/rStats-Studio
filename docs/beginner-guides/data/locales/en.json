@@ -2371,28 +2371,39 @@
       "summary": "Fits a path of regression models with lasso, ridge or elastic-net penalties to shrink coefficients and optionally select predictors.",
       "question": "Which predictors help prediction when there are many or correlated candidate variables?",
       "whenToUse": [
-        "Use for prediction or regularized estimation when the number of predictors is large or predictors are correlated.",
-        "Choose alpha to balance lasso and ridge penalties, and use cross-validation to select lambda."
+        "Use penalized regression when there are many predictors, substantial collinearity or a need to regularize a predictive model.",
+        "Use lasso when sparse variable selection is desired, ridge when retaining correlated predictors with shrinkage is preferred, and elastic net to combine both penalties.",
+        "Use `cvGlmnet` with fixed folds to choose lambda; use `glmnetPredict` and `glmnetCoef` to inspect predictions and coefficients along the fitted path."
       ],
       "assumptions": [
-        "Choose a family matching the response: Gaussian, binomial, Poisson or multinomial.",
-        "Lambda values define a decreasing regularization path; standardization and penalty factors affect the fit.",
-        "Prediction performance should be assessed on data not used to fit or tune the model."
+        "Choose the family to match the response: Gaussian for continuous outcomes, binomial for binary/proportion outcomes, Poisson for nonnegative counts and multinomial for nominal outcomes with more than two classes.",
+        "Predictors must be finite numeric columns. Standardization is on by default so predictors on different scales are penalized comparably.",
+        "The default intercept is included and unpenalized. The default alpha is 1 (lasso); set alpha = 0 for ridge or an intermediate value for elastic net.",
+        "Cross-validation requires a fixed foldid with at least three folds. Fold assignment should respect clusters, repeated measures or other dependence to avoid leakage."
       ],
       "interpretation": [
-        "Lasso can set some coefficients exactly to zero; ridge shrinks coefficients without usually setting them exactly to zero.",
-        "Elastic net combines L1 and L2 penalties.",
-        "The selected coefficients are conditional on the chosen family, alpha, lambda and predictor scaling."
+        "The penalty combines L1 and L2 components: alpha = 1 is lasso, alpha = 0 is ridge, and values between them are elastic net.",
+        "As lambda increases, coefficients are increasingly shrunk; the L1 component can set some coefficients exactly to zero. The lambda path is fitted in decreasing order.",
+        "`cvGlmnet` reports lambdaMin (minimum mean CV loss) and lambda1se (the largest lambda within one standard error of the minimum, usually a simpler model).",
+        "`glmnetPredict` returns the linear predictor by default, response-scale values with `type: \"response\"`, class labels with `type: \"class\"` for binomial/multinomial, and nonzero coefficient indices with `type: \"nonzero\"`.",
+        "`glmnetCoef` returns coefficients at selected lambda values; without s it returns the full path. Multinomial coefficients are returned separately for each class."
       ],
       "cautions": [
-        "Variable selection does not establish causality or identify a unique set of scientifically important predictors.",
-        "Selecting lambda on the same data used for final performance reporting is optimistic.",
-        "Highly correlated predictors can be selected unpredictably under lasso.",
-        "The public contract's penaltyFactor documentation says Infinity excludes a predictor, but its validation rejects non-finite values; do not rely on Infinity until this inconsistency is resolved. The contract also does not state defaults for alpha or standardize, so do not assume them from the prose alone."
+        "The current API contract omits the defaults for alpha and standardize; runtime defaults are alpha = 1, standardize = true and intercept = true.",
+        "The contract says penaltyFactor rejects non-finite values, but the implementation supports Infinity to exclude a predictor. Do not rely on the contract's stale rejection note.",
+        "The contract says supplied lambda values must already be strictly decreasing, but the implementation sorts them into decreasing order before fitting.",
+        "The automatic lambda path defaults to 100 values; lambdaMinRatio is 1e−4 when n > p and 1e−2 when n ≤ p. dfmax, pmax, fdev and devmax can shorten the path.",
+        "For multinomial fits, `typeMultinomial: \"grouped\"` penalizes a predictor across classes as a group; `\"ungrouped\"` (default) treats class coefficients separately.",
+        "Cross-validation fold IDs are required and not generated automatically. For repeated or clustered data, put all observations from a subject/group in the same fold.",
+        "AUC cross-validation is available only for binomial fits and falls back to deviance when the average fold size is below 10 or a fold lacks one class.",
+        "lambda1se is more regularized than lambdaMin; it is a one-standard-error selection rule, not a guarantee of optimal prediction.",
+        "Do not report the minimum CV error from the same folds as an unbiased final performance estimate; use nested CV or an external test set.",
+        "Penalized coefficients do not come with ordinary unpenalized standard errors or p-values. Variable selection and coefficient shrinkage should not be presented as standard confirmatory inference."
       ],
       "alternatives": [
-        "Use ordinary regression when the predictor set is small and the model is prespecified.",
-        "Use dimension reduction or domain-informed feature selection when appropriate."
+        "Use ordinary GLM when the predictor set is small and unpenalized coefficient inference is the primary goal.",
+        "Use group lasso or other structured penalties when predictors belong to meaningful groups.",
+        "Use a tree-based or nonlinear model when the relationship is strongly nonlinear and interactions are central."
       ]
     },
     {
