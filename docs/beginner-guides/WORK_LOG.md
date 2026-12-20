@@ -1015,3 +1015,11 @@
 - Preserved nested effect dependence versus sampling covariance; V positive-definiteness and true-effect covariance distinctions; network connectedness, transitivity/consistency, multi-arm covariance, tau² and additive component assumptions; common-effect versus GLMM sparse-event estimands and runtime correction defaults; and the exploratory/non-causal interpretation and minimum-study requirements of asymmetry diagnostics.
 - Checked JSON serialization, unique IDs, exact English locale field-key parity, non-empty required text and concept-ID membership. Korean locale now contains 95 of 168 entries; no structural errors were found.
 - Next: translate concepts 96–100, covering meta-analysis influence diagnostics, heterogeneity measures, intraclass correlation, Cronbach's alpha and inter-rater reliability.
+
+
+## 2026-12-20 — Step 129: Korean translation batch 20
+
+- Translated concepts 96–100 into Korean: meta-analysis influence/sensitivity diagnostics, heterogeneity measures, robust variance estimation for dependent meta-analytic effects, Bland–Altman agreement analysis, and categorical-rater agreement.
+- Preserved common-effect defaults and cumulative study ordering; Q/tau²/I² and prediction versus heterogeneity intervals; CR1/CR2 cluster-count and adjustment behavior; paired-difference direction, repeated-measures and regression-variant interval limits; and kappa versus Kendall's W, category ordering, weighting and exact-mode distinctions.
+- Checked JSON serialization, unique IDs, exact English locale field-key parity, non-empty required text and concept-ID membership. Korean locale now contains 100 of 168 entries; no structural errors were found.
+- Next: translate concepts 101–105, covering intraclass correlation, Cronbach's alpha, Deming regression, ROC/AUC analysis and propensity-score methods.
