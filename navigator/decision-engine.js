@@ -1146,6 +1146,21 @@ export function synchronizeContext(studyContext, profile) {
   if (context.design?.comparisonStructure === "one-sample-vs-reference") {
     context.design.numberOfGroups = 1;
     if (context.design.sampleSize === undefined) context.design.sampleSize = outcome?.nValid;
+    if (outcome && context.estimand?.kind === "mean-difference" && context.primaryOutcome?.measurementType === "continuous") {
+      const previous = context.oneSampleMean || {};
+      const selectionChanged = previous.outcomeColumnId && previous.outcomeColumnId !== outcome.id;
+      const missingCount = Number.isFinite(Number(outcome.nMissing))
+        ? Math.max(0, Number(outcome.nMissing))
+        : Math.max(0, Number(profile?.rowCount ?? 0) - Number(outcome.nValid ?? 0));
+      context.oneSampleMean = {
+        ...(selectionChanged ? {} : previous),
+        outcomeColumnId: outcome.id,
+        missingCount,
+        hasMissingValues: missingCount > 0
+      };
+      if (missingCount === 0) context.oneSampleMean.missingHandling = "no-missing-values";
+      else if (context.oneSampleMean.missingHandling === "no-missing-values") delete context.oneSampleMean.missingHandling;
+    }
   }
   if (context.scaleReliability) {
     const itemIds = context.scaleReliability.itemColumnIds;
@@ -1380,7 +1395,11 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
 
 
   const multiGroupResetIds = [];
+  const oneSampleMeanResetIds = [];
+  const oneSampleMeanQuestions = ["one-sample-t-alternative", "one-sample-t-missing-policy", "one-sample-t-confidence-level"];
   if (question.id === "primary-outcome-column") {
+    context.oneSampleMean = {};
+    oneSampleMeanResetIds.push(...oneSampleMeanQuestions);
     context.primaryOutcome = context.primaryOutcome || {};
     delete context.primaryOutcome.measurementTypeConfirmed;
     delete context.primaryOutcome.measurementType;
@@ -1389,6 +1408,19 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
     delete context.multiplicityContext?.requestedComparisonScope;
     delete context.design?.commonVarianceAssumed;
     multiGroupResetIds.push("outcome-measurement-type-confirmation","estimand-kind","multi-group-comparison-scope","dunnett-common-variance-assumption","multi-group-missing-policy");
+  } else if (question.id === "estimand-kind") {
+    context.oneSampleMean = {};
+    oneSampleMeanResetIds.push(...oneSampleMeanQuestions);
+  } else if (question.id === "comparison-structure") {
+    context.oneSampleMean = {};
+    oneSampleMeanResetIds.push(...oneSampleMeanQuestions);
+  } else if (question.id === "one-sample-reference-value" && context.estimand?.kind === "mean-difference") {
+    delete context.oneSampleMean?.alternative;
+    delete context.oneSampleMean?.confLevel;
+    oneSampleMeanResetIds.push("one-sample-t-alternative", "one-sample-t-confidence-level");
+  } else if (question.id === "one-sample-t-alternative") {
+    delete context.oneSampleMean?.confLevel;
+    oneSampleMeanResetIds.push("one-sample-t-confidence-level");
   } else if (question.id === "grouping-variable") {
     context.multiGroupComparison = {};
     delete context.multiplicityContext?.requestedComparisonScope;
@@ -1647,6 +1679,7 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
   for (const id of rocComparisonResetIds) answered.delete(id);
   for (const id of multiGroupResetIds) answered.delete(id);
   for (const id of pairedMeanResetIds) answered.delete(id);
+  for (const id of oneSampleMeanResetIds) answered.delete(id);
   for (const id of welchResetIds) answered.delete(id);
   answered.add(question.id);
   return {
