@@ -718,6 +718,48 @@ async function testBlandAltmanRegression(page) {
   process.stdout.write("Regression Bland–Altman browser check passed: bias and limits regression lines match the R 4.6.2 reference fixture.\\n");
 }
 
+async function testRepeatedBlandAltman(page, trueValue, csv, expectedValues) {
+  await page.goto(baseUrl);
+  await page.locator("#csv").setInputFiles({ name: "repeated-bland-altman-" + trueValue + ".csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+  await page.waitForFunction(() => document.querySelector("#dataset")?.textContent.startsWith("repeated-bland-altman-"));
+  await page.locator('[data-sheet="navigator"]').click();
+  await page.locator("#navQuestionForm").waitFor();
+  await page.waitForFunction(() => document.querySelectorAll("#profileTable tbody tr").length === 4);
+  await answerQuestion(page, "What do you want to establish", "Compare two measurement methods for agreement");
+  await page.locator("#navQuestionForm textarea").fill("Assess agreement while accounting for repeated measurements within subjects.");
+  await page.locator("#navQuestionForm button[type=submit]").click();
+  await answerProfileOption(page, "Which quantitative column contains measurements from the first method", "x (");
+  await answerProfileOption(page, "Which different quantitative column contains measurements from the second method", "y (");
+  await answerQuestion(page, "Do both methods measure the same underlying quantity in the same units", "Yes");
+  await answerQuestion(page, "How are the two methods' measurements organized across subjects and occasions",
+    trueValue === "varying" ? "Repeated paired readings within subjects" : "Unpaired replicate sets within the same subjects");
+  await answerProfileOption(page, "Which column identifies the same subject across repeated measurement rows", "subject (");
+  await answerQuestion(page, "Which repeated-measurement structure matches the underlying true value",
+    trueValue === "varying" ? "Varying true value; x/y are paired on each occasion" : "Constant true value; x/y replicate sets are unpaired");
+  if (trueValue === "constant") {
+    await answerProfileOption(page, "Which column identifies subjects for the second method's replicate measurements", "y_subject (");
+  }
+  await answerQuestion(page, "Which direction should the method differences use", "First method minus second method (x − y)");
+  await page.locator("#navQuestionForm input[type=number]").fill("5");
+  await page.locator("#navQuestionForm button[type=submit]").click();
+  if (trueValue === "varying") {
+    await answerQuestion(page, "For a varying true value, which repeated-measures limits method was prespecified", "Zou MOVER limits with confidence intervals");
+  }
+  await answerQuestion(page, "What confidence level should be used for the repeated-measures limits of agreement intervals", "95% (default)");
+  await page.locator("#navigatorFlow .navigator-method h4").filter({ hasText: "Repeated-measures Bland–Altman analysis" }).waitFor();
+  const runButton = page.locator('[data-navigator-run="bland-altman-repeated-measurements"]');
+  await runButton.waitFor();
+  await runButton.click();
+  const resultText = await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+  for (const expected of expectedValues) {
+    if (!resultText.includes(expected)) throw new Error("Repeated-measures Bland–Altman (" + trueValue + ") result is missing " + expected + ": " + resultText);
+  }
+  if (!resultText.includes("Variance components") || !resultText.includes("Prespecified acceptable absolute difference") ||
+      !resultText.includes("not selected from the estimates")) {
+    throw new Error("Repeated-measures Bland–Altman omitted variance or prespecified-margin interpretation: " + resultText);
+  }
+  process.stdout.write("Repeated-measures Bland–Altman " + trueValue + " browser check passed against the R 4.6.2 loaMore fixture.\n");
+}
 async function testIcc(page) {
   const csv = [
     "rater1,rater2,rater3,rater4",
@@ -1041,6 +1083,16 @@ try {
   const regressionBlandAltmanPage = await browser.newPage();
   await testBlandAltmanRegression(regressionBlandAltmanPage);
   await regressionBlandAltmanPage.close();
+  const repeatedBlandAltmanPage = await browser.newPage();
+  await testRepeatedBlandAltman(repeatedBlandAltmanPage, "varying", "x,y,subject,y_subject\n5.2000000000000002,5,1,\n5.5999999999999996,5.9000000000000004,1,\n5.0999999999999996,5.4000000000000004,1,\n7.9000000000000004,7.2000000000000002,2,\n8.4000000000000004,7.7999999999999998,2,\n6.0999999999999996,6.2999999999999998,3,\n6.5,6.0999999999999996,3,\n6,5.5999999999999996,3,\n9.1999999999999993,8.8000000000000007,4,\n9,9.0999999999999996,4,\n", [
+    "0.216667", "-0.560384", "0.993717", "-2.23548", "-0.171776", "0.60511", "2.66881",
+    "Complete paired occasions", "10", "Subjects", "4", "Zou MOVER"
+  ]);
+  await testRepeatedBlandAltman(repeatedBlandAltmanPage, "constant", "x,y,subject,y_subject\n100.90000000000001,110.7,1,1\n95.400000000000006,104.40000000000001,1,1\n95.799999999999997,96.900000000000006,1,1\n98.200000000000003,130.19999999999999,1,2\n139.40000000000001,112.7,2,3\n133.09999999999999,131.40000000000001,2,4\n134.69999999999999,84,2,5\n108.90000000000001,92.099999999999994,3,5\n115.40000000000001,96.900000000000006,3,6\n128.69999999999999,83.299999999999997,4,6\n132.90000000000001,101.5,4,7\n131.30000000000001,98.700000000000003,4,8\n125.8,92.799999999999997,4,8\n86.200000000000003,86.700000000000003,5,8\n84.099999999999994,109.59999999999999,5,9\n88.200000000000003,107,5,9\n83.5,117.59999999999999,6,9\n94.5,109.3,6,10\n79.599999999999994,50.700000000000003,6,11\n83,110,6,12\n88.900000000000006,110.09999999999999,7,12\n92.599999999999994,112.59999999999999,7,12\n92.099999999999994,,7,\n93,,7,\n90.5,,8,\n90.299999999999997,,8,\n92.900000000000006,,8,\n96.900000000000006,,8,\n103,,9,\n107.09999999999999,,9,\n102.59999999999999,,9,\n111.3,,9,\n107.2,,10,\n105.90000000000001,,10,\n105.5,,10,\n103.40000000000001,,10,\n55.200000000000003,,11,\n67.099999999999994,,11,\n59.299999999999997,,11,\n98.200000000000003,,12,\n101.90000000000001,,12,\n103.2,,12,\n", [
+    "-2.425", "-16.794", "11.94397", "-24.6764", "-12.6066", "7.75664", "19.8264",
+    "Valid first-method measurements", "42", "Valid second-method measurements", "22", "Subjects", "12"
+  ]);
+  await repeatedBlandAltmanPage.close();
   const iccPage = await browser.newPage();
   await testIcc(iccPage);
   await iccPage.close();

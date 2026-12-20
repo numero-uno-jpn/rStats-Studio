@@ -95,7 +95,7 @@ import * as rs from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/
 import * as desc from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/descriptive.js";
 import * as tests from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/tests.js";
 import { buildDatasetProfile } from "./navigator/dataset-profile.js";
-import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeCronbachAlpha, executeIcc } from "./navigator/method-execution.js";
+import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeCronbachAlpha, executeIcc } from "./navigator/method-execution.js";
 import { createInitialStudyContext, applyQuestionAnswer, buildNavigatorState } from "./navigator/decision-engine.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const words={
@@ -505,6 +505,37 @@ function renderBlandAltmanRegressionExecutionResult(execution){
  const rowNote=result.means.length>20?"<p class='navigator-muted'>"+esc(lang==="ja"?"先頭20ペアを表示しています。":"Showing the first 20 complete pairs.")+"</p>":"";
  return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · blandAltmanRegression</div><h3>"+esc(title)+"</h3><p class='navigator-muted'>"+esc(execution.xColumn)+" · "+esc(execution.yColumn)+"</p><div class='cards'>"+metrics+"</div>"+lineTable+"<h4>"+esc(lang==="ja"?"ペア別の推定値":"Pair-level fitted values")+"</h4>"+pairTable+rowNote+"<p class='navigator-muted'>"+esc(caution)+"</p>"+warnings+"</div>";
 }
+function renderBlandAltmanRepeatedExecutionResult(execution){
+ const result=execution.result||{},components=result.components||{};
+ const display=value=>Number.isFinite(value)?fmt(value):(lang==="ja"?"算出不可":"NA");
+ const interval=value=>Array.isArray(value)?"["+display(value[0])+", "+display(value[1])+"]":(lang==="ja"?"なし":"Not returned");
+ const varying=execution.trueValue==="varying";
+ const title=lang==="ja"?"反復測定Bland–Altman一致性分析":"Repeated-measures Bland–Altman agreement analysis";
+ const direction=execution.mode===1?(lang==="ja"?"第1法 − 第2法":"First method − second method (x − y)"):(lang==="ja"?"第2法 − 第1法":"Second method − first method (y − x)");
+ const methodLabel=execution.method==="anova"?"ANOVA":"Zou MOVER";
+ const metrics=metric(lang==="ja"?"平均バイアス":"Mean bias",display(result.meanDiff))+
+  metric(lang==="ja"?"単一測定差の標準偏差":"SD of a single-measurement difference",display(result.sd))+
+  metric(lang==="ja"?"下側一致限界":"Lower limit of agreement",display(result.lowerLimit))+
+  metric(lang==="ja"?"上側一致限界":"Upper limit of agreement",display(result.upperLimit))+
+  metric(lang==="ja"?"対象者数":"Subjects",display(result.subjects))+
+  (varying
+   ?metric(lang==="ja"?"完全な対応ペア":"Complete paired occasions",execution.completePairs)+metric(lang==="ja"?"欠損ペア":"Pairs omitted for missingness",execution.missingPairs)
+   :metric(lang==="ja"?"第1法の有効測定数":"Valid first-method measurements",execution.xCount)+metric(lang==="ja"?"第2法の有効測定数":"Valid second-method measurements",execution.yCount)+metric(lang==="ja"?"第1法の欠損数":"Missing first-method measurements",execution.missingX)+metric(lang==="ja"?"第2法の欠損数":"Missing second-method measurements",execution.missingY))+
+  (Array.isArray(result.lowerLimitConfInt)?metric(lang==="ja"?"下側限界の信頼区間":"CI for lower limit",interval(result.lowerLimitConfInt)):"")+
+  (Array.isArray(result.upperLimitConfInt)?metric(lang==="ja"?"上側限界の信頼区間":"CI for upper limit",interval(result.upperLimitConfInt)):"");
+ const componentRows=varying
+  ?[[lang==="ja"?"対象者間分散":"Between-subject variance",display(components.between)],[lang==="ja"?"対象者内分散":"Within-subject variance",display(components.within)]]
+  :[[lang==="ja"?"対象者別平均差の分散":"Variance of subject mean differences",display(components.meanDiffs)],[lang==="ja"?"第1法の対象者内分散":"First-method within-subject variance",display(components.withinX)],[lang==="ja"?"第2法の対象者内分散":"Second-method within-subject variance",display(components.withinY)]];
+ const componentTable=table([lang==="ja"?"分散成分":"Variance component",lang==="ja"?"推定値":"Estimate"],componentRows);
+ const ciNote=Array.isArray(result.lowerLimitConfInt)
+  ?(lang==="ja"?"一致限界の区間はZouのMOVER法です。":"Confidence intervals for the limits use Zou's MOVER method.")
+  :(lang==="ja"?"真値変動型のANOVA法は一致限界の信頼区間を返しません。":"The varying-true-value ANOVA method does not return confidence intervals for the limits.");
+ const marginNote=lang==="ja"
+  ?"許容差は事前に定めた解釈基準です。推定値から許容差を選んだり、一致性を自動判定したりしません。"
+  :"The acceptable difference is a prespecified interpretive criterion. It is not selected from the estimates, and interchangeability is not automatically classified.";
+ const warnings=(result.warnings||[]).map(warning=>"<div class='navigator-alert'>"+esc(warning)+"</div>").join("");
+ return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · blandAltmanRepeated ("+esc(execution.trueValue)+", "+esc(methodLabel)+")</div><h3>"+esc(title)+"</h3><p class='navigator-muted'>"+esc(execution.xColumn+" × "+execution.yColumn+" · "+execution.subjectColumn+" · "+direction)+"</p><div class='cards'>"+metrics+"</div><h4>"+esc(lang==="ja"?"分散成分":"Variance components")+"</h4>"+componentTable+"<p class='navigator-muted'>"+esc(ciNote)+"</p><p class='navigator-muted'>"+esc(lang==="ja"?"事前許容差（絶対値）":"Prespecified acceptable absolute difference")+": "+display(execution.acceptableDifference)+"</p><p class='navigator-muted'>"+esc(marginNote)+"</p>"+warnings+"</div>";
+}
 function renderBlandAltmanExecutionResult(execution){
  const result=execution.result||{};
  const interval=value=>Array.isArray(value)?fmt(value[0])+" – "+fmt(value[1]):"—";
@@ -592,6 +623,23 @@ function runNavigatorMethod(methodId){
     comparison.acceptableDifference,
     rs.blandAltman
    );
+  }else if(methodId==="bland-altman-repeated-measurements"){
+   const comparison=navContext.methodComparison||{};
+   const mode=comparison.differenceDirection==="x-minus-y"?1:(comparison.differenceDirection==="y-minus-x"?2:null);
+   if(mode===null)throw new Error("A confirmed difference direction is required.");
+   const subjectColumn=columnName(comparison.subjectIdColumnId);
+   const ySubjectId=comparison.ySubjectColumnId==="same-as-x"?comparison.subjectIdColumnId:comparison.ySubjectColumnId;
+   const ySubjectColumn=comparison.trueValue==="constant"&&ySubjectId?columnName(ySubjectId):null;
+   const method=comparison.trueValue==="constant"?"zou":comparison.repeatedMethod;
+   navExecutionResult=executeBlandAltmanRepeated(
+    data,
+    columnName(comparison.firstColumnId),
+    columnName(comparison.secondColumnId),
+    subjectColumn,
+    ySubjectColumn,
+    {trueValue:comparison.trueValue,method,mode,acceptableDifference:comparison.acceptableDifference,confLevel:comparison.repeatedConfLevel},
+    rs.blandAltmanRepeated
+   );
   }else if(methodId==="fleiss-kappa-multiple-raters"){
    const fleiss=navContext.fleiss||{};
    const selected=(fleiss.raterColumnIds||[]).map(id=>datasetProfile.columns.find(column=>column.id===id));
@@ -665,6 +713,7 @@ function renderNavigatorResults(state){
   navExecutionResult.methodId==="independent-proportions-test"?renderIndependentProportionsExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="intraclass-correlation-reliability"?renderIccExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="cronbach-alpha-internal-consistency"?renderCronbachAlphaExecutionResult(navExecutionResult):
+  navExecutionResult.methodId==="bland-altman-repeated-measurements"?renderBlandAltmanRepeatedExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="bland-altman-regression-agreement"?renderBlandAltmanRegressionExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="bland-altman-method-agreement"?renderBlandAltmanExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="fleiss-kappa-multiple-raters"?renderFleissKappaExecutionResult(navExecutionResult):

@@ -3400,11 +3400,11 @@
         "entry": "root",
         "export": "blandAltmanRepeated",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
+        "status": "implemented",
         "api": "blandAltmanRepeated(x, y, subject, { trueValue: \"varying\" | \"constant\", ySubject?, two, mode, method: \"anova\" | \"zou\", confLevel })",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/blandAltmanMore.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "implemented-and-verified"
       },
       "evidence": [
         {

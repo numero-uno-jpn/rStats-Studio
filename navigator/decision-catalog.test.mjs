@@ -92,7 +92,7 @@ test("repeated-measures Bland–Altman routes only supported subject and true-va
     const result = recommend(scenarioId);
     assert.equal(result.recommendations.some(item => item.methodId === "bland-altman-repeated-measurements"), true, scenarioId);
     assert.equal(result.recommendations.some(item => item.methodId === "bland-altman-method-agreement"), false, scenarioId);
-    assert.equal(result.recommendations.find(item => item.methodId === "bland-altman-repeated-measurements")?.runnable, false, scenarioId);
+    assert.equal(result.recommendations.find(item => item.methodId === "bland-altman-repeated-measurements")?.runnable, true, scenarioId);
   }
 });
 
@@ -386,7 +386,7 @@ test("method metadata separates verified public API availability from Studio exe
   assert.ok(methods.length > 0);
   for (const method of methods) {
     assert.equal(method.implementation.apiAvailability, "verified-public-export", method.id);
-    const isIntegrated = ["pearson-chi-square-independence", "fisher-exact-conditional-2x2", "boschloo-unconditional-two-proportions", "mcnemar-paired-binary", "exact-mcnemar-binomial", "cohen-kappa-two-raters", "pearson-correlation", "spearman-rank-correlation", "kendall-tau-correlation", "independent-proportions-test", "stuart-maxwell-marginal-homogeneity", "bowker-symmetry-test", "fleiss-kappa-multiple-raters", "bland-altman-method-agreement", "cronbach-alpha-internal-consistency", "intraclass-correlation-reliability", "bland-altman-regression-agreement"].includes(method.id);
+    const isIntegrated = ["pearson-chi-square-independence", "fisher-exact-conditional-2x2", "boschloo-unconditional-two-proportions", "mcnemar-paired-binary", "exact-mcnemar-binomial", "cohen-kappa-two-raters", "pearson-correlation", "spearman-rank-correlation", "kendall-tau-correlation", "independent-proportions-test", "stuart-maxwell-marginal-homogeneity", "bowker-symmetry-test", "fleiss-kappa-multiple-raters", "bland-altman-method-agreement", "cronbach-alpha-internal-consistency", "intraclass-correlation-reliability", "bland-altman-regression-agreement", "bland-altman-repeated-measurements"].includes(method.id);
     assert.equal(method.implementation.studioExecutionStatus, isIntegrated ? "implemented-and-verified" : "not-integrated", method.id);
     assert.equal(method.implementation.status, isIntegrated ? "implemented" : "needs-integration", method.id);
     assert.equal(method.implementation.verifiedVersion, "1.43.0", method.id);
