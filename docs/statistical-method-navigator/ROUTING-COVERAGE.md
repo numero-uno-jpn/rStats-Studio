@@ -10,9 +10,9 @@ The following counts were recomputed from the four versioned catalog files on th
 | Item | Current count |
 |---|---:|
 | Method knowledge records | **86** |
-| Decision rules | **242** |
+| Decision rules | **248** |
 | Question catalog entries | **175** |
-| Prespecified scenarios | **270** |
+| Prespecified scenarios | **278** |
 | Candidate-producing rules (`prefer` + `include`) | **58** |
 | Methods connected to a candidate-producing rule | **49 (57.0%)** |
 | Documented methods not connected to a candidate-producing rule | **37** |
@@ -20,7 +20,7 @@ The following counts were recomputed from the four versioned catalog files on th
 | Routed but not yet executable | **12** |
 | Not yet executable in total | **49** |
 
-Decision-rule actions: 53 `prefer`, 5 `include`, 133 `abstain`, 48 `ask`, 2 `warn`, and 1 `label-exploratory`.
+Decision-rule actions: 53 `prefer`, 5 `include`, 136 `abstain`, 51 `ask`, 2 `warn`, and 1 `label-exploratory`.
 
 The coverage metric counts unique method IDs referenced by candidate-producing rules. It does **not** measure methodological correctness, completeness of a question path, API argument verification, or numerical validation. A method not connected to a candidate rule remains documented but cannot be recommended. A routed method is not thereby executable.
 
@@ -259,4 +259,10 @@ Legacy scenario-reference audit: 36 unresolved rule `testCaseIds` references acr
 - The route now requires a prespecified treatment-control family, explicit control, Dunn procedure, rejected Kruskal–Wallis omnibus result, and prespecified rank-direction alternative. It withholds the route for unprespecified families, a non-rejected/not-run omnibus test, or unresolved direction.
 - Adapter tests cover control-first encoding, confirmed ordinal order, single-step option forwarding, warning preservation, missingness, malformed outputs, and omnibus gating. Production-catalog Chromium passed with no metadata override in [GitHub Actions run 50646085695](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50646085695).
 - Pinned TSDoc and independent SciPy 1.17.0 fixtures are in `docs/statistical-method-navigator/fixtures/dunn-rstats-1.43.0.json` and `fixtures/dunn-scipy-1.17.0.json`. The independent SciPy p-values agree within 1e-10; this is not an R oracle.
+### Conover many-to-one rank follow-up — implementation and browser verification in progress
+
+- Source/API audit completed for `kwManyOneConoverTest` in rStats.js v1.43.0. The adapter delegates pooled ranks, rank-residual variance, t statistics, degrees of freedom, and simultaneous single-step multivariate-t probabilities to the library.
+- The route requires a prespecified family, explicit control, Conover as the rank post-hoc procedure, a rejected Kruskal–Wallis omnibus result, and a prespecified rank direction. It re-encodes the selected control first and preserves ordinal category order.
+- Adapter tests cover control-first alignment, single-step option forwarding, multivariate-t result shape, df, tie warnings, and omnibus gating. Production-flow Chromium verification is pending.
+- Pinned TSDoc and independent SciPy 1.17.0 conditional-t fixtures are in `docs/statistical-method-navigator/fixtures/conover-rstats-1.43.0.json` and `fixtures/conover-scipy-1.17.0.json`. The independent p-values agree within 1e-10; this is not an R oracle.
 
