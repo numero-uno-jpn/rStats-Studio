@@ -1614,3 +1614,44 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - GitHub Actions run [50623919954](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50623919954) passed **216/216 Node.js tests** and the complete Chromium browser smoke suite against production metadata, without a test-server override.
 - Reconciled inventory: 86 methods, 197 rules, 159 questions, 222 scenarios; 49 routed, 37 unrouted, 27 verified executions, 22 routed-but-not-executable, and 59 not executable overall. Duplicate IDs and unresolved method/question references remain zero.
 - Commits: production metadata/test promotion `600935bb7ef3c8bee0b826278b1be5a1908ea75f`; this progress/inventory reconciliation follows in a separate documentation commit.
+
+
+### Step 163 — Audit the exact one-sample binomial API and add the guarded count adapter (2026-12-20)
+
+- Confirmed the pinned rStats.js v1.43.0 public `tests.binomTest` export, its count overload, explicit p/alternative/confidence options, exact probability-ordering p-value, and Clopper–Pearson interval.
+- Added the R 4.6.2 reference fixture (35/54, p₀=0.5, greater, 99% CI) and `prepareOneSampleBinomialInputs` / `executeOneSampleBinomialTest`. The adapter validates the selected event level, exactly two observed levels, independent/common-probability Bernoulli trials, missingness policy, p₀, alternative, confidence level, and returned API shape; all inferential calculations remain in rStats.js.
+- Added unit coverage for event-level mapping, missingness, design confirmations, malformed API results, and the numerical reference fixture.
+- Commits: adapter/audit `77e538415d3296c9e1ad232e794eab519b4854e1`; fixture metadata correction `e0031c7bfc359d874022cb2dcde44a67dc3c16e1`.
+
+### Step 164 — Add dedicated one-sample proportion context and reset semantics (2026-12-20)
+
+- Added `oneSampleProportion` to the study-context schema and profile synchronization, including selected outcome, missing count, and automatic no-missing state.
+- Outcome/scale/estimand/comparison/dependence/reference changes and changed trial-model answers clear downstream binomial confirmations so stale assumptions cannot silently survive edits.
+- Added tests for missingness synchronization, complete-case state, outcome changes, and dependence changes.
+- Commits: context/schema `c61783eb276831302c9a5c360bd93fb64fd5313d`; reset test correction `8fd9459e20d2ae2deecaaef2354f128eab914fc3`.
+
+### Step 165 — Add adaptive Bernoulli-model questions, rules, and counterexamples (2026-12-20)
+
+- Added bilingual questions for common-probability independent trials, prespecified missingness handling, alternative hypothesis, and confidence level.
+- Gated both exact and asymptotic one-sample proportion candidates on the confirmed Bernoulli model and valid missingness/alternative/confidence context. Added hard abstentions for dependent/heterogeneous trials, unprespecified missingness, and unresolved alternatives.
+- Added reference-probability bounds and a hard abstention for p₀ outside [0,1]; the corresponding context reset and scenario checks are covered.
+- Commits: route/questions `879d92d1252ce2aa503ef5228841d9b443d275e7`; bilingual/test correction `551a5328b8bf60e88627f7a3b22aea510516b0eb`; live-catalog question tests `0af57236f50bf81c75236522703bb3634dcd6fcb`; p₀/dependence guard `c3f90cd79da1ff59c01e7bc644dc277dcb9fe152`.
+
+### Step 166 — Wire the browser execution dispatch and bilingual result panel (2026-12-20)
+
+- Connected the Navigator run action to `tests.binomTest` through the guarded adapter and added a bilingual result panel for observed proportion, p₀, confidence interval, exact p-value, success/failure counts, and excluded trials.
+- Commit: `2a453ccfcb13c7db7a0f1c9f9f8b13bac19266c6`; GitHub Actions run [50624990162](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50624990162) passed 227/227 Node.js tests and the full Chromium suite.
+
+### Step 167 — Verify abstention and design-reset behavior in Chromium (2026-12-20)
+
+- Added browser checks confirming that unprespecified missingness and dependent/heterogeneous trials suppress both recommendations and execution. Added a reference-probability bounds scenario and dependence-change reset test.
+- GitHub Actions run [50625235830](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50625235830) passed 229/229 Node.js tests and the complete Chromium suite.
+- Browser gate test commit: `01e5452d382577726bfd1db6db78211204d1fd93`.
+
+### Step 168 — Promote and verify one-sample exact binomial execution against production metadata (2026-12-20)
+
+- Promoted `one-sample-exact-binomial` to `implemented` / `implemented-and-verified` only after adding it to the explicit execution allowlist and removing all test-server metadata overrides.
+- Added a production-catalog Chromium run using the R 4.6.2 fixture. It verifies 35 successes, 19 failures, 54 trials, observed proportion 0.64814814814814814, p₀=0.5, exact p=0.020111782047858445, and 99% Clopper–Pearson interval [0.48128285624065131, 1].
+- GitHub Actions run [50625494148](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50625494148) passed **229/229 Node.js tests** and the complete Chromium browser suite, including missingness/dependence abstention checks.
+- Reconciled inventory: 86 methods, 205 rules, 163 questions, 230 scenarios; 49 routed, 37 unrouted, 28 verified executions, 21 routed-but-not-executable, and 58 not executable overall. Duplicate IDs and unresolved method/question references remain zero.
+- Commit: `ab1d38efe63c196c7555a66764a728f1d6782b32`; documentation/inventory reconciliation follows in a separate commit.

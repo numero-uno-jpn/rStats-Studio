@@ -10,23 +10,23 @@ The following counts were recomputed from the four versioned catalog files on th
 | Item | Current count |
 |---|---:|
 | Method knowledge records | **86** |
-| Decision rules | **197** |
-| Question catalog entries | **159** |
-| Prespecified scenarios | **222** |
+| Decision rules | **205** |
+| Question catalog entries | **163** |
+| Prespecified scenarios | **230** |
 | Candidate-producing rules (`prefer` + `include`) | **58** |
 | Methods connected to a candidate-producing rule | **49 (57.0%)** |
 | Documented methods not connected to a candidate-producing rule | **37** |
-| Methods marked `implemented-and-verified` | **27** |
-| Routed but not yet executable | **22** |
-| Not yet executable in total | **59** |
+| Methods marked `implemented-and-verified` | **28** |
+| Routed but not yet executable | **21** |
+| Not yet executable in total | **58** |
 
-Decision-rule actions: 53 `prefer`, 5 `include`, 113 `abstain`, 23 `ask`, 2 `warn`, and 1 `label-exploratory`.
+Decision-rule actions: 53 `prefer`, 5 `include`, 117 `abstain`, 27 `ask`, 2 `warn`, and 1 `label-exploratory`.
 
 The coverage metric counts unique method IDs referenced by candidate-producing rules. It does **not** measure methodological correctness, completeness of a question path, API argument verification, or numerical validation. A method not connected to a candidate rule remains documented but cannot be recommended. A routed method is not thereby executable.
 
 ## Methods currently marked executable
 
-These 27 records have `implementation.studioExecutionStatus = implemented-and-verified` in the catalog:
+These 28 records have `implementation.studioExecutionStatus = implemented-and-verified` in the catalog:
 
 - `paired-t-mean-difference`
 - `welch-two-independent-means`
@@ -53,12 +53,13 @@ These 27 records have `implementation.studioExecutionStatus = implemented-and-ve
 - `compare-two-roc-curves`
 - `kruskal-wallis-independent-groups`
 - `one-sample-t-test`
+- `one-sample-exact-binomial`
 - `classical-one-way-anova-equal-variance`
 - `welch-one-way-means`
 
 ## Routed but not yet executable
 
-These 22 methods are connected to at least one `prefer` or `include` rule, but must not be presented as runnable until their exact API contracts, missing-data behavior, adapters, and browser reference results have been verified:
+These 21 methods are connected to at least one `prefer` or `include` rule, but must not be presented as runnable until their exact API contracts, missing-data behavior, adapters, and browser reference results have been verified:
 
 - `poisson-count-regression`
 - `ordinal-cumulative-link-regression`
@@ -69,7 +70,6 @@ These 22 methods are connected to at least one `prefer` or `include` rule, but m
 - `cochran-q-complete-block-binary-omnibus`
 - `one-sample-wilcoxon-signed-rank`
 - `one-sample-z-test-known-sigma`
-- `one-sample-exact-binomial`
 - `one-sample-proportion-chi-square`
 - `dunnett-many-to-one-means`
 - `dunn-many-to-one-after-kruskal`
@@ -160,7 +160,7 @@ The following 37 method records have no candidate-producing rule. Counts and IDs
 
 The order below is a risk-aware work queue, not a promise that each method can be implemented with the pinned bundle.
 
-1. **Close the recommendation-only execution gap:** audit the 24 routed-but-not-executable methods one at a time. Start with methods already represented in existing UI flows, then verify exact public export/subpath, options/defaults, missingness, and reference outputs before enabling execution.
+1. **Close the recommendation-only execution gap:** audit the 21 routed-but-not-executable methods one at a time. Start with methods already represented in existing UI flows, then verify exact public export/subpath, options/defaults, missingness, and reference outputs before enabling execution.
 2. **Complete core regression and survival coverage:** assess multiple linear regression, logistic/negative-binomial regression, Kaplan–Meier, Cox regression, and restricted mean survival time. Require explicit estimands, predictor roles, offsets/exposure where relevant, censoring definitions, and dependence structure.
 3. **Complete rank-based comparisons and post-hoc procedures:** preserve each method's estimand, tie/exact handling, design compatibility, and prespecified comparison family. Never offer a generic rank-test substitution.
 4. **Add meta-analysis only with study-level contracts:** require one independent row per study (or a justified dependent-effects structure), effect-size/variance provenance, and explicit fixed/random/multilevel assumptions.
@@ -176,3 +176,13 @@ The order below is a risk-aware work queue, not a promise that each method can b
 - Public API availability, scientific suitability, and Studio execution status are separate claims.
 - Do not compute Cramér's V locally while the pinned rStats.js version lacks a verified public export; track it as an upstream capability gap.
 - Before enabling execution, independently audit exact argument/default semantics and validate numerical outputs against reference values and edge cases.
+
+
+### Newly verified one-sample exact binomial test
+
+- `one-sample-exact-binomial` is integrated using the pinned rStats.js v1.43.0 public `tests.binomTest` export.
+- The profile-first route requires an explicitly confirmed binary outcome and event/success level, independent Bernoulli trials with a common success probability, a prespecified reference probability p₀ in [0,1], alternative hypothesis, and confidence level. Missing outcomes are not failures; complete-case exclusion is accepted only when prespecified.
+- The guarded adapter validates exactly two observed outcome levels and all trial assumptions before delegating the exact p-value, observed proportion, and Clopper–Pearson interval to rStats.js. The bilingual result reports successes, failures, complete trials, excluded missing trials, p₀, alternative, and interval.
+- Chromium matched the R 4.6.2 reference fixture (35/54 successes, p₀=0.5, greater alternative, 99% CI): p=0.020111782047858445, observed proportion=0.64814814814814814, interval=[0.48128285624065131, 1].
+- Browser abstention checks confirmed no recommendation for dependent/heterogeneous trials or unprespecified missingness; a separate rule rejects p₀ outside [0,1].
+- GitHub Actions run [50625494148](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50625494148) passed 229/229 Node.js tests and the complete Chromium suite against production metadata, without a test-server override.

@@ -500,3 +500,14 @@ Boschloo's route requires explicit confirmation of all interpretation-defining r
 - Removed the temporary test-server metadata override and verified the run button against the production catalog in Chromium. The tied-data R 4.6.2 fixture matched: H=11.3674426742, df=4, p=0.0227305279, group n=27/11/7/12/14.
 - GitHub Actions run [50623919954](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50623919954) passed **216/216 Node.js tests** and the complete Chromium browser smoke suite.
 - Method status is now `implemented` / `implemented-and-verified`; source audit: `kruskal-wallis-audit.md`; reference: `fixtures/kruskal-wallis-rstats-1.43.0.json`.
+
+
+### Twenty-eighth verified execution — One-sample exact binomial test (2026-12-20)
+
+- Audited the pinned rStats.js v1.43.0 public `tests.binomTest` export and R 4.6.2 reference fixture. The adapter explicitly passes the null success probability, prespecified alternative, and confidence level; it delegates the exact p-value and Clopper–Pearson interval to the library.
+- Added a separate `oneSampleProportion` context with profile-derived missingness and adaptive questions for the independent/common-probability Bernoulli model, complete-case policy, alternative, and interval confidence level. The route also requires explicit binary measurement confirmation and event-level selection.
+- Added hard abstentions for dependent/heterogeneous trials, unprespecified missingness, unresolved alternative, and reference probabilities outside [0,1]. Changing the outcome, scale, design, estimand, reference value, or trial-model answer invalidates downstream confirmations.
+- The guarded adapter validates the two observed outcome levels, selected success category, complete-case handling, p₀, alternative, and confidence level before calling `tests.binomTest`. The bilingual result reports successes/failures, complete/excluded trials, observed proportion, p₀, exact p-value, and Clopper–Pearson interval.
+- Production-catalog Chromium matched the R 4.6.2 fixture: 35/54 successes, p₀=0.5, greater alternative, 99% CI; p=0.020111782047858445, estimate=0.64814814814814814, interval=[0.48128285624065131, 1]. Missingness and dependent-trial abstention tests passed.
+- GitHub Actions run [50625494148](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50625494148) passed **229/229 Node.js tests** and the complete Chromium suite.
+- Method status is `implemented` / `implemented-and-verified`; source audit: `one-sample-binomial-audit.md`; reference: `fixtures/one-sample-binomial-rstats-1.43.0.json`.

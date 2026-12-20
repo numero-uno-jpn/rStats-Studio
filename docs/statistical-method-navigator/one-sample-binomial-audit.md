@@ -42,4 +42,4 @@ The local fixture extracts case index 2 from rStats.js v1.43.0 `test/fixtures/bi
 - [Clopper & Pearson (1934)](https://doi.org/10.1093/biomet/26.4.404)
 - [rStats.js v1.43.0 R 4.6.2 reference fixture](https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/test/fixtures/binomTest.json)
 
-At this audit stage, the API and reference values are source-checked. The Studio adapter is added but the profile-first execution flow remains pending; the method must remain non-runnable until production-catalog Chromium verification passes.
+The production-catalog profile-first Chromium flow passed without a test-server metadata override. The pinned rStats.js v1.43.0 result matched the R 4.6.2 fixture: 35/54 successes, observed proportion 0.64814814814814814, exact one-sided p-value 0.020111782047858445, and 99% Clopper–Pearson interval [0.48128285624065131, 1]. Missingness and dependent/heterogeneous-trial abstentions also passed browser checks. GitHub Actions run [50625494148](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50625494148) passed 229/229 Node.js tests and the complete Chromium suite. The method is now implemented and verified.
