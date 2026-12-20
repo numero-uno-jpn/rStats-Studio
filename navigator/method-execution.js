@@ -1803,3 +1803,26 @@ export function executeOneSampleBinomialTest(data,outcomeColumn,successLevel,ref
     result.nullValue!==referenceProbability||result.confLevel!==Number(confLevel)||result.alternative!==alternative)throw new TypeError("rStats.js binomTest returned an invalid one-sample result.");
  return {methodId:"one-sample-exact-binomial",...prepared,referenceProbability,alternative,confLevel:Number(confLevel),result};
 }
+
+
+/** Execute the prespecified asymptotic one-sample proportion test with Yates continuity correction. */
+export function executeOneSampleProportionChiSquare(data,outcomeColumn,successLevel,referenceProbability,alternative,missingHandling,confLevel,measurementType,measurementTypeConfirmed,independentUnitsConfirmed,trialModelConfirmation,asymptoticProcedurePrespecified,propTest){
+ if(typeof propTest!=="function")throw new TypeError("The pinned rStats.js propTest export is required.");
+ if(asymptoticProcedurePrespecified!=="yes")throw new RangeError("The continuity-corrected asymptotic procedure must have been prespecified.");
+ if(typeof referenceProbability!=="number"||!Number.isFinite(referenceProbability)||referenceProbability<=0||referenceProbability>=1)throw new RangeError("The propTest reference probability p0 must be strictly between 0 and 1.");
+ if(!["two.sided","less","greater"].includes(alternative))throw new RangeError("A prespecified two-sided or one-sided alternative is required.");
+ if(![0.9,0.95,0.99].includes(Number(confLevel)))throw new RangeError("Proportion confidence level must be 0.90, 0.95, or 0.99.");
+ const prepared=prepareOneSampleBinomialInputs(data,outcomeColumn,successLevel,missingHandling,measurementType,measurementTypeConfirmed,independentUnitsConfirmed,trialModelConfirmation);
+ const expectedSuccesses=prepared.trials*referenceProbability;
+ const expectedFailures=prepared.trials*(1-referenceProbability);
+ if(expectedSuccesses<5||expectedFailures<5)throw new RangeError("The continuity-corrected chi-square approximation requires at least five expected successes and failures under p0; use the exact binomial procedure instead.");
+ const result=propTest(prepared.successes,prepared.trials,{p:referenceProbability,alternative,confLevel:Number(confLevel),correct:true});
+ if(!result||result.method!=="1-sample proportions test with continuity correction"||result.statisticName!=="X-squared"||
+    !Number.isFinite(result.statistic)||result.statistic<0||result.parameter!==1||result.parameterName!=="df"||
+    !Number.isFinite(result.pValue)||result.pValue<0||result.pValue>1||!Array.isArray(result.confInt)||result.confInt.length!==2||
+    result.confInt.some(value=>!Number.isFinite(value)||value<0||value>1)||result.confInt[0]>result.confInt[1]||
+    !Number.isFinite(result.estimate)||result.estimate<0||result.estimate>1||result.estimate!==prepared.successes/prepared.trials||
+    result.nullValue!==referenceProbability||result.confLevel!==Number(confLevel)||result.alternative!==alternative||
+    !Array.isArray(result.warnings)||result.warnings.length!==0)throw new TypeError("rStats.js propTest returned an invalid or approximation-warning one-sample result.");
+ return {methodId:"one-sample-proportion-chi-square",...prepared,referenceProbability,alternative,confLevel:Number(confLevel),expectedSuccesses,expectedFailures,continuityCorrection:true,result};
+}

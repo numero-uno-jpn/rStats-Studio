@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest } from "./method-execution.js";
+import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare } from "./method-execution.js";
 
 test("delegates contingency statistics to rStats.js and normalizes category labels and missing values", () => {
   const data = {
@@ -1487,4 +1487,27 @@ test("rejects invalid p0, alternative, confidence level, unavailable export, and
  assert.throws(()=>run(0.5,"two.sided",0.8,()=>({})),/confidence level/);
  assert.throws(()=>run(0.5,"two.sided",0.95,null),/binomTest export/);
  assert.throws(()=>run(0.5,"two.sided",0.95,()=>({method:"wrong"})),/invalid one-sample result/);
+});
+
+
+test("delegates prespecified one-sample proportion inference with continuity correction to propTest",()=>{
+ const fixture=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/fixtures/one-sample-proportion-chi-square-rstats-1.43.0.json",import.meta.url),"utf8"));
+ const values=[...Array(fixture.args.successes).fill("event"),...Array(fixture.args.trials-fixture.args.successes).fill("no-event")];
+ let call;
+ const execution=executeOneSampleProportionChiSquare({event:values},"event","event",fixture.args.p,fixture.args.alternative,"no-missing-values",fixture.args.confLevel,"binary",true,true,"independent-common-probability","yes",(x,n,options)=>{call={x,n,options};return fixture.expected;});
+ assert.deepEqual(call,{x:25,n:170,options:{p:0.183,alternative:"greater",confLevel:0.99,correct:true}});
+ assert.equal(execution.methodId,"one-sample-proportion-chi-square");assert.equal(execution.successes,25);assert.equal(execution.failures,145);assert.equal(execution.trials,170);
+ assert.ok(Math.abs(execution.expectedSuccesses-31.11)<1e-10);assert.ok(Math.abs(execution.expectedFailures-138.89)<1e-10);
+ assert.equal(execution.result.statistic,1.2382366514838381);assert.equal(execution.result.pValue,0.86709441755184646);assert.deepEqual(execution.result.confInt,[0.09243856304741678,1]);
+});
+
+test("rejects an unprespecified asymptotic test, p0 endpoints, sparse expected counts, and API warnings",()=>{
+ const data={event:[...Array(5).fill(1),...Array(5).fill(0)]};
+ const run=(p,prespec,fn)=>executeOneSampleProportionChiSquare(data,"event",1,p,"two.sided","no-missing-values",0.95,"binary",true,true,"independent-common-probability",prespec,fn);
+ assert.throws(()=>run(0.5,"no",()=>({})),/must have been prespecified/);
+ assert.throws(()=>run(0,"yes",()=>({})),/strictly between 0 and 1/);
+ assert.throws(()=>run(1,"yes",()=>({})),/strictly between 0 and 1/);
+ assert.throws(()=>run(0.1,"yes",()=>({})),/at least five expected/);
+ const warned={method:"1-sample proportions test with continuity correction",statisticName:"X-squared",statistic:0,parameter:1,parameterName:"df",pValue:1,confInt:[0,1],confLevel:0.95,estimate:0.5,nullValue:0.5,alternative:"two.sided",warnings:["Chi-squared approximation may be incorrect"]};
+ assert.throws(()=>run(0.5,"yes",()=>warned),/invalid or approximation-warning/);
 });

@@ -1,0 +1,33 @@
+{
+  "function": "propTest",
+  "r_version": "R version 4.6.2 (2026-10-29)",
+  "generated": "2026-11-06T01:06:58+0000",
+  "source": "rStats.js v1.43.0 test/fixtures/propTest.json, case index 11",
+  "args": {
+    "successes": 25,
+    "trials": 170,
+    "p": 0.183,
+    "alternative": "greater",
+    "confLevel": 0.99,
+    "correct": true
+  },
+  "expected": {
+    "method": "1-sample proportions test with continuity correction",
+    "alternative": "greater",
+    "statistic": 1.238236651483838,
+    "statisticName": "X-squared",
+    "parameter": 1,
+    "parameterName": "df",
+    "pValue": 0.8670944175518465,
+    "confInt": [
+      0.09243856304741678,
+      1
+    ],
+    "confLevel": 0.99,
+    "estimate": 0.14705882352941177,
+    "estimateNames": "p",
+    "nullValue": 0.183,
+    "nullValueName": "p",
+    "warnings": []
+  }
+}
