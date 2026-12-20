@@ -745,6 +745,7 @@ test("abstains when paired multi-category sets, meanings, baseline, or target ar
   const mismatch = synchronizeContext(base, mismatchProfile);
   assert.equal(buildRecommendations(methods, rules, mismatch).abstentions.some(x => x.id === "categorical-association-abstain-multicategory-level-set-mismatch"), true);
   for (const [patch, expectedRule] of [
+    [{ pairedRecordsConfirmed: false }, "categorical-association-abstain-multicategory-pair-records-unconfirmed"],
     [{ pairedCategoriesAligned: false }, "categorical-association-abstain-multicategory-meaning-unconfirmed"],
     [{ baselineColumnId: undefined }, "categorical-association-abstain-multicategory-baseline-unconfirmed"],
     [{ pairedMultiCategoryTarget: "unsure" }, "categorical-association-abstain-multicategory-target-uncertain"]
