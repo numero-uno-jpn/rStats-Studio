@@ -1128,7 +1128,8 @@ async function answerQuadeRevisionField(page, measurement, additive, ordinalOrde
   await assertQuestionOptions(page, "Which column identifies the paired", ["subject_id (string; identifier; n=12; levels=4)"], ["score", "condition"]);
   await answerProfileOption(page, "Which column identifies the paired", "subject_id (");
   await answerQuestion(page, "Does every participant/block", "Yes");
-  await answerQuestion(page, "Which comparisons are part", "Only an overall group difference");
+  await answerQuestion(page, "Are different participants/blocks independent of one another", "Yes");
+  await answerQuestion(page, "What is the primary comparison target across these related conditions", "An overall omnibus comparison across conditions");
   await answerQuestion(page, "Has your analysis plan specified", "Quade was prespecified");
   if (additive === false) await answerQuestion(page, "Is it scientifically reasonable to assume", "No");
   const revisionPrompt = additive === false
