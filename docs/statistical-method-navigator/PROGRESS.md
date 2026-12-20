@@ -912,4 +912,11 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Added adapter unit tests and a browser numerical fixture. The 2×3 table reference is X-squared = 18, df = 2, p ≈ 0.0001234098, expected counts 12.5 and 5. This avoids sparse expected counts below 5.
 - Updated catalog metadata tests to allow only Pearson as integrated; Fisher, Boschloo, McNemar, and the other 82 methods remain non-runnable.
 - Initial CI run [50569753056](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50569753056) caught and fixed the stale catalog test expectation. Node and browser checks then passed on run [50569753056](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50569753056).
-- Strengthened the browser assertion to verify expected counts and added an explicit numeric success log; final validation run [50569873598](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50569873598) is pending.
+- Strengthened the browser assertion to verify expected counts and added an explicit numeric success log; final validation run [50569873598](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50569873598) passed Node.js tests and Chromium browser smoke. The browser log confirms X-squared = 18, df = 2, p ≈ 0.0001234098, and expected counts 12.5 and 5.
+
+### Step 81 — Finalize Pearson execution verification (2026-12-20)
+- Final workflow run [50569873598](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50569873598) passed all 46 Node tests and the complete Chromium smoke suite.
+- Browser log explicitly confirms the Pearson numerical reference: X-squared = 18, df = 2, p ≈ 0.0001234098, expected counts include 12.5 and 5.
+- Final catalog audit: 86 methods, 67 rules, 34 questions, 138 scenarios; zero duplicate IDs and zero unresolved rule/scenario references.
+- Execution status: exactly one runnable method (`pearson-chi-square-independence`); 85 remain `not-integrated`.
+- Commits: stronger numerical browser assertion `c2e90ced76a2e58daab969597582729efc765647`; log formatting `e0e1e7dfff85e1749ec187d97ea8ae83d34e02c8`; Plan update `219a9d4aef2a5ceeb6642672c52179ffd16ff457`.
