@@ -8335,7 +8335,7 @@
         }
       ],
       "allowNotSure": false,
-      "priority": 189,
+      "priority": 188,
       "stage": "intake",
       "when": {
         "all": [
@@ -8395,7 +8395,7 @@
         }
       ],
       "allowNotSure": false,
-      "priority": 188,
+      "priority": 187,
       "stage": "intake",
       "when": {
         "all": [
@@ -8455,7 +8455,7 @@
         }
       ],
       "allowNotSure": false,
-      "priority": 187,
+      "priority": 186,
       "stage": "intake",
       "when": {
         "all": [
@@ -8515,7 +8515,7 @@
         }
       ],
       "allowNotSure": false,
-      "priority": 186,
+      "priority": 185,
       "stage": "intake",
       "when": {
         "all": [
@@ -8558,7 +8558,7 @@
       "studyContextPath": "studyContext.pairedMeanComparison.nullDifference",
       "allowNotSure": true,
       "notSureBehavior": "leave-unset",
-      "priority": 185,
+      "priority": 184,
       "stage": "intake",
       "when": {
         "all": [
@@ -8625,7 +8625,7 @@
         }
       ],
       "allowNotSure": false,
-      "priority": 184,
+      "priority": 183,
       "stage": "intake",
       "when": {
         "all": [
@@ -8681,7 +8681,7 @@
         }
       ],
       "allowNotSure": false,
-      "priority": 183,
+      "priority": 182,
       "stage": "intake",
       "when": {
         "all": [
