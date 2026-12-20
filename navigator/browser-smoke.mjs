@@ -82,7 +82,7 @@ async function testContinuousMarkerRocRouting(page){
  await page.waitForFunction(()=>document.querySelector("#dataset")?.textContent==="continuous-roc.csv");
  await page.locator('[data-sheet="navigator"]').click();
  await page.locator("#navQuestionForm").waitFor();
- await answerQuestion(page,"What do you want to establish","Evaluate a continuous diagnostic marker");
+ await answerQuestion(page,"What do you want to establish","Evaluate a continuous diagnostic marker");\n await page.locator("#navQuestionForm textarea").fill("Assess continuous-marker discrimination against the prespecified binary reference standard.");\n await page.locator("#navQuestionForm button[type=submit]").click();
  await answerProfileOption(page,"Which binary column defines the reference-standard result","reference (");
  await answerProfileOption(page,"Which numeric column contains the diagnostic marker","marker (");
  await page.locator("#navQuestionForm textarea").fill("Histopathology assessment within seven days of marker measurement.");
