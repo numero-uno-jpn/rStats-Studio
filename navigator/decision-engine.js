@@ -528,10 +528,17 @@ export function synchronizeContext(studyContext, profile) {
   if (correlationA && correlationB && correlationA.id !== correlationB.id) {
     context.correlation.measurementA = columnMeasurement(correlationA);
     context.correlation.measurementB = columnMeasurement(correlationB);
+    const isConfirmedOrder = (column, orderedLevels) => {
+      const observed = (column?.observedLevels || []).map(String);
+      const entered = Array.isArray(orderedLevels) ? orderedLevels.map(String) : [];
+      return observed.length > 1 && entered.length === observed.length &&
+        new Set(entered).size === entered.length &&
+        entered.every(level => observed.includes(level));
+    };
     context.correlation.ordinalOrderAConfirmed = context.correlation.measurementA === "ordinal"
-      ? context.correlation.ordinalOrderAConfirmed === true : true;
+      ? isConfirmedOrder(correlationA, context.correlation.orderedLevelsA) : true;
     context.correlation.ordinalOrderBConfirmed = context.correlation.measurementB === "ordinal"
-      ? context.correlation.ordinalOrderBConfirmed === true : true;
+      ? isConfirmedOrder(correlationB, context.correlation.orderedLevelsB) : true;
   } else if (context.correlation) {
     delete context.correlation.measurementA;
     delete context.correlation.measurementB;
