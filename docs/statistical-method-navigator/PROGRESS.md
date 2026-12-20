@@ -1742,3 +1742,24 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Commits: adapter `080cc1d2956c912d4f7dfaeb1db18994bf916784`; UI `fd06def20f7c6422e71a656dd3a73219d413d425`; explicit block independence `1cc30df60c1bc17d6ece15f6f0d50502b2de60c0`; routing/confirmation corrections `9b29534c26ef23fcdc9edb81ff5a0d7f2c892006`, `a89d14d1c97be01c1af535da119277ac6e77977a`, `91b18559c0c3642e2669529cb04af957940e8f2a`, `9b2273046bb9885c908b572248b5f9a2d31dbec8`; browser fixture/integration `236fe7ce60e8cf87bfff65e0dc6135552671b6ae`; metadata/test corrections `53e3e489309085f45686b566907e02e768630dbe`, `94bde565a6666322eae054e07d39f9a72f3817c0`; final adapter guard `7288fafb4f0ea238d0a807954663dd4af2b16c8a`.
 - Current inventory: 86 methods, 225 rules, 169 questions, 252 scenarios; 49 routed, 37 unrouted, 32 verified executions, 17 routed-but-not-executable, and 54 not executable overall. Duplicate IDs and unresolved method/question references remain zero; 36 legacy scenario references across 31 unique IDs remain for separate reconciliation.
 
+
+
+### Step 182 — Integrate and verify Friedman complete-block omnibus execution (2026-12-20)
+
+- Added `prepareFriedmanInputs` / `executeFriedman` using the pinned rStats.js v1.43.0 `friedmanTest` export. The adapter uses explicit block and condition identifiers, requires complete blocks, validates the outcome scale, maps ordinal categories only after explicit order confirmation, rejects duplicates and incomplete data without a prespecified policy, and refuses matrices with no within-block variation.
+- Added a bilingual result panel with chi-square, df, asymptotic p, complete/incomplete blocks, informative blocks, and within-block tie diagnostics. The interpretation explicitly distinguishes an omnibus rank test from pairwise follow-up and arbitrary-shape median testing.
+- Generalized complete-block intake to require independent blocks and an explicit omnibus comparison scope for rank procedures; updated the ordinal-order gate and Quade/Friedman routing rules.
+- Chromium matched the pinned TSDoc example: chi-square=0.4, df=2, p=0.8187307530779818, five complete blocks.
+- GitHub Actions run [50638577522](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50638577522) passed **252/252 Node.js tests** and the complete Chromium suite.
+- Commits: adapter/tests `74b3082745981241037ab7a05b0fc88977a50ad8`; UI/fixture `af5f42724c79eccef3cd29df613449e2d6f3ac1c`; shared Quade question-flow correction `9eb4a27a1948e92f38c4730212a06dfeeac2bb9d`; prompt correction `e4eddd5df7c4dfae390014b3933669aa49d7f44a`.
+
+### Step 183 — Integrate and verify Quade weighted-rank complete-block execution (2026-12-20)
+
+- Added `prepareQuadeInputs` / `executeQuade` using the pinned rStats.js v1.43.0 `quadeTest` export. It reuses explicit complete-block matrix construction, requires continuous interval-scale data, independent blocks, and confirmed additive block effects, and rejects ordinal outcomes.
+- The adapter validates Quade F and the expected numerator/denominator degrees of freedom from the number of treatments and complete blocks.
+- Added a bilingual result panel explaining the approximate F reference, additive block-effects assumption, and distinction from Friedman.
+- Chromium matched the pinned TSDoc example: F=0.20634920634920637, df=(2,8), p=0.8177464498805584, five complete blocks.
+- GitHub Actions run [50638945624](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50638945624) passed **254/254 Node.js tests** and the complete Chromium suite.
+- Commits: adapter/tests `aadf4113cd6d39b9a52b6fe084691423cf92b0f7`; UI/fixture/metadata `091e7b6a083ac2c8b509473bacaccfd7c15c4fe5`.
+- Current inventory: 86 methods, 227 rules, 169 questions, 254 scenarios; 49 routed, 37 unrouted, 34 verified executions, 15 routed-but-not-executable, and 52 not executable overall. Duplicate IDs and unresolved method/question references remain zero; 36 legacy scenario references across 31 unique IDs remain for separate reconciliation.
+

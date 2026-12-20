@@ -10,23 +10,23 @@ The following counts were recomputed from the four versioned catalog files on th
 | Item | Current count |
 |---|---:|
 | Method knowledge records | **86** |
-| Decision rules | **225** |
+| Decision rules | **227** |
 | Question catalog entries | **169** |
-| Prespecified scenarios | **252** |
+| Prespecified scenarios | **254** |
 | Candidate-producing rules (`prefer` + `include`) | **58** |
 | Methods connected to a candidate-producing rule | **49 (57.0%)** |
 | Documented methods not connected to a candidate-producing rule | **37** |
-| Methods marked `implemented-and-verified` | **32** |
-| Routed but not yet executable | **17** |
-| Not yet executable in total | **54** |
+| Methods marked `implemented-and-verified` | **34** |
+| Routed but not yet executable | **15** |
+| Not yet executable in total | **52** |
 
-Decision-rule actions: 53 `prefer`, 5 `include`, 126 `abstain`, 38 `ask`, 2 `warn`, and 1 `label-exploratory`.
+Decision-rule actions: 53 `prefer`, 5 `include`, 126 `abstain`, 40 `ask`, 2 `warn`, and 1 `label-exploratory`.
 
 The coverage metric counts unique method IDs referenced by candidate-producing rules. It does **not** measure methodological correctness, completeness of a question path, API argument verification, or numerical validation. A method not connected to a candidate rule remains documented but cannot be recommended. A routed method is not thereby executable.
 
 ## Methods currently marked executable
 
-These 32 records have `implementation.studioExecutionStatus = implemented-and-verified` in the catalog:
+These 34 records have `implementation.studioExecutionStatus = implemented-and-verified` in the catalog:
 
 - `paired-t-mean-difference`
 - `welch-two-independent-means`
@@ -58,19 +58,19 @@ These 32 records have `implementation.studioExecutionStatus = implemented-and-ve
 - `one-sample-z-test-known-sigma`
 - `one-sample-wilcoxon-signed-rank`
 - `cochran-q-complete-block-binary-omnibus`
+- `friedman-complete-block-omnibus`
+- `quade-complete-block-weighted-rank-omnibus`
 - `classical-one-way-anova-equal-variance`
 - `welch-one-way-means`
 
 ## Routed but not yet executable
 
-These 17 methods are connected to at least one `prefer` or `include` rule, but must not be presented as runnable until their exact API contracts, missing-data behavior, adapters, and browser reference results have been verified:
+These 15 methods are connected to at least one `prefer` or `include` rule, but must not be presented as runnable until their exact API contracts, missing-data behavior, adapters, and browser reference results have been verified:
 
 - `poisson-count-regression`
 - `ordinal-cumulative-link-regression`
 - `cox-proportional-hazards-regression`
 - `multinomial-logistic-regression`
-- `friedman-complete-block-omnibus`
-- `quade-complete-block-weighted-rank-omnibus`
 - `dunnett-many-to-one-means`
 - `dunn-many-to-one-after-kruskal`
 - `conover-many-to-one-after-kruskal`
@@ -218,6 +218,23 @@ Legacy scenario-reference audit: 36 unresolved rule `testCaseIds` references acr
 - The adapter builds the matrix from explicit block and condition IDs, rejects duplicate cells and unsupported coding, and never infers pairing from row order. It does not silently discard incomplete blocks; an explicit prespecified exclusion policy is required, and the default UI path rejects incomplete data.
 - Chromium matched the pinned rStats.js TSDoc example: Q=3.5, df=2, asymptotic p=0.17377394345044514; six complete blocks and four informative blocks. The result panel shows condition-specific success proportions and warns that the p-value is asymptotic.
 - GitHub Actions run [50636545075](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50636545075) passed 249/249 Node.js tests and the complete Chromium suite.
+
+
+### Newly verified Friedman complete-block execution
+
+- `friedman-complete-block-omnibus` is integrated through the pinned rStats.js v1.43.0 public `tests.friedmanTest` export.
+- The adapter requires explicit outcome, block-ID, and condition columns; confirmed continuous or ordinal measurement; at least three conditions and two complete blocks; and explicit ordinal category order when applicable. It rejects duplicate cells, unconfirmed order, unsupported values, incomplete blocks without a prespecified policy, and matrices with no within-block variation.
+- The UI reports the tie-corrected chi-square statistic, df, asymptotic p-value, complete/incomplete block counts, informative blocks, and within-block tie diagnostics. It explicitly states that the omnibus result does not identify pairwise differences and is not automatically a test of medians under arbitrary distribution shapes.
+- Chromium matched the rStats.js v1.43.0 TSDoc example: chi-square=0.4, df=2, p=0.8187307530779818, five complete blocks.
+- GitHub Actions run [50638577522](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50638577522) passed 252/252 Node.js tests and the complete Chromium suite.
+
+### Newly verified Quade complete-block execution
+
+- `quade-complete-block-weighted-rank-omnibus` is integrated through the pinned rStats.js v1.43.0 public `tests.quadeTest` export.
+- The adapter reuses the explicit complete-block matrix preparation but requires an interval-scale continuous outcome, confirmed independent blocks, and an explicit scientific confirmation of additive block effects. Purely ordinal outcomes are rejected; incomplete blocks require a prespecified exclusion policy.
+- The result panel reports Quade F, numerator/denominator df, approximate F-reference p-value, complete/incomplete blocks, informative blocks, and within-block ties. It explains that Quade and Friedman differ in assumptions and weighting, and that the omnibus result does not identify pairs.
+- Chromium matched the rStats.js v1.43.0 TSDoc example: F=0.20634920634920637, df=(2,8), p=0.8177464498805584, five complete blocks.
+- GitHub Actions run [50638945624](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50638945624) passed 254/254 Node.js tests and the complete Chromium suite.
 
 
 ### Newly verified one-sample Wilcoxon signed-rank execution

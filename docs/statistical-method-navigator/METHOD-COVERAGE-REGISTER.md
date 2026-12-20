@@ -128,7 +128,7 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 - Added scenarios for the positive three-condition case, unknown success level, unknown complete-block status, unknown block independence, unknown omnibus scope, incomplete blocks, and the two-condition McNemar boundary.
 - Pinned fixture: rStats.js v1.43.0 TSDoc matrix, Q=3.5, df=2, asymptotic p=0.17377394345044514.
 - The method is now implemented and browser-verified through the Navigator. GitHub Actions run [50636545075](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50636545075) passed 249/249 Node.js tests and the full Chromium suite.
-- Current catalog totals: 86 methods, 225 rules, 169 questions, and 252 scenarios.
+- Current catalog totals after the Friedman and Quade integrations: 86 methods, 227 rules, 169 questions, and 254 scenarios.
 
 
 ### One-sample inference update (2026-12-20)
@@ -284,3 +284,19 @@ The v1.43.0 package exposes multiple public areas. Current coverage status:
 - Added a row-level adapter that aggregates `[[TP, FP], [FN, TN]]` and delegates every diagnostic estimate and interval to `tests.diagnosticTests`. No sensitivity, specificity, predictive-value, likelihood-ratio, accuracy, or odds-ratio formula is implemented locally.
 - The result panel distinguishes sample-prevalence PPV/NPV from target-prevalence point estimates, suppresses sample PPV/NPV for case-control samples without external prevalence, reports missing-pair exclusions, and displays zero-cell infinities/undefined interval endpoints without continuity correction.
 - GitHub Actions run [50593729739](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50593729739) passed all 141 Node.js tests and the complete Chromium browser smoke suite, including all three prevalence-display cases against the R 4.6.2 reference fixture. A follow-up hardening run [50594351902](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50594351902) passed 146 Node.js tests and Chromium checks for boolean binary columns, required role selection, early abstention when positive levels are unresolved, and downstream-answer invalidation after role changes. The method is now `implemented` / `implemented-and-verified`.
+
+### Friedman complete-block update (2026-12-20)
+
+- Integrated the rStats.js v1.43.0 `friedmanTest(matrix)` public API. The navigator constructs the matrix from confirmed block and condition IDs, never row order.
+- Continuous outcomes retain their numeric values. Ordinal outcomes are mapped to integer codes only after the observed category set and full order are explicitly confirmed.
+- Added guards for complete blocks, at least two complete blocks and three conditions, missingness policy, duplicate cells, informative within-block variation, and tie diagnostics. Independent blocks and an omnibus primary target are separate explicit confirmations.
+- Chromium matched the pinned TSDoc example: chi-square=0.4, df=2, p=0.8187307530779818. GitHub Actions run [50638577522](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50638577522) passed 252/252 Node.js tests and the full browser suite.
+- The method is now `implemented` / `implemented-and-verified`.
+
+### Quade complete-block update (2026-12-20)
+
+- Integrated the rStats.js v1.43.0 `quadeTest(matrix)` public API through a dedicated adapter that shares the complete-block matrix preparation used by Friedman.
+- Quade requires interval-scale continuous data, confirmed independent blocks, and explicit confirmation that additive block effects are scientifically defensible. It is not recommended for purely ordinal outcomes.
+- The adapter validates the returned F statistic and both degrees of freedom against the complete-block dimensions. The UI labels the approximate F reference and distinguishes Quade's weighting/assumptions from Friedman.
+- Chromium matched the pinned TSDoc example: F=0.20634920634920637, df=(2,8), p=0.8177464498805584. GitHub Actions run [50638945624](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50638945624) passed 254/254 Node.js tests and the full browser suite.
+- The method is now `implemented` / `implemented-and-verified`.
