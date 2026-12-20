@@ -1039,3 +1039,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the frequency/two-period method switch, the robust MSTL-based seasonal adjustment, the distinction between observed and interpolated values, and the warning that deterministic interpolation does not resolve missing-data bias. No correction proposed.
+
+### `timeseries.outlier-cleaning`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the zero-based flagged positions, seasonal-strength threshold and robust decomposition switch, the 3×IQR screening rule, the distinction between detection and cleaning, and the warning that automatic replacement can erase real events. No correction proposed.
