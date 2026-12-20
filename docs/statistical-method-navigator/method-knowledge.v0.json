@@ -2623,11 +2623,13 @@
           "At least two subjects and two raters; missing values are not allowed."
         ],
         "requiredContext": [
-          "User confirms number of ratings per subject and category definitions.",
-          "User confirms categories are nominal; if ordered disagreement weights matter, this is not the weighted Fleiss method."
+          "At least three distinct rater columns are selected; each row represents one independent subject rated by all selected raters.",
+          "All selected columns use the same nominal category set with the same meanings. Ordinal weighting is not supported by this method.",
+          "All selected ratings are complete. The public kappamFleiss API rejects missing values; do not silently drop subjects or impute ratings."
         ],
         "profileSignals": [
-          "Show subject-by-rater matrix and category frequencies; detect missing values and unequal rater counts."
+          "Show the selected rater columns, subject count, shared category set, and missing-rating count for every selected column.",
+          "Require at least three raters, at least two subjects, and at least two nominal categories."
         ]
       },
       "assumptions": [
@@ -2677,11 +2679,11 @@
         "entry": "root",
         "export": "kappamFleiss",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
-        "api": "kappamFleiss(ratings, { exact: false }); rows are subjects, columns are raters; all values must be present.",
+        "status": "implemented",
+        "api": "kappamFleiss(numericSubjectByRaterMatrix, { exact: false }); returns value (Fleiss kappa), statistic (z), pValue, and warnings. It does not return a confidence interval. exact:true instead computes Conger's exact kappa and omits the test; Studio explicitly uses exact:false.",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/agreement.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "implemented-and-verified"
       },
       "evidence": [
         {
@@ -2698,10 +2700,10 @@
         }
       ],
       "review": {
-        "status": "source-checked",
+        "status": "verified",
         "reviewedOn": "2026-12-20",
-        "confidence": "moderate",
-        "notes": "API restrictions checked against v1.43.0; method not suitable for incomplete rating matrices."
+        "confidence": "high",
+        "notes": "API restrictions checked against v1.43.0; method not suitable for incomplete rating matrices. Studio maps the shared nominal category labels to integer codes, preserves rows as subjects and columns as raters, rejects any missing rating, and delegates kappa/z/p-value to kappamFleiss."
       }
     },
     {
