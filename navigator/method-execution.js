@@ -323,6 +323,113 @@ export function executeFleissKappa(data, raterColumns, categoryLevelsByColumn, k
  * Item order is exactly the user's selected order. No score coercion,
  * reverse coding, imputation, or item deletion is performed.
  */
+/**
+ * Prepare a complete subject-by-rater matrix for the public rStats.js icc API.
+ * Column order is exactly the user's selected order; no imputation or coercion.
+ */
+export function prepareIccRatings(data, ratingColumns) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    throw new TypeError("A column-oriented dataset is required.");
+  }
+  if (!Array.isArray(ratingColumns) || ratingColumns.length < 2 ||
+      ratingColumns.some(name => typeof name !== "string" || !name) ||
+      new Set(ratingColumns).size !== ratingColumns.length) {
+    throw new RangeError("At least two distinct rating columns are required.");
+  }
+  const columns = ratingColumns.map(name => data[name]);
+  if (columns.some(column => !Array.isArray(column))) {
+    throw new Error("A selected ICC rating column is unavailable.");
+  }
+  const subjectCount = columns[0].length;
+  if (subjectCount < 2) throw new RangeError("At least two subjects are required for ICC.");
+  if (columns.some(column => column.length !== subjectCount)) {
+    throw new Error("Selected ICC rating columns have different row counts.");
+  }
+  const matrix = Array.from({ length: subjectCount }, (_, row) =>
+    columns.map(column => {
+      const value = column[row];
+      if (value === null || value === undefined ||
+          (typeof value === "string" && value.trim() === "") ||
+          (typeof value === "number" && Number.isNaN(value))) {
+        throw new RangeError("The public icc API requires a complete rating matrix; missing values are not allowed.");
+      }
+      if (typeof value !== "number") {
+        throw new TypeError("All ICC ratings must be numeric.");
+      }
+      if (!Number.isFinite(value)) {
+        throw new RangeError("ICC ratings must be finite numbers.");
+      }
+      return value;
+    })
+  );
+  return {
+    matrix,
+    ratingColumns: [...ratingColumns],
+    subjectCount,
+    raterCount: ratingColumns.length
+  };
+}
+
+const ICC_FORM_MAP = Object.freeze({
+  "oneway-random-agreement": {
+    model: "oneway", type: "agreement", modelNumber: 1,
+    modelLabel: "One-way random-effects", definitionLabel: "Absolute agreement"
+  },
+  "twoway-random-agreement": {
+    model: "twoway", type: "agreement", modelNumber: 2,
+    modelLabel: "Two-way random-effects", definitionLabel: "Absolute agreement"
+  },
+  "twoway-mixed-consistency": {
+    model: "twoway", type: "consistency", modelNumber: 3,
+    modelLabel: "Two-way mixed-effects", definitionLabel: "Consistency"
+  }
+});
+
+/**
+ * Map one of the six supported Shrout–Fleiss forms to the lowercase rStats.js
+ * icc API. r0 is fixed at zero; all inferential quantities come from the API.
+ */
+export function executeIcc(data, ratingColumns, options, icc) {
+  if (typeof icc !== "function") {
+    throw new TypeError("The pinned rStats.js icc export is unavailable.");
+  }
+  const form = ICC_FORM_MAP[options?.modelForm];
+  if (!form) throw new RangeError("The selected ICC model form is not supported.");
+  const unit = options?.unit;
+  if (!["single", "average"].includes(unit)) {
+    throw new RangeError("ICC unit must be single or average.");
+  }
+  const confLevel = typeof options?.confLevel === "number" ? options.confLevel : Number(options?.confLevel);
+  if (![0.9, 0.95, 0.99].includes(confLevel)) {
+    throw new RangeError("ICC confidence level must be 0.90, 0.95, or 0.99.");
+  }
+  const prepared = prepareIccRatings(data, ratingColumns);
+  const apiOptions = { model: form.model, type: form.type, unit, r0: 0, confLevel };
+  const result = icc(prepared.matrix, apiOptions);
+  const numericFields = ["value", "Fvalue", "df1", "df2", "pValue", "lbound", "ubound"];
+  if (!result || typeof result !== "object" ||
+      numericFields.some(field => typeof result[field] !== "number") ||
+      !Array.isArray(result.warnings) || result.warnings.some(warning => typeof warning !== "string")) {
+    throw new TypeError("rStats.js icc returned an invalid result.");
+  }
+  const unitCode = unit === "single" ? "1" : "k";
+  return {
+    methodId: "intraclass-correlation-reliability",
+    ...prepared,
+    modelForm: options.modelForm,
+    model: form.model,
+    type: form.type,
+    unit,
+    confLevel,
+    r0: 0,
+    iccNumber: form.modelNumber,
+    iccLabel: `ICC(${form.modelNumber},${unitCode})`,
+    modelLabel: form.modelLabel,
+    definitionLabel: form.definitionLabel,
+    result
+  };
+}
+
 export function prepareCronbachAlphaItems(data, itemColumns) {
   if (!data || typeof data !== "object" || Array.isArray(data)) {
     throw new TypeError("A column-oriented dataset is required.");
