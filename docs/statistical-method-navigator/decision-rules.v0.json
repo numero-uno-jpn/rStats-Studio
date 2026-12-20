@@ -1134,6 +1134,16 @@
                 }
               ]
             }
+          },
+          {
+            "path": "studyContext.design.blocksIndependentConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
           }
         ]
       },
@@ -1313,6 +1323,16 @@
             "value": [
               "quade"
             ]
+          },
+          {
+            "path": "studyContext.design.blocksIndependentConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
           }
         ]
       },
@@ -1425,6 +1445,16 @@
             "value": [
               "either"
             ]
+          },
+          {
+            "path": "studyContext.design.blocksIndependentConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
           }
         ]
       },
@@ -1529,6 +1559,16 @@
               "either",
               "unsure"
             ]
+          },
+          {
+            "path": "studyContext.design.blocksIndependentConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
           }
         ]
       },
@@ -4776,6 +4816,16 @@
               "op": "exists",
               "value": true
             }
+          },
+          {
+            "path": "studyContext.design.blocksIndependentConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
           }
         ]
       },
@@ -4881,6 +4931,11 @@
               "quade",
               "unsure"
             ]
+          },
+          {
+            "path": "studyContext.design.blocksIndependentConfirmed",
+            "op": "eq",
+            "value": true
           }
         ]
       },
@@ -4989,6 +5044,11 @@
               "quade",
               "unsure"
             ]
+          },
+          {
+            "path": "studyContext.design.blocksIndependentConfirmed",
+            "op": "eq",
+            "value": true
           }
         ]
       },
@@ -5104,6 +5164,11 @@
             "path": "studyContext.design.additiveBlockEffectsConfirmed",
             "op": "eq",
             "value": false
+          },
+          {
+            "path": "studyContext.design.blocksIndependentConfirmed",
+            "op": "eq",
+            "value": true
           }
         ]
       },
@@ -5220,6 +5285,11 @@
             "path": "studyContext.design.additiveBlockEffectsConfirmed",
             "op": "eq",
             "value": false
+          },
+          {
+            "path": "studyContext.design.blocksIndependentConfirmed",
+            "op": "eq",
+            "value": true
           }
         ]
       },
@@ -15408,7 +15478,7 @@
       ],
       "status": "source-checked",
       "notes": "If specific pairs are primary or the target is uncertain, do not recommend Cochran's Q as the primary method.",
-      "questionId": "cochran-q-primary-comparison-scope"
+      "questionId": "complete-block-primary-comparison-scope"
     },
     {
       "id": "cochran-q-positive-level-needs-confirmation",
@@ -15512,6 +15582,410 @@
       "status": "source-checked",
       "notes": "Do not assume 1 or the larger/alphabetically last category is success; this question is required before complete-block confirmation.",
       "questionId": "one-sample-binary-positive-level"
+    },
+    {
+      "id": "rank-complete-block-independence-needs-confirmation",
+      "version": "0.1",
+      "action": "ask",
+      "methodIds": [
+        "friedman-complete-block-omnibus"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "in",
+            "value": [
+              "ordinal",
+              "continuous",
+              "positive-continuous"
+            ]
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.groupColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "paired"
+          },
+          {
+            "path": "studyContext.design.pairingConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.completeBlockConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.unitIdColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "path": "studyContext.primaryOutcome.measurementType",
+                  "op": "in",
+                  "value": [
+                    "continuous",
+                    "positive-continuous"
+                  ]
+                },
+                {
+                  "path": "studyContext.multiplicityContext.requestedRankOmnibusProcedure",
+                  "op": "eq",
+                  "value": "quade"
+                },
+                {
+                  "path": "studyContext.design.additiveBlockEffectsConfirmed",
+                  "op": "eq",
+                  "value": true
+                }
+              ]
+            }
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.design.blocksIndependentConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "A complete-block layout and within-block pairing do not establish independence between blocks. Confirm that different participants/blocks are independent before recommending Friedman or Quade.",
+        "ja": "完全ブロック構造とブロック内の対応が確認されても、ブロック間の独立性は保証されません。Friedman検定またはQuade検定を候補にする前に、異なる参加者・ブロック同士の独立性を確認してください。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 121,
+      "evidenceRefs": [
+        "friedman-complete-block-omnibus",
+        "https://doi.org/10.1080/01621459.1937.10503522"
+      ],
+      "testCaseIds": [
+        "friedman-complete-block-ordinal-three-treatments"
+      ],
+      "status": "source-checked",
+      "notes": "Reuse the shared blocks-independence question; do not infer between-block independence from repeated measurements.",
+      "questionId": "blocks-independence-confirmation"
+    },
+    {
+      "id": "rank-complete-block-independence-needs-confirmation",
+      "version": "0.1",
+      "action": "ask",
+      "methodIds": [
+        "friedman-complete-block-omnibus"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "in",
+            "value": [
+              "ordinal",
+              "continuous",
+              "positive-continuous"
+            ]
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.groupColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "paired"
+          },
+          {
+            "path": "studyContext.design.pairingConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.completeBlockConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.unitIdColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "path": "studyContext.primaryOutcome.measurementType",
+                  "op": "in",
+                  "value": [
+                    "continuous",
+                    "positive-continuous"
+                  ]
+                },
+                {
+                  "path": "studyContext.multiplicityContext.requestedRankOmnibusProcedure",
+                  "op": "eq",
+                  "value": "quade"
+                },
+                {
+                  "path": "studyContext.design.additiveBlockEffectsConfirmed",
+                  "op": "eq",
+                  "value": true
+                }
+              ]
+            }
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.design.blocksIndependentConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "A complete-block layout and within-block pairing do not establish independence between blocks. Confirm that different participants/blocks are independent before recommending Friedman or Quade.",
+        "ja": "完全ブロック構造とブロック内の対応が確認されても、ブロック間の独立性は保証されません。Friedman検定またはQuade検定を候補にする前に、異なる参加者・ブロック同士の独立性を確認してください。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 121,
+      "evidenceRefs": [
+        "friedman-complete-block-omnibus",
+        "https://doi.org/10.1080/01621459.1937.10503522"
+      ],
+      "testCaseIds": [
+        "friedman-complete-block-ordinal-three-treatments"
+      ],
+      "status": "source-checked",
+      "notes": "Reuse the shared blocks-independence question; do not infer between-block independence from repeated measurements.",
+      "questionId": "blocks-independence-confirmation"
+    },
+    {
+      "id": "rank-complete-block-scope-needs-confirmation",
+      "version": "0.1",
+      "action": "ask",
+      "methodIds": [
+        "friedman-complete-block-omnibus"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "in",
+            "value": [
+              "ordinal",
+              "continuous",
+              "positive-continuous"
+            ]
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.groupColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "paired"
+          },
+          {
+            "path": "studyContext.design.pairingConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.completeBlockConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.unitIdColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "path": "studyContext.primaryOutcome.measurementType",
+                  "op": "in",
+                  "value": [
+                    "continuous",
+                    "positive-continuous"
+                  ]
+                },
+                {
+                  "path": "studyContext.multiplicityContext.requestedRankOmnibusProcedure",
+                  "op": "eq",
+                  "value": "quade"
+                },
+                {
+                  "path": "studyContext.design.additiveBlockEffectsConfirmed",
+                  "op": "eq",
+                  "value": true
+                }
+              ]
+            }
+          },
+          {
+            "path": "studyContext.design.blocksIndependentConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.multiplicityContext.requestedComparisonScope",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "Friedman and Quade are omnibus rank procedures. Confirm that an overall comparison across related conditions is the primary target before recommending them.",
+        "ja": "Friedman検定とQuade検定は順位に基づく包括的検定です。候補にする前に、対応条件全体の比較が主目的であることを確認してください。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 118,
+      "evidenceRefs": [
+        "friedman-complete-block-omnibus",
+        "https://doi.org/10.1080/01621459.1937.10503522"
+      ],
+      "testCaseIds": [
+        "friedman-complete-block-ordinal-three-treatments"
+      ],
+      "status": "source-checked",
+      "notes": "If specific pairs are primary or the target is uncertain, do not recommend an omnibus procedure as the primary analysis.",
+      "questionId": "complete-block-primary-comparison-scope"
     }
   ],
   "selectionPolicy": {

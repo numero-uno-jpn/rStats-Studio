@@ -9489,14 +9489,14 @@
       "stage": "adaptive"
     },
     {
-      "id": "cochran-q-primary-comparison-scope",
+      "id": "complete-block-primary-comparison-scope",
       "prompt": {
-        "en": "What is the primary comparison target across the related conditions?",
-        "ja": "対応のある条件間で、主たる比較対象は何ですか？"
+        "en": "What is the primary comparison target across these related conditions?",
+        "ja": "これらの対応条件間で、主たる比較対象は何ですか？"
       },
       "help": {
-        "en": "Cochran's Q is an omnibus test across three or more related binary conditions. If specific pairs are the primary target, a separate prespecified paired follow-up procedure is needed.",
-        "ja": "CochranのQ検定は、3条件以上の対応のある二値条件を対象とする包括的検定です。特定のペアが主目的の場合は、別途、事前指定した対応ありの比較手順が必要です。"
+        "en": "An omnibus procedure tests an overall difference across three or more related conditions. If specific pairs are the primary target, a separate prespecified paired follow-up procedure is needed.",
+        "ja": "包括的検定は3条件以上の対応条件全体の差を検定します。特定のペアが主目的の場合は、別途、事前指定した対応ありの比較手順が必要です。"
       },
       "answerType": "single-select",
       "studyContextPath": "studyContext.multiplicityContext.requestedComparisonScope",

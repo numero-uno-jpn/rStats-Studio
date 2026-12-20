@@ -1144,9 +1144,9 @@ test("Cochran's Q requires explicit independence between complete blocks",()=>{
 
 test("Cochran's Q asks whether the primary target is omnibus before recommending it",()=>{
  const unknown=byScenario("cochran-q-primary-scope-unknown");
- const answered=questions.map(question=>question.id).filter(id=>id!=="cochran-q-primary-comparison-scope");
+ const answered=questions.map(question=>question.id).filter(id=>id!=="complete-block-primary-comparison-scope");
  const next=getNextQuestion(questions,rules,{rowCount:90,columns:[]},unknown.studyContext,answered);
- assert.equal(next?.id,"cochran-q-primary-comparison-scope");
+ assert.equal(next?.id,"complete-block-primary-comparison-scope");
  const pairwise=structuredClone(unknown.studyContext);
  pairwise.multiplicityContext.requestedComparisonScope="selected-contrasts";
  const rejected=buildRecommendations(methods,rules,pairwise);
