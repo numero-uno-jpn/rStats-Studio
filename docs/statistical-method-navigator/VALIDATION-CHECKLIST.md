@@ -40,6 +40,9 @@ Use the feature branch served from the repository root. Do not use the deployed 
 
 ## Statistical validation boundary
 
+- [x] Source-check Quade's interval-scale requirement against NIST and R documentation; keep Friedman available for ordinal-only outcomes and prevent Quade routing on those outcomes.
+- [x] Independently recompute the published NIST/Conover Quade example using midranks and compare the F statistic / p-value with the published reference. This validates the formula arithmetic, not the rStats.js executable implementation.
+
 - [ ] For each runnable method, verify the exact pinned rStats.js export and argument contract.
 - [ ] Compare representative outputs against independent reference values, including edge cases and missing-data behavior.
 - [ ] Confirm that suitability, public API availability, and Studio execution status remain distinct.
@@ -70,3 +73,10 @@ No checks are marked passed in this document at creation time. Append dated reco
 - Executed: initial sample profile (24 rows, 5 columns); Navigator catalog/first question render; first answer advances to next question; English → Japanese → English preserves the active question after answering; CSV import of 3 rows × 2 columns refreshes the displayed profile.
 - The test caught and drove a fix for three collection selectors using the single-element `$()` helper instead of `$$()`. The empty inline validation message is not treated as an error.
 - Not covered by this smoke: exact numeric summary agreement, zero-network-upload audit, cell-edit reset, Back/Restart, retry after forced catalog-fetch failure, responsive layout/accessibility, or legacy worksheets. These remain unchecked.
+
+
+### Statistical reference review — 2026-12-20
+- Source review: NIST Quade reference explicitly requires at least interval-scale data because original-data block ranges are ranked; NIST distinguishes Friedman as requiring only ordinal-scale data. R documentation confirms both procedures' unreplicated complete-block design and block-adjusted location target.
+- Independently recomputed the published 7 × 5 Quade example: (A_2=1366.500000), (B=532.357143), (F=3.829251584), (df=(4,24)), (p=0.01518902). NIST reports (F=3.82925), (p=0.01518). Friedman on the same matrix with tie correction: (chi^2=8.328358209), (df=4), (p=0.08026409).
+- Corrected catalog/rules and added ordinal-outcome regression coverage. Node/Chromium CI run [50558775780](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50558775780): 27/27 Node tests passed; browser smoke passed.
+- Actual rStats.js browser bundle output has not yet been compared because the methods remain `needs-integration`. Broad simulations, missing-data edge cases, and runtime execution remain pending; the general executable-method checklist items remain unchecked.
