@@ -216,7 +216,7 @@ function buildWelchCsv(){
  return rows.join("\n")+"\n";
 }
 function buildPairedMeanCsv(){
- return "before,after\\n1.2,2\\n3.4,4\\n2.2,6\\n5.1,9\\n";
+ return "before,after\n1.2,2\n3.4,4\n2.2,6\n5.1,9\n";
 }
 
 async function testPairedMeanDifference(page){
