@@ -985,10 +985,12 @@ test("changing the first paired measurement clears all dependent design and infe
  result=applyQuestionAnswer(context,first,"column:after",profile,answered);
  assert.equal(result.studyContext.primaryOutcome.columnId,"column:after");
  assert.equal(result.studyContext.pairedMeanComparison.secondColumnId,undefined);
+ assert.equal(result.studyContext.pairedMeanComparison.measurementsAreValuesConfirmed,undefined);
  assert.equal(result.studyContext.pairedMeanComparison.pairingStructure,undefined);
  assert.equal(result.studyContext.estimand.kind,undefined);
  assert.equal(result.studyContext.design.dependence,undefined);
  assert.equal(result.answeredQuestionIds.includes("paired-mean-second-column"),false);
+ assert.equal(result.answeredQuestionIds.includes("paired-mean-measurement-values-confirmation"),false);
  assert.equal(result.answeredQuestionIds.includes("paired-mean-pairing-structure"),false);
 });
 
