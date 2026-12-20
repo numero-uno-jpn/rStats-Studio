@@ -1027,32 +1027,30 @@
     },
     {
       "id": "test.posthoc.many-to-one",
-      "title": "Many-to-one comparisons with a control",
-      "summary": "Compares each treatment group with one designated control while accounting for the family of treatment-versus-control tests.",
-      "question": "Which treatments differ from the common control group?",
+      "title": "Parametric many-to-one comparisons with a control",
+      "summary": "Compares each treatment mean with a common control using Dunnett simultaneous inference.",
+      "question": "Which treatment means differ from the control after accounting for the shared-control comparison family?",
       "whenToUse": [
-        "Use when one control group is the reference and comparisons with every other group are of interest.",
-        "Choose a parametric or rank-based procedure to match the outcome and design."
+        "Use for independent groups when each treatment is compared with the same control and the outcome is quantitative.",
+        "Use Dunnett's procedure when a pooled-variance one-way model is appropriate."
       ],
       "assumptions": [
-        "The control group must be identified explicitly; in some functions it is the first group level.",
-        "The procedure's variance and distribution assumptions must match the data.",
-        "Blocked or repeated designs need a many-to-one method that preserves the block structure.",
-        "Dunnett and Steel's manyOneU use the first distinct group in sorted label order as control; Dunnett uses pooled variance."
+        "The first group level is the control; each other level is compared with it.",
+        "The procedure uses a pooled variance estimated from all groups.",
+        "The p-values are simultaneous multivariate-t probabilities; the default alternative is two-sided."
       ],
       "interpretation": [
-        "Each contrast is treatment minus control or the corresponding ordered rank comparison.",
-        "The adjusted p-values or simultaneous intervals account for the shared control and the family of comparisons."
+        "Each contrast is treatment mean minus control mean.",
+        "Simultaneous p-values control family-wise error across the treatment-versus-control family."
       ],
       "cautions": [
-        "Do not interpret a many-to-one procedure as an all-pairs comparison.",
+        "Do not interpret the procedure as all-pairs comparison.",
         "Changing the control level changes the contrasts and their direction.",
-        "A shared control creates dependence among contrasts; ordinary unadjusted pairwise tests do not account for that family.",
-        "The default single-step manyOneU adjustment requires at least three groups including the control; with only two groups choose another adjustment method."
+        "The pooled-variance assumption must be appropriate for the data."
       ],
       "alternatives": [
-        "Use an all-pairs procedure when every pair of groups matters.",
-        "Use a planned contrast when only one or a few treatment-control comparisons were prespecified."
+        "Use rank-based many-to-one methods when a rank estimand is more appropriate.",
+        "Use blocked Friedman many-to-one comparisons for complete-block repeated designs."
       ]
     },
     {
@@ -4959,6 +4957,62 @@
       "alternatives": [
         "Use local regression or kernel smoothing when the predictor-response relationship is the target.",
         "Use a time-series model when serial dependence and forecast uncertainty must be modelled explicitly."
+      ]
+    },
+    {
+      "id": "test.posthoc.rank-many-to-one",
+      "title": "Rank-based many-to-one comparisons",
+      "summary": "Compares each independent treatment group with a common control using Steel, Conover or Dunn rank procedures.",
+      "question": "Which treatment groups differ from the control under rank-based comparisons?",
+      "whenToUse": [
+        "Use for independent groups when every treatment is compared with a common control and a rank-based procedure is appropriate.",
+        "Choose Steel, Conover or Dunn according to the rank statistic and adjustment required."
+      ],
+      "assumptions": [
+        "Groups are independent and the outcome is quantitative or ordinal where supported.",
+        "The control is selected by the function's group-ordering convention; check sorted-label versus first-appearance order.",
+        "Steel, Conover and Dunn use different rank statistics and default single-step adjustments."
+      ],
+      "interpretation": [
+        "Each comparison is treatment versus control; the statistic's sign or direction depends on the procedure's ordering convention.",
+        "Single-step p-values account for dependence among comparisons that share the control."
+      ],
+      "cautions": [
+        "The default single-step method for manyOneU requires at least three groups.",
+        "Do not use these independent-group methods for repeated or blocked observations.",
+        "The first group is the control; reorder or relabel groups deliberately before analysis."
+      ],
+      "alternatives": [
+        "Use Dunnett's test for parametric mean comparisons.",
+        "Use Friedman many-to-one Nemenyi for complete-block designs."
+      ]
+    },
+    {
+      "id": "test.posthoc.blocked-many-to-one",
+      "title": "Friedman many-to-one Nemenyi comparisons",
+      "summary": "Compares treatment mean ranks with a control after a complete-block Friedman design.",
+      "question": "Which treatments differ from the control when each block receives every treatment?",
+      "whenToUse": [
+        "Use after a Friedman analysis when the scientific question is treatment-versus-control rather than all pairwise comparisons.",
+        "Use when each block contains one observation for every treatment."
+      ],
+      "assumptions": [
+        "Blocks are independent; observations within each block are ranked together.",
+        "The first treatment or first matrix column is the control.",
+        "The method uses simultaneous normal probabilities with correlation one-half."
+      ],
+      "interpretation": [
+        "The statistic compares each treatment's mean rank with the control's mean rank.",
+        "The p-values account for the family of treatment-versus-control comparisons."
+      ],
+      "cautions": [
+        "Do not use independent-group many-to-one procedures for repeated or blocked data.",
+        "The long-data overload requires exactly one observation for each treatment/block combination.",
+        "Changing the control changes the contrasts."
+      ],
+      "alternatives": [
+        "Use Friedman all-pairs Nemenyi or Conover when all treatment pairs are relevant.",
+        "Use parametric Dunnett comparisons for independent groups under a suitable one-way model."
       ]
     }
   ]
