@@ -1236,6 +1236,12 @@
           "type": "number",
           "exclusiveMinimum": 0,
           "exclusiveMaximum": 1
+        },
+        "sameConstructConfirmed": {
+          "type": [
+            "boolean",
+            "string"
+          ]
         }
       }
     }
