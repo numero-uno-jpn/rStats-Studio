@@ -655,6 +655,14 @@
         },
         "friedmanOmnibusRejected": {
           "type": "boolean"
+        },
+        "manyToOneAlternative": {
+          "enum": [
+            "two.sided",
+            "less",
+            "greater",
+            "unsure"
+          ]
         }
       }
     },
