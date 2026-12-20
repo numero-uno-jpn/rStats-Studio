@@ -8,7 +8,8 @@ const mime = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; cha
 const server = createServer(async (request, response) => {
   try {
     const pathname = decodeURIComponent(new URL(request.url, "http://127.0.0.1").pathname);
-    const file = resolve(root, "." + pathname);
+    const relativePath = pathname === "/" ? "/index.html" : pathname;
+    const file = resolve(root, "." + relativePath);
     if (file !== root && !file.startsWith(root + sep)) throw new Error("Invalid path");
     const body = await readFile(file);
     response.writeHead(200, { "content-type": mime[extname(file)] || "application/octet-stream", "cache-control": "no-store" });
