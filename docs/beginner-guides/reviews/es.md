@@ -10,10 +10,10 @@
 
 | Measure | Result |
 |---|---:|
-| Concepts fully reviewed | 84 / 168 |
-| Reviewed — no issue | 78 |
+| Concepts fully reviewed | 98 / 168 |
+| Reviewed — no issue | 92 |
 | Reviewed — findings | 6 |
-| Blocked / not reviewed | 84 |
+| Blocked / not reviewed | 70 |
 | Critical | 0 |
 | Major | 12 |
 | Minor | 1 |
@@ -288,24 +288,29 @@ All eight fields and every array item were compared directly with English. No co
 - model.survival.competing — reviewed, no issue
 - test.survival.gray — reviewed, no issue
 
+## Additional reviewed concepts (IDs 85–98)
+
+All eight fields and every array item were compared directly with English. No correction is proposed for these 14 concepts:
+
+- model.survival.parametric — reviewed, no issue
+- model.survival.rmst — reviewed, no issue
+- test.survival.ph — reviewed, no issue
+- meta.effect-size — reviewed, no issue
+- meta.random_effects — reviewed, no issue
+- meta.moderator — reviewed, no issue
+- meta.multilevel — reviewed, no issue
+- meta.multivariate — reviewed, no issue
+- meta.network — reviewed, no issue
+- meta.sparse — reviewed, no issue
+- meta.publication-bias — reviewed, no issue
+- meta.influence — reviewed, no issue
+- meta.heterogeneity — reviewed, no issue
+- meta.robust — reviewed, no issue
+
 ## Not reviewed
 
-The following 84 IDs remain unreviewed:
+The following 70 IDs remain unreviewed:
 
-- `model.survival.parametric`
-- `model.survival.rmst`
-- `test.survival.ph`
-- `meta.effect-size`
-- `meta.random_effects`
-- `meta.moderator`
-- `meta.multilevel`
-- `meta.multivariate`
-- `meta.network`
-- `meta.sparse`
-- `meta.publication-bias`
-- `meta.influence`
-- `meta.heterogeneity`
-- `meta.robust`
 - `agreement.bland-altman`
 - `agreement.categorical`
 - `agreement.reliability`
