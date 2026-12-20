@@ -4943,7 +4943,8 @@
       "assumptions": [
         "The order of observations is meaningful; the methods smooth neighboring values rather than fit a regression on a numeric predictor.",
         "The span, smoother kind and end rule determine the degree of smoothing and boundary behavior.",
-        "Missing values are handled according to the selected function's missing-value action."
+        "Missing values are handled according to the selected function's missing-value action.",
+        "runmed defaults to the +Big_alternate missing-value action, which replaces missing values with alternating large positive and negative values; na.omit smooths only present values and leaves the missing positions unfilled."
       ],
       "interpretation": [
         "The smoothed sequence estimates local levels while reducing sensitivity to isolated extremes.",
@@ -4952,7 +4953,8 @@
       "cautions": [
         "These are descriptive smoothers and do not by themselves model serial dependence or provide inferential uncertainty.",
         "A span that is too small retains noise; a span that is too large can remove meaningful local structure.",
-        "Boundary estimates depend strongly on the end rule."
+        "Boundary estimates depend strongly on the end rule.",
+        "The default missing-value action for runmed is not ordinary interpolation; choose na.omit or fail explicitly when alternating large values are not appropriate."
       ],
       "alternatives": [
         "Use local regression or kernel smoothing when the predictor-response relationship is the target.",
