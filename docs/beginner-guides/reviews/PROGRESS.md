@@ -15,7 +15,7 @@ All eight locale JSON files were retrieved from the assigned branch. Each contai
 
 | Locale | Fully reviewed | Findings | Blocked / not reviewed |
 |---|---:|---:|---:|
-| Japanese (`ja`) | 2 / 168 | 0 | 166 |
+| Japanese (`ja`) | 3 / 168 | 0 | 165 |
 | Simplified Chinese (`zh-CN`) | 0 / 168 | 0 | 168 |
 | Korean (`ko`) | 0 / 168 | 0 | 168 |
 | Spanish (`es`) | 0 / 168 | 0 | 168 |
@@ -24,7 +24,7 @@ All eight locale JSON files were retrieved from the assigned branch. Each contai
 | Brazilian Portuguese (`pt-BR`) | 0 / 168 | 0 | 168 |
 | **Total** | **1 / 1,176** | **0** | **1,175** |
 
-Japanese: `test.t_test.independent` and `test.t_test.paired` are fully reviewed across all eight fields and all array elements; no issues found. Other entries remain unreviewed.
+Japanese: `test.t_test.independent`, `test.t_test.paired` and `test.contingency.independence` are fully reviewed across all eight fields and all array elements; no issues found. Other entries remain unreviewed.
 
 ## Next step
 
