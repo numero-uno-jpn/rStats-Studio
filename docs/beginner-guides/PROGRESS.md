@@ -273,3 +273,9 @@
 - Removed a repeated cumulative/dynamic case/control definition from the time-dependent ROC data contract.
 - Removed the multiclass AUC explanation from the binary ROC entry; the separate multiclass concept is the authoritative explanation for Hand–Till averaging.
 - Avoided repeating the competing-risk control-definition caveat in both the "when to use" and assumptions sections.
+
+## 2026-12-20 — Step 38: verify the dedicated work-branch lineage
+
+- Confirmed that `work/beginner-guides-data` has merge base `dd2c6c29f9db346df6c9a833fb03aca7ce29f4d0`, the recorded initial commit of the intended `chatgpt/beginner-guides-data` work.
+- The dedicated work branch is 404 commits ahead of that base and 0 behind; it is also 0 behind `main`. No changes were made directly to `main`.
+- The original `chatgpt/beginner-guides-data` branch name is no longer listed on GitHub; all current changes remain on the dedicated `work/beginner-guides-data` branch.
