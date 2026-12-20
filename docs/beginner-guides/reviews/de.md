@@ -10,10 +10,10 @@
 
 | Measure | Result |
 |---|---:|
-| Concepts fully reviewed | 98 / 168 |
-| Reviewed — no issue | 96 |
+| Concepts fully reviewed | 140 / 168 |
+| Reviewed — no issue | 138 |
 | Reviewed — findings | 2 |
-| Blocked / not reviewed | 70 |
+| Blocked / not reviewed | 28 |
 | Critical | 0 |
 | Major | 1 |
 | Minor | 1 |
@@ -181,52 +181,57 @@ All eight fields and every array item were compared directly with English. No co
 - meta.heterogeneity — reviewed, no issue
 - meta.robust — reviewed, no issue
 
+## Additional reviewed concepts (IDs 99–140)
+
+All eight fields and every array item were compared directly with English. No correction is proposed for these 42 concepts:
+
+- agreement.bland-altman — reviewed, no issue
+- agreement.categorical — reviewed, no issue
+- agreement.reliability — reviewed, no issue
+- agreement.internal-consistency — reviewed, no issue
+- agreement.method-comparison — reviewed, no issue
+- diagnostic.roc — reviewed, no issue
+- causal.matching — reviewed, no issue
+- causal.weighting — reviewed, no issue
+- causal.mediation — reviewed, no issue
+- model.interaction-probing — reviewed, no issue
+- multivariate.pca — reviewed, no issue
+- multivariate.distance — reviewed, no issue
+- multivariate.cluster — reviewed, no issue
+- multivariate.mds — reviewed, no issue
+- multivariate.factor-analysis — reviewed, no issue
+- multivariate.lda — reviewed, no issue
+- multivariate.bayes-classifier — reviewed, no issue
+- multivariate.canonical — reviewed, no issue
+- multivariate.correspondence — reviewed, no issue
+- multivariate.manova — reviewed, no issue
+- control.shewhart — reviewed, no issue
+- control.cusum-ewma — reviewed, no issue
+- control.multivariate — reviewed, no issue
+- control.count-overdispersion — reviewed, no issue
+- quality.pareto — reviewed, no issue
+- quality.process-capability — reviewed, no issue
+- test.z — reviewed, no issue
+- power.trial — reviewed, no issue
+- power.classical — reviewed, no issue
+- smoothing.loess-kernel — reviewed, no issue
+- smoothing.spline-isotonic — reviewed, no issue
+- timeseries.forecast — reviewed, no issue
+- timeseries.autocorrelation — reviewed, no issue
+- timeseries.autoregressive — reviewed, no issue
+- timeseries.decomposition — reviewed, no issue
+- timeseries.missing-data — reviewed, no issue
+- timeseries.outlier-cleaning — reviewed, no issue
+- test.dose-control.trend — reviewed, no issue
+- timeseries.stationarity — reviewed, no issue
+- timeseries.cointegration — reviewed, no issue
+- timeseries.spectral — reviewed, no issue
+- timeseries.nonlinearity — reviewed, no issue
+
 ## Not reviewed
 
-The following 70 IDs remain unreviewed:
+The following 28 IDs remain unreviewed:
 
-- `agreement.bland-altman`
-- `agreement.categorical`
-- `agreement.reliability`
-- `agreement.internal-consistency`
-- `agreement.method-comparison`
-- `diagnostic.roc`
-- `causal.matching`
-- `causal.weighting`
-- `causal.mediation`
-- `model.interaction-probing`
-- `multivariate.pca`
-- `multivariate.distance`
-- `multivariate.cluster`
-- `multivariate.mds`
-- `multivariate.factor-analysis`
-- `multivariate.lda`
-- `multivariate.bayes-classifier`
-- `multivariate.canonical`
-- `multivariate.correspondence`
-- `multivariate.manova`
-- `control.shewhart`
-- `control.cusum-ewma`
-- `control.multivariate`
-- `control.count-overdispersion`
-- `quality.pareto`
-- `quality.process-capability`
-- `test.z`
-- `power.trial`
-- `power.classical`
-- `smoothing.loess-kernel`
-- `smoothing.spline-isotonic`
-- `timeseries.forecast`
-- `timeseries.autocorrelation`
-- `timeseries.autoregressive`
-- `timeseries.decomposition`
-- `timeseries.missing-data`
-- `timeseries.outlier-cleaning`
-- `test.dose-control.trend`
-- `timeseries.stationarity`
-- `timeseries.cointegration`
-- `timeseries.spectral`
-- `timeseries.nonlinearity`
 - `test.sequence-randomness`
 - `test.posthoc.rank-all-pairs`
 - `test.posthoc.blocked-all-pairs`
