@@ -824,9 +824,9 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 ### Step 70 — Reconcile catalog counts and reference integrity (2026-12-20)
 - Re-fetched the four versioned catalogs from `feature/statistical-method-navigator` and recalculated their counts: 86 methods, 59 rules, 28 questions, and 133 scenarios.
 - Checked duplicate IDs across all four catalogs: zero.
-- Checked rule references: zero unresolved method/question references; all 18 `ask` rules resolve to question IDs (17 distinct question IDs; one question is intentionally targeted by two rules).
+- Checked rule references: zero unresolved method/question references; all 18 `ask` rules resolve to question IDs (17 distinct question IDs; one question is targeted by two rules).
 - Checked structured scenario method/question references: zero unresolved IDs in the ID-valued fields. The scenario set references 110 distinct methods across its inclusion/exclusion/primary expectations.
 - Direct method linkage remains 32 of 86; the other 54 records are knowledge-only. All 86 implementation records remain `not-integrated`, so no Navigator method is currently executable.
 - Reconciled the stale catalog counts in `PLAN.md`. The recorded CI checkpoint at commit `6cdc2b1474f0b92856df0444d6672438825fcc16` (run [50559949642](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50559949642)) passed the Node and Chromium jobs.
 - Scope: this is a catalog/reference integrity audit, not a review of the scientific correctness of every rule or a numerical validation of all 86 methods.
-- Commit: pending.
+- Commit: `712c352484f87672c3794324c2232e11680c694b`.
