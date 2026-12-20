@@ -935,3 +935,11 @@
 - Preserved the conventional repeated-measures contrast-space specification, sphericity versus compound-symmetry distinction, partial/non-partial ANOVA denominators, design-specific d/g standardizers, and probability normalization requirements for categorical w measures.
 - Checked JSON parsing, unique IDs, exact locale field keys, non-empty required text, and that all 45 Korean IDs belong to the 168-entry English source. No structural or cross-reference errors were found.
 - Korean locale now contains 45 of 168 entries.
+
+
+## 2026-12-20 — Step 119: Korean translation batch 10
+
+- Translated concepts 46–50 into Korean: risk differences/ratios/odds ratios, binary diagnostic-test accuracy, time-dependent diagnostic accuracy, linear regression and ANOVA.
+- Preserved the distinction between probability, risk and odds; the case-control sampling limitation; diagnostic-table orientation and prevalence dependence; cumulative/dynamic case-control definitions and competing-risk control definitions; censoring-weight and iid restrictions; and regression/ANOVA coefficient, contrast and sums-of-squares interpretation.
+- Checked JSON serialization, unique IDs, exact English locale field-key parity, non-empty required text and concept-ID membership. Korean locale now contains 50 of 168 entries; no structural errors were found.
+- Next: translate concepts 51–55, covering repeated-measures ANOVA, estimated marginal means/contrasts, the GLM framework, logistic regression and Poisson regression.
