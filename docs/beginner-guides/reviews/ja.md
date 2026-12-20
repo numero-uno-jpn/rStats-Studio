@@ -469,3 +469,9 @@ All eight fields and all array elements were checked. The translation preserves 
 - **Existing:** 「pairwise ~ Aのような両側式は、平均値と対比をまとめて返します。」
 - **Suggested replacement:** 「pairwise ~ Aのような両辺形式の式は、平均値とその対比をまとめて返します。」
 - **Rationale:** “Two-sided formula” means a formula with a left-hand and right-hand side, not a two-sided hypothesis test. 「両側式」 can be confused with a two-sided test; 「両辺形式の式」 makes the formula structure clear.
+
+### `model.generalized-linear`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the response-family examples, link-scale versus response-scale interpretation, Gaussian/identity defaults, independence and overdispersion cautions, and the distinction between quasi-likelihood mean-variance models and full likelihood models. No correction proposed.
