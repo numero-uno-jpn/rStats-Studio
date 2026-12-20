@@ -374,3 +374,9 @@
 - The audit-count review found that `cronbachAlpha` and `omega` were mapped to the broader `agreement.reliability` concept instead of their dedicated `agreement.internal-consistency` concept.
 - Corrected both export mappings and recomputed the unique method concept count: **167 method concepts + one support-helper concept** (`meta.robust`) = 168 total concept records.
 - Updated the coverage report; no concept or English record was added or removed.
+
+## 2026-12-20 — Step 55: verify internal-consistency function defaults and missing-data rules
+
+- Reviewed the complete public contracts for `cronbachAlpha` and `omega`.
+- Added alpha's constant-item deletion/warning and minimum respondent/item requirements.
+- Added omega's defaults (three group factors, minres, oblimin, equal, flip=true) and the alternative covariance-matrix input constraints.
