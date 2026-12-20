@@ -16526,11 +16526,6 @@
             ]
           },
           {
-            "path": "studyContext.multiplicityContext.friedmanOmnibusRejected",
-            "op": "eq",
-            "value": true
-          },
-          {
             "not": {
               "all": [
                 {
@@ -16685,11 +16680,6 @@
               "friedman",
               "either"
             ]
-          },
-          {
-            "path": "studyContext.multiplicityContext.friedmanOmnibusRejected",
-            "op": "eq",
-            "value": true
           },
           {
             "not": {
