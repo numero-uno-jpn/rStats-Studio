@@ -1764,3 +1764,9 @@
 - Preserved quasi-likelihood dispersion and unavailable AIC; Gamma positivity and inverse-link default; negative-binomial variance/theta and Poisson-limit behavior; ordinal factor ordering, threshold and proportional-odds requirements; and mixed-model random-effect structure, REML/ML distinction and singular-fit diagnostics.
 - Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
 - Next batch: concepts 61–65.
+## 2026-12-20 — French localization batch 13
+
+- French locale now contains **65/168** concepts. Concepts 61–65 cover generalized linear mixed models, cumulative-link mixed models, GEE, weighted GLM with sandwich errors, and multinomial logistic regression.
+- Preserved conditional versus marginal estimands; clmm threshold/link, prediction and nested-model comparison behavior; GEE working-correlation and cluster-count requirements; weighted-design ids=~1, positive weights, HC0 finite-sample multiplier and family support; and multinomial reference-level, penalty and offset limitations.
+- Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
+- Next batch: concepts 66–70.
