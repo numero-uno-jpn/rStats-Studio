@@ -1521,3 +1521,10 @@
 - Preserved the distinction between fitted-parameter normality tests and the ordinary KS test; exact versus approximate binomial inference; independent versus paired proportions; and symmetry versus marginal homogeneity.
 - Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/obvious split-word scan: **0 findings**.
 - Next batch: concepts 31–35.
+
+## 2026-12-20 — German localization batch 7
+
+- German locale now contains **35/168** concepts. Concepts 31–35 cover trend tests for proportions, exact Poisson rate inference, multiple-comparison principles, all-pairs mean comparisons and treatment-versus-control comparisons.
+- Preserved prespecified trend scores, exposure denominators and rate-ratio direction, family-wise error versus false-discovery-rate control, and the distinct pooled-variance/simultaneous-inference conventions of post-hoc procedures.
+- Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. A wording scan prompted a clearer German title for the many-to-one procedure; the scan was clean after correction.
+- Next batch: concepts 36–40.
