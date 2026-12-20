@@ -4,19 +4,19 @@
 
 This manual defines an independent quality review for the beginner-oriented statistical-method guides. Review the seven translations against the English source:
 
-- English source: `data/locales/en.json`
-- Japanese: `data/locales/ja.json`
-- Simplified Chinese: `data/locales/zh-CN.json`
-- Korean: `data/locales/ko.json`
-- Spanish: `data/locales/es.json`
-- German: `data/locales/de.json`
-- French: `data/locales/fr.json`
-- Brazilian Portuguese: `data/locales/pt-BR.json`
+- English source: `docs/beginner-guides/data/locales/en.json`
+- Japanese: `docs/beginner-guides/data/locales/ja.json`
+- Simplified Chinese: `docs/beginner-guides/data/locales/zh-CN.json`
+- Korean: `docs/beginner-guides/data/locales/ko.json`
+- Spanish: `docs/beginner-guides/data/locales/es.json`
+- German: `docs/beginner-guides/data/locales/de.json`
+- French: `docs/beginner-guides/data/locales/fr.json`
+- Brazilian Portuguese: `docs/beginner-guides/data/locales/pt-BR.json`
 
 The expected scope is 168 concepts per locale. The principal fields are `title`, `summary`, `question`, `whenToUse`, `assumptions`, `interpretation`, `cautions`, and `alternatives`.
 
 Read these supporting files before reviewing:
-- `data/concepts.json` — concept identifiers, data contracts, export associations, source references and review metadata.
+- `docs/beginner-guides/data/concepts.json` — concept identifiers, data contracts, export associations, source references and review metadata.
 - `TERMINOLOGY.md` and `TRANSLATION_GLOSSARY.md` — preferred terminology and style.
 - `INVENTORY.md` and `EXPORT_AUDIT.json` — method/export context where relevant.
 
@@ -24,7 +24,7 @@ Always fetch the actual files from the requested branch. Do not rely on previous
 
 ## 2. Independence, repository changes and commits
 
-This is an independent quality review, not an instruction to leave all repository files untouched. Do not modify the translation data files (`data/locales/*.json`) as part of the review unless the repository owner separately asks for translation fixes. However, the reviewer MUST maintain the review record in the repository, including coverage, findings, proposed replacements and completion status. The reviewer MUST correct this manual if its instructions conflict with the repository owner's explicit directions.
+This is an independent quality review, not an instruction to leave all repository files untouched. Do not modify the translation data files (`docs/beginner-guides/data/locales/*.json`) as part of the review unless the repository owner separately asks for translation fixes. However, the reviewer MUST maintain the review record in the repository, including coverage, findings, proposed replacements and completion status. The reviewer MUST correct this manual if its instructions conflict with the repository owner's explicit directions.
 
 Save review records under `docs/beginner-guides/reviews/`. Use one report per locale and a concise overall progress/summary report. Reports must be durable, readable Markdown and include exact reviewed IDs, findings and unreviewed/blocked IDs. Do not claim completion based on partial inspection.
 
