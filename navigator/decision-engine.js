@@ -57,6 +57,7 @@ export function evaluateRules(rules, studyContext) {
 }
 
 function findColumn(profile, idOrName) {
+  if (idOrName === undefined || idOrName === null || idOrName === "") return undefined;
   return profile?.columns?.find(column => column.id === idOrName || column.name === idOrName);
 }
 

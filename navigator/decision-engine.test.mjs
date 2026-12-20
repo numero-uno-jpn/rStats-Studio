@@ -1527,7 +1527,7 @@ test("asks whether population SD is externally known before choosing one-sample 
  const questions=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/question-catalog.v0.json",import.meta.url),"utf8")).questions.filter(x=>x.id==="known-population-sd-provenance");
  const rules=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/decision-rules.v0.json",import.meta.url),"utf8")).rules;
  const profile={rowCount:10,columns:[{id:"column:score",storageType:"number",inferredMeasurement:"continuous",nValid:10,nMissing:0,nUnique:10,observedLevels:[],possibleIdentifierSignals:[],distributionSignals:[]}]};
- const context={analysisPurpose:"test-hypothesis",estimand:{kind:"mean-difference",referenceValue:0},primaryOutcome:{columnId:"column:score",roleConfirmed:true,measurementType:"continuous",measurementTypeConfirmed:true},roleBindings:{outcomeColumnIds:["column:score"]},design:{comparisonStructure:"one-sample-vs-reference",dependence:"independent-units",dependenceConfirmed:true}};
+ const context={analysisPurpose:"test-hypothesis",estimand:{kind:"mean-difference",referenceValue:0},primaryOutcome:{columnId:"column:score",roleConfirmed:true,measurementType:"continuous",measurementTypeConfirmed:true},roleBindings:{outcomeColumnIds:["column:score"]},design:{comparisonStructure:"one-sample-vs-reference",dependence:"independent-units",dependenceConfirmed:true},oneSampleMean:{outcomeColumnId:"column:score",hasMissingValues:false,missingHandling:"no-missing-values",alternative:"two.sided",confLevel:0.95}};
  const first=getNextQuestion(questions,rules,profile,context,[]);assert.equal(first?.id,"known-population-sd-provenance");
  const no=applyQuestionAnswer(context,first,{knownPopulationSDConfirmed:false},profile,[]);
  const recommendations=buildRecommendations(JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/method-knowledge.v0.json",import.meta.url),"utf8")).methods,rules,no.studyContext);
@@ -1540,4 +1540,12 @@ test("known-SD provenance changes clear the confirmation when the outcome column
  const context={estimand:{kind:"mean-difference",referenceValue:0},primaryOutcome:{columnId:"column:a",roleConfirmed:true,measurementType:"continuous",measurementTypeConfirmed:true,knownPopulationSD:1},roleBindings:{outcomeColumnIds:["column:a"]},design:{comparisonStructure:"one-sample-vs-reference",dependence:"independent-units",dependenceConfirmed:true,sampleSize:4},measurementContext:{knownPopulationSDConfirmed:true,knownPopulationSDSource:"external validation"},oneSampleMean:{alternative:"greater",missingHandling:"no-missing-values",confLevel:0.95}};
  const result=applyQuestionAnswer(context,{id:"primary-outcome-column",studyContextPath:"studyContext.primaryOutcome.columnId"},"column:b",profile,["known-population-sd-provenance"]);
  assert.equal(result.studyContext.primaryOutcome.knownPopulationSD,undefined);assert.equal(result.studyContext.measurementContext.knownPopulationSDConfirmed,undefined);assert.equal(result.studyContext.measurementContext.knownPopulationSDSource,undefined);assert.equal(result.answeredQuestionIds.includes("known-population-sd-provenance"),false);
+});
+
+
+test("does not infer a grouping column when no grouping variable is selected",()=>{
+ const profile={rowCount:3,columns:[{id:"column:x",storageType:"number",inferredMeasurement:"continuous",nValid:3,nMissing:0,nUnique:3,observedLevels:[],possibleIdentifierSignals:[],distributionSignals:[]}]};
+ const synced=synchronizeContext({design:{}},profile);
+ assert.equal(synced.roleBindings?.groupColumnIds,undefined);
+ assert.equal(synced.design.groupLevelIds,undefined);
 });
