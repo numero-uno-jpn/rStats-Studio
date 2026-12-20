@@ -1428,6 +1428,7 @@ test("Kruskal-Wallis adapter requires explicit missingness and a complete ordina
 
 test("Kruskal-Wallis adapter rejects invalid continuous values, empty groups, and malformed API results",()=>{
  const base={outcome:[1,2,3,4,5,6],group:["A","A","B","B","C","C"]};
+ assert.throws(()=>prepareKruskalInputs(base,"outcome","group",["A","B","C"],"no-missing-values","continuous",false,[],false),/explicit measurement-scale confirmation/);
  assert.throws(()=>prepareKruskalInputs({outcome:[1,"2",3,4,5,6],group:base.group},"outcome","group",["A","B","C"],"no-missing-values","continuous",true,[],false),/finite numeric/);
  assert.throws(()=>prepareKruskalInputs({outcome:[1,2,Infinity,4,5,6],group:base.group},"outcome","group",["A","B","C"],"no-missing-values","continuous",true,[],false),/finite numeric/);
  assert.throws(()=>prepareKruskalInputs(base,"outcome","group",["A","B"],"no-missing-values","continuous",true,[],false),/at least three/);
