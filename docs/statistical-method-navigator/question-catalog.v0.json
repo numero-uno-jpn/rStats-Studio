@@ -3113,6 +3113,423 @@
           }
         ]
       }
+    },
+    {
+      "id": "independent-proportions-group-column",
+      "prompt": {
+        "en": "Which column identifies the independent groups?",
+        "ja": "独立した群を識別する列はどれですか？"
+      },
+      "help": {
+        "en": "Each unit belongs to exactly one mutually exclusive group. Do not use a repeated-measures identifier as a group variable.",
+        "ja": "各対象は相互排他的な1つの群に属します。反復測定の識別子を群変数として使用しないでください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.independentProportions.groupColumnId",
+      "optionsSource": "profile.independentProportionsGroupCandidates",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 197,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "independent-proportions"
+          },
+          {
+            "not": {
+              "path": "studyContext.independentProportions.groupColumnId",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "independent-proportions-outcome-column",
+      "prompt": {
+        "en": "Which column records the binary event outcome?",
+        "ja": "二値イベントの結果を記録した列はどれですか？"
+      },
+      "help": {
+        "en": "The selected column must have exactly two observed outcome levels. The event level will be defined separately.",
+        "ja": "選択する列には観測された結果カテゴリーがちょうど2つ必要です。イベント側のカテゴリーは次の質問で指定します。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.independentProportions.outcomeColumnId",
+      "optionsSource": "profile.independentProportionsOutcomeCandidates",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 196,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "independent-proportions"
+          },
+          {
+            "path": "studyContext.independentProportions.groupColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.independentProportions.outcomeColumnId",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "independent-proportions-event-level",
+      "prompt": {
+        "en": "Which outcome level counts as the event or success?",
+        "ja": "どちらの結果カテゴリーをイベント・成功として数えますか？"
+      },
+      "help": {
+        "en": "This defines the numerator in every group. Choose the event before inspecting the group comparison results.",
+        "ja": "各群の分子となるカテゴリーを指定します。群間比較の結果を見る前にイベントを定義してください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.independentProportions.eventLevel",
+      "optionsSource": "profile.independentProportionsEventLevels",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 195,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "independent-proportions"
+          },
+          {
+            "path": "studyContext.independentProportions.outcomeLevelCount",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "not": {
+              "path": "studyContext.independentProportions.eventLevel",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "independent-proportions-independent-units-confirmation",
+      "prompt": {
+        "en": "Does each row represent one independent Bernoulli trial, with each unit appearing in only one group?",
+        "ja": "各行は独立した二項試行を表し、各対象は1つの群にのみ含まれていますか？"
+      },
+      "help": {
+        "en": "Paired, repeated, clustered, or longitudinal binary outcomes violate this route's independence requirement.",
+        "ja": "対応あり、反復、クラスター、縦断的な二値アウトカムはこのルートの独立性要件に適合しません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.independentProportions.independentUnitsConfirmed",
+      "options": [
+        {
+          "value": true,
+          "label": {
+            "en": "Yes",
+            "ja": "はい"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No",
+            "ja": "いいえ"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "分かりません"
+          }
+        }
+      ],
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "priority": 194,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "independent-proportions"
+          },
+          {
+            "path": "studyContext.independentProportions.eventLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.independentProportions.independentUnitsConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "independent-proportions-inference-framework",
+      "prompt": {
+        "en": "Which inferential framework was prespecified?",
+        "ja": "どの推測枠組みを事前に定めていますか？"
+      },
+      "help": {
+        "en": "propTest is an asymptotic chi-square procedure. If an exact procedure is required, do not use propTest; for two groups, the separate 2×2 categorical route contains exact alternatives.",
+        "ja": "propTestは漸近カイ二乗法です。正確検定が必要な場合はpropTestを使わず、2群の場合は別の2×2カテゴリー関連ルートにある正確法を検討してください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.independentProportions.inferenceFramework",
+      "options": [
+        {
+          "value": "asymptotic-chi-square",
+          "label": {
+            "en": "Asymptotic chi-square test of equality of proportions",
+            "ja": "比率の等しさに対する漸近カイ二乗検定"
+          }
+        },
+        {
+          "value": "exact",
+          "label": {
+            "en": "An exact procedure is required",
+            "ja": "正確検定が必要"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "分かりません"
+          }
+        }
+      ],
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "priority": 193,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "independent-proportions"
+          },
+          {
+            "path": "studyContext.independentProportions.independentUnitsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.independentProportions.inferenceFramework",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "independent-proportions-reference-group",
+      "prompt": {
+        "en": "Which group should be first in the two-group contrast?",
+        "ja": "2群間の対比で第1群とするのはどちらですか？"
+      },
+      "help": {
+        "en": "For two groups, propTest reports the risk difference p1 − p2. This choice fixes the sign and interpretation of the estimate and confidence interval.",
+        "ja": "2群の場合、propTestはリスク差 p1 − p2 を返します。この選択で推定値と信頼区間の符号・解釈が決まります。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.independentProportions.referenceGroupLevel",
+      "optionsSource": "profile.independentProportionsReferenceGroups",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 192,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "independent-proportions"
+          },
+          {
+            "path": "studyContext.independentProportions.inferenceFramework",
+            "op": "eq",
+            "value": "asymptotic-chi-square"
+          },
+          {
+            "path": "studyContext.independentProportions.groupCount",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "not": {
+              "path": "studyContext.independentProportions.referenceGroupLevel",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "independent-proportions-two-group-effect-target",
+      "prompt": {
+        "en": "Is the risk difference the intended two-group effect measure?",
+        "ja": "2群間の効果量としてリスク差を評価しますか？"
+      },
+      "help": {
+        "en": "propTest returns a risk-difference interval for two groups. It does not return a risk ratio or odds ratio.",
+        "ja": "propTestが2群で返す区間はリスク差です。リスク比やオッズ比は返しません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.independentProportions.effectTarget",
+      "options": [
+        {
+          "value": "risk-difference",
+          "label": {
+            "en": "Yes, risk difference (first group minus second)",
+            "ja": "はい、リスク差（第1群 − 第2群）"
+          }
+        },
+        {
+          "value": "risk-ratio",
+          "label": {
+            "en": "No, risk ratio is required",
+            "ja": "いいえ、リスク比が必要"
+          }
+        },
+        {
+          "value": "odds-ratio",
+          "label": {
+            "en": "No, odds ratio is required",
+            "ja": "いいえ、オッズ比が必要"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "分かりません"
+          }
+        }
+      ],
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "priority": 191,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "independent-proportions"
+          },
+          {
+            "path": "studyContext.independentProportions.groupCount",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.independentProportions.referenceGroupLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.independentProportions.effectTarget",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "independent-proportions-omnibus-target",
+      "prompt": {
+        "en": "Is an omnibus test of equality across all groups sufficient?",
+        "ja": "すべての群の比率が等しいかを調べるオムニバス検定で十分ですか？"
+      },
+      "help": {
+        "en": "propTest tests equality across all groups; it does not perform pairwise post-hoc comparisons.",
+        "ja": "propTestは全群の比率の等しさを検定します。ペアごとの事後比較は行いません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.independentProportions.omnibusTarget",
+      "options": [
+        {
+          "value": "omnibus-equality",
+          "label": {
+            "en": "Yes, omnibus equality is the target",
+            "ja": "はい、オムニバスの等しさが目的"
+          }
+        },
+        {
+          "value": "pairwise",
+          "label": {
+            "en": "No, pairwise comparisons are required",
+            "ja": "いいえ、ペアごとの比較が必要"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "分かりません"
+          }
+        }
+      ],
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "priority": 191,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "independent-proportions"
+          },
+          {
+            "path": "studyContext.independentProportions.inferenceFramework",
+            "op": "eq",
+            "value": "asymptotic-chi-square"
+          },
+          {
+            "path": "studyContext.independentProportions.groupCount",
+            "op": "gt",
+            "value": 2
+          },
+          {
+            "not": {
+              "path": "studyContext.independentProportions.omnibusTarget",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
     }
   ]
 }
