@@ -666,3 +666,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the rho=0 ordinary log-rank case, the weighting by pooled Kaplan–Meier survival just before event times, and the sensitivity/crossing-curve cautions. No correction proposed.
+
+### `model.survival.cox`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the proportional-hazards and non-informative-censoring assumptions, Efron/timefix defaults, conditional hazard-ratio interpretation, robust-versus-model-based standard-error fields, cause-specific hazard distinction, and survfit limitations. No correction proposed.
