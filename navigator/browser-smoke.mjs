@@ -66,7 +66,7 @@ function buildDiagnosticAccuracyCsv() {
 }
 
 function buildContinuousRocCsv(){
- const rows=["reference,marker"];
+ const rows=["reference_standard,marker"];
  const values=[
   ["control",1],["control",2],["control",3],["control",4],["control",5],["control",6],
   ["case",5],["case",6],["case",7],["case",8],["case",9],["case",10]
@@ -85,7 +85,7 @@ async function testContinuousMarkerRocRouting(page){
  await answerQuestion(page,"What do you want to establish","Evaluate a continuous diagnostic marker");
  await page.locator("#navQuestionForm textarea").fill("Assess continuous-marker discrimination against the prespecified binary reference standard.");
  await page.locator("#navQuestionForm button[type=submit]").click();
- await answerProfileOption(page,"Which binary column defines the reference-standard result","reference (");
+ await answerProfileOption(page,"Which binary column defines the reference-standard result","reference_standard (");
  await answerProfileOption(page,"Which numeric column contains the diagnostic marker","marker (");
  await page.locator("#navQuestionForm textarea").fill("Histopathology assessment within seven days of marker measurement.");
  await page.locator("#navQuestionForm button[type=submit]").click();
