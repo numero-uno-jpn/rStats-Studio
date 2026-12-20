@@ -1791,3 +1791,9 @@
 - Preserved the Welch default and mean-difference orientation; paired-difference assumptions; Fisher/Boschloo/Pearson distinctions; censoring and counting-process risk sets; sample-size units; p-value interpretation; and implementation-specific summary/plot defaults.
 - The new locale follows the schema envelope and English ID order for the first 10 entries. Portuguese translation is in progress (10/168); full parity is not yet expected.
 - Next: translate concepts 11–20.
+
+## 2026-12-20 — Step 246: Brazilian Portuguese translation batch 2
+
+- Translated concepts 11–20 into Brazilian Portuguese: frequency/proportion tables, exploratory outlier flags, correlation, partial correlation, ordinal association, independent Wilcoxon, Brunner–Munzel, paired Wilcoxon, Kruskal–Wallis, and Friedman/Quade.
+- Preserved denominator and missing-category handling; descriptive outlier flags versus model influence; Pearson/Spearman/Kendall estimands; partial adjustment and matrix completeness; latent-normal assumptions versus gamma concordance; and the distinct null/interpretation of independent, relative-effect, paired and blocked rank procedures.
+- Portuguese now contains 20/168 entries in exact English ID order. Next: translate concepts 21–30.
