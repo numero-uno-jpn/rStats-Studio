@@ -764,3 +764,10 @@
 - Reviewed `wilcoxTOST` and its underlying signed-rank/rank-sum implementation.
 - Clarified the rank-sum location-shift versus signed-rank symmetry-centre estimands, Hodges–Lehmann/pseudomedian estimates, normal approximation and tie handling, zero-difference difference between test and effect size, and rank-biserial/concordance/WMW-odds outputs.
 - Documented the absolute root-search tolerance and the distinct EQU/MET conclusions. Marked `test.equivalence.rank` reviewed; counts are now **133 reviewed, 35 draft**.
+
+
+## 2026-12-20 — Step 83: complete two-proportion equivalence review
+
+- Reviewed `binomDiffEquivalenceTest` contract and implementation.
+- Verified the absolute risk-difference bounds, both boundary nulls, maximum one-sided p-value, strict rejection rule, 1−2α dual interval and Miettinen–Nurminen/Farrington–Manning/Wald variance definitions.
+- Documented the Wald zero-variance boundary and that the procedure is for independent groups (not paired or one-sided non-inferiority). Marked `test.equivalence.proportion` reviewed; counts are now **134 reviewed, 34 draft**.
