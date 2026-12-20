@@ -281,10 +281,15 @@ export function getAgreementRaterCandidates(profile, studyContext = {}) {
 
 export function getFleissRaterCandidates(profile) {
   return (profile?.columns || [])
-    .filter(column => isUsableColumn(column) &&
-      ["number", "string"].includes(column.storageType) &&
-      ["nominal", "binary", "ordinal", "count"].includes(columnMeasurement(column)) &&
-      (column.observedLevels || []).length >= 2)
+    .filter(column => {
+      if (!isUsableColumn(column) || !["number", "string"].includes(column.storageType) ||
+          (column.observedLevels || []).length < 2) return false;
+      const measurement = columnMeasurement(column);
+      const nominalLike = ["nominal", "binary", "ordinal", "count"].includes(measurement);
+      const lowCardinalityNumeric = column.storageType === "number" &&
+        Number.isFinite(column.nUnique) && column.nUnique >= 2 && column.nUnique <= 12;
+      return nominalLike || lowCardinalityNumeric;
+    })
     .map(column => columnOption(column));
 }
 
