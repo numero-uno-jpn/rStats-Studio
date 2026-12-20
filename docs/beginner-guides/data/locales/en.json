@@ -3017,7 +3017,8 @@
         "Raters evaluate the same items or follow the selected coefficient's supported design.",
         "The categories and their order, if any, are defined before analysis.",
         "The chance-agreement model and weighting scheme must match the rating design.",
-        "Fleiss' kappa requires complete finite ratings; Cohen's kappa drops incomplete pairs. The optional exact Fleiss form returns Conger's exact kappa without the usual z test."
+        "Fleiss' kappa requires complete finite ratings; Cohen's kappa drops incomplete pairs. The optional exact Fleiss form returns Conger's exact kappa without the usual z test.",
+        "Cohen's kappa defaults to unweighted agreement; equal and squared weights give partial credit to nearby categories. Supply an explicit category order for ordinal weights."
       ],
       "interpretation": [
         "Kappa compares observed agreement with agreement expected from the marginal rating proportions.",
@@ -3028,7 +3029,9 @@
       "cautions": [
         "Kappa is affected by category prevalence and rater marginal distributions.",
         "A high raw agreement percentage can coexist with a modest kappa.",
-        "Do not interpret kappa and Kendall's W as the same reliability measure."
+        "Do not interpret kappa and Kendall's W as the same reliability measure.",
+        "Without explicit levels, kappa2 sorts category labels as text, so a numeric-looking category \"10\" precedes \"2\"; set the intended order explicitly.",
+        "Fleiss exact mode returns Conger's exact kappa without the usual z test; Kendall's W tie correction is off by default."
       ],
       "alternatives": [
         "Use ICC for quantitative ratings.",
