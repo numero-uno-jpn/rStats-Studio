@@ -4556,16 +4556,19 @@
       "assumptions": [
         "The series is ordered and observed at a regular interval.",
         "At least two non-zero demand observations are required by the implementation.",
-        "The method smooths demand sizes and inter-demand intervals separately using the same smoothing parameter."
+        "The method smooths demand sizes and inter-demand intervals separately using the same smoothing parameter.",
+        "The defaults are Croston type, alpha=0.1 and horizon h=10; the same alpha smooths positive demand sizes and inter-demand intervals."
       ],
       "interpretation": [
         "The forecast is based on the smoothed non-zero demand size divided by the smoothed interval between demands, with a variant-specific correction.",
-        "The result is an average demand rate per period, not a model of the timing or probability of each individual demand."
+        "The result is an average demand rate per period, not a model of the timing or probability of each individual demand.",
+        "The Croston forecast is z/p; SBA uses (1−alpha/2)z/p and SBJ uses (1−alpha/(2−alpha))z/p. Inter-demand intervals are counted from time 0 and are not returned."
       ],
       "cautions": [
         "The method does not use explanatory covariates or model calendar effects directly.",
         "Results depend on initialization and the final observation; check the implementation's convention when the series ends with a non-zero demand.",
-        "Do not apply to ordinary dense demand series without considering simpler methods."
+        "Do not apply to ordinary dense demand series without considering simpler methods.",
+        "At least two non-zero observations are required after missing-value handling. When the last observation is non-zero, this implementation forecasts from the state after that observation, which differs from the R forecast convention."
       ],
       "alternatives": [
         "Use naive, seasonal-naive or exponential-smoothing methods for non-intermittent series.",
