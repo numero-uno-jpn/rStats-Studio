@@ -741,3 +741,8 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Ran the full Navigator browser smoke suite under `/rStats-Studio/`, including module imports, catalog JSON loading, CSV import, profile refresh, cell edits, Restart, Quade plan-revision flows, and the CSV request audit.
 - Validation: GitHub Actions run [50561220874](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50561220874) passed on commit 49c4554cc85c314bd537e08b21798301e7355486. The earlier root-path run [50560975428](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50560975428) also passed.
 - Remaining static-hosting work: simulate a failed catalog fetch and verify the retry/recovery path; this test has not yet been run.
+
+### Step 57 — Catalog-load failure and Retry recovery in Chromium (2026-12-20)
+- Added a Playwright route interception that aborts the question-catalog JSON request while allowing the app and other static resources to load.
+- Verified the Navigator displays a recoverable error and does not render a question or shortlist from incomplete catalog data. Removed the interception, activated Retry, and verified the initial question loads successfully.
+- Validation: GitHub Actions run [50561363665](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50561363665) passed on commit 244e137694c115bcea3e59882ccf954fc7f766aa; Node.js suite and full Chromium smoke passed, including retry recovery, repository-subpath loading, CSV request audit, cell-edit reset, and both Quade plan-revision flows.
