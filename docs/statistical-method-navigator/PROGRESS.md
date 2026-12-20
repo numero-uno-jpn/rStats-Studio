@@ -841,3 +841,11 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Added unit tests for candidate filtering, distinct variable selection, question progression, and method routing from the live JSON rule/method catalogs.
 - Validation: pending CI after this commit. All four methods remain marked `not-integrated`; this step adds recommendations only and does not enable execution.
 - Commits: engine `67da381f5042bcf769912f7fc351be82704e1da5`; questions `77c9a6025499c25f385d8af22769f81fb622bdfa`; rules `934d95477390579d14d176ac572e86efa7cf0178`; tests `8535930f07cf4398567a2129a481df100db5d379`; scenarios `6a37d5e3f6714622684caae4b1b7a28310e11ea7`.
+
+### Step 72 — Browser coverage and plan update (2026-12-20)
+- Extended the Chromium smoke test with real CSV-imported categorical datasets and UI-driven answers for four paths: conditional Fisher, independent-binomial Boschloo, general Pearson contingency tables, and paired-binary McNemar.
+- The smoke assertions also check that Fisher and Boschloo are not incorrectly interchanged and that independent-table methods are not offered for paired binary data.
+- Updated `PLAN.md` with the dedicated profile-driven association path and its explicit abstention conditions.
+- Node unit tests and the earlier browser smoke job passed on commit `6a37d5e3f6714622684caae4b1b7a28310e11ea7`; the expanded browser suite is running on commit `8cba0c4cfeff398d4036ff7cb096916fc6ea9b07` (workflow run [50567740842](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50567740842)).
+- Plan commit: `a676d3a406f88382e300d60a880500ca8e667ce5`. Browser test commit: `8cba0c4cfeff398d4036ff7cb096916fc6ea9b07`.
+- Final status: pending expanded Chromium result and catalog integrity re-check.
