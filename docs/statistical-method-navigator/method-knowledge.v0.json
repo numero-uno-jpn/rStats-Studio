@@ -9141,12 +9141,12 @@
         "compare-three-or-more-related-conditions"
       ],
       "estimand": {
-        "en": "Omnibus comparison of treatment location effects in an unreplicated complete-block design, using within-block treatment ranks weighted by the rank of each block's response range. The method is motivated by an additive block-effects model.",
-        "ja": "反復のない完全ブロック計画において、各ブロックの反応範囲の順位でブロック内処置順位を重み付けし、処置位置効果を包括的に比較する。加法的ブロック効果モデルを動機とする方法。"
+        "en": "Omnibus comparison of treatment location effects in an unreplicated complete-block design, using within-block treatment ranks weighted by the rank of each block's response range. Because block response ranges are used, the outcome must be measured on at least an interval scale; the method is motivated by an additive block-effects model.",
+        "ja": "反復のない完全ブロック計画において、各ブロックの反応範囲の順位でブロック内処置順位を重み付けし、処置位置効果を包括的に比較する。ブロック内の反応範囲を使うため、アウトカムは少なくとも間隔尺度で測定されている必要があり、加法的ブロック効果モデルを動機とする方法。"
       },
       "outcomes": [
-        "ordinal",
-        "continuous"
+        "continuous",
+        "positive-continuous"
       ],
       "predictors": [
         "within-block-treatment"
@@ -9172,6 +9172,7 @@
           "The design is an unreplicated complete-block design with exactly one observation for each block-treatment combination.",
           "The block/unit ID and treatment/condition roles are confirmed.",
           "Blocks are independent.",
+          "The outcome is measured on at least an interval scale so that within-block response ranges are meaningful; purely ordinal scores with arbitrary spacing are not eligible.",
           "The additive block-effects assumption is substantively defensible and explicitly confirmed; Quade uses block-range ranks to weight within-block treatment ranks.",
           "The target is an omnibus rank-based treatment comparison."
         ],
@@ -9210,10 +9211,10 @@
           "checkLimit": "This assumption is substantive and cannot be verified by a test of the observed ranks or ranges alone."
         },
         {
-          "id": "ordinal-within-block-ranking",
+          "id": "interval-scale-response-and-ranking",
           "kind": "measurement",
-          "description": "Within-block ordering of the outcome is meaningful.",
-          "checkLimit": "Equal intervals are not required, but numeric codes need confirmed order."
+          "description": "The outcome has at least interval-scale meaning, so differences and ranges within each block are interpretable; within-block ordering is also meaningful.",
+          "checkLimit": "Do not apply to purely ordinal categories or Likert-type scores when category spacing is arbitrary. Use Friedman when only ordering is defensible."
         }
       ],
       "diagnostics": [
@@ -9244,7 +9245,8 @@
         "Do not recommend Quade unless the additive block-effects assumption is substantively defensible and confirmed.",
         "Do not infer complete blocks from row order or equal sample sizes.",
         "Do not use for incomplete blocks or multiple observations per block-treatment cell.",
-        "Do not use for independent groups."
+        "Do not use for independent groups.",
+        "Do not use for purely ordinal outcomes with arbitrary category spacing; Quade ranks the original-data block ranges and therefore needs at least interval-scale measurement."
       ],
       "implementation": {
         "package": "@numero-uno-jpn/rstats",
@@ -9272,7 +9274,7 @@
           "kind": "method-guide",
           "citation": "NIST Dataplot Quade test reference.",
           "url": "https://itl.nist.gov/div898/software/dataplot/refman1/auxillar/quade.htm",
-          "supports": "Complete-block design and the weighted-rank construction based on within-block ranks and ranked ranges."
+          "supports": "Complete-block structure, the use of within-block response ranges and their ranks, and the explicit requirement for at least interval-scale data; Friedman requires only ordinal-scale data."
         },
         {
           "kind": "software-api",
@@ -9285,7 +9287,7 @@
         "status": "source-checked",
         "reviewedOn": "2026-12-20",
         "confidence": "moderate",
-        "notes": "Primary Quade paper, NIST description, R documentation, and exact v1.43.0 implementation checked. The additive block-effects assumption is explicit; statistical reference/simulation validation remains pending."
+        "notes": "Primary Quade paper, NIST description, R documentation, and exact v1.43.0 implementation checked. NIST explicitly requires at least interval-scale data because the method ranks original-data block ranges; pure ordinal outcomes are therefore excluded and routed to Friedman. The additive block-effects assumption remains substantive. Independent reference calculation is documented separately; broader simulation and browser method execution remain pending."
       }
     },
     {
