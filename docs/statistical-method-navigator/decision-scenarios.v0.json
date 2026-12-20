@@ -7179,6 +7179,216 @@
         "unadjusted-pairwise-tests-as-primary"
       ],
       "rationale": "propTest provides an omnibus equality test across groups but does not produce pairwise post-hoc contrasts."
+    },
+    {
+      "id": "paired-multicategory-marginal-homogeneity",
+      "purpose": "association",
+      "variables": {
+        "baseline": {
+          "measurement": "nominal",
+          "levels": [
+            "A",
+            "B",
+            "C"
+          ]
+        },
+        "followUp": {
+          "measurement": "nominal",
+          "levels": [
+            "A",
+            "B",
+            "C"
+          ]
+        }
+      },
+      "design": {
+        "dependence": "paired",
+        "pairedRecordsConfirmed": true,
+        "categoryLabelsAligned": true
+      },
+      "estimand": {
+        "kind": "marginal-homogeneity"
+      },
+      "expectedIncluded": [
+        "stuart-maxwell-marginal-homogeneity"
+      ],
+      "forbidden": [
+        "bowker-symmetry-test"
+      ],
+      "rationale": "The target is equality of row and column marginal distributions, not full transition-table symmetry."
+    },
+    {
+      "id": "paired-multicategory-full-symmetry",
+      "purpose": "association",
+      "variables": {
+        "baseline": {
+          "measurement": "nominal",
+          "levels": [
+            "A",
+            "B",
+            "C"
+          ]
+        },
+        "followUp": {
+          "measurement": "nominal",
+          "levels": [
+            "A",
+            "B",
+            "C"
+          ]
+        }
+      },
+      "design": {
+        "dependence": "paired",
+        "pairedRecordsConfirmed": true,
+        "categoryLabelsAligned": true
+      },
+      "estimand": {
+        "kind": "transition-symmetry"
+      },
+      "expectedIncluded": [
+        "bowker-symmetry-test"
+      ],
+      "forbidden": [
+        "stuart-maxwell-marginal-homogeneity"
+      ],
+      "rationale": "The target requires every off-diagonal transition count to match its mirrored cell."
+    },
+    {
+      "id": "paired-multicategory-level-set-mismatch",
+      "purpose": "association",
+      "variables": {
+        "baseline": {
+          "measurement": "nominal",
+          "levels": [
+            "A",
+            "B",
+            "C"
+          ]
+        },
+        "followUp": {
+          "measurement": "nominal",
+          "levels": [
+            "A",
+            "B",
+            "D"
+          ]
+        }
+      },
+      "design": {
+        "dependence": "paired",
+        "pairedRecordsConfirmed": true,
+        "categoryLabelsAligned": true
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "stuart-maxwell-marginal-homogeneity",
+        "bowker-symmetry-test"
+      ],
+      "rationale": "The observed category sets differ, so the row and column categories cannot be safely aligned."
+    },
+    {
+      "id": "paired-multicategory-meaning-unconfirmed",
+      "purpose": "association",
+      "variables": {
+        "baseline": {
+          "measurement": "nominal",
+          "levels": [
+            "A",
+            "B",
+            "C"
+          ]
+        },
+        "followUp": {
+          "measurement": "nominal",
+          "levels": [
+            "A",
+            "B",
+            "C"
+          ]
+        }
+      },
+      "design": {
+        "dependence": "paired",
+        "pairedRecordsConfirmed": true,
+        "categoryLabelsAligned": false
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "stuart-maxwell-marginal-homogeneity",
+        "bowker-symmetry-test"
+      ],
+      "rationale": "Matching labels are not enough unless the user confirms that category meanings are aligned across measurements."
+    },
+    {
+      "id": "paired-multicategory-baseline-unconfirmed",
+      "purpose": "association",
+      "variables": {
+        "baseline": {
+          "measurement": "nominal",
+          "levels": [
+            "A",
+            "B",
+            "C"
+          ]
+        },
+        "followUp": {
+          "measurement": "nominal",
+          "levels": [
+            "A",
+            "B",
+            "C"
+          ]
+        }
+      },
+      "design": {
+        "dependence": "paired",
+        "pairedRecordsConfirmed": true,
+        "categoryLabelsAligned": true,
+        "baselineColumnId": null
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "stuart-maxwell-marginal-homogeneity",
+        "bowker-symmetry-test"
+      ],
+      "rationale": "The transition-table orientation has not been tied to the study timeline."
+    },
+    {
+      "id": "paired-multicategory-target-uncertain",
+      "purpose": "association",
+      "variables": {
+        "baseline": {
+          "measurement": "nominal",
+          "levels": [
+            "A",
+            "B",
+            "C"
+          ]
+        },
+        "followUp": {
+          "measurement": "nominal",
+          "levels": [
+            "A",
+            "B",
+            "C"
+          ]
+        }
+      },
+      "design": {
+        "dependence": "paired",
+        "pairedRecordsConfirmed": true,
+        "categoryLabelsAligned": true
+      },
+      "estimand": {
+        "kind": "uncertain"
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "stuart-maxwell-marginal-homogeneity",
+        "bowker-symmetry-test"
+      ],
+      "rationale": "Marginal homogeneity and full symmetry are different null hypotheses; the intended one is not known."
     }
   ]
 }
