@@ -1563,6 +1563,51 @@ export function executeWelch(data,outcomeColumn,groupColumn,group1Level,group2Le
 }
 
 
+/** Prepare complete observations for a prespecified Welch one-way omnibus comparison. */
+export function prepareWelchOneWayInputs(data,outcomeColumn,groupColumn,groupLevels,missingHandling){
+ if(!data||typeof data!=="object"||Array.isArray(data))throw new TypeError("A column-oriented dataset is required.");
+ if(typeof outcomeColumn!=="string"||!outcomeColumn||typeof groupColumn!=="string"||!groupColumn||outcomeColumn===groupColumn)throw new Error("Distinct outcome and grouping columns are required.");
+ const outcome=data[outcomeColumn],group=data[groupColumn];
+ if(!Array.isArray(outcome)||!Array.isArray(group))throw new Error("A selected Welch one-way outcome or grouping column is unavailable.");
+ if(outcome.length!==group.length)throw new Error("The Welch one-way outcome and grouping columns have different row counts.");
+ if(!Array.isArray(groupLevels))throw new TypeError("The profile-confirmed group levels are required.");
+ const levels=groupLevels.map(value=>String(value));
+ if(levels.length<3||new Set(levels).size!==levels.length)throw new RangeError("Welch one-way ANOVA requires at least three distinct confirmed groups.");
+ if(!["no-missing-values","exclude-complete-cases-prespecified"].includes(missingHandling))throw new RangeError("A prespecified complete-case policy is required when values are missing.");
+ const grouped=levels.map(()=>[]),counts=levels.map(level=>({level,n:0}));
+ let missingRows=0,missingOutcomeRows=0,missingGroupRows=0,completeRows=0;
+ for(let i=0;i<outcome.length;i++){
+  const label=factorValue(group[i]),raw=outcome[i];
+  if(label===null){missingRows++;missingGroupRows++;continue;}
+  const groupIndex=levels.indexOf(label);
+  if(groupIndex<0)throw new RangeError("Observed group values do not match the profile-confirmed group levels.");
+  if(raw===null||raw===undefined||(typeof raw==="string"&&raw.trim()==="")||(typeof raw==="number"&&Number.isNaN(raw))){
+   missingRows++;missingOutcomeRows++;continue;
+  }
+  const value=typeof raw==="number"?raw:Number(raw);
+  if(!Number.isFinite(value))throw new TypeError("The selected Welch one-way outcome must contain finite numeric values.");
+  grouped[groupIndex].push(value);counts[groupIndex].n++;completeRows++;
+ }
+ if(missingRows>0&&missingHandling!=="exclude-complete-cases-prespecified")throw new RangeError("Missing outcome/group rows require a prespecified complete-case policy.");
+ const insufficient=counts.filter(group=>group.n<2);
+ if(insufficient.length)throw new RangeError("Every confirmed group must have at least two complete observations.");
+ return {groups:grouped,groupCounts:counts,outcomeColumn,groupColumn,groupLevels:levels,totalRows:outcome.length,
+  completeRows,missingRows,missingOutcomeRows,missingGroupRows,numberOfGroups:levels.length};
+}
+
+/** Execute Welch's one-way omnibus test; inference is delegated to rStats.js onewayTest. */
+export function executeWelchOneWay(data,outcomeColumn,groupColumn,groupLevels,missingHandling,onewayTest){
+ if(typeof onewayTest!=="function")throw new TypeError("The pinned rStats.js onewayTest export is required.");
+ const prepared=prepareWelchOneWayInputs(data,outcomeColumn,groupColumn,groupLevels,missingHandling);
+ const result=onewayTest(prepared.groups,{varEqual:false});
+ if(!result||!Number.isFinite(result.statistic)||!Array.isArray(result.parameter)||result.parameter.length!==2||
+  result.parameter.some(value=>!Number.isFinite(value)||value<=0)||!Number.isFinite(result.pValue)||result.pValue<0||result.pValue>1){
+  throw new TypeError("rStats.js onewayTest returned an invalid Welch one-way result.");
+ }
+ return {methodId:"welch-one-way-means",...prepared,result};
+}
+
+
 /** Prepare aligned, wide-format pairs for a prespecified within-unit mean-difference analysis. */
 export function preparePairedMeanInputs(data,firstColumn,secondColumn,missingHandling){
  if(!data||typeof data!=="object"||Array.isArray(data))throw new TypeError("A column-oriented dataset is required.");
