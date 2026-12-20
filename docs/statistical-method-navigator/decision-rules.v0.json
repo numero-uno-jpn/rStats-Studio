@@ -3166,6 +3166,48 @@
             "path": "studyContext.multiplicityContext.requestedRankPosthocProcedure",
             "op": "eq",
             "value": "dunn"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.manyToOneRankAlternative",
+            "op": "in",
+            "value": [
+              "two.sided",
+              "greater",
+              "less"
+            ]
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.primaryOutcome.measurementType",
+                "op": "eq",
+                "value": "continuous"
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.primaryOutcome.measurementType",
+                    "op": "eq",
+                    "value": "ordinal"
+                  },
+                  {
+                    "path": "studyContext.measurementContext.categoryOrderConfirmed",
+                    "op": "eq",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.measurementContext.orderedLevels",
+                    "op": "exists",
+                    "value": true
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -17015,6 +17057,347 @@
       ],
       "status": "source-checked",
       "notes": "This method-specific abstention does not prevent unrelated exploratory descriptions."
+    },
+    {
+      "id": "dunn-many-to-one-family-prespec-needs-confirmation",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "nemenyi-many-to-one-family-prespecification",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "in",
+            "value": [
+              "ordinal",
+              "continuous"
+            ]
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.primaryOutcome.measurementType",
+                "op": "eq",
+                "value": "continuous"
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.primaryOutcome.measurementType",
+                    "op": "eq",
+                    "value": "ordinal"
+                  },
+                  {
+                    "path": "studyContext.measurementContext.categoryOrderConfirmed",
+                    "op": "eq",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.measurementContext.orderedLevels",
+                    "op": "exists",
+                    "value": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.groupColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "multiple-independent-groups"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "many-to-one"
+          },
+          {
+            "not": {
+              "path": "studyContext.multiplicityContext.primaryComparisonFamilySpecified",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "The treatment-versus-control rank-comparison family must be specified before outcome inspection.",
+        "ja": "処置群対対照群の順位比較ファミリーはアウトカム確認前に指定されている必要があります。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 139,
+      "evidenceRefs": [
+        "dunn-many-to-one-after-kruskal"
+      ],
+      "testCaseIds": [
+        "dunn-many-to-one-family-prespec-needs-confirmation",
+        "dunn-many-to-one-family-not-prespecified"
+      ],
+      "status": "source-checked",
+      "notes": "Ask for family-level prespecification before selecting the control or rank post-hoc procedure."
+    },
+    {
+      "id": "dunn-many-to-one-family-not-prespecified-abstain",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "dunn-many-to-one-after-kruskal"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "many-to-one"
+          },
+          {
+            "path": "studyContext.multiplicityContext.primaryComparisonFamilySpecified",
+            "op": "in",
+            "value": [
+              "no",
+              "partly",
+              "unsure"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The rank-based treatment-versus-control family was not fully prespecified; do not select it after seeing observed ranks or p-values.",
+        "ja": "順位に基づく処置群対対照群の比較ファミリーが完全には事前指定されていません。観測順位やp値を見てから選んではいけません。"
+      },
+      "severity": "error",
+      "hardConstraint": false,
+      "priority": 141,
+      "evidenceRefs": [
+        "dunn-many-to-one-after-kruskal"
+      ],
+      "testCaseIds": [
+        "dunn-many-to-one-family-not-prespecified"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "dunn-many-to-one-alternative-needs-confirmation",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "dunn-many-to-one-alternative",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "in",
+            "value": [
+              "ordinal",
+              "continuous"
+            ]
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.primaryOutcome.measurementType",
+                "op": "eq",
+                "value": "continuous"
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.primaryOutcome.measurementType",
+                    "op": "eq",
+                    "value": "ordinal"
+                  },
+                  {
+                    "path": "studyContext.measurementContext.categoryOrderConfirmed",
+                    "op": "eq",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.measurementContext.orderedLevels",
+                    "op": "exists",
+                    "value": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "multiple-independent-groups"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "path": "studyContext.design.controlGroupLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "many-to-one"
+          },
+          {
+            "path": "studyContext.multiplicityContext.primaryComparisonFamilySpecified",
+            "op": "eq",
+            "value": "yes"
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedRankPosthocProcedure",
+            "op": "eq",
+            "value": "dunn"
+          },
+          {
+            "not": {
+              "path": "studyContext.multiplicityContext.manyToOneRankAlternative",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "Prespecify the direction for every treatment-minus-control mean-rank contrast; do not choose a one-sided alternative after inspecting the ranks.",
+        "ja": "すべての処置群−対照群の平均順位差について方向を事前指定してください。順位を確認した後に片側仮説を選んではいけません。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 150,
+      "evidenceRefs": [
+        "dunn-many-to-one-after-kruskal"
+      ],
+      "testCaseIds": [
+        "dunn-many-to-one-alternative-needs-confirmation",
+        "dunn-many-to-one-alternative-unsure"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "dunn-many-to-one-alternative-unsure-abstain",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "dunn-many-to-one-after-kruskal"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "many-to-one"
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedRankPosthocProcedure",
+            "op": "eq",
+            "value": "dunn"
+          },
+          {
+            "path": "studyContext.multiplicityContext.manyToOneRankAlternative",
+            "op": "eq",
+            "value": "unsure"
+          }
+        ]
+      },
+      "reason": {
+        "en": "The direction of the treatment-control rank hypotheses is unresolved; do not infer it from observed ranks.",
+        "ja": "処置群対対照群の順位仮説の方向が未確定です。観測順位から方向を推測してはいけません。"
+      },
+      "severity": "error",
+      "hardConstraint": false,
+      "priority": 151,
+      "evidenceRefs": [
+        "dunn-many-to-one-after-kruskal"
+      ],
+      "testCaseIds": [
+        "dunn-many-to-one-alternative-unsure"
+      ],
+      "status": "source-checked"
     }
   ],
   "selectionPolicy": {
