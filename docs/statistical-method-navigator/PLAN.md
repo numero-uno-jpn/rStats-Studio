@@ -241,7 +241,7 @@ This checkpoint supersedes the older catalog counts in the initial implementatio
 
 The last verified CI checkpoint available during this review is commit `6cdc2b1474f0b92856df0444d6672438825fcc16` (workflow run [50559949642](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50559949642)): Node tests and the Chromium browser smoke job both completed successfully. This is a recorded checkpoint, not a claim that every method's numerical implementation has been validated.
 
-Recommendation-rule validation and positive, negative, and boundary coverage remain mandatory before broadening execution. Twelve methods are now runnable: Pearson, Spearman, Kendall, independent proportions (propTest), Stuart–Maxwell, Bowker, Pearson chi-square, Fisher, Boschloo, asymptotic McNemar, exact conditional McNemar, and Cohen's kappa. Do not expand the runnable set until each additional method's exact API contract, missing-data behavior, and numerical results are independently checked.
+Recommendation-rule validation and positive, negative, and boundary coverage remain mandatory before broadening execution. Thirteen methods are now runnable: Pearson, Spearman, Kendall, independent proportions (propTest), Stuart–Maxwell, Bowker, Fleiss kappa, Pearson chi-square, Fisher, Boschloo, asymptotic McNemar, exact conditional McNemar, and Cohen's kappa. Do not expand the runnable set until each additional method's exact API contract, missing-data behavior, and numerical results are independently checked.
 
 ## Implementation update — categorical association path (2026-12-20)
 
@@ -333,9 +333,9 @@ Boschloo's route requires explicit confirmation of all interpretation-defining r
 
 ### Current implementation snapshot (2026-12-20)
 
-- Catalog totals: 86 methods, 104 decision rules, 66 questions, and 151 scenarios.
-- 42 methods are connected to at least one candidate-producing rule (48.8%); 44 methods remain documented but unroutable.
-- Twelve methods are `implemented-and-verified`; 30 routed methods remain recommendation-only; 74 methods remain non-runnable.
+- Catalog totals: 86 methods, 111 decision rules, 70 questions, and 159 scenarios.
+- 43 methods are connected to at least one candidate-producing rule (50.0%); 43 methods remain documented but unroutable.
+- Thirteen methods are `implemented-and-verified`; 30 routed methods remain recommendation-only; 73 methods remain non-runnable.
 - The current routing inventory and next priorities are maintained in `ROUTING-COVERAGE.md`; the detailed source and implementation audit is maintained in `METHOD-COVERAGE-REGISTER.md`.
 
 
@@ -355,3 +355,12 @@ Boschloo's route requires explicit confirmation of all interpretation-defining r
 - Execution builds a square transition table after exact category-set validation and delegates to rStats.js v1.43.0 `tests.stuartMaxwellTest` or `tests.mcnemarTest` (Bowker for k>2). Incomplete pairs are counted and excluded; no local inferential calculations or expected counts are added.
 - Browser reference table `[[20,3,2],[4,15,6],[1,5,30]]`, 86 complete pairs: Stuart–Maxwell X-squared = 0.305344, df = 2, p = 0.858411; Bowker X-squared = 0.5671, df = 3, p = 0.903921.
 - GitHub Actions run [50580550149](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50580550149) passed all 75 Node.js tests and the full Chromium browser smoke suite.
+
+
+### Thirteenth verified execution — Fleiss kappa for multiple raters (2026-12-20)
+
+- Added a dedicated multi-rater agreement purpose with a multi-select rater-column question (minimum three distinct columns). The route confirms independent subjects, nominal scale, and common category definitions across raters.
+- Numeric-coded low-cardinality columns are allowed as candidates only because the user explicitly confirms that the codes represent nominal categories. Ordinal targets abstain.
+- The adapter maps the shared category labels to integer codes, keeps rows as subjects and columns as raters, rejects any missing rating, and delegates the coefficient and z test to rStats.js v1.43.0 `tests.kappamFleiss` with `exact:false`.
+- Browser reference example (5 subjects, 3 raters): κ = 0.391892, z = 2.13174, p = 0.0330284. The browser test also verified that selecting fewer than three rater columns is rejected.
+- GitHub Actions run [50581493540](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50581493540) passed all 79 Node.js tests and the full Chromium browser smoke suite.
