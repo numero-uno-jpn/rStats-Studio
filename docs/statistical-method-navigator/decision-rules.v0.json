@@ -3893,6 +3893,48 @@
             "path": "studyContext.multiplicityContext.requestedRankPosthocProcedure",
             "op": "eq",
             "value": "steel"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.manyToOneRankAlternative",
+            "op": "in",
+            "value": [
+              "two.sided",
+              "greater",
+              "less"
+            ]
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.primaryOutcome.measurementType",
+                "op": "eq",
+                "value": "continuous"
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.primaryOutcome.measurementType",
+                    "op": "eq",
+                    "value": "ordinal"
+                  },
+                  {
+                    "path": "studyContext.measurementContext.categoryOrderConfirmed",
+                    "op": "eq",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.measurementContext.orderedLevels",
+                    "op": "exists",
+                    "value": true
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -18045,6 +18087,411 @@
       "testCaseIds": [
         "conover-many-to-one-omnibus-not-rejected",
         "conover-many-to-one-omnibus-not-run"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "steel-many-to-one-family-prespec-needs-confirmation",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "nemenyi-many-to-one-family-prespecification",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "in",
+            "value": [
+              "ordinal",
+              "continuous"
+            ]
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.primaryOutcome.measurementType",
+                "op": "eq",
+                "value": "continuous"
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.primaryOutcome.measurementType",
+                    "op": "eq",
+                    "value": "ordinal"
+                  },
+                  {
+                    "path": "studyContext.measurementContext.categoryOrderConfirmed",
+                    "op": "eq",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.measurementContext.orderedLevels",
+                    "op": "exists",
+                    "value": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.groupColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "multiple-independent-groups"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "many-to-one"
+          },
+          {
+            "not": {
+              "path": "studyContext.multiplicityContext.primaryComparisonFamilySpecified",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "The Steel treatment-versus-control family must be specified before outcome inspection.",
+        "ja": "Steelの処置群対対照群ファミリーはアウトカム確認前に指定されている必要があります。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 139,
+      "evidenceRefs": [
+        "steel-many-to-one-rank-sum"
+      ],
+      "testCaseIds": [
+        "steel-many-to-one-family-prespec-needs-confirmation",
+        "steel-many-to-one-family-not-prespecified"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "steel-many-to-one-family-not-prespecified-abstain",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "steel-many-to-one-rank-sum"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "many-to-one"
+          },
+          {
+            "path": "studyContext.multiplicityContext.primaryComparisonFamilySpecified",
+            "op": "in",
+            "value": [
+              "no",
+              "partly",
+              "unsure"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The treatment-versus-control rank-sum family was not fully prespecified; do not select it after seeing the observed ranks or p-values.",
+        "ja": "処置群対対照群の順位和ファミリーが完全には事前指定されていません。観測順位やp値を見てから選んではいけません。"
+      },
+      "severity": "error",
+      "hardConstraint": false,
+      "priority": 141,
+      "evidenceRefs": [
+        "steel-many-to-one-rank-sum"
+      ],
+      "testCaseIds": [
+        "steel-many-to-one-family-not-prespecified"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "steel-many-to-one-alternative-needs-confirmation",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "many-to-one-rank-alternative",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "in",
+            "value": [
+              "ordinal",
+              "continuous"
+            ]
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.primaryOutcome.measurementType",
+                "op": "eq",
+                "value": "continuous"
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.primaryOutcome.measurementType",
+                    "op": "eq",
+                    "value": "ordinal"
+                  },
+                  {
+                    "path": "studyContext.measurementContext.categoryOrderConfirmed",
+                    "op": "eq",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.measurementContext.orderedLevels",
+                    "op": "exists",
+                    "value": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "multiple-independent-groups"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "path": "studyContext.design.controlGroupLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "many-to-one"
+          },
+          {
+            "path": "studyContext.multiplicityContext.primaryComparisonFamilySpecified",
+            "op": "eq",
+            "value": "yes"
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedRankPosthocProcedure",
+            "op": "eq",
+            "value": "steel"
+          },
+          {
+            "not": {
+              "path": "studyContext.multiplicityContext.manyToOneRankAlternative",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "Prespecify the direction for each treatment-control rank comparison; do not choose a one-sided alternative after inspecting the data.",
+        "ja": "各処置群対対照群の順位比較の方向を事前指定してください。データ確認後に片側仮説を選んではいけません。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 150,
+      "evidenceRefs": [
+        "steel-many-to-one-rank-sum"
+      ],
+      "testCaseIds": [
+        "steel-many-to-one-alternative-needs-confirmation",
+        "steel-many-to-one-alternative-unsure"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "steel-many-to-one-alternative-unsure-abstain",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "steel-many-to-one-rank-sum"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "many-to-one"
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedRankPosthocProcedure",
+            "op": "eq",
+            "value": "steel"
+          },
+          {
+            "path": "studyContext.multiplicityContext.manyToOneRankAlternative",
+            "op": "eq",
+            "value": "unsure"
+          }
+        ]
+      },
+      "reason": {
+        "en": "The direction of the treatment-control rank hypotheses is unresolved; do not infer it from observed values.",
+        "ja": "処置群対対照群の順位仮説の方向が未確定です。観測値から方向を推測してはいけません。"
+      },
+      "severity": "error",
+      "hardConstraint": false,
+      "priority": 151,
+      "evidenceRefs": [
+        "steel-many-to-one-rank-sum"
+      ],
+      "testCaseIds": [
+        "steel-many-to-one-alternative-unsure"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "steel-distribution-shape-interpretation-needs-confirmation",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "steel-distribution-shape-interpretation",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "many-to-one"
+          },
+          {
+            "path": "studyContext.multiplicityContext.primaryComparisonFamilySpecified",
+            "op": "eq",
+            "value": "yes"
+          },
+          {
+            "path": "studyContext.design.controlGroupLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedRankPosthocProcedure",
+            "op": "eq",
+            "value": "steel"
+          },
+          {
+            "path": "studyContext.multiplicityContext.manyToOneRankAlternative",
+            "op": "in",
+            "value": [
+              "two.sided",
+              "less",
+              "greater"
+            ]
+          },
+          {
+            "not": {
+              "path": "studyContext.multiplicityContext.steelDistributionShapesComparable",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "Clarify whether a location-shift interpretation is defensible; otherwise interpret Steel as stochastic rank superiority.",
+        "ja": "位置のずれとして解釈できるか確認してください。できない場合はSteel法を確率的順位優越として解釈します。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 155,
+      "evidenceRefs": [
+        "steel-many-to-one-rank-sum"
+      ],
+      "testCaseIds": [
+        "steel-many-to-one-shape-interpretation-needs-confirmation"
       ],
       "status": "source-checked"
     }
