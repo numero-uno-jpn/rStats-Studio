@@ -806,3 +806,11 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Updated column option labels to show both storage type and inferred measurement type, plus valid count and observed level count (for example, `score (number; unknown; n=12; levels=5)`).
 - Browser assertions now verify the primary outcome, group, paired-unit ID, and binary event option labels include the correct storage/measurement metadata and exclude ineligible columns.
 - Validation: GitHub Actions run [50563707589](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50563707589) passed on commit 6be61daade4a5334ec5fd19b3488290504cac31c; Node.js suite **36/36 passed**, full Chromium smoke passed.
+
+### Step 68 — Public API provenance separated from Studio execution status (2026-12-20)
+- Audited all 86 method records against the pinned rStats.js `v1.43.0` package metadata and public entry modules (`root`, `tests`, `regression`, and `mixed`). All 45 unique pinned source paths exist in the tag tree, and each method's declared export symbol(s) are present in its corresponding public entrypoint.
+- Added explicit metadata to every method: `apiAvailability: verified-public-export` and `studioExecutionStatus: not-integrated`. Kept the existing `status: needs-integration` field as a compatibility marker.
+- Tightened the execution gate: a method is runnable only when the public export is verified, Studio execution is explicitly `implemented-and-verified`, the legacy implementation status is `implemented`, and the method is not on the explicit non-runnable list.
+- The recommendation card now displays the public API verification, pinned rStats.js version/export, and Studio integration status as separate facts. All 86 methods are currently marked not integrated; **zero methods are runnable**.
+- Validation: Node.js run [50564185773](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50564185773) passed **37/37**; Chromium run [50564157514](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50564157514) passed, including status display and absence of an execution button.
+- Remaining work: source-path/export presence is checked, but the complete argument-contract and numerical-result audit is not yet complete. No method should be enabled for execution before that audit and an independent Studio integration test.
