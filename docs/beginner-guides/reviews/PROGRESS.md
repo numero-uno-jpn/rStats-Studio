@@ -4,97 +4,84 @@
 - Branch: `work/beginner-guides-data`
 - Review manual: `docs/beginner-guides/TRANSLATION_REVIEW_MANUAL.md`
 - Scope: 7 target locales × 168 concepts = 1,176 concept-locale entries.
-- Review unit: one concept in one locale, with all eight fields and every array item checked against English.
-- Translation JSON files are not to be changed during this review; review records are committed here.
+- Review unit: one concept in one locale, with all eight fields and every array item checked directly against English.
+- Translation JSON files were not modified.
 
-## Baseline structural check
+## Corrected source paths
 
-All eight locale JSON files were retrieved from the assigned branch. Each contains 168 entries with unique IDs and the expected eight fields: `title`, `summary`, `question`, `whenToUse`, `assumptions`, `interpretation`, `cautions`, and `alternatives`. This is a structural check only and does not count as linguistic/statistical review.
+The manual was corrected to use the actual branch paths:
+
+- English: `docs/beginner-guides/data/locales/en.json`
+- Japanese: `docs/beginner-guides/data/locales/ja.json`
+- Simplified Chinese: `docs/beginner-guides/data/locales/zh-CN.json`
+- Korean: `docs/beginner-guides/data/locales/ko.json`
+- Spanish: `docs/beginner-guides/data/locales/es.json`
+- German: `docs/beginner-guides/data/locales/de.json`
+- French: `docs/beginner-guides/data/locales/fr.json`
+- Brazilian Portuguese: `docs/beginner-guides/data/locales/pt-BR.json`
+- Concepts: `docs/beginner-guides/data/concepts.json`
+
+## Structural verification
+
+All eight locale JSON files were retrieved from the assigned branch. Each contains 168 entries with 168 unique IDs and all eight required fields: `title`, `summary`, `question`, `whenToUse`, `assumptions`, `interpretation`, `cautions`, and `alternatives`. This structural verification does not count as linguistic/statistical review.
 
 ## Content-review coverage
 
-| Locale | Fully reviewed | Findings | Blocked / not reviewed |
-|---|---:|---:|---:|
-| Japanese (`ja`) | 168 / 168 | 36 | 0 |
-| Simplified Chinese (`zh-CN`) | 140 / 168 | 49 | 28 |
-| Korean (`ko`) | 0 / 168 | 0 | 168 |
-| Spanish (`es`) | 0 / 168 | 0 | 168 |
-| German (`de`) | 0 / 168 | 0 | 168 |
-| French (`fr`) | 0 / 168 | 0 | 168 |
-| Brazilian Portuguese (`pt-BR`) | 0 / 168 | 0 | 168 |
-| **Total** | **308 / 1,176** | **85** | **868** |
+| Locale | Fully reviewed | Concepts with findings | No issue | Blocked / not reviewed |
+|---|---:|---:|---:|---:|
+| Japanese (`ja`) | 168 / 168 | 36 | 132 | 0 |
+| Simplified Chinese (`zh-CN`) | 168 / 168 | 50 | 118 | 0 |
+| Korean (`ko`) | 0 / 168 | 0 | 0 | 168 |
+| Spanish (`es`) | 0 / 168 | 0 | 0 | 168 |
+| German (`de`) | 0 / 168 | 0 | 0 | 168 |
+| French (`fr`) | 0 / 168 | 0 | 0 | 168 |
+| Brazilian Portuguese (`pt-BR`) | 0 / 168 | 0 | 0 | 168 |
+| **Total** | **336 / 1,176** | **86** | **250** | **840** |
 
-Japanese (`ja`): all 168 concepts are fully reviewed. 132 have no issue and 36 concepts have findings, comprising 37 findings (0 critical, 9 major, 28 minor; 0 suggestions). The full review and proposed replacements are in `docs/beginner-guides/reviews/ja.md`. The earlier report's stale opening coverage table and “not yet reviewed” note were corrected.
+Only fully reviewed concepts count toward coverage. The six locales with 0/168 have not been reviewed and are explicitly unreviewed, not passed.
 
-## Review inputs and commits
+## Field-level findings
 
-- English source SHA: `d643a4e517591338b8a4fea1e0e93d694e15e228`
-- Japanese locale SHA: `4a976bbce63dd48786ba4cce49cce96054ff92cd`
-- Concepts SHA: `1fdd822ae4baf47fadff3d8d38bb3d069ce860b7`
-- Manual path correction commit: `e047155f1f45e9dcadd3bfbdb44a747548fce65a`
-- Japanese review completion commit: `afb0919bf0ecd7d7b40779c2dfe9b7640c6e6c4d`
+| Locale | Critical | Major | Minor | Suggestion | Total |
+|---|---:|---:|---:|---:|---:|
+| Japanese | 0 | 9 | 28 | 0 | 37 |
+| Simplified Chinese | 2 | 79 | 3 | 0 | 84 |
+| **Reviewed locales total** | **2** | **88** | **31** | **0** | **121** |
 
-## Next step
+The concept-level count in the coverage table is not the same as the number of field-level findings: a concept can contain multiple findings.
 
-Proceed to Simplified Chinese (`zh-CN`), reviewing all 168 concepts independently. Update its locale report and this file when the locale review is complete.
+## Reports
 
+- Japanese: `docs/beginner-guides/reviews/ja.md` — all 168 IDs reviewed; 36 concepts with findings.
+- Simplified Chinese: `docs/beginner-guides/reviews/zh-CN.md` — all 168 IDs reviewed; 50 concepts with findings.
+- Korean, Spanish, German, French and Brazilian Portuguese reports have not yet been completed.
 
-## Latest checkpoint — Simplified Chinese
+Both completed locale reports contain ID-ordered review records, actionable replacement text, severity and reasons. Neither locale is marked as passed because substantive translation findings remain.
 
-- Report: `docs/beginner-guides/reviews/zh-CN.md`
-- Coverage: 14 / 168 fully reviewed; 12 without issue; 2 with findings; 154 not yet reviewed.
-- Findings: 1 Major, 1 Minor.
-- English source SHA: `d643a4e517591338b8a4fea1e0e93d694e15e228`
-- Simplified Chinese SHA: `9304352ff9a1ac955ef734dbc9ff84ae5e46fabe`
-- Review report commit: `6df7f942545a5643ce9e65ceb7c5c107c10a6bc2`
-- Next: continue Simplified Chinese from the next unreviewed concept ID; do not count partial inspection.
+## Source and locale file SHAs
 
+| File | Blob SHA |
+|---|---|
+| English source | `d643a4e517591338b8a4fea1e0e93d694e15e228` |
+| Japanese | `4a976bbce63dd48786ba4cce49cce96054ff92cd` |
+| Simplified Chinese | `9304352ff9a1ac955ef734dbc9ff84ae5e46fabe` |
+| Korean | `caca9db901254988f53f197589422fe1e3924a4e` |
+| Spanish | `ba7c85e7ae91259b4a661d1f62601fedd2aa25ab` |
+| German | `a8cb6578742e9b35c1ab31b3a835965584ae2e3c` |
+| French | `50891bd2722c94390494f84e088471d67417bdb8` |
+| Brazilian Portuguese | `4e8bbca39a1dd6ff09a50759dc51b7b2a5e05609` |
+| Concepts | `1fdd822ae4baf47fadff3d8d38bb3d069ce860b7` |
 
-- Simplified Chinese checkpoint: 28 / 168 fully reviewed; 26 no issue; 2 concepts with findings (1 Major, 1 Minor); 140 unreviewed.
-- Updated report: `docs/beginner-guides/reviews/zh-CN.md`
-- Latest report commit: `5a498b444294b25ac6e9006bcf634e151cc379e5`
+## Step history
 
+1. Corrected the manual's locale and concepts paths. Commit: `e047155f1f45e9dcadd3bfbdb44a747548fce65a`.
+2. Completed and corrected the Japanese review record. Review report commit: `afb0919bf0ecd7d7b40779c2dfe9b7640c6e6c4d`.
+3. Reviewed Simplified Chinese in concept-ID order, maintaining exact coverage and findings at each checkpoint. Final report commit: `b6227107da567f79f75c00f0ff4514389efa7f01`.
 
-- Simplified Chinese checkpoint: 42 / 168 fully reviewed; 30 no issue; 12 concepts with findings (1 Critical, 28 Major; 29 field-level findings); 126 unreviewed.
-- Updated report: `docs/beginner-guides/reviews/zh-CN.md`
-- Latest report commit: `1a38202682886680e696654b2d3977eb05638f8d`
+## Remaining work
 
+Review Korean, Spanish, German, French and Brazilian Portuguese independently, one locale at a time. For each locale, compare all 168 IDs and all eight fields plus every array item against the English source. Do not infer defects from another locale. Save and commit each completed locale report, then update this progress file. Do not modify translation JSON files unless separately authorized.
 
-- Simplified Chinese checkpoint: 56 / 168 fully reviewed; 44 no issue; 12 concepts with findings (1 Critical, 28 Major; 29 field-level findings); 112 unreviewed.
-- Updated report: `docs/beginner-guides/reviews/zh-CN.md`
-- Latest report commit: `9582055169999bc89592e7b27d920f53a5583851`
+## Scope limitation
 
-
-- Simplified Chinese checkpoint: 70 / 168 fully reviewed; 57 no issue; 13 concepts with findings (1 Critical, 29 Major; 30 field-level findings); 98 unreviewed.
-- Updated report: `docs/beginner-guides/reviews/zh-CN.md`
-- Latest report commit: `e05d228be75b0cd1f525bbc6e605f9ba38da5638`
-
-
-- Simplified Chinese checkpoint: 84 / 168 fully reviewed; 66 no issue; 18 concepts with findings; 84 unreviewed.
-- Simplified Chinese field-level findings: 47 (2 Critical, 43 Major, 2 Minor; 0 Suggestions).
-- Updated report: `docs/beginner-guides/reviews/zh-CN.md`
-- Latest report commit: `8aef6fb2e19d9e683a0142aabbdef5ab43670553`
-
-
-- Simplified Chinese checkpoint: 98 / 168 fully reviewed; 66 no issue; 32 concepts with findings; 70 unreviewed.
-- Simplified Chinese field-level findings: 65 (2 Critical, 61 Major, 2 Minor; 0 Suggestions).
-- Updated report: `docs/beginner-guides/reviews/zh-CN.md`
-- Latest report commit: `ef29d8fbf9ca8ac742c92b0dcee22f4f5478fd27`
-
-
-- Simplified Chinese checkpoint: 112 / 168 fully reviewed; 66 no issue; 46 concepts with findings; 56 unreviewed.
-- Simplified Chinese field-level findings: 79 (2 Critical, 75 Major, 2 Minor; 0 Suggestions).
-- Updated report: `docs/beginner-guides/reviews/zh-CN.md`
-- Latest report commit: `c6b42216930869b16f067348be6312b953247e2d`
-
-
-- Simplified Chinese checkpoint: 126 / 168 fully reviewed; 77 no issue; 49 concepts with findings; 42 unreviewed.
-- Simplified Chinese field-level findings: 83 (2 Critical, 66 Major, 2 Minor; 0 Suggestions).
-- Updated report: `docs/beginner-guides/reviews/zh-CN.md`
-- Latest report commit: `9d90e7224e6e1f62185a2b3b3e33d80237e3d222`
-
-
-- Simplified Chinese checkpoint: 140 / 168 fully reviewed; 91 no issue; 49 concepts with findings; 28 unreviewed.
-- Simplified Chinese field-level findings: 83 (2 Critical, 66 Major, 2 Minor; 0 Suggestions).
-- Updated report: `docs/beginner-guides/reviews/zh-CN.md`
-- Latest report commit: `2b425f792d4906e9053c9f7aeca0222955b0c5a9`
+This pass reviews translations against the English source and the repository's terminology guidance. The English source itself has not been independently audited against all external method references; possible source-content issues requiring that separate audit must not be treated as confirmed translation defects.
