@@ -800,3 +800,9 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Verified the source evidence link is present and the method's `needs-integration` status is shown as not yet integrated. The card exposes no Run/execute button.
 - Validation: GitHub Actions run [50563445395](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50563445395) passed on commit e7b9521e669e42633e745a789ab851d01d28b96f; Node.js suite **36/36 passed**, full Chromium smoke passed.
 - Scope limitation: this is a focused rendering/execution-gating check for the exact-binomial method card, not a completeness audit of every method record or a numerical validation of the underlying statistical API.
+
+### Step 67 — Profile-driven first question and storage-type labels (2026-12-20)
+- Verified the first research-purpose question is filtered from the loaded profile: the default dataset exposes prediction because it has multiple numeric columns, while diagnostic-accuracy analysis is omitted because the required binary columns are absent.
+- Updated column option labels to show both storage type and inferred measurement type, plus valid count and observed level count (for example, `score (number; unknown; n=12; levels=5)`).
+- Browser assertions now verify the primary outcome, group, paired-unit ID, and binary event option labels include the correct storage/measurement metadata and exclude ineligible columns.
+- Validation: GitHub Actions run [50563707589](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50563707589) passed on commit 6be61daade4a5334ec5fd19b3488290504cac31c; Node.js suite **36/36 passed**, full Chromium smoke passed.
