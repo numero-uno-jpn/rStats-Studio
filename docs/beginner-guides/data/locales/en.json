@@ -1117,8 +1117,8 @@
     },
     {
       "id": "test.equivalence.mean",
-      "title": "TOST for mean equivalence",
-      "summary": "Uses two one-sided tests to assess whether a population mean or mean difference lies within prespecified equivalence bounds.",
+      "title": "TOST for mean equivalence and minimal effects",
+      "summary": "Uses two one-sided t procedures for mean equivalence; selected implementations also test for a minimal effect beyond a prespecified bound.",
       "question": "Is the mean effect entirely inside the interval of values considered practically negligible?",
       "whenToUse": [
         "Use for a one-sample mean, two independent means or paired mean difference when the outcome is quantitative.",
@@ -1150,7 +1150,7 @@
     {
       "id": "test.equivalence.rank",
       "title": "Rank-based equivalence test",
-      "summary": "Uses two one-sided Wilcoxon procedures to assess whether a location shift or symmetry centre lies within prespecified bounds.",
+      "summary": "Uses two one-sided Wilcoxon procedures for rank-based equivalence, with an optional minimal-effect mode.",
       "question": "Is the rank-based location effect entirely inside the prespecified equivalence range?",
       "whenToUse": [
         "Use when a rank-based location estimand is appropriate for one sample, two independent samples or paired measurements.",
