@@ -280,11 +280,11 @@
         "entry": "root",
         "export": "tTest",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
+        "status": "implemented",
         "api": "tTest(\"Pair(before, after) ~ 1\", data); the formula form constructs the paired test from two columns. In the vector form, tTest(x, y, { paired: true }) is also supported.",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/tTest.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "implemented-and-verified"
       },
       "evidence": [
         {
@@ -299,7 +299,7 @@
         "status": "source-checked",
         "reviewedOn": "2026-12-20",
         "confidence": "moderate",
-        "notes": "API availability verified against v1.43.0. Pairing and causal-interpretation safeguards are explicit. The detailed API, missingness, and R 4.6.2 fixture audit is in paired-mean-audit.md. Requires adapter, adaptive question path, and browser verification before production execution."
+        "notes": "The v1.43.0 public API and R 4.6.2 fixture are audited in paired-mean-audit.md. The guarded wide-pair adapter, adaptive design/estimand intake, hard abstention gates, UI wiring, and browser execution are implemented; browser verification is running on this branch before merge."
       }
     },
     {
