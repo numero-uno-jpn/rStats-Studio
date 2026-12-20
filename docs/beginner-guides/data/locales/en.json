@@ -3974,17 +3974,20 @@
         "The temporal order must be correct; equal spacing is required for standard time-series interpretation.",
         "Cross-correlation requires two aligned series and does not establish direction or causation.",
         "The Box-Pierce and Ljung-Box tests assess a joint white-noise null; for fitted-model residuals, choose fitdf to account for fitted parameters.",
-        "For cross-correlation, lag k pairs x[t + k] with y[t]; state this convention because reversing the series changes the sign interpretation."
+        "For cross-correlation, lag k pairs x[t + k] with y[t]; state this convention because reversing the series changes the sign interpretation.",
+        "Box.test defaults to lag=1, Box–Pierce and fitdf=0; its reference degrees of freedom are lag minus fitdf."
       ],
       "interpretation": [
         "ACF describes correlation at each lag; PACF describes the additional association at a lag after accounting for shorter lags.",
         "CCF describes lagged association between two series under the function's lag convention.",
-        "A small Box-test p-value is evidence against the white-noise null through the selected lag."
+        "A small Box-test p-value is evidence against the white-noise null through the selected lag.",
+        "The default maximum lag is floor(10 log10(n)) for ACF/PACF and floor(10 log10(n/2)) for CCF, limited to n−1."
       ],
       "cautions": [
         "A significant lag correlation does not by itself identify a causal or predictive relationship.",
         "A single Box test does not establish that a model is adequate; inspect residual plots and the model context.",
-        "The lag and fitdf choices affect the test statistic and degrees of freedom."
+        "The lag and fitdf choices affect the test statistic and degrees of freedom.",
+        "A Box.test lag that is zero or at least the sample size yields NaN; choose lag greater than fitdf for a meaningful chi-square reference."
       ],
       "alternatives": [
         "Use unit-root and stationarity tests for a stationarity question.",
