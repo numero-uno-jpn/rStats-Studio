@@ -372,7 +372,7 @@
         "tabulate schneidet Werte gegen null ab und zählt nur ganzzahlige Klassen 1..nbins; es ist keine allgemeine kategoriale Häufigkeitstabelle. xtabs entfernt Zeilen mit fehlenden Formelvariablen, sofern addNA nicht aktiviert ist, und behält ungenutzte Faktorstufen bei, sofern dropUnusedLevels nicht true ist."
       ],
       "alternatives": [
-        "Für den Test auf Zusammenhang zwischen zwei kategorialen Variablen verwenden Sie einen geeigneten Kontingenztaf eltest.",
+        "Für den Test auf Zusammenhang zwischen zwei kategorialen Variablen verwenden Sie einen geeigneten Unabhängigkeitstest für Kontingenztafeln.",
         "Für den Vergleich eines oder zweier Anteile verwenden Sie ein Verfahren, das zum jeweiligen unabhängigen oder gepaarten Stichprobendesign passt."
       ]
     },
