@@ -298,3 +298,9 @@ All eight fields and all array elements were checked. The translation accurately
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the pooled- versus unequal-variance procedure distinctions, method-specific standard errors/degrees of freedom, all-pairs family, and Scheffé's broader simultaneous-contrast scope. No correction proposed.
+
+### `test.posthoc.many-to-one`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation correctly preserves the first-level control convention, pooled-variance assumption, family-wise error control, treatment-minus-control contrast direction, and the distinct two-sided p-value constructions of `dunnettTest` and `glhtDunnett`. The repeated source statement in the assumptions is also repeated faithfully; it is not a translation defect.
