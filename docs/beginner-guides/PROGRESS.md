@@ -1034,3 +1034,9 @@
 
 - Added Japanese translations for independent Wilcoxon rank-sum, Brunner–Munzel, paired Wilcoxon signed-rank, Kruskal–Wallis, and Friedman/Quade blocked-rank methods.
 - Extended the terminology guide for rank tests, relative effects, mid-ranks and multiplicity. Japanese coverage is now **20 / 168**.
+
+
+## 2026-12-20 — Step 122: Japanese translation batch 5
+
+- Added Japanese translations for Jonckheere–Terpstra and Page ordered-trend tests, variance homogeneity tests, two-sample scale tests, and Grubbs' single-outlier test.
+- Extended the terminology guide for ordered alternatives, block designs, variance homogeneity and scale. Japanese coverage is now **25 / 168**.

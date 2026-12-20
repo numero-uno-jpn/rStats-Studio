@@ -69,3 +69,14 @@ Use 「有意でない」 rather than 「差がない」 when describing a non-s
 | location shift | 位置のずれ |
 | mid-rank | 中間順位 |
 | multiplicity adjustment | 多重性調整 |
+
+| Jonckheere–Terpstra test | Jonckheere–Terpstra検定 |
+| Page's test | Page検定 |
+| variance homogeneity | 分散の等質性 |
+| scale / spread | 尺度／散布 |
+| Ansari–Bradley test | Ansari–Bradley検定 |
+| Mood's test | Mood検定 |
+| Grubbs' test | Grubbs検定 |
+| stochastic ordering | 確率的順序 |
+| complete-block design | 完全ブロックデザイン |
+| heteroscedasticity | 不均一分散 |

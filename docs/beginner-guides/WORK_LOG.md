@@ -490,3 +490,10 @@
 - Translated five rank-based group-comparison concepts, preserving the distinction between distributional nulls, location-shift interpretations, relative effects and blocked/repeated designs.
 - Preserved exact-method, tie-handling, Hodges–Lehmann, Pratt and multiplicity caveats, and added consistent Japanese terms.
 - Japanese locale currently contains 20 of 168 entries.
+
+
+## 2026-12-20 — Step 58: Japanese translation batch 5
+
+- Translated five concepts spanning ordered rank trends, blocked ordered trends, variance homogeneity, two-sample scale and single-outlier testing.
+- Preserved the differences between stochastic-order alternatives and effect-size estimation, normality requirements, scale-ratio limitations and the single-outlier testing scope.
+- Added Japanese terms and checked required fields/IDs. Japanese locale currently contains 25 of 168 entries.
