@@ -94,7 +94,7 @@ import * as rs from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/
 import * as desc from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/descriptive.js";
 import * as tests from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/tests.js";
 import { buildDatasetProfile } from "./navigator/dataset-profile.js";
-import { executeBoschloo, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeMcNemar, executePearsonChiSquare } from "./navigator/method-execution.js";
+import { executeBoschloo, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeIndependentProportions, executeMcNemar, executePearsonChiSquare } from "./navigator/method-execution.js";
 import { createInitialStudyContext, applyQuestionAnswer, buildNavigatorState } from "./navigator/decision-engine.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const words={
@@ -334,6 +334,29 @@ function renderExactMcNemarExecutionResult(execution){
  const note=lang==="ja"?"この信頼区間は条件付き方向確率の区間であり、周辺リスク差の区間ではありません。":"This interval is for the conditional direction probability, not the marginal risk difference.";
  return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · binomTest</div><h3>"+esc(title)+"</h3><div class='cards'>"+metric(t("p"),result.pValue)+metric(estimateLabel,result.estimate)+metric(intervalLabel,interval)+metric(bLabel,execution.b)+metric(cLabel,execution.c)+"</div>"+(observedTable?"<h4>"+esc(lang==="ja"?"観測度数":"Observed counts")+"</h4>"+observedTable:"")+"<p class='navigator-muted'>"+esc(note)+"</p></div>";
 }
+function renderIndependentProportionsExecutionResult(execution){
+ const result=execution.result||{};
+ const estimates=Array.isArray(result.estimate)?result.estimate:[result.estimate];
+ const rows=(execution.groupSummaries||[]).map((group,index)=>{
+  const proportion=estimates[index];
+  return "<tr><td>"+esc(group.group)+"</td><td>"+fmt(group.successes)+"</td><td>"+fmt(group.failures)+"</td><td>"+fmt(group.denominator)+"</td><td>"+fmt(proportion)+"</td><td>"+fmt(group.missingOutcome)+"</td></tr>";
+ }).join("");
+ const interval=Array.isArray(result.confInt)?fmt(result.confInt[0])+" – "+fmt(result.confInt[1]):"";
+ const ciLabel=lang==="ja"?"リスク差の95%信頼区間（第1群 − 第2群）":"95% CI for risk difference (group 1 − group 2)";
+ const warning=(result.warnings||[]).map(w=>"<div class='navigator-alert'>"+esc(typeof w==="string"?w:(w.message||JSON.stringify(w)))+"</div>").join("");
+ const note=execution.groupLevels.length===2
+  ? (lang==="ja"?"信頼区間は第1群の比率から第2群の比率を引いた差に対するものです。":"The interval is for the first group's proportion minus the second group's proportion.")
+  : (lang==="ja"?"これは全群の比率が等しいかを調べるオムニバス検定です。ペアごとの事後比較は含みません。":"This is an omnibus test of equality across all groups; it does not include pairwise post-hoc comparisons.");
+ const methodText=result.method||"propTest";
+ const metrics=metric("X-squared",result.statistic)+metric("df",result.parameter)+metric(t("p"),result.pValue)+
+  (interval?metric(ciLabel,interval):"")+
+  metric(lang==="ja"?"完全データ行":"Complete rows",execution.completeRows)+
+  metric(lang==="ja"?"除外行":"Excluded rows",execution.missingRows);
+ const table="<div class='table-wrap'><table class='navigator-table'><thead><tr>"+
+  "<th>"+(lang==="ja"?"群":"Group")+"</th><th>"+(lang==="ja"?"イベント":"Events")+"</th><th>"+(lang==="ja"?"非イベント":"Non-events")+"</th><th>"+(lang==="ja"?"分母":"Denominator")+"</th><th>"+(lang==="ja"?"比率":"Proportion")+"</th><th>"+(lang==="ja"?"アウトカム欠測":"Missing outcome")+"</th>"+
+  "</tr></thead><tbody>"+rows+"</tbody></table></div>";
+ return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · propTest</div><h3>"+esc(lang==="ja"?"独立した比率の検定結果":"Independent proportions test result")+"</h3><p class='navigator-muted'>"+esc(methodText)+" · "+esc(execution.groupColumn+" × "+execution.outcomeColumn)+" · "+esc(lang==="ja"?"イベント":"Event")+": "+esc(execution.eventLevel)+"</p>"+table+"<div class='cards'>"+metrics+"</div>"+(interval?"<p class='navigator-muted'>"+esc(note)+"</p>":"<p class='navigator-muted'>"+esc(note)+"</p>")+"<p class='navigator-muted'>"+esc(lang==="ja"?"期待度数表はAPIから返されません。近似に関する警告はrStats.jsの結果をそのまま表示します。":"The API does not return an expected-count table. Approximation warnings are displayed directly from rStats.js.")+"</p>"+warning+"</div>";
+}
 function renderCorrelationExecutionResult(execution){
  const result=execution.result||{};
  const labels={
@@ -372,7 +395,19 @@ function runNavigatorMethod(methodId){
  try{
   const a=navContext.association?.variableAColumnId,b=navContext.association?.variableBColumnId;
   const columnName=id=>typeof id==="string"&&id.startsWith("column:")?id.slice(7):"";
-  if(["pearson-correlation","spearman-rank-correlation","kendall-tau-correlation"].includes(methodId)){
+  if(methodId==="independent-proportions-test"){
+   const proportions=navContext.independentProportions||{};
+   navExecutionResult=executeIndependentProportions(
+    data,
+    columnName(proportions.groupColumnId),
+    columnName(proportions.outcomeColumnId),
+    proportions.eventLevel,
+    proportions.groupLevels||[],
+    proportions.outcomeLevels||[],
+    proportions.referenceGroupLevel,
+    tests.propTest
+   );
+  }else if(["pearson-correlation","spearman-rank-correlation","kendall-tau-correlation"].includes(methodId)){
    const correlation=navContext.correlation||{};
    navExecutionResult=executeCorrelation(
     data,
@@ -436,6 +471,7 @@ function renderNavigatorResults(state){
  const abstentions=state.abstentions.map(rule=>"<div class='navigator-alert'>"+esc(navLocal(rule.reason)||rule.id)+"</div>").join("");
  const pending=state.pendingAsks.filter(rule=>!state.abstentions.some(abstention=>JSON.stringify(abstention.reason)===JSON.stringify(rule.reason))).map(rule=>"<div class='navigator-alert'>"+esc(navLocal(rule.reason)||rule.id)+"</div>").join("");
  const execution=navExecutionResult?(
+  navExecutionResult.methodId==="independent-proportions-test"?renderIndependentProportionsExecutionResult(navExecutionResult):
   ["pearson-correlation","spearman-rank-correlation","kendall-tau-correlation"].includes(navExecutionResult.methodId)?renderCorrelationExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="fisher-exact-conditional-2x2"?renderFisherExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="boschloo-unconditional-two-proportions"?renderBoschlooExecutionResult(navExecutionResult):
