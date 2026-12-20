@@ -471,3 +471,13 @@ Boschloo's route requires explicit confirmation of all interpretation-defining r
 - Chromium matched the pinned R 4.6.2 five-group fixture: F=9.6623138302, numerator df=4, denominator df=25.3930564405, p=0.0000686716203. The browser smoke verifies group counts and the omnibus-only interpretation.
 - GitHub Actions run [50608468034](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50608468034) passed **198/198 Node.js tests** and the complete Chromium browser smoke suite.
 - The method is now `implemented` / `implemented-and-verified`; source audit: `welch-oneway-audit.md`.
+
+
+### Twenty-fifth verified execution — One-sample Student t-test (2026-12-20)
+
+- Audited the pinned rStats.js v1.43.0 public `tTest` vector overload, missing-value behavior, minimum sample size, constant-data error, result fields, and one-sided interval semantics. The method record and API schema now distinguish the population-mean confidence interval from the mean-minus-reference null contrast.
+- Added profile-first intake for an explicit reference value, independent observations, prespecified alternative, confidence level, and missingness policy when the loaded outcome contains missing values. Hard abstentions prevent use with dependent observations, unprespecified missingness, or an unresolved alternative.
+- Added a guarded adapter that delegates all inferential calculations to the public `tTest` export. The bilingual result panel shows sample mean, population-mean CI, μ0, t, df, p-value, SE, and complete/excluded counts.
+- Chromium passed against production method metadata and the extracted R 4.6.2 fixture: mean=2.975, t=3.5457939353, df=3, p=0.0382052242, 95% CI [0.3048567455, 5.6451432545]. The smoke test no longer overrides method status.
+- GitHub Actions run [50610005748](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50610005748) passed **206/206 Node.js tests** and the complete Chromium suite.
+- Method status is now `implemented` / `implemented-and-verified`. Source audit: `one-sample-t-audit.md`; reference: `fixtures/one-sample-t-rstats-1.43.0.json`.
