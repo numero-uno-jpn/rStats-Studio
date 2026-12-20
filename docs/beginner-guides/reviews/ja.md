@@ -500,3 +500,9 @@ All eight fields and all array elements were checked. The translation preserves 
 - **Existing:** 「完全な尤度は不要で、標準誤差を頑健に拡大するだけで十分な場合に使います。」
 - **Suggested replacement:** 「完全な尤度は不要で、過分散に応じて標準誤差を調整すれば十分な場合に使います。」
 - **Rationale:** 「頑健に拡大する」は日本語として不自然で、何に対して頑健なのかも曖昧です。準Poissonの役割である、過分散を反映した標準誤差の調整を直接述べる方が明確です。
+
+### `model.gamma`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation correctly preserves the strictly positive continuous outcome requirement, Gamma mean-variance relationship, inverse-link default, explicit log-link choice for multiplicative effects, and the distinction from a log-normal model. No correction proposed.
