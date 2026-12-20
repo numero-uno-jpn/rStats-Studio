@@ -18,7 +18,7 @@ The methods are **not interchangeable with respect to measurement scale**:
 
 Therefore:
 - Quade is routed only for confirmed `continuous` or `positive-continuous` outcomes, and only when complete blocks, independent blocks, and a substantively defensible additive block-effects assumption are confirmed.
-- A purely ordinal outcome is not eligible for Quade, even if the user says the block effects are additive or Quade was prespecified. Friedman remains eligible.
+- A purely ordinal outcome is not eligible for Quade, even if the user says the block effects are additive. If no procedure was prespecified, Friedman is the eligible rank-based complete-block method. If Quade was prespecified, do not silently substitute Friedman: ask for an explicit plan amendment to Friedman or abstain for review.
 - Procedure prespecification and additive-block confirmation must never be inferred from observed p-values or from the observed block ranges.
 
 ## Independent numerical reference calculation
@@ -67,7 +67,7 @@ The exact pinned rStats.js v1.43.0 source was inspected:
 - Quade preference, alternative-inclusion, and additive-effects question rules now require an interval-scale outcome.
 - The Friedman rule suppresses Friedman for a prespecified Quade procedure only when the outcome scale is also eligible for Quade. Thus an ordinal outcome keeps Friedman even if Quade was requested and additivity was confirmed.
 - The procedure-preference question is not asked for ordinal-only outcomes, because Quade is not an eligible choice there.
-- Added a regression scenario and Node tests for ordinal outcome → Friedman only, with additive block effects confirmed.
+- Added a regression scenario and Node tests for ordinal outcome + prespecified Quade → abstain, ask for explicit plan amendment, and release Friedman only after the user explicitly chooses to revise the plan.
 
 ## Remaining validation
 
