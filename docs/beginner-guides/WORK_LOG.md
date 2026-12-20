@@ -991,3 +991,11 @@
 - Preserved projection/smoother and R-compatibility limitations; paired-data, iteration and missing/infinite-value behavior for the resistant line; additive median decomposition and missing-cell handling; G-rho event-time weighting; and Cox hazard-ratio, Efron ties, robustSe versus model-based se, and cause-specific competing-event interpretation.
 - Checked JSON serialization, unique IDs, exact English locale field-key parity, non-empty required text and concept-ID membership. Korean locale now contains 80 of 168 entries; no structural errors were found.
 - Next: translate concepts 81–85, covering Cox time-varying effects, frailty/mixed survival models, competing-risk cumulative incidence, Fine–Gray regression and Gray's test.
+
+
+## 2026-12-20 — Step 126: Korean translation batch 17
+
+- Translated concepts 81–85 into Korean: time-dependent Cox models, Cox frailty/mixed-effects models, competing-risk cumulative incidence and Fine–Gray regression, Gray's test, and parametric survival regression.
+- Preserved start/stop risk-set boundaries and future-information bias; conditional frailty effects and coxme sparse/exact approximation; Aalen–Johansen versus Fine–Gray estimands and censoring weights; Gray-test-only strata/rho behavior; and Weibull/AFT defaults, censoring types and unsupported counting-process data.
+- Checked JSON serialization, unique IDs, exact English locale field-key parity, non-empty required text and concept-ID membership. Korean locale now contains 85 of 168 entries; no structural errors were found.
+- Next: translate concepts 86–90, covering RMST, proportional-hazards diagnostics, meta-analysis effect-scale harmonization, conventional pairwise meta-analysis and multilevel meta-analysis.
