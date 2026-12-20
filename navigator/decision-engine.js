@@ -893,6 +893,58 @@ export function synchronizeContext(studyContext, profile) {
     delete context.independentProportions;
   }
 
+  const tostDesign = context.design?.comparisonStructure;
+  if (outcome && context.analysisPurpose === "test-hypothesis" && context.estimand?.kind === "equivalence-of-means" &&
+      ["one-sample-vs-reference","two-independent-groups","paired-two-conditions"].includes(tostDesign)) {
+    const previous = context.tostMean || {};
+    const selectedGroup = tostDesign === "two-independent-groups" ? findColumn(profile, context.design?.groupColumnId) : null;
+    const selectedSecond = tostDesign === "paired-two-conditions" ? findColumn(profile, previous.secondColumnId) : null;
+    const sameDesign = previous.autoContextFor === "mean-equivalence" && previous.design === tostDesign &&
+      previous.outcomeColumnId === outcome.id && previous.groupColumnId === (selectedGroup?.id ?? null);
+    const selectedGroup1 = sameDesign && selectedGroup ? previous.group1Level : undefined;
+    const selectedSecondId = sameDesign && tostDesign === "paired-two-conditions" ? previous.secondColumnId : undefined;
+    const sameSelection = sameDesign &&
+      previous.validatedGroup1Level === (selectedGroup1 ?? null) &&
+      previous.validatedSecondColumnId === (selectedSecond?.id ?? null);
+    const retained = sameSelection ? previous : {
+      ...(selectedGroup1 !== undefined ? {group1Level:selectedGroup1} : {}),
+      ...(selectedSecondId ? {secondColumnId:selectedSecondId} : {})
+    };
+    const missingCount = column => {
+      if (!column) return 0;
+      const reported = Number(column.nMissing);
+      if (Number.isFinite(reported)) return Math.max(0,reported);
+      const valid = Number(column.nValid), rows = Number(profile?.rowCount);
+      return Number.isFinite(valid) && Number.isFinite(rows) ? Math.max(0,rows-valid) : 0;
+    };
+    const outcomeMissingCount = missingCount(outcome);
+    const groupMissingCount = missingCount(selectedGroup);
+    const secondMissingCount = missingCount(selectedSecond);
+    const hasMissingValues = outcomeMissingCount>0 || groupMissingCount>0 || secondMissingCount>0;
+    context.tostMean = {
+      ...retained,
+      autoContextFor:"mean-equivalence",
+      design:tostDesign,
+      outcomeColumnId:outcome.id,
+      groupColumnId:selectedGroup?.id ?? null,
+      secondColumnId:selectedSecond?.id ?? (selectedSecondId ?? null),
+      groupLevels:(selectedGroup?.observedLevels || []).map(String),
+      outcomeMissingCount,
+      groupMissingCount,
+      secondMissingCount,
+      hasMissingValues,
+      validatedGroup1Level:selectedGroup1 ?? null,
+      validatedSecondColumnId:selectedSecond?.id ?? null
+    };
+    if (!hasMissingValues) context.tostMean.missingHandling="no-missing-values";
+    else if (retained.missingHandling!=="exclude-complete-cases-prespecified" &&
+             retained.missingHandling!=="not-prespecified" && retained.missingHandling!=="unsure") {
+      delete context.tostMean.missingHandling;
+    }
+  } else if (context.tostMean?.autoContextFor === "mean-equivalence") {
+    delete context.tostMean;
+  }
+
   const diagnosticIndexTest = findColumn(profile, context.roleBindings?.indexTestColumnId);
   const diagnosticReference = findColumn(profile, context.roleBindings?.referenceStandardColumnId);
   if (diagnosticIndexTest || diagnosticReference || context.diagnosticAccuracy) {
