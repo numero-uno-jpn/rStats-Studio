@@ -1261,7 +1261,8 @@ function renderNavigatorResults(state){
   navExecutionResult.methodId==="one-sample-z-test-known-sigma"?renderOneSampleZTestResult(navExecutionResult):
   navExecutionResult.methodId==="one-sample-wilcoxon-signed-rank"?renderOneSampleWilcoxonResult(navExecutionResult):
   navExecutionResult.methodId==="nemenyi-many-to-one-after-friedman"?renderFriedmanNemenyiManyOneResult(navExecutionResult):
-  navExecutionResult.methodId==="dunnett-many-to-one-means"?renderDunnettExecutionResult(navExecutionResult):\n  navExecutionResult.methodId==="quade-complete-block-weighted-rank-omnibus"?renderQuadeExecutionResult(navExecutionResult):
+  navExecutionResult.methodId==="dunnett-many-to-one-means"?renderDunnettExecutionResult(navExecutionResult):
+  navExecutionResult.methodId==="quade-complete-block-weighted-rank-omnibus"?renderQuadeExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="friedman-complete-block-omnibus"?renderFriedmanExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="cochran-q-complete-block-binary-omnibus"?renderCochranQExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="paired-t-mean-difference"?renderPairedMeanExecutionResult(navExecutionResult):
