@@ -1464,3 +1464,9 @@
 - Preserved the ridge-function smoother and optimizer details; median-based robustness, input and missing-value behavior; G-rho weighting of event times; and Cox hazard-ratio interpretation, robust versus model-based standard errors, competing-risk estimand and prediction restrictions.
 - Validated all 80 German entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
 - Result: zero structural issues. Next: translate concepts 81–85.
+## 2026-12-20 — Step 195: German translation batch 17
+
+- Translated concepts 81–85 into German: time-dependent Cox models, Cox frailty/mixed-effects models, competing-risk cumulative incidence and Fine–Gray regression, Gray's test, and parametric survival regression.
+- Preserved start/stop risk-set boundaries and tmerge update/tie semantics; conditional versus population-average interpretation and coxme approximation/convergence details; Aalen–Johansen and Fine–Gray estimands, censoring weights and defaults; Gray-test weighting/strata behavior; and parametric distribution, censoring-type and AFT time-ratio distinctions.
+- Validated all 85 German entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
+- Result: zero structural issues. Next: translate concepts 86–90.
