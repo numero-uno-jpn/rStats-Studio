@@ -103,3 +103,45 @@ export function executeFisherExact(data, columnA, columnB, fisherTest) {
     result
   };
 }
+
+/**
+ * Execute Boschloo's unconditional exact test using explicitly selected group,
+ * event, reference-group, and alternative roles. Table construction is data
+ * preparation only; p-values and nuisance-parameter optimization are delegated
+ * to the pinned rStats.js implementation.
+ */
+export function executeBoschloo(data, groupColumn, outcomeColumn, eventLevel, referenceGroupLevel, alternative, boschlooTest) {
+  if (typeof boschlooTest !== "function") throw new TypeError("The pinned rStats.js boschlooTest export is unavailable.");
+  if (!["two.sided", "less", "greater"].includes(alternative)) {
+    throw new RangeError("A prespecified Boschloo alternative is required.");
+  }
+  const contingency = buildContingencyTable(data, groupColumn, outcomeColumn);
+  if (!contingency.rowLevels.includes(referenceGroupLevel)) {
+    throw new Error("The selected Boschloo reference group is not an observed group level.");
+  }
+  if (!contingency.colLevels.includes(eventLevel)) {
+    throw new Error("The selected Boschloo event level is not an observed outcome level.");
+  }
+  const rowLevels = [referenceGroupLevel, ...contingency.rowLevels.filter(level => level !== referenceGroupLevel)];
+  const colLevels = [eventLevel, ...contingency.colLevels.filter(level => level !== eventLevel)];
+  const rowIndex = new Map(contingency.rowLevels.map((level, index) => [level, index]));
+  const colIndex = new Map(contingency.colLevels.map((level, index) => [level, index]));
+  const table = rowLevels.map(row => colLevels.map(column =>
+    contingency.table[rowIndex.get(row)][colIndex.get(column)]
+  ));
+  const result = boschlooTest(table, { alternative, tsmethod: "square" });
+  if (!result || typeof result !== "object") throw new TypeError("rStats.js boschlooTest returned an invalid result.");
+  return {
+    methodId: "boschloo-unconditional-two-proportions",
+    groupColumn,
+    outcomeColumn,
+    eventLevel,
+    referenceGroupLevel,
+    alternative,
+    rowLevels,
+    colLevels,
+    table,
+    completePairs: contingency.completePairs,
+    result
+  };
+}
