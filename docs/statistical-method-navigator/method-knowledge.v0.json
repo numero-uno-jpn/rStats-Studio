@@ -1445,14 +1445,14 @@
       ],
       "implementation": {
         "package": "@numero-uno-jpn/rstats",
-        "entry": "root",
+        "entry": "tests",
         "export": "chisqTest",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
-        "api": "chisqTest(xFactor, yFactor, options) or chisqTest(contingencyTable, options); supports Monte Carlo p-values via simulatePValue.",
+        "status": "implemented",
+        "api": "chisqTest(xFactor, yFactor, { correct: true }) from the rStats.js tests entry. Factor labels are strings; missing values are null/undefined. rStats.js omits incomplete pairs, applies Yates correction only to 2×2 tables, and returns statistic, df, p-value, observed/expected counts, and residuals.",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/chisqTest.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "implemented-and-verified"
       },
       "evidence": [
         {
@@ -1478,7 +1478,7 @@
         "status": "source-checked",
         "reviewedOn": "2026-12-20",
         "confidence": "moderate",
-        "notes": "API checked against v1.43.0. Need review of effect-size companion measures and more specific sampling-scheme alternatives before production. Public declaration-surface audit at v1.43.0 found no Cramér's V export; the Navigator must not hand-code this companion measure."
+        "notes": "API checked against v1.43.0. Need review of effect-size companion measures and more specific sampling-scheme alternatives before production. Public declaration-surface audit at v1.43.0 found no Cramér's V export; the Navigator must not hand-code this companion measure. Studio execution is delegated to rStats.js v1.43.0 tests.chisqTest; the Navigator adapter only maps category labels and missing values."
       }
     },
     {
