@@ -1419,27 +1419,33 @@
       "summary": "Quantifies the share of outcome variation associated with ANOVA terms using design-specific sums of squares and error strata.",
       "question": "How much variation is associated with each factor or model term under the chosen ANOVA definition?",
       "whenToUse": [
-        "Use with an ANOVA table or supported ANOVA fit to describe the magnitude of factor effects.",
-        "Choose partial, generalized or non-partial definitions to match the design and reporting convention."
+        "Use eta squared, omega squared or epsilon squared to describe the proportion of variation associated with ANOVA terms; choose the partial or non-partial form to match the question and reporting convention.",
+        "Use generalized eta squared when distinguishing manipulated factors from observed factors is important, especially for designs with measured subject characteristics.",
+        "For repeated-measures ANOVA, use the supported Error() or aovEz result so each term is assessed against the residual of its own stratum."
       ],
       "assumptions": [
-        "The effect size is derived from the ANOVA model and its sums-of-squares/error-stratum structure.",
-        "Repeated-measures designs may have different error strata for different terms.",
-        "Eta, omega and epsilon squared use different corrections and should not be interchanged."
+        "The effect size inherits the design, model and sums-of-squares definitions of the supplied ANOVA table; different Type I, II or III tables can produce different estimates.",
+        "Partial effect sizes use the error term associated with the target effect; repeated-measures terms must be evaluated against their own error strata.",
+        "The confidence intervals use a noncentral-F method under the ANOVA model."
       ],
       "interpretation": [
-        "Eta squared is based on the proportion of sums of squares attributed to a term under its definition.",
-        "Omega squared and epsilon squared apply corrections intended to reduce bias in estimating population effect magnitude.",
-        "Partial effect sizes compare a term with its term-plus-error denominator; generalized and non-partial definitions use different variance components."
+        "Eta squared is the proportion of total variation attributed to a term; partial eta squared is the proportion of the term plus its associated error variation.",
+        "Omega squared and epsilon squared adjust the sums-of-squares estimate for sampling bias; negative estimates are truncated to zero.",
+        "Generalized eta squared adjusts the denominator according to which factors are observed rather than manipulated. It is available only through `etaSquared`.",
+        "For ordinary multi-term ANOVA tables, partial is the default. A one-term ordinary table always returns the non-partial value, even when `partial: true`; for aov models with Error() strata this override does not apply.",
+        "Repeated-measures results evaluate each term against its own stratum residual and report the stratum in `groups` for Error() fits."
       ],
       "cautions": [
-        "A one-term ANOVA table can return a non-partial effect size even when a partial option is requested; inspect the returned label.",
-        "Repeated-measures models require the correct error stratum.",
-        "A confidence interval may be one-sided by default for some functions; check the requested alternative."
+        "Do not assume that every returned column labelled `_partial` is partial in a one-term ordinary table. For a single term, `omegaSquared` and `epsilonSquared` return `Omega2` and `Epsilon2`; the value is non-partial.",
+        "The one-term override does not apply to models with Error() strata or to aovEz repeated-measures results.",
+        "`generalized` is an eta-squared option, not an omega- or epsilon-squared option. A list of observed factor names changes the generalized denominator.",
+        "The estimates depend on the sums of squares and error structure in the supplied ANOVA table; report the ANOVA specification and the chosen effect-size definition.",
+        "The default confidence interval is one-sided greater ([lower, 1]), not two-sided. Set `alternative: \"two.sided\"` when a two-sided interval is wanted; set `ci: null` to omit the interval.",
+        "Do not use these ANOVA effect sizes as substitutes for a raw mean difference or a standardized two-group mean difference when those are the target estimands."
       ],
       "alternatives": [
-        "Use Cohen's d or Hedges' g for a two-mean difference.",
-        "Report the original-scale estimated marginal means and contrasts for interpretation."
+        "Report raw group differences or model coefficients with confidence intervals when the magnitude in original units is important.",
+        "Use Cohen's d or Hedges' g for a standardized mean difference between two groups."
       ]
     },
     {
