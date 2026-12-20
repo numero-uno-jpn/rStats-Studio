@@ -1155,3 +1155,10 @@
 - Preserved normality-test-specific sample limits and parameter-estimation calibration; one-/two-sample KS continuity/tie and exact-computation caveats; exact binomial versus Yates-corrected chi-square/Wilson inference; omnibus k−1 degrees of freedom and pairwise Holm adjustment; and McNemar/Bowker/Cochran Q/Stuart–Maxwell null-hypothesis distinctions and complete-block/missing-cell handling.
 - Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 30 of 168 entries.
 - Next: translate concepts 31–35, covering ordered proportion trends, Poisson rates, multiple-comparison adjustment, all-pairs post-hoc procedures and many-to-one post-hoc comparisons.
+
+## 2026-12-20 — Step 151: Spanish translation batch 7
+
+- Translated concepts 31–35 into Spanish: ordered trend tests for proportions, exact Poisson rate tests, multiple-comparison planning/adjustment, all-pairs parametric post-hoc comparisons and Dunnett many-to-one comparisons.
+- Preserved one-degree-of-freedom linear trend and nonnegative statistic/direction limitation; person-time denominators and conditional exact-binomial rate-ratio inference; family-wise error versus false-discovery-rate goals; Tukey/Tukey–Kramer versus Games–Howell/Tamhane/Scheffé variance and reference-distribution differences; and shared-control order plus distinct Dunnett two-sided probability constructions.
+- Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 35 of 168 entries.
+- Next: translate concepts 36–40, covering multiplicity adjustment methods, equivalence testing, mean equivalence, rank-based equivalence and proportion equivalence.
