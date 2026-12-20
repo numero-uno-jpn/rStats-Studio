@@ -1142,3 +1142,9 @@
 
 - Added Japanese translations for propensity-score weighting, causal mediation, interaction probing, PCA and Mahalanobis distance.
 - Extended the glossary for causal estimands, interaction interpretation and multivariate methods. Japanese coverage is now **110 / 168**.
+
+
+## 2026-12-20 — Step 140: Japanese translation batch 23
+
+- Added Japanese translations for cluster analysis, multidimensional scaling, maximum-likelihood factor analysis, LDA and naive Bayes classification.
+- Extended the glossary for clustering, ordination, latent factors and classification. Japanese coverage is now **115 / 168**.

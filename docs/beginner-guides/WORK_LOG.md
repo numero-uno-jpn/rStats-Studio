@@ -616,3 +616,10 @@
 - Translated five concepts covering causal weighting/mediation, conditional interaction slopes, PCA and Mahalanobis distance.
 - Preserved weighting estimands and overlap assumptions, mediation identification assumptions, data-row alignment for probing, covariance-versus-correlation PCA and squared-distance semantics.
 - Added Japanese terminology. Japanese locale currently contains 110 of 168 entries.
+
+
+## 2026-12-20 — Step 76: Japanese translation batch 23
+
+- Translated five concepts covering hierarchical/k-means/one-dimensional clustering, classical/non-metric/Sammon MDS, factor analysis, LDA and naive Bayes.
+- Preserved Euclidean/scale assumptions, MDS stress and orientation caveats, factor-analysis versus PCA distinction, common-covariance LDA, and naive Bayes conditional-independence limitations.
+- Added Japanese terminology. Japanese locale currently contains 115 of 168 entries.

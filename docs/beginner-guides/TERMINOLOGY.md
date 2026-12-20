@@ -288,3 +288,15 @@ Use 「有意でない」 rather than 「差がない」 when describing a non-s
 | loading | 負荷量 |
 | score | スコア |
 | Mahalanobis distance | Mahalanobis距離 |
+
+| cluster analysis | クラスター分析 |
+| hierarchical clustering | 階層的クラスタリング |
+| linkage method | 連結法 |
+| silhouette width | シルエット幅 |
+| multidimensional scaling (MDS) | 多次元尺度構成法（MDS） |
+| non-metric MDS | 非計量MDS |
+| factor analysis | 因子分析 |
+| uniqueness | 独自性 |
+| discriminant analysis | 判別分析 |
+| linear discriminant analysis (LDA) | 線形判別分析（LDA） |
+| naive Bayes | ナイーブベイズ |
