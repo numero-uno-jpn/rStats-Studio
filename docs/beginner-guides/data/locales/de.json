@@ -2202,6 +2202,168 @@
         "Verwenden Sie ordinale Regression für geordnete Kategorien.",
         "Verwenden Sie binäre logistische Regression für ein binäres Ergebnis."
       ]
+    },
+    {
+      "id": "model.beta",
+      "title": "Beta-Regression",
+      "summary": "Modelliert einen stetigen Anteilswert strikt zwischen null und eins mit einem separaten Präzisionsparameter, der die Variabilität beschreibt.",
+      "question": "Wie hängen die Prädiktoren mit dem Mittelwert eines stetigen Anteils oder einer Rate zusammen, die strikt innerhalb von (0, 1) liegt?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren für stetige gebrochene Zielvariablen wie Raten oder Anteilswerte, die strikt größer als null und kleiner als eins sind.",
+        "Verwenden Sie ein Teilmodell für die Präzision, wenn sich die Variabilität systematisch mit Prädiktoren verändert.",
+        "Die Implementierung bietet außerdem bias-korrigierte und bias-reduzierte Anpassungen. Geben Sie die Schätzmethode an, da sie den Schätzer verändert.",
+        "Der Standardschätzer basiert auf Maximum Likelihood. Auch bias-korrigierte und bias-reduzierte Schätzer sind verfügbar und sollten berichtet werden."
+      ],
+      "assumptions": [
+        "Jede Antwortvariable muss strikt innerhalb von (0, 1) liegen. Die aktuelle Implementierung weist exakte Null- und Einswerte zurück.",
+        "Die Beziehung zwischen Mittelwert und Präzision der Beta-Verteilung muss zu den Daten passen.",
+        "Der Standardlink für den Mittelwert ist Logit. Der Präzisionslink ist bei konstanter Präzision Identität und bei einer Präzisionsformel Log.",
+        "Der Standardlink für den Mittelwert ist Logit. Der Präzisionslink ist bei konstanter Präzision Identität und bei Verwendung eines Präzisionsteilmodells Log."
+      ],
+      "interpretation": [
+        "Das Mittelwertmodell beschreibt den erwarteten Anteilswert auf der Antwortskala nach Anwendung der inversen Linkfunktion.",
+        "Der Präzisionsparameter steuert die Konzentration um den Mittelwert. Eine größere Präzision bedeutet bei gleichem Mittelwert geringere Variabilität.",
+        "Koeffizienten liegen auf der ausgewählten Linkskala und entsprechen nicht unmittelbar Änderungen in Prozentpunkten."
+      ],
+      "cautions": [
+        "Verwenden Sie dieses Modell unverändert nicht, wenn die Werte exakte Nullen oder Einsen enthalten.",
+        "Mittelwert- und Präzisionsteilmodell müssen kompatible Zeilen verwenden.",
+        "Prüfen Sie Konvergenz und angepasste Werte in der Nähe der Grenzen.",
+        "Die Formelschnittstelle unterstützt keine offset()-Terme, und bei einer konstanten Antwortvariable ist keine endliche Präzision schätzbar."
+      ],
+      "alternatives": [
+        "Verwenden Sie binomiale Regression für Erfolgszahlen aus einer bekannten Anzahl von Versuchen.",
+        "Verwenden Sie logistische Regression für binäre Ergebnisse."
+      ]
+    },
+    {
+      "id": "model.tobit",
+      "title": "Tobit-Regression für zensierte Ergebnisse",
+      "summary": "Passt ein parametrisches Modell einer latenten Antwortvariable an, wenn ein quantitatives Ergebnis an bekannten unteren oder oberen Grenzen zensiert ist. Das klassische Gauß-Tobit-Modell ist der Standard.",
+      "question": "Wie hängen die Prädiktoren mit einem zugrunde liegenden quantitativen Ergebnis zusammen, wenn einige Werte nur als jenseits einer Zensierungsgrenze bekannt sind?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren, wenn Beobachtungen an oder jenseits einer bekannten Grenze aufgezeichnet werden, statt mit ihren tatsächlichen Werten vorzuliegen.",
+        "Das klassische Tobit-Modell setzt standardmäßig eine latente normalverteilte lineare Antwort mit Links-Zensierung bei null voraus.",
+        "Die Standardgrenzen sind left = 0 und right = Infinity. Weitere unterstützte Fehlerverteilungen umfassen logistische, t-, Extremwert-, Weibull- und Lognormalverteilungen."
+      ],
+      "assumptions": [
+        "Die latente Antwortvariable folgt in der klassischen Form einem linearen Mittelwertmodell mit normalverteilten Fehlern und konstanter Varianz.",
+        "Die Zensierungsgrenzen sind bekannt und korrekt festgelegt.",
+        "Zensierung ist von Trunkierung zu unterscheiden: Zensierte Einheiten bleiben in den Daten, ihre exakten Werte werden jedoch nicht beobachtet.",
+        "Die Gauß-Fehlerverteilung ist der klassische Standard. Alternative Verteilungen legen andere Annahmen über die latenten Fehler fest. Die t-Verteilung verwendet standardmäßig 4 Freiheitsgrade."
+      ],
+      "interpretation": [
+        "Koeffizienten beschreiben das Modell der latenten Antwortvariable und nicht einfach den Mittelwert der beobachteten, auf die Grenzen beschnittenen Werte.",
+        "Die Likelihood kombiniert Dichtebeiträge für unzensierte Werte mit Randwahrscheinlichkeiten für zensierte Werte.",
+        "Die Likelihood-Ratio-Ausgabe kann das angepasste Modell mit einem Modell vergleichen, das nur einen Achsenabschnitt enthält.",
+        "Die berichtete Likelihood-Ratio-Statistik vergleicht das angepasste Modell mit einem Modell, das nur einen Achsenabschnitt enthält."
+      ],
+      "cautions": [
+        "Verwenden Sie Tobit nicht allein deshalb, weil die Zielvariable schief verteilt ist oder viele Nullen enthält. Die Nullen müssen eine Zensierung an einer bekannten Grenze darstellen.",
+        "Die standardmäßige linke Grenze ist null. Geben Sie Grenzen an, die zum Messprozess passen.",
+        "Die aktuelle Formelschnittstelle unterstützt keine Offset-Terme.",
+        "Fallgewichte müssen, falls angegeben, positiv sein. Die Formelschnittstelle unterstützt keine offset()-Terme."
+      ],
+      "alternatives": [
+        "Verwenden Sie ein Hürden- oder Zero-Inflated-Modell, wenn Nullen aus einem eigenständigen Entstehungsprozess stammen.",
+        "Verwenden Sie Überlebenszeitverfahren für Zensierung von Ereigniszeiten, statt die Ereigniszeit als Tobit-Antwortvariable zu behandeln."
+      ]
+    },
+    {
+      "id": "model.quantile",
+      "title": "Quantilsregression",
+      "summary": "Modelliert ein ausgewähltes bedingtes Quantil einer quantitativen Antwortvariable statt ihres bedingten Mittelwerts.",
+      "question": "Wie hängen die Prädiktoren mit dem unteren, mittleren oder oberen Bereich der Ergebnisverteilung zusammen?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren, wenn der bedingte Median oder ein anderes Quantil die wissenschaftliche Zielgröße ist.",
+        "Passen Sie mehrere tau-Werte an, um zu untersuchen, wie sich die Zusammenhänge mit Prädiktoren über die bedingte Verteilung hinweg verändern.",
+        "Mehrere tau-Werte können in einem Aufruf angepasst werden, um bedingte Quantile zu vergleichen."
+      ],
+      "assumptions": [
+        "Die Antwortvariable ist numerisch und das ausgewählte bedingte Quantil wird durch den gewählten linearen Prädiktor angemessen dargestellt.",
+        "Tau muss strikt zwischen null und eins liegen.",
+        "Die Designmatrix muss vollen Rang haben. Die aktuelle Implementierung unterstützt keine Offset-Terme.",
+        "Der Standardwert für tau ist 0.5. Ein Aufruf ohne weitere Angaben schätzt daher den bedingten Median."
+      ],
+      "interpretation": [
+        "Bei tau = 0.5 schätzt das Modell den bedingten Median.",
+        "Ein Koeffizient beschreibt die Veränderung des ausgewählten bedingten Quantils bei einer Erhöhung des Prädiktors um eine Einheit, während die übrigen Terme konstant gehalten werden.",
+        "Unterschiedliche tau-Werte können unterschiedliche Koeffizienten ergeben und damit Heterogenität über die Ergebnisverteilung hinweg sichtbar machen."
+      ],
+      "cautions": [
+        "Koeffizienten der Quantilsregression sind keine Effekte auf den Mittelwert.",
+        "Ein Koeffizient bei einem einzelnen Quantil beschreibt nicht die gesamte Antwortverteilung.",
+        "Prüfen Sie Stichprobenumfang und Kollinearität der Prädiktoren, insbesondere bei extremen Quantilen."
+      ],
+      "alternatives": [
+        "Verwenden Sie lineare Regression für Effekte auf den bedingten Mittelwert.",
+        "Verwenden Sie robuste Regression, wenn weiterhin der bedingte Mittelwert die Zielgröße ist, aber eine geringere Empfindlichkeit gegenüber Ausreißern benötigt wird."
+      ]
+    },
+    {
+      "id": "model.robust",
+      "title": "Robuste M- und MM-Regression",
+      "summary": "Passt eine Regressionsgerade oder ein Regressionsmodell an, das den Einfluss großer Residuen gegenüber der gewöhnlichen Methode der kleinsten Quadrate verringert.",
+      "question": "Wie hängen Prädiktoren mit einer quantitativen Zielvariable zusammen, wenn wenige große Residuen die Anpassung mit kleinsten Quadraten dominieren könnten?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren, wenn die Antwortvariable einflussreiche vertikale Ausreißer enthält und eine robuste lineare Anpassung wissenschaftlich angemessen ist.",
+        "Wählen Sie M- oder MM-Schätzung und ihre Psi-Funktion passend zur gewünschten Robustheit und Effizienz."
+      ],
+      "assumptions": [
+        "Die Struktur des bedingten Mittelwerts wird weiterhin durch die Modellterme angemessen dargestellt.",
+        "Robuste Verfahren gewichten große Residuen geringer. Prädiktorwerte mit hoher Hebelwirkung können jedoch weiterhin einflussreich sein.",
+        "Die MM-Schätzung verwendet einen robusten Start und einen redescendierenden M-Schritt. Die verfügbaren Optionen sind stärker eingeschränkt als bei der gewöhnlichen M-Schätzung.",
+        "Die standardmäßige M-Anpassung verwendet die Huber-Psi-Funktion. MM erfordert die Hampel- oder Bisquare-Psi-Funktion und akzeptiert weder Fallgewichte noch einen benutzerdefinierten Startwert.",
+        "Die standardmäßige Skalen-Schätzung ist die mediane absolute Abweichung. Die MM-Schätzung beginnt vor dem redescendierenden Schritt mit einer robusten M-Anpassung."
+      ],
+      "interpretation": [
+        "Koeffizienten beschreiben den angepassten robusten linearen Zusammenhang unter der gewählten Verlustfunktion.",
+        "Die Psi-Funktion bestimmt, wie Residuen zur Schätzung beitragen.",
+        "Das Ergebnis ist nicht identisch mit einer Anpassung nach kleinsten Quadraten, auch wenn die meisten Beobachtungen einem Modell mit normalverteilten Fehlern folgen."
+      ],
+      "cautions": [
+        "Robuste Regression löst nicht automatisch Probleme durch Hebelwerte, Abhängigkeiten, Nichtlinearität oder ausgelassene Variablen.",
+        "Die aktuelle MM-Methode akzeptiert weder Fallgewichte noch einen benutzerdefinierten Startwert.",
+        "Untersuchen Sie ungewöhnliche Beobachtungen, statt ohne Prüfung anzunehmen, dass sie Fehler sind."
+      ],
+      "alternatives": [
+        "Verwenden Sie kleinste Quadrate, wenn deren Annahmen angemessen sind und Ausreißer keinen einflussreichen Effekt haben.",
+        "Verwenden Sie Tukeys robuste Gerade für eine einfache robuste bivariate Gerade.",
+        "Verwenden Sie Quantilsregression, wenn ein bedingtes Quantil und nicht der Mittelwert die Zielgröße ist."
+      ]
+    },
+    {
+      "id": "model.nonlinear",
+      "title": "Nichtlineare Regression mit kleinsten Quadraten",
+      "summary": "Passt eine benutzerdefinierte nichtlineare Mittelwertfunktion durch Minimierung der Summe quadrierter Residuen an.",
+      "question": "Wie bestimmen die Modellparameter eine quantitative Antwortvariable über eine nichtlineare Funktion?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren, wenn die Fachtheorie eine nichtlineare Mittelwertfunktion vorgibt, etwa für Sättigung oder exponentielles Wachstum.",
+        "Verwenden Sie selbststartende Modelle, wenn sie sinnvolle Anfangswerte für Parameter liefern können.",
+        "Geben Sie Anfangswerte für alle freien Parameter an, sofern kein unterstütztes selbststartendes SS-Modell diese bereitstellen kann. Die Anzahl verwendbarer Beobachtungen muss größer als die Anzahl der Parameter sein."
+      ],
+      "assumptions": [
+        "Die angegebene nichtlineare Funktion ist für den bedingten Mittelwert angemessen.",
+        "Die Parameter sind anhand des beobachteten Prädiktorbereichs identifizierbar.",
+        "Die Anfangswerte liegen nahe genug an einem Bereich, in dem der Optimierer konvergieren kann.",
+        "Die übliche Inferenz mit kleinsten Quadraten setzt ein geeignetes Modell der Residualvarianz voraus.",
+        "Der Standardalgorithmus ist Gauss–Newton. Variable Projektion und der beschränkte PORT-Algorithmus sind Alternativen. Schranken werden nur mit PORT unterstützt."
+      ],
+      "interpretation": [
+        "Parameter beschreiben Eigenschaften der nichtlinearen Kurve, etwa einen Asymptoten- oder Halbsättigungspunkt.",
+        "Standardfehler und Intervalle hängen von der lokalen Krümmung der Zielfunktion in der Nähe der angepassten Lösung ab.",
+        "Vorhersagen beruhen auf der angepassten nichtlinearen Funktion."
+      ],
+      "cautions": [
+        "Ungeeignete Anfangswerte oder schwache Identifizierbarkeit können zu Nichtkonvergenz oder irreführenden Schätzungen führen.",
+        "Eine numerisch konvergierte Anpassung belegt nicht, dass die gewählte Funktion wissenschaftlich korrekt ist.",
+        "Die aktuelle Formelschnittstelle unterstützt keine Offset-Terme.",
+        "Beobachtungsgewichte von null sind zulässig; fehlende Gewichte entfernen Zeilen. Unendliche Werte der Antwortvariable oder Prädiktoren werden jedoch zurückgewiesen."
+      ],
+      "alternatives": [
+        "Verwenden Sie lineare Regression, wenn der Mittelwertzusammenhang hinreichend linear ist.",
+        "Verwenden Sie ein verallgemeinertes nichtlineares Modell oder ein likelihoodbasiertes Modell, wenn die Antwortverteilung durch kleinste Quadrate nicht angemessen dargestellt wird."
+      ]
     }
   ]
 }
