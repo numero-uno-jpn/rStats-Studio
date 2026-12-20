@@ -729,3 +729,9 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Exercised Restart after answering the first question and verified that the Navigator returns to the initial purpose question.
 - Validation: GitHub Actions run [50560975428](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50560975428) passed on commit 13fdf18e56263465cdd31f6abe097f528b97c13f; Node.js 22 suite **33/33 passed**, Chromium smoke passed for CSV refresh, cell-edit refresh/reset, Restart, and both Quade plan-revision paths.
 - Scope limitation: the test confirms profile refresh and answer reset, not exact agreement of every descriptive statistic or absence of network upload. The upload audit, full numeric-profile comparison, retry failure/recovery, accessibility, legacy worksheet, and static-hosting subpath checks remain pending.
+
+### Step 55 — Browser request audit for CSV data egress (2026-12-20)
+- Added a unique local-only sentinel value to the CSV fixture and recorded every browser request made by the app page.
+- The smoke test fails on any non-GET/HEAD/OPTIONS request, or if the sentinel appears in a request URL or body. The import, profile refresh, cell edit, and Navigator interactions completed with an empty audit result.
+- Validation: GitHub Actions run [50561107361](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50561107361) passed on commit d6c79b8ca1663cda09e7f4480af9e3c02a46fe80; Node.js 22 suite **33/33 passed**, Chromium smoke and the request audit passed.
+- Scope limitation: this is a browser-request audit for the tested workflow and sentinel. It is not a formal security audit of all browser APIs, extensions, browser telemetry, every possible serialization/encoding, or future application code paths.
