@@ -1311,6 +1311,27 @@ test("Conover many-to-one requires prespecified family, omnibus rejection, and r
  assert.equal(recommend("conover-many-to-one-control-not-first-sort-order").recommendations.some(item=>item.methodId==="conover-many-to-one-after-kruskal"),true);
 });
 
+test("Steel many-to-one requires a prespecified family and rank direction while qualifying median interpretation",()=>{
+ const positive=recommend("steel-many-to-one-rank-sum-selected");
+ const steel=positive.recommendations.find(item=>item.methodId==="steel-many-to-one-rank-sum");
+ assert.ok(steel);
+ assert.equal(steel.runnable,false);
+ const familyAsk=byScenario("steel-many-to-one-family-prespec-needs-confirmation");
+ assert.equal(evaluateRules(rules,familyAsk.studyContext).some(rule=>rule.id==="steel-many-to-one-family-prespec-needs-confirmation"),true);
+ const familyNo=recommend("steel-many-to-one-family-not-prespecified");
+ assert.equal(familyNo.recommendations.some(item=>item.methodId==="steel-many-to-one-rank-sum"),false);
+ assert.equal(familyNo.abstentions.some(item=>item.id==="steel-many-to-one-family-not-prespecified-abstain"),true);
+ const altAsk=byScenario("steel-many-to-one-alternative-needs-confirmation");
+ assert.equal(evaluateRules(rules,altAsk.studyContext).some(rule=>rule.id==="steel-many-to-one-alternative-needs-confirmation"),true);
+ const altUnsure=recommend("steel-many-to-one-alternative-unsure");
+ assert.equal(altUnsure.recommendations.some(item=>item.methodId==="steel-many-to-one-rank-sum"),false);
+ assert.equal(altUnsure.abstentions.some(item=>item.id==="steel-many-to-one-alternative-unsure-abstain"),true);
+ const shapeAsk=byScenario("steel-many-to-one-shape-interpretation-needs-confirmation");
+ assert.equal(evaluateRules(rules,shapeAsk.studyContext).some(rule=>rule.id==="steel-distribution-shape-interpretation-needs-confirmation"),true);
+ assert.equal(recommend("steel-many-to-one-shape-not-comparable").recommendations.some(item=>item.methodId==="steel-many-to-one-rank-sum"),true);
+ assert.equal(recommend("steel-many-to-one-control-not-first-sort-order").recommendations.some(item=>item.methodId==="steel-many-to-one-rank-sum"),true);
+});
+
 test("Dunnett requires an explicitly prespecified treatment-minus-control alternative",()=>{
  const positive=recommend("dunnett-many-to-one-common-variance-control");
  const dunnett=positive.recommendations.find(item=>item.methodId==="dunnett-many-to-one-means");
