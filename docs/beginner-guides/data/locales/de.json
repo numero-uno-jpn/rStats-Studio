@@ -1131,7 +1131,7 @@
     },
     {
       "id": "test.posthoc.many-to-one",
-      "title": "Parametrische Many-to-one-Vergleiche mit einer Kontrollgruppe",
+      "title": "Vergleiche mehrerer Behandlungen mit einer gemeinsamen Kontrollgruppe",
       "summary": "Vergleicht jeden Behandlungsmittelwert mit einer gemeinsamen Kontrollgruppe und verwendet dafür simultane Inferenz nach Dunnett.",
       "question": "Welche Behandlungsmittelwerte unterscheiden sich von der Kontrolle, wenn die gemeinsame Vergleichsfamilie berücksichtigt wird?",
       "whenToUse": [
