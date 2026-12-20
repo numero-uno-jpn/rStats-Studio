@@ -1309,27 +1309,32 @@
       "summary": "Tests whether the difference between two independent population proportions lies within a prespecified absolute margin.",
       "question": "Is the difference in success probabilities small enough to fall entirely inside the equivalence margin?",
       "whenToUse": [
-        "Use for two independent groups with binary success/failure outcomes.",
-        "Specify the acceptable absolute difference in proportions before examining the data."
+        "Use when comparing two independent groups with binary outcomes and the research question is whether their population success probabilities differ by less than a prespecified absolute amount.",
+        "Choose the acceptable risk-difference margin before analyzing the data; it should reflect clinical, practical or scientific importance."
       ],
       "assumptions": [
-        "The two groups are independent and each has a binomial success count and denominator.",
-        "The margin is defined on the absolute risk-difference scale.",
-        "The selected score method (Miettinen–Nurminen, Farrington–Manning or Wald) affects the variance estimate."
+        "The groups are independent and each outcome is a Bernoulli success/failure observation with a consistent success definition.",
+        "The counts and denominators are valid: each group has a positive integer number of trials and an integer success count between zero and its denominator.",
+        "The margin is an absolute difference in proportions, not a risk ratio or odds ratio."
       ],
       "interpretation": [
-        "The two one-sided tests evaluate the lower and upper equivalence boundaries.",
-        "Equivalence is supported only when both tests reject; the dual confidence interval must lie inside the margin.",
-        "The default method is Miettinen–Nurminen."
+        "The estimand is p1 − p2. The two null hypotheses are that the difference is at or below the lower bound, or at or above the upper bound.",
+        "The method returns two one-sided p-values; the equivalence p-value is the larger. Equivalence is demonstrated only when both p-values are below alpha.",
+        "The returned interval is the dual 1 − 2 alpha confidence interval for p1 − p2. At alpha = 0.05 it is 90%; it must lie entirely inside (−margin, margin).",
+        "The default Miettinen–Nurminen method uses a constrained score variance with its finite-sample correction. Farrington–Manning uses the constrained score variance without that correction; Wald uses the observed proportions."
       ],
       "cautions": [
-        "Do not confuse equivalence of proportions with failure to reject a difference test.",
-        "The margin must be justified clinically or scientifically and not selected from the observed data.",
-        "The Wald method can be degenerate when both observed proportions are zero or both are one."
+        "A non-significant ordinary test of equal proportions does not establish equivalence.",
+        "The margin must be justified independently of the observed data; choosing it after seeing the estimated difference invalidates the intended interpretation.",
+        "The Wald method has zero variance when both observed proportions are at boundaries (0 or 1), producing infinite test statistics and p-values of 0 or 1. The default score method is generally preferable to this degenerate boundary behavior.",
+        "The method determines both the one-sided variance and the dual interval. Report which method was used.",
+        "This procedure is for two independent groups. Use a paired binary equivalence method when observations are matched or repeated.",
+        "This is a two-sided equivalence procedure, not a one-sided non-inferiority test."
       ],
       "alternatives": [
-        "Use an ordinary independent-proportion test for a superiority question.",
-        "Use McNemar's test when binary outcomes are paired."
+        "Use `propTest` for a superiority/equality question rather than an equivalence question.",
+        "Use McNemar-type methods when binary outcomes are paired.",
+        "Use a non-inferiority procedure when only one direction of unacceptable difference matters."
       ]
     },
     {
