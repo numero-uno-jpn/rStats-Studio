@@ -177,3 +177,53 @@ test("ordinal outcomes require an exact user-confirmed order of all observed lev
   assert.equal(buildRecommendations(methods, rules, unsure.studyContext).recommendations.length, 0);
 });
 
+test("confirms independent units for a one-sample design before binary proportion inference", () => {
+  const dependenceQuestion = questions.find(item => item.id === "study-design-dependence");
+  const context = {
+    analysisPurpose: "test-hypothesis",
+    design: { comparisonStructure: "one-sample-vs-reference" }
+  };
+  assert.equal(getNextQuestion([dependenceQuestion], rules, { columns: [] }, context)?.id, "study-design-dependence");
+});
+
+test("asks which observed binary level is the event for a one-sample proportion", () => {
+  const question = questions.find(item => item.id === "one-sample-binary-positive-level");
+  const profile = {
+    rowCount: 8,
+    columns: [{
+      id: "column:event",
+      name: "event",
+      storageType: "number",
+      inferredMeasurement: "binary",
+      nValid: 8,
+      nMissing: 0,
+      nUnique: 2,
+      observedLevels: [0, 1],
+      possibleIdentifierSignals: [],
+      possibleRoleSignals: [],
+      distributionSignals: []
+    }],
+    dataQuality: {}
+  };
+  const context = {
+    analysisPurpose: "test-hypothesis",
+    estimand: { kind: "proportion-difference", referenceValue: 0.5 },
+    primaryOutcome: {
+      columnId: "column:event",
+      roleConfirmed: true,
+      measurementType: "binary",
+      measurementTypeConfirmed: true
+    },
+    roleBindings: { outcomeColumnIds: ["column:event"] },
+    design: {
+      comparisonStructure: "one-sample-vs-reference",
+      dependence: "independent-units",
+      dependenceConfirmed: true,
+      sampleSize: 8
+    }
+  };
+  const next = getNextQuestion([question], rules, profile, context);
+  assert.equal(next?.id, question.id);
+  assert.deepEqual(next.options.map(option => option.value), [0, 1]);
+});
+
