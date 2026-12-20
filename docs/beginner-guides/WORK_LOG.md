@@ -1023,3 +1023,11 @@
 - Preserved common-effect defaults and cumulative study ordering; Q/tau²/I² and prediction versus heterogeneity intervals; CR1/CR2 cluster-count and adjustment behavior; paired-difference direction, repeated-measures and regression-variant interval limits; and kappa versus Kendall's W, category ordering, weighting and exact-mode distinctions.
 - Checked JSON serialization, unique IDs, exact English locale field-key parity, non-empty required text and concept-ID membership. Korean locale now contains 100 of 168 entries; no structural errors were found.
 - Next: translate concepts 101–105, covering intraclass correlation, Cronbach's alpha, Deming regression, ROC/AUC analysis and propensity-score methods.
+
+
+## 2026-12-20 — Step 130: Korean translation batch 21
+
+- Translated concepts 101–105 into Korean: intraclass correlation, internal consistency (alpha/omega), measurement-method comparison regression, ROC/AUC analysis and nearest-neighbour matching.
+- Preserved ICC model/type/unit and missing-data distinctions; alpha versus factor-based omega and default factor settings; Deming error-variance ratio and method-specific interval behavior; ROC case/control ordering, direction, partial-AUC specificity scale, DeLong/bootstrap and smoothing limitations; and ATT/ATC/ATE estimands, no-replacement matching and random tie handling.
+- Checked JSON serialization, unique IDs, exact English locale field-key parity, non-empty required text and concept-ID membership. Korean locale now contains 105 of 168 entries; no structural errors were found.
+- Next: translate concepts 106–110, covering propensity-score weighting, mediation, interaction/effect modification, multivariate distance and multidimensional scaling.
