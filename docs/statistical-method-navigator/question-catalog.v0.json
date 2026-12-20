@@ -8165,6 +8165,11 @@
             "value": "compare-paired-means"
           },
           {
+            "path": "studyContext.pairedMeanComparison.measurementsAreValuesConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
             "path": "studyContext.pairedMeanComparison.secondColumnId",
             "op": "exists",
             "value": true
@@ -8785,6 +8790,66 @@
           {
             "not": {
               "path": "studyContext.pairedMeanComparison.sameConstructConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "paired-mean-measurement-values-confirmation",
+      "prompt": {
+        "en": "Do both selected columns contain measured values rather than identifiers, row numbers, or category codes?",
+        "ja": "選択した2列は、ID・行番号・カテゴリーコードではなく、実際の測定値ですか？"
+      },
+      "help": {
+        "en": "The profile may flag columns whose values are all unique. That signal alone cannot distinguish a genuine continuous measurement from an identifier; verify the data dictionary and study protocol before proceeding.",
+        "ja": "プロファイルは全値が一意の列に警告を付けることがあります。この情報だけでは連続測定値と識別子を区別できません。データ辞書と研究計画書で確認してください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.pairedMeanComparison.measurementsAreValuesConfirmed",
+      "options": [
+        {
+          "value": true,
+          "label": {
+            "en": "Yes, both are genuine measured values",
+            "ja": "はい、両方とも実際の測定値"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No, at least one is an identifier or code",
+            "ja": "いいえ、少なくとも一方は識別子・コード"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure / cannot verify",
+            "ja": "不明・確認できない"
+          }
+        }
+      ],
+      "allowNotSure": false,
+      "priority": 192.5,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-paired-means"
+          },
+          {
+            "path": "studyContext.pairedMeanComparison.secondColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.pairedMeanComparison.measurementsAreValuesConfirmed",
               "op": "exists",
               "value": true
             }
