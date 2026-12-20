@@ -1453,3 +1453,11 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Restored `implementation.verifiedSource` to the catalog's required pinned-source string format, retaining the exact rStats.js v1.43.0 export chain, R fixture, Studio adapter, and browser smoke references.
 - Final clean verification run [50605030631](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50605030631) passed **191/191 Node.js tests** and the full Chromium browser smoke suite; the paired t-test reference check passed.
 - Rechecked the routing inventory: paired t-test appears in the 23 verified executable methods and no longer appears in the 26 recommendation-only methods. Catalog totals remain 86 methods, 188 rules, 155 questions, and 212 scenarios.
+
+
+### Step 147 — Correct Welch one-way browser assertion and confirm clean CI (2026-12-20)
+
+- The previous run passed all Node.js tests but failed the Welch one-way browser smoke because the expected p-value string used scientific notation while the result renderer correctly displayed the same value in fixed decimal notation.
+- Changed only the smoke assertion from `6.86716e-5` to `0.0000686716`; no application code, statistical calculation, or reference value was changed.
+- GitHub Actions run [50608468034](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50608468034) passed **198/198 Node.js tests** and the complete Chromium browser smoke suite. The Welch one-way result matched the R 4.6.2 five-group reference (F, numerator/denominator df, p-value, group counts) and retained the omnibus-only interpretation warning.
+- Commit: `9d7ed68c5dc3e385effe0acd4d16b09d1202c683`.
