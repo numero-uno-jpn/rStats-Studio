@@ -1021,3 +1021,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the CCF lag-pair convention, the joint white-noise null and fitdf adjustment, Box.test's defaults and degrees of freedom, and the default maximum-lag rules. No correction proposed.
+
+### `timeseries.autoregressive`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the AR(p) lag interpretation, stationarity and residual assumptions, the fact that mean-centering does not detrend, AIC's candidate-order limitation, and the Burg-only use of `varMethod`. No correction proposed.
