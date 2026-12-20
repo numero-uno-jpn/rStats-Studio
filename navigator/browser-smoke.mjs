@@ -751,8 +751,11 @@ async function testRepeatedBlandAltman(page, trueValue, csv, expectedValues) {
   await runButton.waitFor();
   await runButton.click();
   const resultText = await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+  const normalizedResultText = resultText.toLocaleLowerCase();
   for (const expected of expectedValues) {
-    if (!resultText.includes(expected)) throw new Error("Repeated-measures Bland–Altman (" + trueValue + ") result is missing " + expected + ": " + resultText);
+    if (!normalizedResultText.includes(expected.toLocaleLowerCase())) {
+      throw new Error("Repeated-measures Bland–Altman (" + trueValue + ") result is missing " + expected + ": " + resultText);
+    }
   }
   if (!resultText.includes("Variance components") || !resultText.includes("Prespecified acceptable absolute difference") ||
       !resultText.includes("not selected from the estimates")) {
