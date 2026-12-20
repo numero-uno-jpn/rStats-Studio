@@ -664,6 +664,9 @@ async function testOneSampleBinaryEventLevel(page, eventLevelResponse = "0") {
   }
   await page.locator("#navQuestionForm select").first().selectOption({ label: eventLevelResponse });
   await page.locator("#navQuestionForm button[type=submit]").click();
+  await answerQuestion(page, "Can each row be treated as an independent Bernoulli trial", "Yes — independent trials with a common success probability");
+  await answerQuestion(page, "Which alternative hypothesis was prespecified for the success probability relative to p₀", "Two-sided: p differs from p₀");
+  await answerQuestion(page, "Which confidence level was prespecified for the exact binomial interval", "95%");
   await page.locator("#navigatorFlow .navigator-method h4").filter({ hasText: "Exact one-sample binomial test" }).waitFor();
   const methodCard = page.locator("#navigatorFlow .navigator-method").filter({ hasText: "Exact one-sample binomial test" });
   const methodText = await methodCard.innerText();

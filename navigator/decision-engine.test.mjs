@@ -1436,3 +1436,43 @@ test("changing the one-sample binary outcome clears downstream binomial confirma
  const result=applyQuestionAnswer(context,question,"column:other",profile,answered);assert.equal(result.studyContext.oneSampleProportion,undefined);
  for(const id of answered)assert.equal(result.answeredQuestionIds.includes(id),false);
 });
+
+
+test("one-sample exact binomial intake collects Bernoulli model, missingness, alternative, and interval level",()=>{
+ const profile={rowCount:54,columns:[{id:"column:event",name:"event",storageType:"string",inferredMeasurement:"binary",nValid:54,nMissing:0,nUnique:2,observedLevels:["no","yes"],possibleIdentifierSignals:[],possibleRoleSignals:[],distributionSignals:[]}]};
+ let context={analysisPurpose:"test-hypothesis",estimand:{kind:"proportion-difference",referenceValue:0.5},primaryOutcome:{columnId:"column:event",roleConfirmed:true,measurementType:"binary",measurementTypeConfirmed:true,expectedSuccessesAtReference:27,expectedFailuresAtReference:27},roleBindings:{outcomeColumnIds:["column:event"]},design:{comparisonStructure:"one-sample-vs-reference",dependence:"independent-units",dependenceConfirmed:true,sampleSize:54},measurementContext:{positiveOutcomeLevel:"yes"}};
+ let answered=["analysis-purpose","research-question","primary-outcome-column","outcome-measurement-type-confirmation","comparison-structure","estimand-kind","study-design-dependence","one-sample-reference-value","one-sample-binary-positive-level"];
+ const step=(id,value)=>{const question=getNextQuestion(questions,rules,profile,context,answered);assert.equal(question?.id,id);const result=applyQuestionAnswer(context,question,value,profile,answered);context=result.studyContext;answered=result.answeredQuestionIds;};
+ step("one-sample-binomial-trial-model","independent-common-probability");
+ step("one-sample-binomial-alternative","two.sided");
+ step("one-sample-binomial-confidence-level",0.95);
+ const methods=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/method-knowledge.v0.json",import.meta.url),"utf8")).methods;
+ const result=buildRecommendations(methods,rules,context);
+ assert.equal(result.recommendations.some(x=>x.methodId==="one-sample-exact-binomial"),true);
+});
+
+test("one-sample binomial intake asks for missingness policy before alternative when outcomes are missing",()=>{
+ const profile={rowCount:54,columns:[{id:"column:event",name:"event",storageType:"string",inferredMeasurement:"binary",nValid:52,nMissing:2,nUnique:2,observedLevels:["no","yes"],possibleIdentifierSignals:[],possibleRoleSignals:[],distributionSignals:[]}]};
+ let context={analysisPurpose:"test-hypothesis",estimand:{kind:"proportion-difference",referenceValue:0.5},primaryOutcome:{columnId:"column:event",roleConfirmed:true,measurementType:"binary",measurementTypeConfirmed:true},roleBindings:{outcomeColumnIds:["column:event"]},design:{comparisonStructure:"one-sample-vs-reference",dependence:"independent-units",dependenceConfirmed:true,sampleSize:52},measurementContext:{positiveOutcomeLevel:"yes"}};
+ let answered=["analysis-purpose","research-question","primary-outcome-column","outcome-measurement-type-confirmation","comparison-structure","estimand-kind","study-design-dependence","one-sample-reference-value","one-sample-binary-positive-level"];
+ let question=getNextQuestion(questions,rules,profile,context,answered);assert.equal(question?.id,"one-sample-binomial-trial-model");
+ let result=applyQuestionAnswer(context,question,"independent-common-probability",profile,answered);context=result.studyContext;answered=result.answeredQuestionIds;
+ question=getNextQuestion(questions,rules,profile,context,answered);assert.equal(question?.id,"one-sample-binomial-missing-policy");
+ result=applyQuestionAnswer(context,question,"exclude-complete-cases-prespecified",profile,answered);context=result.studyContext;answered=result.answeredQuestionIds;
+ question=getNextQuestion(questions,rules,profile,context,answered);assert.equal(question?.id,"one-sample-binomial-alternative");
+});
+
+test("one-sample binomial abstains for dependent trials, unprespecified missingness, and an unsure alternative",()=>{
+ const rules=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/../statistical-method-navigator/decision-rules.v0.json",import.meta.url),"utf8")).rules;
+ const methods=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/method-knowledge.v0.json",import.meta.url),"utf8")).methods;
+ const base={analysisPurpose:"test-hypothesis",estimand:{kind:"proportion-difference",referenceValue:0.5},primaryOutcome:{roleConfirmed:true,measurementType:"binary",measurementTypeConfirmed:true},roleBindings:{outcomeColumnIds:["event"]},design:{comparisonStructure:"one-sample-vs-reference",dependence:"independent-units",dependenceConfirmed:true,sampleSize:12},measurementContext:{positiveOutcomeLevel:"yes"}};
+ for(const patch of [
+  {trialModelConfirmation:"not-independent-or-heterogeneous",hasMissingValues:false,missingHandling:"no-missing-values",alternative:"two.sided",confLevel:0.95},
+  {trialModelConfirmation:"independent-common-probability",hasMissingValues:true,missingHandling:"not-prespecified",alternative:"two.sided",confLevel:0.95},
+  {trialModelConfirmation:"independent-common-probability",hasMissingValues:false,missingHandling:"no-missing-values",alternative:"unsure",confLevel:0.95}
+ ]){
+  const context={...base,oneSampleProportion:{outcomeColumnId:"event",missingCount:patch.hasMissingValues?1:0,...patch}};
+  const result=buildRecommendations(methods,rules,context);
+  assert.equal(result.recommendations.some(x=>x.methodId==="one-sample-exact-binomial"),false);
+ }
+});

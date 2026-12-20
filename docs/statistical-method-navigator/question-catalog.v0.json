@@ -9106,6 +9106,173 @@
       ],
       "allowNotSure": false,
       "notSureBehavior": "leave-unset"
+    },
+    {
+      "id": "one-sample-binomial-trial-model",
+      "prompt": {
+        "en": "Can each row be treated as an independent Bernoulli trial with the same probability of success?",
+        "ja": "各行を、同じ成功確率を持つ独立なBernoulli試行として扱えますか？"
+      },
+      "help": {
+        "en": "The exact one-sample binomial model assumes independent trials and one common success probability. Repeated events per person, clustering, or meaningful variation in probability across trials needs another model.",
+        "ja": "正確二項モデルは、各試行の独立性と共通の成功確率を仮定します。同一対象者の反復イベント、クラスター、試行間の成功確率の実質的な違いには別のモデルが必要です。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.oneSampleProportion.trialModelConfirmation",
+      "options": [
+        {
+          "value": "independent-common-probability",
+          "label": {
+            "en": "Yes — independent trials with a common success probability",
+            "ja": "はい — 共通の成功確率を持つ独立試行"
+          }
+        },
+        {
+          "value": "not-independent-or-heterogeneous",
+          "label": {
+            "en": "No — trials are dependent or probabilities differ",
+            "ja": "いいえ — 試行が依存、または確率が異なる"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "不明"
+          }
+        }
+      ],
+      "allowNotSure": false,
+      "notSureBehavior": "store-unsure",
+      "priority": 128,
+      "stage": "adaptive"
+    },
+    {
+      "id": "one-sample-binomial-missing-policy",
+      "prompt": {
+        "en": "The selected binary outcome contains missing values. Was excluding incomplete trials prespecified?",
+        "ja": "選択した二値アウトカムに欠測があります。不完全な試行の除外は事前に定められていますか？"
+      },
+      "help": {
+        "en": "Missing outcomes are not failures. Only complete-case exclusion under a prespecified policy is supported; report excluded trials separately.",
+        "ja": "欠測アウトカムを失敗として数えてはいけません。対応するのは、事前に定めた完全ケース除外のみです。除外した試行数は別に報告します。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.oneSampleProportion.missingHandling",
+      "options": [
+        {
+          "value": "exclude-complete-cases-prespecified",
+          "label": {
+            "en": "Yes — complete-case exclusion was prespecified",
+            "ja": "はい — 完全ケース除外を事前に定めた"
+          }
+        },
+        {
+          "value": "not-prespecified",
+          "label": {
+            "en": "No — it was not prespecified",
+            "ja": "いいえ — 事前に定めていない"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "不明"
+          }
+        }
+      ],
+      "allowNotSure": false,
+      "notSureBehavior": "store-unsure",
+      "priority": 127,
+      "stage": "adaptive"
+    },
+    {
+      "id": "one-sample-binomial-alternative",
+      "prompt": {
+        "en": "Which alternative hypothesis was prespecified for the success probability relative to p₀?",
+        "ja": "基準確率p₀に対する成功確率について、どの対立仮説を事前に指定しましたか？"
+      },
+      "help": {
+        "en": "Choose a one-sided direction only if it was specified before inspecting the outcome data. Otherwise use the two-sided alternative.",
+        "ja": "片側方向はアウトカムデータを見る前に指定されていた場合のみ選択してください。それ以外は両側仮説を選びます。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.oneSampleProportion.alternative",
+      "options": [
+        {
+          "value": "two.sided",
+          "label": {
+            "en": "Two-sided: p differs from p₀",
+            "ja": "両側：pはp₀と異なる"
+          }
+        },
+        {
+          "value": "less",
+          "label": {
+            "en": "One-sided: p is lower than p₀",
+            "ja": "片側：pはp₀より小さい"
+          }
+        },
+        {
+          "value": "greater",
+          "label": {
+            "en": "One-sided: p is higher than p₀",
+            "ja": "片側：pはp₀より大きい"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not prespecified / unsure",
+            "ja": "未指定・不明"
+          }
+        }
+      ],
+      "allowNotSure": false,
+      "notSureBehavior": "store-unsure",
+      "priority": 126,
+      "stage": "adaptive"
+    },
+    {
+      "id": "one-sample-binomial-confidence-level",
+      "prompt": {
+        "en": "Which confidence level was prespecified for the exact binomial interval?",
+        "ja": "正確二項信頼区間について、どの信頼水準を事前に指定しましたか？"
+      },
+      "help": {
+        "en": "The interval is the Clopper–Pearson confidence interval for the single success probability p.",
+        "ja": "この区間は単一の成功確率pに対するClopper–Pearson信頼区間です。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.oneSampleProportion.confLevel",
+      "options": [
+        {
+          "value": 0.9,
+          "label": {
+            "en": "90%",
+            "ja": "90%"
+          }
+        },
+        {
+          "value": 0.95,
+          "label": {
+            "en": "95%",
+            "ja": "95%"
+          }
+        },
+        {
+          "value": 0.99,
+          "label": {
+            "en": "99%",
+            "ja": "99%"
+          }
+        }
+      ],
+      "allowNotSure": false,
+      "notSureBehavior": "leave-unset",
+      "priority": 125,
+      "stage": "adaptive"
     }
   ]
 }

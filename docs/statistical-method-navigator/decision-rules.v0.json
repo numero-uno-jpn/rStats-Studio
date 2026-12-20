@@ -2209,6 +2209,44 @@
             "path": "studyContext.measurementContext.positiveOutcomeLevel",
             "op": "exists",
             "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.oneSampleProportion.trialModelConfirmation",
+            "op": "eq",
+            "value": "independent-common-probability"
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.oneSampleProportion.hasMissingValues",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "path": "studyContext.oneSampleProportion.missingHandling",
+                "op": "eq",
+                "value": "exclude-complete-cases-prespecified"
+              }
+            ]
+          },
+          {
+            "path": "studyContext.oneSampleProportion.alternative",
+            "op": "in",
+            "value": [
+              "two.sided",
+              "less",
+              "greater"
+            ]
+          },
+          {
+            "path": "studyContext.oneSampleProportion.confLevel",
+            "op": "exists",
+            "value": true
           }
         ]
       },
@@ -2228,7 +2266,7 @@
         "one-sample-binary-positive-level-unknown"
       ],
       "status": "source-checked",
-      "notes": "The exact method remains available regardless of expected counts; verify independent Bernoulli trials and constant probability."
+      "notes": "The exact method remains available regardless of expected counts. It is runnable only after the independent/common-probability trial model, event level, missingness policy, alternative, and confidence level are explicitly confirmed."
     },
     {
       "id": "one-sample-proportion-asymptotic-alternative",
@@ -2307,6 +2345,44 @@
             "path": "studyContext.measurementContext.positiveOutcomeLevel",
             "op": "exists",
             "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.oneSampleProportion.trialModelConfirmation",
+            "op": "eq",
+            "value": "independent-common-probability"
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.oneSampleProportion.hasMissingValues",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "path": "studyContext.oneSampleProportion.missingHandling",
+                "op": "eq",
+                "value": "exclude-complete-cases-prespecified"
+              }
+            ]
+          },
+          {
+            "path": "studyContext.oneSampleProportion.alternative",
+            "op": "in",
+            "value": [
+              "two.sided",
+              "less",
+              "greater"
+            ]
+          },
+          {
+            "path": "studyContext.oneSampleProportion.confLevel",
+            "op": "exists",
+            "value": true
           }
         ]
       },
@@ -2325,7 +2401,7 @@
         "one-sample-binary-positive-level-unknown"
       ],
       "status": "source-checked",
-      "notes": "The expected-count rule is a transparent approximation warning gate from the API; do not choose based on observed p-values. The package itself warns below 5."
+      "notes": "The expected-count rule is a transparent approximation gate from the API; do not choose based on observed p-values. It shares the same Bernoulli design, event, missingness, alternative, and confidence requirements as the exact method."
     },
     {
       "id": "one-sample-signed-rank-symmetry-needs-confirmation",
@@ -12931,6 +13007,677 @@
       ],
       "testCaseIds": [
         "one-sample-mean-alternative-unsure"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "one-sample-binomial-trial-model-needs-confirmation",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "one-sample-binomial-trial-model",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "proportion-difference"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "binary"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "one-sample-vs-reference"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.measurementContext.positiveOutcomeLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.oneSampleProportion.trialModelConfirmation",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "Confirm that the data are independent Bernoulli trials with a common success probability.",
+        "ja": "Confirm that the data are independent Bernoulli trials with a common success probability."
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 128,
+      "evidenceRefs": [
+        "one-sample-exact-binomial"
+      ],
+      "testCaseIds": [
+        "one-sample-binary-trial-model-needs-confirmation"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "one-sample-binomial-missing-policy-needs-specification",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "one-sample-binomial-missing-policy",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "proportion-difference"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "binary"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "one-sample-vs-reference"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.measurementContext.positiveOutcomeLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.oneSampleProportion.trialModelConfirmation",
+            "op": "eq",
+            "value": "independent-common-probability"
+          },
+          {
+            "path": "studyContext.oneSampleProportion.hasMissingValues",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.oneSampleProportion.missingHandling",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "Prespecify complete-case handling when binary outcomes are missing.",
+        "ja": "Prespecify complete-case handling when binary outcomes are missing."
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 127,
+      "evidenceRefs": [
+        "one-sample-exact-binomial"
+      ],
+      "testCaseIds": [
+        "one-sample-binary-missing-policy-needs-specification"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "one-sample-binomial-alternative-needs-specification",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "one-sample-binomial-alternative",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "proportion-difference"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "binary"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "one-sample-vs-reference"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.measurementContext.positiveOutcomeLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.oneSampleProportion.trialModelConfirmation",
+            "op": "eq",
+            "value": "independent-common-probability"
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.oneSampleProportion.hasMissingValues",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "path": "studyContext.oneSampleProportion.missingHandling",
+                "op": "eq",
+                "value": "exclude-complete-cases-prespecified"
+              }
+            ]
+          },
+          {
+            "not": {
+              "path": "studyContext.oneSampleProportion.alternative",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "Specify the alternative hypothesis before interpreting the sample result.",
+        "ja": "Specify the alternative hypothesis before interpreting the sample result."
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 126,
+      "evidenceRefs": [
+        "one-sample-exact-binomial"
+      ],
+      "testCaseIds": [
+        "one-sample-binary-alternative-needs-specification"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "one-sample-binomial-confidence-needs-specification",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "one-sample-binomial-confidence-level",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "proportion-difference"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "binary"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "one-sample-vs-reference"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.measurementContext.positiveOutcomeLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.oneSampleProportion.trialModelConfirmation",
+            "op": "eq",
+            "value": "independent-common-probability"
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.oneSampleProportion.hasMissingValues",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "path": "studyContext.oneSampleProportion.missingHandling",
+                "op": "eq",
+                "value": "exclude-complete-cases-prespecified"
+              }
+            ]
+          },
+          {
+            "path": "studyContext.oneSampleProportion.alternative",
+            "op": "in",
+            "value": [
+              "two.sided",
+              "less",
+              "greater"
+            ]
+          },
+          {
+            "not": {
+              "path": "studyContext.oneSampleProportion.confLevel",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "Specify the confidence level for the Clopper–Pearson interval.",
+        "ja": "Specify the confidence level for the Clopper–Pearson interval."
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 125,
+      "evidenceRefs": [
+        "one-sample-exact-binomial"
+      ],
+      "testCaseIds": [
+        "one-sample-binary-confidence-needs-specification"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "one-sample-binomial-abstain-trial-model",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "one-sample-exact-binomial",
+        "one-sample-proportion-chi-square"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "proportion-difference"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "binary"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "one-sample-vs-reference"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.measurementContext.positiveOutcomeLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.oneSampleProportion.trialModelConfirmation",
+            "op": "in",
+            "value": [
+              "not-independent-or-heterogeneous",
+              "unsure"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The observations are dependent or do not share a common success probability; a simple one-sample binomial model is not appropriate.",
+        "ja": "The observations are dependent or do not share a common success probability; a simple one-sample binomial model is not appropriate."
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "priority": 260,
+      "evidenceRefs": [
+        "one-sample-exact-binomial"
+      ],
+      "testCaseIds": [
+        "one-sample-binary-trial-model-not-independent"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "one-sample-binomial-abstain-missing-policy",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "one-sample-exact-binomial",
+        "one-sample-proportion-chi-square"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "proportion-difference"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "binary"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "one-sample-vs-reference"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.measurementContext.positiveOutcomeLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.oneSampleProportion.trialModelConfirmation",
+            "op": "eq",
+            "value": "independent-common-probability"
+          },
+          {
+            "path": "studyContext.oneSampleProportion.hasMissingValues",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.oneSampleProportion.missingHandling",
+            "op": "in",
+            "value": [
+              "not-prespecified",
+              "unsure"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "Missing outcomes cannot be treated as failures or excluded without a prespecified complete-case policy.",
+        "ja": "Missing outcomes cannot be treated as failures or excluded without a prespecified complete-case policy."
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "priority": 260,
+      "evidenceRefs": [
+        "one-sample-exact-binomial"
+      ],
+      "testCaseIds": [
+        "one-sample-binary-missing-not-prespecified"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "one-sample-binomial-abstain-alternative",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "one-sample-exact-binomial",
+        "one-sample-proportion-chi-square"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "proportion-difference"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "binary"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "one-sample-vs-reference"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.measurementContext.positiveOutcomeLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.oneSampleProportion.alternative",
+            "op": "eq",
+            "value": "unsure"
+          }
+        ]
+      },
+      "reason": {
+        "en": "The alternative hypothesis was not prespecified; do not select a direction after seeing the data.",
+        "ja": "The alternative hypothesis was not prespecified; do not select a direction after seeing the data."
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "priority": 260,
+      "evidenceRefs": [
+        "one-sample-exact-binomial"
+      ],
+      "testCaseIds": [
+        "one-sample-binary-alternative-unsure"
       ],
       "status": "source-checked"
     }

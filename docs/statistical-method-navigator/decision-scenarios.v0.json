@@ -4638,7 +4638,8 @@
           "roleConfirmed": true,
           "measurementType": "binary",
           "expectedSuccessesAtReference": 1.2,
-          "expectedFailuresAtReference": 10.8
+          "expectedFailuresAtReference": 10.8,
+          "measurementTypeConfirmed": true
         },
         "roleBindings": {
           "outcomeColumnIds": [
@@ -4662,6 +4663,15 @@
         },
         "measurementContext": {
           "positiveOutcomeLevel": 1
+        },
+        "oneSampleProportion": {
+          "outcomeColumnId": "outcome",
+          "missingCount": 0,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "trialModelConfirmation": "independent-common-probability",
+          "alternative": "two.sided",
+          "confLevel": 0.95
         }
       },
       "expectedIncluded": [
@@ -4706,7 +4716,8 @@
           "roleConfirmed": true,
           "measurementType": "binary",
           "expectedSuccessesAtReference": 50,
-          "expectedFailuresAtReference": 50
+          "expectedFailuresAtReference": 50,
+          "measurementTypeConfirmed": true
         },
         "roleBindings": {
           "outcomeColumnIds": [
@@ -4730,6 +4741,15 @@
         },
         "measurementContext": {
           "positiveOutcomeLevel": 1
+        },
+        "oneSampleProportion": {
+          "outcomeColumnId": "outcome",
+          "missingCount": 0,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "trialModelConfirmation": "independent-common-probability",
+          "alternative": "two.sided",
+          "confLevel": 0.95
         }
       },
       "expectedIncluded": [
@@ -11231,6 +11251,545 @@
         "automatically-run-all-pairs"
       ],
       "rationale": "A confirmed continuous outcome with independent groups and an explicit distributional omnibus estimand can use the Kruskal-Wallis rank-based route."
+    },
+    {
+      "id": "one-sample-binary-trial-model-not-independent",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "binary",
+        "nValid": 12
+      },
+      "grouping": {
+        "measurement": "fixed-reference",
+        "levels": [
+          "0.1"
+        ]
+      },
+      "design": {
+        "comparisonStructure": "one-sample-vs-reference",
+        "dependence": "independent-units",
+        "dependenceConfirmed": true,
+        "numberOfGroups": 1,
+        "sampleSize": 12
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "proportion-difference",
+          "referenceValue": 0.1,
+          "description": "Single Bernoulli probability compared with p0=0.1."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "binary",
+          "expectedSuccessesAtReference": 1.2,
+          "expectedFailuresAtReference": 10.8,
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant-or-trial",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "one-sample-vs-reference",
+          "numberOfGroups": 1,
+          "sampleSize": 12
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "measurementContext": {
+          "positiveOutcomeLevel": 1
+        },
+        "oneSampleProportion": {
+          "outcomeColumnId": "outcome",
+          "missingCount": 0,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "trialModelConfirmation": "not-independent-or-heterogeneous",
+          "alternative": "two.sided",
+          "confLevel": 0.95
+        }
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "one-sample-exact-binomial",
+        "one-sample-proportion-chi-square"
+      ],
+      "rationale": "The simple one-sample binomial method is gated by an explicit Bernoulli trial model and prespecified analysis choices."
+    },
+    {
+      "id": "one-sample-binary-missing-not-prespecified",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "binary",
+        "nValid": 12
+      },
+      "grouping": {
+        "measurement": "fixed-reference",
+        "levels": [
+          "0.1"
+        ]
+      },
+      "design": {
+        "comparisonStructure": "one-sample-vs-reference",
+        "dependence": "independent-units",
+        "dependenceConfirmed": true,
+        "numberOfGroups": 1,
+        "sampleSize": 12
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "proportion-difference",
+          "referenceValue": 0.1,
+          "description": "Single Bernoulli probability compared with p0=0.1."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "binary",
+          "expectedSuccessesAtReference": 1.2,
+          "expectedFailuresAtReference": 10.8,
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant-or-trial",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "one-sample-vs-reference",
+          "numberOfGroups": 1,
+          "sampleSize": 12
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "measurementContext": {
+          "positiveOutcomeLevel": 1
+        },
+        "oneSampleProportion": {
+          "outcomeColumnId": "outcome",
+          "missingCount": 2,
+          "hasMissingValues": true,
+          "missingHandling": "not-prespecified",
+          "trialModelConfirmation": "independent-common-probability",
+          "alternative": "two.sided",
+          "confLevel": 0.95
+        }
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "one-sample-exact-binomial",
+        "one-sample-proportion-chi-square"
+      ],
+      "rationale": "The simple one-sample binomial method is gated by an explicit Bernoulli trial model and prespecified analysis choices."
+    },
+    {
+      "id": "one-sample-binary-alternative-unsure",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "binary",
+        "nValid": 12
+      },
+      "grouping": {
+        "measurement": "fixed-reference",
+        "levels": [
+          "0.1"
+        ]
+      },
+      "design": {
+        "comparisonStructure": "one-sample-vs-reference",
+        "dependence": "independent-units",
+        "dependenceConfirmed": true,
+        "numberOfGroups": 1,
+        "sampleSize": 12
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "proportion-difference",
+          "referenceValue": 0.1,
+          "description": "Single Bernoulli probability compared with p0=0.1."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "binary",
+          "expectedSuccessesAtReference": 1.2,
+          "expectedFailuresAtReference": 10.8,
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant-or-trial",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "one-sample-vs-reference",
+          "numberOfGroups": 1,
+          "sampleSize": 12
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "measurementContext": {
+          "positiveOutcomeLevel": 1
+        },
+        "oneSampleProportion": {
+          "outcomeColumnId": "outcome",
+          "missingCount": 0,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "trialModelConfirmation": "independent-common-probability",
+          "alternative": "unsure",
+          "confLevel": 0.95
+        }
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "one-sample-exact-binomial",
+        "one-sample-proportion-chi-square"
+      ],
+      "rationale": "The simple one-sample binomial method is gated by an explicit Bernoulli trial model and prespecified analysis choices."
+    },
+    {
+      "id": "one-sample-binary-trial-model-needs-confirmation",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "binary",
+        "nValid": 12
+      },
+      "grouping": {
+        "measurement": "fixed-reference",
+        "levels": [
+          "0.1"
+        ]
+      },
+      "design": {
+        "comparisonStructure": "one-sample-vs-reference",
+        "dependence": "independent-units",
+        "dependenceConfirmed": true,
+        "numberOfGroups": 1,
+        "sampleSize": 12
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "proportion-difference",
+          "referenceValue": 0.1,
+          "description": "Single Bernoulli probability compared with p0=0.1."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "binary",
+          "expectedSuccessesAtReference": 1.2,
+          "expectedFailuresAtReference": 10.8,
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant-or-trial",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "one-sample-vs-reference",
+          "numberOfGroups": 1,
+          "sampleSize": 12
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "measurementContext": {
+          "positiveOutcomeLevel": 1
+        },
+        "oneSampleProportion": {
+          "outcomeColumnId": "outcome",
+          "missingCount": 0,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "alternative": "two.sided",
+          "confLevel": 0.95
+        }
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "one-sample-exact-binomial",
+        "one-sample-proportion-chi-square"
+      ],
+      "rationale": "The simple one-sample binomial method is gated by an explicit Bernoulli trial model and prespecified analysis choices.",
+      "expectedQuestion": "Can each row be treated as an independent Bernoulli trial with the same probability of success?"
+    },
+    {
+      "id": "one-sample-binary-missing-policy-needs-specification",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "binary",
+        "nValid": 12
+      },
+      "grouping": {
+        "measurement": "fixed-reference",
+        "levels": [
+          "0.1"
+        ]
+      },
+      "design": {
+        "comparisonStructure": "one-sample-vs-reference",
+        "dependence": "independent-units",
+        "dependenceConfirmed": true,
+        "numberOfGroups": 1,
+        "sampleSize": 12
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "proportion-difference",
+          "referenceValue": 0.1,
+          "description": "Single Bernoulli probability compared with p0=0.1."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "binary",
+          "expectedSuccessesAtReference": 1.2,
+          "expectedFailuresAtReference": 10.8,
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant-or-trial",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "one-sample-vs-reference",
+          "numberOfGroups": 1,
+          "sampleSize": 12
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "measurementContext": {
+          "positiveOutcomeLevel": 1
+        },
+        "oneSampleProportion": {
+          "outcomeColumnId": "outcome",
+          "missingCount": 2,
+          "hasMissingValues": true,
+          "trialModelConfirmation": "independent-common-probability",
+          "alternative": "two.sided",
+          "confLevel": 0.95
+        }
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "one-sample-exact-binomial",
+        "one-sample-proportion-chi-square"
+      ],
+      "rationale": "The simple one-sample binomial method is gated by an explicit Bernoulli trial model and prespecified analysis choices.",
+      "expectedQuestion": "The selected binary outcome contains missing values. Was excluding incomplete trials prespecified?"
+    },
+    {
+      "id": "one-sample-binary-alternative-needs-specification",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "binary",
+        "nValid": 12
+      },
+      "grouping": {
+        "measurement": "fixed-reference",
+        "levels": [
+          "0.1"
+        ]
+      },
+      "design": {
+        "comparisonStructure": "one-sample-vs-reference",
+        "dependence": "independent-units",
+        "dependenceConfirmed": true,
+        "numberOfGroups": 1,
+        "sampleSize": 12
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "proportion-difference",
+          "referenceValue": 0.1,
+          "description": "Single Bernoulli probability compared with p0=0.1."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "binary",
+          "expectedSuccessesAtReference": 1.2,
+          "expectedFailuresAtReference": 10.8,
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant-or-trial",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "one-sample-vs-reference",
+          "numberOfGroups": 1,
+          "sampleSize": 12
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "measurementContext": {
+          "positiveOutcomeLevel": 1
+        },
+        "oneSampleProportion": {
+          "outcomeColumnId": "outcome",
+          "missingCount": 0,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "trialModelConfirmation": "independent-common-probability",
+          "confLevel": 0.95
+        }
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "one-sample-exact-binomial",
+        "one-sample-proportion-chi-square"
+      ],
+      "rationale": "The simple one-sample binomial method is gated by an explicit Bernoulli trial model and prespecified analysis choices.",
+      "expectedQuestion": "Which alternative hypothesis was prespecified for the success probability relative to p₀?"
+    },
+    {
+      "id": "one-sample-binary-confidence-needs-specification",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "binary",
+        "nValid": 12
+      },
+      "grouping": {
+        "measurement": "fixed-reference",
+        "levels": [
+          "0.1"
+        ]
+      },
+      "design": {
+        "comparisonStructure": "one-sample-vs-reference",
+        "dependence": "independent-units",
+        "dependenceConfirmed": true,
+        "numberOfGroups": 1,
+        "sampleSize": 12
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "proportion-difference",
+          "referenceValue": 0.1,
+          "description": "Single Bernoulli probability compared with p0=0.1."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "binary",
+          "expectedSuccessesAtReference": 1.2,
+          "expectedFailuresAtReference": 10.8,
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant-or-trial",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "one-sample-vs-reference",
+          "numberOfGroups": 1,
+          "sampleSize": 12
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "measurementContext": {
+          "positiveOutcomeLevel": 1
+        },
+        "oneSampleProportion": {
+          "outcomeColumnId": "outcome",
+          "missingCount": 0,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "trialModelConfirmation": "independent-common-probability",
+          "alternative": "greater"
+        }
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "one-sample-exact-binomial",
+        "one-sample-proportion-chi-square"
+      ],
+      "rationale": "The simple one-sample binomial method is gated by an explicit Bernoulli trial model and prespecified analysis choices.",
+      "expectedQuestion": "Which confidence level was prespecified for the exact binomial interval?"
     }
   ]
 }
