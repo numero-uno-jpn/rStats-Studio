@@ -292,3 +292,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation accurately distinguishes family-wise error-rate control from false-discovery-rate control, preserves the need to define the comparison family in advance, and states the `pAdjust` and Hommel input constraints correctly. No correction proposed.
+
+### `test.posthoc.all-pairs`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the pooled- versus unequal-variance procedure distinctions, method-specific standard errors/degrees of freedom, all-pairs family, and Scheffé's broader simultaneous-contrast scope. No correction proposed.
