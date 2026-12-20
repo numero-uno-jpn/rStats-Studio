@@ -1338,3 +1338,8 @@
 
 - Spanish locale now contains 30/168 concepts. Concepts 26–30 cover normality, KS distribution comparison, one-sample and independent proportions, and paired categorical outcomes.
 - Next batch: concepts 31–35 (ordered proportion trends, Poisson rates, multiplicity adjustment, all-pairs post-hoc and many-to-one post-hoc procedures).
+
+## 2026-12-20 — Spanish localization batch 7
+
+- Spanish locale now contains 35/168 concepts. Concepts 31–35 cover ordered proportion trends, Poisson rates, multiplicity adjustment, all-pairs post-hoc comparisons and Dunnett many-to-one comparisons.
+- Next batch: concepts 36–40 (multiplicity-adjustment methods, equivalence testing, mean equivalence, rank-based equivalence and proportion equivalence).
