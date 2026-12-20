@@ -1108,3 +1108,42 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Reconciled current totals across PLAN, ROUTING-COVERAGE, and METHOD-COVERAGE-REGISTER: 86 methods, 119 rules, 77 questions, 167 scenarios, 45 routed methods (52.3%), 41 unrouted, 14 verified, 31 routed-but-not-executable, and 72 non-runnable.
 - Remaining Bland–Altman variants (regression-based and repeated-measures) remain knowledge-only candidates; they were not enabled.
 - Verification: GitHub Actions run [50584737791](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50584737791) passed all 83 Node.js tests and the full Chromium browser smoke suite.
+
+
+### Step 105 — Add profile-first scale-item candidates for Cronbach's alpha (2026-12-20)
+
+- Added `getCronbachItemCandidates` for numeric score columns, including constant columns so they are not silently removed before the public API can report diagnostics.
+- The analysis-purpose list now exposes internal consistency only when the loaded profile has at least two candidate item columns and at least two respondents.
+- `synchronizeContext` derives selected item count, respondent count, numeric storage, column availability, and complete-matrix status from the loaded profile.
+- Added tests for candidate filtering, constant-item retention, and complete/missing/unavailable selected columns.
+- Commits: `fdf951ed04201dfcfcfbbe5d7e724e9486d25035`, `76c6e17b6f6d319a093259fac1a66e1c09073598`.
+
+### Step 106 — Add guarded Cronbach scale questions, routing rules, and scenarios (2026-12-20)
+
+- Added five questions for explicit item selection, one independent respondent per row, prespecified scale membership, numeric score interpretation, and reverse-coding status.
+- Added one positive recommendation rule and six hard abstention rules covering unknown/fewer-than-two items, incomplete data, dependent respondents, unconfirmed scale membership, unjustified numeric spacing, and unresolved reverse coding.
+- Added eight positive/negative/boundary scenarios and tests for recommendation/abstention behavior and profile-first question order.
+- Commits: questions `891318e0f082c2e6d1c813e1d85303020a403b7e`; rules `6482ea7342146842a24d7d98e5fb3de3b50d0ab0`; scenarios `dd171dfdae4170156a3d7d46e0c422785db66e08`; decision tests `a62d76aaee047928f5aa268b749e5bca92f9c119`.
+
+### Step 107 — Add the Cronbach alpha execution adapter (2026-12-20)
+
+- Added a complete respondent-by-item matrix preparation adapter preserving the user's selected item order.
+- Rejects fewer than two items/respondents, duplicate or unavailable columns, unequal row counts, missing values, nonnumeric values, and infinities. Constant items are retained for API warnings.
+- Delegates all statistics to the root `cronbachAlpha` export; the adapter performs no reverse scoring, imputation, item deletion, or statistical calculation.
+- Added tests for matrix shape, missingness, numeric validation, constant-item retention, result contract, and delegation.
+- Commits: implementation `858ee083a1d1e3aea98ba1415f2e1f47c9ec6aa9`; tests `bfd6865db37b4aa40c2953808c6560966159f4ae`.
+
+### Step 108 — Integrate Cronbach alpha into the Navigator UI and browser smoke suite (2026-12-20)
+
+- Connected the adapter to `rs.cronbachAlpha` and added a bilingual result panel for raw alpha, standardized alpha, Guttman's lambda 6, average inter-item correlation, and alpha-if-item-dropped diagnostics.
+- Displayed API warnings and explicit cautions: alpha does not establish unidimensionality/validity, does not justify deleting items solely to increase alpha, and this API returns no confidence interval.
+- Chromium verified the published five-respondent, three-item example with raw alpha 0.935483870967742 and all remaining diagnostics displayed.
+- Commits: UI `ea7013eccef525a96e8bf65b99c6ec0a7daa806b`; browser smoke `dcc7447ac53c6614e0279e3443129273e76439e4`.
+
+### Step 109 — Verify production metadata and reconcile coverage (2026-12-20)
+
+- Marked Cronbach alpha `implemented` / `implemented-and-verified` only after the browser smoke test passed with the isolated test fixture.
+- Removed the fixture override and reran the full suite against the production method metadata.
+- GitHub Actions run [50585943305](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50585943305) passed all 99 Node.js tests and the full Chromium browser smoke suite; the log confirms the published Cronbach example and the Bland–Altman direction checks.
+- Reconciled current inventory across PLAN, ROUTING-COVERAGE, and METHOD-COVERAGE-REGISTER: 86 methods, 126 rules, 82 questions, 175 scenarios, 46 routed methods (53.5%), 40 unrouted, 15 verified, 31 routed-but-not-executable, and 71 non-runnable.
+- Documentation commits: PLAN `5c2aa6e92ecffe0819a7930d7f6277c876f18cd2`; routing coverage `77a020cf2e26d16f18249fad698e3e2e70c30347`; method register `b094be0caaada34b2c82d7ea0f204203b6e46023`.
