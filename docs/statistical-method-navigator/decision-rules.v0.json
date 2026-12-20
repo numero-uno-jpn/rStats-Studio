@@ -18969,6 +18969,52 @@
         "proportion-equivalence-missing-not-prespecified"
       ],
       "status": "source-checked"
+    },
+    {
+      "id": "binom-difference-equivalence-paired-design-abstain",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "binom-difference-equivalence"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "test-hypothesis"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "equivalence-of-proportions"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "in",
+            "value": [
+              "paired-categorical",
+              "paired-binary",
+              "repeated-measures",
+              "matched-pairs"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The Miettinen–Nurminen risk-difference test is for two independent Bernoulli groups. Paired, repeated, or matched binary data require a paired-proportion equivalence procedure, which this route does not implement.",
+        "ja": "Miettinen–Nurminenリスク差検定は独立した2群の二項データ用です。対応あり・反復・マッチド二値データには対応比率の同等性手法が必要で、このルートでは実装していません。"
+      },
+      "severity": "error",
+      "hardConstraint": true,
+      "priority": 137,
+      "evidenceRefs": [
+        "binom-difference-equivalence"
+      ],
+      "testCaseIds": [
+        "proportion-equivalence-paired-design"
+      ],
+      "status": "source-checked"
     }
   ],
   "selectionPolicy": {
