@@ -790,3 +790,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the distinction between funnel asymmetry and publication bias, the low power of tests with few studies, trim-and-fill assumptions and L0/REML defaults, and the binary-outcome method caveat. No correction proposed.
+
+### `meta.influence`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves leave-one-out and cumulative-analysis interpretations, the Baujat coordinate meaning, the default common-effect model and explicit random-effects option, and the handling of studies without usable weight. No correction proposed.
