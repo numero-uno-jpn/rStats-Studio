@@ -834,3 +834,10 @@
 - Reviewed `cmdscale`, `isoMDS` and `sammon` contracts and implementations.
 - Verified classical double-centering/eigenvalue behavior, Cailliez correction and GOF ratios; non-metric monotone disparities/Stress-1; and Sammon inverse-dissimilarity weighting, positive-distance constraints and convergence checks.
 - Clarified arbitrary map orientation, method-specific stress scales and the distinction between ordination and clustering. Marked `multivariate.mds` reviewed; counts are now **143 reviewed, 25 draft**.
+
+
+## 2026-12-20 — Step 93: complete linear discriminant analysis review
+
+- Reviewed `lda` and `ldaPredict` contracts and implementation.
+- Verified pooled within-class covariance, common-covariance/multivariate-normal model, rank and class-count limits, prior normalization, missing-data handling, leave-one-out CV return type and plug-in prediction behavior.
+- Clarified that CV output is not a fitted model and that priors affect posterior probabilities. Marked `multivariate.lda` reviewed; counts are now **144 reviewed, 24 draft**.
