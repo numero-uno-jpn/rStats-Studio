@@ -10,10 +10,10 @@
 
 | Measure | Result |
 |---|---:|
-| Concepts fully reviewed | 70 / 168 |
-| Reviewed — no issue | 64 |
+| Concepts fully reviewed | 84 / 168 |
+| Reviewed — no issue | 78 |
 | Reviewed — findings | 6 |
-| Blocked / not reviewed | 98 |
+| Blocked / not reviewed | 84 |
 | Critical | 0 |
 | Major | 12 |
 | Minor | 1 |
@@ -269,24 +269,29 @@ All eight fields and every array item were compared directly with English. No co
 - model.robust — reviewed, no issue
 - model.nonlinear — reviewed, no issue
 
+## Additional reviewed concepts (IDs 71–84)
+
+All eight fields and every array item were compared directly with English. No correction is proposed for these 14 concepts:
+
+- model.penalized — reviewed, no issue
+- model.loglinear — reviewed, no issue
+- model.paired-comparison — reviewed, no issue
+- model.maximum-likelihood — reviewed, no issue
+- model.free1way — reviewed, no issue
+- model.projection-pursuit — reviewed, no issue
+- model.resistant-line — reviewed, no issue
+- model.medpolish — reviewed, no issue
+- test.survival.log_rank — reviewed, no issue
+- model.survival.cox — reviewed, no issue
+- model.survival.time-dependent — reviewed, no issue
+- model.survival.frailty — reviewed, no issue
+- model.survival.competing — reviewed, no issue
+- test.survival.gray — reviewed, no issue
+
 ## Not reviewed
 
-The following 98 IDs remain unreviewed:
+The following 84 IDs remain unreviewed:
 
-- `model.penalized`
-- `model.loglinear`
-- `model.paired-comparison`
-- `model.maximum-likelihood`
-- `model.free1way`
-- `model.projection-pursuit`
-- `model.resistant-line`
-- `model.medpolish`
-- `test.survival.log_rank`
-- `model.survival.cox`
-- `model.survival.time-dependent`
-- `model.survival.frailty`
-- `model.survival.competing`
-- `test.survival.gray`
 - `model.survival.parametric`
 - `model.survival.rmst`
 - `test.survival.ph`
