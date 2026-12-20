@@ -1662,3 +1662,9 @@
 - Preserved data-driven ridge-function interpretation and implementation-specific numerical differences; resistant-line outer-thirds/iteration and infinite-y handling; median-polish eps/iteration defaults and missing/infinite-cell behavior; G-rho pooled-KM weighting and independent-group assumptions; and Cox Efron ties, timefix, start<stop counting-process condition, robust/model-based SE separation and cause-specific hazard interpretation under competing risks.
 - Validated all 80 French entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
 - Result: zero structural issues. Next: translate concepts 81–85.
+## 2026-12-20 — Step 227: French translation batch 17
+
+- Translated concepts 81–85 into French: time-dependent Cox models, Cox mixed-effects/frailty models, competing-risk cumulative incidence and Fine–Gray regression, Gray's test, and parametric survival regression.
+- Preserved counting-process (start, stop] risk sets, tmerge first-call/ID matching and tied-time update rules; coxme Gaussian frailty, sparse approximation and exact tie handling; Aalen–Johansen versus Fine–Gray subdistribution estimands, censoring weights and crr convergence; Gray rho weighting and strata-only-test behavior; and AFT time-ratio interpretation, supported censoring types and Weibull/t defaults.
+- Validated all 85 French entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
+- Result: zero structural issues. Next: translate concepts 86–90.
