@@ -90,6 +90,18 @@ async function testCategoricalAssociation(page, csv, dependenceLabel, frameworkL
   }
   if (expectedMethod) {
     await page.locator("#navigatorFlow .navigator-method h4").filter({ hasText: expectedMethod }).waitFor();
+    if (expectedMethod.startsWith("Pearson")) {
+      const runButton = page.locator('[data-navigator-run="pearson-chi-square-independence"]');
+      await runButton.waitFor();
+      await runButton.click();
+      const resultText = await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+      if (!resultText.includes("18") || !resultText.includes("0.000123") ||
+          !resultText.includes("Observed counts") || !resultText.includes("Expected counts")) {
+        throw new Error("Unexpected Pearson execution result: " + resultText);
+      }
+    } else if (await page.locator("#navigatorFlow [data-navigator-run]").count()) {
+      throw new Error("A non-integrated method unexpectedly exposed an execution button: " + expectedMethod);
+    }
   } else {
     await page.locator("#navigatorFlow .navigator-alert").filter({ hasText: "sampling scheme" }).waitFor();
     if (await page.locator("#navigatorFlow .navigator-method").count()) throw new Error("A method was recommended despite an unknown 2×2 sampling framework");
@@ -508,8 +520,14 @@ try {
     "Boschloo's unconditional exact test", ["Fisher"]);
   await boschlooAssociationPage.close();
   const pearsonAssociationPage = await browser.newPage();
-  await testCategoricalAssociation(pearsonAssociationPage,
-    "exposure,response\nA,yes\nA,no\nA,maybe\nB,yes\nB,no\nB,maybe\nA,yes\nB,no\n",
+  const pearsonRows = ["exposure,response"];
+  for (let i = 0; i < 20; i++) pearsonRows.push("A,yes");
+  for (let i = 0; i < 5; i++) pearsonRows.push("A,no");
+  for (let i = 0; i < 5; i++) pearsonRows.push("A,maybe");
+  for (let i = 0; i < 5; i++) pearsonRows.push("B,yes");
+  for (let i = 0; i < 20; i++) pearsonRows.push("B,no");
+  for (let i = 0; i < 5; i++) pearsonRows.push("B,maybe");
+  await testCategoricalAssociation(pearsonAssociationPage, pearsonRows.join("\n") + "\n",
     "Independent observational units", null, "Pearson chi-square test of independence", ["Fisher", "Boschloo"]);
   await pearsonAssociationPage.close();
   const mcnemarAssociationPage = await browser.newPage();
