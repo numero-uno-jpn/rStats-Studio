@@ -4456,32 +4456,34 @@
       "summary": "Tests for an ordered dose-response pattern by comparing increasing dose groups with a zero-dose control using either a parametric or rank-based step-down procedure.",
       "question": "Does the response change systematically across ordered dose levels relative to the zero-dose control?",
       "whenToUse": [
-        "Use when there is a zero-dose control and several active dose levels with a scientifically justified order.",
-        "Choose Williams' test for a normal common-variance model; choose Shirley–Williams when a rank-based dose-trend procedure is more appropriate."
+        "Use when a zero-dose control and several ordered active dose levels are available and the scientific question concerns a monotonic dose-response trend relative to control.",
+        "Use Williams' test when a normal common-variance model is reasonable; use Shirley–Williams when a rank-based step-down procedure is more appropriate.",
+        "Specify the control and dose order explicitly with `levels` when label sorting might not match the scientific dose order."
       ],
       "assumptions": [
-        "Groups are independent, the control is identified correctly, and dose levels are ordered in the intended direction.",
-        "Williams' procedure assumes normal errors with a common variance and evaluates isotonic means against the control.",
-        "Shirley–Williams is nonparametric and uses ranks, with look-up critical values or a permutation method depending on the selected options.",
-        "Williams' parametric test assumes normal data with a common variance and defaults to a one-sided increasing trend. It uses isotonic means and returns critical values rather than p-values."
+        "Groups are independent and the first level is the zero-dose control; the remaining levels are ordered in the intended dose direction.",
+        "Williams' test assumes normal responses with a common variance and uses isotonic means.",
+        "Shirley–Williams is rank-based and re-ranks for each dose comparison. Its interpretation as a location trend is clearest when group distributions have similar shapes."
       ],
       "interpretation": [
-        "Williams' procedure reports a statistic and critical value for each dose comparison; it does not return p-values.",
-        "Shirley–Williams uses a rank-based step-down comparison, and its result may be expressed through critical values or permutation p-values.",
-        "The conclusion concerns ordered dose-versus-control comparisons, not an unrestricted difference among all group distributions.",
-        "Williams critical values are available for up to 10 dose levels and require at least 5 degrees of freedom; the control-to-dose sample-size ratio should be between 1 and 6."
+        "Williams' test pools adjacent dose means when needed to enforce the monotonic trend, then compares each fitted dose mean with the control using step-down critical values.",
+        "Williams' default greater alternative tests an increasing trend; less tests a decreasing trend. The result reports statistics and critical values, not p-values.",
+        "Shirley–Williams compares rank distributions in a step-down dose-versus-control procedure. With method look-up it reports critical values and reject flags; with method boot it reports permutation p-values.",
+        "Both procedures address ordered dose-versus-control comparisons, not every pair of groups."
       ],
       "cautions": [
-        "Do not treat Williams and Shirley–Williams as interchangeable: their assumptions and result fields differ.",
-        "The control group must be first and the dose ordering must match the intended hypothesis.",
-        "Williams' critical values have degrees-of-freedom and dose-count limits; check warnings and unavailable critical values.",
-        "Do not use these independent-group procedures for repeated or matched dose measurements.",
-        "Shirley–Williams group labels are sorted with the first as control and missing responses are dropped. Its public documentation conflicts about whether the default method is look-up or permutation under the default two-sided alternative; verify before relying on the method default."
+        "The two procedures are not interchangeable: Williams is parametric and assumes normality/common variance; Shirley–Williams is rank-based.",
+        "Williams critical values are limited to 10 active dose levels and require at least 5 residual degrees of freedom. The control-to-dose sample-size ratio should be in [1, 6]; otherwise a warning is issued.",
+        "Shirley–Williams supports at most 10 active dose levels and drops missing responses.",
+        "The Shirley–Williams public documentation says look-up is the default method, but the runtime changes it to boot when the default two-sided alternative is used and emits a warning. Its actual default therefore uses 10,000 permutations.",
+        "For Shirley–Williams, boot forces a two-sided alternative; one-sided alternatives use the look-up critical-value method.",
+        "The default group order is sorted by labels. Explicitly set `levels` when numeric-looking labels might sort lexicographically or otherwise differ from the intended dose order.",
+        "Do not use these independent-group procedures for repeated or matched dose measurements."
       ],
       "alternatives": [
-        "Use Jonckheere–Terpstra for an ordered stochastic alternative across independent groups without a dose-versus-control step-down structure.",
-        "Use Page's test for an ordered treatment trend in a complete-block design.",
-        "Use an omnibus Kruskal–Wallis test when no ordered alternative is justified."
+        "Use a general ordered-alternative rank test when the goal is an omnibus monotone trend across all groups rather than step-down comparisons with a control.",
+        "Use an all-pairs multiple-comparison procedure when the question concerns every pair of dose groups.",
+        "Use repeated-measures trend procedures for complete-block or matched dose designs."
       ]
     },
     {
