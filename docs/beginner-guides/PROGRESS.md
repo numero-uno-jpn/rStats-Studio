@@ -431,3 +431,9 @@
 - Reviewed spline smoothing/interpolation, isotonic regression and robust running-median concepts against all five relevant public function contracts.
 - Verified exact interpolation versus penalized smoothing, monotonicity constraints, span/end-rule defaults and runmed's unusual default missing-value action.
 - Marked all three concepts reviewed; cumulative total is **22 reviewed**.
+
+## 2026-12-20 — Step 65: complete mixed-model and regression review batch
+
+- Reviewed linear mixed models, generalized mixed models, GEE, robust regression and quantile regression against their public API contracts.
+- Verified REML and Laplace defaults, population-average versus subject-specific estimands, GEE's robust covariance, Huber/MAD defaults and tau=0.5.
+- Marked five concepts reviewed; cumulative total is **27 reviewed**.
