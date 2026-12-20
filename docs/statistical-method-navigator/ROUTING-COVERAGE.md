@@ -16,9 +16,9 @@ The following counts were recomputed from the four versioned catalog files on th
 | Candidate-producing rules (`prefer` + `include`) | **58** |
 | Methods connected to a candidate-producing rule | **49 (57.0%)** |
 | Documented methods not connected to a candidate-producing rule | **37** |
-| Methods marked `implemented-and-verified` | **36** |
-| Routed but not yet executable | **13** |
-| Not yet executable in total | **50** |
+| Methods marked `implemented-and-verified` | **37** |
+| Routed but not yet executable | **12** |
+| Not yet executable in total | **49** |
 
 Decision-rule actions: 53 `prefer`, 5 `include`, 133 `abstain`, 48 `ask`, 2 `warn`, and 1 `label-exploratory`.
 
@@ -26,7 +26,7 @@ The coverage metric counts unique method IDs referenced by candidate-producing r
 
 ## Methods currently marked executable
 
-These 36 records have `implementation.studioExecutionStatus = implemented-and-verified` in the catalog:
+These 37 records have `implementation.studioExecutionStatus = implemented-and-verified` in the catalog:
 
 - `paired-t-mean-difference`
 - `welch-two-independent-means`
@@ -53,6 +53,7 @@ These 36 records have `implementation.studioExecutionStatus = implemented-and-ve
 - `compare-two-roc-curves`
 - `kruskal-wallis-independent-groups`
 - `dunnett-many-to-one-means`
+- `dunn-many-to-one-after-kruskal`
 - `one-sample-t-test`
 - `one-sample-exact-binomial`
 - `one-sample-proportion-chi-square`
@@ -67,13 +68,12 @@ These 36 records have `implementation.studioExecutionStatus = implemented-and-ve
 
 ## Routed but not yet executable
 
-These 13 methods are connected to at least one `prefer` or `include` rule, but must not be presented as runnable until their exact API contracts, missing-data behavior, adapters, and browser reference results have been verified:
+These 12 methods are connected to at least one `prefer` or `include` rule, but must not be presented as runnable until their exact API contracts, missing-data behavior, adapters, and browser reference results have been verified:
 
 - `poisson-count-regression`
 - `ordinal-cumulative-link-regression`
 - `cox-proportional-hazards-regression`
 - `multinomial-logistic-regression`
-- `dunn-many-to-one-after-kruskal`
 - `conover-many-to-one-after-kruskal`
 - `steel-many-to-one-rank-sum`
 - `tamhane-t2-all-pairs-unequal-variance-means`
@@ -160,7 +160,7 @@ The following 37 method records have no candidate-producing rule. Counts and IDs
 
 The order below is a risk-aware work queue, not a promise that each method can be implemented with the pinned bundle.
 
-1. **Close the recommendation-only execution gap:** audit the 13 routed-but-not-executable methods one at a time. Start with methods already represented in existing UI flows, then verify exact public export/subpath, options/defaults, missingness, and reference outputs before enabling execution.
+1. **Close the recommendation-only execution gap:** audit the 12 routed-but-not-executable methods one at a time. Start with methods already represented in existing UI flows, then verify exact public export/subpath, options/defaults, missingness, and reference outputs before enabling execution.
 2. **Complete core regression and survival coverage:** assess multiple linear regression, logistic/negative-binomial regression, Kaplan–Meier, Cox regression, and restricted mean survival time. Require explicit estimands, predictor roles, offsets/exposure where relevant, censoring definitions, and dependence structure.
 3. **Complete rank-based comparisons and post-hoc procedures:** preserve each method's estimand, tie/exact handling, design compatibility, and prespecified comparison family. Never offer a generic rank-test substitution.
 4. **Add meta-analysis only with study-level contracts:** require one independent row per study (or a justified dependent-effects structure), effect-size/variance provenance, and explicit fixed/random/multilevel assumptions.
@@ -253,7 +253,7 @@ Legacy scenario-reference audit: 36 unresolved rule `testCaseIds` references acr
 - The result reports each treatment-minus-control t statistic and simultaneous p-value, selected control, control-first group counts, number of contrasts, and the API's `single-step` marker. It states that treatment-treatment contrasts and confidence intervals are not returned.
 - The production-catalog Chromium run matched the pinned TSDoc values (t=3.38537203298 / 6.53455531946; p=0.02610339946 / 0.00111113163) and passed a tolerance-based independent SciPy 1.17.0 cross-check (p-value absolute tolerance 1e-4). This independent fixture is not an R oracle.
 - GitHub Actions run [50644184585](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50644184585) passed the Node.js suite and the complete Chromium smoke suite against production metadata, without a test-server metadata override.
-### Dunn many-to-one rank follow-up — implementation in progress
+### Dunn many-to-one rank follow-up — adapter verified; production metadata check pending
 
 - Source/API audit completed for `kwManyOneDunnTest` in rStats.js v1.43.0. The selected control is re-encoded to sort first; the adapter delegates pooled ranks, tie correction, z statistics, and simultaneous single-step normal probabilities to the library.
 - The route now requires a prespecified treatment-control family, explicit control, Dunn procedure, rejected Kruskal–Wallis omnibus result, and prespecified rank-direction alternative. It withholds the route for unprespecified families, a non-rejected/not-run omnibus test, or unresolved direction.
