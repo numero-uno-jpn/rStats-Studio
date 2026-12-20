@@ -292,3 +292,9 @@
 - Documented the difference in p-value combination (EQU uses the larger one-sided p-value; MET uses the smaller), log-ratio restrictions, and bootstrap source provenance.
 
 - Follow-up to Step 40: updated the mean and rank child concepts' design summaries and English titles/summaries so their MET capability is visible outside the parent record.
+
+## 2026-12-20 — Step 41: verify robust and quantile regression defaults
+
+- Checked the public `rlm` and `rq` contracts.
+- Added the default MAD scale estimate and robust M starting fit for MM regression, and the default `tau=0.5` for quantile regression.
+- No concept count or API mapping changed.
