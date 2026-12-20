@@ -2985,19 +2985,24 @@
         "Measurements are paired on the same subjects/specimens.",
         "The differences are approximately normally distributed for the usual 95% limits of agreement.",
         "The mean difference is a meaningful measure of systematic bias.",
-        "Repeated observations within subjects require a model that accounts for that dependence."
+        "Repeated observations within subjects require a model that accounts for that dependence.",
+        "The ordinary analysis defaults to x−y differences, 1.96 standard deviations for the limits and 95% confidence intervals; incomplete NaN pairs are dropped but infinite values are rejected.",
+        "The default limit-interval method is the package approximation; the exact noncentral-t method is wider for small samples."
       ],
       "interpretation": [
         "The mean difference estimates average bias between methods.",
         "The limits of agreement estimate a range containing approximately 95% of individual differences under the model.",
         "A difference that increases with the mean suggests proportional bias; a regression variant can model this pattern.",
-        "The default difference is method x minus method y; mode 2 reverses the sign and swaps the upper/lower limits."
+        "The default difference is method x minus method y; mode 2 reverses the sign and swaps the upper/lower limits.",
+        "The repeated-measures variant defaults to a varying true value and ANOVA method; choose Zou or the constant-true-value model when their variance assumptions match the design."
       ],
       "cautions": [
         "A small average bias does not guarantee that individual differences are acceptably small.",
         "Limits of agreement must be judged against prespecified practical tolerances.",
         "Do not treat repeated pairs from the same subject as independent.",
-        "The regression-based Bland–Altman variant models bias and spread against the pair mean but does not return confidence intervals for the bias or limits."
+        "The regression-based Bland–Altman variant models bias and spread against the pair mean but does not return confidence intervals for the bias or limits.",
+        "The repeated-measures ANOVA method does not return confidence intervals for the limits; Zou and constant-true-value variants use MOVER intervals.",
+        "The regression-based variant requires at least three complete pairs and does not return confidence intervals for bias or limits."
       ],
       "alternatives": [
         "Use method-comparison regression when both methods have measurement error and slope/intercept bias are of interest.",
