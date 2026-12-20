@@ -134,3 +134,9 @@ All eight fields and all array elements were checked. The statistical meaning is
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the linear-adjustment interpretation, the exact set of conditioning columns used by `partialR`, the residual-correlation equivalence, input completeness requirements, and the distinction between adjustment and causal identification. No correction proposed.
+
+### `association.ordinal`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation correctly distinguishes polychoric/polyserial latent-variable correlations from Pearson correlation on observed codes, preserves the two-step and joint-ML options, the model-fit versus zero-correlation test distinction, and Goodman–Kruskal gamma's treatment of tied pairs and undefined cases. No correction proposed.
