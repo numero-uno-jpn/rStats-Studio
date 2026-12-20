@@ -53,4 +53,10 @@ An independent SciPy 1.17.0 one-dimensional conditional-t integration of the biv
 
 ## Status
 
-Source/API audit complete. The method remains `needs-integration` / `not-integrated` until adapter tests and production-catalog browser verification pass.
+**Implemented and production-browser-verified**
+
+- The method record is `implemented` / `implemented-and-verified` for the pinned rStats.js v1.43.0 public export.
+- Node.js and the production-catalog Chromium flow passed in GitHub Actions run [50647489425](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50647489425). The browser test used production method metadata with no test-server status override.
+- The browser output matched the pinned TSDoc example and independent SciPy 1.17.0 conditional-t reference; it verified the selected control, single-step adjustment, degrees of freedom, and multivariate-t reference display.
+- The route requires a prespecified family, explicit control, Conover as the rank post-hoc procedure, a rejected Kruskal–Wallis omnibus result, and a prespecified rank-direction alternative.
+- The independent SciPy fixture is not an R oracle fixture; no R equivalence is claimed.
