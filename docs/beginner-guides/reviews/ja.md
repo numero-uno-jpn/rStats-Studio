@@ -766,3 +766,9 @@ All eight fields and all array elements were checked. The translation preserves 
 - **Existing:** 「依存する効果量に対する推測で共分散が正確には分からない場合は頑健分散推定を使います。」
 - **Suggested replacement:** 「依存する効果量に対する推測には頑健分散推定を使います。」
 - **Rationale:** The English source recommends robust variance estimation for inference with dependent effect sizes. The Japanese translation adds a condition that the covariance is not known precisely, which is not present in the source and unnecessarily narrows the recommendation.
+
+### `meta.multivariate`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the distinction between sampling-error covariance and true-effect covariance, the role of `vcalc`, the positive-definiteness check, and the appropriate use of robust variance estimation when the dependence covariance is not known precisely.
