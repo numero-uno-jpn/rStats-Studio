@@ -4079,6 +4079,176 @@
         "Verwenden Sie eine multivariate Hotelling-T²-Karte, wenn mehrere korrelierte Prozessvariablen gemeinsam überwacht werden müssen.",
         "Verwenden Sie ein dediziertes Zeitreihenmodell, wenn serielle Korrelation dem Prozess inhärent ist und explizit modelliert werden muss."
       ]
+    },
+    {
+      "id": "control.multivariate",
+      "title": "Hotelling-T-Quadrat-Regelkarte",
+      "summary": "Überwacht mehrere korrelierte Prozessvariablen gemeinsam anhand einer multivariaten Distanz vom Basislinienzentrum.",
+      "question": "Hat sich das gemeinsame Prozessprofil von seiner multivariaten Basislinie entfernt, auch wenn keine einzelne Variable für sich ungewöhnlich erscheint?",
+      "whenToUse": [
+        "Verwenden Sie die Hotelling-T²-Karte, wenn mehrere korrelierte kontinuierliche Prozessvariablen gemeinsam statt mit getrennten univariaten Karten überwacht werden sollen.",
+        "Verwenden Sie T2 für wiederholte Untergruppen und T2.single für eine multivariate Beobachtung zu jedem Zeitpunkt.",
+        "Verwenden Sie Phase-II-Vorhersagegrenzen, wenn neue Beobachtungen anhand einer festen Phase-I-Basislinie überwacht werden."
+      ],
+      "assumptions": [
+        "Die überwachten Variablen haben eine sinnvolle gemeinsame Kovarianzstruktur und werden zu jedem Zeitpunkt an denselben Einheiten gemessen.",
+        "Phase-I-Daten repräsentieren einen stabilen Prozess und enthalten genügend Beobachtungen, um eine positiv definite Kovarianzmatrix zu schätzen.",
+        "Die F- und Beta-Referenzgrenzen beruhen auf dem multivariaten Normalmodell und dem gewählten Design für Untergruppen oder Einzelbeobachtungen."
+      ],
+      "interpretation": [
+        "Jede T²-Statistik ist eine um die Kovarianz bereinigte quadrierte Distanz vom multivariaten Zentrum; große Werte weisen auf ein ungewöhnliches gemeinsames Prozessprofil hin.",
+        "T2 verwendet Untergruppenmittelwerte und eine gepoolte Kovarianz innerhalb der Gruppen. Ihre obere Phase-I-Grenze verwendet eine F-Verteilung.",
+        "T2.single verwendet Einzelbeobachtungen und deren Kovarianz um das Zentrum. Ihre obere Phase-I-Grenze verwendet eine Beta-Verteilung.",
+        "Das Standard-Konfidenzniveau ist (1 − 0.0027)^p. Bei `predLimits: true` wird für neue Beobachtungen eine zusätzliche Phase-II-Vorhersagegrenze zurückgegeben."
+      ],
+      "cautions": [
+        "Die Datenstruktur von T2 ist eine Liste aus p Matrizen mit identischen Gruppen- und Untergruppendimensionen; T2.single ist eine m × p-Matrix.",
+        "Die Kovarianzmatrix muss nichtsingulär und positiv definit sein. Zu wenige Phase-I-Beobachtungen oder stark kollineare Variablen können die Berechnung der Karte unmöglich machen.",
+        "Phase-I- und Phase-II-Grenzen verwenden unterschiedliche Referenzverteilungen und Formeln; behandeln Sie sie nicht als austauschbar.",
+        "Das Standard-Konfidenzniveau hängt von der Anzahl der überwachten Variablen ab. Geben Sie das gewählte Niveau an, wenn Sie Karten vergleichen oder Signale berichten.",
+        "Ein T²-Signal identifiziert nicht die verantwortliche Variable. Führen Sie weitere Analysen mit Variablenbeiträgen, Score-Plots oder anderer multivariater Diagnostik durch.",
+        "Die Karte setzt eine stabile Basislinie voraus. Eine Aktualisierung von Zentrum/Kovarianz nach jedem Signal kann Prozessänderungen verdecken."
+      ],
+      "alternatives": [
+        "Verwenden Sie getrennte Shewhart-Karten, wenn Variablen unabhängig sind und gemeinsame Verschiebungen keine Rolle spielen.",
+        "Verwenden Sie eine PCA-basierte Überwachung, wenn viele korrelierte Variablen durch eine kleinere Zahl von Komponenten dargestellt werden können.",
+        "Verwenden Sie eine multivariate CUSUM- oder EWMA-Karte, wenn kleine anhaltende multivariate Verschiebungen im Vordergrund stehen."
+      ]
+    },
+    {
+      "id": "control.count-overdispersion",
+      "title": "Überdispersionstest für Binomial- oder Poisson-Karten",
+      "summary": "Prüft, ob die Häufigkeiten in Untergruppen stärker variieren, als unter dem Binomial- oder Poisson-Modell der Regelkarte zu erwarten wäre.",
+      "question": "Ist die beobachtete Häufigkeitsvariation größer als die theoretische Variation, die unter dem angepassten Binomial- oder Poisson-Prozess erwartet wird?",
+      "whenToUse": [
+        "Verwenden Sie den Test, um zu prüfen, ob unabhängige binomiale Untergruppenhäufigkeiten oder Poisson-Ereigniszahlen stärker variieren, als ihre theoretische Verteilung vorhersagt.",
+        "Verwenden Sie Binomialdaten, wenn jede Untergruppe eine bekannte Zahl von Versuchen hat; verwenden Sie Poisson-Daten für Ereigniszahlen bei vergleichbarer Exposition."
+      ],
+      "assumptions": [
+        "Jeder x-Wert ist eine nichtnegative Anzahl aus einer unabhängigen Untergruppe; mindestens zwei Untergruppen sind erforderlich.",
+        "Bei Binomialdaten enthält x Häufigkeiten und size die dazugehörigen Untergruppengrößen; jede Häufigkeit muss zwischen null und ihrer Größe liegen.",
+        "Die theoretische Varianz ist beim Binomialmodell mean(size) × p × (1 − p) oder beim Poisson-Modell mean(x)."
+      ],
+      "interpretation": [
+        "Das Verhältnis vergleicht die Stichprobenvarianz (Nenner k − 1) mit der theoretischen Varianz. Die Teststatistik ist dieses Verhältnis multipliziert mit k − 1.",
+        "Der p-Wert ist die obere Chi-Quadrat-Schwanzwahrscheinlichkeit mit k − 1 Freiheitsgraden. Ein kleiner p-Wert weist auf Überdispersion relativ zum angegebenen Binomial- oder Poisson-Modell hin."
+      ],
+      "cautions": [
+        "Der Test ist einseitig auf Überdispersion ausgerichtet; er ist kein zweiseitiger Test auf beliebige Abweichungen von der theoretischen Varianz.",
+        "Wenn type nicht angegeben ist, wählt die Laufzeit Binomial, wenn size bereitgestellt wird, und andernfalls Poisson; die Standardmetadaten des Vertrags spiegeln dies nicht wider.",
+        "Fehlende x-Werte führen in der Implementierung zu NaN-Ergebnissen; sie werden entgegen der aktuellen Vertragsbeschreibung nicht entfernt.",
+        "Die Binomialberechnung erwartet Häufigkeiten und keine Anteile, obwohl die Argumentbeschreibung des Vertrags beides erwähnt.",
+        "Wenn die theoretische Varianz null ist (nur Nullen bei Poisson-Zählungen oder p = 0 bzw. 1 beim Binomialmodell), sind Verhältnis und p-Wert undefiniert.",
+        "Bei variierenden binomialen Untergruppengrößen verwendet die Formel mean(size) für die theoretische Varianz. Eine starke Variation der Untergruppengrößen kann ein geeigneteres Modell erfordern.",
+        "Der Test erkennt zusätzliche Variation, identifiziert oder modelliert aber nicht deren Ursache. Untersuchen Sie Clusterung, Zeittrends, nicht modellierte Untergruppen und wechselnde Exposition."
+      ],
+      "alternatives": [
+        "Verwenden Sie ein Beta-Binomial- oder Quasi-Binomial-Modell für zusätzliche binomiale Variation.",
+        "Verwenden Sie ein negativ-binomiales oder Quasi-Poisson-Modell für zusätzliche Poisson-Variation.",
+        "Verwenden Sie Stratifizierung oder ein gemischtes Modell, wenn Überdispersion durch bekannte Untergruppen- oder Clustereffekte entsteht."
+      ]
+    },
+    {
+      "id": "quality.pareto",
+      "title": "Pareto-Häufigkeitsdiagramm",
+      "summary": "Ordnet Kategorien von Qualitätsproblemen nach ihrer Häufigkeit und zeigt ihren kumulierten Anteil.",
+      "question": "Welche Kategorien machen den größten Anteil der beobachteten Fehler oder Probleme aus?",
+      "whenToUse": [
+        "Verwenden Sie das Diagramm, um die Untersuchung der häufigsten Fehler- oder Problemkategorien zu priorisieren.",
+        "Verwenden Sie Häufigkeiten aus einem klar definierten Zeitraum und Prozess."
+      ],
+      "assumptions": [
+        "Die Kategorien schließen sich gegenseitig aus oder werden nach einer dokumentierten Regel einheitlich gezählt.",
+        "Die Häufigkeiten sind zwischen Kategorien vergleichbar und der Beobachtungszeitraum ist repräsentativ."
+      ],
+      "interpretation": [
+        "Die Kategorien werden von der höchsten zur niedrigsten Häufigkeit sortiert.",
+        "Kumulative Häufigkeit und kumulierter Prozentsatz zeigen, wie schnell die häufigsten Kategorien die Gesamtsumme ausmachen."
+      ],
+      "cautions": [
+        "Ein Pareto-Diagramm zeigt Häufigkeit und nicht Schweregrad, Kosten oder kausale Bedeutung.",
+        "Die größte Kategorie ist nicht automatisch das beste Verbesserungsziel, wenn ihre Auswirkungen oder ihre Vermeidbarkeit gering sind.",
+        "Das Diagramm belegt nicht, warum eine Kategorie auftritt.",
+        "Fehlende Häufigkeiten, die als null oder NaN dargestellt werden, erscheinen zuletzt und haben NaN-Prozentwerte; Kategorien mit Häufigkeit null bleiben sichtbar.",
+        "Kategorien mit gleicher Häufigkeit behalten in der aktuellen Implementierung ihre Eingabereihenfolge; dies ist eine Darstellungsregel und keine sinnvolle Prioritätsrangfolge.",
+        "Die Implementierung weist negative Häufigkeiten nicht zurück, aber negative Werte sind keine sinnvollen Kategorieanzahlen. Wenn alle Häufigkeiten null sind, sind Prozentwerte undefiniert (NaN)."
+      ],
+      "alternatives": [
+        "Verwenden Sie eine Ursache-Wirkungs-Untersuchung, um Mechanismen zu identifizieren.",
+        "Verwenden Sie Regelkarten, um zu überwachen, ob sich der Prozess nach einer Intervention verändert."
+      ]
+    },
+    {
+      "id": "quality.process-capability",
+      "title": "Prozessfähigkeitskennzahlen",
+      "summary": "Vergleicht die geschätzte Streuung und Zentrierung eines stabilen Prozesses mit technischen Spezifikationsgrenzen mithilfe von Kennzahlen wie Cp, Cpk und Cpm.",
+      "question": "Welcher Anteil der Prozessverteilung liegt voraussichtlich innerhalb der unteren und oberen Spezifikationsgrenze?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren erst, nachdem Hinweise aus Regelkarten zeigen, dass der Prozess über einen repräsentativen Zeitraum stabil ist.",
+        "Verwenden Sie Cp zur Beschreibung der Streuung relativ zur Spezifikationsbreite, Cpk unter Berücksichtigung des Abstands der Prozessmitte zur näheren Grenze und Cpm, wenn auch die Abweichung von einem Zielwert wichtig ist.",
+        "Verwenden Sie einseitige Prozessfähigkeit, wenn nur eine untere oder obere Spezifikationsgrenze definiert ist."
+      ],
+      "assumptions": [
+        "Der Prozess ist stabil; Prozessfähigkeitskennzahlen ersetzen keine Prüfung der zeitlichen Stabilität.",
+        "Die innerhalb des Prozesses liegende Standardabweichung aus der Xbar- oder Xbar.one-Karte ist eine geeignete Schätzung der kurzfristigen Prozessvariation.",
+        "Ein Normalmodell ist angemessen, wenn die von der Funktion erwarteten Anteile unterhalb oder oberhalb der Spezifikationsgrenzen interpretiert werden.",
+        "Spezifikationsgrenzen und Zielwert werden durch technische oder Kundenanforderungen definiert und nicht aus Regelgrenzen abgeleitet."
+      ],
+      "interpretation": [
+        "Cp ist die Spezifikationsbreite geteilt durch 2 × k × die innerhalb des Prozesses liegende Standardabweichung; beim üblichen k = 3 vergleicht dies die Spezifikationsbreite mit sechs Standardabweichungen. Cp beschreibt die Streuung und nicht die Zentrierung.",
+        "Cp_l und Cp_u beschreiben die Prozessfähigkeit relativ zur unteren und oberen Grenze. Cp_k (die Cpk-artige Kennzahl) ist bei zwei vorhandenen Grenzen der kleinere dieser Werte; ein nicht zentrierter Prozess hat daher einen niedrigeren Wert.",
+        "Cpm bestraft zusätzlich den Abstand zwischen Prozesszentrum und Zielwert.",
+        "Die Funktion gibt Konfidenzintervalle für die Kennzahlen sowie erwartete Anteile außerhalb der Grenzen unter einem Normalmodell und beobachtete Anteile außerhalb der Grenzen in den bereitgestellten Kartendaten zurück.",
+        "Bei nur einer oberen Grenze ist Cp_u die sinnvolle einseitige Kennzahl; bei nur einer unteren Grenze ist Cp_l sinnvoll. Cp, Cp_k und Cpm sind in beiden einseitigen Fällen undefiniert."
+      ],
+      "cautions": [
+        "Eine Prozessfähigkeitskennzahl zeigt nicht, ob ein Prozess stabil ist; beurteilen Sie die Stabilität zuerst mit Regelkarten.",
+        "Regelgrenzen beschreiben das beobachtete Prozessverhalten, während Spezifikationsgrenzen akzeptable Produktwerte beschreiben. Sie sind nicht austauschbar.",
+        "Die Standardabweichung und die Anzahl der Sigma-Einheiten stammen standardmäßig aus der Xbar/Xbar.one-Karte; beide können überschrieben werden. Das Konfidenzniveau beträgt standardmäßig 95 %.",
+        "Der Standardzielwert ist der Mittelpunkt zweier Spezifikationsgrenzen. Ein Zielwert außerhalb zweiseitiger Grenzen löst eine Warnung aus.",
+        "Erwartete Anteile beruhen auf einem Normalmodell; Werte unter 1e-4 werden als null ausgegeben. Null bedeutet daher unterhalb der Berichtsschwelle und nicht buchstäblich unmöglich.",
+        "Beobachtete Anteile sind empirische Proportionen in den Kartendaten und können von modellbasierten erwarteten Anteilen abweichen.",
+        "Diese Implementierung akzeptiert nur Xbar- und Xbar.one-Karten; sie stellt keine Prozessfähigkeitskennzahlen für jeden Regelkartentyp bereit."
+      ],
+      "alternatives": [
+        "Verwenden Sie Regelkarten, um zu beurteilen, ob der Prozess über die Zeit stabil ist.",
+        "Verwenden Sie eine langfristige Prozessleistungskennzahl, wenn die gesamte langfristige Variation statt der innerhalb des Prozesses liegenden Variation der beabsichtigte Nenner ist."
+      ]
+    },
+    {
+      "id": "test.z",
+      "title": "Ein- oder Zweistichproben-z-Test bei bekannten Populationsstandardabweichungen",
+      "summary": "Prüft einen Populationsmittelwert gegen einen Referenzwert oder vergleicht zwei unabhängige Populationsmittelwerte, wenn die jeweilige Populationsstandardabweichung bekannt ist.",
+      "question": "Entspricht der Populationsmittelwert dem Referenzwert, oder entspricht die Differenz zweier unabhängiger Populationsmittelwerte der hypothetischen Differenz?",
+      "whenToUse": [
+        "Verwenden Sie den Test für ein quantitatives Ergebnis, wenn die Populationsstandardabweichung tatsächlich aus externen Informationen bekannt ist und das Design eine oder zwei unabhängige Stichproben umfasst.",
+        "Verwenden Sie die Einstichprobenform zum Vergleich eines Mittelwerts mit einem Referenzwert; verwenden Sie die Zweistichprobenform zum Vergleich unabhängiger Gruppen mit ihren jeweils bekannten Populationsstandardabweichungen."
+      ],
+      "assumptions": [
+        "Die Beobachtungen werden innerhalb jeder Stichprobe unabhängig gezogen; bei der Zweistichprobenform sind auch die beiden Gruppen unabhängig.",
+        "Die Populationsstandardabweichung ist bekannt und korrekt angegeben: ein Wert für den Einstichprobentest und je ein Wert für jede Gruppe beim Zweistichprobentest.",
+        "Die Stichprobenverteilung der Teststatistik wird angemessen durch die Normalverteilung beschrieben. Bei normalverteilten Populationen ist die normale Referenzverteilung exakt; bei nicht-normalverteilten Populationen hängt die Angemessenheit von Stichprobengröße und Verteilungsverhalten ab.",
+        "Die Populationsstandardabweichung muss bekannt, positiv und endlich sein: sigmaX für eine Stichprobe und sowohl sigmaX als auch sigmaY für zwei Stichproben. Jede Stichprobe benötigt mindestens drei nicht fehlende Beobachtungen."
+      ],
+      "interpretation": [
+        "Die z-Statistik drückt die beobachtete Abweichung vom Nullmittelwert oder von der hypothetischen Differenz mean(x) − mean(y) in Einheiten ihres bekannten Standardfehlers aus.",
+        "Bei der Zweistichprobenform beziehen sich die berichtete Schätzung und das Konfidenzintervall auf mean(x) − mean(y); der p-Wert misst, wie ungewöhnlich eine mindestens ebenso extreme Statistik unter der Nullhypothese und der angegebenen Alternative wäre.",
+        "Das Konfidenzintervall schätzt den Populationsmittelwert oder die Differenz; eine einseitige Alternative erzeugt ein einseitiges Intervall mit einem unbeschränkten Endpunkt.",
+        "Der Standard-Nullmittelwert oder die Standarddifferenz ist null, die Standardalternative ist zweiseitig und das Standard-Konfidenzniveau beträgt 0.95. Ein einseitiges Intervall hat einen offenen Endpunkt bei positiv oder negativ unendlich."
+      ],
+      "cautions": [
+        "Verwenden Sie einen z-Test nicht allein deshalb, weil die Stichprobe groß ist. Wenn die Populationsstandardabweichung aus der Stichprobe geschätzt wird, ist im Allgemeinen ein t-Verfahren angemessen.",
+        "Die Zweistichprobenform setzt unabhängige Gruppen voraus; verwenden Sie für gematchte oder Vorher-Nachher-Beobachtungen ein gepaartes Verfahren.",
+        "Die Implementierung lässt NaN-Beobachtungen aus und erfordert mindestens drei nicht fehlende Beobachtungen in jeder Stichprobe.",
+        "Das Ergebnis hängt von der angegebenen Populationsstandardabweichung ab. Ein falscher Wert kann Standardfehler, p-Wert und Intervall wesentlich verzerren.",
+        "Eine einseitige Alternative erzeugt ein Intervall mit einem unendlichen offenen Endpunkt; berichten Sie Richtung und Konfidenzniveau.",
+        "Ersetzen Sie die für einen z-Test erforderliche bekannte Populationsstandardabweichung nicht durch eine Stichprobenstandardabweichung; verwenden Sie einen t-Test, wenn die Populations-SD unbekannt ist."
+      ],
+      "alternatives": [
+        "Verwenden Sie einen Einstichproben- oder unabhängigen Zweistichproben-t-Test, wenn die Populationsstandardabweichung unbekannt ist und geschätzt werden muss.",
+        "Verwenden Sie einen gepaarten t-Test für gematchte Paare oder wiederholte Messungen derselben Einheiten.",
+        "Wählen Sie für binäre Ergebnisse, Häufigkeiten, Raten oder andere Estimands ein für dieses Ergebnis entwickeltes Verfahren, statt es in einen Mittelwert-z-Test umzuwandeln."
+      ]
     }
   ]
 }
