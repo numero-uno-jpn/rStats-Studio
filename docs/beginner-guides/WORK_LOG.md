@@ -1713,3 +1713,10 @@
 - Preserved the two-block canonical association and rank limitations; chi-square profile geometry and MCA inertia variants; MANOVA's four related statistics and sequential Type I hypotheses; Shewhart chart/data-type selection and control-versus-specification limits; and CUSUM/EWMA state continuation, parameter defaults and OC beta versus average-run-length distinction.
 - Added five entries in exact English ID order with all required locale fields. French now contains 120/168 entries.
 - Next: translate concepts 121–125.
+
+## 2026-12-20 — Step 235: French translation batch 25
+
+- Translated concepts 121–125 into French: Hotelling T-squared control charts, binomial/Poisson overdispersion testing, Pareto frequency charts, process capability indices, and one-/two-sample z tests with known population standard deviations.
+- Preserved the phase-I/phase-II reference distributions and covariance requirements; the one-sided overdispersion null and implementation-specific missing/type behavior; Pareto frequency versus severity and zero-total edge cases; process stability versus specification limits and normal-model capability interpretation; and known population SD versus estimated sample SD, independent-group design and one-sided intervals.
+- Added five entries in exact English ID order with all required locale fields. French now contains 125/168 entries.
+- Next: translate concepts 126–130.
