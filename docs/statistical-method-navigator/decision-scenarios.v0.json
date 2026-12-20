@@ -3429,7 +3429,8 @@
         "primaryOutcome": {
           "columnId": "outcome",
           "roleConfirmed": true,
-          "measurementType": "ordinal"
+          "measurementType": "ordinal",
+          "measurementTypeConfirmed": true
         },
         "roleBindings": {
           "outcomeColumnIds": [
@@ -3465,6 +3466,14 @@
             "medium",
             "high"
           ]
+        },
+        "multiGroupComparison": {
+          "outcomeColumnId": "outcome",
+          "groupColumnId": "group",
+          "outcomeMissingCount": 0,
+          "groupMissingCount": 0,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values"
         }
       },
       "analysisPlan": {
@@ -10865,6 +10874,355 @@
       "expectedAbstentions": [
         "one-sample-t-abstain-dependent-observations"
       ]
+    },
+    {
+      "id": "kruskal-wallis-independent-missing-prespecified",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "ordinal",
+        "nValid": 88
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "numberOfGroups": 3
+      },
+      "studyContext": {
+        "analysisPurpose": "test-hypothesis",
+        "estimand": {
+          "kind": "distributional-difference",
+          "description": "Omnibus distributional comparison across independent groups."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "ordinal",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "numberOfGroups": 3
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "omnibus",
+          "primaryComparisonFamilySpecified": "yes"
+        },
+        "contextVersion": "0.1",
+        "analysisMode": "confirmatory",
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "measurementContext": {
+          "categoryOrderConfirmed": true,
+          "orderedLevels": [
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "multiGroupComparison": {
+          "outcomeColumnId": "outcome",
+          "groupColumnId": "group",
+          "outcomeMissingCount": 2,
+          "groupMissingCount": 0,
+          "hasMissingValues": true,
+          "missingHandling": "exclude-complete-cases-prespecified"
+        }
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "comparisonFamily": "omnibus"
+      },
+      "expectedIncluded": [
+        "kruskal-wallis-independent-groups"
+      ],
+      "forbidden": [
+        "call-it-a-median-test",
+        "use-normality-test-as-a-gate",
+        "automatically-run-all-pairs"
+      ],
+      "rationale": "The profile shows missing outcome values, and complete-case exclusion was prespecified; the rank omnibus route remains eligible."
+    },
+    {
+      "id": "kruskal-wallis-independent-missing-not-prespecified",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "ordinal",
+        "nValid": 88
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "numberOfGroups": 3
+      },
+      "studyContext": {
+        "analysisPurpose": "test-hypothesis",
+        "estimand": {
+          "kind": "distributional-difference",
+          "description": "Omnibus distributional comparison across independent groups."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "ordinal",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "numberOfGroups": 3
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "omnibus",
+          "primaryComparisonFamilySpecified": "yes"
+        },
+        "contextVersion": "0.1",
+        "analysisMode": "confirmatory",
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "measurementContext": {
+          "categoryOrderConfirmed": true,
+          "orderedLevels": [
+            "low",
+            "medium",
+            "high"
+          ]
+        },
+        "multiGroupComparison": {
+          "outcomeColumnId": "outcome",
+          "groupColumnId": "group",
+          "outcomeMissingCount": 2,
+          "groupMissingCount": 0,
+          "hasMissingValues": true,
+          "missingHandling": "not-prespecified"
+        }
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "comparisonFamily": "omnibus"
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "call-it-a-median-test",
+        "use-normality-test-as-a-gate",
+        "automatically-run-all-pairs"
+      ],
+      "rationale": "Missingness is present but complete-case exclusion was not prespecified; the Kruskal-Wallis route must abstain.",
+      "expectedAbstentions": [
+        "multi-group-abstain-unprespecified-missingness"
+      ]
+    },
+    {
+      "id": "kruskal-wallis-ordinal-order-unconfirmed",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "ordinal",
+        "nValid": 90
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "numberOfGroups": 3
+      },
+      "studyContext": {
+        "analysisPurpose": "test-hypothesis",
+        "estimand": {
+          "kind": "distributional-difference",
+          "description": "Omnibus distributional comparison across independent groups."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "ordinal",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "numberOfGroups": 3
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "omnibus",
+          "primaryComparisonFamilySpecified": "yes"
+        },
+        "contextVersion": "0.1",
+        "analysisMode": "confirmatory",
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "measurementContext": {
+          "categoryOrderConfirmed": false
+        },
+        "multiGroupComparison": {
+          "outcomeColumnId": "outcome",
+          "groupColumnId": "group",
+          "outcomeMissingCount": 0,
+          "groupMissingCount": 0,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values"
+        }
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "comparisonFamily": "omnibus"
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "call-it-a-median-test",
+        "use-normality-test-as-a-gate",
+        "automatically-run-all-pairs"
+      ],
+      "rationale": "The ordinal categories lack a confirmed scientific order; a rank-based method must not infer the order from appearance.",
+      "expectedAbstentions": [
+        "ordinal-category-order-not-confirmed-abstain"
+      ]
+    },
+    {
+      "id": "kruskal-wallis-independent-continuous-omnibus",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "ordinal",
+        "nValid": 90
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "numberOfGroups": 3
+      },
+      "studyContext": {
+        "analysisPurpose": "test-hypothesis",
+        "estimand": {
+          "kind": "distributional-difference",
+          "description": "Omnibus distributional comparison across independent groups."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "numberOfGroups": 3
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "omnibus",
+          "primaryComparisonFamilySpecified": "yes"
+        },
+        "contextVersion": "0.1",
+        "analysisMode": "confirmatory",
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "multiGroupComparison": {
+          "outcomeColumnId": "outcome",
+          "groupColumnId": "group",
+          "outcomeMissingCount": 0,
+          "groupMissingCount": 0,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values"
+        }
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "comparisonFamily": "omnibus"
+      },
+      "expectedIncluded": [
+        "kruskal-wallis-independent-groups"
+      ],
+      "forbidden": [
+        "call-it-a-median-test",
+        "use-normality-test-as-a-gate",
+        "automatically-run-all-pairs"
+      ],
+      "rationale": "A confirmed continuous outcome with independent groups and an explicit distributional omnibus estimand can use the Kruskal-Wallis rank-based route."
     }
   ]
 }
