@@ -1572,7 +1572,8 @@ function prepareIndependentGroupSamples(data,outcomeColumn,groupColumn,groupLeve
  if(outcome.length!==group.length)throw new Error("The "+methodName+" outcome and grouping columns have different row counts.");
  if(!Array.isArray(groupLevels))throw new TypeError("The profile-confirmed group levels are required.");
  const levels=groupLevels.map(value=>String(value));
- if(levels.length<minimumGroups||new Set(levels).size!==levels.length)throw new RangeError(methodName+" requires at least "+minimumGroups+" distinct confirmed groups.");
+ const numberWords={1:"one",2:"two",3:"three"};
+ if(levels.length<minimumGroups||new Set(levels).size!==levels.length)throw new RangeError(methodName+" requires at least "+(numberWords[minimumGroups]||minimumGroups)+" distinct confirmed groups.");
  if(!["no-missing-values","exclude-complete-cases-prespecified"].includes(missingHandling))throw new RangeError("A prespecified complete-case policy is required when values are missing.");
  const grouped=levels.map(()=>[]),counts=levels.map(level=>({level,n:0}));
  let missingRows=0,missingOutcomeRows=0,missingGroupRows=0,completeRows=0;
@@ -1590,7 +1591,7 @@ function prepareIndependentGroupSamples(data,outcomeColumn,groupColumn,groupLeve
  }
  if(missingRows>0&&missingHandling!=="exclude-complete-cases-prespecified")throw new RangeError("Missing outcome/group rows require a prespecified complete-case policy.");
  const insufficient=counts.filter(group=>group.n<minimumPerGroup);
- if(insufficient.length)throw new RangeError("Every confirmed group must have at least "+minimumPerGroup+" complete observation(s).");
+ if(insufficient.length)throw new RangeError("Every confirmed group must have at least "+(numberWords[minimumPerGroup]||minimumPerGroup)+" complete observation"+(minimumPerGroup===1?"":"s")+".");
  return {groups:grouped,groupCounts:counts,outcomeColumn,groupColumn,groupLevels:levels,totalRows:outcome.length,
   completeRows,missingRows,missingOutcomeRows,missingGroupRows,numberOfGroups:levels.length};
 }
