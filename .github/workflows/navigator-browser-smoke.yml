@@ -1,0 +1,37 @@
+name: Navigator browser smoke
+
+on:
+  push:
+    branches:
+      - feature/statistical-method-navigator
+    paths:
+      - "index.html"
+      - "navigator/**"
+      - "docs/statistical-method-navigator/**"
+      - ".github/workflows/navigator-browser-smoke.yml"
+  pull_request:
+    paths:
+      - "index.html"
+      - "navigator/**"
+      - "docs/statistical-method-navigator/**"
+      - ".github/workflows/navigator-browser-smoke.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  browser-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: npm install --no-save --package-lock=false playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run browser smoke test
+        run: node navigator/browser-smoke.mjs
