@@ -1911,12 +1911,12 @@ export function prepareCochranQInputs(data,outcomeColumn,blockColumn,conditionCo
  if(successLevel===null||successLevel===undefined||successLevel==="")throw new RangeError("The binary success level must be explicitly selected.");
  const missing=v=>v===null||v===undefined||(typeof v==="string"&&v.trim()==="")||(typeof v==="number"&&Number.isNaN(v));
  const marker={};let failureLevel=marker;
- const seen=new Map(),blockOrder=[],rowMissing=new Set();let missingRows=0;
+ const seen=new Map(),blockOrder=[],blockSeen=new Set(),rowMissing=new Set();let missingRows=0;
  for(let i=0;i<outcome.length;i++){
   const b=blocks[i],c=conditions[i],y=outcome[i];
   if(!missing(b)){
    if(!["string","number"].includes(typeof b)||typeof b==="number"&&!Number.isFinite(b))throw new TypeError("Block identifiers must be strings or finite numbers.");
-   if(!blockOrder.includes(b))blockOrder.push(b);
+   if(!blockSeen.has(b)){blockSeen.add(b);blockOrder.push(b);}
   }
   if(missing(b)||missing(c)||missing(y)){missingRows++;if(!missing(b))rowMissing.add(b);continue;}
   if(!conditionLevels.includes(c))throw new RangeError("An observed condition is not included in the explicitly selected condition levels.");
@@ -1936,6 +1936,7 @@ export function prepareCochranQInputs(data,outcomeColumn,blockColumn,conditionCo
  if(completeBlocks.length<2)throw new RangeError("Cochran's Q requires at least two complete blocks.");
  const matrix=completeBlocks.map(b=>conditionLevels.map(c=>seen.get(b).get(c)===successLevel?1:0));
  const informativeBlocks=matrix.filter(row=>row.some(v=>v!==row[0])).length;
+ if(informativeBlocks===0)throw new RangeError("No complete block has discordant responses; Cochran's Q statistic is undefined.");
  return {matrix,outcomeColumn,blockColumn,conditionColumn,conditionLevels:[...conditionLevels],successLevel,failureLevel,
   totalRows:outcome.length,observedBlocks:blockOrder.length,completeBlocks:completeBlocks.length,
   incompleteBlocks:incompleteBlocks.length,missingRows,informativeBlocks,

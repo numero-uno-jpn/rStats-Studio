@@ -1583,4 +1583,6 @@ test("Cochran's Q rejects unconfirmed scale/dependence, missingness, duplicate c
  const duplicate={y:[1,0,1,0,1,0,1,0,0],b:data.b,c:["A","B","C","A","B","C","A","A","C"]};
  assert.throws(()=>prepareCochranQInputs(duplicate,"y","b","c",["A","B","C"],1,"no-missing-values"),/Duplicate/);
  assert.throws(()=>run("binary",true,()=>({method:"wrong",statistic:1,statisticName:"Q",parameter:2,pValue:0.5})),/invalid Cochran's Q/);
+ const noDiscordance={y:[1,1,1,0,0,0,1,1,1],b:["a","a","a","b","b","b","c","c","c"],c:["A","B","C","A","B","C","A","B","C"]};
+ assert.throws(()=>prepareCochranQInputs(noDiscordance,"y","b","c",["A","B","C"],1,"no-missing-values"),/No complete block has discordant responses/);
 });
