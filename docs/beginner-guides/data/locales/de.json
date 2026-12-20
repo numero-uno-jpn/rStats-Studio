@@ -5089,6 +5089,162 @@
         "Verwenden Sie ein Design mit fester Stichprobengröße, wenn keine Zwischenentscheidungen geplant sind.",
         "Verwenden Sie Verfahren zur Studienplanung für Überlebenszeit-, Mittelwert- oder Anteilsendpunkte."
       ]
+    },
+    {
+      "id": "timeseries.forecast.intermittent",
+      "title": "Prognose intermittierender Nachfrage",
+      "summary": "Prognostiziert spärliche Nachfragereihen, indem positive Nachfragemengen und die Intervalle zwischen Nachfragen getrennt geglättet werden.",
+      "question": "Welche durchschnittliche Nachfrage ist zu erwarten, wenn positive Nachfrage unregelmäßig auftritt?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren für regelmäßig beobachtete Nachfragereihen mit vielen Nullperioden und gelegentlichen positiven Werten.",
+        "Wählen Sie die Korrektur nach Croston, SBA oder SBJ entsprechend der verwendeten Prognosekonvention."
+      ],
+      "assumptions": [
+        "Die Reihe ist geordnet und wird in regelmäßigen Intervallen beobachtet.",
+        "Die Implementierung erfordert mindestens zwei Beobachtungen mit von null verschiedener Nachfrage.",
+        "Das Verfahren glättet Nachfragemengen und Intervalle zwischen Nachfragen getrennt mit demselben Glättungsparameter.",
+        "Die Standardeinstellungen sind Croston-Typ, alpha=0.1 und Horizont h=10; dasselbe alpha glättet positive Nachfragemengen und Intervalle zwischen Nachfragen."
+      ],
+      "interpretation": [
+        "Die Prognose basiert auf der geglätteten positiven Nachfragemenge geteilt durch das geglättete Intervall zwischen Nachfragen, mit einer variantspezifischen Korrektur.",
+        "Das Ergebnis ist eine durchschnittliche Nachfragerate pro Periode und kein Modell für den Zeitpunkt oder die Wahrscheinlichkeit jeder einzelnen Nachfrage.",
+        "Die Croston-Prognose ist z/p; SBA verwendet (1−alpha/2)z/p und SBJ verwendet (1−alpha/(2−alpha))z/p. Intervalle zwischen Nachfragen werden ab Zeitpunkt 0 gezählt und nicht zurückgegeben."
+      ],
+      "cautions": [
+        "Das Verfahren verwendet keine erklärenden Kovariaten und modelliert Kalendereffekte nicht direkt.",
+        "Die Ergebnisse hängen von Initialisierung und letzter Beobachtung ab; prüfen Sie die Konvention der Implementierung, wenn die Reihe mit einer positiven Nachfrage endet.",
+        "Wenden Sie das Verfahren nicht ohne Prüfung einfacherer Methoden auf gewöhnliche dichte Nachfragereihen an.",
+        "Nach Behandlung fehlender Werte sind mindestens zwei Beobachtungen mit positiver Nachfrage erforderlich. Wenn die letzte Beobachtung eine positive Nachfrage ist, prognostiziert diese Implementierung aus dem Zustand nach dieser Beobachtung, was von der R-Prognosekonvention abweicht."
+      ],
+      "alternatives": [
+        "Verwenden Sie Naiv-, saisonale Naiv- oder exponentielle Glättungsverfahren für nicht intermittierende Reihen.",
+        "Verwenden Sie ein Modell für Ereignisauftreten und Nachfragemenge, wenn Wahrscheinlichkeit und Größe der Nachfrage getrennt probabilistisch prognostiziert werden sollen."
+      ]
+    },
+    {
+      "id": "timeseries.forecast.evaluation",
+      "title": "Bewertung und Vergleich von Zeitreihenprognosen",
+      "summary": "Misst Prognosefehler anhand zurückgehaltener Beobachtungen, verwendet Validierung mit fortlaufendem Prognoseursprung und vergleicht konkurrierende Prognosen.",
+      "question": "Wie genau prognostiziert ein Modell unbekannte Beobachtungen, und ist eine Prognose genauer als eine andere?",
+      "whenToUse": [
+        "Verwenden Sie einen späteren Testzeitraum oder eine Kreuzvalidierung mit fortlaufendem Prognoseursprung, um Prognosen zu bewerten, ohne bei der Anpassung Zukunftsinformation zu verwenden.",
+        "Verwenden Sie Genauigkeitsmaße zur Zusammenfassung von Fehlern und den Diebold-Mariano-Test zum Vergleich zweier Prognosefehlerreihen bei gemeinsamem Horizont."
+      ],
+      "assumptions": [
+        "Prognose und beobachtete Werte sind bei denselben Zielzeitpunkten und Horizonten ausgerichtet.",
+        "Bei der Validierung mit fortlaufendem Prognoseursprung passt jede Modellanpassung das Modell nur anhand der Beobachtungen an, die vor diesem Prognoseursprung verfügbar sind.",
+        "Der Diebold-Mariano-Test vergleicht gepaarte Prognosefehler für dieselben Zielwerte; seine Varianzschätzung muss den Prognosehorizont berücksichtigen."
+      ],
+      "interpretation": [
+        "MAE und RMSE fassen absolute bzw. quadrierte Fehler zusammen; MASE skaliert Fehler relativ zu einem Naiv-Benchmark der Trainingsreihe.",
+        "Theils U ist verfügbar, wenn ein Testsatz bereitgestellt wird.",
+        "Das Ergebnis des Diebold-Mariano-Tests prüft unter seinen Annahmen einen Unterschied des erwarteten Verlusts; es belegt nicht, welches Modell wissenschaftlich korrekt ist.",
+        "tsCV verwendet standardmäßig Ein-Schritt-Prognosefehler (h=1) und speichert die Fehler jedes Prognoseursprungs in einer eigenen Zeile.",
+        "Der Diebold-Mariano-Test verwendet die Korrektur von Harvey–Leybourne–Newbold und eine t-Referenzverteilung mit n−1 Freiheitsgraden."
+      ],
+      "cautions": [
+        "Zufälliges Mischen von Zeitpunkten lässt Zukunftsinformation einfließen und ist keine gewöhnliche Zeitreihen-Kreuzvalidierung.",
+        "Überlappende Mehrschritt-Prognosefehler sind abhängig; Horizont und Wahl des Varianzschätzers sind wichtig.",
+        "Vergleichen Sie Genauigkeitskennzahlen, die auf unterschiedlichen Testzeiträumen oder Skalen berechnet wurden, nicht ohne Anpassung.",
+        "Bei h>1 löst eine nichtpositive Diebold-Mariano-Varianz eine Warnung und einen Rückfall auf h=1 aus; eine Varianz von null bei h=1 ist ein Fehler."
+      ],
+      "alternatives": [
+        "Verwenden Sie Residualdiagnostik zur Prüfung der Modellangemessenheit, ersetzen Sie aber die Genauigkeit außerhalb der Stichprobe nicht durch Anpassungsgüte innerhalb der Stichprobe.",
+        "Verwenden Sie eine einfache Benchmark-Prognose als Referenz für komplexe Modelle."
+      ]
+    },
+    {
+      "id": "meta.binary-comparison",
+      "title": "Meta-Analyse vergleichender binärer Ergebnisse",
+      "summary": "Kombiniert Behandlungseffekte aus Studien, die Ereignis- und Nicht-Ereignis-Häufigkeiten in zwei Armen berichten.",
+      "question": "Wie groß ist der durchschnittliche relative oder absolute Effekt über Studien mit binären Ergebnissen hinweg?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren, wenn jede Studie zwei Gruppen hinsichtlich eines binären Ereignisses vergleicht.",
+        "Wählen Sie ein Risikoverhältnis, Odds Ratio oder eine Risikodifferenz sowie eine Pooling-Methode passend zur Ereignishäufigkeit und zum Studiendesign.",
+        "Die Standardeinstellung ist ein Risikoverhältnis, gepoolt nach Mantel-Haenszel; Peto-Pooling ist nur für Odds Ratios verfügbar."
+      ],
+      "assumptions": [
+        "Jede Studie trägt Ereignis- und Gesamtzahlen für beide Arme bei.",
+        "Effektmaß und Orientierung von Behandlung gegenüber Kontrolle sind über die Studien hinweg konsistent.",
+        "Nullzellen und Studien mit null Ereignissen in beiden Armen werden gemäß dem ausgewählten Maß und den Regeln für Kontinuitätskorrekturen behandelt.",
+        "Der standardmäßige Kontinuitätszuwachs beträgt 0.5 für Nullzellen. Der Einschluss von Studien mit null Ereignissen oder ausschließlich Ereignissen hängt davon ab, ob RR, OR oder RD gewählt wird."
+      ],
+      "interpretation": [
+        "Die gepoolte Schätzung fasst den ausgewählten Behandlungseffekt über die Studien hinweg zusammen.",
+        "Ein Random-Effects-Modell erlaubt, dass wahre Effekte zwischen Studien variieren; das Vorhersageintervall beschreibt die erwartete Variation für eine neue Studie.",
+        "Die Random-Effects-Komponente wird anhand der studienbezogenen Effekte und Varianzen berechnet; der standardmäßige Schätzer für tau-Quadrat ist REML."
+      ],
+      "cautions": [
+        "Spärliche Daten und Daten mit null Ereignissen können studienbezogene Schätzungen mit inverser Varianz instabil machen.",
+        "Petos Methode kann unter bestimmten Bedingungen verzerrt sein, darunter große Effekte oder unausgewogene Zuteilung.",
+        "Verwechseln Sie ein Odds Ratio nicht mit einem Risikoverhältnis.",
+        "Standardmäßig schließt OR Studien mit null oder ausschließlich Ereignissen in beiden Armen aus, RR schließt Studien mit null Ereignissen in beiden Armen aus und RD behält alle Studien bei. Prüfen Sie die Einschlussregel des gewählten Maßes."
+      ],
+      "alternatives": [
+        "Verwenden Sie Mantel-Haenszel-, Peto- oder Binomial-Normal-Modelle für spärliche binäre Daten.",
+        "Verwenden Sie eine Meta-Analyse einzelner Anteile, wenn es keinen Vergleichsarm gibt."
+      ]
+    },
+    {
+      "id": "meta.continuous",
+      "title": "Meta-Analyse kontinuierlicher Ergebnisse aus zwei Gruppen",
+      "summary": "Kombiniert Mittelwertdifferenzen, standardisierte Mittelwertdifferenzen oder Mittelwertverhältnisse aus Studien, die zwei Gruppen vergleichen.",
+      "question": "Wie groß ist der durchschnittliche Effekt über Studien hinweg, die ein quantitatives Ergebnis berichten?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren für Studien, die Stichprobengrößen, Mittelwerte und Standardabweichungen für Behandlungs- und Kontrollgruppen berichten.",
+        "Wählen Sie die Mittelwertdifferenz, wenn Studien dieselbe Messskala verwenden, die standardisierte Mittelwertdifferenz bei unterschiedlichen Skalen oder das Mittelwertverhältnis für positive Ergebnisse.",
+        "Das Standard-Effektmaß ist die Mittelwertdifferenz (MD); Hedges' g als standardisierte Mittelwertdifferenz (SMD) und das logarithmierte Mittelwertverhältnis (ROM) sind Alternativen."
+      ],
+      "assumptions": [
+        "Die zusammenfassenden Statistiken jeder Studie beschreiben vergleichbare Populationen und Ergebnisdefinitionen.",
+        "Das ausgewählte Effektmaß und die Varianzformel passen zum Studiendesign.",
+        "Eine SD von null oder ein nichtpositiver SD kann dazu führen, dass eine Studie nach den Regeln der Implementierung kein Gewicht erhält.",
+        "SMD verwendet eine exakte Korrektur für kleine Stichproben. ROM wird auf der logarithmierten Verhältnis-Skala berechnet und erfordert kompatible positive Mittelwerte."
+      ],
+      "interpretation": [
+        "Der Studieneffekt wird aus den Stichprobenzusammenfassungen berechnet und anschließend mit inversen Varianzgewichten gepoolt.",
+        "Eine standardisierte Mittelwertdifferenz wird in SD-Einheiten ausgedrückt; ein Mittelwertverhältnis wird auf einer Verhältnisskala interpretiert."
+      ],
+      "cautions": [
+        "Poolen Sie standardisierte und rohe Mittelwertdifferenzen nicht, als wären sie derselbe Estimand.",
+        "Eine Studie mit ungültiger oder nullwertiger SD kann aus der gepoolten Analyse ausgeschlossen werden.",
+        "Die gepoolte Schätzung beseitigt keine klinische oder methodische Heterogenität.",
+        "Eine Studie mit einer SD von null in einem der Arme erhält kein Gewicht; ROM-Studien mit Mittelwerten unterschiedlicher Vorzeichen haben ebenfalls keine verwendbare Effektschätzung."
+      ],
+      "alternatives": [
+        "Verwenden Sie eine Meta-Analyse mit generischer inverser Varianz, wenn Studieneffekte und Standardfehler bereits vorliegen.",
+        "Verwenden Sie eine Synthese einzelner Mittelwerte, wenn Studien keinen Vergleichsarm haben."
+      ]
+    },
+    {
+      "id": "meta.correlation",
+      "title": "Meta-Analyse von Korrelationskoeffizienten",
+      "summary": "Kombiniert studienbezogene Korrelationen mithilfe von Fisher-z oder einer direkten Varianz auf der Korrelationsskala.",
+      "question": "Wie groß ist der durchschnittliche Zusammenhang über Studien hinweg, die dasselbe Variablenpaar messen?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren, wenn jede Studie einen Korrelationskoeffizienten und eine Stichprobengröße für vergleichbare Variablen berichtet.",
+        "Wählen Sie Fisher-z für die übliche Varianzapproximation oder die direkte Korrelationsskala, wenn dies für die Analyse erforderlich ist.",
+        "Das Standardmaß ist Fisher-z (ZCOR) mit Varianz 1/(n−3) und einer Stichprobengröße größer als 3. Das direkte Maß COR hat eine andere Varianz und erfordert n größer als 1."
+      ],
+      "assumptions": [
+        "Die Korrelationen repräsentieren kompatible Konstrukte und Stichprobendesigns.",
+        "Jede Studie trägt eine Korrelation und eine Stichprobengröße bei.",
+        "Die ausgewählte Effektskala und Varianzformel werden konsistent verwendet."
+      ],
+      "interpretation": [
+        "Fisher-z-Schätzungen werden auf der transformierten Skala gepoolt und zur Interpretation in eine Korrelation zurücktransformiert.",
+        "Das gepoolte Ergebnis beschreibt einen Zusammenhang und keine Kausalität."
+      ],
+      "cautions": [
+        "Fisher-z ist bei Korrelationen von exakt −1 oder 1 unendlich; die direkte Korrelationsoption verwendet eine andere Varianzformel.",
+        "Unterschiedliche Populationen, Messreliabilität und eingeschränkte Wertebereiche können zur Heterogenität beitragen.",
+        "Interpretieren Sie eine gepoolte Korrelation nicht als kausalen Effekt.",
+        "Korrelationen von exakt −1 oder 1 werden mit ZCOR zurückgewiesen, da Fisher-z unendlich ist; die direkte COR-Option hat andere Stichprobeneigenschaften."
+      ],
+      "alternatives": [
+        "Verwenden Sie ein generisches inverses Varianzmodell, wenn ein studienbezogener Effekt und SE bereits berechnet wurden.",
+        "Verwenden Sie eine multivariate Meta-Analyse, wenn Studien mehrere korrelierte Korrelationen beitragen."
+      ]
     }
   ]
 }
