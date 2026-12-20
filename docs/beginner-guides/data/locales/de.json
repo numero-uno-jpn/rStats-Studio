@@ -4927,6 +4927,168 @@
         "Verwenden Sie eine binäre ROC-Analyse, wenn eine Fallklasse und eine Kontrollklasse vorab als Ziel festgelegt sind.",
         "Verwenden Sie eine Konfusionsmatrix und klassenspezifische Sensitivität/Spezifität, wenn es um Klassenzuordnungen nach Schwellenwerten geht."
       ]
+    },
+    {
+      "id": "power.trial.precision.mean",
+      "title": "Stichprobengröße zur Schätzung eines Populationsmittelwerts",
+      "summary": "Berechnet die benötigte Stichprobengröße, um einen Populationsmittelwert innerhalb einer gewählten Fehlerspanne zu schätzen.",
+      "question": "Wie viele unabhängige Beobachtungen werden benötigt, um den Mittelwert mit der gewählten Sicherheit und Präzision zu schätzen?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren, wenn das Hauptziel die Präzision einer Schätzung und nicht ein Hypothesentest oder ein Behandlungsvergleich ist.",
+        "Geben Sie die erwartete Standardabweichung, das Konfidenzniveau und die absolute oder relative Fehlerspanne an."
+      ],
+      "assumptions": [
+        "Die erwartete Standardabweichung ist für die Zielpopulation plausibel.",
+        "Eine Korrektur für endliche Populationen gilt nur, wenn die Populationsgröße bekannt ist und das Stichprobendesign sie unterstützt.",
+        "Der relative Fehler ist auf den erwarteten Mittelwert bezogen; er ist ungeeignet, wenn dieser Mittelwert null ist.",
+        "Der Standardfehler ist relativ (epsilon × erwarteter Mittelwert); wählen Sie einen absoluten Fehler, wenn der erwartete Mittelwert null ist. Das Standard-Konfidenzniveau beträgt 0.95."
+      ],
+      "interpretation": [
+        "Das Ergebnis ist eine Stichprobengröße für die angegebene Präzision des Konfidenzintervalls und keine Teststärkeberechnung.",
+        "Die Implementierung rundet auf, sofern keine gebrochene Ausgabe ausdrücklich angefordert wird.",
+        "Die Formel für endliche Populationen ist spezifisch für die Funktion zur Mittelwertschätzung.",
+        "Bei endlicher Population N verwendet die Implementierung n = z²Nσ²/(z²σ²+(N−1)ε²). Das Ergebnis wird aufgerundet, sofern nfractional = true nicht gesetzt ist."
+      ],
+      "cautions": [
+        "Verwechseln Sie eine Präzisionsberechnung nicht mit einem Test auf Mittelwertunterschiede.",
+        "Das Ergebnis berücksichtigt nicht automatisch Ausfälle oder Designeffekte.",
+        "Verwenden Sie nicht die einfachere Korrektur n/(1+n/N) aus dem Anteilsrechner; der Mittelwertrechner verwendet eine andere Formel für endliche Populationen."
+      ],
+      "alternatives": [
+        "Verwenden Sie eine Teststärkeberechnung für eine oder zwei Gruppen, wenn ein Hypothesentest das Ziel ist.",
+        "Verwenden Sie für Prävalenz die Präzisionsberechnung für Anteile."
+      ]
+    },
+    {
+      "id": "power.trial.precision.proportion",
+      "title": "Stichprobengröße zur Schätzung eines Populationsanteils",
+      "summary": "Berechnet die benötigte Stichprobengröße, um eine Prävalenz oder einen Anteil innerhalb einer gewählten Fehlerspanne zu schätzen.",
+      "question": "Wie viele unabhängige Beobachtungen werden benötigt, um den Anteil mit der gewählten Sicherheit und Präzision zu schätzen?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren, wenn eine Prävalenz oder ein Anteil und nicht der Vergleich von Behandlungsgruppen geschätzt werden soll.",
+        "Geben Sie die erwartete Prävalenz, das Konfidenzniveau und die absolute oder relative Fehlerspanne an; optional kann ein unvollkommener diagnostischer Test berücksichtigt werden."
+      ],
+      "assumptions": [
+        "Die Stichprobe wird unter den Stichprobenannahmen der Formel gezogen.",
+        "Wenn Sensitivität und Spezifität des Tests angegeben werden, hängt die Korrektur für einen unvollkommenen Test von beiden und ihrem Youden-Index ab.",
+        "Eine Korrektur für endliche Populationen gilt nur, wenn eine Populationsgröße angegeben wird.",
+        "Der Standardfehler ist relativ (epsilon × Py); verwenden Sie einen absoluten Fehler, wenn Py null ist. Sensitivität und Spezifität haben standardmäßig den Wert 1 und müssen se + sp > 1 erfüllen."
+      ],
+      "interpretation": [
+        "Das Ergebnis ist eine Stichprobengröße für Präzision der Prävalenzschätzung und keine statistische Teststärke.",
+        "Die Funktion rundet auf, sofern keine gebrochene Ausgabe angefordert wird.",
+        "Bei einem unvollkommenen Test ist die scheinbare Prävalenz Py·se + (1−Py)(1−sp), und die erforderliche Stichprobengröße wird anhand des quadrierten Youden-Index (se+sp−1)² angepasst."
+      ],
+      "cautions": [
+        "Verwechseln Sie bei einem unvollkommenen diagnostischen Test die scheinbare Prävalenz nicht mit der wahren Prävalenz.",
+        "Relativer Fehler ist bei einer erwarteten Prävalenz von null nicht definiert; verwenden Sie in diesem Fall einen absoluten Fehler.",
+        "Bei endlicher Population N lautet die Korrektur n/(1+n/N). Das Ergebnis wird aufgerundet, sofern nfractional = true nicht gesetzt ist."
+      ],
+      "alternatives": [
+        "Verwenden Sie eine Berechnung für den Vergleich zweier Anteile, wenn Gruppen verglichen werden.",
+        "Verwenden Sie die Präzisionsberechnung für Mittelwerte bei einem quantitativen Ergebnis."
+      ]
+    },
+    {
+      "id": "power.trial.survival",
+      "title": "Stichprobengröße und Teststärke für Überlebenszeit- und Ereignisratenstudien",
+      "summary": "Plant Teilnehmende, Ereignisse oder Teststärke für exponentielle Überlebenszeit-, Cox- und epidemiologische Ratendesigns.",
+      "question": "Wie viele Teilnehmende oder Ereignisse werden für den geplanten Überlebenszeit- oder Ratenvergleich benötigt?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren zur Planung von Ereigniszeit-, Hazard-Ratio- oder Ereignisratenstudien, wenn die Überlebensannahmen der ausgewählten Funktion zum Design passen.",
+        "Geben Sie Hazard-Raten oder -Verhältnisse, Ereigniswahrscheinlichkeit, Zuteilung, Rekrutierungszeitraum und Nachbeobachtung nach Bedarf an.",
+        "Die Cox-Funktionen für Gleichheit/Äquivalenz/Nichtunterlegenheit verwenden Ereignisinformationen nach Art von Schoenfeld; numDEpi löst die Zahl der Ereignisse und nicht die Zahl der rekrutierten Teilnehmenden.",
+        "Die Interaktionsmethoden zielen auf zwei binäre Kovariaten in einem Cox-Modell; stratifizierte Log-Rank-Methoden verwenden exponentielle Überlebenszeit mit einem binären Prädiktor und einseitigem Alpha."
+      ],
+      "assumptions": [
+        "Überlebensfunktionen können exponentielle Ereigniszeiten oder proportionale Hazards voraussetzen; prüfen Sie das Modell der ausgewählten Funktion.",
+        "Zensierung, Rekrutierung, Nachbeobachtung und Ereigniswahrscheinlichkeit beeinflussen die Beziehung zwischen Teilnehmenden und Ereignissen.",
+        "Stratifizierte Designs und Interaktionsdesigns erfordern eigene Eingaben und Annahmen.",
+        "Freedman-CT- und Schoenfeld-/Latouche-Methoden haben unterschiedliche Eingaben und Estimands. Überladungen mit Pilotdaten schätzen Ereigniswahrscheinlichkeiten, Kovariatenprävalenz/-korrelation oder Ausfallraten aus den bereitgestellten Pilotdaten."
+      ],
+      "interpretation": [
+        "Einige Funktionen geben die Gesamtzahl der Teilnehmenden zurück, andere die Stichprobengröße einer Gruppe oder die erforderlichen Ereignisse.",
+        "Die Ausgabe kann gebrochen sein; prüfen Sie die genaue Rundungskonvention.",
+        "Die Teststärke ist bedingt auf das angenommene Hazard-Verhältnis bzw. die Raten und das Nachbeobachtungsmuster.",
+        "Cox-Funktionen für Gleichheit/Äquivalenz/NIS geben ungerundete Gesamtstichprobengrößen zurück. Die exponentiellen Zwei-Gruppen-Funktionen für Überlebenszeit und Gleichheit/Äquivalenz/NIS geben dagegen die ungerundete Größe von Gruppe 2 für k = n1/n2 zurück."
+      ],
+      "cautions": [
+        "Verwechseln Sie erforderliche Ereignisse nicht mit der Zahl der zu rekrutierenden Teilnehmenden.",
+        "Nehmen Sie nicht an, dass jeder Überlebenszeitrechner die Größe derselben Gruppe zurückgibt.",
+        "Eine grundlegende Berechnung berücksichtigt möglicherweise weder Verlust bei der Nachbeobachtung noch mangelnde Adhärenz oder konkurrierende Risiken.",
+        "Äquivalenz- und Nichtunterlegenheitsfunktionen warnen, wenn der wahre Effekt auf der Nullseite liegt; in diesem Fall ist der zurückgegebene Wert keine erreichbare Stichprobengröße. Runden Sie ungerundete Ausgaben selbst auf.",
+        "Die exponentiellen Zwei-Gruppen-Formeln erfordern taccrual ≤ ttotal. Ihre Ausgabekonvention für Gruppe 2 unterscheidet sich von der Konvention der Gesamtstichprobengröße bei den Cox-Funktionen.",
+        "Die Implementierung von powerCT mit Pilotdaten verwendet d1/n1 zum Zeitpunkt des ersten Ereignisses, statt erstmalig zensierte Personen als Ausfälle zu zählen; daher kann sie vom Pilot-Ergebnis in R abweichen."
+      ],
+      "alternatives": [
+        "Verwenden Sie die Planung für gepaarte binäre Ergebnisse bei gematchten binären Ergebnissen.",
+        "Verwenden Sie Mittelwert-/Anteilsberechnungen für Nicht-Überlebenszeit-Endpunkte."
+      ]
+    },
+    {
+      "id": "power.trial.paired-binary",
+      "title": "Stichprobengröße und Teststärke für gepaarte binäre Ergebnisse",
+      "summary": "Plant die Anzahl gematchter Paare, die für einen McNemar-artigen Vergleich gepaarter binärer Antworten benötigt wird.",
+      "question": "Wie viele Paare werden benötigt, um das geplante Ungleichgewicht zwischen diskordanten Ergebnissen zu erkennen?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren für binäre Vorher-Nachher-Ergebnisse oder gematchte Paare, bei denen jede Einheit zwei binäre Messungen beiträgt.",
+        "Geben Sie die beiden Wahrscheinlichkeiten diskordanter Paare oder das Verhältnis und die Summe an, die von der gewählten Formel benötigt werden.",
+        "mcnemarSampleSize verwendet Connors Approximation anhand der Anteile diskordanter Paare p01 und p10; powerPaired2x2 berechnet die exakte McNemar-Teststärke, und ssizePaired2x2 sucht nach der erforderlichen Paarzahl."
+      ],
+      "assumptions": [
+        "Paare sind unabhängig von anderen Paaren, und die beiden Ergebnisse innerhalb eines Paars sind korrekt zugeordnet.",
+        "Die Berechnung hängt von diskordanten Paaren ab; konkordante Paare bestimmen den McNemar-Vergleich nicht.",
+        "Die Approximation und die exakte Teststärkefunktion verwenden unterschiedliche Berechnungen.",
+        "Die exakte Teststärkefunktion verwendet Wahrscheinlichkeiten diskordanter Paare pb und pc mit pb + pc ≤ 1. Ihre Standardeinstellungen sind alpha 0.05, zweiseitig, Null-Odds-Ratio der diskordanten Paare 1, strict false, zentrales zweiseitiges Verfahren und errbound 1e−6."
+      ],
+      "interpretation": [
+        "Die Einheit der Stichprobengröße ist die Anzahl der Paare und nicht die Anzahl einzelner Beobachtungen.",
+        "Das Ergebnis kann gebrochen sein und sollte bei Bedarf aufgerundet werden.",
+        "ssizePaired2x2 gibt das erste n = 1, 2, ... zurück, bei dem die exakte Teststärke das Ziel erreicht; es setzt nicht voraus, dass die Teststärke bei jedem n monoton ist."
+      ],
+      "cautions": [
+        "Verwenden Sie für gepaarte Ergebnisse keine Formel für unabhängige Anteile.",
+        "Die Randanteile allein reichen ohne die innerhalb der Paare bestehende Diskordanz nicht aus.",
+        "mcnemarSampleSize gibt eine ungerundete Paarzahl zurück. Die exakte Stichprobengrößensuche verwendet standardmäßig nmax = 2000 und löst einen Fehler aus, wenn das Ziel innerhalb dieser Grenze nicht erreicht wird."
+      ],
+      "alternatives": [
+        "Verwenden Sie die Planung für zwei unabhängige Anteile bei nicht zusammenhängenden Gruppen.",
+        "Verwenden Sie Verfahren für Messwiederholungen oder longitudinale Daten bei mehr als zwei Zeitpunkten."
+      ]
+    },
+    {
+      "id": "power.trial.phase2-sequential",
+      "title": "Phase-II- und gruppensequenzielle Studiendesigns",
+      "summary": "Plant zweistufige Phase-II-, randomisierte Auswahl- oder gruppensequenzielle Studien mit vorab festgelegten Abbruchregeln.",
+      "question": "Wie sollten Zwischenanalysen, Abbruchgrenzen und Stichprobengrößen der Studie gewählt werden?",
+      "whenToUse": [
+        "Verwenden Sie Simons zweistufige Methoden für ein einarmiges Phase-II-Design mit frühem Abbruch bei unzureichender Aktivität.",
+        "Verwenden Sie ein Auswahl-Design, um den besten von mehreren Armen auszuwählen, oder ein gruppensequenzielles Design, wenn Zwischenanalysen geplant sind.",
+        "Das binomiale gruppensequenzielle Design verwendet standardmäßig gleiche Zuteilung, alpha 0.05, Teststärke 0.8 und die CPS-Kontinuitätskorrektur; die Überlebenszeitvariante berichtet erforderliche Ereignisse anhand der Schoenfeld-Formel."
+      ],
+      "assumptions": [
+        "Das Ergebnismodell und die Antwortwahrscheinlichkeiten passen zur ausgewählten Phase-II- oder sequenziellen Methode.",
+        "Gruppensequenzielle Designs erfordern vorab festgelegte Informationsanteile, Alpha-Kontrolle und gegebenenfalls eine Futility-Grenze.",
+        "Auswahldesigns enthalten eine Regel für Gleichstände zwischen Armen.",
+        "Informationsanteile gruppensequenzieller Designs müssen bis 1 ansteigen. Bei Überlebenszeitdesigns stellen sie Anteile der insgesamt erforderlichen Ereignisse dar und nicht Anteile der rekrutierten Teilnehmenden."
+      ],
+      "interpretation": [
+        "Ein zweistufiges Design berichtet stufenspezifische und gesamte Stichprobengrößen mit Abbruchregeln anhand der Antworten.",
+        "Ein Auswahldesign berichtet die Wahrscheinlichkeit, unter den angenommenen Ansprechraten den besten Arm auszuwählen.",
+        "Ein gruppensequenzielles Design berichtet Wirksamkeits-/Futility-Grenzen und die Gesamtstichprobengröße unter dem angegebenen Informationsplan.",
+        "Die Standardgrenze für Wirksamkeit ist O'Brien–Fleming (deltaEb = 0.5); eine Futility-Grenze fehlt, sofern deltaFb nicht angegeben wird. Die Teststärke muss größer als das einseitige Testniveau sein."
+      ],
+      "cautions": [
+        "Fügen Sie einem Design mit fester Stichprobengröße keine Zwischenanalysen hinzu, ohne Fehler 1. Art und Teststärke neu zu berechnen.",
+        "Die Auswahlwahrscheinlichkeit ist bedingt auf die angenommenen Ansprechraten und die Zahl der Arme.",
+        "Umgang mit Gleichständen und maximale Suchgrenzen für Stichprobengrößen sind Teil des Designs.",
+        "Simon-Zweistufen- und exakte Einstufen-Designs zählen zulässige ganzzahlige Kombinationen (n, Grenzwert) unter Null-/Alternativ-Ansprechraten und Fehlergrenzen auf; eine Suchgrenze kann verhindern, dass ein zulässiges Design gefunden wird.",
+        "SelectionDesign berechnet eine exakte endliche Summe und löst Gleichstände zufällig auf, auch bei Gleichstand durch ausschließlich Nullantworten. Die Wahrscheinlichkeit muss nicht mit jedem n steigen; daher wird das kleinste n, das das Ziel erreicht, durch sequenzielle Suche gefunden."
+      ],
+      "alternatives": [
+        "Verwenden Sie ein Design mit fester Stichprobengröße, wenn keine Zwischenentscheidungen geplant sind.",
+        "Verwenden Sie Verfahren zur Studienplanung für Überlebenszeit-, Mittelwert- oder Anteilsendpunkte."
+      ]
     }
   ]
 }
