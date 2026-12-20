@@ -1481,3 +1481,9 @@
 - This corrects the stale batch-33 note above; no Spanish entries were retranslated in this step.
 - Current locale status: en, ja, zh-CN, ko and es are complete (168/168 each); de, fr and pt-BR remain to be translated.
 - Next: begin German translation from the frozen English source, in small reviewable batches, preserving exact ID order and field parity.
+
+## 2026-12-20 — German localization batch 1
+
+- Created `data/locales/de.json` with concepts 1–5 (independent two-sample t test, paired t test, contingency-table association, Kaplan–Meier survival, and two-group mean power/sample-size planning).
+- Preserved English concept IDs, field names, ordering, formulas, option names and method-specific distinctions.
+- German progress: **5/168**. Next batch: concepts 6–10.
