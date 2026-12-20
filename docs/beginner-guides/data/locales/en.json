@@ -3812,29 +3812,35 @@
       "summary": "Classifies observations using class priors and predictor likelihoods under conditional independence of predictors given the class.",
       "question": "Which class has the highest posterior probability given the observed predictor values?",
       "whenToUse": [
-        "Use for classification with a mixture of numeric and categorical predictors.",
-        "Use Laplace smoothing when categorical levels may be absent in some classes."
+        "Use naive Bayes for classification with a mixture of numeric and categorical predictors when a simple probabilistic baseline is useful.",
+        "Use Laplace smoothing for categorical predictors when some observed levels are absent in a class; it does not handle a category never seen in training.",
+        "Use `naiveBayesPredict` to obtain the most probable class or posterior probabilities for new rows."
       ],
       "assumptions": [
         "Predictors are conditionally independent given the class.",
-        "Numeric predictors are modelled with class-specific normal densities.",
-        "Categorical predictors are modelled by within-class level proportions.",
-        "Class priors are estimated from the class frequencies unless specified otherwise."
+        "Numeric predictors follow a class-specific normal density; categorical predictors follow class-specific level proportions.",
+        "Class priors are estimated from the training class frequencies; this implementation does not expose a custom prior option.",
+        "Each class should have at least two non-missing observations for each numeric predictor so its within-class standard deviation can be estimated."
       ],
       "interpretation": [
-        "Posterior class probabilities combine the prior class probability with the likelihood contributions from each predictor.",
-        "The predicted class is the class with the largest posterior probability.",
-        "Laplace smoothing adds a small count to categorical level frequencies to avoid zero likelihoods."
+        "The posterior probability for a class combines its prior frequency with the product of the predictor likelihoods under that class.",
+        "The predicted class is the one with the largest posterior probability. `type: \"raw\"` returns the posterior probabilities instead of class labels.",
+        "`laplace` adds a count to every observed categorical level within each class before converting counts to proportions.",
+        "A missing predictor or a category level unseen in training is left out of that row's likelihood calculation; if every predictor is omitted, the posterior is determined by the class priors."
       ],
       "cautions": [
-        "Strong dependence among predictors can make the posterior probabilities poorly calibrated.",
-        "Normality of numeric predictors within each class may be unrealistic.",
-        "A high classification accuracy does not imply that the posterior probabilities are well calibrated.",
-        "A numeric predictor with zero or near-zero within-class standard deviation can make the class-specific normal density degenerate."
+        "Strong dependence between predictors can lead to overconfident or poorly calibrated posterior probabilities because the same information may be counted more than once.",
+        "Normal densities can be unsuitable for skewed, multimodal or heavy-tailed numeric predictors.",
+        "A class with fewer than two observations for a numeric predictor has an undefined standard deviation and can produce NaN posteriors. Zero SD is replaced by the prediction threshold (0.001 by default).",
+        "Laplace smoothing does not create a probability for a category that was never present in the training level set; that unseen level is ignored during prediction.",
+        "When naAction is omitted, missing predictor values are skipped per predictor; when explicitly set to omit/exclude, any row with a missing class or predictor is removed. The API option description currently says omit is the default, but runtime behavior applies row-wise omission only when naAction is supplied.",
+        "If a predictor is missing from newdata it is skipped with a warning. Keep categorical labels and data types consistent; numeric inputs for categorical predictors are interpreted as one-based level indices with a warning.",
+        "The default class priors reflect training frequencies. If class frequencies were set by case-control or balanced sampling, posterior probabilities may not reflect target-population probabilities."
       ],
       "alternatives": [
-        "Use LDA when a common covariance model is appropriate.",
-        "Use multinomial logistic regression when category probabilities are to be modelled with a less restrictive predictor structure."
+        "Use LDA when a common within-class covariance model is plausible and correlated predictors should be modelled jointly.",
+        "Use logistic regression when adjusted class probabilities and predictor effects are important.",
+        "Use a tree-based classifier when nonlinear interactions and predictor dependence are important."
       ]
     },
     {
