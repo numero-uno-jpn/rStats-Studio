@@ -7471,9 +7471,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Restricted to lag-domain dependence summaries and Box-Pierce/Ljung-Box white-noise tests. Verify lag conventions and fitdf guidance before approval.",
-      "languageReview": "English source draft; distinguish autocorrelation, stationarity, unit roots, cointegration and spectral density."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed against ACF, CCF, PACF and Box.test contracts. Verified lag conventions, default maximum lags, Box-Pierce defaults and fitdf degrees of freedom.",
+      "languageReview": "Reviewed for accurate distinctions among the test/model target, assumptions, defaults and interpretation."
     }
   },
   {
@@ -7581,9 +7581,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Restricted to classical decomposition, STL and MSTL. Verify seasonal-frequency, minimum-cycle, missing-value and robustness behavior for each method.",
-      "languageReview": "English source draft; distinguish decomposition components from latent state estimates."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed against decompose, STL and MSTL contracts. Verified minimum cycles, classical filter, robust iteration and missing-value behavior.",
+      "languageReview": "Reviewed for accurate distinctions among the test/model target, assumptions, defaults and interpretation."
     }
   },
   {
@@ -7628,9 +7628,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "The function performs deterministic interpolation, not a general missing-data model. Verify seasonal-period thresholds and behavior for long gaps; do not imply that interpolation removes missing-data bias.",
-      "languageReview": "English source draft; use 'interpolation' rather than broad claims of imputation or missing-data correction."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed against naInterp. Verified linear versus MSTL-based seasonal interpolation thresholds and missing-value preprocessing.",
+      "languageReview": "Reviewed for accurate distinctions among the test/model target, assumptions, defaults and interpretation."
     }
   },
   {
@@ -7804,9 +7804,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify deterministic-term defaults, lag rules and p-value approximations for each unit-root/stationarity procedure; keep the null hypotheses distinct.",
-      "languageReview": "English source draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed against ADF, KPSS, PP and OCSB contracts. Verified opposite null hypotheses, lag selection, statistic defaults, seasonal frequency and p-value table limits.",
+      "languageReview": "Reviewed for accurate distinctions among the test/model target, assumptions, defaults and interpretation."
     },
     "schemaVersion": "0.1.0"
   },
@@ -7847,9 +7847,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify the Phillips–Ouliaris null, deterministic specification and lag/p-value table behavior; avoid implying that cointegration establishes causality.",
-      "languageReview": "English source draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed against the Phillips–Ouliaris contract. Verified input columns, intercept, lag truncation and p-value table bounds.",
+      "languageReview": "Reviewed for accurate distinctions among the test/model target, assumptions, defaults and interpretation."
     },
     "schemaVersion": "0.1.0"
   },
@@ -7924,9 +7924,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify frequency units, default taper/detrending and spectral smoothing options for each export; distinguish the cumulative-periodogram white-noise check from general spectral estimation.",
-      "languageReview": "English source draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed against cpgram, specPgram, specAr and spectrum contracts. Verified frequency units, periodogram defaults, detrending, smoothing precedence and white-noise reference band.",
+      "languageReview": "Reviewed for accurate distinctions among the test/model target, assumptions, defaults and interpretation."
     },
     "schemaVersion": "0.1.0"
   },
@@ -7977,9 +7977,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify lag and degrees-of-freedom limits, and make White-test randomization/seed behavior explicit.",
-      "languageReview": "English source draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed against Teraesvirta and White contracts. Verified lag/statistic/scaling defaults, hidden-unit construction, random-stream seed and interpretation.",
+      "languageReview": "Reviewed for accurate distinctions among the test/model target, assumptions, defaults and interpretation."
     },
     "schemaVersion": "0.1.0"
   },
@@ -8574,9 +8574,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify minimum non-zero count after naNumbers, initialization, Croston/SBA/SBJ correction factors, horizon/alpha defaults and final-observation convention.",
-      "languageReview": "English source draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed against Croston. Verified non-negative numeric demand input, Croston/SBA/SBJ formulas, alpha/horizon defaults and final-observation convention.",
+      "languageReview": "Reviewed for accurate distinctions among the test/model target, assumptions, defaults and interpretation."
     }
   },
   {
@@ -8638,9 +8638,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify the test/train conventions, seasonal MASE scaling, Diebold–Mariano horizon correction and rolling-origin indexing.",
-      "languageReview": "English source draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed against accuracy, dmTest and tsCV contracts. Verified forecast-origin layout, horizon defaults, DM loss differential, HLN correction and variance fallback.",
+      "languageReview": "Reviewed for accurate distinctions among the test/model target, assumptions, defaults and interpretation."
     }
   },
   {
