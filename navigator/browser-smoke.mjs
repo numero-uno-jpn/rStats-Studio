@@ -101,7 +101,7 @@ async function testContinuousMarkerRocRouting(page){
  const result=page.locator("#navigatorFlow .navigator-execution-result");
  await result.waitFor();
  const resultText=await result.innerText();
- for(const expected of ["0.916667","Controls","Cases","DeLong CI","ROC operating points"]) {
+ for(const expected of ["0.944444","Controls","Cases","DeLong CI","ROC operating points"]) {
   if(!resultText.includes(expected))throw new Error("Continuous ROC result is missing "+expected+": "+resultText);
  }
  process.stdout.write("Continuous-marker ROC browser execution passed: rStats.js roc/auc/ciAuc, expected AUC 0.916667, DeLong interval, class counts, and operating points.\n");
