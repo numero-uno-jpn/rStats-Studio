@@ -32,3 +32,11 @@ None in the concepts fully reviewed so far.
 ## Not yet reviewed
 
 All IDs other than `test.t_test.independent` remain unreviewed. No locale-wide quality conclusion is made.
+
+### `test.t_test.paired`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation correctly preserves the within-pair difference estimand and its x − y order, matching requirements, t-model assumption on differences (not separate raw samples), missing-pair exclusion, one-sided interval behavior, and the formula/API distinction. Wording is natural and statistically faithful.
+
+No correction proposed.
