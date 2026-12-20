@@ -1633,6 +1633,7 @@ async function testBinomDifferenceEquivalence(page){
  await answerQuestion(page,"Which binary outcome category is the event or success","yes");
  await answerQuestion(page,"Does each row represent one independent Bernoulli trial, with each unit appearing in only one group","Yes");
  await answerProfileOption(page,"Which group is group 1 (the first group) in the risk difference p₁ − p₂","A");
+ await answerCompositeQuestion(page,"How are the observations related within this study",["Independent units","Yes"]);
  const marginPrompt="What positive, symmetric risk-difference equivalence margin was justified and prespecified";
  const marginHeader=page.locator("#navigatorFlow h3").filter({hasText:marginPrompt});
  if(!(await marginHeader.isVisible().catch(()=>false)))throw new Error("Binary equivalence margin question was not shown after event, independence, and reference confirmations. Navigator state: "+await page.locator("#navigatorFlow").innerText());
