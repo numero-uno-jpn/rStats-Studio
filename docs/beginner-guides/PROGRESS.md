@@ -418,3 +418,10 @@
 
 - Marked nine time-series concepts as reviewed after checking the public contracts for their constituent methods: autocorrelation, stationarity, cointegration, missing-value interpolation, forecast evaluation, intermittent demand, decomposition, spectral analysis and nonlinearity tests.
 - Coverage report now shows **14 reviewed** concepts; the broader forecasting and state-space parent concepts remain draft because their full method sets still need review.
+
+## 2026-12-20 — Step 63: complete causal-inference concept review batch
+
+- Reviewed all five causal concepts against their public API contracts: matching, weighting, potential-outcomes mediation, product-of-coefficients mediation and moderated mediation.
+- Added the matching/weighting defaults and estimand restrictions, mediate's treatment/simulation/interval defaults, and mediationMonteCarlo's 20,000-draw default.
+- Removed duplicated or misplaced explanations so helper behavior stays in its own concept record.
+- Marked the five concepts reviewed; cumulative total is **19 reviewed**.
