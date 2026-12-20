@@ -1309,3 +1309,10 @@
 - Preserved Williams normal/common-variance versus Shirley–Williams rank assumptions and runtime bootstrap default; opposite unit-root/stationarity null hypotheses and KPSS table bounds; cointegration series-count/lag and p-value table limits; periodogram detrending/spans precedence and KS band interpretation; and randomized White test seed/reproducibility behavior.
 - Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 140 of 168 entries.
 - Next: translate concepts 141–145, covering sequence-randomness tests, all-pairs rank post hoc, blocked all-pairs rank post hoc, pairwise Wilcoxon comparisons and multiclass ROC analysis.
+
+## 2026-12-20 — Step 173: Spanish translation batch 29
+
+- Translated concepts 141–145 into Spanish: two-value runs test, independent-group all-pairs rank post hoc, blocked Friedman all-pairs post hoc, pairwise Wilcoxon and multiclass Hand–Till ROC.
+- Preserved conditional-on-counts randomness null and normal-approximation limits; DSCF/Dunn/Conover/Nemenyi reference distributions and tie corrections; complete unreplicated block requirements and Conover/Nemenyi formulas; pairwise Wilcoxon exact/midrank/Pratt handling and last-comparison method label; and Hand–Till pair weighting, own-class score directions and score-column omission rules.
+- Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 145 of 168 entries.
+- Next: translate concepts 146–150, covering precision/sample-size planning for means, precision/sample-size planning for proportions, survival sample-size planning, paired-binary planning and phase-II/group-sequential planning.
