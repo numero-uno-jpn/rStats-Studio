@@ -99,3 +99,23 @@
 - 新規資料: `PREPARATION_ROADMAP.md`。
 - 変更対象は `jamovi-format-info` ブランチの `docs/research/jamovi-format-info/` のみ。アプリケーションコード、rStats.js本体、他ブランチは変更していない。
 - この段階では調査・計画資料の追加のみ。実装・テストは未実施。
+
+
+## 2026-12-21 — jamovi 分析定義・実行パイプラインの clean-room 調査
+
+- ユーザー依頼: jamoviのメカニズムを、MITライセンスのアプリを作るうえで参考にできる情報に限定し、ソースコードをコピーせず、動作と入出力を詳しく記録する。
+- 対象ブランチ: `jamovi-format-info` のみ。
+- 調査根拠: jamovi公式開発者向け公開文書（Analysis Definition / Results Definition / Results Elements / Building Your First Analysis / Implementing an Analysis / Creating Rich Results / Analysis Lifecycle / Dynamic Tables）。
+- 新規作成: `ANALYSIS-PIPELINE.md`。
+- 記録内容:
+  - モジュール単位と分析単位の区別、および入力定義・結果定義・UI定義・実装ファイルの役割。
+  - Analysis Definitionのメタデータ、入力オプションの意味型、入力検証。
+  - Results Definitionの階層的な結果ツリー、Table / Group / Array / Image / Notice / Text等の要素。
+  - 計算関数の戻り値をそのまま表示するのではなく、分析アダプターが必要な値を抽出し、列・行キーへ対応付ける仕組み。
+  - 初期化段階と計算実行段階の分離、結果要素の状態、動的な行・列。
+  - 「R関数ごと」ではなく「分析手続きごと」に定義すること、分析とR関数が1対1でないこと。
+  - MITアプリ向けの独自Result Schema / Adapter / Result Model / Renderer構成、生成できる定型部分、テスト・導入順。
+- ライセンス上の扱い: jamovi / jmv / jmvcoreのソースコード・コード断片は新規資料へ転載していない。例示JSON・状態遷移・アーキテクチャ図は説明用に独自作成した抽象例。公開ドキュメントに記載された概念・仕様と、Studio向け独立設計提案を明確に区別した。
+- READMEに新規資料へのリンクと、既存のソース観察メモをコード移植の根拠として扱わない旨の注意を追記。
+- 変更は `jamovi-format-info` ブランチの `docs/research/jamovi-format-info/` 内のみ。Studioアプリ本体、rStats.js、他ブランチは変更していない。
+- 今回は調査・文書化のみ。アプリケーション実装、ビルド、テストは実施していない。
