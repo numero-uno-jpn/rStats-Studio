@@ -1513,8 +1513,13 @@
       },
       "predictors": [
         {
-          "role": "Optional second independent sample or reference cumulative distribution function",
+          "role": "Optional second independent sample for the two-sample form",
           "measurement": "quantitative_continuous",
+          "optional": true
+        },
+        {
+          "role": "Specified continuous reference CDF for the one-sample form",
+          "measurement": "none",
           "optional": true
         }
       ],
