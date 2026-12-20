@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc } from "./method-execution.js";
+import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc } from "./method-execution.js";
 
 test("delegates contingency statistics to rStats.js and normalizes category labels and missing values", () => {
   const data = {
@@ -727,4 +727,123 @@ test("regression Bland–Altman supports reversed difference direction and valid
   assert.throws(() => executeBlandAltmanRegression(data, "x", "y", 1, 0, () => result), /positive prespecified/);
   assert.throws(() => executeBlandAltmanRegression(data, "x", "y", 1, 1.5, null), /blandAltmanRegression export/);
   assert.throws(() => executeBlandAltmanRegression(data, "x", "y", 1, 1.5, () => ({ ...result, upperLimit: [] })), /invalid result/);
+});
+
+
+test("repeated Bland–Altman varying branch preserves paired occasions and delegates ANOVA limits", () => {
+  const data = {
+    x: [1, 2, 3, 4, 5, 6],
+    y: [1.1, 2.2, 3.1, 4.3, null, 6.2],
+    subject: ["a", "a", "b", "b", "c", "c"]
+  };
+  const prepared = prepareBlandAltmanRepeated(data, "x", "y", "subject", "varying");
+  assert.equal(prepared.completePairs, 5);
+  assert.equal(prepared.missingPairs, 1);
+  assert.equal(prepared.subjectCount, 3);
+  assert.equal(prepared.repeatedSubjects, 2);
+  assert.equal(prepared.unbalanced, true);
+  assert.ok(Number.isNaN(prepared.x[4]));
+  assert.ok(Number.isNaN(prepared.y[4]));
+  const mockResult = {
+    trueValue: "varying", method: "anova", subjects: 3, n: 5,
+    meanDiff: -0.12, sd: 0.2, lowerLimit: -0.512, upperLimit: 0.272,
+    components: { between: 0.01, within: 0.03 },
+    lowerLimitConfInt: null, upperLimitConfInt: null,
+    two: 1.96, confLevel: 0.95, warnings: []
+  };
+  let received;
+  const execution = executeBlandAltmanRepeated(data, "x", "y", "subject", null, {
+    trueValue: "varying", method: "anova", mode: 1, acceptableDifference: 1
+  }, (x, y, subject, options) => {
+    received = { x, y, subject, options };
+    return mockResult;
+  });
+  assert.equal(received.x.length, 6);
+  assert.equal(received.y.length, 6);
+  assert.deepEqual(received.subject, ["a", "a", "b", "b", "c", "c"]);
+  assert.deepEqual(received.options, {
+    trueValue: "varying", two: 1.96, mode: 1, method: "anova", confLevel: 0.95
+  });
+  assert.equal(execution.methodId, "bland-altman-repeated-measurements");
+  assert.equal(execution.completePairs, 5);
+  assert.equal(execution.missingPairs, 1);
+  assert.equal(execution.result, mockResult);
+});
+
+test("repeated Bland–Altman varying Zou branch delegates confidence level and validates intervals", () => {
+  const data = { x: [1, 2, 3, 4], y: [1.2, 2.1, 3.4, 4.2], subject: ["a", "a", "b", "b"] };
+  const result = {
+    trueValue: "varying", method: "zou", subjects: 2, n: 4,
+    meanDiff: -0.225, sd: 0.2, lowerLimit: -0.617, upperLimit: 0.167,
+    components: { between: 0.01, within: 0.03 },
+    lowerLimitConfInt: [-0.8, -0.4], upperLimitConfInt: [0.0, 0.3],
+    two: 1.96, confLevel: 0.9, warnings: []
+  };
+  let received;
+  executeBlandAltmanRepeated(data, "x", "y", "subject", null, {
+    trueValue: "varying", method: "zou", mode: 2, confLevel: 0.9, acceptableDifference: 0.5
+  }, (x, y, subject, options) => {
+    received = options;
+    return result;
+  });
+  assert.deepEqual(received, {
+    trueValue: "varying", two: 1.96, mode: 2, method: "zou", confLevel: 0.9
+  });
+  assert.throws(() => executeBlandAltmanRepeated(data, "x", "y", "subject", null, {
+    trueValue: "varying", method: "zou", mode: 2, confLevel: 0.8, acceptableDifference: 0.5
+  }, () => result), /confidence level/);
+});
+
+test("repeated Bland–Altman constant branch prepares separate unpaired replicate sets and y-subject IDs", () => {
+  const data = {
+    x: [10, 12, 11, 13, 14, null, 15],
+    y: [10.5, 11.5, null, 12.8, 13.9, 14.4, null],
+    x_subject: ["a", "a", "b", "b", "c", "c", "c"],
+    y_subject: ["a", "a", "b", "b", "c", "c", "c"]
+  };
+  const prepared = prepareBlandAltmanRepeated(data, "x", "y", "x_subject", "constant", "y_subject");
+  assert.deepEqual(prepared.x, [10, 12, 11, 13, 14, 15]);
+  assert.deepEqual(prepared.y, [10.5, 11.5, 12.8, 13.9, 14.4]);
+  assert.deepEqual(prepared.subject, ["a", "a", "b", "b", "c", "c"]);
+  assert.deepEqual(prepared.ySubject, ["a", "a", "b", "c", "c"]);
+  assert.equal(prepared.xCount, 6);
+  assert.equal(prepared.yCount, 5);
+  assert.equal(prepared.subjectCount, 3);
+  const result = {
+    trueValue: "constant", method: "zou", subjects: 3, n: [6, 5],
+    meanDiff: -0.2, sd: 0.3, lowerLimit: -0.788, upperLimit: 0.388,
+    components: { meanDiffs: 0.02, withinX: 0.03, withinY: 0.04 },
+    lowerLimitConfInt: [-1.0, -0.5], upperLimitConfInt: [0.1, 0.7],
+    two: 1.96, confLevel: 0.95, warnings: []
+  };
+  let received;
+  const execution = executeBlandAltmanRepeated(data, "x", "y", "x_subject", "y_subject", {
+    trueValue: "constant", mode: 1, confLevel: 0.95, acceptableDifference: 1
+  }, (x, y, subject, options) => {
+    received = { x, y, subject, options };
+    return result;
+  });
+  assert.equal(received.x.length, 6);
+  assert.equal(received.y.length, 5);
+  assert.equal(received.subject.length, 6);
+  assert.equal(received.options.ySubject.length, 5);
+  assert.equal(received.options.method, "zou");
+  assert.equal(execution.method, "zou");
+  assert.equal(execution.result, result);
+});
+
+test("repeated Bland–Altman rejects ungrouped, non-repeated, or unmatched subject data", () => {
+  assert.throws(() => prepareBlandAltmanRepeated({
+    x: [1, 2, 3], y: [1, 2, 3], subject: ["a", "b", "c"]
+  }, "x", "y", "subject", "varying"), /repeated paired measurements/);
+  assert.throws(() => prepareBlandAltmanRepeated({
+    x: [1, 2], y: [1, 2], subject: ["a", "b"]
+  }, "x", "y", "subject", "constant"), /repeated measurements/);
+  assert.throws(() => prepareBlandAltmanRepeated({
+    x: [1, 2, 3, 4], y: [1, 2, 3, 4],
+    x_subject: ["a", "a", "b", "b"], y_subject: ["c", "c", "d", "d"]
+  }, "x", "y", "x_subject", "constant", "y_subject"), /two subjects/);
+  assert.throws(() => prepareBlandAltmanRepeated({
+    x: [1, 2], y: [1, 2], subject: [null, "a"]
+  }, "x", "y", "subject", "varying"), /subject IDs must be present/);
 });
