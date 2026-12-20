@@ -145,3 +145,35 @@ export function executeBoschloo(data, groupColumn, outcomeColumn, eventLevel, re
     result
   };
 }
+
+/**
+ * Execute McNemar's paired-binary test after explicit category and time-role
+ * confirmation. The adapter validates label alignment and prepares display
+ * counts; the test statistic and p-value are delegated to rStats.js.
+ */
+export function executeMcNemar(data, baselineColumn, followUpColumn, positiveLevel, mcnemarTest) {
+  if (typeof mcnemarTest !== "function") throw new TypeError("The pinned rStats.js mcnemarTest export is unavailable.");
+  const contingency = buildContingencyTable(data, baselineColumn, followUpColumn);
+  if (contingency.rowLevels.length !== 2 || contingency.colLevels.length !== 2 ||
+      !contingency.rowLevels.every(level => contingency.colLevels.includes(level)) ||
+      !contingency.colLevels.every(level => contingency.rowLevels.includes(level))) {
+    throw new Error("McNemar requires the same two observed category labels in both paired columns.");
+  }
+  if (!contingency.rowLevels.includes(positiveLevel)) {
+    throw new Error("The selected McNemar positive level is not observed in the paired columns.");
+  }
+  const baseline = data[baselineColumn].map(factorValue);
+  const followUp = data[followUpColumn].map(factorValue);
+  const result = mcnemarTest(baseline, followUp, { correct: true });
+  if (!result || typeof result !== "object") throw new TypeError("rStats.js mcnemarTest returned an invalid result.");
+  const discordantPairs = contingency.table[0][1] + contingency.table[1][0];
+  return {
+    methodId: "mcnemar-paired-binary",
+    baselineColumn,
+    followUpColumn,
+    positiveLevel,
+    ...contingency,
+    discordantPairs,
+    result
+  };
+}
