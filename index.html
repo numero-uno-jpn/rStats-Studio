@@ -642,7 +642,7 @@ function renderSteelManyOneExecutionResult(execution){
 
 function renderBinomDifferenceEquivalenceResult(execution){
  const r=execution.result||{},fmtNumber=value=>Number.isFinite(value)?fmt(value):"—";
- const summaries=(execution.groupSummaries||[]).map(group=>metric(group.group+" · "+group.successes+"/"+group.denominator,fmtNumber(group.proportion))).join("");
+ const summaries=(execution.counts||[]).map(group=>metric(group.group+" · "+group.successes+"/"+group.denominator,fmtNumber(group.proportion))).join("");
  const decision=r.result==="rejected"
   ?(lang==="ja"?"同等性を支持する証拠があります":"Equivalence supported")
   :(lang==="ja"?"同等性は確認できません":"Equivalence not established");
