@@ -4103,7 +4103,8 @@
         "primaryOutcome": {
           "columnId": "response",
           "roleConfirmed": true,
-          "measurementType": "binary"
+          "measurementType": "binary",
+          "measurementTypeConfirmed": true
         },
         "roleBindings": {
           "outcomeColumnIds": [
@@ -4189,7 +4190,8 @@
         "primaryOutcome": {
           "columnId": "response",
           "roleConfirmed": true,
-          "measurementType": "binary"
+          "measurementType": "binary",
+          "measurementTypeConfirmed": true
         },
         "roleBindings": {
           "outcomeColumnIds": [
@@ -4272,7 +4274,8 @@
         "primaryOutcome": {
           "columnId": "response",
           "roleConfirmed": true,
-          "measurementType": "binary"
+          "measurementType": "binary",
+          "measurementTypeConfirmed": true
         },
         "roleBindings": {
           "outcomeColumnIds": [
@@ -4356,7 +4359,8 @@
         "primaryOutcome": {
           "columnId": "response",
           "roleConfirmed": true,
-          "measurementType": "binary"
+          "measurementType": "binary",
+          "measurementTypeConfirmed": true
         },
         "roleBindings": {
           "outcomeColumnIds": [
@@ -13248,7 +13252,8 @@
         "primaryOutcome": {
           "columnId": "response",
           "roleConfirmed": true,
-          "measurementType": "binary"
+          "measurementType": "binary",
+          "measurementTypeConfirmed": true
         },
         "roleBindings": {
           "outcomeColumnIds": [

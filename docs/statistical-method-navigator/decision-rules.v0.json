@@ -1636,6 +1636,11 @@
             "path": "studyContext.design.blocksIndependentConfirmed",
             "op": "eq",
             "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
           }
         ]
       },
@@ -1740,6 +1745,11 @@
               "op": "exists",
               "value": true
             }
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
           }
         ]
       },
@@ -15262,6 +15272,11 @@
               "path": "studyContext.design.blocksIndependentConfirmed",
               "op": "exists"
             }
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
           }
         ]
       },
@@ -15364,6 +15379,11 @@
           },
           {
             "path": "studyContext.design.blocksIndependentConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
             "op": "eq",
             "value": true
           }
