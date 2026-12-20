@@ -1716,3 +1716,9 @@
 - Preserved distributional versus location-shift interpretation; Brunner–Munzel relative-effect direction and CI limits; Pratt zero handling and Hodges–Lehmann output; omnibus chi-square and formula missing-row behavior; and complete-block requirements and treatment-rank interpretation.
 - Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
 - Next batch: concepts 21–25.
+## 2026-12-20 — French localization batch 5
+
+- French locale now contains **25/168** concepts. Concepts 21–25 cover Jonckheere–Terpstra ordered trend, Page's blocked trend, variance-homogeneity tests, two-sample scale tests, and Grubbs' single-outlier test.
+- Preserved ordered-factor and exact/normal fallback behavior; complete unreplicated Page blocks; F/Bartlett/Levene/Fligner–Killeen assumptions; Ansari–Bradley scale-ratio limitations and Mood tie handling; and Grubbs normality, endpoint selection and two-sided p-value semantics.
+- Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
+- Next batch: concepts 26–30.
