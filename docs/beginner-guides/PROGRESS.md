@@ -1333,3 +1333,8 @@
 
 - Spanish locale now contains 25/168 concepts. Concepts 21–25 cover ordered rank trends, Page's blocked trend, variance homogeneity, two-sample scale comparison and Grubbs' test.
 - Next batch: concepts 26–30 (normality, equality of distributions, one-sample proportion inference, independent two-proportion comparison and paired-proportion inference).
+
+## 2026-12-20 — Spanish localization batch 6
+
+- Spanish locale now contains 30/168 concepts. Concepts 26–30 cover normality, KS distribution comparison, one-sample and independent proportions, and paired categorical outcomes.
+- Next batch: concepts 31–35 (ordered proportion trends, Poisson rates, multiplicity adjustment, all-pairs post-hoc and many-to-one post-hoc procedures).
