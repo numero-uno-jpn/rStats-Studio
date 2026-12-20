@@ -871,3 +871,14 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - The prior browser attempt showed that the CSV import harness was not waiting for a reliably active data sheet. The helper now explicitly activates the Data sheet before importing the file, then waits for the 8-row / 2-column shape and refreshed profile.
 - Commits: rule `557f18e62d3ccc741b779eaded46289424e77e48`; test `b19d39508a36d018dc008619c1d9181847b99912`; scenario `74ddb7e04e5102d7b550915d9ecf18d22c9fdf10`; browser import fix `74d4ec05c7f1bb862a481f4bc7dcff2a28791b99`; browser abstention check `391842016d460ef521e6c9a99e830401cacf6831`; plan `e62d15bb5732b91ec84d4bba0dfd264292807189`.
 - Validation: Node suite has passed on the previous commit; expanded Chromium suite with explicit data-sheet activation and unknown-framework assertion is pending.
+
+### Step 76 — Complete categorical-association browser verification (2026-12-20)
+- Diagnosed the remaining CSV smoke failure: the newly authored fixture strings contained literal backslash-n sequences, so the CSV parser correctly saw a single line and rejected the file. Corrected the fixtures to use actual newline escapes; the test now waits for the imported filename and reports parser dialogs on failure.
+- GitHub Actions run [50568784939](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50568784939) completed successfully:
+  - `npm test`: passed.
+  - Playwright / Chromium browser smoke: passed.
+  - Browser routing checks passed for conditional Fisher, independent-binomial Boschloo, general Pearson, paired-binary McNemar, and hard abstention for unknown 2×2 sampling framework.
+  - Existing Quade, ordinal abstention, retry, responsive, keyboard, legacy worksheet, one-sample binary, and no-upload checks also passed.
+- The paired-binary path additionally requires explicit row-level matching confirmation; the 2×2 unknown-framework path hard-abstains. All four statistical methods remain non-runnable pending a separate verified execution integration.
+- Final catalog integrity re-check: 86 methods, 66 rules, 33 questions, 138 scenarios; no duplicate IDs, unresolved rule references, or unresolved scenario ID references.
+- Validation commit: `7b49b1530c38b6b21a85362c7141106c5845b5c8`; full passing run: `50568784939`.
