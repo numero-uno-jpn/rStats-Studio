@@ -2162,6 +2162,48 @@
             "path": "studyContext.measurementContext.symmetryAssumptionConfirmed",
             "op": "eq",
             "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.sampleSize",
+            "op": "gte",
+            "value": 2
+          },
+          {
+            "path": "studyContext.oneSampleRank.alternative",
+            "op": "in",
+            "value": [
+              "two.sided",
+              "less",
+              "greater"
+            ]
+          },
+          {
+            "path": "studyContext.oneSampleRank.confLevel",
+            "op": "in",
+            "value": [
+              0.9,
+              0.95,
+              0.99
+            ]
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.oneSampleRank.hasMissingValues",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "path": "studyContext.oneSampleRank.missingHandling",
+                "op": "eq",
+                "value": "exclude-complete-cases-prespecified"
+              }
+            ]
           }
         ]
       },
@@ -2521,6 +2563,11 @@
             "path": "studyContext.design.sampleSize",
             "op": "gte",
             "value": 1
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
           }
         ]
       },
@@ -2530,7 +2577,7 @@
       },
       "severity": "warning",
       "hardConstraint": false,
-      "priority": 128,
+      "priority": 134,
       "evidenceRefs": [
         "one-sample-wilcoxon-signed-rank"
       ],
@@ -14575,6 +14622,538 @@
       ],
       "testCaseIds": [
         "one-sample-z-insufficient-sample"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "one-sample-signed-rank-missing-policy-needs-specification",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "one-sample-signed-rank-missing-policy",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "signed-rank-location-shift"
+          },
+          {
+            "path": "studyContext.estimand.referenceValue",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "continuous"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "one-sample-vs-reference"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.sampleSize",
+            "op": "gte",
+            "value": 2
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.measurementContext.symmetryAssumptionConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.oneSampleRank.hasMissingValues",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.oneSampleRank.missingHandling",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "The one-sample signed-rank procedure requires this analysis-plan detail before it can be recommended.",
+        "ja": "1標本符号付順位法を推奨する前に、解析計画でこの項目を確認する必要があります。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 133,
+      "evidenceRefs": [
+        "one-sample-wilcoxon-signed-rank"
+      ],
+      "testCaseIds": [
+        "one-sample-signed-rank-missing-policy"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "one-sample-signed-rank-alternative-needs-specification",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "one-sample-signed-rank-alternative",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "signed-rank-location-shift"
+          },
+          {
+            "path": "studyContext.estimand.referenceValue",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "continuous"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "one-sample-vs-reference"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.sampleSize",
+            "op": "gte",
+            "value": 2
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.measurementContext.symmetryAssumptionConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.oneSampleRank.hasMissingValues",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "path": "studyContext.oneSampleRank.missingHandling",
+                "op": "eq",
+                "value": "exclude-complete-cases-prespecified"
+              }
+            ]
+          },
+          {
+            "not": {
+              "path": "studyContext.oneSampleRank.alternative",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "The one-sample signed-rank procedure requires this analysis-plan detail before it can be recommended.",
+        "ja": "1標本符号付順位法を推奨する前に、解析計画でこの項目を確認する必要があります。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 132,
+      "evidenceRefs": [
+        "one-sample-wilcoxon-signed-rank"
+      ],
+      "testCaseIds": [
+        "one-sample-signed-rank-alternative"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "one-sample-signed-rank-confidence-needs-specification",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "one-sample-signed-rank-confidence-level",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "signed-rank-location-shift"
+          },
+          {
+            "path": "studyContext.estimand.referenceValue",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "continuous"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "one-sample-vs-reference"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.sampleSize",
+            "op": "gte",
+            "value": 2
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.measurementContext.symmetryAssumptionConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.oneSampleRank.alternative",
+            "op": "in",
+            "value": [
+              "two.sided",
+              "less",
+              "greater"
+            ]
+          },
+          {
+            "not": {
+              "path": "studyContext.oneSampleRank.confLevel",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "The one-sample signed-rank procedure requires this analysis-plan detail before it can be recommended.",
+        "ja": "1標本符号付順位法を推奨する前に、解析計画でこの項目を確認する必要があります。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 131,
+      "evidenceRefs": [
+        "one-sample-wilcoxon-signed-rank"
+      ],
+      "testCaseIds": [
+        "one-sample-signed-rank-confidence"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "one-sample-wilcoxon-abstain-asymmetry",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "one-sample-wilcoxon-signed-rank"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "signed-rank-location-shift"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "one-sample-vs-reference"
+          },
+          {
+            "path": "studyContext.measurementContext.symmetryAssumptionConfirmed",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      },
+      "reason": {
+        "en": "The signed-rank location-shift interpretation requires a defensible symmetry assumption; do not present it as a generic median test under asymmetry.",
+        "ja": "The signed-rank location-shift interpretation requires a defensible symmetry assumption; do not present it as a generic median test under asymmetry."
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "priority": 245,
+      "evidenceRefs": [
+        "one-sample-wilcoxon-signed-rank"
+      ],
+      "testCaseIds": [
+        "one-sample-signed-rank-symmetry-no"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "one-sample-wilcoxon-abstain-dependent-observations",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "one-sample-wilcoxon-signed-rank"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "signed-rank-location-shift"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "one-sample-vs-reference"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.design.dependence",
+              "op": "eq",
+              "value": "independent-units"
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "The one-sample signed-rank procedure requires independent observations.",
+        "ja": "The one-sample signed-rank procedure requires independent observations."
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "priority": 245,
+      "evidenceRefs": [
+        "one-sample-wilcoxon-signed-rank"
+      ],
+      "testCaseIds": [
+        "one-sample-signed-rank-dependent"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "one-sample-wilcoxon-abstain-missing-policy",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "one-sample-wilcoxon-signed-rank"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "signed-rank-location-shift"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "one-sample-vs-reference"
+          },
+          {
+            "path": "studyContext.oneSampleRank.hasMissingValues",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.oneSampleRank.missingHandling",
+              "op": "eq",
+              "value": "exclude-complete-cases-prespecified"
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "Missing observations cannot be silently excluded; complete-case handling must be prespecified.",
+        "ja": "Missing observations cannot be silently excluded; complete-case handling must be prespecified."
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "priority": 245,
+      "evidenceRefs": [
+        "one-sample-wilcoxon-signed-rank"
+      ],
+      "testCaseIds": [
+        "one-sample-signed-rank-missing-unprespecified"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "one-sample-wilcoxon-abstain-alternative",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "one-sample-wilcoxon-signed-rank"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "signed-rank-location-shift"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "one-sample-vs-reference"
+          },
+          {
+            "path": "studyContext.oneSampleRank.alternative",
+            "op": "eq",
+            "value": "unsure"
+          }
+        ]
+      },
+      "reason": {
+        "en": "The alternative hypothesis is not prespecified; do not select its direction after examining the data.",
+        "ja": "The alternative hypothesis is not prespecified; do not select its direction after examining the data."
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "priority": 245,
+      "evidenceRefs": [
+        "one-sample-wilcoxon-signed-rank"
+      ],
+      "testCaseIds": [
+        "one-sample-signed-rank-alternative-unsure"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "one-sample-wilcoxon-abstain-insufficient-sample",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "one-sample-wilcoxon-signed-rank"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "signed-rank-location-shift"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "one-sample-vs-reference"
+          },
+          {
+            "path": "studyContext.design.sampleSize",
+            "op": "lt",
+            "value": 2
+          }
+        ]
+      },
+      "reason": {
+        "en": "The Navigator requires at least two complete observations for a meaningful signed-rank result.",
+        "ja": "The Navigator requires at least two complete observations for a meaningful signed-rank result."
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "priority": 245,
+      "evidenceRefs": [
+        "one-sample-wilcoxon-signed-rank"
+      ],
+      "testCaseIds": [
+        "one-sample-signed-rank-insufficient-sample"
       ],
       "status": "source-checked"
     }

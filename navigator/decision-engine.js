@@ -1162,6 +1162,22 @@ export function synchronizeContext(studyContext, profile) {
       if (missingCount === 0) context.oneSampleMean.missingHandling = "no-missing-values";
       else if (context.oneSampleMean.missingHandling === "no-missing-values") delete context.oneSampleMean.missingHandling;
     }
+    if (outcome && context.estimand?.kind === "signed-rank-location-shift" &&
+        context.primaryOutcome?.measurementType === "continuous" && context.primaryOutcome?.measurementTypeConfirmed === true) {
+      const previous = context.oneSampleRank || {};
+      const selectionChanged = previous.outcomeColumnId && previous.outcomeColumnId !== outcome.id;
+      const missingCount = Number.isFinite(Number(outcome.nMissing))
+        ? Math.max(0, Number(outcome.nMissing))
+        : Math.max(0, Number(profile?.rowCount ?? 0) - Number(outcome.nValid ?? 0));
+      context.oneSampleRank = {
+        ...(selectionChanged ? {} : previous),
+        outcomeColumnId: outcome.id,
+        missingCount,
+        hasMissingValues: missingCount > 0
+      };
+      if (missingCount === 0) context.oneSampleRank.missingHandling = "no-missing-values";
+      else if (context.oneSampleRank.missingHandling === "no-missing-values") delete context.oneSampleRank.missingHandling;
+    }
     if (outcome && context.estimand?.kind === "proportion-difference" &&
         context.primaryOutcome?.measurementType === "binary" && context.primaryOutcome?.measurementTypeConfirmed === true) {
       const previous = context.oneSampleProportion || {};
@@ -1425,6 +1441,18 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
   const multiGroupResetIds = [];
   const oneSampleMeanResetIds = [];
   const oneSampleMeanQuestions = ["one-sample-t-alternative", "one-sample-t-missing-policy", "one-sample-t-confidence-level"];
+  const oneSampleRankResetIds = [];
+  const oneSampleRankQuestions = ["one-sample-signed-rank-symmetry","one-sample-signed-rank-missing-policy","one-sample-signed-rank-alternative","one-sample-signed-rank-confidence-level"];
+  const symmetryResetIds = [];
+  const resetSymmetryAssumption = () => {
+    if (context.measurementContext) delete context.measurementContext.symmetryAssumptionConfirmed;
+    symmetryResetIds.push("one-sample-signed-rank-symmetry");
+  };
+  const resetOneSampleRank = () => {
+    delete context.oneSampleRank;
+    resetSymmetryAssumption();
+    oneSampleRankResetIds.push(...oneSampleRankQuestions);
+  };
   const knownSigmaResetIds = [];
   const resetKnownSigma = () => {
     delete context.primaryOutcome?.knownPopulationSD;
@@ -1438,6 +1466,7 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
   const oneSampleProportionQuestions = ["one-sample-binomial-trial-model","one-sample-binomial-missing-policy","one-sample-binomial-alternative","one-sample-binomial-confidence-level","one-sample-proportion-asymptotic-prespecification"];
   if (question.id === "primary-outcome-column") {
     resetKnownSigma();
+    resetOneSampleRank();
     context.oneSampleProportion = {};
     oneSampleProportionResetIds.push(...oneSampleProportionQuestions);
     context.oneSampleMean = {};
@@ -1452,12 +1481,14 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
     multiGroupResetIds.push("outcome-measurement-type-confirmation","estimand-kind","multi-group-comparison-scope","dunnett-common-variance-assumption","multi-group-missing-policy");
   } else if (question.id === "estimand-kind") {
     resetKnownSigma();
+    resetOneSampleRank();
     context.oneSampleProportion = {};
     oneSampleProportionResetIds.push(...oneSampleProportionQuestions);
     context.oneSampleMean = {};
     oneSampleMeanResetIds.push(...oneSampleMeanQuestions);
   } else if (question.id === "comparison-structure" || question.id === "outcome-measurement-type-confirmation" || question.id === "study-design-dependence") {
     resetKnownSigma();
+    resetOneSampleRank();
     context.oneSampleProportion = {};
     oneSampleProportionResetIds.push(...oneSampleProportionQuestions);
     context.oneSampleMean = {};
@@ -1473,6 +1504,8 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
   } else if (question.id === "one-sample-binomial-alternative") {
     delete context.oneSampleProportion?.confLevel;
     oneSampleProportionResetIds.push("one-sample-binomial-confidence-level");
+  } else if (question.id === "one-sample-reference-value" && context.estimand?.kind === "signed-rank-location-shift") {
+    resetSymmetryAssumption();
   } else if (question.id === "one-sample-reference-value" && context.estimand?.kind === "mean-difference") {
     delete context.oneSampleMean?.alternative;
     delete context.oneSampleMean?.confLevel;
@@ -1740,6 +1773,8 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
   for (const id of pairedMeanResetIds) answered.delete(id);
   for (const id of oneSampleMeanResetIds) answered.delete(id);
   for (const id of oneSampleProportionResetIds) answered.delete(id);
+  for (const id of oneSampleRankResetIds) answered.delete(id);
+  for (const id of symmetryResetIds) answered.delete(id);
   for (const id of knownSigmaResetIds) answered.delete(id);
   for (const id of welchResetIds) answered.delete(id);
   answered.add(question.id);

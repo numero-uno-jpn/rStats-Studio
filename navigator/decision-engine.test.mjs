@@ -1551,3 +1551,14 @@ test("does not infer a grouping column when no grouping variable is selected",()
  assert.equal(synced.roleBindings?.groupColumnIds,undefined);
  assert.equal(synced.design.groupLevelIds,undefined);
 });
+
+
+test("synchronizes one-sample signed-rank profile and clears stale symmetry confirmation when reference changes",()=>{
+ const profile={rowCount:20,columns:[{id:"column:score",storageType:"number",inferredMeasurement:"continuous",nValid:18,nMissing:2,nUnique:18,observedLevels:[],possibleIdentifierSignals:[],distributionSignals:[]}]};
+ const context={estimand:{kind:"signed-rank-location-shift",referenceValue:10},primaryOutcome:{columnId:"column:score",roleConfirmed:true,measurementType:"continuous",measurementTypeConfirmed:true},roleBindings:{outcomeColumnIds:["column:score"]},design:{comparisonStructure:"one-sample-vs-reference",dependence:"independent-units",dependenceConfirmed:true,sampleSize:18},measurementContext:{symmetryAssumptionConfirmed:true}};
+ const synced=synchronizeContext(context,profile);assert.equal(synced.oneSampleRank.outcomeColumnId,"column:score");assert.equal(synced.oneSampleRank.missingCount,2);assert.equal(synced.oneSampleRank.hasMissingValues,true);
+ const questions=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/question-catalog.v0.json",import.meta.url),"utf8")).questions;
+ const referenceQuestion=questions.find(x=>x.id==="one-sample-reference-value");
+ const changed=applyQuestionAnswer(synced,referenceQuestion,12,profile,["one-sample-signed-rank-symmetry"]);
+ assert.equal(changed.studyContext.measurementContext.symmetryAssumptionConfirmed,undefined);assert.equal(changed.answeredQuestionIds.includes("one-sample-signed-rank-symmetry"),false);
+});

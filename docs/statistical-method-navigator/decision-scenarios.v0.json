@@ -4585,7 +4585,8 @@
         "primaryOutcome": {
           "columnId": "outcome",
           "roleConfirmed": true,
-          "measurementType": "continuous"
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
         },
         "roleBindings": {
           "outcomeColumnIds": [
@@ -4609,6 +4610,14 @@
         },
         "measurementContext": {
           "symmetryAssumptionConfirmed": true
+        },
+        "oneSampleRank": {
+          "outcomeColumnId": "outcome",
+          "missingCount": 0,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "alternative": "two.sided",
+          "confLevel": 0.95
         }
       },
       "expectedIncluded": [
@@ -4865,7 +4874,8 @@
         "primaryOutcome": {
           "columnId": "outcome",
           "roleConfirmed": true,
-          "measurementType": "continuous"
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
         },
         "roleBindings": {
           "outcomeColumnIds": [
@@ -12622,6 +12632,583 @@
       "rationale": "The pinned zTest implementation requires at least three complete observations.",
       "expectedNotIncluded": [
         "one-sample-z-test-known-sigma"
+      ]
+    },
+    {
+      "id": "one-sample-signed-rank-missing-policy",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 16,
+        "nMissing": 2
+      },
+      "grouping": {
+        "measurement": "fixed-reference",
+        "levels": [
+          "10"
+        ]
+      },
+      "design": {
+        "comparisonStructure": "one-sample-vs-reference",
+        "dependence": "independent-units",
+        "dependenceConfirmed": true,
+        "numberOfGroups": 1,
+        "sampleSize": 16
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "signed-rank-location-shift",
+          "referenceValue": 10,
+          "description": "Pseudomedian/location shift compared with μ0=10; symmetry is scientifically defensible."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant-or-trial",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "one-sample-vs-reference",
+          "numberOfGroups": 1,
+          "sampleSize": 16
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "measurementContext": {
+          "symmetryAssumptionConfirmed": true
+        },
+        "oneSampleRank": {
+          "outcomeColumnId": "outcome",
+          "missingCount": 2,
+          "hasMissingValues": true,
+          "alternative": "two.sided",
+          "confLevel": 0.95
+        }
+      },
+      "expectedIncluded": [],
+      "rationale": "The target is a one-sample pseudomedian/location shift, and the symmetric-difference model is confirmed.",
+      "expectedQuestion": "How should missing observations be handled for this one-sample signed-rank analysis?"
+    },
+    {
+      "id": "one-sample-signed-rank-alternative",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 18
+      },
+      "grouping": {
+        "measurement": "fixed-reference",
+        "levels": [
+          "10"
+        ]
+      },
+      "design": {
+        "comparisonStructure": "one-sample-vs-reference",
+        "dependence": "independent-units",
+        "dependenceConfirmed": true,
+        "numberOfGroups": 1,
+        "sampleSize": 18
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "signed-rank-location-shift",
+          "referenceValue": 10,
+          "description": "Pseudomedian/location shift compared with μ0=10; symmetry is scientifically defensible."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant-or-trial",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "one-sample-vs-reference",
+          "numberOfGroups": 1,
+          "sampleSize": 18
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "measurementContext": {
+          "symmetryAssumptionConfirmed": true
+        },
+        "oneSampleRank": {
+          "outcomeColumnId": "outcome",
+          "missingCount": 0,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "confLevel": 0.95
+        }
+      },
+      "expectedIncluded": [],
+      "rationale": "The target is a one-sample pseudomedian/location shift, and the symmetric-difference model is confirmed.",
+      "expectedQuestion": "Which alternative hypothesis was prespecified for the location parameter relative to μ₀?"
+    },
+    {
+      "id": "one-sample-signed-rank-confidence",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 18
+      },
+      "grouping": {
+        "measurement": "fixed-reference",
+        "levels": [
+          "10"
+        ]
+      },
+      "design": {
+        "comparisonStructure": "one-sample-vs-reference",
+        "dependence": "independent-units",
+        "dependenceConfirmed": true,
+        "numberOfGroups": 1,
+        "sampleSize": 18
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "signed-rank-location-shift",
+          "referenceValue": 10,
+          "description": "Pseudomedian/location shift compared with μ0=10; symmetry is scientifically defensible."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant-or-trial",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "one-sample-vs-reference",
+          "numberOfGroups": 1,
+          "sampleSize": 18
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "measurementContext": {
+          "symmetryAssumptionConfirmed": true
+        },
+        "oneSampleRank": {
+          "outcomeColumnId": "outcome",
+          "missingCount": 0,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "alternative": "two.sided"
+        }
+      },
+      "expectedIncluded": [],
+      "rationale": "The target is a one-sample pseudomedian/location shift, and the symmetric-difference model is confirmed.",
+      "expectedQuestion": "Which confidence level was prespecified for the pseudomedian interval?"
+    },
+    {
+      "id": "one-sample-signed-rank-symmetry-no",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 18
+      },
+      "grouping": {
+        "measurement": "fixed-reference",
+        "levels": [
+          "10"
+        ]
+      },
+      "design": {
+        "comparisonStructure": "one-sample-vs-reference",
+        "dependence": "independent-units",
+        "dependenceConfirmed": true,
+        "numberOfGroups": 1,
+        "sampleSize": 18
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "signed-rank-location-shift",
+          "referenceValue": 10,
+          "description": "Pseudomedian/location shift compared with μ0=10; symmetry is scientifically defensible."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant-or-trial",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "one-sample-vs-reference",
+          "numberOfGroups": 1,
+          "sampleSize": 18
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "measurementContext": {
+          "symmetryAssumptionConfirmed": false
+        },
+        "oneSampleRank": {
+          "outcomeColumnId": "outcome",
+          "missingCount": 0,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "alternative": "two.sided",
+          "confLevel": 0.95
+        }
+      },
+      "expectedIncluded": [],
+      "rationale": "The centered distribution symmetry assumption is explicitly declined.",
+      "expectedNotIncluded": [
+        "one-sample-wilcoxon-signed-rank"
+      ]
+    },
+    {
+      "id": "one-sample-signed-rank-missing-unprespecified",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 16,
+        "nMissing": 2
+      },
+      "grouping": {
+        "measurement": "fixed-reference",
+        "levels": [
+          "10"
+        ]
+      },
+      "design": {
+        "comparisonStructure": "one-sample-vs-reference",
+        "dependence": "independent-units",
+        "dependenceConfirmed": true,
+        "numberOfGroups": 1,
+        "sampleSize": 16
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "signed-rank-location-shift",
+          "referenceValue": 10,
+          "description": "Pseudomedian/location shift compared with μ0=10; symmetry is scientifically defensible."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant-or-trial",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "one-sample-vs-reference",
+          "numberOfGroups": 1,
+          "sampleSize": 16
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "measurementContext": {
+          "symmetryAssumptionConfirmed": true
+        },
+        "oneSampleRank": {
+          "outcomeColumnId": "outcome",
+          "missingCount": 2,
+          "hasMissingValues": true,
+          "missingHandling": "not-prespecified",
+          "alternative": "two.sided",
+          "confLevel": 0.95
+        }
+      },
+      "expectedIncluded": [],
+      "rationale": "The target is a one-sample pseudomedian/location shift, and the symmetric-difference model is confirmed.",
+      "expectedNotIncluded": [
+        "one-sample-wilcoxon-signed-rank"
+      ]
+    },
+    {
+      "id": "one-sample-signed-rank-alternative-unsure",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 18
+      },
+      "grouping": {
+        "measurement": "fixed-reference",
+        "levels": [
+          "10"
+        ]
+      },
+      "design": {
+        "comparisonStructure": "one-sample-vs-reference",
+        "dependence": "independent-units",
+        "dependenceConfirmed": true,
+        "numberOfGroups": 1,
+        "sampleSize": 18
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "signed-rank-location-shift",
+          "referenceValue": 10,
+          "description": "Pseudomedian/location shift compared with μ0=10; symmetry is scientifically defensible."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant-or-trial",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "one-sample-vs-reference",
+          "numberOfGroups": 1,
+          "sampleSize": 18
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "measurementContext": {
+          "symmetryAssumptionConfirmed": true
+        },
+        "oneSampleRank": {
+          "outcomeColumnId": "outcome",
+          "missingCount": 0,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "alternative": "unsure",
+          "confLevel": 0.95
+        }
+      },
+      "expectedIncluded": [],
+      "rationale": "The target is a one-sample pseudomedian/location shift, and the symmetric-difference model is confirmed.",
+      "expectedNotIncluded": [
+        "one-sample-wilcoxon-signed-rank"
+      ]
+    },
+    {
+      "id": "one-sample-signed-rank-dependent",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 18
+      },
+      "grouping": {
+        "measurement": "fixed-reference",
+        "levels": [
+          "10"
+        ]
+      },
+      "design": {
+        "comparisonStructure": "one-sample-vs-reference",
+        "dependence": "paired",
+        "dependenceConfirmed": true,
+        "numberOfGroups": 1,
+        "sampleSize": 18
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "signed-rank-location-shift",
+          "referenceValue": 10,
+          "description": "Pseudomedian/location shift compared with μ0=10; symmetry is scientifically defensible."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant-or-trial",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "paired",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "one-sample-vs-reference",
+          "numberOfGroups": 1,
+          "sampleSize": 18
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "measurementContext": {
+          "symmetryAssumptionConfirmed": true
+        },
+        "oneSampleRank": {
+          "outcomeColumnId": "outcome",
+          "missingCount": 0,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "alternative": "two.sided",
+          "confLevel": 0.95
+        }
+      },
+      "expectedIncluded": [],
+      "rationale": "The target is a one-sample pseudomedian/location shift, and the symmetric-difference model is confirmed.",
+      "expectedNotIncluded": [
+        "one-sample-wilcoxon-signed-rank"
+      ]
+    },
+    {
+      "id": "one-sample-signed-rank-insufficient-sample",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 1
+      },
+      "grouping": {
+        "measurement": "fixed-reference",
+        "levels": [
+          "10"
+        ]
+      },
+      "design": {
+        "comparisonStructure": "one-sample-vs-reference",
+        "dependence": "independent-units",
+        "dependenceConfirmed": true,
+        "numberOfGroups": 1,
+        "sampleSize": 1
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "signed-rank-location-shift",
+          "referenceValue": 10,
+          "description": "Pseudomedian/location shift compared with μ0=10; symmetry is scientifically defensible."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant-or-trial",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "one-sample-vs-reference",
+          "numberOfGroups": 1,
+          "sampleSize": 1
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "measurementContext": {
+          "symmetryAssumptionConfirmed": true
+        },
+        "oneSampleRank": {
+          "outcomeColumnId": "outcome",
+          "missingCount": 0,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "alternative": "two.sided",
+          "confLevel": 0.95
+        }
+      },
+      "expectedIncluded": [],
+      "rationale": "The target is a one-sample pseudomedian/location shift, and the symmetric-difference model is confirmed.",
+      "expectedNotIncluded": [
+        "one-sample-wilcoxon-signed-rank"
       ]
     }
   ]

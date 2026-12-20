@@ -336,14 +336,14 @@
         "ja": "アウトカムから基準値を引いた差の分布は、おおむね対称と考えられますか？"
       },
       "help": {
-        "en": "The one-sample signed-rank test is not a generic median test. Its location-shift/pseudomedian interpretation requires a defensible symmetry assumption for differences from the reference.",
-        "ja": "1標本符号付順位検定は一般的な中央値検定ではありません。位置シフト・擬中央値として解釈するには、基準値との差の分布の対称性が妥当である必要があります。"
+        "en": "The one-sample signed-rank test is not a generic median test. Review the profile of X−μ₀, its signs, absolute deviations, ties, and zero differences. Its location-shift/pseudomedian interpretation requires a defensible symmetry assumption; a non-significant symmetry test alone does not establish symmetry.",
+        "ja": "1標本符号付順位検定は一般的な中央値検定ではありません。X−μ₀の分布、符号、絶対偏差、同順位、ゼロ差を確認してください。位置シフト・擬中央値として解釈するには対称性の根拠が必要で、対称性検定の非有意だけでは対称性を証明できません。"
       },
       "answerType": "single-select",
       "studyContextPath": "studyContext.measurementContext.symmetryAssumptionConfirmed",
       "allowNotSure": true,
       "notSureBehavior": "leave-unset",
-      "priority": 125,
+      "priority": 134,
       "options": [
         {
           "value": true,
@@ -9312,6 +9312,133 @@
       "allowNotSure": false,
       "notSureBehavior": "store-unsure",
       "priority": 124,
+      "stage": "adaptive"
+    },
+    {
+      "id": "one-sample-signed-rank-missing-policy",
+      "prompt": {
+        "en": "How should missing observations be handled for this one-sample signed-rank analysis?",
+        "ja": "この1標本符号付順位解析では欠測値をどのように扱いますか？"
+      },
+      "help": {
+        "en": "The signed-rank API drops missing values. Use complete cases only when this handling was prespecified; do not silently remove observations.",
+        "ja": "符号付順位APIは欠測値を除外します。完全ケース解析は事前に規定した場合だけ選択し、黙って除外しないでください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.oneSampleRank.missingHandling",
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "priority": 133,
+      "options": [
+        {
+          "value": "exclude-complete-cases-prespecified",
+          "label": {
+            "en": "Exclude incomplete observations as prespecified",
+            "ja": "事前規定どおり不完全観測を除外する"
+          }
+        },
+        {
+          "value": "not-prespecified",
+          "label": {
+            "en": "Not prespecified",
+            "ja": "事前規定していない"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "分からない"
+          }
+        }
+      ],
+      "stage": "adaptive"
+    },
+    {
+      "id": "one-sample-signed-rank-alternative",
+      "prompt": {
+        "en": "Which alternative hypothesis was prespecified for the location parameter relative to μ₀?",
+        "ja": "μ₀に対する位置パラメータの対立仮説はどれを事前に指定しましたか？"
+      },
+      "help": {
+        "en": "Choose the direction from the analysis plan, not after inspecting the signed differences.",
+        "ja": "符号付き差を確認した後ではなく、解析計画に基づいて方向を選択してください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.oneSampleRank.alternative",
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "priority": 132,
+      "options": [
+        {
+          "value": "two.sided",
+          "label": {
+            "en": "Two-sided: location differs from μ₀",
+            "ja": "両側：位置がμ₀と異なる"
+          }
+        },
+        {
+          "value": "greater",
+          "label": {
+            "en": "One-sided: location is greater than μ₀",
+            "ja": "片側：位置がμ₀より大きい"
+          }
+        },
+        {
+          "value": "less",
+          "label": {
+            "en": "One-sided: location is less than μ₀",
+            "ja": "片側：位置がμ₀より小さい"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "分からない"
+          }
+        }
+      ],
+      "stage": "adaptive"
+    },
+    {
+      "id": "one-sample-signed-rank-confidence-level",
+      "prompt": {
+        "en": "Which confidence level was prespecified for the pseudomedian interval?",
+        "ja": "擬中央値の信頼区間について、どの信頼水準を事前に指定しましたか？"
+      },
+      "help": {
+        "en": "Exact signed-rank intervals can have achieved coverage above the nominal level because the attainable confidence levels are discrete. The result reports the achieved level.",
+        "ja": "正確な符号付順位信頼区間は離散的な被覆率のため、実際の信頼水準が名目水準を上回ることがあります。結果には実際の水準を表示します。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.oneSampleRank.confLevel",
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "priority": 131,
+      "options": [
+        {
+          "value": 0.9,
+          "label": {
+            "en": "90%",
+            "ja": "90%"
+          }
+        },
+        {
+          "value": 0.95,
+          "label": {
+            "en": "95%",
+            "ja": "95%"
+          }
+        },
+        {
+          "value": 0.99,
+          "label": {
+            "en": "99%",
+            "ja": "99%"
+          }
+        }
+      ],
       "stage": "adaptive"
     }
   ]

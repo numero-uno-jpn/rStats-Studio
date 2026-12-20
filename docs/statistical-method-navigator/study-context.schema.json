@@ -1373,6 +1373,45 @@
         }
       },
       "additionalProperties": false
+    },
+    "oneSampleRank": {
+      "type": "object",
+      "properties": {
+        "outcomeColumnId": {
+          "type": "string"
+        },
+        "missingCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "hasMissingValues": {
+          "type": "boolean"
+        },
+        "missingHandling": {
+          "enum": [
+            "no-missing-values",
+            "exclude-complete-cases-prespecified",
+            "not-prespecified",
+            "unsure"
+          ]
+        },
+        "alternative": {
+          "enum": [
+            "two.sided",
+            "less",
+            "greater",
+            "unsure"
+          ]
+        },
+        "confLevel": {
+          "enum": [
+            0.9,
+            0.95,
+            0.99
+          ]
+        }
+      },
+      "additionalProperties": false
     }
   },
   "additionalProperties": false
