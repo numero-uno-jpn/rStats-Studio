@@ -3603,29 +3603,35 @@
       "summary": "Replaces correlated quantitative variables with orthogonal components that capture as much total variance as possible in sequence.",
       "question": "Can the main patterns across many correlated variables be summarized by a smaller number of components?",
       "whenToUse": [
-        "Use when several quantitative variables are correlated and a lower-dimensional summary is useful.",
-        "Choose covariance-based PCA when original variable scales are comparable, or correlation-based PCA when variables should contribute on a standardized scale."
+        "Use PCA to summarize correlated quantitative variables with a smaller set of linear components that capture total variance.",
+        "Use covariance-based PCA when the variables' original scales are comparable and meaningful; use correlation-based PCA when variables should contribute on a standardized scale.",
+        "Use varimax or promax only after deciding that rotating the loading axes will improve interpretation; use common-factor analysis instead when the goal is latent shared factors."
       ],
       "assumptions": [
-        "The input is a finite numeric matrix with observations in rows and variables in columns.",
-        "PCA is a descriptive linear transformation; it does not require multivariate normality to compute components.",
-        "Scaling and centering choices change the components and should be reported.",
-        "The default is covariance-based PCA (cor=false); setting cor=true standardizes each variable to unit variance."
+        "The input is a complete finite numeric matrix with observations in rows and variables in columns; the number of observations must be at least the number of variables.",
+        "PCA is a descriptive linear transformation and does not require multivariate normality merely to compute components.",
+        "The covariance matrix must be non-negative definite. With cor = true, every variable must have nonzero variance.",
+        "The default covariance uses divisor n (not n − 1); the choice between covariance and correlation matrices changes the components."
       ],
       "interpretation": [
-        "The first component captures the largest possible variance among unit-length linear combinations; later components capture the largest remaining variance subject to orthogonality.",
-        "The component standard deviations are square roots of eigenvalues; squared values are component variances.",
-        "Loadings describe how original variables contribute to each component; component signs are arbitrary."
+        "The first component is the unit-length linear combination with the largest variance; each later component captures the largest remaining variance subject to orthogonality.",
+        "Loadings describe the contribution of each original variable to a component. Scores are the coordinates of observations on the components.",
+        "Component standard deviations are square roots of eigenvalues; squared standard deviations are component variances. `princompSummary` gives the proportion and cumulative proportion of total variance.",
+        "The signs of components are arbitrary. rStats.js orients each loading column so its largest absolute entry is positive, but another implementation may return the opposite sign.",
+        "Varimax rotates loadings orthogonally, using Kaiser normalization by default. Promax begins with normalized varimax and then applies an oblique rotation with m = 4 by default."
       ],
       "cautions": [
-        "A high cumulative variance percentage does not guarantee that the components are scientifically meaningful.",
-        "PCA is sensitive to variable scale unless standardization is used.",
-        "Varimax and promax rotations change the axes and interpretation; promax permits correlated rotated factors.",
-        "The covariance matrix uses divisor n rather than n−1, so eigenvalues and component variances can differ from software using the sample-covariance divisor."
+        "Covariance-based PCA is sensitive to measurement units and scale; correlation-based PCA standardizes variables and can change the substantive weighting of low-variance variables.",
+        "The covariance matrix uses divisor n, so its eigenvalues can differ from software using divisor n − 1.",
+        "When a covariance matrix is supplied through `covmat`, the function does not return a center, sample size or scores. If x and covmat are both supplied, x is ignored with a warning.",
+        "Varimax keeps rotated axes orthogonal; promax permits correlated axes. Rotated loadings change the orientation and the original component variance ordering no longer describes the rotated axes.",
+        "PCA explains total variance and is not the same as common-factor analysis, which models shared variance in terms of latent factors.",
+        "A high cumulative variance percentage does not guarantee scientific interpretability or predictive performance; assess loadings, stability and the intended use."
       ],
       "alternatives": [
-        "Use common-factor analysis when the goal is latent common factors rather than total-variance components.",
-        "Use correspondence analysis for categorical tables."
+        "Use common-factor analysis when the goal is to model latent common factors rather than summarize total variance.",
+        "Use correspondence analysis for categorical contingency tables.",
+        "Use supervised dimension reduction when the target is prediction of a specified outcome."
       ]
     },
     {
