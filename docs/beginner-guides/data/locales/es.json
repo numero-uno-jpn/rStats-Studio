@@ -170,6 +170,177 @@
         "Para mediciones emparejadas, use un cálculo para diseño pareado.",
         "Para resultados binarios, de conteo, de supervivencia, de equivalencia o de no inferioridad, use un cálculo específico del diseño con el margen y el estimando correctos."
       ]
+    },
+    {
+      "id": "test.t.one_sample",
+      "title": "Prueba t de una muestra",
+      "summary": "Compara la media de una muestra cuantitativa con un valor de referencia especificado.",
+      "question": "¿La media poblacional es distinta del valor indicado en la hipótesis nula?",
+      "whenToUse": [
+        "Úsela cuando haya una sola muestra y la pregunta científica se refiera a su media poblacional respecto de un valor de referencia significativo.",
+        "La desviación estándar poblacional se estima a partir de la muestra, por lo que se utiliza la distribución t.",
+        "La forma con fórmula es y ~ 1; la forma con vectores proporciona directamente los valores de la muestra."
+      ],
+      "assumptions": [
+        "Las observaciones son independientes y representativas de la población objetivo.",
+        "En muestras pequeñas, la distribución del resultado no debe ser muy incompatible con el modelo t; los valores atípicos grandes pueden afectar mucho a la media y a la prueba.",
+        "El valor de referencia y la alternativa unilateral o bilateral deben especificarse antes de interpretar el resultado.",
+        "Elija la alternativa inferior, superior o bilateral para responder a una pregunta científica preespecificada; una alternativa unilateral produce un intervalo de confianza unilateral.",
+        "La media nula predeterminada es cero, la alternativa predeterminada es bilateral y el nivel de confianza predeterminado es 0,95."
+      ],
+      "interpretation": [
+        "La estimación es la media muestral. El valor nulo es la media de referencia con la que se contrasta esa media muestral.",
+        "El intervalo de confianza describe la incertidumbre de la propia media poblacional; no es un intervalo para la diferencia respecto del valor de referencia. El estadístico compara la media estimada con ese valor.",
+        "El valor p se calcula bajo la hipótesis nula y el modelo; no es la probabilidad de que la hipótesis nula sea verdadera."
+      ],
+      "cautions": [
+        "No use este procedimiento para mediciones antes-después emparejadas sin calcular primero las diferencias dentro de cada par.",
+        "Un resultado no significativo no demuestra que la media poblacional sea igual al valor de referencia.",
+        "No elija una alternativa unilateral después de observar la dirección del resultado; la dirección debe especificarse de antemano.",
+        "Los valores NaN de entrada vectorial se omiten; las filas de fórmula con resultados faltantes se omiten por defecto o se rechazan con naAction=fail."
+      ],
+      "alternatives": [
+        "Para dos grupos independientes, use un procedimiento de dos muestras.",
+        "Para pares emparejados, use una prueba t pareada sobre las diferencias."
+      ]
+    },
+    {
+      "id": "test.goodness-of-fit",
+      "title": "Prueba chi-cuadrado de bondad de ajuste",
+      "summary": "Compara las frecuencias observadas en categorías con las frecuencias esperadas bajo un modelo de probabilidad especificado.",
+      "question": "¿Las frecuencias observadas de las categorías son compatibles con las probabilidades indicadas por el modelo nulo?",
+      "whenToUse": [
+        "Úsela para recuentos en categorías mutuamente excluyentes cuando puedan especificarse probabilidades esperadas bajo un modelo nulo significativo.",
+        "Use una prueba de independencia aparte cuando la pregunta se refiera a la asociación entre dos variables categóricas.",
+        "Para un vector de recuentos, la prueba chi-cuadrado de Pearson supone probabilidades esperadas iguales si se omite p; proporcione p para contrastar una distribución especificada."
+      ],
+      "assumptions": [
+        "Cada ensayo contribuye a una sola categoría y los ensayos son independientes bajo el modelo de muestreo.",
+        "Las probabilidades esperadas están correctamente especificadas; si se estiman a partir de los datos, los grados de libertad deben reflejar los parámetros estimados.",
+        "La aproximación chi-cuadrado habitual requiere frecuencias esperadas suficientemente grandes."
+      ],
+      "interpretation": [
+        "El estadístico resume la discrepancia entre los recuentos observados y esperados en todas las categorías.",
+        "Un resultado significativo indica que el patrón global no es compatible con el modelo nulo, pero por sí solo no identifica qué categorías contribuyen más.",
+        "Informe los recuentos observados y esperados, no solo el resultado de la prueba.",
+        "Las pruebas de bondad de ajuste de Pearson y G usan k−1 grados de libertad para k categorías; el estadístico G es una devianza de razón de verosimilitudes."
+      ],
+      "cautions": [
+        "No confunda la bondad de ajuste con una prueba de independencia en una tabla de doble entrada.",
+        "Combinar categorías cambia la pregunta y debe tener una justificación sustantiva.",
+        "Las frecuencias esperadas escasas pueden hacer poco fiable el valor p asintótico.",
+        "El valor p simulado de Pearson usa 2000 réplicas por defecto. La opción nMinus1 es para tablas de contingencia, no para pruebas de bondad de ajuste."
+      ],
+      "alternatives": [
+        "Para datos escasos, considere un procedimiento exacto o Monte Carlo de bondad de ajuste cuando esté disponible.",
+        "Para la asociación entre dos variables categóricas, use una prueba de independencia en una tabla de contingencia."
+      ]
+    },
+    {
+      "id": "describe.location-spread",
+      "title": "Medidas de tendencia central y dispersión",
+      "summary": "Resume el centro y la variabilidad de una variable cuantitativa mediante medidas como la media, la mediana, la desviación estándar y el rango intercuartílico.",
+      "question": "¿Qué valores son típicos y cuánto varían las observaciones?",
+      "whenToUse": [
+        "Use estos resúmenes para describir una variable cuantitativa antes de elegir un modelo inferencial.",
+        "Elija una medida que corresponda a la forma de la distribución y al significado científico de la escala.",
+        "Informe el tamaño muestral y las unidades junto con el resumen."
+      ],
+      "assumptions": [
+        "Los resúmenes descriptivos no requieren un modelo probabilístico, pero su interpretación depende de cómo se haya recogido la muestra.",
+        "La media y la desviación estándar pueden verse muy afectadas por valores extremos.",
+        "La mediana y el rango intercuartílico son menos sensibles a los extremos, pero describen características distintas de la distribución.",
+        "La media geométrica es significativa para valores no negativos; un cero hace que el resultado sea cero, mientras que cualquier observación negativa lo deja sin definir.",
+        "La media geométrica rechaza valores negativos y devuelve cero si algún valor es cero, salvo que también haya infinito positivo. meanAD siempre elimina NaN; weightedMean suprime valores de peso cero incluso si son NaN o infinitos."
+      ],
+      "interpretation": [
+        "La media es el promedio aritmético; la mediana es el valor central de la muestra ordenada.",
+        "La desviación estándar describe la dispersión típica alrededor de la media; la varianza es su cuadrado.",
+        "El rango intercuartílico es la diferencia entre los percentiles 75 y 25.",
+        "La media ponderada asigna contribuciones diferentes según los pesos; explique qué representan esos pesos.",
+        "La varianza muestral usa denominador n−1; la definición de cuantiles predeterminada es Hyndman–Fan tipo 7, mientras que fivenum informa las bisagras de Tukey.",
+        "La media no recorta valores por defecto; trim ≥ 0,5 devuelve la mediana. Varianza y desviación estándar usan n−1 y devuelven NaN con menos de dos observaciones retenidas. El cuantil/IQR predeterminado es Hyndman–Fan tipo 7; fivenum usa bisagras de Tukey y siempre elimina NaN."
+      ],
+      "cautions": [
+        "Una sola medida no puede describir por sí misma la asimetría, la multimodalidad o los valores atípicos.",
+        "No compare desviaciones estándar entre variables con unidades o escalas muy distintas sin una transformación o medida estandarizada adecuada.",
+        "La varianza y la desviación estándar muestrales aplican una corrección por grados de libertad; compruebe las convenciones al comparar programas.",
+        "La MAD predeterminada se multiplica por 1,4826 para ser coherente con la desviación estándar normal; meanAD siempre omite los valores faltantes aunque otros resúmenes los propaguen.",
+        "MAD usa por defecto la mediana como centro y la constante de escala 1,4826; low/high solo afectan a tamaños pares y no pueden ser ambos true. La corrección de muestra pequeña de CV está desactivada por defecto.",
+        "La mayoría de los resúmenes propaga NaN salvo que se active naRm; meanAD y fivenum siempre lo eliminan. El rango vacío es [Infinity, −Infinity]."
+      ],
+      "alternatives": [
+        "Para datos asimétricos o con valores extremos, considere la mediana, el IQR o la MAD junto con la media.",
+        "Use gráficos de distribución y resúmenes de forma para detectar características que un par de medidas de centro y dispersión puede ocultar."
+      ]
+    },
+    {
+      "id": "describe.distribution-shape",
+      "title": "Descripción de la forma de una distribución",
+      "summary": "Utiliza medidas como asimetría, curtosis y modas para describir la falta de simetría, el peso de las colas y el número o la ubicación de los valores más frecuentes.",
+      "question": "¿La distribución es simétrica o asimétrica, tiene colas pesadas o ligeras y presenta uno o varios picos frecuentes?",
+      "whenToUse": [
+        "Use estas medidas como complemento de un histograma, una estimación de densidad o un gráfico de distribución empírica.",
+        "Pueden ayudar a identificar características que afectan a la elección o interpretación de un modelo estadístico."
+      ],
+      "assumptions": [
+        "Los resúmenes describen la muestra observada y no demuestran que la haya generado una distribución teórica concreta.",
+        "La asimetría y la curtosis pueden verse muy influidas por observaciones extremas.",
+        "Existen distintas convenciones de software para las correcciones muestrales y para informar la curtosis como exceso de curtosis.",
+        "Los estimadores predeterminados de asimetría y curtosis son de tipo 3; la curtosis se informa como exceso de curtosis. Los estimadores de tipo 2 tienen tamaños mínimos de muestra completa."
+      ],
+      "interpretation": [
+        "La asimetría positiva indica una cola derecha más larga o pesada; la negativa indica una cola izquierda más larga o pesada.",
+        "El exceso de curtosis compara el peso de las colas con el de la distribución normal bajo la convención elegida; no es simplemente una medida de apuntamiento.",
+        "La moda es el valor más frecuente, pero una muestra puede tener varias modas y la moda de datos continuos depende de cómo se estime.",
+        "La función modes devuelve todos los valores empatados como más frecuentes, en orden ascendente; si cada valor aparece una sola vez, no hay una moda definida.",
+        "modes devuelve todos los valores empatados como más frecuentes en orden ascendente; si todos son únicos o la entrada está vacía, no hay moda definida. Asimetría/curtosis usan por defecto el tipo 3; el tipo 1 es el estimador de jStat y el tipo 2 requiere al menos 3/4 observaciones completas, respectivamente."
+      ],
+      "cautions": [
+        "No infiera normalidad solo a partir de la asimetría o la curtosis.",
+        "En mediciones continuas, una moda basada en valores repetidos exactos puede no ser informativa.",
+        "Compruebe siempre la convención del estimador antes de comparar valores de programas distintos.",
+        "La curtosis se informa como exceso de curtosis. Asimetría y curtosis eliminan los valores faltantes antes de calcular los requisitos de tamaño muestral."
+      ],
+      "alternatives": [
+        "Use un gráfico Q-Q o una prueba formal de distribución cuando sea necesario evaluar un supuesto específico.",
+        "Use una estimación de densidad para explorar posibles múltiples modas, recordando que el ancho de banda afecta a su apariencia."
+      ]
+    },
+    {
+      "id": "describe.distribution-visual",
+      "title": "Gráficos de la distribución de una muestra",
+      "summary": "Muestra una muestra cuantitativa mediante un histograma, una función de distribución acumulada empírica o una estimación de densidad suavizada.",
+      "question": "¿Qué aspecto tiene la distribución observada a lo largo del rango de valores?",
+      "whenToUse": [
+        "Use un histograma para inspeccionar las frecuencias en intervalos de valores.",
+        "Use una ECDF para ver la proporción de observaciones menores o iguales que cualquier valor.",
+        "Use una estimación de densidad kernel para explorar una representación suavizada de la distribución."
+      ],
+      "assumptions": [
+        "Son representaciones descriptivas de la muestra observada, no pruebas de un modelo poblacional.",
+        "La anchura y el punto inicial de los intervalos del histograma afectan al patrón visible.",
+        "Una estimación de densidad kernel depende del ancho de banda y del kernel; un exceso de suavizado puede ocultar estructura y un suavizado insuficiente puede crear picos espurios.",
+        "El histograma usa por defecto cortes de estilo Sturges y bins cerrados a la derecha; la densidad usa la regla de ancho de banda nrd0 y una aproximación FFT agrupada.",
+        "El histograma descarta todos los valores no finitos y usa por defecto cortes de estilo Sturges con bins cerrados a la derecha. Un valor numérico de breaks sugiere un número de celdas, no fija el número exacto de bins."
+      ],
+      "interpretation": [
+        "El histograma muestra recuentos o frecuencias en intervalos.",
+        "La ECDF es una función escalonada no decreciente que aumenta según la fracción de observaciones en cada valor observado.",
+        "Una curva de densidad está escalada para que su área total sea uno; su altura no es la probabilidad en un punto concreto.",
+        "La ECDF descarta NaN y requiere al menos un valor observado; devuelve la fracción de observaciones retenidas menores o iguales que el valor consultado."
+      ],
+      "cautions": [
+        "No compare histogramas con anchuras de intervalo distintas como si las alturas de las barras fueran directamente comparables.",
+        "Una curva de densidad suavizada es una estimación, no la distribución empírica exacta.",
+        "La forma aparente puede verse afectada por el tamaño muestral, la resolución de medición y el redondeo.",
+        "La selección automática del ancho de banda en density ignora los pesos proporcionados; solo se admiten las reglas nrd0 y nrd.",
+        "density usa por defecto ancho de banda nrd0, kernel gaussiano, 512 puntos y cut=3. Utiliza una aproximación FFT agrupada; la selección automática del ancho de banda ignora los pesos y solo admite nrd0/nrd."
+      ],
+      "alternatives": [
+        "Use un diagrama de caja para resumir de forma compacta el centro, la dispersión y posibles valores atípicos.",
+        "Use un gráfico Q-Q al comparar una muestra con una distribución de referencia especificada."
+      ]
     }
   ]
 }
