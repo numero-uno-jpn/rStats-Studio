@@ -1149,3 +1149,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves Simon two-stage stopping, selection versus group-sequential design, information-fraction meaning for survival events, O'Brien–Fleming defaults, futility-boundary behavior, and exact search/tie-handling limitations. No correction proposed.
+
+### `timeseries.forecast.intermittent`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the separate smoothing of positive demand sizes and inter-demand intervals, Croston/SBA/SBJ correction formulas, the average-rate (not event-timing) interpretation, and the implementation-specific last-observation convention. No correction proposed.
