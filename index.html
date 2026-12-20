@@ -95,7 +95,7 @@ import * as rs from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/
 import * as desc from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/descriptive.js";
 import * as tests from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/tests.js";
 import { buildDatasetProfile } from "./navigator/dataset-profile.js";
-import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch, executePairedMeanDifference } from "./navigator/method-execution.js";
+import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch, executeWelchOneWay, executePairedMeanDifference } from "./navigator/method-execution.js";
 import { createInitialStudyContext, applyQuestionAnswer, buildNavigatorState } from "./navigator/decision-engine.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const words={
@@ -578,6 +578,22 @@ function renderPairedMeanExecutionResult(execution){
  return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · tTest (paired: true)</div><h3>"+esc(lang==="ja"?"対応のある t 検定":"Paired t-test")+"</h3><p class='navigator-muted'>"+esc(execution.firstColumn+" − "+execution.secondColumn+" · "+r.alternative+" · H₀: mean difference = "+fmt(r.nullValue))+"</p><div class='cards'>"+metrics+"</div><p class='navigator-muted'>"+esc(caution)+"</p></div>";
 }
 
+function renderWelchOneWayExecutionResult(execution){
+ const r=execution.result||{},df=r.parameter||[];
+ const metrics=metric("F",fmt(r.statistic))+
+  metric(lang==="ja"?"分子自由度":"Numerator df",fmt(df[0]))+
+  metric(lang==="ja"?"分母自由度":"Denominator df",fmt(df[1]))+
+  metric("p",fmt(r.pValue))+
+  metric(lang==="ja"?"群数":"Groups",execution.numberOfGroups)+
+  metric(lang==="ja"?"完全ケース数":"Complete cases",execution.completeRows)+
+  metric(lang==="ja"?"欠測除外行":"Rows excluded",execution.missingRows);
+ const groupMetrics=execution.groupCounts.map(group=>metric(esc(group.level),group.n)).join("");
+ const caution=lang==="ja"
+  ?"これは群平均の包括的なWelch検定です。有意でも、どの群間に差があるかは特定しません。事後比較は別途、比較族と多重性調整を定めて選択してください。Levene/Bartlett検定やShapiro検定の事前検定で手法を切り替えず、群ごとの分布・外れ値・標本数を確認してください。"
+  :"This is an omnibus Welch test of group means. A significant result does not identify which groups differ; choose a separate follow-up method only after defining the comparison family and multiplicity adjustment. Do not switch methods using Levene/Bartlett or Shapiro pretests; inspect each group's distribution, outliers, and sample size.";
+ return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · onewayTest (varEqual: false)</div><h3>"+esc(lang==="ja"?"Welchの一元配置分散分析":"Welch one-way ANOVA")+"</h3><p class='navigator-muted'>"+esc(execution.outcomeColumn+" ~ "+execution.groupColumn)+" · "+esc(r.method||"Unequal-variance omnibus test")+"</p><div class='cards'>"+metrics+"</div><h4>"+esc(lang==="ja"?"完全ケース数（群別）":"Complete cases by group")+"</h4><div class='cards'>"+groupMetrics+"</div><p class='navigator-muted'>"+esc(caution)+"</p></div>";
+}
+
 function renderWelchExecutionResult(execution){
  const r=execution.result||{},est=r.estimate||[],ci=r.confInt||[];
  const metrics=metric(lang==="ja"?"第1群 平均":"Group 1 mean",fmt(est[0]))+
@@ -865,6 +881,12 @@ function runNavigatorMethod(methodId){
     data,columnName(navContext.primaryOutcome?.columnId),columnName(comparison.secondColumnId),
     comparison.alternative,comparison.nullDifference,comparison.missingHandling,rs.tTest,comparison.confLevel
    );
+  }else if(methodId==="welch-one-way-means"){
+   const multi=navContext.multiGroupComparison||{};
+   navExecutionResult=executeWelchOneWay(
+    data,columnName(navContext.primaryOutcome?.columnId),columnName(navContext.design?.groupColumnId),
+    navContext.design?.groupLevelIds||[],multi.missingHandling,tests.onewayTest
+   );
   }else if(methodId==="welch-two-independent-means"){
    const comparison=navContext.welchMeanComparison||{};
    const groupProfile=datasetProfile.columns.find(column=>column.id===comparison.groupColumnId);
@@ -935,6 +957,7 @@ function renderNavigatorResults(state){
  const pending=state.pendingAsks.filter(rule=>!state.abstentions.some(abstention=>JSON.stringify(abstention.reason)===JSON.stringify(rule.reason))).map(rule=>"<div class='navigator-alert'>"+esc(navLocal(rule.reason)||rule.id)+"</div>").join("");
  const execution=navExecutionResult?(
   navExecutionResult.methodId==="paired-t-mean-difference"?renderPairedMeanExecutionResult(navExecutionResult):
+  navExecutionResult.methodId==="welch-one-way-means"?renderWelchOneWayExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="welch-two-independent-means"?renderWelchExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="compare-two-roc-curves"?renderRocComparisonExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="roc-auc-continuous-marker"?renderRocExecutionResult(navExecutionResult):
