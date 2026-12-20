@@ -1512,3 +1512,9 @@
 - Preserved canonical variate rank/sign and scaling conventions; CA/MCA inertia variants, supplementary projections, category indexing and unsupported JCA lambda; sequential Type-I MANOVA hypotheses and residual SSP rank; Shewhart chart/data-type, subgroup-size and ReactiveStat medianChart/JIS distinctions; and CUSUM/EWMA defaults, OC-curve supported types and beta-versus-ARL interpretation.
 - Validated all 120 German entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
 - Result: zero structural issues. Next: translate concepts 121–125.
+## 2026-12-20 — Step 203: German translation batch 25
+
+- Translated concepts 121–125 into German: Hotelling T-squared control charts, overdispersion tests for binomial/Poisson charts, Pareto frequency charts, process capability indices, and one-/two-sample z tests with known population standard deviations.
+- Preserved T2 versus T2.single input shapes and F/Beta Phase-I limits; one-sided overdispersion test, runtime type selection and NaN propagation; Pareto missing/tied/negative frequency behavior; Cp/Cp_l/Cp_u/Cp_k/Cpm definitions and one-sided specification restrictions; and known positive population-SD, minimum n and one-sided confidence-interval semantics for z tests.
+- Validated all 125 German entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
+- Result: zero structural issues. Next: translate concepts 126–130.
