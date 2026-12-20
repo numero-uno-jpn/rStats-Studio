@@ -1385,3 +1385,14 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Integrity check: zero duplicate IDs across the four catalogs; zero unresolved method references in rules; zero unresolved question references in `ask` rules; all checked scenario method/question references resolve.
 - 49 methods are linked from `prefer`/`include` rules; 37 remain knowledge-only. 21 methods are marked `implemented-and-verified`, 28 are recommendation-only.
 - Latest code-verification checkpoint remains GitHub Actions run [50599074640](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50599074640): 171/171 Node.js tests and complete Chromium suite passed. Subsequent commits update only plan/progress documentation.
+
+
+### Step 139 — Reconcile catalog and routing coverage after ROC comparison (2026-12-20)
+
+- Re-fetched and parsed the current branch's method, rule, question, and scenario catalogs instead of relying on prior progress counts.
+- Confirmed current totals: 86 methods, 178 rules, 141 questions, and 203 scenarios. The 58 candidate-producing rules (53 `prefer`, 5 `include`) connect 49 distinct methods (57.0%); 37 methods remain knowledge-only.
+- Recomputed execution status from method records: 22 are `implemented-and-verified`, 27 are routed but recommendation-only, and 64 are not yet executable overall.
+- Verified rule action totals (99 abstain, 18 ask, 2 warn, 1 label-exploratory) and found zero duplicate method/question IDs, zero unresolved rule-to-method references, and zero unresolved `ask` question references.
+- Replaced the stale `ROUTING-COVERAGE.md` inventory, including the exact runnable, recommendation-only, and unrouted method IDs and updated work priorities.
+- Latest branch head before this documentation reconciliation: `c151fbf26452ba657a1159a0aa4125093b5a2525`. The latest Node.js workflow run for that commit ([50600521063](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50600521063)) completed successfully. This run is a Node.js test workflow; it is not claimed as a new Chromium run.
+- Coverage inventory commit: `9520e68011395906d307f768347efec63f2d1002`.
