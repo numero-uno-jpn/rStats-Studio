@@ -887,3 +887,11 @@
 - Preserved denominator interpretation, exploratory versus inferential outlier handling, pairwise-missingness effects on correlation matrices, linear adjustment scope, and latent bivariate-normal threshold assumptions for polychoric/polyserial correlation.
 - Checked JSON parsing, unique IDs, exact locale field keys, non-empty required text, and that all 15 Korean IDs belong to the 168-entry English source. No structural or cross-reference errors were found.
 - Korean locale now contains 15 of 168 entries.
+
+
+## 2026-12-20 — Step 113: Korean translation batch 4
+
+- Translated concepts 16–20 into Korean, covering independent Wilcoxon rank-sum, Brunner–Munzel relative effects, paired Wilcoxon signed-rank, Kruskal–Wallis and Friedman/Quade blocked tests.
+- Preserved distributional versus location-shift nulls, relative-effect direction, Pratt handling of zero differences, omnibus versus pairwise interpretation, and complete-block requirements.
+- Checked JSON parsing, unique IDs, exact locale field keys, non-empty required text, and that all 20 Korean IDs belong to the 168-entry English source. No structural or cross-reference errors were found.
+- Korean locale now contains 20 of 168 entries.
