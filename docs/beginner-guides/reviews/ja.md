@@ -722,3 +722,9 @@ All eight fields and all array elements were checked. The translation preserves 
 - **Existing:** 「時間範囲τは、両群が支持する追跡範囲内にある必要があります。」
 - **Suggested replacement:** 「時間範囲τは、両群で観察された追跡期間の共通範囲内にある必要があります。」
 - **Rationale:** 「両群が支持する追跡範囲」は英語の直訳調で、何をもって支持されるのかが曖昧です。両群で観察された追跡期間の共通範囲と表現すると、tauの制約が具体的になります。
+
+### `test.survival.ph`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the scaled Schoenfeld residual diagnostic, term/global test interpretation, default Kaplan–Meier time transform and grouped-term behavior, and the requirement that the fitted Cox result retain processed rows and events. No correction proposed.
