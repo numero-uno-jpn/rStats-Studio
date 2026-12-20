@@ -91,3 +91,9 @@ All eight fields and all array elements were checked. The translation accurately
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the definitions and robustness distinctions among mean, median, SD, variance, IQR and MAD; geometric-mean edge cases; missing-value behavior; trimming; quantile conventions; and the software-specific defaults. No translation correction proposed.
+
+### `describe.distribution-shape`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the interpretation of skewness and excess kurtosis, the limitations of mode for continuous data, tied-mode behavior, estimator types and their minimum complete-sample requirements, and missing-value handling. No correction proposed.
