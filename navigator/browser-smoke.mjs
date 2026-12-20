@@ -1643,7 +1643,7 @@ async function testBinomDifferenceEquivalence(page){
  await selects.nth(1).selectOption({label:"Absolute risk / proportion difference p₁ − p₂"});
  await form.locator("button[type=submit]").click();
  const method=page.locator("#navigatorFlow .navigator-method").filter({hasText:"Two-proportion equivalence test for risk difference"});
- await method.waitFor();
+ if(!(await method.isVisible().catch(()=>false)))throw new Error("Risk-difference equivalence route was not recommended after all required confirmations. Navigator state: "+await page.locator("#navigatorFlow").innerText());
  const runButton=page.locator('[data-navigator-run="binom-difference-equivalence"]');
  await runButton.waitFor();
  if(!(await runButton.isEnabled()))throw new Error("Binomial equivalence metadata did not enable the execution button.");
