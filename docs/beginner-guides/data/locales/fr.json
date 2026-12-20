@@ -4608,6 +4608,166 @@
         "Utiliser des modèles de séries temporelles robustes lorsque les observations extrêmes font partie du processus générateur des données et doivent rester dans l’analyse.",
         "Utiliser des modèles d’intervention ou de rupture structurelle lorsque les observations inhabituelles reflètent des changements significatifs plutôt que des erreurs isolées."
       ]
+    },
+    {
+      "id": "test.dose-control.trend",
+      "title": "Tests de Williams et Shirley–Williams dose contre témoin",
+      "summary": "Teste une tendance dose-réponse ordonnée en comparant des groupes de doses croissantes à un témoin à dose nulle, au moyen d’une procédure descendante paramétrique ou fondée sur les rangs.",
+      "question": "La réponse évolue-t-elle systématiquement selon les niveaux de dose ordonnés par rapport au témoin à dose nulle ?",
+      "whenToUse": [
+        "Utiliser ces tests lorsqu’un témoin à dose nulle et plusieurs niveaux actifs ordonnés sont disponibles et que la question scientifique porte sur une tendance dose-réponse monotone par rapport au témoin.",
+        "Utiliser le test de Williams lorsqu’un modèle normal à variance commune est raisonnable ; utiliser Shirley–Williams lorsqu’une procédure descendante fondée sur les rangs convient mieux.",
+        "Spécifier explicitement l’ordre du témoin et des doses avec `levels` lorsque le tri des étiquettes risque de ne pas correspondre à l’ordre scientifique des doses."
+      ],
+      "assumptions": [
+        "Les groupes sont indépendants et le premier niveau est le témoin à dose nulle ; les niveaux suivants sont ordonnés dans le sens de dose prévu.",
+        "Le test de Williams suppose des réponses normales avec une variance commune et utilise des moyennes isotonisées.",
+        "Shirley–Williams est fondé sur les rangs et effectue un nouveau classement pour chaque comparaison de dose. Son interprétation comme tendance de localisation est plus claire lorsque les distributions des groupes ont des formes similaires."
+      ],
+      "interpretation": [
+        "Le test de Williams regroupe les moyennes de doses adjacentes lorsque cela est nécessaire pour imposer une tendance monotone, puis compare chaque moyenne de dose ajustée au témoin à l’aide de valeurs critiques descendantes.",
+        "L’alternative greater par défaut du test de Williams examine une tendance croissante ; less examine une tendance décroissante. Le résultat rapporte des statistiques et des valeurs critiques, pas des valeurs p.",
+        "Shirley–Williams compare les distributions de rangs dans une procédure descendante dose contre témoin. Avec la méthode look-up, il rapporte des valeurs critiques et des indicateurs de rejet ; avec la méthode boot, il rapporte des valeurs p par permutation.",
+        "Les deux procédures portent sur des comparaisons ordonnées dose contre témoin, et non sur toutes les paires de groupes."
+      ],
+      "cautions": [
+        "Les deux procédures ne sont pas interchangeables : Williams est paramétrique et suppose normalité/variance commune ; Shirley–Williams est fondé sur les rangs.",
+        "Les valeurs critiques de Williams sont limitées à 10 niveaux de dose actifs et exigent au moins 5 degrés de liberté résiduels. Le rapport des tailles d’échantillon témoin/dose doit appartenir à [1, 6] ; sinon un avertissement est émis.",
+        "Shirley–Williams prend en charge au plus 10 niveaux de dose actifs et supprime les réponses manquantes.",
+        "La documentation publique de Shirley–Williams indique que look-up est la méthode par défaut, mais l’exécution la remplace par boot lorsque l’alternative bilatérale par défaut est utilisée et émet un avertissement. La véritable valeur par défaut utilise donc 10 000 permutations.",
+        "Pour Shirley–Williams, boot impose une alternative bilatérale ; les alternatives unilatérales utilisent la méthode de valeurs critiques look-up.",
+        "L’ordre des groupes par défaut est trié selon les étiquettes. Définir explicitement `levels` lorsque des étiquettes ressemblant à des nombres risquent d’être triées lexicographiquement ou différemment de l’ordre de dose prévu.",
+        "Ne pas utiliser ces procédures pour groupes indépendants avec des mesures de dose répétées ou appariées."
+      ],
+      "alternatives": [
+        "Utiliser un test général de tendance ordonnée fondé sur les rangs lorsque l’objectif est une tendance monotone globale entre tous les groupes plutôt que des comparaisons descendantes avec un témoin.",
+        "Utiliser une procédure de comparaisons multiples toutes paires lorsque la question concerne chaque paire de groupes de dose.",
+        "Utiliser des procédures de tendance à mesures répétées pour des plans en blocs complets ou des plans de doses appariées."
+      ]
+    },
+    {
+      "id": "timeseries.stationarity",
+      "title": "Tests de racine unitaire et de stationnarité",
+      "summary": "Teste si une série temporelle est compatible avec une hypothèse nulle de racine unitaire ou de stationnarité, selon la procédure.",
+      "question": "La série est-elle compatible avec une racine unitaire, une stationnarité en niveau, une stationnarité autour d’une tendance ou une racine unitaire saisonnière ?",
+      "whenToUse": [
+        "Utiliser ADF ou Phillips–Perron pour une hypothèse nulle de racine unitaire et KPSS pour une hypothèse nulle de stationnarité en niveau ou autour d’une tendance.",
+        "Utiliser OCSB lorsque la question porte sur une racine unitaire saisonnière.",
+        "Choisir les termes déterministes et les règles de retard en fonction de la série et du modèle scientifique.",
+        "Utiliser Phillips–Perron lorsqu’un test de racine unitaire avec correction non paramétrique de la corrélation sérielle est souhaité ; sa statistique par défaut est Z(alpha)."
+      ],
+      "assumptions": [
+        "La série est ordonnée et son intervalle d’échantillonnage est pertinent pour le test choisi.",
+        "Les hypothèses nulles diffèrent : ADF/PP testent une hypothèse nulle de racine unitaire, KPSS teste une hypothèse nulle de stationnarité et OCSB teste une racine unitaire saisonnière.",
+        "Le choix des retards, de la tendance/interception déterministe et de la période saisonnière influence le test.",
+        "ADF utilise par défaut l’alternative stationnaire et k=trunc((n−1)^(1/3)) différences retardées, avec interception et tendance.",
+        "KPSS utilise par défaut l’hypothèse nulle de stationnarité en niveau et un retard de troncature court ; sa valeur p est bornée par la table de valeurs critiques disponible."
+      ],
+      "interpretation": [
+        "Une petite valeur p ADF ou PP constitue un indice contre l’hypothèse nulle de racine unitaire.",
+        "Une petite valeur p KPSS constitue un indice contre l’hypothèse nulle de stationnarité choisie.",
+        "Les tests sont complémentaires et non interchangeables ; ne pas rejeter une hypothèse nulle ne la prouve pas."
+      ],
+      "cautions": [
+        "Ne pas interpréter tous les tests de stationnarité comme s’ils avaient la même hypothèse nulle.",
+        "Les ruptures structurelles, les changements de variance et la structure saisonnière peuvent affecter les tests.",
+        "Indiquer les termes déterministes et les règles de sélection des retards.",
+        "OCSB est un test de racine unitaire saisonnière et exige une fréquence saisonnière supérieure à 1 ; sa méthode de retard par défaut est fixe avec maxlag 0.",
+        "ADF et PP testent une hypothèse nulle de racine unitaire, tandis que KPSS teste une hypothèse nulle de stationnarité ; interpréter leurs valeurs p en tenant compte de ces hypothèses nulles opposées."
+      ],
+      "alternatives": [
+        "Utiliser ACF/PACF et des graphiques pour examiner la dépendance sérielle.",
+        "Utiliser des tests de cointégration lorsque plusieurs séries non stationnaires peuvent partager une relation de long terme."
+      ]
+    },
+    {
+      "id": "timeseries.cointegration",
+      "title": "Cointégration de plusieurs séries temporelles",
+      "summary": "Teste si plusieurs séries temporelles partagent une relation de long terme stable malgré leur non-stationnarité individuelle.",
+      "question": "Les séries évoluent-elles ensemble de telle sorte qu’une combinaison linéaire reste stationnaire au cours du temps ?",
+      "whenToUse": [
+        "Utiliser un test de cointégration lorsque deux séries alignées ou davantage peuvent partager une relation d’équilibre de long terme.",
+        "Vérifier les propriétés d’intégration et la spécification déterministe avant d’interpréter le résultat."
+      ],
+      "assumptions": [
+        "Les lignes correspondent à des instants temporels alignés et les colonnes aux séries individuelles ; la procédure actuelle accepte de deux à six séries.",
+        "La première série est régressée sur les autres, avec une constante contrôlée par l’option demean.",
+        "Le test utilise une statistique de Phillips–Ouliaris fondée sur les résidus et des valeurs p tabulées.",
+        "Par défaut, demean=true inclut une constante ; la règle de retard court par défaut tronque (n−1)/100."
+      ],
+      "interpretation": [
+        "Une petite valeur p constitue un indice contre l’hypothèse nulle d’absence de cointégration sous la spécification choisie.",
+        "La cointégration décrit une relation d’équilibre de long terme ; ce n’est pas une corrélation ordinaire et elle n’établit pas la causalité."
+      ],
+      "cautions": [
+        "Des instants mal alignés ou des termes déterministes inappropriés peuvent invalider le résultat.",
+        "Le nombre de séries est limité par l’implémentation ; indiquer la règle de retard choisie.",
+        "Ne pas déduire un mécanisme causal de la seule cointégration.",
+        "La valeur p rapportée est bornée par l’intervalle de la table de Phillips–Ouliaris [0,01, 0,15] ; les preuves extrêmes ne sont donc pas résolues au-delà de ces limites."
+      ],
+      "alternatives": [
+        "Utiliser la corrélation ou la corrélation croisée pour les questions d’association à court terme.",
+        "Utiliser un modèle à correction d’erreur lorsque la relation de long terme est étayée et que l’ajustement dynamique est la cible."
+      ]
+    },
+    {
+      "id": "timeseries.spectral",
+      "title": "Analyse spectrale et périodogrammes",
+      "summary": "Décrit la répartition de la variation d’une série temporelle selon les fréquences au moyen de périodogrammes et d’estimations spectrales.",
+      "question": "À quelles fréquences la série présente-t-elle une variation périodique relativement forte ?",
+      "whenToUse": [
+        "Utiliser un périodogramme ou une estimation spectrale pour explorer la structure fréquentielle d’une série ordonnée et échantillonnée régulièrement.",
+        "Utiliser un périodogramme cumulé pour comparer le spectre cumulé observé à une bande de référence de bruit blanc."
+      ],
+      "assumptions": [
+        "L’intervalle d’échantillonnage et la fréquence sont connus afin que l’axe des fréquences ait des unités pertinentes.",
+        "Le retrait de tendance, le fenêtrage, les fenêtres de lissage et la largeur de bande influencent l’estimation spectrale et doivent être indiqués.",
+        "La cohérence et la phase de plusieurs séries exigent des observations alignées.",
+        "specPgram utilise par défaut un périodogramme brut et le retrait de tendance ; le centrage n’est appliqué que lorsque le retrait de tendance est désactivé. Si spans est fourni, il prévaut sur un noyau."
+      ],
+      "interpretation": [
+        "Un pic spectral indique une variation relativement forte autour de cette fréquence.",
+        "Un périodogramme cumulé qui s’écarte de sa bande de référence constitue un indice contre un spectre de bruit blanc.",
+        "Le périodogramme cumulé inclut une bande de référence de Kolmogorov–Smirnov à 95 % pour un spectre de bruit blanc ; franchir cette bande est un indice contre la référence de bruit blanc, et non un intervalle de confiance du spectre."
+      ],
+      "cautions": [
+        "Un pic n’en identifie pas la cause ; la tendance, la saisonnalité et le prétraitement peuvent modifier le spectre.",
+        "Ne pas comparer des spectres ayant des unités de fréquence ou des prétraitements différents sans tenir compte de ces différences."
+      ],
+      "alternatives": [
+        "Utiliser ACF/PACF pour la dépendance dans le domaine des retards.",
+        "Utiliser une décomposition saisonnière lorsque l’objectif est de séparer les composantes de tendance et de saisonnalité."
+      ]
+    },
+    {
+      "id": "timeseries.nonlinearity",
+      "title": "Tests de non-linéarité négligée dans une série temporelle",
+      "summary": "Teste si une spécification linéaire fondée sur les retards laisse subsister des indices de dépendance non linéaire.",
+      "question": "Des combinaisons non linéaires d’observations retardées améliorent-elles un modèle linéaire fondé sur les retards ?",
+      "whenToUse": [
+        "Utiliser ces tests après avoir défini un ordre de retard plausible lorsqu’il existe une raison substantielle de vérifier une dépendance non linéaire négligée.",
+        "Utiliser une graine fixe pour le test de White à unités cachées aléatoires lorsque la reproductibilité est nécessaire."
+      ],
+      "assumptions": [
+        "La série est ordonnée et le retard choisi est approprié.",
+        "Le test de Teraesvirta ajoute des produits de deuxième et troisième ordre des valeurs retardées.",
+        "Le test de White construit des unités cachées aléatoires puis utilise leurs composantes principales.",
+        "Teraesvirta utilise par défaut un retard, une référence du khi-deux et une standardisation. White utilise par défaut un retard, 10 unités cachées, deux composantes principales retenues, une plage de poids de 4, une référence du khi-deux et une standardisation."
+      ],
+      "interpretation": [
+        "Une petite valeur p constitue un indice contre la spécification linéaire retardée testée.",
+        "Le résultat n’identifie pas le modèle non linéaire qui devrait la remplacer."
+      ],
+      "cautions": [
+        "Il ne s’agit pas de tests généraux de stationnarité, de bruit blanc ou de normalité.",
+        "Le test de White utilise des poids aléatoires ; les résultats dépendent de la graine ou du flux aléatoire courant.",
+        "Le choix du retard et la taille de l’échantillon influencent la régression auxiliaire.",
+        "Le test de White est randomisé : sans graine, il utilise le flux aléatoire courant et des appels répétés peuvent différer."
+      ],
+      "alternatives": [
+        "Utiliser ACF et les tests de Box pour les diagnostics d’autocorrélation.",
+        "Comparer des modèles non linéaires motivés par la théorie à l’aide des diagnostics de résidus et des performances hors échantillon."
+      ]
     }
   ]
 }
