@@ -1422,7 +1422,8 @@
       ],
       "interpretation": {
         "effectMeasure": [
-          "Chi-square statistic and degrees of freedom; report an appropriate association measure such as Cramér's V separately if available."
+          "Chi-square statistic and degrees of freedom; report an appropriate association measure such as Cramér's V separately if available.",
+          "Cramér's V is a common effect-size companion, but no public Cramér's V export was found in the rStats.js v1.43.0 root, tests, or descriptive declaration surfaces. Do not calculate it with ad hoc Navigator code; add it only after a separately tested rStats.js implementation."
         ],
         "uncertainty": [
           "Asymptotic p-value or Monte Carlo p-value when requested."
@@ -1465,13 +1466,19 @@
           "citation": "rStats.js v1.43.0 chisqTest source and TSDoc.",
           "url": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/chisqTest.ts",
           "supports": "Exact factor/count inputs, expected counts, residuals, Yates correction for 2×2, and Monte Carlo p-value option."
+        },
+        {
+          "kind": "api-surface-audit",
+          "citation": "rStats.js v1.43.0 package export map and public TypeScript declaration surfaces (root, tests, descriptive).",
+          "url": "https://github.com/numero-uno-jpn/rStats.js/tree/v1.43.0/dist/entries",
+          "supports": "Cramér's V is not currently exposed as a verified public rStats.js API; do not promise a Studio calculation."
         }
       ],
       "review": {
         "status": "source-checked",
         "reviewedOn": "2026-12-20",
         "confidence": "moderate",
-        "notes": "API checked against v1.43.0. Need review of effect-size companion measures and more specific sampling-scheme alternatives before production."
+        "notes": "API checked against v1.43.0. Need review of effect-size companion measures and more specific sampling-scheme alternatives before production. Public declaration-surface audit at v1.43.0 found no Cramér's V export; the Navigator must not hand-code this companion measure."
       }
     },
     {
