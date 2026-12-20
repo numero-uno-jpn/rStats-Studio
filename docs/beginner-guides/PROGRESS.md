@@ -1656,3 +1656,9 @@
 - Preserved lag conventions and Box-test degrees of freedom; AR stationarity/order/estimation restrictions; classical/STL/MSTL cycle and missing-data requirements; deterministic interpolation uncertainty limits; and outlier flagging thresholds, seasonal-strength criteria and raw-data retention cautions.
 - Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
 - Next batch: concepts 136–140.
+## 2026-12-20 — German localization batch 28
+
+- German locale now contains **140/168** concepts. Concepts 136–140 cover Williams/Shirley–Williams dose-control trends, unit-root/stationarity tests, cointegration, spectral analysis/periodograms, and tests for time-series nonlinearity.
+- Preserved parametric versus rank-based dose procedures and runtime permutation default; opposite ADF/PP versus KPSS nulls and OCSB requirements; Phillips–Ouliaris series-count/p-value limits; periodogram detrending and KS reference-band interpretation; and Teraesvirta/White lag, randomization and seed behavior.
+- Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
+- Next batch: concepts 141–145.
