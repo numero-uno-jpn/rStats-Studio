@@ -1939,7 +1939,8 @@
         "The procedure uses pooled variance estimated from all groups.",
         "The p-values are simultaneous multivariate-t probabilities, controlling family-wise error across treatment-versus-control comparisons.",
         "The default alternative is two-sided; one-sided alternatives apply the same direction to every comparison.",
-        "The contrasts are treatment minus control; changing the control level changes the comparison and its sign."
+        "The contrasts are treatment minus control; changing the control level changes the comparison and its sign.",
+        "The two implementations use different two-sided simultaneous p-value constructions: dunnettTest doubles the one-sided maximum-tail probability (capped at 1), while glhtDunnett uses the maximum absolute t statistic. Do not assume their p-values are numerically identical."
       ]
     },
     "sourceRefs": [
