@@ -9,7 +9,8 @@ The dataset is split into language-neutral method metadata and locale-specific e
 - `locales/ko.json`: completed Korean translation (168/168 concepts).
 - `locales/es.json`: completed Spanish translation (168/168 concepts).
 - `locales/de.json`: completed German translation (168/168 concepts).
-- `locales/fr.json`: completed French translation (168/168 concepts).\n- `locales/pt-BR.json`: completed Brazilian Portuguese translation (168/168 concepts).
+- `locales/fr.json`: completed French translation (168/168 concepts).
+- `locales/pt-BR.json`: completed Brazilian Portuguese translation (168/168 concepts).
 - `schema/concept.schema.json`: JSON Schema for language-neutral metadata.
 - `schema/locale.schema.json`: JSON Schema for translated text.
 
