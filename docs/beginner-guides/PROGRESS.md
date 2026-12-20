@@ -806,3 +806,10 @@
 - Reviewed both dose-versus-control contracts and the shared implementation in `src/htest/williams.ts`.
 - Resolved the Shirley–Williams method-default ambiguity from runtime behavior: the default two-sided alternative changes the nominal look-up default to boot/permutation with a warning; boot also forces two-sided if requested otherwise.
 - Clarified the parametric common-variance Williams assumptions, isotonic means, critical-value limits, Shirley–Williams re-ranking and result conventions, and explicit control/dose ordering. Marked `test.dose-control.trend` reviewed; counts are now **139 reviewed, 29 draft**.
+
+
+## 2026-12-20 — Step 89: complete Mahalanobis-distance review
+
+- Reviewed the `mahalanobis` contract, implementation and multivariate guide.
+- Clarified squared-distance output, row/vector conventions, centring and inverse-covariance options, caller-supplied positive-definite covariance, and the distinction between known population parameters and same-sample estimated parameters for chi-square calibration.
+- Documented that robust estimation and outlier cutoffs are not performed by this function. Marked `multivariate.distance` reviewed; counts are now **140 reviewed, 28 draft**.
