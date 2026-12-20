@@ -249,3 +249,8 @@
 - This closes several interpretation gaps in the pairwise rank-test explanation; no concept count changed.
 
 - Final audit-count correction after the many-to-one and paired pairwise-t splits: the actual method-to-concept mapping now covers **166 unique method concept IDs** (not 165). Updated `EXPORT_AUDIT.json` and `API_COVERAGE.md` to match the recomputed set.
+
+## 2026-12-20 — Step 34: correct the equivalence-family scope
+
+- The public contracts for the listed `tost`, `tTOST`, `tsumTOST`, `logTOST`, `bootTTOST`, `wilcoxTOST` and `binomDiffEquivalenceTest` functions are equivalence procedures; none is a minimal-effect test.
+- Removed the misleading claim that the parent concept also covers testing a minimal effect outside the bounds. Kept the caution that reversing the hypotheses defines a different procedure.
