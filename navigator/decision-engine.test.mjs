@@ -771,6 +771,9 @@ test("routes complete nominal ratings from three or more raters to Fleiss kappa"
   };
   assert.equal(getAnalysisPurposeCandidates(profile).some(x => x.value === "multi-rater-agreement"), true);
   assert.deepEqual(getFleissRaterCandidates(profile).map(x => x.value), ["column:r1", "column:r2", "column:r3"]);
+  const numericCodes = { rowCount: 5, columns: profile.columns.map(column => ({ ...column, inferredMeasurement: "continuous" })) };
+  assert.equal(getFleissRaterCandidates(numericCodes).length, 3,
+    "low-cardinality numeric codes remain eligible for explicit nominal-scale confirmation");
   let context = { analysisPurpose: "multi-rater-agreement", researchQuestion: "What is agreement across the three raters?" };
   let answered = ["analysis-purpose", "research-question"];
   let question = getNextQuestion(questions, rules, profile, context, answered);
