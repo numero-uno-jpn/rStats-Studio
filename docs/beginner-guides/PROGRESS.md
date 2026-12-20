@@ -848,3 +848,10 @@
 - Reviewed `naiveBayes` and `naiveBayesPredict` contracts and implementation.
 - Verified class-frequency priors, conditional-independence model, Gaussian/categorical likelihoods, Laplace smoothing, unseen-level handling, posterior outputs and numeric-predictor SD requirements.
 - Identified and recorded an API description/runtime discrepancy: `naAction` is described as defaulting to `omit`, but when omitted the implementation skips missing values per predictor; row-wise omission occurs only when `naAction` is explicitly supplied. The guide documents runtime behavior pending upstream reconciliation. Marked `multivariate.bayes-classifier` reviewed; counts are now **145 reviewed, 23 draft**.
+
+
+## 2026-12-20 — Step 95: complete maximum-likelihood factor-analysis review
+
+- Reviewed the `factanal` contract, implementation and R comparison tests.
+- Verified the common-factor/uniqueness model, p≥3 and factor-count degrees-of-freedom formula, uniqueness bounds and L-BFGS-B optimization, likelihood-ratio chi-square fit test, covariance-matrix/nObs restrictions, rotations and regression/Bartlett score formulas.
+- Clarified that scores require raw observations and that covariance-only fits need nObs for a test p-value. Marked `multivariate.factor-analysis` reviewed; counts are now **146 reviewed, 22 draft**.
