@@ -1190,3 +1190,10 @@
 - Preserved within-subject ID linking, duplicate-cell averaging and incomplete-subject removal; reference-grid averaging weights and Kenward–Roger defaults; Gaussian identity GLM default and quasi-likelihood limitations; binomial event/reference coding and separation; and Poisson mean-variance, offset and overdispersion interpretation.
 - Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 55 of 168 entries.
 - Next: translate concepts 56–60, covering quasi-Poisson, Gamma regression, negative-binomial regression, ordinal regression and linear mixed models.
+
+## 2026-12-20 — Step 156: Spanish translation batch 12
+
+- Translated concepts 56–60 into Spanish: quasi-Poisson, Gamma, negative-binomial, ordinal cumulative-link and linear mixed-effects regression.
+- Preserved quasi-likelihood dispersion scaling and lack of full likelihood/AIC; Gamma's strictly positive response and inverse-link default; negative-binomial theta parameterization and Poisson limit; ordered-factor and proportional-odds requirements with clm/polr level-count differences; and random-effect structure, REML/ML comparison and singular-fit interpretation.
+- Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 60 of 168 entries.
+- Next: translate concepts 61–65, covering generalized mixed models, ordinal mixed models, GEE, weighted GLMs and multinomial regression.
