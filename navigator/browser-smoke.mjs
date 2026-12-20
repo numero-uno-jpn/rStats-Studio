@@ -62,7 +62,7 @@ async function testOneSampleBinaryEventLevel(page, eventLevelResponse = "0") {
   await answerQuestion(page, "What do you want to establish", "Test a prespecified hypothesis");
   await page.locator("#navQuestionForm textarea").fill("Estimate whether the event probability differs from 0.5.");
   await page.locator("#navQuestionForm button[type=submit]").click();
-  await assertQuestionOptions(page, "Which column is the primary outcome", ["event (binary; n=8; levels=2)"], ["participant_id"]);
+  await assertQuestionOptions(page, "Which column is the primary outcome", ["event (number; binary; n=8; levels=2)"], ["participant_id"]);
   await answerProfileOption(page, "Which column is the primary outcome", "event (");
   await page.locator("#navigatorFlow h3").filter({ hasText: "What measurement scale" }).waitFor();
   await page.locator('[data-answer-field="measurementType"]').selectOption({ label: "Binary outcome" });
@@ -192,7 +192,7 @@ async function answerQuadeRevisionField(page, measurement, additive, ordinalOrde
   await answerQuestion(page, "What do you want to establish", "Test a prespecified hypothesis");
   await page.locator("#navQuestionForm textarea").fill("Compare the outcome across three repeated conditions.");
   await page.locator("#navQuestionForm button[type=submit]").click();
-  await assertQuestionOptions(page, "Which column is the primary outcome", ["score (unknown; n=12; levels=5)"], ["subject_id"]);
+  await assertQuestionOptions(page, "Which column is the primary outcome", ["score (number; unknown; n=12; levels=5)"], ["subject_id"]);
   await answerProfileOption(page, "Which column is the primary outcome", "score (");
   await page.locator("#navigatorFlow h3").filter({ hasText: "What measurement scale" }).waitFor();
   const scaleLabels = await page.locator('[data-answer-field="measurementType"] option').allTextContents();
@@ -215,7 +215,7 @@ async function answerQuadeRevisionField(page, measurement, additive, ordinalOrde
     }
   }
   await answerQuestion(page, "What is the comparison structure", "Three or more conditions in complete blocks");
-  await assertQuestionOptions(page, "Which column defines the groups", ["condition (nominal; n=12; levels=3)"], ["score", "subject_id"]);
+  await assertQuestionOptions(page, "Which column defines the groups", ["condition (string; nominal; n=12; levels=3)"], ["score", "subject_id"]);
   await answerProfileOption(page, "Which column defines the groups", "condition (");
   await answerQuestion(page, "What quantity matters scientifically", "Rank-based / distributional comparison");
   await page.locator("#navigatorFlow h3").filter({ hasText: "How are the observations related" }).waitFor();
@@ -223,7 +223,7 @@ async function answerQuadeRevisionField(page, measurement, additive, ordinalOrde
   await page.locator('[data-answer-field="dependenceConfirmed"]').selectOption({ label: "Yes" });
   await page.locator("#navQuestionForm button[type=submit]").click();
   await answerQuestion(page, "Are the paired observations genuinely linked", "Yes, the same units are linked");
-  await assertQuestionOptions(page, "Which column identifies the paired", ["subject_id (identifier; n=12; levels=4)"], ["score", "condition"]);
+  await assertQuestionOptions(page, "Which column identifies the paired", ["subject_id (string; identifier; n=12; levels=4)"], ["score", "condition"]);
   await answerProfileOption(page, "Which column identifies the paired", "subject_id (");
   await answerQuestion(page, "Does every participant/block", "Yes");
   await answerQuestion(page, "Which comparisons are part", "Only an overall group difference");
@@ -283,6 +283,11 @@ try {
   await page.waitForFunction(() => document.querySelector("#profileShape")?.textContent.includes("24"));
   await page.locator("#profileTable table tbody tr").first().waitFor();
   await page.locator("#navigatorFlow .navigator-card").first().waitFor();
+  await assertQuestionOptions(page, "What do you want to establish", [
+    "Describe a variable or the dataset",
+    "Estimate an effect or difference",
+    "Test a prespecified hypothesis"
+  ], ["Predict an outcome", "Evaluate diagnostic accuracy"]);
   const navigatorErrors = await page.locator("#navigatorFlow .navigator-error").allTextContents();
   if (navigatorErrors.some(message => message.trim().length > 0)) throw new Error("Navigator displayed an error state: " + navigatorErrors.join(" | ") + "; page errors: " + pageErrors.join(" | "));
   const firstPrompt = await page.locator("#navigatorFlow h3").first().textContent();
