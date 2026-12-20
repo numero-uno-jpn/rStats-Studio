@@ -983,3 +983,11 @@
 - Preserved family/response constraints and elastic-net lambda/fold behavior; structural versus sampling zeros and hierarchical margins; relative ability identification and unsupported ties; numerical-Hessian/profile-likelihood limitations; and free1way's link-specific rank-test equivalence, exact-permutation restrictions and random-stream behavior.
 - Checked JSON serialization, unique IDs, exact English locale field-key parity, non-empty required text and concept-ID membership. Korean locale now contains 75 of 168 entries; no structural errors were found.
 - Next: translate concepts 76–80, covering projection-pursuit regression, Tukey's resistant line, median polish, Kaplan–Meier survival estimation and log-rank tests.
+
+
+## 2026-12-20 — Step 125: Korean translation batch 16
+
+- Translated concepts 76–80 into Korean: projection-pursuit regression, Tukey's resistant line, median polish, log-rank/weighted log-rank tests and Cox proportional-hazards regression.
+- Preserved projection/smoother and R-compatibility limitations; paired-data, iteration and missing/infinite-value behavior for the resistant line; additive median decomposition and missing-cell handling; G-rho event-time weighting; and Cox hazard-ratio, Efron ties, robustSe versus model-based se, and cause-specific competing-event interpretation.
+- Checked JSON serialization, unique IDs, exact English locale field-key parity, non-empty required text and concept-ID membership. Korean locale now contains 80 of 168 entries; no structural errors were found.
+- Next: translate concepts 81–85, covering Cox time-varying effects, frailty/mixed survival models, competing-risk cumulative incidence, Fine–Gray regression and Gray's test.
