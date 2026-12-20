@@ -433,8 +433,8 @@ async function testDunnettExecution(page){
  await answerQuestion(page,"What quantity matters scientifically","Mean difference");
  await answerCompositeQuestion(page,"How are the observations related within this study",["Independent units","Yes"]);
  await answerQuestion(page,"Which comparisons are part of your research question?","Each treatment versus one control");
- await answerQuestion(page,"Was this treatment-versus-control comparison family specified in the analysis plan before examining the results","Yes — specified before examining results");
  await answerQuestion(page,"Which group is the control/reference group for the planned treatment-versus-control comparisons","a");
+ await answerQuestion(page,"Was this treatment-versus-control comparison family specified in the analysis plan before examining the results","Yes — specified before examining results");
  await answerQuestion(page,"Is a common within-group variance assumption scientifically defensible for these independent groups","Yes");
  await answerQuestion(page,"Which alternative was prespecified for each treatment mean minus the control mean?","Two-sided: treatment means may be higher or lower");
  const method=page.locator("#navigatorFlow .navigator-method").filter({hasText:"Dunnett many-to-one comparison of means"});
