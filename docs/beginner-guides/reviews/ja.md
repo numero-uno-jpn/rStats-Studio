@@ -888,3 +888,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves covariance- versus correlation-based PCA, the divisor-n default, orthogonal versus oblique rotation, arbitrary component signs, the behavior of supplied `covmat`, and the distinction from common-factor analysis. No correction proposed.
+
+### `multivariate.distance`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves that the function returns squared distance only, the distinction between known and sample-estimated center/covariance for chi-square calibration, the covariance-order requirement, and the need for externally supplied robust estimates. No correction proposed.
