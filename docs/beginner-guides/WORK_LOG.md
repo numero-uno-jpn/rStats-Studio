@@ -1395,3 +1395,10 @@
 - Preserved the calibration distinction for normality tests with estimated parameters, KS continuity/tie requirements, exact binomial two-sided p-value definition, chi-square approximation caveats, and the different null hypotheses of Bowker symmetry and Stuart–Maxwell marginal homogeneity.
 - Validated all 30 German entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. Placeholder and obvious split-word scan also returned no findings.
 - Result: zero structural or wording-pattern issues. Next: translate concepts 31–35.
+
+## 2026-12-20 — Step 185: German translation batch 7
+
+- Translated concepts 31–35: trend tests for proportions, exact Poisson event-rate tests, multiple-comparison principles, all-pairs group-mean comparisons and treatment-versus-common-control comparisons.
+- Preserved the one-degree-of-freedom score-based trend interpretation, exposure-adjusted rates and exact probability ordering, family-wise error versus FDR, method-specific variance assumptions, and the distinct two-sided p-value constructions of dunnettTest and glhtDunnett.
+- Validated the accumulated 35-entry German locale against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. A terminology scan prompted a more natural German title for the many-to-one concept; after correction the scan returned no findings.
+- Result: zero structural or wording-pattern issues. Next: translate concepts 36–40.
