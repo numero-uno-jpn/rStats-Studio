@@ -52,4 +52,9 @@ An independent SciPy 1.17.0 cross-check is now recorded in [`fixtures/dunnett-sc
 
 ## Status
 
-Source/API audit and guarded adapter construction are complete. The method remains `needs-integration` / `not-integrated` until the pinned-bundle numerical browser run and remaining edge cases pass. No execution status is changed by this document.
+<badge>Implemented and browser-verified</badge>
+
+- The production method record now marks Studio execution as `implemented-and-verified` for the pinned rStats.js v1.43.0 public export.
+- The production-catalog Playwright run passed the exact rStats.js TSDoc example, control selection, contrast order, result matrices, group counts, single-step marker, assumption display, and independent SciPy 1.17.0 cross-check. GitHub Actions run: https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50644184585.
+- The browser test ran against production metadata with no test-server status override.
+- The separate R 4.6.2 oracle fixture is still absent. The independent SciPy comparison is explicitly tolerance-based; it does not claim R equivalence.
