@@ -2342,6 +2342,177 @@
         "Use regresión lineal cuando la relación media sea adecuadamente lineal.",
         "Use un modelo no lineal generalizado o basado en verosimilitud cuando la distribución de respuesta no esté bien representada por mínimos cuadrados."
       ]
+    },
+    {
+      "id": "model.penalized",
+      "title": "Regresión penalizada con glmnet",
+      "summary": "Ajusta una trayectoria de modelos de regresión con penalizaciones lasso, ridge o elastic net para reducir los coeficientes y, opcionalmente, seleccionar predictores.",
+      "question": "¿Qué predictores ayudan a predecir cuando hay muchas variables candidatas o están correlacionadas?",
+      "whenToUse": [
+        "Use regresión penalizada cuando haya muchos predictores, colinealidad sustancial o necesidad de regularizar un modelo predictivo.",
+        "Use lasso cuando desee selección dispersa de variables, ridge cuando prefiera conservar predictores correlacionados con contracción, y elastic net para combinar ambas penalizaciones.",
+        "Use cvGlmnet con pliegues fijos para elegir lambda; use glmnetPredict y glmnetCoef para inspeccionar predicciones y coeficientes a lo largo de la trayectoria ajustada."
+      ],
+      "assumptions": [
+        "Elija la familia según la respuesta: Gaussian para resultados continuos, binomial para resultados binarios/proporciones, Poisson para recuentos no negativos y multinomial para resultados nominales con más de dos clases.",
+        "Los predictores deben ser columnas numéricas finitas. La estandarización está activada por defecto para penalizar de forma comparable predictores en escalas distintas.",
+        "El intercepto está incluido y no penalizado por defecto. El alpha predeterminado es 1 (lasso); establezca alpha=0 para ridge o un valor intermedio para elastic net.",
+        "La validación cruzada requiere un foldid fijo con al menos tres pliegues. La asignación de pliegues debe respetar conglomerados, medidas repetidas u otras dependencias para evitar fuga de información."
+      ],
+      "interpretation": [
+        "La penalización combina componentes L1 y L2: alpha=1 es lasso, alpha=0 es ridge y los valores intermedios son elastic net.",
+        "A medida que lambda aumenta, los coeficientes se contraen cada vez más; el componente L1 puede fijar algunos exactamente en cero. La trayectoria lambda se ajusta en orden decreciente.",
+        "cvGlmnet informa lambdaMin (pérdida CV media mínima) y lambda1se (el lambda mayor dentro de un error estándar del mínimo, normalmente un modelo más simple).",
+        "glmnetPredict devuelve por defecto el predictor lineal, valores en escala de respuesta con type=\"response\", etiquetas de clase con type=\"class\" para binomial/multinomial e índices de coeficientes no nulos con type=\"nonzero\".",
+        "glmnetCoef devuelve coeficientes en los valores lambda seleccionados; sin s devuelve la trayectoria completa. Los coeficientes multinomiales se devuelven por separado para cada clase."
+      ],
+      "cautions": [
+        "El contrato API actual omite los valores predeterminados de alpha y standardize; los valores reales son alpha=1, standardize=true e intercept=true.",
+        "El contrato indica que penaltyFactor rechaza valores no finitos, pero la implementación admite Infinity para excluir un predictor. No dependa de esa nota obsoleta del contrato.",
+        "El contrato indica que los valores lambda proporcionados deben estar ya en orden estrictamente decreciente, pero la implementación los ordena en sentido decreciente antes del ajuste.",
+        "La trayectoria lambda automática usa 100 valores por defecto; lambdaMinRatio es 1e−4 cuando n>p y 1e−2 cuando n≤p. dfmax, pmax, fdev y devmax pueden acortar la trayectoria.",
+        "En ajustes multinomiales, typeMultinomial=\"grouped\" penaliza un predictor entre clases como grupo; \"ungrouped\" (predeterminado) trata por separado los coeficientes de cada clase.",
+        "Los identificadores de pliegue de validación cruzada son obligatorios y no se generan automáticamente. Para datos repetidos o agrupados, mantenga todas las observaciones de un sujeto/grupo en el mismo pliegue.",
+        "La validación cruzada AUC solo está disponible para ajustes binomiales y vuelve a deviance cuando el tamaño medio de pliegue es inferior a 10 o un pliegue carece de una clase.",
+        "lambda1se está más regularizado que lambdaMin; es una regla de selección de un error estándar, no una garantía de predicción óptima.",
+        "No informe el error CV mínimo de los mismos pliegues como estimación final insesgada del rendimiento; use CV anidada o un conjunto de prueba externo.",
+        "Los coeficientes penalizados no incluyen errores estándar ni valores p ordinarios sin penalización. La selección y contracción de variables no deben presentarse como inferencia confirmatoria estándar."
+      ],
+      "alternatives": [
+        "Use GLM ordinario cuando el conjunto de predictores sea pequeño y el objetivo principal sea la inferencia de coeficientes sin penalización.",
+        "Use group lasso u otras penalizaciones estructuradas cuando los predictores pertenezcan a grupos significativos.",
+        "Use un modelo basado en árboles o no lineal cuando la relación sea muy no lineal y las interacciones sean centrales."
+      ]
+    },
+    {
+      "id": "model.loglinear",
+      "title": "Modelos log-lineales para tablas de contingencia",
+      "summary": "Modela los recuentos esperados de celdas en una tabla categórica multidimensional mediante efectos principales y términos de interacción.",
+      "question": "¿Qué asociaciones entre variables categóricas se necesitan para explicar las frecuencias observadas de las celdas?",
+      "whenToUse": [
+        "Use modelos log-lineales para recuentos en una tabla de contingencia multidimensional cuando el objetivo sea describir asociaciones entre variables categóricas sin designar una variable como respuesta.",
+        "Use loglin cuando resulte cómodo especificar directamente los márgenes; use loglm cuando sea más clara una fórmula o los datos estén en formato de filas de frecuencias.",
+        "Use loglmAnova para comparar modelos log-lineales anidados y contrastar un modelo ajustado con el modelo saturado."
+      ],
+      "assumptions": [
+        "Los recuentos de celdas proceden de unidades independientes clasificadas en las dimensiones categóricas de la tabla, bajo un esquema de muestreo Poisson o multinomial apropiado.",
+        "Los márgenes máximos elegidos definen un modelo jerárquico y reflejan las asociaciones de interés.",
+        "Los ceros estructurales representan combinaciones imposibles; los ceros muestrales son combinaciones posibles que simplemente no se observaron."
+      ],
+      "interpretation": [
+        "Los recuentos esperados ajustados reproducen los márgenes especificados por el modelo mediante ajuste proporcional iterativo.",
+        "Un modelo con márgenes [AB][AC] incluye los términos A, AB y AC; afirma que B y C son condicionalmente independientes dado A.",
+        "El estadístico de razón de verosimilitudes G² y el X² de Pearson comparan los recuentos ajustados con la tabla observada respecto del modelo saturado. loglmAnova usa diferencias de devianza y grados de libertad para comparar modelos anidados.",
+        "loglmResiduals devuelve un residuo por celda: deviance por defecto, o residuos Pearson o de respuesta."
+      ],
+      "cautions": [
+        "Un cero muestral no es automáticamente un cero estructural. Con loglin, la tabla inicial predeterminada contiene unos; especifique ceros en start solo para celdas imposibles.",
+        "Con entrada de marco de datos en loglm, las combinaciones de celdas ausentes en los datos se tratan como ceros estructurales. Una fila presente explícitamente con frecuencia cero es un cero muestral.",
+        "Los grados de libertad de loglin no se ajustan por ceros estructurales, mientras que loglm resta el número de ceros estructurales. Use loglm cuando se necesite ese ajuste.",
+        "La tolerancia de convergencia predeterminada eps=0,1 es un límite absoluto relativamente laxo; el límite predeterminado de iteraciones es 20 para loglin y 40 para loglm. Compruebe advertencias, iteraciones y desviación final.",
+        "La primera fila de loglmAnova no tiene comparación y su valor p es NaN. Proporcione modelos anidados ajustados a la misma tabla y estructura de celdas.",
+        "Si alguna celda ajustada es cero, los arreglos de parámetros log-lineales con suma cero devueltos son NaN.",
+        "Una prueba global de ajuste significativa indica falta de ajuste respecto del modelo saturado; no identifica qué interacción es responsable sin comparaciones de modelos o diagnósticos de residuos."
+      ],
+      "alternatives": [
+        "Use regresión logística o multinomial cuando una variable categórica sea el resultado y los predictores tengan un papel explicativo designado.",
+        "Use una prueba chi-cuadrado de independencia para una pregunta concreta de una tabla bidimensional.",
+        "Use regresión Poisson con offsets cuando los recuentos de celdas tengan denominadores de exposición o esfuerzo de muestreo."
+      ]
+    },
+    {
+      "id": "model.paired-comparison",
+      "title": "Modelo Bradley–Terry para comparaciones por pares",
+      "summary": "Modela la probabilidad de que un jugador o elemento gane un enfrentamiento por pares como función de sus capacidades latentes relativas.",
+      "question": "¿Qué jugadores o elementos tienden a ganar más a menudo y cómo se comparan sus capacidades relativas?",
+      "whenToUse": [
+        "Úselo para enfrentamientos repetidos por pares, elecciones de preferencia o comparaciones emparejadas con un ganador y un perdedor.",
+        "Incluya covariables de jugador/elemento cuando las características medidas deban explicar la capacidad."
+      ],
+      "assumptions": [
+        "Cada enfrentamiento registra dos jugadores distintos y un resultado ganador/perdedor; la interfaz actual no modela empates.",
+        "El enlace logit modela la probabilidad de victoria a partir de la diferencia de capacidades latentes; otros enlaces admitidos cambian esta relación.",
+        "Una capacidad de referencia se fija en cero porque solo son identificables las diferencias de capacidad.",
+        "Los enfrentamientos repetidos con los mismos jugadores pueden inducir dependencia; use la estructura de jugador aleatorio admitida cuando sea apropiado.",
+        "La fórmula predeterminada asigna una capacidad a cada jugador y fija en cero la capacidad del jugador de referencia; el enlace predeterminado es logit. Los efectos aleatorios de jugador con covariables de jugador se ajustan mediante PQL."
+      ],
+      "interpretation": [
+        "El modelo estima capacidades relativas, no puntuaciones absolutas.",
+        "La probabilidad de que el jugador A venza al jugador B es el enlace inverso de la diferencia de sus capacidades.",
+        "Las diferencias de capacidad exponenciadas son razones de odds del resultado del enfrentamiento bajo el enlace logit."
+      ],
+      "cautions": [
+        "Cambiar el jugador de referencia desplaza la escala de capacidad informada, pero no las diferencias de capacidad por pares.",
+        "El modelo no es una prueba t pareada; el resultado es una comparación de victorias/derrotas.",
+        "Las redes de enfrentamientos escasas pueden hacer que algunas capacidades estén débilmente identificadas."
+      ],
+      "alternatives": [
+        "Use un modelo logístico para resultados binarios independientes con predictores ordinarios.",
+        "Use un método de agregación de rangos cuando solo se necesite un orden y no esté justificado un modelo probabilístico de enfrentamientos."
+      ]
+    },
+    {
+      "id": "model.maximum-likelihood",
+      "title": "Estimación de máxima verosimilitud personalizada",
+      "summary": "Estima parámetros de modelo con nombre minimizando una log-verosimilitud negativa proporcionada por el usuario.",
+      "question": "¿Qué valores de los parámetros hacen más probables los datos observados bajo el modelo que he especificado?",
+      "whenToUse": [
+        "Úsela cuando un modelo ya disponible no exprese la verosimilitud requerida por el problema científico.",
+        "Escriba una función de log-verosimilitud y proporcione valores iniciales, parámetros fijos o límites según sea necesario."
+      ],
+      "assumptions": [
+        "La verosimilitud debe representar correctamente el proceso de muestreo y la estructura de dependencia.",
+        "Los parámetros deben ser identificables y el óptimo debe estar en una región bien comportada.",
+        "La estimación de covarianza usa la inversa del Hessiano numérico y puede ser poco fiable cerca de límites o puntos singulares.",
+        "El optimizador predeterminado es BFGS; proporcionar límites de parámetros cambia el método a L-BFGS-B. Los parámetros fijos se mantienen en los valores suministrados."
+      ],
+      "interpretation": [
+        "La estimación de máxima verosimilitud es el valor del parámetro que maximiza la verosimilitud o, de forma equivalente, minimiza la log-verosimilitud negativa.",
+        "Los errores estándar se derivan de la curvatura de la log-verosimilitud negativa en el óptimo.",
+        "Los intervalos de perfil de verosimilitud pueden ser asimétricos y resultar más informativos que los intervalos de Wald."
+      ],
+      "cautions": [
+        "Un optimizador numérico no puede corregir una verosimilitud incorrecta.",
+        "Distintos valores iniciales pueden revelar varios óptimos locales o una identificabilidad deficiente.",
+        "Las restricciones de frontera y los parámetros fijos cambian el problema inferencial.",
+        "Un Hessiano numérico singular es un error. La opción nobs afecta solo a BIC y debe ser un entero."
+      ],
+      "alternatives": [
+        "Use una función de modelo estándar cuando ya represente la verosimilitud y la estructura de datos.",
+        "Use perfil de verosimilitud cuando un intervalo de Wald sea demasiado simétrico o inestable."
+      ]
+    },
+    {
+      "id": "model.free1way",
+      "title": "free1way: modelo semiparamétrico de desplazamiento",
+      "summary": "Modela las distribuciones de los grupos como desplazamientos de una distribución latente común y proporciona pruebas de Wald, razón de verosimilitudes, puntuación y permutación.",
+      "question": "¿Están desplazadas las distribuciones de los grupos entre sí en una escala de enlace latente elegida?",
+      "whenToUse": [
+        "Úselo para comparar grupos de un factor cuando un modelo semiparamétrico de desplazamiento sea más adecuado que un modelo paramétrico de medias.",
+        "Elija el enlace según la interpretación deseada basada en rangos o en la escala latente.",
+        "El enlace predeterminado es logit y el desplazamiento nulo del grupo es cero. La permutación exacta solo está disponible para dos grupos, un bloque y datos sin censura; no está activada por defecto."
+      ],
+      "assumptions": [
+        "El modelo supone una distribución subyacente común desplazada por efectos de grupo en el enlace elegido.",
+        "La prueba de permutación tiene condiciones específicas de exactitud; la forma exacta se limita a dos grupos, un bloque y ausencia de censura.",
+        "Los bloques, pesos y elección del enlace cambian el estimando y la inferencia disponible."
+      ],
+      "interpretation": [
+        "Con enlace logit, la prueba de permutación corresponde a Wilcoxon para dos grupos o Kruskal–Wallis para varios grupos en el diseño sin bloques.",
+        "Los coeficientes de grupo estiman desplazamientos en escala latente respecto del grupo de referencia.",
+        "Otros enlaces corresponden a diferentes pruebas de rangos, como van der Waerden o Savage.",
+        "Con B=0, el valor p de permutación usa la referencia asintótica; las permutaciones Monte Carlo usan el flujo aleatorio de rStats.js y pueden diferir de R con la misma semilla."
+      ],
+      "cautions": [
+        "No describa todos los ajustes free1way como pruebas de Wilcoxon; esa equivalencia se limita al caso especial logit indicado.",
+        "La separación puede producir estimaciones infinitas con una advertencia.",
+        "Los valores p de permutación dependen del flujo aleatorio y de las condiciones de exactitud.",
+        "Con penalización MPL_Jeffreys, solo está disponible la prueba de Wald."
+      ],
+      "alternatives": [
+        "Use Wilcoxon o Kruskal–Wallis para la pregunta correspondiente más sencilla basada en rangos.",
+        "Use un modelo lineal o generalizado cuando sea apropiado un modelo paramétrico de respuesta."
+      ]
     }
   ]
 }
