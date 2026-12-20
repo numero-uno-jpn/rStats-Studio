@@ -2486,7 +2486,10 @@
         ],
         "requiredContext": [
           "User confirms the two raters and category mapping.",
-          "User specifies nominal unweighted agreement or ordinal weighted agreement and the disagreement weights."
+          "User specifies nominal unweighted agreement or ordinal weighted agreement and the disagreement weights.",
+          "Both raters evaluate the same units, with one rating from each rater per unit.",
+          "The two rater columns have identical observed category labels and the user confirms that the labels have the same meanings.",
+          "The user confirms whether the scale is nominal or ordinal; ordinal categories have an explicitly validated order and prespecified weighting scheme."
         ],
         "profileSignals": [
           "Show the rater-by-rater confusion matrix, marginal category frequencies, observed agreement, and missing rating pairs."
@@ -2542,11 +2545,11 @@
       ],
       "implementation": {
         "package": "@numero-uno-jpn/rstats",
-        "entry": "root",
+        "entry": "tests",
         "export": "kappa2",
         "verifiedVersion": "1.43.0",
         "status": "needs-integration",
-        "api": "kappa2(ratings, { weight: \"unweighted\" | \"equal\" | \"squared\" }); rows are subjects and two columns are raters.",
+        "api": "kappa2(ratings, { weight: 'unweighted' | 'equal' | 'squared' }) from the rStats.js tests entry. The adapter maps the same observed categories to numeric codes; ordinal weights require a user-confirmed order.",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/agreement.ts",
         "apiAvailability": "verified-public-export",
         "studioExecutionStatus": "not-integrated"
@@ -2569,7 +2572,7 @@
         "status": "source-checked",
         "reviewedOn": "2026-12-20",
         "confidence": "moderate",
-        "notes": "Exact API and weighting options verified. Interpretation must include raw agreement and prevalence context."
+        "notes": "Exact API and weighting options verified. Interpretation must include raw agreement and prevalence context. Studio integration rejects mismatched category sets, unconfirmed unit pairing, and invalid ordinal ordering. Weighted ordinal mappings are limited to nine categories to preserve order in the pinned API's numeric-level sorting."
       }
     },
     {
