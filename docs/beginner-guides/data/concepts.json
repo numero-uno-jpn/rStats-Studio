@@ -4369,24 +4369,56 @@
       "dependence": "independent",
       "design": "Fits a path of generalized linear models with an L1/L2 penalty to shrink coefficients and, for L1 components, select variables.",
       "requirements": [
-        "Choose a supported family matching the response: Gaussian, binomial, Poisson or multinomial.",
-        "The mixing parameter alpha controls the balance between lasso (L1) and ridge (L2) penalties.",
-        "Lambda values form a strictly decreasing positive path; an automatic path depends on data scale and limits.",
-        "Standardization and penalty factors affect the meaning of coefficient shrinkage; inspect the exact options.",
-        "Use cross-validation to select a tuning parameter when prediction/generalization is the goal; evaluate performance on data not used to fit the path."
+        "x is a complete finite numeric matrix with at least two rows and two predictor columns; y has one finite response per row. The default family is gaussian; supported families are gaussian, binomial, poisson and multinomial.",
+        "Gaussian y must be finite and nonconstant. Binomial numeric y must lie in [0, 1]; labelled binomial y must have exactly two classes, with levels ordered as [0-class, 1-class]. For binary 0/1 data, each class must have at least two observations. Poisson y must be nonnegative and not all zero. Multinomial y must contain at least two classes.",
+        "The elastic-net penalty is alpha × L1 + (1 − alpha) × L2: alpha = 1 is lasso, alpha = 0 is ridge and intermediate values are elastic net. alpha defaults to 1.",
+        "The intercept is included and unpenalized by default. Predictors are standardized by weighted standard deviation by default; with intercept = false they are not centered, although the scaling still uses the weighted standard deviation about the weighted mean.",
+        "The automatic lambda path has nlambda = 100 by default. lambdaMinRatio defaults to 1e−4 when n > p and 1e−2 when n ≤ p. Supplied lambda values are sorted into decreasing order before fitting; they must be positive and finite.",
+        "penaltyFactor defaults to 1 for every predictor and is normalized to sum to p. A factor of 0 leaves a coefficient unpenalized; Infinity excludes that predictor (coefficient fixed at zero). The implementation supports Infinity even though the current API contract's detail incorrectly says validation rejects non-finite factors.",
+        "weights must be nonnegative with positive sum and are normalized internally to sum to n. offset adds a known contribution to the linear predictor.",
+        "lowerLimits must be nonpositive and upperLimits nonnegative, so the permitted coefficient interval includes zero. Scalar or per-predictor limits are supported.",
+        "For multinomial fits, typeMultinomial = ungrouped (default) penalizes class coefficients separately; grouped applies a group penalty across classes for each predictor.",
+        "The automatic path can stop early through dfmax (default p + 1), pmax (default p), fdev (default 1e−5) and devmax (default 0.999). maxit defaults to 100000 coordinate-descent passes per lambda.",
+        "glmnetCoef extracts coefficients at selected s values; omitted s returns the coefficients for all fitted lambda values. For multinomial fits, coefficients are returned separately by class.",
+        "glmnetPredict uses all fitted lambda values when s is omitted. type = link (default) returns the linear predictor; response returns the response-scale mean/probability; class returns labels for binomial/multinomial; nonzero returns indices of nonzero coefficients.",
+        "cvGlmnet requires a foldid vector with one assignment per observation and at least three distinct folds; folds are not generated automatically. Use group-aware fold assignments when observations are clustered or repeated.",
+        "cvGlmnet defaults to grouped = true and to MSE for Gaussian or deviance for binomial/Poisson/multinomial. typeMeasure = auc is available only for binomial; if average fold size is below 10 or a fold lacks either class, it is replaced by deviance.",
+        "lambdaMin is the lambda with the smallest cross-validation error. lambda1se is the largest (most regularized) lambda whose error is within one standard error of the minimum. keep = true retains held-out predictions.",
+        "Cross-validation selects tuning parameters; its minimum error is not an unbiased final performance estimate when the same folds are used for reporting. Use nested cross-validation or an external test set for final performance assessment.",
+        "The model returns a coefficient path, degrees of freedom and fraction of deviance explained, not ordinary unpenalized standard errors or p-values. Penalized coefficients are primarily predictive/regularized estimates and should not be interpreted as ordinary post-selection inference."
       ]
     },
     "sourceRefs": [
       {
         "path": "spec/rstats-cs/functions/models/glmnet.json",
         "section": "semantics",
-        "purpose": "Supported families, response constraints and lambda path behavior."
+        "purpose": "Supported families, response constraints, penalty options and lambda path."
+      },
+      {
+        "path": "spec/rstats-cs/functions/models/cv-glmnet.json",
+        "section": "semantics",
+        "purpose": "Fixed fold assignments, cross-validation measures, grouped summaries and held-out predictions."
+      },
+      {
+        "path": "spec/rstats-cs/functions/models/glmnet-predict.json",
+        "section": "semantics",
+        "purpose": "Prediction scales, lambda selection and family-specific class output."
+      },
+      {
+        "path": "spec/rstats-cs/functions/models/glmnet-coef.json",
+        "section": "semantics",
+        "purpose": "Coefficient extraction at fitted or requested penalty values."
+      },
+      {
+        "path": "src/models/glmnet.ts",
+        "section": "glmnet/cvGlmnet/glmnetPredict/glmnetCoef",
+        "purpose": "Actual defaults, lambda sorting, penalty-factor exclusion, standardization, family checks, CV selection and prediction output."
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "The public contract confirms supported response families, strictly decreasing positive lambda paths, alpha range, standardization option and maxit default. Two points remain unresolved: alpha/standardize defaults are not stated in the contract, and penaltyFactor documents Infinity as exclusion while validation rejects non-finite values. Do not infer defaults or rely on Infinity until reconciled.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed glmnet, cvGlmnet, glmnetCoef and glmnetPredict contracts and implementation. Resolved prior open questions from runtime: alpha defaults to 1, standardize/intercept to true, and penaltyFactor Infinity is supported as exclusion; user lambda values are sorted descending despite the contract saying they must be supplied strictly decreasing. Verified family-specific response constraints, path defaults/early stopping, grouped multinomial penalty, CV fold/measure/selection behavior, and prediction types.",
+      "languageReview": "English explanation reviewed to distinguish lasso/ridge/elastic net, coefficient shrinkage from inference, CV selection from final performance assessment, and grouped versus ungrouped multinomial penalties."
     },
     "schemaVersion": "0.1.0"
   },
