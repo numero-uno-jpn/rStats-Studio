@@ -1734,3 +1734,9 @@
 - Preserved one-df trend interpretation and score defaults; Poisson exposure, exact conditional binomial and rate-ratio direction; family-wise versus FDR criteria and Hommel constraints; Tukey/Games–Howell/Tamhane/Scheffé reference distributions; and Dunnett shared-control ordering and simultaneous-p-value differences.
 - Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
 - Next batch: concepts 36–40.
+## 2026-12-20 — French localization batch 8
+
+- French locale now contains **40/168** concepts. Concepts 36–40 cover generic p-value adjustment, equivalence/minimal-effect testing, mean TOST, rank-based TOST, and two-proportion equivalence.
+- Preserved family size and dependence conditions for Holm/BH/BY; EQU versus MET hypotheses and dual intervals; design-specific t/log/bootstrap options and their bounds; rank-shift versus mean estimands and Pratt zero handling; and Miettinen–Nurminen/Farrington–Manning/Wald boundary behavior.
+- Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
+- Next batch: concepts 41–45.
