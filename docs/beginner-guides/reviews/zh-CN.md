@@ -739,7 +739,7 @@ All eight fields and every array item were compared directly with English.
 | Reviewed — findings | 50 |
 | Blocked / not reviewed | 0 |
 | Critical | 2 |
-| Major | 66 |
+| Major | 79 |
 | Minor | 3 |
 | Suggestion | 0 |
 
