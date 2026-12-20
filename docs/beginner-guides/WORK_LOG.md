@@ -1748,3 +1748,10 @@
 - Preserved conditional-on-counts randomness null and normal approximation; method-specific rank estimands/tie adjustments; complete unreplicated block requirements and Nemenyi/Conover references; paired alignment, Pratt zeros and final-comparison method label; and Hand–Till pairwise averaging, class/score orientation and distinction from one-versus-rest AUC.
 - Added five entries in exact English ID order with all required locale fields. French now contains 145/168 entries.
 - Next: translate concepts 146–150.
+
+## 2026-12-20 — Step 240: French translation batch 30
+
+- Translated concepts 146–150 into French: mean-estimation precision, proportion-estimation precision, survival/event-rate trial planning, paired-binary sample-size planning, and phase-II/group-sequential designs.
+- Preserved precision versus power, relative/absolute error and distinct finite-population corrections; apparent versus true prevalence under imperfect tests; participants versus events and Cox versus exponential group-size conventions; discordant-pair inputs and exact search limits; and interim information fractions, stopping boundaries and selection-probability tie behavior.
+- Added five entries in exact English ID order with all required locale fields. French now contains 150/168 entries.
+- Next: translate concepts 151–155.
