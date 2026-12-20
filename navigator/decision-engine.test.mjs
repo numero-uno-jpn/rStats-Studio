@@ -1323,3 +1323,43 @@ test("paired mean purpose is offered only with two usable quantitative measureme
  const single={...pairedProfile,columns:pairedProfile.columns.slice(0,1)};
  assert.equal(getAnalysisPurposeCandidates(single).some(option=>option.value==="compare-paired-means"),false);
 });
+
+
+test("synchronizes one-sample mean missingness from the selected outcome profile",()=>{
+ const profileWithMissing={rowCount:5,columns:[{id:"column:score",storageType:"number",inferredMeasurement:"continuous",nValid:4,nMissing:1,nUnique:4,observedLevels:[],possibleIdentifierSignals:[],distributionSignals:[]}]};
+ const base={
+  analysisPurpose:"test-hypothesis",
+  estimand:{kind:"mean-difference",referenceValue:5},
+  primaryOutcome:{columnId:"column:score",measurementType:"continuous",measurementTypeConfirmed:true},
+  design:{comparisonStructure:"one-sample-vs-reference",dependence:"independent-units",dependenceConfirmed:true}
+ };
+ const missing=synchronizeContext(base,profileWithMissing);
+ assert.equal(missing.oneSampleMean.outcomeColumnId,"column:score");
+ assert.equal(missing.oneSampleMean.missingCount,1);
+ assert.equal(missing.oneSampleMean.hasMissingValues,true);
+ assert.equal(missing.oneSampleMean.missingHandling,undefined);
+ const complete=synchronizeContext({...base,oneSampleMean:{missingHandling:"exclude-complete-cases-prespecified"}},{
+  rowCount:5,columns:[{...profileWithMissing.columns[0],nValid:5,nMissing:0}]
+ });
+ assert.equal(complete.oneSampleMean.hasMissingValues,false);
+ assert.equal(complete.oneSampleMean.missingCount,0);
+ assert.equal(complete.oneSampleMean.missingHandling,"no-missing-values");
+});
+
+test("changing the one-sample outcome clears downstream t-test answers",()=>{
+ const profile={rowCount:3,columns:[{id:"column:score",storageType:"number",inferredMeasurement:"continuous",nValid:3,nMissing:0,nUnique:3,observedLevels:[],possibleIdentifierSignals:[],distributionSignals:[]}]};
+ const context={
+  analysisPurpose:"test-hypothesis",
+  primaryOutcome:{columnId:"column:score",measurementType:"continuous",measurementTypeConfirmed:true},
+  estimand:{kind:"mean-difference",referenceValue:5},
+  design:{comparisonStructure:"one-sample-vs-reference",dependence:"independent-units",dependenceConfirmed:true},
+  oneSampleMean:{outcomeColumnId:"column:score",alternative:"greater",missingHandling:"no-missing-values",confLevel:0.95}
+ };
+ const question={id:"primary-outcome-column",studyContextPath:"studyContext.primaryOutcome.columnId"};
+ const answered=["one-sample-t-alternative","one-sample-t-missing-policy","one-sample-t-confidence-level"];
+ const result=applyQuestionAnswer(context,question,"column:other",profile,answered);
+ assert.equal(result.studyContext.oneSampleMean.alternative,undefined);
+ assert.equal(result.studyContext.oneSampleMean.missingHandling,undefined);
+ assert.equal(result.studyContext.oneSampleMean.confLevel,undefined);
+ for(const id of answered)assert.equal(result.answeredQuestionIds.includes(id),false);
+});
