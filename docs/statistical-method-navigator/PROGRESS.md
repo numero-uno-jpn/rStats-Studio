@@ -1341,3 +1341,13 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Added the UI execution adapter call and result renderer, but kept the method explicitly non-runnable until browser execution verification is complete.
 - Added decision-engine tests and a Chromium routing smoke scenario. Latest Node.js test stage passed; the Chromium installation/browser stage is still running as of this entry.
 - Source audit: `roc-analysis-audit.md`. The single-marker adapter delegates all ROC/AUC/interval calculations to rStats.js v1.43.0.
+
+
+### Step 133 — Verify single continuous-marker ROC/AUC execution (2026-12-20)
+
+- Connected the previously added ROC adapter to the actual Navigator execution branch and result renderer. The earlier browser timeout exposed that the adapter/renderer had been added without wiring the run-button dispatch; this was corrected and covered by the final browser test.
+- Updated the production method record to `implemented` / `implemented-and-verified` only after the final Chromium run passed.
+- The final fixture checks AUC 0.944444, the DeLong confidence interval, class counts, and the ROC operating-point table. The UI also reports exclusions and explains that AUC is not calibration or clinical utility.
+- GitHub Actions run [50597425926](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50597425926) passed all 155 Node.js tests and the complete Chromium smoke suite. A subsequent smoke-output-only correction aligns the success message with the asserted AUC.
+- Plan updated: single-marker ROC/AUC is complete; next is paired/unpaired comparison of two ROC curves using `rocTest`.
+- Key commits: execution wiring `8a57a11d7a8cb8a7b11d4ddae3400540cb382452`; plan `87710a773bae7546c79700d09bd5d6a6cd2c994b`.
