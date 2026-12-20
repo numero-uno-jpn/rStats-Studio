@@ -95,7 +95,7 @@ import * as rs from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/
 import * as desc from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/descriptive.js";
 import * as tests from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/tests.js";
 import { buildDatasetProfile } from "./navigator/dataset-profile.js";
-import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch } from "./navigator/method-execution.js";
+import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch, executePairedMeanDifference } from "./navigator/method-execution.js";
 import { createInitialStudyContext, applyQuestionAnswer, buildNavigatorState } from "./navigator/decision-engine.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const words={
@@ -565,6 +565,19 @@ function renderBlandAltmanExecutionResult(execution){
 
 
 
+function renderPairedMeanExecutionResult(execution){
+ const r=execution.result||{},ci=r.confInt||[];
+ const metrics=metric(lang==="ja"?"平均ペア差（第1列−第2列）":"Mean paired difference (first − second)",fmt(r.estimate))+
+  metric((execution.confLevel*100)+"% CI","["+fmt(ci[0])+", "+fmt(ci[1])+"]")+
+  metric("t",fmt(r.statistic))+metric("df",fmt(r.parameter))+metric("p",fmt(r.pValue))+
+  metric(lang==="ja"?"完全ペア数":"Complete pairs",execution.completePairs)+
+  metric(lang==="ja"?"欠測除外ペア数":"Incomplete pairs excluded",execution.excludedPairs);
+ const caution=lang==="ja"
+  ?"この検定は同一単位内の第1測定−第2測定の平均差を対象とします。差の分布と影響の大きい観測値を確認してください。2つの周辺列それぞれの正規性検定を手法選択ゲートにしてはいけません。単群の前後差だけでは介入の因果効果を示しません。"
+  :"This test targets the mean of first-minus-second within-unit differences. Inspect the difference distribution and influential observations; do not use separate marginal normality tests as a method-selection gate. A one-group before/after difference alone is not a causal intervention effect.";
+ return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · tTest (paired: true)</div><h3>"+esc(lang==="ja"?"対応のある t 検定":"Paired t-test")+"</h3><p class='navigator-muted'>"+esc(execution.firstColumn+" − "+execution.secondColumn+" · "+r.alternative+" · H₀: mean difference = "+fmt(r.nullValue))+"</p><div class='cards'>"+metrics+"</div><p class='navigator-muted'>"+esc(caution)+"</p></div>";
+}
+
 function renderWelchExecutionResult(execution){
  const r=execution.result||{},est=r.estimate||[],ci=r.confInt||[];
  const metrics=metric(lang==="ja"?"第1群 平均":"Group 1 mean",fmt(est[0]))+
@@ -846,6 +859,12 @@ function runNavigatorMethod(methodId){
     controlLevel,caseLevel,roc.direction,roc.missingHandling,
     rs.roc,rs.auc,rs.ciAuc,roc.confLevel
    );
+  }else if(methodId==="paired-t-mean-difference"){
+   const comparison=navContext.pairedMeanComparison||{};
+   navExecutionResult=executePairedMeanDifference(
+    data,columnName(navContext.primaryOutcome?.columnId),columnName(comparison.secondColumnId),
+    comparison.alternative,comparison.nullDifference,comparison.missingHandling,rs.tTest,comparison.confLevel
+   );
   }else if(methodId==="welch-two-independent-means"){
    const comparison=navContext.welchMeanComparison||{};
    const groupProfile=datasetProfile.columns.find(column=>column.id===comparison.groupColumnId);
@@ -915,6 +934,7 @@ function renderNavigatorResults(state){
  const abstentions=state.abstentions.map(rule=>"<div class='navigator-alert'>"+esc(navLocal(rule.reason)||rule.id)+"</div>").join("");
  const pending=state.pendingAsks.filter(rule=>!state.abstentions.some(abstention=>JSON.stringify(abstention.reason)===JSON.stringify(rule.reason))).map(rule=>"<div class='navigator-alert'>"+esc(navLocal(rule.reason)||rule.id)+"</div>").join("");
  const execution=navExecutionResult?(
+  navExecutionResult.methodId==="paired-t-mean-difference"?renderPairedMeanExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="welch-two-independent-means"?renderWelchExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="compare-two-roc-curves"?renderRocComparisonExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="roc-auc-continuous-marker"?renderRocExecutionResult(navExecutionResult):
