@@ -1781,28 +1781,42 @@
       "dependence": "repeated",
       "design": "Tests changes or marginal homogeneity in paired categorical outcomes; the appropriate test depends on the number of conditions and categories.",
       "requirements": [
-        "Measurements from the same unit must be linked by a subject or pair identifier.",
-        "McNemar's test is for paired binary outcomes at two conditions.",
-        "Cochran's Q extends the paired binary comparison to more than two conditions.",
-        "Stuart–Maxwell assesses marginal homogeneity for paired outcomes with more than two categories; it is not a generic independent-table test."
+        "Each row or paired record must link measurements from the same subject or matched unit; different subjects/blocks are independent.",
+        "McNemar's test uses a square transition table for two paired classifications. For two categories it is the paired-binary test based on discordant pairs; its default continuity correction applies only to a 2 × 2 table.",
+        "For more than two categories, mcnemarTest uses the generalized symmetry test (Bowker's test), with r(r − 1)/2 degrees of freedom and no continuity correction. Row and column category order must represent the same categories.",
+        "Cochran's Q uses a blocks-by-conditions matrix of binary responses (0/1, or two explicitly ordered labels). It applies Friedman ranks with tie handling, drops any block row containing a missing value, and requires at least two complete blocks and two conditions; its reference chi-square degrees of freedom are conditions minus one.",
+        "Stuart–Maxwell uses a square table of paired classifications and tests marginal homogeneity. Categories with no off-diagonal transitions in their row and column are removed; degrees of freedom are the number of remaining categories minus one.",
+        "The generalized symmetry null and marginal-homogeneity null are different for three or more categories: symmetry is a stronger condition. Do not substitute one test for the other solely because both use a square paired table.",
+        "Stuart–Maxwell requires the remaining categories to be connected by observed off-diagonal transitions; otherwise its covariance matrix is singular and the test cannot be computed.",
+        "All three procedures use asymptotic chi-square reference distributions; sparse discordant transitions can make that approximation unreliable."
       ]
     },
     "sourceRefs": [
       {
         "path": "spec/rstats-cs/functions/hypothesis-tests/mcnemar-test.json",
         "section": "semantics",
-        "purpose": "Paired binary and square-table forms."
+        "purpose": "Paired-factor and square-table forms, symmetry statistic, degrees of freedom and 2 × 2 continuity correction."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/cochran-q-test.json",
+        "section": "semantics",
+        "purpose": "Binary complete-block matrix, 0/1 level coding, missing-row handling and Friedman-based Q statistic."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/stuart-maxwell-test.json",
+        "section": "semantics",
+        "purpose": "Marginal-homogeneity estimand, category reduction, covariance structure and degrees of freedom."
       },
       {
         "path": "docs/r-functions.md",
         "section": "Hypothesis tests and models",
-        "purpose": "Cochran Q and Stuart-Maxwell function descriptions."
+        "purpose": "Public function overview and method family context."
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify Cochran Q and Stuart-Maxwell input coding, degrees of freedom and sparse-cell behavior.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed mcnemarTest, cochranQTest and stuartMaxwellTest contracts and implementations. Distinguished 2×2 McNemar from multi-category Bowker symmetry, Cochran Q's complete binary blocks/Friedman ranks and Stuart–Maxwell marginal homogeneity; verified continuity-correction scope, missing-row behavior, df after category removal and singularity when transition categories are disconnected.",
+      "languageReview": "English explanation reviewed to make paired design, symmetry versus marginal homogeneity and each method's category/condition requirements explicit."
     },
     "schemaVersion": "0.1.0"
   },
