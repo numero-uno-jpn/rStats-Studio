@@ -437,3 +437,10 @@
 - Reviewed linear mixed models, generalized mixed models, GEE, robust regression and quantile regression against their public API contracts.
 - Verified REML and Laplace defaults, population-average versus subject-specific estimands, GEE's robust covariance, Huber/MAD defaults and tau=0.5.
 - Marked five concepts reviewed; cumulative total is **27 reviewed**.
+
+## 2026-12-20 — Step 66: review core linear-model, ANOVA and marginal-means concepts
+
+- Reviewed the public contracts for `lm`, `aov`, `anova`, `Anova`, `onewayTest`, `aovEz` and `emmeans`.
+- Clarified factor reference/contrast behavior and weighted least-squares limits; distinguished sequential Type I, marginal Type II and contrast-dependent Type III tests; documented the same-data requirement for model comparisons.
+- Recorded repeated-measures factor ordering, duplicate-cell averaging, incomplete-subject removal and Type III/GG/generalized-eta defaults; added the relevant reference-grid, weighting, covariate-reduction, ordinal-scale and mixed-model df defaults for estimated marginal means.
+- Marked `model.linear.regression`, `model.anova`, `model.repeated-anova` and `model.emmeans` reviewed. Cumulative reviewed concepts: **31**; remaining drafts: **137**.

@@ -2753,7 +2753,9 @@
         "Check linearity of the conditional mean, residual behavior and influential observations.",
         "Conventional standard errors and tests rely on an appropriate error structure, including independence and constant variance unless a robust alternative is used.",
         "Missing rows in model variables or weights are omitted by default and the rows used should be reported.",
-        "Regression adjustment estimates conditional associations; it does not establish causality without a suitable design and assumptions."
+        "Regression adjustment estimates conditional associations; it does not establish causality without a suitable design and assumptions.",
+        "The default treatment contrasts compare each factor level with its first level; set factor levels and contrasts deliberately when the reference or comparison coding matters.",
+        "Weights, when supplied, must be non-negative; zero-weight rows are excluded. By default, rows missing a model variable or weight are omitted."
       ]
     },
     "sourceRefs": [
@@ -2769,9 +2771,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Check coefficient/contrast interpretations, weights and inference assumptions against the formula and matrix overloads.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed formula and matrix fits, contrast/reference-level behavior, non-negative weights, zero-weight exclusion and missing-row defaults. Clarified coefficient interpretation and limits of causal claims.",
+      "languageReview": "English explanation reviewed for consistency with the verified data contract."
     },
     "schemaVersion": "0.1.0"
   },
@@ -2816,7 +2818,9 @@
         "Conventional ANOVA inference relies on an appropriate residual model; assess variance structure and influential observations.",
         "Follow-up contrasts should be planned or adjusted as a defined family.",
         "anova(fit) gives sequential Type I sums of squares; car-style Anova defaults to Type II and also supports Type III, whose tests depend on contrast coding (contr.sum is a common choice).",
-        "onewayTest defaults to Welch's unequal-variance test; setting varEqual=true gives the pooled-variance classical F test. The aov formula form supports one Error() term with separate error strata."
+        "onewayTest defaults to Welch's unequal-variance test; setting varEqual=true gives the pooled-variance classical F test. The aov formula form supports one Error() term with separate error strata.",
+        "The one-way aov form can take separate group samples or a formula. A formula may contain one Error() term for separate error strata; weights are not supported with that multistratum form.",
+        "When comparing several fitted models with anova(fit1, fit2, ...), fit them to the same observations, response values and weights so their residual sums of squares are comparable."
       ]
     },
     "sourceRefs": [
@@ -2857,9 +2861,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Confirm exact type I/II/III support and one-way helper behavior; distinguish model fitting from ANOVA-table extraction.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed aov sample/formula forms, the single Error() term and its weight restriction, sequential Type I versus Type II/III tables, Welch's one-way default and same-data requirements for nested model comparisons.",
+      "languageReview": "English explanation reviewed for consistency with the verified data contract."
     },
     "schemaVersion": "0.1.0"
   },
@@ -2903,7 +2907,9 @@
         "The standard univariate approach may require sphericity for within-subject factors with three or more levels; Greenhouse–Geisser or Huynh–Feldt corrections adjust degrees of freedom.",
         "The aovEz implementation averages duplicate subject-condition rows and removes subjects missing a required cell, with warnings; check the resulting design before interpreting the table.",
         "For more flexible covariance structures or incomplete repeated data, consider a mixed model.",
-        "aovEz defaults to Type III sums of squares, Greenhouse–Geisser correction and generalized eta squared; options can change these choices."
+        "aovEz defaults to Type III sums of squares, Greenhouse–Geisser correction and generalized eta squared; options can change these choices.",
+        "Within-subject factor levels follow their first appearance in the data; between-subject factor levels are sorted.",
+        "The default table uses Type III sums of squares, Greenhouse–Geisser correction and generalized eta squared. Duplicate subject-condition rows are averaged, and subjects missing a required cell are removed, with warnings."
       ]
     },
     "sourceRefs": [
@@ -2919,9 +2925,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Check aovEz type-III defaults, correction and effect-size defaults; ensure missing-cell behavior is prominent.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed within/between factor ordering, duplicate-cell averaging, incomplete-subject exclusion, Type III/GG/generalized-eta defaults and sphericity requirements.",
+      "languageReview": "English explanation reviewed for consistency with the verified data contract."
     },
     "schemaVersion": "0.1.0"
   },
@@ -2971,7 +2977,9 @@
         "State the covariate values and whether results are on the link or response scale.",
         "With interactions, marginal averages can hide or misrepresent conditional effects; examine simple effects or interaction contrasts.",
         "Define the contrast family and multiplicity adjustment for pairwise or multiple comparisons.",
-        "The default reference-grid averaging weights are equal; proportional, outer, cells, flat or explicit weights define different marginal means."
+        "The default reference-grid averaging weights are equal; proportional, outer, cells, flat or explicit weights define different marginal means.",
+        "The default averaging weights are equal, and covariates are reduced to their means unless configured otherwise. For linear mixed-model fits, the default degrees-of-freedom method is Kenward–Roger.",
+        "For ordinal-model fits, the default reference-grid scale is latent; request a probability or other supported scale when that is the intended quantity."
       ]
     },
     "sourceRefs": [
@@ -2992,9 +3000,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Check weighting semantics, link/response transformations, nested factors and df methods by parent model.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed reference-grid and by-variable behavior, equal averaging weights, covariate reduction, pairwise-formula adjustment, ordinal latent scale and Kenward–Roger default for lmer fits.",
+      "languageReview": "English explanation reviewed for consistency with the verified data contract."
     },
     "schemaVersion": "0.1.0"
   },

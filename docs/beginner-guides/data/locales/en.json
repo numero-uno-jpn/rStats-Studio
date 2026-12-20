@@ -1456,22 +1456,26 @@
       "question": "How is the expected outcome associated with each predictor after accounting for the other terms in the model?",
       "whenToUse": [
         "Use when the response is quantitative and a linear conditional-mean model is appropriate or a useful approximation.",
-        "Include factors, interactions and justified transformations to represent the design and scientific question."
+        "Include factors, interactions and justified transformations to represent the design and scientific question.",
+        "A weighted fit is available when the analysis calls for weighted least squares; check what the weights mean in the study design."
       ],
       "assumptions": [
         "The conditional mean is represented adequately by the selected model terms.",
         "Conventional standard errors rely on an appropriate residual structure, including independence and constant variance unless a robust method is used.",
-        "For small samples, residual distributional assumptions can affect tests and intervals."
+        "For small samples, residual distributional assumptions can affect tests and intervals.",
+        "For categorical predictors, the default treatment contrasts use the first factor level as the reference; coefficient meanings change with the chosen level order and contrasts."
       ],
       "interpretation": [
         "A slope coefficient is the expected change in the response for a one-unit increase in a predictor, holding other included predictors fixed.",
         "A factor coefficient compares its level with the reference level under the selected contrasts.",
-        "Confidence intervals describe uncertainty in coefficients or predictions; exponentiation or other transformations change the interpretation."
+        "Confidence intervals describe uncertainty in coefficients or predictions; exponentiation or other transformations change the interpretation.",
+        "With an intercept, it is the expected response at zero for quantitative predictors and at the reference levels for factors; this may not be scientifically meaningful if zero is outside the observed range."
       ],
       "cautions": [
         "Regression adjustment describes conditional association and does not by itself establish causality.",
         "Extrapolation beyond the observed predictor range can be unreliable.",
-        "Interactions change the meaning of main-effect coefficients; interpret them at specified values of the interacting variables."
+        "Interactions change the meaning of main-effect coefficients; interpret them at specified values of the interacting variables.",
+        "The weights option defines weighted least squares; do not assume it automatically supplies survey, inverse-probability or cluster-robust inference."
       ],
       "alternatives": [
         "Use a generalized linear model for binary, count or other non-Gaussian responses.",
@@ -1487,7 +1491,8 @@
       "whenToUse": [
         "Use one-way ANOVA for comparing means across independent groups.",
         "Use factorial ANOVA when several categorical factors and their interactions are part of the design.",
-        "Use ANCOVA when a quantitative covariate should be included in the mean model."
+        "Use ANCOVA when a quantitative covariate should be included in the mean model.",
+        "Use aov to fit an ANOVA model; its one-way form accepts separate samples or a formula, and a formula can include one Error() term for separate error strata."
       ],
       "assumptions": [
         "Observations are independent under the ordinary between-subjects ANOVA.",
@@ -1499,13 +1504,15 @@
       "interpretation": [
         "An F test for a term assesses whether that term explains variation beyond the specified error term and other terms in the model.",
         "A significant factor test indicates evidence of some mean differences, not which groups differ.",
-        "A significant interaction means the effect of one factor depends on the level of another factor."
+        "A significant interaction means the effect of one factor depends on the level of another factor.",
+        "Type I sums of squares are sequential and depend on term order. Type II tests follow marginality; Type III tests each term after the others and depend on contrast coding."
       ],
       "cautions": [
         "Do not treat a significant omnibus F test as identifying the differing pairs.",
         "State the sums-of-squares type and contrast coding, especially in unbalanced designs.",
         "Use a repeated-measures or mixed model when rows from the same subject are dependent.",
-        "anova(fit) gives sequential Type I sums of squares; the Anova helper defaults to Type II and supports Type III. Type III tests depend on contrast coding, commonly contr.sum."
+        "anova(fit) gives sequential Type I sums of squares; the Anova helper defaults to Type II and supports Type III. Type III tests depend on contrast coding, commonly contr.sum.",
+        "For comparisons of several fitted models, use fits based on the same rows, response and weights. The multistratum aov form does not support weights."
       ],
       "alternatives": [
         "Use Kruskal–Wallis for an independent-groups rank-based omnibus comparison when its estimand is appropriate.",
@@ -1526,18 +1533,21 @@
         "Measurements within a subject are dependent and must be linked by subject ID.",
         "The standard univariate approach requires sphericity for within-subject factors with three or more levels.",
         "The model also relies on appropriate residual assumptions and a sufficiently complete repeated-measures design.",
-        "The rStats.js aovEz function averages duplicate subject-condition cells and removes subjects missing a required cell, with warnings."
+        "The rStats.js aovEz function averages duplicate subject-condition cells and removes subjects missing a required cell, with warnings.",
+        "Within-subject factor levels are taken in order of first appearance; between-subject factor levels are sorted. Check these orders before interpreting contrasts."
       ],
       "interpretation": [
         "The ANOVA table reports tests for within-subject, between-subject and interaction terms.",
         "Mauchly's test assesses sphericity; Greenhouse–Geisser or Huynh–Feldt corrections adjust degrees of freedom when needed.",
         "Effect sizes should use the correct error stratum for each repeated-measures term.",
-        "The aovEz defaults are Type III sums of squares, Greenhouse–Geisser correction and generalized eta squared; these can be changed by options."
+        "The aovEz defaults are Type III sums of squares, Greenhouse–Geisser correction and generalized eta squared; these can be changed by options.",
+        "The default output uses Type III sums of squares, Greenhouse–Geisser correction and generalized eta squared; these settings can be changed."
       ],
       "cautions": [
         "Do not treat repeated observations as independent rows.",
         "Sphericity is automatically satisfied with only two within-subject levels.",
-        "Removing subjects with incomplete cells can change the target population and reduce information."
+        "Removing subjects with incomplete cells can change the target population and reduce information.",
+        "The implementation averages duplicate subject-condition rows and removes subjects missing a required cell, with warnings; inspect the resulting data usage before interpreting the analysis."
       ],
       "alternatives": [
         "Use a linear mixed model when incomplete repeated data or a more flexible covariance structure is important.",
@@ -1557,17 +1567,20 @@
       "assumptions": [
         "The means and contrasts inherit the assumptions and covariance estimates of the fitted model.",
         "The reference grid determines the covariate settings and factor combinations being compared.",
-        "Equal averaging weights are the default; proportional, outer, cell, flat or explicit weights define different estimands."
+        "Equal averaging weights are the default; proportional, outer, cell, flat or explicit weights define different estimands.",
+        "By default, covariates are reduced to their means and averaging weights are equal. For linear mixed models, the default degrees-of-freedom method is Kenward–Roger."
       ],
       "interpretation": [
         "An estimated marginal mean is a model prediction averaged over variables not specified in the requested means.",
         "A contrast is a linear combination of estimated means; its sign follows the contrast order.",
-        "Results can be reported on the linear-predictor scale or transformed to the response scale, such as probabilities or rates."
+        "Results can be reported on the linear-predictor scale or transformed to the response scale, such as probabilities or rates.",
+        "A two-sided formula such as pairwise ~ A returns the means and their contrasts together; the default adjustment applies to the contrasts."
       ],
       "cautions": [
         "With interactions, averaging over an interacting factor can be misleading; inspect simple effects or interaction contrasts.",
         "Averaging weights and covariate settings must be reported because they define the estimand.",
-        "Pairwise contrasts require a defined multiplicity adjustment."
+        "Pairwise contrasts require a defined multiplicity adjustment.",
+        "For ordinal models, the default reference-grid scale is latent rather than a category probability; choose the scale that matches the question."
       ],
       "alternatives": [
         "Use raw group means for an unadjusted descriptive comparison.",
