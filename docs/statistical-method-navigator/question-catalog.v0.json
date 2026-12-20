@@ -4563,6 +4563,378 @@
           }
         ]
       }
+    },
+    {
+      "id": "icc-rating-columns",
+      "version": "0.1",
+      "prompt": {
+        "en": "Which columns contain the quantitative ratings or measurements for the same subjects?",
+        "ja": "同じ対象者についての量的評価・測定値は、どの列に記録されていますか？"
+      },
+      "help": {
+        "en": "Select all rater/device/measurement columns. Each selected column must refer to the same subjects in the same row order and use the same quantitative scale. Do not select subject IDs or nominal category codes. The current icc API requires a complete numeric matrix.",
+        "ja": "評価者・機器・測定列をすべて選択してください。各列は同じ行順の同じ対象者に対応し、同じ量的尺度を使用する必要があります。対象者IDや名義カテゴリのコードは選ばないでください。現在のicc APIは欠損のない数値行列を要求します。"
+      },
+      "answerType": "multi-select",
+      "studyContextPath": "studyContext.iccReliability.ratingColumnIds",
+      "optionsSource": "profile.iccRatingCandidates",
+      "minSelections": 2,
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "priority": 189,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "quantitative-reliability"
+          },
+          {
+            "not": {
+              "path": "studyContext.iccReliability.ratingColumnIds",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "icc-row-structure",
+      "version": "0.1",
+      "prompt": {
+        "en": "Does each row represent one independent subject, with every selected column rating or measuring that same subject?",
+        "ja": "各行は独立した対象者1名を表し、選択した各列はその同じ対象者を評価・測定していますか？"
+      },
+      "help": {
+        "en": "The matrix must be subjects by raters/measurement sources. Subjects must be independent, and the row alignment across selected columns must be correct. Repeated or clustered subjects are not supported by this route.",
+        "ja": "行が対象者、列が評価者・測定元となる行列が必要です。対象者は独立しており、選択列間の行対応が正しい必要があります。反復・クラスター構造はこのルートでは扱いません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.iccReliability.rowStructureConfirmed",
+      "options": [
+        {
+          "value": true,
+          "label": {
+            "en": "Yes, one independent subject per row and columns are aligned",
+            "ja": "はい、各行は独立対象者で、列間の行対応も正しいです"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No, rows are repeated/clustered or columns are not aligned",
+            "ja": "いいえ、反復・クラスター構造、または列間の行対応に問題があります"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "分かりません"
+          }
+        }
+      ],
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "priority": 188,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "quantitative-reliability"
+          },
+          {
+            "path": "studyContext.iccReliability.ratingColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.iccReliability.ratingColumnIds",
+              "op": "eq",
+              "value": "unsure"
+            }
+          },
+          {
+            "not": {
+              "path": "studyContext.iccReliability.rowStructureConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "icc-score-interpretation",
+      "version": "0.1",
+      "prompt": {
+        "en": "Are the selected ratings quantitative numeric scores on the same measurement scale?",
+        "ja": "選択した評価値は、同じ測定尺度上の量的な数値得点ですか？"
+      },
+      "help": {
+        "en": "ICC is not a substitute for categorical agreement coefficients. Numeric storage alone is not enough: the values must represent quantitative measurements or scores with defensible numeric interpretation.",
+        "ja": "ICCはカテゴリ一致係数の代替ではありません。数値形式で保存されているだけでは不十分で、量的測定値または数値として解釈できる得点である必要があります。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.iccReliability.numericScoresConfirmed",
+      "options": [
+        {
+          "value": true,
+          "label": {
+            "en": "Yes, these are quantitative numeric measurements/scores",
+            "ja": "はい、量的な数値測定値・得点です"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No, they are nominal categories or numeric codes without quantitative meaning",
+            "ja": "いいえ、名義カテゴリまたは量的意味のない数値コードです"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "分かりません"
+          }
+        }
+      ],
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "priority": 187,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "quantitative-reliability"
+          },
+          {
+            "path": "studyContext.iccReliability.rowStructureConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.iccReliability.numericScoresConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "icc-model-form",
+      "version": "0.1",
+      "prompt": {
+        "en": "Which ICC model matches how raters or measurement sources were selected?",
+        "ja": "評価者・測定元の選び方に合うICCモデルはどれですか？"
+      },
+      "help": {
+        "en": "Choose only a supported Shrout–Fleiss form. One-way random (ICC(1)): rater sets are not crossed across subjects and are sampled from a common population; absolute agreement. Two-way random (ICC(2)): the same random sample of raters measures every subject; generalize to a larger rater population and count systematic rater differences as disagreement. Two-way mixed (ICC(3)): the same fixed raters measure every subject; only these raters are of interest and systematic offsets are ignored (consistency). Fixed raters with absolute agreement, random raters with consistency, or any other form are not supported by this API route.",
+        "ja": "対応するShrout–Fleiss形式のみ選択してください。一元配置ランダム（ICC(1)）：対象者ごとに評価者集合が異なり、共通母集団から抽出され、絶対一致を評価します。二元配置ランダム（ICC(2)）：同じランダム抽出された評価者が全対象者を測定し、評価者母集団への一般化と評価者間の系統差を不一致として扱います。二元配置混合（ICC(3)）：同じ固定評価者が全対象者を測定し、その評価者だけを対象とし、系統的なずれを無視する一貫性を評価します。固定評価者の絶対一致、ランダム評価者の一貫性など、その他の形式はこのAPIルートでは扱いません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.iccReliability.modelForm",
+      "options": [
+        {
+          "value": "oneway-random-agreement",
+          "label": {
+            "en": "One-way random effects, absolute agreement — ICC(1,1) / ICC(1,k)",
+            "ja": "一元配置ランダム・絶対一致 — ICC(1,1) / ICC(1,k)"
+          }
+        },
+        {
+          "value": "twoway-random-agreement",
+          "label": {
+            "en": "Two-way random effects, absolute agreement — ICC(2,1) / ICC(2,k)",
+            "ja": "二元配置ランダム・絶対一致 — ICC(2,1) / ICC(2,k)"
+          }
+        },
+        {
+          "value": "twoway-mixed-consistency",
+          "label": {
+            "en": "Two-way mixed effects, consistency — ICC(3,1) / ICC(3,k)",
+            "ja": "二元配置混合・一貫性 — ICC(3,1) / ICC(3,k)"
+          }
+        },
+        {
+          "value": "unsupported",
+          "label": {
+            "en": "Other form or not sure — not supported",
+            "ja": "その他の形式・不明 — 対応外"
+          }
+        }
+      ],
+      "priority": 186,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "quantitative-reliability"
+          },
+          {
+            "path": "studyContext.iccReliability.numericScoresConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.iccReliability.modelForm",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "icc-measurement-unit",
+      "version": "0.1",
+      "prompt": {
+        "en": "Will the value used in practice be one rating or the average of all selected raters/measurements?",
+        "ja": "実際に使用する値は、単一評価者の値ですか、それとも選択した評価者・測定の平均ですか？"
+      },
+      "help": {
+        "en": "Choose single if one rater/device measurement will be used. Choose average only if the operational score is the mean of all k selected ratings. This changes the ICC form from ICC(m,1) to ICC(m,k).",
+        "ja": "単一の評価者・機器の測定値を使用する場合は単一測定を選びます。選択したk個の評価値の平均を実際の得点として使う場合のみ平均測定を選びます。これによりICC(m,1)とICC(m,k)が切り替わります。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.iccReliability.unit",
+      "options": [
+        {
+          "value": "single",
+          "label": {
+            "en": "Single rating/measurement",
+            "ja": "単一評価・測定"
+          }
+        },
+        {
+          "value": "average",
+          "label": {
+            "en": "Average of all selected ratings/measurements",
+            "ja": "選択した全評価・測定の平均"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "分かりません"
+          }
+        }
+      ],
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "priority": 185,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "quantitative-reliability"
+          },
+          {
+            "path": "studyContext.iccReliability.modelForm",
+            "op": "in",
+            "value": [
+              "oneway-random-agreement",
+              "twoway-random-agreement",
+              "twoway-mixed-consistency"
+            ]
+          },
+          {
+            "not": {
+              "path": "studyContext.iccReliability.unit",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "icc-confidence-level",
+      "version": "0.1",
+      "prompt": {
+        "en": "What confidence level should be used for the ICC interval?",
+        "ja": "ICCの信頼区間には、どの信頼水準を使用しますか？"
+      },
+      "help": {
+        "en": "The API default is 95%. Choose another level only if it was prespecified in the analysis plan.",
+        "ja": "APIの既定値は95%です。解析計画で事前に定めている場合のみ別の水準を選んでください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.iccReliability.confLevel",
+      "options": [
+        {
+          "value": 0.9,
+          "label": {
+            "en": "90%",
+            "ja": "90%"
+          }
+        },
+        {
+          "value": 0.95,
+          "label": {
+            "en": "95% (default)",
+            "ja": "95%（既定）"
+          }
+        },
+        {
+          "value": 0.99,
+          "label": {
+            "en": "99%",
+            "ja": "99%"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "分かりません"
+          }
+        }
+      ],
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "priority": 184,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "quantitative-reliability"
+          },
+          {
+            "path": "studyContext.iccReliability.unit",
+            "op": "in",
+            "value": [
+              "single",
+              "average"
+            ]
+          },
+          {
+            "not": {
+              "path": "studyContext.iccReliability.confLevel",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
     }
   ]
 }
