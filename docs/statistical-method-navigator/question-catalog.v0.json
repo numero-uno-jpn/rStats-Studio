@@ -9687,6 +9687,84 @@
         }
       ],
       "stage": "adaptive"
+    },
+    {
+      "id": "dunnett-many-to-one-alternative",
+      "stage": "adaptive",
+      "priority": 150,
+      "prompt": {
+        "en": "Which alternative was prespecified for each treatment mean minus the control mean?",
+        "ja": "各処置群平均−対照群平均について、どの対立仮説を事前に指定しましたか？"
+      },
+      "help": {
+        "en": "Choose a one-sided direction only if it was specified before inspecting the outcome data. The direction applies to every treatment-versus-control contrast in this family.",
+        "ja": "片側方向はアウトカムデータを確認する前に指定されていた場合のみ選択してください。この方向はファミリー内のすべての処置群対対照群の比較に適用されます。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.multiplicityContext.manyToOneAlternative",
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "options": [
+        {
+          "value": "two.sided",
+          "label": {
+            "en": "Two-sided: treatment means may be higher or lower",
+            "ja": "両側：処置群平均は高い場合も低い場合もある"
+          }
+        },
+        {
+          "value": "greater",
+          "label": {
+            "en": "Greater: every treatment mean is hypothesized to be higher than control",
+            "ja": "大：すべての処置群平均が対照群より高いと仮定"
+          }
+        },
+        {
+          "value": "less",
+          "label": {
+            "en": "Less: every treatment mean is hypothesized to be lower than control",
+            "ja": "小：すべての処置群平均が対照群より低いと仮定"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not prespecified / unsure",
+            "ja": "未指定・不明"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "many-to-one"
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "path": "studyContext.design.controlGroupLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.commonVarianceAssumed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.multiplicityContext.manyToOneAlternative",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
     }
   ]
 }
