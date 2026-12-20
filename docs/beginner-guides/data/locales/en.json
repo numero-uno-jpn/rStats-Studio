@@ -4749,22 +4749,27 @@
       "question": "How should the study's interim looks, stopping boundaries and sample sizes be chosen?",
       "whenToUse": [
         "Use Simon's two-stage methods for a single-arm phase II design with early stopping for insufficient activity.",
-        "Use a selection design to choose the best of several arms, or a group-sequential design when interim analyses are planned."
+        "Use a selection design to choose the best of several arms, or a group-sequential design when interim analyses are planned.",
+        "The binomial group-sequential design defaults to equal allocation, alpha 0.05, power 0.8 and the CPS continuity correction; the survival version reports required events using Schoenfeld's formula."
       ],
       "assumptions": [
         "The outcome model and response probabilities match the selected phase II or sequential method.",
         "Group-sequential designs require prespecified information fractions, alpha control and any futility boundary.",
-        "Selection designs include a rule for ties among arms."
+        "Selection designs include a rule for ties among arms.",
+        "Group-sequential information fractions must increase to 1. For survival designs they represent fractions of the total required events, not fractions of recruited participants."
       ],
       "interpretation": [
         "A two-stage design reports stage-specific and total sample sizes with response stopping rules.",
         "A selection design reports the probability of choosing the best arm under the assumed response rates.",
-        "A group-sequential design reports efficacy/futility boundaries and total sample size under the specified information schedule."
+        "A group-sequential design reports efficacy/futility boundaries and total sample size under the specified information schedule.",
+        "The default efficacy boundary is O'Brien–Fleming (deltaEb = 0.5); a futility boundary is absent unless deltaFb is supplied. Power must exceed the one-sided test level."
       ],
       "cautions": [
         "Do not add interim analyses to a fixed-sample design without recalculating type I error and power.",
         "The selection probability is conditional on the assumed response rates and number of arms.",
-        "Tie handling and maximum sample-size search limits are part of the design."
+        "Tie handling and maximum sample-size search limits are part of the design.",
+        "Simon two-stage and exact single-stage designs enumerate feasible integer (n, cutoff) choices under null/alternative response rates and error limits; a search limit can prevent a feasible design from being found.",
+        "SelectionDesign computes an exact finite-sum probability and breaks ties at random, including the all-zero-response tie. Its probability need not increase at every n, so the smallest n reaching the target is found by sequential search."
       ],
       "alternatives": [
         "Use a fixed-sample design when no interim decisions are planned.",

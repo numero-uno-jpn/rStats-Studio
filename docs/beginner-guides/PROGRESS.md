@@ -582,3 +582,9 @@
 - Reviewed the public contracts for `mcnemarSampleSize`, `powerPaired2x2` and `ssizePaired2x2`.
 - Distinguished Connor's unrounded approximation from exact McNemar power; recorded discordant-pair inputs and constraints, exact-test defaults, non-monotone discrete power and the first-n search/maximum-pair behavior.
 - Marked one concept reviewed. Cumulative reviewed concepts: **104**; remaining drafts: **64**.
+
+## 2026-12-20 — Step 89: review phase-II and group-sequential designs
+
+- Reviewed the public contracts for `gsdesignNormal`, `gsdesignBinomial`, `gsdesignSurvival`, `ph2simon`, `ph2single` and `selectionDesign`.
+- Added information-fraction/event-count rules, O'Brien–Fleming efficacy default and optional futility boundary, binomial allocation/CPS defaults, Simon exact enumeration and search limits, and randomized tie handling/non-monotone search in selection designs.
+- Marked one concept reviewed. Cumulative reviewed concepts: **105**; remaining drafts: **63**.

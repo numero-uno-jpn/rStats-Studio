@@ -8708,7 +8708,12 @@
         "Simon two-stage designs require null and alternative response rates plus type I/II error targets; the result includes first-stage and total sample sizes and stopping rules.",
         "Selection designs compare response counts across multiple arms; the probability of selecting the best arm and random tie handling are part of the design.",
         "Group-sequential designs require the number and timing of looks, information fractions, alpha-spending/boundary parameters and any futility rule.",
-        "Do not apply a fixed-sample calculation and then add interim looks without recalibrating the error rate."
+        "Do not apply a fixed-sample calculation and then add interim looks without recalibrating the error rate.",
+        "Group-sequential designs use increasing information fractions ending at 1; survival information fractions are fractions of total required events, not participant counts.",
+        "The default efficacy-boundary spending parameter is deltaEb = 0.5 (O'Brien–Fleming); deltaFb is optional and omitting it gives no futility boundary. The power must exceed the one-sided test level (alpha/2 for two-sided tests, alpha for one-sided tests).",
+        "The binomial design defaults to equal allocation, sigLevel = 0.05, power = 0.8, pooledVariance = false and CPS = true; its sample-size output includes control and experimental arms.",
+        "Simon two-stage designs search within nmax = 100 by default; exact single-stage designs default to five solutions and nmax = 5000. Both enforce the null/alternative response-rate ordering and error bounds.",
+        "SelectionDesign uses k ≥ 2 equal-sized arms, response rates p and p + D with p + D ≤ 1; ties are broken randomly, including all-zero ties, and the probability is computed exactly rather than by simulation."
       ]
     },
     "sourceRefs": [
@@ -8731,12 +8736,27 @@
         "path": "spec/rstats-cs/functions/hypothesis-tests/selection-design.json",
         "section": "semantics",
         "purpose": "Randomized selection probability and tie handling."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/gsdesign-binomial.json",
+        "section": "semantics",
+        "purpose": "Binomial group-sequential variance, allocation, CPS correction and sample-size convention."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/gsdesign-survival.json",
+        "section": "semantics",
+        "purpose": "Log-rank group-sequential event-count and Schoenfeld sample-size convention."
+      },
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/ph2single.json",
+        "section": "semantics",
+        "purpose": "Exact single-stage Phase II design enumeration and stopping thresholds."
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "These are distinct design families: verify each function's outcome model, stopping rules, information fractions and output units before approval.",
-      "languageReview": "English source draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed gsdesignNormal/Binomial/Survival information fractions, efficacy/futility boundaries and sample-size/event conventions; ph2simon/ph2single exact binomial error constraints and search limits; and selectionDesign exact probability, random tie handling and non-monotone n search.",
+      "languageReview": "English explanation reviewed against the verified phase-II and group-sequential design contracts."
     }
   },
   {
