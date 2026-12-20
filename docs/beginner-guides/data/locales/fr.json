@@ -1340,6 +1340,177 @@
         "Utiliser des méthodes de type McNemar lorsque les résultats binaires sont appariés.",
         "Utiliser une procédure de non-infériorité lorsque seule une direction de différence inacceptable importe."
       ]
+    },
+    {
+      "id": "test.sphericity",
+      "title": "Test de sphéricité de Mauchly",
+      "summary": "Évalue l'hypothèse de sphéricité utilisée par l'ANOVA univariée à mesures répétées pour un facteur intra-sujets.",
+      "question": "Les variances de toutes les différences deux à deux entre conditions répétées sont-elles égales ?",
+      "whenToUse": [
+        "À utiliser pour évaluer l'hypothèse de sphéricité d'un facteur intra-sujets dans une analyse à mesures répétées lorsqu'il y a au moins trois niveaux et que le modèle usuel de normalité multivariée est plausible.",
+        "Pour l'espace usuel de contrastes à mesures répétées, définir `X: \"~1\"` avec la matrice identité `M` par défaut ; la valeur par défaut de l'API `X: \"~0\"` ne projette rien et teste un autre espace.",
+        "Pour des plans intra-sujets plus complexes, définir explicitement les espaces testés et nuisibles avec `M`, `X` et `idata`."
+      ],
+      "assumptions": [
+        "Chaque ligne représente un sujet et chaque colonne une mesure répétée, les colonnes étant alignées sur le plan intra-sujets.",
+        "Le test repose sur la structure de covariance des contrastes testés sous un modèle normal multivarié/Wishart et utilise une approximation asymptotique du chi-deux.",
+        "Si des groupes inter-sujets sont fournis, les résidus sont calculés au sein des groupes ; sinon, ils sont calculés autour de la moyenne globale."
+      ],
+      "interpretation": [
+        "Le W de Mauchly évalue si la matrice de covariance dans l'espace de contrastes testé est proportionnelle à l'identité. Cela équivaut à l'égalité des variances des différences par paires représentées par cet espace.",
+        "Une faible valeur p constitue un argument contre la sphéricité pour l'espace de contrastes spécifié ; elle ne teste pas l'égalité des variances ou des corrélations des mesures d'origine.",
+        "La sphéricité est moins forte que la symétrie composée : la symétrie composée implique la sphéricité, mais la réciproque n'est pas nécessairement vraie.",
+        "Le résultat contient W et une valeur p approximative. Il ne renvoie pas lui-même les corrections epsilon de Greenhouse–Geisser ou de Huynh–Feldt."
+      ],
+      "cautions": [
+        "L'API utilise par défaut `M` comme identité et `X` comme `\"~0\"`. Pour les contrastes intra-sujets usuels, spécifier `X: \"~1\"` pour supprimer l'interception ; ne pas supposer que les valeurs par défaut testent l'espace conventionnel des contrastes intra-sujets.",
+        "Avec deux conditions répétées, l'espace de contrastes usuel est de dimension un et la sphéricité est satisfaite trivialement ; le test de Mauchly n'a pas de degrés de liberté informatifs.",
+        "Une ligne entière de sujet est omise si une mesure répétée quelconque est manquante ; les valeurs infinies dans les lignes conservées sont rejetées.",
+        "Les degrés de liberté résiduels doivent être au moins égaux à la dimension testée. Un nombre de sujets trop faible, un espace de contrastes vide ou un espace testé unidimensionnel rendent le test indéfini ou inutile.",
+        "Un rejet suggère qu'une ANOVA univariée à mesures répétées non corrigée peut nécessiter une correction des degrés de liberté, mais `mauchlyTest` ne calcule pas les corrections de Greenhouse–Geisser ou de Huynh–Feldt.",
+        "La valeur p du chi-deux est une approximation ; l'interpréter avec la taille d'échantillon, les diagnostics de covariance et le plan substantiel."
+      ],
+      "alternatives": [
+        "Utiliser une approche multivariée à mesures répétées qui n'exige pas l'hypothèse univariée de sphéricité.",
+        "Utiliser les corrections de degrés de liberté de Greenhouse–Geisser ou de Huynh–Feldt lors d'une ANOVA univariée à mesures répétées lorsque la sphéricité est douteuse."
+      ]
+    },
+    {
+      "id": "effect.standardized",
+      "title": "Tailles d'effet standardisées",
+      "summary": "Exprime l'ampleur d'un effet sur une échelle qui utilise un écart-type ou une autre quantité de référence propre au plan.",
+      "question": "Quelle est l'ampleur de la différence ou de l'association observée par rapport à une échelle de référence pertinente ?",
+      "whenToUse": [
+        "Utiliser les tailles d'effet pour décrire l'ampleur d'une différence ou d'une association en complément de l'estimation et de son incertitude, plutôt que de s'appuyer uniquement sur une valeur p.",
+        "Choisir la définition spécialisée correspondant à l'estimand : d/g pour les différences de moyennes, eta/omega/epsilon au carré pour les termes d'ANOVA, et h/w pour les proportions ou distributions catégorielles."
+      ],
+      "assumptions": [
+        "Les définitions des tailles d'effet dépendent du plan ; leurs dénominateurs de standardisation et leurs estimands doivent convenir au plan d'étude.",
+        "Les tailles d'effet d'ANOVA héritent du type de sommes des carrés et des strates d'erreur du modèle/tableau fourni.",
+        "Les mesures catégorielles w exigent des distributions de probabilité valides ; leurs entrées doivent être normalisées même si les fonctions ne vérifient pas les sommes."
+      ],
+      "interpretation": [
+        "Cohen d et Hedges g expriment une différence de moyennes relativement à un écart-type ; g de Hedges applique une correction du biais pour petit échantillon.",
+        "Eta carré, omega carré et epsilon carré expriment les effets des termes d'ANOVA comme proportions de variance selon différentes définitions de dénominateur et de correction du biais.",
+        "Le h de Cohen exprime une différence entre deux proportions sur l'échelle arcsinus-racine carrée ; w1 mesure l'ajustement catégoriel et w2 l'association catégorielle.",
+        "Ces quantités ne sont pas interchangeables et ne sont pas automatiquement comparables. Leur signification dépend de l'estimand, du dénominateur, du plan et du contexte."
+      ],
+      "cautions": [
+        "Toujours préciser le dénominateur utilisé pour une différence moyenne standardisée et si un résultat d'ANOVA est partiel, non partiel ou généralisé.",
+        "Rapporter l'effet sur l'échelle d'origine lorsqu'il est pertinent ; une valeur standardisée peut masquer les unités et l'impact pratique.",
+        "Toutes les fonctions ne renvoient pas un intervalle : esH, esW1 et esW2 ne renvoient que des estimations ponctuelles, tandis que les fonctions de taille d'effet des moyennes et de l'ANOVA fournissent des intervalles.",
+        "Une taille d'effet standardisée n'est pas une valeur p et n'établit pas à elle seule la significativité statistique ou l'importance pratique.",
+        "Les seuils petit/moyen/grand sont des conventions approximatives et non des seuils scientifiques universels."
+      ],
+      "alternatives": [
+        "Rapporter une différence de moyennes brute, une différence de risques, un rapport de risques ou un rapport des cotes lorsque cette échelle répond directement à la question de recherche.",
+        "Utiliser le concept spécialisé de taille d'effet pour moyennes, ANOVA ou données catégorielles pour connaître la formule détaillée et les hypothèses."
+      ]
+    },
+    {
+      "id": "effect.standardized.mean",
+      "title": "d de Cohen et g de Hedges",
+      "summary": "Standardise une différence de moyennes par un écart-type spécifié ; le g de Hedges ajoute une correction du biais pour petit échantillon.",
+      "question": "Quelle est l'ampleur de la différence de moyennes par rapport à la variabilité du résultat ?",
+      "whenToUse": [
+        "À utiliser pour décrire la taille d'une différence de moyennes quantitatives sur une échelle standardisée dans un plan à un échantillon, à deux échantillons indépendants ou apparié.",
+        "Choisir le dénominateur correspondant au plan et à la question de recherche ; rapporter également la différence de moyennes brute et son incertitude."
+      ],
+      "assumptions": [
+        "Pour les échantillons indépendants, les deux groupes doivent contenir des observations indépendantes. La version avec écart-type regroupé suppose une variance commune au sein des groupes pour son interprétation conventionnelle.",
+        "Pour les données appariées, chaque valeur x doit être associée à la valeur y correspondante ; l'effet est calculé à partir des différences complètes au sein des paires.",
+        "L'intervalle de confiance est obtenu par une méthode t non centrale sous le modèle d'échantillonnage correspondant."
+      ],
+      "interpretation": [
+        "Pour un échantillon, d = (mean(x) − mu) / s, où mu vaut zéro par défaut et s est l'écart-type de l'échantillon.",
+        "Pour deux échantillons indépendants, le numérateur est mean(x) − mean(y). Par défaut, le dénominateur est la racine carrée de la variance regroupée pondérée par les degrés de liberté.",
+        "Avec `pooledSd: false`, le dénominateur est sqrt((s1² + s2²)/2), la racine de la moyenne des deux variances d'échantillon ; son intervalle utilise une approximation des degrés de liberté de Satterthwaite.",
+        "Pour les échantillons appariés, l'effet est la moyenne de x − y divisée par l'écart-type d'échantillon de ces différences. Ce dénominateur apparié n'est pas l'écart-type regroupé des échantillons indépendants.",
+        "Le g de Hedges est le d de Cohen multiplié par J(df), une correction pour petit échantillon. Les degrés de liberté dépendent du plan et du dénominateur sélectionnés.",
+        "Le signe suit x − y (ou x − mu). L'intervalle par défaut à 95 % utilise la loi t non centrale ; les alternatives unilatérales produisent un intervalle ouvert à une extrémité."
+      ],
+      "cautions": [
+        "Des dénominateurs d'écart-type différents produisent des tailles d'effet différentes. Préciser si le dénominateur des échantillons indépendants est regroupé ou s'il est la racine de la moyenne des variances des groupes.",
+        "Ne pas utiliser le dénominateur des échantillons indépendants pour des données appariées ; le d apparié repose sur l'écart-type des différences au sein des paires.",
+        "`cohensD` utilise d de Cohen par défaut ; son option `adjust: true` applique la correction de Hedges. `hedgesG` applique toujours cette correction.",
+        "Au moins deux observations sont nécessaires pour un calcul à un échantillon ou apparié et au moins deux dans chaque groupe indépendant. Les valeurs manquantes sont omises ; les calculs appariés n'utilisent que les paires complètes.",
+        "L'intervalle de confiance n'est pas défini pour un échantillon de variance nulle. `ci: null` supprime l'intervalle ; les intervalles unilatéraux ont une extrémité ouverte infinie.",
+        "Les étiquettes conventionnelles petit/moyen/grand dépendent du contexte et ne doivent pas être traitées comme des seuils universels."
+      ],
+      "alternatives": [
+        "Rapporter la différence de moyennes brute et son intervalle de confiance en complément de l'effet standardisé.",
+        "Utiliser eta carré, omega carré ou epsilon carré pour les effets associés aux termes d'ANOVA plutôt qu'une différence moyenne standardisée entre deux groupes."
+      ]
+    },
+    {
+      "id": "effect.standardized.anova",
+      "title": "Eta carré, omega carré et epsilon carré",
+      "summary": "Quantifie la part de variation du résultat associée aux termes d'ANOVA à l'aide de sommes des carrés et de strates d'erreur propres au plan.",
+      "question": "Quelle part de la variation est associée à chaque facteur ou terme du modèle selon la définition d'ANOVA choisie ?",
+      "whenToUse": [
+        "Utiliser eta carré, omega carré ou epsilon carré pour décrire la proportion de variation associée aux termes d'ANOVA ; choisir la forme partielle ou non partielle selon la question et la convention de rapport.",
+        "Utiliser eta carré généralisé lorsqu'il est important de distinguer les facteurs manipulés des facteurs observés, en particulier dans les plans comportant des caractéristiques mesurées des sujets.",
+        "Pour une ANOVA à mesures répétées, utiliser le résultat Error() ou aovEz pris en charge afin que chaque terme soit évalué par rapport au résidu de sa propre strate."
+      ],
+      "assumptions": [
+        "La taille d'effet hérite du plan, du modèle et des définitions des sommes des carrés du tableau d'ANOVA fourni ; différents tableaux de types I, II ou III peuvent produire des estimations différentes.",
+        "Les tailles d'effet partielles utilisent le terme d'erreur associé à l'effet cible ; les termes à mesures répétées doivent être évalués par rapport à leurs propres strates d'erreur.",
+        "Les intervalles de confiance utilisent une méthode F non centrale sous le modèle d'ANOVA."
+      ],
+      "interpretation": [
+        "Eta carré est la proportion de variation totale attribuée à un terme ; eta carré partiel est la proportion de la variation du terme plus de son erreur associée.",
+        "Omega carré et epsilon carré corrigent l'estimation fondée sur les sommes des carrés du biais d'échantillonnage ; les estimations négatives sont tronquées à zéro.",
+        "Eta carré généralisé ajuste le dénominateur selon que les facteurs sont observés plutôt que manipulés. Il n'est disponible que via `etaSquared`.",
+        "Pour les tableaux d'ANOVA ordinaires à plusieurs termes, partial est la valeur par défaut. Un tableau ordinaire à un seul terme renvoie toujours la valeur non partielle, même avec `partial: true` ; cette dérogation ne s'applique pas aux modèles aov avec strates Error().",
+        "Les résultats à mesures répétées évaluent chaque terme par rapport au résidu de sa propre strate et indiquent la strate dans `groups` pour les ajustements Error()."
+      ],
+      "cautions": [
+        "Ne pas supposer que chaque colonne renvoyée portant le suffixe `_partial` est partielle dans un tableau ordinaire à un seul terme. Pour un seul terme, `omegaSquared` et `epsilonSquared` renvoient `Omega2` et `Epsilon2` ; la valeur est non partielle.",
+        "La dérogation pour un seul terme ne s'applique pas aux modèles avec strates Error() ni aux résultats aovEz à mesures répétées.",
+        "`generalized` est une option d'eta carré, et non d'omega ou d'epsilon carré. Une liste de noms de facteurs observés modifie le dénominateur généralisé.",
+        "Les estimations dépendent des sommes des carrés et de la structure d'erreur du tableau d'ANOVA fourni ; rapporter la spécification de l'ANOVA et la définition de taille d'effet choisie.",
+        "L'intervalle de confiance par défaut est unilatéral supérieur ([lower, 1]), et non bilatéral. Définir `alternative: \"two.sided\"` pour demander un intervalle bilatéral ; définir `ci: null` pour omettre l'intervalle.",
+        "Ne pas utiliser ces tailles d'effet d'ANOVA à la place d'une différence moyenne brute ou d'une différence moyenne standardisée entre deux groupes lorsque ces estimands sont les cibles."
+      ],
+      "alternatives": [
+        "Rapporter les différences brutes entre groupes ou les coefficients du modèle avec leurs intervalles de confiance lorsque l'ampleur en unités d'origine est importante.",
+        "Utiliser d de Cohen ou g de Hedges pour une différence moyenne standardisée entre deux groupes."
+      ]
+    },
+    {
+      "id": "effect.standardized.proportion",
+      "title": "Tailles d'effet pour proportions et tableaux catégoriels",
+      "summary": "Utilise des mesures fondées sur l'arcsinus ou le chi-deux pour exprimer l'ampleur des différences de proportions ou de l'association catégorielle.",
+      "question": "Quelle est l'ampleur de la différence entre deux proportions ou de l'écart d'un tableau de probabilités catégorielles à son modèle nul ?",
+      "whenToUse": [
+        "Utiliser h de Cohen pour la différence standardisée entre deux proportions binaires.",
+        "Utiliser w1 de Cohen pour un plan d'ajustement comparant une distribution catégorielle à une distribution nulle spécifiée.",
+        "Utiliser w2 de Cohen pour un plan d'association catégorielle à deux variables, en comparant le tableau conjoint au tableau d'indépendance construit à partir de ses marges."
+      ],
+      "assumptions": [
+        "Les entrées doivent représenter des distributions de probabilité valides, et pas simplement des nombres compris entre zéro et un.",
+        "Pour w1, les vecteurs de probabilité nulle et alternative doivent avoir le même ordre de catégories et chacun doit avoir une somme égale à un.",
+        "Pour w2, la matrice des probabilités conjointes des cellules doit être rectangulaire et ses cellules doivent avoir une somme égale à un ; les probabilités d'indépendance sont les produits des marges des lignes et des colonnes."
+      ],
+      "interpretation": [
+        "h de Cohen = 2 asin(sqrt(p1)) − 2 asin(sqrt(p2)) ; il est signé, donc son signe suit l'ordre des deux proportions.",
+        "w1 de Cohen = sqrt(Σ (p1ᵢ − p0ᵢ)² / p0ᵢ) mesure l'écart entre une distribution catégorielle alternative et sa distribution nulle.",
+        "w2 de Cohen compare les probabilités conjointes des cellules aux probabilités attendues sous l'indépendance, p0ᵢⱼ = pᵢ+ p+ⱼ.",
+        "h peut être positif ou négatif ; w1 et w2 sont non négatifs. Aucune de ces fonctions ne renvoie de valeur p ou d'intervalle de confiance."
+      ],
+      "cautions": [
+        "Les fonctions valident les entrées individuelles par rapport à [0, 1], mais ne vérifient pas que les vecteurs ou la matrice de probabilité fournis ont une somme égale à un. Normaliser les entrées avant utilisation.",
+        "Les trois mesures répondent à des questions différentes et ne sont pas interchangeables.",
+        "Pour w1, si une catégorie a une probabilité nulle sous l'hypothèse nulle mais une probabilité alternative positive, l'effet est infini ; si les deux valent zéro, cette catégorie ne contribue pas.",
+        "Pour w2, les lignes ou colonnes à marge nulle ne contiennent aucune masse de probabilité et n'apportent aucune cellule à l'écart.",
+        "Une taille d'effet standardisée ne montre pas l'incertitude à moins qu'une analyse d'échantillonnage ou un intervalle séparé soit fourni.",
+        "Les seuils conventionnels petit/moyen/grand sont des heuristiques et non des seuils scientifiques universels."
+      ],
+      "alternatives": [
+        "Rapporter la différence brute de proportions pour une comparaison sur l'échelle d'origine.",
+        "Utiliser un rapport de risques ou un rapport des cotes lorsque c'est l'estimand scientifique pour un résultat binaire.",
+        "Utiliser une mesure d'association ordinale lorsque l'ordre des catégories est pertinent et que les tailles d'effet de tableaux de probabilités nominaux ne correspondent pas à la question."
+      ]
     }
   ]
 }
