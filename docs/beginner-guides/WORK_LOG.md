@@ -497,3 +497,10 @@
 - Translated five concepts spanning ordered rank trends, blocked ordered trends, variance homogeneity, two-sample scale and single-outlier testing.
 - Preserved the differences between stochastic-order alternatives and effect-size estimation, normality requirements, scale-ratio limitations and the single-outlier testing scope.
 - Added Japanese terms and checked required fields/IDs. Japanese locale currently contains 25 of 168 entries.
+
+
+## 2026-12-20 — Step 59: Japanese translation batch 6
+
+- Translated five concepts covering normality, distribution equality, one-sample proportions, independent proportions and paired categorical outcomes.
+- Preserved distinctions among parameter-estimated normality tests and ordinary KS calibration, exact binomial versus chi-square/Wilson inference, and symmetry versus marginal homogeneity.
+- Added consistent Japanese terminology. Japanese locale currently contains 30 of 168 entries.

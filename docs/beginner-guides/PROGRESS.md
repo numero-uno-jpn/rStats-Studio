@@ -1040,3 +1040,9 @@
 
 - Added Japanese translations for Jonckheere–Terpstra and Page ordered-trend tests, variance homogeneity tests, two-sample scale tests, and Grubbs' single-outlier test.
 - Extended the terminology guide for ordered alternatives, block designs, variance homogeneity and scale. Japanese coverage is now **25 / 168**.
+
+
+## 2026-12-20 — Step 123: Japanese translation batch 6
+
+- Added Japanese translations for normality tests, Kolmogorov–Smirnov distribution tests, one-sample and independent proportions, and paired categorical outcomes.
+- Extended the glossary for distributional tests, proportion inference and paired categorical methods. Japanese coverage is now **30 / 168**.

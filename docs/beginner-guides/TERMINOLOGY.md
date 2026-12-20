@@ -80,3 +80,14 @@ Use 「有意でない」 rather than 「差がない」 when describing a non-s
 | stochastic ordering | 確率的順序 |
 | complete-block design | 完全ブロックデザイン |
 | heteroscedasticity | 不均一分散 |
+
+| normality test | 正規性検定 |
+| empirical distribution function (EDF) | 経験分布関数 |
+| Kolmogorov–Smirnov test | Kolmogorov–Smirnov検定 |
+| proportion | 比率 |
+| success probability | 成功確率 |
+| Clopper–Pearson interval | Clopper–Pearson信頼区間 |
+| Wilson score interval | Wilsonスコア区間 |
+| marginal homogeneity | 周辺同質性 |
+| symmetry test | 対称性検定 |
+| discordant pair | 不一致ペア |
