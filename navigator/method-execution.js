@@ -1932,7 +1932,7 @@ export function prepareCochranQInputs(data,outcomeColumn,blockColumn,conditionCo
   const cells=seen.get(b);
   if(!rowMissing.has(b)&&cells&&conditionLevels.every(c=>cells.has(c)))completeBlocks.push(b);else incompleteBlocks.push(b);
  }
- if(missingRows>0&&missingHandling!=="exclude-incomplete-blocks-prespecified")throw new RangeError("Missing rows require a prespecified complete-block exclusion policy.");
+ if((missingRows>0||incompleteBlocks.length>0)&&missingHandling!=="exclude-incomplete-blocks-prespecified")throw new RangeError("Missing or incomplete blocks require a prespecified complete-block exclusion policy.");
  if(completeBlocks.length<2)throw new RangeError("Cochran's Q requires at least two complete blocks.");
  const matrix=completeBlocks.map(b=>conditionLevels.map(c=>seen.get(b).get(c)===successLevel?1:0));
  const informativeBlocks=matrix.filter(row=>row.some(v=>v!==row[0])).length;
