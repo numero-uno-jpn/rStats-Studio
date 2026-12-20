@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareCochranQInputs, executeCochranQ } from "./method-execution.js";
+import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareCochranQInputs, executeCochranQ, prepareFriedmanInputs, executeFriedman } from "./method-execution.js";
 
 test("delegates contingency statistics to rStats.js and normalizes category labels and missing values", () => {
   const data = {
@@ -1585,4 +1585,28 @@ test("Cochran's Q rejects unconfirmed scale/dependence, missingness, duplicate c
  assert.throws(()=>run("binary",true,()=>({method:"wrong",statistic:1,statisticName:"Q",parameter:2,pValue:0.5})),/invalid Cochran's Q/);
  const noDiscordance={y:[1,1,1,0,0,0,1,1,1],b:["a","a","a","b","b","b","c","c","c"],c:["A","B","C","A","B","C","A","B","C"]};
  assert.throws(()=>prepareCochranQInputs(noDiscordance,"y","b","c",["A","B","C"],1,"no-missing-values"),/No complete block has discordant responses/);
+});
+
+test("Friedman prepares confirmed complete blocks and delegates the omnibus statistic",()=>{
+ const data={outcome:[5.4,5.5,5.55,5.85,5.7,5.75,5.2,5.6,5.5,5.55,5.5,5.4,5.9,5.85,5.7],
+  participant:["p1","p1","p1","p2","p2","p2","p3","p3","p3","p4","p4","p4","p5","p5","p5"],
+  condition:["A","B","C","A","B","C","A","B","C","A","B","C","A","B","C"]};
+ let received;
+ const result=executeFriedman(data,"outcome","participant","condition",["A","B","C"],"no-missing-values","continuous",true,[],false,matrix=>{
+  received=matrix;return {method:"Friedman rank sum test",statistic:0.4,statisticName:"Friedman chi-squared",parameter:2,pValue:0.8187307530779818};
+ });
+ assert.deepEqual(received,[[5.4,5.5,5.55],[5.85,5.7,5.75],[5.2,5.6,5.5],[5.55,5.5,5.4],[5.9,5.85,5.7]]);
+ assert.equal(result.methodId,"friedman-complete-block-omnibus");
+ assert.equal(result.completeBlocks,5);assert.equal(result.informativeBlocks,5);
+ assert.equal(result.result.statistic,0.4);assert.equal(result.result.parameter,2);
+});
+test("Friedman maps only explicitly ordered ordinal levels and rejects incomplete or uninformative blocks",()=>{
+ const data={y:["low","medium","high","medium","high","low","high","low","medium"],b:["a","a","a","b","b","b","c","c","c"],c:["A","B","C","A","B","C","A","B","C"]};
+ const prepared=prepareFriedmanInputs(data,"y","b","c",["A","B","C"],"no-missing-values","ordinal",true,["low","medium","high"],true);
+ assert.deepEqual(prepared.matrix,[[1,2,3],[2,3,1],[3,1,2]]);assert.equal(prepared.ordinalOrderApplied,true);
+ assert.throws(()=>prepareFriedmanInputs(data,"y","b","c",["A","B","C"],"no-missing-values","ordinal",true,["low","medium","high"],false),/confirmed complete category order/);
+ const incomplete={y:[1,2,3,2,3,1,3,1,null],b:["a","a","a","b","b","b","c","c","c"],c:["A","B","C","A","B","C","A","B","C"]};
+ assert.throws(()=>prepareFriedmanInputs(incomplete,"y","b","c",["A","B","C"],"no-missing-values","continuous",true,[],false),/prespecified/);
+ const flat={y:[1,1,1,2,2,2,3,3,3],b:["a","a","a","b","b","b","c","c","c"],c:["A","B","C","A","B","C","A","B","C"]};
+ assert.throws(()=>prepareFriedmanInputs(flat,"y","b","c",["A","B","C"],"no-missing-values","continuous",true,[],false),/within-block variation/);
 });

@@ -1955,3 +1955,73 @@ export function executeCochranQ(data,outcomeColumn,blockColumn,conditionColumn,c
   throw new TypeError("rStats.js cochranQTest returned an invalid Cochran's Q result.");
  return {methodId:"cochran-q-complete-block-binary-omnibus",...prepared,result};
 }
+
+
+/** Prepare a blocks-by-conditions matrix using confirmed block IDs, condition levels, and outcome ordering. */
+export function prepareFriedmanInputs(data,outcomeColumn,blockColumn,conditionColumn,conditionLevels,missingHandling,measurementType,measurementTypeConfirmed,orderedLevels,categoryOrderConfirmed){
+ if(!data||typeof data!=="object"||Array.isArray(data))throw new TypeError("A column-oriented dataset is required.");
+ for(const value of [outcomeColumn,blockColumn,conditionColumn])if(typeof value!=="string"||!value)throw new Error("Explicit outcome, block, and condition columns are required.");
+ if(new Set([outcomeColumn,blockColumn,conditionColumn]).size!==3)throw new RangeError("Outcome, block, and condition columns must be distinct.");
+ const outcome=data[outcomeColumn],blocks=data[blockColumn],conditions=data[conditionColumn];
+ if(!Array.isArray(outcome)||!Array.isArray(blocks)||!Array.isArray(conditions))throw new Error("The selected outcome, block, and condition columns must be available.");
+ if(outcome.length!==blocks.length||outcome.length!==conditions.length)throw new RangeError("Outcome, block, and condition columns must have equal row counts.");
+ if(!Array.isArray(conditionLevels)||conditionLevels.length<3||new Set(conditionLevels).size!==conditionLevels.length||conditionLevels.some(v=>v===null||v===undefined||v===""))throw new RangeError("At least three distinct, explicitly selected condition levels are required.");
+ if(!["continuous","positive-continuous","ordinal"].includes(measurementType)||measurementTypeConfirmed!==true)throw new RangeError("Friedman requires a confirmed continuous or ordinal outcome scale.");
+ let normalizeOutcome,ordinalOrderApplied=false,validatedOrder=[];
+ if(measurementType==="ordinal"){
+  if(categoryOrderConfirmed!==true||!Array.isArray(orderedLevels)||orderedLevels.length<2)throw new RangeError("Ordinal Friedman requires an explicitly confirmed complete category order.");
+  validatedOrder=orderedLevels.map(value=>String(value));
+  if(new Set(validatedOrder).size!==validatedOrder.length||validatedOrder.some(value=>!value))throw new RangeError("The confirmed ordinal category order contains duplicates or empty levels.");
+  const observed=new Set(outcome.filter(v=>v!==null&&v!==undefined&&!(typeof v==="string"&&v.trim()==="")&&!(typeof v==="number"&&Number.isNaN(v))).map(v=>String(v)));
+  if(observed.size!==validatedOrder.length||validatedOrder.some(v=>!observed.has(v)))throw new RangeError("The confirmed ordinal order must include every observed outcome category exactly once.");
+  const codes=new Map(validatedOrder.map((v,i)=>[v,i+1]));
+  normalizeOutcome=raw=>{const code=codes.get(String(raw));if(code===undefined)throw new RangeError("An observed ordinal value is absent from the confirmed category order.");return code;};
+  ordinalOrderApplied=true;
+ }else{
+  normalizeOutcome=raw=>{
+   if(typeof raw!=="number"||!Number.isFinite(raw))throw new TypeError("A continuous Friedman outcome must contain finite numeric values.");
+   if(measurementType==="positive-continuous"&&raw<=0)throw new RangeError("A positive-continuous Friedman outcome must contain strictly positive values.");
+   return raw;
+  };
+ }
+ if(!["no-missing-values","exclude-incomplete-blocks-prespecified"].includes(missingHandling))throw new RangeError("A prespecified complete-block exclusion policy is required when values are missing.");
+ const missing=v=>v===null||v===undefined||(typeof v==="string"&&v.trim()==="")||(typeof v==="number"&&Number.isNaN(v));
+ const seen=new Map(),blockOrder=[],blockSeen=new Set(),rowMissing=new Set();let missingRows=0;
+ for(let i=0;i<outcome.length;i++){
+  const b=blocks[i],c=conditions[i],y=outcome[i];
+  if(!missing(b)){
+   if(!["string","number"].includes(typeof b)||typeof b==="number"&&!Number.isFinite(b))throw new TypeError("Block identifiers must be strings or finite numbers.");
+   if(!blockSeen.has(b)){blockSeen.add(b);blockOrder.push(b);}
+  }
+  if(missing(b)||missing(c)||missing(y)){missingRows++;if(!missing(b))rowMissing.add(b);continue;}
+  if(!conditionLevels.includes(c))throw new RangeError("An observed condition is not included in the explicitly selected condition levels.");
+  const value=normalizeOutcome(y);
+  let cells=seen.get(b);if(!cells){cells=new Map();seen.set(b,cells);}
+  if(cells.has(c))throw new RangeError("Duplicate block-condition observations are not supported.");
+  cells.set(c,value);
+ }
+ const completeBlocks=[],incompleteBlocks=[];
+ for(const b of blockOrder){const cells=seen.get(b);if(!rowMissing.has(b)&&cells&&conditionLevels.every(c=>cells.has(c)))completeBlocks.push(b);else incompleteBlocks.push(b);}
+ if((missingRows>0||incompleteBlocks.length>0)&&missingHandling!=="exclude-incomplete-blocks-prespecified")throw new RangeError("Missing or incomplete blocks require a prespecified complete-block exclusion policy.");
+ if(completeBlocks.length<2)throw new RangeError("Friedman requires at least two complete blocks.");
+ const matrix=completeBlocks.map(b=>conditionLevels.map(c=>seen.get(b).get(c)));
+ const informativeBlocks=matrix.filter(row=>row.some(v=>v!==row[0])).length;
+ if(informativeBlocks===0)throw new RangeError("No complete block has within-block variation; the Friedman statistic is undefined.");
+ const tieBlocks=matrix.filter(row=>new Set(row).size<row.length).length;
+ return {matrix,outcomeColumn,blockColumn,conditionColumn,conditionLevels:[...conditionLevels],measurementType,
+  ordinalOrderApplied,orderedLevels:ordinalOrderApplied?validatedOrder:undefined,
+  totalRows:outcome.length,observedBlocks:blockOrder.length,completeBlocks:completeBlocks.length,
+  incompleteBlocks:incompleteBlocks.length,missingRows,informativeBlocks,tieBlocks};
+}
+
+/** Execute the Friedman complete-block omnibus test through the pinned rStats.js public export. */
+export function executeFriedman(data,outcomeColumn,blockColumn,conditionColumn,conditionLevels,missingHandling,measurementType,measurementTypeConfirmed,orderedLevels,categoryOrderConfirmed,friedmanTest){
+ if(typeof friedmanTest!=="function")throw new TypeError("The pinned rStats.js friedmanTest export is required.");
+ const prepared=prepareFriedmanInputs(data,outcomeColumn,blockColumn,conditionColumn,conditionLevels,missingHandling,measurementType,measurementTypeConfirmed,orderedLevels,categoryOrderConfirmed);
+ const result=friedmanTest(prepared.matrix);
+ if(!result||result.method!=="Friedman rank sum test"||result.statisticName!=="Friedman chi-squared"||
+    !Number.isFinite(result.statistic)||result.statistic<0||result.parameter!==conditionLevels.length-1||
+    !Number.isFinite(result.pValue)||result.pValue<0||result.pValue>1)
+  throw new TypeError("rStats.js friedmanTest returned an invalid Friedman result.");
+ return {methodId:"friedman-complete-block-omnibus",...prepared,result};
+}
