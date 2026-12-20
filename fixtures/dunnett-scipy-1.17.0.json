@@ -1,0 +1,25 @@
+{
+  "source": "SciPy 1.17.0 scipy.stats.dunnett",
+  "method": "Dunnett simultaneous treatment-versus-control comparison",
+  "alternative": "two-sided",
+  "control": "a",
+  "treatments": ["b", "c"],
+  "data": {
+    "outcome": [1.2, 2.3, 1.8, 2.9, 3.1, 3.6, 4.0, 4.4, 5.2],
+    "group": ["a", "a", "a", "b", "b", "b", "c", "c", "c"]
+  },
+  "expected": {
+    "statistic": [3.385372032975532, 6.534555319464403],
+    "pValue": [0.026045979499419, 0.001178902231731]
+  },
+  "tolerance": {
+    "statisticAbsolute": 1e-10,
+    "pValueAbsolute": 0.0001
+  },
+  "notes": [
+    "The statistic values are the pooled-variance treatment-minus-control t statistics.",
+    "SciPy and rStats.js use independent numerical integration implementations for the simultaneous multivariate-t probabilities; p-value comparison is therefore tolerance-based.",
+    "The pinned rStats.js v1.43.0 TSDoc example reports p-values 0.026103399464872296 and 0.0011111316275120736 for the same data.",
+    "This fixture is an independent-library cross-check, not an R oracle fixture."
+  ]
+}
