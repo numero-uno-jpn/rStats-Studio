@@ -911,3 +911,10 @@
 - Reviewed `rmaMh`, `rmaPeto` and `rmaGlmm` contracts and implementations.
 - Clarified common-effect MH/Peto versus GLMM random effects; UM.FS/UM.RS/CM.EL/CM.AL and ML/EE; quadrature restrictions; raw-count likelihood versus auxiliary continuity-corrected yi/vi; and model-specific uninformative-study handling.
 - Recorded contract/runtime mismatches: add default metadata (1 vs runtime 0.5) and btt index constraint (zero-based vs runtime one-based). Marked `meta.sparse` reviewed; counts are now **154 reviewed, 14 draft**.
+
+
+## 2026-12-20 — Step 104: complete network meta-analysis review
+
+- Reviewed `netmeta`, `netcomb`, `discomb` and `decompDesign` contracts and implementation.
+- Resolved the open tau² default: omitted tau² is estimated by generalized DerSimonian–Laird when df.Q > 0, otherwise it remains zero; explicit tau² is fixed.
+- Verified connectedness, multi-arm covariance/consistency, contrast orientation, confidence levels/prediction-df limit, Q decomposition and additive component model restrictions. Marked `meta.network` reviewed; counts are now **155 reviewed, 13 draft**.
