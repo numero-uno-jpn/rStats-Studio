@@ -841,3 +841,10 @@
 - Reviewed `lda` and `ldaPredict` contracts and implementation.
 - Verified pooled within-class covariance, common-covariance/multivariate-normal model, rank and class-count limits, prior normalization, missing-data handling, leave-one-out CV return type and plug-in prediction behavior.
 - Clarified that CV output is not a fitted model and that priors affect posterior probabilities. Marked `multivariate.lda` reviewed; counts are now **144 reviewed, 24 draft**.
+
+
+## 2026-12-20 — Step 94: complete naive Bayes review
+
+- Reviewed `naiveBayes` and `naiveBayesPredict` contracts and implementation.
+- Verified class-frequency priors, conditional-independence model, Gaussian/categorical likelihoods, Laplace smoothing, unseen-level handling, posterior outputs and numeric-predictor SD requirements.
+- Identified and recorded an API description/runtime discrepancy: `naAction` is described as defaulting to `omit`, but when omitted the implementation skips missing values per predictor; row-wise omission occurs only when `naAction` is explicitly supplied. The guide documents runtime behavior pending upstream reconciliation. Marked `multivariate.bayes-classifier` reviewed; counts are now **145 reviewed, 23 draft**.
