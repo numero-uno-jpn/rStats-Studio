@@ -1204,3 +1204,10 @@
 - Preserved conditional versus marginal estimands; Laplace/adaptive quadrature limits and no-p-value glmer summaries; cumulative threshold/proportional-odds structure and conditional versus zero-random-effect predictions; independent-cluster/sandwich large-sample assumptions; simple ids=~1 weighted design and HC0×n/(n−1) correction; and baseline-category reference order, penalty/standard-error caveat and offset limitation.
 - Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 65 of 168 entries.
 - Next: translate concepts 66–70, covering beta regression, Tobit/censored regression, quantile regression, robust regression and nonlinear regression.
+
+## 2026-12-20 — Step 158: Spanish translation batch 14
+
+- Translated concepts 66–70 into Spanish: beta regression, Tobit censored regression, quantile regression, robust M/MM regression and nonlinear least-squares regression.
+- Preserved strict (0,1) beta support and separate precision model; Tobit censoring versus truncation and latent-response interpretation; conditional quantile rather than mean estimand; M versus MM psi/start/weight restrictions and leverage caveat; and nonlinear starting-value, identifiability, Gauss–Newton/port bounds and offset restrictions.
+- Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 70 of 168 entries.
+- Next: translate concepts 71–75, covering penalized regression, log-linear models, paired-comparison models, maximum-likelihood estimation and the free one-way design.
