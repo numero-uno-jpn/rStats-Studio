@@ -771,7 +771,6 @@
               "predict",
               "causal-effect",
               "diagnostic-accuracy",
-              "agreement",
               "explore",
               "interpret-current-data"
             ]
