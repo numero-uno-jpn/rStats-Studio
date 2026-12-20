@@ -188,6 +188,11 @@
             "path": "studyContext.pairedMeanComparison.sameConstructConfirmed",
             "op": "eq",
             "value": true
+          },
+          {
+            "path": "studyContext.pairedMeanComparison.measurementsAreValuesConfirmed",
+            "op": "eq",
+            "value": true
           }
         ]
       },
@@ -12104,6 +12109,44 @@
       "reason": {
         "en": "The selected columns are not confirmed to measure the same construct in compatible units; their difference is not interpretable.",
         "ja": "選択した2列が互換性のある単位で同じ構成概念を測定していると確認できません。差を解釈できません。"
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 180,
+      "evidenceRefs": [
+        "paired-t-mean-difference",
+        "paired-mean-audit.md"
+      ],
+      "testCaseIds": [],
+      "status": "source-checked"
+    },
+    {
+      "id": "paired-mean-abstain-identifier-or-code",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "paired-t-mean-difference"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-paired-means"
+          },
+          {
+            "path": "studyContext.pairedMeanComparison.measurementsAreValuesConfirmed",
+            "op": "in",
+            "value": [
+              false,
+              "unsure"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "At least one selected column may be an identifier or category code rather than a measured value; verify its role before comparing means.",
+        "ja": "選択列の少なくとも一方が測定値ではなく識別子・カテゴリーコードの可能性があります。平均を比較する前に役割を確認してください。"
       },
       "severity": "warning",
       "hardConstraint": true,
