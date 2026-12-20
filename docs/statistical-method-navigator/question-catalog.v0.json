@@ -1871,6 +1871,75 @@
           }
         ]
       }
+    },
+    {
+      "id": "association-boschloo-event-level",
+      "prompt": {
+        "en": "Which outcome category is the event or success?",
+        "ja": "アウトカムのどのカテゴリーをイベント・成功として扱いますか？"
+      },
+      "help": {
+        "en": "Boschloo's two-sample test uses the first outcome category as the event count in each group. Choose the scientifically meaningful event level; do not choose based on the observed p-value.",
+        "ja": "Boschlooの2標本検定では、各群の第1アウトカムカテゴリーをイベント数として扱います。科学的に意味のあるイベント水準を選び、観測されたp値を見て選択してはいけません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.association.eventLevel",
+      "optionsSource": "profile.associationOutcomeLevels",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 184,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "association"
+          },
+          {
+            "path": "studyContext.association.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.association.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.categoryCountA",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.association.categoryCountB",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.association.inferenceFramework",
+            "op": "eq",
+            "value": "independent-binomial-samples"
+          },
+          {
+            "path": "studyContext.association.groupColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.outcomeColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.association.eventLevel",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
     }
   ]
 }
