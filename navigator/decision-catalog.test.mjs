@@ -1039,7 +1039,7 @@ test("Welch one-way intake collects a confirmed omnibus independent-groups desig
  const profile=welchOneWayProfile();let context={},answered=[];
  const step=(id,value)=>{
   const question=getNextQuestion(questions,rules,profile,context,answered);
-  assert.equal(question?.id,id);
+  assert.equal(question?.id,id,"Expected "+id+" but got "+question?.id+"; context="+JSON.stringify(context)+"; answered="+JSON.stringify(answered));
   const result=applyQuestionAnswer(context,question,value,profile,answered);
   context=result.studyContext;answered=result.answeredQuestionIds;
  };
