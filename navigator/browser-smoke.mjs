@@ -388,7 +388,7 @@ async function testFriedmanExecution(page){
  await answerQuestion(page,"Are different participants/blocks independent of one another","Yes");
  await answerQuestion(page,"What is the primary comparison target across these related conditions","An overall omnibus comparison across conditions");
  await answerQuestion(page,"Has your analysis plan specified a particular rank-based procedure for the overall comparison","Friedman was prespecified");
- const method=page.locator("#navigatorFlow .navigator-method").filter({hasText:"Friedman rank sum test"});
+ const method=page.locator("#navigatorFlow .navigator-method").filter({hasText:"Friedman rank-sum omnibus test"});
  await method.waitFor();
  const runButton=page.locator('[data-navigator-run="friedman-complete-block-omnibus"]');
  await runButton.waitFor();await runButton.click();
