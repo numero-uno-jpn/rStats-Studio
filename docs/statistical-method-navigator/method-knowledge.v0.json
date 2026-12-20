@@ -1871,11 +1871,11 @@
         "entry": "root",
         "export": "propTest",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
+        "status": "implemented",
         "api": "propTest([[successes1, failures1], [successes2, failures2], ...]); default two-sided equality test and 95% confidence level. With two groups, continuity correction defaults to true and the interval is for p1 − p2; with three or more groups, the test is omnibus.",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/propTest.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "implemented-and-verified"
       },
       "evidence": [
         {
@@ -1892,10 +1892,10 @@
         }
       ],
       "review": {
-        "status": "source-checked",
+        "status": "verified",
         "reviewedOn": "2026-12-20",
-        "confidence": "moderate",
-        "notes": "Source audit against v1.43.0: propTest accepts one-sample, two-sample, and k-sample counts; this Navigator route is restricted to k >= 2 independent groups. The result returns group proportions, X-squared, df, pValue, warnings, and a confInt only for k=2. The approximation warning is emitted for expected successes or failures below 5; expected counts are not returned."
+        "confidence": "high",
+        "notes": "Source audit against v1.43.0: propTest accepts one-sample, two-sample, and k-sample counts; this Navigator route is restricted to k >= 2 independent groups. The result returns group proportions, X-squared, df, pValue, warnings, and a confInt only for k=2. The approximation warning is emitted for expected successes or failures below 5; expected counts are not returned. Studio execution delegates the chi-square test, p-value, warnings, and two-group interval to rStats.js propTest. The adapter only aggregates per-group success/failure counts and records missingness; no expected counts or test statistics are calculated locally."
       }
     },
     {
