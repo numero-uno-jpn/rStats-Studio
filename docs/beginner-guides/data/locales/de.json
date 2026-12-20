@@ -2697,6 +2697,169 @@
         "Verwenden Sie ein Cox-Modell mit zeitabhängigen Termen, wenn sich Kovariaten oder Effekte im Verlauf der Nachbeobachtung ändern.",
         "Verwenden Sie die Schätzung kumulativer Inzidenzen, wenn die absolute Ereigniswahrscheinlichkeit bei konkurrierenden Risiken der Zielparameter ist."
       ]
+    },
+    {
+      "id": "model.survival.time-dependent",
+      "title": "Cox-Modelle mit zeitabhängigen Kovariaten oder Effekten",
+      "summary": "Verwendet Start-/Stopp-Risikointervalle oder Zeittransformationen, um sich ändernde Kovariaten oder nicht-proportionale Effekte abzubilden.",
+      "question": "Wie hängt die Hazard mit Prädiktoren zusammen, deren Werte oder Effekte sich während der Nachbeobachtung ändern?",
+      "whenToUse": [
+        "Verwenden Sie Counting-Process-Daten, wenn sich die Kovariatenwerte einer Person im Zeitverlauf ändern oder ein verzögerter Eintritt bzw. mehrere Intervalle dargestellt werden müssen.",
+        "Verwenden Sie einen zeitabhängigen Koeffizienten, wenn sich der Effekt eines Prädiktors selbst mit der Zeit ändert.",
+        "Verwenden Sie tmerge, um personenspezifische Intervalle (tstart, tstop] zu erstellen und zeitabhängige Kovariaten oder Ereignisse hinzuzufügen; survSplit teilt vorhandene Überlebensintervalle an vorgegebenen Zeitpunkten."
+      ],
+      "assumptions": [
+        "Die Intervalle jeder Person sind geordnet und überschneiden sich nicht; die Risikomenge verwendet start < t <= stop.",
+        "Zeitabhängige Kovariaten müssen verfügbar sein, ohne Informationen zu verwenden, die erst nach Beginn des Intervalls vorliegen.",
+        "Zeitabhängige Kovariaten und zeitabhängige Koeffizienten sind unterschiedliche Modellstrukturen.",
+        "Die gewöhnliche Proportional-Hazards-Annahme wird nur für Terme gelockert, denen ausdrücklich ein zeitabhängiger Effekt zugewiesen wurde.",
+        "Der erste Aufruf von tmerge erfordert eine Zeile pro Person; spätere Daten werden anhand von id zugeordnet. Bei gleichen Zeitpunkten behält tdc/event den letzten Wert bei, während cumtdc/cumevent Werte aufsummieren."
+      ],
+      "interpretation": [
+        "Eine zeitabhängige Kovariate verändert den Prädiktorwert, während der Koeffizient konstant bleiben kann.",
+        "Ein zeitabhängiger Koeffizient verändert die Hazard Ratio im Zeitverlauf, selbst wenn der Prädiktorwert feststeht.",
+        "Das Modell schätzt Effekte bedingt darauf, dass eine Person zum jeweiligen Ereigniszeitpunkt noch unter Risiko steht.",
+        "Eine tdc-Aktualisierung gilt ab ihrem Aktualisierungszeitpunkt; eine fehlende Aktualisierung wird standardmäßig verworfen und der zuletzt beobachtete Wert fortgeschrieben. Der Standardwert für delay ist null."
+      ],
+      "cautions": [
+        "Die Verwendung zukünftiger Informationen in einer zeitabhängigen Kovariate kann Immortal-Time- oder Look-ahead-Bias verursachen.",
+        "Falsch festgelegte Intervallgrenzen verändern, welche Personen als gefährdet gelten.",
+        "Die Cox-Option für Zeittransformationen erweitert die Daten an Ereigniszeitpunkten und kann den Rechenaufwand erhöhen.",
+        "survSplit teilt nur an Schnittpunkten, die strikt innerhalb eines Intervalls liegen, und belässt das Ereignis im letzten Teilintervall. Prüfen Sie die Statuskodierung und die resultierenden Intervallgrenzen."
+      ],
+      "alternatives": [
+        "Verwenden Sie ein gewöhnliches Cox-Modell für feste Baseline-Kovariaten unter der Proportional-Hazards-Annahme.",
+        "Verwenden Sie ein parametrisches Überlebenszeitmodell, wenn die Zeitverteilung und die Kovariateneffekte besser parametrisch beschrieben werden können."
+      ]
+    },
+    {
+      "id": "model.survival.frailty",
+      "title": "Cox-Modelle mit gemischten Effekten und Frailty-Modelle",
+      "summary": "Ergänzt ein Cox-Modell um normalverteilte Zufallseffekte, um unbeobachtete Risikounterschiede zwischen Clustern oder Personen abzubilden.",
+      "question": "Wie hängen Kovariaten mit Ereignis-Hazards zusammen, wenn unbeobachtete Risikounterschiede zwischen Gruppen berücksichtigt werden?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren, wenn Personen in Zentren, Familien oder anderen Gruppen verschachtelt sind und ein latenter gruppenspezifischer Risikoeffekt wissenschaftlich sinnvoll ist.",
+        "Verwenden Sie coxme für normalverteilte Zufallseffekte im Cox-Modell."
+      ],
+      "assumptions": [
+        "Die Zufallseffekte folgen der angegebenen Normalverteilung und bilden die Gruppenstruktur ab.",
+        "Die partielle Likelihood und ihre numerische Approximation müssen angemessen sein.",
+        "Das Modell schätzt bedingte Effekte gegeben die Zufallseffekte und keine Bevölkerungsmittelwerteffekte.",
+        "coxme erfordert einen Term für Zufallseffekte und verwendet normalverteilte Zufallseffekte. Die standardmäßige dünnbesetzte Approximation ist [50, 0.02]; sparse = false fordert die exakte Laplace-Approximation an."
+      ],
+      "interpretation": [
+        "Feste Effekte beschreiben Hazard Ratios bedingt auf die gruppenspezifischen Zufallseffekte.",
+        "Die Varianzen der Zufallseffekte beschreiben die Heterogenität des Basisrisikos zwischen Gruppen.",
+        "Die standardmäßige dünnbesetzte Approximation und die exakte Behandlung gleicher Ereigniszeiten unterscheiden sich von coxph."
+      ],
+      "cautions": [
+        "Eine robuste Sandwich-Varianz in coxph ist nicht dasselbe wie ein Frailty- bzw. Zufallseffektmodell.",
+        "Eine monotone partielle Likelihood kann eine Warnung auslösen, dass ein Koeffizient möglicherweise unendlich ist; ein solcher zurückgegebener Koeffizient ist keine konvergierte Schätzung.",
+        "Die dünnbesetzte Approximation kann die numerische Genauigkeit beeinflussen.",
+        "coxme vergleicht Ereigniszeiten exakt, anders als das zeitliche Zusammenführen in coxph. Gewichte müssen positiv und endlich sein; bei monotoner partieller Likelihood kann ein nicht konvergierter Koeffizient mit Warnung zurückgegeben werden."
+      ],
+      "alternatives": [
+        "Verwenden Sie coxph mit cluster-robuster Varianz, wenn robuste Inferenz ohne Modellierung eines Zufallseffekts gewünscht ist.",
+        "Verwenden Sie ein gewöhnliches Cox-Modell, wenn die Personen unabhängig sind."
+      ]
+    },
+    {
+      "id": "model.survival.competing",
+      "title": "Kumulative Inzidenz bei konkurrierenden Risiken und Fine-Gray-Regression",
+      "summary": "Schätzt die Wahrscheinlichkeit einer bestimmten Ereignisursache im Zeitverlauf und modelliert deren Subdistribution-Hazard, wenn andere Ereignisursachen zuerst eintreten können.",
+      "question": "Wie hoch ist die Wahrscheinlichkeit, das interessierende Ereignis bis zum Zeitpunkt t zu erleben, wenn andere Ereignistypen dies verhindern können?",
+      "whenToUse": [
+        "Verwenden Sie die Schätzung der kumulativen Inzidenz, wenn mehrere einander ausschließende Ereignisursachen möglich sind.",
+        "Verwenden Sie die Fine-Gray-Regression, wenn Kovariateneffekte auf die Subdistribution-Hazard im Mittelpunkt stehen."
+      ],
+      "assumptions": [
+        "Konkurrierende Ereignisse sind eigenständige Ergebnisarten und dürfen bei der Schätzung des absoluten Risikos nicht wie gewöhnliche unabhängige Zensierungen behandelt werden.",
+        "Der Aalen-Johansen-Schätzer schätzt die kumulative Inzidenz.",
+        "Die Fine-Gray-Regression verwendet Zensierungsgewichte und modelliert eine Subdistribution-Hazard; ihre Hazard Ratio unterscheidet sich von einer ursachenspezifischen Cox-Hazard-Ratio.",
+        "Die Zensierungsverteilung und die Kodierung der Ereignisursachen müssen korrekt angegeben sein.",
+        "Die Zensierungsgewichte der Fine-Gray-Regression werden aus der Zensierungsverteilung geschätzt; für cengroup können getrennte Zensierungskurven verwendet werden. In cuminc beeinflusst strata den Gray-Test, nicht aber die geschätzten kumulativen Inzidenzkurven.",
+        "cuminc verwendet standardmäßig cencode = 0 und behandelt alle anderen Statuscodes als Ereignisursachen. Ohne Gruppierungsvariable gibt es Kurven zurück, berechnet aber keinen Gray-Test; strata wirkt sich nur auf den Test aus."
+      ],
+      "interpretation": [
+        "Eine Kurve der kumulativen Inzidenz schätzt die Wahrscheinlichkeit, dass das interessierende Ereignis bis zum jeweiligen Zeitpunkt in Anwesenheit konkurrierender Ereignisse eintritt.",
+        "Ein Fine-Gray-Koeffizient wird auf der Skala der Subdistribution-Hazard interpretiert.",
+        "Die kumulativen Inzidenzen aller Ursachen unterliegen der Einschränkung, dass eine Person nur ein erstes Ereignis erleben kann.",
+        "crr verwendet standardmäßig failcode = 1 und cencode = 0. Es schätzt Zensierungsgewichte mit survfit und kann getrennte Zensierungskurven nach cengroup schätzen; die Sandwich-Varianz auf Personenebene ist standardmäßig aktiviert."
+      ],
+      "cautions": [
+        "Verwenden Sie Kaplan-Meier nicht mit als zensiert behandelten konkurrierenden Ereignissen, um das absolute Ereignisrisiko zu schätzen; dies überschätzt im Allgemeinen die Inzidenz.",
+        "Interpretieren Sie eine Fine-Gray-Hazard-Ratio nicht als ursachenspezifische Hazard-Ratio.",
+        "Geben Sie das interessierende Ereignis und die konkurrierenden Ursachen ausdrücklich an.",
+        "crr verwendet standardmäßig 10 Newton-Iterationen und gibt Koeffizienten auch dann zurück, wenn keine Konvergenz erreicht wurde. Prüfen Sie die Konvergenz, bevor Sie die Anpassung interpretieren."
+      ],
+      "alternatives": [
+        "Verwenden Sie eine ursachenspezifische Cox-Regression, wenn die momentane ursachenspezifische Hazard der wissenschaftliche Estimand ist; das Zensieren anderer Ereignistypen schätzt nicht die kumulative Inzidenz.",
+        "Verwenden Sie den Gray-Test, um kumulative Inzidenzkurven zwischen Gruppen zu vergleichen."
+      ]
+    },
+    {
+      "id": "test.survival.gray",
+      "title": "Gray-Test für kumulative Inzidenz bei konkurrierenden Risiken",
+      "summary": "Vergleicht die kumulativen Inzidenzfunktionen einer bestimmten Ereignisursache zwischen unabhängigen Gruppen.",
+      "question": "Unterscheiden sich die Gruppen hinsichtlich der Wahrscheinlichkeit, das interessierende Ereignis im Zeitverlauf bei vorhandenen konkurrierenden Ereignissen zu erleben?",
+      "whenToUse": [
+        "Verwenden Sie den Test, wenn das Ergebnis konkurrierende Ereignistypen umfasst und kumulative Inzidenzen zwischen mindestens zwei Gruppen verglichen werden sollen.",
+        "Geben Sie die Ereignisursache und einen etwaigen Gewichtungsparameter vor der Interpretation des Tests an."
+      ],
+      "assumptions": [
+        "Die Personen sind zwischen den Gruppen unabhängig.",
+        "Die Codes für das interessierende Ereignis, konkurrierende Ereignisse und Zensierungen sind korrekt angegeben.",
+        "Der Test verwendet den Aalen-Johansen-Schätzer der kumulativen Inzidenz und eine gewichtete Teststatistik.",
+        "Die Standardgewichtung ist rho = 0 (G(t-)^0); mindestens zwei Gruppen sind erforderlich und cencode hat standardmäßig den Wert 0."
+      ],
+      "interpretation": [
+        "Ein kleiner p-Wert spricht dafür, dass sich die kumulativen Inzidenzfunktionen der ausgewählten Ursache unterscheiden.",
+        "Der Parameter rho steuert die Gewichtung G(t-)^rho im Test; er verändert nicht die geschätzten Kurven.",
+        "Der Test verwendet Schätzungen der kumulativen Inzidenz nach Aalen-Johansen und Korrekturen der Varianz für endliche Stichproben bei gleichen Zeitpunkten sowohl der Ziel- als auch der konkurrierenden Ereignisse."
+      ],
+      "cautions": [
+        "Der Gray-Test ist nicht der gewöhnliche Log-Rank-Test für das Gesamtüberleben.",
+        "Ohne Gruppierungsvariable werden kumulative Inzidenzkurven zurückgegeben, aber kein Gray-Test berechnet.",
+        "Die Definition der konkurrierenden Ereignisse und der interessierenden Ursache bestimmt die getestete Fragestellung.",
+        "Die Option strata verändert die Anpassung des Gray-Tests, nicht aber die kumulativen Inzidenzkurven; ohne Gruppierungsvariable wird kein Gray-Test berechnet."
+      ],
+      "alternatives": [
+        "Verwenden Sie den Log-Rank-Test zum Vergleich ereignisfreier Überlebenskurven, wenn konkurrierende Risiken nicht im Mittelpunkt stehen.",
+        "Verwenden Sie die Fine-Gray-Regression für um Kovariaten bereinigte Effekte auf die Subdistribution-Hazard."
+      ]
+    },
+    {
+      "id": "model.survival.parametric",
+      "title": "Parametrische Überlebenszeitregression",
+      "summary": "Passt eine festgelegte Überlebenszeitverteilung an und verknüpft deren Parameter mit Prädiktoren, häufig mit einer Interpretation als Accelerated-Failure-Time-Modell.",
+      "question": "Wie verändern Prädiktoren die Verteilung oder typische Zeit bis zum Ereignis unter einem gewählten parametrischen Modell?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren, wenn eine parametrische Überlebenszeitverteilung wissenschaftlich plausibel oder für Extrapolationen nützlich ist.",
+        "Wählen Sie je nach benötigter Form und Interpretation eine Verteilung wie Weibull, Extremwert-, Logistik-, Normal- oder t-Verteilung.",
+        "Unterstützte Zensierungsarten sind rechts, links, Intervall und interval2. Counting-Process-Daten mit Start-/Stopp-Zeiten werden nicht unterstützt."
+      ],
+      "assumptions": [
+        "Die gewählte parametrische Verteilung und ihr Randverhalten sind angemessen.",
+        "Rechts-, Links- oder Intervallzensierung muss korrekt dargestellt werden.",
+        "Die aktuelle Implementierung unterstützt keine Counting-Process-Daten mit Start-/Stopp-Zeiten.",
+        "Die Standardverteilung ist Weibull.",
+        "Der Zensierungstyp ist standardmäßig rechts und die Verteilung Weibull. Für die t-Verteilung sind standardmäßig 4 Freiheitsgrade festgelegt (Minimum 3); intervallzensierte Daten erfordern einen zweiten Zeitwert."
+      ],
+      "interpretation": [
+        "Bei einer AFT-Interpretation sind exponentierte Koeffizienten Zeitverhältnisse: Werte über eins weisen unter der Modellkodierung auf längere Ereigniszeiten hin.",
+        "Skala und Verteilung bestimmen die Beziehung zwischen dem linearen Prädiktor und der Überlebenszeitverteilung.",
+        "Vorhergesagte Überlebenskurven und Quantile hängen von der angepassten Verteilung ab."
+      ],
+      "cautions": [
+        "AFT-Zeitverhältnisse sind keine Cox-Hazard-Ratios.",
+        "Eine ungeeignete Randverteilung kann langfristige Extrapolationen unzuverlässig machen.",
+        "Das standardmäßige Weibull-Modell sollte nicht ohne Prüfung der Anpassungsgüte gewählt werden.",
+        "Fallgewichte müssen strikt positiv sein. Eine feste Skala kann nicht mit mehreren Strata kombiniert werden; fehlende Modellzeilen werden ausgelassen."
+      ],
+      "alternatives": [
+        "Verwenden Sie die Cox-Regression, wenn die Baseline-Hazard nicht parametrisch festgelegt werden soll.",
+        "Verwenden Sie Kaplan-Meier-Schätzungen für nichtparametrische deskriptive Überlebenskurven."
+      ]
     }
   ]
 }
