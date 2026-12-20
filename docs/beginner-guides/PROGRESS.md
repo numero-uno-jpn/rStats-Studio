@@ -391,3 +391,8 @@
 
 - Reviewed the full public contracts for `kappa2`, `kappamFleiss` and `kendallW`.
 - Added Cohen's kappa's unweighted default and text-sorted category ordering (including the 10-before-2 edge case), Fleiss exact/Conger behavior, and Kendall W's disabled-by-default tie correction.
+
+## 2026-12-20 — Step 58: document method-comparison regression defaults
+
+- Reviewed the full public `mcreg` contract.
+- Added Passing–Bablok as the default method, analytical CI default (jackknife for weighted Deming), Deming errorRatio=1 convention, bootstrap defaults and missing-pair behavior.
