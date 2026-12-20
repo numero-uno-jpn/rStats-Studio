@@ -6337,11 +6337,9 @@
             "value": true
           },
           {
-            "not": {
-              "path": "studyContext.agreement.measurementScale",
-              "op": "exists",
-              "value": false
-            }
+            "path": "studyContext.agreement.measurementScale",
+            "op": "exists",
+            "value": false
           }
         ]
       },
@@ -6403,6 +6401,13 @@
               "path": "studyContext.agreement.categoryOrderConfirmed",
               "op": "eq",
               "value": false
+            }
+          },
+          {
+            "not": {
+              "path": "studyContext.agreement.categoryOrderConfirmed",
+              "op": "eq",
+              "value": true
             }
           }
         ]
@@ -6466,6 +6471,16 @@
               "op": "exists",
               "value": false
             }
+          },
+          {
+            "path": "studyContext.agreement.measurementScale",
+            "op": "eq",
+            "value": "ordinal"
+          },
+          {
+            "path": "studyContext.agreement.weight",
+            "op": "exists",
+            "value": false
           }
         ]
       },
