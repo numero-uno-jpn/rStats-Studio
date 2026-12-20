@@ -152,3 +152,16 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The direction of the relative effect is translated correctly: values below 0.5 correspond to X tending to be larger than Y, and the `greater` alternative is correctly described. The translation also preserves the distinction from median/distribution equality and the unbounded approximation caveat for the confidence interval. No correction proposed.
+
+### `test.rank.paired`
+
+**Status:** reviewed — findings.
+
+All eight fields and all array elements were checked. The Pratt convention, zero-difference handling, conditional exact inference, Hodges–Lehmann estimate and non-equivalence caution are otherwise correctly translated.
+
+**Finding 1**
+- **Field:** `summary`
+- **Severity:** Major (mistranslation of the tested quantity)
+- **Existing:** 「ペア内差の符号と順位を使い、指定した基準シフトと対応測定値を比較します。」
+- **Suggested replacement:** 「ペア内差の符号と順位を用いて、対応のある測定値の差が指定した基準シフトと整合するかを検定します。」
+- **Rationale:** The English source says the signed ranks of within-pair differences are used to compare paired measurements with a reference shift. The current Japanese wording says the reference shift is compared with the paired measurements themselves, leaving the tested within-pair difference unclear. The replacement explicitly identifies the difference as the quantity under test.
