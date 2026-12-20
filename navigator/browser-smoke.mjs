@@ -56,11 +56,18 @@ async function answerProfileOption(page, prompt, prefix) {
 }
 
 async function testCategoricalAssociation(page, csv, dependenceLabel, frameworkLabel, expectedMethod, forbiddenMethods = []) {
+  let importDialog = null;
+  page.on("dialog", async dialog => { importDialog = dialog.message(); await dialog.dismiss(); });
   await page.goto(baseUrl);
   await page.locator('[data-sheet="data"]').click();
   await page.locator("#csv").setInputFiles({ name: "categorical-association.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
   await page.locator("#csv").dispatchEvent("change");
-  await page.waitForFunction(() => document.querySelector("#dataset")?.textContent === "categorical-association.csv");
+  try {
+    await page.waitForFunction(() => document.querySelector("#dataset")?.textContent === "categorical-association.csv", { timeout: 5000 });
+  } catch {
+    const state = await page.evaluate(() => ({ dataset: document.querySelector("#dataset")?.textContent, shape: document.querySelector("#shape")?.textContent }));
+    throw new Error("Categorical CSV import did not complete: " + JSON.stringify(state) + (importDialog ? "; import dialog: " + importDialog : ""));
+  }
   const importedShape = await page.locator("#shape").textContent();
   if (!importedShape.includes("2 variables")) throw new Error("Categorical CSV profile has an unexpected shape: " + importedShape);
   await page.locator('[data-sheet="navigator"]').click();
