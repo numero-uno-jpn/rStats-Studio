@@ -626,8 +626,8 @@
 .analysis-worksheet-heading,.analysis-top-nav,.notebook-inspector>.inspector-heading{border-bottom:1px solid var(--theme-border);padding-bottom:8px}
 .analysis-worksheet-heading>div:last-child{display:flex;align-items:center;gap:4px;margin-left:auto}
 
-.analysis-top-nav{grid-template-columns:minmax(0,28rem) auto auto minmax(0,1fr);justify-content:space-between;align-items:center}
-.analysis-top-nav>.pane-expand-button{justify-self:end}
+.analysis-top-nav{grid-template-columns:auto minmax(0,24rem) minmax(0,1fr);justify-content:space-between;align-items:center}
+.analysis-top-nav>.pane-expand-button{grid-column:3;justify-self:end}
 @media(max-width:640px){.analysis-top-nav{grid-template-columns:minmax(0,1fr)}}
 
 
@@ -958,9 +958,6 @@ details.analysis-provenance-panel>summary{cursor:pointer;font-weight:700}
 .app-frame-analysis .analysis-layout>.pane-resizer:focus-visible{outline:none}
 .app-frame-analysis.data-pane-expanded .analysis-layout>.pane-resizer,.app-frame-analysis.centre-pane-expanded .analysis-layout>.pane-resizer{display:none}
 @media(max-width:1180px){.app-frame-analysis .analysis-layout>.pane-resizer{display:none}}
-/* "Data overview" while the overview is shown: nothing to do, so it is disabled (DADS: disabled buttons look inactive). */
-.data-overview-button:disabled{cursor:default;opacity:.5}
-.data-overview-button:disabled:hover{background:var(--theme-btn-secondary-bg)}
 /* A disabled button looks inactive (DADS) and does not react to the pointer. */
 .ui-button:disabled{cursor:not-allowed;opacity:.45}
 .ui-button--secondary:disabled:hover{background:var(--theme-btn-secondary-bg)}
@@ -970,3 +967,10 @@ details.analysis-provenance-panel>summary{cursor:pointer;font-weight:700}
 .chart-builder-body{display:grid;grid-template-columns:minmax(0,3fr) minmax(14rem,1fr);gap:16px;align-items:start}
 .chart-builder-figure{min-width:0}
 @media(max-width:900px){.chart-builder-body{grid-template-columns:minmax(0,1fr)}}
+
+/* The centre's view switch (segmented): the chosen view is filled, the others tonal. */
+.centre-view-switch{display:inline-flex;gap:2px;padding:3px;border-radius:999px;background:var(--theme-btn-secondary-bg)}
+.centre-view-switch button{min-height:38px;padding:0 16px;border:0;border-radius:999px;background:transparent;color:var(--theme-text-primary);font:inherit;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
+.centre-view-switch button:hover{background:var(--theme-btn-secondary-hover)}
+.centre-view-switch button[aria-pressed="true"]{background:var(--theme-btn-primary-bg);color:var(--theme-btn-primary-text)}
+.centre-view-switch button:focus-visible{outline:3px solid var(--dads-focus);outline-offset:2px}

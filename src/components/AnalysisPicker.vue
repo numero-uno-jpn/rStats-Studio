@@ -32,6 +32,7 @@ async function show() {
   if (!panel.value?.open) panel.value?.showModal();
   searchInput.value?.focus();
 }
+defineExpose({ show });
 function hide({ focusTrigger = true } = {}) {
   if (!open.value) return;
   if (panel.value?.open) panel.value.close();

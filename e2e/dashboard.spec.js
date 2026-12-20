@@ -10,6 +10,8 @@ async function setUiLocale(page, locale) {
 
 // Analyses are chosen in the analysis picker panel; the data overview comes from the Data menu.
 async function openAnalysisPicker(page) {
+  // The analysis picker shows in the "Analysis" view: switch to it first.
+  if (!(await page.locator('.analysis-picker-button:visible').count())) await page.locator('.centre-view-switch [data-view="analysis"]:visible').first().click();
   const button = page.locator('.analysis-picker-button:visible').first();
   if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
   return page.locator('.analysis-picker-panel:visible').first();
@@ -551,25 +553,29 @@ test('the worksheet pane is resized by dragging its edge or with the arrow keys,
   await expect(page.getByRole('separator', { name: 'Resize the worksheet pane' })).toHaveAttribute('aria-valuenow', '464');
 });
 
-test('"Chart" opens the chart builder from the centre heading and is disabled while it is shown', async ({ page }) => {
+test('the centre view switch: Data overview, Chart and Analysis; the analysis picker only in Analysis', async ({ page }) => {
   await page.goto('/rStats-Studio/');
-  const chart = page.getByRole('button', { name: 'Chart', exact: true });
-  await expect(chart).toBeEnabled();
+  const views = page.getByRole('group', { name: 'View' });
+  const overview = views.getByRole('button', { name: 'Data overview' });
+  const chart = views.getByRole('button', { name: 'Chart', exact: true });
+  const analysis = views.getByRole('button', { name: 'Analysis', exact: true });
+  await expect(overview).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.analysis-picker-button')).toHaveCount(0);
   await chart.click();
   await expect(page.locator('.chart-builder')).toBeVisible();
-  await expect(chart).toBeDisabled();
-  await expect(page.getByRole('button', { name: 'Data overview' })).toBeEnabled();
-});
-
-test('"Data overview" is disabled while the overview is shown', async ({ page }) => {
-  await page.goto('/rStats-Studio/');
-  const button = page.getByRole('button', { name: 'Data overview' });
-  await expect(button).toBeDisabled();
-  await selectAnalysis(page, 'descriptives');
-  await expect(button).toBeEnabled();
-  await button.click();
+  await expect(chart).toHaveAttribute('aria-pressed', 'true');
+  // No analysis chosen yet: "Analysis" opens the picker.
+  await analysis.click();
+  await expect(analysis).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.analysis-picker-panel:visible')).toHaveCount(1);
+  await page.locator('.analysis-picker-panel:visible').first().locator('[data-section="descriptives"]').click();
+  await expect(page.locator('.options-card')).toBeVisible();
+  await overview.click();
   await expect(page.locator('.data-overview')).toBeVisible();
-  await expect(button).toBeDisabled();
+  await expect(page.locator('.analysis-picker-button')).toHaveCount(0);
+  // Back to the analysis chosen before.
+  await analysis.click();
+  await expect(page.locator('.analysis-picker-button')).toContainText('Descriptive');
 });
 
 test('the analysis pane expands to the whole workspace and restores the three panes', async ({ page }) => {

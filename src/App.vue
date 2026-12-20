@@ -205,6 +205,26 @@ const paneToggleLabel = (messages, expanded, fallback) => {
 };
 const dataPaneToggleLabel = computed(() => paneToggleLabel(dataPaneToggleLabelMessages, dataPaneExpanded.value, 'Expand data area'));
 const paneResizeLabel = computed(() => (centrePaneToggleLabelMessages[locale.value] || centrePaneToggleLabelMessages.en).resize);
+// The centre's view switch: "Data overview", "Chart", "Analysis". The analysis picker shows only in "Analysis"; with no
+// analysis chosen yet, "Analysis" opens the picker (the centre keeps what it showed until one is chosen).
+const centreViewCopy = computed(() => centrePaneToggleLabelMessages[locale.value] || centrePaneToggleLabelMessages.en);
+const analysisPickerRef = ref(null);
+const choosingAnalysis = ref(false);
+const lastAnalysisSection = ref('');
+watch(section, (id) => {
+  if (!['data', 'variables', 'chart'].includes(id)) { lastAnalysisSection.value = id; choosingAnalysis.value = false; }
+});
+const analysisViewActive = computed(() => centerView.value === 'analysis' || choosingAnalysis.value);
+function showCentreView(view) {
+  if (view === 'analysis') {
+    if (lastAnalysisSection.value) { navigate(lastAnalysisSection.value); return; }
+    choosingAnalysis.value = true;
+    void nextTick(() => analysisPickerRef.value?.show());
+    return;
+  }
+  choosingAnalysis.value = false;
+  navigate(view === 'chart' ? 'chart' : 'data');
+}
 const centrePaneToggleLabel = computed(() => paneToggleLabel(centrePaneToggleLabelMessages, centrePaneExpanded.value, 'Expand analysis area'));
 function togglePaneExpanded(pane) {
   const apply = async () => {
@@ -788,9 +808,12 @@ onBeforeUnmount(()=>{window.removeEventListener('keydown',handleGlobalKeydown);w
         @pointerdown="startLeftPaneResize" @pointermove="moveLeftPaneResize" @pointerup="stopLeftPaneResize" @pointercancel="stopLeftPaneResize" @keydown="resizeLeftPaneWithKeyboard"></div>
       <div class="centre-pane">
       <nav class="analysis-top-nav" :aria-label="t('workspace')">
-      <AnalysisPicker v-model:search="analysisSearch" :section="section" :groups="visibleAnalysisGroups" :locale="locale" :t="t" id-prefix="analysis-picker" @select="navigate" />
-      <button type="button" class="ui-button ui-button--secondary data-overview-button" :disabled="centerView==='overview'" @click="navigate('data')">{{ dataMenuCopy.overview }}</button>
-      <button type="button" class="ui-button ui-button--secondary data-overview-button data-chart-button" :disabled="centerView==='chart'" @click="navigate('chart')">{{ dataMenuCopy.chart }}</button>
+      <div class="centre-view-switch" role="group" :aria-label="centreViewCopy.view">
+        <button type="button" data-view="overview" :aria-pressed="centerView==='overview' && !choosingAnalysis" @click="showCentreView('overview')">{{ dataMenuCopy.overview }}</button>
+        <button type="button" data-view="chart" :aria-pressed="centerView==='chart' && !choosingAnalysis" @click="showCentreView('chart')">{{ dataMenuCopy.chart }}</button>
+        <button type="button" data-view="analysis" :aria-pressed="analysisViewActive" @click="showCentreView('analysis')">{{ centreViewCopy.analysis }}</button>
+      </div>
+      <AnalysisPicker v-if="analysisViewActive" ref="analysisPickerRef" v-model:search="analysisSearch" :section="section" :groups="visibleAnalysisGroups" :locale="locale" :t="t" id-prefix="analysis-picker" @select="navigate" />
       <PaneExpandButton :expanded="centrePaneExpanded" :label="centrePaneToggleLabel" @toggle="togglePaneExpanded('centre')" />
       </nav>
       <section v-if="centerView==='overview'" class="data-centre data-overview" :aria-label="dataMenuCopy.overview">

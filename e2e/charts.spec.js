@@ -3,6 +3,8 @@ import { test, expect } from '@playwright/test';
 // The shared chart component (components/PlotChart.vue), checked on the Bland–Altman plot.
 
 async function selectAnalysis(page, section) {
+  // The analysis picker shows in the "Analysis" view: switch to it first.
+  if (!(await page.locator('.analysis-picker-button:visible').count())) await page.locator('.centre-view-switch [data-view="analysis"]:visible').first().click();
   const button = page.locator('.analysis-picker-button:visible').first();
   if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
   await page.locator('.analysis-picker-panel:visible').first().locator('[data-section="' + section + '"]').click();

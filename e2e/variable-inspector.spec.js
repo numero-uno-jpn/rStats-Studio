@@ -105,8 +105,10 @@ test('definitions are changed in the details and undone like any data change', a
 });
 
 test('a column picker opens the details from a candidate (button or "i") and from its preview', async ({ page }) => {
+  // The analysis picker shows in the "Analysis" view: switch to it first.
+  if (!(await page.locator('.analysis-picker-button:visible').count())) await page.locator('.centre-view-switch [data-view="analysis"]:visible').first().click();
   const button = page.locator('.analysis-picker-button:visible').first();
-  await button.click();
+  if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
   await page.locator('.analysis-picker-panel:visible [data-section="ttests"]').click();
   await page.locator('#outcome-variable').click();
   const age = page.locator('#outcome-variable-listbox [role="option"][data-value="age"]');

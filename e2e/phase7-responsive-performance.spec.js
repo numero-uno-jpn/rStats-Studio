@@ -10,6 +10,8 @@ async function setUiLocale(page, locale) {
 
 // Analyses are chosen in the analysis picker panel; the data overview comes from the Data menu.
 async function openAnalysisPicker(page) {
+  // The analysis picker shows in the "Analysis" view: switch to it first.
+  if (!(await page.locator('.analysis-picker-button:visible').count())) await page.locator('.centre-view-switch [data-view="analysis"]:visible').first().click();
   const button = page.locator('.analysis-picker-button:visible').first();
   if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
   return page.locator('.analysis-picker-panel:visible').first();

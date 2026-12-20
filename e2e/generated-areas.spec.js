@@ -5,6 +5,8 @@ import { test, expect } from '@playwright/test';
 // typed values, fitted models from a card) reaches rStats.js and shows its format() output. The statistics are
 // rStats.js's own tests; tests/generated-forms.test.js calls every binding.
 async function openGenerated(page, fn) {
+  // The analysis picker shows in the "Analysis" view: switch to it first.
+  if (!(await page.locator('.analysis-picker-button:visible').count())) await page.locator('.centre-view-switch [data-view="analysis"]:visible').first().click();
   const button = page.locator('.analysis-picker-button:visible').first();
   if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
   const panel = page.locator('.analysis-picker-panel:visible').first();

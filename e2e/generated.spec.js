@@ -3,6 +3,8 @@ import { test, expect } from '@playwright/test';
 // Generated forms (src/generated/): the sample bindings tTest, coxph, lm and emmeans on the default
 // clinical sample data. SHOT_DIR (optional) saves a screenshot of each form for review.
 async function openGenerated(page, fn) {
+  // The analysis picker shows in the "Analysis" view: switch to it first.
+  if (!(await page.locator('.analysis-picker-button:visible').count())) await page.locator('.centre-view-switch [data-view="analysis"]:visible').first().click();
   const button = page.locator('.analysis-picker-button:visible').first();
   if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();
   const panel = page.locator('.analysis-picker-panel:visible').first();

@@ -8,14 +8,14 @@ export const skipToMainLabels = { en: 'Skip to main content', ja: 'メインコ�
 export const reportButtonLabels = { en: 'Create report', ja: 'レポート作成', zh: '创建报告', ko: '보고서 만들기', es: 'Crear informe', de: 'Bericht erstellen', fr: 'Créer un rapport', 'pt-BR': 'Criar relatório' };
 
 export const centrePaneToggleLabelMessages = {
-  en: { expand: 'Expand analysis area', restore: 'Restore three panes', resize: 'Resize the worksheet pane' },
-  ja: { expand: '分析領域を拡大', restore: '3ペイン表示に戻す', resize: 'ワークシートの幅を変える' },
-  zh: { expand: '展开分析区域', restore: '恢复三栏视图', resize: '调整工作表窗格的宽度' },
-  ko: { expand: '분석 영역 확대', restore: '3개 패널로 복원', resize: '워크시트 패널 너비 조절' },
-  es: { expand: 'Ampliar área de análisis', restore: 'Restaurar tres paneles', resize: 'Cambiar el ancho de la hoja' },
-  de: { expand: 'Analysebereich erweitern', restore: 'Drei Bereiche wiederherstellen', resize: 'Breite des Arbeitsblatts ändern' },
-  fr: { expand: 'Agrandir la zone d’analyse', restore: 'Rétablir les trois volets', resize: 'Redimensionner la feuille' },
-  'pt-BR': { expand: 'Expandir área de análise', restore: 'Restaurar três painéis', resize: 'Redimensionar a planilha' },
+  en: { expand: 'Expand analysis area', restore: 'Restore three panes', resize: 'Resize the worksheet pane', view: 'View', analysis: 'Analysis' },
+  ja: { expand: '分析領域を拡大', restore: '3ペイン表示に戻す', resize: 'ワークシートの幅を変える', view: '表示', analysis: '分析' },
+  zh: { expand: '展开分析区域', restore: '恢复三栏视图', resize: '调整工作表窗格的宽度', view: '显示', analysis: '分析' },
+  ko: { expand: '분석 영역 확대', restore: '3개 패널로 복원', resize: '워크시트 패널 너비 조절', view: '보기', analysis: '분석' },
+  es: { expand: 'Ampliar área de análisis', restore: 'Restaurar tres paneles', resize: 'Cambiar el ancho de la hoja', view: 'Vista', analysis: 'Análisis' },
+  de: { expand: 'Analysebereich erweitern', restore: 'Drei Bereiche wiederherstellen', resize: 'Breite des Arbeitsblatts ändern', view: 'Ansicht', analysis: 'Analyse' },
+  fr: { expand: 'Agrandir la zone d’analyse', restore: 'Rétablir les trois volets', resize: 'Redimensionner la feuille', view: 'Affichage', analysis: 'Analyse' },
+  'pt-BR': { expand: 'Expandir área de análise', restore: 'Restaurar três painéis', resize: 'Redimensionar a planilha', view: 'Visualização', analysis: 'Análise' },
 };
 
 export const notebookCopyMessages = {
