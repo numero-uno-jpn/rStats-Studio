@@ -7416,7 +7416,9 @@
         "CCF requires two aligned series; report the lag convention and do not interpret association as causation.",
         "Box-Pierce and Ljung-Box tests assess a joint white-noise null through the selected lag; for fitted-model residuals, choose fitdf to account for fitted parameters.",
         "Inspect residual plots and the model context; a single test does not establish that a time-series model is adequate.",
-        "For CCF at lag k, the implementation pairs x[t + k] with y[t]; report this convention when describing the direction of a lagged association."
+        "For CCF at lag k, the implementation pairs x[t + k] with y[t]; report this convention when describing the direction of a lagged association.",
+        "Box.test defaults to lag=1, type=\"Box-Pierce\" and fitdf=0; its chi-square degrees of freedom are lag−fitdf, so fitdf must be chosen consistently with the fitted model.",
+        "The default ACF/PACF maximum lag is floor(10 log10(n)); CCF uses floor(10 log10(n/2)); each is limited to n−1."
       ]
     },
     "sourceRefs": [
