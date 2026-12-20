@@ -7094,7 +7094,10 @@
         "For two samples, observations are independent within and between groups; this is not a paired-sample procedure.",
         "Specify the null mean or the hypothesized difference mean(x) − mean(y), the alternative direction, and the confidence level when non-default values are needed.",
         "The normal reference distribution relies on known population standard deviations; assess whether the sampling model and sample sizes justify the normal approximation.",
-        "A one-sided alternative produces a one-sided confidence interval with an open infinite endpoint."
+        "A one-sided alternative produces a one-sided confidence interval with an open infinite endpoint.",
+        "The one-sample form requires a known positive finite sigmaX; the two-sample form requires both known positive finite sigmaX and sigmaY. These are population standard deviations, not sample estimates.",
+        "Each sample must retain at least three non-missing observations after NaN values are omitted. The default null mean/difference is zero, alternative is two-sided and confidence level is 0.95.",
+        "A one-sided alternative returns an interval with an open infinite endpoint."
       ]
     },
     "sourceRefs": [
@@ -7115,9 +7118,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "The public contract and zTest fixture confirm one-sample and two-independent-sample forms, known positive finite population SDs, a minimum of three non-missing observations per sample, and the x-minus-y difference convention. Recheck all edge-case interval and alternative behavior before marking reviewed.",
-      "languageReview": "English source draft; review terminology for known population standard deviation and distinguish this from the t test."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed zTest one- and two-sample forms, required known positive finite population standard deviations, minimum three usable observations per sample, NaN omission, defaults and open-ended one-sided intervals.",
+      "languageReview": "English explanation reviewed; explicitly distinguishes known population SD from the sample SD used by a t test."
     }
   },
   {
@@ -7851,7 +7854,10 @@
         "Williams' test assumes normal errors with a common variance and tests a one-sided increasing or decreasing dose trend using isotonic means and critical values.",
         "Shirley–Williams is rank-based and re-ranks for each dose comparison; the selected method may return look-up critical values or permutation p-values.",
         "Keep the control as the first group and specify the dose order and alternative direction correctly.",
-        "The two procedures have different assumptions and result conventions; Williams' output has no p-values, so interpret its statistics against the supplied critical values."
+        "The two procedures have different assumptions and result conventions; Williams' output has no p-values, so interpret its statistics against the supplied critical values.",
+        "Williams' parametric test uses a one-sided increasing or decreasing alternative (greater by default), a normal common-variance model and isotonic means; it returns statistics and critical values, not p-values.",
+        "Williams critical values are available for at most 10 dose levels and require at least 5 degrees of freedom; warnings are issued when the control-to-dose sample-size ratio is outside [1, 6].",
+        "Shirley–Williams orders groups by sorted labels with the first as control, drops missing responses and limits the number of dose levels to 10. Its two-sided default implies a permutation method with nperm = 10000, but the method/default documentation is internally inconsistent and remains open."
       ]
     },
     "sourceRefs": [
@@ -7868,7 +7874,7 @@
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "Confirm control ordering, supported alternatives and output differences for the two functions; they should not be described as interchangeable trend tests.",
+      "statisticalReview": "Reviewed Williams and Shirley–Williams contracts. Williams behavior is clear; Shirley–Williams documentation conflicts between a look-up default and the two-sided alternative implying boot/permutation. Keep draft until this is reconciled.",
       "languageReview": "English source draft; distinguish the parametric Williams test from the rank-based Shirley–Williams procedure."
     }
   },

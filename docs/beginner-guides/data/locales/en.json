@@ -3915,19 +3915,22 @@
       "assumptions": [
         "The observations are sampled independently within each sample; in the two-sample form, the two groups are independent.",
         "The population standard deviation is known and correctly specified: one value for a one-sample test and one for each group in a two-sample test.",
-        "The sampling distribution of the test statistic is adequately represented by the normal distribution. Normal populations give the exact normal reference distribution; with non-normal populations, adequacy depends on sample size and distributional behavior."
+        "The sampling distribution of the test statistic is adequately represented by the normal distribution. Normal populations give the exact normal reference distribution; with non-normal populations, adequacy depends on sample size and distributional behavior.",
+        "The population standard deviation must be known and positive/finite: sigmaX for one sample and both sigmaX and sigmaY for two samples. Each sample needs at least three non-missing observations."
       ],
       "interpretation": [
         "The z statistic expresses the observed departure from the null mean, or from the hypothesized difference mean(x) − mean(y), in units of its known standard error.",
         "In the two-sample form, the reported estimate and confidence interval are for mean(x) − mean(y); the p-value measures how unusual a statistic at least as extreme would be under the null hypothesis and specified alternative.",
-        "The confidence interval estimates the population mean or difference; a one-sided alternative produces a one-sided interval with an unbounded endpoint."
+        "The confidence interval estimates the population mean or difference; a one-sided alternative produces a one-sided interval with an unbounded endpoint.",
+        "The default null mean or difference is zero, the default alternative is two-sided and the default confidence level is 0.95. A one-sided interval has an open endpoint at positive or negative infinity."
       ],
       "cautions": [
         "Do not use a z test merely because a sample is large. If the population standard deviation is estimated from the sample, a t procedure is generally appropriate.",
         "The two-sample form assumes independent groups; use a paired procedure for matched or before-and-after observations.",
         "The implementation drops NaN observations and requires at least three non-missing observations in each sample.",
         "The result depends on the supplied population standard deviation. An incorrect value can materially distort the standard error, p-value and interval.",
-        "A one-sided alternative produces an interval with an infinite open endpoint; report the direction and confidence level."
+        "A one-sided alternative produces an interval with an infinite open endpoint; report the direction and confidence level.",
+        "Do not substitute a sample standard deviation for the known population standard deviation required by a z test; use a t test when the population SD is unknown."
       ],
       "alternatives": [
         "Use a one-sample or independent-samples t test when the population standard deviation is unknown and must be estimated.",
@@ -4270,18 +4273,21 @@
       "assumptions": [
         "Groups are independent, the control is identified correctly, and dose levels are ordered in the intended direction.",
         "Williams' procedure assumes normal errors with a common variance and evaluates isotonic means against the control.",
-        "Shirley–Williams is nonparametric and uses ranks, with look-up critical values or a permutation method depending on the selected options."
+        "Shirley–Williams is nonparametric and uses ranks, with look-up critical values or a permutation method depending on the selected options.",
+        "Williams' parametric test assumes normal data with a common variance and defaults to a one-sided increasing trend. It uses isotonic means and returns critical values rather than p-values."
       ],
       "interpretation": [
         "Williams' procedure reports a statistic and critical value for each dose comparison; it does not return p-values.",
         "Shirley–Williams uses a rank-based step-down comparison, and its result may be expressed through critical values or permutation p-values.",
-        "The conclusion concerns ordered dose-versus-control comparisons, not an unrestricted difference among all group distributions."
+        "The conclusion concerns ordered dose-versus-control comparisons, not an unrestricted difference among all group distributions.",
+        "Williams critical values are available for up to 10 dose levels and require at least 5 degrees of freedom; the control-to-dose sample-size ratio should be between 1 and 6."
       ],
       "cautions": [
         "Do not treat Williams and Shirley–Williams as interchangeable: their assumptions and result fields differ.",
         "The control group must be first and the dose ordering must match the intended hypothesis.",
         "Williams' critical values have degrees-of-freedom and dose-count limits; check warnings and unavailable critical values.",
-        "Do not use these independent-group procedures for repeated or matched dose measurements."
+        "Do not use these independent-group procedures for repeated or matched dose measurements.",
+        "Shirley–Williams group labels are sorted with the first as control and missing responses are dropped. Its public documentation conflicts about whether the default method is look-up or permutation under the default two-sided alternative; verify before relying on the method default."
       ],
       "alternatives": [
         "Use Jonckheere–Terpstra for an ordered stochastic alternative across independent groups without a dose-versus-control step-down structure.",

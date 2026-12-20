@@ -516,3 +516,9 @@
 - Reviewed the public contracts for `varTest`, `bartlettTest`, `leveneTest`, `flignerTest`, `ansariTest` and `moodTest`.
 - Clarified the normal-population F/Bartlett assumptions, Levene median/mean centres, Fligner–Killeen rank statistic, Ansari–Bradley exactness and location-zero scale interval, and Mood's tie/minimum-sample behavior.
 - Marked two concepts reviewed. Cumulative reviewed concepts: **77**; remaining drafts: **91**.
+
+## 2026-12-20 — Step 78: review z tests and dose-versus-control trend procedures
+
+- Reviewed the public contract for `zTest`: known positive finite population SDs, minimum three usable observations per sample, NaN omission, defaults and one-sided open intervals.
+- Rechecked `williamsTest` and `shirleyWilliamsTest`; added the Williams common-variance/isotonic/critical-value requirements and Shirley–Williams ordering/permutation details, but kept the combined concept in draft because its public documentation conflicts on the method default.
+- Marked one concept reviewed. Cumulative reviewed concepts: **78**; remaining drafts: **90**.
