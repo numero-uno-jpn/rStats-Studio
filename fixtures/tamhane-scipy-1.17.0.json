@@ -69,6 +69,8 @@
   },
   "tolerance": {
     "statistic": 1e-10,
-    "pValue": 1e-10
+    "pValue": 1e-10,
+    "browserStatistic": 0.00001,
+    "browserPValue": 0.000001
   }
 }
