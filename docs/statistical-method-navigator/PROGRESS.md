@@ -1249,3 +1249,14 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Current totals: 86 methods, 139 rules, 93 questions, and 194 scenarios. There are 47 routed methods (54.7%), 39 unrouted methods, 18 marked integrated, 29 routed-but-not-executable methods, and 68 non-runnable methods.
 - Duplicate-ID and rule-reference checks are clean. This inventory supersedes earlier totals of 133/88/185.
 - The next implementation family is diagnostic accuracy, but repeated-measures Bland–Altman browser execution remains a release gate before starting another execution integration.
+
+
+### Step 123 — Verify both repeated-measures Bland–Altman browser paths (2026-12-20)
+
+- The first full browser run [50590999857](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50590999857) passed all 125 Node.js tests and all prior browser checks, and confirmed the varying/Zou numerical output against R 4.6.2. It stopped only because CSS text transformation rendered the kicker as `ZOU MOVER` while the smoke assertion expected case-sensitive `Zou MOVER`.
+- Corrected the browser assertion to compare normalized, case-insensitive text in commit `28c371d2d465d9fc2854faf42ed0938dd32b2b37`; no statistical calculation or application behavior was changed.
+- Final GitHub Actions run [50591095489](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50591095489) passed all 125 Node.js tests (125 passed, 0 failed) and the full Chromium smoke suite.
+- The varying/Zou case passed with 10 paired occasions across 4 subjects: mean difference 0.216667; limits −0.560384 to 0.993717; both MOVER intervals displayed.
+- The constant/unpaired case passed with 42 x measurements, 22 y measurements, and 12 shared subjects: mean difference −2.425; limits −16.794 to 11.944; both MOVER intervals displayed.
+- Existing basic and regression Bland–Altman browser checks also passed. Repeated-measures Bland–Altman is now verified in Studio for both supported true-value structures.
+- Commits: UI integration `cf9362c59b493e51f82e376cae7c49555d861070`; smoke text-normalization fix `28c371d2d465d9fc2854faf42ed0938dd32b2b37`.
