@@ -95,7 +95,7 @@ import * as rs from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/
 import * as desc from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/descriptive.js";
 import * as tests from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/tests.js";
 import { buildDatasetProfile } from "./navigator/dataset-profile.js";
-import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison } from "./navigator/method-execution.js";
+import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison } from "./navigator/method-execution.js";
 import { createInitialStudyContext, applyQuestionAnswer, buildNavigatorState } from "./navigator/decision-engine.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const words={
@@ -567,19 +567,26 @@ function renderBlandAltmanExecutionResult(execution){
 
 function renderRocComparisonExecutionResult(execution){
  const result=execution.comparison||{},estimates=result.estimate||[],ci=result.confInt||[];
+ const paired=Array.isArray(result.confInt);
  const metricRows=metric("AUC 1",fmt(estimates[0]))+
   metric("AUC 2",fmt(estimates[1]))+
   metric("AUC 1 − AUC 2",fmt(estimates[0]-estimates[1]))+
   metric("p",fmt(result.pValue))+
-  metric("Z",fmt(result.statistic))+
-  metric((execution.confLevel*100)+"% DeLong CI","["+fmt(ci[0])+", "+fmt(ci[1])+"]")+
-  metric(lang==="ja"?"完全対応対象者":"Complete paired subjects",execution.completeRows)+
-  metric(lang==="ja"?"欠測除外行":"Rows excluded for missingness",execution.missingRows);
+  metric(paired?"Z":"D",fmt(result.statistic))+
+  (paired?metric((result.confLevel*100)+"% Paired DeLong CI","["+fmt(ci[0])+", "+fmt(ci[1])+"]"):metric("df",fmt(result.parameter)))+
+  (paired
+   ?metric(lang==="ja"?"完全対応対象者":"Complete paired subjects",execution.completeRows)+metric(lang==="ja"?"欠測除外行":"Rows excluded",execution.missingRows)
+   :metric(lang==="ja"?"コホート1 症例/対照":"Cohort 1 cases/controls",execution.cases1+"/"+execution.controls1)+
+    metric(lang==="ja"?"コホート2 症例/対照":"Cohort 2 cases/controls",execution.cases2+"/"+execution.controls2)+
+    metric(lang==="ja"?"コホート1 完全数":"Cohort 1 complete",execution.completeRows1)+
+    metric(lang==="ja"?"コホート2 完全数":"Cohort 2 complete",execution.completeRows2)+
+    metric(lang==="ja"?"コホート内欠測除外":"Within-cohort exclusions",execution.missingRows));
  const warnings=(result.warnings||[]).map(w=>"<div class='navigator-alert'>"+esc(w)+"</div>").join("");
  const caution=lang==="ja"
   ?"この検定はAUC 1−AUC 2を比較します。AUC差は臨床的有用性や較正の差を直接示しません。マーカーの選択は外部検証と意思決定上の影響も考慮してください。"
   :"This test compares AUC 1 minus AUC 2. An AUC difference does not directly establish differences in clinical utility or calibration. Marker selection also requires external validation and decision-context assessment.";
- return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · rocTest (paired DeLong)</div><h3>"+esc(lang==="ja"?"対応ありROC曲線の比較":"Paired ROC curve comparison")+"</h3><p class='navigator-muted'>"+esc(execution.marker1Column+" (ROC 1) × "+execution.marker2Column+" (ROC 2) · "+execution.referenceColumn+" ("+execution.caseLevel+")")+"</p><div class='cards'>"+metricRows+"</div><p class='navigator-muted'>"+esc(caution)+"</p>"+warnings+"</div>";
+ const title=paired?(lang==="ja"?"対応ありROC曲線の比較":"Paired ROC curve comparison"):(lang==="ja"?"独立コホート間のROC曲線比較":"Unpaired ROC curve comparison");
+ return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · rocTest ("+(paired?"paired":"unpaired")+" DeLong)</div><h3>"+esc(title)+"</h3><p class='navigator-muted'>"+esc(execution.marker1Column+" (ROC 1) × "+execution.marker2Column+" (ROC 2) · "+execution.referenceColumn+" ("+execution.caseLevel+")")+"</p><div class='cards'>"+metricRows+"</div><p class='navigator-muted'>"+esc(caution)+"</p>"+warnings+"</div>";
 }
 
 function renderRocExecutionResult(execution){
@@ -831,11 +838,24 @@ function runNavigatorMethod(methodId){
    const caseLevel=String(comparison.caseLevel??"");
    const controlLevel=levels.find(level=>level!==caseLevel);
    if(!controlLevel||levels.length!==2)throw new Error("Explicit binary case/control levels are required.");
-   navExecutionResult=executePairedRocComparison(
-    data,columnName(comparison.referenceStandardColumnId),columnName(comparison.marker1ColumnId),columnName(comparison.marker2ColumnId),
-    controlLevel,caseLevel,comparison.marker1Direction,comparison.marker2Direction,comparison.missingHandling,
-    rs.roc,rs.rocTest,comparison.confLevel
-   );
+   if(comparison.subjectDesign==="separate-independent-cohorts"){
+    const cohortProfile=datasetProfile.columns.find(column=>column.id===comparison.cohortColumnId);
+    const cohortLevels=(cohortProfile?.observedLevels||[]).map(String);
+    const cohort1=String(comparison.cohort1Level??""),cohort2=String(comparison.cohort2Level??"");
+    if(!cohortProfile||cohortLevels.length!==2||!cohortLevels.includes(cohort1)||!cohortLevels.includes(cohort2)||cohort1===cohort2)throw new Error("Two distinct confirmed independent cohort levels are required.");
+    navExecutionResult=executeUnpairedRocComparison(
+     data,columnName(comparison.referenceStandardColumnId),columnName(comparison.cohortColumnId),
+     columnName(comparison.marker1ColumnId),columnName(comparison.marker2ColumnId),
+     controlLevel,caseLevel,cohort1,cohort2,comparison.marker1Direction,comparison.marker2Direction,comparison.missingHandling,
+     rs.roc,rs.rocTest
+    );
+   }else{
+    navExecutionResult=executePairedRocComparison(
+     data,columnName(comparison.referenceStandardColumnId),columnName(comparison.marker1ColumnId),columnName(comparison.marker2ColumnId),
+     controlLevel,caseLevel,comparison.marker1Direction,comparison.marker2Direction,comparison.missingHandling,
+     rs.roc,rs.rocTest,comparison.confLevel
+    );
+   }
   }else if(methodId==="binary-diagnostic-accuracy"){
     const diagnostic=navContext.diagnosticAccuracy||{},measurement=navContext.measurementContext||{},roles=navContext.roleBindings||{};
     navExecutionResult=executeDiagnosticAccuracy(
