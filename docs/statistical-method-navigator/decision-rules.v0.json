@@ -4565,7 +4565,7 @@
         "ja": "解析計画ではQuade検定が指定されていますが、確認済みアウトカムは順序尺度です。Quade検定は元データのブロック範囲の順位で重み付けするため、少なくとも間隔尺度が必要です。Friedman検定へ黙って置き換えず、計画を明示的に変更するか、レビューのため停止するか確認します。"
       },
       "severity": "warning",
-      "hardConstraint": false,
+      "hardConstraint": true,
       "priority": 132,
       "evidenceRefs": [
         "quade-complete-block-weighted-rank-omnibus",
@@ -4575,12 +4575,9 @@
         "quade-ordinal-outcome-ineligible-use-friedman"
       ],
       "status": "source-checked",
-      "notes": "Only an explicit answer of 'friedman' amends the plan and releases the Friedman recommendation. 'quade' or 'unsure' keeps the abstention active.",
+      "notes": "A prespecified Quade procedure that fails its measurement-scale or additivity requirement is a global hard stop. Do not substitute any alternative method automatically; require an explicit plan amendment or pause for review.",
       "id": "quade-prespecified-ordinal-outcome-abstain",
-      "action": "abstain",
-      "methodIds": [
-        "friedman-complete-block-omnibus"
-      ]
+      "action": "abstain"
     },
     {
       "version": "0.1",
@@ -4799,7 +4796,7 @@
         "ja": "解析計画ではQuade検定が指定されていますが、ブロック効果の加法性は妥当でないと確認されました。Quade検定はこの仮定に依存します。Friedman検定へ黙って置き換えず、計画を明示的に変更するか、レビューのため停止するか確認します。"
       },
       "severity": "warning",
-      "hardConstraint": false,
+      "hardConstraint": true,
       "priority": 132,
       "evidenceRefs": [
         "quade-complete-block-weighted-rank-omnibus",
@@ -4809,12 +4806,9 @@
         "quade-additivity-not-supported-use-friedman"
       ],
       "status": "source-checked",
-      "notes": "Only an explicit answer of 'friedman' amends the plan and releases the Friedman recommendation. 'quade' or 'unsure' keeps the abstention active.",
+      "notes": "A prespecified Quade procedure that fails its measurement-scale or additivity requirement is a global hard stop. Do not substitute any alternative method automatically; require an explicit plan amendment or pause for review.",
       "id": "quade-prespecified-nonadditive-outcome-abstain",
-      "action": "abstain",
-      "methodIds": [
-        "friedman-complete-block-omnibus"
-      ]
+      "action": "abstain"
     },
     {
       "id": "ordinal-category-order-not-confirmed-abstain",
