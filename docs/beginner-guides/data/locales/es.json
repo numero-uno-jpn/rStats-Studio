@@ -4227,6 +4227,198 @@
         "Use una prueba t pareada para pares emparejados o mediciones repetidas en las mismas unidades.",
         "Para resultados binarios, recuentos, tasas u otros estimandos, elija un método diseñado para ese resultado en vez de convertirlo en una prueba z de medias."
       ]
+    },
+    {
+      "id": "power.trial",
+      "title": "Panorama de planificación de ensayos clínicos y epidemiológicos",
+      "summary": "Introduce cálculos de tamaño muestral y potencia específicos del diseño para medias, proporciones, supervivencia, resultados binarios emparejados y ensayos por etapas.",
+      "question": "¿Qué cálculo específico del diseño se necesita para planificar los participantes, pares o eventos de este estudio?",
+      "whenToUse": [
+        "Empiece por identificar el estimando, el tipo de resultado y la estructura de dependencia; después elija el cálculo específico del diseño correspondiente.",
+        "Use los conceptos relacionados para comparaciones de medias/proporciones, precisión de estimación, planificación de supervivencia/eventos, resultados binarios emparejados o diseños de fase II/por grupos secuenciales.",
+        "Para cálculos de igualdad/equivalencia/no inferioridad de medias y proporciones, compruebe la convención de salida de la función: estas fórmulas TrialSize devuelven un tamaño no redondeado del grupo 1 para k=n1/n2, no un tamaño muestral total.",
+        "Las familias epiR proporcionan cálculos de igualdad/equivalencia, no inferioridad y superioridad tanto para proporciones como para medias; cada una resuelve el tamaño muestral total o la potencia."
+      ],
+      "assumptions": [
+        "El efecto supuesto, la tasa basal de eventos, la variabilidad, la razón de asignación y el patrón de seguimiento deben ser plausibles para la población objetivo.",
+        "Los grupos independientes, las observaciones emparejadas, el seguimiento de supervivencia y los diseños secuenciales no son intercambiables.",
+        "Cada función tiene su propia unidad de salida y aproximación; inspeccione su contrato específico en vez de generalizar a partir de otra calculadora.",
+        "Para equivalencia, distinga el margen de equivalencia de la diferencia verdadera supuesta. Para no inferioridad/superioridad, el signo de delta o del margen define la dirección que se contrasta.",
+        "La razón de asignación tratamiento/control predeterminada es 1. Si se proporciona n, el grupo control se redondea hacia arriba y el grupo tratamiento recibe el resto; nfractional=true devuelve tamaños de grupo sin redondear."
+      ],
+      "interpretation": [
+        "La potencia está condicionada al efecto y diseño supuestos; no es la probabilidad de que el tratamiento funcione.",
+        "El tamaño muestral puede significar participantes totales, tamaño de un brazo, pares o eventos requeridos; compruebe siempre la convención específica de la función.",
+        "La equivalencia y la no inferioridad usan márgenes que definen sus hipótesis; los cálculos ordinarios de igualdad no los sustituyen.",
+        "Para equivalencia/NIS de dos proporciones, p1 y p2 entran en la varianza, mientras que delta es la diferencia verdadera supuesta; no es automáticamente p1−p2."
+      ],
+      "cautions": [
+        "No compare salidas de distintas familias de fórmulas como si fueran el mismo cálculo.",
+        "No confunda eventos requeridos con participantes requeridos.",
+        "Las fórmulas básicas no tienen en cuenta automáticamente pérdidas, agrupación, falta de adherencia ni múltiples variables principales.",
+        "Los diseños por grupos secuenciales requieren análisis intermedios y límites preespecificados.",
+        "Una advertencia de lado nulo significa que ningún tamaño muestral puede alcanzar la potencia solicitada bajo el efecto verdadero y margen proporcionados. No interprete el valor devuelto al estilo R como un tamaño muestral válido.",
+        "Las fórmulas de tamaño muestral para igualdad pueden devolver Infinity cuando la diferencia supuesta es cero. Las funciones TrialSize de medias/proporciones de dos grupos devuelven el tamaño del grupo 1 y dejan el redondeo al analista.",
+        "El objeto de opciones compartido tiene un valor predeterminado de tipo equivalence incluso en funciones de superioridad y no inferioridad, y sidedTest se acepta/valida incluso donde el procedimiento no lo usa. Especifique solo las opciones significativas para la función elegida.",
+        "Las 37 funciones exportadas cubren distintos estimandos y unidades de salida (participantes, tamaños por grupo, pares, eventos, potencia o precisión); seleccione la calculadora exacta y no transfiera la convención de redondeo o asignación de una función a otra."
+      ],
+      "alternatives": [
+        "Use los conceptos específicos del diseño relacionados para conocer los requisitos detallados de entrada e interpretación.",
+        "Para un diseño no representado por las fórmulas admitidas, use una simulación específica del diseño o un método de planificación especializado."
+      ]
+    },
+    {
+      "id": "power.classical",
+      "title": "Cálculos clásicos de potencia y tamaño muestral",
+      "summary": "Calcula potencia, tamaño muestral u otra cantidad de planificación para pruebas clásicas de medias, proporciones, ANOVA, correlaciones, efectos chi-cuadrado y modelos lineales generales.",
+      "question": "¿Qué tamaño muestral se necesita o qué potencia está disponible para la prueba estadística planificada y el efecto supuesto?",
+      "whenToUse": [
+        "Úselo al planificar un estudio en torno a una prueba clásica definida y cuando pueda especificar un tamaño de efecto, variabilidad o probabilidad de evento plausible.",
+        "Seleccione el cálculo que corresponda a la prueba: t de una muestra, pareada o independiente; prueba de proporciones; ANOVA de un factor; correlación; chi-cuadrado; o prueba F de un modelo lineal general.",
+        "Use un cálculo que permita tamaños de grupo desiguales cuando la asignación prevista no esté equilibrada.",
+        "Use la calculadora de potencia específica free1way al planificar un análisis de desplazamiento semiparamétrico de un factor con enlace, asignación de grupos y estructura de bloques (si corresponde) especificados.",
+        "Para medias, elija el cálculo que corresponda a una muestra, pares o grupos independientes; para proporciones, distinga el método power.prop.test de aproximación normal de los métodos h basados en arcoseno."
+      ],
+      "assumptions": [
+        "El tamaño del efecto, la desviación estándar, las proporciones, la correlación o los grados de libertad del modelo representan la población objetivo y el análisis planificado.",
+        "La distribución muestral y la aproximación de la prueba son adecuadas para el tamaño muestral previsto y las condiciones generadoras de datos.",
+        "La asignación de grupos y la estructura de dependencia coinciden con el cálculo; las observaciones emparejadas no pueden tratarse como grupos independientes.",
+        "La definición de tamaño del efecto específica del método se usa de forma coherente. d, f, h, w y f² estandarizados no son intercambiables.",
+        "Para potencia free1way, el cálculo usa la información de Fisher esperada en los desplazamientos verdaderos y probabilidades de clase especificados; el enlace y la estructura de asignación deben coincidir con el análisis free1way previsto.",
+        "La familia pwr usa distintas escalas de tamaño del efecto: d para pruebas de medias, h para proporciones por arcoseno, f para ANOVA, w para chi-cuadrado, f² para modelos lineales generales y r para correlaciones. Pequeño/mediano/grande son referencias convencionales de planificación."
+      ],
+      "interpretation": [
+        "La potencia es la probabilidad de rechazar la hipótesis nula especificada bajo la alternativa y el modelo supuestos; está condicionada a esas entradas.",
+        "Un resultado de tamaño muestral puede ser por grupo o total. Por ejemplo, algunas funciones t y de proporciones de dos grupos devuelven el tamaño de cada grupo, mientras que las funciones de tamaños desiguales devuelven o resuelven el tamaño de un grupo especificado.",
+        "Muchas funciones resuelven exactamente una cantidad no especificada, como n, tamaño del efecto, potencia o nivel de significación; compruebe qué argumento se trata como desconocido.",
+        "Las etiquetas convencionales de tamaño del efecto pequeño, mediano y grande son referencias de planificación, no estimaciones empíricas ni umbrales universales.",
+        "Para free1way, el tamaño muestral resuelto es el tamaño del grupo control; los demás grupos y bloques se escalan por sus razones de asignación. Con varios grupos, la prueba de Wald usa una distribución chi-cuadrado no central.",
+        "El método de potencia ANOVA de medidas repetidas contrasta efectos entre sujetos, dentro de sujetos o de interacción con type 0, 1 o 2; type 0 (entre sujetos) es el valor predeterminado real, pese a una frase contradictoria en la ayuda."
+      ],
+      "cautions": [
+        "Los distintos métodos pueden devolver tamaños muestrales diferentes para la misma pregunta general porque usan aproximaciones y escalas de tamaño de efecto distintas.",
+        "No use un cálculo de dos muestras independientes para datos emparejados ni una fórmula de diseño equilibrado cuando los tamaños de grupo vayan a ser desiguales.",
+        "Una potencia calculada alta no significa que la hipótesis alternativa sea probablemente verdadera, y un tamaño muestral planificado no garantiza un resultado significativo.",
+        "Las fórmulas básicas no tienen en cuenta automáticamente pérdidas, agrupación, medidas repetidas, pruebas múltiples ni especificación incorrecta del modelo.",
+        "No confunda un referente convencional de tamaño de efecto con un objetivo clínico o científicamente significativo; justifique el efecto con conocimiento sustantivo.",
+        "La función de potencia free1way es específica del modelo: las alternativas unilaterales solo se aplican a un único desplazamiento y sus convenciones de asignación de grupos/bloques difieren de los cálculos ordinarios de prueba t de dos muestras.",
+        "El contrato público de pwr2pTest documenta tamaños de grupo iguales y el tamaño de efecto h, pero no indica la regla completa para qué única cantidad puede omitirse; evite suponer combinaciones de resolución no admitidas.",
+        "wpCorrelation requiere n>3+p y su potencia bajo la hipótesis nula no es exactamente alpha. powerFree1way usa información de Fisher esperada exacta, mientras que la rutina R correspondiente la estima por simulación."
+      ],
+      "alternatives": [
+        "Para equivalencia, no inferioridad, supervivencia, resultados binarios emparejados, diseños por grupos secuenciales o fase II, use los métodos de planificación específicos del diseño.",
+        "Para un objetivo de anchura de intervalo de confianza o precisión en vez de una prueba de hipótesis, use un cálculo de tamaño muestral para precisión de estimación.",
+        "Cuando el objetivo sea un diseño complejo no representado por una fórmula admitida, use una simulación específica del diseño o un método de planificación especializado."
+      ]
+    },
+    {
+      "id": "smoothing.loess-kernel",
+      "title": "Regresión local y suavizado kernel",
+      "summary": "Explora una relación posiblemente no lineal mediante ajustes polinómicos locales, suavizado local robusto, promedios ponderados por kernel o un suavizador de rectas móviles con amplitud variable.",
+      "question": "¿Qué tendencia suavizada describe la relación entre una respuesta cuantitativa y uno o más predictores cuantitativos sin imponer una única forma paramétrica global?",
+      "whenToUse": [
+        "Úselo para describir tendencias de forma exploratoria cuando una única forma lineal o polinómica global sea demasiado restrictiva.",
+        "Elija LOESS para regresión polinómica local, LOWESS para un suavizador lineal local robusto, ksmooth para promedios locales ponderados por kernel o supsmu cuando el intervalo de suavizado deba adaptarse a lo largo de x.",
+        "Use la curva ajustada para comprender el patrón observado; use un modelo inferencial o predictivo separado cuando se necesiten estimaciones de incertidumbre o conclusiones formales."
+      ],
+      "assumptions": [
+        "La respuesta y los predictores son cuantitativos y sus escalas/unidades tienen significado para definir vecindarios locales.",
+        "Cada vecindario local contiene suficientes observaciones para respaldar el ajuste elegido; esto es especialmente importante cerca de los límites y en regiones dispersas.",
+        "El intervalo o ancho de banda es apropiado para la densidad de datos y el nivel de detalle buscado.",
+        "Para LOESS con varios predictores, se considera la escala de los predictores porque las distancias determinan qué observaciones son locales."
+      ],
+      "interpretation": [
+        "LOESS estima un polinomio local en cada ubicación; su grado determina si los ajustes locales son constantes, lineales o cuadráticos.",
+        "LOWESS estima tendencias lineales locales y puede reducir el peso de observaciones con residuos grandes mediante iteraciones robustas.",
+        "El suavizado kernel estima un promedio local ponderado; las observaciones más cercanas a un punto de evaluación reciben mayor peso según el kernel seleccionado.",
+        "Supsmu usa rectas móviles y puede elegir distintos intervalos en distintas ubicaciones mediante validación cruzada.",
+        "Un intervalo o ancho de banda menor generalmente sigue más variación local; uno mayor produce una curva más suave que puede ocultar estructura local.",
+        "La curva describe el patrón condicional en los datos observados; por sí sola no estima un efecto causal."
+      ],
+      "cautions": [
+        "Los ajustes locales pueden ser inestables donde las observaciones son escasas y cerca de los límites, donde los vecindarios necesariamente son unilaterales.",
+        "Una curva suave no establece causalidad, y los valores ajustados no proporcionan automáticamente intervalos de confianza válidos, pruebas de hipótesis ni rendimiento predictivo fuera de muestra.",
+        "LOESS, LOWESS, ksmooth y supsmu tienen reglas distintas para valores faltantes; compruebe la función seleccionada antes de suponer que se eliminan filas incompletas.",
+        "Con varios predictores LOESS, las distancias y la normalización afectan a los vecindarios locales; los predictores en escalas muy distintas pueden dominar de otro modo.",
+        "El intervalo validado cruzadamente de supsmu puede diferir de R cuando los valores x están empatados; use un intervalo fijo para datos con x empatada cuando se requiera una comparabilidad estrecha con R.",
+        "LOESS usa por defecto un polinomio local cuadrático e intervalo 0,75; LOWESS usa por defecto f=2/3, tres iteraciones de robustificación y delta igual al 1% del rango de x; ksmooth usa por defecto kernel box y ancho de banda 0,5; supsmu usa por defecto un intervalo variable validado cruzadamente.",
+        "Los puntos de evaluación kernel sin observaciones con peso positivo devuelven NaN; la cuadrícula de evaluación predeterminada abarca el rango observado de x."
+      ],
+      "alternatives": [
+        "Use un spline de suavizado cuando sea más apropiada una penalización global de rugosidad y grados de libertad efectivos.",
+        "Use un modelo de regresión paramétrica cuando los coeficientes interpretables y la inferencia formal sean centrales y la forma funcional sea defendible.",
+        "Use regresión isotónica cuando una relación monótona sea una restricción justificada y no solo una expectativa visual."
+      ]
+    },
+    {
+      "id": "smoothing.spline-isotonic",
+      "title": "Splines de suavizado e interpolación",
+      "summary": "Ajusta una curva suave que equilibra ajuste y rugosidad, o un spline de interpolación cúbica natural exacto a través de los puntos observados.",
+      "question": "¿Debe suavizarse una curva cuantitativa para reducir el ruido o interpolarse exactamente a través de los puntos proporcionados?",
+      "whenToUse": [
+        "Use un spline cúbico de suavizado cuando una curva flexible deba equilibrar el ajuste con la rugosidad.",
+        "Use un spline natural de interpolación cúbica cuando la curva deba pasar por todos los puntos proporcionados."
+      ],
+      "assumptions": [
+        "Los valores del predictor son cuantitativos y el tratamiento de valores x únicos coincide con la función seleccionada.",
+        "Los resultados de un spline de suavizado dependen del parámetro de suavizado, los grados de libertad objetivo, los pesos y el criterio de validación cruzada.",
+        "La interpolación supone que los puntos observados deben atravesarse exactamente, no tratarse como mediciones ruidosas."
+      ],
+      "interpretation": [
+        "Un spline de suavizado intercambia ajuste residual por rugosidad de la curva; los grados de libertad efectivos describen la flexibilidad.",
+        "Un spline natural de interpolación pasa por los puntos observados, tiene segunda derivada cero en los extremos y se extiende linealmente más allá de los nudos de frontera."
+      ],
+      "cautions": [
+        "La interpolación no elimina ruido; pasar por observaciones ruidosas puede conservar el ruido de medición.",
+        "Un spline de suavizado no es lo mismo que una base de spline de regresión usada como predictor en otro modelo.",
+        "La extrapolación más allá de los valores observados del predictor es sensible a los supuestos de frontera."
+      ],
+      "alternatives": [
+        "Use regresión isotónica cuando esté justificada una relación no decreciente.",
+        "Use regresión local o suavizado kernel cuando se prefiera adaptación basada en vecindarios.",
+        "Use medianas móviles robustas para secuencias ordenadas con valores atípicos locales."
+      ]
+    },
+    {
+      "id": "timeseries.forecast",
+      "title": "Modelos de pronóstico de series temporales",
+      "summary": "Pronostica valores futuros de una serie ordenada regularmente mediante métodos de referencia, suavizado, estacionales, ARIMA, basados en descomposición o regresión de tendencia temporal.",
+      "question": "¿Qué método proporciona pronósticos útiles en tiempos futuros y cuánta incertidumbre tienen esos pronósticos en datos no utilizados para ajustar el modelo?",
+      "whenToUse": [
+        "Úselo cuando las observaciones se recojan a intervalos regulares y su orden cronológico, tendencia, ciclo estacional o dependencia serial puedan ayudar a predecir valores futuros.",
+        "Empiece con referencias de media, ingenua o ingenua estacional. Compare métodos más elaborados solo cuando mejoren los pronósticos en observaciones posteriores.",
+        "Elija SES para un nivel cambiante sin tendencia ni estacionalidad, Holt para tendencia, ETS/Holt–Winters para combinaciones de nivel/tendencia/estacionalidad, ARIMA para autocorrelación y diferenciación, métodos basados en STL para ajuste estacional, Theta o regresión de tendencia/estacional cuando esa estructura sea apropiada."
+      ],
+      "assumptions": [
+        "La serie está ordenada correctamente y el intervalo de observación y la frecuencia estacional están especificados; la mayoría de los métodos supone espaciado regular.",
+        "Los patrones pasados siguen siendo informativos durante el horizonte de pronóstico. Los cambios estructurales, intervenciones y sistemas de medición cambiantes pueden hacer que los patrones históricos no sean fiables.",
+        "Los supuestos del modelo elegido sobre tendencia, estacionalidad, dependencia residual, varianza y transformaciones son suficientemente plausibles.",
+        "El ajuste y la selección del modelo usan solo el período de entrenamiento; la precisión se evalúa en observaciones posteriores o mediante validación de origen móvil/progresiva.",
+        "Los regresores externos usados por ARIMA están disponibles (o pueden pronosticarse) para cada punto temporal futuro."
+      ],
+      "interpretation": [
+        "Un pronóstico puntual es el valor predicho por el modelo en un tiempo futuro. Un intervalo de predicción da un rango que refleja la incertidumbre del pronóstico bajo el modelo ajustado y sus supuestos.",
+        "El horizonte de pronóstico es el número de pasos temporales futuros. Salvo que se sobrescriba, forecast() usa 10 pasos para una serie no estacional y dos veces el período estacional para una serie estacional; los niveles de intervalo predeterminados son 80% y 95%.",
+        "ETS representa componentes de error, tendencia y estacionalidad como aditivos, multiplicativos o ausentes. Su especificación automática predeterminada busca combinaciones permitidas y elige según AICc.",
+        "autoArima selecciona diferenciación y órdenes ARIMA mediante pruebas y una búsqueda de criterios de información; por defecto usa KPSS para diferenciación no estacional, una prueba de fuerza estacional para diferenciación estacional y una búsqueda AICc escalonada.",
+        "Los pronósticos basados en STL modelan la serie ajustada estacionalmente y luego restauran el patrón estacional más reciente. Los pronósticos de regresión de tendencia extrapolan la tendencia temporal ajustada y los indicadores estacionales."
+      ],
+      "cautions": [
+        "Mezclar aleatoriamente puntos temporales para validación cruzada ordinaria filtra información futura y rompe el diseño temporal; use validación de origen móvil o progresiva.",
+        "El ajuste dentro de muestra y los diagnósticos residuales no garantizan buenos pronósticos futuros. Compare métodos con referencias sencillas en un período reservado.",
+        "Los intervalos de predicción pueden ser demasiado estrechos cuando la incertidumbre de selección del modelo, la incertidumbre de parámetros, los cambios estructurales o choques futuros inusuales no están representados; la construcción de intervalos también difiere por método.",
+        "Los métodos estacionales necesitan una frecuencia defendible y ciclos suficientes. stlf/stlm requieren más de dos períodos; hw requiere al menos frecuencia+3 observaciones.",
+        "Los componentes ETS multiplicativos requieren datos positivos. La estacionalidad seleccionada automáticamente se ignora con una advertencia cuando la frecuencia supera 24.",
+        "Con una serie bruta, forecast() usa meanf para como máximo tres observaciones; para frecuencia superior a 12 y más de dos períodos usa STL más ETS; las demás series se pronostican con ETS.",
+        "Los modelos ARIMA con regresores externos necesitan valores futuros de los regresores. La retrotransformación Box–Cox puede ajustarse por sesgo; compruebe si las medias e intervalos informados están en la escala original o transformada.",
+        "Los intervalos de regresión habituales de tslm dependen de los supuestos de error de regresión; la autocorrelación residual puede volverlos poco fiables.",
+        "forecast() admite un conjunto definido de tipos de modelos ajustados; no pronostica automáticamente objetos de modelo arbitrarios."
+      ],
+      "alternatives": [
+        "Use el concepto de demanda intermitente para series de demanda escasa con muchos períodos de cero.",
+        "Use el concepto de evaluación de pronósticos para precisión reservada, validación cruzada de origen móvil y comparaciones de modelos.",
+        "Use descomposición de series temporales cuando el objetivo inmediato sea describir componentes de tendencia y estacionales en vez de pronosticar."
+      ]
     }
   ]
 }
