@@ -10,10 +10,10 @@
 
 | Measure | Result |
 |---|---:|
-| Concepts fully reviewed | 70 / 168 |
-| Reviewed — no issue | 69 |
-| Reviewed — findings | 1 |
-| Blocked / not reviewed | 98 |
+| Concepts fully reviewed | 84 / 168 |
+| Reviewed — no issue | 82 |
+| Reviewed — findings | 2 |
+| Blocked / not reviewed | 84 |
 | Critical | 0 |
 | Major | 1 |
 | Minor | 0 |
@@ -162,24 +162,39 @@ All eight fields and every array item were compared directly with English. No co
 - model.robust — reviewed, no issue
 - model.nonlinear — reviewed, no issue
 
+## Additional reviewed concepts (IDs 71–84)
+
+All eight fields and every array item were compared directly with English. Thirteen concepts have no issue; one has a terminology finding.
+
+### Reviewed — no issue
+- model.penalized
+- model.loglinear
+- model.paired-comparison
+- model.maximum-likelihood
+- model.free1way
+- model.projection-pursuit
+- model.resistant-line
+- model.medpolish
+- test.survival.log_rank
+- model.survival.time-dependent
+- model.survival.frailty
+- model.survival.competing
+- test.survival.gray
+
+### Finding
+
+#### model.survival.cox
+- **Field:** interpretation[1]
+- **Severity:** Minor (terminology / readability)
+- **Existing:** 「위험비는 아직 위험집합에 있는 피험자 사이의 순간 위험을 비교합니다. 위험비나 생존확률비가 아닙니다.」
+- **Recommended replacement:** 「위험률비(hazard ratio)는 아직 위험집합에 있는 피험자 사이의 순간 위험률을 비교합니다. 누적 발생위험의 비(risk ratio)나 생존확률의 비와는 다릅니다.」
+- **Reason:** The existing Korean wording uses 위험비 for both hazard ratio and risk ratio, so the distinction in the English source disappears. The replacement distinguishes the instantaneous hazard rate from cumulative risk.
+- **Issue type:** Terminology / statistical meaning.
+
 ## Not reviewed
 
-The following 98 IDs remain unreviewed. No conclusion is made about them:
+The following 84 IDs remain unreviewed. No conclusion is made about them:
 
-- `model.penalized`
-- `model.loglinear`
-- `model.paired-comparison`
-- `model.maximum-likelihood`
-- `model.free1way`
-- `model.projection-pursuit`
-- `model.resistant-line`
-- `model.medpolish`
-- `test.survival.log_rank`
-- `model.survival.cox`
-- `model.survival.time-dependent`
-- `model.survival.frailty`
-- `model.survival.competing`
-- `test.survival.gray`
 - `model.survival.parametric`
 - `model.survival.rmst`
 - `test.survival.ph`
