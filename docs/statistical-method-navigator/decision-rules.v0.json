@@ -7707,6 +7707,60 @@
       ],
       "status": "source-checked",
       "notes": "Never select between Stuart–Maxwell and Bowker solely from observed counts."
+    },
+    {
+      "id": "categorical-association-abstain-multicategory-pair-records-unconfirmed",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [],
+      "priority": 255,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "association"
+          },
+          {
+            "path": "studyContext.association.dependence",
+            "op": "eq",
+            "value": "paired"
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.association.categoryCountA",
+                "op": "gt",
+                "value": 2
+              },
+              {
+                "path": "studyContext.association.categoryCountB",
+                "op": "gt",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "path": "studyContext.association.pairedRecordsConfirmed",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      },
+      "reason": {
+        "en": "One-to-one matching of the two categorical measurements within each unit is not confirmed. A paired transition table cannot be constructed safely.",
+        "ja": "各対象内で2つのカテゴリー測定値が1対1に対応することが確認されていません。対応遷移表を安全に構築できません。"
+      },
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "stuart-maxwell-marginal-homogeneity",
+        "bowker-symmetry-test"
+      ],
+      "testCaseIds": [
+        "paired-multicategory-pair-records-unconfirmed"
+      ],
+      "status": "source-checked",
+      "notes": "Do not infer pairing from row order or equal row counts alone."
     }
   ],
   "selectionPolicy": {
