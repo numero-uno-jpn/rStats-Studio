@@ -415,24 +415,28 @@
       "whenToUse": [
         "Use Pearson correlation for a linear relationship between quantitative variables.",
         "Use Spearman correlation for a monotonic relationship assessed through ranks.",
-        "Use Kendall tau-b for rank association with adjustment for ties."
+        "Use Kendall tau-b for rank association with adjustment for ties.",
+        "Use `cor` to estimate one correlation or a matrix of correlations; use `corTest` when the inferential question is whether one population correlation is zero."
       ],
       "assumptions": [
         "The two values in each pair must belong to the same observational unit.",
         "For usual inferential tests, pairs should be independent across units.",
         "Pearson correlation summarizes linear association; a strong nonlinear relationship can have a small Pearson coefficient.",
-        "The p-value and confidence interval depend on the method and its assumptions."
+        "The p-value and confidence interval depend on the method and its assumptions.",
+        "For Pearson correlation, the usual t test and Fisher z interval use their stated reference approximations; small samples and influential observations call for particular care. Kendall and Spearman use rank-based procedures instead."
       ],
       "interpretation": [
         "A positive coefficient indicates that larger values tend to occur together; a negative coefficient indicates that larger values of one tend to accompany smaller values of the other.",
         "The magnitude describes association on a scale from −1 to 1, with values near zero indicating little association of the type measured by that coefficient.",
         "A correlation test assesses evidence against its specified null value; it does not estimate a causal effect.",
-        "corTest tests the null hypothesis that the population correlation is zero; Pearson, Spearman and Kendall use method-specific test and interval procedures."
+        "corTest tests the null hypothesis that the population correlation is zero; Pearson, Spearman and Kendall use method-specific test and interval procedures.",
+        "The `corTest` null hypothesis is a population correlation of zero. Its Pearson confidence interval is not returned for Kendall or Spearman tests."
       ],
       "cautions": [
         "Correlation does not establish causation.",
         "Outliers and mixtures of subgroups can substantially change a correlation coefficient.",
-        "Pairwise deletion for missing data can make entries of a correlation matrix use different subsets of observations."
+        "Pairwise deletion for missing data can make entries of a correlation matrix use different subsets of observations.",
+        "With pairwise-complete missing-data handling in a correlation matrix, different entries can use different sets of units; the resulting matrix may not be positive semidefinite."
       ],
       "alternatives": [
         "Use partial correlation when the question concerns association after linear adjustment for specified covariates.",
