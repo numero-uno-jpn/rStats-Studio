@@ -648,3 +648,9 @@ All eight fields and all array elements were checked. The translation preserves 
 - **Existing:** 「非線形構造が少数のridge関数で表せる可能性がある、多変量の量的説明変数に使います。」
 - **Suggested replacement:** 「非線形構造が少数のリッジ関数で表せる可能性がある、多変量の量的説明変数に使います。」
 - **Rationale:** The technical term is left in English while the surrounding text is Japanese. 「リッジ関数」 is the natural Japanese transliteration and improves consistency.
+
+### `model.resistant-line`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the median-based construction, robust descriptive rather than inferential role, resistance limitations, extrapolation caution, and the special behavior when `y` is omitted. No correction proposed.
