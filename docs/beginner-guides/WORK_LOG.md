@@ -1596,3 +1596,9 @@
 - Preserved prespecified group order and exact-versus-normal fallback; complete unreplicated treatment-by-block structure; F/Bartlett/Levene/Fligner–Killeen assumptions and tie handling; Ansari–Bradley scale-ratio interval limitations and Mood sample/tie requirements; and Grubbs type-10 endpoint selection, normality assumption and one-/two-sided p-value behavior.
 - Validated all 25 French entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
 - Result: zero structural issues. Next: translate concepts 26–30.
+## 2026-12-20 — Step 217: French translation batch 6
+
+- Translated concepts 26–30 into French: normality tests, Kolmogorov–Smirnov distribution tests, one-sample proportion tests, independent proportion comparisons, and paired categorical-outcome tests.
+- Preserved test-specific n limits and calibration; KS fitted-parameter, tie and exact-work-limit caveats; exact binomial versus chi-square/Wilson one-proportion inference; multi-group omnibus versus pairwise Holm adjustment and sparse expected-count cautions; and McNemar/Bowker symmetry, Cochran Q complete-block, and Stuart–Maxwell marginal-homogeneity distinctions.
+- Validated all 30 French entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
+- Result: zero structural issues. Next: translate concepts 31–35.
