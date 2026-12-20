@@ -667,3 +667,10 @@
 - Reviewed the public `propTrendTest` contract and implementation, including the weighted regression on numeric group scores, one-degree-of-freedom chi-square reference, default/equally spaced scores, missing-score behavior and degenerate all-zero/all-one cases.
 - Corrected the interpretation: the returned statistic is unsigned and the function provides neither a signed slope nor an alternative field, so its p-value does not identify increasing versus decreasing direction.
 - Marked `test.proportion.trend` reviewed; counts are now **119 reviewed, 49 draft**.
+
+
+## 2026-12-20 — Step 69: complete exact Poisson-rate review
+
+- Reviewed the public `poissonTest` contract and implementation and the Analysis guide's count/overdispersion discussion.
+- Verified the one-sample exact Poisson test and Garwood interval, the two-sample conditional-binomial construction and transformed Clopper–Pearson interval, exposure/rate-ratio conventions, probability-ordered two-sided p-value, one-sided intervals and zero-count boundary.
+- Strengthened the cautions for overdispersion, clustering, heterogeneity and time-varying rates. Marked `test.poisson.rate` reviewed; counts are now **120 reviewed, 48 draft**.
