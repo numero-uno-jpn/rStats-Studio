@@ -231,17 +231,16 @@ At an earlier recommendation-coverage checkpoint, the engine routed to 32 of 86 
 This checkpoint supersedes the older catalog counts in the initial implementation-status section above. The four versioned catalogs currently fetched from `feature/statistical-method-navigator` contain:
 
 - 86 method records.
-- 59 decision rules.
-- 28 questions.
-- 133 prespecified scenarios.
-- 32 distinct methods referenced by `prefer` / `include` rules; 54 remain knowledge-only with no direct method-selection rule.
-- 69 of 86 methods remain `not-integrated`. Seventeen are `implemented-and-verified`: Pearson, Spearman, Kendall, independent proportions, Pearson chi-square, Fisher, Boschloo, asymptotic and exact conditional McNemar, Stuart–Maxwell, Bowker, Cohen's kappa, Fleiss kappa, basic Bland–Altman, Cronbach's alpha, ICC, and regression-based Bland–Altman. The remaining 69 stay gated.
-- Integrity audit: zero duplicate IDs across the four catalogs; zero unresolved method/question references in rules; all 18 `ask` rules resolve to catalog question IDs; zero unresolved method/question references in the scenario ID fields checked.
-- The scenario catalog mentions 110 distinct methods in its inclusion/exclusion/primary expectations, so scenario coverage is broader than direct recommendation-rule linkage.
+- 139 decision rules.
+- 93 questions.
+- 194 prespecified scenarios.
+- 47 distinct methods referenced by `prefer` / `include` rules; 39 remain knowledge-only with no direct method-selection rule.
+- 18 methods are currently marked `implemented-and-verified`; 29 routed methods remain recommendation-only, and 68 methods remain non-runnable.
+- Integrity audit: zero duplicate IDs across all four catalogs; zero unresolved method/question references in rules; all `ask` rules resolve to catalog question IDs; zero unresolved method/question references in the scenario ID fields checked.
 
-The latest verified CI checkpoint is commit `520a70407aab896a41c94d358b662964842f1657` (workflow run [50588255646](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50588255646)): all 118 Node.js tests and the full Chromium browser smoke suite passed, including regression Bland–Altman, ICC, Cronbach's alpha, basic Bland–Altman, and Cohen's kappa against production method metadata. This does not imply that every catalogued method has been numerically validated.
+The latest verified CI checkpoint remains commit `520a70407aab896a41c94d358b662964842f1657` (workflow run [50588255646](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50588255646)): all 118 Node.js tests and the full Chromium browser smoke suite passed for the previous implementation, including regression Bland–Altman, ICC, Cronbach's alpha, basic Bland–Altman, and Cohen's kappa. The repeated-measures integration commits below have not yet produced a new GitHub Actions run; their browser smoke cases are added but must not be described as passed until that run is observed.
 
-Recommendation-rule validation and positive, negative, and boundary coverage remain mandatory before broadening execution. Seventeen methods are now runnable: Pearson, Spearman, Kendall, independent proportions (propTest), Stuart–Maxwell, Bowker, Fleiss kappa, Pearson chi-square, Fisher, Boschloo, asymptotic McNemar, exact conditional McNemar, Cohen's kappa, basic Bland–Altman, Cronbach's alpha, ICC, and regression-based Bland–Altman. Do not expand the runnable set until each additional method's exact API contract, missing-data behavior, and numerical results are independently checked.
+Recommendation-rule validation and positive, negative, and boundary coverage remain mandatory before broadening execution. Eighteen methods are currently marked runnable: Pearson, Spearman, Kendall, independent proportions, Pearson chi-square, Fisher, Boschloo, asymptotic and exact conditional McNemar, Stuart–Maxwell, Bowker, Cohen's kappa, Fleiss kappa, basic Bland–Altman, Cronbach's alpha, ICC, regression-based Bland–Altman, and repeated-measures Bland–Altman. The last item has source-backed R 4.6.2 reference fixtures and a Studio browser smoke test awaiting execution. Do not expand the runnable set until each additional method's exact API contract, missing-data behavior, and numerical results are independently checked.
 
 ## Implementation update — categorical association path (2026-12-20)
 
@@ -405,4 +404,12 @@ Boschloo's route requires explicit confirmation of all interpretation-defining r
 - Corrected a pre-existing hard abstention that globally suppressed every method when constant-error assumptions were not plausible. It now excludes only the fixed-limit Bland–Altman method, allowing the regression-based alternative when all its own design requirements are met.
 - Chromium verified the ten-pair R 4.6.2 `loaMore` fixture. The bias regression intercept/slope and first lower/upper fitted limits matched the reference values; the browser also verified the pair table, excluded-pair reporting, and no-CI/extrapolation cautions.
 - GitHub Actions run [50588255646](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50588255646) passed all 118 Node.js tests and the full Chromium smoke suite using production method metadata. Regression-based Bland–Altman is now `implemented` / `implemented-and-verified`.
-- The remaining reliability/agreement execution priority is repeated-measures Bland–Altman.
+- Repeated-measures Bland–Altman has been integrated; the next method family to audit is diagnostic accuracy. The new Studio browser smoke cases still require an observed CI run.
+
+### Eighteenth execution integration — repeated-measures Bland–Altman (2026-12-20)
+
+- Added the `blandAltmanRepeated` execution path to the Navigator UI and result renderer for both true-value structures: paired occasions when the true value varies, and independently grouped x/y replicate sets when the true value is constant.
+- The result panel displays bias, single-measurement SD, limits of agreement, subject and measurement counts, variance components, available Zou MOVER confidence intervals, and API warnings. The prespecified acceptable difference is shown as interpretation context and is never selected from the observed estimates.
+- The integration uses the already-audited rStats.js v1.43.0 root export. Reference values come from the package's R 4.6.2 `loaMore` fixture: varying/Zou (10 paired occasions, 4 subjects) and constant/unpaired (42 x measurements, 22 y measurements, 12 shared subjects).
+- Added browser smoke coverage for both branches and updated the recommendation/runnable metadata assertion. JavaScript module and browser-smoke syntax checks pass; catalog integrity is clean.
+- The latest commits are `cf9362c59b493e51f82e376cae7c49555d861070` (integration) and `1d3f0febd1f5f4aeed1402d9e43f2830521cb340` (smoke formatter expectation). No new Actions run is currently reported for these commits, so Chromium execution remains pending.

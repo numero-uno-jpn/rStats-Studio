@@ -1231,3 +1231,21 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
   - `trueValue: "constant"`: the underlying true value is stable within subject; x and y replicates are grouped independently by `subject` and optional `ySubject`, so the two method arrays may have different lengths. Confidence intervals are returned for this branch with either method setting.
 - Confirmed the API supports x−y/y−x via `mode`, uses `two=1.96) by default, accepts `confLevel), reports subjects and variance components, and drops incomplete paired observations in the varying branch.
 - Inspected the R 4.6.2 `loaMore` fixture cases for varying/ANOVA, varying/Zou, and constant/unpaired-replicate designs. The constant fixture has 42 x measurements, 22 y measurements, and 12 shared subjects; the varying fixture has 10 paired observations across 4 subjects.
+
+
+### Step 121 — Integrate repeated-measures Bland–Altman execution (2026-12-20)
+
+- Wired the existing repeated-measures adapter to the Navigator UI for both supported structures: paired repeated occasions with a varying true value, and unpaired replicate sets with a constant true value (including distinct x/y subject-ID columns and unequal valid measurement counts).
+- Added a bilingual result panel for bias, SD of a single-measurement difference, limits of agreement, subject/measurement counts, variance components, confidence intervals when returned by the API, warnings, and the prespecified acceptable difference. The margin is not estimated from the data and does not automatically classify interchangeability.
+- Updated the method's execution metadata and decision-catalog assertions so the already-routed method is eligible for execution.
+- Added two Chromium smoke scenarios using the rStats.js v1.43.0 `loaMore` fixture generated against R 4.6.2: varying true value with Zou MOVER intervals, and constant true value with unequal x/y replicate counts and separate subject columns.
+- Static verification: the index module and browser smoke script parse successfully; all four catalog JSON files parse; 86 method, 139 rule, 93 question, and 194 scenario IDs are unique; there are zero unresolved method/question references in rules; 47 methods are routed and 18 are marked integrated.
+- Runtime limitation: GitHub Actions has not reported a run for the new integration commits. The new Chromium smoke tests have been authored but are **not yet confirmed passing**. The previous successful run remains the last verified CI checkpoint.
+- Commits: integration `cf9362c59b493e51f82e376cae7c49555d861070`; formatter expectation correction `1d3f0febd1f5f4aeed1402d9e43f2830521cb340`.
+
+### Step 122 — Reconcile the live catalog inventory after integration (2026-12-20)
+
+- Re-read all four versioned catalogs from the target branch rather than carrying forward the Step 120 snapshot.
+- Current totals: 86 methods, 139 rules, 93 questions, and 194 scenarios. There are 47 routed methods (54.7%), 39 unrouted methods, 18 marked integrated, 29 routed-but-not-executable methods, and 68 non-runnable methods.
+- Duplicate-ID and rule-reference checks are clean. This inventory supersedes earlier totals of 133/88/185.
+- The next implementation family is diagnostic accuracy, but repeated-measures Bland–Altman browser execution remains a release gate before starting another execution integration.
