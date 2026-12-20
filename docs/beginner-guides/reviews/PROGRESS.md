@@ -125,3 +125,8 @@ This pass reviews translations against the English source and the repository's t
 - Korean checkpoint: 98 / 168 fully reviewed; 96 no issue; 2 concepts with findings; 70 unreviewed.
 - Report: `docs/beginner-guides/reviews/ko.md`
 - Latest report commit: `e6b1e27aaad5f73ed28536994abb205c9682fbfa`
+
+
+- Korean checkpoint: 112 / 168 fully reviewed; 110 no issue; 2 concepts with findings; 56 unreviewed.
+- Report: `docs/beginner-guides/reviews/ko.md`
+- Latest report commit: `ba87f276bae621d58956135c8a6718d0b1ea18cc`
