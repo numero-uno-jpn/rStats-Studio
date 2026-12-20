@@ -1728,3 +1728,9 @@
 - Preserved test-specific sample-size and calibration limits; KS parameter-estimation, tie and exact-computation behavior; binomial exact versus chi-square/Wilson inference; omnibus versus pairwise multiplicity and expected-count caveats; and McNemar/Bowker, Cochran Q and Stuart–Maxwell null-hypothesis distinctions.
 - Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
 - Next batch: concepts 31–35.
+## 2026-12-20 — French localization batch 7
+
+- French locale now contains **35/168** concepts. Concepts 31–35 cover trend tests for proportions, exact Poisson-rate tests, multiple-comparison adjustment, all-pairs mean comparisons, and Dunnett many-to-one comparisons.
+- Preserved one-df trend interpretation and score defaults; Poisson exposure, exact conditional binomial and rate-ratio direction; family-wise versus FDR criteria and Hommel constraints; Tukey/Games–Howell/Tamhane/Scheffé reference distributions; and Dunnett shared-control ordering and simultaneous-p-value differences.
+- Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
+- Next batch: concepts 36–40.
