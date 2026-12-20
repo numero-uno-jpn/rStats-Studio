@@ -1686,3 +1686,9 @@
 - Preserved person-time denominators and Mantel–Haenszel versus study-level continuity increments; PLOGIT boundary correction and inverse-variance versus separate GLMM implementation; filtering/smoothing/forecasting distinctions and StructTS/Kalman input restrictions; raw versus log mean scales and zero-SD exclusions; and IR/IRLN-specific zero-count increments plus person-time validation caveats.
 - Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
 - Next: translate the final eight concepts 161–168, then perform a full-locale review and update completion status.
+## 2026-12-20 — German localization complete
+
+- Completed the German locale: **168/168** concepts, with all user-facing text translated and stable IDs/field structure preserved.
+- Validated the complete German file against English: exact 168-entry ID order, field-key parity, metadata, non-empty strings and arrays; **0 structural issues** and no placeholder/empty-field scan findings.
+- Added German to the dependency-free locale validator's companion list and updated the README to mark German complete. The validator itself was not executed in this remote-edit session; the full locale parity checks were performed directly against the fetched English and German JSON.
+- Next: begin French localization (168 concepts), then Brazilian Portuguese. Keep each locale structurally aligned and add each completed locale to the validator and documentation.
