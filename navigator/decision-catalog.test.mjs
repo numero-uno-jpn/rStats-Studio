@@ -1220,6 +1220,17 @@ test("Dunnett adaptive intake asks for a family-level alternative only after con
  assert.equal(asks.some(rule=>rule.id==="dunnett-many-to-one-common-variance-means"),false);
 });
 
+test("Friedman Nemenyi asks for family prespecification before control and post-hoc selection",()=>{
+ const context={analysisPurpose:"test-hypothesis",estimand:{kind:"rank-based-comparison"},
+  primaryOutcome:{roleConfirmed:true,measurementType:"continuous",measurementTypeConfirmed:true},
+  roleBindings:{outcomeColumnIds:["outcome"],groupColumnIds:["condition"]},
+  design:{comparisonStructure:"complete-block",dependence:"paired",pairingConfirmed:true,dependenceConfirmed:true,completeBlockConfirmed:true,blocksIndependentConfirmed:true,numberOfGroups:3},
+  multiplicityContext:{requestedComparisonScope:"many-to-one"}};
+ const asks=evaluateRules(rules,context);
+ assert.equal(asks.some(rule=>rule.id==="nemenyi-many-to-one-family-prespec-needs-confirmation"),true);
+ assert.equal(asks.some(rule=>rule.id==="many-to-one-control-group-needs-confirmation"),false);
+});
+
 test("Dunnett asks for family prespecification before control selection and abstains when the family was not prespecified",()=>{
  const context={analysisPurpose:"test-hypothesis",estimand:{kind:"mean-difference"},
   primaryOutcome:{roleConfirmed:true,measurementType:"continuous"},
