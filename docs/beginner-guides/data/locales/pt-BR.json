@@ -4079,6 +4079,368 @@
         "Use gráfico T² de Hotelling multivariado quando várias variáveis de processo correlacionadas precisarem ser monitoradas conjuntamente.",
         "Use modelo dedicado de série temporal quando autocorrelação for intrínseca ao processo e precisar ser modelada explicitamente."
       ]
+    },
+    {
+      "id": "control.multivariate",
+      "title": "Gráfico de controle T² de Hotelling",
+      "summary": "Monitora conjuntamente várias variáveis de processo correlacionadas usando uma distância multivariada em relação ao centro de referência.",
+      "question": "O perfil conjunto do processo se afastou de sua referência multivariada, mesmo que nenhuma variável isolada pareça incomum?",
+      "whenToUse": [
+        "Use o gráfico T² de Hotelling quando várias variáveis contínuas de processo correlacionadas precisarem ser monitoradas conjuntamente, em vez de gráficos univariados separados.",
+        "Escolha T2 para subgrupos repetidos e T2.single para uma observação multivariada em cada instante.",
+        "Use limites de predição de fase II ao monitorar novas observações em relação a uma referência fixa de fase I."
+      ],
+      "assumptions": [
+        "As variáveis monitoradas têm uma estrutura de covariância conjunta significativa e são medidas nas mesmas unidades em cada instante.",
+        "Dados de fase I representam um processo estável e contêm observações suficientes para estimar uma matriz de covariância definida positiva.",
+        "Limites de referência F e Beta dependem do modelo normal multivariado e do delineamento de gráfico por subgrupos/indivíduos selecionado."
+      ],
+      "interpretation": [
+        "Cada estatística T² é uma distância quadrática ajustada pela covariância em relação ao centro multivariado; valores grandes indicam perfil conjunto incomum do processo.",
+        "T2 usa médias de subgrupos e covariância intragrupo combinada. Seu limite superior de fase I usa distribuição F.",
+        "T2.single usa observações individuais e sua covariância em torno do centro. Seu limite superior de fase I usa distribuição Beta.",
+        "O nível de confiança padrão é (1 − 0,0027)^p. Quando `predLimits: true`, um limite adicional de predição de fase II é retornado para novas observações."
+      ],
+      "cautions": [
+        "A estrutura de dados T2 é uma lista de p matrizes com dimensões idênticas de grupo e dentro do grupo; T2.single é uma matriz m × p.",
+        "A matriz de covariância deve ser não singular e definida positiva. Poucas observações de fase I ou variáveis altamente colineares podem impossibilitar o cálculo do gráfico.",
+        "Limites de fase I e fase II usam distribuições de referência e fórmulas diferentes; não os trate como intercambiáveis.",
+        "O nível de confiança padrão depende do número de variáveis monitoradas. Informe o nível escolhido ao comparar gráficos ou relatar sinais.",
+        "Um sinal T² não identifica a variável responsável. Faça acompanhamento com contribuições de variáveis, gráficos de escores ou outros diagnósticos multivariados.",
+        "O gráfico supõe uma referência estável. Atualizar centro/covariância após cada sinal pode mascarar mudanças no processo."
+      ],
+      "alternatives": [
+        "Use gráficos Shewhart separados quando as variáveis forem independentes e deslocamentos conjuntos não forem uma preocupação.",
+        "Use monitoramento baseado em ACP quando muitas variáveis correlacionadas puderem ser representadas por menos componentes.",
+        "Use gráfico CUSUM ou EWMA multivariado quando pequenos deslocamentos multivariados sustentados forem a principal preocupação."
+      ]
+    },
+    {
+      "id": "control.count-overdispersion",
+      "title": "Teste de sobredispersão para gráficos binomiais ou de Poisson",
+      "summary": "Verifica se contagens de subgrupos variam mais do que o esperado sob o modelo binomial ou Poisson usado por um gráfico de controle.",
+      "question": "A variação observada das contagens é maior que a variação teórica esperada do processo binomial ou Poisson ajustado?",
+      "whenToUse": [
+        "Use para verificar se contagens binomiais independentes por subgrupo ou contagens de eventos Poisson variam mais do que suas distribuições teóricas preveem.",
+        "Use modelo binomial quando cada subgrupo tiver um número conhecido de tentativas; use Poisson quando observações forem contagens de eventos em exposições comparáveis."
+      ],
+      "assumptions": [
+        "Cada valor x é uma contagem não negativa de um subgrupo independente; são necessários pelo menos dois subgrupos.",
+        "Para dados binomiais, x contém contagens e size contém tamanhos correspondentes de subgrupo, com cada contagem entre zero e seu tamanho.",
+        "A variância teórica é média(size) × p × (1 − p) para modelo binomial ou média(x) para Poisson."
+      ],
+      "interpretation": [
+        "A razão compara a variância amostral (denominador k − 1) com a variância teórica. A estatística é essa razão multiplicada por k − 1.",
+        "O valor p é a probabilidade de cauda superior qui-quadrado com k − 1 graus de liberdade. Valor p pequeno indica sobredispersão em relação ao modelo binomial ou Poisson especificado."
+      ],
+      "cautions": [
+        "O teste é unilateral para sobredispersão; não é um teste bilateral de qualquer desvio da variância teórica.",
+        "Quando type é omitido, a execução escolhe binomial se size for fornecido e Poisson caso contrário; os metadados padrão do contrato não refletem isso.",
+        "Valores x ausentes se propagam para resultados NaN na implementação; não são removidos, apesar da afirmação atual do contrato.",
+        "O cálculo binomial espera contagens, não proporções, embora a descrição do argumento no contrato mencione ambas.",
+        "Se a variância teórica for zero (contagens Poisson todas zero ou p binomial igual a 0 ou 1), razão e valor p são indefinidos.",
+        "Com tamanhos de subgrupo binomiais variáveis, a fórmula usa média(size) para a variância teórica. Grande variação no tamanho do subgrupo pode exigir modelo mais apropriado.",
+        "O teste detecta variação extra, mas não identifica sua causa nem a modela. Investigue agrupamento, tendências temporais, subgrupos não modelados e exposição variável."
+      ],
+      "alternatives": [
+        "Use modelo beta-binomial ou quasi-binomial para variação extra-binomial.",
+        "Use modelo binomial negativo ou quasi-Poisson para variação extra-Poisson.",
+        "Use estratificação ou modelo misto quando a sobredispersão vier de efeitos conhecidos de subgrupo ou conglomerado."
+      ]
+    },
+    {
+      "id": "quality.pareto",
+      "title": "Gráfico de Pareto de frequências",
+      "summary": "Classifica categorias de problemas de qualidade por frequência e mostra sua contribuição acumulada.",
+      "question": "Quais categorias representam a maior parcela dos defeitos ou problemas observados?",
+      "whenToUse": [
+        "Use para priorizar a investigação das categorias de defeitos ou problemas mais frequentes.",
+        "Use contagens de um período e processo claramente definidos."
+      ],
+      "assumptions": [
+        "As categorias são mutuamente exclusivas ou são contadas consistentemente segundo uma regra documentada.",
+        "As frequências são comparáveis entre categorias e o período de observação é representativo."
+      ],
+      "interpretation": [
+        "As categorias são ordenadas da maior para a menor frequência.",
+        "Frequência e porcentagem acumuladas mostram com que rapidez as maiores categorias representam o total."
+      ],
+      "cautions": [
+        "Um gráfico de Pareto mostra frequência, não gravidade, custo ou importância causal.",
+        "A maior categoria não é automaticamente o melhor alvo de melhoria se seu impacto ou possibilidade de prevenção for baixo.",
+        "O gráfico não estabelece por que uma categoria ocorre.",
+        "Frequências ausentes representadas por null ou NaN aparecem por último e têm campos de porcentagem NaN; categorias com frequência zero permanecem visíveis.",
+        "Categorias com frequências iguais mantêm sua ordem de entrada na implementação atual; é uma convenção de exibição, não uma classificação significativa de prioridade.",
+        "A implementação não rejeita frequências negativas, mas valores negativos não são contagens de categoria significativas. Se todas as frequências forem zero, porcentagens são indefinidas (NaN)."
+      ],
+      "alternatives": [
+        "Use investigação de causa e efeito para identificar mecanismos.",
+        "Use gráficos de controle para monitorar mudanças no processo após uma intervenção."
+      ]
+    },
+    {
+      "id": "quality.process-capability",
+      "title": "Índices de capacidade do processo",
+      "summary": "Compara dispersão e centralização estimadas de um processo estável com limites de especificação de engenharia, usando índices como Cp, Cpk e Cpm.",
+      "question": "Que proporção da distribuição do processo deve ficar entre os limites inferior e superior de especificação?",
+      "whenToUse": [
+        "Use após evidências de gráficos de controle indicarem que o processo está estável durante um período representativo.",
+        "Use Cp para descrever dispersão em relação à largura de especificação, Cpk para considerar a distância do centro do processo ao limite mais próximo e Cpm quando o desvio de uma meta também importar.",
+        "Use capacidade unilateral quando somente um limite de especificação inferior ou superior estiver definido."
+      ],
+      "assumptions": [
+        "O processo é estável; índices de capacidade não substituem a verificação de estabilidade ao longo do tempo.",
+        "O desvio-padrão intraprocesso do gráfico Xbar ou Xbar.one é uma estimativa apropriada da variação de curto prazo.",
+        "Um modelo normal é apropriado para interpretar as frações esperadas abaixo ou acima dos limites de especificação da função.",
+        "Limites de especificação e meta são definidos por requisitos de engenharia ou cliente, não inferidos de limites de controle."
+      ],
+      "interpretation": [
+        "Cp é a largura de especificação dividida por 2 × k × desvio-padrão intraprocesso; com k usual igual a 3, compara a largura de especificação com seis desvios-padrão. Descreve dispersão, não centralização.",
+        "Cp_l e Cp_u descrevem capacidade em relação aos limites inferior e superior. Cp_k (índice do tipo Cpk) é o menor dos dois quando ambos existem, portanto um processo descentralizado tem valor menor.",
+        "Cpm também penaliza a distância entre o centro do processo e a meta.",
+        "A função retorna intervalos de confiança dos índices, além das frações esperadas fora dos limites sob modelo normal e frações observadas fora dos limites nos dados do gráfico fornecido.",
+        "Com somente limite superior, Cp_u é o índice unilateral relevante; com somente limite inferior, Cp_l é relevante. Cp, Cp_k e Cpm são indefinidos em qualquer caso unilateral."
+      ],
+      "cautions": [
+        "Um índice de capacidade não mostra se o processo é estável; avalie estabilidade primeiro com gráficos de controle.",
+        "Limites de controle descrevem comportamento observado do processo, enquanto limites de especificação descrevem valores aceitáveis do produto. Não são intercambiáveis.",
+        "Desvio-padrão e número de sigmas padrão vêm do gráfico Xbar/Xbar.one; ambos podem ser substituídos. O nível de confiança padrão é 95%.",
+        "A meta padrão é o ponto médio de dois limites de especificação. Meta fora dos limites bilaterais gera aviso.",
+        "Frações esperadas baseiam-se em modelo normal e valores abaixo de 1e-4 são relatados como zero; zero significa abaixo do limite de relato, não literalmente impossível.",
+        "Frações observadas são proporções empíricas nos dados do gráfico e podem diferir das frações esperadas pelo modelo.",
+        "Esta implementação aceita somente gráficos Xbar e Xbar.one; não fornece índices de capacidade para todos os tipos de gráfico de controle."
+      ],
+      "alternatives": [
+        "Use gráficos de controle para avaliar estabilidade do processo ao longo do tempo.",
+        "Use índice de desempenho de longo prazo quando a variação total de longo prazo, em vez da variação intraprocesso, for o denominador pretendido."
+      ]
+    },
+    {
+      "id": "test.z",
+      "title": "Teste z de uma ou duas amostras com desvios-padrão populacionais conhecidos",
+      "summary": "Testa uma média populacional contra um valor de referência ou compara duas médias populacionais independentes quando o desvio-padrão populacional relevante é conhecido.",
+      "question": "A média populacional é igual ao valor de referência ou a diferença entre duas médias populacionais independentes é igual à diferença hipotetizada?",
+      "whenToUse": [
+        "Use para resultado quantitativo quando o desvio-padrão populacional for realmente conhecido por informação externa e o delineamento envolver uma amostra ou duas amostras independentes.",
+        "Use a forma de uma amostra para comparar uma média com valor de referência; use a forma de duas amostras para comparar grupos independentes com seus respectivos desvios-padrão populacionais conhecidos."
+      ],
+      "assumptions": [
+        "Observações são amostradas independentemente dentro de cada amostra; na forma de duas amostras, os grupos são independentes.",
+        "O desvio-padrão populacional é conhecido e especificado corretamente: um valor para uma amostra e um valor para cada grupo no teste de duas amostras.",
+        "A distribuição amostral da estatística de teste é adequadamente representada pela normal. Populações normais fornecem referência normal exata; para populações não normais, a adequação depende do tamanho amostral e do comportamento distributivo.",
+        "O desvio-padrão populacional deve ser conhecido, positivo e finito: sigmaX para uma amostra e sigmaX e sigmaY para duas amostras. Cada amostra precisa de pelo menos três observações não ausentes."
+      ],
+      "interpretation": [
+        "A estatística z expressa o desvio observado da média nula, ou da diferença hipotetizada mean(x) − mean(y), em unidades de seu erro-padrão conhecido.",
+        "Na forma de duas amostras, estimativa e intervalo de confiança relatados são para mean(x) − mean(y); o valor p mede quão incomum seria uma estatística pelo menos tão extrema sob a hipótese nula e alternativa especificada.",
+        "O intervalo de confiança estima a média ou diferença populacional; alternativa unilateral produz intervalo unilateral com uma extremidade ilimitada.",
+        "A média nula ou diferença nula padrão é zero, a alternativa padrão é bilateral e o nível de confiança padrão é 0,95. Um intervalo unilateral tem extremidade aberta em infinito positivo ou negativo."
+      ],
+      "cautions": [
+        "Não use teste z apenas porque a amostra é grande. Se o desvio-padrão populacional for estimado pela amostra, geralmente é apropriado um procedimento t.",
+        "A forma de duas amostras supõe grupos independentes; use procedimento pareado para observações pareadas ou antes-depois.",
+        "A implementação remove observações NaN e exige pelo menos três observações não ausentes em cada amostra.",
+        "O resultado depende do desvio-padrão populacional fornecido. Valor incorreto pode distorcer substancialmente erro-padrão, valor p e intervalo.",
+        "Alternativa unilateral produz intervalo com extremidade aberta infinita; relate direção e nível de confiança.",
+        "Não substitua o desvio-padrão populacional conhecido exigido por teste z pelo desvio-padrão amostral; use teste t quando o DP populacional for desconhecido."
+      ],
+      "alternatives": [
+        "Use teste t de uma amostra ou para amostras independentes quando o desvio-padrão populacional for desconhecido e precisar ser estimado.",
+        "Use teste t pareado para pares correspondentes ou medidas repetidas nas mesmas unidades.",
+        "Para resultados binários, contagens, taxas ou outros estimandos, escolha método desenvolvido para esse resultado em vez de convertê-lo em teste z de médias."
+      ]
+    },
+    {
+      "id": "power.trial",
+      "title": "Visão geral do planejamento de ensaios clínicos e epidemiológicos",
+      "summary": "Apresenta cálculos de tamanho amostral e poder específicos para delineamentos com médias, proporções, sobrevivência, resultados binários pareados e ensaios em múltiplas etapas.",
+      "question": "Qual cálculo específico do delineamento é necessário para planejar participantes, pares ou eventos deste estudo?",
+      "whenToUse": [
+        "Comece identificando estimando, tipo de desfecho e estrutura de dependência; depois escolha o cálculo correspondente ao delineamento.",
+        "Use os conceitos relacionados para comparações de médias ou proporções, precisão de estimação, planejamento de sobrevivência/eventos, resultados binários pareados ou delineamentos de fase II e sequenciais.",
+        "Para cálculos de igualdade/equivalência/não inferioridade de médias e proporções, verifique a convenção de saída da função: essas fórmulas TrialSize retornam tamanho não arredondado do grupo 1 para k = n1/n2, não tamanho total.",
+        "As famílias epiR oferecem cálculos de igualdade/equivalência, não inferioridade e superioridade para proporções e médias; cada uma resolve tamanho amostral total ou poder."
+      ],
+      "assumptions": [
+        "Efeito assumido, taxa de evento basal, variabilidade, razão de alocação e perfil de acompanhamento devem ser plausíveis para a população-alvo.",
+        "Grupos independentes, observações pareadas, acompanhamento de sobrevivência e delineamentos sequenciais não são intercambiáveis.",
+        "Cada função tem sua própria unidade de saída e aproximação; examine seu contrato específico em vez de generalizar a partir de outro calculador.",
+        "Para equivalência, distinga a margem de equivalência da diferença verdadeira assumida. Para não inferioridade/superioridade, o sinal de delta ou da margem define a direção testada.",
+        "A razão de alocação tratamento/controle é 1 por padrão. Com n fornecido, o grupo controle é arredondado para cima e o grupo tratado recebe o restante; nfractional = true retorna tamanhos não arredondados."
+      ],
+      "interpretation": [
+        "Poder é condicional ao efeito e delineamento assumidos; não é a probabilidade de o tratamento funcionar.",
+        "Tamanho amostral pode significar participantes totais, tamanho de um braço, pares ou eventos necessários; verifique sempre a convenção específica da função.",
+        "Equivalência e não inferioridade usam margens que definem suas hipóteses; cálculos comuns de igualdade não as substituem.",
+        "Para equivalência/NIS de duas proporções, p1 e p2 entram na variância, enquanto delta é a diferença verdadeira assumida; não é automaticamente p1 − p2."
+      ],
+      "cautions": [
+        "Não compare saídas de famílias de fórmulas diferentes como se fossem o mesmo cálculo.",
+        "Não confunda eventos necessários com participantes necessários.",
+        "Fórmulas básicas não consideram automaticamente perdas, agrupamento, não adesão ou múltiplos desfechos.",
+        "Delineamentos sequenciais em grupos exigem análises intermediárias e limites definidos previamente.",
+        "Aviso do lado nulo significa que nenhum tamanho amostral alcança o poder solicitado sob o efeito verdadeiro e margem fornecidos. Não interprete o valor retornado no estilo R como tamanho amostral válido.",
+        "Fórmulas de tamanho para igualdade podem retornar Infinity quando a diferença assumida é zero. Funções TrialSize de dois grupos para médias/proporções retornam tamanho do grupo 1 e deixam o arredondamento ao analista.",
+        "O objeto compartilhado de opções tem padrão de tipo equivalência, mesmo em funções de superioridade e não inferioridade; sidedTest é aceito/validado mesmo quando o procedimento não o usa. Especifique somente opções pertinentes à função escolhida.",
+        "As 37 funções exportadas cobrem estimandos e unidades de saída diferentes (participantes, tamanhos por grupo, pares, eventos, poder ou precisão); escolha o calculador exato e não transfira convenções de arredondamento/alocação entre funções."
+      ],
+      "alternatives": [
+        "Use os conceitos específicos de delineamento relacionados para requisitos detalhados de entrada e interpretação.",
+        "Para delineamento não representado pelas fórmulas suportadas, use simulação específica do delineamento ou método especializado de planejamento."
+      ]
+    },
+    {
+      "id": "power.classical",
+      "title": "Cálculos clássicos de poder e tamanho amostral",
+      "summary": "Calcula poder, tamanho amostral ou quantidade relacionada ao planejamento para testes clássicos de médias, proporções, ANOVA, correlações, efeitos qui-quadrado e modelos lineares gerais.",
+      "question": "Qual tamanho amostral é necessário ou qual poder está disponível para o teste planejado e o efeito assumido?",
+      "whenToUse": [
+        "Use ao planejar estudo em torno de um teste clássico definido quando for possível especificar efeito plausível, variabilidade ou probabilidade de evento.",
+        "Escolha o cálculo correspondente ao teste: teste t de uma amostra, pareado ou grupos independentes; teste de proporção; ANOVA de um fator; correlação; teste qui-quadrado; ou teste F de modelo linear geral.",
+        "Use cálculo que permita tamanhos desiguais quando a alocação planejada não for equilibrada.",
+        "Use calculador de poder específico de free1way para planejar análise semiparamétrica de deslocamento de um fator com ligação, alocação de grupos e estrutura de blocos especificadas.",
+        "Para médias, escolha cálculo de uma amostra, grupos pareados ou independentes; para proporções, distinga power.prop.test com aproximação normal dos métodos h baseados em arco-seno."
+      ],
+      "assumptions": [
+        "Tamanho de efeito, desvio-padrão, proporções, correlação ou graus de liberdade do modelo representam a população-alvo e a análise planejada.",
+        "A distribuição amostral e aproximação do teste são apropriadas ao tamanho amostral e às condições de geração de dados previstas.",
+        "Alocação de grupos e estrutura de dependência correspondem ao cálculo; observações pareadas não podem ser tratadas como grupos independentes.",
+        "A definição de tamanho de efeito específica do método é usada consistentemente. d, f, h, w e f² padronizados não são intercambiáveis.",
+        "Para poder free1way, o cálculo usa informação de Fisher esperada nos deslocamentos verdadeiros e probabilidades de classe especificados; ligação e estrutura de alocação devem corresponder à análise free1way planejada.",
+        "A família pwr usa escalas diferentes: d para testes de médias, h para proporções em escala arco-seno, f para ANOVA, w para qui-quadrado, f² para modelos lineares gerais e r para correlações. Pequeno/médio/grande são referências convencionais de planejamento."
+      ],
+      "interpretation": [
+        "Poder é a probabilidade de rejeitar a hipótese nula especificada sob alternativa e modelo assumidos; é condicional às entradas.",
+        "Tamanho amostral pode ser por grupo ou total. Algumas funções de teste t e proporção de dois grupos retornam tamanho de cada grupo, enquanto funções de tamanhos desiguais retornam ou resolvem o tamanho de um grupo especificado.",
+        "Muitas funções resolvem exatamente uma quantidade desconhecida, como n, tamanho de efeito, poder ou nível de significância; verifique qual argumento é tratado como desconhecido.",
+        "Rótulos convencionais de tamanho de efeito pequeno, médio e grande são referências de planejamento, não estimativas empíricas nem limites universais.",
+        "Para free1way, o tamanho amostral resolvido é do grupo controle; outros grupos e blocos são escalados por suas razões de alocação. Com vários grupos, o teste Wald usa referência qui-quadrado não central.",
+        "O método de poder para ANOVA de medidas repetidas testa efeitos entre sujeitos, intrassujeitos ou interação com type 0, 1 ou 2; type 0 (entre sujeitos) é o padrão real, apesar de uma frase contraditória na ajuda."
+      ],
+      "cautions": [
+        "Métodos diferentes podem retornar tamanhos amostrais diferentes para a mesma pergunta geral porque usam aproximações e escalas de tamanho de efeito diferentes.",
+        "Não use cálculo de duas amostras independentes para dados pareados, nem fórmula de delineamento equilibrado quando os tamanhos dos grupos forem desiguais.",
+        "Poder calculado alto não significa que a hipótese alternativa seja provavelmente verdadeira, e tamanho amostral planejado não garante resultado significativo.",
+        "Fórmulas básicas não consideram automaticamente perdas, agrupamento, medidas repetidas, testes múltiplos ou especificação incorreta do modelo.",
+        "Não confunda referência convencional de tamanho de efeito com alvo clinicamente ou cientificamente significativo; justifique o efeito com conhecimento substantivo.",
+        "A função free1way é específica do modelo: alternativas unilaterais se aplicam somente a um deslocamento, e convenções de alocação de grupos/blocos diferem de cálculos comuns de teste t de duas amostras.",
+        "O contrato público de pwr2pTest documenta tamanhos iguais de grupo e tamanho de efeito h, mas não especifica completamente qual quantidade única pode ser omitida; não presuma combinações de resolução não documentadas.",
+        "wpCorrelation exige n > 3 + p e seu poder sob hipótese nula não é exatamente alpha. powerFree1way usa informação de Fisher esperada exata, enquanto a rotina R correspondente a estima por simulação."
+      ],
+      "alternatives": [
+        "Para equivalência, não inferioridade, sobrevivência, resultado binário pareado, delineamento sequencial em grupos ou fase II, use métodos de planejamento específicos desses delineamentos.",
+        "Para alvo de largura ou precisão de intervalo de confiança em vez de teste de hipótese, use cálculo de tamanho amostral para precisão de estimação.",
+        "Quando o delineamento-alvo for complexo e não estiver representado por fórmula suportada, use simulação específica ou método especializado de planejamento."
+      ]
+    },
+    {
+      "id": "smoothing.loess-kernel",
+      "title": "Regressão local e suavização por kernel",
+      "summary": "Explora relação potencialmente não linear usando ajustes polinomiais locais, suavização local robusta, médias ponderadas por kernel ou suavizador de retas móveis com janela variável.",
+      "question": "Que tendência suavizada descreve a relação entre resposta quantitativa e um ou mais preditores quantitativos sem impor uma única forma paramétrica global?",
+      "whenToUse": [
+        "Use para descrição exploratória de tendência quando uma reta global ou polinômio único for restritivo demais.",
+        "Escolha LOESS para regressão polinomial local, LOWESS para suavizador linear local robusto, ksmooth para médias locais ponderadas por kernel ou supsmu quando a janela de suavização deva se adaptar ao longo de x.",
+        "Use a curva ajustada para entender o padrão observado; use modelo inferencial ou preditivo separado quando forem necessárias estimativas de incerteza ou conclusões formais."
+      ],
+      "assumptions": [
+        "Resposta e preditores são quantitativos e suas escalas/unidades fazem sentido para definir vizinhanças locais.",
+        "Cada vizinhança local contém observações suficientes para permitir o ajuste escolhido; isso é especialmente importante nas fronteiras e regiões esparsas.",
+        "A janela ou largura de banda é apropriada à densidade dos dados e ao nível de detalhe desejado.",
+        "Para LOESS com vários preditores, considere escala dos preditores, pois distâncias determinam quais observações são locais."
+      ],
+      "interpretation": [
+        "LOESS estima um polinômio local em cada posição; seu grau determina se os ajustes locais são constantes, lineares ou quadráticos.",
+        "LOWESS estima tendências lineares locais e pode reduzir o peso de observações com resíduos grandes por iterações robustas.",
+        "Suavização por kernel estima média local ponderada; observações próximas ao ponto de avaliação recebem peso maior conforme o kernel escolhido.",
+        "Supsmu usa retas móveis e pode escolher diferentes janelas em diferentes posições por validação cruzada.",
+        "Janela ou largura de banda menor geralmente acompanha mais variação local; valor maior produz curva mais suave que pode ocultar estrutura local.",
+        "A curva descreve padrão condicional nos dados observados; não é, por si só, estimativa de efeito causal."
+      ],
+      "cautions": [
+        "Ajustes locais podem ser instáveis onde observações são esparsas e perto das fronteiras, em que vizinhanças são necessariamente unilaterais.",
+        "Curva suavizada não estabelece causalidade, e valores ajustados não fornecem automaticamente intervalos de confiança válidos, testes de hipótese ou desempenho preditivo fora da amostra.",
+        "LOESS, LOWESS, ksmooth e supsmu têm regras diferentes para valores ausentes; verifique a função escolhida antes de supor que linhas incompletas são removidas.",
+        "Com vários preditores LOESS, distâncias e normalização determinam vizinhanças locais; preditores em escalas muito diferentes podem dominar.",
+        "A janela escolhida por validação cruzada em supsmu pode diferir do R quando valores x estão empatados; use janela fixa para dados com x empatado quando comparabilidade próxima com R for importante.",
+        "LOESS usa por padrão polinômio local quadrático e span 0,75; LOWESS usa por padrão f=2/3, três iterações robustas e delta igual a 1% da amplitude de x; ksmooth usa kernel uniforme e largura de banda 0,5; supsmu usa janela variável escolhida por validação cruzada.",
+        "Pontos de avaliação do kernel sem observações com peso positivo retornam NaN; a grade de avaliação padrão cobre a amplitude observada de x."
+      ],
+      "alternatives": [
+        "Use spline de suavização quando penalidade global de rugosidade e graus de liberdade efetivos forem mais adequados.",
+        "Use modelo de regressão paramétrico quando coeficientes interpretáveis e inferência formal forem essenciais e a forma funcional for defensável.",
+        "Use regressão isotônica quando relação monotônica for uma restrição justificada, não apenas expectativa visual."
+      ]
+    },
+    {
+      "id": "smoothing.spline-isotonic",
+      "title": "Splines de suavização e interpolação",
+      "summary": "Ajusta uma curva suave que equilibra ajuste e rugosidade, ou uma spline natural cúbica de interpolação que passa exatamente pelos pontos observados.",
+      "question": "Uma curva quantitativa deve ser suavizada para reduzir ruído ou interpolada exatamente pelos pontos fornecidos?",
+      "whenToUse": [
+        "Use spline cúbica de suavização quando uma curva flexível precisar equilibrar ajuste e rugosidade.",
+        "Use spline natural cúbica de interpolação quando a curva precisar passar por todos os pontos fornecidos."
+      ],
+      "assumptions": [
+        "Valores do preditor são quantitativos e o tratamento de x duplicado corresponde à função escolhida.",
+        "Resultados de spline de suavização dependem do parâmetro de suavização, graus de liberdade-alvo, pesos e critério de validação cruzada.",
+        "Interpolação supõe que pontos observados devam ser atravessados exatamente, e não tratados como medidas ruidosas."
+      ],
+      "interpretation": [
+        "Uma spline de suavização equilibra ajuste dos resíduos e rugosidade da curva; graus de liberdade efetivos descrevem flexibilidade.",
+        "Uma spline natural de interpolação passa pelos pontos observados, tem segunda derivada zero nos extremos e se estende linearmente além dos nós de fronteira."
+      ],
+      "cautions": [
+        "Interpolação não é remoção de ruído; passar por observações ruidosas pode preservar ruído de medição.",
+        "Spline de suavização não é o mesmo que base de spline de regressão usada como preditor em outro modelo.",
+        "Extrapolação além dos valores observados do preditor é sensível a hipóteses de fronteira."
+      ],
+      "alternatives": [
+        "Use regressão isotônica quando uma relação não decrescente for justificada.",
+        "Use regressão local ou suavização por kernel quando adaptação baseada em vizinhança for preferida.",
+        "Use medianas móveis robustas para sequências ordenadas com valores atípicos locais."
+      ]
+    },
+    {
+      "id": "timeseries.forecast",
+      "title": "Modelos de previsão de séries temporais",
+      "summary": "Prevê valores futuros de uma série ordenada regularmente usando métodos de referência, suavização, sazonais, ARIMA, baseados em decomposição ou regressão de tendência temporal.",
+      "question": "Qual método fornece previsões úteis em instantes futuros e quanta incerteza essas previsões têm em dados não usados no ajuste?",
+      "whenToUse": [
+        "Use quando observações forem coletadas em intervalos regulares e ordem cronológica, tendência, ciclo sazonal ou dependência serial puderem ajudar a prever valores futuros.",
+        "Comece com referências de média, método ingênuo ou ingênuo sazonal. Compare métodos mais elaborados somente se melhorarem previsões em observações posteriores.",
+        "Escolha SES para nível variável sem tendência/sazonalidade, Holt para tendência, ETS/Holt–Winters para combinações de nível/tendência/sazonalidade, ARIMA para autocorrelação e diferenciação, métodos baseados em STL para ajuste sazonal, Theta ou regressão de tendência/sazonal quando essa estrutura for apropriada."
+      ],
+      "assumptions": [
+        "A série está ordenada corretamente e seu intervalo de observação e frequência sazonal estão especificados; a maioria dos métodos supõe espaçamento regular.",
+        "Padrões passados continuam informativos no horizonte de previsão. Quebras estruturais, intervenções e mudanças no sistema de medição podem tornar padrões históricos pouco confiáveis.",
+        "Hipóteses do modelo escolhido sobre tendência, sazonalidade, dependência residual, variância e transformações devem ser suficientemente plausíveis.",
+        "Ajuste e seleção do modelo usam somente o período de treinamento; precisão é avaliada em observações posteriores ou por validação de origem móvel/encadeamento temporal.",
+        "Regressores externos usados por ARIMA estão disponíveis (ou podem ser previstos) para cada instante futuro."
+      ],
+      "interpretation": [
+        "Previsão pontual é o valor previsto pelo modelo em instante futuro. Intervalo de predição fornece faixa que reflete incerteza de previsão sob modelo ajustado e suas hipóteses.",
+        "Horizonte de previsão é o número de passos temporais futuros. Salvo substituição, forecast() usa 10 passos para série não sazonal e duas vezes o período sazonal para série sazonal; níveis padrão dos intervalos são 80% e 95%.",
+        "ETS representa componentes de erro, tendência e sazonalidade como aditivos, multiplicativos ou ausentes. Sua especificação automática padrão procura combinações permitidas e escolhe por AICc.",
+        "autoArima seleciona diferenciação e ordens ARIMA por testes e busca de critério de informação; por padrão usa KPSS para diferenciação não sazonal, teste de força sazonal para diferenciação sazonal e busca AICc passo a passo.",
+        "Previsões baseadas em STL modelam série ajustada sazonalmente e restauram o padrão sazonal mais recente. Previsões por regressão de tendência extrapolam tendência temporal ajustada e indicadores sazonais."
+      ],
+      "cautions": [
+        "Embaralhar aleatoriamente instantes para validação cruzada comum vaza informação futura e quebra o delineamento temporal; use validação de origem móvel ou encadeamento temporal.",
+        "Bom ajuste na amostra e diagnósticos residuais não garantem boas previsões futuras. Compare métodos com referências simples em período reservado.",
+        "Intervalos de predição podem ser estreitos demais quando incerteza de seleção do modelo, parâmetros, mudanças estruturais ou choques futuros incomuns não são representados; construção dos intervalos também difere por método.",
+        "Métodos sazonais precisam de frequência defensável e ciclos suficientes. stlf/stlm exigem mais de dois períodos; hw exige pelo menos frequency + 3 observações.",
+        "Componentes multiplicativos ETS exigem dados positivos. Sazonalidade selecionada automaticamente é ignorada com aviso quando frequência excede 24.",
+        "Com série bruta, forecast() usa meanf para no máximo três observações; para frequência acima de 12 e mais de dois períodos usa STL mais ETS; outras séries são previstas com ETS.",
+        "Modelos ARIMA com regressores externos precisam dos valores futuros desses regressores. Retrotransformação Box–Cox pode ser corrigida por viés; verifique se médias e intervalos relatados estão na escala original ou transformada.",
+        "Intervalos usuais de regressão tslm dependem das hipóteses de erro da regressão; autocorrelação residual pode torná-los pouco confiáveis.",
+        "forecast() oferece suporte a um conjunto definido de tipos de modelo ajustado; não prevê automaticamente objetos arbitrários."
+      ],
+      "alternatives": [
+        "Use o conceito de demanda intermitente para séries esparsas com muitos períodos de demanda zero.",
+        "Use o conceito de avaliação de previsões para precisão em dados reservados, validação cruzada de origem móvel e comparações de modelos.",
+        "Use decomposição de séries temporais quando o objetivo imediato for descrever componentes de tendência e sazonalidade, e não prever."
+      ]
     }
   ]
 }
