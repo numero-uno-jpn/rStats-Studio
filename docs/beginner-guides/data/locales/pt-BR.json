@@ -343,6 +343,335 @@
         "Use um boxplot para um resumo compacto de centro, dispersão e possíveis valores extremos.",
         "Use um gráfico Q-Q ao comparar uma amostra com uma distribuição de referência especificada."
       ]
+    },
+    {
+      "id": "describe.frequency",
+      "title": "Tabelas de frequência e proporção",
+      "summary": "Conta quantas vezes cada categoria ou combinação de categorias ocorre e pode expressar essas contagens como proporções de um total declarado.",
+      "question": "Quantas observações pertencem a cada categoria e que fração de um total claramente definido elas representam?",
+      "whenToUse": [
+        "Use para variáveis nominais ou ordinais e para cruzar duas ou mais variáveis categóricas.",
+        "Use contagens para preservar a informação sobre o tamanho da amostra; acrescente proporções ao comparar frequências relativas."
+      ],
+      "assumptions": [
+        "As categorias devem ser mutuamente exclusivas em uma tabela de frequência unidimensional.",
+        "Uma proporção só faz sentido quando seu denominador é informado.",
+        "Em tabelas multidimensionais, a escolha do denominador por linha, coluna ou total altera a interpretação.",
+        "table exclui valores ausentes por padrão; xtabs descarta linhas com qualquer variável da fórmula ausente, a menos que addNA esteja ativado. tabulate é para classes inteiras e trunca os valores de entrada em direção a zero."
+      ],
+      "interpretation": [
+        "Uma contagem é o número de observações em uma categoria ou célula.",
+        "Uma tabela de proporções divide as contagens por um total especificado ou por totais marginais selecionados.",
+        "Totais marginais resumem contagens em uma ou mais dimensões; podem ocultar diferenças dentro de estratos.",
+        "table exclui valores ausentes por padrão; use useNA para adicioná-los como categoria final. Valores numéricos com o mesmo texto de 15 algarismos significativos são agrupados sob o menor valor."
+      ],
+      "cautions": [
+        "Não trate porcentagens como contagens em um teste subsequente.",
+        "Informe sempre se as porcentagens se referem à amostra inteira, às linhas, às colunas ou a outro subgrupo.",
+        "Uma contagem zero significa que a categoria era possível, mas não foi observada; uma categoria ausente pode significar que ela nem sequer estava representada nos dados.",
+        "tabulate trunca valores em direção a zero e conta apenas classes inteiras 1..nbins; não é uma tabela geral de frequências categóricas. xtabs descarta linhas com variáveis da fórmula ausentes, salvo se addNA estiver ativado, e mantém níveis de fatores não utilizados, salvo se dropUnusedLevels for true."
+      ],
+      "alternatives": [
+        "Para testar associação entre duas variáveis categóricas, use um teste apropriado para tabela de contingência.",
+        "Para comparar uma ou duas proporções, use um procedimento adequado ao delineamento amostral independente ou pareado."
+      ]
+    },
+    {
+      "id": "describe.outliers",
+      "title": "Sinalização exploratória de valores atípicos",
+      "summary": "Usa quartis e o intervalo interquartil para sinalizar observações distantes da região central da amostra.",
+      "question": "Quais valores observados estão excepcionalmente distantes da maior parte dos dados segundo uma regra descritiva?",
+      "whenToUse": [
+        "Use estatísticas de boxplot como resumo exploratório de uma variável quantitativa, opcionalmente dentro de grupos.",
+        "Use os sinalizadores para orientar verificações de dados e investigações posteriores, não como regra automática de exclusão."
+      ],
+      "assumptions": [
+        "A regra comum de 1,5 IQR é uma convenção descritiva, não um teste baseado em probabilidades.",
+        "O número de observações sinalizadas depende da forma da distribuição, do tamanho amostral e da regra utilizada.",
+        "boxplotStats usa por padrão coef = 1,5, doConf = true e doOut = true; coef = 0 estende os bigodes até os extremos."
+      ],
+      "interpretation": [
+        "A caixa vai do primeiro ao terceiro quartil; a linha marca a mediana.",
+        "O IQR é a distância entre o terceiro e o primeiro quartil.",
+        "Valores além da regra dos bigodes são sinalizados como possíveis valores atípicos, mas podem ser observações válidas."
+      ],
+      "cautions": [
+        "Dados assimétricos ou com caudas pesadas podem produzir muitos sinalizadores mesmo sem erros nos dados.",
+        "Um valor de resposta incomum não é necessariamente influente em um modelo de regressão; a influência também depende dos valores dos preditores e da estrutura do modelo.",
+        "Não remova observações sinalizadas sem uma justificativa científica ou de qualidade de dados documentada.",
+        "boxplotStats descarta valores NaN, mas mantém infinitos, que podem aparecer como valores atípicos segundo a regra padrão de 1,5 IQR dos bigodes.",
+        "Valores NaN são descartados, mas os infinitos positivos e negativos são mantidos e podem ser sinalizados como valores atípicos."
+      ],
+      "alternatives": [
+        "Use um teste formal de valores atípicos somente quando suas hipóteses distributivas e o contexto do teste forem apropriados.",
+        "Para influência específica do modelo, examine alavancagem, resíduos e medidas de influência em vez de depender apenas de um boxplot."
+      ]
+    },
+    {
+      "id": "association.correlation",
+      "title": "Correlação entre duas variáveis",
+      "summary": "Quantifica a direção e a intensidade da associação entre medidas pareadas de duas variáveis.",
+      "question": "Valores maiores de uma variável tendem a ocorrer junto com valores maiores ou menores da outra?",
+      "whenToUse": [
+        "Use a correlação de Pearson para uma relação linear entre variáveis quantitativas.",
+        "Use a correlação de Spearman para uma relação monotônica avaliada por postos.",
+        "Use tau-b de Kendall para associação por postos com ajuste para empates.",
+        "Use `cor` para estimar uma correlação ou uma matriz de correlações; use `corTest` quando a questão inferencial é saber se uma correlação populacional é zero."
+      ],
+      "assumptions": [
+        "Os dois valores de cada par devem pertencer à mesma unidade observacional.",
+        "Para os testes inferenciais usuais, os pares devem ser independentes entre unidades.",
+        "A correlação de Pearson resume associação linear; uma relação não linear forte pode ter um coeficiente de Pearson pequeno.",
+        "O valor p e o intervalo de confiança dependem do método e de suas hipóteses.",
+        "Para Pearson, o teste t usual e o intervalo z de Fisher usam as aproximações de referência indicadas; amostras pequenas e observações influentes exigem cuidado especial. Kendall e Spearman usam procedimentos baseados em postos."
+      ],
+      "interpretation": [
+        "Um coeficiente positivo indica que valores maiores tendem a ocorrer juntos; um coeficiente negativo indica que valores maiores de uma variável tendem a acompanhar valores menores da outra.",
+        "A magnitude descreve a associação em uma escala de −1 a 1, com valores próximos de zero indicando pouca associação do tipo medido pelo coeficiente.",
+        "Um teste de correlação avalia evidências contra seu valor nulo especificado; não estima um efeito causal.",
+        "corTest testa a hipótese nula de que a correlação populacional é zero; Pearson, Spearman e Kendall usam procedimentos específicos para teste e intervalo.",
+        "A hipótese nula de `corTest` é uma correlação populacional igual a zero. O intervalo de confiança de Pearson não é retornado para testes de Kendall ou Spearman."
+      ],
+      "cautions": [
+        "Correlação não estabelece causalidade.",
+        "Valores atípicos e misturas de subgrupos podem alterar substancialmente um coeficiente de correlação.",
+        "A exclusão por pares de dados ausentes pode fazer com que entradas de uma matriz de correlações usem subconjuntos diferentes de observações.",
+        "Com tratamento de dados ausentes por pares completos em uma matriz de correlações, entradas diferentes podem usar conjuntos distintos de unidades; a matriz resultante pode não ser semidefinida positiva."
+      ],
+      "alternatives": [
+        "Use correlação parcial quando a questão envolve associação após ajuste linear por covariáveis especificadas.",
+        "Para uma questão sobre variáveis latentes ordinais, considere correlação policórica ou polisseriada e suas hipóteses adicionais."
+      ]
+    },
+    {
+      "id": "association.partial-correlation",
+      "title": "Correlação parcial",
+      "summary": "Mede a associação linear entre duas variáveis após remover suas relações lineares com uma ou mais outras variáveis.",
+      "question": "Qual é a intensidade da associação entre duas variáveis após considerar as covariáveis especificadas?",
+      "whenToUse": [
+        "Use quando a questão envolve a associação linear entre duas variáveis quantitativas após ajuste por outras variáveis quantitativas medidas.",
+        "Inclua como colunas adicionais apenas as variáveis pelas quais deseja condicionar; `partialR` ajusta por todas as colunas, exceto o par selecionado."
+      ],
+      "assumptions": [
+        "Todas as colunas devem descrever as mesmas unidades observacionais alinhadas, e as linhas devem ser independentes para a interpretação inferencial usual.",
+        "O ajuste é linear: cada variável selecionada é ajustada pelas associações lineares com todas as demais colunas.",
+        "A matriz de entrada deve estar completa e conter valores finitos; valores ausentes não são automaticamente omitidos nem imputados."
+      ],
+      "interpretation": [
+        "O resultado é a correlação parcial entre as colunas selecionadas após remover suas associações lineares com todas as colunas restantes.",
+        "De forma equivalente, é a correlação de Pearson entre os resíduos obtidos ao regredir separadamente cada variável selecionada sobre as variáveis de controle.",
+        "Com apenas duas colunas, não há variáveis de controle e o resultado é a correlação de Pearson comum.",
+        "O coeficiente varia de −1 a 1 e descreve a direção e a intensidade da associação linear restante."
+      ],
+      "cautions": [
+        "`partialR` retorna apenas um coeficiente; não fornece valor p nem intervalo de confiança.",
+        "Variáveis de controle colineares, uma matriz de correlação singular ou colunas com variância zero podem tornar o cálculo indefinido.",
+        "O resultado depende das variáveis incluídas como controles e do ajuste linear utilizado.",
+        "Ajustar por variáveis medidas não elimina, por si só, confundimento não medido nem estabelece um efeito causal."
+      ],
+      "alternatives": [
+        "Use correlação comum quando não forem necessárias variáveis de ajuste.",
+        "Use um modelo de regressão quando o objetivo for estimar uma associação de desfecho com ajuste por covariáveis e obter erros-padrão ou intervalos de confiança."
+      ]
+    },
+    {
+      "id": "association.ordinal",
+      "title": "Associação entre variáveis ordinais",
+      "summary": "Mede a associação entre categorias ordenadas usando concordância de postos ou um modelo de variáveis contínuas latentes.",
+      "question": "Categorias mais altas de uma variável tendem a ocorrer com categorias mais altas ou mais baixas da outra?",
+      "whenToUse": [
+        "Use correlação policórica para duas variáveis ordinais quando um modelo normal bivariado latente for cientificamente plausível.",
+        "Use correlação polisseriada para uma variável contínua e uma variável ordinal sob o modelo normal bivariado latente correspondente.",
+        "Use gama de Goodman–Kruskal para associação ordinal por ordinal quando uma medida baseada em pares concordantes e discordantes for apropriada e não se desejar um modelo normal latente."
+      ],
+      "assumptions": [
+        "A correlação policórica supõe que ambas as variáveis ordinais resultam da categorização por limiares de variáveis contínuas subjacentes com distribuição normal bivariada.",
+        "A correlação polisseriada supõe que a variável contínua e a variável latente subjacente às categorias ordinais seguem uma distribuição normal bivariada.",
+        "A estimativa policórica/polisseriada padrão é em duas etapas; `ML: true` estima conjuntamente os limiares e a correlação. `stdErr: true` acrescenta estimativas de incerteza e uma verificação qui-quadrado de aderência à normalidade bivariada.",
+        "A gama de Goodman–Kruskal exige ordenação ordinal significativa nas duas dimensões da tabela; baseia-se em pares concordantes e discordantes e exclui pares empatados em qualquer variável."
+      ],
+      "interpretation": [
+        "`rho` policórico e polisseriado estima a correlação entre as variáveis contínuas subjacentes, não a correlação de Pearson entre códigos das categorias observadas.",
+        "A estimativa padrão primeiro estima os limiares das categorias a partir das margens e depois estima a correlação condicionada a esses limiares. A máxima verossimilhança conjunta está disponível com `ML: true`.",
+        "Com `stdErr: true`, o resultado inclui variâncias, limiares e um teste qui-quadrado de normalidade bivariada. Esse qui-quadrado avalia o ajuste do modelo latente; não testa se a correlação é zero.",
+        "A gama de Goodman–Kruskal é (C − D)/(C + D), em que C e D contam pares concordantes e discordantes. Valores positivos indicam concordância, negativos indicam discordância e valores próximos de zero indicam pouca associação ordinal líquida entre pares comparáveis.",
+        "A gama também retorna erro-padrão assintótico e intervalo de confiança de Wald limitado a [−1, 1]; não retorna valor p."
+      ],
+      "cautions": [
+        "Não use correlação policórica/polisseriada apenas porque as variáveis foram codificadas com números; o modelo latente normal bivariado com limiares é uma hipótese substantiva.",
+        "A correlação policórica/polisseriada não é igual à correlação de Pearson calculada sobre códigos ordinais arbitrários.",
+        "Com entradas vetoriais, pares ausentes em qualquer variável são omitidos. Entradas de tabela policórica com linhas ou colunas de margem zero removem essas margens e emitem avisos.",
+        "Polisseriada exige uma variável contínua finita e não constante e pelo menos duas categorias ordinais. Se a correlação ajustada atingir ±0,9999, a estimativa é limitada e um aviso é emitido.",
+        "O qui-quadrado retornado com `stdErr: true` é uma verificação de ajuste do modelo de normalidade bivariada, não um teste de significância da correlação.",
+        "Gama ignora pares empatados em qualquer variável ordinal; portanto, pode diferir bastante de medidas que ajustam explicitamente os empates. Se não houver pares concordantes/discordantes comparáveis, a estimativa e o intervalo são indefinidos."
+      ],
+      "alternatives": [
+        "Use correlação de Spearman ou Kendall para associação por postos sem modelo latente normal com limiares.",
+        "Use correlação de Pearson para duas variáveis quantitativas quando a associação linear for o alvo.",
+        "Use um modelo de regressão ordinal quando o objetivo for explicar um desfecho ordinal com preditores."
+      ]
+    },
+    {
+      "id": "test.rank.independent",
+      "title": "Teste de soma de postos de Wilcoxon para dois grupos independentes",
+      "summary": "Compara dois grupos independentes usando os postos das observações combinadas.",
+      "question": "As distribuições dos resultados diferem entre os dois grupos de maneira compatível com um deslocamento de localização?",
+      "whenToUse": [
+        "Use para dois grupos independentes quando uma comparação baseada em postos for apropriada para um resultado quantitativo ou ordinal.",
+        "O teste de soma de postos de Wilcoxon também é conhecido como teste de Mann–Whitney."
+      ],
+      "assumptions": [
+        "As observações são independentes dentro e entre os grupos.",
+        "A hipótese nula geral diz respeito às distribuições; interpretá-la como diferença de medianas ou deslocamento puro de localização exige distribuições de grupos com formas semelhantes.",
+        "Empates e valores zero ou quase zero afetam a distribuição de referência exata ou aproximada.",
+        "A opção exact seleciona automaticamente por padrão, usando cálculo exato quando ambas as amostras têm menos de 50 observações. Com empates, a inferência exata é condicionada aos postos médios observados."
+      ],
+      "interpretation": [
+        "A estatística de teste é baseada nos postos após reunir as duas amostras.",
+        "Um valor p pequeno é evidência contra a igualdade das distribuições dos grupos sob o modelo do teste.",
+        "Um teste de soma de postos não estima diretamente uma diferença de médias.",
+        "Quando confInt = true, a função também retorna uma estimativa de Hodges–Lehmann e um intervalo de confiança; isso fica desativado por padrão."
+      ],
+      "cautions": [
+        "Não use esta forma para amostras independentes em dados pareados ou antes-depois.",
+        "Não descreva automaticamente o resultado como diferença de medianas quando as formas ou dispersões dos grupos diferem.",
+        "Para amostras pequenas com empates, verifique como a aproximação exata ou normal selecionada trata os postos empatados.",
+        "Valores NaN são omitidos, mas infinitos são mantidos e ordenados; a correção de continuidade está ativada por padrão."
+      ],
+      "alternatives": [
+        "Para medidas pareadas, use o procedimento de postos sinalizados de Wilcoxon.",
+        "Para uma questão de efeito relativo com formas desiguais, considere o teste de Brunner–Munzel."
+      ]
+    },
+    {
+      "id": "test.brunner-munzel",
+      "title": "Teste de Brunner–Munzel",
+      "summary": "Compara duas amostras independentes pela probabilidade de um valor de um grupo ser menor que um valor do outro, atribuindo metade do peso aos empates.",
+      "question": "O efeito relativo P(X < Y) + 0,5 P(X = Y) é diferente de um meio?",
+      "whenToUse": [
+        "Use para dois grupos independentes quando uma questão de probabilidade de superioridade ou efeito relativo for apropriada.",
+        "É útil quando não se deve supor variâncias iguais ou formas de distribuição idênticas."
+      ],
+      "assumptions": [
+        "As duas amostras são independentes.",
+        "Cada amostra deve conter pelo menos duas observações não ausentes.",
+        "O teste não exige variâncias iguais nem formas de distribuição iguais.",
+        "Cada amostra deve conter pelo menos duas observações não NaN; valores NaN ausentes são removidos antes da verificação do tamanho amostral."
+      ],
+      "interpretation": [
+        "A estimativa é o efeito relativo P(X < Y) + 0,5 P(X = Y).",
+        "Uma estimativa abaixo de 0,5 indica que X tende a ter observações maiores que Y; uma estimativa acima de 0,5 indica que X tende a ter observações menores que Y.",
+        "O teste bilateral padrão avalia um efeito relativo de um meio. A alternativa 'greater' significa que X tende a ser maior que Y, portanto corresponde a uma estimativa de efeito relativo abaixo de um meio.",
+        "A alternativa padrão é bilateral. 'Greater' significa que x tende a ser maior que y, portanto a estimativa P(X<Y)+0,5P(X=Y) fica abaixo de um meio."
+      ],
+      "cautions": [
+        "Esta não é a mesma hipótese nula de igualdade de medianas ou de igualdade das distribuições completas.",
+        "O intervalo de confiança é aproximado e não é forçosamente limitado ao intervalo de probabilidade [0, 1].",
+        "A estatística pode ser indefinida em amostras degeneradas sem variabilidade estimada.",
+        "O intervalo de confiança não é truncado para [0,1]. Com estimativas de variância zero, a estatística, os graus de liberdade ou o valor p podem ser NaN ou infinitos."
+      ],
+      "alternatives": [
+        "Use soma de postos de Wilcoxon quando sua interpretação de distribuição/deslocamento de localização corresponder à pergunta.",
+        "Use uma análise baseada em modelo quando ajuste por covariáveis ou um estimando mais específico for necessário."
+      ]
+    },
+    {
+      "id": "test.rank.paired",
+      "title": "Teste de postos sinalizados de Wilcoxon",
+      "summary": "Usa os sinais e postos das diferenças dentro dos pares para comparar medidas pareadas com um deslocamento de referência especificado.",
+      "question": "A diferença típica dentro dos pares é compatível com a localização ou o deslocamento nulo especificado?",
+      "whenToUse": [
+        "Use para medidas antes-depois nas mesmas unidades ou para pares deliberadamente correspondentes.",
+        "Use a forma pareada somente quando os dois valores de cada par estiverem corretamente alinhados.",
+        "A forma de fórmula é Pair(a, b) ~ 1; um valor ausente em qualquer membro remove o par inteiro."
+      ],
+      "assumptions": [
+        "Os pares são independentes dos demais pares.",
+        "Uma interpretação de deslocamento de localização depende de uma distribuição simétrica das diferenças dentro dos pares.",
+        "Empates e diferenças zero afetam a inferência exata e a convenção de ordenação.",
+        "A implementação de postos sinalizados usa a convenção de Pratt: diferenças zero recebem postos e depois são excluídas da distribuição de permutação do escore. A inferência exata com empates ou zeros é condicionada aos postos médios observados."
+      ],
+      "interpretation": [
+        "O procedimento ordena os valores absolutos das diferenças não nulas e usa seus sinais.",
+        "A estimativa, quando solicitada, é a estimativa de localização de Hodges–Lehmann para as diferenças pareadas.",
+        "O valor p testa o deslocamento especificado, geralmente zero.",
+        "Uma estimativa e um intervalo de confiança de Hodges–Lehmann são retornados somente quando confInt = true; o padrão é false."
+      ],
+      "cautions": [
+        "Não analise as duas medidas como amostras independentes.",
+        "O teste geralmente não é um teste de igualdade de médias.",
+        "Um resultado não significativo não estabelece que a mudança seja desprezível ou equivalente a zero."
+      ],
+      "alternatives": [
+        "Use um teste t pareado quando a inferência sobre a diferença média sob o modelo t for apropriada.",
+        "Use um teste de postos para amostras independentes quando as observações não forem pareadas."
+      ]
+    },
+    {
+      "id": "test.rank.k-sample",
+      "title": "Teste de Kruskal–Wallis",
+      "summary": "Compara as distribuições de postos de três ou mais grupos independentes.",
+      "question": "As distribuições dos resultados são iguais em todos os grupos?",
+      "whenToUse": [
+        "Use para três ou mais grupos independentes quando uma comparação omnibus baseada em postos for apropriada.",
+        "É frequentemente usado com resultados ordinais ou quantitativos para os quais um modelo de ANOVA de um fator não é adequado.",
+        "A forma vetorial aceita uma lista de amostras ou um vetor de resposta com rótulos de grupo; a forma de fórmula é y ~ g."
+      ],
+      "assumptions": [
+        "As observações são independentes entre e dentro dos grupos.",
+        "A hipótese nula diz respeito à igualdade das distribuições dos grupos.",
+        "Interpretar o resultado como diferença de medianas ou localização exige distribuições dos grupos com formas semelhantes.",
+        "A aproximação qui-quadrado usual depende dos tamanhos amostrais e da correção para empates."
+      ],
+      "interpretation": [
+        "O teste reúne todas as observações, atribui postos e compara as somas de postos entre os grupos.",
+        "Um valor p pequeno indica evidência de que pelo menos uma distribuição de grupo difere; não identifica quais grupos diferem.",
+        "Comparações posteriores por pares exigem um ajuste explícito para multiplicidade.",
+        "A estatística omnibus é comparada com uma distribuição qui-quadrado com k−1 graus de liberdade."
+      ],
+      "cautions": [
+        "Não descreva todo resultado significativo como diferença de medianas se as dispersões ou formas dos grupos diferirem.",
+        "O teste omnibus não informa quais pares diferem.",
+        "Use um procedimento em blocos para observações repetidas ou pareadas.",
+        "Na entrada por fórmula, somente as variáveis nomeadas na fórmula determinam quais linhas são omitidas por valores ausentes."
+      ],
+      "alternatives": [
+        "Use ANOVA de um fator quando um modelo de comparação de médias e suas hipóteses forem apropriados.",
+        "Use Friedman ou Quade para delineamentos de blocos completos com medidas repetidas.",
+        "Use um teste de tendência ordenada quando a ordem dos grupos for significativa e definida previamente."
+      ]
+    },
+    {
+      "id": "test.rank.blocked",
+      "title": "Testes de Friedman e Quade",
+      "summary": "Comparam tratamentos usando postos dentro de cada bloco quando as observações são pareadas ou repetidas entre condições.",
+      "question": "Os tratamentos diferem após considerar os blocos ou sujeitos pareados?",
+      "whenToUse": [
+        "Use para um delineamento em blocos completos no qual cada bloco recebe cada tratamento uma vez.",
+        "Use Friedman para uma comparação baseada em postos entre blocos; Quade é outro procedimento de postos em blocos que pondera blocos por sua dispersão dentro do bloco.",
+        "A forma matricial usa uma linha por bloco e uma coluna por tratamento; a forma de fórmula é y ~ w | b."
+      ],
+      "assumptions": [
+        "Os blocos são independentes entre si.",
+        "Cada bloco contém uma observação para cada tratamento no delineamento padrão de blocos completos sem replicação.",
+        "As medidas de tratamento dentro de um bloco são pareadas e não devem ser tratadas como independentes."
+      ],
+      "interpretation": [
+        "Friedman ordena os tratamentos dentro de cada bloco e combina esses postos entre os blocos.",
+        "Quade também pondera os blocos de acordo com suas diferenças internas.",
+        "Um resultado omnibus significativo indica evidência de diferenças entre tratamentos; comparações posteriores exigem um ajuste apropriado ao delineamento.",
+        "Friedman usa uma distribuição de referência qui-quadrado, enquanto Quade usa uma estatística F com graus de liberdade no numerador e denominador."
+      ],
+      "cautions": [
+        "Combinações tratamento-bloco incompletas podem invalidar o procedimento padrão.",
+        "Não substitua Kruskal–Wallis quando as observações forem repetidas ou pareadas.",
+        "As formas de fórmula e matriz podem tratar células ausentes de modo diferente; siga o contrato de dados da sobrecarga escolhida.",
+        "A forma de fórmula deve permanecer completa após a remoção de linhas ausentes; qualquer célula tratamento-bloco ausente ou duplicada torna o delineamento inválido."
+      ],
+      "alternatives": [
+        "Use Kruskal–Wallis para grupos independentes.",
+        "Use ANOVA de medidas repetidas ou um modelo misto quando um modelo paramétrico de medidas repetidas for apropriado."
+      ]
     }
   ]
 }
