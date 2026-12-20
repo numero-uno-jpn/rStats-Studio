@@ -456,3 +456,16 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves within-/between-subject and interaction terms, the sphericity requirement and corrections, factor-level ordering, and the duplicate/missing subject-condition handling of `aovEz`. The repeated default-settings statement mirrors the English source and is not a translation defect.
+
+### `model.emmeans`
+
+**Status:** reviewed — findings.
+
+All eight fields and all array elements were checked. The translation preserves the reference-grid and weighting concepts, contrast direction, response-scale transformation, interaction cautions, and latent-scale default for ordinal models.
+
+**Finding 1**
+- **Field:** `interpretation[3]`
+- **Severity:** Minor (terminology / ambiguity)
+- **Existing:** 「pairwise ~ Aのような両側式は、平均値と対比をまとめて返します。」
+- **Suggested replacement:** 「pairwise ~ Aのような両辺形式の式は、平均値とその対比をまとめて返します。」
+- **Rationale:** “Two-sided formula” means a formula with a left-hand and right-hand side, not a two-sided hypothesis test. 「両側式」 can be confused with a two-sided test; 「両辺形式の式」 makes the formula structure clear.
