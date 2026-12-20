@@ -1137,3 +1137,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves participants-versus-events distinctions, the Cox/Schoenfeld event-information convention, exponential two-arm group-2 sizing, null-side warnings for equivalence/NIS, and the implementation-specific powerCT pilot-data behavior. No correction proposed.
+
+### `power.trial.paired-binary`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves discordant-pair dependence, Connor's approximation versus exact McNemar power, the pb+pc constraint and defaults, pair-count rather than individual-count output, and the bounded exact sample-size search. No correction proposed.
