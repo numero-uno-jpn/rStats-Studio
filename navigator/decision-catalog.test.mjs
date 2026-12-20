@@ -1212,7 +1212,7 @@ test("Friedman Nemenyi requires a fully prespecified many-to-one family",()=>{
 
 test("Dunnett adaptive intake asks for a family-level alternative only after control and variance confirmation",()=>{
  const context={analysisPurpose:"test-hypothesis",estimand:{kind:"mean-difference"},
-  primaryOutcome:{roleConfirmed:true,measurementType:"continuous"},
+  primaryOutcome:{roleConfirmed:true,measurementType:"continuous",measurementTypeConfirmed:true},
   design:{comparisonStructure:"multiple-independent-groups",dependence:"independent-units",numberOfGroups:3,controlGroupLevel:"A",commonVarianceAssumed:true},
   multiplicityContext:{requestedComparisonScope:"many-to-one",primaryComparisonFamilySpecified:"yes"}};
  const asks=evaluateRules(rules,context);
@@ -1233,7 +1233,7 @@ test("Friedman Nemenyi asks for family prespecification before control and post-
 
 test("Dunnett asks for family prespecification before control selection and abstains when the family was not prespecified",()=>{
  const context={analysisPurpose:"test-hypothesis",estimand:{kind:"mean-difference"},
-  primaryOutcome:{roleConfirmed:true,measurementType:"continuous"},
+  primaryOutcome:{roleConfirmed:true,measurementType:"continuous",measurementTypeConfirmed:true},
   roleBindings:{outcomeColumnIds:["outcome"],groupColumnIds:["group"]},
   design:{comparisonStructure:"multiple-independent-groups",dependence:"independent-units",dependenceConfirmed:true,numberOfGroups:3},
   multiplicityContext:{requestedComparisonScope:"many-to-one"}};
