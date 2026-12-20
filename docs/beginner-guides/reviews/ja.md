@@ -109,3 +109,9 @@ All eight fields and all array elements were checked. The translation correctly 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the denominator dependence of proportions, marginal-total interpretation, missing-value defaults and options, numeric grouping behavior, and the limited integer-bin semantics of `tabulate`. No correction proposed.
+
+### `describe.outliers`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation accurately distinguishes exploratory flags from formal tests or deletion rules, preserves the 1.5×IQR convention and `boxplotStats` defaults, and correctly states the handling of NaN and infinities. No correction proposed.
