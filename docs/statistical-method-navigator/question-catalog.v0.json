@@ -3129,7 +3129,7 @@
       "optionsSource": "profile.independentProportionsGroupCandidates",
       "allowNotSure": true,
       "notSureBehavior": "leave-unset",
-      "priority": 197,
+      "priority": 194,
       "stage": "intake",
       "when": {
         "all": [
@@ -3163,7 +3163,7 @@
       "optionsSource": "profile.independentProportionsOutcomeCandidates",
       "allowNotSure": true,
       "notSureBehavior": "leave-unset",
-      "priority": 196,
+      "priority": 193,
       "stage": "intake",
       "when": {
         "all": [
@@ -3202,7 +3202,7 @@
       "optionsSource": "profile.independentProportionsEventLevels",
       "allowNotSure": true,
       "notSureBehavior": "leave-unset",
-      "priority": 195,
+      "priority": 192,
       "stage": "intake",
       "when": {
         "all": [
@@ -3263,7 +3263,7 @@
       ],
       "allowNotSure": true,
       "notSureBehavior": "store-unsure",
-      "priority": 194,
+      "priority": 191,
       "stage": "intake",
       "when": {
         "all": [
@@ -3324,7 +3324,7 @@
       ],
       "allowNotSure": true,
       "notSureBehavior": "store-unsure",
-      "priority": 193,
+      "priority": 190,
       "stage": "intake",
       "when": {
         "all": [
@@ -3363,7 +3363,7 @@
       "optionsSource": "profile.independentProportionsReferenceGroups",
       "allowNotSure": true,
       "notSureBehavior": "leave-unset",
-      "priority": 192,
+      "priority": 189,
       "stage": "intake",
       "when": {
         "all": [
@@ -3436,7 +3436,7 @@
       ],
       "allowNotSure": true,
       "notSureBehavior": "store-unsure",
-      "priority": 191,
+      "priority": 188,
       "stage": "intake",
       "when": {
         "all": [
@@ -3502,7 +3502,7 @@
       ],
       "allowNotSure": true,
       "notSureBehavior": "store-unsure",
-      "priority": 191,
+      "priority": 188,
       "stage": "intake",
       "when": {
         "all": [
