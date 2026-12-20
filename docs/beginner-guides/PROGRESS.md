@@ -413,3 +413,8 @@
 - Reviewed the public contracts for classical decomposition, STL, periodograms, Teraesvirta and White tests.
 - Added the minimum-cycle requirements for decompose/STL, the default symmetric moving-average filter, specPgram's raw-periodogram/detrending defaults and spans precedence.
 - Added Teraesvirta and White defaults, including the randomized hidden-unit count, retained principal components and seed behavior.
+
+## 2026-12-20 — Step 62: complete time-series diagnostic and decomposition review batch
+
+- Marked nine time-series concepts as reviewed after checking the public contracts for their constituent methods: autocorrelation, stationarity, cointegration, missing-value interpolation, forecast evaluation, intermittent demand, decomposition, spectral analysis and nonlinearity tests.
+- Coverage report now shows **14 reviewed** concepts; the broader forecasting and state-space parent concepts remain draft because their full method sets still need review.
