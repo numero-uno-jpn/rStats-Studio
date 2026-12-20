@@ -617,3 +617,9 @@ All eight fields and all array elements were checked. The translation correctly 
 - **Existing:** 「適合セルが0なら、返される対数線形パラメータ配列の合計はNaNになります。」
 - **Suggested replacement:** 「適合セルが0の場合、ゼロ和制約の対数線形パラメータ配列はNaNになります。」
 - **Rationale:** “Zero-sum log-linear parameter arrays” refers to parameter arrays subject to a sum-to-zero constraint, not to the sum of the arrays becoming NaN. The current Japanese reverses the technical meaning of the statement.
+
+### `model.paired-comparison`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the win/loss-only interface, latent relative-ability interpretation, reference-ability constraint, logit odds-ratio meaning, and the use of random-player effects for repeated contests. No correction proposed.
