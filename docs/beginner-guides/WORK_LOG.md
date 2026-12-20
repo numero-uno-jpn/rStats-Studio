@@ -1524,3 +1524,9 @@
 - Preserved design-specific sample-size units, group allocation and rounding; pwr effect-size scales and free1way/repeated-measures defaults; LOESS/LOWESS/ksmooth/supsmu defaults and local-boundary/data limitations; smoothing versus exact interpolation; and forecasting benchmarks, temporal validation, horizon defaults, model-selection assumptions, external regressors and interval caveats.
 - Validated all 130 German entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
 - Result: zero structural issues. Next: translate concepts 131–135.
+## 2026-12-20 — Step 205: German translation batch 27
+
+- Translated concepts 131–135 into German: autocorrelation/cross-correlation, autoregressive models, classical/STL time-series decomposition, missing time-series interpolation, and time-series outlier detection/replacement.
+- Preserved cross-correlation lag direction and Box.test fitdf semantics; AR versus ARIMA scope, stationarity and Yule–Walker/Burg option behavior; decomposition cycle/frequency and robust STL conditions; interpolation thresholds and uncertainty limitations; and tsclean/tsoutliers residual thresholds, MSTL seasonal-strength trigger, missing-value handling and review-before-replacement warnings.
+- Validated all 135 German entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
+- Result: zero structural issues. Next: translate concepts 136–140.
