@@ -13685,6 +13685,66 @@
         "one-sample-binary-alternative-unsure"
       ],
       "status": "source-checked"
+    },
+    {
+      "id": "one-sample-binomial-abstain-reference-probability",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "one-sample-exact-binomial",
+        "one-sample-proportion-chi-square"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "proportion-difference"
+          },
+          {
+            "path": "studyContext.estimand.referenceValue",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.estimand.referenceValue",
+                "op": "lt",
+                "value": 0
+              },
+              {
+                "path": "studyContext.estimand.referenceValue",
+                "op": "gt",
+                "value": 1
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "A binomial reference probability must lie between 0 and 1. Correct the prespecified p₀ before running a one-sample proportion procedure.",
+        "ja": "二項モデルの基準確率は0から1の範囲でなければなりません。1標本比率の手法を実行する前に、事前指定したp₀を修正してください。"
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "priority": 265,
+      "evidenceRefs": [
+        "one-sample-exact-binomial"
+      ],
+      "testCaseIds": [
+        "one-sample-binary-reference-probability-out-of-range"
+      ],
+      "status": "source-checked"
     }
   ],
   "selectionPolicy": {

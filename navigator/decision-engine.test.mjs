@@ -1480,3 +1480,25 @@ test("one-sample binomial abstains for dependent trials, unprespecified missingn
   assert.equal(result.recommendations.some(x=>x.methodId==="one-sample-exact-binomial"),false);
  }
 });
+
+
+test("changing the one-sample dependence design clears binomial trial-model confirmation",()=>{
+ const profile={rowCount:4,columns:[{id:"column:event",storageType:"string",inferredMeasurement:"binary",nValid:4,nMissing:0,nUnique:2,observedLevels:["no","yes"],possibleIdentifierSignals:[],distributionSignals:[]}]};
+ const context={analysisPurpose:"test-hypothesis",estimand:{kind:"proportion-difference",referenceValue:0.5},primaryOutcome:{columnId:"column:event",measurementType:"binary",measurementTypeConfirmed:true},design:{comparisonStructure:"one-sample-vs-reference",dependence:"independent-units",dependenceConfirmed:true},measurementContext:{positiveOutcomeLevel:"yes"},oneSampleProportion:{outcomeColumnId:"column:event",trialModelConfirmation:"independent-common-probability",alternative:"greater",confLevel:0.95,missingHandling:"no-missing-values"}};
+ const question={id:"study-design-dependence",studyContextPath:"studyContext.design.dependence"};
+ const answered=["one-sample-binomial-trial-model","one-sample-binomial-alternative","one-sample-binomial-confidence-level"];
+ const result=applyQuestionAnswer(context,question,"paired",profile,answered);
+ assert.equal(result.studyContext.oneSampleProportion.trialModelConfirmation,undefined);
+ assert.equal(result.studyContext.oneSampleProportion.alternative,undefined);
+ assert.equal(result.studyContext.oneSampleProportion.confLevel,undefined);
+ for(const id of answered)assert.equal(result.answeredQuestionIds.includes(id),false);
+});
+
+test("one-sample binomial rejects a reference probability outside [0, 1]",()=>{
+ const rules=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/decision-rules.v0.json",import.meta.url),"utf8")).rules;
+ const methods=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/method-knowledge.v0.json",import.meta.url),"utf8")).methods;
+ const context={analysisPurpose:"test-hypothesis",estimand:{kind:"proportion-difference",referenceValue:1.2},primaryOutcome:{roleConfirmed:true,measurementType:"binary",measurementTypeConfirmed:true},design:{comparisonStructure:"one-sample-vs-reference",dependence:"independent-units",dependenceConfirmed:true},measurementContext:{positiveOutcomeLevel:"yes"}};
+ const result=buildRecommendations(methods,rules,context);
+ assert.equal(result.recommendations.some(x=>["one-sample-exact-binomial","one-sample-proportion-chi-square"].includes(x.methodId)),false);
+ assert.equal(result.abstentions.some(x=>x.id==="one-sample-binomial-abstain-reference-probability"),true);
+});

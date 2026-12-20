@@ -11790,6 +11790,83 @@
       ],
       "rationale": "The simple one-sample binomial method is gated by an explicit Bernoulli trial model and prespecified analysis choices.",
       "expectedQuestion": "Which confidence level was prespecified for the exact binomial interval?"
+    },
+    {
+      "id": "one-sample-binary-reference-probability-out-of-range",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "binary",
+        "nValid": 12
+      },
+      "grouping": {
+        "measurement": "fixed-reference",
+        "levels": [
+          "0.1"
+        ]
+      },
+      "design": {
+        "comparisonStructure": "one-sample-vs-reference",
+        "dependence": "independent-units",
+        "dependenceConfirmed": true,
+        "numberOfGroups": 1,
+        "sampleSize": 12
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "proportion-difference",
+          "referenceValue": 1.2,
+          "description": "Single Bernoulli probability compared with p0=0.1."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "binary",
+          "expectedSuccessesAtReference": 1.2,
+          "expectedFailuresAtReference": 10.8,
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant-or-trial",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "comparisonStructure": "one-sample-vs-reference",
+          "numberOfGroups": 1,
+          "sampleSize": 12
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        },
+        "measurementContext": {
+          "positiveOutcomeLevel": 1
+        },
+        "oneSampleProportion": {
+          "outcomeColumnId": "outcome",
+          "missingCount": 0,
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "trialModelConfirmation": "independent-common-probability",
+          "alternative": "two.sided",
+          "confLevel": 0.95
+        }
+      },
+      "expectedIncluded": [],
+      "expectedNotIncluded": [
+        "one-sample-exact-binomial",
+        "one-sample-proportion-chi-square"
+      ],
+      "rationale": "A Bernoulli success probability cannot be compared with a reference probability outside [0,1]; abstain rather than silently clamp or reinterpret the value."
     }
   ]
 }
