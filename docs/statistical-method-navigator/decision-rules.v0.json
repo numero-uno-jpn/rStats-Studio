@@ -4815,6 +4815,47 @@
       "methodIds": [
         "friedman-complete-block-omnibus"
       ]
+    },
+    {
+      "id": "ordinal-category-order-not-confirmed-abstain",
+      "action": "abstain",
+      "hardConstraint": true,
+      "priority": 190,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "ordinal"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.measurementContext.categoryOrderConfirmed",
+              "op": "eq",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "The outcome was classified as ordinal, but its category order has not been explicitly confirmed against the observed levels. Do not rank, model, or recommend ordinal methods until every observed level is supplied exactly once in a scientifically justified order.",
+        "ja": "アウトカムは順序尺度とされましたが、観測水準に対するカテゴリー順序が明示的に確認されていません。観測されたすべての水準が科学的に妥当な順序で漏れなく指定されるまで、順位付け・モデル化・順序尺度の手法推薦を行いません。"
+      },
+      "notes": "This is a global hard abstention because ordinal order is required for interpreting the outcome. The intake question validates the supplied sequence as an exact permutation of the observed levels; first-appearance order is never treated as a confirmed ordinal order."
     }
   ],
   "selectionPolicy": {
