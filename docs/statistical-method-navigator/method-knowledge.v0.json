@@ -11332,11 +11332,11 @@
         "entry": "tests",
         "export": "tamhaneT2Test",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
-        "api": "tamhaneT2Test(x, g, { welch: true }); default true selects Tamhane T2 with Welch–Satterthwaite df; false selects T2'. Pairwise p-values use Sidak adjustment; no confidence intervals are returned.",
+        "status": "implemented",
+        "api": "tamhaneT2Test(x, g, { welch: true }); uses pair-specific Welch–Satterthwaite degrees of freedom and Sidak-adjusted two-sided t probabilities. Returns a lower-triangular all-pairs statistic/p-value table; no simultaneous confidence intervals or per-pair degrees of freedom are returned.",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/multipleComparisons.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "implemented-and-verified"
       },
       "evidence": [
         {
