@@ -195,3 +195,8 @@ This pass reviews translations against the English source and the repository's t
 - Spanish completed: 168 / 168 fully reviewed; 155 no issue; 13 concepts with findings (32 Major, 3 Minor; 35 field-level findings); 0 unreviewed.
 - Report: `docs/beginner-guides/reviews/es.md`
 - Final Spanish report commit: `facd29d3430e0c12a4566d7b89a795feebe9873c`
+
+
+- German checkpoint: 28 / 168 fully reviewed; 26 no issue; 2 concepts with findings (1 Major, 1 Minor); 140 unreviewed.
+- Report: `docs/beginner-guides/reviews/de.md`
+- Review report commit: `8fd507828fdb41d3d609990a3c739404272e2fc1`
