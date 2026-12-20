@@ -2029,6 +2029,179 @@
         "Verwenden Sie GEE, wenn populationsgemittelte Effekte das Ziel sind und ein marginales Modell bevorzugt wird.",
         "Verwenden Sie eine ANOVA mit Messwiederholung für ein balanciertes Design, wenn deren Annahmen erfüllt sind."
       ]
+    },
+    {
+      "id": "model.mixed.generalized",
+      "title": "Verallgemeinertes lineares gemischtes Modell",
+      "summary": "Kombiniert eine verallgemeinerte Antwortverteilung und Linkfunktion mit Zufallseffekten, um geclusterte oder wiederholt erhobene nichtnormalverteilte Ergebnisse zu modellieren.",
+      "question": "Wie hängen die Prädiktoren mit einem binären, gezählten oder anderen nichtnormalverteilten Ergebnis zusammen, wenn Unterschiede zwischen Gruppen berücksichtigt werden?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren für geclusterte oder wiederholt erhobene binäre Ergebnisse beziehungsweise Zählwerte, wenn bedingte Effekte auf Ebene der Versuchsperson oder des Clusters von Interesse sind.",
+        "Wählen Sie eine zur Antwortvariable passende Verteilungsfamilie und Linkfunktion."
+      ],
+      "assumptions": [
+        "Antwortfamilie und Linkfunktion müssen zum Ergebnis passen.",
+        "Zufallseffekte bilden die Gruppenstruktur ab; ihre Verteilungsannahmen müssen plausibel sein.",
+        "Bedingt auf die Zufallseffekte folgen die Beobachtungen dem festgelegten Antwortmodell.",
+        "Die Likelihood-Approximation (Laplace oder adaptive Quadratur) und die Struktur der Zufallseffekte beeinflussen die Schätzung.",
+        "Die Standardanpassung verwendet die Laplace-Approximation. Adaptive Gauß-Hermite-Quadratur ist auf einen skalaren Zufallseffektterm sowie Binomial- und Poisson-Familien beschränkt."
+      ],
+      "interpretation": [
+        "Feste Effekte sind bedingt auf die Zufallseffekte. Bei einem Logit-Link beschreiben sie bedingte Odds Ratios.",
+        "Zufallseffekte stellen gruppenspezifische Abweichungen vom linearen Prädiktor auf Populationsebene dar.",
+        "Vorhergesagte Wahrscheinlichkeiten oder Raten können bedingt auf Zufallseffekte oder über deren Verteilung gemittelt berechnet werden. Dies sind unterschiedliche Größen."
+      ],
+      "cautions": [
+        "Interpretieren Sie Koeffizienten eines bedingten gemischten Modells ohne Transformation oder Marginalisierung nicht als populationsgemittelte Effekte.",
+        "Singuläre Anpassungen und Konvergenzprobleme müssen geprüft werden.",
+        "Die Anzahl der Cluster und die Komplexität der Zufallseffekte beeinflussen die Zuverlässigkeit.",
+        "Die Implementierung unterstützt keine negativ-binomialen oder Quasi-Familien. Modelle mit Gauß-Verteilung und Identitätslink gehören zum linearen gemischten Modell.",
+        "Die Koeffizientenzusammenfassung von glmer liefert keine p-Werte. Berichten Sie Schätzungen und Unsicherheit oder verwenden Sie ein begründetes Modellvergleichsverfahren."
+      ],
+      "alternatives": [
+        "Verwenden Sie GEE für populationsgemittelte marginale Effekte.",
+        "Verwenden Sie ein gewöhnliches GLM bei unabhängigen Beobachtungen.",
+        "Verwenden Sie ein lineares gemischtes Modell für annähernd normalverteilte quantitative Ergebnisse."
+      ]
+    },
+    {
+      "id": "model.mixed.ordinal",
+      "title": "Gemischtes Modell mit kumulativem Link",
+      "summary": "Erweitert die ordinale Regression um Zufallseffekte für wiederholte oder geclusterte geordnete kategoriale Antworten.",
+      "question": "Wie verschieben Prädiktoren die geordneten Antwortkategorien, wenn Unterschiede zwischen Versuchspersonen, Beurteilenden oder Clustern berücksichtigt werden?",
+      "whenToUse": [
+        "Verwenden Sie ein gemischtes Modell mit kumulativem Link für geordnete kategoriale Ergebnisse, die wiederholt gemessen oder innerhalb von Beurteilenden, Versuchspersonen, Standorten oder anderen Gruppierungseinheiten geclustert sind.",
+        "Verwenden Sie zufällige Achsenabschnitte für Unterschiede im Ausgangsniveau zwischen Gruppen und zufällige Steigungen, wenn der Effekt eines Prädiktors zwischen Gruppen variieren soll.",
+        "Verwenden Sie clmmPredict, um vorhergesagte Kategorienwahrscheinlichkeiten bei festgelegten Kovariatenwerten darzustellen."
+      ],
+      "assumptions": [
+        "Die Antwortvariable ist ordinal und ihre Kategorienreihenfolge inhaltlich sinnvoll. Legen Sie diese Reihenfolge ausdrücklich fest.",
+        "Das Modell mit kumulativem Link setzt eine gemeinsame Steigung der festen Effekte über alle Schwellen hinweg voraus (Proportional Odds/parallele Regression), sofern kein anderes Modell verwendet wird.",
+        "Zufallseffekte werden als normalverteilt modelliert und bilden Abhängigkeiten innerhalb der festgelegten Gruppen ab. Für die Schätzung ihrer Varianz sind genügend Gruppen und Beobachtungen erforderlich.",
+        "Linkfunktion und Schwellenstruktur der festen Effekte müssen zur Skala des Ergebnisses passen."
+      ],
+      "interpretation": [
+        "Das Modell lautet g{P(Y ≤ j)} = θ_j − η, wobei θ_j die Kategorieschwellen sind und η feste sowie zufällige Effekte enthält. Ein positiver Koeffizient eines festen Effekts verschiebt die Wahrscheinlichkeit in Richtung höherer Antwortkategorien.",
+        "Der Standardlink ist Logit; verfügbar sind außerdem Probit, Cauchit, komplementärer Log-Log und Log-Log. Die standardmäßige Schwellenstruktur ist flexibel; symmetric, symmetric2 und equidistant legen zusätzliche Struktur für die Schwellen fest.",
+        "clmmSummary berichtet Schwellen und feste Effekte mit Standardfehlern, Wald-z-Statistiken und approximativen p-Werten sowie Varianzkomponenten der Zufallseffekte. clmmVcov gibt die approximative Kovarianzmatrix der Parameter zurück.",
+        "clmmPredict gibt standardmäßig Kategorienwahrscheinlichkeiten zurück. Mit conditional: false (Standard) werden Zufallseffekte auf null gesetzt; conditional: true verwendet für bekannte Gruppen die angepassten bedingten Modi und für unbekannte Gruppen null.",
+        "clmmAnova vergleicht geschachtelte Modelle mit kumulativem Link mithilfe eines Likelihood-Ratio-Tests."
+      ],
+      "cautions": [
+        "Die Proportional-Odds-Annahme betrifft gleiche Steigungen der festen Effekte über kumulative Schwellen hinweg. Sie ist nicht dasselbe wie die Option für flexible, symmetrische oder äquidistante Schwellen.",
+        "Der Standardwert nAGQ = 1 verwendet die Laplace-Approximation. Adaptive oder nichtadaptive Gauß-Hermite-Quadratur mit mehr als einem Punkt ist auf einen einzelnen skalaren Zufallseffektterm beschränkt.",
+        "Populationsvorhersagen bei Zufallseffekten gleich null sind keine marginalen Wahrscheinlichkeiten, die über die Zufallseffektverteilung gemittelt wurden.",
+        "Wald-p-Werte und Kovarianzmatrix verwenden eine numerische Hesse-Approximation. Eine singuläre oder nicht positiv definite Hesse-Matrix (Konvergenzcode 1) kann auf eine Varianz von null oder einen nicht identifizierten Parameter hinweisen.",
+        "Varianzen von Zufallseffekten sind bei wenigen Gruppen schwer zu schätzen. Randlösungen und instabile Standardfehler sind möglich.",
+        "clmmAnova ist ein Likelihood-Ratio-Vergleich geschachtelter Modelle. Verwenden Sie dieselben Beobachtungen sowie kompatible Antwort- und Zufallseffektstrukturen; vergleichen Sie nicht geschachtelte Modelle nicht so, als wäre der Test gültig.",
+        "Fehlende Modellzeilen werden standardmäßig ausgelassen. Verwenden Sie naAction: \"fail\", um fehlende Werte zurückzuweisen, oder \"exclude\", um Positionen in zeilenweisen Ausgaben beizubehalten."
+      ],
+      "alternatives": [
+        "Verwenden Sie ein Modell mit kumulativem Link ohne Zufallseffekte, wenn die Beobachtungen unabhängig sind.",
+        "Verwenden Sie ein lineares gemischtes Modell nur dann, wenn eine Behandlung des Ergebnisses als annähernd stetig vertretbar ist.",
+        "Verwenden Sie ein multinomiales gemischtes Modell, wenn die Antwortkategorien nominal statt ordinal sind."
+      ]
+    },
+    {
+      "id": "model.gee",
+      "title": "Verallgemeinerte Schätzgleichungen (GEE)",
+      "summary": "Schätzt populationsgemittelte Regressionseffekte für geclusterte oder wiederholte Ergebnisse mithilfe einer Arbeitskorrelation und robuster Standardfehler.",
+      "question": "Wie ist der durchschnittliche Zusammenhang zwischen Prädiktoren und Antwortvariable in der Zielpopulation, wenn Abhängigkeiten innerhalb von Clustern berücksichtigt werden?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren für wiederholte oder geclusterte Ergebnisse, wenn populationsgemittelte Effekte das Ziel sind.",
+        "Geben Sie eine Clusterkennung an und wählen Sie eine Arbeitskorrelationsstruktur, die zur Anordnung der wiederholten Daten passt."
+      ],
+      "assumptions": [
+        "Die Cluster sind untereinander unabhängig.",
+        "Das marginale Mittelwertmodell ist korrekt spezifiziert.",
+        "Der robuste Sandwich-Standardfehler ist unter geeigneten Großstichprobenbedingungen gegenüber einer falsch spezifizierten Arbeitskorrelation robust, insbesondere bei genügend vielen unabhängigen Clustern.",
+        "Die gewählte Arbeitskorrelation kann die Effizienz verbessern, definiert aber nicht die Zielgröße."
+      ],
+      "interpretation": [
+        "Koeffizienten beschreiben marginale beziehungsweise populationsgemittelte Zusammenhänge und keine bedingten Effekte auf Ebene einzelner Versuchspersonen.",
+        "Die robusten Sandwich-Standardfehler ermöglichen Inferenz, wenn die Anzahl unabhängiger Cluster hinreichend groß ist.",
+        "Die Arbeitskorrelation beschreibt die angenommene Abhängigkeit innerhalb eines Clusters, die bei der Schätzung verwendet wird."
+      ],
+      "cautions": [
+        "Bei einer kleinen Anzahl von Clustern können Sandwich-Standardfehler unzuverlässig sein.",
+        "GEE schätzt keine personenspezifischen Zufallseffekte.",
+        "Das Verfahren benötigt korrekte Cluster-IDs. Eine falsche ID verändert die Abhängigkeitsstruktur.",
+        "Die aktuelle Implementierung stellt ausschließlich Sandwich-Standardfehler bereit und unterstützt keine negativ-binomiale Familie."
+      ],
+      "alternatives": [
+        "Verwenden Sie ein verallgemeinertes lineares gemischtes Modell für bedingte, personenspezifische Effekte und explizite Zufallseffekte.",
+        "Verwenden Sie ein gewöhnliches GLM für unabhängige Beobachtungen."
+      ]
+    },
+    {
+      "id": "model.weighted-glm",
+      "title": "Gewichtetes verallgemeinertes lineares Modell mit Sandwich-Standardfehlern",
+      "summary": "Passt ein gewichtetes GLM an und verwendet einen designbasierten Sandwich-Varianzschätzer für das von rStats.js unterstützte einfache gewichtete Design.",
+      "question": "Wie hängen Prädiktoren mit der Antwortvariable zusammen, wenn Beobachtungen positive Analysegewichte haben und robuste Sandwich-Standardfehler benötigt werden?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren, wenn jede vollständige Beobachtung ein positives Gewicht hat und das unterstützte Design des gewichteten GLM zur Analyse passt.",
+        "Verwenden Sie unterstützte Gauß-, Binomial- oder Poisson-artige Familien und Links. Prüfen Sie die genaue Unterstützung im Funktionsvertrag."
+      ],
+      "assumptions": [
+        "Die Gewichte repräsentieren das beabsichtigte Gewichtungsschema der Beobachtungen.",
+        "Die aktuelle Funktion folgt dem einfachen Design ids = ~1 ohne allgemeine Strata-/PSU-Struktur.",
+        "Alle Modellzeilen sollten vollständig sein; fehlende Zeilen beeinflussen die Varianzkorrektur.",
+        "Die Sandwich-Varianz und die t-Referenzverteilung mit n-p Freiheitsgraden beruhen auf der dokumentierten Großstichproben-/Designapproximation.",
+        "Quasibinomial wird unterstützt und liefert dieselbe Koeffizienten-/Standardfehlertabelle wie Binomial. Negativ-binomiale und andere Quasi-Familien wie Quasi-Poisson werden nicht unterstützt.",
+        "Die Funktion erfordert positive endliche Gewichte und vollständige Zeilen. Ihre Sandwich-Varianz ist der HC0-Schätzer des gewichteten GLM multipliziert mit n/(n−1); t-Tests verwenden n−p Freiheitsgrade."
+      ],
+      "interpretation": [
+        "Die Koeffizienten stammen aus einer GLM-Anpassung mit den angegebenen Gewichten.",
+        "Die Standardfehler verwenden die HC0-Sandwich-Varianz multipliziert mit n/(n−1).",
+        "Die Tests verwenden t-Referenzverteilungen mit n-p Freiheitsgraden."
+      ],
+      "cautions": [
+        "Beschreiben Sie diese Funktion nicht als allgemeines komplexes Survey-Modell für beliebige Schichtungen, Cluster oder Replikatgewichte.",
+        "Gewichte von null werden zurückgewiesen.",
+        "Binomial und Quasibinomial ergeben dieselbe Tabelle; negativ-binomiale und Quasi-Familien sind nicht verfügbar.",
+        "AIC wird nicht zurückgegeben.",
+        "Der öffentliche Funktionsvertrag gilt ausdrücklich für das einfache gewichtete Design ids = ~1. Es handelt sich nicht um eine allgemeine geschichtete oder geclusterte Survey-Analyse.",
+        "Gewichte von null werden zurückgewiesen und nicht als Zeilen behandelt, die entfernt werden sollen. Bereiten Sie die Analysedaten mit strikt positiven Gewichten vor."
+      ],
+      "alternatives": [
+        "Verwenden Sie gewöhnliches glm für ungewichtete unabhängige Beobachtungen.",
+        "Verwenden Sie ein spezielles Modell für Survey-Designs, wenn Schichten, primäre Stichprobeneinheiten oder Replikatgewichte dargestellt werden müssen.",
+        "Verwenden Sie GEE oder ein gemischtes Modell, wenn Abhängigkeiten aus wiederholten oder geclusterten Beobachtungen und nicht aus Stichprobengewichten entstehen."
+      ]
+    },
+    {
+      "id": "model.multinomial",
+      "title": "Multinomiale logistische Regression",
+      "summary": "Modelliert eine nominale Antwortvariable mit mehreren Kategorien, indem jede Kategorie außer der Referenzkategorie mit dieser verglichen wird.",
+      "question": "Wie verändern Prädiktoren die relativen Chancen jeder Ergebniskategorie im Vergleich zur Referenzkategorie?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren, wenn die Antwortvariable drei oder mehr Kategorien ohne sinnvolle Reihenfolge hat.",
+        "Legen Sie die Referenzkategorie und die Codierung der Prädiktoren fest, bevor Sie Koeffizienten interpretieren.",
+        "Die Implementierung wandelt auch eine numerische Antwortvariable in einen Faktor um und entfernt ungenutzte Stufen. Prüfen Sie vor der Anpassung die resultierende Kategorienreihenfolge."
+      ],
+      "assumptions": [
+        "Die Antwortkategorien sind nominal und nicht ordinal.",
+        "Bei einem gewöhnlichen Modell sind die Beobachtungen unabhängig.",
+        "Das Modell verwendet Logits der Basiskategorie; die erste Antwortstufe ist die Referenz.",
+        "Dünn besetzte Kategorien oder Separation können instabile Schätzungen verursachen.",
+        "Fallgewichte müssen, falls angegeben, endlich und nichtnegativ sein. Die standardmäßige Abklingstrafe ist null; die maximale Iterationszahl beträgt standardmäßig 100."
+      ],
+      "interpretation": [
+        "Jede Koeffizientenzeile entspricht einer Kategorie außerhalb der Referenzkategorie im Vergleich zur Referenz.",
+        "Das Exponenzieren eines Koeffizienten ergibt die multiplikative Veränderung der Odds dieser Kategorie gegenüber der Referenz bei einer Erhöhung des Prädiktors um eine Einheit.",
+        "Vorhergesagte Kategorienwahrscheinlichkeiten geben häufig eine verständlichere Zusammenfassung der gesamten Ergebnisverteilung."
+      ],
+      "cautions": [
+        "Eine Änderung der Referenzkategorie verändert die Koeffizientenvergleiche.",
+        "Verwenden Sie keine multinomiale Regression, wenn die Kategorien eine sinnvolle Reihenfolge haben und ein Modell mit kumulativem Link angemessen ist.",
+        "Ein umfangreiches Prädiktorenset kann zu Überanpassung führen, insbesondere bei seltenen Kategorien.",
+        "Wenn decay ungleich null ist, enthalten die Koeffizientenschätzungen eine Strafe auf Basis quadrierter Parameter. Die berichteten Standardfehler verwenden jedoch die Hesse-Matrix der nicht penalisierten Likelihood. Interpretieren Sie diese Standardfehler vorsichtig.",
+        "Die aktuelle multinom-Schnittstelle unterstützt keine offset()-Terme."
+      ],
+      "alternatives": [
+        "Verwenden Sie ordinale Regression für geordnete Kategorien.",
+        "Verwenden Sie binäre logistische Regression für ein binäres Ergebnis."
+      ]
     }
   ]
 }
