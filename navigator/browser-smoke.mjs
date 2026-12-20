@@ -422,6 +422,35 @@ async function answerQuadeRevisionField(page, measurement, additive, ordinalOrde
   if (await page.locator("#navigatorFlow .navigator-method h4").filter({ hasText: "Quade" }).count()) throw new Error("Quade remained recommended after the explicit plan amendment");
 }
 
+async function testCorrelation(page, targetLabel, methodId, expectedEstimate, expectedP) {
+  const csv = "x,y\\n1,2\\n2,1\\n3,4\\n4,3\\n5,7\\n6,8\\n";
+  await page.goto(baseUrl);
+  await page.locator("#csv").setInputFiles({ name: "two-variable-correlation.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+  await page.waitForFunction(() => document.querySelector("#dataset")?.textContent === "two-variable-correlation.csv");
+  await page.locator('[data-sheet="navigator"]').click();
+  await page.locator("#navQuestionForm").waitFor();
+  await page.waitForFunction(() => document.querySelectorAll("#profileTable tbody tr").length === 2);
+  await answerQuestion(page, "What do you want to establish", "Assess association between two quantitative or ordered variables");
+  await page.locator("#navQuestionForm textarea").fill("Is x associated with y in the prespecified form?");
+  await page.locator("#navQuestionForm button[type=submit]").click();
+  await answerProfileOption(page, "Which is the first variable in the association", "x (");
+  await answerProfileOption(page, "Which is the second variable", "y (");
+  await answerQuestion(page, "Does each row represent one distinct, independent unit", "Yes, one independent pair per unit");
+  await answerQuestion(page, "Is an unadjusted, two-variable association", "Yes, unadjusted association");
+  await answerQuestion(page, "Which form of association is the scientific target", targetLabel);
+  const methodName = methodId === "pearson-correlation" ? "Pearson correlation" :
+    methodId === "spearman-rank-correlation" ? "Spearman rank correlation" : "Kendall rank correlation";
+  await page.locator("#navigatorFlow .navigator-method h4").filter({ hasText: methodName }).waitFor();
+  const runButton = page.locator('[data-navigator-run="' + methodId + '"]');
+  await runButton.waitFor();
+  await runButton.click();
+  const resultText = await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+  if (!resultText.includes(expectedEstimate) || !resultText.includes(expectedP) || !resultText.includes("6")) {
+    throw new Error("Unexpected " + methodName + " result: " + resultText);
+  }
+  process.stdout.write(methodName + " execution passed: estimate=" + expectedEstimate + ", p=" + expectedP + ", complete pairs=6.\\n");
+}
+
 async function testAgreementKappa(page) {
   const csv = "raterA,raterB\nlow,low\nmedium,medium\nhigh,medium\nlow,low\nmedium,high\nhigh,high\n";
   await page.goto(baseUrl);
@@ -630,6 +659,11 @@ try {
     null, ["Fisher", "Boschloo"]);
   await unknownFrameworkPage.close();
   process.stdout.write("Categorical association browser checks passed: Fisher/Boschloo sampling-framework routing, general Pearson tables, paired-binary McNemar routing, and abstention for unknown 2×2 sampling.\n");
+  const correlationPage = await browser.newPage();
+  await testCorrelation(correlationPage, "Linear association (Pearson correlation)", "pearson-correlation", "0.90146", "0.0140868");
+  await testCorrelation(correlationPage, "Monotonic rank association (Spearman correlation)", "spearman-rank-correlation", "0.885714", "0.0333333");
+  await testCorrelation(correlationPage, "Pairwise concordance (Kendall tau)", "kendall-tau-correlation", "0.733333", "0.0555556");
+  await correlationPage.close();
   const agreementPage = await browser.newPage();
   await testAgreementKappa(agreementPage);
   await agreementPage.close();
