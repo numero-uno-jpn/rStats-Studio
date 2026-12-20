@@ -734,3 +734,16 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the study-level nature of yi/vi, log-scale versus original-scale measures, Hedges' g and unpooled MD variance, the full runtime-supported measure list, continuity-correction options, and the edge cases for drop00 and ZCOR. No correction proposed.
+
+### `meta.random_effects`
+
+**Status:** reviewed — findings.
+
+All eight fields and all array elements were checked. The translation preserves the common-effect versus random-effects distinction, REML default, z-test/95% interval defaults, zero within-study variance restriction, and confidence- versus prediction-interval interpretation.
+
+**Finding 1**
+- **Field:** `title`
+- **Severity:** Minor (terminology / naturalness)
+- **Existing:** 「固定／等効果メタ分析とランダム効果メタ分析」
+- **Suggested replacement:** 「固定効果（等効果）メタ分析とランダム効果メタ分析」
+- **Rationale:** 「固定／等効果」は2つの別概念を並べたように読めますが、ここでは固定効果モデルを等効果モデルとして説明しています。括弧で関係を示す方が日本語として自然で、初学者にも誤解がありません。
