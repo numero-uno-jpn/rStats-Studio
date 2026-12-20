@@ -6136,23 +6136,6 @@
               "op": "eq",
               "value": true
             }
-          },
-          {
-            "path": "studyContext.agreement.categoryLevelsMatch",
-            "op": "eq",
-            "value": true
-          },
-          {
-            "path": "studyContext.agreement.categoryLabelsConfirmed",
-            "op": "eq",
-            "value": true
-          },
-          {
-            "not": {
-              "path": "studyContext.agreement.sameUnitsConfirmed",
-              "op": "eq",
-              "value": false
-            }
           }
         ]
       },
@@ -6201,23 +6184,9 @@
             "value": true
           },
           {
-            "not": {
-              "path": "studyContext.agreement.categoryLevelsMatch",
-              "op": "eq",
-              "value": true
-            }
-          },
-          {
-            "path": "studyContext.agreement.categoryLabelsConfirmed",
+            "path": "studyContext.agreement.categoryLevelsMatch",
             "op": "eq",
-            "value": true
-          },
-          {
-            "not": {
-              "path": "studyContext.agreement.categoryLevelsMatch",
-              "op": "eq",
-              "value": false
-            }
+            "value": false
           }
         ]
       },
@@ -6275,13 +6244,6 @@
               "path": "studyContext.agreement.categoryLabelsConfirmed",
               "op": "eq",
               "value": true
-            }
-          },
-          {
-            "not": {
-              "path": "studyContext.agreement.categoryLabelsConfirmed",
-              "op": "eq",
-              "value": false
             }
           }
         ]
@@ -6402,11 +6364,9 @@
             "value": true
           },
           {
-            "not": {
-              "path": "studyContext.agreement.categoryOrderConfirmed",
-              "op": "eq",
-              "value": false
-            }
+            "path": "studyContext.agreement.measurementScale",
+            "op": "eq",
+            "value": "ordinal"
           },
           {
             "not": {
@@ -6471,16 +6431,14 @@
             "value": true
           },
           {
-            "not": {
-              "path": "studyContext.agreement.weight",
-              "op": "exists",
-              "value": false
-            }
-          },
-          {
             "path": "studyContext.agreement.measurementScale",
             "op": "eq",
             "value": "ordinal"
+          },
+          {
+            "path": "studyContext.agreement.categoryOrderConfirmed",
+            "op": "eq",
+            "value": true
           },
           {
             "path": "studyContext.agreement.weight",
