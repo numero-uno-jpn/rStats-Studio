@@ -2814,11 +2814,16 @@
       "dependence": "independent",
       "design": "Summarizes the accuracy of a binary diagnostic classification against a reference standard.",
       "requirements": [
-        "Provide true-positive, false-positive, false-negative and true-negative counts in the documented table orientation.",
-        "Sensitivity and specificity condition on reference disease status; positive and negative predictive values condition on the test result and depend on prevalence.",
-        "Likelihood ratios compare the probability of a test result in diseased versus non-diseased subjects.",
-        "A valid reference standard and representative sampling are essential for meaningful accuracy estimates.",
-        "The table orientation is rows=test positive/negative and columns=disease present/absent; ppvAtPrevalence and npvAtPrevalence are available when a target-population prevalence is supplied."
+        "Provide a 2 × 2 table [[a, b], [c, d]] with rows test positive/negative and columns reference-standard disease present/absent: a = true positives, b = false positives, c = false negatives, d = true negatives. Counts must be nonnegative integers.",
+        "Every row and column total must be positive; a zero row or column total is rejected. Zero cells are allowed and can produce infinite likelihood ratios or diagnostic odds ratios with undefined (NaN) confidence limits.",
+        "Sensitivity = a/(a+c); specificity = d/(b+d); PPV = a/(a+b); NPV = d/(c+d). Sensitivity and specificity condition on reference status; PPV and NPV condition on the test result.",
+        "LR+ = sensitivity/(1−specificity); LR− = (1−sensitivity)/specificity; diagnostic OR = ad/(bc) = LR+/LR−. Accuracy = (a+d)/total; true prevalence = (a+c)/total; apparent prevalence = (a+b)/total.",
+        "Youden's index is sensitivity + specificity − 1. The number needed to diagnose is 1/Youden; it is unstable near zero and not meaningfully positive when Youden is zero or negative.",
+        "The method option (exact, Wilson or Jeffreys; exact by default) applies only to the confidence intervals for proportions. Likelihood-ratio intervals use the log method of Simel, Samsa and Matchar; the diagnostic-OR interval uses Woolf's method. The method option does not make all returned intervals exact.",
+        "The Youden interval combines the lower sensitivity and specificity limits and the upper limits; it has no stated coverage guarantee. The NND interval is formed by reciprocating the Youden limits and can be unbounded or unstable when they cross or approach zero.",
+        "If prevalence is supplied, it must be in (0, 1); ppvAtPrevalence and npvAtPrevalence are point estimates recalculated by Bayes' theorem at that target prevalence, with no confidence intervals.",
+        "PPV, NPV and prevalence estimates from the sample table are representative of the target population only when the sampling design preserves prevalence. In case-control or other outcome-stratified sampling, use a credible target-population prevalence to recalculate predictive values.",
+        "A valid reference standard and appropriate verification of both test-positive and test-negative subjects are needed; spectrum, verification and reference-standard errors can bias sensitivity and specificity."
       ]
     },
     "sourceRefs": [
@@ -2829,9 +2834,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "The public contract confirms the table orientation, available measures and optional prevalence-adjusted predictive values; zero cells can yield infinite likelihood ratios and undefined limits.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed diagnosticTests contract and implementation. Verified 2×2 orientation and all metric formulas, three prevalence concepts, likelihood-ratio/diagnostic-OR intervals, method option scope, zero-cell/zero-margin behavior, Youden/NND interval construction, Bayes recalculation at external prevalence and the case-control sampling limitation.",
+      "languageReview": "English explanation reviewed to distinguish conditioning directions for sensitivity/specificity versus predictive values, and to clarify the target-prevalence option and approximate interval components."
     },
     "schemaVersion": "0.1.0"
   },
