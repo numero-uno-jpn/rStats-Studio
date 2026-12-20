@@ -1381,26 +1381,30 @@
       "summary": "Expresses the magnitude of an effect on a scale that uses a standard deviation or another design-specific reference quantity.",
       "question": "How large is the observed difference or association relative to a meaningful reference scale?",
       "whenToUse": [
-        "Use an effect size to describe magnitude alongside a test statistic and p-value.",
-        "Choose a definition that matches the outcome, design and scientific estimand."
+        "Use effect sizes to describe the magnitude of a difference or association alongside the relevant estimate and uncertainty, rather than relying on a p-value alone.",
+        "Choose the specialized definition that matches the estimand: d/g for mean differences, eta/omega/epsilon squared for ANOVA terms, and h/w for categorical proportions or distributions."
       ],
       "assumptions": [
-        "Different effect-size measures use different denominators and answer different questions.",
-        "The standardizing quantity must be meaningful for the design and population.",
-        "Uncertainty intervals depend on the sampling model and should be reported when available."
+        "Effect-size definitions are design-specific; their standardizing denominators and estimands must be appropriate to the study design.",
+        "The ANOVA effect sizes inherit the sums-of-squares type and error strata of the supplied model/table.",
+        "Categorical w measures require valid probability distributions; their inputs must be normalized even though the functions do not check the sums."
       ],
       "interpretation": [
-        "A standardized effect expresses magnitude on a relative scale, but its substantive meaning depends on the outcome and context.",
-        "Cohen's d and Hedges' g standardize mean differences; eta, omega and epsilon squared summarize ANOVA terms; h and w are used for categorical designs."
+        "Cohen's d and Hedges' g express a mean difference relative to a standard deviation; Hedges' g applies a small-sample bias correction.",
+        "Eta squared, omega squared and epsilon squared express ANOVA term effects as proportions of variance under different denominator and bias-adjustment definitions.",
+        "Cohen's h expresses a difference between two proportions on the arcsine-square-root scale; w1 measures categorical goodness-of-fit and w2 categorical association.",
+        "These quantities are not interchangeable or automatically comparable. Their meaning depends on the estimand, denominator, design and context."
       ],
       "cautions": [
-        "Do not compare effect sizes with different definitions as if they were the same quantity.",
-        "Conventional small, medium and large labels are rough heuristics, not universal scientific thresholds.",
-        "A standardized estimate does not replace the original-scale effect when that scale is interpretable."
+        "Always state the denominator used for a standardized mean difference and whether an ANOVA result is partial, non-partial or generalized.",
+        "Report the original-scale effect when it is meaningful; a standardized value can hide the units and practical impact.",
+        "Not every function returns an interval: esH, esW1 and esW2 return point estimates only, whereas the mean and ANOVA effect-size functions provide intervals.",
+        "A standardized effect size is not a p-value and does not by itself establish statistical significance or practical importance.",
+        "Small/medium/large cutoffs are rough conventions, not universal scientific thresholds."
       ],
       "alternatives": [
-        "Report an unstandardized difference or ratio when it is directly meaningful.",
-        "Use the specialized mean, ANOVA or categorical effect-size definition for the design."
+        "Report a raw mean difference, risk difference, risk ratio or odds ratio when that scale directly answers the research question.",
+        "Use the specialized mean, ANOVA or categorical effect-size concept for the detailed formula and assumptions."
       ]
     },
     {
