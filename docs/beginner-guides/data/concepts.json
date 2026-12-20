@@ -1860,7 +1860,10 @@
         "Define which comparisons belong to the family before examining the results.",
         "Choose a family-wise error-rate or false-discovery-rate goal appropriate to the scientific context.",
         "The dependence among test statistics and the selected adjustment method affect error control.",
-        "Post-hoc procedures differ in their estimands, variance assumptions and comparison targets; adjustment alone does not make them interchangeable."
+        "Post-hoc procedures differ in their estimands, variance assumptions and comparison targets; adjustment alone does not make them interchangeable.",
+        "pAdjust defaults to Holm; supported methods are Bonferroni, Holm, Hochberg, Hommel, Benjamini–Hochberg (BH/fdr), Benjamini–Yekutieli (BY) and none.",
+        "NaN p-values remain NaN and are excluded from the default family size n. A supplied n must be finite and at least the number of non-NaN p-values; Hommel additionally requires integer n no greater than 65536.",
+        "p-value adjustment is distinct from a simultaneous post-hoc procedure that estimates contrasts and intervals; the adjusted family must be defined before inspecting results."
       ]
     },
     "sourceRefs": [
@@ -1876,9 +1879,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Ensure umbrella text distinguishes simultaneous procedures from standalone p-value adjustments.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed pAdjust methods, Holm default, NaN handling and family-size n rules, including Hommel's integer/upper-bound restriction; clarified the distinction between adjustment and simultaneous post-hoc procedures.",
+      "languageReview": "English explanation reviewed against the verified multiple-comparison contracts."
     },
     "schemaVersion": "0.1.0"
   },
@@ -1919,7 +1922,11 @@
         "Choose a procedure that matches the variance assumption: Tukey/Tukey-Kramer and Scheffe use pooled-model information, while Games–Howell and Tamhane T2 use unequal-variance approaches.",
         "Define the family as all pairwise mean comparisons and use the procedure's stated multiplicity control.",
         "The omnibus test and pairwise follow-up answer different questions; a significant omnibus result does not identify which pairs differ.",
-        "Report mean differences and simultaneous intervals when available; the p-value alone does not describe the size of an effect."
+        "Report mean differences and simultaneous intervals when available; the p-value alone does not describe the size of an effect.",
+        "Tukey/Tukey–Kramer uses the pooled within-group variance and studentized-range distribution; unequal group sizes are handled by the Tukey–Kramer adjustment, and at least two residual degrees of freedom are required.",
+        "Games–Howell uses Welch standard errors and pair-specific degrees of freedom. Tamhane T2 defaults to Welch–Satterthwaite degrees of freedom; T2' uses pooled degrees of freedom.",
+        "Scheffé controls simultaneous inference for all pairwise differences or supplied contrasts using an F reference with k−1 and N−k degrees of freedom; it assumes the one-way equal-variance model.",
+        "The result matrix/contrast layout and missing-value behavior vary by function; do not treat the exported procedures as interchangeable."
       ]
     },
     "sourceRefs": [
@@ -1935,9 +1942,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Restricted to independent-group parametric all-pairs mean comparisons; paired pairwise t tests are documented separately.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed Tukey/Tukey–Kramer pooled-variance and studentized-range behavior, Games–Howell Welch inference, Tamhane T2/T2' df choices and Scheffé simultaneous contrasts.",
+      "languageReview": "English explanation reviewed against the verified multiple-comparison contracts."
     },
     "schemaVersion": "0.1.0"
   },
@@ -1976,7 +1983,10 @@
         "The p-values are simultaneous multivariate-t probabilities, controlling family-wise error across treatment-versus-control comparisons.",
         "The default alternative is two-sided; one-sided alternatives apply the same direction to every comparison.",
         "The contrasts are treatment minus control; changing the control level changes the comparison and its sign.",
-        "The two implementations use different two-sided simultaneous p-value constructions: dunnettTest doubles the one-sided maximum-tail probability (capped at 1), while glhtDunnett uses the maximum absolute t statistic. Do not assume their p-values are numerically identical."
+        "The two implementations use different two-sided simultaneous p-value constructions: dunnettTest doubles the one-sided maximum-tail probability (capped at 1), while glhtDunnett uses the maximum absolute t statistic. Do not assume their p-values are numerically identical.",
+        "The first group level is the control; every other group is compared with it using pooled variance.",
+        "The default alternative is two-sided. The two functions use different simultaneous two-sided p-value constructions: dunnettTest doubles the maximum one-sided tail probability (capped at 1), while glhtDunnett uses the maximum absolute t statistic.",
+        "The p-values are exact multivariate-t probabilities in this implementation; the corresponding R packages approximate them by randomized integration."
       ]
     },
     "sourceRefs": [
@@ -1992,9 +2002,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify first-level control selection, pooled variance and alternative-specific simultaneous p-values.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed dunnettTest and glhtDunnett control ordering, pooled variance, alternative default, exact multivariate-t inference and their different two-sided p-value constructions.",
+      "languageReview": "English explanation reviewed against the verified multiple-comparison contracts."
     },
     "schemaVersion": "0.1.0"
   },

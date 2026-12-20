@@ -522,3 +522,9 @@
 - Reviewed the public contract for `zTest`: known positive finite population SDs, minimum three usable observations per sample, NaN omission, defaults and one-sided open intervals.
 - Rechecked `williamsTest` and `shirleyWilliamsTest`; added the Williams common-variance/isotonic/critical-value requirements and Shirley–Williams ordering/permutation details, but kept the combined concept in draft because its public documentation conflicts on the method default.
 - Marked one concept reviewed. Cumulative reviewed concepts: **78**; remaining drafts: **90**.
+
+## 2026-12-20 — Step 79: review p-value adjustment and parametric post-hoc comparisons
+
+- Reviewed the public contracts for `pAdjust`, Tukey/Tukey–Kramer, Games–Howell, Scheffé, Tamhane T2, `dunnettTest` and `glhtDunnett`.
+- Clarified the distinction between p-value adjustment and simultaneous post-hoc procedures; recorded Holm and family-size defaults, variance/reference-distribution differences among all-pairs procedures, and control ordering plus distinct two-sided p-value constructions for the Dunnett implementations.
+- Marked three concepts reviewed. Cumulative reviewed concepts: **81**; remaining drafts: **87**.

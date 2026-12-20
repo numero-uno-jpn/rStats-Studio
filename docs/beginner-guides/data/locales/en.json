@@ -1010,12 +1010,14 @@
       "question": "Which comparisons are being made, and what error rate should be controlled across all of them?",
       "whenToUse": [
         "Use when several hypotheses or contrasts are examined as one scientific family.",
-        "Define the family and the intended error criterion before looking at the results."
+        "Define the family and the intended error criterion before looking at the results.",
+        "Use pAdjust when you already have a defined vector of p-values; it adjusts those values but does not estimate contrasts or produce simultaneous confidence intervals."
       ],
       "assumptions": [
         "The comparison family must correspond to the scientific question and analysis plan.",
         "Different procedures control different error criteria and rely on different assumptions about the test statistics.",
-        "Post-hoc procedures can be model-based, rank-based, all-pairs or many-to-one; they are not interchangeable."
+        "Post-hoc procedures can be model-based, rank-based, all-pairs or many-to-one; they are not interchangeable.",
+        "The default method is Holm. Available methods include Bonferroni, Holm, Hochberg, Hommel, BH/fdr, BY and none."
       ],
       "interpretation": [
         "Family-wise error control limits the probability of at least one false rejection in the family under the procedure's assumptions.",
@@ -1025,7 +1027,8 @@
       "cautions": [
         "Do not select the family after seeing which comparisons are significant.",
         "A multiplicity adjustment cannot correct biased data, a misspecified model or an invalid test.",
-        "A post-hoc pairwise procedure and a generic p-value adjustment can yield different results because they use different information."
+        "A post-hoc pairwise procedure and a generic p-value adjustment can yield different results because they use different information.",
+        "NaN values remain NaN and are excluded from the default family size. A supplied n must be finite and at least the number of non-NaN p-values; Hommel additionally requires an integer n no greater than 65536."
       ],
       "alternatives": [
         "Use a prespecified contrast when only a small number of scientific comparisons are of interest.",
@@ -1044,17 +1047,20 @@
       "assumptions": [
         "Groups are independent and the response is quantitative.",
         "Pooled-variance and unequal-variance procedures use different standard errors and reference distributions.",
-        "The family consists of all pairs among the selected groups."
+        "The family consists of all pairs among the selected groups.",
+        "Tukey/Tukey–Kramer uses pooled within-group variance and the studentized-range distribution; Games–Howell uses Welch standard errors and pair-specific degrees of freedom; Tamhane T2 defaults to Welch–Satterthwaite degrees of freedom."
       ],
       "interpretation": [
         "Each contrast estimates a difference between two group means.",
         "Adjusted p-values or simultaneous intervals account for the set of pairwise comparisons under the selected procedure.",
-        "Report the estimated mean difference and interval when available."
+        "Report the estimated mean difference and interval when available.",
+        "Scheffé provides simultaneous inference for all pairwise differences or supplied contrasts using an F reference with k−1 and N−k degrees of freedom."
       ],
       "cautions": [
         "Do not apply these methods to paired or blocked data.",
         "Do not use a pooled-variance procedure when its variance assumptions are not defensible.",
-        "A significant omnibus test does not identify which pairs differ."
+        "A significant omnibus test does not identify which pairs differ.",
+        "The exported procedures have different variance assumptions, reference distributions and output layouts; choose the one matching the design rather than treating them as interchangeable."
       ],
       "alternatives": [
         "Use rank-based all-pairs methods when the target and assumptions call for rank comparisons.",
@@ -1074,17 +1080,20 @@
       "assumptions": [
         "The first group level is the control; each other level is compared with it.",
         "The procedure uses a pooled variance estimated from all groups.",
-        "The p-values are simultaneous multivariate-t probabilities; the default alternative is two-sided."
+        "The p-values are simultaneous multivariate-t probabilities; the default alternative is two-sided.",
+        "The first group is the control, the pooled variance uses all groups, and the default alternative is two-sided."
       ],
       "interpretation": [
         "Each contrast is treatment mean minus control mean.",
-        "Simultaneous p-values control family-wise error across the treatment-versus-control family."
+        "Simultaneous p-values control family-wise error across the treatment-versus-control family.",
+        "Both implementations use exact multivariate-t probabilities here, but their two-sided p-values differ: dunnettTest doubles the maximum one-sided tail probability (capped at 1), whereas glhtDunnett uses the maximum absolute t statistic."
       ],
       "cautions": [
         "Do not interpret the procedure as all-pairs comparison.",
         "Changing the control level changes the contrasts and their direction.",
         "The pooled-variance assumption must be appropriate for the data.",
-        "dunnettTest and glhtDunnett use different two-sided simultaneous p-value constructions; their results need not be numerically identical even with the same data and control."
+        "dunnettTest and glhtDunnett use different two-sided simultaneous p-value constructions; their results need not be numerically identical even with the same data and control.",
+        "Changing the first group changes the control and the direction of every treatment-minus-control contrast."
       ],
       "alternatives": [
         "Use rank-based many-to-one methods when a rank estimand is more appropriate.",
