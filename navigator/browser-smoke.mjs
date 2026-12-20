@@ -453,7 +453,7 @@ async function testConoverManyOneExecution(page){
  if(observed.length!==2)throw new Error("Conover result did not render exactly two treatment-control contrasts: "+result);
  observed.forEach((match,index)=>{
   if(Math.abs(Number(match[1])-independent.expected.statistic[index])>1e-5)throw new Error("Conover t statistic differs from independent SciPy reference for contrast "+index);
-  if(Math.abs(Number(match[2])-independent.expected.pValue[index])>independent.tolerance.browserDisplay)throw new Error("Conover simultaneous p-value differs from independent SciPy reference beyond display tolerance for contrast "+index);
+  if(Math.abs(Number(match[2])-independent.expected.pValue[index])>independent.tolerance.pValueBrowserDisplay)throw new Error("Conover simultaneous p-value differs from independent SciPy reference beyond display tolerance for contrast "+index);
  });
  process.stdout.write("Conover many-to-one browser execution passed: pinned rStats.js example, independent SciPy cross-check, control order, single-step multivariate-t adjustment, and omnibus gate.\n");
 }
@@ -551,7 +551,7 @@ async function testSteelManyOneExecution(page){
  const observed=[...result.matchAll(/z = ([0-9.]+) · simultaneous p = ([0-9.]+)/g)];
  if(observed.length!==2)throw new Error("Steel result did not render exactly two treatment-control contrasts: "+result);
  observed.forEach((match,index)=>{
-  if(Math.abs(Number(match[1])-independent.expected.statistic[index])>independent.tolerance.browserDisplay)throw new Error("Steel z statistic differs from independent SciPy reference for contrast "+index);
+  if(Math.abs(Number(match[1])-independent.expected.statistic[index])>independent.tolerance.statisticBrowserDisplay)throw new Error("Steel z statistic differs from independent SciPy reference for contrast "+index);
   if(Math.abs(Number(match[2])-independent.expected.pValue[index])>independent.tolerance.browserDisplay)throw new Error("Steel simultaneous p-value differs from independent SciPy reference beyond display tolerance for contrast "+index);
  });
  process.stdout.write("Steel many-to-one browser execution passed: pinned rStats.js v1.43.0 example, independent SciPy cross-check, control order, single-step adjustment, and shape interpretation.\\n");
