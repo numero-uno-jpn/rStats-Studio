@@ -1789,13 +1789,15 @@
       "question": "How do predictors shift the probability of being in higher or lower response categories?",
       "whenToUse": [
         "Use for ordered categories such as ratings, grades or Likert responses when category spacing is not assumed equal.",
-        "Use a cumulative-link model with a link such as logit or probit."
+        "Use a cumulative-link model with a link such as logit or probit.",
+        "The response must be stored as an ordered factor, not as a numeric score. The clm interface can fit two or more observed levels; polr requires at least three."
       ],
       "assumptions": [
         "The response levels must be ordered correctly and retained as categories rather than treated as equally spaced scores.",
         "The proportional-odds model assumes a common predictor effect across cumulative thresholds; extensions can allow nominal or scale effects.",
         "The link and threshold structure should be appropriate for the response.",
-        "The default clm link is logit with flexible thresholds; the polr interface defaults to a logistic link. clm can include nominal and scale effects to relax proportional-odds restrictions."
+        "The default clm link is logit with flexible thresholds; the polr interface defaults to a logistic link. clm can include nominal and scale effects to relax proportional-odds restrictions.",
+        "The response must be a factor. clm defaults to logit with flexible thresholds; polr defaults to a logistic link. Case weights, if used, must be finite and non-negative."
       ],
       "interpretation": [
         "Threshold parameters define the cut points between latent response regions.",
@@ -1805,7 +1807,8 @@
       "cautions": [
         "Do not interpret ordinal codes as equal-interval measurements without justification.",
         "Check the proportional-odds assumption; a single common coefficient may be inadequate for some predictors.",
-        "State the category order explicitly, especially when labels sort differently from their intended order."
+        "State the category order explicitly, especially when labels sort differently from their intended order.",
+        "clm and polr have different minimum response-level requirements; do not assume every option or edge case is identical between them."
       ],
       "alternatives": [
         "Use multinomial regression when categories are nominal rather than ordered.",
@@ -1956,7 +1959,8 @@
         "The current function follows the simple ids = ~1 design with no general strata/PSU structure.",
         "All model rows should be complete; missing rows affect the variance correction.",
         "The sandwich variance and t reference with n-p degrees of freedom rely on the documented large-sample/design approximation.",
-        "Quasibinomial is supported and gives the same coefficient/standard-error table as binomial; negative-binomial and other quasi families such as quasi-Poisson are not supported."
+        "Quasibinomial is supported and gives the same coefficient/standard-error table as binomial; negative-binomial and other quasi families such as quasi-Poisson are not supported.",
+        "The function requires positive finite weights and complete rows. Its sandwich variance is the weighted-GLM HC0 estimator multiplied by n/(n−1), with t tests on n−p degrees of freedom."
       ],
       "interpretation": [
         "Coefficients are those of a GLM fit using the supplied weights.",
@@ -1968,7 +1972,8 @@
         "Zero weights are rejected.",
         "Binomial and quasibinomial produce the same table; negative-binomial and quasi families are unavailable.",
         "AIC is not returned.",
-        "The public contract is specifically for the simple ids = ~1 weighted design; it is not a general stratified or clustered survey analysis."
+        "The public contract is specifically for the simple ids = ~1 weighted design; it is not a general stratified or clustered survey analysis.",
+        "Zero weights are rejected rather than treated as rows to drop; prepare the analysis data with strictly positive weights."
       ],
       "alternatives": [
         "Use ordinary glm for unweighted independent observations.",
@@ -1983,13 +1988,15 @@
       "question": "How do predictors change the relative odds of each outcome category compared with the reference category?",
       "whenToUse": [
         "Use when the response has three or more categories without a meaningful order.",
-        "Specify the reference category and predictor coding before interpreting coefficients."
+        "Specify the reference category and predictor coding before interpreting coefficients.",
+        "The implementation also converts a numeric response to a factor and drops unused levels; verify the resulting category order before fitting."
       ],
       "assumptions": [
         "The response categories are nominal, not ordered.",
         "Observations are independent under the ordinary model.",
         "The model uses baseline-category logits; the first response level is the reference.",
-        "Sparse categories or separation can make estimates unstable."
+        "Sparse categories or separation can make estimates unstable.",
+        "Case weights, when supplied, must be finite and non-negative. The default decay penalty is zero and the maximum-iteration default is 100."
       ],
       "interpretation": [
         "Each coefficient row corresponds to one non-reference category relative to the reference category.",
@@ -2000,7 +2007,8 @@
         "Changing the reference category changes the coefficient comparisons.",
         "Do not use multinomial regression when categories have a meaningful order and a cumulative-link model is appropriate.",
         "A high-dimensional predictor set can overfit, especially with rare categories.",
-        "When decay is nonzero, the coefficient estimates include a squared-parameter penalty but the reported standard errors use the unpenalized likelihood Hessian; interpret those standard errors cautiously."
+        "When decay is nonzero, the coefficient estimates include a squared-parameter penalty but the reported standard errors use the unpenalized likelihood Hessian; interpret those standard errors cautiously.",
+        "The current multinom interface does not support offset() terms."
       ],
       "alternatives": [
         "Use ordinal regression for ordered categories.",
@@ -2015,12 +2023,14 @@
       "whenToUse": [
         "Use for continuous fractional outcomes such as rates or proportions that are strictly greater than zero and less than one.",
         "Use a precision submodel when variability changes systematically with predictors.",
-        "The implementation also offers bias-corrected and bias-reduced fits; state the estimation method because it changes the estimator."
+        "The implementation also offers bias-corrected and bias-reduced fits; state the estimation method because it changes the estimator.",
+        "The default estimator is maximum likelihood; bias-corrected and bias-reduced estimators are also available and should be reported."
       ],
       "assumptions": [
         "Every response must be strictly inside (0, 1); the current implementation rejects exact zeros and ones.",
         "The beta distribution's mean-precision relationship is appropriate for the data.",
-        "The default mean link is logit; the precision link is identity for constant precision and log for a precision formula."
+        "The default mean link is logit; the precision link is identity for constant precision and log for a precision formula.",
+        "The default mean link is logit. The precision link is identity for a constant precision and log when a precision submodel is used."
       ],
       "interpretation": [
         "The mean model describes the expected proportion on the response scale after applying the inverse link.",
@@ -2030,7 +2040,8 @@
       "cautions": [
         "Do not use this model unchanged when values include exact zeros or ones.",
         "The mean and precision submodels must use compatible rows.",
-        "Check convergence and fitted values near the boundaries."
+        "Check convergence and fitted values near the boundaries.",
+        "The formula interface does not support offset() terms, and a constant response has no finite precision estimate."
       ],
       "alternatives": [
         "Use binomial regression for success counts out of known trials.",
@@ -2040,26 +2051,30 @@
     {
       "id": "model.tobit",
       "title": "Tobit regression for censored outcomes",
-      "summary": "Fits a latent linear model when a quantitative response is censored at known lower or upper limits.",
+      "summary": "Fits a parametric latent-response model when a quantitative outcome is censored at known lower or upper limits; the classical Gaussian Tobit is the default.",
       "question": "How do predictors relate to an underlying quantitative outcome when some values are only known to be beyond a censoring limit?",
       "whenToUse": [
         "Use when observations at or beyond a known limit are recorded at that limit rather than observed at their true values.",
-        "The classical Tobit model assumes a latent normal linear response with left censoring at zero by default."
+        "The classical Tobit model assumes a latent normal linear response with left censoring at zero by default.",
+        "The default limits are left = 0 and right = Infinity. Other supported error distributions include logistic, t, extreme-value, Weibull and log-normal forms."
       ],
       "assumptions": [
         "The latent response follows a linear mean model with normally distributed errors and constant variance in the classical form.",
         "The censoring limits are known and correctly specified.",
-        "Censoring is different from truncation: censored units remain in the data but their exact values are not observed."
+        "Censoring is different from truncation: censored units remain in the data but their exact values are not observed.",
+        "The Gaussian error distribution is the classical default; alternative distributions impose different latent-error assumptions. The t distribution defaults to 4 degrees of freedom."
       ],
       "interpretation": [
         "Coefficients describe the latent response model, not simply the mean of the observed clipped values.",
         "The likelihood combines density contributions for uncensored values and tail probabilities for censored values.",
-        "Likelihood-ratio output can compare the fitted model with an intercept-only model."
+        "Likelihood-ratio output can compare the fitted model with an intercept-only model.",
+        "The reported likelihood-ratio statistic compares the fitted model with an intercept-only model."
       ],
       "cautions": [
         "Do not use Tobit merely because the outcome is skewed or has many zeros; the zeros must represent censoring at a known limit.",
         "The default left limit is zero; specify limits that match the measurement process.",
-        "The current formula interface does not support offset terms."
+        "The current formula interface does not support offset terms.",
+        "Case weights, if supplied, must be positive. The formula interface does not support offset() terms."
       ],
       "alternatives": [
         "Use a hurdle or zero-inflated model when zeros are a separate outcome-generating process.",

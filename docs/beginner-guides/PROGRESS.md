@@ -451,3 +451,10 @@
 - Recorded the Gaussian/identity GLM default, family-specific link defaults, finite/non-negative weight and offset rules, missing-row behavior, binomial factor event coding, quasi-likelihood AIC limitation and negative-binomial theta-estimation distinctions.
 - Corrected the `glm` export mapping to include the negative-binomial concept: the general GLM can use a negative-binomial family, while `glmNb` estimates theta by maximum likelihood by default.
 - Marked six concepts reviewed. Cumulative reviewed concepts: **37**; remaining drafts: **131**.
+
+## 2026-12-20 — Step 68: review ordinal, multinomial, beta, Tobit and weighted GLM models
+
+- Reviewed the public contracts for `clm`, `polr`, `multinom`, `betareg`, `tobit` and `svyglm`.
+- Added the distinct ordinal-model level requirements and link defaults; clarified multinomial reference coding, penalty/offset behavior, beta-regression estimator and precision defaults, and Tobit's supported censoring distributions beyond the classical Gaussian default.
+- Reconfirmed that `svyglm` is a simple positive-weight `ids = ~1` design, not a general complex-survey model, and documented its HC0 × n/(n−1) covariance and t(n−p) tests.
+- Marked five concepts reviewed. Cumulative reviewed concepts: **42**; remaining drafts: **126**.

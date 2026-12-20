@@ -3395,7 +3395,10 @@
         "The proportional-odds model assumes a common predictor effect across cumulative thresholds; test or assess nominal/scale departures.",
         "Interpret coefficients on the latent cumulative-link scale; predicted category probabilities are often more accessible.",
         "For repeated or clustered ordinal responses, consider a cumulative-link mixed model.",
-        "The default clm link is logit with flexible thresholds; polr defaults to a logistic link. clm can add nominal and scale effects to relax proportional-odds restrictions."
+        "The default clm link is logit with flexible thresholds; polr defaults to a logistic link. clm can add nominal and scale effects to relax proportional-odds restrictions.",
+        "The response must be a factor, not a numeric score. clm supports at least two observed levels; polr requires at least three.",
+        "The clm default is a logit link with flexible thresholds; polr defaults to a logistic link. Both interfaces support several alternative cumulative links.",
+        "Case weights, when supplied, must be finite and non-negative; every response level must retain positive weight. Missing model rows are omitted by default."
       ]
     },
     "sourceRefs": [
@@ -3413,12 +3416,17 @@
         "path": "spec/rstats-cs/functions/models/clm.json",
         "section": "semantics",
         "purpose": "Link and threshold options, response-level order."
+      },
+      {
+        "path": "spec/rstats-cs/functions/models/polr.json",
+        "section": "semantics",
+        "purpose": "polr response-level minimum, logistic-link default, weights and missing-row behavior."
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify polr vs clm defaults, supported links, proportional-odds diagnostics and predicted probability interpretation.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed clm and polr contracts: factor-only ordered response, distinct minimum-level requirements, default links and thresholds, supported link alternatives, case weights and missing-row behavior.",
+      "languageReview": "English explanation reviewed against the verified public function contract."
     },
     "schemaVersion": "0.1.0"
   },
@@ -3696,7 +3704,9 @@
         "The implementation supports Gaussian, binomial, quasibinomial and Poisson families; negative-binomial and other quasi families such as quasipoisson are not supported.",
         "Tests use t reference distributions with n-p degrees of freedom.",
         "Binomial and quasibinomial families produce the same coefficient table; binomial may warn for non-integer successes. AIC is not returned.",
-        "Negative-binomial and quasi families are not supported by this function."
+        "The family defaults to Gaussian; the function requires positive finite weights and rejects zero weights.",
+        "The sandwich variance is the weighted-GLM HC0 sandwich multiplied by n/(n−1), and tests use a t reference distribution with n−p degrees of freedom. The rows supplied should all be complete.",
+        "The default family is Gaussian. The sandwich covariance is the weighted-GLM HC0 estimator multiplied by n/(n−1), and coefficient tests use t(n−p)."
       ]
     },
     "sourceRefs": [
@@ -3712,9 +3722,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "The public contract confirms binomial and quasibinomial produce the same table, AIC is not returned, zero weights are rejected, and negative-binomial/quasipoisson are unsupported (quasibinomial is supported).",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed the simple ids=~1 weighted design, positive weights, supported families, HC0 × n/(n−1) variance, t(n−p) tests, complete-row requirement and missing-row correction.",
+      "languageReview": "English explanation reviewed against the verified public function contract."
     },
     "schemaVersion": "0.1.0"
   },
@@ -3754,7 +3764,9 @@
         "Coefficients for each non-reference category are relative to the same reference category.",
         "Observations are independent under the ordinary model; missing model rows are dropped.",
         "Check whether categories are sparse and whether the predictors separate categories.",
-        "The decay option penalizes the log-likelihood by a coefficient-squared penalty, but the reported standard errors use the Hessian of the unpenalized negative log-likelihood; interpret them cautiously when decay is nonzero."
+        "The decay option penalizes the log-likelihood by a coefficient-squared penalty, but the reported standard errors use the Hessian of the unpenalized negative log-likelihood; interpret them cautiously when decay is nonzero.",
+        "The first response level is the reference; the remaining coefficient rows follow the order of the non-reference levels. A numeric response is converted to a factor, and unused levels are dropped.",
+        "Case weights must be finite and non-negative. The current multinom interface does not support offset() terms; decay defaults to 0 and maxit to 100."
       ]
     },
     "sourceRefs": [
@@ -3765,9 +3777,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "The public contract confirms first-level reference coding and the decay penalty; standard errors omit the decay penalty's curvature. Review the inferential implications before approval.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed baseline-category coding, numeric-response conversion, dropped unused levels, non-negative weights, unsupported offsets, decay=0 and maxit=100 defaults, and the unpenalized Hessian used for standard errors.",
+      "languageReview": "English explanation reviewed against the verified public function contract."
     },
     "schemaVersion": "0.1.0"
   },
@@ -3806,7 +3818,9 @@
         "The default mean link is logit; the precision link is identity for a constant precision and log when a precision submodel is supplied.",
         "A precision submodel uses a separate formula and must retain the same rows as the mean model.",
         "Check convergence and whether the beta mean-variance relationship is suitable.",
-        "The fit supports maximum likelihood, bias-corrected and bias-reduced estimation; state which method is used because the estimator and inferential output differ."
+        "The fit supports maximum likelihood, bias-corrected and bias-reduced estimation; state which method is used because the estimator and inferential output differ.",
+        "The mean link defaults to logit; the precision link defaults to identity for a constant-precision model and log when a precision submodel is supplied. The estimator defaults to maximum likelihood (ML); BC and BR are alternatives.",
+        "Case weights must be finite and non-negative. The formula interface does not support offset() terms; a constant response has no finite precision estimate."
       ]
     },
     "sourceRefs": [
@@ -3817,9 +3831,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify bias-corrected and bias-reduced options and the handling of precision submodels.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed strict (0,1) response support, separate mean/precision formulas, default links, ML/BC/BR estimator options, weights, offset restriction and convergence/constant-response behavior.",
+      "languageReview": "English explanation reviewed against the verified public function contract."
     },
     "schemaVersion": "0.1.0"
   },
@@ -3852,13 +3866,16 @@
         }
       ],
       "dependence": "independent",
-      "design": "Tobit regression models a latent linear response with Gaussian errors when observations are censored at known left and/or right limits.",
+      "design": "Parametric censored regression models a latent quantitative response at known left and/or right limits. The classical Gaussian Tobit is the default, with other supported error distributions available.",
       "requirements": [
         "Specify the left and right censoring limits; the default is left censoring at zero with no finite right limit.",
         "Values at or below the left limit are left-censored; values at or above the right limit are right-censored.",
         "The likelihood combines the density contribution of uncensored observations and tail probabilities for censored observations.",
-        "The standard Tobit model assumes a latent linear mean and normally distributed errors with a common variance.",
-        "Censoring is not the same as truncation, where some units are absent from the observed sample."
+        "Censoring is not the same as truncation, where some units are absent from the observed sample.",
+        "The default is the classical Gaussian Tobit with left = 0 and right = Infinity. Other supported error distributions include logistic, t, extreme-value and positive-response distributions such as Weibull and log-normal.",
+        "Case weights, when supplied, must be positive. Missing model rows are omitted by default; the formula interface does not support offset() terms.",
+        "The t error option defaults to 4 degrees of freedom. The returned likelihood-ratio statistic compares the fitted model with an intercept-only model.",
+        "The Gaussian-error model is the classical Tobit default; other supported error distributions change the latent-response assumptions and interpretation."
       ]
     },
     "sourceRefs": [
@@ -3869,9 +3886,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify whether all supported families/links extend beyond classical Gaussian Tobit; current guide should emphasize default classical model.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed censoring limits, classical Gaussian default, supported alternative error distributions, positive weights, t df default, likelihood-ratio output and offset restriction.",
+      "languageReview": "English explanation reviewed against the verified public function contract."
     },
     "schemaVersion": "0.1.0"
   },
