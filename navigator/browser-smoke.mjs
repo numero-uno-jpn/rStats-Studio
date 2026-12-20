@@ -36,6 +36,7 @@ try {
   const firstPrompt = await page.locator("#navigatorFlow h3").first().textContent();
   const select = page.locator("#navQuestionForm select").first();
   await select.waitFor();
+  if (await select.locator("option").count() < 2) throw new Error("Initial question has no selectable options");
   await select.selectOption({ index: 1 });
   await page.locator("#navQuestionForm button[type=submit]").click();
   await page.locator("#navigatorFlow h3").first().waitFor();
