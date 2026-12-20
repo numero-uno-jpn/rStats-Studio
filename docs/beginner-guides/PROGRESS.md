@@ -1668,3 +1668,9 @@
 - Preserved runs-test conditional null and order requirement; DSCF/Dunn/Conover/Nemenyi reference and tie-correction differences; complete unreplicated block requirements and Conover/Nemenyi formulas; paired/exact Wilcoxon behavior and method-field caveats; and Hand–Till pairwise AUC, score-column direction and class omission rules.
 - Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
 - Next batch: concepts 146–150.
+## 2026-12-20 — German localization batch 30
+
+- German locale now contains **150/168** concepts. Concepts 146–150 cover mean/proportion estimation precision, survival/event-rate trial planning, paired-binary planning, Phase-II/group-sequential designs, and related trial-planning conventions.
+- Preserved absolute/relative error and finite-population formulas; participant versus event and group-specific output units; discordant-pair exact-power assumptions and search limits; and interim information fractions, O'Brien–Fleming defaults, tie handling and sequential-search caveats.
+- Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
+- Next batch: concepts 151–155.
