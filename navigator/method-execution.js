@@ -216,3 +216,85 @@ export function executeExactMcNemar(data, baselineColumn, followUpColumn, positi
     result
   };
 }
+/**
+ * Prepare paired numeric category codes for rStats.js kappa2. The mapping is
+ * deterministic; ordinal order is supplied and confirmed by the user. Counts
+ * and observed agreement are descriptive summaries, not a kappa calculation.
+ */
+export function prepareAgreementRatings(data, raterAColumn, raterBColumn, measurementScale, orderedLevels = []) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) throw new TypeError("A column-oriented dataset is required.");
+  if (typeof raterAColumn !== "string" || !raterAColumn || typeof raterBColumn !== "string" || !raterBColumn) {
+    throw new TypeError("Two selected rater columns are required.");
+  }
+  if (raterAColumn === raterBColumn) throw new Error("Select two distinct rater columns.");
+  const a = data[raterAColumn], b = data[raterBColumn];
+  if (!Array.isArray(a) || !Array.isArray(b)) throw new Error("A selected rater column is unavailable.");
+  if (a.length !== b.length) throw new Error("Selected rater columns have different row counts.");
+
+  const valuesA = a.map(factorValue), valuesB = b.map(factorValue);
+  const levelsA = [...new Set(valuesA.filter(value => value !== null))];
+  const levelsB = [...new Set(valuesB.filter(value => value !== null))];
+  if (levelsA.length < 2 || levelsA.length !== levelsB.length ||
+      !levelsA.every(level => levelsB.includes(level)) || !levelsB.every(level => levelsA.includes(level))) {
+    throw new Error("Cohen's kappa requires the same observed category labels in both rater columns.");
+  }
+  let levels;
+  if (measurementScale === "nominal") {
+    levels = [...levelsA].sort(compareCodePoints);
+  } else if (measurementScale === "ordinal") {
+    levels = orderedLevels.map(String);
+    if (levels.length !== levelsA.length || new Set(levels).size !== levels.length ||
+        !levels.every(level => levelsA.includes(level))) {
+      throw new Error("The confirmed ordinal order must contain every observed category exactly once.");
+    }
+    if (levels.length > 9) {
+      throw new RangeError("Weighted Cohen's kappa currently supports at most nine ordinal categories to preserve numeric level order in the pinned API.");
+    }
+  } else {
+    throw new RangeError("Choose nominal or ordinal rating scale.");
+  }
+  const code = new Map(levels.map((level, index) => [level, index + 1]));
+  const ratings = [];
+  const table = levels.map(() => levels.map(() => 0));
+  let completePairs = 0;
+  for (let i = 0; i < valuesA.length; i++) {
+    const left = valuesA[i], right = valuesB[i];
+    if (left === null || right === null) {
+      ratings.push([NaN, NaN]);
+      continue;
+    }
+    ratings.push([code.get(left), code.get(right)]);
+    table[code.get(left) - 1][code.get(right) - 1]++;
+    completePairs++;
+  }
+  if (completePairs < 2) throw new RangeError("Cohen's kappa requires at least two complete rating pairs.");
+  const observedAgreement = table.reduce((sum, row, index) => sum + row[index], 0) / completePairs;
+  return { levels, ratings, table, completePairs, observedAgreement };
+}
+
+/**
+ * Execute Cohen's kappa using the pinned rStats.js kappa2 export.
+ */
+export function executeCohenKappa(data, raterAColumn, raterBColumn, measurementScale, weight, orderedLevels, kappa2) {
+  if (typeof kappa2 !== "function") throw new TypeError("The pinned rStats.js kappa2 export is unavailable.");
+  if (measurementScale === "nominal" && weight !== "unweighted") {
+    throw new RangeError("Nominal ratings require unweighted Cohen's kappa.");
+  }
+  if (measurementScale === "ordinal" && !["equal", "squared"].includes(weight)) {
+    throw new RangeError("Ordinal ratings require a prespecified equal or squared weight.");
+  }
+  const prepared = prepareAgreementRatings(data, raterAColumn, raterBColumn, measurementScale, orderedLevels);
+  const result = kappa2(prepared.ratings, { weight });
+  if (!result || typeof result !== "object") throw new TypeError("rStats.js kappa2 returned an invalid result.");
+  if (!Number.isFinite(result.value)) throw new RangeError("Cohen's kappa is undefined for this rating distribution.");
+  return {
+    methodId: "cohen-kappa-two-raters",
+    raterAColumn,
+    raterBColumn,
+    measurementScale,
+    weight,
+    ...prepared,
+    result
+  };
+}
+
