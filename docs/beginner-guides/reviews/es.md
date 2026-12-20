@@ -10,12 +10,12 @@
 
 | Measure | Result |
 |---|---:|
-| Concepts fully reviewed | 126 / 168 |
-| Reviewed — no issue | 120 |
-| Reviewed — findings | 6 |
-| Blocked / not reviewed | 42 |
+| Concepts fully reviewed | 140 / 168 |
+| Reviewed — no issue | 131 |
+| Reviewed — findings | 9 |
+| Blocked / not reviewed | 28 |
 | Critical | 0 |
-| Major | 12 |
+| Major | 32 |
 | Minor | 1 |
 | Suggestion | 0 |
 
@@ -345,24 +345,137 @@ All eight fields and every array item were compared directly with English. No co
 - test.z — reviewed, no issue
 - power.trial — reviewed, no issue
 
+## Additional reviewed concepts (IDs 127–140)
+
+Nine concepts in this batch have no issue. Five have substantive mismatches or omissions.
+
+### Reviewed — no issue
+- power.classical
+- smoothing.loess-kernel
+- smoothing.spline-isotonic
+- timeseries.forecast
+- test.dose-control.trend
+- timeseries.stationarity
+- timeseries.cointegration
+- timeseries.spectral
+- timeseries.nonlinearity
+
+### Findings
+
+#### timeseries.autocorrelation
+
+- **Field:** title
+- **Severity:** Major (omission)
+- **Recommended replacement:** 「Autocorrelación y correlación cruzada」
+- **Reason:** The source covers autocorrelation within one series and cross-correlation between two aligned series; the current title suggests only serial correlation.
+
+- **Field:** summary
+- **Severity:** Major (omission)
+- **Recommended replacement:** 「Describe la dependencia a distintos retardos dentro de una serie o entre series alineadas, y contrasta conjuntamente la hipótesis nula de ruido blanco.」
+- **Reason:** The current summary omits cross-series dependence and the Box-test family.
+
+- **Field:** whenToUse
+- **Severity:** Major (omission)
+- **Recommended replacement:** 「Use ACF y PACF para inspeccionar la dependencia serial y ayudar a identificar estructuras de retardos plausibles. Use correlación cruzada para pares de series alineadas e informe la convención del retardo. Use las pruebas de Box–Pierce o Ljung–Box para evaluar si queda autocorrelación hasta los retardos seleccionados.」
+- **Reason:** The current list omits Box–Pierce and Ljung–Box entirely.
+
+#### timeseries.autoregressive
+
+- **Field:** title
+- **Severity:** Major (semantic mismatch)
+- **Recommended replacement:** 「Modelos autorregresivos AR(p)」
+- **Reason:** The source is specifically an AR(p) model, not an ARIMA guide.
+
+- **Field:** summary
+- **Severity:** Major (semantic mismatch)
+- **Recommended replacement:** 「Ajusta un modelo autorregresivo AR(p) que explica una serie mediante sus propias observaciones anteriores.」
+- **Reason:** The current summary introduces differencing and moving-average errors, which are not part of this AR function.
+
+- **Field:** whenToUse
+- **Severity:** Major (semantic mismatch)
+- **Recommended replacement:** 「Úselo para una serie univariante de intervalos regulares cuando la dependencia de valores pasados sea una descripción plausible. Examine antes la tendencia, la estacionalidad y los cambios de varianza: esta función AR no diferencia ni elimina automáticamente la tendencia. Use la selección de orden basada en AIC para comparar longitudes de retardo candidatas y después revise los residuos y el rendimiento predictivo.」
+- **Reason:** The current text directs users to ARIMA and autoArima, rather than describing the supported AR(p) workflow.
+
+- **Field:** assumptions
+- **Severity:** Major (semantic mismatch)
+- **Recommended replacement:** 「Las observaciones están en orden cronológico y representan puntos temporales igualmente espaciados. La serie debe ser suficientemente estacionaria para una representación autorregresiva; una media cambiante, tendencia o estacionalidad puede requerir tratamiento separado. La dependencia se aproxima mediante una combinación lineal finita de valores pasados más una innovación. Los residuos no deben conservar autocorrelación sustancial si el modelo AR ajustado pretende capturar adecuadamente la dependencia temporal lineal.」
+- **Reason:** The current assumptions describe the ARMA portion of ARIMA after differencing, not the source's AR(p) model.
+
+- **Field:** interpretation
+- **Severity:** Major (semantic mismatch)
+- **Recommended replacement:** 「Un modelo AR(p) usa las p observaciones anteriores como predictores retardados; p es el orden autorregresivo. Los coeficientes estimados describen la contribución de cada retardo al valor actual, condicionada a los demás retardos incluidos. AIC compara órdenes candidatos equilibrando ajuste y complejidad; selecciona entre los órdenes evaluados, no necesariamente el modelo verdadero o adecuado. La varianza estimada de innovación describe la variación restante a un paso.」
+- **Reason:** The current interpretation explains ARIMA(p,d,q), including differencing and MA terms, which is not this concept.
+
+#### timeseries.decomposition
+
+- **Field:** whenToUse
+- **Severity:** Major (omission)
+- **Recommended replacement:** 「Use descomposición clásica, STL o MSTL para describir componentes de tendencia, estacionalidad y residuo cuando exista un período estacional significativo. Elija estructura aditiva o multiplicativa y opciones de suavizado/robustez según la escala y el comportamiento de la serie.」
+- **Reason:** The current text omits MSTL, which is explicitly part of the source concept.
+
+- **Field:** assumptions
+- **Severity:** Major (omission)
+- **Recommended replacement:** 「El índice temporal está ordenado y la frecuencia estacional es correcta. La serie debe contener ciclos completos suficientes; MSTL requiere más de dos períodos estacionales. La descomposición clásica requiere al menos dos períodos completos y usa por defecto un filtro de media móvil simétrico. STL requiere frecuencia de al menos 2 y más de dos períodos completos; el ajuste robusto modifica las iteraciones y reduce el peso de residuos atípicos.」
+- **Reason:** The current assumptions omit MSTL and the minimum-period/frequency requirements for classical decomposition and STL.
+
+#### timeseries.missing-data
+
+- **Field:** title
+- **Severity:** Major (wrong concept)
+- **Recommended replacement:** 「Interpolación de observaciones faltantes en series temporales」
+- **Reason:** The current title describes general missing-data treatment, whereas the source is specifically time-series interpolation.
+
+- **Field:** summary
+- **Severity:** Major (wrong concept)
+- **Recommended replacement:** 「Rellena valores faltantes en una serie temporal ordenada mediante interpolación lineal o un procedimiento basado en descomposición estacional, conservando los valores observados.」
+- **Reason:** The current summary describes listwise deletion and multiple imputation, none of which is the function in the source.
+
+- **Field:** whenToUse
+- **Severity:** Major (wrong concept)
+- **Recommended replacement:** 「Úsela cuando la cuadrícula temporal sea conocida y regular, pero falten algunas observaciones cuantitativas. La función usa interpolación lineal cuando la frecuencia es 1 o se observan como máximo dos períodos estacionales completos; con más de dos períodos, aplica un ajuste estacional robusto basado en MSTL antes de interpolar linealmente.」
+- **Reason:** The current use conditions describe MCAR/MAR/MNAR and mice, not the source's deterministic time-series interpolation procedure.
+
+- **Field:** assumptions
+- **Severity:** Major (wrong concept)
+- **Recommended replacement:** 「Las posiciones faltantes se conocen en un índice temporal regular; la interpolación no corrige tiempos de observación desconocidos o irregulares. Los valores entre puntos observados deben ser suficientemente suaves para interpolación lineal, o el patrón estacional debe ser suficientemente estable para interpolación basada en descomposición. El mecanismo de ausencia y la longitud de los huecos no deben hacer que la interpolación determinista sea gravemente engañosa para el análisis previsto.」
+- **Reason:** The current assumptions are for multiple imputation under MAR and do not describe interpolation.
+
+- **Field:** interpretation
+- **Severity:** Major (wrong concept)
+- **Recommended replacement:** 「La función proporciona valores estimados en las posiciones faltantes y deja sin cambios los valores observados. Para una serie estacional, estima un componente estacional, interpola la serie ajustada estacionalmente y vuelve a combinar los componentes.」
+- **Reason:** The current interpretation explains pooled multiple-imputation results rather than the output of this function.
+
+- **Field:** cautions
+- **Severity:** Major (wrong concept)
+- **Recommended replacement:** 「Los valores interpolados son estimaciones, no datos observados, y no incorporan automáticamente la incertidumbre adecuada en análisis posteriores. Los huecos largos, los cambios abruptos y la ausencia relacionada con el valor no observado pueden hacer que la interpolación sea sesgada o poco plausible. No use la interpolación como solución general al sesgo por datos faltantes ni como sustituto de un modelo del mecanismo de ausencia. Conserve un registro de los valores observados y los completados.」
+- **Reason:** The current cautions concern general missing-data bias and do not state the uncertainty and gap-length limitations of interpolation.
+
+#### timeseries.outlier-cleaning
+
+- **Field:** summary
+- **Severity:** Major (semantic mismatch)
+- **Recommended replacement:** 「Examina una serie temporal para detectar observaciones inusuales respecto de un patrón suavizado o estacional estimado robustamente y, de forma opcional, las reemplaza mediante interpolación.」
+- **Reason:** The current summary describes local/model-adjusted replacement generically and does not preserve the robust smooth/seasonal screening method.
+
+- **Field:** whenToUse
+- **Severity:** Major (semantic mismatch)
+- **Recommended replacement:** 「Úselo como etapa diagnóstica de cribado cuando observaciones aisladas puedan distorsionar la descomposición, el suavizado o el pronóstico. Use tsclean solo cuando se necesite una serie limpia documentada explícitamente; inspeccione las posiciones señaladas y los reemplazos antes de usarla en análisis posteriores.」
+- **Reason:** The current text describes ARIMA-based additive outlier/level-shift detection, which is not the method specified in the source.
+
+- **Field:** interpretation
+- **Severity:** Major (omission)
+- **Recommended replacement:** 「tsoutliers devuelve las posiciones de base cero de las observaciones señaladas y los valores de reemplazo interpolados; no devuelve una serie limpia. El detector usa descomposición estacional robusta cuando hay ciclos suficientes y la fuerza estacional estimada alcanza 0,6; en caso contrario suaviza la serie original. Señala residuos de un super smoother fuera de Q1−3×IQR o Q3+3×IQR; las señales son la unión de las pasadas solicitadas. tsclean reemplaza las observaciones señaladas y, por defecto, interpola los valores faltantes restantes; devuelve una nueva serie de la misma longitud.」
+- **Reason:** The current interpretation omits the actual tsoutliers/tsclean outputs and invents an ARIMA anomaly taxonomy.
+
+- **Field:** cautions
+- **Severity:** Major (omission)
+- **Recommended replacement:** 「Una intervención real, brote, fallo de equipo, cambio de política u otro choque importante puede ser señalado; el reemplazo automático puede borrar el fenómeno de interés. La regla 3×IQR es una heurística robusta de cribado sobre residuos suavizados, no una prueba formal ni un umbral de probabilidad calibrado. El reemplazo por interpolación no recupera el valor verdadero no observado ni representa su incertidumbre. Conserve los datos originales, las posiciones señaladas, los reemplazos y los ajustes de limpieza; compare resultados antes y después de limpiar.」
+- **Reason:** The current cautions omit the robust-screening nature and uncertainty/real-event warnings from the source.
+
 ## Not reviewed
 
-The following 42 IDs remain unreviewed:
+The following 28 IDs remain unreviewed:
 
-- `power.classical`
-- `smoothing.loess-kernel`
-- `smoothing.spline-isotonic`
-- `timeseries.forecast`
-- `timeseries.autocorrelation`
-- `timeseries.autoregressive`
-- `timeseries.decomposition`
-- `timeseries.missing-data`
-- `timeseries.outlier-cleaning`
-- `test.dose-control.trend`
-- `timeseries.stationarity`
-- `timeseries.cointegration`
-- `timeseries.spectral`
-- `timeseries.nonlinearity`
 - `test.sequence-randomness`
 - `test.posthoc.rank-all-pairs`
 - `test.posthoc.blocked-all-pairs`
