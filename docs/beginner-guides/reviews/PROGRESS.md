@@ -200,3 +200,8 @@ This pass reviews translations against the English source and the repository's t
 - German checkpoint: 28 / 168 fully reviewed; 26 no issue; 2 concepts with findings (1 Major, 1 Minor); 140 unreviewed.
 - Report: `docs/beginner-guides/reviews/de.md`
 - Review report commit: `8fd507828fdb41d3d609990a3c739404272e2fc1`
+
+
+- German checkpoint: 84 / 168 fully reviewed; 82 no issue; 2 concepts with findings; 84 unreviewed.
+- Report: `docs/beginner-guides/reviews/de.md`
+- Latest report commit: `5cb7252d2e5c1fd3cfbd1a9367120ab6804ebf5a`
