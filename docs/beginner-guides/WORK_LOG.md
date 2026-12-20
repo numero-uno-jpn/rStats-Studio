@@ -532,3 +532,10 @@
 - Translated five concepts spanning risk/odds measures, binary diagnostic accuracy, time-dependent ROC, linear regression and ANOVA.
 - Preserved case-control prevalence caveats, PPV/NPV prevalence dependence, competing-risk control definitions, regression interpretation and sums-of-squares distinctions.
 - Added Japanese terminology. Japanese locale currently contains 50 of 168 entries.
+
+
+## 2026-12-20 — Step 64: Japanese translation batch 11
+
+- Translated five concepts covering repeated-measures ANOVA, estimated marginal means/contrasts, GLMs, logistic regression and Poisson regression.
+- Preserved subject alignment and sphericity requirements, reference-grid estimands, link-scale interpretation, binomial event coding, offsets and Poisson overdispersion caveats.
+- Added Japanese terminology. Japanese locale currently contains 55 of 168 entries.

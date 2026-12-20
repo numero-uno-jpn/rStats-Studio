@@ -1070,3 +1070,9 @@
 
 - Added Japanese translations for risk/odds measures, diagnostic accuracy, time-dependent diagnostic accuracy, linear regression and ANOVA.
 - Extended the glossary for diagnostic measures, regression and ANOVA terminology. Japanese coverage is now **50 / 168**.
+
+
+## 2026-12-20 — Step 128: Japanese translation batch 11
+
+- Added Japanese translations for repeated-measures/mixed-design ANOVA, estimated marginal means, generalized linear models, logistic regression and Poisson regression.
+- Extended the glossary for repeated-measures designs, model contrasts, GLM links, offsets and overdispersion. Japanese coverage is now **55 / 168**.

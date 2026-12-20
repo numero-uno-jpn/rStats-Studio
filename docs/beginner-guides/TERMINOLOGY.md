@@ -141,3 +141,16 @@ Use 「有意でない」 rather than 「差がない」 when describing a non-s
 | regression coefficient | 回帰係数 |
 | analysis of variance (ANOVA) | 分散分析（ANOVA） |
 | sums of squares | 平方和 |
+
+| repeated-measures ANOVA | 反復測定ANOVA |
+| mixed-design ANOVA | 混合デザインANOVA |
+| estimated marginal mean | 推定周辺平均 |
+| reference grid | 参照グリッド |
+| contrast | 対比 |
+| generalized linear model (GLM) | 一般化線形モデル（GLM） |
+| link function | リンク関数 |
+| linear predictor | 線形予測子 |
+| logit | ロジット |
+| offset | オフセット |
+| overdispersion | 過分散 |
+| negative-binomial regression | 負の二項回帰 |
