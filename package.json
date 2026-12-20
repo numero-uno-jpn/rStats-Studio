@@ -1,0 +1,9 @@
+{
+  "name": "rstats-studio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test navigator/*.test.mjs",
+    "test:navigator": "node --test navigator/*.test.mjs"
+  }
+}
