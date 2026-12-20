@@ -6595,29 +6595,38 @@
       "dependence": "independent",
       "design": "Squared Mahalanobis distance measures how far a multivariate observation lies from a center after accounting for variable scales and correlations.",
       "requirements": [
-        "The data matrix, center vector and covariance matrix must have matching dimensions.",
-        "The covariance matrix must be nonsingular unless an inverse covariance matrix is supplied directly.",
-        "The center may be disabled when the quadratic form should use x as given.",
-        "Under a multivariate normal model, squared distances are approximately compared with a chi-square distribution on p degrees of freedom; this reference is not distribution-free.",
-        "Outlyingness should be assessed in context and with attention to how the center/covariance were estimated."
+        "Rows of x are observations and columns are the p variables. A vector x is treated as one observation row, so the result has one squared distance.",
+        "The center vector must have length p; cov must be a p × p covariance matrix in the same variable order. The function returns squared Mahalanobis distances, not their square roots.",
+        "The squared distance is D² = (x − center)' Σ⁻¹ (x − center). center = false uses the zero vector and computes x' Σ⁻¹ x without centring.",
+        "By default cov is treated as a covariance matrix and is inverted internally; with inverted = true, cov must already be the inverse covariance matrix and is used directly.",
+        "A covariance matrix used as a metric should be symmetric positive definite. The implementation detects a singular matrix when it must invert it, but does not fully validate symmetry or positive definiteness; with inverted = true the caller is responsible for supplying a valid inverse covariance matrix.",
+        "The center and covariance are supplied by the caller; mahalanobis does not estimate them or choose a robust estimator. Robust distances require a robust center/covariance estimate to be calculated separately and passed in.",
+        "Under multivariate normality with known population center and covariance, D² follows a chi-square distribution with p degrees of freedom. When the center/covariance are estimated from the same sample, the naive chi-square reference is not exact and finite-sample calibration may be needed.",
+        "The function returns distances only; it does not return p-values, cutoffs or outlier flags. It does not automatically omit incomplete rows, so supply complete finite observations and compatible center/covariance inputs.",
+        "The covariance matrix must describe the same variables in the same column order as x; rescaling or reordering variables without making the corresponding covariance change alters the result."
       ]
     },
     "sourceRefs": [
       {
         "path": "spec/rstats-cs/functions/multivariate/mahalanobis.json",
         "section": "semantics",
-        "purpose": "Squared Mahalanobis formula, centering and inverse-covariance option."
+        "purpose": "Squared distance formula, row/vector convention, centering and inverse-covariance option."
+      },
+      {
+        "path": "src/multivariate/princomp.ts",
+        "section": "mahalanobis",
+        "purpose": "Runtime dimensions, covariance inversion, center=false behavior and returned squared distances."
       },
       {
         "path": "docs/guide/07-influence-tables-components.md",
         "section": "4. Principal components, rotation and distance",
-        "purpose": "Mahalanobis distances and chi-square reference."
+        "purpose": "Multivariate-normal chi-square reference and distance interpretation."
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Clarify use of robust covariance estimates when outliers may distort the ordinary covariance matrix.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed mahalanobis contract, implementation and guide. Verified squared-distance output, vector-as-one-row convention, center=false, inverse option, dimensional alignment, singularity behavior and that the implementation does not estimate or robustify center/covariance. Strengthened the statistical distinction between known population parameters (chi-square reference) and parameters estimated from the same sample, and noted that positive definiteness is a caller requirement not fully validated by the function.",
+      "languageReview": "English explanation reviewed to distinguish squared distance from distance, state the supplied covariance requirements and avoid treating a naive chi-square cutoff as exact for same-sample estimates."
     },
     "schemaVersion": "0.1.0"
   },
