@@ -85,3 +85,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation accurately preserves the distinction from independence testing, expected-probability specification, degrees-of-freedom adjustment for estimated parameters, sparse-count caution, Pearson/G statistic distinction, and the `nMinus1` option's scope. No correction proposed.
+
+### `describe.location-spread`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the definitions and robustness distinctions among mean, median, SD, variance, IQR and MAD; geometric-mean edge cases; missing-value behavior; trimming; quantile conventions; and the software-specific defaults. No translation correction proposed.
