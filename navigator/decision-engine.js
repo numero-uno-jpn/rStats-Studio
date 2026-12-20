@@ -1379,6 +1379,22 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
 
 
 
+  const multiGroupResetIds = [];
+  if (question.id === "primary-outcome-column") {
+    context.primaryOutcome = context.primaryOutcome || {};
+    delete context.primaryOutcome.measurementTypeConfirmed;
+    delete context.primaryOutcome.measurementType;
+    context.estimand = {};
+    context.multiGroupComparison = {};
+    delete context.multiplicityContext?.requestedComparisonScope;
+    delete context.design?.commonVarianceAssumed;
+    multiGroupResetIds.push("outcome-measurement-type-confirmation","estimand-kind","multi-group-comparison-scope","dunnett-common-variance-assumption","multi-group-missing-policy");
+  } else if (question.id === "grouping-variable") {
+    context.multiGroupComparison = {};
+    delete context.multiplicityContext?.requestedComparisonScope;
+    delete context.design?.commonVarianceAssumed;
+    multiGroupResetIds.push("multi-group-comparison-scope","dunnett-common-variance-assumption","multi-group-missing-policy");
+  }
   const pairedMeanResetIds = [];
   const resetPairedMeanFields = fields => fields.forEach(field => delete context.pairedMeanComparison?.[field]);
   const pairedMeanDownstreamFields = ["measurementsAreValuesConfirmed","pairingStructure","firstScaleConfirmation","secondScaleConfirmation","sameConstructConfirmed","independentPairsConfirmed",
@@ -1629,6 +1645,7 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
   for (const id of diagnosticQuestionsToReset) answered.delete(id);
   for (const id of rocResetIds) answered.delete(id);
   for (const id of rocComparisonResetIds) answered.delete(id);
+  for (const id of multiGroupResetIds) answered.delete(id);
   for (const id of pairedMeanResetIds) answered.delete(id);
   for (const id of welchResetIds) answered.delete(id);
   answered.add(question.id);
