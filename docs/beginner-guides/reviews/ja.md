@@ -709,3 +709,16 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the AFT time-ratio interpretation, supported censoring types and unsupported counting-process data, default Weibull/right-censoring settings, t-distribution degrees of freedom, and fixed-scale/strata constraint. No correction proposed.
+
+### `model.survival.rmst`
+
+**Status:** reviewed — findings.
+
+All eight fields and all array elements were checked. The translation preserves the RMST area-under-the-curve definition, restricted mean time lost, tau-dependent estimand, two-arm coding requirement, and covariate-adjusted estimation method.
+
+**Finding 1**
+- **Field:** `assumptions[0]`
+- **Severity:** Minor (readability)
+- **Existing:** 「時間範囲τは、両群が支持する追跡範囲内にある必要があります。」
+- **Suggested replacement:** 「時間範囲τは、両群で観察された追跡期間の共通範囲内にある必要があります。」
+- **Rationale:** 「両群が支持する追跡範囲」は英語の直訳調で、何をもって支持されるのかが曖昧です。両群で観察された追跡期間の共通範囲と表現すると、tauの制約が具体的になります。
