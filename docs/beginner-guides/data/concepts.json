@@ -2262,13 +2262,21 @@
       "dependence": "design_dependent",
       "design": "Two one-sided t procedures assess equivalence of a mean or mean difference within prespecified bounds; selected implementations also support a minimal-effect hypothesis with reversed alternatives.",
       "requirements": [
-        "Specify both equivalence bounds or a symmetric margin in the outcome's units or on the stated transformed scale.",
-        "Choose one-sample, independent-sample or paired analysis to match the design.",
-        "For two independent means, the default Welch approach does not assume equal variances; pooled Student inference requires a common variance assumption.",
-        "At alpha = 0.05, the dual confidence interval is 90%, not 95%.",
-        "A minimal-effect test reverses the hypotheses and is not an equivalence test.",
-        "tTOST, tsumTOST, logTOST and bootTTOST support hypothesis=\"EQU\" (default) or \"MET\"; tost is equivalence-only. For MET, the alternatives reverse and the smaller one-sided p-value is reported.",
-        "logTOST tests the ratio of geometric means on the log scale and is available for two-sample or paired data, not one sample."
+        "Equivalence bounds must be chosen before examining the results and must reflect a scientifically justified smallest effect of interest. A symmetric margin e defines (−e, e); two-sided bounds may be supplied directly.",
+        "TOST tests the two null hypotheses that the effect is at or beyond either bound. Equivalence is concluded only when both one-sided tests reject at alpha; the combined p-value is the larger of the two one-sided p-values.",
+        "The confidence interval dual to two one-sided tests at alpha is a 1 − 2 alpha interval: 90% when alpha = 0.05. Equivalence is shown exactly when that interval lies wholly inside the prespecified bounds.",
+        "tost compares two samples (independent Welch by default, pooled with varEqual, or paired with paired); it is equivalence-only, uses a symmetric epsilon margin (default 1), and its confLevel = 0.95 sets each one-sided test level to 0.05.",
+        "tTOST supports one sample, two independent samples or paired samples. It tests the effect mean(x) − mu, mean(x) − mean(y) − mu, or mean(x − y) − mu, respectively; bounds can be raw units or standardized units.",
+        "tTOST and tsumTOST use Welch's test by default for two independent samples; varEqual = true selects pooled Student inference. Paired tests use the SD of within-pair differences.",
+        "tsumTOST performs the tTOST procedure from means, standard deviations and sample sizes; paired summaries also require the within-pair correlation. If paired sample sizes differ, the smaller is used and a warning is returned.",
+        "tTOST's standardized effect is Hedges' g by default (biasCorrection = true). Welch's design uses the average SD, pooled inference uses the pooled SD, paired inference uses the SD of differences (or the repeated-measures correction when rmCorrection = true), and Glass's delta is available for one-sample designs.",
+        "tTOST supports hypothesis = EQU (equivalence; default) or MET (minimal effect outside the bounds). EQU reports the larger one-sided p-value; MET reverses the alternatives and reports the smaller. tost supports equivalence only.",
+        "logTOST tests the ratio of geometric means on the log scale for two independent or paired samples only; observations must be positive. A single bound e defines (min(e, 1/e), max(e, 1/e)); the default e = 1.25 gives 0.8 to 1.25.",
+        "For logTOST, the null ratio affects only the additional two-sided t-test row; it does not change the bound tests, ratio estimate or equivalence interval. The method does not provide a one-sample form.",
+        "bootTTOST supports one-sample, independent-sample and paired designs. It resamples groups separately or matched pairs together, and returns bootstrap p-values and intervals for raw and standardized effects; R defaults to 1999 replicates and bootCi to studentized.",
+        "For tTOST, tsumTOST, logTOST and bootTTOST, alpha is the level of each one-sided test and must be in (0, 0.5); the dual interval is 1 − 2 alpha. Missing observations are omitted, and paired procedures omit incomplete pairs.",
+        "A non-significant ordinary difference test does not establish equivalence. Failure to reject TOST's null means equivalence has not been demonstrated; it does not prove a meaningful difference.",
+        "The t-based procedures rely on the sampling assumptions of the corresponding one-sample, Welch, pooled or paired t analysis. Bootstrap resampling does not repair a nonrepresentative sample or an incorrectly chosen equivalence margin."
       ]
     },
     "sourceRefs": [
@@ -2299,9 +2307,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify all overloads, transformed log-scale interpretation and bootstrap assumptions; avoid overgeneralizing summary-statistics forms.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed tost, tTOST, tsumTOST, logTOST and bootTTOST contracts and implementations. Verified TOST nulls/p-value maximum and 1−2alpha dual interval, supported designs, Welch/pooled/paired forms, summary-statistic paired correlation and unequal-n handling, standardized-effect denominators and Hedges correction, EQU/MET distinction, log-ratio bounds/positivity, bootstrap resampling and replicate behavior.",
+      "languageReview": "English explanation reviewed to distinguish equivalence from a non-significant difference, identify the 90% dual interval at alpha .05, and separate raw-mean, standardized and geometric-mean-ratio estimands."
     },
     "schemaVersion": "0.1.0"
   },
