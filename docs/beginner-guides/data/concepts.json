@@ -6566,7 +6566,6 @@
         "The current implementation uses sequential Type I sums of squares; term order in the formula changes the hypotheses.",
         "The model assumes an appropriate multivariate residual distribution and covariance structure across outcomes.",
         "The four classical test statistics—Pillai, Wilks, Hotelling–Lawley and Roy—summarize the multivariate effect differently.",
-        "The design matrix and residual matrix must have sufficient rank; non-finite response values are rejected.",
         "The model matrix and residual matrix must both have sufficient rank; missing response rows are omitted, but infinite response values are rejected."
       ]
     },
