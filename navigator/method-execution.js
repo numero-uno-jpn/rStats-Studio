@@ -1600,8 +1600,9 @@ export function executeWelchOneWay(data,outcomeColumn,groupColumn,groupLevels,mi
  if(typeof onewayTest!=="function")throw new TypeError("The pinned rStats.js onewayTest export is required.");
  const prepared=prepareWelchOneWayInputs(data,outcomeColumn,groupColumn,groupLevels,missingHandling);
  const result=onewayTest(prepared.groups,{varEqual:false});
- if(!result||!Number.isFinite(result.statistic)||!Array.isArray(result.parameter)||result.parameter.length!==2||
-  result.parameter.some(value=>!Number.isFinite(value)||value<=0)||!Number.isFinite(result.pValue)||result.pValue<0||result.pValue>1){
+ if(!result||!Number.isFinite(result.statistic)||result.statistic<0||!Array.isArray(result.parameter)||result.parameter.length!==2||
+  result.parameter.some(value=>!Number.isFinite(value)||value<=0)||Math.abs(result.parameter[0]-(prepared.numberOfGroups-1))>1e-10||
+  !Number.isFinite(result.pValue)||result.pValue<0||result.pValue>1){
   throw new TypeError("rStats.js onewayTest returned an invalid Welch one-way result.");
  }
  return {methodId:"welch-one-way-means",...prepared,result};
