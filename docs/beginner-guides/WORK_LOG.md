@@ -722,3 +722,10 @@
 - Translated concepts 11–20 from the English source into zh-CN.
 - Preserved frequency denominators, outlier flag interpretation, correlation method assumptions, latent ordinal models, relative-effect direction, exact/tie handling and complete-block design requirements.
 - Chinese locale now contains 20 of 168 entries.
+
+
+## 2026-12-20 — Step 91: Simplified Chinese translation batch 3
+
+- Translated concepts 21–30 into zh-CN.
+- Preserved ordered alternative direction, complete-block requirements, variance-test assumptions, Grubbs single-endpoint scope, normality test null/calibration differences, KS parameter-estimation limits and paired-proportion design distinctions.
+- Chinese locale now contains 30 of 168 entries.

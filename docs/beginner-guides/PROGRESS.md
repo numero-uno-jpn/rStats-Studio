@@ -1234,3 +1234,9 @@
 
 - Added Chinese explanations for frequency/proportion tables, exploratory outliers, Pearson/Spearman/Kendall correlation, partial and ordinal association, Wilcoxon/Brunner–Munzel rank tests, and Friedman/Quade blocked designs.
 - Preserved denominator definitions, pairwise deletion, latent-normal assumptions, relative-effect direction and block dependence. Simplified Chinese coverage is now **20 / 168**.
+
+
+## 2026-12-20 — Step 155: Simplified Chinese translation batch 3
+
+- Added Chinese translations for ordered rank trends, blocked Page trend, variance/scale tests, Grubbs and normality diagnostics, KS distribution testing, and one-/multi-group/paired proportion methods.
+- Preserved stochastic-order hypotheses, variance-model distinctions, normality-test calibrations, exact/approximate behavior and paired categorical dependence. Simplified Chinese coverage is now **30 / 168**.
