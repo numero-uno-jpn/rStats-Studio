@@ -10,10 +10,10 @@
 
 | Measure | Result |
 |---|---:|
-| Concepts fully reviewed | 28 / 168 |
-| Reviewed — no issue | 26 |
-| Reviewed — findings | 2 |
-| Blocked / not reviewed | 140 |
+| Concepts fully reviewed | 42 / 168 |
+| Reviewed — no issue | 30 |
+| Reviewed — findings | 12 |
+| Blocked / not reviewed | 126 |
 | Critical | 0 |
 | Major | 1 |
 | Minor | 1 |
@@ -96,24 +96,198 @@ All eight fields and every array item were compared with English. No translation
 - `test.distribution-equality` — reviewed, no issue
 - `test.proportion.one` — reviewed, no issue
 
-## Not reviewed
+## Additional reviewed concepts (IDs 29–42)
 
-The following 140 IDs remain unreviewed. No conclusion is made about them:
+All eight fields and every array item were compared directly with English. The four entries with no issue are listed first; the remaining ten have actionable findings below.
 
+### Reviewed — no issue
 - `test.proportion.independent`
 - `test.proportion.paired`
-- `test.proportion.trend`
-- `test.poisson.rate`
-- `test.multiple-comparison`
-- `test.posthoc.all-pairs`
-- `test.posthoc.many-to-one`
-- `test.multiple-comparison-adjustment`
-- `test.equivalence`
-- `test.equivalence.mean`
-- `test.equivalence.rank`
-- `test.equivalence.proportion`
 - `test.sphericity`
 - `effect.standardized`
+
+### Findings
+
+#### `test.proportion.trend`
+
+- **Field:** `assumptions` (additional requirement)
+- **Severity:** Major (omission)
+- **Recommended replacement/addition:** 「该方法通过将各组比例对数值组别得分进行加权回归，检验一个自由度的线性趋势；它并不检验组间所有可能的差异。」
+- **Reason:** The current translation does not state the one-degree-of-freedom weighted-regression basis, which distinguishes this procedure from an omnibus group comparison.
+
+- **Field:** `interpretation`
+- **Severity:** Major (omission)
+- **Recommended replacement:** 「检验返回一个自由度的卡方统计量，用于评估在所选得分下偏离零线性趋势的程度。较小的 p 值支持比例存在线性趋势，但统计量非负，不能指出趋势是上升还是下降。该检验不返回带符号的斜率估计或置信区间；需要方向和幅度时，应检查各组比例或拟合适当的回归模型。」
+- **Reason:** The current text omits the nonnegative statistic, inability to infer trend direction from it, and absence of a signed slope/interval.
+
+- **Field:** `cautions` (additional items)
+- **Severity:** Major (omission)
+- **Recommended replacement/addition:** 「默认得分为等间距的 1,2,…,k；若剂量或有序组之间的间隔不相等，应明确提供数值得分。至少需要两个不同且有限的得分。缺失得分的组不进入趋势回归，但其计数仍参与合并比例和权重计算。所有组均无成功或所有试验均成功时，检验无定义。」
+- **Reason:** These implementation conditions and edge cases are absent from the current translation.
+
+#### `test.poisson.rate`
+
+- **Field:** `question`
+- **Severity:** Major (omission)
+- **Recommended replacement:** 「单个总体的事件发生率是否等于指定值？或者两个总体事件发生率之比是否等于指定值？」
+- **Reason:** The current question covers only comparison with a reference rate and omits the two-rate ratio estimand.
+
+- **Field:** `whenToUse`
+- **Severity:** Major (omission)
+- **Recommended replacement:** 「当已知人时间、面积时间或其他暴露量，且 Poisson 事件率模型合理时，用于分析暴露期间观察到的事件计数。单样本形式将一个发生率与参考发生率比较；双样本形式则在考虑各组暴露量的情况下比较两个独立发生率。」
+- **Reason:** The current text omits the two-sample use case and the exposure denominator.
+
+- **Field:** `interpretation`
+- **Severity:** Major (omission)
+- **Recommended replacement:** 「单组估计率为事件数除以暴露量，精确区间为基于 Poisson／Gamma 分位数的 Garwood 区间。两组估计值为第一组发生率除以第二组发生率；给定总事件数后，检验等价于精确二项检验，区间由 Clopper–Pearson 区间转换到率比尺度。双侧 p 值按概率排序，将概率不大于观察计数结果的结果相加，并非简单地将较小尾概率乘以二。单侧备择产生单侧区间；假设发生率或率比默认值为 1，双组结果遵循输入的组别及暴露量顺序。」
+- **Reason:** The current interpretation omits the two-rate estimand, exact interval constructions, probability-ordering rule, sided intervals and defaults.
+
+- **Field:** `assumptions` (additional item)
+- **Severity:** Major (omission)
+- **Recommended replacement/addition:** 「双组率检验假定两组事件计数相互独立，并在零假设下服从 Poisson 分布；各组事件定义和暴露量单位必须一致。」
+- **Reason:** The current assumptions do not specify the two-sample independent-Poisson requirement.
+
+#### `test.multiple-comparison`
+
+- **Field:** `summary`
+- **Severity:** Major (omission)
+- **Recommended replacement:** 「将一组相关对比作为同一个检验家族进行规划和评估，并控制该家族中出现错误发现的风险。」
+- **Reason:** The current summary mentions only the risk of at least one false rejection (FWER) and does not cover false-discovery-rate control.
+
+- **Field:** `whenToUse`
+- **Severity:** Major (omission)
+- **Recommended replacement:** 「当多个假设或对比属于同一个科学问题家族时使用。应在查看结果前定义检验家族和目标错误率。若已有预先定义家族的一组 p 值，可使用 pAdjust 调整这些值；pAdjust 不估计对比，也不产生同时置信区间。」
+- **Reason:** The current text omits the family-definition requirement and the specific role/limitations of pAdjust.
+
+- **Field:** `assumptions`
+- **Severity:** Major (omission)
+- **Recommended replacement/addition:** 「不同程序控制不同错误率，并对检验统计量的依赖结构有不同要求。默认方法为 Holm；可选方法包括 Bonferroni、Holm、Hochberg、Hommel、BH/fdr、BY 和 none。」
+- **Reason:** The current text does not describe the available methods or the default.
+
+- **Field:** `cautions` (additional item)
+- **Severity:** Major (omission)
+- **Recommended replacement/addition:** 「NaN 保留在原位置，并从默认家族大小中排除。指定的 n 必须为有限值，且不得小于非 NaN p 值的数量；Hommel 还要求 n 为不超过 65536 的整数。」
+- **Reason:** These input and boundary rules are missing.
+
+#### `test.posthoc.all-pairs`
+
+- **Field:** `whenToUse`
+- **Severity:** Major (omission)
+- **Recommended replacement:** 「在多组设计中需要比较所有独立组均值时使用。若共同方差假设合理，可选择 Tukey／Tukey–Kramer 或 Scheffé；方差不等时可选择 Games–Howell 或 Tamhane T2。」
+- **Reason:** The current wording lists methods but omits the pooled-variance versus unequal-variance distinction and Scheffé.
+
+- **Field:** `assumptions`
+- **Severity:** Major (omission)
+- **Recommended replacement/addition:** 「Tukey／Tukey–Kramer 使用组内合并方差和 studentized-range 分布；Games–Howell 使用 Welch 标准误及每一对各自的自由度；Tamhane T2 默认使用 Welch–Satterthwaite 自由度。比较家族由所选组别的所有组对构成。」
+- **Reason:** The current assumptions do not preserve the method-specific standard errors and reference distributions.
+
+- **Field:** `interpretation`
+- **Severity:** Major (omission)
+- **Recommended replacement/addition:** 「每个对比估计两个组的均值差；所选程序下的调整 p 值或同时区间考虑全部组对。Scheffé 使用分子自由度 k−1、分母自由度 N−k 的 F 分布，对所有组均值差或指定对比进行同时推断。」
+- **Reason:** The current translation omits the contrast estimand and Scheffé's simultaneous-inference scope.
+
+#### `test.posthoc.many-to-one`
+
+- **Field:** `assumptions`
+- **Severity:** Major (omission)
+- **Recommended replacement:** 「第一组水平为对照组，其余各组分别与之比较。程序使用所有组估计的合并方差；p 值为同时多元 t 概率，默认备择假设为双侧。」
+- **Reason:** The current translation omits the first-group control convention, pooled variance, simultaneous multivariate-t inference and default sidedness.
+
+- **Field:** `interpretation`
+- **Severity:** Major (omission)
+- **Recommended replacement/addition:** 「每个对比均为处理组均值减去对照组均值，同时 p 值控制处理组—对照组比较家族的家族错误率。dunnettTest 与 glhtDunnett 均使用精确多元 t 概率，但双侧 p 值构造不同：前者将最大单侧尾概率乘以二（上限为 1），后者使用最大绝对 t 统计量。」
+- **Reason:** The current text does not preserve the implementation-specific difference between the two exported procedures.
+
+#### `test.multiple-comparison-adjustment`
+
+- **Field:** `whenToUse`
+- **Severity:** Major (omission)
+- **Recommended replacement:** 「对明确检验家族中已获得且有效的一组 p 值进行调整。若重点是控制任何一次错误拒绝，可选择 Holm 等家族错误率方法；若适合控制错误发现的期望比例，可选择 Benjamini–Hochberg 等 FDR 方法。pAdjust 不拟合模型，也不生成对比的同时区间。」
+- **Reason:** The current text does not explain the post-p-value role or the FWER/FDR selection criteria.
+
+- **Field:** `assumptions`
+- **Severity:** Major (omission)
+- **Recommended replacement/addition:** 「默认方法为 Holm；n 默认等于非缺失 p 值的数量，且不得小于该数量。Benjamini–Yekutieli 比 Benjamini–Hochberg 更保守，可适用于更广泛的依赖结构。可用方法包括 Bonferroni、Holm、Hochberg、Hommel、BH/fdr、BY 和 none。」
+- **Reason:** The default, n rule and dependence distinction are missing.
+
+- **Field:** `interpretation`
+- **Severity:** Major (omission)
+- **Recommended replacement/addition:** 「Holm、Hochberg 和 Hommel 在各自条件下控制家族错误率；BH 和 BY 在各自条件下控制错误发现率。调整不会改变原有效应估计。NaN 保留在原位置，并从默认家族大小 n 中排除；指定更大的 n 表示家族还包括未出现在非缺失 p 值中的其他比较。」
+- **Reason:** The current text does not distinguish the methods' error-control targets or preserve NaN/n behavior.
+
+#### `test.equivalence`
+
+- **Field:** `interpretation`
+- **Severity:** Major (omission)
+- **Recommended replacement/addition:** 「等效性检验（EQU）要求两个单侧边界检验均拒绝，合并 p 值为两个单侧 p 值中的较大者。双侧区间为 1−2α；当 α=0.05 时为 90%，且必须完全位于等效范围内。最小效应检验（MET）的备择方向相反，使用较小的单侧 p 值；它检验效应是否超出界值，而不是检验等效性。」
+- **Reason:** The current interpretation omits the central distinction between EQU and MET and the dual-interval rule.
+
+- **Field:** `cautions` (additional items)
+- **Severity:** Major (omission)
+- **Recommended replacement/addition:** 「MET 不是非劣效性检验，也不是等效性检验；所列函数均不是专门的单侧非劣效性程序。tost 和 binomDiffEquivalenceTest 仅支持等效性；MET 仅可用于 tTOST、tsumTOST、logTOST、bootTTOST 和 wilcoxTOST。」
+- **Reason:** The current cautions do not distinguish the available test modes or non-inferiority.
+
+#### `test.equivalence.mean`
+
+- **Field:** `whenToUse`
+- **Severity:** Major (omission)
+- **Recommended replacement:** 「当研究问题是效应是否小到具有实际可忽略性，而不只是是否不同于零时，使用均值等效性检验。分析前确定并论证上下等效界值，并根据设计选择单样本、独立样本或配对程序。正值数据的几何均值比使用 logTOST；仅有汇总统计量时使用 tsumTOST。」
+- **Reason:** The current translation omits the log-ratio and summary-statistics procedures and does not state the design-specific options.
+
+- **Field:** `interpretation`
+- **Severity:** Major (omission)
+- **Recommended replacement/addition:** 「TOST 检验两个零假设：效应不高于下界，以及效应不低于上界；只有两项单侧检验均拒绝才能证明等效。合并 p 值为两项单侧 p 值中的较大者；α=0.05 时双侧区间为 90%，且须完全位于界值内。普通 t 检验不显著不构成等效证据；MET 检验的是界值之外的效应。logTOST 的估计和区间在对数尺度计算后取指数，报告几何均值比。」
+- **Reason:** The current text omits the p-value combination, interval level, ordinary-test distinction, MET and ratio-scale interpretation.
+
+- **Field:** `cautions` (additional items)
+- **Severity:** Major (omission)
+- **Recommended replacement/addition:** 「tost 的 confLevel 默认 0.95，对应每个单侧检验 α=0.05，其双侧区间为 90% 而非 95%。logTOST 默认比值界值为 0.8 至 1.25，且样本值必须为正。bootTTOST 默认 1999 次重抽样；模拟 p 值具有有限分辨率。MET 不表示等效。」
+- **Reason:** These defaults and interpretation limits are not present.
+
+#### `test.equivalence.rank`
+
+- **Field:** `summary`
+- **Severity:** Critical (wrong estimand)
+- **Existing:** 「使用秩方法评估两个独立组的相对位置效应是否位于预先指定的等效界值内。」
+- **Recommended replacement:** 「使用两个单侧 Wilcoxon 程序进行基于秩的位置等效性检验，并可选择最小效应检验模式。」
+- **Reason:** The source estimand is a rank-based location shift or symmetry centre, not a relative effect. The current wording changes the statistical target.
+
+- **Field:** `question`
+- **Severity:** Critical (wrong estimand)
+- **Recommended replacement:** 「基于秩的位置效应是否完全位于预先指定的等效范围内？」
+- **Reason:** The current question incorrectly describes a relative effect between independent populations and omits the one-sample and paired forms.
+
+- **Field:** `assumptions`
+- **Severity:** Major (omission)
+- **Recommended replacement/addition:** 「两独立样本的位置偏移解释在两组分布形状相近、主要差异为位置平移时最清楚；单样本或配对符号秩检验要求观测值或配对差值围绕位置参数近似对称。两个单侧检验使用带连续性校正的正态近似；并列值使用中秩和并列校正方差，不提供条件精确 p 值。配对观测必须正确匹配，不完整配对会被删除。」
+- **Reason:** The current assumptions do not describe the supported designs or the actual symmetry/approximation requirements.
+
+- **Field:** `interpretation`
+- **Severity:** Major (omission)
+- **Recommended replacement/addition:** 「目标参数为基于秩的位置偏移（两独立样本）或对称中心（单样本／配对），不是算术均值差。两独立样本的 Hodges–Lehmann 估计为所有两两差值的中位数；符号秩分析的伪中位数为 Walsh 平均数的中位数。等效性要求两个单侧边界检验均拒绝；α=0.05 时双侧区间为 90%。默认效应量为秩二列相关；MET 的较小 p 值表示界值外的位置效应证据，而非等效证据。」
+- **Reason:** The current interpretation incorrectly centers on relative effect and omits the estimand, Hodges–Lehmann definitions, dual interval and MET distinction.
+
+#### `test.equivalence.proportion`
+
+- **Field:** `whenToUse`
+- **Severity:** Major (omission)
+- **Recommended replacement:** 「比较两个独立组的二分类结局，且研究问题是两个总体成功概率之差是否小于预先指定的绝对界值时使用。应在分析前确定具有临床、实际或科学意义的风险差界值。」
+- **Reason:** The current text does not specify the absolute risk-difference margin or the two-independent-group scope precisely.
+
+- **Field:** `interpretation`
+- **Severity:** Major (omission)
+- **Recommended replacement/addition:** 「目标量为 p1−p2。两个零假设分别为比例差不高于下界和不低于上界；方法返回两个单侧 p 值，较大者为等效性 p 值，只有两者均小于 α 才能证明等效。返回区间为 p1−p2 的 1−2α 双侧区间；α=0.05 时为 90%，且必须完全位于 (−margin, margin) 内。默认 Miettinen–Nurminen 使用带有限样本校正的约束评分方差；Farrington–Manning 不作该校正；Wald 使用观察比例。」
+- **Reason:** The current translation omits the estimand, p-value rule, interval level and method-specific variance definitions.
+
+- **Field:** `cautions` (additional items)
+- **Severity:** Major (omission)
+- **Recommended replacement/addition:** 「Wald 方法在两个观察比例都位于边界（0 或 1）时方差为零，可能产生无穷统计量及 0 或 1 的 p 值；默认评分法通常更适合。该方法适用于两个独立组，不适用于配对或重复观测；这是双侧等效性程序，不是单侧非劣效性检验。」
+- **Reason:** The current cautions omit the degenerate Wald boundary behavior and the independent/two-sided design restriction.
+
+## Not reviewed
+
+The following 126 IDs remain unreviewed. No conclusion is made about them:
+
 - `effect.standardized.mean`
 - `effect.standardized.anova`
 - `effect.standardized.proportion`
