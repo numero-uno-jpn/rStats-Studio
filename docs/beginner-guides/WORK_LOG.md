@@ -863,3 +863,11 @@
 - Preserved control-group ordering, simultaneous probability adjustments, complete-block requirements, paired alignment and pooled-variance restrictions.
 - Validated JSON parsing; 168 unique IDs in concepts, English and Chinese; exact ID parity across all three; exact required locale keys; and non-empty required text fields. No structural or cross-reference errors were found.
 - Simplified Chinese now contains all 168 concept IDs. This is a structural and source-parity check, not independent subject-matter certification of every translated sentence.
+
+
+## 2026-12-20 — Step 110: Korean translation batch 1
+
+- Created the Korean locale and translated the first five concepts: independent and paired t tests, contingency-table association, Kaplan–Meier survival estimation, and two-group mean power/sample-size planning.
+- Preserved Welch versus pooled-variance assumptions, paired-difference estimands, fixed-margin versus unconditional exact tests, censoring/risk-set definitions, and per-group versus total sample-size conventions.
+- Checked JSON parsing, unique IDs, exact locale field keys, non-empty required text, and that all five Korean IDs belong to the 168-entry English source. No structural or cross-reference errors were found.
+- Korean locale now contains 5 of 168 entries.
