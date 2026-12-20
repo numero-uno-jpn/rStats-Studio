@@ -1897,11 +1897,20 @@
             "value": 2
           },
           {
-            "not": {
-              "path": "studyContext.primaryOutcome.knownPopulationSD",
-              "op": "exists",
-              "value": true
-            }
+            "any": [
+              {
+                "not": {
+                  "path": "studyContext.primaryOutcome.knownPopulationSD",
+                  "op": "exists",
+                  "value": true
+                }
+              },
+              {
+                "path": "studyContext.measurementContext.knownPopulationSDConfirmed",
+                "op": "eq",
+                "value": false
+              }
+            ]
           },
           {
             "path": "studyContext.oneSampleMean.alternative",

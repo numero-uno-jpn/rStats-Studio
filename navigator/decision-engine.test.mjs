@@ -1530,8 +1530,10 @@ test("asks whether population SD is externally known before choosing one-sample 
  const context={analysisPurpose:"test-hypothesis",estimand:{kind:"mean-difference",referenceValue:0},primaryOutcome:{columnId:"column:score",roleConfirmed:true,measurementType:"continuous",measurementTypeConfirmed:true},roleBindings:{outcomeColumnIds:["column:score"]},design:{comparisonStructure:"one-sample-vs-reference",dependence:"independent-units",dependenceConfirmed:true},oneSampleMean:{outcomeColumnId:"column:score",hasMissingValues:false,missingHandling:"no-missing-values",alternative:"two.sided",confLevel:0.95}};
  const first=getNextQuestion(questions,rules,profile,context,[]);assert.equal(first?.id,"known-population-sd-provenance");
  const no=applyQuestionAnswer(context,first,{knownPopulationSDConfirmed:false},profile,[]);
+ const matchedRules=evaluateRules(rules,no.studyContext).map(x=>x.id);
+ assert.ok(matchedRules.includes("one-sample-t-mean-reference"),JSON.stringify({studyContext:no.studyContext,matchedRules},null,2));
  const recommendations=buildRecommendations(JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/method-knowledge.v0.json",import.meta.url),"utf8")).methods,rules,no.studyContext);
- assert.equal(recommendations.recommendations.some(x=>x.methodId==="one-sample-t-test"),true);
+ assert.equal(recommendations.recommendations.some(x=>x.methodId==="one-sample-t-test"),true,JSON.stringify({studyContext:no.studyContext,matchedRules,recommendations},null,2));
  assert.equal(recommendations.recommendations.some(x=>x.methodId==="one-sample-z-test-known-sigma"),false);
 });
 
