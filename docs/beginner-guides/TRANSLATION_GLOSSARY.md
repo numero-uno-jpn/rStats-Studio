@@ -34,6 +34,7 @@ Use these preferred equivalents consistently in locale prose. Keep stable concep
 | correlation | corrélation | correlação |
 | partial correlation | corrélation partielle | correlação parcial |
 | rank correlation | corrélation de rang | correlação por postos |
+| runs test | test des runs / test des séquences | teste de sequências (runs) |
 | heterogeneity | hétérogénéité | heterogeneidade |
 | prediction interval | intervalle de prédiction | intervalo de predição |
 | sensitivity | sensibilité | sensibilidade |
