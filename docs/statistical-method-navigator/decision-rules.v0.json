@@ -1144,6 +1144,24 @@
             "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
             "op": "eq",
             "value": true
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "path": "studyContext.primaryOutcome.measurementType",
+                  "op": "eq",
+                  "value": "ordinal"
+                },
+                {
+                  "not": {
+                    "path": "studyContext.measurementContext.categoryOrderConfirmed",
+                    "op": "eq",
+                    "value": true
+                  }
+                }
+              ]
+            }
           }
         ]
       },
@@ -15710,7 +15728,8 @@
         "https://doi.org/10.1080/01621459.1937.10503522"
       ],
       "testCaseIds": [
-        "friedman-complete-block-ordinal-three-treatments"
+        "friedman-complete-block-ordinal-three-treatments",
+        "friedman-block-independence-unknown"
       ],
       "status": "source-checked",
       "notes": "Reuse the shared blocks-independence question; do not infer between-block independence from repeated measurements.",
@@ -15981,7 +16000,8 @@
         "https://doi.org/10.1080/01621459.1937.10503522"
       ],
       "testCaseIds": [
-        "friedman-complete-block-ordinal-three-treatments"
+        "friedman-complete-block-ordinal-three-treatments",
+        "friedman-scope-unknown"
       ],
       "status": "source-checked",
       "notes": "If specific pairs are primary or the target is uncertain, do not recommend an omnibus procedure as the primary analysis.",

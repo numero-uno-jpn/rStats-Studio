@@ -1166,3 +1166,17 @@ test("Cochran's Q asks for the positive outcome level before complete-block conf
  const next=getNextQuestion(questions,rules,{rowCount:90,columns:[{id:"response",name:"response",storageType:"number",inferredMeasurement:"binary",nValid:90,nUnique:2,observedLevels:[0,1]}]},unknown.studyContext,answered);
  assert.equal(next?.id,"one-sample-binary-positive-level");
 });
+
+test("Friedman and Quade require independent blocks and an explicit omnibus scope",()=>{
+ const independentUnknown=byScenario("friedman-block-independence-unknown");
+ const answeredIndependence=questions.map(question=>question.id).filter(id=>id!=="blocks-independence-confirmation");
+ const nextIndependence=getNextQuestion(questions,rules,{rowCount:90,columns:[]},independentUnknown.studyContext,answeredIndependence);
+ assert.equal(nextIndependence?.id,"blocks-independence-confirmation");
+ const scopeUnknown=byScenario("friedman-scope-unknown");
+ const answeredScope=questions.map(question=>question.id).filter(id=>id!=="complete-block-primary-comparison-scope");
+ const nextScope=getNextQuestion(questions,rules,{rowCount:90,columns:[]},scopeUnknown.studyContext,answeredScope);
+ assert.equal(nextScope?.id,"complete-block-primary-comparison-scope");
+ const dependent=structuredClone(byScenario("friedman-complete-block-ordinal-three-treatments").studyContext);
+ dependent.design.blocksIndependentConfirmed=false;
+ assert.equal(buildRecommendations(methods,rules,dependent).recommendations.some(item=>item.methodId==="friedman-complete-block-omnibus"),false);
+});
