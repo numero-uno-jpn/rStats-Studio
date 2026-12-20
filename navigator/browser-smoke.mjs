@@ -669,6 +669,60 @@ async function testBlandAltman(page, directionLabel, expectedMean, expectedLower
   process.stdout.write("Bland–Altman browser check passed (" + directionLabel + "): mean bias=" + expectedMean + ", limits=" + expectedLower + " to " + expectedUpper + ", n=10, exact CIs displayed.\\n");
 }
 
+async function testIcc(page) {
+  await page.route("**/method-knowledge.v0.json", async route => {
+    const response = await route.fetch();
+    const catalog = await response.json();
+    const method = catalog.methods.find(item => item.id === "intraclass-correlation-reliability");
+    if (!method) throw new Error("ICC method record is missing from the test catalog.");
+    method.implementation.status = "implemented";
+    method.implementation.studioExecutionStatus = "implemented-and-verified";
+    await route.fulfill({ response, body: JSON.stringify(catalog) });
+  });
+  const csv = [
+    "rater1,rater2,rater3,rater4",
+    "9,2,5,8",
+    "6,1,3,2",
+    "8,4,6,8",
+    "7,1,2,6",
+    "10,5,6,9",
+    "6,2,4,7"
+  ].join("\n") + "\n";
+  await page.goto(baseUrl);
+  await page.locator("#csv").setInputFiles({ name: "icc-ratings.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+  await page.waitForFunction(() => document.querySelector("#dataset")?.textContent === "icc-ratings.csv");
+  await page.locator('[data-sheet="navigator"]').click();
+  await page.locator("#navQuestionForm").waitFor();
+  await page.waitForFunction(() => document.querySelectorAll("#profileTable tbody tr").length === 4);
+  await answerQuestion(page, "What do you want to establish", "Assess reliability across quantitative raters or repeated measurements");
+  await page.locator("#navQuestionForm textarea").fill("Estimate single-measure absolute agreement across the same random sample of raters.");
+  await page.locator("#navQuestionForm button[type=submit]").click();
+  await page.locator("#navQuestionForm .navigator-multi-select").waitFor();
+  const ratingChecks = page.locator("#navQuestionForm .navigator-multi-select input[type=checkbox]");
+  if (await ratingChecks.count() !== 4) throw new Error("Expected four numeric ICC rating columns.");
+  for (let i = 0; i < 4; i++) await ratingChecks.nth(i).check();
+  await page.locator("#navQuestionForm button[type=submit]").click();
+  await answerQuestion(page, "Does each row represent one independent subject", "Yes, one independent subject per row and columns are aligned");
+  await answerQuestion(page, "Are the selected ratings quantitative numeric scores", "Yes, these are quantitative numeric measurements/scores");
+  await answerQuestion(page, "Which ICC model matches how raters or measurement sources were selected", "Two-way random effects, absolute agreement");
+  await answerQuestion(page, "Will the value used in practice be one rating", "Single rating/measurement");
+  await answerQuestion(page, "What confidence level should be used for the ICC interval", "95% (default)");
+  await page.locator("#navigatorFlow .navigator-method h4").filter({ hasText: "Intraclass correlation coefficient (ICC)" }).waitFor();
+  const runButton = page.locator('[data-navigator-run="intraclass-correlation-reliability"]');
+  await runButton.waitFor();
+  await runButton.click();
+  const resultText = await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+  for (const expected of [
+    "ICC(2,1)", "Two-way random-effects", "Absolute agreement", "Single measurement",
+    "0.289764", "95% confidence interval", "0.01878", "0.76108",
+    "p-value (H0: ICC=0)", "0.000134", "11.0272", "df1", "df2",
+    "do not apply universal good/bad cutoffs", "Bland–Altman"
+  ]) {
+    if (!resultText.includes(expected)) throw new Error("ICC result is missing " + expected + ": " + resultText);
+  }
+  process.stdout.write("ICC browser check passed: ICC(2,1), 95% CI, F test, degrees of freedom, and p-value match the R reference fixture.\\n");
+}
+
 async function testCronbachAlpha(page) {
   const csv = [
     "itemA,itemB,itemC",
@@ -944,6 +998,9 @@ try {
   await testBlandAltman(blandAltmanPage, "First method minus second method (x − y)", "-0.44", "-1.16281", "0.282812");
   await testBlandAltman(blandAltmanPage, "Second method minus first method (y − x)", "0.44", "-0.282812", "1.16281");
   await blandAltmanPage.close();
+  const iccPage = await browser.newPage();
+  await testIcc(iccPage);
+  await iccPage.close();
   const cronbachPage = await browser.newPage();
   await testCronbachAlpha(cronbachPage);
   await cronbachPage.close();
