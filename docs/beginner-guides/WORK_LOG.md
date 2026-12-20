@@ -1776,3 +1776,11 @@
 - Preserved GLMM logit-scale heterogeneity; Sobel versus Monte-Carlo uncertainty and causal limits; moderated ACME index and moderator-value conventions; monotonicity constraints; runmed missing-value action; control-ordering and tie-corrected rank procedures; complete-block requirements; and paired alignment/pooled-variance restrictions.
 - French now contains all 168/168 entries in the exact English ID order, with all required locale fields. Translation is complete; automated parity validation and terminology review remain.
 - Next: include French in the repeatable validator, then run a full cross-locale structural check before starting Brazilian Portuguese.
+
+## 2026-12-20 — Step 244: French locale parity validation
+
+- Added fr to the repeatable validator's companion-locale list and updated the data-format README to mark French complete and Brazilian Portuguese outstanding.
+- Ran an in-session cross-file validation against the branch contents: 168 concepts, 923 export-audit entries, and 168 entries each in English, Japanese, Simplified Chinese, Korean, Spanish, German and French.
+- Checked unique concept/English IDs, exact locale ID order and count, all required text fields and non-empty arrays, locale metadata, related-ID resolution and concept export names against the API audit. Result: **0 errors**.
+- This reproduces the structural/cross-file checks in the repository validator, but is not a local node docs/beginner-guides/validate.mjs execution. The committed validator now includes French for the next repository-side run.
+- Next: author Brazilian Portuguese in batches, then add it to the validator and repeat the full eight-locale check.
