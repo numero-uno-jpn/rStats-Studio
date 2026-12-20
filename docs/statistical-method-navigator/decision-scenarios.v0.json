@@ -11790,7 +11790,7 @@
         "one-sample-proportion-chi-square"
       ],
       "rationale": "The simple one-sample binomial method is gated by an explicit Bernoulli trial model and prespecified analysis choices.",
-      "expectedQuestion": "Which confidence level was prespecified for the exact binomial interval?"
+      "expectedQuestion": "Which confidence level was prespecified for the proportion confidence interval?"
     },
     {
       "id": "one-sample-binary-reference-probability-out-of-range",

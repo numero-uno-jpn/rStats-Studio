@@ -511,3 +511,13 @@ Boschloo's route requires explicit confirmation of all interpretation-defining r
 - Production-catalog Chromium matched the R 4.6.2 fixture: 35/54 successes, p₀=0.5, greater alternative, 99% CI; p=0.020111782047858445, estimate=0.64814814814814814, interval=[0.48128285624065131, 1]. Missingness and dependent-trial abstention tests passed.
 - GitHub Actions run [50625494148](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50625494148) passed **229/229 Node.js tests** and the complete Chromium suite.
 - Method status is `implemented` / `implemented-and-verified`; source audit: `one-sample-binomial-audit.md`; reference: `fixtures/one-sample-binomial-rstats-1.43.0.json`.
+
+
+### Twenty-ninth verified execution — One-sample continuity-corrected proportion test (2026-12-20)
+
+- Audited the pinned rStats.js v1.43.0 public `tests.propTest` one-sample count overload and R 4.6.2 reference fixture case 11. The adapter explicitly passes p₀, alternative, confidence level, and Yates continuity correction; it delegates X², df, p-value, and Wilson interval calculations to rStats.js.
+- Added profile-derived null expected counts and an adaptive prespecification question. The asymptotic method is only recommended when both expected counts are at least 5, p₀ is strictly between 0 and 1, and the procedure was prespecified; otherwise the exact binomial method remains available.
+- The guarded adapter reuses the validated binary/event/trial/missingness preparation, enforces expected-count eligibility, and rejects API approximation warnings. The bilingual result distinguishes the continuity-corrected Wilson interval from the exact Clopper–Pearson interval.
+- Production-catalog Chromium matched the R 4.6.2 fixture: 25/170 successes, p₀=0.183, greater alternative, 99% CI; X²=1.2382366514838381, df=1, p=0.86709441755184646, estimate=0.14705882352941177, interval=[0.09243856304741678, 1].
+- GitHub Actions run [50626315438](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50626315438) passed **233/233 Node.js tests** and the complete Chromium suite.
+- Method status is `implemented` / `implemented-and-verified`; source audit: `one-sample-proportion-chi-square-audit.md`; reference: `fixtures/one-sample-proportion-chi-square-rstats-1.43.0.json`.

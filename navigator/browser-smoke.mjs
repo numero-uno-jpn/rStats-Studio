@@ -666,7 +666,7 @@ async function testOneSampleBinaryEventLevel(page, eventLevelResponse = "0") {
   await page.locator("#navQuestionForm button[type=submit]").click();
   await answerQuestion(page, "Can each row be treated as an independent Bernoulli trial", "Yes — independent trials with a common success probability");
   await answerQuestion(page, "Which alternative hypothesis was prespecified for the success probability relative to p₀", "Two-sided: p differs from p₀");
-  await answerQuestion(page, "Which confidence level was prespecified for the exact binomial interval", "95%");
+  await answerQuestion(page, "Which confidence level was prespecified for the proportion confidence interval", "95%");
   await page.locator("#navigatorFlow .navigator-method h4").filter({ hasText: "Exact one-sample binomial test" }).waitFor();
   const methodCard = page.locator("#navigatorFlow .navigator-method").filter({ hasText: "Exact one-sample binomial test" });
   const methodText = await methodCard.innerText();
@@ -685,7 +685,7 @@ async function beginOneSampleBinaryFlow(page,csv,successLevel="1",referenceValue
  await page.locator('[data-sheet="navigator"]').click();
  await page.locator("#navQuestionForm").waitFor();
  await answerQuestion(page,"What do you want to establish","Test a prespecified hypothesis");
- await page.locator("#navQuestionForm textarea").fill("Test whether the event probability differs from 0.5.");
+ await page.locator("#navQuestionForm textarea").fill("Test whether the event probability differs from the prespecified reference probability.");
  await page.locator("#navQuestionForm button[type=submit]").click();
  await answerProfileOption(page,"Which column is the primary outcome","event (");
  await page.locator("#navigatorFlow h3").filter({hasText:"What measurement scale"}).waitFor();
@@ -730,7 +730,7 @@ async function testOneSampleBinomialExecution(page){
  await beginOneSampleBinaryFlow(page,rows.join("\n")+"\n","event");
  await answerQuestion(page,"Can each row be treated as an independent Bernoulli trial","Yes — independent trials with a common success probability");
  await answerQuestion(page,"Which alternative hypothesis was prespecified for the success probability relative to p₀","One-sided: p is higher than p₀");
- await answerQuestion(page,"Which confidence level was prespecified for the exact binomial interval","99%");
+ await answerQuestion(page,"Which confidence level was prespecified for the proportion confidence interval","99%");
  await answerQuestion(page,"Was the continuity-corrected chi-square approximation prespecified in your analysis plan or protocol","No — it was not prespecified");
  const method=page.locator("#navigatorFlow .navigator-method").filter({hasText:"Exact one-sample binomial test"});
  await method.waitFor();
@@ -757,7 +757,7 @@ async function testOneSampleProportionChiSquareExecution(page){
  await beginOneSampleBinaryFlow(page,rows.join("\n")+"\n","event","0.183");
  await answerQuestion(page,"Can each row be treated as an independent Bernoulli trial","Yes — independent trials with a common success probability");
  await answerQuestion(page,"Which alternative hypothesis was prespecified for the success probability relative to p₀","One-sided: p is higher than p₀");
- await answerQuestion(page,"Which confidence level was prespecified for the exact binomial interval","99%");
+ await answerQuestion(page,"Which confidence level was prespecified for the proportion confidence interval","99%");
  await answerQuestion(page,"Was the continuity-corrected chi-square approximation prespecified in your analysis plan or protocol","Yes — the asymptotic procedure was prespecified");
  const method=page.locator("#navigatorFlow .navigator-method").filter({hasText:"One-sample proportion test (continuity-corrected chi-square)"});
  await method.waitFor();

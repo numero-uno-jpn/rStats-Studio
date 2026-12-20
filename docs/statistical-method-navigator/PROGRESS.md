@@ -1654,4 +1654,31 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Added a production-catalog Chromium run using the R 4.6.2 fixture. It verifies 35 successes, 19 failures, 54 trials, observed proportion 0.64814814814814814, p₀=0.5, exact p=0.020111782047858445, and 99% Clopper–Pearson interval [0.48128285624065131, 1].
 - GitHub Actions run [50625494148](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50625494148) passed **229/229 Node.js tests** and the complete Chromium browser suite, including missingness/dependence abstention checks.
 - Reconciled inventory: 86 methods, 205 rules, 163 questions, 230 scenarios; 49 routed, 37 unrouted, 28 verified executions, 21 routed-but-not-executable, and 58 not executable overall. Duplicate IDs and unresolved method/question references remain zero.
-- Commit: `ab1d38efe63c196c7555a66764a728f1d6782b32`; documentation/inventory reconciliation follows in a separate commit.
+- Commit: `ab1d38efe63c196c7555a66764a728f1d6782b32`; inventory reconciliation was recorded in `6ffaf2bf99f96bc046e8b97b9bf2ca0811c733da`.
+
+
+### Step 169 — Derive null expected counts and gate the asymptotic proportion alternative (2026-12-20)
+
+- Profile synchronization now derives n p₀ and n(1−p₀) from the complete trial count and the prespecified reference probability. Values outside p₀∈(0,1) clear the expected-count fields.
+- Added a bilingual prespecification question for the continuity-corrected chi-square approximation. The route is offered only when both expected counts are at least 5 and all binary-trial, event, missingness, alternative, and confidence requirements are satisfied. The exact binomial method remains available when the approximation was not prespecified.
+- Added counterexample scenarios and tests for sparse counts and non-prespecified asymptotic inference. The shared confidence-level wording now accurately covers both Clopper–Pearson and continuity-corrected Wilson intervals.
+- Commits: route/context/question `604ce913f7712b5802c73454390b8b88a2d059f5`; floating-point assertion tolerance `9f5c9b4c3b413cce8f000c48fc9d564d24d004d8`.
+
+### Step 170 — Audit and implement the one-sample continuity-corrected propTest adapter (2026-12-20)
+
+- Verified the rStats.js v1.43.0 `propTest` one-sample count overload, Yates continuity correction, expected-count warning threshold, one-sided signed-root behavior, and continuity-corrected Wilson interval. Added the R 4.6.2 case-11 fixture and source audit.
+- Added a guarded adapter that reuses the confirmed Bernoulli/event/missingness preparation, requires explicit asymptotic prespecification and both expected counts ≥5, passes p₀/alternative/confidence/correct explicitly, and rejects API warnings or malformed results.
+- Commit: `ac07490193b3d3e056607cd8637e25c0ed730c16`.
+
+### Step 171 — Integrate and browser-verify the asymptotic one-sample proportion execution (2026-12-20)
+
+- Wired the Navigator run action to `tests.propTest` and added the bilingual result panel for X², df, p-value, observed proportion, expected/observed counts, excluded trials, and continuity-corrected Wilson interval.
+- Promoted `one-sample-proportion-chi-square` to `implemented` / `implemented-and-verified` only after adding it to the explicit execution allowlist and a production-catalog browser test.
+- Chromium matched the R 4.6.2 reference: X²=1.2382366514838381, df=1, p=0.86709441755184646, estimate=0.14705882352941177, 99% interval=[0.09243856304741678, 1]. The same run revalidated exact binomial execution and abstention gates.
+- GitHub Actions run [50626315438](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50626315438) passed **233/233 Node.js tests** and the complete Chromium suite.
+- Commit: `015d8b3c86e9cfd0810dbfa93ca5c1793e6d612b`.
+
+### Step 173 — Reconcile the second one-sample proportion method and shared interval wording (2026-12-20)
+
+- Updated the source audit, plan, progress, and routing coverage for the 29th verified execution. Corrected the shared confidence-level prompt/help so it distinguishes Clopper–Pearson exact intervals from continuity-corrected Wilson intervals.
+- Current inventory: 86 methods, 206 rules, 164 questions, 232 scenarios; 49 routed, 37 unrouted, 29 verified executions, 20 routed-but-not-executable, and 57 not executable overall. Duplicate IDs and unresolved method/question references remain zero.

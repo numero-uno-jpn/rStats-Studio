@@ -9237,12 +9237,12 @@
     {
       "id": "one-sample-binomial-confidence-level",
       "prompt": {
-        "en": "Which confidence level was prespecified for the exact binomial interval?",
-        "ja": "正確二項信頼区間について、どの信頼水準を事前に指定しましたか？"
+        "en": "Which confidence level was prespecified for the proportion confidence interval?",
+        "ja": "比率の信頼区間について、どの信頼水準を事前に指定しましたか？"
       },
       "help": {
-        "en": "The interval is the Clopper–Pearson confidence interval for the single success probability p.",
-        "ja": "この区間は単一の成功確率pに対するClopper–Pearson信頼区間です。"
+        "en": "The interval depends on the selected procedure: Clopper–Pearson for the exact binomial test or continuity-corrected Wilson for the asymptotic chi-square test.",
+        "ja": "信頼区間の方法は選択した手法によって異なります。正確二項検定ではClopper–Pearson区間、カイ二乗近似では連続性補正付きWilson区間を使用します。"
       },
       "answerType": "single-select",
       "studyContextPath": "studyContext.oneSampleProportion.confLevel",
