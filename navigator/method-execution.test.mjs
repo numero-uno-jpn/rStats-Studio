@@ -970,7 +970,7 @@ test("rejects unresolved diagnostic design, missingness, margins, levels, and pr
     { ...valid, referenceStandardVerification: "partial-or-differential" }, fn), /same reference standard/);
   assert.throws(() => executeDiagnosticAccuracy(data, "index_test", "reference", "positive", "disease",
     { ...valid, referenceStandardDescription: "" }, fn), /Describe the reference standard/);
-  assert.throws(() => executeDiagnosticAccuracy({ index_test: ["positive", null], reference: ["disease", "no"] },
+  assert.throws(() => executeDiagnosticAccuracy({ index_test: ["positive", "negative", "positive"], reference: ["disease", "no", null] },
     "index_test", "reference", "positive", "disease", valid, fn), /prespecified complete-pair exclusion/);
   assert.throws(() => executeDiagnosticAccuracy(data, "index_test", "reference", "positive", "disease",
     { ...valid, targetPrevalence: 1 }, fn), /strictly between 0 and 1/);
