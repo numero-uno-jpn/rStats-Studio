@@ -1680,3 +1680,9 @@
 - Preserved nested variance components versus within-study sampling covariance; V versus true-effect covariance and vcalc positive-definiteness; network connectedness, transitivity/consistency, tau² runtime default, multi-arm dependence and additive component-model restrictions; Mantel–Haenszel/Peto common-effect versus GLMM estimands and add/drop00 behavior; and metabias minimum-study requirements, binary-method default caution and trim-and-fill L0/REML assumptions.
 - Validated all 95 French entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
 - Result: zero structural issues. Next: translate concepts 96–100.
+## 2026-12-20 — Step 230: French translation batch 20
+
+- Translated concepts 96–100 into French: influence/sensitivity diagnostics, meta-analysis heterogeneity, robust variance estimation for meta-analysis, Bland–Altman agreement analysis, and categorical-rater agreement.
+- Preserved leave-one-out and cumulative refit defaults/order; Cochran Q, tau², I² and prediction-interval interpretations; CR1/CR2 corrections and independent-cluster requirements; Bland–Altman sign convention, agreement limits and repeated-measures confidence-interval differences; and Cohen/Fleiss kappa, Kendall W, category ordering and tie-correction behavior.
+- Validated all 100 French entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
+- Result: zero structural issues. Next: translate concepts 101–105.
