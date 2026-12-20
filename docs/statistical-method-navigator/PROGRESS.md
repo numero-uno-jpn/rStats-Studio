@@ -1795,4 +1795,4 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Added scenarios for the missing family-prespecification and missing alternative clarification states, and tests that each scenario resolves to the intended adaptive question without prematurely recommending Dunnett.
 - Recomputed catalog integrity: 86 methods, 236 rules, 173 questions, 263 scenarios; no duplicate IDs; no unresolved method or ask-question references; 36 legacy unresolved rule testCaseIds remain across 31 unique IDs.
 - Updated `ROUTING-COVERAGE.md`: 36 implemented-and-verified methods, 13 routed-but-not-executable, 50 not executable overall. Added the Dunnett evidence and retained the explicit caveat that the independent SciPy fixture is not an R oracle.
-- The follow-up Node.js tests passed; GitHub Actions run `50644637426` is running the complete Chromium smoke suite against the latest scenario/catalog state.
+- The follow-up Node.js tests and complete Chromium smoke suite both passed in GitHub Actions run `50644637426`; the latest scenario/catalog state is verified against production metadata.
