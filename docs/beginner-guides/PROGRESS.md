@@ -1692,3 +1692,9 @@
 - Validated the complete German file against English: exact 168-entry ID order, field-key parity, metadata, non-empty strings and arrays; **0 structural issues** and no placeholder/empty-field scan findings.
 - Added German to the dependency-free locale validator's companion list and updated the README to mark German complete. The validator itself was not executed in this remote-edit session; the full locale parity checks were performed directly against the fetched English and German JSON.
 - Next: begin French localization (168 concepts), then Brazilian Portuguese. Keep each locale structurally aligned and add each completed locale to the validator and documentation.
+## 2026-12-20 — French localization batch 1
+
+- Initialized the French locale and translated concepts 1–5: independent two-sample t test, paired t test, contingency-table association, Kaplan–Meier survival/cumulative hazard, and two-group mean power/sample-size planning.
+- Preserved Welch versus pooled Student assumptions and mean(x)−mean(y) direction; paired-difference interpretation and whole-pair missingness; Pearson/Fisher/Boschloo table and margin distinctions; censoring/risk-set and status-code behavior; and sample-size output units/defaults.
+- Checked the first five entries against English for exact IDs, field keys and non-empty strings/arrays: **0 issues**.
+- Next batch: concepts 6–10.
