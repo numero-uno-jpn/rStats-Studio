@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare } from "./method-execution.js";
+import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest } from "./method-execution.js";
 
 test("delegates contingency statistics to rStats.js and normalizes category labels and missing values", () => {
   const data = {
@@ -1510,4 +1510,22 @@ test("rejects an unprespecified asymptotic test, p0 endpoints, sparse expected c
  assert.throws(()=>run(0.1,"yes",()=>({})),/at least five expected/);
  const warned={method:"1-sample proportions test with continuity correction",statisticName:"X-squared",statistic:0,parameter:1,parameterName:"df",pValue:1,confInt:[0,1],confLevel:0.95,estimate:0.5,nullValue:0.5,alternative:"two.sided",warnings:["Chi-squared approximation may be incorrect"]};
  assert.throws(()=>run(0.5,"yes",()=>warned),/invalid or approximation-warning/);
+});
+
+
+test("delegates a provenance-confirmed one-sample z-test to the public zTest API",()=>{
+ const fixture=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/fixtures/one-sample-z-test-rstats-1.43.0.json",import.meta.url),"utf8"));
+ let call;
+ const execution=executeOneSampleZTest({outcome:fixture.args.x},"outcome",fixture.args.mu,fixture.args.sigmaX,fixture.args.alternative,"no-missing-values",fixture.args.confLevel,"continuous",true,true,true,"Validated external population reference for the same process",(x,options)=>{call={x,options};return fixture.expected;});
+ assert.deepEqual(call,{x:fixture.args.x,options:{mu:0,sigmaX:1,alternative:"two.sided",confLevel:0.95}});
+ assert.equal(execution.methodId,"one-sample-z-test-known-sigma");assert.equal(execution.completeRows,10);assert.equal(execution.result.statistic,-0.5685916260598888);
+ assert.equal(execution.result.pValue,0.569633308985211);assert.equal(execution.result.estimate,-0.1798044596847999);assert.deepEqual(execution.result.confInt,[-0.7995994919893612,0.4399905726197614]);
+});
+
+test("rejects an unconfirmed or undocumented population SD and malformed zTest results",()=>{
+ const data={outcome:[1,2,3]};const run=(confirmed,source,fn)=>executeOneSampleZTest(data,"outcome",0,1,"two.sided","no-missing-values",0.95,"continuous",true,true,confirmed,source,fn);
+ assert.throws(()=>run(false,"external source",()=>({})),/explicitly confirmed/);
+ assert.throws(()=>run(true,"",()=>({})),/source and applicability rationale/);
+ assert.throws(()=>run(true,"external source",()=>({method:"One-sample z-Test",statisticName:"z",statistic:0,pValue:1,confInt:[-Infinity,1],confLevel:0.95,estimate:2,nullValue:0,alternative:"two.sided",warnings:[]})),/invalid one-sample result/);
+ assert.throws(()=>executeOneSampleZTest({outcome:[1,2]},"outcome",0,1,"two.sided","no-missing-values",0.95,"continuous",true,true,true,"external source",()=>({})),/at least three/);
 });

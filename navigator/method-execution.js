@@ -1826,3 +1826,32 @@ export function executeOneSampleProportionChiSquare(data,outcomeColumn,successLe
     !Array.isArray(result.warnings)||result.warnings.length!==0)throw new TypeError("rStats.js propTest returned an invalid or approximation-warning one-sample result.");
  return {methodId:"one-sample-proportion-chi-square",...prepared,referenceProbability,alternative,confLevel:Number(confLevel),expectedSuccesses,expectedFailures,continuityCorrection:true,result};
 }
+
+
+/** Execute a one-sample z-test only when the population SD has documented external provenance. */
+export function executeOneSampleZTest(data,outcomeColumn,referenceValue,knownPopulationSD,alternative,missingHandling,confLevel,measurementType,measurementTypeConfirmed,independentUnitsConfirmed,knownPopulationSDConfirmed,knownPopulationSDSource,zTest){
+ if(typeof zTest!=="function")throw new TypeError("The pinned rStats.js zTest export is required.");
+ if(measurementType!=="continuous"||measurementTypeConfirmed!==true)throw new RangeError("A confirmed continuous outcome is required for a one-sample z-test.");
+ if(independentUnitsConfirmed!==true)throw new RangeError("A one-sample z-test requires confirmed independent observations.");
+ if(knownPopulationSDConfirmed!==true)throw new RangeError("The population SD must be explicitly confirmed as known from external evidence.");
+ if(typeof knownPopulationSD!=="number"||!Number.isFinite(knownPopulationSD)||knownPopulationSD<=0)throw new RangeError("A positive finite externally known population SD is required.");
+ if(typeof knownPopulationSDSource!=="string"||knownPopulationSDSource.trim()==="")throw new RangeError("The external population-SD source and applicability rationale are required.");
+ if(typeof referenceValue!=="number"||!Number.isFinite(referenceValue))throw new RangeError("The prespecified one-sample reference mean must be finite.");
+ if(!["two.sided","less","greater"].includes(alternative))throw new RangeError("A prespecified two-sided or one-sided alternative is required.");
+ if(![0.9,0.95,0.99].includes(Number(confLevel)))throw new RangeError("One-sample z-test confidence level must be 0.90, 0.95, or 0.99.");
+ const prepared=prepareOneSampleTInputs(data,outcomeColumn,missingHandling);
+ if(prepared.sample.length<3)throw new RangeError("A one-sample z-test requires at least three complete observations.");
+ const result=zTest(prepared.sample,{mu:referenceValue,sigmaX:knownPopulationSD,alternative,confLevel:Number(confLevel)});
+ const ci=result?.confInt;
+ const validInterval=Array.isArray(ci)&&ci.length===2&&!Number.isNaN(ci[0])&&!Number.isNaN(ci[1])&&ci[0]<=ci[1]&&
+  ci[0]!==Infinity&&ci[1]!==-Infinity&&
+  (alternative!=="two.sided"||(Number.isFinite(ci[0])&&Number.isFinite(ci[1])))&&
+  (alternative!=="less"||ci[0]===-Infinity)&&
+  (alternative!=="greater"||ci[1]===Infinity);
+ if(!result||result.method!=="One-sample z-Test"||result.statisticName!=="z"||!Number.isFinite(result.statistic)||
+    !Number.isFinite(result.pValue)||result.pValue<0||result.pValue>1||!validInterval||
+    !Number.isFinite(result.estimate)||result.nullValue!==referenceValue||result.confLevel!==Number(confLevel)||
+    result.alternative!==alternative||!Array.isArray(result.warnings)||result.warnings.length!==0)
+  throw new TypeError("rStats.js zTest returned an invalid one-sample result.");
+ return {methodId:"one-sample-z-test-known-sigma",...prepared,referenceValue,knownPopulationSD,knownPopulationSDSource:knownPopulationSDSource.trim(),alternative,confLevel:Number(confLevel),result};
+}
