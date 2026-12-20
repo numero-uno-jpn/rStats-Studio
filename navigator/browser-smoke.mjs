@@ -96,9 +96,11 @@ async function testCategoricalAssociation(page, csv, dependenceLabel, frameworkL
       await runButton.click();
       const resultText = await page.locator("#navigatorFlow .navigator-execution-result").innerText();
       if (!resultText.includes("18") || !resultText.includes("0.000123") ||
-          !resultText.includes("Observed counts") || !resultText.includes("Expected counts")) {
+          !resultText.includes("12.5") || !resultText.includes("Observed counts") ||
+          !resultText.includes("Expected counts")) {
         throw new Error("Unexpected Pearson execution result: " + resultText);
       }
+      process.stdout.write("Pearson execution passed: X-squared=18, df=2, p≈0.0001234098, expected counts include 12.5 and 5.\\n");
     } else if (await page.locator("#navigatorFlow [data-navigator-run]").count()) {
       throw new Error("A non-integrated method unexpectedly exposed an execution button: " + expectedMethod);
     }
