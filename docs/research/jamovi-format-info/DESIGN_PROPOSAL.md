@@ -244,3 +244,12 @@ jamoviのコード、ソース断片、独特な識別子・コメント構成�
 - `format()` のテキスト出力とBlock JSONも並べて比較できる。
 
 このHTMLはPoCであり、本番Rendererではない。列の数値型を復元できるか、列単位精度やjamovi互換表示を実現できるかは別途評価する。
+
+
+#### 13.1.1 ユーザー環境でのt検定表示結果
+
+ユーザーがブラウザーでPoCを実行し、Welch Two Sample t-testのRenderer生成DOMを共有した。共有されたDOMでは、検定名、統計量行、対立仮説、信頼区間、群別平均、標準誤差が表示され、英語ラベルは `resolveText()` により `p-value`、`standard error`、`95 percent confidence interval:`、`sample estimates:` へ解決されていた。したがって、t検定fixtureについて `toBlocks()` から英語HTML表示までの経路はユーザー環境で動作確認できた。
+
+表示上の改善点として、信頼区間の `fields` 行は空ラベルの `dt` と値の `dd` を生成するため、空欄が残る。Rendererではラベルが空の場合にラベル列を作らず、値を単独表示する扱いを検討する。これはBlock IRの欠陥と断定せず、汎用Renderer側のレイアウト判断として扱う。
+
+この確認はユーザーが共有したDOM断片に基づく。日本語ロケール、回帰・ANOVA・汎用fixture、HTML風文字列の安全性、table / list / note Blockの実行は未確認であり、PoC全体の検証完了を意味しない。
