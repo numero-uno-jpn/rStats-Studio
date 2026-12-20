@@ -1669,12 +1669,14 @@
       "dependence": "independent",
       "design": "Tests a single population success probability against a prespecified value.",
       "requirements": [
-        "Provide the number of successes and total trials, or successes and failures.",
-        "Trials should be independent with a common success probability under the binomial model.",
-        "The exact binomial test returns a Clopper–Pearson confidence interval; a chi-square approximation is available through the proportion-test interface.",
-        "Define success explicitly; reversing success and failure changes the reported proportion and alternative direction. Both binomTest and the one-group propTest form default the null proportion to 0.5 when p is omitted.",
-        "When propTest is used for one group and no null proportion p is supplied, the null proportion defaults to 0.5; specify p explicitly when another reference value is intended.",
-        "The exact binomial test's two-sided p-value uses probability ordering (summing outcomes no more likely than the observed outcome), not simply twice the smaller one-sided tail; one-sided alternatives return one-sided Clopper–Pearson intervals."
+        "Provide integer counts of successes and failures, or successes and total trials. The two-element form [successes, failures] determines its own total.",
+        "Trials should be independent Bernoulli observations with a common success probability under the binomial model.",
+        "Define success explicitly before analysis; reversing success and failure changes the estimate, reference probability and direction.",
+        "binomTest is exact. Its null probability p defaults to 0.5 and may include 0 or 1; its confidence level must be strictly between 0 and 1. Its two-sided p-value sums probabilities of outcomes no more likely than the observed outcome (probability ordering), not simply twice the smaller tail.",
+        "binomTest returns an exact Clopper–Pearson interval; one-sided alternatives return one-sided intervals.",
+        "The one-group propTest uses Pearson's chi-square approximation with Yates' continuity correction by default. Its null probability defaults to 0.5 and, when supplied, must be strictly between 0 and 1.",
+        "The one-group propTest returns a Wilson score interval with continuity correction. Its expected success or failure count below 5 triggers the warning that the chi-square approximation may be incorrect; its correct option defaults to true.",
+        "The exact and approximate procedures can give different p-values and intervals; report which procedure was used."
       ]
     },
     "sourceRefs": [
@@ -1690,9 +1692,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "The contracts distinguish exact binomial inference (binomTest) from the chi-square approximation (propTest); propTest's one-group null defaults to 0.5 when p is omitted. Review the interval methods before approval.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed binomTest and one-sample propTest contracts and implementations. Confirmed accepted count forms, independence/common-probability model, p and confidence-level domains, exact probability-ordered two-sided p-value, Clopper–Pearson interval, propTest chi-square/Yates default, Wilson/Newcombe interval, expected-count warning and distinct p domains.",
+      "languageReview": "English explanation reviewed to distinguish exact binomial inference from the one-sample chi-square approximation and their different intervals."
     },
     "schemaVersion": "0.1.0"
   },
