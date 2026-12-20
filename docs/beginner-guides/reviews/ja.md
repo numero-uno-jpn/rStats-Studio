@@ -1100,3 +1100,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the complete unreplicated block design requirement, within-block ranking and dependence, treatment mean-rank comparison, and the different Conover/Nemenyi reference distributions and formulas. No correction proposed.
+
+### `test.posthoc.pairwise-wilcox`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the independent/paired design distinction, Holm and automatic exactness defaults, tie/zero-triggered conditional permutation inference, continuity-correction behavior, and Pratt handling of zero differences. No correction proposed.
