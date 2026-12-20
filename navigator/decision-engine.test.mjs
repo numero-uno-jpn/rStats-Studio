@@ -1363,3 +1363,51 @@ test("changing the one-sample outcome clears downstream t-test answers",()=>{
  assert.equal(result.studyContext.oneSampleMean.confLevel,undefined);
  for(const id of answered)assert.equal(result.answeredQuestionIds.includes(id),false);
 });
+
+
+test("multi-group profile asks for missingness policy before Kruskal-Wallis routing",()=>{
+ const profile={rowCount:6,columns:[
+  {id:"column:score",name:"score",storageType:"number",inferredMeasurement:"continuous",nValid:5,nMissing:1,nUnique:5,observedLevels:[],possibleIdentifierSignals:[],distributionSignals:[]},
+  {id:"column:group",name:"group",storageType:"string",inferredMeasurement:"nominal",nValid:6,nMissing:0,nUnique:3,observedLevels:["A","B","C"],possibleIdentifierSignals:[],distributionSignals:[]}
+ ]};
+ const context={
+  analysisPurpose:"test-hypothesis",estimand:{kind:"distributional-difference"},
+  primaryOutcome:{columnId:"column:score",measurementType:"continuous",measurementTypeConfirmed:true},
+  design:{comparisonStructure:"multiple-independent-groups",groupColumnId:"column:group",dependence:"independent-units",dependenceConfirmed:true},
+  multiplicityContext:{requestedComparisonScope:"omnibus"}
+ };
+ let synced=synchronizeContext(context,profile);
+ assert.equal(synced.multiGroupComparison.hasMissingValues,true);
+ assert.equal(synced.multiGroupComparison.missingHandling,undefined);
+ const answered=["analysis-purpose","research-question","primary-outcome-column","outcome-measurement-type-confirmation",
+  "comparison-structure","grouping-variable","estimand-kind","study-design-dependence","multi-group-comparison-scope"];
+ let question=getNextQuestion(questions,rules,profile,synced,answered);
+ assert.equal(question?.id,"multi-group-missing-policy");
+ const result=applyQuestionAnswer(synced,question,"exclude-complete-cases-prespecified",profile,answered);
+ synced=result.studyContext;
+ assert.equal(synced.multiGroupComparison.missingHandling,"exclude-complete-cases-prespecified");
+ assert.equal(evaluateRules(rules,synced).some(x=>x.rule.id==="kruskal-wallis-independent-rank-omnibus"),true);
+});
+
+test("ordinal Kruskal-Wallis intake validates the complete scientific category order",()=>{
+ const profile={rowCount:6,columns:[
+  {id:"column:score",name:"score",storageType:"string",inferredMeasurement:"ordinal",nValid:6,nMissing:0,nUnique:3,observedLevels:["low","medium","high"],possibleIdentifierSignals:[],distributionSignals:[]},
+  {id:"column:group",name:"group",storageType:"string",inferredMeasurement:"nominal",nValid:6,nMissing:0,nUnique:3,observedLevels:["A","B","C"],possibleIdentifierSignals:[],distributionSignals:[]}
+ ]};
+ const context={
+  analysisPurpose:"test-hypothesis",estimand:{kind:"distributional-difference"},
+  primaryOutcome:{columnId:"column:score",measurementType:"ordinal",measurementTypeConfirmed:true},
+  design:{comparisonStructure:"multiple-independent-groups",groupColumnId:"column:group",dependence:"independent-units",dependenceConfirmed:true},
+  multiplicityContext:{requestedComparisonScope:"omnibus"},
+  measurementContext:{categoryOrderConfirmed:false}
+ };
+ const synced=synchronizeContext(context,profile);
+ const answered=["analysis-purpose","research-question","primary-outcome-column","outcome-measurement-type-confirmation",
+  "comparison-structure","grouping-variable","estimand-kind","study-design-dependence","multi-group-comparison-scope"];
+ const question=getNextQuestion(questions,rules,profile,synced,answered);
+ assert.equal(question?.id,"ordinal-category-order-confirmation");
+ const result=applyQuestionAnswer(synced,question,{orderedLevelsText:"low > medium > high",categoryOrderConfirmed:true},profile,answered);
+ assert.deepEqual(result.studyContext.measurementContext.orderedLevels,["low","medium","high"]);
+ assert.equal(result.studyContext.measurementContext.categoryOrderConfirmed,true);
+ assert.equal(evaluateRules(rules,result.studyContext).some(x=>x.rule.id==="kruskal-wallis-independent-rank-omnibus"),true);
+});
