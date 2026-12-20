@@ -1592,3 +1592,14 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - GitHub Actions run [50611960868](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50611960868) passed **212/212 Node.js tests** and the complete Chromium suite.
 - Reconciled inventory: 86 methods, 197 rules, 159 questions, 222 scenarios; 49 routed, 37 unrouted, 26 verified, 23 routed-but-not-executable, and 60 not executable. No duplicate IDs or unresolved rule/scenario references.
 - Updated `ROUTING-COVERAGE.md`. Commits: prefer/missingness guards `80f976bf280bd0458047b07455e61de1ffcfd518`; scenarios `b995e3da9731d0cbe9c9fb3ef15f37a348352769`; routing tests `b5db9cb01f5233eaf0e01373aa11f727ba08bd20`; explicit scenario structure `93a6230068a268e7301777d2b25e43e87e22e941`; engine tests `b13ef4069ec6ba8511f6d0f236260fd2c4e4d0a5`; test catalog loading `867984c350fb0984ee144c3acdc83f7ae4fa670c`; assertion correction `6306d3ec1cc17575122b784a1d6007e89c5a334b`; coverage `587fdc5c827e57eee890d2632c11fa128056230d`.
+
+
+### Step 161 — Add reusable grouped-sample preparation and guarded Kruskal–Wallis adapter (2026-12-20)
+
+- Generalized the shared independent-group preparation path so Welch/classical ANOVA retain their two-observation-per-group rule while Kruskal–Wallis uses the API's one-observation-per-group minimum.
+- Added `prepareKruskalInputs` and `executeKruskalWallis`. The adapter requires explicit scale confirmation, accepts finite numeric continuous values or maps explicitly ordered ordinal labels to increasing codes, validates that the order covers every observed category exactly once, and requires a prespecified complete-case policy when missing rows exist.
+- Delegates H, tie correction, df, and asymptotic p-value to the public `tests.kruskalTest(groups)` export. Validates the method label, H, df=k−1, and p-value; reports sparse groups without silently excluding them.
+- Added tests for the tied R 4.6.2 fixture, ordinal order-preserving mapping, explicit scale/order confirmation, missingness, empty groups, non-finite values, and malformed API results.
+- The initial refactor changed two legacy validation-message wordings; restored the existing Welch/classical message semantics and aligned the new Kruskal assertions without weakening any checks.
+- GitHub Actions run [50612441017](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50612441017) passed **216/216 Node.js tests** and the complete Chromium suite.
+- Commits: shared grouped adapter/Kruskal execution `d811bcb052`; explicit scale confirmation `4ee0b2693320975cdbd9f84246cfb9420683b64b`; validation wording `2367b6ad24b528876110958a21feb2985be16b62`; Kruskal test expectation updates `00bcfaf69063ef52ee880b7ce4930721da788e13`; scale-confirmation assertion `cd2822016d49beb36bfb4d136c6a42993ac5e03b`.
