@@ -54,4 +54,6 @@ Before enabling the method, add adapter tests for non-alphabetical control selec
 
 ## Status
 
-Source/API audit complete. The method remains `needs-integration` / `not-integrated` until adapter tests and production-catalog browser verification pass.
+- The guarded adapter and bilingual result UI are implemented. Node.js tests cover continuous and ordinal inputs, confirmed category order, selected-control-first recoding, single-step option forwarding, tie-warning preservation, missingness, malformed result shapes, and the rejected-omnibus gate.
+- The production-flow Chromium test passed with a temporary test-server metadata override. The method record has been promoted; the final production-metadata/no-override Chromium run is pending.
+- The route requires a prespecified comparison family, an explicit control, Dunn as the prespecified rank post-hoc procedure, a rejected Kruskal–Wallis omnibus result, and a prespecified rank-direction alternative.
