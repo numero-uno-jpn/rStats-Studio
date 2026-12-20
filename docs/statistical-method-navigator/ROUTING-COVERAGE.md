@@ -10,23 +10,23 @@ The following counts were recomputed from the four versioned catalog files on th
 | Item | Current count |
 |---|---:|
 | Method knowledge records | **86** |
-| Decision rules | **178** |
-| Question catalog entries | **141** |
-| Prespecified scenarios | **203** |
+| Decision rules | **188** |
+| Question catalog entries | **155** |
+| Prespecified scenarios | **212** |
 | Candidate-producing rules (`prefer` + `include`) | **58** |
 | Methods connected to a candidate-producing rule | **49 (57.0%)** |
 | Documented methods not connected to a candidate-producing rule | **37** |
-| Methods marked `implemented-and-verified` | **22** |
-| Routed but not yet executable | **27** |
-| Not yet executable in total | **64** |
+| Methods marked `implemented-and-verified` | **23** |
+| Routed but not yet executable | **26** |
+| Not yet executable in total | **63** |
 
-Decision-rule actions: 53 `prefer`, 5 `include`, 99 `abstain`, 18 `ask`, 2 `warn`, and 1 `label-exploratory`.
+Decision-rule actions: 53 `prefer`, 5 `include`, 109 `abstain`, 18 `ask`, 2 `warn`, and 1 `label-exploratory`.
 
 The coverage metric counts unique method IDs referenced by candidate-producing rules. It does **not** measure methodological correctness, completeness of a question path, API argument verification, or numerical validation. A method not connected to a candidate rule remains documented but cannot be recommended. A routed method is not thereby executable.
 
 ## Methods currently marked executable
 
-These 22 records have `implementation.studioExecutionStatus = implemented-and-verified` in the catalog:
+These 23 records have `implementation.studioExecutionStatus = implemented-and-verified` in the catalog:
 
 - `welch-two-independent-means`
 - `pearson-correlation`
@@ -53,7 +53,7 @@ These 22 records have `implementation.studioExecutionStatus = implemented-and-ve
 
 ## Routed but not yet executable
 
-These 27 methods are connected to at least one `prefer` or `include` rule, but must not be presented as runnable until their exact API contracts, missing-data behavior, adapters, and browser reference results have been verified:
+These 26 methods are connected to at least one `prefer` or `include` rule, but must not be presented as runnable until their exact API contracts, missing-data behavior, adapters, and browser reference results have been verified:
 
 - `paired-t-mean-difference`
 - `welch-one-way-means`
@@ -82,6 +82,14 @@ These 27 methods are connected to at least one `prefer` or `include` rule, but m
 - `log-tost-ratio-equivalence`
 - `wilcox-tost-location-equivalence`
 - `binom-difference-equivalence`
+
+
+### Newly verified paired mean comparison
+
+- `paired-t-mean-difference` is now integrated and browser-verified for wide-format paired measurements.
+- The intake confirms both selected columns are measured values (not IDs/codes), one same-unit pair per row, compatible quantitative scales, independent pairs, mean-difference estimand, non-causal interpretation, missingness policy, null difference, alternative, and confidence level.
+- Long-format reshaping, clustered pairs, and repeated/multiple pairs per unit are explicitly out of scope and abstain.
+- Numerical execution was checked against the pinned rStats.js v1.43.0 R 4.6.2 fixture; the Chromium smoke verifies estimate, t, df, p-value, confidence interval, and pair counts.
 
 ## Documented methods not yet routable
 
@@ -114,7 +122,7 @@ The following 37 method records have no candidate-producing rule. Counts and IDs
 
 The order below is a risk-aware work queue, not a promise that each method can be implemented with the pinned bundle.
 
-1. **Close the recommendation-only execution gap:** audit the 27 routed-but-not-executable methods one at a time. Start with methods already represented in existing UI flows, then verify exact public export/subpath, options/defaults, missingness, and reference outputs before enabling execution.
+1. **Close the recommendation-only execution gap:** audit the 26 routed-but-not-executable methods one at a time. Start with methods already represented in existing UI flows, then verify exact public export/subpath, options/defaults, missingness, and reference outputs before enabling execution.
 2. **Complete core regression and survival coverage:** assess multiple linear regression, logistic/negative-binomial regression, Kaplan–Meier, Cox regression, and restricted mean survival time. Require explicit estimands, predictor roles, offsets/exposure where relevant, censoring definitions, and dependence structure.
 3. **Complete rank-based comparisons and post-hoc procedures:** preserve each method's estimand, tie/exact handling, design compatibility, and prespecified comparison family. Never offer a generic rank-test substitution.
 4. **Add meta-analysis only with study-level contracts:** require one independent row per study (or a justified dependent-effects structure), effect-size/variance provenance, and explicit fixed/random/multilevel assumptions.
