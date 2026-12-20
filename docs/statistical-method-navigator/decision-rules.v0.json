@@ -6822,7 +6822,7 @@
         "kendall-tau-correlation"
       ],
       "testCaseIds": [
-        "correlation-with-repeated-measures"
+        "correlation-with-confounder-adjustment"
       ],
       "status": "source-checked",
       "notes": "Do not silently ignore requested confounder adjustment."
