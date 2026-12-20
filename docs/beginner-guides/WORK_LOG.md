@@ -1650,3 +1650,9 @@
 - Preserved strict (0,1) beta support, mean/precision links and estimation methods; Tobit censoring versus truncation, latent error distributions and limits; quantile versus conditional-mean estimands; M/ MM psi functions, robust starts, leverage and weight restrictions; and nonlinear least-squares initialization, identifiability, Gauss–Newton/port algorithm and bound support.
 - Validated all 70 French entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
 - Result: zero structural issues. Next: translate concepts 71–75.
+## 2026-12-20 — Step 225: French translation batch 15
+
+- Translated concepts 71–75 into French: glmnet penalized regression, log-linear contingency-table models, Bradley–Terry paired comparisons, custom maximum-likelihood estimation, and the free1way semiparametric shift model.
+- Preserved glmnet alpha/lambda path, penalty-factor and lambda-order implementation details, fold-ID requirements and nested-CV caution; structural versus sampling zeros, loglin/loglm degrees-of-freedom adjustment and convergence defaults; Bradley–Terry reference ability, tie restriction and PQL random effects; BFGS/L-BFGS-B bounds, fixed parameters and numerical-Hessian covariance; and free1way exact permutation limits, logit/Wilcoxon/Kruskal–Wallis special case and MPL_Jeffreys Wald-only inference.
+- Validated all 75 French entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
+- Result: zero structural issues. Next: translate concepts 76–80.
