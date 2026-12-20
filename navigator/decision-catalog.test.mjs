@@ -945,6 +945,7 @@ test("paired mean route requires prespecified complete-pair exclusion when eithe
  answer("research-question","Estimate mean paired change.");
  answer("paired-mean-first-column","column:before");
  answer("paired-mean-second-column","column:after");
+ answer("paired-mean-measurement-values-confirmation",true);
  answer("paired-mean-pairing-structure","same-unit-one-pair-per-row");
  answer("paired-mean-first-scale-confirmation","meaningful-quantitative-scale");
  answer("paired-mean-second-scale-confirmation","meaningful-quantitative-scale");
