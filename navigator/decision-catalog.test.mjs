@@ -1286,6 +1286,31 @@ test("Dunn many-to-one requires a prespecified family and rank direction",()=>{
  assert.equal(altUnsure.abstentions.some(item=>item.id==="dunn-many-to-one-alternative-unsure-abstain"),true);
 });
 
+test("Conover many-to-one requires prespecified family, omnibus rejection, and rank direction",()=>{
+ const positive=recommend("conover-many-to-one-control-rank");
+ const conover=positive.recommendations.find(item=>item.methodId==="conover-many-to-one-after-kruskal");
+ assert.ok(conover);
+ assert.equal(conover.runnable,false);
+ const familyAsk=byScenario("conover-many-to-one-family-prespec-needs-confirmation");
+ assert.equal(evaluateRules(rules,familyAsk.studyContext).some(rule=>rule.id==="conover-many-to-one-family-prespec-needs-confirmation"),true);
+ const familyNo=recommend("conover-many-to-one-family-not-prespecified");
+ assert.equal(familyNo.recommendations.some(item=>item.methodId==="conover-many-to-one-after-kruskal"),false);
+ assert.equal(familyNo.abstentions.some(item=>item.id==="conover-many-to-one-family-not-prespecified-abstain"),true);
+ const altAsk=byScenario("conover-many-to-one-alternative-needs-confirmation");
+ assert.equal(evaluateRules(rules,altAsk.studyContext).some(rule=>rule.id==="conover-many-to-one-alternative-needs-confirmation"),true);
+ const omnibusAsk=byScenario("conover-many-to-one-omnibus-status-needs-confirmation");
+ assert.equal(evaluateRules(rules,omnibusAsk.studyContext).some(rule=>rule.id==="conover-kruskal-omnibus-status-needs-confirmation"),true);
+ for(const scenarioId of ["conover-many-to-one-omnibus-not-rejected","conover-many-to-one-omnibus-not-run"]){
+  const gated=recommend(scenarioId);
+  assert.equal(gated.recommendations.some(item=>item.methodId==="conover-many-to-one-after-kruskal"),false);
+  assert.equal(gated.abstentions.some(item=>item.id==="conover-kruskal-omnibus-not-rejected-abstain"),true);
+ }
+ const altUnsure=recommend("conover-many-to-one-alternative-unsure");
+ assert.equal(altUnsure.recommendations.some(item=>item.methodId==="conover-many-to-one-after-kruskal"),false);
+ assert.equal(altUnsure.abstentions.some(item=>item.id==="conover-many-to-one-alternative-unsure-abstain"),true);
+ assert.equal(recommend("conover-many-to-one-control-not-first-sort-order").recommendations.some(item=>item.methodId==="conover-many-to-one-after-kruskal"),true);
+});
+
 test("Dunnett requires an explicitly prespecified treatment-minus-control alternative",()=>{
  const positive=recommend("dunnett-many-to-one-common-variance-control");
  const dunnett=positive.recommendations.find(item=>item.methodId==="dunnett-many-to-one-means");
