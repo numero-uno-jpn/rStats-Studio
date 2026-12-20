@@ -395,7 +395,9 @@ async function testFriedmanNemenyiManyOneExecution(page){
  const method=page.locator("#navigatorFlow .navigator-method").filter({hasText:"Nemenyi–Wilcoxon–Wilcox–Miller many-to-one test after Friedman"});
  await method.waitFor();
  const runButton=page.locator('[data-navigator-run="nemenyi-many-to-one-after-friedman"]');
- await runButton.waitFor();await runButton.click();
+ await runButton.waitFor();
+ if(!(await runButton.isEnabled()))throw new Error("Dunn production metadata did not enable the execution button.");
+ await runButton.click();
  const rendered=page.locator("#navigatorFlow .navigator-execution-result, #navigatorFlow .navigator-error").first();
  await rendered.waitFor();
  const errors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
