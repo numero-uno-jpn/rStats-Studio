@@ -1304,3 +1304,14 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - GitHub Actions run [50593729739](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50593729739) passed all 141 Node.js tests and the full Chromium browser smoke suite. The three browser cases (representative sample, case-control with external prevalence, case-control without prevalence) matched the R 4.6.2 reference behavior.
 - Current totals: 86 methods, 147 rules, 105 questions, 203 scenarios; 48 routed (55.8%), 38 unrouted, 19 integrated, 29 routed-but-not-executable, and 67 non-runnable.
 - Commits: adapter `a58e519e8b9e84c1308669048be92d9df4cc8f15`; Studio integration `3b57d423368b217aa17a9771e66c4c84d2b512f8`; CSV fixture correction `3829039b583d5f8abdab875334177f8a3206aea3`; final validation correction `08d5e41f4177d8a9127169b6c4e5419631e675aa`.
+
+
+### Step 129 — Harden diagnostic role selection and context resets (2026-12-20)
+
+- Binary candidate discovery now includes boolean-typed columns while continuing to exclude identifier-like and non-binary columns.
+- Index-test and reference-standard columns require explicit selection; the UI no longer offers a misleading “Not sure” role value.
+- Positive-level questions require a defined reference-standard description. If either positive category is unresolved, downstream design and execution questions are skipped so the Navigator stops at the relevant abstention.
+- Changing an index/reference role, reference-standard definition, positive level, independence, verification, sampling, missingness policy, or interval method clears dependent values and removes stale answered-question IDs. This prevents recommendations from reusing answers tied to a previous design.
+- Added tests for boolean categories, numeric NaN missing values, role-change invalidation, explicit role selection, and early stopping when the positive category is unresolved.
+- GitHub Actions run [50594351902](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50594351902) passed all 146 Node.js tests and the complete Chromium browser smoke suite.
+- Commit: `c344c5bb1b355ac556866945d3d79acadff79887`; test correction: `ff659aaeec0597987be00b1054bb758e632a11a5`.
