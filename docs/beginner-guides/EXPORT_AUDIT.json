@@ -49,9 +49,10 @@
         "model.logistic",
         "model.poisson",
         "model.quasi-poisson",
-        "model.gamma"
+        "model.gamma",
+        "model.negative-binomial"
       ],
-      "rationale": "Mapped to semantic method concept(s) from the reviewed public function description; final concept coverage and wording review remains open."
+      "rationale": "Mapped to the general GLM framework and response-specific concepts, including negative-binomial regression; the dedicated glmNb export provides maximum-likelihood theta estimation."
     },
     {
       "id": "rstats.hypothesis.p-adjust",

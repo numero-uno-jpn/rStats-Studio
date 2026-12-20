@@ -444,3 +444,10 @@
 - Clarified factor reference/contrast behavior and weighted least-squares limits; distinguished sequential Type I, marginal Type II and contrast-dependent Type III tests; documented the same-data requirement for model comparisons.
 - Recorded repeated-measures factor ordering, duplicate-cell averaging, incomplete-subject removal and Type III/GG/generalized-eta defaults; added the relevant reference-grid, weighting, covariate-reduction, ordinal-scale and mixed-model df defaults for estimated marginal means.
 - Marked `model.linear.regression`, `model.anova`, `model.repeated-anova` and `model.emmeans` reviewed. Cumulative reviewed concepts: **31**; remaining drafts: **137**.
+
+## 2026-12-20 — Step 67: review generalized linear-model families
+
+- Reviewed the public contracts for `glm` and `glmNb` across the general framework, binomial/logistic, Poisson, quasi-Poisson, Gamma and negative-binomial concepts.
+- Recorded the Gaussian/identity GLM default, family-specific link defaults, finite/non-negative weight and offset rules, missing-row behavior, binomial factor event coding, quasi-likelihood AIC limitation and negative-binomial theta-estimation distinctions.
+- Corrected the `glm` export mapping to include the negative-binomial concept: the general GLM can use a negative-binomial family, while `glmNb` estimates theta by maximum likelihood by default.
+- Marked six concepts reviewed. Cumulative reviewed concepts: **37**; remaining drafts: **131**.

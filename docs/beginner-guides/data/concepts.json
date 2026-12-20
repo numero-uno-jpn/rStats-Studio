@@ -3045,7 +3045,10 @@
         "Check overdispersion and model fit; quasi families estimate dispersion but do not have a likelihood-based AIC.",
         "Interpret coefficients on the link scale or transform them to the response scale with care.",
         "Rows missing in model variables, weights or offsets are omitted or handled by the chosen missing-row action.",
-        "Quasi families specify a mean-variance relationship without a full likelihood and must not be described as ordinary probability distributions."
+        "Quasi families specify a mean-variance relationship without a full likelihood and must not be described as ordinary probability distributions.",
+        "The formula and matrix interfaces are both supported; the formula interface can take weights and offsets as row-aligned arrays or numeric columns.",
+        "The default family is Gaussian with the identity link. Each selected family has its own default link and supported link set; unsupported family/link combinations are rejected.",
+        "Prior weights must be finite and non-negative, offsets finite; missing model, weight or offset rows are omitted by default. Quasi families return no likelihood-based AIC."
       ]
     },
     "sourceRefs": [
@@ -3061,9 +3064,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Keep this as the framework overview; all response-specific details belong to child concepts.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed formula/matrix interfaces, family and link compatibility, default Gaussian/identity fit, weights/offsets, missing-row actions, convergence controls and quasi-likelihood AIC behavior.",
+      "languageReview": "English explanation reviewed for consistency with the verified GLM family contract."
     },
     "schemaVersion": "0.1.0"
   },
@@ -3104,7 +3107,8 @@
         "For grouped binomial data, supply successes and failures or proportions with the corresponding trial weights.",
         "The logit link makes coefficients log odds ratios conditional on other model terms; exponentiated coefficients are odds ratios.",
         "Check model fit, separation, influential observations and the adequacy of the chosen link.",
-        "For repeated or clustered binary data, use a model that accounts for dependence."
+        "For repeated or clustered binary data, use a model that accounts for dependence.",
+        "The binomial family defaults to the logit link. For a factor response, set the level order explicitly when needed: the first level is failure and the remaining level is success; a two-column response may instead give successes and failures."
       ]
     },
     "sourceRefs": [
@@ -3120,9 +3124,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify event coding, default link and factor-level orientation in API tests.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed binomial response forms, logit default, supported links, factor event coding (first level failure, later level success), grouped successes/failures and missing-row handling.",
+      "languageReview": "English explanation reviewed for consistency with the verified GLM family contract."
     },
     "schemaVersion": "0.1.0"
   },
@@ -3162,7 +3166,8 @@
         "For rates, include an offset such as log person-time or population exposure; without an offset the model is for expected counts.",
         "The Poisson model equates conditional mean and variance; assess overdispersion and dependence.",
         "With a log link, exponentiated coefficients are count or rate ratios, conditional on other model terms.",
-        "Clustered or repeated counts require a dependence-aware model."
+        "Clustered or repeated counts require a dependence-aware model.",
+        "The Poisson family defaults to the log link. The GLM interface also accepts finite non-negative prior weights and a finite offset; missing model, weight or offset rows are omitted by default."
       ]
     },
     "sourceRefs": [
@@ -3178,9 +3183,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify default link and offset semantics; include exposure in data contract only where rate is target.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed count response, log-link default, offset interpretation for rates, weights, missing rows and Poisson mean-variance assumption.",
+      "languageReview": "English explanation reviewed for consistency with the verified GLM family contract."
     },
     "schemaVersion": "0.1.0"
   },
@@ -3212,7 +3217,8 @@
         "The response is a non-negative count and the mean model/link should be specified as for a Poisson GLM.",
         "The dispersion parameter scales standard errors and changes test reference distributions.",
         "The model does not define a full likelihood, so likelihood-based AIC and likelihood-ratio tests are not available.",
-        "Quasi-Poisson adjusts uncertainty for overdispersion but does not model the source or structure of extra variation."
+        "Quasi-Poisson adjusts uncertainty for overdispersion but does not model the source or structure of extra variation.",
+        "The quasi-Poisson family defaults to the log link. Its GLM result reports AIC as NaN because the quasi model has no full likelihood."
       ]
     },
     "sourceRefs": [
@@ -3228,9 +3234,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify exact dispersion estimator and test df behavior for each quasi family.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed quasi mean/variance behavior, log-link default, dispersion-scaled inference and absence of a full likelihood/AIC.",
+      "languageReview": "English explanation reviewed for consistency with the verified GLM family contract."
     },
     "schemaVersion": "0.1.0"
   },
@@ -3269,7 +3275,8 @@
         "Choose a supported link, commonly log or inverse, according to the model and scientific interpretation.",
         "The Gamma variance structure differs from ordinary linear regression and from Poisson regression.",
         "Check residual diagnostics and whether the conditional variance pattern is plausible.",
-        "The default Gamma link is inverse; specify log or another supported link explicitly when that is the intended mean interpretation."
+        "The default Gamma link is inverse; specify log or another supported link explicitly when that is the intended mean interpretation.",
+        "The Gamma family defaults to the inverse link; the log link must be requested explicitly when multiplicative mean effects are intended."
       ]
     },
     "sourceRefs": [
@@ -3280,9 +3287,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify link defaults and whether the family is parameterized by dispersion as expected.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed strictly positive response requirement, inverse-link default and supported alternative links.",
+      "languageReview": "English explanation reviewed for consistency with the verified GLM family contract."
     },
     "schemaVersion": "0.1.0"
   },
@@ -3290,7 +3297,8 @@
     "id": "model.negative-binomial",
     "topic": "Count regression",
     "exports": [
-      "glmNb"
+      "glmNb",
+      "glm"
     ],
     "related": [
       "model.poisson",
@@ -3321,7 +3329,9 @@
         "Include an offset when the target is an event rate rather than a count.",
         "The shape parameter theta controls overdispersion; as theta tends to infinity the model approaches Poisson.",
         "Check model fit and compare likelihood-based models carefully; theta estimation is part of the fit.",
-        "The rStats.js fit holds the reported dispersion at 1 for coefficient inference, with theta carrying the extra variation."
+        "The rStats.js fit holds the reported dispersion at 1 for coefficient inference, with theta carrying the extra variation.",
+        "The dedicated glmNb fit estimates theta by maximum likelihood, alternating coefficient and theta updates (maxit defaults to 100). If the data show no overdispersion, it returns the Poisson limit with theta = Infinity and a warning.",
+        "The general glm interface also supports a negative.binomial family with a supplied theta; its thetaEstimated option requests maximum-likelihood estimation and fixes dispersion at 1."
       ]
     },
     "sourceRefs": [
@@ -3334,12 +3344,17 @@
         "path": "spec/rstats-cs/functions/models/glm-nb.json",
         "section": "semantics",
         "purpose": "Theta maximum-likelihood estimation and Poisson limit."
+      },
+      {
+        "path": "spec/rstats-cs/functions/models/glm.json",
+        "section": "semantics",
+        "purpose": "Negative-binomial family, theta/thetaEstimated options and dispersion behavior in the general GLM interface."
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify theta parameterization, coefficient standard errors and likelihood comparison defaults.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed glmNb's maximum-likelihood theta estimation, alternating fit, maxit default and Poisson-limit behavior; also verified glm's negative.binomial family and thetaEstimated option.",
+      "languageReview": "English explanation reviewed for consistency with the verified GLM family contract."
     },
     "schemaVersion": "0.1.0"
   },

@@ -1594,14 +1594,16 @@
       "question": "How does the expected response depend on predictors when the outcome is not well represented by a normal-error linear model?",
       "whenToUse": [
         "Use a binomial family for binary outcomes or successes/failures, Poisson or negative-binomial models for counts, and Gamma models for positive continuous outcomes.",
-        "Choose the link function to match the scientific interpretation and mean structure."
+        "Choose the link function to match the scientific interpretation and mean structure.",
+        "The general GLM interface supports both formula/data-frame and matrix inputs; choose the family and link explicitly to match the response and question."
       ],
       "assumptions": [
         "The conditional response distribution and its variance function are appropriate for the data.",
         "The linear predictor adequately represents the relationship on the link scale.",
         "Observations are independent unless the model explicitly accounts for clustering or repeated measures.",
         "The link and family must be a supported combination.",
-        "The default family is Gaussian; specify the response family explicitly for binary, count, positive continuous or quasi-likelihood outcomes."
+        "The default family is Gaussian; specify the response family explicitly for binary, count, positive continuous or quasi-likelihood outcomes.",
+        "The family and link must be a supported combination. The default is Gaussian with an identity link, not a binary or count model."
       ],
       "interpretation": [
         "Coefficients describe changes on the link scale; inverse-link transformations give fitted means or probabilities on the response scale.",
@@ -1612,7 +1614,8 @@
         "A correct family does not guarantee a correct linear predictor or independence structure.",
         "Overdispersion can make standard errors too small under a Poisson or binomial variance assumption.",
         "Quasi families do not have a full likelihood, so likelihood-based AIC and likelihood-ratio tests are unavailable.",
-        "Quasi families specify a mean-variance relationship rather than a full probability distribution and likelihood."
+        "Quasi families specify a mean-variance relationship rather than a full probability distribution and likelihood.",
+        "Quasi families model a mean-variance relationship rather than a full probability likelihood; their AIC is unavailable."
       ],
       "alternatives": [
         "Use a linear model for a quantitative response with an approximately normal conditional error structure.",
@@ -1627,12 +1630,14 @@
       "question": "How do predictors relate to the probability or odds of the event of interest?",
       "whenToUse": [
         "Use for a binary outcome or grouped successes and failures.",
-        "Define which outcome is the event/success and specify the reference levels of categorical predictors."
+        "Define which outcome is the event/success and specify the reference levels of categorical predictors.",
+        "With a factor response, set its level order deliberately: the first level is treated as failure and the later level as success. A two-column response can instead supply successes and failures."
       ],
       "assumptions": [
         "The response follows a binomial model conditional on predictors; individual trials are independent unless dependence is modelled.",
         "The linear predictor is appropriate on the chosen link scale.",
-        "There should be enough information in the data to estimate the coefficients; complete or quasi-complete separation can cause unstable estimates."
+        "There should be enough information in the data to estimate the coefficients; complete or quasi-complete separation can cause unstable estimates.",
+        "The binomial family defaults to the logit link; probit, cauchit, log and complementary log-log links are also supported."
       ],
       "interpretation": [
         "With the logit link, a coefficient is a change in log odds for a one-unit predictor change, holding other terms fixed.",
@@ -1657,12 +1662,14 @@
       "question": "How do predictors relate to the expected number of events or the event rate per unit of exposure?",
       "whenToUse": [
         "Use for non-negative count outcomes when the conditional mean-variance relationship is compatible with a Poisson model.",
-        "Include an offset such as log person-time or population size when modelling rates rather than raw counts."
+        "Include an offset such as log person-time or population size when modelling rates rather than raw counts.",
+        "The Poisson family defaults to the log link; a different supported link changes the coefficient scale and interpretation."
       ],
       "assumptions": [
         "Conditional on predictors, the response follows a Poisson distribution with variance equal to its mean.",
         "Observations are independent under the ordinary GLM.",
-        "The log-linear mean structure is appropriate; the offset is measured correctly."
+        "The log-linear mean structure is appropriate; the offset is measured correctly.",
+        "The GLM interface allows finite non-negative prior weights and a finite offset; by default, rows missing model variables, weights or offset are omitted."
       ],
       "interpretation": [
         "With a log link, exponentiated coefficients are conditional count ratios or rate ratios.",
@@ -1687,7 +1694,8 @@
       "question": "How do predictors relate to the mean count when the observed variability is larger than the Poisson model allows?",
       "whenToUse": [
         "Use when the count mean structure is appropriate but the variance is greater than the mean.",
-        "Use when robustly scaling standard errors is sufficient and a full likelihood is not needed."
+        "Use when robustly scaling standard errors is sufficient and a full likelihood is not needed.",
+        "The quasi-Poisson family defaults to the log link."
       ],
       "assumptions": [
         "The mean structure and link are appropriate for the count outcome.",
@@ -1702,7 +1710,8 @@
       "cautions": [
         "Quasi-Poisson has no full likelihood, so AIC and likelihood-ratio tests are not available.",
         "A single dispersion multiplier does not explain clustering or all forms of extra-Poisson variation.",
-        "A large dispersion estimate may signal omitted predictors or an unsuitable mean structure."
+        "A large dispersion estimate may signal omitted predictors or an unsuitable mean structure.",
+        "The fitted GLM reports AIC as unavailable for quasi families because they do not have a full likelihood."
       ],
       "alternatives": [
         "Use negative-binomial regression when a likelihood-based overdispersion model is desired.",
@@ -1717,7 +1726,8 @@
       "whenToUse": [
         "Use for positive continuous measurements such as costs, durations or concentrations when a Gamma mean-variance structure is plausible.",
         "Choose a link, commonly log or inverse, that matches the scientific relationship.",
-        "The Gamma family defaults to the inverse link in this implementation; choose log explicitly when multiplicative mean effects are the target."
+        "The Gamma family defaults to the inverse link in this implementation; choose log explicitly when multiplicative mean effects are the target.",
+        "In this implementation the Gamma family defaults to the inverse link; specify log explicitly for a log-mean model."
       ],
       "assumptions": [
         "The response is strictly positive and continuous.",
@@ -1746,22 +1756,26 @@
       "question": "How do predictors relate to event counts or rates when the Poisson variance assumption is too restrictive?",
       "whenToUse": [
         "Use for count outcomes with extra-Poisson variability after considering the mean structure and dependence.",
-        "Use an offset for person-time or another exposure when modelling rates."
+        "Use an offset for person-time or another exposure when modelling rates.",
+        "The general glm interface also supports a negative-binomial family with a supplied theta; its thetaEstimated option requests maximum-likelihood estimation."
       ],
       "assumptions": [
         "The conditional response follows a negative-binomial distribution with variance mu + mu squared divided by theta in the parameterization used here.",
         "The mean model and link are appropriate.",
-        "Observations are independent under the ordinary regression model."
+        "Observations are independent under the ordinary regression model.",
+        "The dedicated glmNb procedure estimates theta by maximum likelihood while alternating updates of coefficients and theta; its maximum-iteration default is 100."
       ],
       "interpretation": [
         "The shape parameter theta controls overdispersion; smaller theta permits greater extra variation.",
         "With a log link, exponentiated coefficients are conditional count or rate ratios.",
-        "As theta tends to infinity, the negative-binomial model approaches the Poisson model."
+        "As theta tends to infinity, the negative-binomial model approaches the Poisson model.",
+        "When there is no evidence of overdispersion, glmNb can reach the Poisson limit, reported as theta = Infinity with a warning."
       ],
       "cautions": [
         "A negative-binomial model does not automatically account for clustering or repeated observations.",
         "Compare models using likelihoods and AIC only when the fitted models and likelihoods are comparable.",
-        "When the data show no overdispersion, the fitted likelihood can approach the Poisson limit."
+        "When the data show no overdispersion, the fitted likelihood can approach the Poisson limit.",
+        "Do not assume the general glm negative.binomial family and glmNb use identical theta handling: glmNb estimates theta by default, whereas glm can use a supplied theta or request estimation explicitly."
       ],
       "alternatives": [
         "Use quasi-Poisson when a dispersion-scaled mean model is sufficient and likelihood-based comparison is not needed.",
