@@ -1562,3 +1562,12 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - GitHub Actions run [50610773239](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50610773239) passed **209/209 Node.js tests** and the complete Chromium suite, including the new classical ANOVA check.
 - Production method metadata remains `not-integrated` until the override is removed and the browser test passes against the production catalog.
 - Commits: UI `15511dea954d20787e3118aad35477606c824be3`; browser smoke `f0ca9e49ae789d3c6642b3b544c5c905dfc4ff33`.
+
+
+### Step 158 — Verify classical one-way ANOVA against production metadata and reconcile coverage (2026-12-20)
+
+- Promoted `classical-one-way-anova-equal-variance` to `implemented` / `implemented-and-verified` only after removing the temporary browser metadata override.
+- Added the method to the execution audit allowlist and reran the full Chromium suite against the production method catalog. The test exercised the explicit common-variance response and actual `onewayTest(groups, { varEqual: true })` execution.
+- GitHub Actions run [50610959600](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50610959600) passed **209/209 Node.js tests** and the complete Chromium suite. F/df/p and group counts matched the R 4.6.2 one-factor `aov` fixture.
+- Reconciled coverage: 86 methods, 197 rules, 159 questions, 218 scenarios; 49 routed, 37 unrouted, 26 verified executions, 23 routed-but-not-executable, and 60 not executable overall. The exact verified/routed ID lists were reconciled from the live catalogs.
+- Updated `ROUTING-COVERAGE.md` and `PLAN.md`. Commits: method status `3a17eb204fb15ad875e8c60af10e05faec819f44`; execution allowlist `d9a57c94bf1d4ab60cb6b3d22739139ad474ca83`; production smoke `490143044a171a831c2770c634b310f9a3ab5fdf`; coverage counts/section `329a1a5f842a9f3e7511b14030405254803af833`; exact inventory reconciliation `a5dfb7250fd221ae000d4c570dd29f45c4d746d8`; plan `835d1b848854f6733e6c0ea9f89a3957cce3c209`.
