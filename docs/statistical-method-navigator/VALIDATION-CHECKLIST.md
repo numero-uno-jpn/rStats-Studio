@@ -16,11 +16,11 @@ Record the Node version, command, exit code, test count, and failures. Do not de
 
 Use the feature branch served from the repository root. Do not use the deployed `main` site as evidence for feature-branch behavior.
 
-- [ ] Initial sample loads and the Navigator profile is populated.
+- [x] Initial sample loads and the Navigator profile is populated.
 - [ ] Profile row/column counts, missingness, unique counts, and numeric summaries match the visible source data.
 - [ ] CSV import refreshes the profile without uploading rows.
 - [ ] Editing a cell refreshes the profile and clears stale answers whose meaning depended on the old dataset.
-- [ ] Language-only switching preserves answers and the current question.
+- [x] Language-only switching preserves answers and the current question.
 - [ ] The first question is appropriate to the loaded profile; columns are offered with observed measurement/storage information.
 - [ ] Ambiguous numeric codes, ordinal order, event level, pairing, and unit identifiers require confirmation rather than being silently inferred.
 - [ ] Dynamic options are restricted to eligible observed columns/levels.
@@ -60,3 +60,13 @@ No checks are marked passed in this document at creation time. Append dated reco
 - Result: exit code 0; 25 tests passed; 0 failed; 0 skipped.
 - Workflow run: [50557805836](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50557805836)
 - Scope: dataset-profile, decision-engine, and decision-catalog Node tests. This does not mark any browser, hosting, accessibility, or statistical-reference item as passed.
+
+
+### Chromium browser smoke — 2026-12-20
+- Branch: `feature/statistical-method-navigator`
+- Tested commit: `f745126f05ee8b2d835349cdec8fc6960ccb2f34`
+- Environment: GitHub Actions, Ubuntu 26.04, Node.js 22, Playwright Chromium headless.
+- Workflow run: [50558541733](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50558541733) — success.
+- Executed: initial sample profile (24 rows, 5 columns); Navigator catalog/first question render; first answer advances to next question; English → Japanese → English preserves the active question after answering; CSV import of 3 rows × 2 columns refreshes the displayed profile.
+- The test caught and drove a fix for three collection selectors using the single-element `$()` helper instead of `$$()`. The empty inline validation message is not treated as an error.
+- Not covered by this smoke: exact numeric summary agreement, zero-network-upload audit, cell-edit reset, Back/Restart, retry after forced catalog-fetch failure, responsive layout/accessibility, or legacy worksheets. These remain unchecked.
