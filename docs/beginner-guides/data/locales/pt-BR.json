@@ -3718,6 +3718,367 @@
         "Use distâncias multivariadas robustas quando média/covariância comuns forem sensíveis à contaminação.",
         "Use diagnósticos univariados quando a preocupação for um valor extremo em uma variável, e não uma combinação multivariada."
       ]
+    },
+    {
+      "id": "multivariate.cluster",
+      "title": "Análise de agrupamentos (cluster)",
+      "summary": "Agrupa objetos por similaridade sem usar rótulos de classe conhecidos, por algoritmos hierárquicos, k-means ou métodos ótimos unidimensionais.",
+      "question": "Quais observações formam grupos relativamente homogêneos segundo as variáveis e a medida de distância escolhidas?",
+      "whenToUse": [
+        "Use agrupamento hierárquico quando um dendrograma aninhado for útil; escolha um método de ligação compatível com a definição desejada de dissimilaridade entre grupos.",
+        "Use k-means para dados numéricos multivariados quando agrupamentos euclidianos baseados em centroides e um k escolhido forem apropriados.",
+        "Use ckmeans somente para uma variável numérica quando o objetivo for uma partição ótima em intervalos consecutivos; use larguras de silhueta para avaliar a separação interna de uma partição proposta."
+      ],
+      "assumptions": [
+        "As escalas das variáveis e a medida de distância devem representar a similaridade relevante ao problema; padronize variáveis quando unidades ou variâncias dominarem o cálculo.",
+        "Agrupamento hierárquico depende do método de ligação. A interpretação de variância mínima de Ward usa ward.D2 com distâncias euclidianas.",
+        "K-means minimiza somas de quadrados de distâncias euclidianas aos centroides e depende da inicialização; Hartigan–Wong é o padrão, com uma inicialização aleatória por padrão.",
+        "ckmeans é um algoritmo determinístico, ponderado, unidimensional e de programação dinâmica; não é k-means multivariado geral.",
+        "Larguras de silhueta exigem dissimilaridades para exatamente as mesmas observações e atribuições inteiras de agrupamento."
+      ],
+      "interpretation": [
+        "Um dendrograma mostra a sequência e a dissimilaridade em que os grupos se fundem. Rótulos de grupo são identificadores arbitrários, não uma escala ordenada.",
+        "Centroides k-means são as médias das variáveis em cada grupo; withinss e betweenss descrevem a decomposição da variação quadrática total.",
+        "ckmeans escolhe intervalos consecutivos nos dados ordenados que minimizam a soma ponderada de quadrados dentro dos grupos para um k fixo; quando k é uma faixa, o critério BIC padrão escolhe o maior escore.",
+        "Largura de silhueta próxima de 1 significa que uma observação está muito mais próxima de seu próprio grupo do que da alternativa mais próxima; perto de 0, fica entre grupos; valores negativos sugerem que outro grupo está mais próximo."
+      ],
+      "cautions": [
+        "A ligação padrão de hclust é complete. As oito opções diferem; ward.D2 é a variante de variância mínima de Ward, enquanto o alias ward mapeia para ward.D com aviso.",
+        "Ligações centroid e median podem produzir alturas de fusão não monotônicas; cortar a árvore por altura pode falhar. Verifique as alturas antes de usar corte por altura.",
+        "K-means pode convergir para solução local. Use várias inicializações aleatórias e semente fixa; nstart não tem efeito quando centroides explícitos são fornecidos.",
+        "K-means é sensível a valores atípicos e escala das variáveis e não foi projetado para variáveis categóricas arbitrárias.",
+        "ckmeans é somente unidimensional. Para uma faixa de k, escolhe por BIC, uma heurística de seleção de modelo e não prova do verdadeiro número de grupos; examine avisos de limite quando o k selecionado estiver em uma extremidade da faixa.",
+        "Silhueta é critério interno, não evidência de que os grupos correspondam a populações reais. Retorna null para um único grupo ou um grupo por observação; larguras de singletons são zero.",
+        "Silhueta média alta não estabelece estabilidade, validade externa ou significado causal. Examine estabilidade e interpretabilidade substantiva dos grupos."
+      ],
+      "alternatives": [
+        "Use escalonamento multidimensional para visualizar uma estrutura de dissimilaridade sem atribuir grupos.",
+        "Use análise discriminante quando rótulos de classe forem conhecidos e o objetivo for previsão.",
+        "Use agrupamento baseado em densidade ou modelos quando a geometria de centroides ou hierárquica não for apropriada."
+      ]
+    },
+    {
+      "id": "multivariate.mds",
+      "title": "Escalonamento multidimensional (MDS)",
+      "summary": "Mapeia dissimilaridades entre pares em uma configuração de baixa dimensão para que distâncias no mapa representem as dissimilaridades originais tão bem quanto possível.",
+      "question": "As relações entre objetos podem ser exibidas em duas ou três dimensões preservando suas dissimilaridades entre pares?",
+      "whenToUse": [
+        "Use MDS clássico quando as dissimilaridades forem métricas e uma representação baseada em autovalores for útil.",
+        "Use MDS não métrico quando preservar a ordem dos postos das dissimilaridades for mais importante que reproduzir suas magnitudes numéricas.",
+        "Use mapeamento de Sammon quando pequenas dissimilaridades devam receber maior peso na representação de baixa dimensão."
+      ],
+      "assumptions": [
+        "A estrutura de dissimilaridades deve estar alinhada aos mesmos n objetos, ser simétrica e ter diagonal zero; requisitos específicos do método se aplicam a valores ausentes e distâncias zero.",
+        "MDS clássico representa distâncias euclidianas exatamente somente quando as dissimilaridades de entrada são euclidianas; autovalores negativos indicam estrutura não euclidiana.",
+        "MDS não métrico e mapeamento de Sammon são iterativos e podem depender das configurações iniciais."
+      ],
+      "interpretation": [
+        "MDS clássico centraliza duplamente as dissimilaridades ao quadrado e representa objetos usando autovetores escalados pelas raízes quadradas dos autovalores positivos.",
+        "Autovalores negativos indicam que as dissimilaridades não são exatamente euclidianas. `add: true` aplica a correção aditiva de Cailliez; `ac` relata a constante usada.",
+        "MDS não métrico substitui dissimilaridades numéricas por disparidades ajustadas monotonicamente e minimiza Stress-1 de Kruskal, relatado como porcentagem.",
+        "Mapeamento de Sammon minimiza um critério de stress que pondera erros quadráticos de distância pelo inverso de cada dissimilaridade de entrada, enfatizando distâncias menores.",
+        "Orientação, rotação, reflexão e translação do mapa são arbitrárias. Interprete distâncias relativas entre pontos, não o significado dos eixos horizontal e vertical."
+      ],
+      "cautions": [
+        "MDS clássico mantém somente dimensões de autovalores positivos; pode retornar menos dimensões que o solicitado e emitir aviso. A saída GOF fornece duas razões diferentes baseadas em autovalores positivos.",
+        "A opção Cailliez adiciona uma constante às dissimilaridades; altera a geometria de entrada e deve ser relatada.",
+        "isoMDS pode omitir dissimilaridades ausentes/infinita somente quando uma configuração inicial finita é fornecida; distâncias finitas zero ou negativas são rejeitadas.",
+        "Mapeamento de Sammon exige dissimilaridades fora da diagonal estritamente positivas. Sua configuração inicial padrão vem de MDS clássico; configuração inicial explícita deve conter pontos finitos distintos.",
+        "Definições e escalas de stress diferem entre métodos clássico, não métrico e Sammon. Não compare seus valores como se fossem a mesma estatística.",
+        "Métodos iterativos podem convergir para mínimos locais; tente configurações iniciais alternativas e avalie estabilidade quando o mapa for importante.",
+        "MDS é um método de ordenação, não um algoritmo de agrupamento. Stress baixo não prova que o mapa preserve todas as relações nem que grupos aparentes sejam reais."
+      ],
+      "alternatives": [
+        "Use ACP quando a entrada for uma matriz de variáveis quantitativas e o objetivo for preservar variância.",
+        "Use análise de agrupamentos quando forem necessárias atribuições discretas de grupo.",
+        "Use embedding de grafos ou outro método não linear de variedade quando a geometria não for bem representada por esses critérios MDS."
+      ]
+    },
+    {
+      "id": "multivariate.factor-analysis",
+      "title": "Análise fatorial por máxima verossimilhança",
+      "summary": "Explica correlações entre variáveis observadas usando um conjunto menor de fatores comuns latentes e unicidades específicas de cada variável.",
+      "question": "As correlações entre variáveis medidas podem ser explicadas por algumas dimensões latentes subjacentes?",
+      "whenToUse": [
+        "Use análise fatorial por máxima verossimilhança quando o objetivo for explicar correlações entre variáveis medidas por meio de poucos fatores comuns latentes e unicidades específicas.",
+        "Escolha o número de fatores com base em teoria, interpretabilidade e ajuste do modelo; não use apenas uma regra.",
+        "Use matriz de correlação quando as variáveis tiverem unidades diferentes e devam ser analisadas em escala padronizada; use matriz de covariância quando a escala original for significativa."
+      ],
+      "assumptions": [
+        "O modelo fatorial clássico por máxima verossimilhança supõe observações independentes e normalmente distribuídas de forma multivariada.",
+        "O modelo representa a matriz de covariância observada usando fatores comuns e unicidades específicas das variáveis.",
+        "São necessárias pelo menos três variáveis, e o número de fatores deve deixar graus de liberdade do modelo não negativos.",
+        "As unicidades são restritas a valores positivos; a verossimilhança é otimizada numericamente e pode não convergir com valores iniciais inadequados ou modelos fracamente identificados."
+      ],
+      "interpretation": [
+        "Cargas fatoriais descrevem como variáveis observadas se relacionam com fatores latentes; unicidades descrevem a variância de cada variável não explicada pelos fatores comuns.",
+        "A estatística de razão de verossimilhanças e o valor p qui-quadrado avaliam se o modelo fatorial escolhido reproduz a estrutura de covariância observada. Valor p pequeno indica ajuste inadequado.",
+        "Varimax (padrão) mantém fatores ortogonais; promax permite fatores correlacionados; none mantém cargas de máxima verossimilhança sem rotação.",
+        "Escores regression (Thomson) e Bartlett estimam valores fatoriais de cada observação. Estão disponíveis somente quando a matriz de dados original é fornecida."
+      ],
+      "cautions": [
+        "Análise fatorial não é ACP: ACP resume variância total, enquanto análise fatorial comum modela covariância compartilhada e unicidades específicas.",
+        "O teste de ajuste do modelo exige graus de liberdade positivos e o número de observações. Com entrada de matriz de covariância, forneça `nObs`; caso contrário, estatística e valor p são NaN. Com graus de liberdade zero, também são NaN.",
+        "Escores fatoriais não são características observadas e dependem do método de pontuação; podem diferir entre regression e Bartlett.",
+        "Promax permite fatores correlacionados, mas o resultado retornado não fornece separadamente uma matriz de correlação fatorial. Interprete cargas rotacionadas e matriz de rotação em conjunto.",
+        "O limite inferior padrão das unicidades é 0,005. O otimizador numérico pode falhar com ponto inicial inadequado ou matriz de correlação mal condicionada; examine convergência.",
+        "Teste de ajuste estatisticamente significativo pode ocorrer em amostras grandes mesmo com falta de ajuste moderada; resultado não significativo não prova que o modelo fatorial seja verdadeiro.",
+        "Nomes atribuídos aos fatores são interpretações do padrão de cargas, não variáveis observadas diretamente. Valide-os com teoria e, quando possível, dados independentes."
+      ],
+      "alternatives": [
+        "Use ACP quando o objetivo for reduzir variância total sem postular fatores comuns latentes.",
+        "Use análise fatorial confirmatória ou modelagem de equações estruturais quando uma estrutura de cargas predefinida precisar ser testada.",
+        "Use modelos exploratórios de equações estruturais quando cargas cruzadas e fatores correlacionados exigirem uma estrutura mais flexível."
+      ]
+    },
+    {
+      "id": "multivariate.lda",
+      "title": "Análise discriminante linear (LDA)",
+      "summary": "Classifica observações usando combinações lineares de preditores numéricos que separam grupos conhecidos.",
+      "question": "A qual classe conhecida uma nova observação provavelmente pertence com base nos valores dos preditores?",
+      "whenToUse": [
+        "Use análise discriminante linear quando os rótulos de classe forem conhecidos e o objetivo for classificar novas observações a partir de vários preditores quantitativos.",
+        "Use LDA quando um modelo de covariância intraclasse comum for plausível; use validação cruzada leave-one-out para avaliar o classificador nos dados de treinamento disponíveis.",
+        "Defina probabilidades a priori das classes conforme as proporções da população-alvo quando a amostra de treinamento tiver contagens artificialmente equilibradas ou não representativas."
+      ],
+      "assumptions": [
+        "Dentro de cada classe, os preditores são aproximadamente normais multivariados e compartilham uma matriz de covariância comum entre classes.",
+        "Observações de treinamento são independentes e os rótulos de classe estão atribuídos corretamente.",
+        "A covariância intraclasse combinada deve conter informação suficiente para estimar direções discriminantes; o número de direções é limitado pelo posto da covariância e pelo número de classes."
+      ],
+      "interpretation": [
+        "LDA estima médias das classes e uma matriz de covariância intraclasse combinada, depois as combina com probabilidades a priori para calcular probabilidades posteriores de classe.",
+        "As fronteiras de decisão resultantes são lineares nos preditores. O número máximo de direções discriminantes é o mínimo entre número de preditores, posto da covariância e número de classes menos um.",
+        "As probabilidades a priori padrão são as proporções observadas das classes. Alterá-las muda probabilidades posteriores e pode mudar a classe prevista.",
+        "`lda(..., CV: true)` retorna previsões leave-one-out e probabilidades posteriores; não retorna modelo ajustado reutilizável. Ajuste com `CV: false` e use `ldaPredict` para novas observações."
+      ],
+      "cautions": [
+        "LDA supõe matriz de covariância comum. Se estruturas de covariância das classes diferirem substancialmente, análise discriminante quadrática ou outro classificador pode ser mais apropriado.",
+        "Quando classes de treinamento são amostradas em proporções artificiais, probabilidades a priori empíricas podem não representar a população-alvo; forneça probabilidades apropriadas.",
+        "Linhas de treinamento ausentes são omitidas por padrão. Uma linha newdata contendo NaN retorna classe null e probabilidades posteriores NaN; valores infinitos são rejeitados.",
+        "Covariância intraclasse singular ou de posto baixo limita o número de direções discriminantes e pode tornar alguns preditores redundantes.",
+        "Previsões na própria amostra de treinamento são otimistas; use validação cruzada ou externa para avaliar desempenho.",
+        "Não confunda probabilidade posterior com risco populacional calibrado, a menos que modelo, probabilidades a priori e delineamento amostral sustentem essa interpretação."
+      ],
+      "alternatives": [
+        "Use análise discriminante quadrática quando matrizes de covariância diferirem entre classes.",
+        "Use regressão logística para desfechos binários quando a interpretação direta dos efeitos das covariáveis for importante.",
+        "Use análise discriminante regularizada ou redução de dimensionalidade quando o número de preditores for grande em relação à amostra."
+      ]
+    },
+    {
+      "id": "multivariate.bayes-classifier",
+      "title": "Classificação Naive Bayes",
+      "summary": "Classifica observações usando probabilidades a priori das classes e verossimilhanças dos preditores sob independência condicional dos preditores dada a classe.",
+      "question": "Qual classe tem a maior probabilidade posterior diante dos valores observados dos preditores?",
+      "whenToUse": [
+        "Use Naive Bayes para classificação com mistura de preditores numéricos e categóricos quando uma referência probabilística simples for útil.",
+        "Use suavização de Laplace para preditores categóricos quando alguns níveis observados estiverem ausentes em uma classe; isso não trata categoria nunca vista no treinamento.",
+        "Use `naiveBayesPredict` para obter a classe mais provável ou probabilidades posteriores de novas linhas."
+      ],
+      "assumptions": [
+        "Os preditores são condicionalmente independentes dada a classe.",
+        "Preditores numéricos seguem densidade normal específica por classe; preditores categóricos seguem proporções de níveis específicas por classe.",
+        "Probabilidades a priori das classes são estimadas pelas frequências de classe no treinamento; esta implementação não oferece opção de prior personalizado.",
+        "Cada classe deve ter pelo menos duas observações não ausentes para cada preditor numérico para estimar seu desvio-padrão intraclasse."
+      ],
+      "interpretation": [
+        "A probabilidade posterior de uma classe combina sua frequência a priori com o produto das verossimilhanças dos preditores sob essa classe.",
+        "A classe prevista é aquela com maior probabilidade posterior. `type: \"raw\"` retorna probabilidades posteriores em vez de rótulos.",
+        "`laplace` adiciona uma contagem a cada nível categórico observado em cada classe antes de converter contagens em proporções.",
+        "Um preditor ausente ou nível categórico não visto no treinamento é omitido do cálculo de verossimilhança daquela linha; se todos os preditores forem omitidos, a probabilidade posterior é determinada pelas probabilidades a priori das classes."
+      ],
+      "cautions": [
+        "Dependência forte entre preditores pode produzir probabilidades posteriores excessivamente confiantes ou mal calibradas, pois a mesma informação pode ser contada mais de uma vez.",
+        "Densidades normais podem ser inadequadas para preditores numéricos assimétricos, multimodais ou com caudas pesadas.",
+        "Uma classe com menos de duas observações para um preditor numérico tem desvio-padrão indefinido e pode produzir probabilidades posteriores NaN. DP zero é substituído pelo limite de predição (0,001 por padrão).",
+        "Suavização de Laplace não cria probabilidade para categoria ausente do conjunto de níveis observado no treinamento; esse nível desconhecido é ignorado na predição.",
+        "Quando naAction é omitido, valores ausentes de preditores são ignorados por preditor; quando definido explicitamente como omit/exclude, qualquer linha com classe ou preditor ausente é removida. A descrição da opção na API atualmente diz que omit é o padrão, mas o comportamento em execução só aplica omissão por linha quando naAction é fornecido.",
+        "Se um preditor estiver ausente de newdata, será ignorado com aviso. Mantenha rótulos categóricos e tipos de dados consistentes; entradas numéricas para preditores categóricos são interpretadas como índices de nível iniciados em um, com aviso.",
+        "Probabilidades a priori padrão refletem frequências de treinamento. Se frequências de classe resultarem de amostragem caso-controle ou balanceada, probabilidades posteriores podem não refletir probabilidades da população-alvo."
+      ],
+      "alternatives": [
+        "Use LDA quando um modelo de covariância intraclasse comum for plausível e preditores correlacionados devam ser modelados conjuntamente.",
+        "Use regressão logística quando probabilidades de classe ajustadas e efeitos dos preditores forem importantes.",
+        "Use classificador baseado em árvores quando interações não lineares e dependência entre preditores forem importantes."
+      ]
+    },
+    {
+      "id": "multivariate.canonical",
+      "title": "Análise de correlação canônica",
+      "summary": "Encontra pares de combinações lineares de dois conjuntos de variáveis que apresentam correlação máxima entre si.",
+      "question": "Qual é a associação linear mais forte entre dois conjuntos multivariados de medidas?",
+      "whenToUse": [
+        "Use análise de correlação canônica quando as mesmas observações tiverem dois conjuntos conceitualmente distintos de variáveis quantitativas e o objetivo for resumir suas relações lineares mais fortes.",
+        "Use quando nenhum conjunto for naturalmente uma única resposta; use regressão multivariada quando um conjunto for explicitamente a resposta e o outro o conjunto de preditores."
+      ],
+      "assumptions": [
+        "Ambos os conjuntos de variáveis devem ser medidos nas mesmas observações, com linhas independentes e valores numéricos finitos.",
+        "O método encontra combinações lineares; relações não lineares podem ser mal representadas.",
+        "O posto de cada conjunto de variáveis deve ser positivo sob a tolerância escolhida; colunas altamente colineares podem ser removidas."
+      ],
+      "interpretation": [
+        "Cada variável canônica é uma combinação linear ponderada de um conjunto de variáveis. O primeiro par maximiza sua correlação; pares posteriores maximizam a associação restante sob restrição de ortogonalidade dentro de cada conjunto.",
+        "Correlações canônicas são retornadas da maior para a menor; o número é limitado pelo menor posto dos dois conjuntos.",
+        "Os sinais dos coeficientes são arbitrários. Esta implementação orienta o maior coeficiente absoluto de x para positivo e escolhe o sinal correspondente de y para tornar positiva a correlação canônica.",
+        "Os coeficientes são expressos nas unidades originais das variáveis. Correlações canônicas são invariantes a reescalonamento não singular, mas magnitudes dos coeficientes mudam com as unidades."
+      ],
+      "cautions": [
+        "O padrão centraliza cada coluna por sua média. Definir `xcenter: false` ou `ycenter: false` usa produtos cruzados não centralizados, portanto as médias contribuem para o resultado; não é a análise centralizada usual.",
+        "A tolerância de posto padrão é 1e−7. Colunas quase colineares podem ser removidas por QR com pivotamento; matrizes de coeficientes contêm somente colunas mantidas, identificadas pelos nomes.",
+        "A função retorna correlações canônicas e coeficientes, mas não valores p, intervalos de confiança ou testes de raízes canônicas individuais.",
+        "Com muitas variáveis em relação às observações, correlações canônicas amostrais podem ser excessivamente otimistas. Use validação ou procedimento inferencial apropriado fora desta função.",
+        "Variáveis canônicas descrevem associações lineares, não caminhos causais. Interprete padrões de coeficientes com cuidado quando preditores dentro de um conjunto forem altamente correlacionados."
+      ],
+      "alternatives": [
+        "Use ACP para resumir um conjunto de variáveis sem relacioná-lo a outro.",
+        "Use regressão multivariada quando um conjunto for resposta e o outro conjunto de preditores.",
+        "Use mínimos quadrados parciais quando previsão entre dois blocos de variáveis for o objetivo principal."
+      ]
+    },
+    {
+      "id": "multivariate.correspondence",
+      "title": "Análise de correspondência e análise de correspondência múltipla",
+      "summary": "Mapeia perfis categóricos em espaço de baixa dimensão usando distâncias qui-quadrado e inércia.",
+      "question": "Quais categorias de linhas e colunas têm perfis semelhantes, e quais são os principais padrões em um conjunto de dados categóricos multidimensional?",
+      "whenToUse": [
+        "Use análise de correspondência simples para tabela de contingência bidimensional quando o objetivo for explorar similaridades entre perfis de linhas e colunas.",
+        "Use análise de correspondência múltipla para várias variáveis categóricas medidas nos mesmos indivíduos.",
+        "Use linhas, colunas ou categorias suplementares quando devam aparecer no mapa, mas não determinar a solução ativa."
+      ],
+      "assumptions": [
+        "Análise de correspondência simples exige tabela de contagens não negativas com totais positivos de linhas e colunas ativas.",
+        "Análise de correspondência múltipla exige variáveis categóricas e usa casos completos; linhas com valores ausentes ou não textuais são omitidas.",
+        "A geometria baseia-se em distâncias qui-quadrado entre perfis e decompõe desvios da independência; é descritiva, não um modelo causal."
+      ],
+      "interpretation": [
+        "Análise simples de correspondência decompõe resíduos padronizados em relação à independência. Valores singulares determinam inércias principais, e a inércia total é a estatística qui-quadrado de Pearson dividida pelo total geral.",
+        "Pontos de linhas e colunas representam perfis. Distâncias qui-quadrado medem a diferença de um perfil em relação ao centroide correspondente; massa e inércia descrevem peso e contribuição para a associação total.",
+        "Linhas, colunas ou categorias suplementares são projetadas no mapa ativo após o cálculo dos eixos; não influenciam a solução.",
+        "Análise múltipla oferece três variantes: adjusted (correção de Greenacre padrão), indicator (análise da matriz indicadora) e Burt (análise da tabela de produtos cruzados de Burt). Usam definições diferentes de inércia.",
+        "Rótulos de categorias da análise múltipla combinam nome da variável e nível com `ps` (':' por padrão); a ordem resultante é usada por `subsetcat`."
+      ],
+      "cautions": [
+        "Totais ativos de linha ou coluna iguais a zero tornam análise simples indefinida; pontos suplementares também precisam de perfil positivo para projeção.",
+        "Categorias raras podem ter grandes distâncias qui-quadrado e forte influência; examine massas, contribuições e qualidade de representação, não apenas coordenadas.",
+        "O mapa de baixa dimensão aproxima a geometria completa da associação. Proximidade entre pontos só é significativa na escala escolhida e nas dimensões representadas.",
+        "Variantes adjusted, indicator e Burt de análise múltipla usam definições diferentes de inércia/autovalores; não compare suas porcentagens como se estivessem na mesma escala.",
+        "Análise múltipla omite linhas incompletas; examine `omitted` antes de interpretar. Índices `subsetcat` são índices globais de categoria iniciados em um, não números de nível dentro de cada variável.",
+        "A opção lambda de JCA consta no tipo de valores aceitos, mas é explicitamente rejeitada pela implementação; use adjusted, indicator ou Burt.",
+        "Esses métodos são exploratórios e não retornam valor p para associação global ou contribuições individuais das categorias."
+      ],
+      "alternatives": [
+        "Use modelos log-lineares para modelagem formal e testes de hipóteses de associações de contagens multidimensionais.",
+        "Use testes qui-quadrado para teste focado de independência em tabela bidimensional.",
+        "Use ACP para variáveis quantitativas em vez de perfis categóricos."
+      ]
+    },
+    {
+      "id": "multivariate.manova",
+      "title": "Análise multivariada de variância (MANOVA)",
+      "summary": "Testa conjuntamente efeitos de grupos ou do modelo em várias variáveis de resposta quantitativas.",
+      "question": "Os grupos diferem em seu perfil de resposta multivariado combinado, e não somente em um desfecho por vez?",
+      "whenToUse": [
+        "Use MANOVA quando vários desfechos quantitativos forem medidos nos mesmos sujeitos independentes e a questão científica envolver sua associação conjunta com preditores ou grupos.",
+        "Use quando uma resposta multivariada fizer sentido; pode considerar correlações entre desfechos em vez de executar um teste separado para cada um."
+      ],
+      "assumptions": [
+        "A resposta é um vetor de pelo menos dois desfechos quantitativos observados em cada sujeito.",
+        "Os sujeitos são independentes; vetores de resíduos são aproximadamente normais multivariados e compartilham uma estrutura de covariância comum entre grupos.",
+        "A estrutura de médias está especificada corretamente e a matriz SSP residual tem posto completo."
+      ],
+      "interpretation": [
+        "MANOVA testa cada termo do modelo conjuntamente em todas as variáveis de resposta. Produz quatro estatísticas complementares: traço de Pillai, lambda de Wilks, traço de Hotelling–Lawley e maior raiz de Roy.",
+        "Cada estatística é convertida em estatística F aproximada e valor p. A aproximação F de Roy é relatada como limite superior.",
+        "`manova` ajusta o modelo; `manovaSummary` retorna as quatro tabelas de teste, matrizes SSP, raízes generalizadas e coeficientes. A linha de intercepto é omitida, salvo se `intercept: true` for definido.",
+        "A implementação atual usa somas de quadrados sequenciais tipo I: cada termo é testado após os termos anteriores na fórmula."
+      ],
+      "cautions": [
+        "A ordem dos termos da fórmula importa. Reordenar preditores altera hipóteses sequenciais e pode alterar resultados da MANOVA.",
+        "Não interprete as quatro estatísticas como quatro desfechos distintos; são resumos alternativos do efeito do mesmo termo multivariado.",
+        "A matriz SSP residual deve ter posto completo igual ao número de variáveis de resposta. Desfechos colineares ou informação residual insuficiente podem fazer o ajuste falhar.",
+        "Resultados F e valores p são aproximações sob o modelo multivariado; examine comportamento dos resíduos, estrutura de covariância e tamanho amostral.",
+        "A aproximação F de Roy relatada é um limite superior; interprete seu valor p com essa ressalva.",
+        "MANOVA não equivale a executar ANOVAs separadas para cada desfecho e não identifica qual resposta impulsiona um resultado multivariado significativo sem análises posteriores."
+      ],
+      "alternatives": [
+        "Use modelos univariados separados com controle de multiplicidade quando os desfechos forem cientificamente distintos e um teste multivariado conjunto não for necessário.",
+        "Use regressão multivariada quando o foco for estimar coeficientes específicos por resposta e sua covariância.",
+        "Use métodos multivariados por permutação quando as hipóteses paramétricas da MANOVA não forem críveis."
+      ]
+    },
+    {
+      "id": "control.shewhart",
+      "title": "Gráficos de controle de Shewhart",
+      "summary": "Monitora medidas ou contagens de processo ordenadas comparando-as com limites de controle estimados a partir de um período de referência.",
+      "question": "O processo se comporta de acordo com sua variação de referência ou há sinais de causas especiais?",
+      "whenToUse": [
+        "Use gráficos de controle de Shewhart para monitorar um processo ao longo do tempo e distinguir variação de causas comuns de sinais que podem indicar mudança no processo.",
+        "Escolha o gráfico pelo tipo de dado: xbar/R/S para medidas em subgrupos, xbar.one para valores individuais, p/np para unidades defeituosas, c/u para contagens de defeitos e g para intervalos entre eventos raros.",
+        "Use `medianChart` quando um gráfico de mediana e amplitude com fatores JIS do ReactiveStat for especificamente desejado."
+      ],
+      "assumptions": [
+        "A referência de fase I deve representar um processo estável e usar subgrupos racionais; observações dentro de um subgrupo devem ser coletadas em condições comparáveis.",
+        "Gráficos de variáveis supõem que o estimador de dispersão intragrupo selecionado seja significativo; gráficos de atributos usam modelos binomial, Poisson ou geométrico.",
+        "Tamanhos de amostra/oportunidades devem ser fornecidos e representar corretamente os subgrupos para gráficos p, np e u; gráficos c exigem oportunidade constante."
+      ],
+      "interpretation": [
+        "A linha central é a meta do processo ou sua estimativa de referência; limites de controle descrevem variação esperada do processo, não especificações do produto.",
+        "Os limites padrão são de três sigmas. Fornecer confidenceLevel usa limites de probabilidade baseados na distribuição, que podem ser assimétricos para gráficos de contagem.",
+        "`qcc` sinaliza pontos além dos limites e sequências de sete pontos consecutivos do mesmo lado da linha central por padrão.",
+        "`medianChart` produz gráfico de mediana e gráfico de amplitude usando fatores JIS A4/D3/D4; centro das medianas é a média das medianas de subgrupos e centro das amplitudes é a amplitude média."
+      ],
+      "cautions": [
+        "Não confunda limites de controle com limites de especificação de engenharia ou tolerâncias de aceitação.",
+        "O gráfico padrão de qcc é xbar e emite aviso quando type é omitido. Escolha o gráfico que corresponde à estrutura dos dados.",
+        "Gráfico c exige tamanhos de amostra/oportunidades iguais. p, np e u precisam de tamanhos; g é fortemente assimétrico e deve usar confidenceLevel em vez de nsigmas.",
+        "Para tamanhos de subgrupo acima de 25, o estimador sigma xbar padrão muda para RMSDF; limites do gráfico R não estão disponíveis além das tabelas d2/d3.",
+        "A regra de sequência é somente sete pontos do mesmo lado, não o conjunto completo Western Electric ou Nelson. Estatísticas ausentes interrompem sequências e são excluídas dos índices de violação.",
+        "`medianChart` não é o gráfico de mediana qcc do R (qcc em R não possui medianChart); é um procedimento ReactiveStat separado com fatores JIS e tamanhos iguais de subgrupo 2–10.",
+        "Investigue um sinal antes de ajustar o processo. Recalcular limites repetidamente após cada sinal pode ocultar mudanças no processo."
+      ],
+      "alternatives": [
+        "Use gráficos CUSUM ou EWMA quando pequenos deslocamentos sustentados forem mais importantes que grandes mudanças abruptas.",
+        "Use análise de capacidade somente após estabelecer estabilidade do processo e quando limites de especificação estiverem disponíveis.",
+        "Use gráficos de controle multivariados quando várias variáveis de processo correlacionadas precisarem ser monitoradas conjuntamente."
+      ]
+    },
+    {
+      "id": "control.cusum-ewma",
+      "title": "Gráficos de controle CUSUM e EWMA",
+      "summary": "Acumula informações de observações sequenciais para detectar pequenos deslocamentos persistentes no processo.",
+      "question": "O processo se deslocou persistentemente de sua meta, mesmo que observações individuais permaneçam dentro dos limites de Shewhart?",
+      "whenToUse": [
+        "Use gráficos CUSUM ou EWMA quando pequenos deslocamentos sustentados forem importantes e um gráfico de Shewhart puder reagir lentamente.",
+        "Use CUSUM quando for útil acumular evidências de deslocamento em qualquer direção; use EWMA quando desejar uma média ponderada do histórico recente.",
+        "Use `ocCurves` para estudar a probabilidade de não sinalizar após um deslocamento de processo especificado para tipos de gráfico Shewhart suportados."
+      ],
+      "assumptions": [
+        "Centro de referência e desvio-padrão intraprocesso vêm de um processo estável e subgrupos racionais.",
+        "Observações estão em ordem temporal; tamanhos de subgrupo estão corretos e o mesmo sistema de medição é usado nos dados de referência e monitoramento.",
+        "A padronização supõe que o desvio-padrão do processo escolhido seja apropriado à estatística monitorada."
+      ],
+      "interpretation": [
+        "CUSUM acumula desvios padronizados da meta após subtrair valor de referência k = seShift/2. Sinaliza quando a soma cumulativa positiva ou negativa excede o intervalo de decisão.",
+        "EWMA combina recursivamente a observação atual com o valor suavizado anterior. Lambda menor dá mais peso ao histórico; limites de controle aumentam a partir de zero até sua largura estacionária.",
+        "`newdata` continua somas CUSUM ou suavização EWMA a partir do fim dos dados de referência; não reinicia o gráfico.",
+        "`ewmaSmooth` apenas suaviza valores na ordem ordenada de x e não retorna limites de controle nem sinais.",
+        "`ocCurves` retorna beta, a probabilidade de não sinalizar para um grupo após deslocamento especificado. Não retorna comprimento médio de sequência."
+      ],
+      "cautions": [
+        "CUSUM usa por padrão decisionInterval = 5, seShift = 1 e headStart = 0. O valor inicial deve ser menor que o intervalo de decisão; somas não são reiniciadas após sinal.",
+        "EWMA usa por padrão lambda = 0,2 e nsigmas = 3. lambda = 0 é degenerado (a série suavizada permanece no centro); lambda = 1 remove suavização.",
+        "Não misture a ordem dos dados de referência e monitoramento nem definições de tamanho de subgrupo. Valor ausente pode se propagar pela série cumulativa/suavizada.",
+        "`ewmaSmooth` ordena x antes de suavizar; não é gráfico de controle e não deve ser confundido com `ewma`.",
+        "`ocCurves` suporta somente xbar, R, S, p, np, c e u e exige tamanhos de grupo iguais. Rejeita gráficos xbar.one e g.",
+        "Para curvas OC discretas p/np/c/u, valores beta são arredondados pela grade binomial/Poisson; cálculos de ARL baseados nesses valores podem não ter significado.",
+        "Um beta OC é uma probabilidade pontual de não sinalizar, não uma distribuição completa do comprimento de sequência. O recíproco 1/(1−beta) é somente uma aproximação simplificada de ARL sob probabilidade de sinal constante e independente."
+      ],
+      "alternatives": [
+        "Use gráficos Shewhart quando grandes mudanças abruptas forem a preocupação principal e simplicidade for importante.",
+        "Use gráfico T² de Hotelling multivariado quando várias variáveis de processo correlacionadas precisarem ser monitoradas conjuntamente.",
+        "Use modelo dedicado de série temporal quando autocorrelação for intrínseca ao processo e precisar ser modelada explicitamente."
+      ]
     }
   ]
 }
