@@ -297,6 +297,9 @@ async function testOneSampleT(page){
  await page.locator("#navigatorFlow h3").filter({hasText:"What is the prespecified reference value for this one-sample hypothesis"}).waitFor();
  await page.locator('#navQuestionForm input[type="number"]').fill(String(fixture.args.mu));
  await page.locator("#navQuestionForm button[type=submit]").click();
+ await page.locator("#navigatorFlow h3").filter({hasText:"What external source establishes that this population standard deviation is known"}).waitFor();
+ await page.locator('[data-answer-field="knownPopulationSDConfirmed"]').selectOption({label:"No"});
+ await page.locator("#navQuestionForm button[type=submit]").click();
  await answerQuestion(page,"Which alternative hypothesis was specified for the population mean relative to μ₀","Two-sided: mean differs from μ₀");
  await answerQuestion(page,"Which confidence level was prespecified for the population-mean interval","95%");
  const method=page.locator(".navigator-method").filter({hasText:"One-sample Student t-test"});

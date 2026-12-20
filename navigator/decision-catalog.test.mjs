@@ -1091,9 +1091,10 @@ test("one-sample t adaptive intake asks missingness, alternative, and confidence
   primaryOutcome:{columnId:"column:score",roleConfirmed:true,measurementType:"continuous",measurementTypeConfirmed:true},
   roleBindings:{outcomeColumnIds:["column:score"]},
   design:{comparisonStructure:"one-sample-vs-reference",dependence:"independent-units",dependenceConfirmed:true,sampleSize:3},
+  measurementContext:{knownPopulationSDConfirmed:false},
   analysisPlan:{hypothesisTiming:"specified-before-outcome-inspection",primaryOutcomeTiming:"specified-before-outcome-inspection",analysisPlanStatus:"written-before-analysis"}
  };
- let answered=["analysis-purpose","research-question","primary-outcome-column","outcome-measurement-type-confirmation","comparison-structure","estimand-kind","study-design-dependence","one-sample-reference-value"];
+ let answered=["analysis-purpose","research-question","primary-outcome-column","outcome-measurement-type-confirmation","comparison-structure","estimand-kind","study-design-dependence","one-sample-reference-value","known-population-sd-provenance"];
  let question=getNextQuestion(questions,rules,profile,context,answered);
  assert.equal(question?.id,"one-sample-t-missing-policy");
  let result=applyQuestionAnswer(context,question,"exclude-complete-cases-prespecified",profile,answered);

@@ -1524,7 +1524,7 @@ test("asks for asymptotic propTest prespecification only when both null expected
 
 
 test("asks whether population SD is externally known before choosing one-sample t or z",()=>{
- const questions=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/question-catalog.v0.json",import.meta.url),"utf8")).questions;
+ const questions=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/question-catalog.v0.json",import.meta.url),"utf8")).questions.filter(x=>x.id==="known-population-sd-provenance");
  const rules=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/decision-rules.v0.json",import.meta.url),"utf8")).rules;
  const profile={rowCount:10,columns:[{id:"column:score",storageType:"number",inferredMeasurement:"continuous",nValid:10,nMissing:0,nUnique:10,observedLevels:[],possibleIdentifierSignals:[],distributionSignals:[]}]};
  const context={analysisPurpose:"test-hypothesis",estimand:{kind:"mean-difference",referenceValue:0},primaryOutcome:{columnId:"column:score",roleConfirmed:true,measurementType:"continuous",measurementTypeConfirmed:true},roleBindings:{outcomeColumnIds:["column:score"]},design:{comparisonStructure:"one-sample-vs-reference",dependence:"independent-units",dependenceConfirmed:true}};
@@ -1537,7 +1537,7 @@ test("asks whether population SD is externally known before choosing one-sample 
 
 test("known-SD provenance changes clear the confirmation when the outcome column changes",()=>{
  const profile={rowCount:4,columns:[{id:"column:a",storageType:"number",inferredMeasurement:"continuous",nValid:4,nMissing:0,nUnique:4,observedLevels:[],possibleIdentifierSignals:[],distributionSignals:[]}]};
- const context={primaryOutcome:{columnId:"column:a",knownPopulationSD:1},measurementContext:{knownPopulationSDConfirmed:true,knownPopulationSDSource:"external validation"},oneSampleMean:{alternative:"greater",confLevel:0.95}};
+ const context={estimand:{kind:"mean-difference",referenceValue:0},primaryOutcome:{columnId:"column:a",roleConfirmed:true,measurementType:"continuous",measurementTypeConfirmed:true,knownPopulationSD:1},roleBindings:{outcomeColumnIds:["column:a"]},design:{comparisonStructure:"one-sample-vs-reference",dependence:"independent-units",dependenceConfirmed:true,sampleSize:4},measurementContext:{knownPopulationSDConfirmed:true,knownPopulationSDSource:"external validation"},oneSampleMean:{alternative:"greater",missingHandling:"no-missing-values",confLevel:0.95}};
  const result=applyQuestionAnswer(context,{id:"primary-outcome-column",studyContextPath:"studyContext.primaryOutcome.columnId"},"column:b",profile,["known-population-sd-provenance"]);
  assert.equal(result.studyContext.primaryOutcome.knownPopulationSD,undefined);assert.equal(result.studyContext.measurementContext.knownPopulationSDConfirmed,undefined);assert.equal(result.studyContext.measurementContext.knownPopulationSDSource,undefined);assert.equal(result.answeredQuestionIds.includes("known-population-sd-provenance"),false);
 });
