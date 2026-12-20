@@ -1332,6 +1332,22 @@ test("Steel many-to-one requires a prespecified family and rank direction while 
  assert.equal(recommend("steel-many-to-one-control-not-first-sort-order").recommendations.some(item=>item.methodId==="steel-many-to-one-rank-sum"),true);
 });
 
+test("two-proportion equivalence requires a prespecified risk-difference margin and independent Bernoulli groups",()=>{
+ const positive=recommend("proportion-equivalence-risk-difference");
+ assert.ok(positive.recommendations.some(item=>item.methodId==="binom-difference-equivalence"));
+ const dependent=recommend("proportion-equivalence-dependent-units");
+ assert.equal(dependent.recommendations.some(item=>item.methodId==="binom-difference-equivalence"),false);
+ assert.equal(dependent.abstentions.some(item=>item.id==="binom-difference-equivalence-dependent-units-abstain"),true);
+ const invalidMargin=recommend("proportion-equivalence-margin-invalid");
+ assert.equal(invalidMargin.recommendations.some(item=>item.methodId==="binom-difference-equivalence"),false);
+ assert.equal(invalidMargin.abstentions.some(item=>item.id==="binom-difference-equivalence-margin-invalid-abstain"),true);
+ const missingPolicy=recommend("proportion-equivalence-missing-not-prespecified");
+ assert.equal(missingPolicy.recommendations.some(item=>item.methodId==="binom-difference-equivalence"),false);
+ assert.equal(missingPolicy.abstentions.some(item=>item.id==="binom-difference-equivalence-missing-policy-abstain"),true);
+ const question=questions.find(item=>item.id==="binomial-equivalence-margin");
+ assert.equal(question?.fields?.find(field=>field.id==="scale")?.options?.[0]?.value,"proportion-difference");
+});
+
 test("Tamhane T2 requires a confirmed all-pairs family and explicit method prespecification",()=>{
  const positive=recommend("tamhane-t2-all-pairs-unequal-variance");
  assert.ok(positive.recommendations.some(item=>item.methodId==="tamhane-t2-all-pairs-unequal-variance-means"));
