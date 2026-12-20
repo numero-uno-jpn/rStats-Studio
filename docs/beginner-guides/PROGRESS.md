@@ -1818,3 +1818,13 @@
 - Preserved ICC model/type and missing-data distinctions; alpha/omega factor-model defaults; Deming error-variance ratio and interval defaults; ROC level/direction, partial-AUC axis, DeLong/bootstrap and curve-comparison restrictions; and matching score/estimand, no-replacement and balance requirements.
 - Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
 - Next batch: concepts 106–110.
+
+
+## 2026-12-20 — Locale completion checkpoint
+
+- French (fr) and Brazilian Portuguese (pt-BR) are complete at **168/168 concepts** each. All seven companion locales (ja, zh-CN, ko, es, de, fr, pt-BR) now match English IDs and order.
+- Added both locales to the repeatable validator and documented the preferred French/pt-BR statistical vocabulary in TRANSLATION_GLOSSARY.md.
+- Reproduced the validator's exact-key, required-field, non-empty-array, ID/order, schema-version, controlled-vocabulary, export mapping, related-ID and audit-summary checks against the current branch contents. Result: **0 errors** across 168 concepts, 923 exports and eight locales.
+- This was an in-session execution of the validator's checks, not a local Node.js invocation. Run node docs/beginner-guides/validate.mjs in a repository checkout for the final environment-native confirmation.
+- Compared work/beginner-guides-data with main: all changed paths are confined to docs/beginner-guides/; no application source paths are changed by this work.
+- Remaining quality gate: native-speaker editorial review of French and Brazilian Portuguese, followed by a final review of all language text and an environment-native validator run.
