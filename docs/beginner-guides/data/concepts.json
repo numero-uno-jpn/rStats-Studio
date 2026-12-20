@@ -9163,7 +9163,8 @@
         "runmed requires an odd span; an even span is increased by one and a span larger than the series is reduced to the largest odd span not exceeding its length, with warnings.",
         "The default runmed end rule is median/smoothEnds; end behavior differs from interior smoothing.",
         "Tukey smooth defaults to kind 3RS3R and end rule Tukey; doEnds and twiceit default to false.",
-        "Missing values are handled according to each function's missing-value action; omitted values are not automatically interpolated."
+        "Missing values are handled according to each function's missing-value action; omitted values are not automatically interpolated.",
+        "runmed defaults to naAction=\"+Big_alternate\", replacing missing values with alternating large positive/negative values; naAction=\"na.omit\" smooths only present values and does not fill the missing positions, while \"fail\" throws."
       ]
     },
     "sourceRefs": [
