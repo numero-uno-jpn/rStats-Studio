@@ -703,3 +703,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves Gray's cumulative-incidence target, the rho weighting's effect on the test but not the curves, the Aalen–Johansen estimator and tie-time variance correction, and the group/strata behavior. No correction proposed.
+
+### `model.survival.parametric`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the AFT time-ratio interpretation, supported censoring types and unsupported counting-process data, default Weibull/right-censoring settings, t-distribution degrees of freedom, and fixed-scale/strata constraint. No correction proposed.
