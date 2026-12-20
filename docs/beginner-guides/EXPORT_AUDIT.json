@@ -1015,7 +1015,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "causal.mediation"
+        "causal.mediation",
+        "causal.mediation.product"
       ],
       "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
@@ -1027,7 +1028,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "causal.mediation"
+        "causal.mediation",
+        "causal.moderated-mediation"
       ],
       "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
@@ -1051,7 +1053,8 @@
       "catalogStatus": "scaffold",
       "decision": "method",
       "conceptIds": [
-        "causal.mediation"
+        "causal.mediation",
+        "causal.mediation.product"
       ],
       "rationale": "Mapped to a stable semantic concept from the public function description; concept review remains open."
     },
@@ -10260,7 +10263,7 @@
     "method": 383,
     "context_only": 146,
     "support": 394,
-    "uniqueMethodConceptIds": 159,
+    "uniqueMethodConceptIds": 161,
     "methodWithoutConceptId": 0,
     "reviewedAt": "2026-12-20",
     "note": "All exports have preliminary dispositions; semantic groupings are refined against API contracts and guide evidence."
