@@ -6456,6 +6456,535 @@
           }
         ]
       }
+    },
+    {
+      "id": "roc-comparison-reference-standard-column",
+      "stage": "intake",
+      "priority": 180,
+      "prompt": {
+        "en": "Which binary column defines the common reference standard?",
+        "ja": "共通の参照基準を示す二値列はどれですか？"
+      },
+      "help": {
+        "en": "Both markers must be evaluated against the same binary reference standard.",
+        "ja": "両方のマーカーを同じ二値参照基準に対して評価します。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.rocComparison.referenceStandardColumnId",
+      "optionsSource": "profile.rocComparisonReferenceCandidates",
+      "allowNotSure": false,
+      "notSureBehavior": "leave-unset",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "roc-comparison"
+          },
+          {
+            "not": {
+              "path": "studyContext.rocComparison.referenceStandardColumnId",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "roc-comparison-marker1-column",
+      "stage": "intake",
+      "priority": 179,
+      "prompt": {
+        "en": "Which numeric column contains the first diagnostic marker?",
+        "ja": "1つ目の診断マーカーの数値列はどれですか？"
+      },
+      "help": {
+        "en": "Select the first continuous marker; it will be reported as ROC 1 in the AUC difference.",
+        "ja": "1つ目の連続マーカーを選択します。AUC差ではROC 1として報告します。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.rocComparison.marker1ColumnId",
+      "optionsSource": "profile.rocComparisonMarker1Candidates",
+      "allowNotSure": false,
+      "notSureBehavior": "leave-unset",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "roc-comparison"
+          },
+          {
+            "path": "studyContext.rocComparison.referenceStandardColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.rocComparison.marker1ColumnId",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "roc-comparison-marker2-column",
+      "stage": "intake",
+      "priority": 178,
+      "prompt": {
+        "en": "Which numeric column contains the second diagnostic marker?",
+        "ja": "2つ目の診断マーカーの数値列はどれですか？"
+      },
+      "help": {
+        "en": "Select a distinct continuous marker measured against the same reference standard.",
+        "ja": "同じ参照基準に対して測定した、異なる連続マーカーを選択してください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.rocComparison.marker2ColumnId",
+      "optionsSource": "profile.rocComparisonMarker2Candidates",
+      "allowNotSure": false,
+      "notSureBehavior": "leave-unset",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "roc-comparison"
+          },
+          {
+            "path": "studyContext.rocComparison.marker1ColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.rocComparison.marker2ColumnId",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "roc-comparison-reference-standard-definition",
+      "stage": "intake",
+      "priority": 177,
+      "prompt": {
+        "en": "Briefly describe the common reference standard and assessment timing.",
+        "ja": "共通の参照基準と評価時期を簡潔に説明してください。"
+      },
+      "help": {
+        "en": "Both markers must target the same condition using the same reference definition and assessment window.",
+        "ja": "両方のマーカーで同じ対象状態を、同じ参照基準・評価期間で判定する必要があります。"
+      },
+      "answerType": "text",
+      "studyContextPath": "studyContext.rocComparison.referenceStandardDefinition",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "roc-comparison"
+          },
+          {
+            "path": "studyContext.rocComparison.marker2ColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.rocComparison.referenceStandardDefinition",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "roc-comparison-case-level",
+      "stage": "intake",
+      "priority": 176,
+      "prompt": {
+        "en": "Which observed reference-standard level represents a case?",
+        "ja": "参照基準のどの観測水準を症例としますか？"
+      },
+      "help": {
+        "en": "Select the case level explicitly. The other level is the control.",
+        "ja": "症例水準を明示的に選択してください。もう一方を対照とします。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.rocComparison.caseLevel",
+      "optionsSource": "profile.rocComparisonCaseLevelCandidates",
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "roc-comparison"
+          },
+          {
+            "path": "studyContext.rocComparison.referenceStandardDefinition",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.rocComparison.caseLevel",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "roc-comparison-marker1-direction",
+      "stage": "intake",
+      "priority": 175,
+      "prompt": {
+        "en": "What direction is expected for the first marker in cases?",
+        "ja": "症例では1つ目のマーカーはどちら向きになると想定しますか？"
+      },
+      "help": {
+        "en": "Choose from the prespecified scientific direction, not the observed AUC.",
+        "ja": "観測AUCではなく、事前に定めた科学的方向に基づいて選択してください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.rocComparison.marker1Direction",
+      "options": [
+        {
+          "value": "<",
+          "label": {
+            "en": "Cases are expected to have higher values",
+            "ja": "症例の値が高い想定"
+          }
+        },
+        {
+          "value": ">",
+          "label": {
+            "en": "Cases are expected to have lower values",
+            "ja": "症例の値が低い想定"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Unknown / not prespecified",
+            "ja": "不明・事前に未指定"
+          }
+        }
+      ],
+      "allowNotSure": false,
+      "notSureBehavior": "store-unsure",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "roc-comparison"
+          },
+          {
+            "path": "studyContext.rocComparison.caseLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.rocComparison.marker1Direction",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "roc-comparison-marker2-direction",
+      "stage": "intake",
+      "priority": 174,
+      "prompt": {
+        "en": "What direction is expected for the second marker in cases?",
+        "ja": "症例では2つ目のマーカーはどちら向きになると想定しますか？"
+      },
+      "help": {
+        "en": "For the initial paired DeLong route, both markers must use the same prespecified direction.",
+        "ja": "初期の対応ありDeLong経路では、両マーカーの事前指定方向が同じである必要があります。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.rocComparison.marker2Direction",
+      "options": [
+        {
+          "value": "<",
+          "label": {
+            "en": "Cases are expected to have higher values",
+            "ja": "症例の値が高い想定"
+          }
+        },
+        {
+          "value": ">",
+          "label": {
+            "en": "Cases are expected to have lower values",
+            "ja": "症例の値が低い想定"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Unknown / not prespecified",
+            "ja": "不明・事前に未指定"
+          }
+        }
+      ],
+      "allowNotSure": false,
+      "notSureBehavior": "store-unsure",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "roc-comparison"
+          },
+          {
+            "path": "studyContext.rocComparison.marker1Direction",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.rocComparison.marker2Direction",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "roc-comparison-subject-design",
+      "stage": "intake",
+      "priority": 173,
+      "prompt": {
+        "en": "Were both markers measured on the same subjects?",
+        "ja": "両方のマーカーは同じ対象者で測定されましたか？"
+      },
+      "help": {
+        "en": "Paired curves require the same subjects and common reference results. Independent cohorts require a separate unpaired route; mixed or uncertain overlap is not supported.",
+        "ja": "対応あり曲線には同じ対象者と共通の参照結果が必要です。独立コホートには別の対応なし経路が必要で、混在または重複不明は未対応です。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.rocComparison.subjectDesign",
+      "options": [
+        {
+          "value": "same-subjects-paired",
+          "label": {
+            "en": "Yes — the same subjects received both markers",
+            "ja": "はい — 同じ対象者に両方を測定"
+          }
+        },
+        {
+          "value": "separate-independent-cohorts",
+          "label": {
+            "en": "No — different independent cohorts",
+            "ja": "いいえ — 異なる独立コホート"
+          }
+        },
+        {
+          "value": "mixed-or-uncertain",
+          "label": {
+            "en": "Mixed or uncertain overlap",
+            "ja": "一部重複または重複不明"
+          }
+        }
+      ],
+      "allowNotSure": false,
+      "notSureBehavior": "store-unsure",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "roc-comparison"
+          },
+          {
+            "path": "studyContext.rocComparison.marker2Direction",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.rocComparison.subjectDesign",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "roc-comparison-missing-policy",
+      "stage": "intake",
+      "priority": 172,
+      "prompt": {
+        "en": "The paired columns contain missing values. Is common complete-pair exclusion prespecified?",
+        "ja": "対応する列に欠測があります。共通の完全ペア除外は事前に定められていますか？"
+      },
+      "help": {
+        "en": "For a paired comparison, a row is excluded if the reference or either marker is missing. The same subjects must contribute to both curves.",
+        "ja": "対応あり比較では、参照基準またはいずれかのマーカーが欠測する行を除外します。両曲線には同じ対象者が寄与します。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.rocComparison.missingHandling",
+      "options": [
+        {
+          "value": "exclude-complete-pairs-prespecified",
+          "label": {
+            "en": "Yes — common complete-pair exclusion is prespecified",
+            "ja": "はい — 共通の完全ペア除外を事前に定めています"
+          }
+        },
+        {
+          "value": "not-prespecified",
+          "label": {
+            "en": "No — not prespecified",
+            "ja": "いいえ — 事前に定めていません"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "わからない"
+          }
+        }
+      ],
+      "allowNotSure": false,
+      "notSureBehavior": "store-unsure",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "roc-comparison"
+          },
+          {
+            "path": "studyContext.rocComparison.subjectDesign",
+            "op": "eq",
+            "value": "same-subjects-paired"
+          },
+          {
+            "path": "studyContext.rocComparison.hasMissingValues",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.rocComparison.missingHandling",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "roc-comparison-confidence-level",
+      "stage": "intake",
+      "priority": 171,
+      "prompt": {
+        "en": "Which confidence level was prespecified for the AUC-difference interval?",
+        "ja": "AUC差の信頼区間について、どの信頼水準を事前指定しましたか？"
+      },
+      "help": {
+        "en": "The paired DeLong route reports a confidence interval for AUC 1 minus AUC 2.",
+        "ja": "対応ありDeLong経路ではAUC 1−AUC 2の信頼区間を報告します。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.rocComparison.confLevel",
+      "options": [
+        {
+          "value": 0.9,
+          "label": {
+            "en": "90%",
+            "ja": "90%"
+          }
+        },
+        {
+          "value": 0.95,
+          "label": {
+            "en": "95%",
+            "ja": "95%"
+          }
+        },
+        {
+          "value": 0.99,
+          "label": {
+            "en": "99%",
+            "ja": "99%"
+          }
+        }
+      ],
+      "allowNotSure": false,
+      "notSureBehavior": "leave-unset",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "roc-comparison"
+          },
+          {
+            "path": "studyContext.rocComparison.subjectDesign",
+            "op": "eq",
+            "value": "same-subjects-paired"
+          },
+          {
+            "path": "studyContext.rocComparison.marker1Direction",
+            "op": "in",
+            "value": [
+              "<",
+              ">"
+            ]
+          },
+          {
+            "path": "studyContext.rocComparison.marker2Direction",
+            "op": "in",
+            "value": [
+              "<",
+              ">"
+            ]
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.rocComparison.hasMissingValues",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "path": "studyContext.rocComparison.missingHandling",
+                "op": "eq",
+                "value": "exclude-complete-pairs-prespecified"
+              }
+            ]
+          },
+          {
+            "not": {
+              "path": "studyContext.rocComparison.confLevel",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
     }
   ]
 }
