@@ -1159,3 +1159,10 @@ test("Cochran's Q asks complete-block status before block independence and omnib
  const next=getNextQuestion(questions,rules,{rowCount:90,columns:[]},unknown.studyContext,answered);
  assert.equal(next?.id,"binary-complete-block-structure-confirmation");
 });
+
+test("Cochran's Q asks for the positive outcome level before complete-block confirmation",()=>{
+ const unknown=byScenario("cochran-q-positive-level-unknown");
+ const answered=questions.map(question=>question.id).filter(id=>id!=="one-sample-binary-positive-level");
+ const next=getNextQuestion(questions,rules,{rowCount:90,columns:[]},unknown.studyContext,answered);
+ assert.equal(next?.id,"one-sample-binary-positive-level");
+});

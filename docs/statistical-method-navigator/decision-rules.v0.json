@@ -15398,6 +15398,108 @@
       "status": "source-checked",
       "notes": "If specific pairs are primary or the target is uncertain, do not recommend Cochran's Q as the primary method.",
       "questionId": "cochran-q-primary-comparison-scope"
+    },
+    {
+      "id": "cochran-q-positive-level-needs-confirmation",
+      "version": "0.1",
+      "action": "ask",
+      "methodIds": [
+        "cochran-q-complete-block-binary-omnibus"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "proportion-difference"
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "binary"
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.groupColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "paired"
+          },
+          {
+            "path": "studyContext.design.pairingConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.unitIdColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.measurementContext.positiveOutcomeLevel",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "The positive/event level must have the same meaning under every condition. Select the observed binary level that represents success before Cochran's Q can be considered.",
+        "ja": "すべての条件で成功の意味が同じである必要があります。Cochran Q検定を検討する前に、成功を表す観測二値水準を選択してください。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "priority": 131,
+      "evidenceRefs": [
+        "cochran-q-complete-block-binary-omnibus",
+        "https://doi.org/10.1093/biomet/37.3-4.256"
+      ],
+      "testCaseIds": [
+        "cochran-q-three-related-binary-conditions",
+        "cochran-q-incomplete-blocks-not-eligible",
+        "two-related-binary-conditions-mcnemar-not-cochran-q"
+      ],
+      "status": "source-checked",
+      "notes": "Do not assume 1 or the larger/alphabetically last category is success; this question is required before complete-block confirmation.",
+      "questionId": "one-sample-binary-positive-level"
     }
   ],
   "selectionPolicy": {

@@ -13466,6 +13466,91 @@
       ],
       "rationale": "The binary paired design is confirmed, but complete-block structure is not. Ask this before asking block independence or omnibus scope.",
       "expectedQuestion": "For each independent participant/block, is there exactly one binary response (0/1) under every condition?"
+    },
+    {
+      "id": "cochran-q-positive-level-unknown",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "binary",
+        "nValid": 90,
+        "successLevel": 1
+      },
+      "grouping": {
+        "measurement": "within-unit-condition",
+        "levels": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "design": {
+        "dependence": "paired",
+        "pairingConfirmed": true,
+        "numberOfGroups": 3,
+        "numberOfBlocks": 30,
+        "completeBlocks": true,
+        "oneObservationPerBlockTreatment": true,
+        "missingBlockTreatmentCells": 0
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "proportion-difference",
+          "description": "Omnibus comparison of marginal success proportions across related conditions."
+        },
+        "primaryOutcome": {
+          "columnId": "response",
+          "roleConfirmed": true,
+          "measurementType": "binary",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "response"
+          ],
+          "groupColumnIds": [
+            "condition"
+          ],
+          "unitIdColumnIds": [
+            "participant_id"
+          ]
+        },
+        "design": {
+          "studyType": "repeated-measures",
+          "unitOfObservation": "participant-condition",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "paired",
+          "pairingConfirmed": true,
+          "dependenceConfirmed": true,
+          "numberOfGroups": 3,
+          "unitIdColumnIds": [
+            "participant_id"
+          ],
+          "completeBlockConfirmed": true,
+          "blocksIndependentConfirmed": true
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "omnibus",
+          "primaryComparisonFamilySpecified": "yes"
+        },
+        "measurementContext": {
+          "categoryOrderConfirmed": true
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        }
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "assume-one-is-success",
+        "recommend-cochran-q-before-success-level-confirmed"
+      ],
+      "rationale": "The binary response scale is confirmed, but the positive/event meaning has not been selected. Ask before proceeding.",
+      "expectedQuestion": "Which observed binary value represents the event or success being counted?"
     }
   ]
 }
