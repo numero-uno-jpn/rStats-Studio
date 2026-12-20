@@ -242,3 +242,16 @@ All eight fields and all array elements were checked. The translation correctly 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the one-/two-sample distinction, continuous fully specified null-CDF requirement, tie handling, D/D+/D− interpretation, and the implementation's exact-computation thresholds and work-limit caution. No correction proposed.
+
+### `test.proportion.one`
+
+**Status:** reviewed — findings.
+
+All eight fields and all array elements were checked. The translation correctly preserves the binomial model, the Clopper–Pearson and Wilson interval distinctions, the Yates correction default, null-probability boundaries, and the small-expected-count caution.
+
+**Finding 1**
+- **Field:** `interpretation[1]`
+- **Severity:** Major (ambiguity in exact two-sided p-value definition)
+- **Existing:** 「両側p値は、観測結果以下に起こりやすい結果の確率を加えます。単純に小さい方の片側確率を2倍したものではありません。」
+- **Suggested replacement:** 「両側p値は、帰無仮説のもとで観測結果と同程度以下の確率しか持たない結果について、その確率を合計します。単純に小さい方の片側確率を2倍したものではありません。」
+- **Rationale:** The current phrase 「観測結果以下に起こりやすい」 can be read as outcomes less likely than the observed outcome, rather than outcomes whose null-model probability is no greater than the observed outcome's probability. That distinction defines the exact two-sided binomial p-value and should be explicit.
