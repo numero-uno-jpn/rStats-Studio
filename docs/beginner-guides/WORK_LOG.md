@@ -1941,3 +1941,10 @@
 - Removed repeated statements about the Brunner–Munzel default alternative, beta-regression link defaults, Gray-test group/strata behavior and the proportional-hazards diagnostic time transform. In Portuguese also consolidated repeated sample-size/NaN handling, quasi-family likelihood/AIC caveats and multivariate-meta-analysis covariance warnings.
 - Kept distinct method-specific explanations where the shared vocabulary reflected different statistical points (for example, ADF versus KPSS null hypotheses and binomial versus Poisson overdispersion alternatives).
 - Next: scan for remaining near-duplicates and rerun exact structural/cross-file validation.
+
+## 2026-12-20 — Step 269: redundancy pass and validation
+
+- Re-scanned French and Brazilian Portuguese required text arrays for near-duplicate sentences. Removed redundant repetitions in Brunner–Munzel interpretation/assumptions, beta-regression link defaults, Gray-test group/strata behavior, Cox PH diagnostic defaults, quasi-family likelihood caveats and multivariate meta-analysis covariance cautions.
+- Remaining high-overlap pairs were retained because they state distinct facts (for example, Fisher versus Pearson, ADF versus KPSS, binomial versus Poisson overdispersion, and mediator versus outcome paths).
+- Re-ran exact-key and cross-file validation after the edits: **0 errors** across 168 concepts, 923 exports and all eight locales (168 entries each).
+- Next: continue the translation editorial pass, then verify final branch HEAD and report the current committed state without merging or rebasing.
