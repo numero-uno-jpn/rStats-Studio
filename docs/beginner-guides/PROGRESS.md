@@ -1463,3 +1463,8 @@
 
 - Spanish locale now contains 155/168 concepts. Concepts 151–155 cover intermittent-demand forecasting, forecast evaluation, binary, continuous and correlation meta-analysis.
 - Next batch: concepts 156–160 (incidence-rate meta-analysis, proportion meta-analysis, state-space models, single-mean meta-analysis and single-incidence-rate meta-analysis).
+
+## 2026-12-20 — Spanish localization batch 32
+
+- Spanish locale now contains 160/168 concepts. Concepts 156–160 cover comparative incidence-rate, single-proportion, state-space, single-mean and single-incidence-rate meta-analysis.
+- Next batch: concepts 161–165 (sparse single-proportion meta-analysis, product-of-coefficients mediation, moderated mediation, isotonic regression and running-median smoothing).
