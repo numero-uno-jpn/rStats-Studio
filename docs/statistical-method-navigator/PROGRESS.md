@@ -1481,3 +1481,13 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Added `one-sample-t-audit.md` with the confirmed API contract, design limits, missingness policy, R reference, and integration gates. Updated the method record's review confidence/evidence while deliberately leaving execution status `not-integrated`.
 - This step confirms the API and reference case only; adapter, UI, and Chromium verification remain pending.
 - Commits: fixture `5f4055eaa92d89f151acb6732f38a3d7689228e6`; audit `73eea52aff71c15f5077a7fa1d39d59855a9b5ef`; method evidence `a8d2d1cae438c4e77aa4b7485966ac421c193647`.
+
+
+### Step 150 — Add and test the guarded one-sample t-test adapter (2026-12-20)
+
+- Added `prepareOneSampleTInputs` and `executeOneSampleTTest`. The adapter accepts only finite numeric measurements, counts recognized missing cells, requires a prespecified complete-case policy when needed, and requires at least two complete observations.
+- Requires an explicit finite reference value, a prespecified two-sided/one-sided alternative, and a supported confidence level. Calls the public `tTest(sample, { mu, alternative, confLevel })` overload; all inferential calculations remain in rStats.js.
+- Validates the returned t/df/p/CI/estimate/reference/SE contract while permitting the infinite endpoint returned for one-sided confidence intervals.
+- Added tests for missingness accounting, input validation, reference/option forwarding, the extracted R fixture, one-sided intervals, unavailable API, and malformed results.
+- GitHub Actions run [50608830753](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50608830753) passed **202/202 Node.js tests** and the complete existing Chromium smoke suite. Browser execution of this new method is not yet wired and remains a later gate.
+- Commits: adapter `e4a349e5233530f2fc10b0b30aae8bbd8a15446e`; tests `fb46355d4d322b7a0a2eb9c9297f2f533bf7ad74`.
