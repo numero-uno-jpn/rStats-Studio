@@ -1656,3 +1656,9 @@
 - Preserved glmnet alpha/lambda path, penalty-factor and lambda-order implementation details, fold-ID requirements and nested-CV caution; structural versus sampling zeros, loglin/loglm degrees-of-freedom adjustment and convergence defaults; Bradley–Terry reference ability, tie restriction and PQL random effects; BFGS/L-BFGS-B bounds, fixed parameters and numerical-Hessian covariance; and free1way exact permutation limits, logit/Wilcoxon/Kruskal–Wallis special case and MPL_Jeffreys Wald-only inference.
 - Validated all 75 French entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
 - Result: zero structural issues. Next: translate concepts 76–80.
+## 2026-12-20 — Step 226: French translation batch 16
+
+- Translated concepts 76–80 into French: projection-pursuit regression, Tukey's resistant line, median polish, log-rank/weighted log-rank tests, and Cox proportional-hazards regression.
+- Preserved data-driven ridge-function interpretation and implementation-specific numerical differences; resistant-line outer-thirds/iteration and infinite-y handling; median-polish eps/iteration defaults and missing/infinite-cell behavior; G-rho pooled-KM weighting and independent-group assumptions; and Cox Efron ties, timefix, start<stop counting-process condition, robust/model-based SE separation and cause-specific hazard interpretation under competing risks.
+- Validated all 80 French entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
+- Result: zero structural issues. Next: translate concepts 81–85.
