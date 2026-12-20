@@ -1231,30 +1231,38 @@
       "summary": "Uses two one-sided t procedures for mean equivalence; selected implementations also test for a minimal effect beyond a prespecified bound.",
       "question": "Is the mean effect entirely inside the interval of values considered practically negligible?",
       "whenToUse": [
-        "Use for a one-sample mean, two independent means or paired mean difference when the outcome is quantitative.",
-        "Specify lower and upper bounds on the raw or stated standardized scale before analysis.",
-        "Use logTOST only for two-sample or paired comparisons of positive values; it tests a ratio of geometric means on the log scale."
+        "Use equivalence testing when the research question is whether an effect is small enough to be practically negligible, not merely whether it differs from zero.",
+        "Choose and justify the lower and upper equivalence bounds before analyzing the data. Use a one-sample, independent-sample or paired procedure to match the design.",
+        "Use `logTOST` for a ratio of geometric means from positive data in two independent or paired samples; use `tsumTOST` when only summary statistics are available."
       ],
       "assumptions": [
-        "Choose one-sample, independent-sample or paired form to match the design.",
-        "Welch's test is the default for two independent means; pooled Student inference assumes equal variances.",
-        "The mean model and sampling assumptions of the underlying t procedure must be reasonable.",
-        "At alpha 0.05, the dual confidence interval has 90% coverage.",
-        "tTOST, tsumTOST, logTOST and bootTTOST support EQU (default) or MET; tost supports equivalence only. In MET mode the one-sided alternatives are reversed and the smaller p-value is reported."
+        "The equivalence bounds represent a scientifically justified smallest effect of interest and are specified before examining the results.",
+        "The underlying one-sample, Welch, pooled Student or paired t model must be appropriate for the sampling design and data.",
+        "For two independent means, Welch is the default; pooled Student inference (`varEqual: true`) assumes a common variance. Paired analyses require correctly matched observations.",
+        "For `logTOST`, both samples must be positive and the estimand is the ratio of geometric means, not the ratio of arithmetic means.",
+        "Bootstrap resampling must preserve the design: groups are resampled separately or matched pairs are resampled together."
       ],
       "interpretation": [
-        "Equivalence is supported only if both one-sided tests reject the null hypotheses at or beyond the two bounds.",
-        "The reported p-value is the larger of the two one-sided p-values for equivalence.",
-        "The interval must lie entirely within the equivalence bounds."
+        "TOST tests two null hypotheses: the effect is at or below the lower bound, and the effect is at or above the upper bound. Equivalence is demonstrated only when both one-sided tests reject.",
+        "The combined equivalence p-value is the larger of the two one-sided p-values. At alpha = 0.05, the dual interval is 90%, and it must lie wholly inside the equivalence bounds.",
+        "A non-significant ordinary t-test is not evidence of equivalence. A TOST result of `not rejected` means the data have not demonstrated equivalence; it does not prove that a meaningful difference exists.",
+        "`tost` tests equivalence only. `tTOST`, `tsumTOST`, `logTOST` and `bootTTOST` also support `hypothesis: \"MET\"`, which tests for an effect outside the bounds and reverses the one-sided alternatives.",
+        "`tTOST` can report the raw effect and a standardized mean difference (Hedges' g by default). `logTOST` reports the ratio of geometric means after exponentiating the log-scale estimate and interval."
       ],
       "cautions": [
-        "A 95% confidence interval is not the dual interval for two one-sided tests at alpha 0.05.",
-        "A non-significant ordinary t-test does not show equivalence.",
-        "A minimal-effect test reverses the hypotheses and should not be reported as an equivalence test."
+        "The equivalence bounds must not be chosen after seeing the estimated effect or its confidence interval.",
+        "The default `confLevel: 0.95` in `tost` sets each one-sided test to alpha = 0.05; its dual confidence interval is 90%, not 95%. In the other procedures, alpha defaults to 0.05 and likewise gives a 90% dual interval.",
+        "`tost` requires two samples and is equivalence-only. `tTOST`, `tsumTOST` and `bootTTOST` support one-sample, independent or paired designs; `logTOST` supports only two independent or paired positive samples.",
+        "For paired data, incomplete pairs are removed. `tsumTOST` requires the paired correlation; if paired summary sample sizes differ, it uses the smaller size and warns.",
+        "In `tTOST`, `varEqual: true` changes the independent-sample procedure to pooled Student inference. Its standardized effect denominator also depends on design and options; report whether Hedges' correction, Glass's delta or the repeated-measures correction was used.",
+        "`logTOST`'s default ratio bounds are 0.8 to 1.25. Zero or negative observations cannot be logged; its `null` option affects only the additional two-sided t-test row, not the equivalence bounds or ratio interval.",
+        "`bootTTOST` defaults to 1999 resamples and studentized intervals. Bootstrap p-values have finite simulation resolution, and replicates with undefined statistics are omitted with a warning.",
+        "A minimal-effect test (`MET`) is not an equivalence test. Do not interpret its smaller p-value as evidence that the effect lies inside the bounds."
       ],
       "alternatives": [
-        "Use rank-based TOST when a rank/location estimand is appropriate.",
-        "Use a proportion-equivalence procedure for binary outcomes."
+        "Use rank-based TOST when a rank/location estimand is more appropriate than a mean difference.",
+        "Use a proportion-equivalence procedure for binary outcomes.",
+        "Use non-inferiority testing when only one direction of unacceptable difference is scientifically relevant."
       ]
     },
     {
