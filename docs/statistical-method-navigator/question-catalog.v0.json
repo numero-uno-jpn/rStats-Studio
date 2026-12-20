@@ -1463,6 +1463,286 @@
           }
         ]
       }
+    },
+    {
+      "id": "association-first-variable",
+      "prompt": {
+        "en": "Which is the first categorical variable in the association question?",
+        "ja": "関連を調べる最初のカテゴリー変数はどの列ですか？"
+      },
+      "help": {
+        "en": "Choose a nominal or binary column based on its scientific meaning. Numeric category codes remain labels; do not treat them as quantities.",
+        "ja": "科学的な意味に基づいて名義型または二値型の列を選択してください。数値コードはラベルとして扱い、数量とはみなしません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.association.variableAColumnId",
+      "optionsSource": "profile.categoricalAssociationCandidates",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 189,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "association"
+          },
+          {
+            "not": {
+              "path": "studyContext.association.variableAColumnId",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "association-second-variable",
+      "prompt": {
+        "en": "Which is the second, distinct categorical variable?",
+        "ja": "もう一方の、異なるカテゴリー変数はどの列ですか？"
+      },
+      "help": {
+        "en": "The same column cannot be selected twice. Choose a second nominal or binary variable that represents a distinct scientific characteristic.",
+        "ja": "同じ列を2回選ぶことはできません。異なる科学的特性を表す、もう一つの名義型または二値型の列を選んでください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.association.variableBColumnId",
+      "optionsSource": "profile.categoricalAssociationCandidates",
+      "allowNotSure": true,
+      "notSureBehavior": "leave-unset",
+      "priority": 188,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "association"
+          },
+          {
+            "path": "studyContext.association.variableAColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.association.variableBColumnId",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "association-dependence-confirmation",
+      "prompt": {
+        "en": "How were the two categorical measurements collected for each observational unit?",
+        "ja": "各観測単位について、2つのカテゴリー測定値はどのように収集されましたか？"
+      },
+      "help": {
+        "en": "The dataset profile cannot establish independence. Select the actual sampling/collection structure. A standard contingency-table independence test is not appropriate for paired, repeated, clustered, or otherwise dependent observations without a suitable model.",
+        "ja": "データプロファイルだけでは独立性を確認できません。実際の標本抽出・データ収集構造を選択してください。対応あり、反復、クラスター化など依存のある観測には、適切なモデルなしに通常の分割表独立性検定を適用できません。"
+      },
+      "answerType": "composite",
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "priority": 187,
+      "stage": "intake",
+      "fields": [
+        {
+          "id": "dependence",
+          "label": {
+            "en": "Dependence structure",
+            "ja": "観測値の依存構造"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.association.dependence",
+          "required": true,
+          "options": [
+            {
+              "value": "independent-units",
+              "label": {
+                "en": "Independent observational units",
+                "ja": "独立した観測単位"
+              }
+            },
+            {
+              "value": "paired",
+              "label": {
+                "en": "Paired measurements on the same units",
+                "ja": "同一対象の対応のある測定"
+              }
+            },
+            {
+              "value": "repeated-within-unit",
+              "label": {
+                "en": "Repeated measurements within units",
+                "ja": "対象内の反復測定"
+              }
+            },
+            {
+              "value": "clustered",
+              "label": {
+                "en": "Clustered observations",
+                "ja": "クラスター化された観測"
+              }
+            },
+            {
+              "value": "nested",
+              "label": {
+                "en": "Nested / hierarchical observations",
+                "ja": "入れ子・階層構造の観測"
+              }
+            },
+            {
+              "value": "time-series",
+              "label": {
+                "en": "Time-ordered dependent observations",
+                "ja": "時間順の依存観測"
+              }
+            },
+            {
+              "value": "unknown",
+              "label": {
+                "en": "Unknown / not confirmed",
+                "ja": "不明・未確認"
+              }
+            }
+          ]
+        },
+        {
+          "id": "dependenceConfirmed",
+          "label": {
+            "en": "Is this structure confirmed from the study design and data collection?",
+            "ja": "研究計画・データ収集方法からこの構造を確認できていますか？"
+          },
+          "type": "single-select",
+          "studyContextPath": "studyContext.association.dependenceConfirmed",
+          "required": true,
+          "options": [
+            {
+              "value": true,
+              "label": {
+                "en": "Yes",
+                "ja": "はい"
+              }
+            },
+            {
+              "value": false,
+              "label": {
+                "en": "No / uncertain",
+                "ja": "いいえ・不確か"
+              }
+            }
+          ]
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "association"
+          },
+          {
+            "path": "studyContext.association.variableAColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.variableBColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.association.dependenceConfirmed",
+              "op": "eq",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "association-inference-framework",
+      "prompt": {
+        "en": "For this 2×2 table, which sampling and inferential framework matches the study?",
+        "ja": "この2×2分割表では、どの標本抽出・推測の枠組みが研究に合っていますか？"
+      },
+      "help": {
+        "en": "Fisher's exact test conditions on both margins and targets a conditional odds ratio. It is not automatically preferred just because a cell count is small. If only group sizes were fixed by design in two independent binomial samples, an unconditional procedure may better match the design. Consult the protocol; choose unsure if this cannot be established.",
+        "ja": "Fisher正確検定は両周辺度数に条件づけた条件付きオッズ比を対象とします。セル度数が小さいという理由だけで自動的に選ぶものではありません。独立2群の二項標本で群サイズのみが設計上固定されている場合、非条件付き手法の方が設計に合うことがあります。研究計画書を確認し、判断できなければ不明を選んでください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.association.inferenceFramework",
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "priority": 186,
+      "stage": "intake",
+      "options": [
+        {
+          "value": "conditional-on-both-margins",
+          "label": {
+            "en": "Conditional inference with both margins fixed / conditioned upon",
+            "ja": "両周辺度数を固定・条件づける条件付き推測"
+          }
+        },
+        {
+          "value": "independent-binomial-samples",
+          "label": {
+            "en": "Two independent binomial samples; group sizes fixed by design",
+            "ja": "独立2群の二項標本・群サイズを設計上固定"
+          }
+        },
+        {
+          "value": "unknown",
+          "label": {
+            "en": "Not sure / sampling scheme not established",
+            "ja": "不明・標本抽出方式が未確認"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "association"
+          },
+          {
+            "path": "studyContext.association.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.association.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.categoryCountA",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.association.categoryCountB",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "not": {
+              "path": "studyContext.association.inferenceFramework",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
     }
   ]
 }
