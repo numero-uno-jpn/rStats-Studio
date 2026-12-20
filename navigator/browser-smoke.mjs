@@ -215,6 +215,51 @@ function buildWelchCsv(){
  for(const row of values)rows.push(row.join(","));
  return rows.join("\n")+"\n";
 }
+function buildPairedMeanCsv(){
+ return "before,after\\n1.2,2\\n3.4,4\\n2.2,6\\n5.1,9\\n";
+}
+
+async function testPairedMeanDifference(page){
+ await page.goto(baseUrl);
+ await page.locator("#csv").setInputFiles({name:"paired-mean.csv",mimeType:"text/csv",buffer:Buffer.from(buildPairedMeanCsv())});
+ await page.waitForFunction(()=>document.querySelector("#dataset")?.textContent==="paired-mean.csv");
+ await page.locator('[data-sheet="navigator"]').click();
+ await page.locator("#navQuestionForm").waitFor();
+ await answerQuestion(page,"What do you want to establish","Compare two paired measurements");
+ await page.locator("#navQuestionForm textarea").fill("Estimate the prespecified mean within-unit difference, first measurement minus second.");
+ await page.locator("#navQuestionForm button[type=submit]").click();
+ await answerProfileOption(page,"Which column contains the first measurement in each pair","before (");
+ await answerProfileOption(page,"Which column contains the second measurement for the same units","after (");
+ await answerQuestion(page,"How are the two selected measurements related","Same unit in both columns; one pair per row");
+ await answerQuestion(page,"Is the first measurement a meaningful quantitative variable","Yes, meaningful quantitative scale");
+ await answerQuestion(page,"Is the second measurement also on a meaningful quantitative scale","Yes, meaningful quantitative scale");
+ await answerQuestion(page,"Do both columns measure the same construct in compatible units","Yes, same construct and compatible units");
+ await answerQuestion(page,"Are different pairs independent of one another","Yes, pairs are independent across units");
+ await answerQuestion(page,"Is the mean of the within-unit differences the scientific target","Mean within-pair difference");
+ await answerQuestion(page,"Are you trying to interpret this within-unit difference as a causal intervention effect","No, describe/estimate within-unit change only");
+ await page.locator("#navigatorFlow h3").filter({hasText:"What mean difference is specified under the null hypothesis"}).waitFor();
+ await page.locator("#navQuestionForm input[type=number]").fill("0.25");
+ await page.locator("#navQuestionForm button[type=submit]").click();
+ await answerQuestion(page,"Which alternative hypothesis was specified","Two-sided");
+ await answerQuestion(page,"Which confidence level was prespecified for the mean-difference interval","95%");
+ const method=page.locator(".navigator-method").filter({hasText:"Paired t-test"});
+ await method.waitFor();
+ const runButton=page.locator('[data-navigator-run="paired-t-mean-difference"]');
+ await runButton.waitFor();
+ await runButton.click();
+ const rendered=page.locator("#navigatorFlow .navigator-execution-result, #navigatorFlow .navigator-error").first();
+ await rendered.waitFor();
+ const errors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
+ if(errors.length)throw new Error("Paired t-test execution failed: "+errors.join(" | "));
+ const result=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+ for(const expected of ["-2.275","-2.77329","3","0.0693778","-5.17253","0.622527","Complete pairs","4","Incomplete pairs excluded","0"]) {
+  if(!result.includes(expected))throw new Error("Paired t-test result missing "+expected+": "+result);
+ }
+ if(!result.includes("first − second")||!result.includes("H₀"))throw new Error("Paired t-test result omitted the difference orientation or null hypothesis: "+result);
+ process.stdout.write("Paired t-test browser execution passed: complete-pair alignment, x-minus-y orientation, R 4.6.2 t/df/p/CI reference, and non-causal interpretation.
+");
+}
+
 async function testWelchIndependentMeans(page){
  await page.goto(baseUrl);
  await page.locator("#csv").setInputFiles({name:"welch-independent-means.csv",mimeType:"text/csv",buffer:Buffer.from(buildWelchCsv())});
@@ -1362,6 +1407,9 @@ try {
   await testBinaryDiagnosticAccuracy(diagnosticAccuracyPage,
     "Case-control or enriched sample selected by disease status", "unknown", "suppressed");
   await diagnosticAccuracyPage.close();
+  const pairedMeanPage = await browser.newPage();
+  await testPairedMeanDifference(pairedMeanPage);
+  await pairedMeanPage.close();
   const welchPage = await browser.newPage();
   await testWelchIndependentMeans(welchPage);
   await welchPage.close();
