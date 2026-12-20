@@ -303,3 +303,9 @@
 
 - The Croston contract accepts non-negative numeric demand sizes, not only integer event counts; changed its outcome measurement from `count` to `quantitative_continuous` and clarified that integer counts are common but not required.
 - Removed a state-space/Kalman guide reference from the decomposition concept and added the specific MSTL contract. The guide reference remains on the state-space concept where it belongs.
+
+## 2026-12-20 — Step 43: document forecasting dispatch and defaults
+
+- Reviewed the public `forecast` and `autoArima` contracts.
+- Added the forecast horizon defaults (10 non-seasonal; twice the seasonal period), default 80%/95% prediction levels, raw-series dispatch for very short/seasonal series, and the default stepwise AICc ARIMA search with differencing selection.
+- Clarified that `forecast()` on a raw series does not always fit ARIMA.
