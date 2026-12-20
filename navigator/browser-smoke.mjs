@@ -89,6 +89,13 @@ async function testOneSampleBinaryEventLevel(page, eventLevelResponse = "0") {
   await page.locator("#navQuestionForm select").first().selectOption({ label: eventLevelResponse });
   await page.locator("#navQuestionForm button[type=submit]").click();
   await page.locator("#navigatorFlow .navigator-method h4").filter({ hasText: "Exact one-sample binomial test" }).waitFor();
+  const methodCard = page.locator("#navigatorFlow .navigator-method").filter({ hasText: "Exact one-sample binomial test" });
+  const methodText = await methodCard.innerText();
+  for (const expected of ["Target:", "Why", "Eligibility", "Assumptions", "Misuse", "Evidence", "Not integrated", "needs-integration"]) {
+    if (!methodText.includes(expected)) throw new Error("Recommendation card is missing " + expected + ": " + methodText);
+  }
+  if (await methodCard.locator("a[href^='https://']").count() === 0) throw new Error("Recommendation card has no source evidence link");
+  if (await methodCard.locator("button").count() !== 0) throw new Error("A method marked needs-integration exposed an executable button");
 }
 async function testLegacyWorksheets(page) {
   await page.goto(baseUrl);
