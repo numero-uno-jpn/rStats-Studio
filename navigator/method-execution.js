@@ -2068,7 +2068,11 @@ export function prepareDunnManyOneInputs(data,outcomeColumn,groupColumn,groupLev
 
 /** Prepare Conover many-to-one rank input using the same validated rank layout and control-first recoding. */
 export function prepareConoverManyOneInputs(data,outcomeColumn,groupColumn,groupLevels,controlGroupLevel,missingHandling,measurementType,measurementTypeConfirmed,orderedLevels,categoryOrderConfirmed){
- return prepareDunnManyOneInputs(data,outcomeColumn,groupColumn,groupLevels,controlGroupLevel,missingHandling,measurementType,measurementTypeConfirmed,orderedLevels,categoryOrderConfirmed);
+ const prepared=prepareDunnManyOneInputs(data,outcomeColumn,groupColumn,groupLevels,controlGroupLevel,missingHandling,measurementType,measurementTypeConfirmed,orderedLevels,categoryOrderConfirmed);
+ const apiLabels=prepared.apiGroupOrder.map((_,i)=>i===0?"CONOVER_CONTROL":"CONOVER_TREATMENT_"+String(i).padStart(4,"0"));
+ const apiLabelMap=Object.fromEntries(prepared.apiGroupOrder.map((label,i)=>[label,apiLabels[i]]));
+ return {...prepared,g:prepared.g.map(label=>apiLabelMap[label]),apiGroupOrder:apiLabels,
+  apiToUserLevel:Object.fromEntries(apiLabels.map((label,i)=>[label,prepared.apiToUserLevel[prepared.apiGroupOrder[i]]]))};
 }
 
 /** Execute Conover's many-to-one rank comparison with exact single-step multivariate-t inference. */
@@ -2085,7 +2089,7 @@ export function executeConoverManyOne(data,outcomeColumn,groupColumn,groupLevels
     apiResult.parameter[0]!==k-1||apiResult.parameter[1]!==df||apiResult.alternative!==alternative||
     !validColumn(apiResult.statistic)||!validColumn(apiResult.pValue)||apiResult.pValue.some(row=>row[0]<0||row[0]>1)||
     !Array.isArray(apiResult.rowNames)||apiResult.rowNames.length!==k-1||
-    !Array.isArray(apiResult.colNames)||apiResult.colNames.length!==1||apiResult.colNames[0]!=="DUNN_CONTROL"||
+    !Array.isArray(apiResult.colNames)||apiResult.colNames.length!==1||apiResult.colNames[0]!=="CONOVER_CONTROL"||
     apiResult.rowNames.some((label,i)=>label!==prepared.apiGroupOrder[i+1])||!Array.isArray(apiResult.warnings)){
   throw new TypeError("rStats.js kwManyOneConoverTest returned an invalid Conover many-to-one result.");
  }
