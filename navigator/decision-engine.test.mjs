@@ -40,6 +40,7 @@ import {
   getUnitIdCandidates,
   getRepeatedYSubjectCandidates,
   resolveOptionsSource,
+  resolveQuestion,
   synchronizeContext
 } from "./decision-engine.js";
 
@@ -1534,6 +1535,29 @@ test("synchronizes missingness and preserves event/reference choices for two-pro
  const noMissing=synchronizeContext(preserved,complete);
  assert.equal(noMissing.independentProportions.hasMissingValues,false);
  assert.equal(noMissing.independentProportions.missingHandling,"no-missing-values");
+});
+
+test("resolves two-proportion equivalence event, reference-group, and margin questions from the loaded profile",()=>{
+ const questions=JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/question-catalog.v0.json",import.meta.url),"utf8")).questions;
+ const profile={rowCount:4,columns:[
+  {id:"outcome",storageType:"string",inferredMeasurement:"binary",nValid:4,nMissing:0,nUnique:2,observedLevels:["no","yes"],possibleIdentifierSignals:[],distributionSignals:[]},
+  {id:"group",storageType:"string",inferredMeasurement:"nominal",nValid:4,nMissing:0,nUnique:2,observedLevels:["A","B"],possibleIdentifierSignals:[],distributionSignals:[]}
+ ]};
+ let context=synchronizeContext({analysisPurpose:"test-hypothesis",estimand:{kind:"equivalence-of-proportions"},
+  primaryOutcome:{columnId:"outcome",measurementType:"binary",measurementTypeConfirmed:true},
+  design:{comparisonStructure:"two-independent-groups",groupColumnId:"group",dependence:"independent-units",dependenceConfirmed:true}},profile);
+ const event=questions.find(q=>q.id==="binomial-equivalence-event-level");
+ const reference=questions.find(q=>q.id==="binomial-equivalence-reference-group");
+ assert.equal(evaluateExpression(event.when,context),true);
+ const eventContext={...context,independentProportions:{...context.independentProportions,eventLevel:"yes",independentUnitsConfirmed:true}};
+ assert.equal(evaluateExpression(reference.when,eventContext),true);
+ assert.deepEqual(resolveQuestion(event,profile,context).options.map(x=>x.value),["no","yes"]);
+ assert.deepEqual(resolveQuestion(reference,profile,eventContext).options.map(x=>x.value),["A","B"]);
+ const marginContext={...eventContext,independentProportions:{...eventContext.independentProportions,referenceGroupLevel:"A"}};
+ const margin=questions.find(q=>q.id==="binomial-equivalence-margin");
+ assert.equal(evaluateExpression(margin.when,marginContext),true);
+ assert.equal(margin.fields.find(field=>field.id==="margin").required,true);
+ assert.equal(margin.fields.find(field=>field.id==="source").required,true);
 });
 
 test("asks for asymptotic propTest prespecification only when both null expected counts are adequate",()=>{
