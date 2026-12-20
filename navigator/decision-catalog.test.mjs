@@ -755,7 +755,7 @@ const welchProfile={
  rowCount:10,
  columns:[
   {id:"column:outcome",name:"outcome",storageType:"number",inferredMeasurement:"continuous",nValid:10,nMissing:0,nUnique:10,observedLevels:[1,2,3,4,5,6,7,8,9,10],possibleIdentifierSignals:[],distributionSignals:[]},
-  {id:"column:group",name:"group",storageType:"string",inferredMeasurement:"binary",nValid:10,nMissing:0,nUnique:2,observedLevels:["A","B"],categoryCounts:{A:4,B:6},possibleIdentifierSignals:[],possibleRoleSignals:["name-suggests-group-or-condition"],distributionSignals:[]}
+  {id:"column:group",name:"group",storageType:"string",inferredMeasurement:"binary",nValid:10,nMissing:0,nUnique:2,observedLevels:["A","B"],categoryCounts:{'"A"':4,'"B"':6},possibleIdentifierSignals:[],possibleRoleSignals:["name-suggests-group-or-condition"],distributionSignals:[]}
  ]
 };
 
@@ -764,7 +764,7 @@ test("Welch mean-comparison purpose requires a continuous outcome and two adequa
  assert.deepEqual(getWelchOutcomeCandidates(welchProfile).map(item=>item.value),["column:outcome"]);
  assert.deepEqual(getWelchGroupCandidates(welchProfile).map(item=>item.value),["column:group"]);
  assert.deepEqual(getWelchGroupLevelCandidates(welchProfile,{welchMeanComparison:{groupColumnId:"column:group"}}).map(item=>item.value),["A","B"]);
- const tooSmall={...welchProfile,columns:welchProfile.columns.map(column=>column.id==="column:group"?{...column,categoryCounts:{A:1,B:9}}:column)};
+ const tooSmall={...welchProfile,columns:welchProfile.columns.map(column=>column.id==="column:group"?{...column,categoryCounts:{'"A"':1,'"B"':9}}:column)};
  assert.equal(getAnalysisPurposeCandidates(tooSmall).some(item=>item.value==="compare-two-independent-means"),false);
 });
 
