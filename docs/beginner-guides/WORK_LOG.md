@@ -1176,3 +1176,10 @@
 - Preserved repeated-measures covariance interpretation and epsilon corrections; distinction among standardized denominators and small-sample corrections; eta-squared versus partial eta-squared/omega-squared; and risk difference, risk ratio, odds ratio and paired-data caveats.
 - Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 45 of 168 entries.
 - Next: translate concepts 46–50, covering odds/risk/rate measures, diagnostic test accuracy, time-dependent diagnostic accuracy, linear regression and ANOVA.
+
+## 2026-12-20 — Step 154: Spanish translation batch 10
+
+- Translated concepts 46–50 into Spanish: risk/odds/rate measures, binary diagnostic accuracy, time-dependent diagnostic accuracy, linear regression and ANOVA.
+- Preserved risk difference versus risk ratio versus odds ratio and case-control limitations; 2×2 diagnostic table orientation and prevalence-dependent predictive values; cumulative/dynamic AUC case/control definitions and competing-risk alternatives; conditional coefficient interpretation and weighted-least-squares limits; and Type I/II/III sums-of-squares, Welch one-way default and repeated-measures error-stratum distinctions.
+- Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 50 of 168 entries.
+- Next: translate concepts 51–55, covering repeated-measures ANOVA, estimated marginal means/contrasts, generalized linear models, logistic regression and Poisson regression.
