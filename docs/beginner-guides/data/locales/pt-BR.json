@@ -2697,6 +2697,335 @@
         "Use um modelo de Cox com efeitos dependentes do tempo quando covariáveis ou efeitos mudarem durante o acompanhamento.",
         "Use estimação de incidência acumulada quando o alvo for a probabilidade absoluta de um evento na presença de riscos concorrentes."
       ]
+    },
+    {
+      "id": "model.survival.time-dependent",
+      "title": "Modelos de Cox com covariáveis ou efeitos dependentes do tempo",
+      "summary": "Usa intervalos de risco start/stop ou transformações temporais para representar covariáveis que mudam ou efeitos não proporcionais.",
+      "question": "Como o risco se relaciona com preditores cujos valores ou efeitos mudam durante o acompanhamento?",
+      "whenToUse": [
+        "Use dados de processo de contagem quando os valores das covariáveis de um sujeito mudarem ao longo do tempo ou quando for necessário representar entrada tardia/múltiplos intervalos.",
+        "Use um coeficiente variável no tempo quando o próprio efeito de um preditor mudar com o tempo.",
+        "Use tmerge para construir intervalos (tstart, tstop] específicos por sujeito e adicionar covariáveis/eventos dependentes do tempo; use survSplit para cortar intervalos de sobrevivência existentes em tempos especificados."
+      ],
+      "assumptions": [
+        "Os intervalos de cada sujeito são ordenados e não se sobrepõem; o conjunto sob risco usa start < t <= stop.",
+        "Covariáveis dependentes do tempo devem estar disponíveis sem usar informações posteriores ao início do intervalo.",
+        "Covariáveis variáveis no tempo e coeficientes variáveis no tempo são estruturas distintas do modelo.",
+        "A hipótese comum de riscos proporcionais é relaxada somente para termos explicitamente definidos com efeito variável no tempo.",
+        "A primeira chamada de tmerge exige uma linha por sujeito; dados posteriores são vinculados por id. Em tempos empatados, tdc/event mantêm o último valor, enquanto cumtdc/cumevent somam valores."
+      ],
+      "interpretation": [
+        "Uma covariável dependente do tempo altera o valor do preditor, enquanto o coeficiente pode permanecer constante.",
+        "Um coeficiente variável no tempo altera a razão de riscos instantâneos ao longo do tempo, mesmo que o valor do preditor seja fixo.",
+        "O modelo estima efeitos condicionais a estar sob risco em cada tempo de evento.",
+        "Uma atualização tdc passa a valer a partir de seu tempo de atualização; uma atualização ausente é descartada por padrão e o último valor observado é carregado adiante. O atraso padrão é zero."
+      ],
+      "cautions": [
+        "Usar informação futura em uma covariável dependente do tempo pode introduzir viés de tempo imortal ou de antecipação.",
+        "Limites incorretos de intervalos alteram quais sujeitos são considerados sob risco.",
+        "A opção de transformação temporal de Cox expande os dados nos tempos de evento e pode aumentar o custo computacional.",
+        "survSplit corta somente em pontos estritamente internos a um intervalo e mantém o evento na última parte; verifique a codificação de status e os limites dos episódios resultantes."
+      ],
+      "alternatives": [
+        "Use um modelo Cox padrão para covariáveis basais fixas sob riscos proporcionais.",
+        "Use um modelo paramétrico de sobrevivência quando a distribuição temporal e os efeitos das covariáveis forem melhor representados parametricamente."
+      ]
+    },
+    {
+      "id": "model.survival.frailty",
+      "title": "Modelos Cox de efeitos mistos e fragilidade",
+      "summary": "Adiciona efeitos aleatórios Gaussianos a um modelo Cox para representar diferenças latentes de risco entre conglomerados ou sujeitos.",
+      "question": "Como as covariáveis se relacionam com os riscos de evento após considerar variação de risco não observada no nível do grupo?",
+      "whenToUse": [
+        "Use quando sujeitos estiverem aninhados em locais, famílias ou outros grupos e um efeito latente de risco específico do conglomerado tiver significado científico.",
+        "Use coxme para efeitos aleatórios Gaussianos no modelo Cox."
+      ],
+      "assumptions": [
+        "Os efeitos aleatórios seguem a distribuição Gaussiana especificada e representam a estrutura de agrupamento.",
+        "A verossimilhança parcial e sua aproximação numérica devem ser adequadas.",
+        "O modelo estima efeitos condicionais aos efeitos aleatórios, não efeitos médios populacionais.",
+        "coxme exige um termo de efeitos aleatórios e usa efeitos aleatórios Gaussianos. Sua aproximação esparsa padrão é [50, 0,02]; sparse = false solicita a aproximação exata de Laplace."
+      ],
+      "interpretation": [
+        "Efeitos fixos descrevem razões de riscos instantâneos condicionais aos efeitos aleatórios do grupo.",
+        "Variâncias de efeitos aleatórios descrevem heterogeneidade do risco basal entre grupos.",
+        "A aproximação esparsa padrão e o tratamento exato de empates temporais diferem de coxph."
+      ],
+      "cautions": [
+        "Uma variância sanduíche robusta em coxph não é o mesmo que um modelo de fragilidade/efeitos aleatórios.",
+        "Verossimilhança parcial monótona pode produzir um aviso de que um coeficiente pode ser infinito; esse coeficiente retornado não é uma estimativa convergida.",
+        "A aproximação esparsa pode afetar a precisão numérica.",
+        "coxme compara tempos de evento exatamente, ao contrário do comportamento de ajuste temporal de coxph. Pesos devem ser positivos e finitos; uma verossimilhança parcial monótona pode retornar um coeficiente não convergido com aviso."
+      ],
+      "alternatives": [
+        "Use coxph com variância robusta por conglomerado quando desejar inferência robusta sem modelar um efeito aleatório.",
+        "Use um modelo Cox padrão quando os sujeitos forem independentes."
+      ]
+    },
+    {
+      "id": "model.survival.competing",
+      "title": "Incidência acumulada de riscos concorrentes e regressão Fine–Gray",
+      "summary": "Estima a probabilidade de uma causa específica de evento ao longo do tempo e modela seu risco de subdistribuição quando outras causas podem ocorrer primeiro.",
+      "question": "Qual é a probabilidade de ocorrer o evento de interesse até o tempo t quando outros tipos de evento podem impedi-lo?",
+      "whenToUse": [
+        "Use estimação de incidência acumulada quando houver várias causas de evento mutuamente exclusivas.",
+        "Use regressão Fine–Gray quando o alvo forem efeitos de covariáveis sobre o risco de subdistribuição."
+      ],
+      "assumptions": [
+        "Eventos concorrentes são resultados distintos e não devem ser tratados como censura independente comum para estimar risco absoluto.",
+        "O estimador de Aalen–Johansen estima incidência acumulada.",
+        "A regressão Fine–Gray usa pesos de censura e modela um risco de subdistribuição; sua razão de riscos difere da razão de riscos instantâneos de Cox específica da causa.",
+        "A distribuição de censura e a codificação das causas devem ser especificadas corretamente.",
+        "Pesos de censura de Fine–Gray são estimados pela distribuição de censura; curvas de censura separadas podem ser usadas para cengroup. Em cuminc, strata afeta o teste de Gray, mas não as curvas de incidência acumulada estimadas.",
+        "cuminc usa por padrão cencode = 0 e trata todos os outros códigos de status como causas de evento. Sem grupo, retorna curvas, mas não calcula o teste de Gray; strata afeta somente o teste."
+      ],
+      "interpretation": [
+        "Uma curva de incidência acumulada estima a probabilidade de o evento de interesse ocorrer até cada tempo na presença de eventos concorrentes.",
+        "Um coeficiente Fine–Gray é interpretado na escala de risco de subdistribuição.",
+        "A incidência acumulada entre todas as causas é limitada pelo fato de que um sujeito pode experimentar somente um primeiro evento.",
+        "crr usa por padrão failcode = 1 e cencode = 0. Estima pesos de censura com survfit e pode estimar curvas de censura separadas por cengroup; a variância sanduíche no nível do sujeito fica ativada por padrão."
+      ],
+      "cautions": [
+        "Não use Kaplan–Meier tratando eventos concorrentes como censurados para estimar probabilidade absoluta de evento; isso geralmente superestima a incidência.",
+        "Não interprete uma razão de riscos instantâneos Fine–Gray como razão de riscos instantâneos específica da causa.",
+        "Especifique explicitamente o evento de interesse e as causas concorrentes.",
+        "crr usa por padrão 10 iterações de Newton e retorna coeficientes mesmo se a convergência não for alcançada; examine a convergência antes de interpretar o ajuste."
+      ],
+      "alternatives": [
+        "Use regressão de Cox específica da causa quando o estimando científico for o risco instantâneo específico da causa; censurar outros tipos de evento não estima a incidência acumulada.",
+        "Use o teste de Gray para comparar curvas de incidência acumulada entre grupos."
+      ]
+    },
+    {
+      "id": "test.survival.gray",
+      "title": "Teste de Gray para incidência acumulada de riscos concorrentes",
+      "summary": "Compara funções de incidência acumulada para uma causa de evento especificada entre grupos independentes.",
+      "question": "Os grupos diferem na probabilidade de experimentar o evento de interesse ao longo do tempo quando há eventos concorrentes?",
+      "whenToUse": [
+        "Use quando o resultado incluir tipos de evento concorrentes e o objetivo for comparar incidência acumulada entre pelo menos dois grupos.",
+        "Especifique a causa do evento e qualquer parâmetro de ponderação antes de interpretar o teste."
+      ],
+      "assumptions": [
+        "Os sujeitos são independentes entre grupos.",
+        "Códigos de evento de interesse, evento concorrente e censura estão especificados corretamente.",
+        "O teste usa o estimador de incidência acumulada de Aalen–Johansen e uma estatística ponderada.",
+        "O peso padrão é rho = 0 (G(t-)^0); são necessários pelo menos dois grupos e cencode assume 0 por padrão."
+      ],
+      "interpretation": [
+        "Um valor p pequeno indica evidência de que as funções de incidência acumulada diferem para a causa selecionada.",
+        "O parâmetro rho controla o peso G(t-)^rho no teste; não altera as curvas estimadas.",
+        "O teste usa estimativas de incidência acumulada de Aalen–Johansen e correções de variância para amostras finitas em tempos empatados tanto na causa-alvo quanto nas causas concorrentes."
+      ],
+      "cautions": [
+        "O teste de Gray não é o teste log-rank comum para sobrevivência global.",
+        "Sem uma variável de grupo, curvas de incidência acumulada são retornadas, mas nenhum teste de Gray é calculado.",
+        "A definição de eventos concorrentes e da causa de interesse determina a questão testada.",
+        "A opção strata altera o ajuste do teste de Gray, mas não as curvas de incidência acumulada; sem variável de grupo, nenhum teste de Gray é calculado."
+      ],
+      "alternatives": [
+        "Use o teste log-rank para comparar curvas gerais de sobrevivência livre de evento quando riscos concorrentes não forem o alvo.",
+        "Use regressão Fine–Gray para efeitos de risco de subdistribuição ajustados por covariáveis."
+      ]
+    },
+    {
+      "id": "model.survival.parametric",
+      "title": "Regressão paramétrica de sobrevivência",
+      "summary": "Ajusta uma distribuição especificada do tempo de sobrevivência e relaciona seus parâmetros a preditores, geralmente com interpretação de tempo de vida acelerado.",
+      "question": "Como os preditores alteram a distribuição ou o tempo típico até o evento sob um modelo paramétrico escolhido?",
+      "whenToUse": [
+        "Use quando uma distribuição paramétrica de tempo de sobrevivência for cientificamente plausível ou útil para extrapolação.",
+        "Escolha uma distribuição como Weibull, valor extremo, logística, Gaussiana ou t conforme a forma e a interpretação necessárias.",
+        "Os tipos de censura aceitos são right, left, interval e interval2. Dados de processo de contagem start/stop não são aceitos."
+      ],
+      "assumptions": [
+        "A distribuição paramétrica escolhida e seu comportamento de cauda são apropriados.",
+        "Censura à direita, à esquerda ou por intervalo deve ser representada corretamente.",
+        "A implementação atual não aceita dados de processo de contagem start/stop.",
+        "A distribuição padrão é Weibull.",
+        "O tipo de censura padrão é right e a distribuição padrão é Weibull. A distribuição t usa por padrão 4 graus de liberdade (mínimo 3); dados censurados por intervalo exigem um segundo valor temporal."
+      ],
+      "interpretation": [
+        "Na interpretação AFT, coeficientes exponenciados são razões de tempo: valores acima de um indicam tempos de evento mais longos sob a codificação do modelo.",
+        "A escala e a distribuição determinam a relação entre o preditor linear e a distribuição do tempo de sobrevivência.",
+        "Curvas de sobrevivência e quantis preditos dependem da distribuição ajustada."
+      ],
+      "cautions": [
+        "Razões de tempo AFT não são razões de riscos instantâneos de Cox.",
+        "Uma distribuição de cauda incorreta pode tornar extrapolações de longo prazo pouco confiáveis.",
+        "O modelo Weibull padrão não deve ser escolhido sem verificar o ajuste.",
+        "Pesos de caso devem ser estritamente positivos. Uma escala fixa não pode ser combinada com múltiplos estratos; linhas do modelo ausentes são omitidas."
+      ],
+      "alternatives": [
+        "Use regressão de Cox quando for preferível deixar o risco basal sem especificação.",
+        "Use estimativas Kaplan–Meier para curvas descritivas não paramétricas de sobrevivência."
+      ]
+    },
+    {
+      "id": "model.survival.rmst",
+      "title": "Tempo médio de sobrevivência restrito (RMST)",
+      "summary": "Calcula a área sob a curva de sobrevivência até um horizonte temporal fixo e compara esse tempo livre de evento médio entre dois braços.",
+      "question": "Quanto tempo livre de evento um grupo experimenta, em média, durante as primeiras tau unidades de acompanhamento?",
+      "whenToUse": [
+        "Use quando um horizonte temporal fixo for significativo e um resumo por probabilidade de sobrevivência ou razão de riscos instantâneos não for suficiente.",
+        "Escolha tau previamente e assegure acompanhamento adequado de ambos os braços até esse horizonte."
+      ],
+      "assumptions": [
+        "O horizonte tau está dentro da faixa de acompanhamento suportada por ambos os braços.",
+        "O indicador de dois braços é codificado como 0/1 na implementação.",
+        "Estimativas não ajustadas usam curvas Kaplan–Meier; contrastes ajustados por covariáveis usam equações de estimação de Tian, Zhao e Wei.",
+        "A censura deve ser tratada adequadamente pelo estimador de sobrevivência.",
+        "Se tau for omitido, é definido como o maior tempo de acompanhamento sustentado por ambos os braços. Um tau explícito deve ser pelo menos a primeira observação retida e não maior que esse limite superior comum."
+      ],
+      "interpretation": [
+        "RMST é a área sob a curva de sobrevivência do tempo zero até tau.",
+        "Tempo médio restrito perdido é tau menos RMST.",
+        "A diferença de RMST é medida em unidades de tempo e pode ser interpretada como tempo livre de evento adicional até tau."
+      ],
+      "cautions": [
+        "Alterar tau altera o estimando e pode alterar o resultado.",
+        "Se o acompanhamento for esparso perto de tau, a estimativa pode ser instável.",
+        "RMST não é o mesmo que tempo mediano de sobrevivência nem razão de riscos instantâneos.",
+        "Os códigos 0 e 1 de ambos os braços devem estar representados até tau. Linhas com tempo, status, braço ou covariáveis ausentes são omitidas, e códigos de status não aceitos são descartados com aviso."
+      ],
+      "alternatives": [
+        "Use regressão de Cox para um resumo de efeito de riscos proporcionais.",
+        "Use curvas Kaplan–Meier para sobrevivência descritiva durante todo o acompanhamento observado."
+      ]
+    },
+    {
+      "id": "test.survival.ph",
+      "title": "Teste da hipótese de riscos proporcionais",
+      "summary": "Usa resíduos de Schoenfeld escalados para testar se coeficientes do modelo Cox ajustado mudam sistematicamente ao longo do tempo.",
+      "question": "Há evidência de que o efeito de uma covariável sobre o risco instantâneo muda durante o acompanhamento?",
+      "whenToUse": [
+        "Use após ajustar um modelo Cox quando riscos proporcionais forem uma hipótese importante.",
+        "Examine tanto os testes por termo quanto o teste global, junto com gráficos de resíduos."
+      ],
+      "assumptions": [
+        "O diagnóstico usa as linhas retidas pelo modelo Cox ajustado.",
+        "O teste usa o procedimento de escore de Grambsch e Therneau.",
+        "A transformação temporal escolhida determina como tendências dos resíduos são avaliadas.",
+        "A transformação temporal padrão é Kaplan–Meier; termos com várias colunas são agrupados em um teste por padrão, e uma linha de teste global é incluída.",
+        "A transformação temporal padrão é km; colunas de coeficientes agrupadas são condensadas em um termo e a linha de teste global é incluída por padrão."
+      ],
+      "interpretation": [
+        "Um valor p pequeno para um termo sugere que seu coeficiente pode variar ao longo do tempo.",
+        "Um valor p global pequeno sugere evidência contra a hipótese geral de riscos proporcionais.",
+        "Uma tendência suave nos resíduos de Schoenfeld escalados pode ajudar a descrever a direção da variação temporal."
+      ],
+      "cautions": [
+        "O diagnóstico não reajusta o modelo Cox.",
+        "Variâncias robustas ou agrupadas do ajuste original não são usadas por este teste.",
+        "Um teste não significativo não prova riscos proporcionais, especialmente com poucos eventos.",
+        "coxZph exige um CoxphResult que retenha suas linhas processadas e pelo menos um evento. Não usa a variância robusta ou agrupada do modelo ajustado."
+      ],
+      "alternatives": [
+        "Ajuste um modelo com coeficiente variável no tempo quando o efeito mudar com o tempo.",
+        "Estratifique por um fator que viole riscos proporcionais quando seu coeficiente não for de interesse.",
+        "Use um modelo de tempo de vida acelerado se suas hipóteses paramétricas forem apropriadas."
+      ]
+    },
+    {
+      "id": "meta.effect-size",
+      "title": "Tamanhos de efeito para meta-análise",
+      "summary": "Converte resultados de cada estudo em uma estimativa de efeito comparável e uma variância amostral para combinação.",
+      "question": "Qual medida de efeito pode ser calculada de forma consistente entre os estudos e quanta incerteza existe na estimativa de cada estudo?",
+      "whenToUse": [
+        "Use `escalc` para converter contagens brutas, médias, desvios-padrão, tamanhos amostrais, pessoas-tempo ou correlações de cada estudo em uma estimativa de efeito yi e variância amostral vi antes de ajustar uma meta-análise.",
+        "Escolha a medida correspondente ao resultado e ao estimando: diferenças ou razões de risco/odds/taxa, proporções, diferenças de médias, diferenças médias padronizadas ou correlações."
+      ],
+      "assumptions": [
+        "Todas as entradas de uma medida descrevem o mesmo conjunto de estudos na mesma ordem e têm comprimentos vetoriais iguais.",
+        "Grupo 1 e grupo 2 são definidos consistentemente entre estudos; inverter os grupos inverte diferenças e toma o recíproco de razões.",
+        "A medida de efeito e a fórmula de variância escolhidas são apropriadas ao delineamento e ao processo amostral."
+      ],
+      "interpretation": [
+        "Os valores yi e vi retornados são quantidades no nível do estudo; `escalc` não os combina. Um modelo posterior `rma` ou outra meta-análise os combina.",
+        "RR e OR são retornados na escala logarítmica; IRR também é transformado em log. PLO, PLN e IRLN são transformações logit/log. RD, IRD, MD e PR permanecem em suas escalas originais.",
+        "SMD é g de Hedges com correção para pequenas amostras, não d de Cohen sem correção. MD usa variância amostral não combinada.",
+        "ZCOR é a transformação z de Fisher de uma correlação, com variância 1/(n−3)."
+      ],
+      "cautions": [
+        "A implementação aceita 13 medidas (RR, OR, RD, PETO, IRR, IRD, PLO, PLN, PR, IRLN, MD, SMD e ZCOR), mas o texto de restrições do contrato atual da API lista apenas seis. O guia segue a união aceita em execução.",
+        "A correção de continuidade padrão é 0,5 com `to: \"only0\"`; ela é aplicada a todas as células/contagens relevantes de um estudo quando qualquer uma é zero. `to: \"if0all\"` aplica a todos os estudos se qualquer estudo tiver zero; `all` sempre aplica e `none` nunca aplica.",
+        "`drop00: true` não remove estudos da saída; retorna NaN para estudos sem eventos nos dois grupos ou sem não eventos nos dois grupos. Filtre yi/vi não finitos antes de chamar `rma`.",
+        "As opções de correção são implementadas para todas as medidas baseadas em contagens, embora o contrato atual as descreva somente para medidas 2×2.",
+        "Para ZCOR, tamanhos amostrais de 3 ou menos produzem variância NaN e aviso; correlações exatamente ±1 produzem z de Fisher infinito.",
+        "Para MD/SMD, cada grupo precisa de mais de uma observação. SMD exige DP combinado diferente de zero para efeito finito; verifique se os DP relatados são desvios-padrão, não erros-padrão.",
+        "Uma correção de continuidade altera a estimativa e a variância do estudo. Relate-a, especialmente para dados esparsos, e considere análises de sensibilidade com políticas de correção diferentes.",
+        "Não interprete yi como resultado combinado nem vi como intervalo de confiança; ambos são entradas no nível do estudo para um modelo posterior."
+      ],
+      "alternatives": [
+        "Use yi/vi brutos diretamente com `rma` quando os tamanhos de efeito já tiverem sido calculados.",
+        "Use modelos lineares generalizados mistos para resultados binários ou de contagem esparsos quando uma aproximação normal no nível do estudo for questionável.",
+        "Use meta-análise multivariada quando vários resultados correlacionados por estudo forem sintetizados conjuntamente."
+      ]
+    },
+    {
+      "id": "meta.random_effects",
+      "title": "Meta-análise de efeitos fixos/iguais e efeitos aleatórios",
+      "summary": "Combina estimativas de efeito dos estudos considerando erro amostral dentro do estudo e, em um modelo de efeitos aleatórios, variação dos efeitos verdadeiros entre estudos.",
+      "question": "Qual é o efeito médio entre os estudos e quanto o efeito verdadeiro pode variar de um estudo para outro?",
+      "whenToUse": [
+        "Use quando vários estudos independentes estimarem um efeito comum ou relacionado.",
+        "Escolha efeitos iguais quando todos os estudos forem considerados como tendo um único efeito verdadeiro; escolha efeitos aleatórios quando os efeitos verdadeiros variarem entre estudos."
+      ],
+      "assumptions": [
+        "Cada estudo contribui com uma estimativa de efeito e uma variância amostral.",
+        "O modelo convencional de efeitos aleatórios supõe que os efeitos verdadeiros dos estudos seguem uma distribuição, geralmente normal, em torno de um efeito médio.",
+        "Os estudos são independentes; vários efeitos de um mesmo estudo exigem abordagem multinível/multivariada ou robusta.",
+        "O estimador tau-quadrado padrão em rma é REML.",
+        "O estimador tau-quadrado padrão é REML; testes dos coeficientes usam por padrão testes z e intervalos de confiança de 95%. Estimadores de efeitos aleatórios exigem variâncias amostrais intr estudo positivas; variâncias zero são aceitas somente em ajustes EE/FE."
+      ],
+      "interpretation": [
+        "A estimativa combinada é a estimativa do efeito médio na distribuição de estudos.",
+        "Tau-quadrado estima a variância entre estudos; I-quadrado resume a parcela da variação observada atribuída à heterogeneidade segundo sua definição.",
+        "Um intervalo de confiança descreve a incerteza do efeito médio; um intervalo de predição descreve a faixa esperada para um novo estudo."
+      ],
+      "cautions": [
+        "Um modelo de efeitos aleatórios não torna estudos heterogêneos automaticamente comparáveis.",
+        "A média combinada pode ocultar diferenças importantes de populações, intervenções ou resultados.",
+        "Uma estimativa precisa da média não implica que efeitos em novos contextos serão precisos ou semelhantes.",
+        "Os estimadores tau-quadrado disponíveis fazem hipóteses diferentes e podem se comportar de forma diferente com poucos estudos; relate o estimador usado."
+      ],
+      "alternatives": [
+        "Use meta-análise multinível ou multivariada para efeitos dependentes.",
+        "Use modelos Mantel–Haenszel, Peto ou binomial-normal para dados binários esparsos.",
+        "Use meta-regressão para moderadores no nível do estudo definidos previamente."
+      ]
+    },
+    {
+      "id": "meta.moderator",
+      "title": "Meta-regressão e análise de subgrupos",
+      "summary": "Examina se características dos estudos estão associadas a diferenças nos tamanhos de efeito entre estudos.",
+      "question": "Os efeitos diferem sistematicamente conforme características do estudo, como dose, delineamento ou população?",
+      "whenToUse": [
+        "Use quando moderadores forem medidos para cada estudo e uma hipótese científica explicar por que podem responder por variação de efeitos.",
+        "Use análise de subgrupos para moderadores categóricos e meta-regressão para moderadores contínuos ou múltiplos."
+      ],
+      "assumptions": [
+        "Cada valor de moderador deve estar alinhado ao efeito e à variância correspondentes do estudo.",
+        "A análise baseia-se na variação entre estudos e pode ser confundida por diferenças entre estudos.",
+        "O modelo herda o método tau-quadrado da meta-análise principal.",
+        "Os dados dos moderadores devem ter uma linha por estudo na meta-análise original. O ajuste herda o estimador tau-quadrado da análise principal."
+      ],
+      "interpretation": [
+        "Um coeficiente moderador descreve uma associação no nível do estudo entre a característica e o tamanho de efeito.",
+        "O teste de meta-regressão avalia se o moderador explica parte da variação nos efeitos dos estudos.",
+        "Pode permanecer heterogeneidade residual após incluir moderadores.",
+        "A análise de subgrupos reajusta a mesma meta-análise dentro de cada subgrupo. Q.b compara estimativas de subgrupos e Q.w resume heterogeneidade dentro dos subgrupos; tauCommon usa um tau-quadrado compartilhado de uma meta-regressão de subgrupos."
+      ],
+      "cautions": [
+        "Associações no nível do estudo não estabelecem efeitos no nível individual; isso é a falácia ecológica.",
+        "Meta-regressão com poucos estudos é instável e pode causar sobreajuste.",
+        "Valores ausentes de moderadores podem fazer com que estudos sejam omitidos do ajuste do modelo.",
+        "Estudos com moderadores ausentes ou peso zero são omitidos do ajuste; valores infinitos de moderadores causam erro. Relate o número de estudos retidos."
+      ],
+      "alternatives": [
+        "Use meta-análise de dados individuais de participantes para modificação de efeito no nível do participante.",
+        "Use um modelo multinível quando vários efeitos dependentes vierem de cada estudo."
+      ]
     }
   ]
 }
