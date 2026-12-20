@@ -1120,3 +1120,10 @@
 - Preserved Welch versus pooled Student variance assumptions, paired-difference direction and formula syntax; Pearson/Fisher/Boschloo scope and expected-count caveats; Kaplan–Meier event/censor coding, counting-process risk sets and Nelson–Aalen defaults; and per-group sample-size units and power assumptions.
 - Checked JSON serialization, concept order, exact English field-key parity, non-empty required text and five-entry count. Spanish locale now contains 5 of 168 entries.
 - Next: translate concepts 6–10, covering one-sample t tests, chi-square goodness of fit, location/spread summaries, distribution shape and distribution plots.
+
+## 2026-12-20 — Step 146: Spanish translation batch 2
+
+- Translated concepts 6–10 into Spanish: one-sample t test, chi-square goodness of fit, location/spread summaries, distribution shape and distribution plots.
+- Preserved the distinction between a confidence interval for the mean and a test against a reference value; expected-probability and degrees-of-freedom requirements; sample-variance denominator n−1 and Hyndman–Fan/Tukey quantile conventions; skewness/kurtosis estimator types and excess-kurtosis definition; and histogram bin, ECDF, density bandwidth and non-finite-value behavior.
+- Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 10 of 168 entries.
+- Next: translate concepts 11–15, covering frequency summaries, outlier summaries, correlation, partial correlation and ordinal association.
