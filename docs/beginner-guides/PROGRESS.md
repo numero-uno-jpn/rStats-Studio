@@ -267,3 +267,9 @@
 - The multivariate-analysis review found that the English PCA explanation omitted the implementation's covariance divisor and default covariance-based scaling; added both explicitly.
 - Consolidated duplicate MANOVA rank requirements while retaining the missing-row omission and infinite-response rejection rules.
 - No concept count or export mapping changed.
+
+## 2026-12-20 — Step 37: keep binary and time-dependent ROC descriptions within scope
+
+- Removed a repeated cumulative/dynamic case/control definition from the time-dependent ROC data contract.
+- Removed the multiclass AUC explanation from the binary ROC entry; the separate multiclass concept is the authoritative explanation for Hand–Till averaging.
+- Avoided repeating the competing-risk control-definition caveat in both the "when to use" and assumptions sections.
