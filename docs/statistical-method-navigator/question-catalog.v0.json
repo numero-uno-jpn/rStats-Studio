@@ -5248,8 +5248,8 @@
       "answerType": "single-select",
       "studyContextPath": "studyContext.roleBindings.indexTestColumnId",
       "optionsSource": "profile.diagnosticBinaryCandidates",
-      "allowNotSure": true,
-      "notSureBehavior": "store-unsure",
+      "allowNotSure": false,
+      "notSureBehavior": "leave-unset",
       "when": {
         "all": [
           {
@@ -5282,8 +5282,8 @@
       "answerType": "single-select",
       "studyContextPath": "studyContext.roleBindings.referenceStandardColumnId",
       "optionsSource": "profile.diagnosticReferenceCandidates",
-      "allowNotSure": true,
-      "notSureBehavior": "store-unsure",
+      "allowNotSure": false,
+      "notSureBehavior": "leave-unset",
       "when": {
         "all": [
           {
@@ -5341,6 +5341,16 @@
               "op": "exists",
               "value": true
             }
+          },
+          {
+            "path": "studyContext.measurementContext.referenceStandardDescription",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.measurementContext.referenceStandardDescription",
+            "op": "neq",
+            "value": ""
           }
         ]
       }
@@ -5379,6 +5389,28 @@
               "path": "studyContext.measurementContext.positiveReferenceStandardLevel",
               "op": "exists",
               "value": true
+            }
+          },
+          {
+            "path": "studyContext.measurementContext.referenceStandardDescription",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.measurementContext.referenceStandardDescription",
+            "op": "neq",
+            "value": ""
+          },
+          {
+            "path": "studyContext.measurementContext.positiveIndexTestLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.measurementContext.positiveIndexTestLevel",
+              "op": "eq",
+              "value": "unsure"
             }
           }
         ]
@@ -5438,6 +5470,30 @@
               "path": "studyContext.diagnosticAccuracy.independentSubjectsConfirmed",
               "op": "exists",
               "value": true
+            }
+          },
+          {
+            "path": "studyContext.measurementContext.referenceStandardDescription",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.measurementContext.referenceStandardDescription",
+            "op": "neq",
+            "value": ""
+          },
+          {
+            "not": {
+              "path": "studyContext.measurementContext.positiveIndexTestLevel",
+              "op": "eq",
+              "value": "unsure"
+            }
+          },
+          {
+            "not": {
+              "path": "studyContext.measurementContext.positiveReferenceStandardLevel",
+              "op": "eq",
+              "value": "unsure"
             }
           }
         ]
@@ -5641,6 +5697,48 @@
               "op": "exists",
               "value": true
             }
+          },
+          {
+            "path": "studyContext.measurementContext.referenceStandardDescription",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.measurementContext.referenceStandardDescription",
+            "op": "neq",
+            "value": ""
+          },
+          {
+            "not": {
+              "path": "studyContext.measurementContext.positiveIndexTestLevel",
+              "op": "eq",
+              "value": "unsure"
+            }
+          },
+          {
+            "not": {
+              "path": "studyContext.measurementContext.positiveReferenceStandardLevel",
+              "op": "eq",
+              "value": "unsure"
+            }
+          },
+          {
+            "path": "studyContext.diagnosticAccuracy.independentSubjectsConfirmed",
+            "op": "eq",
+            "value": "independent-one-row-per-subject"
+          },
+          {
+            "path": "studyContext.diagnosticAccuracy.referenceStandardVerification",
+            "op": "eq",
+            "value": "all-participants-same-reference"
+          },
+          {
+            "path": "studyContext.diagnosticAccuracy.samplingFramework",
+            "op": "in",
+            "value": [
+              "representative-or-consecutive",
+              "case-control-or-enriched"
+            ]
           }
         ]
       }
@@ -5707,6 +5805,62 @@
               "op": "exists",
               "value": true
             }
+          },
+          {
+            "path": "studyContext.measurementContext.referenceStandardDescription",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.measurementContext.referenceStandardDescription",
+            "op": "neq",
+            "value": ""
+          },
+          {
+            "not": {
+              "path": "studyContext.measurementContext.positiveIndexTestLevel",
+              "op": "eq",
+              "value": "unsure"
+            }
+          },
+          {
+            "not": {
+              "path": "studyContext.measurementContext.positiveReferenceStandardLevel",
+              "op": "eq",
+              "value": "unsure"
+            }
+          },
+          {
+            "path": "studyContext.diagnosticAccuracy.independentSubjectsConfirmed",
+            "op": "eq",
+            "value": "independent-one-row-per-subject"
+          },
+          {
+            "path": "studyContext.diagnosticAccuracy.referenceStandardVerification",
+            "op": "eq",
+            "value": "all-participants-same-reference"
+          },
+          {
+            "path": "studyContext.diagnosticAccuracy.samplingFramework",
+            "op": "in",
+            "value": [
+              "representative-or-consecutive",
+              "case-control-or-enriched"
+            ]
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.diagnosticAccuracy.hasMissingValues",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "path": "studyContext.diagnosticAccuracy.missingHandling",
+                "op": "eq",
+                "value": "exclude-complete-pairs-prespecified"
+              }
+            ]
           }
         ]
       }
@@ -5768,6 +5922,72 @@
               "op": "exists",
               "value": true
             }
+          },
+          {
+            "path": "studyContext.measurementContext.referenceStandardDescription",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.measurementContext.referenceStandardDescription",
+            "op": "neq",
+            "value": ""
+          },
+          {
+            "path": "studyContext.measurementContext.positiveIndexTestLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.measurementContext.positiveReferenceStandardLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.measurementContext.positiveIndexTestLevel",
+              "op": "eq",
+              "value": "unsure"
+            }
+          },
+          {
+            "not": {
+              "path": "studyContext.measurementContext.positiveReferenceStandardLevel",
+              "op": "eq",
+              "value": "unsure"
+            }
+          },
+          {
+            "path": "studyContext.diagnosticAccuracy.independentSubjectsConfirmed",
+            "op": "eq",
+            "value": "independent-one-row-per-subject"
+          },
+          {
+            "path": "studyContext.diagnosticAccuracy.referenceStandardVerification",
+            "op": "eq",
+            "value": "all-participants-same-reference"
+          },
+          {
+            "path": "studyContext.diagnosticAccuracy.samplingFramework",
+            "op": "in",
+            "value": [
+              "representative-or-consecutive",
+              "case-control-or-enriched"
+            ]
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.diagnosticAccuracy.hasMissingValues",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "path": "studyContext.diagnosticAccuracy.missingHandling",
+                "op": "eq",
+                "value": "exclude-complete-pairs-prespecified"
+              }
+            ]
           }
         ]
       }

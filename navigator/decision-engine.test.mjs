@@ -1220,3 +1220,88 @@ test("asks profile-driven diagnostic accuracy questions and gates optional preva
   assert.equal(context.diagnosticAccuracy.missingHandling, "exclude-complete-pairs-prespecified");
   assert.equal(context.primaryOutcome?.columnId, undefined);
 });
+
+
+test("diagnostic binary candidates include boolean columns but continue to exclude identifier-like columns", () => {
+  const booleanProfile = {
+    ...diagnosticProfile,
+    columnCount: diagnosticProfile.columnCount + 1,
+    columns: [...diagnosticProfile.columns, {
+      id: "column:boolean-flag", name: "boolean_flag", storageType: "boolean",
+      inferredMeasurement: "binary", nValid: 10, nMissing: 0, nUnique: 2,
+      observedLevels: [true, false], possibleIdentifierSignals: [], distributionSignals: []
+    }]
+  };
+  assert.deepEqual(
+    getDiagnosticBinaryCandidates(booleanProfile).map(option => option.value),
+    ["column:index", "column:reference", "column:boolean-flag"]
+  );
+});
+
+test("diagnostic role changes clear dependent answers and remove stale answered-question IDs", () => {
+  const context = {
+    analysisPurpose: "diagnostic-accuracy",
+    roleBindings: { indexTestColumnId: "column:index", referenceStandardColumnId: "column:reference" },
+    measurementContext: {
+      indexTestMeasurementType: "binary", referenceStandardMeasurementType: "binary",
+      positiveIndexTestLevel: "positive", positiveReferenceStandardLevel: "disease",
+      referenceStandardDescription: "Histopathology review"
+    },
+    diagnosticAccuracy: {
+      independentSubjectsConfirmed: "independent-one-row-per-subject",
+      referenceStandardVerification: "all-participants-same-reference",
+      samplingFramework: "case-control-or-enriched", targetPrevalence: 0.1,
+      missingHandling: "exclude-complete-pairs-prespecified", intervalMethod: "exact", confLevel: 0.95
+    }
+  };
+  const answered = [
+    "analysis-purpose", "research-question", "diagnostic-index-test-column",
+    "diagnostic-reference-standard-column", "diagnostic-reference-standard-definition",
+    "diagnostic-index-positive-level", "diagnostic-reference-positive-level",
+    "diagnostic-independent-subjects-confirmation", "diagnostic-reference-standard-verification",
+    "diagnostic-sampling-framework", "diagnostic-target-prevalence",
+    "diagnostic-missing-pair-handling", "diagnostic-interval-method", "diagnostic-confidence-level"
+  ];
+  const result = applyQuestionAnswer(context, {
+    id: "diagnostic-index-test-column", studyContextPath: "roleBindings.indexTestColumnId"
+  }, "column:reference", diagnosticProfile, answered);
+  assert.equal(result.studyContext.roleBindings.indexTestColumnId, "column:reference");
+  assert.equal(result.studyContext.roleBindings.referenceStandardColumnId, undefined);
+  assert.equal(result.studyContext.measurementContext.positiveIndexTestLevel, undefined);
+  assert.equal(result.studyContext.measurementContext.positiveReferenceStandardLevel, undefined);
+  assert.equal(result.studyContext.measurementContext.referenceStandardDescription, undefined);
+  assert.equal(result.studyContext.diagnosticAccuracy.independentSubjectsConfirmed, undefined);
+  assert.equal(result.answeredQuestionIds.includes("diagnostic-reference-standard-column"), false);
+  assert.equal(result.answeredQuestionIds.includes("diagnostic-confidence-level"), false);
+  assert.equal(result.answeredQuestionIds.includes("diagnostic-index-test-column"), true);
+});
+
+test("diagnostic questions stop after an unresolved positive index-test category", () => {
+  const catalog = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/question-catalog.v0.json", import.meta.url), "utf8"));
+  const questions = catalog.questions;
+  let context = createInitialStudyContext();
+  let answered = [];
+  for (const [id, value] of [
+    ["analysis-purpose", "diagnostic-accuracy"],
+    ["research-question", "Assess the index test against the reference standard."],
+    ["diagnostic-index-test-column", "column:index"],
+    ["diagnostic-reference-standard-column", "column:reference"],
+    ["diagnostic-reference-standard-definition", "Histopathology review."],
+    ["diagnostic-index-positive-level", "unsure"]
+  ]) {
+    const next = getNextQuestion(questions, [], diagnosticProfile, context, answered);
+    assert.equal(next?.id, id);
+    const applied = applyQuestionAnswer(context, next, value, diagnosticProfile, answered);
+    context = applied.studyContext;
+    answered = applied.answeredQuestionIds;
+  }
+  assert.equal(getNextQuestion(questions, [], diagnosticProfile, context, answered), undefined);
+});
+
+test("diagnostic role questions require explicit column selection", () => {
+  const catalog = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/question-catalog.v0.json", import.meta.url), "utf8"));
+  const indexQuestion = catalog.questions.find(question => question.id === "diagnostic-index-test-column");
+  const referenceQuestion = catalog.questions.find(question => question.id === "diagnostic-reference-standard-column");
+  assert.equal(indexQuestion.allowNotSure, false);
+  assert.equal(referenceQuestion.allowNotSure, false);
+});

@@ -94,7 +94,7 @@ export function getOutcomeCandidates(profile) {
 export function getDiagnosticBinaryCandidates(profile, excludedColumnId) {
   return (profile?.columns || [])
     .filter(column => isUsableColumn(column) &&
-      ["number", "string"].includes(column.storageType) &&
+      ["number", "string", "boolean"].includes(column.storageType) &&
       columnMeasurement(column) === "binary" &&
       (column.observedLevels || []).length === 2 &&
       !(column.possibleIdentifierSignals || []).length &&
@@ -968,6 +968,8 @@ export function synchronizeContext(studyContext, profile) {
 
 export function applyQuestionAnswer(studyContext, question, answer, profile, answeredQuestionIds = []) {
   const context = clone(studyContext || createInitialStudyContext());
+  const previousAnswer = question.studyContextPath ? getPath(context, question.studyContextPath) : undefined;
+  const diagnosticQuestionsToReset = new Set();
   if (question.answerType === "composite") {
     for (const field of question.fields || []) {
       if (answer && Object.prototype.hasOwnProperty.call(answer, field.id) && answer[field.id] !== undefined) {
@@ -976,6 +978,71 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
     }
   } else if (answer !== undefined && answer !== null) {
     setPath(context, question.studyContextPath, answer);
+  }
+
+  if (previousAnswer !== answer) {
+    const resetDiagnosticFields = fields => {
+      context.diagnosticAccuracy = context.diagnosticAccuracy || {};
+      for (const field of fields) delete context.diagnosticAccuracy[field];
+    };
+    const resetQuestionIds = ids => ids.forEach(id => diagnosticQuestionsToReset.add(id));
+    const designFields = [
+      "independentSubjectsConfirmed", "referenceStandardVerification", "samplingFramework",
+      "targetPrevalence", "missingHandling", "intervalMethod", "confLevel"
+    ];
+    const designQuestionIds = [
+      "diagnostic-independent-subjects-confirmation", "diagnostic-reference-standard-verification",
+      "diagnostic-sampling-framework", "diagnostic-target-prevalence",
+      "diagnostic-missing-pair-handling", "diagnostic-interval-method", "diagnostic-confidence-level"
+    ];
+    if (question.id === "diagnostic-index-test-column") {
+      context.roleBindings = context.roleBindings || {};
+      context.measurementContext = context.measurementContext || {};
+      delete context.roleBindings.referenceStandardColumnId;
+      delete context.measurementContext.positiveIndexTestLevel;
+      delete context.measurementContext.positiveReferenceStandardLevel;
+      delete context.measurementContext.referenceStandardDescription;
+      context.diagnosticAccuracy = {};
+      resetQuestionIds([
+        "diagnostic-reference-standard-column", "diagnostic-reference-standard-definition",
+        "diagnostic-index-positive-level", "diagnostic-reference-positive-level", ...designQuestionIds
+      ]);
+    } else if (question.id === "diagnostic-reference-standard-column") {
+      context.measurementContext = context.measurementContext || {};
+      delete context.measurementContext.positiveReferenceStandardLevel;
+      delete context.measurementContext.referenceStandardDescription;
+      context.diagnosticAccuracy = {};
+      resetQuestionIds([
+        "diagnostic-reference-standard-definition", "diagnostic-reference-positive-level", ...designQuestionIds
+      ]);
+    } else if (question.id === "diagnostic-reference-standard-definition") {
+      context.measurementContext = context.measurementContext || {};
+      delete context.measurementContext.positiveIndexTestLevel;
+      delete context.measurementContext.positiveReferenceStandardLevel;
+      resetDiagnosticFields(designFields);
+      resetQuestionIds(["diagnostic-index-positive-level", "diagnostic-reference-positive-level", ...designQuestionIds]);
+    } else if (question.id === "diagnostic-index-positive-level") {
+      resetDiagnosticFields(designFields);
+      resetQuestionIds(designQuestionIds);
+    } else if (question.id === "diagnostic-reference-positive-level") {
+      resetDiagnosticFields(designFields);
+      resetQuestionIds(designQuestionIds);
+    } else if (question.id === "diagnostic-independent-subjects-confirmation") {
+      resetDiagnosticFields(designFields.slice(1));
+      resetQuestionIds(designQuestionIds.slice(1));
+    } else if (question.id === "diagnostic-reference-standard-verification") {
+      resetDiagnosticFields(designFields.slice(2));
+      resetQuestionIds(designQuestionIds.slice(2));
+    } else if (question.id === "diagnostic-sampling-framework") {
+      resetDiagnosticFields(["targetPrevalence"]);
+      resetQuestionIds(["diagnostic-target-prevalence"]);
+    } else if (question.id === "diagnostic-missing-pair-handling") {
+      resetDiagnosticFields(["intervalMethod", "confLevel"]);
+      resetQuestionIds(["diagnostic-interval-method", "diagnostic-confidence-level"]);
+    } else if (question.id === "diagnostic-interval-method") {
+      resetDiagnosticFields(["confLevel"]);
+      resetQuestionIds(["diagnostic-confidence-level"]);
+    }
   }
   if (question.id === "ordinal-category-order-confirmation") {
     context.measurementContext = context.measurementContext || {};
@@ -1059,6 +1126,7 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
     context.agreement.weight = "unweighted";
   }
   const answered = new Set(answeredQuestionIds);
+  for (const id of diagnosticQuestionsToReset) answered.delete(id);
   answered.add(question.id);
   return {
     studyContext: synchronizeContext(context, profile),

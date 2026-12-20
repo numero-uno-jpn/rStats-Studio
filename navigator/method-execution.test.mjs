@@ -982,3 +982,19 @@ test("rejects unresolved diagnostic design, missingness, margins, levels, and pr
     index_test: ["positive", "positive", "negative"], reference: ["disease", "no", null]
   }, "index_test", "reference", "positive", "disease", "exclude-complete-pairs-prespecified"), /Both positive and negative/);
 });
+
+
+test("diagnostic table treats numeric NaN as missing and supports boolean category values", () => {
+  const numericMissing = buildDiagnosticAccuracyTable({
+    index_test: ["positive", "negative", "positive"],
+    reference: ["disease", "no-disease", NaN]
+  }, "index_test", "reference", "positive", "disease", "exclude-complete-pairs-prespecified");
+  assert.deepEqual(numericMissing.table, [[1, 0], [0, 1]]);
+  assert.equal(numericMissing.missingPairs, 1);
+  assert.equal(numericMissing.missingReferenceStandard, 1);
+  const boolean = buildDiagnosticAccuracyTable({
+    index_test: [true, true, false, false],
+    reference: [true, false, true, false]
+  }, "index_test", "reference", true, true);
+  assert.deepEqual(boolean.table, [[1, 1], [1, 1]]);
+});
