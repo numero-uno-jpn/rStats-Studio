@@ -1022,3 +1022,9 @@
 
 - Added Japanese translations for one-sample t-test, chi-square goodness-of-fit, location/spread summaries, distribution shape and distribution plots.
 - Extended the terminology guide for estimator names and distribution-plot terminology. Japanese coverage is now **10 / 168**; parity is still in progress.
+
+
+## 2026-12-20 — Step 120: Japanese translation batch 3
+
+- Added Japanese translations for frequency/proportion tables, exploratory outlier flags, Pearson/Spearman/Kendall correlation, partial correlation, and ordinal association (polychoric, polyserial and Goodman–Kruskal gamma).
+- Extended the terminology guide for association and ordinal-variable methods. Japanese coverage is now **15 / 168**.

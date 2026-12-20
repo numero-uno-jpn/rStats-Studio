@@ -43,3 +43,16 @@ Use 「有意でない」 rather than 「差がない」 when describing a non-s
 | histogram bin | ヒストグラムのビン |
 | interquartile range (IQR) | 四分位範囲（IQR） |
 | median absolute deviation (MAD) | 中央絶対偏差（MAD） |
+
+| frequency table | 度数表 |
+| proportion | 割合 |
+| outlier | 外れ値 |
+| correlation | 相関 |
+| partial correlation | 偏相関 |
+| rank correlation | 順位相関 |
+| polychoric correlation | ポリコリック相関 |
+| polyserial correlation | ポリシリアル相関 |
+| concordant pair | 一致ペア |
+| discordant pair | 不一致ペア |
+| latent bivariate-normal model | 潜在二変量正規モデル |
+| influence | 影響度 |

@@ -476,3 +476,10 @@
 - Translated five additional concepts, preserving the English distinctions between test target, estimator convention, degrees of freedom, and plotting parameters.
 - Added consistent Japanese terms for one-sample t-test, goodness of fit, location/spread, skewness/kurtosis, ECDF, kernel density and IQR/MAD.
 - Checked IDs and all required locale fields for this batch; Japanese locale currently contains 10 of 168 entries.
+
+
+## 2026-12-20 — Step 56: Japanese translation batch 3
+
+- Translated five concepts covering categorical summaries, exploratory outliers, correlation, partial correlation and ordinal association.
+- Preserved distinctions among Pearson linear correlation, rank correlation, latent bivariate-normal correlations and Goodman–Kruskal gamma, including their assumptions and output limitations.
+- Added the corresponding Japanese terminology. Japanese locale currently contains 15 of 168 entries.
