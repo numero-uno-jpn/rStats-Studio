@@ -895,3 +895,11 @@
 - Preserved distributional versus location-shift nulls, relative-effect direction, Pratt handling of zero differences, omnibus versus pairwise interpretation, and complete-block requirements.
 - Checked JSON parsing, unique IDs, exact locale field keys, non-empty required text, and that all 20 Korean IDs belong to the 168-entry English source. No structural or cross-reference errors were found.
 - Korean locale now contains 20 of 168 entries.
+
+
+## 2026-12-20 — Step 114: Korean translation batch 5
+
+- Translated concepts 21–25 into Korean, covering independent and blocked ordered-trend tests, group-variance and two-sample scale tests, and Grubbs' single-outlier test.
+- Preserved prespecified ordering, complete-block design requirements, Levene/Fligner/Bartlett distribution assumptions, scale versus location estimands, and the single-extreme-observation normality scope of Grubbs' test.
+- Checked JSON parsing, unique IDs, exact locale field keys, non-empty required text, and that all 25 Korean IDs belong to the 168-entry English source. No structural or cross-reference errors were found.
+- Korean locale now contains 25 of 168 entries.
