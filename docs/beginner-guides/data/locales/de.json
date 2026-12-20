@@ -4608,6 +4608,166 @@
         "Verwenden Sie robuste Zeitreihenmodelle, wenn extreme Beobachtungen Teil des Datenerzeugungsprozesses sind und in der Analyse verbleiben sollen.",
         "Verwenden Sie Interventions- oder Strukturbruchmodelle, wenn ungewöhnliche Beobachtungen bedeutsame Änderungen statt einzelner Fehler darstellen."
       ]
+    },
+    {
+      "id": "test.dose-control.trend",
+      "title": "Williams- und Shirley–Williams-Tests für Dosis gegen Kontrolle",
+      "summary": "Prüft ein geordnetes Dosis-Wirkungs-Muster, indem steigende Dosisgruppen mit einer Kontrolle ohne Dosis mithilfe eines parametrischen oder rangbasierten Step-down-Verfahrens verglichen werden.",
+      "question": "Verändert sich die Antwort systematisch über geordnete Dosisstufen hinweg im Vergleich zur Kontrolle ohne Dosis?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren, wenn eine Kontrolle ohne Dosis und mehrere geordnete aktive Dosisstufen vorliegen und die wissenschaftliche Fragestellung einen monotonen Dosis-Wirkungs-Trend relativ zur Kontrolle betrifft.",
+        "Verwenden Sie den Williams-Test, wenn ein normalverteiltes Modell mit gemeinsamer Varianz angemessen ist; verwenden Sie Shirley–Williams, wenn ein rangbasiertes Step-down-Verfahren besser geeignet ist.",
+        "Geben Sie Kontrolle und Dosisreihenfolge mit `levels` ausdrücklich an, wenn eine Sortierung der Labels möglicherweise nicht der wissenschaftlichen Dosisreihenfolge entspricht."
+      ],
+      "assumptions": [
+        "Die Gruppen sind unabhängig, und die erste Stufe ist die Kontrolle ohne Dosis; die übrigen Stufen sind in der beabsichtigten Dosisrichtung geordnet.",
+        "Der Williams-Test setzt normalverteilte Antworten mit gemeinsamer Varianz voraus und verwendet isotone Mittelwerte.",
+        "Shirley–Williams basiert auf Rängen und bildet die Rangfolge für jeden Dosisvergleich neu. Die Interpretation als Lage-Trend ist am klarsten, wenn die Gruppenverteilungen ähnliche Formen haben."
+      ],
+      "interpretation": [
+        "Der Williams-Test fasst benachbarte Dosisgruppenmittelwerte bei Bedarf zusammen, um den monotonen Trend zu erzwingen, und vergleicht anschließend jeden angepassten Dosisgruppenmittelwert mit der Kontrolle anhand von Step-down-Kritikalwerten.",
+        "Die Standardalternative greater des Williams-Tests prüft einen steigenden Trend; less prüft einen fallenden Trend. Das Ergebnis berichtet Statistiken und Kritikalwerte, aber keine p-Werte.",
+        "Shirley–Williams vergleicht Rangverteilungen in einem Step-down-Verfahren für Dosis gegen Kontrolle. Bei Methode look-up werden Kritikalwerte und Ablehnungskennzeichen berichtet; bei Methode boot werden Permutations-p-Werte berichtet.",
+        "Beide Verfahren behandeln geordnete Vergleiche von Dosis gegen Kontrolle und nicht sämtliche Gruppenpaare."
+      ],
+      "cautions": [
+        "Die beiden Verfahren sind nicht austauschbar: Williams ist parametrisch und setzt Normalverteilung/gemeinsame Varianz voraus; Shirley–Williams ist rangbasiert.",
+        "Williams-Kritikalwerte sind auf 10 aktive Dosisstufen begrenzt und erfordern mindestens 5 Residualfreiheitsgrade. Das Verhältnis der Stichprobengröße Kontrolle zu Dosis sollte in [1, 6] liegen; andernfalls wird eine Warnung ausgegeben.",
+        "Shirley–Williams unterstützt höchstens 10 aktive Dosisstufen und lässt fehlende Antworten aus.",
+        "Die öffentliche Dokumentation von Shirley–Williams bezeichnet look-up als Standardmethode; zur Laufzeit wird jedoch bei der standardmäßigen zweiseitigen Alternative auf boot umgeschaltet und eine Warnung ausgegeben. Die tatsächliche Standardeinstellung verwendet daher 10.000 Permutationen.",
+        "Bei Shirley–Williams erzwingt boot eine zweiseitige Alternative; einseitige Alternativen verwenden die look-up-Kritikalwertmethode.",
+        "Die Standardreihenfolge der Gruppen wird anhand der Labels sortiert. Setzen Sie `levels` ausdrücklich, wenn numerisch aussehende Labels lexikografisch oder anderweitig anders als in der beabsichtigten Dosisreihenfolge sortiert werden könnten.",
+        "Verwenden Sie diese Verfahren für unabhängige Gruppen nicht bei wiederholten oder gematchten Dosis-Messungen."
+      ],
+      "alternatives": [
+        "Verwenden Sie einen allgemeinen Rangtest für geordnete Alternativen, wenn ein globaler monotoner Trend über alle Gruppen statt Step-down-Vergleichen mit einer Kontrolle das Ziel ist.",
+        "Verwenden Sie ein multiples Vergleichsverfahren für alle Paare, wenn jedes Dosisgruppenpaar interessiert.",
+        "Verwenden Sie Trendverfahren für Messwiederholungen bei vollständigen Block- oder gematchten Dosisdesigns."
+      ]
+    },
+    {
+      "id": "timeseries.stationarity",
+      "title": "Unit-Root- und Stationaritätstests",
+      "summary": "Prüft je nach Verfahren, ob eine Zeitreihe mit einer Unit-Root- oder einer Stationaritäts-Nullhypothese vereinbar ist.",
+      "question": "Ist die Reihe mit einer Unit Root, Niveau-Stationarität, Trend-Stationarität oder saisonalen Unit Root vereinbar?",
+      "whenToUse": [
+        "Verwenden Sie ADF oder Phillips–Perron für eine Unit-Root-Nullhypothese und KPSS für eine Nullhypothese der Niveau- oder Trend-Stationarität.",
+        "Verwenden Sie OCSB, wenn es um eine saisonale Unit Root geht.",
+        "Wählen Sie deterministische Terme und Lag-Regeln anhand der Reihe und des wissenschaftlichen Modells.",
+        "Verwenden Sie Phillips–Perron, wenn ein Unit-Root-Test mit nichtparametrischer Korrektur für serielle Korrelation gewünscht ist; die Standardstatistik ist Z(alpha)."
+      ],
+      "assumptions": [
+        "Die Reihe ist geordnet, und ihr Stichprobenintervall ist für den gewählten Test sinnvoll.",
+        "Die Nullhypothesen unterscheiden sich: ADF/PP testen eine Unit-Root-Nullhypothese, KPSS eine Stationaritäts-Nullhypothese und OCSB eine saisonale Unit Root.",
+        "Lag-Auswahl, deterministischer Trend/Interzept und saisonale Periode beeinflussen den Test.",
+        "ADF verwendet standardmäßig die stationäre Alternative und k=trunc((n−1)^(1/3)) verzögerte Differenzen, mit Interzept und Trend.",
+        "KPSS verwendet standardmäßig die Nullhypothese der Niveau-Stationarität und eine kurze Trunkierungslänge; sein p-Wert ist durch die verfügbare Tabelle kritischer Werte begrenzt."
+      ],
+      "interpretation": [
+        "Ein kleiner ADF- oder PP-p-Wert spricht gegen die Unit-Root-Nullhypothese.",
+        "Ein kleiner KPSS-p-Wert spricht gegen die gewählte Stationaritäts-Nullhypothese.",
+        "Die Tests ergänzen sich und sind nicht austauschbar; das Nichtverwerfen einer Nullhypothese beweist sie nicht."
+      ],
+      "cautions": [
+        "Interpretieren Sie nicht alle Stationaritätstests so, als hätten sie dieselbe Nullhypothese.",
+        "Strukturbrüche, wechselnde Varianz und saisonale Strukturen können die Tests beeinflussen.",
+        "Berichten Sie deterministische Terme und Regeln zur Lag-Auswahl.",
+        "OCSB ist ein Test auf saisonale Unit Roots und erfordert eine saisonale Frequenz größer als 1; seine Standard-Lag-Methode ist fixed mit maxlag 0.",
+        "ADF und PP testen eine Unit-Root-Nullhypothese, während KPSS eine Stationaritäts-Nullhypothese testet; ihre p-Werte müssen im Hinblick auf diese entgegengesetzten Nullhypothesen interpretiert werden."
+      ],
+      "alternatives": [
+        "Verwenden Sie ACF/PACF und Diagramme zur Untersuchung serieller Abhängigkeit.",
+        "Verwenden Sie Kointegrationstests, wenn mehrere nichtstationäre Reihen möglicherweise eine langfristige Beziehung teilen."
+      ]
+    },
+    {
+      "id": "timeseries.cointegration",
+      "title": "Kointegration mehrerer Zeitreihen",
+      "summary": "Prüft, ob mehrere Zeitreihen trotz ihrer individuellen Nichtstationarität eine stabile langfristige Beziehung teilen.",
+      "question": "Bewegen sich die Reihen gemeinsam so, dass eine lineare Kombination über die Zeit stationär bleibt?",
+      "whenToUse": [
+        "Verwenden Sie einen Kointegrationstest, wenn zwei oder mehr ausgerichtete Reihen möglicherweise eine langfristige Gleichgewichtsbeziehung teilen.",
+        "Prüfen Sie die Integrationsordnung und die deterministische Spezifikation, bevor Sie das Ergebnis interpretieren."
+      ],
+      "assumptions": [
+        "Zeilen sind ausgerichtete Zeitpunkte und Spalten die einzelnen Reihen; das aktuelle Verfahren akzeptiert zwei bis sechs Reihen.",
+        "Die erste Reihe wird auf die übrigen regressiert, wobei ein Interzept über die Option demean gesteuert wird.",
+        "Der Test verwendet eine residuenbasierte Phillips–Ouliaris-Statistik und tabellierte p-Werte.",
+        "Die Standardeinstellung demean=true enthält ein Interzept; die standardmäßige kurze Lag-Regel verwendet trunc((n−1)/100)."
+      ],
+      "interpretation": [
+        "Ein kleiner p-Wert spricht unter der gewählten Spezifikation gegen die Nullhypothese fehlender Kointegration.",
+        "Kointegration beschreibt eine langfristige Gleichgewichtsbeziehung; sie ist keine gewöhnliche Korrelation und belegt keine Kausalität."
+      ],
+      "cautions": [
+        "Nicht ausgerichtete Zeitpunkte oder ungeeignete deterministische Terme können das Ergebnis ungültig machen.",
+        "Die Zahl der Reihen ist durch die Implementierung begrenzt; berichten Sie die gewählte Lag-Regel.",
+        "Leiten Sie aus Kointegration allein keinen kausalen Mechanismus ab.",
+        "Der berichtete p-Wert ist auf den Bereich der Phillips–Ouliaris-Tabelle [0.01, 0.15] begrenzt; extrem starke Evidenz wird außerhalb dieser Grenzen nicht genauer aufgelöst."
+      ],
+      "alternatives": [
+        "Verwenden Sie Korrelation oder Kreuzkorrelation für Fragestellungen zu kurzfristigen Zusammenhängen.",
+        "Verwenden Sie ein Fehlerkorrekturmodell, wenn die langfristige Beziehung gestützt ist und die dynamische Anpassung das Ziel ist."
+      ]
+    },
+    {
+      "id": "timeseries.spectral",
+      "title": "Spektralanalyse und Periodogramme",
+      "summary": "Beschreibt mithilfe von Periodogrammen und Spektralschätzungen, wie sich die Variation einer Zeitreihe über Frequenzen verteilt.",
+      "question": "Bei welchen Frequenzen enthält die Reihe relativ starke periodische Variation?",
+      "whenToUse": [
+        "Verwenden Sie ein Periodogramm oder eine Spektralschätzung, um die Struktur im Frequenzbereich einer geordneten, regelmäßig abgetasteten Reihe zu untersuchen.",
+        "Verwenden Sie ein kumulatives Periodogramm, um das beobachtete kumulative Spektrum mit einem Referenzband für weißes Rauschen zu vergleichen."
+      ],
+      "assumptions": [
+        "Abtastintervall und Frequenz sind bekannt, damit die Frequenzachse sinnvolle Einheiten hat.",
+        "Trendbereinigung, Tapering, Glättungsfenster und Bandbreite beeinflussen die Spektralschätzung und sollten berichtet werden.",
+        "Kohärenz und Phase mehrerer Reihen erfordern ausgerichtete Beobachtungen.",
+        "specPgram verwendet standardmäßig ein rohes Periodogramm und Trendbereinigung; Zentrierung wird nur angewendet, wenn die Trendbereinigung deaktiviert ist. Die Angabe von spans hat Vorrang vor einem Kernel."
+      ],
+      "interpretation": [
+        "Ein Spektralpeak zeigt relativ starke Variation nahe dieser Frequenz an.",
+        "Ein kumulatives Periodogramm, das sein Referenzband verlässt, spricht gegen ein Spektrum mit weißem Rauschen.",
+        "Das kumulative Periodogramm enthält ein 95%-Kolmogorov-Smirnov-Referenzband für ein Spektrum mit weißem Rauschen; ein Überschreiten des Bandes spricht gegen die White-Noise-Referenz und ist kein Konfidenzintervall für das Spektrum."
+      ],
+      "cautions": [
+        "Ein Peak identifiziert nicht seine Ursache; Trend, Saisonalität und Vorverarbeitung können das Spektrum verändern.",
+        "Vergleichen Sie Spektren mit unterschiedlichen Frequenzeinheiten oder Vorverarbeitungen nicht ohne Berücksichtigung dieser Unterschiede."
+      ],
+      "alternatives": [
+        "Verwenden Sie ACF/PACF für Abhängigkeiten im Lag-Bereich.",
+        "Verwenden Sie saisonale Zerlegung, wenn Trend- und Saisonkomponenten getrennt werden sollen."
+      ]
+    },
+    {
+      "id": "timeseries.nonlinearity",
+      "title": "Tests auf nicht berücksichtigte Nichtlinearität in einer Zeitreihe",
+      "summary": "Prüft, ob eine lineare Spezifikation auf Grundlage verzögerter Werte Hinweise auf nichtlineare Abhängigkeit offenlässt.",
+      "question": "Verbessern nichtlineare Kombinationen verzögerter Beobachtungen ein lineares Lag-Modell?",
+      "whenToUse": [
+        "Verwenden Sie den Test nach Festlegung einer plausiblen Lag-Ordnung, wenn es einen inhaltlichen Grund gibt, auf nicht berücksichtigte nichtlineare Abhängigkeit zu prüfen.",
+        "Verwenden Sie einen festen Seed für Whites Test mit randomisierten Hidden Units, wenn Reproduzierbarkeit erforderlich ist."
+      ],
+      "assumptions": [
+        "Die Reihe ist geordnet und die ausgewählte Lag-Ordnung ist angemessen.",
+        "Der Test von Teraesvirta ergänzt Produkte zweiter und dritter Ordnung verzögerter Werte.",
+        "Whites Test konstruiert zufällige Hidden Units und verwendet anschließend deren Hauptkomponenten.",
+        "Teraesvirta verwendet standardmäßig einen Lag, eine Chi-Quadrat-Referenz und Standardisierung. White verwendet standardmäßig einen Lag, 10 Hidden Units, zwei beibehaltene Hauptkomponenten, Gewichtsbereich 4, eine Chi-Quadrat-Referenz und Standardisierung."
+      ],
+      "interpretation": [
+        "Ein kleiner p-Wert spricht gegen die getestete lineare Lag-Spezifikation.",
+        "Das Ergebnis identifiziert nicht, welches nichtlineare Modell sie ersetzen sollte."
+      ],
+      "cautions": [
+        "Dies sind keine allgemeinen Tests auf Stationarität, weißes Rauschen oder Normalverteilung.",
+        "Whites Test verwendet zufällige Gewichte; die Ergebnisse hängen vom Seed oder dem aktuellen Zufallsstrom ab.",
+        "Lag-Auswahl und Stichprobengröße beeinflussen die Hilfsregression.",
+        "Whites Test ist randomisiert: Ohne Seed verwendet er den aktuellen Zufallsstrom, sodass wiederholte Aufrufe unterschiedliche Ergebnisse liefern können."
+      ],
+      "alternatives": [
+        "Verwenden Sie ACF- und Box-Tests für Diagnostik serieller Korrelation.",
+        "Vergleichen Sie inhaltlich begründete nichtlineare Modelle anhand von Residualdiagnostik und Vorhersageleistung außerhalb der Stichprobe."
+      ]
     }
   ]
 }
