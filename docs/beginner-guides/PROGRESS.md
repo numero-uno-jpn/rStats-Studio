@@ -1722,3 +1722,9 @@
 - Preserved ordered-factor and exact/normal fallback behavior; complete unreplicated Page blocks; F/Bartlett/Levene/Fligner–Killeen assumptions; Ansari–Bradley scale-ratio limitations and Mood tie handling; and Grubbs normality, endpoint selection and two-sided p-value semantics.
 - Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
 - Next batch: concepts 26–30.
+## 2026-12-20 — French localization batch 6
+
+- French locale now contains **30/168** concepts. Concepts 26–30 cover normality tests, Kolmogorov–Smirnov distribution tests, one-sample proportion tests, independent proportion comparisons, and paired categorical-outcome tests.
+- Preserved test-specific sample-size and calibration limits; KS parameter-estimation, tie and exact-computation behavior; binomial exact versus chi-square/Wilson inference; omnibus versus pairwise multiplicity and expected-count caveats; and McNemar/Bowker, Cochran Q and Stuart–Maxwell null-hypothesis distinctions.
+- Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
+- Next batch: concepts 31–35.
