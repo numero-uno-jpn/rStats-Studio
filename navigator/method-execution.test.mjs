@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareCochranQInputs, executeCochranQ, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, prepareFriedmanManyOneInputs, executeFriedmanNemenyiManyOne, prepareDunnettInputs, executeDunnett, prepareDunnManyOneInputs, executeDunnManyOne, prepareConoverManyOneInputs, executeConoverManyOne } from "./method-execution.js";
+import { buildContingencyTable, buildFleissRatingsMatrix, buildIndependentProportionsTable, buildPairedCategoricalSquareTable, executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, prepareAgreementRatings, prepareBlandAltmanPairs, executeBlandAltman, executeBlandAltmanRegression, prepareBlandAltmanRepeated, executeBlandAltmanRepeated, executeDiagnosticAccuracy, buildDiagnosticAccuracyTable, prepareCronbachAlphaItems, executeCronbachAlpha, prepareIccRatings, executeIcc, prepareRocInputs, executeRoc, preparePairedRocComparisonInputs, executePairedRocComparison, prepareUnpairedRocComparisonInputs, executeUnpairedRocComparison, prepareWelchInputs, executeWelch, prepareWelchOneWayInputs, executeWelchOneWay, prepareClassicalOneWayInputs, executeClassicalOneWay, prepareKruskalInputs, executeKruskalWallis, preparePairedMeanInputs, executePairedMeanDifference, prepareOneSampleTInputs, executeOneSampleTTest, prepareOneSampleBinomialInputs, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareCochranQInputs, executeCochranQ, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, prepareFriedmanManyOneInputs, executeFriedmanNemenyiManyOne, prepareDunnettInputs, executeDunnett, prepareDunnManyOneInputs, executeDunnManyOne, prepareConoverManyOneInputs, executeConoverManyOne, prepareSteelManyOneInputs, executeSteelManyOne } from "./method-execution.js";
 
 test("delegates contingency statistics to rStats.js and normalizes category labels and missing values", () => {
   const data = {
@@ -1777,4 +1777,41 @@ test("Conover many-to-one rejects missing omnibus rejection and malformed multiv
  const data={y:[1,2,3,4,5,6,7,8,9],group:["A","A","A","B","B","B","C","C","C"]};
  assert.throws(()=>executeConoverManyOne(data,"y","group",["A","B","C"],"A","no-missing-values","continuous",true,[],false,"two.sided","not-run",()=>({})),/requires a rejected prespecified Kruskal-Wallis omnibus test/);
  assert.throws(()=>executeConoverManyOne(data,"y","group",["A","B","C"],"A","no-missing-values","continuous",true,[],false,"two.sided","rejected",()=>({method:"Conover's many-to-one test",statistic:[[1],[2]],pValue:[[0.5],[0.6]],rowNames:["B","C"],colNames:["CONOVER_CONTROL"],pAdjustMethod:"single-step",dist:"q",parameter:[2,6],alternative:"two.sided",warnings:[]})),/invalid Conover many-to-one result/);
+});
+
+
+test("Steel many-to-one uses its own selected-control-first pairwise-U labels",()=>{
+ const data={y:[1.2,2.3,1.8,2.9,3.1,3.6,4,4.4,5.2],group:["A","A","A","B","B","B","C","C","C"]};
+ const prepared=prepareSteelManyOneInputs(data,"y","group",["A","B","C"],"B","no-missing-values","continuous",true,[],false);
+ assert.deepEqual(prepared.treatmentLevels,["A","C"]);
+ assert.deepEqual(prepared.x,[2.9,3.1,3.6,1.2,2.3,1.8,4,4.4,5.2]);
+ assert.deepEqual(prepared.apiGroupOrder,["STEEL_CONTROL","STEEL_TREATMENT_0001","STEEL_TREATMENT_0002"]);
+ assert.equal(prepared.g[0],"STEEL_CONTROL");
+ assert.equal(prepared.g[3],"STEEL_TREATMENT_0001");
+ assert.equal(prepared.g[6],"STEEL_TREATMENT_0002");
+});
+
+test("Steel many-to-one delegates single-step normal probabilities and records distribution interpretation",()=>{
+ const data={y:[1.2,2.3,1.8,2.9,3.1,3.6,4,4.4,5.2],group:["A","A","A","B","B","B","C","C","C"]};
+ let call;
+ const result=executeSteelManyOne(data,"y","group",["A","B","C"],"B","no-missing-values","continuous",true,[],false,"greater","no",(x,g,options)=>{
+  call={x,g,options};
+  return {method:"Wilcoxon, Mann, Whittney U-test for multiple comparisons with one control",
+   statistic:[[1.963961012],[1.963961012]],pValue:[[0.089935512],[0.089935512]],
+   rowNames:["STEEL_TREATMENT_0001","STEEL_TREATMENT_0002"],colNames:["STEEL_CONTROL"],pAdjustMethod:"single-step",warnings:[]};
+ });
+ assert.deepEqual(call.options,{pAdjustMethod:"single-step",alternative:"greater"});
+ assert.equal(call.g[0],"STEEL_CONTROL");
+ assert.equal(result.methodId,"steel-many-to-one-rank-sum");
+ assert.deepEqual(result.result.colNames,["B"]);
+ assert.deepEqual(result.result.rowNames,["A","C"]);
+ assert.equal(result.distributionShapesComparable,"no");
+ assert.equal(result.normalApproximation,true);
+});
+
+test("Steel many-to-one rejects unresolved interpretation, bad alternatives, and malformed API output",()=>{
+ const data={y:[1,2,3,4,5,6,7,8,9],group:["A","A","A","B","B","B","C","C","C"]};
+ assert.throws(()=>executeSteelManyOne(data,"y","group",["A","B","C"],"A","no-missing-values","continuous",true,[],false,"unsure","yes",()=>({})),/prespecified/);
+ assert.throws(()=>executeSteelManyOne(data,"y","group",["A","B","C"],"A","no-missing-values","continuous",true,[],false,"two.sided","unknown",()=>({})),/Distribution-shape comparability/);
+ assert.throws(()=>executeSteelManyOne(data,"y","group",["A","B","C"],"A","no-missing-values","continuous",true,[],false,"two.sided","yes",()=>({method:"wrong",statistic:[[1],[2]],pValue:[[0.5],[0.6]],rowNames:["B","C"],colNames:["STEEL_CONTROL"],pAdjustMethod:"holm",warnings:[]})),/invalid Steel many-to-one result/);
 });
