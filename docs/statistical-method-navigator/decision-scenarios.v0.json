@@ -6899,7 +6899,11 @@
         "dependence": "paired",
         "dependenceConfirmed": true,
         "unitIdConfirmed": true,
-        "pairedRecordsConfirmed": true
+        "pairedRecordsConfirmed": true,
+        "pairedCategoriesAligned": true,
+        "baselineColumnId": "before",
+        "followUpColumnId": "after",
+        "positiveLevel": "yes"
       },
       "expectedIncluded": [
         "mcnemar-paired-binary"
@@ -6910,7 +6914,10 @@
       ],
       "rationale": "Paired binary observations require a method based on discordant pairs; the ordinary independent-table methods are not appropriate.",
       "expectedQuestions": [
-        "association-paired-records-confirmation"
+        "association-paired-records-confirmation",
+        "association-mcnemar-category-alignment",
+        "association-mcnemar-baseline-variable",
+        "association-mcnemar-positive-level"
       ]
     },
     {
