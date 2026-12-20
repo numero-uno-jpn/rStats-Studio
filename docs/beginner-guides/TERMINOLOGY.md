@@ -335,3 +335,14 @@ Use 「有意でない」 rather than 「差がない」 when describing a non-s
 | forecast horizon | 予測期間 |
 | rolling-origin validation | ローリング起点検証 |
 | seasonal naive forecast | 季節naive予測 |
+
+| autocorrelation function (ACF) | 自己相関関数（ACF） |
+| partial autocorrelation function (PACF) | 偏自己相関関数（PACF） |
+| cross-correlation function (CCF) | 相互相関関数（CCF） |
+| white noise | 白色雑音 |
+| autoregressive model | 自己回帰モデル |
+| time-series decomposition | 時系列分解 |
+| seasonal component | 季節成分 |
+| interpolation | 補間 |
+| outlier screening | 外れ値スクリーニング |
+| moving average | 移動平均 |

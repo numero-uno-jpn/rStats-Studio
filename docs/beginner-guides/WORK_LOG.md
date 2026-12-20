@@ -644,3 +644,10 @@
 - Translated five concepts covering design-specific trial planning, classical power/sample-size methods, local/kernel smoothers, splines and forecasting.
 - Preserved output-unit conventions, effect-size scales, solve-for-one-unknown behavior, smoother-specific defaults, spline interpolation versus denoising, temporal validation and forecast interval caveats.
 - Added Japanese terminology. Japanese locale currently contains 130 of 168 entries.
+
+
+## 2026-12-20 — Step 80: Japanese translation batch 27
+
+- Translated five concepts covering ACF/PACF/CCF and white-noise tests, AR models, decomposition, interpolation and outlier cleaning.
+- Preserved lag conventions and fitdf, AR-versus-ARIMA scope, decomposition cycle requirements, deterministic interpolation limitations, and the distinction between outlier flags and a cleaned series.
+- Added Japanese terminology. Japanese locale currently contains 135 of 168 entries.

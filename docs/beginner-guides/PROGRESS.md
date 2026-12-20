@@ -1166,3 +1166,9 @@
 
 - Added Japanese translations for clinical/trial planning, classical power calculations, local/kernel smoothing, spline smoothing/interpolation and time-series forecasting.
 - Extended the glossary for study planning, smoothing and forecasting. Japanese coverage is now **130 / 168**.
+
+
+## 2026-12-20 — Step 144: Japanese translation batch 27
+
+- Added Japanese translations for autocorrelation/cross-correlation diagnostics, autoregressive models, classical/STL decomposition, missing-value interpolation and time-series outlier cleaning.
+- Extended the glossary for dependence diagnostics, decomposition components and preprocessing. Japanese coverage is now **135 / 168**.
