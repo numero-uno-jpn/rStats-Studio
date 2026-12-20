@@ -1,6 +1,6 @@
 # Statistical Method Navigator — Routing Coverage Inventory
 
-Updated: 2026-12-20  
+Updated: 2026-12-21  
 Branch: `feature/statistical-method-navigator`
 
 ## Verified catalog snapshot
@@ -10,23 +10,23 @@ The following counts were recomputed from the four versioned catalog files on th
 | Item | Current count |
 |---|---:|
 | Method knowledge records | **86** |
-| Decision rules | **227** |
-| Question catalog entries | **169** |
-| Prespecified scenarios | **254** |
+| Decision rules | **236** |
+| Question catalog entries | **173** |
+| Prespecified scenarios | **263** |
 | Candidate-producing rules (`prefer` + `include`) | **58** |
 | Methods connected to a candidate-producing rule | **49 (57.0%)** |
 | Documented methods not connected to a candidate-producing rule | **37** |
-| Methods marked `implemented-and-verified` | **34** |
-| Routed but not yet executable | **15** |
-| Not yet executable in total | **52** |
+| Methods marked `implemented-and-verified` | **36** |
+| Routed but not yet executable | **13** |
+| Not yet executable in total | **50** |
 
-Decision-rule actions: 53 `prefer`, 5 `include`, 126 `abstain`, 40 `ask`, 2 `warn`, and 1 `label-exploratory`.
+Decision-rule actions: 53 `prefer`, 5 `include`, 130 `abstain`, 45 `ask`, 2 `warn`, and 1 `label-exploratory`.
 
 The coverage metric counts unique method IDs referenced by candidate-producing rules. It does **not** measure methodological correctness, completeness of a question path, API argument verification, or numerical validation. A method not connected to a candidate rule remains documented but cannot be recommended. A routed method is not thereby executable.
 
 ## Methods currently marked executable
 
-These 34 records have `implementation.studioExecutionStatus = implemented-and-verified` in the catalog:
+These 36 records have `implementation.studioExecutionStatus = implemented-and-verified` in the catalog:
 
 - `paired-t-mean-difference`
 - `welch-two-independent-means`
@@ -65,7 +65,7 @@ These 34 records have `implementation.studioExecutionStatus = implemented-and-ve
 
 ## Routed but not yet executable
 
-These 15 methods are connected to at least one `prefer` or `include` rule, but must not be presented as runnable until their exact API contracts, missing-data behavior, adapters, and browser reference results have been verified:
+These 13 methods are connected to at least one `prefer` or `include` rule, but must not be presented as runnable until their exact API contracts, missing-data behavior, adapters, and browser reference results have been verified:
 
 - `poisson-count-regression`
 - `ordinal-cumulative-link-regression`
@@ -160,7 +160,7 @@ The following 37 method records have no candidate-producing rule. Counts and IDs
 
 The order below is a risk-aware work queue, not a promise that each method can be implemented with the pinned bundle.
 
-1. **Close the recommendation-only execution gap:** audit the 18 routed-but-not-executable methods one at a time. Start with methods already represented in existing UI flows, then verify exact public export/subpath, options/defaults, missingness, and reference outputs before enabling execution.
+1. **Close the recommendation-only execution gap:** audit the 13 routed-but-not-executable methods one at a time. Start with methods already represented in existing UI flows, then verify exact public export/subpath, options/defaults, missingness, and reference outputs before enabling execution.
 2. **Complete core regression and survival coverage:** assess multiple linear regression, logistic/negative-binomial regression, Kaplan–Meier, Cox regression, and restricted mean survival time. Require explicit estimands, predictor roles, offsets/exposure where relevant, censoring definitions, and dependence structure.
 3. **Complete rank-based comparisons and post-hoc procedures:** preserve each method's estimand, tie/exact handling, design compatibility, and prespecified comparison family. Never offer a generic rank-test substitution.
 4. **Add meta-analysis only with study-level contracts:** require one independent row per study (or a justified dependent-effects structure), effect-size/variance provenance, and explicit fixed/random/multilevel assumptions.
@@ -245,3 +245,12 @@ Legacy scenario-reference audit: 36 unresolved rule `testCaseIds` references acr
 - The result panel reports V, p, Hodges–Lehmann pseudomedian, location and shift intervals, achieved confidence, complete/missing counts, positive/negative/zero differences, and tied absolute-deviation groups/pairs. It explicitly warns that this is not a generic median test under arbitrary asymmetry.
 - Chromium matched R 4.6.2 fixture case 215: n=10, μ₀=0, V=25, exact p=0.845703125, estimate=−0.13392499853775763, interval=[−0.7888015397148749, 0.8778977588831114], achieved confidence=0.951171875.
 - GitHub Actions run [50630417023](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50630417023) passed 243/243 Node.js tests and the complete Chromium suite against production metadata.
+
+### Newly verified Dunnett many-to-one execution
+
+- `dunnett-many-to-one-means` is integrated through the pinned rStats.js v1.43.0 public `tests.dunnettTest` export. The adapter encodes the explicitly selected control under a synthetic label that sorts first, preserving response/group alignment and mapping contrast labels back to the user's group names.
+- The adaptive route now asks for family-level prespecification before control selection, then confirms the control, common-variance model, and family-wide alternative. If the comparison family was not prespecified or the alternative is unresolved, Dunnett is withheld. The shared many-to-one family question dependency cycle affecting the Friedman/Nemenyi path was also removed.
+- The result reports each treatment-minus-control t statistic and simultaneous p-value, selected control, control-first group counts, number of contrasts, and the API's `single-step` marker. It states that treatment-treatment contrasts and confidence intervals are not returned.
+- The production-catalog Chromium run matched the pinned TSDoc values (t=3.38537203298 / 6.53455531946; p=0.02610339946 / 0.00111113163) and passed a tolerance-based independent SciPy 1.17.0 cross-check (p-value absolute tolerance 1e-4). This independent fixture is not an R oracle.
+- GitHub Actions run [50644184585](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50644184585) passed the Node.js suite and the complete Chromium smoke suite against production metadata, without a test-server metadata override.
+
