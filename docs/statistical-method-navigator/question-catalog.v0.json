@@ -1256,15 +1256,26 @@
       "when": {
         "all": [
           {
-            "path": "studyContext.primaryOutcome.columnId",
-            "op": "exists",
-            "value": true
+            "all": [
+              {
+                "path": "studyContext.primaryOutcome.columnId",
+                "op": "exists",
+                "value": true
+              },
+              {
+                "not": {
+                  "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+                  "op": "eq",
+                  "value": true
+                }
+              }
+            ]
           },
           {
             "not": {
-              "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+              "path": "studyContext.analysisPurpose",
               "op": "eq",
-              "value": true
+              "value": "compare-paired-means"
             }
           }
         ]
@@ -8691,6 +8702,66 @@
           {
             "not": {
               "path": "studyContext.pairedMeanComparison.confLevel",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "paired-mean-same-construct-confirmation",
+      "prompt": {
+        "en": "Do both columns measure the same construct in compatible units and on the same scale?",
+        "ja": "両列は、互換性のある単位・尺度で同じ構成概念を測定していますか？"
+      },
+      "help": {
+        "en": "For example, do not subtract weight from height, or compare measurements whose units/scales differ without a justified conversion. The difference must have a coherent scientific interpretation.",
+        "ja": "例えば、体重から身長を引くことや、妥当な換算なしに単位・尺度が異なる測定値を比較することはできません。差に一貫した科学的解釈が必要です。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.pairedMeanComparison.sameConstructConfirmed",
+      "options": [
+        {
+          "value": true,
+          "label": {
+            "en": "Yes, same construct and compatible units",
+            "ja": "はい、同じ構成概念で単位・尺度も互換"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No or not verified",
+            "ja": "いいえ、または確認できていない"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "わからない"
+          }
+        }
+      ],
+      "allowNotSure": false,
+      "priority": 189,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-paired-means"
+          },
+          {
+            "path": "studyContext.pairedMeanComparison.secondScaleConfirmation",
+            "op": "eq",
+            "value": "meaningful-quantitative-scale"
+          },
+          {
+            "not": {
+              "path": "studyContext.pairedMeanComparison.sameConstructConfirmed",
               "op": "exists",
               "value": true
             }
