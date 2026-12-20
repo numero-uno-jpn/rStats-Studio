@@ -14337,6 +14337,91 @@
       "expectedAbstentions": [
         "dunnett-many-to-one-alternative-unsure-abstain"
       ]
+    },
+    {
+      "id": "dunnett-many-to-one-family-not-prespecified",
+      "purpose": "test-hypothesis",
+      "outcome": {
+        "measurement": "continuous",
+        "nValid": 48
+      },
+      "grouping": {
+        "measurement": "nominal",
+        "levels": [
+          "00-Control",
+          "01-Dose1",
+          "02-Dose2",
+          "03-Dose3"
+        ]
+      },
+      "design": {
+        "dependence": "independent-units",
+        "independenceConfirmed": true,
+        "numberOfGroups": 4,
+        "controlGroup": "Control",
+        "commonVarianceAssumed": true
+      },
+      "studyContext": {
+        "contextVersion": "0.1",
+        "analysisPurpose": "test-hypothesis",
+        "analysisMode": "confirmatory",
+        "estimand": {
+          "kind": "mean-difference",
+          "description": "Prespecified treatment-versus-control comparison family."
+        },
+        "primaryOutcome": {
+          "columnId": "outcome",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "roleBindings": {
+          "outcomeColumnIds": [
+            "outcome"
+          ],
+          "groupColumnIds": [
+            "group"
+          ]
+        },
+        "design": {
+          "studyType": "cross-sectional",
+          "unitOfObservation": "participant",
+          "assignmentMechanism": "not-applicable",
+          "dependence": "independent-units",
+          "dependenceConfirmed": true,
+          "numberOfGroups": 4,
+          "comparisonStructure": "multiple-independent-groups",
+          "sampleSize": 48,
+          "controlGroupLevel": "00-Control",
+          "commonVarianceAssumed": true
+        },
+        "multiplicityContext": {
+          "requestedComparisonScope": "many-to-one",
+          "primaryComparisonFamilySpecified": "no",
+          "manyToOneAlternative": "two.sided"
+        },
+        "analysisPlan": {
+          "hypothesisTiming": "specified-before-outcome-inspection",
+          "primaryOutcomeTiming": "specified-before-outcome-inspection",
+          "analysisPlanStatus": "written-before-analysis"
+        }
+      },
+      "analysisPlan": {
+        "hypothesisTiming": "specified-before-outcome-inspection",
+        "comparisonFamily": "treatment-vs-control"
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "compare-treatment-groups-to-each-other",
+        "ignore-first-sorted-group-control-convention"
+      ],
+      "rationale": "The treatment-versus-control family was not specified before outcome inspection, so Dunnett's confirmatory family cannot be selected after seeing the data.",
+      "expectedNotIncluded": [
+        "dunnett-many-to-one-means"
+      ],
+      "expectedAbstentions": [
+        "dunnett-many-to-one-family-not-prespecified-abstain"
+      ]
     }
   ]
 }
