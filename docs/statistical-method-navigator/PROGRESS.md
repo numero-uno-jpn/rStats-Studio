@@ -769,3 +769,10 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Strengthened the CSV browser fixture from change-detection only to exact assertions: for score values 10, 20, 30, valid count = 3, missing count = 0, unique count = 3, and mean = 20.
 - After editing the first score to 100, 20, 30, the refreshed profile mean must equal 50. The test fails with the full profile row if any expected value differs.
 - Validation: GitHub Actions run [50561963048](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50561963048) passed on commit c8cb2e843b53593ace892acddd699ef65ec086fc; Node.js suite **33/33 passed**, and the complete Chromium suite passed.
+
+### Step 62 — Explicit ordinal category-order confirmation (2026-12-20)
+- Added an intake question for ordinal outcomes requiring the user to enter every observed level exactly once in scientifically justified order, separated by `>`, and explicitly confirm that order.
+- The answer handler validates the entered values as an exact permutation of the observed levels and stores the typed observed values in order. It does not infer order from first appearance in the dataset.
+- An invalid, negative, or unsure response sets the order as unconfirmed and triggers a global hard abstention, preventing all ordinal-method recommendations until the order is confirmed.
+- Updated ordinal decision scenarios to state their category-order confirmation explicitly. Also strengthened the Quade incompatibility abstentions for ordinal outcomes and non-additive block effects into global hard stops, preventing any alternative method from being silently substituted.
+- Validation: GitHub Actions run [50562707925](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50562707925) passed on commit da9346176f51de7d752028057ac7b4e1b7e492ca; Node.js suite **34/34 passed**, Chromium confirmed the valid ordinal-order Quade flow and the unsure-order global abstention, plus all existing browser smoke cases.
