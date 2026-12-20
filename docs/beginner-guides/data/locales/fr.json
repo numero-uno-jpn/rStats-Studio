@@ -4441,6 +4441,173 @@
         "Utiliser le concept d’évaluation des prévisions pour la précision sur données retenues, la validation croisée à origine glissante et les comparaisons de modèles.",
         "Utiliser la décomposition des séries temporelles lorsque l’objectif immédiat est de décrire les composantes de tendance et de saisonnalité plutôt que de prévoir."
       ]
+    },
+    {
+      "id": "timeseries.autocorrelation",
+      "title": "Autocorrélation et corrélation croisée",
+      "summary": "Décrit la dépendance entre retards temporels au sein d’une série ou entre des séries alignées, et teste une hypothèse conjointe de bruit blanc.",
+      "question": "La série conserve-t-elle une corrélation sérielle, ou deux séries alignées sont-elles associées à certains retards ?",
+      "whenToUse": [
+        "Utiliser ACF et PACF pour examiner la dépendance sérielle et aider à identifier des structures de retards plausibles.",
+        "Utiliser la corrélation croisée pour des paires de séries alignées, en indiquant la convention de retard.",
+        "Utiliser les tests de Box–Pierce ou de Ljung–Box pour évaluer si l’autocorrélation persiste jusqu’aux retards sélectionnés."
+      ],
+      "assumptions": [
+        "L’ordre temporel doit être correct ; un espacement régulier est nécessaire pour l’interprétation standard des séries temporelles.",
+        "La corrélation croisée exige deux séries alignées et n’établit ni direction ni causalité.",
+        "Les tests de Box–Pierce et de Ljung–Box évaluent une hypothèse conjointe de bruit blanc ; pour les résidus d’un modèle ajusté, choisir fitdf afin de tenir compte des paramètres estimés.",
+        "Pour la corrélation croisée, le retard k associe x[t + k] à y[t] ; indiquer cette convention, car inverser les séries change l’interprétation du signe.",
+        "Box.test utilise par défaut lag=1, Box–Pierce et fitdf=0 ; les degrés de liberté de référence valent lag moins fitdf."
+      ],
+      "interpretation": [
+        "ACF décrit la corrélation à chaque retard ; PACF décrit l’association supplémentaire à un retard après prise en compte des retards plus courts.",
+        "CCF décrit l’association retardée entre deux séries selon la convention de retard de la fonction.",
+        "Une petite valeur p au test de Box constitue un indice contre l’hypothèse de bruit blanc jusqu’au retard choisi.",
+        "Le retard maximal par défaut est floor(10 log10(n)) pour ACF/PACF et floor(10 log10(n/2)) pour CCF, limité à n−1."
+      ],
+      "cautions": [
+        "Une corrélation significative à un retard n’identifie pas à elle seule une relation causale ou prédictive.",
+        "Un seul test de Box n’établit pas qu’un modèle est adéquat ; examiner les graphiques des résidus et le contexte du modèle.",
+        "Les choix de retard et de fitdf influencent la statistique de test et les degrés de liberté.",
+        "Un retard Box.test égal à zéro ou supérieur ou égal à la taille de l’échantillon produit NaN ; choisir un retard supérieur à fitdf pour obtenir une référence du khi-deux pertinente."
+      ],
+      "alternatives": [
+        "Utiliser des tests de racine unitaire et de stationnarité pour une question de stationnarité.",
+        "Utiliser des méthodes spectrales pour étudier une structure périodique dans le domaine fréquentiel.",
+        "Utiliser des modèles AR ou ARIMA lorsque l’objectif est de modéliser la dépendance sérielle et de prévoir."
+      ]
+    },
+    {
+      "id": "timeseries.autoregressive",
+      "title": "Modèles autorégressifs (AR)",
+      "summary": "Ajuste un modèle autorégressif AR(p) qui explique une série à partir de ses propres observations antérieures.",
+      "question": "Dans quelle mesure la valeur actuelle peut-elle être décrite par une combinaison pondérée de valeurs récentes passées de la même série ?",
+      "whenToUse": [
+        "Utiliser cette méthode pour une série univariée régulièrement espacée lorsque la dépendance aux valeurs récentes est une description plausible.",
+        "L’utiliser après avoir examiné la série pour repérer tendance, saisonnalité et variance changeante ; cette fonction AR ne différencie ni ne détendance automatiquement les données.",
+        "Utiliser la sélection d’ordre fondée sur AIC pour comparer des longueurs de retard candidates, puis examiner les résidus et les performances de prévision."
+      ],
+      "assumptions": [
+        "Les observations sont dans l’ordre chronologique et représentent des instants régulièrement espacés.",
+        "La série est suffisamment stationnaire pour une représentation autorégressive ; une moyenne changeante, une tendance ou une saisonnalité peut nécessiter un traitement distinct.",
+        "La dépendance peut être utilement approchée par une combinaison linéaire finie de valeurs passées récentes, plus une innovation.",
+        "Les résidus ne devraient pas conserver d’autocorrélation sérielle substantielle si le modèle AR ajusté doit représenter adéquatement la dépendance linéaire temporelle de la série."
+      ],
+      "interpretation": [
+        "Un modèle AR(p) utilise les p observations précédentes comme prédicteurs retardés ; p est l’ordre autorégressif.",
+        "Les coefficients estimés décrivent la contribution de chaque retard à la valeur actuelle, conditionnellement aux autres retards inclus.",
+        "AIC compare les ordres candidats en équilibrant ajustement et complexité du modèle ; il choisit parmi les ordres examinés, pas nécessairement le vrai modèle ou un modèle adéquat.",
+        "La variance d’innovation estimée décrit la variation résiduelle à un pas après ajustement de la relation autorégressive."
+      ],
+      "cautions": [
+        "Il s’agit d’un modèle AR, pas d’un modèle ARIMA complet : il n’inclut ni différenciation ni termes d’erreur de moyenne mobile.",
+        "Soustraire la moyenne de l’échantillon (par défaut) ne supprime ni tendance ni motif saisonnier.",
+        "L’ordre maximal candidat influence la sélection AIC ; un ordre choisi à la borne supérieure peut indiquer qu’il faut envisager une plage de recherche plus large.",
+        "Les estimations MCO ne sont pas automatiquement contraintes à produire un processus stationnaire stable. Examiner la dynamique ajustée et l’autocorrélation des résidus.",
+        "Les valeurs manquantes et infinies sont rejetées. Yule–Walker et Burg rejettent également une série constante.",
+        "L’option varMethod est utilisée par l’implémentation Burg pour choisir le calcul de la variance d’innovation ; elle n’est pas utilisée par la branche Yule–Walker, malgré la description publique de l’option."
+      ],
+      "alternatives": [
+        "Utiliser ARIMA lorsque des termes de différenciation et/ou de moyenne mobile sont nécessaires pour décrire une série non stationnaire ou ses innovations.",
+        "Utiliser des modèles de lissage exponentiel lorsque les composantes de niveau, de tendance et de saisonnalité offrent une description plus utile pour la prévision.",
+        "Utiliser un modèle de régression dynamique lorsque des prédicteurs externes sont importants en plus des retards propres à la série."
+      ]
+    },
+    {
+      "id": "timeseries.decomposition",
+      "title": "Décomposition classique et STL des séries temporelles",
+      "summary": "Sépare une série temporelle en composantes de tendance, saisonnière et résiduelle au moyen d’une décomposition classique, STL ou MSTL.",
+      "question": "Quels motifs saisonniers récurrents et quelle tendance plus lente peut-on séparer de la série observée ?",
+      "whenToUse": [
+        "Utiliser la décomposition classique, STL ou MSTL pour décrire les composantes de tendance, saisonnière et résiduelle lorsqu’une période saisonnière pertinente est présente.",
+        "Choisir une structure additive ou multiplicative ainsi que les options de lissage et de robustesse en fonction de l’échelle et du comportement de la série."
+      ],
+      "assumptions": [
+        "L’index temporel est ordonné et la fréquence saisonnière est correcte.",
+        "La série comporte suffisamment de cycles complets pour la méthode choisie ; MSTL exige plus de deux périodes saisonnières.",
+        "La décomposition classique, STL et MSTL utilisent des procédures d’extraction des composantes et des comportements différents face aux valeurs manquantes.",
+        "La décomposition classique exige au moins deux périodes complètes et utilise par défaut un filtre de moyenne mobile symétrique.",
+        "STL exige une fréquence d’au moins 2 et plus de deux périodes complètes ; l’ajustement robuste modifie le schéma d’itération et réduit le poids des résidus aberrants."
+      ],
+      "interpretation": [
+        "La tendance estime les mouvements plus lents, la composante saisonnière représente les motifs répétés au sein du cycle, et le résidu contient la variation non expliquée par ces composantes.",
+        "Les composantes dépendent de la période choisie, des fenêtres et de la structure additive ou multiplicative."
+      ],
+      "cautions": [
+        "Un résidu sans structure évidente ne prouve pas que toute dépendance temporelle a été supprimée.",
+        "La saisonnalité peut évoluer au fil du temps, et un nombre trop faible de cycles rend son estimation instable.",
+        "L’interpolation des valeurs manquantes n’est pas un modèle général de données manquantes."
+      ],
+      "alternatives": [
+        "Utiliser un modèle structurel espace-état lorsque les états latents de niveau, tendance et saisonnalité ainsi que le bruit d’observation doivent être modélisés explicitement.",
+        "Utiliser des méthodes de prévision lorsque l’objectif principal est de prédire les observations futures.",
+        "Utiliser l’analyse spectrale lorsque la question principale concerne la périodicité et la structure dans le domaine fréquentiel."
+      ]
+    },
+    {
+      "id": "timeseries.missing-data",
+      "title": "Interpolation des observations manquantes d’une série temporelle",
+      "summary": "Remplit les valeurs manquantes d’une série temporelle ordonnée par interpolation linéaire ou par une procédure fondée sur la décomposition saisonnière, tout en conservant les valeurs observées.",
+      "question": "Quelles valeurs plausibles peut-on insérer aux instants manquants connus afin de pouvoir appliquer une procédure de série temporelle ?",
+      "whenToUse": [
+        "Utiliser cette méthode lorsque la grille temporelle est connue et régulière, mais que certaines observations quantitatives sont manquantes.",
+        "La fonction utilise l’interpolation linéaire lorsque la fréquence vaut 1 ou qu’au plus deux périodes saisonnières complètes sont observées ; au-delà de deux périodes, elle utilise un ajustement saisonnier robuste fondé sur MSTL avant l’interpolation linéaire."
+      ],
+      "assumptions": [
+        "Les positions manquantes sont connues sur un index temporel régulier ; l’interpolation ne corrige pas des instants d’observation inconnus ou irréguliers.",
+        "Les valeurs entre les points observés sont suffisamment lisses pour une interpolation linéaire, ou le motif saisonnier est suffisamment stable pour une interpolation fondée sur une décomposition.",
+        "Le mécanisme de données manquantes et la longueur des lacunes ne rendent pas l’interpolation déterministe gravement trompeuse pour l’analyse prévue."
+      ],
+      "interpretation": [
+        "La fonction fournit des valeurs estimées aux positions manquantes et laisse inchangées les valeurs observées.",
+        "Pour une série saisonnière, la procédure estime une composante saisonnière, interpole la série corrigée de la saisonnalité puis recombine les composantes."
+      ],
+      "cautions": [
+        "Les valeurs interpolées sont des estimations, pas des données observées, et ne propagent pas automatiquement une incertitude appropriée aux analyses ultérieures.",
+        "Les longues lacunes, les changements brusques et les données manquantes liées à la valeur non observée peuvent rendre l’interpolation biaisée ou peu plausible.",
+        "Ne pas utiliser l’interpolation comme solution générale au biais dû aux données manquantes ni comme substitut à un modèle du mécanisme de données manquantes.",
+        "Conserver une trace des valeurs observées et de celles qui ont été imputées."
+      ],
+      "alternatives": [
+        "Utiliser un modèle espace-état capable de gérer des instants non observés lorsque ses hypothèses stochastiques conviennent au problème.",
+        "Pour des mécanismes complexes de données manquantes ou de longues lacunes, utiliser une stratégie d’imputation fondée sur un modèle qui représente l’incertitude et le mécanisme de données manquantes.",
+        "Pour remplacer des valeurs aberrantes, n’utiliser une méthode de nettoyage de séries temporelles qu’après avoir examiné si la valeur inhabituelle est une erreur ou un événement réel."
+      ]
+    },
+    {
+      "id": "timeseries.outlier-cleaning",
+      "title": "Détection et remplacement des valeurs aberrantes dans les séries temporelles",
+      "summary": "Repère les observations inhabituelles par rapport à une tendance lissée ou à un motif saisonnier estimé de manière robuste, et peut éventuellement les remplacer par interpolation.",
+      "question": "Quelles observations s’écartent fortement du motif estimé de la série, et à quoi ressemblerait la série si ces points étaient remplacés ?",
+      "whenToUse": [
+        "Utiliser cette méthode comme étape de dépistage diagnostique lorsque des observations isolées peuvent fausser la décomposition, le lissage ou la prévision.",
+        "Utiliser tsclean uniquement lorsqu’une série nettoyée explicitement documentée est nécessaire ; examiner les positions signalées et les remplacements avant toute analyse ultérieure."
+      ],
+      "assumptions": [
+        "L’ordre temporel et la fréquence saisonnière sont correctement spécifiés.",
+        "La tendance lissée ou le motif corrigé de la saisonnalité constitue une référence raisonnable pour identifier des écarts isolés.",
+        "Les observations signalées par la règle sont examinées à la lumière des connaissances du domaine ; une valeur inhabituelle peut être un événement réel plutôt qu’une erreur d’enregistrement."
+      ],
+      "interpretation": [
+        "tsoutliers renvoie les positions des observations signalées, indexées à partir de zéro, et les valeurs de remplacement interpolées ; elle ne renvoie pas une série nettoyée.",
+        "Le détecteur utilise une décomposition saisonnière robuste lorsqu’il y a suffisamment de cycles et que la force saisonnière estimée atteint 0,6 ; sinon, il lisse la série d’origine.",
+        "Les résidus d’un super lisseur sont signalés lorsqu’ils se situent hors de Q1 − 3 × IQR ou Q3 + 3 × IQR. Les signalements correspondent à l’union des passes demandées.",
+        "tsclean remplace les observations signalées et, par défaut, interpole les valeurs manquantes restantes. Il renvoie une nouvelle série de même longueur."
+      ],
+      "cautions": [
+        "Une intervention réelle, une épidémie, une panne d’équipement, un changement de politique ou un autre choc important peut être signalé ; un remplacement automatique peut effacer le phénomène d’intérêt.",
+        "La règle 3×IQR est une heuristique robuste de dépistage appliquée aux résidus lissés, et non un test formel d’hypothèse ni un seuil de probabilité calibré.",
+        "Le remplacement par interpolation ne retrouve pas la véritable valeur non observée et ne représente pas l’incertitude sur cette valeur.",
+        "Conserver les données brutes, la liste des signalements, les valeurs de remplacement et les paramètres de nettoyage ; comparer les résultats importants avant et après nettoyage.",
+        "L’ajustement saisonnier n’est utilisé que lorsque la fréquence dépasse 1, que la série dépasse deux périodes et que la force saisonnière MSTL robuste est d’au moins 0,6.",
+        "Les valeurs manquantes sont interpolées pour estimer le motif de référence lissé. tsclean remplit également par défaut les valeurs manquantes restantes ; définir replaceMissing=false si ces valeurs manquantes d’origine doivent rester manquantes.",
+        "Le nombre de passes de détection influe sur l’union des points signalés. Examiner la fréquence et les paramètres d’itération plutôt que de considérer la valeur par défaut comme universellement appropriée."
+      ],
+      "alternatives": [
+        "Utiliser l’interpolation des valeurs manquantes lorsque des valeurs sont absentes mais qu’aucun dépistage des valeurs aberrantes n’est nécessaire.",
+        "Utiliser des modèles de séries temporelles robustes lorsque les observations extrêmes font partie du processus générateur des données et doivent rester dans l’analyse.",
+        "Utiliser des modèles d’intervention ou de rupture structurelle lorsque les observations inhabituelles reflètent des changements significatifs plutôt que des erreurs isolées."
+      ]
     }
   ]
 }
