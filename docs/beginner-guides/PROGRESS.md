@@ -1835,3 +1835,10 @@
 - Repeated the full exact-key and cross-file structural check after these edits: **0 errors** across 168 concepts, 923 exports and all eight locales (168 entries each).
 - Recompared the work branch with main: all 21 changed files are under docs/beginner-guides/. No application source files are changed.
 - Environment-native Node.js execution and native-speaker editorial review remain outstanding; structural validation does not constitute statistical sign-off.
+
+## 2026-12-20 — Translation redundancy pass
+
+- Removed repeated explanations in French and Brazilian Portuguese while retaining high-overlap sentences that describe distinct statistical facts.
+- Standardized Brazilian Portuguese state-space and runs-test terminology.
+- Full exact-key/cross-file structural check repeated after edits: **0 errors** across 168 concepts, 923 exports and eight locales.
+- Local Node.js execution and native-speaker review remain open quality gates.
