@@ -1536,3 +1536,9 @@
 - Preserved Williams normal/common-variance assumptions versus Shirley–Williams ranks and actual bootstrap default; ADF/PP unit-root versus KPSS stationarity nulls and OCSB seasonal frequency; Phillips–Ouliaris two-to-six series and tabulated p-value limits; specPgram detrending/spans and cumulative-periodogram KS-band meaning; and Teraesvirta/White lag terms, random hidden units and seed-dependent reproducibility.
 - Validated all 140 German entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
 - Result: zero structural issues. Next: translate concepts 141–145.
+## 2026-12-20 — Step 207: German translation batch 29
+
+- Translated concepts 141–145 into German: runs test for a two-valued sequence, all-pairs rank comparisons for independent groups, blocked all-pairs comparisons after Friedman, pairwise Wilcoxon tests, and multiclass ROC analysis.
+- Preserved the runs-test conditional randomness null and original sequence order; DSCF/Dunn/Conover/Nemenyi statistics, references and tie corrections; complete unreplicated block structure and post-hoc degrees of freedom; paired Wilcoxon alignment, exact/permutation midrank and Pratt-zero conventions; and Hand–Till pairwise averaging, score-column direction and class/score omission behavior.
+- Validated all 145 German entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
+- Result: zero structural issues. Next: translate concepts 146–150.
