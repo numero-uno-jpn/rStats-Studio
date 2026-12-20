@@ -2429,15 +2429,24 @@
       "dependence": "repeated",
       "design": "Tests the sphericity assumption for the covariance structure of repeated-measures ANOVA.",
       "requirements": [
-        "Measurements from the same subject must be linked across all within-subject factor levels.",
-        "The standard sphericity question concerns equality of variances of pairwise differences among repeated conditions.",
-        "The test is relevant to within-subject factors with at least three levels; with two levels sphericity is automatic.",
-        "A rejection indicates that uncorrected univariate repeated-measures ANOVA may need a degrees-of-freedom correction such as Greenhouse–Geisser or Huynh–Feldt.",
-        "The input matrix has one subject per row and one repeated measurement per column; rows with missing values are dropped and infinite values in retained rows are rejected.",
-        "M and X are formulas over idata: M spans the tested contrasts and X projects out specified between-subject or nuisance terms; the default M is identity and X is ~0."
+        "Each row of y is one subject and each column is one repeated measurement; columns must be in the intended within-subject order.",
+        "The sphericity null concerns the covariance matrix of the tested orthonormal contrasts being proportional to the identity; equivalently, the variances of all pairwise differences in the tested contrast space are equal.",
+        "For the usual repeated-measures contrasts, use M = identity (the default) and X = ~1 to project out the intercept. The API default X = ~0 projects out nothing and is not the usual within-subject contrast space; specify X explicitly for the standard repeated-measures question.",
+        "For more complex within-subject designs, idata has one row per measurement column; M defines the tested space and X defines the nuisance space projected out. X must span a subspace of M.",
+        "If group is supplied, it must have one label per subject row; residuals are taken from each between-subject group mean. Otherwise residuals are taken from the overall mean of complete rows.",
+        "A row with any missing measurement, or a missing group label, is dropped as a whole. Infinite values in retained rows are rejected.",
+        "The number of residual degrees of freedom is the number of retained subjects minus the number of groups. It must be at least the dimension tested; a zero-dimensional test or a one-dimensional contrast has no test to perform.",
+        "With only two repeated measurements and the usual X = ~1 contrast space, there is one contrast dimension and sphericity holds trivially; Mauchly's test is not informative.",
+        "The p-value uses an asymptotic chi-square approximation with a second-order term. The function returns W and p-value only; it does not calculate Greenhouse–Geisser or Huynh–Feldt epsilon corrections.",
+        "Sphericity is weaker than compound symmetry: compound symmetry implies sphericity, but sphericity does not require equal variances and equal correlations in the original measurement covariance matrix."
       ]
     },
     "sourceRefs": [
+      {
+        "path": "spec/rstats-cs/functions/hypothesis-tests/mauchly-test.json",
+        "section": "semantics",
+        "purpose": "Subject-by-measurement matrix, group residuals, M/X contrast-space options, missing-row behavior and dimension constraints."
+      },
       {
         "path": "docs/r-functions.md",
         "section": "Hypothesis tests and models",
@@ -2450,9 +2459,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify Mauchly test's accepted input shape and correction outputs against the API contract.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed the Mauchly API contract and src/models/mauchly.ts implementation against the R stats reference manual. Verified the Wishart/sphericity null, M/X projection space, standard repeated-measures use X=~1, group residualization, missing-row behavior, residual-df and dimension constraints, asymptotic second-order chi-square approximation, and that this function does not return GG/HF epsilons. Distinguished sphericity from compound symmetry.",
+      "languageReview": "English explanation reviewed to prevent the API default X=~0 from being mistaken for the usual repeated-measures contrast test, and to distinguish sphericity from compound symmetry."
     },
     "schemaVersion": "0.1.0"
   },
