@@ -86,6 +86,7 @@ async function testCategoricalAssociation(page, csv, dependenceLabel, frameworkL
     await answerQuestion(page, "For this 2×2 table", frameworkLabel);
     if (frameworkLabel.startsWith("Two independent binomial samples")) {
       await answerProfileOption(page, "Which selected variable defines the two independent groups", "exposure (");
+      await answerProfileOption(page, "Which outcome category is the event or success", "yes");
     }
   }
   if (expectedMethod) {
