@@ -1088,3 +1088,9 @@
 
 - Added Japanese translations for generalized linear mixed models, cumulative-link mixed models, GEE, weighted GLM with sandwich standard errors, and multinomial logistic regression.
 - Extended the glossary for conditional/marginal effects, GEE and mixed-model terminology. Japanese coverage is now **65 / 168**.
+
+
+## 2026-12-20 — Step 131: Japanese translation batch 14
+
+- Added Japanese translations for beta, Tobit, quantile, robust M/MM and nonlinear least-squares regression.
+- Extended the glossary for bounded proportions, censoring, quantiles, robust estimation and nonlinear fitting. Japanese coverage is now **70 / 168**.

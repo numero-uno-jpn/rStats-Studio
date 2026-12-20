@@ -175,3 +175,15 @@ Use 「有意でない」 rather than 「差がない」 when describing a non-s
 | multinomial logistic regression | 多項ロジスティック回帰 |
 | marginal effect | 周辺効果 |
 | conditional effect | 条件付き効果 |
+
+| beta regression | ベータ回帰 |
+| Tobit regression | Tobit回帰 |
+| censored outcome | 打ち切りアウトカム |
+| quantile regression | 分位点回帰 |
+| robust regression | 頑健回帰 |
+| M-estimation | M推定 |
+| MM-estimation | MM推定 |
+| psi function | ψ関数 |
+| nonlinear least squares | 非線形最小二乗法 |
+| self-starting model | 自己開始型モデル |
+| asymptote | 漸近値 |

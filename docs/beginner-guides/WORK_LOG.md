@@ -553,3 +553,10 @@
 - Translated five concepts covering GLMMs, ordinal mixed models, GEE, weighted GLM and multinomial regression.
 - Preserved conditional versus marginal estimands, quadrature restrictions, cumulative threshold interpretation, survey-design scope limits, HC0 finite-sample scaling and baseline-category coding.
 - Added Japanese terminology. Japanese locale currently contains 65 of 168 entries.
+
+
+## 2026-12-20 — Step 67: Japanese translation batch 14
+
+- Translated five regression concepts covering beta proportions, censored outcomes, conditional quantiles, robust M/MM estimation and nonlinear least squares.
+- Preserved strict (0,1) beta-response support, censoring-versus-truncation distinction, quantile estimands, leverage limitations, robust psi options and nonlinear optimizer/starting-value requirements.
+- Added Japanese terminology. Japanese locale currently contains 70 of 168 entries.
