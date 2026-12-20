@@ -51,6 +51,7 @@ These 27 records have `implementation.studioExecutionStatus = implemented-and-ve
 - `binary-diagnostic-accuracy`
 - `roc-auc-continuous-marker`
 - `compare-two-roc-curves`
+- `kruskal-wallis-independent-groups`
 - `one-sample-t-test`
 - `classical-one-way-anova-equal-variance`
 - `welch-one-way-means`
@@ -63,7 +64,6 @@ These 22 methods are connected to at least one `prefer` or `include` rule, but m
 - `ordinal-cumulative-link-regression`
 - `cox-proportional-hazards-regression`
 - `multinomial-logistic-regression`
-- `kruskal-wallis-independent-groups`
 - `friedman-complete-block-omnibus`
 - `quade-complete-block-weighted-rank-omnibus`
 - `cochran-q-complete-block-binary-omnibus`
