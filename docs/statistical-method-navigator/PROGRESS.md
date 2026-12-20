@@ -1332,3 +1332,12 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - At least two complete controls and two complete cases are required for the selected DeLong interval. ROC curve, AUC, and confidence interval calculations are delegated to the pinned public `roc`, `auc`, and `ciAuc` functions; no statistical formulas are duplicated.
 - Added unit tests for role/level/direction validation, missingness, class counts, export/result validation, and API delegation. The tests have been committed but have not yet been run in CI.
 - Commits: adapter `bbdc2486db90505240ce8d3c2718bfd033f0e6f6`; tests `b9858cf5a88dd5a10fc7afd854e58cac919f05a6`.
+
+
+### Step 132 — Add continuous-marker ROC decision route (2026-12-20)
+
+- Added the `roc-analysis` study purpose, profile-derived binary-reference and continuous-marker candidates, explicit case-level and direction questions, reference-standard definition, independent-subject confirmation, missingness policy, and confidence-level question.
+- Added context-schema fields, upstream-answer invalidation, a guarded recommendation rule, and hard abstentions for unknown direction/case level, dependent subjects, unprespecified missingness, and undefined reference standard.
+- Added the UI execution adapter call and result renderer, but kept the method explicitly non-runnable until browser execution verification is complete.
+- Added decision-engine tests and a Chromium routing smoke scenario. Latest Node.js test stage passed; the Chromium installation/browser stage is still running as of this entry.
+- Source audit: `roc-analysis-audit.md`. The single-marker adapter delegates all ROC/AUC/interval calculations to rStats.js v1.43.0.
