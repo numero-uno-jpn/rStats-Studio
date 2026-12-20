@@ -279,7 +279,7 @@ Legacy scenario-reference audit: 36 unresolved rule `testCaseIds` references acr
 - The route requires exactly two independent Bernoulli groups, explicit event and first-group selections, an independently sampled unit confirmation, and a justified/prespecified symmetric absolute risk-difference margin in (0,1). Missing rows are excluded only under an explicit prespecified complete-case policy. Paired/repeated designs, risk-ratio and odds-ratio equivalence, and non-inferiority are withheld.
 - The result displays group event counts and proportions, p₁−p₂ orientation, margin and its rationale/source, both z statistics and p-values, the TOST maximum p-value, interval, and excluded-row count.
 - The independent reference fixture uses a separate constrained-MLE score calculation and SciPy 1.17.0 normal tails. There is no direct R counterpart for this binomial score-equivalence API; R `equivalence::tost` is a Welch t-test on 0/1 data and is not treated as an oracle.
-- Audit: `binomial-risk-difference-equivalence-audit.md`; fixture: `fixtures/binom-diff-equivalence-scipy-1.17.0.json`.
+- Audit: `binomial-risk-difference-equivalence-audit.md`; fixture: `fixtures/binom-diff-equivalence-scipy-1.17.0.json`. Latest complete Node.js + Chromium CI: run `50687926690` (success).
 
 ### Tamhane T2 all-pairs unequal-variance means — implemented and production-browser-verified
 
