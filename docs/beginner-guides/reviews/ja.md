@@ -1143,3 +1143,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves discordant-pair dependence, Connor's approximation versus exact McNemar power, the pb+pc constraint and defaults, pair-count rather than individual-count output, and the bounded exact sample-size search. No correction proposed.
+
+### `power.trial.phase2-sequential`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves Simon two-stage stopping, selection versus group-sequential design, information-fraction meaning for survival events, O'Brien–Fleming defaults, futility-boundary behavior, and exact search/tie-handling limitations. No correction proposed.
