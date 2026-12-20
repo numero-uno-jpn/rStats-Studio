@@ -438,3 +438,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the cumulative/dynamic case-control definitions, the different competing-risk control definitions for AUC1/AUC2, censoring-weight assumptions, iid requirements, output-scale distinctions, and status-coding details. No correction proposed.
+
+### `model.linear.regression`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the conditional-mean interpretation, coefficient meanings under factor contrasts, intercept interpretation, interaction cautions, and the limited meaning of the `weights` option. No correction proposed.
