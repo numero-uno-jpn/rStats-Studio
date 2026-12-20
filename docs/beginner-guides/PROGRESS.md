@@ -226,3 +226,5 @@
 - Narrowed `test.posthoc.many-to-one` to parametric independent-group mean comparisons; added separate concepts for independent-group rank comparisons and blocked Friedman comparisons.
 - Recorded control-order conventions, pooled-variance assumptions, single-step adjustment requirements and the complete-block statistic.
 - Updated English explanations, export mappings and inventory. All remain draft pending option-by-option review.
+
+- Post-change structural/cross-reference check: **167 concepts**, **167 English entries**, **167 inventory rows**, **923 export records**, **165 unique method concept IDs**; no duplicate IDs, missing translations, broken related references, unknown exports, missing inventory rows or unmapped method exports.
