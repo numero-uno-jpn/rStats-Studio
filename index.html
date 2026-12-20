@@ -95,7 +95,7 @@ import * as rs from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/
 import * as desc from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/descriptive.js";
 import * as tests from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/tests.js";
 import { buildDatasetProfile } from "./navigator/dataset-profile.js";
-import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman } from "./navigator/method-execution.js";
+import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeCronbachAlpha } from "./navigator/method-execution.js";
 import { createInitialStudyContext, applyQuestionAnswer, buildNavigatorState } from "./navigator/decision-engine.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const words={
@@ -433,6 +433,24 @@ function renderCohenKappaExecutionResult(execution){
  const warnings=(result.warnings||[]).map(w=>"<div class='navigator-alert'>"+esc(typeof w==="string"?w:(w.message||JSON.stringify(w)))+"</div>").join("");
  return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · kappa2</div><h3>"+esc(title)+"</h3><div class='cards'>"+metric(kappaLabel,result.value)+metric(t("stat"),result.statistic)+metric(t("p"),result.pValue)+metric(agreementLabel,execution.observedAgreement)+metric(lang==="ja"?"完全ペア数":"Complete pairs",execution.completePairs)+metric(weightLabel,weightName)+"</div>"+(observedTable?"<h4>"+esc(lang==="ja"?"評価者間の混同行列":"Rater confusion matrix")+"</h4>"+observedTable:"")+"<p class='navigator-muted'>"+esc(note)+"</p>"+warnings+"</div>";
 }
+function renderCronbachAlphaExecutionResult(execution){
+ const result=execution.result||{};
+ const display=value=>Number.isFinite(value)?fmt(value):(lang==="ja"?"算出不可":"NA");
+ const rows=(execution.itemColumns||[]).map((name,index)=>[name,display(result.alphaDrop?.[index])]);
+ const itemTable=rows.length?"<h4>"+esc(lang==="ja"?"項目削除時のα（診断情報）":"Alpha if item dropped (diagnostic only)")+"</h4>"+table([lang==="ja"?"項目":"Item",lang==="ja"?"項目削除時のα":"Alpha if item dropped"],rows):"";
+ const warnings=(result.warnings||[]).map(warning=>"<div class='navigator-alert'>"+esc(warning)+"</div>").join("");
+ const caution=lang==="ja"
+  ?"αは一次元性・構成概念妥当性・再検査信頼性を証明しません。αを高める目的だけで項目を削除しないでください。このAPIは信頼区間を返しません。"
+  :"Alpha does not establish unidimensionality, construct validity, or test-retest reliability. Do not delete items solely to increase alpha. This API does not return a confidence interval.";
+ const title=lang==="ja"?"Cronbachのα・項目診断":"Cronbach's alpha and item diagnostics";
+ const metrics=metric(lang==="ja"?"生α":"Raw alpha",display(result.rawAlpha))+
+  metric(lang==="ja"?"標準化α":"Standardized alpha",display(result.stdAlpha))+
+  metric(lang==="ja"?"Guttmanのλ6":"Guttman's lambda 6",display(result.G6))+
+  metric(lang==="ja"?"項目間平均相関":"Average inter-item correlation",display(result.averageR))+
+  metric(lang==="ja"?"回答者数":"Respondents",execution.subjectCount)+
+  metric(lang==="ja"?"項目数":"Items",execution.itemCount);
+ return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · cronbachAlpha</div><h3>"+esc(title)+"</h3><p class='navigator-muted'>"+esc(execution.itemColumns.join(" · "))+"</p><div class='cards'>"+metrics+"</div><p class='navigator-muted'>"+esc(caution)+"</p>"+itemTable+warnings+"</div>";
+}
 function renderBlandAltmanExecutionResult(execution){
  const result=execution.result||{};
  const interval=value=>Array.isArray(value)?fmt(value[0])+" – "+fmt(value[1]):"—";
@@ -488,6 +506,10 @@ function runNavigatorMethod(methodId){
     correlation.orderedLevelsB||[],
     tests.corTest
    );
+  }else if(methodId==="cronbach-alpha-internal-consistency"){
+   const scale=navContext.scaleReliability||{};
+   const itemColumns=(scale.itemColumnIds||[]).map(columnName);
+   navExecutionResult=executeCronbachAlpha(data,itemColumns,rs.cronbachAlpha);
   }else if(methodId==="bland-altman-method-agreement"){
    const comparison=navContext.methodComparison||{};
    const mode=comparison.differenceDirection==="x-minus-y"?1:(comparison.differenceDirection==="y-minus-x"?2:null);
@@ -571,6 +593,7 @@ function renderNavigatorResults(state){
  const pending=state.pendingAsks.filter(rule=>!state.abstentions.some(abstention=>JSON.stringify(abstention.reason)===JSON.stringify(rule.reason))).map(rule=>"<div class='navigator-alert'>"+esc(navLocal(rule.reason)||rule.id)+"</div>").join("");
  const execution=navExecutionResult?(
   navExecutionResult.methodId==="independent-proportions-test"?renderIndependentProportionsExecutionResult(navExecutionResult):
+  navExecutionResult.methodId==="cronbach-alpha-internal-consistency"?renderCronbachAlphaExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="bland-altman-method-agreement"?renderBlandAltmanExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="fleiss-kappa-multiple-raters"?renderFleissKappaExecutionResult(navExecutionResult):
   ["stuart-maxwell-marginal-homogeneity","bowker-symmetry-test"].includes(navExecutionResult.methodId)?renderPairedMultiCategoryExecutionResult(navExecutionResult):
