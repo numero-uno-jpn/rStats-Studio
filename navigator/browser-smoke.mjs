@@ -68,8 +68,8 @@ function buildDiagnosticAccuracyCsv() {
 function buildContinuousRocCsv(){
  const rows=["reference_standard,marker"];
  const values=[
-  ["control",1],["control",2],["control",3],["control",4],["control",5],["control",6],
-  ["case",5],["case",6],["case",7],["case",8],["case",9],["case",10]
+  ["control",1.1],["control",2.1],["control",3.1],["control",4.1],["control",5.1],["control",6.1],
+  ["case",5.5],["case",5.6],["case",6.5],["case",7.5],["case",8.5],["case",9.5]
  ];
  for(const row of values)rows.push(row.join(","));
  return rows.join("\n")+"\n";
