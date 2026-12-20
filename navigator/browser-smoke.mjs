@@ -457,7 +457,7 @@ async function testDunnettExecution(page){
   if(Math.abs(statistic-independent.expected.statistic[index])>1e-5)throw new Error("Dunnett statistic differs from the independent SciPy reference for contrast "+index);
   if(Math.abs(pValue-independent.expected.pValue[index])>independent.tolerance.pValueAbsolute)throw new Error("Dunnett simultaneous p-value differs from the independent SciPy reference beyond tolerance for contrast "+index);
  });
- process.stdout.write("Dunnett browser execution passed: pinned rStats.js v1.43.0 values, independent SciPy cross-check, control order, counts, and assumption display.\\n");
+ process.stdout.write("Dunnett browser execution passed: pinned rStats.js v1.43.0 values, independent SciPy cross-check, control order, counts, and assumption display.\n");
 }
 
 async function testQuadeExecution(page){
