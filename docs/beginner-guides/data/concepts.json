@@ -7509,25 +7509,36 @@
       "dependence": "time_ordered",
       "design": "A Hotelling T-squared chart monitors the joint behavior of several correlated process variables using a multivariate center and covariance matrix.",
       "requirements": [
-        "Use T2 for subgroup means or T2.single for individual observations.",
-        "The center and covariance are estimated from phase I data unless supplied.",
-        "Phase I limits use an F distribution for subgroup means and a Beta distribution for individual observations.",
-        "Prediction/phase II limits are computed only when requested and use the phase I center/covariance for newdata.",
-        "The default confidence level depends on the number of monitored variables.",
-        "The default confidence level is (1 − 0.0027)^p for p monitored variables; phase II prediction limits are computed only when predLimits is true."
+        "mqcc monitors p correlated continuous variables using Hotelling's T². T2 is for subgroup means; T2.single is for individual observations.",
+        "For T2, data is a list of p matrices, one per variable, each with m rows (groups) and n columns (observations within each group). All variables must have the same m and n. The charted statistic is n (xbar_i − center)' S_w⁻¹ (xbar_i − center), where S_w is the average within-group covariance matrix.",
+        "For T2, center defaults to the mean of subgroup means and covariance defaults to the average of the within-group covariance matrices. A supplied center does not change how S_w is estimated.",
+        "For T2, the phase I upper limit is p(m−1)(n−1)/(mn−m−p+1) × F_{p, mn−m−p+1}(confidenceLevel). The optional phase II prediction limit is p(m+1)(n−1)/(mn−m−p+1) × F with the same degrees of freedom.",
+        "For T2.single, data is an m × p matrix with one row per individual observation. The statistic is (x_i − center)' S⁻¹ (x_i − center); center defaults to column means and covariance to the sample covariance about that center.",
+        "For T2.single, the phase I upper limit is (m−1)²/m × Beta_{p/2, (m−p−1)/2}(confidenceLevel). The optional phase II prediction limit is p(m+1)(m−1)/(m(m−p)) × F_{p,m−p}(confidenceLevel).",
+        "The default confidence level is (1 − 0.0027)^p, where p is the number of variables; it is not a user-selected marginal 3-sigma level. A supplied confidenceLevel must be in (0,1).",
+        "The covariance matrix must be positive definite and dimension p × p; singular covariance (for example, too few observations or collinear variables) is an error. A supplied center must have length p.",
+        "newdata uses the same shape as the selected chart and is evaluated using the phase I center and covariance. It does not update the baseline estimates.",
+        "predLimits defaults false. When true, the result includes the phase II prediction limit and beyondPredLimits indices; beyondLimits uses the phase I limit. Violation indices are one-based across training data followed by newdata.",
+        "The T2 phase I formula requires positive denominator degrees of freedom mn − m − p + 1; T2.single requires enough observations for the Beta/F degrees of freedom (m > p + 1 for phase I and m > p for phase II).",
+        "Hotelling's T² is a covariance-adjusted squared distance; a signal indicates an unusual joint profile but does not identify which variable or combination caused it."
       ]
     },
     "sourceRefs": [
       {
         "path": "spec/rstats-cs/functions/descriptive/mqcc.json",
         "section": "semantics",
-        "purpose": "Hotelling T2 subgroup/individual forms and F/Beta limits."
+        "purpose": "T2/T2.single data shapes, F/Beta limits, confidence level and phase II options."
+      },
+      {
+        "path": "src/descriptive/qccTools.ts",
+        "section": "mqcc/fitMqcc",
+        "purpose": "Within-group covariance pooling, T2 formulas, exact phase I/II limit formulas, singularity checks and violation indexing."
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify the exact phase I limit formulas and default confidence level for p variables.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed mqcc contract and implementation. Verified T2 subgrouped data shape and pooled within-group covariance, T2.single covariance-about-center behavior, Hotelling statistics, exact F/Beta phase I and F phase II limits, default confidence level, positive-definite covariance requirement and newdata/violation indexing.",
+      "languageReview": "English explanation reviewed to distinguish subgrouped T2 from individual T2.single, and phase I control limits from phase II prediction limits."
     },
     "schemaVersion": "0.1.0"
   },
