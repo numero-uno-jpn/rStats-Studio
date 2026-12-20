@@ -3056,6 +3056,11 @@
               "less",
               "greater"
             ]
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
           }
         ]
       },
@@ -16800,6 +16805,11 @@
               "op": "exists",
               "value": true
             }
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
           }
         ]
       },
@@ -16933,6 +16943,11 @@
               "op": "exists",
               "value": true
             }
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementTypeConfirmed",
+            "op": "eq",
+            "value": true
           }
         ]
       },
