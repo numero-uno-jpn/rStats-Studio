@@ -3293,7 +3293,8 @@
       "assumptions": [
         "The input is a finite numeric matrix with observations in rows and variables in columns.",
         "PCA is a descriptive linear transformation; it does not require multivariate normality to compute components.",
-        "Scaling and centering choices change the components and should be reported."
+        "Scaling and centering choices change the components and should be reported.",
+        "The default is covariance-based PCA (cor=false); setting cor=true standardizes each variable to unit variance."
       ],
       "interpretation": [
         "The first component captures the largest possible variance among unit-length linear combinations; later components capture the largest remaining variance subject to orthogonality.",
@@ -3303,7 +3304,8 @@
       "cautions": [
         "A high cumulative variance percentage does not guarantee that the components are scientifically meaningful.",
         "PCA is sensitive to variable scale unless standardization is used.",
-        "Varimax and promax rotations change the axes and interpretation; promax permits correlated rotated factors."
+        "Varimax and promax rotations change the axes and interpretation; promax permits correlated rotated factors.",
+        "The covariance matrix uses divisor n rather than n−1, so eigenvalues and component variances can differ from software using the sample-covariance divisor."
       ],
       "alternatives": [
         "Use common-factor analysis when the goal is latent common factors rather than total-variance components.",
