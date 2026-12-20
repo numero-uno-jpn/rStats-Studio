@@ -10,10 +10,10 @@
 
 | Measure | Result |
 |---|---:|
-| Concepts fully reviewed | 98 / 168 |
+| Concepts fully reviewed | 112 / 168 |
 | Reviewed — no issue | 66 |
-| Reviewed — findings | 32 |
-| Blocked / not reviewed | 70 |
+| Reviewed — findings | 46 |
+| Blocked / not reviewed | 56 |
 | Critical | 0 |
 | Major | 1 |
 | Minor | 1 |
@@ -536,24 +536,100 @@ All eight fields and every array item were compared directly with English. Each 
 - **Recommended replacement/addition:** 「默认 CR1 三明治估计量将方差乘以 n/(n−p)，其中 n 是独立研究簇数、p 是模型系数数目；研究簇数量必须大于系数数量。CR2 可作为替代方法，并使用 Satterthwaite 自由度和 HTZ 联合检验。」
 - **Reason:** The translation does not preserve the default CR1 correction, cluster-count requirement or CR2/HTZ alternative.
 
+## Additional reviewed concepts (IDs 99–112)
+
+All eight fields and every array item were compared directly with English. The current translations omit important method-specific definitions or implementation behavior in each of these concepts.
+
+### Findings
+
+#### agreement.bland-altman
+- **Field:** assumptions
+- **Severity:** Major (omission)
+- **Recommended replacement/addition:** 「普通分析默认计算 x−y 差值，使用 1.96 倍标准差构造一致性界限，并给出 95% 置信区间；不完整 NaN 配对会被删除，无穷值会被拒绝。默认界限区间使用软件包近似法；小样本下精确非中心 t 方法得到的区间更宽。」
+- **Reason:** The current translation omits the default difference direction, interval method, missing/infinite handling and small-sample interval distinction.
+
+#### agreement.categorical
+- **Field:** whenToUse
+- **Severity:** Major (omission)
+- **Recommended replacement:** 「两名评分者使用 Cohen kappa；按其设计由多名评分者评分时使用 Fleiss kappa；类别有序且分歧距离重要时使用加权 kappa。多名评审者对同一对象排序且目标是排序一致性时，使用 Kendall W。」
+- **Reason:** The current translation omits Kendall W and does not distinguish rank concordance from categorical agreement.
+
+#### agreement.reliability
+- **Field:** interpretation
+- **Severity:** Major (omission)
+- **Recommended replacement/addition:** 「ICC1／ICC1k 为单向模型；ICC2／ICC2k 为双向随机评分者绝对一致性模型；ICC3／ICC3k 为双向固定评分者一致性模型。后缀 k 表示平均评分。ICC 是方差比，其含义取决于模型、目标和单次／平均测量设定。」
+- **Reason:** The translation does not preserve the ICC model variants or distinguish random-rater absolute agreement from fixed-rater consistency.
+
+#### agreement.internal-consistency
+- **Field:** assumptions
+- **Severity:** Major (omission)
+- **Recommended replacement/addition:** 「Cronbach alpha 汇总题项协方差，在适当的共同因子／tau 等价结构下最易解释。McDonald omega 依赖拟合的因子模型、因子数、旋转和题项相关。alpha 与 omega 的缺失值处理不同；omega 默认使用三个一阶因子、minres 提取、oblimin 旋转、equal 选项及 flip=true，因子数和旋转应有依据。」
+- **Reason:** The translation describes alpha only and omits omega's factor-model basis and implementation defaults.
+
+#### agreement.method-comparison
+- **Field:** whenToUse
+- **Severity:** Major (omission)
+- **Recommended replacement:** 「同一标本或受试者由两种测量方法测量，且两种方法都存在测量误差时使用。根据误差模型和稳健性要求选择 Deming、加权 Deming、Passing–Bablok 或 Theil–Sen。」
+- **Reason:** The current translation omits weighted Deming and Theil–Sen and does not state the full method choice.
+
+#### diagnostic.roc
+- **Field:** whenToUse
+- **Severity:** Major (omission)
+- **Recommended replacement:** 「数值或有序标志物可通过阈值分类二分类参考结局时使用 ROC 分析。完整 AUC 概括所有阈值的排序区分能力；若目标仅限预先指定的特异度或敏感度范围，使用部分 AUC。若只关心一个预先指定阈值，应报告 2×2 诊断表，而不能只依赖 AUC。」
+- **Reason:** The current translation omits partial AUC and the distinction between global discrimination and a single operating threshold.
+
+#### causal.matching
+- **Field:** assumptions
+- **Severity:** Major (semantic mismatch)
+- **Recommended replacement:** 「匹配使用用户提供的标量评分；该函数本身不估计倾向评分模型。方法不放回匹配，每个对照单位最多使用一次。因果解释要求在已测量协变量条件下可交换、满足正值性／重叠，并正确测量处理和协变量。卡钳和匹配数量会影响保留的单位。」
+- **Reason:** The current translation says to estimate a propensity score first, but the source explicitly says the function receives a supplied score and does not estimate it.
+
+#### causal.weighting
+- **Field:** question
+- **Severity:** Major (meaning / omission)
+- **Recommended replacement:** 「估计权重后，所构造的伪总体是否在所选处理效应目标量下实现了协变量平衡？」
+- **Reason:** The current question asks for the average treatment effect, while this concept's function returns balancing weights; a separate weighted outcome analysis is required to estimate the effect.
+
+#### causal.mediation
+- **Field:** assumptions
+- **Severity:** Major (omission)
+- **Recommended replacement/addition:** 「当前 rStats.js mediate 函数支持 lm，以及 Gaussian 或 binomial logit／probit glm 模型；处理变量和中介变量必须为数值型，且不接受权重或 offset。默认处理对比为 1 对 0，模拟次数为 1,000，不使用 bootstrap，区间水平为 95%；robustSE 默认 false。」
+- **Reason:** The translation omits the current model/interface restrictions and default treatment contrast and simulation settings.
+
+#### model.interaction-probing
+- **Field:** interpretation
+- **Severity:** Major (omission)
+- **Recommended replacement/addition:** 「调节变量取值 w 时，预测变量的条件斜率为 b_pred + b_interaction×w；其标准误使用预测变量与交互项系数之间的完整协方差。simSlopes 默认在调节变量均值−1SD、均值和均值+1SD 处报告斜率、95% 区间及双侧 p 值。lm 和 Gaussian glm 使用 t 参考分布，binomial glm 使用正态 z 参考分布。johnsonNeyman 对 lm 和 glm 均使用残差自由度的 t 临界值求边界。」
+- **Reason:** The translation omits the slope formula, default moderator values and the method-specific t/z reference distributions.
+
+#### multivariate.pca
+- **Field:** assumptions
+- **Severity:** Major (omission)
+- **Recommended replacement/addition:** 「输入必须为完整且有限的数值矩阵，行表示观测、列表示变量；观测数不得少于变量数。协方差矩阵须为半正定；使用相关矩阵时，每个变量的方差必须非零。默认协方差使用分母 n，而不是 n−1；选择协方差或相关矩阵会改变主成分。」
+- **Reason:** The current translation omits the actual input constraints, covariance validity and divisor convention.
+
+#### multivariate.distance
+- **Field:** interpretation
+- **Severity:** Major (omission)
+- **Recommended replacement:** 「函数返回平方 Mahalanobis 距离 D²=(x−center)'Σ⁻¹(x−center)。向量输入表示一个观测；矩阵输入对每行返回一个平方距离。center=false 时不进行中心化，计算 x'Σ⁻¹x。默认内部求逆 cov；inverted=true 时将输入矩阵直接作为 Σ⁻¹。函数只返回距离，不计算 p 值、卡方临界值或离群标记。」
+- **Reason:** The translation does not state that the returned quantity is squared distance, nor the function's actual output limitations.
+
+#### multivariate.cluster
+- **Field:** whenToUse
+- **Severity:** Major (omission)
+- **Recommended replacement:** 「需要嵌套树状结构时使用层次聚类，并根据簇间差异定义选择连接方法。多变量数值数据适合以欧氏距离和质心为基础的 k-means，需指定 k。ckmeans 仅用于单个数值变量，目标是将其划分为连续区间；可使用 silhouette width 评估给定分组的内部区分度。」
+- **Reason:** The current translation describes clustering generically and omits the distinct supported algorithms and the one-dimensional restriction of ckmeans.
+
+#### multivariate.mds
+- **Field:** interpretation
+- **Severity:** Major (omission)
+- **Recommended replacement/addition:** 「经典 MDS 对平方相异度进行双中心化，并使用正特征值及其平方根缩放的特征向量嵌入对象。负特征值表示输入结构并非严格欧氏；add=true 使用 Cailliez 加性校正。非度量 MDS 将原始数值相异度替换为单调拟合差异，并最小化 Kruskal Stress-1。Sammon 映射按输入相异度的倒数加权距离误差，因而更重视较小距离。」
+- **Reason:** The translation omits the defining optimization and geometry of the three MDS procedures.
+
 ## Not reviewed
 
-The following 70 IDs remain unreviewed. No conclusion is made about them:
+The following 56 IDs remain unreviewed. No conclusion is made about them:
 
-- `agreement.bland-altman`
-- `agreement.categorical`
-- `agreement.reliability`
-- `agreement.internal-consistency`
-- `agreement.method-comparison`
-- `diagnostic.roc`
-- `causal.matching`
-- `causal.weighting`
-- `causal.mediation`
-- `model.interaction-probing`
-- `multivariate.pca`
-- `multivariate.distance`
-- `multivariate.cluster`
-- `multivariate.mds`
 - `multivariate.factor-analysis`
 - `multivariate.lda`
 - `multivariate.bayes-classifier`
