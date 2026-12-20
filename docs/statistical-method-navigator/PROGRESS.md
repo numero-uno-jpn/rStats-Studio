@@ -1064,3 +1064,24 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Current totals: 86 methods, 104 decision rules, 66 questions, and 151 scenarios. There are 42 routed methods (48.8%), 44 unrouted methods, 12 runnable methods, 30 routed-but-not-runnable methods, and 74 non-runnable methods.
 - Next priority: Fleiss kappa for three or more raters, then reliability and quantitative method agreement.
 - Documentation commits: `e31e2434b6` (routing coverage), `a657fe37de` (method register), `4b122ddb70` (plan).
+
+
+### Step 99 — Source audit and multi-rater Fleiss route (2026-12-20)
+- Verified rStats.js v1.43.0 `kappamFleiss`: input is a complete numeric subject-by-rater matrix; at least two subjects and raters are required by the API, but the Navigator reserves this route for three or more raters. With `exact:false`, the API returns Fleiss kappa, z statistic, and p-value. `exact:true` instead returns Conger's exact kappa without a test.
+- Added a dedicated multi-rater agreement purpose and a multi-select question requiring at least three rater columns. The route confirms independent subjects, nominal categories, and common category labels/meanings. Any missing rating, category-set mismatch, ordinal target, or unresolved design abstains.
+- Low-cardinality numeric-coded columns are allowed as candidates, but only after explicit confirmation that the ratings are nominal rather than ordered. The adapter recodes labels to integer IDs; numeric distances are not used.
+- Added 4 adaptive questions, 7 decision rules, and 8 design/missingness scenarios. Key commits: multi-select UI `1d4617f7d4`; candidate helpers `de7da0a15d`, `a2ccf0a437`; questions `6080d24768`; scenarios `04f332c44d`; rules `c9c5594214`.
+
+### Step 100 — Integrate and numerically verify Fleiss kappa (2026-12-20)
+- Added a matrix adapter that preserves rows as subjects and columns as raters, validates a shared category set, rejects missing ratings, and delegates kappa/z/p-value to rStats.js `tests.kappamFleiss` with `exact:false`.
+- Added a result panel for Fleiss kappa, z, p-value, subject/rater/category counts, and the nominal-scale/no-confidence-interval interpretation.
+- Added unit tests for numeric-label recoding, API option selection, missingness, category mismatch, and undersized matrices. Chromium tested the multi-select minimum (two columns rejected) and a three-rater execution.
+- Browser reference example (5 subjects, 3 raters, 3 categories): κ = 0.391892, z = 2.13174, p = 0.0330284.
+- GitHub Actions run [50581493540](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50581493540) passed all 79 Node.js tests and the complete Chromium browser smoke suite.
+- Key commits: adapter `af6b97465c`; adapter tests `7c11e03e1a`; decision-engine tests `9a56684d02`, `534185e0f1`; UI integration `04c1d49694`; browser checks `014943fd81`, `1463a0ac9a`; method metadata `b152ccb244`.
+
+### Step 101 — Refresh plan and coverage inventory (2026-12-20)
+- Updated `ROUTING-COVERAGE.md`, `METHOD-COVERAGE-REGISTER.md`, and `PLAN.md` after Fleiss verification.
+- Current totals: 86 methods, 111 decision rules, 70 questions, and 159 scenarios. There are 43 routed methods (50.0%), 43 unrouted methods, 13 runnable methods, 30 routed-but-not-runnable methods, and 73 non-runnable methods.
+- Next priority: reliability and quantitative method agreement (ICC, Cronbach alpha, Bland–Altman).
+- Documentation commits: `81f4f56a46` (routing coverage), `e259e1d7b5` (method register), `89dcf7e3c6` (plan).
