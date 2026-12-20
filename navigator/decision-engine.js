@@ -286,6 +286,15 @@ export function getMethodComparisonCandidates(profile) {
     .map(column => columnOption(column));
 }
 
+export function getIccRatingCandidates(profile) {
+  if (!profile || (profile.rowCount ?? 0) < 2) return [];
+  return (profile.columns || [])
+    .filter(column => isUsableColumn(column) && column.storageType === "number" &&
+      ["continuous", "positive-continuous", "ordinal"].includes(columnMeasurement(column)))
+    .map(column => columnOption(column));
+}
+
+
 export function getCronbachItemCandidates(profile) {
   if (!profile || (profile.rowCount ?? 0) < 2) return [];
   return (profile.columns || [])
@@ -367,6 +376,7 @@ export function getAnalysisPurposeCandidates(profile) {
   const numeric = (profile?.columns || []).filter(c => ["continuous", "positive-continuous", "count"].includes(columnMeasurement(c)) && isUsableColumn(c));
   const methodComparisonColumns = getMethodComparisonCandidates(profile);
   const cronbachItemCandidates = getCronbachItemCandidates(profile);
+  const iccRatingCandidates = getIccRatingCandidates(profile);
   const units = getUnitIdCandidates(profile);
   const purposes = [
     purposeOption("describe", "Describe a variable or the dataset", "変数・データ全体を記述する", "Summarize distributions, missingness, and data quality.", "分布、欠測、データ品質を要約します。"),
@@ -378,6 +388,9 @@ export function getAnalysisPurposeCandidates(profile) {
   }
   if (cronbachItemCandidates.length >= 2) {
     purposes.push(purposeOption("internal-consistency", "Assess internal consistency of a multi-item scale", "複数項目尺度の内的一貫性を評価する", "Select the prespecified scale items. Confirm one independent respondent per row, a coherent common construct, numeric score interpretation, and completed reverse coding. Cronbach's alpha does not establish unidimensionality or justify deleting items.", "事前に定めた尺度項目を選択します。各行が独立した回答者であること、共通構成概念、数値得点としての解釈、逆転項目の処理済みであることを確認します。Cronbachのαは一次元性を証明せず、項目削除の根拠にもなりません。"));
+  }
+  if (iccRatingCandidates.length >= 2) {
+    purposes.push(purposeOption("quantitative-reliability", "Assess reliability across quantitative raters or repeated measurements", "量的評価者間・反復測定の信頼性を評価する", "Select the rating columns for the same subjects. Confirm the supported one-way random, two-way random agreement, or two-way mixed consistency model, and whether a single rating or the average of ratings will be used. Complete numeric data are required.", "同じ対象者に対する評価列を選択します。対応する一元配置ランダム、二元配置ランダム・絶対一致、二元配置混合・一貫性モデルと、単一測定か平均測定かを確認します。欠損のない数値データが必要です。"));
   }
   if (getCategoricalAssociationCandidates(profile).length >= 2) {
     purposes.push(purposeOption("association", "Assess association between two categorical variables", "2つのカテゴリー変数の関連を評価する", "Select two distinct nominal/binary columns. The study design and sampling scheme must be confirmed before recommending an inferential method.", "名義・二値の異なる2列を選択します。推測手法の推薦前に研究デザインと標本抽出方式を確認します。"));
@@ -576,6 +589,8 @@ export function resolveOptionsSource(source, profile, studyContext = {}) {
       return getMethodComparisonCandidates(profile);
     case "profile.cronbachItemCandidates":
       return getCronbachItemCandidates(profile);
+    case "profile.iccRatingCandidates":
+      return getIccRatingCandidates(profile);
     case "profile.methodComparisonSecondCandidates":
       return getMethodComparisonSecondCandidates(profile, studyContext);
     case "profile.outcomeCandidates": return getOutcomeCandidates(profile);
@@ -805,6 +820,30 @@ export function synchronizeContext(studyContext, profile) {
       context.scaleReliability.numericItems = false;
       context.scaleReliability.completeData = false;
       context.scaleReliability.hasMissingItems = false;
+    }
+  }
+  if (context.iccReliability) {
+    const ratingIds = context.iccReliability.ratingColumnIds;
+    if (Array.isArray(ratingIds)) {
+      const selectedRatings = ratingIds.map(id => findColumn(profile, id));
+      context.iccReliability.raterCount = ratingIds.length;
+      context.iccReliability.subjectCount = profile?.rowCount ?? 0;
+      context.iccReliability.selectedColumnsAvailable =
+        selectedRatings.length === ratingIds.length && selectedRatings.every(Boolean);
+      context.iccReliability.numericRatings =
+        selectedRatings.length > 0 && selectedRatings.every(column => column?.storageType === "number");
+      context.iccReliability.completeData =
+        selectedRatings.length > 0 &&
+        context.iccReliability.selectedColumnsAvailable &&
+        selectedRatings.every(column => column.nValid === profile.rowCount && (column.nMissing ?? 0) === 0);
+      context.iccReliability.hasMissingRatings = !context.iccReliability.completeData;
+    } else if (ratingIds === "unsure") {
+      context.iccReliability.raterCount = 0;
+      context.iccReliability.subjectCount = profile?.rowCount ?? 0;
+      context.iccReliability.selectedColumnsAvailable = false;
+      context.iccReliability.numericRatings = false;
+      context.iccReliability.completeData = false;
+      context.iccReliability.hasMissingRatings = false;
     }
   }
   return context;
