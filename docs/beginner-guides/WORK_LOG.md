@@ -1815,3 +1815,9 @@
 - Translated concepts 41–50 into Brazilian Portuguese: Mauchly's sphericity test, standardized effect sizes, Cohen's d/Hedges' g, ANOVA eta/omega/epsilon squared, categorical effect sizes, risk/odds measures, diagnostic accuracy, time-dependent diagnostic accuracy, linear regression and ANOVA.
 - Preserved the nonstandard API contrast-space default for Mauchly; design-specific denominators and one-term ANOVA naming; raw versus standardized effects; risk/odds orientation and case-control limits; time-dependent competing-risk AUC/control definitions; and regression/ANOVA model assumptions and sums-of-squares types.
 - Portuguese now contains 50/168 entries in exact English ID order. Next: translate concepts 51–60.
+
+## 2026-12-20 — Step 250: Brazilian Portuguese translation batch 6
+
+- Translated concepts 51–60 into Brazilian Portuguese: repeated/mixed-design ANOVA, estimated marginal means, GLMs, logistic, Poisson, quasi-Poisson, Gamma and negative-binomial regression, ordinal regression, and linear mixed-effects models.
+- Preserved subject-level dependence and sphericity; reference-grid weights and latent ordinal scale; family/link compatibility; event coding and offsets; quasi-likelihood versus full likelihood; Gamma's inverse-link default; theta estimation and Poisson limit; proportional-odds and factor-order requirements; and REML/ML and singular-fit interpretation.
+- Portuguese now contains 60/168 entries in exact English ID order. Next: translate concepts 61–70.
