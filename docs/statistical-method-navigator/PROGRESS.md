@@ -1853,3 +1853,11 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Production-catalog Chromium verified the enabled run button and actual v1.43.0 execution; Node.js and all browser smoke paths passed in GitHub Actions run `50647489425`. The result matched the pinned TSDoc and independent SciPy conditional-t fixture, including the multivariate-t reference and df.
 - Updated the Conover audit, method evidence, and routing coverage. The navigator now has 38 implemented-and-verified methods, 11 routed-but-not-executable methods, and 48 not executable overall.
 - Commits: method metadata `96e7482fc14911b2936a0532a381e96a4dc27168`; removed override `510e8752909133c5bf3008c990f8725e68cdfbe0`; runnable allowlist `198f4f481feba6ec4a786d618747f43c6f567efa`; production verification run `50647489425`.
+
+### Step 199 — Audit Steel many-to-one rank-sum API and independent reference (2026-12-21)
+- Selected `steel-many-to-one-rank-sum` as the next routed rank-based method after Conover.
+- Verified the v1.43.0 public `manyOneUTest` export: pair-specific Mann–Whitney U statistics, midranks, tie-corrected variance, signed z statistics, single-step simultaneous normal probabilities, sorted-label control semantics, and the absence of raw U values, tie warnings, and confidence intervals.
+- Confirmed that this implementation is a normal approximation, not Steel's original exact critical-value-table procedure. Added an explicit distribution-shape interpretation question requirement to avoid treating stochastic superiority as a median shift when shapes differ.
+- Added `steel-many-to-one-audit.md`, the pinned TSDoc fixture, and an independent SciPy 1.17.0 bivariate-normal reference. The independent p-value agrees within 1e-10.
+- Commits: audit `7b39c57740c3b1e7f7ecd77cd9c2a6e4ebd41fc2`; pinned fixture `7ea0229aaa0963437880eb4ef5e13b1cf0c208d8`; independent fixture `efd3309334e76ba183328cceae2352310a531749`.
+- Next: extend the shared rank-alternative question to Steel, add a nonblocking distribution-shape interpretation question, and build the pairwise-U adapter with selected-control-first encoding.
