@@ -1403,3 +1403,8 @@
 
 - Spanish locale now contains 95/168 concepts. Concepts 91–95 cover multilevel, multivariate and network meta-analysis, sparse binary meta-analysis and funnel/publication-bias diagnostics.
 - Next batch: concepts 96–100 (influence diagnostics, heterogeneity, robust meta-analysis, Bland–Altman agreement and categorical agreement).
+
+## 2026-12-20 — Spanish localization batch 20
+
+- Spanish locale now contains 100/168 concepts. Concepts 96–100 cover influence diagnostics, heterogeneity, robust meta-analysis, Bland–Altman and categorical agreement.
+- Next batch: concepts 101–105 (reliability/ICC, internal consistency, method-comparison agreement, ROC analysis and propensity-score matching).
