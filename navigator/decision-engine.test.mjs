@@ -965,13 +965,16 @@ test("ICC candidates expose numeric quantitative rating columns and omit nominal
       { id: "column:rater_a", name: "rater_a", storageType: "number", inferredMeasurement: "continuous", nValid: 5, nMissing: 0, nUnique: 5, possibleIdentifierSignals: [], distributionSignals: [] },
       { id: "column:rater_b", name: "rater_b", storageType: "number", inferredMeasurement: "positive-continuous", nValid: 5, nMissing: 0, nUnique: 5, possibleIdentifierSignals: [], distributionSignals: [] },
       { id: "column:rater_c", name: "rater_c", storageType: "number", inferredMeasurement: "ordinal", nValid: 5, nMissing: 0, nUnique: 5, possibleIdentifierSignals: [], distributionSignals: [] },
+      { id: "column:count_score", name: "count_score", storageType: "number", inferredMeasurement: "count", nValid: 5, nMissing: 0, nUnique: 5, possibleIdentifierSignals: [], distributionSignals: [] },
+      { id: "column:unknown_score", name: "unknown_score", storageType: "number", inferredMeasurement: "unknown", nValid: 5, nMissing: 0, nUnique: 3, possibleIdentifierSignals: [], distributionSignals: [] },
+      { id: "column:binary_score", name: "binary_score", storageType: "number", inferredMeasurement: "binary", nValid: 5, nMissing: 0, nUnique: 2, possibleIdentifierSignals: [], distributionSignals: [] },
       { id: "column:category", name: "category", storageType: "number", inferredMeasurement: "nominal", nValid: 5, nMissing: 0, nUnique: 3, possibleIdentifierSignals: [], distributionSignals: [] },
       { id: "column:subject_id", name: "subject_id", storageType: "number", inferredMeasurement: "identifier", nValid: 5, nMissing: 0, nUnique: 5, possibleIdentifierSignals: ["identifier-like-column-name"], distributionSignals: [] },
       { id: "column:text_rating", name: "text_rating", storageType: "string", inferredMeasurement: "ordinal", nValid: 5, nMissing: 0, nUnique: 5, possibleIdentifierSignals: [], distributionSignals: [] }
     ]
   };
   const candidates = getIccRatingCandidates(iccProfile);
-  assert.deepEqual(candidates.map(option => option.value), ["column:rater_a", "column:rater_b", "column:rater_c"]);
+  assert.deepEqual(candidates.map(option => option.value), ["column:rater_a", "column:rater_b", "column:rater_c", "column:count_score", "column:unknown_score"]);
   assert.ok(getAnalysisPurposeCandidates(iccProfile).some(option => option.value === "quantitative-reliability"));
   assert.deepEqual(
     resolveOptionsSource("profile.iccRatingCandidates", iccProfile, {}).map(option => option.value),
