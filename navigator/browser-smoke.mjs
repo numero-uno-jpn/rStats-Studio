@@ -557,6 +557,56 @@ async function testSteelManyOneExecution(page){
  process.stdout.write("Steel many-to-one browser execution passed: pinned rStats.js v1.43.0 example, independent SciPy cross-check, control order, single-step adjustment, and shape interpretation.\\n");
 }
 
+async function testTamhaneT2Execution(page){
+ const fixture=JSON.parse(await readFile(resolve(root,"fixtures/tamhane-scipy-1.17.0.json"),"utf8"));
+ const rows=["outcome,group"];
+ Object.entries(fixture.args.groups).forEach(([group,values])=>values.forEach(value=>rows.push(String(value)+","+group)));
+ await page.goto(baseUrl);
+ await page.locator("#csv").setInputFiles({name:"tamhane-t2.csv",mimeType:"text/csv",buffer:Buffer.from(rows.join("\n")+"\n")});
+ await page.waitForFunction(()=>document.querySelector("#dataset")?.textContent==="tamhane-t2.csv");
+ await page.locator('[data-sheet="navigator"]').click();
+ await page.waitForFunction(()=>document.querySelectorAll("#profileTable table tbody tr").length===2);
+ await page.locator("#navQuestionForm").waitFor();
+ await answerQuestion(page,"What do you want to establish from this dataset","Test a prespecified hypothesis");
+ await page.locator("#navQuestionForm textarea").fill("Compare all pairwise population mean differences across three independent groups using the prespecified Tamhane T2 procedure for unequal variances.");
+ await page.locator("#navQuestionForm button[type=submit]").click();
+ await answerProfileOption(page,"Which column is the primary outcome for this question","outcome (");
+ await answerCompositeQuestion(page,"What measurement scale is scientifically appropriate for this outcome",["Continuous / interval or ratio scale","Yes"]);
+ await answerQuestion(page,"What is the comparison structure in the study","Three or more independent groups");
+ await answerProfileOption(page,"Which column defines the groups or conditions to compare","group (");
+ await answerQuestion(page,"What quantity matters scientifically","Mean difference");
+ await answerCompositeQuestion(page,"How are the observations related within this study",["Independent units","Yes"]);
+ await answerQuestion(page,"Which comparisons are part of your research question","Every pair of groups");
+ await answerQuestion(page,"Is a common within-group variance assumption scientifically defensible for these independent groups","No");
+ await answerQuestion(page,"Was this all-pairs mean-comparison family specified in the analysis plan before examining the results","Yes — all pairs were specified before examining results");
+ await answerQuestion(page,"Was Tamhane T2 prespecified for these all-pairs mean comparisons","Yes — Tamhane T2 was prespecified");
+ const method=page.locator("#navigatorFlow .navigator-method").filter({hasText:"Tamhane T2 all-pairs test for unequal-variance means"});
+ await method.waitFor();
+ const runButton=page.locator('[data-navigator-run="tamhane-t2-all-pairs-unequal-variance-means"]');
+ await runButton.waitFor();
+ if(!(await runButton.isEnabled()))throw new Error("Tamhane T2 metadata did not enable the execution button.");
+ await runButton.click();
+ const rendered=page.locator("#navigatorFlow .navigator-execution-result, #navigatorFlow .navigator-error").first();
+ await rendered.waitFor();
+ const errors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
+ if(errors.length)throw new Error("Tamhane T2 browser execution failed: "+errors.join(" | "));
+ const result=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+ for(const expected of ["Tamhane T2 all-pairs test","B − A","t = 1.62893","Sidak p = 0.394707","C − A","t = -0.714579","Sidak p = 0.875594","C − B","t = -2.1699","Sidak p = 0.216884","Group sample sizes","A n","4","B n","5","C n","6","T2 (Sidak)","does not return pair-specific degrees of freedom or simultaneous confidence intervals"]){
+  if(!result.includes(expected))throw new Error("Tamhane T2 result missing "+expected+": "+result);
+ }
+ const observed=[...result.matchAll(/t = (-?[0-9.]+) · Sidak p = ([0-9.]+)/g)];
+ if(observed.length!==3)throw new Error("Tamhane T2 result did not render exactly three all-pairs contrasts: "+result);
+ observed.forEach((match,index)=>{
+  if(Math.abs(Number(match[1])-fixture.expected.statistic[index===0?0:1][index===0?0:0])>fixture.tolerance.browserStatistic&&index===0)
+   throw new Error("Tamhane T2 statistic differs from independent SciPy reference for contrast "+index);
+  const expectedStatistic=[fixture.expected.statistic[0][0],fixture.expected.statistic[1][0],fixture.expected.statistic[1][1]][index];
+  const expectedP=[fixture.expected.pValue[0][0],fixture.expected.pValue[1][0],fixture.expected.pValue[1][1]][index];
+  if(Math.abs(Number(match[1])-expectedStatistic)>fixture.tolerance.browserStatistic)throw new Error("Tamhane T2 statistic differs from independent SciPy reference for contrast "+index);
+  if(Math.abs(Number(match[2])-expectedP)>fixture.tolerance.browserPValue)throw new Error("Tamhane T2 Sidak p-value differs from independent SciPy reference for contrast "+index);
+ });
+ process.stdout.write("Tamhane T2 browser execution passed: three all-pairs contrasts, Welch–Satterthwaite/Sidak API behavior, and independent SciPy 1.17.0 cross-check.\n");
+}
+
 async function testDunnettExecution(page){
  const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/dunnett-rstats-1.43.0.json"),"utf8"));
  const rows=["outcome,group"];
@@ -2158,6 +2208,9 @@ try {
   const steelPage = await browser.newPage();
   await testSteelManyOneExecution(steelPage);
   await steelPage.close();
+  const tamhanePage = await browser.newPage();
+  await testTamhaneT2Execution(tamhanePage);
+  await tamhanePage.close();
   const dunnettPage = await browser.newPage();
   await testDunnettExecution(dunnettPage);
   await dunnettPage.close();
