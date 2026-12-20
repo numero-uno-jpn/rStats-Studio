@@ -1626,11 +1626,14 @@
       "dependence": "independent",
       "design": "One-sample Kolmogorov–Smirnov compares an empirical CDF with a continuous reference CDF; the two-sample form compares two independent empirical CDFs.",
       "requirements": [
-        "The reference CDF in the one-sample test must be continuous and specified under the test's null model.",
-        "The two-sample form requires independent samples.",
-        "Ties affect the validity of the classical exact distribution and can trigger warnings or an asymptotic calculation.",
-        "The test is sensitive to the largest vertical difference between the CDFs, not specifically to differences in means or variances.",
-        "By default, exact p-values are selected for a one-sample test with fewer than 100 observations and no ties, or for a two-sample test when m × n is below 10,000; explicit exact computation may hit a work limit."
+        "The one-sample form compares a quantitative sample with a fully specified continuous reference CDF. The CDF must be non-decreasing and return probabilities in [0, 1]; estimating its parameters from the same sample generally invalidates the ordinary one-sample KS calibration.",
+        "The two-sample form compares two independent quantitative samples through their empirical CDFs.",
+        "The two-sided statistic is the maximum absolute vertical CDF difference. In the two-sample form, alternative = greater selects D+ (the CDF of x lies above that of y); less selects D− (the CDF of x lies below that of y). In the one-sample form, the direction is relative to the supplied null CDF.",
+        "For the one-sample form, exact p-values are selected by default only when n < 100 and there are no ties; otherwise the asymptotic Kolmogorov approximation is used. One-sample ties trigger a warning because the classical null calibration assumes a continuous distribution.",
+        "For the two-sample form, exact p-values are selected by default when m × n < 10,000, including tie-aware exact calculations. Otherwise an asymptotic approximation is used; if ties are present, a warning states that the p-value is approximate.",
+        "An explicit exact = true requests exact computation. The two-sided one-sample exact algorithm can exceed its implementation work limit and raise an error.",
+        "NaN observations are omitted. The formula form y ~ g requires exactly two groups; the first group level is x by default, and formula rows with missing variables are omitted unless naAction = fail.",
+        "The KS test detects the largest CDF discrepancy; it is not specifically a test of equality of means or variances."
       ]
     },
     "sourceRefs": [
@@ -1641,9 +1644,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify direction labels and exact-computation limits for both overloads.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed the ksTest contract and implementation for both one-sample and two-sample forms. Verified D/D+/D− direction conventions, continuity of the one-sample null CDF, parameter-estimation caveat, tie behavior (one-sample warning; tie-aware exact two-sample calculation; asymptotic tie warning), exactness thresholds/work limit, formula grouping order and NaN omission.",
+      "languageReview": "English explanation reviewed to make the direction of D+ and D− explicit and to distinguish one-sample from two-sample tie handling."
     },
     "schemaVersion": "0.1.0"
   },
