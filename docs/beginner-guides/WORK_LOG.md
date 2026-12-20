@@ -1888,3 +1888,11 @@
 - Preserved GLMM logit-scale heterogeneity; Sobel versus Monte Carlo uncertainty and causal limits; conditional ACME and moderator conventions; monotonicity constraints; runmed missing-value action; control ordering and simultaneous rank procedures; complete-block requirements; and paired alignment/pooled-variance restrictions.
 - Brazilian Portuguese now contains all 168/168 entries in exact English ID order. Translation is complete; validator integration and cross-locale checks remain.
 - Next: add pt-BR to the repeatable validator and run the complete eight-locale structural/cross-file validation.
+
+## 2026-12-20 — Step 262: Brazilian Portuguese parity validation
+
+- Added pt-BR to the repeatable validator and updated the README to mark all seven companion locales complete.
+- Ran an in-session cross-file validation against the branch contents: 168 concepts, 923 export-audit entries, and 168 entries each in English, Japanese, Simplified Chinese, Korean, Spanish, German, French and Brazilian Portuguese.
+- Checked unique concept/English IDs, exact locale ID order and count, locale metadata, all required non-empty text/arrays, related-ID resolution and concept export names against the API audit. Result: **0 errors**.
+- This reproduces the structural/cross-file checks in the repository validator, but is not a local node docs/beginner-guides/validate.mjs execution. The committed validator now includes all seven companion locales for a repository-side run.
+- Next: perform a terminology and translation-quality pass across French and Brazilian Portuguese, then review final branch status and outstanding validation limitations.
