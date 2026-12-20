@@ -265,6 +265,9 @@ test("loads categorical association rules and routes 2x2 methods by design and s
   const ids = value => buildRecommendations(methods, rules, value).recommendations.map(x => x.methodId);
   assert.deepEqual(ids(context("independent-units", "conditional-on-both-margins")), ["fisher-exact-conditional-2x2"]);
   assert.deepEqual(ids(context("independent-units", "independent-binomial-samples")), ["boschloo-unconditional-two-proportions"]);
+  const unknownFramework = buildRecommendations(methods, rules, context("independent-units", "unknown"));
+  assert.equal(unknownFramework.recommendations.length, 0);
+  assert.equal(unknownFramework.abstentions.some(x => x.id === "categorical-association-abstain-unknown-2x2-framework"), true);
   assert.deepEqual(ids({ ...context("paired", undefined), association: { ...context("paired", undefined).association, pairedRecordsConfirmed: true } }), ["mcnemar-paired-binary"]);
   const unverifiedPairing = buildRecommendations(methods, rules, context("paired", undefined));
   assert.equal(unverifiedPairing.recommendations.length, 0);
