@@ -592,7 +592,7 @@ try {
   for (let i = 0; i < 150; i++) mcnemarRows.push("yes,no");
   for (let i = 0; i < 570; i++) mcnemarRows.push("yes,yes");
   await testCategoricalAssociation(mcnemarAssociationPage, mcnemarRows.join("\n") + "\n",
-    "Paired measurements on the same units", null, "McNemar test", ["Pearson", "Fisher"]);
+    "Paired measurements on the same units", null, "McNemar test for paired binary outcomes", ["Pearson", "Fisher"]);
   await mcnemarAssociationPage.close();
   const unknownFrameworkPage = await browser.newPage();
   await testCategoricalAssociation(unknownFrameworkPage,
