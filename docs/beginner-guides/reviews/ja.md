@@ -1161,3 +1161,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves held-out/rolling-origin validation, the MAE/RMSE/MASE distinctions, paired-error Diebold–Mariano testing and horizon-aware variance, tsCV's one-step default, and the h>1 fallback behavior. No correction proposed.
+
+### `meta.binary-comparison`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves RR/OR/RD estimands, Mantel–Haenszel and Peto scope, zero-cell continuity correction, random-effects prediction-interval interpretation, and measure-specific inclusion rules for zero/all-event studies. No correction proposed.
