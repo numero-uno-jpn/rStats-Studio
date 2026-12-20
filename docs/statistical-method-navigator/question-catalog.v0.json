@@ -4267,6 +4267,302 @@
           }
         ]
       }
+    },
+    {
+      "id": "scale-reliability-item-columns",
+      "version": "0.1",
+      "prompt": {
+        "en": "Which columns contain all items in the prespecified scale?",
+        "ja": "事前に定めた尺度に含まれる全項目は、どの列に記録されていますか？"
+      },
+      "help": {
+        "en": "Select every item that belongs to the scale, and no unrelated variables. Do not select or remove items based on the observed alpha. Constant items remain selectable so their API warnings are visible; missing values will prevent execution.",
+        "ja": "尺度に属する項目をすべて選び、無関係な変数は選ばないでください。観測されたαの値を見て項目を選択・削除してはいけません。定数項目もAPI警告を確認できるよう選択候補に残します。欠損値がある場合は実行できません。"
+      },
+      "answerType": "multi-select",
+      "studyContextPath": "studyContext.scaleReliability.itemColumnIds",
+      "optionsSource": "profile.cronbachItemCandidates",
+      "minSelections": 2,
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "priority": 194,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "internal-consistency"
+          },
+          {
+            "not": {
+              "path": "studyContext.scaleReliability.itemColumnIds",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "scale-reliability-respondent-structure",
+      "version": "0.1",
+      "prompt": {
+        "en": "Does each row represent one independent respondent, with every selected item measured once for that respondent?",
+        "ja": "各行は独立した回答者1名を表し、選択した各項目はその回答者について1回ずつ測定されていますか？"
+      },
+      "help": {
+        "en": "Repeated rows from the same respondent, clustered respondents, or multiple occasions per row violate the current independent-respondent contract. Confirm this from the data collection design, not row order.",
+        "ja": "同一回答者の反復行、クラスター化された回答者、1行に複数時点の測定が含まれる構造は、現在の独立回答者という前提に適合しません。行順ではなくデータ収集計画から確認してください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.scaleReliability.respondentStructureConfirmed",
+      "options": [
+        {
+          "value": true,
+          "label": {
+            "en": "Yes, one independent respondent per row",
+            "ja": "はい、各行は独立した回答者1名です"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No, respondents are repeated or clustered",
+            "ja": "いいえ、回答者に反復・クラスター構造があります"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "分かりません"
+          }
+        }
+      ],
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "priority": 193,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "internal-consistency"
+          },
+          {
+            "path": "studyContext.scaleReliability.itemColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.scaleReliability.itemColumnIds",
+              "op": "eq",
+              "value": "unsure"
+            }
+          },
+          {
+            "not": {
+              "path": "studyContext.scaleReliability.respondentStructureConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "scale-reliability-scale-definition",
+      "version": "0.1",
+      "prompt": {
+        "en": "Were all selected items prespecified to contribute to the same scale score?",
+        "ja": "選択したすべての項目は、同じ尺度得点に含めるものとして事前に定められていますか？"
+      },
+      "help": {
+        "en": "Use the instrument manual or study plan. Alpha is an internal-consistency summary; it does not establish unidimensionality, construct validity, or whether unrelated items should be combined.",
+        "ja": "尺度マニュアルまたは研究計画に基づいて回答してください。αは内的一貫性の要約であり、一次元性・構成概念妥当性や、無関係な項目を統合してよいかを証明しません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.scaleReliability.scaleDefinitionConfirmed",
+      "options": [
+        {
+          "value": true,
+          "label": {
+            "en": "Yes, the items belong to one prespecified scale",
+            "ja": "はい、1つの尺度に属する項目です"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No, they are not one prespecified scale",
+            "ja": "いいえ、1つの尺度として定められていません"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "分かりません"
+          }
+        }
+      ],
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "priority": 192,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "internal-consistency"
+          },
+          {
+            "path": "studyContext.scaleReliability.respondentStructureConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.scaleReliability.scaleDefinitionConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "scale-reliability-numeric-score-interpretation",
+      "version": "0.1",
+      "prompt": {
+        "en": "Can the selected item scores reasonably be treated as numeric values with meaningful, approximately equal steps?",
+        "ja": "選択した項目得点は、数値として扱い、隣接する値の差がおおむね等しいと解釈できますか？"
+      },
+      "help": {
+        "en": "The public cronbachAlpha API operates on numeric item scores. Numeric storage alone is not enough: the score meaning and spacing must be defensible for this scale.",
+        "ja": "公開cronbachAlpha APIは数値の項目得点を扱います。数値形式で保存されているだけでは不十分で、尺度における得点の意味と間隔の解釈が妥当である必要があります。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.scaleReliability.numericScoresConfirmed",
+      "options": [
+        {
+          "value": true,
+          "label": {
+            "en": "Yes, numeric score interpretation is justified",
+            "ja": "はい、数値得点としての解釈が妥当です"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No, numeric spacing is not justified",
+            "ja": "いいえ、数値間隔の解釈は妥当ではありません"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "分かりません"
+          }
+        }
+      ],
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "priority": 191,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "internal-consistency"
+          },
+          {
+            "path": "studyContext.scaleReliability.scaleDefinitionConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.scaleReliability.numericScoresConfirmed",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "scale-reliability-reverse-coding-status",
+      "version": "0.1",
+      "prompt": {
+        "en": "What is the reverse-coding status of the selected items?",
+        "ja": "選択した項目の逆転処理は、どの状態ですか？"
+      },
+      "help": {
+        "en": "Follow the instrument manual exactly. The Navigator does not infer reverse-keyed items, transform scores, or optimize alpha. Items still requiring reverse coding must be corrected in the data before analysis.",
+        "ja": "尺度マニュアルに正確に従ってください。ナビゲーターは逆転項目を推測せず、得点変換やαの最大化を行いません。逆転処理が必要な項目は解析前にデータ側で修正してください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.scaleReliability.reverseCodingStatus",
+      "options": [
+        {
+          "value": "no-reverse-items",
+          "label": {
+            "en": "No reverse-keyed items; all items already point in the same direction",
+            "ja": "逆転項目はなく、すべて同じ方向です"
+          }
+        },
+        {
+          "value": "already-reversed",
+          "label": {
+            "en": "Reverse-keyed items have already been recoded according to the manual",
+            "ja": "逆転項目はマニュアルに従って処理済みです"
+          }
+        },
+        {
+          "value": "needs-recoding",
+          "label": {
+            "en": "Some reverse-keyed items still need recoding",
+            "ja": "未処理の逆転項目があります"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "分かりません"
+          }
+        }
+      ],
+      "priority": 190,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "internal-consistency"
+          },
+          {
+            "path": "studyContext.scaleReliability.numericScoresConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.scaleReliability.reverseCodingStatus",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
     }
   ]
 }
