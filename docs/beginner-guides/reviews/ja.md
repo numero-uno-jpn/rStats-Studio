@@ -261,3 +261,9 @@ All eight fields and all array elements were checked. The translation correctly 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the multi-group omnibus versus pairwise distinction, reference-proportion behavior, degrees of freedom, continuity-correction scope, sparse-table warning, and multiplicity adjustment. No correction proposed.
+
+### `test.proportion.paired`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the distinctions among McNemar/Bowker symmetry, Stuart–Maxwell marginal homogeneity and Cochran's Q; it also correctly states the stronger symmetry null, category alignment requirements, and whole-block exclusion for missing Cochran responses. No correction proposed.
