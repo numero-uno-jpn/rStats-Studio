@@ -697,3 +697,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the distinction between cumulative incidence and cause-specific hazard, Fine–Gray subdistribution-hazard interpretation, censoring-weight and `cengroup` behavior, `cuminc` group/strata behavior, and the `crr` convergence warning. No correction proposed.
+
+### `test.survival.gray`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves Gray's cumulative-incidence target, the rho weighting's effect on the test but not the curves, the Aalen–Johansen estimator and tie-time variance correction, and the group/strata behavior. No correction proposed.
