@@ -2208,6 +2208,16 @@
               "op": "exists",
               "value": true
             }
+          },
+          {
+            "path": "studyContext.association.categoryCountA",
+            "op": "eq",
+            "value": 2
+          },
+          {
+            "path": "studyContext.association.categoryCountB",
+            "op": "eq",
+            "value": 2
           }
         ]
       }
@@ -3524,6 +3534,166 @@
           {
             "not": {
               "path": "studyContext.independentProportions.omnibusTarget",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "association-paired-multicategory-alignment",
+      "prompt": {
+        "en": "Do both paired measurements use the same set of categories with the same meanings?",
+        "ja": "対応する2つの測定列は、同じカテゴリー集合を同じ意味で使用していますか？"
+      },
+      "help": {
+        "en": "The paired transition table must use aligned row and column categories. Matching category labels is necessary; sorted-position matching is not sufficient.",
+        "ja": "対応遷移表では行と列のカテゴリーを対応づける必要があります。カテゴリーラベルの一致が必要で、ソート位置だけで対応づけてはいけません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.association.pairedCategoriesAligned",
+      "options": [
+        {
+          "value": true,
+          "label": {
+            "en": "Yes, the same categories and meanings",
+            "ja": "はい、同じカテゴリーと意味です"
+          }
+        },
+        {
+          "value": false,
+          "label": {
+            "en": "No / not sure",
+            "ja": "いいえ・不明"
+          }
+        }
+      ],
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "priority": 187,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "association"
+          },
+          {
+            "path": "studyContext.association.dependence",
+            "op": "eq",
+            "value": "paired"
+          },
+          {
+            "path": "studyContext.association.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.pairedRecordsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.categoryCountA",
+            "op": "gt",
+            "value": 2
+          },
+          {
+            "path": "studyContext.association.categoryCountB",
+            "op": "gt",
+            "value": 2
+          },
+          {
+            "path": "studyContext.association.pairedCategoryLevelsMatch",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.association.pairedCategoriesAligned",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "association-paired-multicategory-target",
+      "prompt": {
+        "en": "Which null hypothesis is the scientific target for the paired multi-category table?",
+        "ja": "対応のある多カテゴリー表で、科学的に検証したい帰無仮説はどちらですか？"
+      },
+      "help": {
+        "en": "Stuart–Maxwell tests equality of row and column marginal distributions (marginal homogeneity). Bowker tests the stronger condition that every off-diagonal transition count matches its mirror. These are not interchangeable.",
+        "ja": "Stuart–Maxwellは行と列の周辺分布が等しいこと（周辺同質性）を検定します。Bowkerはすべての非対角遷移数が鏡像セルと等しいという、より強い条件を検定します。両者は同じ検定ではありません。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.association.pairedMultiCategoryTarget",
+      "options": [
+        {
+          "value": "marginal-homogeneity",
+          "label": {
+            "en": "Marginal homogeneity (Stuart–Maxwell)",
+            "ja": "周辺同質性（Stuart–Maxwell）"
+          }
+        },
+        {
+          "value": "symmetry",
+          "label": {
+            "en": "Full transition-table symmetry (Bowker)",
+            "ja": "遷移表全体の対称性（Bowker）"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Not sure",
+            "ja": "分かりません"
+          }
+        }
+      ],
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "priority": 185,
+      "stage": "intake",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "association"
+          },
+          {
+            "path": "studyContext.association.dependence",
+            "op": "eq",
+            "value": "paired"
+          },
+          {
+            "path": "studyContext.association.pairedCategoriesAligned",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.baselineColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.association.categoryCountA",
+            "op": "gt",
+            "value": 2
+          },
+          {
+            "path": "studyContext.association.categoryCountB",
+            "op": "gt",
+            "value": 2
+          },
+          {
+            "not": {
+              "path": "studyContext.association.pairedMultiCategoryTarget",
               "op": "exists",
               "value": true
             }
