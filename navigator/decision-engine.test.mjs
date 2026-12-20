@@ -485,7 +485,7 @@ test("routes continuous correlation by the prespecified estimand and independent
   answered = [...answered, question.id];
   question = getNextQuestion(questions, rules, correlationProfile, context, answered);
   assert.equal(question.id, "correlation-variable-a-measurement-confirmation");
-  assert.deepEqual(question.options.map(option => option.value), ["continuous", "ordinal", "nominal"]);
+  assert.deepEqual(question.options.map(option => option.value), ["continuous", "positive-continuous", "ordinal", "nominal"]);
   context = applyQuestionAnswer(context, question, "continuous", correlationProfile, answered).studyContext;
   answered = [...answered, question.id];
   question = getNextQuestion(questions, rules, correlationProfile, context, answered);
