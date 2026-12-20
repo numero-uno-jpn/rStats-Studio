@@ -235,13 +235,13 @@ This checkpoint supersedes the older catalog counts in the initial implementatio
 - 28 questions.
 - 133 prespecified scenarios.
 - 32 distinct methods referenced by `prefer` / `include` rules; 54 remain knowledge-only with no direct method-selection rule.
-- 84 of 86 methods remain `not-integrated`. Pearson's chi-square independence test and Fisher's conditional exact test are `implemented-and-verified`; the other 84 remain gated.
+- 83 of 86 methods remain `not-integrated`. Pearson's chi-square independence test, Fisher's conditional exact test, and Boschloo's unconditional exact test are `implemented-and-verified`; the other 83 remain gated.
 - Integrity audit: zero duplicate IDs across the four catalogs; zero unresolved method/question references in rules; all 18 `ask` rules resolve to catalog question IDs; zero unresolved method/question references in the scenario ID fields checked.
 - The scenario catalog mentions 110 distinct methods in its inclusion/exclusion/primary expectations, so scenario coverage is broader than direct recommendation-rule linkage.
 
 The last verified CI checkpoint available during this review is commit `6cdc2b1474f0b92856df0444d6672438825fcc16` (workflow run [50559949642](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50559949642)): Node tests and the Chromium browser smoke job both completed successfully. This is a recorded checkpoint, not a claim that every method's numerical implementation has been validated.
 
-Recommendation-rule validation and positive, negative, and boundary coverage remain mandatory before broadening execution. Pearson and Fisher are now the only runnable methods; do not expand the runnable set until each additional method's exact API contract, missing-data behavior, and numerical results are independently checked.
+Recommendation-rule validation and positive, negative, and boundary coverage remain mandatory before broadening execution. Pearson, Fisher, and Boschloo are now the only runnable methods; do not expand the runnable set until each additional method's exact API contract, missing-data behavior, and numerical results are independently checked.
 
 ## Implementation update — categorical association path (2026-12-20)
 
@@ -257,7 +257,7 @@ The Navigator now has a dedicated, profile-driven association path for two categ
 6. For confirmed paired binary measurements, McNemar's test is the candidate.
 7. For unknown, clustered, nested, repeated, or time-dependent structures without a supported method, abstain.
 
-The method records and exact rStats.js API evidence already exist for the four methods. Pearson and Fisher execution are now integrated through the pinned v1.43.0 `tests.chisqTest` and `tests.fisherTest` exports; Boschloo and McNemar remain recommendation-only. Chromium browser smoke coverage for the four routing paths and the unknown-framework abstention passed in GitHub Actions run [50568784939](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50568784939).
+The method records and exact rStats.js API evidence already exist for the four methods. Pearson, Fisher, and Boschloo execution are now integrated through the pinned v1.43.0 `tests.chisqTest`, `tests.fisherTest`, and `tests.boschlooTest` exports; McNemar remains recommendation-only. Chromium browser smoke coverage for the four routing paths and the unknown-framework abstention passed in GitHub Actions run [50568784939](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50568784939).
 
 For paired binary columns, a further gate is mandatory: the user must confirm that each row contains both measurements from the same observational unit. Row order is not accepted as a pairing key. McNemar is withheld, with a hard abstention, when row-level matching is absent or uncertain.
 
@@ -289,3 +289,10 @@ For Pearson association reporting, Cramér's V must not be shown as a computed o
 The Boschloo route also requires the user to identify the event/success category of the binary outcome. The first outcome column passed to the rStats.js API is the event count; sorted column order must never silently define that role.
 
 Boschloo's route requires explicit confirmation of all interpretation-defining roles: group variable, binary outcome variable, event/success category, reference group, and prespecified alternative (two-sided/lower/higher relative to the reference group). The table row/column order is constructed from those answers, never from incidental sort order.
+
+### Third verified execution — Boschloo unconditional exact test (2026-12-20)
+
+- Only the independent-binomial 2×2 path with explicit group, outcome, event, reference-group, and prespecified-alternative answers exposes Boschloo execution.
+- The adapter reorders the observed 2×2 count table using those confirmed roles and delegates the unconditional p-value and nuisance-parameter optimization to rStats.js v1.43.0 `tests.boschlooTest` with `tsmethod: "square"`.
+- The public API's documented reference table [[3, 7], [8, 2]] with alternative `less` is checked in Chromium against p = 0.020694732666015625 (documented as matching `Exact::exact.test` in R). The UI also displays the test statistic, difference in proportions, nuisance parameter, and observed counts.
+- The other 83 methods remain non-runnable.
