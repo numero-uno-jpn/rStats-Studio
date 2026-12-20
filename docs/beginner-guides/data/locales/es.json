@@ -4419,6 +4419,177 @@
         "Use el concepto de evaluación de pronósticos para precisión reservada, validación cruzada de origen móvil y comparaciones de modelos.",
         "Use descomposición de series temporales cuando el objetivo inmediato sea describir componentes de tendencia y estacionales en vez de pronosticar."
       ]
+    },
+    {
+      "id": "timeseries.autocorrelation",
+      "title": "Autocorrelación y correlación serial",
+      "summary": "Mide la asociación entre una serie temporal y versiones desplazadas de sí misma para identificar dependencia serial y patrones estacionales.",
+      "question": "¿Cómo se relacionan los valores de la serie con sus valores pasados y qué retardos muestran dependencia?",
+      "whenToUse": [
+        "Use ACF para examinar la correlación entre observaciones separadas por distintos retardos y PACF para resumir la asociación en un retardo después de ajustar los retardos intermedios.",
+        "Use CCF para examinar la correlación cruzada entre dos series temporales alineadas y explorar posibles retardos entre ellas."
+      ],
+      "assumptions": [
+        "Las series están ordenadas temporalmente y las observaciones de ambas series están alineadas en el mismo calendario para CCF.",
+        "La interpretación habitual de ACF/PACF presupone una serie estacionaria o una transformación que haya eliminado adecuadamente la tendencia y la estacionalidad.",
+        "Las bandas de confianza predeterminadas son aproximaciones de referencia, no límites de control ni pruebas de cada retardo ajustadas por multiplicidad.",
+        "acf y pacf usan por defecto lag.max=min(floor(10 log10(n/m)), n/m−1), con m=1 para series no estacionales y m=frequency(x) para series estacionales; acf usa type=\"correlation\" y pacf elimina la media por defecto."
+      ],
+      "interpretation": [
+        "Un ACF que decae lentamente puede indicar tendencia o no estacionariedad; picos en retardos estacionales sugieren dependencia repetida en ese período.",
+        "PACF puede ayudar a identificar retardos autorregresivos después de tener en cuenta los retardos más cortos.",
+        "CCF indica la asociación lineal entre series desplazadas; la convención de signo del retardo debe comprobarse antes de interpretarlo como relación adelantada/rezagada.",
+        "Las bandas de confianza predeterminadas son ±1,96/√n. La banda alternativa Bartlett se usa para ACF y no está disponible para PACF."
+      ],
+      "cautions": [
+        "Una ACF alta no identifica causalidad ni garantiza que una serie pueda pronosticarse con precisión.",
+        "Una tendencia o estacionalidad no eliminada puede producir autocorrelaciones altas en muchos retardos.",
+        "Examinar muchos retardos aumenta la probabilidad de picos aparentes por azar; no trate cada banda como una prueba independiente.",
+        "La opción demean de PACF está activada por defecto; cambiarla modifica la serie analizada. Compruebe el tratamiento de la media cuando compare resultados con otros programas.",
+        "acf usa type=\"correlation\" por defecto, mientras que el contrato API público describe autocovarianza. Para covarianza, solicite explícitamente type=\"covariance\"."
+      ],
+      "alternatives": [
+        "Use pruebas de raíz unitaria/estacionariedad cuando la pregunta sea si se necesita diferenciación.",
+        "Use diagnósticos residuales después de ajustar un modelo ARIMA para comprobar la dependencia serial restante.",
+        "Use CCF después de transformar las series a formas estacionarias cuando explore relaciones temporales entre dos procesos."
+      ]
+    },
+    {
+      "id": "timeseries.autoregressive",
+      "title": "Modelos autorregresivos y ARIMA",
+      "summary": "Modela una serie temporal mediante su propia historia, diferenciación y errores de media móvil para describir la dependencia serial y generar pronósticos.",
+      "question": "¿Qué estructura de dependencia serial resume la serie y permite pronosticar sus valores futuros?",
+      "whenToUse": [
+        "Use modelos AR cuando los valores pasados de la serie ayuden a explicar el valor actual.",
+        "Use ARIMA cuando se necesite diferenciación para lograr una estructura aproximadamente estacionaria y los errores de media móvil sean relevantes.",
+        "Use autoArima para buscar órdenes candidatos y Arima para ajustar un orden especificado de forma explícita."
+      ],
+      "assumptions": [
+        "Después de cualquier diferenciación, la serie debe tener una estructura aproximadamente estacionaria para la parte ARMA.",
+        "Los residuos del modelo deben estar libres de autocorrelación importante si el modelo pretende captar la dependencia serial.",
+        "Los órdenes AR, de diferenciación y MA, y sus versiones estacionales, deben corresponder al patrón temporal y a la frecuencia de la serie.",
+        "Los regresores externos deben estar disponibles para cada tiempo futuro pronosticado."
+      ],
+      "interpretation": [
+        "ARIMA(p,d,q) usa p retardos autorregresivos, d diferenciaciones y q retardos de media móvil; los órdenes estacionales añaden estructura en la frecuencia estacional.",
+        "Los coeficientes AR describen dependencia de valores pasados; los coeficientes MA describen dependencia de innovaciones pasadas.",
+        "Los pronósticos se obtienen recursivamente a partir de la historia observada y la estructura ajustada del modelo."
+      ],
+      "cautions": [
+        "Un modelo con muchos parámetros puede sobreajustar, especialmente en series cortas.",
+        "La diferenciación excesiva puede eliminar información de largo plazo y aumentar la varianza de pronóstico.",
+        "La selección automática de órdenes es una búsqueda guiada por criterios, no una garantía de que el modelo elegido sea adecuado.",
+        "autoArima usa por defecto KPSS para diferenciación no estacional y una prueba de fuerza estacional para diferenciación estacional; la búsqueda escalonada AICc puede no encontrar el mínimo global.",
+        "Compruebe la alineación de regresores externos y la disponibilidad de sus valores futuros; el modelo no puede generar por sí mismo regresores futuros desconocidos."
+      ],
+      "alternatives": [
+        "Use ETS cuando el nivel, la tendencia y la estacionalidad sean el foco principal del pronóstico.",
+        "Use modelos de espacio de estados cuando se necesiten componentes latentes que evolucionen en el tiempo.",
+        "Use métodos de referencia sencillos para comprobar que ARIMA mejora realmente el pronóstico."
+      ]
+    },
+    {
+      "id": "timeseries.decomposition",
+      "title": "Descomposición de series temporales",
+      "summary": "Separa una serie en componentes de tendencia-ciclo, estacionalidad y residuo para describir su estructura temporal.",
+      "question": "¿Qué partes de la serie corresponden a tendencia, patrones estacionales recurrentes y variación restante?",
+      "whenToUse": [
+        "Use descomposición cuando sea útil describir por separado la evolución de largo plazo, la repetición estacional y las fluctuaciones irregulares.",
+        "Use descomposición aditiva cuando la amplitud estacional sea aproximadamente constante y multiplicativa cuando aumente proporcionalmente con el nivel.",
+        "Use STL cuando se necesite una descomposición estacional flexible y robusta."
+      ],
+      "assumptions": [
+        "La serie tiene frecuencia estacional conocida y observaciones ordenadas regularmente.",
+        "La descomposición clásica supone una forma estacional estable a lo largo del período analizado.",
+        "STL permite que la estacionalidad cambie gradualmente y depende de los intervalos de suavizado seleccionados."
+      ],
+      "interpretation": [
+        "La tendencia-ciclo describe la evolución de largo plazo; el componente estacional resume patrones que se repiten en cada ciclo; el residuo es la variación restante.",
+        "En una descomposición aditiva, la serie es aproximadamente tendencia + estacionalidad + residuo; en una multiplicativa, es aproximadamente tendencia × estacionalidad × residuo.",
+        "La descomposición STL usa suavizadores LOESS para estimar tendencia y estacionalidad y puede robustificarse frente a valores atípicos."
+      ],
+      "cautions": [
+        "La descomposición es descriptiva y no prueba que los componentes sean procesos causales independientes.",
+        "La descomposición clásica puede ser sensible a valores atípicos y supone un patrón estacional fijo.",
+        "Los componentes en los extremos de la serie pueden ser menos fiables porque hay menos observaciones a ambos lados.",
+        "STL no admite una descomposición multiplicativa directamente; transforme la serie si una estructura proporcional es apropiada y justificada.",
+        "Los métodos de descomposición requieren ciclos suficientes; compruebe el tratamiento de los extremos y la frecuencia estacional."
+      ],
+      "alternatives": [
+        "Use modelos ETS o ARIMA para pronosticar a partir de componentes temporales.",
+        "Use análisis espectral cuando el objetivo sea identificar frecuencias periódicas.",
+        "Use regresión de tendencia y estacionalidad cuando los componentes deban incorporarse directamente a un modelo explicativo."
+      ]
+    },
+    {
+      "id": "timeseries.missing-data",
+      "title": "Tratamiento de datos faltantes",
+      "summary": "Describe patrones de ausencia y aplica métodos de eliminación, imputación simple o imputación múltiple según el mecanismo y el objetivo del análisis.",
+      "question": "¿Por qué faltan los valores, cómo afecta la ausencia al análisis y qué método puede producir inferencias defendibles?",
+      "whenToUse": [
+        "Empiece por describir el patrón, la cantidad y las variables asociadas a los datos faltantes antes de elegir un método.",
+        "Use eliminación por lista cuando sea defendible bajo el diseño y no reduzca indebidamente la población objetivo; use imputación cuando pueda justificarse un modelo de datos faltantes.",
+        "Use mice para imputación múltiple cuando los valores faltantes puedan modelarse a partir de variables observadas y el análisis requiera propagar la incertidumbre de imputación."
+      ],
+      "assumptions": [
+        "MCAR significa que la ausencia es independiente de los datos observados y no observados; MAR significa que, condicionada a variables observadas, no depende de los valores faltantes; MNAR permite dependencia de valores no observados.",
+        "La imputación múltiple bajo MAR requiere que el modelo de imputación incluya predictores relevantes de ausencia y de los valores incompletos.",
+        "El modelo de imputación debe preservar tipos de variable, restricciones, interacciones y estructura de agrupación pertinentes para el análisis sustantivo.",
+        "Los resultados combinados requieren varias imputaciones adecuadas y reglas de combinación que reflejen la variación dentro y entre imputaciones."
+      ],
+      "interpretation": [
+        "La eliminación por lista analiza solo casos completos; el tamaño muestral efectivo puede cambiar entre modelos si sus variables difieren.",
+        "La imputación simple reemplaza faltantes por un único valor y normalmente subestima la incertidumbre si se trata como dato observado.",
+        "La imputación múltiple crea varios conjuntos de datos plausibles, ajusta el análisis en cada uno y combina estimaciones y varianzas para reflejar incertidumbre de imputación.",
+        "Los diagnósticos de imputación incluyen convergencia de cadenas, distribuciones imputadas frente a observadas y plausibilidad sustantiva de valores imputados."
+      ],
+      "cautions": [
+        "No se puede determinar MCAR, MAR o MNAR solo a partir de los datos observados; la ausencia MNAR requiere supuestos o análisis de sensibilidad adicionales.",
+        "La imputación por media o mediana reduce artificialmente la variabilidad y puede sesgar asociaciones.",
+        "No impute variables de resultado o predictores usando información que no estaría disponible en el momento de predicción si el objetivo es un modelo predictivo prospectivo.",
+        "La imputación múltiple no corrige por sí sola un modelo de imputación mal especificado, valores MNAR no modelados ni variables omitidas.",
+        "Los indicadores de ausencia pueden ser útiles descriptivamente, pero añadirlos automáticamente a un modelo no elimina el sesgo.",
+        "Los datos de series temporales, multinivel y encuestas complejas requieren modelos de imputación que respeten dependencia, calendario, estratos y conglomerados."
+      ],
+      "alternatives": [
+        "Use análisis de casos completos como análisis principal solo cuando sus supuestos sean defendibles y acompañe con sensibilidad cuando corresponda.",
+        "Use ponderación por probabilidad de respuesta cuando el mecanismo de selección pueda modelarse y se cumplan positividad y especificación.",
+        "Use análisis de sensibilidad MNAR, como modelos delta o de mezcla de patrones, cuando la conclusión dependa de supuestos no verificables sobre valores faltantes."
+      ]
+    },
+    {
+      "id": "timeseries.outlier-cleaning",
+      "title": "Detección y limpieza de valores atípicos en series temporales",
+      "summary": "Identifica observaciones inusuales en una serie y puede reemplazar valores atípicos por estimaciones locales o valores ajustados por un modelo.",
+      "question": "¿Qué observaciones se desvían de forma inusual del patrón temporal esperado y cómo deben tratarse antes de modelar o pronosticar?",
+      "whenToUse": [
+        "Use detección de valores atípicos después de modelar tendencia, estacionalidad y dependencia serial para que los cambios regulares no se confundan con anomalías.",
+        "Use tsoutliers para detectar posibles valores atípicos aditivos, cambios de nivel, cambios temporales y otros tipos admitidos bajo un modelo ARIMA.",
+        "Use tsclean para reemplazar valores atípicos detectados con estimaciones locales o ajustadas por el modelo cuando sea apropiado para el objetivo posterior."
+      ],
+      "assumptions": [
+        "La serie está ordenada temporalmente y tiene una frecuencia regular apropiada para el modelo.",
+        "El modelo de referencia describe suficientemente la dinámica ordinaria de la serie; una especificación deficiente puede producir señales falsas.",
+        "La detección depende del umbral y de los tipos de anomalía considerados.",
+        "El tratamiento de faltantes y los valores extremos debe corresponder al modelo temporal y al uso posterior."
+      ],
+      "interpretation": [
+        "Un valor atípico aditivo es un pico o caída puntual; un cambio de nivel desplaza la serie desde un tiempo en adelante; un cambio temporal tiene un efecto transitorio.",
+        "Las observaciones detectadas son candidatas a anomalías bajo el modelo, no necesariamente errores de registro.",
+        "Los valores reemplazados son estimaciones imputadas para facilitar un análisis posterior y no observaciones medidas."
+      ],
+      "cautions": [
+        "No elimine ni reemplace automáticamente una observación inusual sin investigar si refleja un evento real del proceso.",
+        "Una intervención real, una interrupción operativa o un cambio de medición puede ser científicamente importante y debe modelarse en lugar de borrarse.",
+        "La detección repetida y el reemplazo automático pueden suavizar cambios genuinos o reducir artificialmente la variabilidad.",
+        "La detección se basa en el modelo ARIMA ajustado; compruebe el ajuste y los residuos antes de confiar en los puntos señalados.",
+        "tsclean usa por defecto una descomposición STL y sustituye valores atípicos con interpolación de spline; la limpieza puede modificar patrones locales y debe documentarse."
+      ],
+      "alternatives": [
+        "Use variables de intervención o regresores externos para modelar eventos conocidos.",
+        "Use modelos robustos de series temporales cuando las anomalías sean frecuentes y formen parte del proceso.",
+        "Mantenga un análisis de sensibilidad con y sin observaciones cuestionadas para evaluar la dependencia de las conclusiones."
+      ]
     }
   ]
 }
