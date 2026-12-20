@@ -1506,3 +1506,9 @@
 - Preserved hierarchical linkage/Ward variants, k-means initialization and one-dimensional ckmeans restrictions; Euclidean/non-Euclidean MDS geometry, Cailliez correction and method-specific stress; factor-model normality, uniqueness bounds, fit degrees of freedom and scoring paths; LDA common-covariance, priors and CV return behavior; and naive Bayes conditional-independence, Laplace, unseen-level and naAction runtime semantics.
 - Validated all 115 German entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
 - Result: zero structural issues. Next: translate concepts 116–120.
+## 2026-12-20 — Step 202: German translation batch 24
+
+- Translated concepts 116–120 into German: canonical correlation analysis, correspondence/multiple correspondence analysis, MANOVA, Shewhart control charts, and CUSUM/EWMA control charts.
+- Preserved canonical variate rank/sign and scaling conventions; CA/MCA inertia variants, supplementary projections, category indexing and unsupported JCA lambda; sequential Type-I MANOVA hypotheses and residual SSP rank; Shewhart chart/data-type, subgroup-size and ReactiveStat medianChart/JIS distinctions; and CUSUM/EWMA defaults, OC-curve supported types and beta-versus-ARL interpretation.
+- Validated all 120 German entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
+- Result: zero structural issues. Next: translate concepts 121–125.
