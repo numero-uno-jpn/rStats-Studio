@@ -1338,6 +1338,159 @@
         "Use métodos de tipo McNemar cuando los resultados binarios estén emparejados.",
         "Use un procedimiento de no inferioridad cuando solo importe una dirección de diferencia inaceptable."
       ]
+    },
+    {
+      "id": "test.sphericity",
+      "title": "Prueba de esfericidad de Mauchly y correcciones",
+      "summary": "Evalúa el supuesto de esfericidad en diseños de medidas repetidas y aplica correcciones de grados de libertad cuando sea necesario.",
+      "question": "¿Las diferencias entre los niveles repetidos tienen varianzas iguales, como exige la esfericidad?",
+      "whenToUse": [
+        "Úsela después de un ANOVA de medidas repetidas con un factor intra-sujeto de tres o más niveles.",
+        "Si la esfericidad es dudosa o se rechaza, informe una corrección como Greenhouse–Geisser o Huynh–Feldt en vez de confiar en los grados de libertad no corregidos.",
+        "La prueba de Mauchly evalúa la esfericidad; las correcciones ajustan los grados de libertad del contraste intra-sujeto."
+      ],
+      "assumptions": [
+        "Las observaciones de cada sujeto son medidas repetidas correctamente emparejadas.",
+        "La prueba de Mauchly y las correcciones se aplican a la estructura de covarianza del factor intra-sujeto; no son pruebas de normalidad ni de independencia entre sujetos.",
+        "La esfericidad es necesaria para la prueba F univariada de medidas repetidas sin corrección cuando hay más de dos niveles."
+      ],
+      "interpretation": [
+        "Un valor p pequeño en Mauchly es evidencia contra la esfericidad.",
+        "Greenhouse–Geisser y Huynh–Feldt multiplican los grados de libertad del numerador y del denominador por un epsilon estimado, reduciendo la severidad de la prueba F.",
+        "Un epsilon más pequeño indica una desviación mayor de la esfericidad; los grados de libertad corregidos no cambian las medias observadas ni el estadístico F."
+      ],
+      "cautions": [
+        "La esfericidad es automática para dos niveles del factor intra-sujeto.",
+        "No interprete la prueba de Mauchly como prueba de igualdad de medias.",
+        "Las correcciones de epsilon no solucionan datos faltantes, dependencia entre sujetos ni un modelo de medidas repetidas mal especificado.",
+        "El valor p de Mauchly puede ser sensible al tamaño muestral; informe también epsilon y la corrección utilizada."
+      ],
+      "alternatives": [
+        "Use un modelo lineal mixto con una estructura de covarianza adecuada cuando haya datos repetidos incompletos o una estructura de dependencia más flexible.",
+        "Use un contraste multivariado intra-sujeto cuando sea apropiado y el tamaño muestral lo permita."
+      ]
+    },
+    {
+      "id": "effect.standardized",
+      "title": "Tamaños del efecto estandarizados",
+      "summary": "Expresa la magnitud de un efecto en una escala estandarizada para facilitar la interpretación y comparación entre estudios.",
+      "question": "¿Qué magnitud tiene el efecto en relación con una medida de variabilidad de referencia?",
+      "whenToUse": [
+        "Use una medida estandarizada cuando la escala original dificulte comparar efectos o cuando una medida normalizada sea parte del estimando científico.",
+        "Elija la medida de acuerdo con el diseño: d de Cohen, g de Hedges, delta de Glass, correlación biserial, eta cuadrado u otra medida pertinente."
+      ],
+      "assumptions": [
+        "La estandarización depende de la desviación estándar o de otra escala de referencia elegida.",
+        "Distintos diseños usan denominadores distintos; no todas las medidas estandarizadas son directamente comparables.",
+        "Las correcciones de sesgo de muestra pequeña y la elección de la desviación estándar deben coincidir con el diseño."
+      ],
+      "interpretation": [
+        "Un tamaño del efecto estandarizado expresa el efecto en unidades de una desviación estándar de referencia o como proporción de variación explicada.",
+        "El signo indica la dirección según el orden del contraste; la magnitud absoluta describe el tamaño en la escala seleccionada.",
+        "Los puntos de referencia convencionales de efecto pequeño, mediano o grande son orientativos y no sustituyen la interpretación contextual."
+      ],
+      "cautions": [
+        "No compare tamaños estandarizados que usen denominadores distintos como si fueran el mismo estimando.",
+        "Una estandarización no elimina sesgo, confusión ni incertidumbre muestral.",
+        "Informe la definición, el denominador, la corrección y el intervalo de confianza cuando estén disponibles."
+      ],
+      "alternatives": [
+        "Informe la diferencia en unidades originales cuando tenga interpretación práctica directa.",
+        "Use una medida de asociación apropiada para resultados binarios, ordinales o de supervivencia."
+      ]
+    },
+    {
+      "id": "effect.standardized.mean",
+      "title": "Diferencia de medias estandarizada",
+      "summary": "Expresa la diferencia entre dos medias en unidades de una desviación estándar de referencia, con o sin corrección de sesgo de muestra pequeña.",
+      "question": "¿Cuántas desviaciones estándar separan las medias de los dos grupos?",
+      "whenToUse": [
+        "Use una diferencia de medias estandarizada cuando los estudios midan el mismo constructo con escalas diferentes y una diferencia en unidades originales no sea directamente comparable.",
+        "Elija el denominador según el diseño: desviación estándar combinada para grupos independientes, desviación estándar de un grupo de referencia o una escala de diferencias para datos pareados."
+      ],
+      "assumptions": [
+        "La interpretación depende de que la desviación estándar usada como denominador sea apropiada y comparable entre grupos o estudios.",
+        "Las variantes de d de Cohen, g de Hedges y delta de Glass usan denominadores y correcciones de sesgo diferentes.",
+        "Para estudios independientes, la varianza combinada supone que una escala de dispersión común es significativa; para diseños pareados, la desviación estándar de las diferencias incorpora la correlación dentro del par."
+      ],
+      "interpretation": [
+        "El signo depende del orden de los grupos y de la definición del contraste.",
+        "g de Hedges aplica una corrección de sesgo de muestra pequeña a d de Cohen.",
+        "Delta de Glass usa la desviación estándar de un grupo de referencia, a menudo el control.",
+        "Una diferencia estandarizada de cero indica medias iguales en la escala original; su magnitud se expresa en unidades de la desviación estándar elegida."
+      ],
+      "cautions": [
+        "No compare una SMD basada en la desviación estándar de control con otra basada en una desviación estándar combinada sin reconocer el cambio de estimando.",
+        "Una SMD no expresa por sí sola la importancia clínica o práctica.",
+        "La heterogeneidad de desviaciones estándar entre estudios puede influir en una SMD incluso cuando las diferencias medias originales son similares.",
+        "En diseños pareados, no use la desviación estándar de los grupos independientes como denominador si la medida objetivo es la diferencia dentro del par."
+      ],
+      "alternatives": [
+        "Use la diferencia de medias en unidades originales cuando las escalas sean comunes.",
+        "Use la razón de medias o una medida relativa cuando el resultado sea positivo y una escala multiplicativa sea significativa."
+      ]
+    },
+    {
+      "id": "effect.standardized.anova",
+      "title": "Tamaños del efecto para ANOVA",
+      "summary": "Cuantifica la proporción de variabilidad asociada con factores de un modelo ANOVA mediante eta cuadrado, eta cuadrado parcial u omega cuadrado.",
+      "question": "¿Qué proporción de la variabilidad del resultado se asocia con el factor o término del modelo?",
+      "whenToUse": [
+        "Use medidas de tamaño del efecto después de un ANOVA para describir la magnitud de los términos del modelo, además de los valores p.",
+        "Elija eta cuadrado, eta cuadrado parcial u omega cuadrado de acuerdo con el diseño, el tipo de suma de cuadrados y el objetivo de interpretación.",
+        "Para comparaciones de un factor, eta cuadrado y omega cuadrado suelen ser más directos; en modelos factoriales, eta cuadrado parcial describe el efecto relativo al término y su error."
+      ],
+      "assumptions": [
+        "La descomposición de sumas de cuadrados debe corresponder al diseño y a la hipótesis que se desea resumir.",
+        "Los tamaños del efecto dependen del modelo, de los términos incluidos y del tipo de suma de cuadrados.",
+        "Omega cuadrado corrige parte del sesgo positivo de eta cuadrado, pero puede ser negativo en muestras pequeñas y suele informarse como tal o truncado según la convención elegida."
+      ],
+      "interpretation": [
+        "Eta cuadrado es la proporción de suma de cuadrados total atribuida al término.",
+        "Eta cuadrado parcial divide la suma de cuadrados del término por la suma del término y su error correspondiente.",
+        "Omega cuadrado ajusta la estimación para reducir el sesgo de muestra y del modelo.",
+        "Los nombres de columna y la variante parcial/no parcial dependen de si el término es el único término del modelo o comparte varianza con otros términos."
+      ],
+      "cautions": [
+        "No compare eta cuadrado y eta cuadrado parcial como si fueran la misma medida.",
+        "Los tamaños del efecto de modelos distintos pueden usar denominadores diferentes.",
+        "Un tamaño del efecto grande no implica causalidad ni importancia práctica sin contexto.",
+        "Para un modelo con un solo término, omega cuadrado y epsilon cuadrado se informan como medidas no parciales; los nombres parciales corresponden a modelos con varios términos."
+      ],
+      "alternatives": [
+        "Use tamaños del efecto estandarizados para diferencias de medias específicas.",
+        "Use R cuadrado o medidas de ajuste del modelo para resumir la variación explicada por el modelo completo."
+      ]
+    },
+    {
+      "id": "effect.standardized.proportion",
+      "title": "Tamaños del efecto para proporciones",
+      "summary": "Cuantifica diferencias o asociaciones entre proporciones mediante medidas absolutas o relativas adecuadas al diseño.",
+      "question": "¿Qué magnitud tiene la diferencia o asociación entre las probabilidades de éxito de los grupos?",
+      "whenToUse": [
+        "Use la diferencia de riesgos para expresar una diferencia absoluta de proporciones y la razón de riesgos u odds ratio para medidas relativas cuando sean apropiadas.",
+        "Elija la medida según el diseño de muestreo y la interpretación científica, no solo por la disponibilidad de una función."
+      ],
+      "assumptions": [
+        "Los grupos y denominadores deben corresponder al diseño de muestreo y a una definición coherente del resultado binario.",
+        "Las medidas relativas pueden ser inestables cuando los recuentos son escasos o las proporciones están cerca de cero.",
+        "El intervalo de confianza depende de la medida y del método de estimación."
+      ],
+      "interpretation": [
+        "La diferencia de riesgos es p1−p2 y expresa un cambio absoluto en la probabilidad.",
+        "La razón de riesgos compara probabilidades; el odds ratio compara odds, no probabilidades.",
+        "El número necesario a tratar es el inverso de una diferencia de riesgos con dirección e interpretación clínica apropiadas."
+      ],
+      "cautions": [
+        "No confunda odds ratio con razón de riesgos, especialmente cuando el resultado no es raro.",
+        "El número necesario a tratar no está definido o puede ser engañoso si la diferencia de riesgos incluye cero o tiene una dirección que no corresponde a la intervención.",
+        "Informe los recuentos y denominadores junto con las medidas relativas y absolutas.",
+        "En datos emparejados, las medidas de efecto deben respetar la estructura de pares; las proporciones marginales por sí solas no contienen toda la información de discordancia."
+      ],
+      "alternatives": [
+        "Use medidas de asociación de regresión logística cuando se necesite ajuste por covariables.",
+        "Use razones de tasas para resultados de recuento con tiempos de exposición diferentes."
+      ]
     }
   ]
 }
