@@ -1494,3 +1494,9 @@
 - Preserved ICC one-/two-way and agreement/consistency variants with their missing-data paths; alpha/omega factor assumptions and defaults; Deming error-variance ratio, Passing–Bablok and interval defaults; ROC class ordering, marker direction, partial-AUC specificity axis and DeLong/bootstrap/Venkatraman requirements; and matching score, ATT/ATC/ATE, no-replacement and balance conditions.
 - Validated all 105 German entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
 - Result: zero structural issues. Next: translate concepts 106–110.
+## 2026-12-20 — Step 200: German translation batch 22
+
+- Translated concepts 106–110 into German: propensity-score/balancing weights, causal mediation, simple slopes and Johnson–Neyman analysis, principal components analysis, and Mahalanobis distance.
+- Preserved ATE/ATT/ATC/ATO target populations and IPT/EBAL restrictions; mediation identification assumptions and supported lm/glm model paths; simple-slope t/z references, retained-row data alignment and Johnson–Neyman failure/allSig semantics; PCA divisor n, rotation behavior and covmat output restrictions; and squared Mahalanobis distance, covariance ordering/validity and estimated-parameter calibration caveats.
+- Validated all 110 German entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
+- Result: zero structural issues. Next: translate concepts 111–115.
