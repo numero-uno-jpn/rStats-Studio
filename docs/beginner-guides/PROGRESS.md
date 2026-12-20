@@ -290,3 +290,5 @@
 - Re-read the complete contracts for `tTOST`, `tost`, `tsumTOST`, `logTOST`, `bootTTOST`, `wilcoxTOST` and `binomDiffEquivalenceTest`.
 - Corrected Step 34's overgeneralization: selected mean/rank procedures support `hypothesis="MET"`, while `tost` and `binomDiffEquivalenceTest` are equivalence-only.
 - Documented the difference in p-value combination (EQU uses the larger one-sided p-value; MET uses the smaller), log-ratio restrictions, and bootstrap source provenance.
+
+- Follow-up to Step 40: updated the mean and rank child concepts' design summaries and English titles/summaries so their MET capability is visible outside the parent record.
