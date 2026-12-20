@@ -3718,6 +3718,190 @@
         "Utiliser des distances multivariées robustes lorsque la moyenne ou la covariance ordinaires sont sensibles à la contamination.",
         "Utiliser des diagnostics univariés lorsque la préoccupation porte sur une valeur extrême dans une seule variable plutôt que sur une combinaison multivariée."
       ]
+    },
+    {
+      "id": "multivariate.cluster",
+      "title": "Analyse de clusters",
+      "summary": "Regroupe des objets selon leur similarité sans utiliser d’étiquette de classe connue, au moyen d’algorithmes hiérarchiques, k-means ou optimaux en une dimension.",
+      "question": "Quelles observations forment des groupes relativement homogènes selon les variables et la mesure de distance choisies ?",
+      "whenToUse": [
+        "Utiliser le clustering hiérarchique lorsqu’un dendrogramme imbriqué est utile ; choisir une méthode de liaison correspondant à la définition souhaitée de la dissimilarité entre groupes.",
+        "Utiliser k-means pour des données numériques multivariées lorsque des clusters euclidiens fondés sur des centroïdes et une valeur choisie de k conviennent.",
+        "Utiliser ckmeans uniquement pour une variable numérique lorsque l’objectif est une partition optimale en intervalles consécutifs ; utiliser les largeurs de silhouette pour évaluer la séparation interne d’une partition proposée."
+      ],
+      "assumptions": [
+        "L’échelle des variables et la mesure de distance doivent représenter la similarité pertinente pour le problème ; standardiser les variables lorsque leurs unités ou variances domineraient autrement.",
+        "Le clustering hiérarchique dépend de la méthode de liaison. L’interprétation de Ward fondée sur la variance minimale utilise ward.D2 avec des distances euclidiennes.",
+        "K-means minimise les sommes des carrés des distances euclidiennes aux centroïdes et dépend de l’initialisation ; Hartigan–Wong est la méthode par défaut, avec un seul démarrage aléatoire par défaut.",
+        "ckmeans est un algorithme déterministe de programmation dynamique, pondéré et unidimensionnel ; ce n’est pas un k-means multivarié général.",
+        "Les largeurs de silhouette exigent des dissimilarités calculées pour exactement les mêmes observations et des affectations de clusters entières."
+      ],
+      "interpretation": [
+        "Un dendrogramme montre la séquence et la dissimilarité auxquelles les clusters fusionnent. Les étiquettes de cluster sont des identifiants arbitraires, pas une échelle ordonnée.",
+        "Les centroïdes k-means sont les moyennes des variables dans chaque cluster ; withinss et betweenss décrivent la décomposition de la variation quadratique totale.",
+        "ckmeans choisit des intervalles consécutifs dans les données triées qui minimisent la somme pondérée des carrés intra-cluster pour un k fixé ; lorsque k est une plage, le critère BIC par défaut choisit la valeur donnant le meilleur score.",
+        "Une largeur de silhouette proche de 1 signifie qu’une observation est beaucoup plus proche de son propre cluster que de l’alternative la plus proche ; proche de 0, elle se situe entre les groupes ; négative, un autre cluster est plus proche."
+      ],
+      "cautions": [
+        "La liaison hclust par défaut est complete. Les huit choix diffèrent ; ward.D2 est la variante de Ward à variance minimale, tandis que l’alias ward correspond à ward.D avec un avertissement.",
+        "Les liaisons centroid et median peuvent produire des hauteurs de fusion non monotones ; une coupure de l’arbre par hauteur peut alors échouer. Vérifier les hauteurs avant d’utiliser une coupure en hauteur.",
+        "K-means peut converger vers une solution locale. Utiliser plusieurs démarrages aléatoires et une graine fixe ; nstart n’a aucun effet lorsque les centroïdes sont fournis explicitement.",
+        "K-means est sensible aux valeurs aberrantes et à l’échelle des variables ; il n’est pas conçu pour des variables catégorielles arbitraires.",
+        "ckmeans est uniquement unidimensionnel. Pour une plage de k, il choisit selon le BIC, heuristique de sélection de modèle et non preuve du vrai nombre de groupes ; examiner les avertissements lorsque le k retenu est à une extrémité de la plage.",
+        "La silhouette est un critère interne, pas une preuve que les clusters correspondent à de véritables populations. Elle renvoie null pour un seul cluster ou un cluster par observation ; la largeur des singletons vaut zéro.",
+        "Une silhouette moyenne élevée ne prouve ni la stabilité, ni la validité externe, ni une signification causale. Examiner la stabilité des clusters et leur interprétabilité substantielle."
+      ],
+      "alternatives": [
+        "Utiliser l’échelonnement multidimensionnel pour visualiser une structure de dissimilarité sans attribuer de clusters.",
+        "Utiliser l’analyse discriminante lorsque les étiquettes de classe sont connues et que l’objectif est la prédiction.",
+        "Utiliser un clustering fondé sur la densité ou un modèle lorsque la géométrie centroïde ou hiérarchique ne convient pas."
+      ]
+    },
+    {
+      "id": "multivariate.mds",
+      "title": "Échelonnement multidimensionnel (MDS)",
+      "summary": "Projette des dissimilarités par paires dans une configuration de faible dimension afin que les distances sur la carte représentent au mieux les dissimilarités d’origine.",
+      "question": "Les relations entre objets peuvent-elles être représentées en deux ou trois dimensions tout en préservant leurs dissimilarités deux à deux ?",
+      "whenToUse": [
+        "Utiliser le MDS classique lorsque les dissimilarités doivent être métriques et qu’une représentation fondée sur les valeurs propres est utile.",
+        "Utiliser le MDS non métrique lorsque préserver l’ordre des rangs des dissimilarités importe davantage que reproduire leurs valeurs numériques.",
+        "Utiliser la cartographie de Sammon lorsque les petites dissimilarités doivent recevoir davantage de poids dans la représentation de faible dimension."
+      ],
+      "assumptions": [
+        "La structure des dissimilarités doit correspondre aux mêmes n objets, être symétrique et avoir une diagonale nulle ; les exigences relatives aux valeurs manquantes et nulles dépendent de la méthode.",
+        "Le MDS classique ne représente exactement les distances euclidiennes que si les dissimilarités d’entrée sont euclidiennes ; des valeurs propres négatives indiquent une structure non euclidienne.",
+        "Le MDS non métrique et la cartographie de Sammon sont itératifs et peuvent dépendre de leurs configurations initiales."
+      ],
+      "interpretation": [
+        "Le MDS classique centre deux fois les dissimilarités au carré et représente les objets à l’aide de vecteurs propres mis à l’échelle par les racines carrées des valeurs propres positives.",
+        "Des valeurs propres négatives indiquent que les dissimilarités ne sont pas exactement euclidiennes. `add: true` applique la correction additive de Cailliez ; `ac` indique la constante utilisée.",
+        "Le MDS non métrique remplace les dissimilarités numériques par des disparités ajustées de façon monotone et minimise le Stress-1 de Kruskal, rapporté en pourcentage.",
+        "La cartographie de Sammon minimise un critère de stress qui pondère les erreurs de distance au carré par l’inverse de chaque dissimilarité d’entrée, donnant davantage d’importance aux petites distances.",
+        "L’orientation, la rotation, la réflexion et la translation de la carte sont arbitraires. Interpréter les distances relatives entre points, et non le sens des axes horizontal ou vertical."
+      ],
+      "cautions": [
+        "Le MDS classique ne conserve que les dimensions associées à des valeurs propres positives ; il peut renvoyer moins de dimensions que demandé et émettre un avertissement. La sortie GOF fournit deux rapports distincts fondés sur les valeurs propres positives.",
+        "L’option Cailliez ajoute une constante aux dissimilarités ; elle modifie la géométrie d’entrée et doit être signalée.",
+        "isoMDS ne peut omettre les dissimilarités manquantes ou infinies que si une configuration initiale finie est fournie ; les distances finies nulles ou négatives sont rejetées.",
+        "La cartographie de Sammon exige des dissimilarités hors diagonale strictement positives. Sa configuration initiale par défaut provient du MDS classique ; une configuration initiale explicite doit contenir des points finis distincts.",
+        "Les définitions et échelles du stress diffèrent entre les méthodes classiques, non métriques et de Sammon. Ne pas comparer leurs valeurs comme s’il s’agissait de la même statistique.",
+        "Les méthodes itératives peuvent converger vers des minima locaux ; essayer différentes configurations initiales et évaluer la stabilité lorsque la carte est importante.",
+        "Le MDS est une méthode d’ordination, pas un algorithme de clustering. Un stress faible ne prouve pas que la carte préserve toutes les relations ni que les groupes apparents sont réels."
+      ],
+      "alternatives": [
+        "Utiliser l’ACP lorsque l’entrée est une matrice de variables quantitatives et que la préservation de la variance est l’objectif.",
+        "Utiliser l’analyse de clusters lorsque des affectations discrètes de groupes sont nécessaires.",
+        "Utiliser une représentation de graphe ou une autre méthode non linéaire de variété lorsque la géométrie est mal représentée par ces critères MDS."
+      ]
+    },
+    {
+      "id": "multivariate.factor-analysis",
+      "title": "Analyse factorielle par maximum de vraisemblance",
+      "summary": "Explique les corrélations entre variables observées à l’aide d’un petit nombre de facteurs communs latents et d’une unicité propre à chaque variable.",
+      "question": "Les corrélations entre variables mesurées peuvent-elles être expliquées par quelques dimensions latentes sous-jacentes ?",
+      "whenToUse": [
+        "Utiliser l’analyse factorielle par maximum de vraisemblance lorsque l’objectif est d’expliquer les corrélations entre variables mesurées au moyen d’un nombre réduit de facteurs communs latents et d’une unicité propre à chaque variable.",
+        "Choisir le nombre de facteurs en s’appuyant sur la théorie, l’interprétabilité et l’ajustement du modèle ; ne pas le déterminer à partir d’une seule règle.",
+        "Utiliser une matrice de corrélation lorsque les variables ont des unités différentes et doivent être analysées sur une échelle standardisée ; utiliser une matrice de covariance lorsque l’échelle d’origine est pertinente."
+      ],
+      "assumptions": [
+        "Le modèle factoriel classique par maximum de vraisemblance suppose des observations indépendantes et multivariées normales.",
+        "Le modèle représente la matrice de covariance observée à l’aide de facteurs communs et d’unicités propres aux variables.",
+        "Au moins trois variables sont nécessaires et le nombre de facteurs doit laisser des degrés de liberté du modèle non négatifs.",
+        "Les unicités sont contraintes à être positives ; la vraisemblance est optimisée numériquement et la convergence peut échouer avec des valeurs initiales inadaptées ou des modèles faiblement identifiés."
+      ],
+      "interpretation": [
+        "Les saturations factorielles décrivent les relations entre les variables observées et les facteurs latents ; les unicités décrivent la variance de chaque variable qui n’est pas expliquée par les facteurs communs.",
+        "La statistique du rapport de vraisemblance et la valeur p du khi-deux évaluent si le modèle factoriel choisi reproduit la structure de covariance observée. Une petite valeur p indique un ajustement inadéquat.",
+        "Varimax (par défaut) conserve des facteurs orthogonaux ; promax autorise des facteurs corrélés ; none laisse les saturations du maximum de vraisemblance sans rotation.",
+        "Les scores regression (Thomson) et Bartlett estiment les valeurs factorielles de chaque observation. Ils ne sont disponibles que si la matrice de données d’origine est fournie."
+      ],
+      "cautions": [
+        "L’analyse factorielle n’est pas l’ACP : l’ACP résume la variance totale, tandis que l’analyse factorielle commune modélise la covariance partagée et les unicités propres aux variables.",
+        "Le test d’ajustement du modèle exige des degrés de liberté strictement positifs et le nombre d’observations. Avec une matrice de covariance en entrée, fournir `nObs` ; sinon la statistique et la valeur p valent NaN. Elles valent également NaN lorsque les degrés de liberté sont nuls.",
+        "Les scores factoriels ne sont pas des caractéristiques observées et dépendent de la méthode de calcul ; ils peuvent différer entre les méthodes regression et Bartlett.",
+        "Promax autorise des facteurs corrélés, mais le résultat renvoyé ne fournit pas séparément de matrice de corrélation factorielle. Interpréter ensemble les saturations tournées et la matrice de rotation.",
+        "La borne inférieure par défaut des unicités est 0,005. L’optimiseur numérique peut échouer avec un point de départ inadapté ou une matrice de corrélation mal conditionnée ; examiner la convergence.",
+        "Un test d’ajustement statistiquement significatif peut apparaître avec de grands échantillons même pour un défaut d’ajustement modéré ; un résultat non significatif ne prouve pas que le modèle factoriel est vrai.",
+        "Les noms attribués aux facteurs sont des interprétations du profil des saturations, et non des variables directement observées. Les valider par la théorie et, si possible, par des données indépendantes."
+      ],
+      "alternatives": [
+        "Utiliser l’ACP lorsque l’objectif est de réduire la variance totale sans postuler de facteurs communs latents.",
+        "Utiliser l’analyse factorielle confirmatoire ou les modèles d’équations structurelles lorsqu’une structure de saturations prédéfinie doit être testée.",
+        "Utiliser des modèles d’équations structurelles exploratoires lorsque les saturations croisées et les facteurs corrélés nécessitent un cadre plus souple."
+      ]
+    },
+    {
+      "id": "multivariate.lda",
+      "title": "Analyse discriminante linéaire (LDA)",
+      "summary": "Classe les observations à l’aide de combinaisons linéaires de prédicteurs numériques qui séparent des groupes connus.",
+      "question": "À quelle classe une nouvelle observation appartient-elle le plus probablement compte tenu de ses valeurs prédictives ?",
+      "whenToUse": [
+        "Utiliser l’analyse discriminante linéaire lorsque les étiquettes de classe sont connues et que l’objectif est de classer de nouvelles observations à partir de plusieurs prédicteurs quantitatifs.",
+        "Utiliser la LDA lorsqu’un modèle de covariance intra-classe commune est plausible ; utiliser la validation croisée leave-one-out pour évaluer le classifieur sur les données d’apprentissage disponibles.",
+        "Définir les probabilités a priori selon les proportions de la population cible lorsque l’échantillon d’apprentissage présente des effectifs de classe artificiellement équilibrés ou autrement non représentatifs."
+      ],
+      "assumptions": [
+        "Dans chaque classe, les prédicteurs sont approximativement multivariés normaux et partagent une matrice de covariance commune entre les classes.",
+        "Les observations d’apprentissage sont indépendantes et les étiquettes de classe sont correctement attribuées.",
+        "La covariance intra-classe combinée doit contenir suffisamment d’information pour estimer les directions discriminantes ; leur nombre est limité par le rang de la covariance et le nombre de classes."
+      ],
+      "interpretation": [
+        "La LDA estime les moyennes des classes et une matrice de covariance intra-classe combinée, puis les combine aux probabilités a priori des classes pour calculer les probabilités a posteriori.",
+        "Les frontières de décision obtenues sont linéaires dans les prédicteurs. Le nombre maximal de directions discriminantes est le minimum entre le nombre de prédicteurs, le rang de la covariance et le nombre de classes moins un.",
+        "Par défaut, les probabilités a priori correspondent aux proportions observées des classes. Les modifier change les probabilités a posteriori et peut changer la classe prédite.",
+        "`lda(..., CV: true)` renvoie des prédictions leave-one-out et des probabilités a posteriori ; il ne renvoie pas de modèle ajusté réutilisable. Ajuster avec `CV: false` et utiliser `ldaPredict` pour de nouvelles observations."
+      ],
+      "cautions": [
+        "La LDA suppose une matrice de covariance commune. Si les structures de covariance diffèrent fortement entre classes, l’analyse discriminante quadratique ou un autre classifieur peut être plus approprié.",
+        "Lorsque les classes d’apprentissage sont échantillonnées selon des proportions artificielles, les probabilités a priori empiriques peuvent ne pas représenter la population cible ; fournir des probabilités a priori appropriées.",
+        "Les lignes d’apprentissage manquantes sont omises par défaut. Une ligne newdata contenant NaN renvoie une classe null et des probabilités a posteriori NaN ; les valeurs infinies sont rejetées.",
+        "Une covariance intra-classe singulière ou de faible rang limite le nombre de directions discriminantes et peut rendre certains prédicteurs redondants.",
+        "Les prédictions sur l’échantillon d’apprentissage sont optimistes ; utiliser une validation croisée ou externe pour évaluer les performances.",
+        "Ne pas confondre une probabilité a posteriori avec un risque dans la population calibré, sauf si le modèle, les probabilités a priori et le plan d’échantillonnage justifient cette interprétation."
+      ],
+      "alternatives": [
+        "Utiliser l’analyse discriminante quadratique lorsque les matrices de covariance diffèrent entre classes.",
+        "Utiliser la régression logistique pour les résultats binaires lorsque l’interprétation directe des effets des covariables est importante.",
+        "Utiliser une analyse discriminante régularisée ou une réduction de dimension lorsque le nombre de prédicteurs est élevé par rapport à la taille de l’échantillon."
+      ]
+    },
+    {
+      "id": "multivariate.bayes-classifier",
+      "title": "Classification naïve bayésienne",
+      "summary": "Classe les observations à partir des probabilités a priori et des vraisemblances des prédicteurs, sous l’hypothèse d’indépendance conditionnelle des prédicteurs sachant la classe.",
+      "question": "Quelle classe possède la probabilité a posteriori la plus élevée compte tenu des valeurs de prédicteurs observées ?",
+      "whenToUse": [
+        "Utiliser le classifieur naïf bayésien pour classer des observations comportant des prédicteurs numériques et catégoriels lorsqu’une référence probabiliste simple est utile.",
+        "Utiliser le lissage de Laplace pour les prédicteurs catégoriels lorsque certains niveaux observés sont absents dans une classe ; il ne traite pas une catégorie jamais observée pendant l’apprentissage.",
+        "Utiliser `naiveBayesPredict` pour obtenir la classe la plus probable ou les probabilités a posteriori de nouvelles lignes."
+      ],
+      "assumptions": [
+        "Les prédicteurs sont conditionnellement indépendants sachant la classe.",
+        "Les prédicteurs numériques suivent une densité normale propre à chaque classe ; les prédicteurs catégoriels suivent les proportions de niveaux propres à chaque classe.",
+        "Les probabilités a priori des classes sont estimées à partir des fréquences des classes dans l’échantillon d’apprentissage ; cette implémentation ne propose pas d’option de probabilité a priori personnalisée.",
+        "Chaque classe doit comporter au moins deux observations non manquantes pour chaque prédicteur numérique afin d’estimer son écart-type intra-classe."
+      ],
+      "interpretation": [
+        "La probabilité a posteriori d’une classe combine sa fréquence a priori et le produit des vraisemblances des prédicteurs sous cette classe.",
+        "La classe prédite est celle qui possède la probabilité a posteriori la plus élevée. `type: \"raw\"` renvoie les probabilités a posteriori plutôt que les étiquettes de classe.",
+        "`laplace` ajoute un effectif à chaque niveau catégoriel observé dans chaque classe avant de convertir les effectifs en proportions.",
+        "Un prédicteur manquant ou un niveau catégoriel absent de l’apprentissage est omis du calcul de vraisemblance de cette ligne ; si tous les prédicteurs sont omis, la probabilité a posteriori est déterminée par les probabilités a priori des classes."
+      ],
+      "cautions": [
+        "Une forte dépendance entre prédicteurs peut produire des probabilités a posteriori trop confiantes ou mal calibrées, car une même information risque d’être comptée plusieurs fois.",
+        "Les densités normales peuvent être inadaptées aux prédicteurs numériques asymétriques, multimodaux ou à queues épaisses.",
+        "Une classe comportant moins de deux observations pour un prédicteur numérique a un écart-type indéfini et peut produire des probabilités a posteriori NaN. Un écart-type nul est remplacé par le seuil de prédiction (0,001 par défaut).",
+        "Le lissage de Laplace ne crée pas de probabilité pour une catégorie absente de l’ensemble des niveaux observés pendant l’apprentissage ; ce niveau inconnu est ignoré lors de la prédiction.",
+        "Lorsque naAction est omis, les valeurs manquantes des prédicteurs sont ignorées prédicteur par prédicteur ; lorsqu’il est explicitement défini sur omit/exclude, toute ligne avec une classe ou un prédicteur manquant est supprimée. La description de l’option API indique actuellement que omit est la valeur par défaut, mais le comportement à l’exécution n’applique l’omission par ligne que si naAction est fourni.",
+        "Si un prédicteur est absent de newdata, il est ignoré avec un avertissement. Conserver des étiquettes catégorielles et des types de données cohérents ; les entrées numériques pour des prédicteurs catégoriels sont interprétées comme des indices de niveau commençant à un, avec un avertissement.",
+        "Les probabilités a priori par défaut reflètent les fréquences d’apprentissage. Si les fréquences de classe résultent d’un échantillonnage cas-témoins ou équilibré, les probabilités a posteriori peuvent ne pas refléter celles de la population cible."
+      ],
+      "alternatives": [
+        "Utiliser la LDA lorsqu’un modèle de covariance intra-classe commune est plausible et que les prédicteurs corrélés doivent être modélisés conjointement.",
+        "Utiliser la régression logistique lorsque les probabilités de classe ajustées et les effets des prédicteurs sont importants.",
+        "Utiliser un classifieur fondé sur des arbres lorsque les interactions non linéaires et la dépendance entre prédicteurs sont importantes."
+      ]
     }
   ]
 }
