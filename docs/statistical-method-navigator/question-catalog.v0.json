@@ -9957,6 +9957,99 @@
           }
         ]
       }
+    },
+    {
+      "id": "dunn-kruskal-omnibus-status",
+      "stage": "adaptive",
+      "priority": 145,
+      "prompt": {
+        "en": "What was the result of the prespecified Kruskal–Wallis omnibus test?",
+        "ja": "事前指定したKruskal–Wallis包括検定の結果はどうでしたか？"
+      },
+      "help": {
+        "en": "Dunn's many-to-one procedure is a follow-up after the Kruskal–Wallis omnibus test. Select rejected only if the prespecified omnibus test rejected its null at the prespecified level. If it has not been run, run Kruskal–Wallis first; do not infer significance from the profile.",
+        "ja": "Dunnのmany-to-one法はKruskal–Wallis包括検定後の追跡比較です。事前指定した有意水準で帰無仮説が棄却された場合のみ「棄却」を選んでください。未実施なら先にKruskal–Wallis検定を実施し、プロファイルから有意性を推測しないでください。"
+      },
+      "answerType": "single-select",
+      "studyContextPath": "studyContext.multiplicityContext.kruskalOmnibusStatus",
+      "allowNotSure": true,
+      "notSureBehavior": "store-unsure",
+      "options": [
+        {
+          "value": "rejected",
+          "label": {
+            "en": "Rejected at the prespecified significance level",
+            "ja": "事前指定した有意水準で棄却"
+          }
+        },
+        {
+          "value": "not-rejected",
+          "label": {
+            "en": "Not rejected",
+            "ja": "棄却されなかった"
+          }
+        },
+        {
+          "value": "not-run",
+          "label": {
+            "en": "Not run yet",
+            "ja": "まだ実施していない"
+          }
+        },
+        {
+          "value": "unsure",
+          "label": {
+            "en": "Unsure",
+            "ja": "不明"
+          }
+        }
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "rank-based-comparison"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "multiple-independent-groups"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "many-to-one"
+          },
+          {
+            "path": "studyContext.multiplicityContext.primaryComparisonFamilySpecified",
+            "op": "eq",
+            "value": "yes"
+          },
+          {
+            "path": "studyContext.design.controlGroupLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedRankPosthocProcedure",
+            "op": "eq",
+            "value": "dunn"
+          },
+          {
+            "not": {
+              "path": "studyContext.multiplicityContext.kruskalOmnibusStatus",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      }
     }
   ]
 }
