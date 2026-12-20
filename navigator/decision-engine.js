@@ -100,14 +100,43 @@ export function getCategoricalAssociationCandidates(profile, excludedColumnId) {
 }
 
 const CORRELATION_MEASUREMENTS = new Set(["continuous", "positive-continuous", "ordinal"]);
+const CORRELATION_CANDIDATE_MEASUREMENTS = new Set(["continuous", "positive-continuous", "ordinal", "nominal", "binary"]);
 const QUANTITATIVE_MEASUREMENTS = new Set(["continuous", "positive-continuous"]);
 
 export function getCorrelationVariableCandidates(profile, excludedColumnId) {
   return (profile?.columns || [])
     .filter(column => isUsableColumn(column) &&
-      CORRELATION_MEASUREMENTS.has(columnMeasurement(column)) &&
+      ["number", "string"].includes(column.storageType) &&
+      CORRELATION_CANDIDATE_MEASUREMENTS.has(columnMeasurement(column)) &&
       column.id !== excludedColumnId)
     .map(column => columnOption(column));
+}
+
+export function getCorrelationMeasurementOptions(profile, studyContext = {}, variable = "A") {
+  const id = variable === "B"
+    ? studyContext.correlation?.variableBColumnId
+    : studyContext.correlation?.variableAColumnId;
+  const column = findColumn(profile, id);
+  if (!column || !["number", "string"].includes(column.storageType)) return [];
+  const options = [];
+  if (column.storageType === "number") {
+    options.push({
+      value: "continuous",
+      label: { en: "Quantitative measurement (interval / ratio scale)", ja: "量的測定（間隔・比例尺度）" },
+      help: { en: "Choose only when numerical differences are scientifically meaningful; numeric storage alone is not enough.", ja: "数値の差に科学的な意味がある場合に選択します。数値として保存されているだけでは不十分です。" }
+    });
+  }
+  options.push({
+    value: "ordinal",
+    label: { en: "Ordered categories / ordinal score", ja: "順序カテゴリー・順序スコア" },
+    help: { en: "Choose only when a defensible scientific order exists; the exact order will be confirmed next.", ja: "科学的に妥当な順序がある場合に限り選択してください。続けて具体的な順序を確認します。" }
+  });
+  options.push({
+    value: "nominal",
+    label: { en: "Unordered categories / not suitable for correlation", ja: "順序のないカテゴリー・相関には不適" },
+    help: { en: "Ordinary correlation is not appropriate for nominal categories.", ja: "名義カテゴリーには通常の相関係数は適しません。" }
+  });
+  return options;
 }
 
 export function getCorrelationSelectedVariableCandidates(profile, studyContext = {}) {
@@ -117,10 +146,14 @@ export function getCorrelationSelectedVariableCandidates(profile, studyContext =
 export function getCorrelationTargetOptions(profile, studyContext = {}) {
   const a = findColumn(profile, studyContext.correlation?.variableAColumnId);
   const b = findColumn(profile, studyContext.correlation?.variableBColumnId);
-  if (!a || !b || a.id === b.id) return [];
+  const measurementA = studyContext.correlation?.measurementA;
+  const measurementB = studyContext.correlation?.measurementB;
+  if (!a || !b || a.id === b.id ||
+      !CORRELATION_MEASUREMENTS.has(measurementA) ||
+      !CORRELATION_MEASUREMENTS.has(measurementB)) return [];
   const options = [];
-  if (QUANTITATIVE_MEASUREMENTS.has(columnMeasurement(a)) &&
-      QUANTITATIVE_MEASUREMENTS.has(columnMeasurement(b))) {
+  if (QUANTITATIVE_MEASUREMENTS.has(measurementA) &&
+      QUANTITATIVE_MEASUREMENTS.has(measurementB)) {
     options.push({
       value: "linear",
       label: { en: "Linear association (Pearson correlation)", ja: "線形の関連（Pearson相関）" },
@@ -410,6 +443,10 @@ export function resolveOptionsSource(source, profile, studyContext = {}) {
       return getCorrelationSelectedVariableCandidates(profile, studyContext);
     case "profile.correlationTargetOptions":
       return getCorrelationTargetOptions(profile, studyContext);
+    case "profile.correlationMeasurementOptionsA":
+      return getCorrelationMeasurementOptions(profile, studyContext, "A");
+    case "profile.correlationMeasurementOptionsB":
+      return getCorrelationMeasurementOptions(profile, studyContext, "B");
     case "profile.correlationOrdinalLevelsA":
       return getCorrelationOrdinalLevelCandidates(profile, studyContext, "A");
     case "profile.correlationOrdinalLevelsB":
@@ -526,8 +563,8 @@ export function synchronizeContext(studyContext, profile) {
   const correlationA = findColumn(profile, context.correlation?.variableAColumnId);
   const correlationB = findColumn(profile, context.correlation?.variableBColumnId);
   if (correlationA && correlationB && correlationA.id !== correlationB.id) {
-    context.correlation.measurementA = columnMeasurement(correlationA);
-    context.correlation.measurementB = columnMeasurement(correlationB);
+    if (context.correlation.measurementAConfirmed !== true) delete context.correlation.measurementA;
+    if (context.correlation.measurementBConfirmed !== true) delete context.correlation.measurementB;
     const isConfirmedOrder = (column, orderedLevels) => {
       const observed = (column?.observedLevels || []).map(String);
       const entered = Array.isArray(orderedLevels) ? orderedLevels.map(String) : [];
@@ -542,6 +579,8 @@ export function synchronizeContext(studyContext, profile) {
   } else if (context.correlation) {
     delete context.correlation.measurementA;
     delete context.correlation.measurementB;
+    delete context.correlation.measurementAConfirmed;
+    delete context.correlation.measurementBConfirmed;
     delete context.correlation.ordinalOrderAConfirmed;
     delete context.correlation.ordinalOrderBConfirmed;
   }
@@ -603,6 +642,12 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
       context.measurementContext.categoryOrderValidationStatus =
         answer?.categoryOrderConfirmed === true ? "does-not-match-observed-levels" : "not-confirmed";
     }
+  }
+  if (question.id === "correlation-variable-a-measurement-confirmation" ||
+      question.id === "correlation-variable-b-measurement-confirmation") {
+    context.correlation = context.correlation || {};
+    const variable = question.id === "correlation-variable-b-measurement-confirmation" ? "B" : "A";
+    context.correlation[`measurement${variable}Confirmed`] = ["continuous", "ordinal", "nominal", "unsure"].includes(answer);
   }
   if (question.id === "correlation-ordinal-order-a-confirmation" ||
       question.id === "correlation-ordinal-order-b-confirmation") {
