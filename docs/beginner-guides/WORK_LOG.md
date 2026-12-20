@@ -1928,3 +1928,9 @@
 - The branch comparison reports divergence from main (1 commit behind and 1,226 commits ahead); this reflects the existing branch history and is not a merge or rebase. No other branch was modified by these updates.
 - Remaining gates are explicit: run the committed validator under Node.js in a repository checkout and obtain native-speaker editorial review. The in-session structural checks do not certify statistical correctness or idiomatic translation.
 - Next: continue the final editorial pass, preserve the draft review status until substantive statistical review is complete, and avoid merging/rebasing without instruction.
+
+## 2026-12-20 — Step 267: Brazilian Portuguese state-space terminology
+
+- Standardized state-space terminology across the Portuguese locale to “modelo de espaço de estados” / “modelos de espaço de estados”, correcting title and prose grammar rather than retaining a literal compound calque.
+- Added the state-space equivalent to the French/Portuguese terminology glossary.
+- Next: continue targeted review of domain-specific terms and repeat structural checks after wording updates.
