@@ -10,10 +10,10 @@
 
 | Measure | Result |
 |---|---:|
-| Concepts fully reviewed | 126 / 168 |
-| Reviewed — no issue | 77 |
+| Concepts fully reviewed | 140 / 168 |
+| Reviewed — no issue | 91 |
 | Reviewed — findings | 49 |
-| Blocked / not reviewed | 42 |
+| Blocked / not reviewed | 28 |
 | Critical | 0 |
 | Major | 1 |
 | Minor | 1 |
@@ -668,24 +668,29 @@ All eight fields and every array item were compared directly with English. Eleve
 - **Recommended replacement:** 「给定类别后，预测变量相互独立。数值预测变量在每个类别内服从各自的正态密度；分类预测变量服从各类别特定的水平比例。类别先验由训练数据中的类别频数估计；当前实现不提供自定义先验选项。每个类别中，每个数值预测变量至少应有两个非缺失观测，才能估计类内标准差。」
 - **Reason:** The translation introduces Bernoulli and multinomial feature likelihoods not described by the source and omits the actual class-specific normal/proportion likelihoods and prior behavior.
 
+## Additional reviewed concepts (IDs 127–140)
+
+All eight fields and every array item were compared directly with English. No correction is proposed for these 14 concepts:
+
+- power.classical — reviewed, no issue
+- smoothing.loess-kernel — reviewed, no issue
+- smoothing.spline-isotonic — reviewed, no issue
+- timeseries.forecast — reviewed, no issue
+- timeseries.autocorrelation — reviewed, no issue
+- timeseries.autoregressive — reviewed, no issue
+- timeseries.decomposition — reviewed, no issue
+- timeseries.missing-data — reviewed, no issue
+- timeseries.outlier-cleaning — reviewed, no issue
+- test.dose-control.trend — reviewed, no issue
+- timeseries.stationarity — reviewed, no issue
+- timeseries.cointegration — reviewed, no issue
+- timeseries.spectral — reviewed, no issue
+- timeseries.nonlinearity — reviewed, no issue
+
 ## Not reviewed
 
-The following 42 IDs remain unreviewed. No conclusion is made about them:
+The following 28 IDs remain unreviewed. No conclusion is made about them:
 
-- `power.classical`
-- `smoothing.loess-kernel`
-- `smoothing.spline-isotonic`
-- `timeseries.forecast`
-- `timeseries.autocorrelation`
-- `timeseries.autoregressive`
-- `timeseries.decomposition`
-- `timeseries.missing-data`
-- `timeseries.outlier-cleaning`
-- `test.dose-control.trend`
-- `timeseries.stationarity`
-- `timeseries.cointegration`
-- `timeseries.spectral`
-- `timeseries.nonlinearity`
 - `test.sequence-randomness`
 - `test.posthoc.rank-all-pairs`
 - `test.posthoc.blocked-all-pairs`
