@@ -15253,13 +15253,6 @@
             "value": "omnibus"
           },
           {
-            "not": {
-              "path": "studyContext.design.completeBlockConfirmed",
-              "op": "exists",
-              "value": true
-            }
-          },
-          {
             "path": "studyContext.design.completeBlockConfirmed",
             "op": "eq",
             "value": true
