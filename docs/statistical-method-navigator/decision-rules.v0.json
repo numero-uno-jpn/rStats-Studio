@@ -90,6 +90,11 @@
       "when": {
         "all": [
           {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "compare-paired-means"
+          },
+          {
             "path": "studyContext.estimand.kind",
             "op": "eq",
             "value": "mean-difference"
@@ -100,20 +105,89 @@
             "value": "paired"
           },
           {
-            "path": "studyContext.primaryOutcome.measurementType",
-            "op": "eq",
-            "value": "continuous"
-          },
-          {
             "path": "studyContext.design.pairingConfirmed",
             "op": "eq",
             "value": true
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "in",
+            "value": [
+              "continuous",
+              "positive-continuous"
+            ]
+          },
+          {
+            "path": "studyContext.primaryOutcome.columnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.pairedMeanComparison.secondColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.pairedMeanComparison.pairingStructure",
+            "op": "eq",
+            "value": "same-unit-one-pair-per-row"
+          },
+          {
+            "path": "studyContext.pairedMeanComparison.firstScaleConfirmation",
+            "op": "eq",
+            "value": "meaningful-quantitative-scale"
+          },
+          {
+            "path": "studyContext.pairedMeanComparison.secondScaleConfirmation",
+            "op": "eq",
+            "value": "meaningful-quantitative-scale"
+          },
+          {
+            "path": "studyContext.pairedMeanComparison.independentPairsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.pairedMeanComparison.causalIntent",
+            "op": "eq",
+            "value": "descriptive-association"
+          },
+          {
+            "path": "studyContext.pairedMeanComparison.nullDifference",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.pairedMeanComparison.alternative",
+            "op": "in",
+            "value": [
+              "two.sided",
+              "less",
+              "greater"
+            ]
+          },
+          {
+            "path": "studyContext.pairedMeanComparison.confLevel",
+            "op": "in",
+            "value": [
+              0.9,
+              0.95,
+              0.99
+            ]
+          },
+          {
+            "path": "studyContext.pairedMeanComparison.missingHandling",
+            "op": "in",
+            "value": [
+              "no-missing-values",
+              "exclude-complete-pairs-prespecified"
+            ]
           }
         ]
       },
       "reason": {
-        "en": "Confirmed within-unit pairing targets the mean of paired differences; independent-sample methods are not appropriate.",
-        "ja": "対象内の対応関係が確認されているため、ペア差の平均を対象とする。独立標本用の手法は適切でない。"
+        "en": "The two selected columns are confirmed same-unit pairs with one pair per independently sampled unit. The target is the prespecified mean of first-minus-second differences on a meaningful quantitative scale.",
+        "ja": "選択した2列は同一対象の対応測定で、独立に抽出された各単位につき1ペアであることが確認されています。対象は意味のある量的尺度における第1列−第2列の事前規定平均差です。"
       },
       "severity": "info",
       "hardConstraint": true,
@@ -123,7 +197,10 @@
       ],
       "testCaseIds": [
         "paired-two-timepoints-mean-change",
-        "paired-mean-difference-confirmed"
+        "paired-mean-difference-confirmed",
+        "paired-mean-difference-nonpaired-abstain",
+        "paired-mean-difference-clustered-abstain",
+        "paired-mean-difference-causal-abstain"
       ],
       "status": "source-checked"
     },
@@ -11654,6 +11731,272 @@
       "testCaseIds": [
         "welch-abstain-missing-policy"
       ],
+      "status": "source-checked"
+    },
+    {
+      "id": "paired-mean-abstain-unverified-pairing",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "paired-t-mean-difference"
+      ],
+      "when": {
+        "any": [
+          {
+            "path": "studyContext.pairedMeanComparison.pairingStructure",
+            "op": "in",
+            "value": [
+              "independent-units",
+              "repeated-or-clustered",
+              "unsure"
+            ]
+          },
+          {
+            "path": "studyContext.design.pairingConfirmed",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      },
+      "reason": {
+        "en": "The selected measurements are not confirmed as one genuine same-unit pair per row. Do not infer pairing from row order or equal lengths.",
+        "ja": "各行が同一対象の1ペアであることを確認できません。行順や列長の一致から対応関係を推定してはいけません。"
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 180,
+      "evidenceRefs": [
+        "paired-t-mean-difference",
+        "paired-mean-audit.md"
+      ],
+      "testCaseIds": [],
+      "status": "source-checked"
+    },
+    {
+      "id": "paired-mean-abstain-dependent-pairs",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "paired-t-mean-difference"
+      ],
+      "when": {
+        "path": "studyContext.pairedMeanComparison.independentPairsConfirmed",
+        "op": "in",
+        "value": [
+          false,
+          "unsure"
+        ]
+      },
+      "reason": {
+        "en": "Pairs are clustered or their independence is unresolved; a simple paired t-test is not supported.",
+        "ja": "ペア間にクラスター・依存があるか、独立性が未確認です。単純な対応のあるt検定は適用できません。"
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 180,
+      "evidenceRefs": [
+        "paired-t-mean-difference",
+        "paired-mean-audit.md"
+      ],
+      "testCaseIds": [],
+      "status": "source-checked"
+    },
+    {
+      "id": "paired-mean-abstain-first-scale",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "paired-t-mean-difference"
+      ],
+      "when": {
+        "path": "studyContext.pairedMeanComparison.firstScaleConfirmation",
+        "op": "in",
+        "value": [
+          "not-meaningful-or-ordinal",
+          "unsure"
+        ]
+      },
+      "reason": {
+        "en": "The first measurement is not confirmed as a meaningful quantitative scale.",
+        "ja": "第1測定値が意味のある量的尺度であることを確認できません。"
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 180,
+      "evidenceRefs": [
+        "paired-t-mean-difference",
+        "paired-mean-audit.md"
+      ],
+      "testCaseIds": [],
+      "status": "source-checked"
+    },
+    {
+      "id": "paired-mean-abstain-second-scale",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "paired-t-mean-difference"
+      ],
+      "when": {
+        "path": "studyContext.pairedMeanComparison.secondScaleConfirmation",
+        "op": "in",
+        "value": [
+          "not-meaningful-or-ordinal",
+          "unsure"
+        ]
+      },
+      "reason": {
+        "en": "The second measurement is not confirmed as a compatible meaningful quantitative scale.",
+        "ja": "第2測定値が互換性のある意味のある量的尺度であることを確認できません。"
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 180,
+      "evidenceRefs": [
+        "paired-t-mean-difference",
+        "paired-mean-audit.md"
+      ],
+      "testCaseIds": [],
+      "status": "source-checked"
+    },
+    {
+      "id": "paired-mean-abstain-other-estimand",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "paired-t-mean-difference"
+      ],
+      "when": {
+        "path": "studyContext.estimand.kind",
+        "op": "in",
+        "value": [
+          "other",
+          "unsure"
+        ]
+      },
+      "reason": {
+        "en": "The scientific target is not confirmed as the mean within-pair difference.",
+        "ja": "科学的な推定対象がペア差の平均であることを確認できません。"
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 180,
+      "evidenceRefs": [
+        "paired-t-mean-difference",
+        "paired-mean-audit.md"
+      ],
+      "testCaseIds": [],
+      "status": "source-checked"
+    },
+    {
+      "id": "paired-mean-abstain-causal-claim",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "paired-t-mean-difference"
+      ],
+      "when": {
+        "path": "studyContext.pairedMeanComparison.causalIntent",
+        "op": "in",
+        "value": [
+          "causal-effect-intended",
+          "unsure"
+        ]
+      },
+      "reason": {
+        "en": "A paired before/after difference alone does not identify a causal intervention effect.",
+        "ja": "対応のある前後差だけでは介入の因果効果を識別できません。"
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 180,
+      "evidenceRefs": [
+        "paired-t-mean-difference",
+        "paired-mean-audit.md"
+      ],
+      "testCaseIds": [],
+      "status": "source-checked"
+    },
+    {
+      "id": "paired-mean-abstain-missing-policy",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "paired-t-mean-difference"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.pairedMeanComparison.hasMissingValues",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.pairedMeanComparison.missingHandling",
+            "op": "in",
+            "value": [
+              "not-prespecified",
+              "unsure"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "Incomplete-pair exclusion was not prespecified; the method must abstain rather than silently drop or impute observations.",
+        "ja": "不完全ペアの除外が事前規定されていません。観測値を暗黙に除外・補完せず、手法の推薦を中止します。"
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 180,
+      "evidenceRefs": [
+        "paired-t-mean-difference",
+        "paired-mean-audit.md"
+      ],
+      "testCaseIds": [],
+      "status": "source-checked"
+    },
+    {
+      "id": "paired-mean-abstain-incomplete-inference-plan",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "paired-t-mean-difference"
+      ],
+      "when": {
+        "any": [
+          {
+            "not": {
+              "path": "studyContext.pairedMeanComparison.nullDifference",
+              "op": "exists",
+              "value": true
+            }
+          },
+          {
+            "path": "studyContext.pairedMeanComparison.alternative",
+            "op": "eq",
+            "value": "unsure"
+          },
+          {
+            "not": {
+              "path": "studyContext.pairedMeanComparison.confLevel",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "The null mean difference, prespecified alternative, or confidence level is unresolved; do not execute the test.",
+        "ja": "帰無平均差、事前規定した対立仮説、または信頼水準が未確定です。検定を実行しません。"
+      },
+      "severity": "warning",
+      "hardConstraint": true,
+      "priority": 180,
+      "evidenceRefs": [
+        "paired-t-mean-difference",
+        "paired-mean-audit.md"
+      ],
+      "testCaseIds": [],
       "status": "source-checked"
     }
   ],
