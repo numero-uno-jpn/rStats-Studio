@@ -59,11 +59,9 @@ async function testCategoricalAssociation(page, csv, dependenceLabel, frameworkL
   let importDialog = null;
   page.on("dialog", async dialog => { importDialog = dialog.message(); await dialog.dismiss(); });
   await page.goto(baseUrl);
-  await page.locator('[data-sheet="data"]').click();
   await page.locator("#csv").setInputFiles({ name: "categorical-association.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
-  await page.locator("#csv").dispatchEvent("change");
   try {
-    await page.waitForFunction(() => document.querySelector("#dataset")?.textContent === "categorical-association.csv", { timeout: 5000 });
+    await page.waitForFunction(() => document.querySelector("#dataset")?.textContent === "categorical-association.csv", null, { timeout: 5000 });
   } catch {
     const state = await page.evaluate(() => ({ dataset: document.querySelector("#dataset")?.textContent, shape: document.querySelector("#shape")?.textContent }));
     throw new Error("Categorical CSV import did not complete: " + JSON.stringify(state) + (importDialog ? "; import dialog: " + importDialog : ""));
