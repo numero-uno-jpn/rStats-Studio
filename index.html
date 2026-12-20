@@ -95,7 +95,7 @@ import * as rs from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/
 import * as desc from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/descriptive.js";
 import * as tests from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/tests.js";
 import { buildDatasetProfile } from "./navigator/dataset-profile.js";
-import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc } from "./navigator/method-execution.js";
+import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc } from "./navigator/method-execution.js";
 import { createInitialStudyContext, applyQuestionAnswer, buildNavigatorState } from "./navigator/decision-engine.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const words={
@@ -561,6 +561,31 @@ function renderBlandAltmanExecutionResult(execution){
   metric(lang==="ja"?"欠損ペア数":"Missing pairs",execution.missingPairs)+
   metric(lang==="ja"?"事前許容差（絶対値）":"Prespecified acceptable absolute difference",execution.acceptableDifference);
  return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · blandAltman (ciMethod: exact)</div><h3>"+esc(title)+"</h3><p class='navigator-muted'>"+esc(execution.xColumn+" × "+execution.yColumn+" · "+(lang==="ja"?directionJa:direction))+"</p><div class='cards'>"+metrics+"</div><p class='navigator-muted'>"+esc(marginNote)+"</p><p class='navigator-muted'>"+esc(missingNote)+"</p>"+pairTable+warnings+"</div>";
+}
+
+
+function renderRocExecutionResult(execution){
+ const result=execution.auc||{},interval=execution.interval||{},curve=execution.curve||{};
+ const ci=Array.isArray(interval.confInt)?"["+fmt(interval.confInt[0])+", "+fmt(interval.confInt[1])+"]":"—";
+ const direction=execution.direction==="<"?(lang==="ja"?"症例の値が高い方向":"Cases have higher values"):(lang==="ja"?"症例の値が低い方向":"Cases have lower values");
+ const title=lang==="ja"?"連続マーカーのROC解析":"Continuous-marker ROC analysis";
+ const rows=(curve.thresholds||[]).slice(0,25).map((threshold,index)=>[
+  fmt(threshold),fmt(curve.sensitivities?.[index]),fmt(curve.specificities?.[index])
+ ]);
+ const operatingPoints=rows.length?table(
+  [lang==="ja"?"閾値":"Threshold",lang==="ja"?"感度":"Sensitivity",lang==="ja"?"特異度":"Specificity"],rows
+ ):"";
+ const warnings=[...(curve.warnings||[]),...(interval.warnings||[])].map(w=>"<div class='navigator-alert'>"+esc(w)+"</div>").join("");
+ const metrics=metric("AUC",fmt(result.auc))+
+  metric((interval.confLevel*100)+"% "+(lang==="ja"?"DeLong信頼区間":"DeLong CI"),ci)+
+  metric(lang==="ja"?"対照数":"Controls",execution.controls)+
+  metric(lang==="ja"?"症例数":"Cases",execution.cases)+
+  metric(lang==="ja"?"完全データ数":"Complete subjects",execution.completeRows)+
+  metric(lang==="ja"?"欠測除外数":"Rows excluded for missingness",execution.missingRows);
+ const caution=lang==="ja"
+  ?"AUCは順位識別能を表し、較正・臨床的有用性・因果効果を示しません。ROC曲線上の閾値は記述的な運用点です。同じデータで最良閾値を選択・評価した結果を確認的な性能として報告しないでください。"
+  :"AUC measures ranking discrimination, not calibration, clinical utility, or causal effect. ROC thresholds are descriptive operating points. Do not select and evaluate an optimal cutoff on the same data and report its performance as confirmatory.";
+ return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · roc / auc / ciAuc (DeLong)</div><h3>"+esc(title)+"</h3><p class='navigator-muted'>"+esc(execution.referenceColumn+" ("+execution.caseLevel+") × "+execution.markerColumn+" · "+direction)+"</p><div class='cards'>"+metrics+"</div><p class='navigator-muted'>"+esc(caution)+"</p>"+(operatingPoints?"<h4>"+esc(lang==="ja"?"ROC運用点":"ROC operating points")+"</h4>"+operatingPoints:"")+warnings+"</div>";
 }
 
 function renderDiagnosticAccuracyExecutionResult(execution){
