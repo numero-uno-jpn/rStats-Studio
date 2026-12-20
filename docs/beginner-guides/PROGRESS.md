@@ -750,3 +750,10 @@
 - Reviewed the `roc`, `auc`, `ciAuc`, `rocTest` and `smoothRoc` contracts and implementations.
 - Clarified class-level ordering and automatic direction, half-credit ties in AUC, partial-AUC specificity/sensitivity axes (not FPR by default), McClish correction and below-diagonal boundary.
 - Distinguished DeLong/bootstrap AUC comparisons from Venkatraman's whole-curve permutation test and fixed-coordinate comparisons; documented paired/unpaired design and smoothing caveats. Marked `diagnostic.roc` reviewed; counts are now **131 reviewed, 37 draft**.
+
+
+## 2026-12-20 — Step 81: complete mean-equivalence review
+
+- Reviewed `tost`, `tTOST`, `tsumTOST`, `logTOST` and `bootTTOST` contracts and implementations.
+- Verified the two null hypotheses, maximum one-sided p-value, 1−2α dual interval, design-specific Welch/pooled/paired estimands, summary-statistic requirements, standardized-effect conventions, geometric-mean ratio bounds, EQU/MET distinction and bootstrap resampling.
+- Clarified which functions support one-sample/paired designs and that `tost` is two-sample and equivalence-only. Marked `test.equivalence.mean` reviewed; counts are now **132 reviewed, 36 draft**.
