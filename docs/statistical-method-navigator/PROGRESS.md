@@ -1411,3 +1411,13 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Recorded complete-pair and incomplete-pair numerical reference cases in `paired-mean-audit.md`; documented that row order alone cannot establish pairing and that the initial execution slice should abstain on unverified long-format reshaping or clustered/repeated pairs.
 - Kept the method `paired-t-mean-difference` marked `not-integrated`; source/API verification is not treated as browser execution verification.
 - Commits: audit `8d41a398720a4bd584501046e3a586aaccffee7a`; method-record cross-link `ad3de22ceb85392a3615fdacb4751cd64c33b2a8`.
+
+
+### Step 142 — Add guarded paired-mean execution adapter (2026-12-20)
+
+- Added `preparePairedMeanInputs` for wide-format aligned numeric pairs. It preserves row pairing, rejects mismatched column lengths and non-finite/non-numeric values, counts incomplete pairs, requires prespecified complete-pair exclusion when needed, and requires at least two complete pairs.
+- Added `executePairedMeanDifference`, which delegates all inference to the pinned `tTest` export with `paired: true`, explicit null mean difference, alternative, and confidence level; it validates the returned result contract.
+- Added unit coverage for alignment, missingness, invalid data, insufficient pairs, API argument delegation, the audited R fixture result, and malformed API results.
+- GitHub Actions run [50601827372](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50601827372) passed Node.js tests and the complete Chromium browser smoke suite.
+- Commits: adapter `2cbc6fc107e934de7aac8dbe49efeb5a4ee9967c`; tests `1b0915a73837fe11e18e95f72f7ccd3372a4118b`.
+- The method remains non-runnable in the Navigator until its intake questions, rule gating, UI execution wiring, result rendering, and end-to-end browser scenario are complete.
