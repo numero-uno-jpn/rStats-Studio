@@ -51,6 +51,39 @@ async function answerProfileOption(page, prompt, prefix) {
   await select.selectOption(value);
   await page.locator("#navQuestionForm button[type=submit]").click();
 }
+async function testOneSampleBinaryEventLevel(page) {
+  await page.goto(baseUrl);
+  await page.locator("#csv").setInputFiles({
+    name: "one-sample-binary.csv", mimeType: "text/csv",
+    buffer: Buffer.from("participant_id,event\\nP1,0\\nP2,1\\nP3,0\\nP4,0\\nP5,1\\nP6,0\\nP7,1\\nP8,0\\n")
+  });
+  await page.locator('[data-sheet="navigator"]').click();
+  await page.locator("#navQuestionForm").waitFor();
+  await answerQuestion(page, "What do you want to establish", "Test a prespecified hypothesis");
+  await page.locator("#navQuestionForm textarea").fill("Estimate whether the event probability differs from 0.5.");
+  await page.locator("#navQuestionForm button[type=submit]").click();
+  await assertQuestionOptions(page, "Which column is the primary outcome", ["event (binary; n=8; levels=2)"], ["participant_id"]);
+  await answerProfileOption(page, "Which column is the primary outcome", "event (");
+  await page.locator("#navigatorFlow h3").filter({ hasText: "What measurement scale" }).waitFor();
+  await page.locator('[data-answer-field="measurementType"]').selectOption({ label: "Binary outcome" });
+  await page.locator('[data-answer-field="measurementTypeConfirmed"]').selectOption({ label: "Yes" });
+  await page.locator("#navQuestionForm button[type=submit]").click();
+  await answerQuestion(page, "What is the comparison structure", "One sample versus a reference value");
+  await answerQuestion(page, "What quantity matters scientifically", "Proportion / risk difference");
+  await page.locator("#navigatorFlow h3").filter({ hasText: "How are the observations related within this study" }).waitFor();
+  await page.locator('[data-answer-field="dependence"]').selectOption({ label: "Independent units" });
+  await page.locator('[data-answer-field="dependenceConfirmed"]').selectOption({ label: "Yes" });
+  await page.locator("#navQuestionForm button[type=submit]").click();
+  await page.locator("#navigatorFlow h3").filter({ hasText: "What is the prespecified reference value" }).waitFor();
+  await page.locator('#navQuestionForm input[type="number"]').fill("0.5");
+  await page.locator("#navQuestionForm button[type=submit]").click();
+  await page.locator("#navigatorFlow h3").filter({ hasText: "Which observed binary value represents the event" }).waitFor();
+  const eventOptions = await page.locator("#navQuestionForm select option").allTextContents();
+  if (!eventOptions.includes("0") || !eventOptions.includes("1")) throw new Error("Binary event selector did not show both observed values: " + JSON.stringify(eventOptions));
+  await page.locator("#navQuestionForm select").first().selectOption({ label: "0" });
+  await page.locator("#navQuestionForm button[type=submit]").click();
+  await page.locator("#navigatorFlow .navigator-method h4").filter({ hasText: "Exact one-sample binomial test" }).waitFor();
+}
 async function testLegacyWorksheets(page) {
   await page.goto(baseUrl);
   for (const sheet of ["descriptives", "ttests", "anova", "nonparametric", "correlation", "regression", "frequencies"]) {
@@ -314,6 +347,10 @@ try {
   await testLegacyWorksheets(legacyPage);
   await legacyPage.close();
   process.stdout.write("Legacy worksheet browser checks passed: descriptives, t-test, ANOVA, nonparametric, correlation, regression, and frequencies all rendered results without UI errors.\\n");
+  const oneSamplePage = await browser.newPage();
+  await testOneSampleBinaryEventLevel(oneSamplePage);
+  await oneSamplePage.close();
+  process.stdout.write("One-sample binary browser check passed: independent-unit confirmation, reference probability, observed event levels, explicit choice of 0 as success, and exact-binomial recommendation.\\n");
 } finally {
   await browser.close();
   await new Promise(resolveClose => server.close(resolveClose));
