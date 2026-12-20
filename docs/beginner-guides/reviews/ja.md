@@ -550,3 +550,9 @@ All eight fields and all array elements were checked. The translation preserves 
 - **Existing:** 「ランダム効果0での母集団予測は、ランダム効果分布で平均化した周辺確率ではありません。」
 - **Suggested replacement:** 「ランダム効果を0に固定した予測は、ランダム効果の分布について平均化した周辺確率ではありません。」
 - **Rationale:** 「母集団予測」は母集団平均効果や周辺予測と誤解される可能性があります。実際の計算内容である「ランダム効果を0に固定した予測」と直接表現すると、条件付き予測と周辺確率の違いが明確になります。
+
+### `model.gee`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation correctly distinguishes population-average GEE effects from subject-specific mixed-model effects, preserves the working-correlation versus estimand distinction, and states the large-cluster requirement and current implementation limits. No correction proposed.
