@@ -1704,3 +1704,9 @@
 - Preserved reference-mean versus difference interpretation and one-sided intervals; goodness-of-fit versus independence and simulated-p-value defaults; geometric-mean domain and zero handling; excess-kurtosis and estimator conventions; and histogram/ECDF/density binning, missing-value and bandwidth behavior.
 - Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
 - Next batch: concepts 11–15.
+## 2026-12-20 — French localization batch 3
+
+- French locale now contains **15/168** concepts. Concepts 11–15 cover frequency/proportion tables, exploratory outlier flags, correlation, partial correlation, and ordinal association.
+- Preserved denominator and missing-category behavior; IQR flagging versus model influence; Pearson/Spearman/Kendall inference and pairwise-deletion limitations; partial-correlation complete-matrix and collinearity requirements; and polychoric/polyserial latent-normal versus Goodman–Kruskal gamma estimands.
+- Rechecked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English: **0 issues**. Placeholder/empty-field scan: **0 findings**.
+- Next batch: concepts 16–20.
