@@ -586,6 +586,83 @@ test("abstains from ordinary correlation for dependent pairs, adjustment, or a n
   assert.equal(nominal.abstentions.some(x => x.id === "correlation-abstain-nonquantitative-or-nominal-scale"), true);
 });
 
+test("routes independent proportions by binary event, independent units, and group count", () => {
+  const questions = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/question-catalog.v0.json", import.meta.url), "utf8")).questions;
+  const rules = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/decision-rules.v0.json", import.meta.url), "utf8")).rules;
+  const methods = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/method-knowledge.v0.json", import.meta.url), "utf8")).methods;
+  const profile = {
+    rowCount: 12,
+    columns: [
+      { id: "column:group", name: "group", storageType: "string", inferredMeasurement: "nominal", nValid: 12, nUnique: 3, observedLevels: ["A", "B", "C"] },
+      { id: "column:outcome", name: "outcome", storageType: "string", inferredMeasurement: "binary", nValid: 12, nUnique: 2, observedLevels: ["event", "none"] }
+    ]
+  };
+  assert.equal(getAnalysisPurposeCandidates(profile).some(option => option.value === "independent-proportions"), true);
+  assert.deepEqual(getIndependentProportionsGroupCandidates(profile).map(x => x.value), ["column:group"]);
+  assert.deepEqual(getIndependentProportionsOutcomeCandidates(profile).map(x => x.value), ["column:outcome"]);
+  let context = { analysisPurpose: "independent-proportions", researchQuestion: "Are event proportions equal across groups?" };
+  let answered = ["analysis-purpose", "research-question"];
+  let question = getNextQuestion(questions, rules, profile, context, answered);
+  assert.equal(question.id, "independent-proportions-group-column");
+  context = applyQuestionAnswer(context, question, "column:group", profile, answered).studyContext;
+  answered = [...answered, question.id];
+  question = getNextQuestion(questions, rules, profile, context, answered);
+  assert.equal(question.id, "independent-proportions-outcome-column");
+  context = applyQuestionAnswer(context, question, "column:outcome", profile, answered).studyContext;
+  answered = [...answered, question.id];
+  question = getNextQuestion(questions, rules, profile, context, answered);
+  assert.equal(question.id, "independent-proportions-event-level");
+  assert.deepEqual(getIndependentProportionsEventLevelCandidates(profile, context).map(x => x.value), ["event", "none"]);
+  context = applyQuestionAnswer(context, question, "event", profile, answered).studyContext;
+  answered = [...answered, question.id];
+  question = getNextQuestion(questions, rules, profile, context, answered);
+  assert.equal(question.id, "independent-proportions-independent-units-confirmation");
+  context = applyQuestionAnswer(context, question, true, profile, answered).studyContext;
+  answered = [...answered, question.id];
+  question = getNextQuestion(questions, rules, profile, context, answered);
+  assert.equal(question.id, "independent-proportions-inference-framework");
+  context = applyQuestionAnswer(context, question, "asymptotic-chi-square", profile, answered).studyContext;
+  answered = [...answered, question.id];
+  question = getNextQuestion(questions, rules, profile, context, answered);
+  assert.equal(question.id, "independent-proportions-omnibus-target");
+  context = applyQuestionAnswer(context, question, "omnibus-equality", profile, answered).studyContext;
+  assert.deepEqual(buildRecommendations(methods, rules, context).recommendations.map(x => x.methodId), ["independent-proportions-test"]);
+});
+
+test("requires an explicit first group for two-group risk difference and abstains for unsupported targets", () => {
+  const questions = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/question-catalog.v0.json", import.meta.url), "utf8")).questions;
+  const rules = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/decision-rules.v0.json", import.meta.url), "utf8")).rules;
+  const methods = JSON.parse(readFileSync(new URL("../docs/statistical-method-navigator/method-knowledge.v0.json", import.meta.url), "utf8")).methods;
+  const profile = {
+    rowCount: 8,
+    columns: [
+      { id: "column:group", name: "group", storageType: "string", inferredMeasurement: "binary", nValid: 8, nUnique: 2, observedLevels: ["control", "treated"] },
+      { id: "column:outcome", name: "outcome", storageType: "string", inferredMeasurement: "binary", nValid: 8, nUnique: 2, observedLevels: ["event", "none"] }
+    ]
+  };
+  let context = synchronizeContext({
+    analysisPurpose: "independent-proportions",
+    independentProportions: {
+      groupColumnId: "column:group", outcomeColumnId: "column:outcome", eventLevel: "event",
+      independentUnitsConfirmed: true, inferenceFramework: "asymptotic-chi-square",
+      referenceGroupLevel: "control", effectTarget: "risk-difference"
+    }
+  }, profile);
+  assert.deepEqual(getIndependentProportionsReferenceGroupCandidates(profile, context).map(x => x.value), ["control", "treated"]);
+  assert.deepEqual(buildRecommendations(methods, rules, context).recommendations.map(x => x.methodId), ["independent-proportions-test"]);
+  for (const [patch, expectedRule] of [
+    [{ independentUnitsConfirmed: false }, "independent-proportions-abstain-dependent-units"],
+    [{ inferenceFramework: "exact" }, "independent-proportions-abstain-exact-framework"],
+    [{ effectTarget: "risk-ratio" }, "independent-proportions-abstain-non-risk-difference-target"]
+  ]) {
+    const result = buildRecommendations(methods, rules, {
+      ...context, independentProportions: { ...context.independentProportions, ...patch }
+    });
+    assert.equal(result.recommendations.length, 0);
+    assert.equal(result.abstentions.some(x => x.id === expectedRule), true);
+  }
+});
+
 test("offers agreement purpose and guides nominal Cohen kappa with paired raters", () => {
   const agreementIntakeProfile = { ...associationProfile, columns: associationProfile.columns.map(column => {
     if (column.id === "column:exposure") return { ...column, id: "column:rater_a", name: "rater_a", inferredMeasurement: "nominal", observedLevels: ["low", "medium", "high"], nUnique: 3 };
