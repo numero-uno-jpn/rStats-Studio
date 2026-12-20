@@ -1784,3 +1784,10 @@
 - Checked unique concept/English IDs, exact locale ID order and count, all required text fields and non-empty arrays, locale metadata, related-ID resolution and concept export names against the API audit. Result: **0 errors**.
 - This reproduces the structural/cross-file checks in the repository validator, but is not a local node docs/beginner-guides/validate.mjs execution. The committed validator now includes French for the next repository-side run.
 - Next: author Brazilian Portuguese in batches, then add it to the validator and repeat the full eight-locale check.
+
+## 2026-12-20 — Step 245: Brazilian Portuguese translation pilot
+
+- Created the pt-BR locale file and translated concepts 1–10: independent/paired t tests, contingency-table association, Kaplan–Meier survival, two-group mean power, one-sample t, goodness-of-fit, location/spread, distribution shape and distribution plots.
+- Preserved the Welch default and mean-difference orientation; paired-difference assumptions; Fisher/Boschloo/Pearson distinctions; censoring and counting-process risk sets; sample-size units; p-value interpretation; and implementation-specific summary/plot defaults.
+- The new locale follows the schema envelope and English ID order for the first 10 entries. Portuguese translation is in progress (10/168); full parity is not yet expected.
+- Next: translate concepts 11–20.
