@@ -669,6 +669,64 @@ async function testBlandAltman(page, directionLabel, expectedMean, expectedLower
   process.stdout.write("Bland–Altman browser check passed (" + directionLabel + "): mean bias=" + expectedMean + ", limits=" + expectedLower + " to " + expectedUpper + ", n=10, exact CIs displayed.\\n");
 }
 
+async function testBlandAltmanRegression(page) {
+  await page.route("**/method-knowledge.v0.json", async route => {
+    const response = await route.fetch();
+    const catalog = await response.json();
+    const method = catalog.methods.find(item => item.id === "bland-altman-regression-agreement");
+    if (!method) throw new Error("Regression Bland–Altman method record is missing from the test catalog.");
+    method.implementation.status = "implemented";
+    method.implementation.studioExecutionStatus = "implemented-and-verified";
+    await route.fulfill({ response, body: JSON.stringify(catalog) });
+  });
+  const csv = [
+    "x,y",
+    "10.2,10.0",
+    "12.9,13.5",
+    "15.1,14.2",
+    "20.4,21.9",
+    "22.8,21.0",
+    "30.1,32.6",
+    "35.5,33.0",
+    "41.0,44.8",
+    "48.3,44.9",
+    "55.2,60.1"
+  ].join("\n") + "\n";
+  await page.goto(baseUrl);
+  await page.locator("#csv").setInputFiles({ name: "bland-altman-regression.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+  await page.waitForFunction(() => document.querySelector("#dataset")?.textContent === "bland-altman-regression.csv");
+  await page.locator('[data-sheet="navigator"]').click();
+  await page.locator("#navQuestionForm").waitFor();
+  await page.waitForFunction(() => document.querySelectorAll("#profileTable tbody tr").length === 2);
+  await answerQuestion(page, "What do you want to establish", "Compare two measurement methods for agreement");
+  await page.locator("#navQuestionForm textarea").fill("Assess magnitude-dependent bias and limits across the measurement range.");
+  await page.locator("#navQuestionForm button[type=submit]").click();
+  await answerProfileOption(page, "Which quantitative column contains measurements from the first method", "x");
+  await answerProfileOption(page, "Which different quantitative column contains measurements from the second method", "y");
+  await answerQuestion(page, "Do both methods measure the same underlying quantity", "Yes");
+  await answerQuestion(page, "How are the two measurements paired across observational units", "One pair per independent unit");
+  await answerQuestion(page, "Which direction should the method differences use", "First method minus second method (x − y)");
+  await page.locator("#navigatorFlow h3").filter({ hasText: "What is the prespecified maximum acceptable absolute difference" }).waitFor();
+  await page.locator("#navQuestionForm input[type=number]").fill("2");
+  await page.locator("#navQuestionForm button[type=submit]").click();
+  await answerQuestion(page, "Is it scientifically plausible that the mean bias and spread of differences remain roughly constant", "No, bias or spread changes with magnitude");
+  await page.locator("#navigatorFlow .navigator-method h4").filter({ hasText: "Regression-based Bland–Altman agreement" }).waitFor();
+  const runButton = page.locator('[data-navigator-run="bland-altman-regression-agreement"]');
+  await runButton.waitFor();
+  await runButton.click();
+  const resultText = await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+  for (const expected of [
+    "Regression-based Bland–Altman analysis", "Bias regression", "Absolute-residual regression",
+    "Lower limit line", "Upper limit line", "Complete pairs", "10",
+    "Prespecified acceptable difference", "2", "1.96",
+    "1.25879", "-0.058171", "-1.17512", "2.51764",
+    "No confidence intervals for the regression limits", "do not extrapolate"
+  ]) {
+    if (!resultText.includes(expected)) throw new Error("Regression Bland–Altman result is missing " + expected + ": " + resultText);
+  }
+  process.stdout.write("Regression Bland–Altman browser check passed: bias and limits regression lines match the R 4.6.2 reference fixture.\\n");
+}
+
 async function testIcc(page) {
   const csv = [
     "rater1,rater2,rater3,rater4",
@@ -989,6 +1047,9 @@ try {
   await testBlandAltman(blandAltmanPage, "First method minus second method (x − y)", "-0.44", "-1.16281", "0.282812");
   await testBlandAltman(blandAltmanPage, "Second method minus first method (y − x)", "0.44", "-0.282812", "1.16281");
   await blandAltmanPage.close();
+  const regressionBlandAltmanPage = await browser.newPage();
+  await testBlandAltmanRegression(regressionBlandAltmanPage);
+  await regressionBlandAltmanPage.close();
   const iccPage = await browser.newPage();
   await testIcc(iccPage);
   await iccPage.close();
