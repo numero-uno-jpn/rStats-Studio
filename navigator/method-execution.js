@@ -2025,3 +2025,26 @@ export function executeFriedman(data,outcomeColumn,blockColumn,conditionColumn,c
   throw new TypeError("rStats.js friedmanTest returned an invalid Friedman result.");
  return {methodId:"friedman-complete-block-omnibus",...prepared,result};
 }
+
+
+/** Prepare interval-scale complete blocks for Quade; ordinal outcomes are deliberately ineligible. */
+export function prepareQuadeInputs(data,outcomeColumn,blockColumn,conditionColumn,conditionLevels,missingHandling,measurementType,measurementTypeConfirmed){
+ if(!["continuous","positive-continuous"].includes(measurementType))throw new RangeError("Quade requires an interval-scale continuous outcome; ordinal outcomes are not eligible.");
+ return prepareFriedmanInputs(data,outcomeColumn,blockColumn,conditionColumn,conditionLevels,missingHandling,measurementType,measurementTypeConfirmed,[],false);
+}
+
+/** Execute Quade's weighted-rank complete-block omnibus test through rStats.js. */
+export function executeQuade(data,outcomeColumn,blockColumn,conditionColumn,conditionLevels,missingHandling,measurementType,measurementTypeConfirmed,independentBlocksConfirmed,additiveBlockEffectsConfirmed,quadeTest){
+ if(typeof quadeTest!=="function")throw new TypeError("The pinned rStats.js quadeTest export is required.");
+ if(independentBlocksConfirmed!==true)throw new RangeError("Independent blocks must be explicitly confirmed.");
+ if(additiveBlockEffectsConfirmed!==true)throw new RangeError("Additive block effects must be scientifically confirmed before Quade is used.");
+ const prepared=prepareQuadeInputs(data,outcomeColumn,blockColumn,conditionColumn,conditionLevels,missingHandling,measurementType,measurementTypeConfirmed);
+ const result=quadeTest(prepared.matrix);
+ const expectedDf=[conditionLevels.length-1,(prepared.completeBlocks-1)*(conditionLevels.length-1)];
+ if(!result||result.method!=="Quade test"||result.statisticName!=="Quade F"||
+    !Number.isFinite(result.statistic)||result.statistic<0||!Array.isArray(result.parameter)||
+    result.parameter.length!==2||result.parameter[0]!==expectedDf[0]||result.parameter[1]!==expectedDf[1]||
+    !Number.isFinite(result.pValue)||result.pValue<0||result.pValue>1)
+  throw new TypeError("rStats.js quadeTest returned an invalid Quade result.");
+ return {methodId:"quade-complete-block-weighted-rank-omnibus",...prepared,additiveBlockEffectsConfirmed:true,result};
+}
