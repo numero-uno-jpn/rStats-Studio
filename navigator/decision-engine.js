@@ -99,6 +99,17 @@ export function getCategoricalAssociationCandidates(profile, excludedColumnId) {
     .map(column => columnOption(column));
 }
 
+export function getSelectedAssociationVariableCandidates(profile, studyContext = {}) {
+  const selectedIds = [
+    studyContext.association?.variableAColumnId,
+    studyContext.association?.variableBColumnId
+  ].filter(Boolean);
+  return selectedIds
+    .map(id => findColumn(profile, id))
+    .filter(column => isUsableColumn(column) && ["nominal", "binary"].includes(columnMeasurement(column)))
+    .map(column => columnOption(column));
+}
+
 export function getGroupingCandidates(profile, studyContext = {}) {
   return (profile?.columns || [])
     .filter(column => {
@@ -282,6 +293,8 @@ export function resolveOptionsSource(source, profile, studyContext = {}) {
     case "profile.analysisPurposeCandidates": return getAnalysisPurposeCandidates(profile);
     case "profile.categoricalAssociationCandidates":
       return getCategoricalAssociationCandidates(profile, studyContext.association?.variableAColumnId);
+    case "profile.associationSelectedVariables":
+      return getSelectedAssociationVariableCandidates(profile, studyContext);
     case "profile.outcomeCandidates": return getOutcomeCandidates(profile);
     case "profile.groupingCandidates": return getGroupingCandidates(profile, studyContext);
     case "profile.unitIdCandidates": return getUnitIdCandidates(profile);
@@ -355,11 +368,18 @@ export function synchronizeContext(studyContext, profile) {
     context.association.categoryCountB = associationB.nUnique;
     context.association.variableMeasurementA = columnMeasurement(associationA);
     context.association.variableMeasurementB = columnMeasurement(associationB);
+    const selectedAssociationIds = new Set([associationA.id, associationB.id]);
+    if (selectedAssociationIds.has(context.association.groupColumnId)) {
+      context.association.outcomeColumnId = associationA.id === context.association.groupColumnId ? associationB.id : associationA.id;
+    } else {
+      delete context.association.outcomeColumnId;
+    }
   } else if (context.association) {
     delete context.association.categoryCountA;
     delete context.association.categoryCountB;
     delete context.association.variableMeasurementA;
     delete context.association.variableMeasurementB;
+    delete context.association.outcomeColumnId;
   }
   const unitId = findColumn(profile, context.design?.unitIdColumnId);
   if (["paired", "repeated-within-unit"].includes(context.design?.dependence) &&
