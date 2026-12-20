@@ -10343,6 +10343,375 @@
         "roc-reference-undefined"
       ],
       "status": "source-checked"
+    },
+    {
+      "id": "roc-comparison-paired-delong-prefer",
+      "version": "0.1",
+      "action": "prefer",
+      "methodIds": [
+        "compare-two-roc-curves"
+      ],
+      "priority": 200,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "roc-comparison"
+          },
+          {
+            "path": "studyContext.rocComparison.referenceStandardColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.rocComparison.marker1ColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.rocComparison.marker2ColumnId",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.rocComparison.columnsDistinct",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.rocComparison.referenceStandardDefinition",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.rocComparison.caseLevel",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.rocComparison.caseLevel",
+            "op": "neq",
+            "value": "unsure"
+          },
+          {
+            "path": "studyContext.rocComparison.marker1Direction",
+            "op": "in",
+            "value": [
+              "<",
+              ">"
+            ]
+          },
+          {
+            "path": "studyContext.rocComparison.marker2Direction",
+            "op": "in",
+            "value": [
+              "<",
+              ">"
+            ]
+          },
+          {
+            "path": "studyContext.rocComparison.marker1Direction",
+            "op": "eq",
+            "value": "<"
+          },
+          {
+            "path": "studyContext.rocComparison.marker2Direction",
+            "op": "eq",
+            "value": "<"
+          },
+          {
+            "path": "studyContext.rocComparison.subjectDesign",
+            "op": "eq",
+            "value": "same-subjects-paired"
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.rocComparison.hasMissingValues",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "path": "studyContext.rocComparison.missingHandling",
+                "op": "eq",
+                "value": "exclude-complete-pairs-prespecified"
+              }
+            ]
+          },
+          {
+            "path": "studyContext.rocComparison.confLevel",
+            "op": "exists",
+            "value": true
+          }
+        ]
+      },
+      "reason": {
+        "en": "Two distinct markers are evaluated against the same reference in the same subjects. The explicit case level, common direction, complete-pair policy, and confidence level are confirmed. This first release compares AUCs by paired DeLong only.",
+        "ja": "同じ参照基準に対して同じ対象者で測定した異なる2つのマーカーです。症例水準、共通方向、完全ペア方針、信頼水準が確認されています。この初期版は対応ありDeLong法でAUCを比較します。"
+      },
+      "severity": "info",
+      "hardConstraint": false,
+      "evidenceRefs": [
+        "roc-analysis-audit"
+      ],
+      "testCaseIds": [
+        "roc-comparison-paired-eligible"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "roc-comparison-abstain-unpaired-pending",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "compare-two-roc-curves"
+      ],
+      "priority": 260,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "roc-comparison"
+          },
+          {
+            "path": "studyContext.rocComparison.subjectDesign",
+            "op": "eq",
+            "value": "separate-independent-cohorts"
+          }
+        ]
+      },
+      "reason": {
+        "en": "The current comparison route supports paired subjects only. Independent cohorts require separate curve construction and an unpaired DeLong test; that route is not yet integrated.",
+        "ja": "現在の比較経路は対応あり対象のみです。独立コホートには曲線を別々に構築して対応なしDeLong検定を行う必要があり、その経路は未統合です。"
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "roc-analysis-audit"
+      ],
+      "testCaseIds": [
+        "roc-comparison-unpaired-pending"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "roc-comparison-abstain-mixed-design",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "compare-two-roc-curves"
+      ],
+      "priority": 259,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "roc-comparison"
+          },
+          {
+            "path": "studyContext.rocComparison.subjectDesign",
+            "op": "eq",
+            "value": "mixed-or-uncertain"
+          }
+        ]
+      },
+      "reason": {
+        "en": "The overlap of subjects between marker measurements is mixed or uncertain. Paired and unpaired ROC inference cannot be selected safely.",
+        "ja": "マーカー測定間の対象者の重複が混在または不明です。対応あり・対応なしのROC推測を安全に選択できません。"
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "roc-analysis-audit"
+      ],
+      "testCaseIds": [
+        "roc-comparison-mixed-design-abstain"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "roc-comparison-abstain-unknown-direction",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "compare-two-roc-curves"
+      ],
+      "priority": 258,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "roc-comparison"
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.rocComparison.marker1Direction",
+                "op": "eq",
+                "value": "unsure"
+              },
+              {
+                "path": "studyContext.rocComparison.marker2Direction",
+                "op": "eq",
+                "value": "unsure"
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The expected direction of one or both markers is unknown or not prespecified. Do not use the observed data to choose a favourable direction.",
+        "ja": "一方または両方のマーカーの期待方向が不明または未指定です。観測データから有利な方向を選んではいけません。"
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "roc-analysis-audit"
+      ],
+      "testCaseIds": [
+        "roc-comparison-direction-unknown"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "roc-comparison-abstain-different-directions",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "compare-two-roc-curves"
+      ],
+      "priority": 257,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "roc-comparison"
+          },
+          {
+            "path": "studyContext.rocComparison.marker1Direction",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.rocComparison.marker2Direction",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.rocComparison.marker1Direction",
+            "op": "neq",
+            "value": "unsure"
+          },
+          {
+            "path": "studyContext.rocComparison.marker2Direction",
+            "op": "neq",
+            "value": "unsure"
+          },
+          {
+            "path": "studyContext.rocComparison.marker1Direction",
+            "op": "neq",
+            "path2": "studyContext.rocComparison.marker2Direction"
+          }
+        ]
+      },
+      "reason": {
+        "en": "The initial paired DeLong route requires both markers to have the same prespecified direction. Different directions need separate curve construction and explicit expert review.",
+        "ja": "初期の対応ありDeLong経路では両マーカーの事前指定方向が同じである必要があります。方向が異なる場合は曲線を別々に構築し、専門的な確認が必要です。"
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "roc-analysis-audit"
+      ],
+      "testCaseIds": [
+        "roc-comparison-directions-differ"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "roc-comparison-abstain-unknown-case-level",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "compare-two-roc-curves"
+      ],
+      "priority": 256,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "roc-comparison"
+          },
+          {
+            "path": "studyContext.rocComparison.caseLevel",
+            "op": "eq",
+            "value": "unsure"
+          }
+        ]
+      },
+      "reason": {
+        "en": "The binary reference-standard case level is unresolved.",
+        "ja": "二値参照基準の症例水準が未確定です。"
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "roc-analysis-audit"
+      ],
+      "testCaseIds": [
+        "roc-comparison-case-level-unknown"
+      ],
+      "status": "source-checked"
+    },
+    {
+      "id": "roc-comparison-abstain-missing-policy",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "compare-two-roc-curves"
+      ],
+      "priority": 255,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "roc-comparison"
+          },
+          {
+            "path": "studyContext.rocComparison.hasMissingValues",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.rocComparison.missingHandling",
+            "op": "in",
+            "value": [
+              "not-prespecified",
+              "unsure"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The reference or either marker has missing values, and common complete-pair exclusion was not prespecified.",
+        "ja": "参照基準またはいずれかのマーカーに欠測があり、共通の完全ペア除外が事前に定められていません。"
+      },
+      "severity": "critical",
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "roc-analysis-audit"
+      ],
+      "testCaseIds": [
+        "roc-comparison-missing-policy-abstain"
+      ],
+      "status": "source-checked"
     }
   ],
   "selectionPolicy": {
