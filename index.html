@@ -95,7 +95,7 @@ import * as rs from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/
 import * as desc from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/descriptive.js";
 import * as tests from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/tests.js";
 import { buildDatasetProfile } from "./navigator/dataset-profile.js";
-import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch, executeWelchOneWay, executeClassicalOneWay, executePairedMeanDifference, executeOneSampleTTest } from "./navigator/method-execution.js";
+import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch, executeWelchOneWay, executeClassicalOneWay, executeKruskalWallis, executePairedMeanDifference, executeOneSampleTTest } from "./navigator/method-execution.js";
 import { createInitialStudyContext, applyQuestionAnswer, buildNavigatorState } from "./navigator/decision-engine.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const words={
@@ -618,6 +618,28 @@ function renderOneWayMeanExecutionResult(execution,classical){
 function renderWelchOneWayExecutionResult(execution){return renderOneWayMeanExecutionResult(execution,false);}
 function renderClassicalOneWayExecutionResult(execution){return renderOneWayMeanExecutionResult(execution,true);}
 
+
+function renderKruskalExecutionResult(execution){
+ const r=execution.result||{};
+ const metrics=metric("H",fmt(r.statistic))+
+  metric(lang==="ja"?"自由度":"Degrees of freedom",fmt(r.parameter))+
+  metric(lang==="ja"?"漸近p値":"Asymptotic p-value",fmt(r.pValue))+
+  metric(lang==="ja"?"群数":"Groups",execution.numberOfGroups)+
+  metric(lang==="ja"?"完全ケース数":"Complete cases",execution.completeRows)+
+  metric(lang==="ja"?"欠損除外行":"Rows excluded",execution.missingRows);
+ const groupMetrics=execution.groupCounts.map(group=>metric(esc(group.level),group.n)).join("");
+ const order=execution.ordinalOrderApplied
+  ?"<p class='navigator-muted'>"+esc((lang==="ja"?"確認済み順序：":"Confirmed order: ")+execution.orderedLevels.join(" > "))+"</p>":"";
+ const sparse=execution.sparseGroupLevels.length
+  ?(lang==="ja"?"標本数が5未満の群があります：":"Groups with fewer than five observations: ")+execution.sparseGroupLevels.join(", ")
+  :"";
+ const caution=lang==="ja"
+  ?"Kruskal–Wallis検定は群の分布に関する順位ベースの包括検定です。分布形状が同様の場合には位置の差として解釈できますが、自動的に中央値の差を検定するものではありません。p値は同順位補正を含む漸近カイ二乗近似で、正確検定・置換検定への切替はありません。小標本群では近似精度に注意してください。有意でも差のある群ペアは特定しません。"
+  :"Kruskal–Wallis is a rank-based omnibus test of group distributions. Under similarly shaped distributions it can be interpreted as a location difference, but it is not automatically a test of medians. The p-value uses a tie-corrected asymptotic chi-square approximation; no exact/permutation option is exposed. Interpret cautiously with sparse groups. A significant result does not identify differing pairs.";
+ const warnings=Array.isArray(r.warnings)&&r.warnings.length?"<p class='navigator-muted'>"+esc(r.warnings.join(" "))+"</p>":"";
+ return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · kruskalTest(groups)</div><h3>"+esc(lang==="ja"?"Kruskal–Wallis順位和検定":"Kruskal–Wallis rank-sum test")+"</h3><p class='navigator-muted'>"+esc(execution.outcomeColumn+" ~ "+execution.groupColumn)+" · "+esc(r.method||"Rank-based omnibus test")+"</p>"+order+"<div class='cards'>"+metrics+"</div><h4>"+esc(lang==="ja"?"完全ケース数（群別）":"Complete cases by group")+"</h4><div class='cards'>"+groupMetrics+"</div>"+(sparse?"<p class='navigator-muted'>"+esc(sparse)+"</p>":"")+"<p class='navigator-muted'>"+esc(caution)+"</p>"+warnings+"</div>";
+}
+
 function renderWelchExecutionResult(execution){
  const r=execution.result||{},est=r.estimate||[],ci=r.confInt||[];
  const metrics=metric(lang==="ja"?"第1群 平均":"Group 1 mean",fmt(est[0]))+
@@ -911,6 +933,13 @@ function runNavigatorMethod(methodId){
     data,columnName(navContext.primaryOutcome?.columnId),columnName(comparison.secondColumnId),
     comparison.alternative,comparison.nullDifference,comparison.missingHandling,rs.tTest,comparison.confLevel
    );
+  }else if(methodId==="kruskal-wallis-independent-groups"){
+   const multi=navContext.multiGroupComparison||{},outcome=navContext.primaryOutcome||{},measurement=navContext.measurementContext||{};
+   navExecutionResult=executeKruskalWallis(
+    data,columnName(outcome.columnId),columnName(navContext.design?.groupColumnId),
+    navContext.design?.groupLevelIds||[],multi.missingHandling,outcome.measurementType,outcome.measurementTypeConfirmed,
+    measurement.orderedLevels||[],measurement.categoryOrderConfirmed,tests.kruskalTest
+   );
   }else if(methodId==="classical-one-way-anova-equal-variance"){
    const multi=navContext.multiGroupComparison||{};
    navExecutionResult=executeClassicalOneWay(
@@ -994,7 +1023,8 @@ function renderNavigatorResults(state){
  const execution=navExecutionResult?(
   navExecutionResult.methodId==="one-sample-t-test"?renderOneSampleTExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="paired-t-mean-difference"?renderPairedMeanExecutionResult(navExecutionResult):
-  navExecutionResult.methodId==="classical-one-way-anova-equal-variance"?renderClassicalOneWayExecutionResult(navExecutionResult):
+  navExecutionResult.methodId==="kruskal-wallis-independent-groups"?renderKruskalExecutionResult(navExecutionResult):
+   navExecutionResult.methodId==="classical-one-way-anova-equal-variance"?renderClassicalOneWayExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="welch-one-way-means"?renderWelchOneWayExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="welch-two-independent-means"?renderWelchExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="compare-two-roc-curves"?renderRocComparisonExecutionResult(navExecutionResult):
