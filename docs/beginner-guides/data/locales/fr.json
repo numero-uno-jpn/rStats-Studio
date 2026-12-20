@@ -3205,6 +3205,175 @@
         "Utiliser des analyses de sensibilité et l'évaluation de la qualité des études pour examiner les effets des petites études.",
         "Envisager des modèles de sélection uniquement lorsque leurs hypothèses et les données les justifient."
       ]
+    },
+    {
+      "id": "meta.influence",
+      "title": "Diagnostics d'influence et de sensibilité en méta-analyse",
+      "summary": "Examine comment des études individuelles ou leur ordre d'inclusion affectent le résultat regroupé et l'hétérogénéité.",
+      "question": "L'estimation regroupée ou l'hétérogénéité changerait-elle sensiblement si une étude particulière était omise ?",
+      "whenToUse": [
+        "Utiliser l'analyse leave-one-out pour évaluer la sensibilité du résultat regroupé à chaque étude prise individuellement.",
+        "Utiliser la méta-analyse cumulative lorsque l'ordre des études a une interprétation temporelle ou séquentielle pertinente.",
+        "Utiliser un graphique de Baujat pour identifier les études contribuant à l'hétérogénéité et à l'influence."
+      ],
+      "assumptions": [
+        "Le diagnostic repose sur une méta-analyse ajustée ou sur les estimations et variances correspondantes au niveau des études.",
+        "L'ordre cumulatif doit être spécifié et scientifiquement pertinent.",
+        "Les mesures d'influence dépendent du modèle de méta-analyse choisi.",
+        "Les méta-analyses leave-one-out et cumulatives utilisent par défaut le modèle à effet commun ; demander explicitement un regroupement à effets aléatoires lorsque c'est l'analyse visée.",
+        "Les procédures leave-one-out et cumulatives utilisent par défaut un regroupement à effet commun ; demander pooled = random pour des étapes à effets aléatoires. La méthode parente est utilisée pour chaque réajustement."
+      ],
+      "interpretation": [
+        "Les résultats leave-one-out montrent l'estimation regroupée après omission successive de chaque étude.",
+        "Les résultats cumulatifs montrent l'évolution de l'estimation regroupée à mesure que les études sont ajoutées dans l'ordre choisi.",
+        "Une fonction Baujat renvoie les coordonnées d'un graphique de Baujat (contribution à l'hétérogénéité et influence sur l'estimation à effet commun) ; l'étape de tracé est distincte.",
+        "La méta-analyse cumulative suit l'ordre des études dans l'objet ajusté ; une étude sans poids utilisable répète l'étape précédente, et les étapes précédant la première étude utilisable sont manquantes."
+      ],
+      "cautions": [
+        "Une étude influente n'est pas nécessairement invalide.",
+        "Ne pas supprimer une étude uniquement pour obtenir une significativité statistique ou réduire l'hétérogénéité.",
+        "Rapporter ensemble l'analyse initiale et les résultats de sensibilité."
+      ],
+      "alternatives": [
+        "Utiliser une méta-régression pour expliquer les différences systématiques entre études.",
+        "Utiliser des méthodes de variance robustes lorsque plusieurs effets au sein d'une étude sont dépendants."
+      ]
+    },
+    {
+      "id": "meta.heterogeneity",
+      "title": "Hétérogénéité en méta-analyse",
+      "summary": "Quantifie la variation des effets vrais entre études et distingue l'incertitude sur l'effet moyen de la variation attendue dans une nouvelle étude.",
+      "question": "Dans quelle mesure les effets des études varient-ils au-delà de l'erreur d'échantillonnage, et quelle plage d'effets pourrait-on observer dans une nouvelle étude ?",
+      "whenToUse": [
+        "Utiliser ces mesures avec une estimation regroupée pour décrire si les résultats des études sont plus variables que ne le laisserait prévoir la seule erreur d'échantillonnage.",
+        "Rapporter tau-carré, I-carré et Q lorsque cela convient, ainsi qu'un intervalle de prédiction lorsque le modèle à effets aléatoires le permet."
+      ],
+      "assumptions": [
+        "Les statistiques d'hétérogénéité dépendent de l'échelle de l'effet étudié et du modèle sélectionné.",
+        "Tau-carré estime la variance inter-études ; I-carré est une mesure relative de la variation observée.",
+        "Les intervalles de prédiction reflètent également l'incertitude de la moyenne et de l'hétérogénéité estimées."
+      ],
+      "interpretation": [
+        "Le Q de Cochran teste l'hypothèse nulle d'effet commun, mais peut manquer de puissance avec peu d'études et en avoir beaucoup avec un grand nombre d'études.",
+        "Tau-carré est une estimation absolue de la variance inter-études sur l'échelle de l'effet.",
+        "I-carré est un résumé de type proportion et ne doit pas être interprété sans tenir compte de l'ampleur et du contexte des effets.",
+        "L'intervalle de prédiction estime où pourrait se situer l'effet vrai d'une nouvelle étude comparable.",
+        "La fonction d'intervalle H et I-carré fournit des intervalles pour ces résumés d'hétérogénéité ; l'intervalle de Q généralisé vise tau-carré et non l'intervalle de prédiction d'une nouvelle étude.",
+        "L'aide H et I-carré renvoie des intervalles pour ces résumés (H est au moins égal à 1) ; l'aide Q généralisé fournit un intervalle de confiance pour tau-carré et non un intervalle de prédiction pour une nouvelle étude."
+      ],
+      "cautions": [
+        "I-carré seul n'indique pas si l'hétérogénéité est importante sur le plan clinique.",
+        "Un intervalle de confiance étroit pour la moyenne peut coexister avec un intervalle de prédiction large.",
+        "Différents estimateurs de tau-carré peuvent donner des résultats différents, surtout avec peu d'études."
+      ],
+      "alternatives": [
+        "Utiliser une méta-régression pour examiner des sources d'hétérogénéité définies à l'avance.",
+        "Utiliser des modèles multiniveaux ou multivariés lorsque la dépendance entre tailles d'effet contribue à la variation."
+      ]
+    },
+    {
+      "id": "meta.robust",
+      "title": "Estimation robuste de la variance en méta-analyse",
+      "summary": "Utilise des erreurs-types et des tests robustes aux grappes lorsqu'une méta-analyse contient des tailles d'effet dépendantes.",
+      "question": "Quelle est l'incertitude des coefficients regroupés lorsque plusieurs estimations d'effet provenant d'une même étude ou grappe sont corrélées ?",
+      "whenToUse": [
+        "À utiliser après l'ajustement d'un modèle rma ou rmaMv lorsque plusieurs tailles d'effet proviennent de la même étude ou grappe indépendante.",
+        "Fournir un identifiant de grappe pour chaque estimation d'effet utilisée dans le modèle ajusté."
+      ],
+      "assumptions": [
+        "Les étiquettes de grappes doivent être alignées sur les estimations d'effet ajustées.",
+        "L'estimateur sandwich CR1 par défaut traite les grappes comme indépendantes.",
+        "CR2 avec degrés de liberté de Satterthwaite et tests HTZ est disponible comme alternative.",
+        "Le nombre de grappes indépendantes, et non le nombre de tailles d'effet, détermine la fiabilité de l'inférence robuste.",
+        "L'ajustement CR1 par défaut multiplie le sandwich par n/(n−p), où n est le nombre de grappes indépendantes. Le nombre de grappes doit être supérieur au nombre de coefficients du modèle."
+      ],
+      "interpretation": [
+        "La procédure robuste modifie les erreurs-types, les intervalles de confiance et les tests, mais laisse inchangées les estimations des coefficients.",
+        "La variance CR1 ajustée par défaut multiplie l'estimateur sandwich par n/(n-p), avec n grappes et p coefficients.",
+        "L'option CR2 utilise les degrés de liberté de Satterthwaite et un test HTZ pour les coefficients conjoints.",
+        "Avec clubSandwich = true, CR2 utilise les degrés de liberté de Satterthwaite pour les tests t des coefficients et un test conjoint HTZ ; l'option ordinaire adjust est ignorée."
+      ],
+      "cautions": [
+        "Un petit nombre de grappes indépendantes peut rendre l'inférence robuste peu fiable.",
+        "La variance robuste ne corrige ni les estimations d'effet biaisées ni un modèle de moyenne mal spécifié.",
+        "Ne pas confondre l'inférence robuste aux grappes avec un modèle multiniveau qui estime des composantes de variance d'effets aléatoires.",
+        "L'inférence robuste exige une étiquette de grappe pour chaque estimation d'effet utilisée dans le modèle ajusté ; des étiquettes mal alignées invalident le calcul."
+      ],
+      "alternatives": [
+        "Utiliser une méta-analyse multiniveau ou multivariée lorsque la structure de dépendance peut être modélisée explicitement.",
+        "Utiliser une méta-analyse ordinaire à effets aléatoires lorsque chaque étude contribue un effet indépendant."
+      ]
+    },
+    {
+      "id": "agreement.bland-altman",
+      "title": "Analyse d'accord de Bland–Altman",
+      "summary": "Évalue l'accord entre deux méthodes de mesure en examinant les différences appariées et leur relation avec l'ampleur des mesures.",
+      "question": "Quelle est l'ampleur des différences systématiques entre les méthodes, et quel écart peut-on attendre entre des mesures individuelles ?",
+      "whenToUse": [
+        "À utiliser lorsque deux méthodes mesurent la même quantité continue et que leur interchangeabilité est la question étudiée.",
+        "Utiliser des variantes à mesures répétées ou par régression lorsqu'il existe plusieurs mesures par sujet ou que la différence dépend de l'ampleur."
+      ],
+      "assumptions": [
+        "Les mesures sont appariées sur les mêmes sujets/échantillons.",
+        "Les différences sont approximativement normales pour les limites d'accord usuelles à 95 %.",
+        "La différence moyenne est une mesure pertinente du biais systématique.",
+        "Les observations répétées au sein des sujets exigent un modèle tenant compte de cette dépendance.",
+        "L'analyse ordinaire utilise par défaut les différences x−y, 1.96 écarts-types pour les limites et des intervalles de confiance à 95 % ; les paires incomplètes NaN sont supprimées, mais les valeurs infinies sont rejetées.",
+        "La méthode par défaut pour les intervalles des limites est l'approximation du package ; la méthode exacte par t non centrale donne des intervalles plus larges pour les petits échantillons."
+      ],
+      "interpretation": [
+        "La différence moyenne estime le biais moyen entre les méthodes.",
+        "Les limites d'accord estiment une plage contenant environ 95 % des différences individuelles sous le modèle.",
+        "Une différence qui augmente avec la moyenne suggère un biais proportionnel ; une variante par régression peut modéliser ce motif.",
+        "La différence par défaut est méthode x moins méthode y ; le mode 2 inverse le signe et échange les limites supérieure et inférieure.",
+        "La variante à mesures répétées utilise par défaut une vraie valeur variable et la méthode ANOVA ; choisir Zou ou le modèle à vraie valeur constante lorsque leurs hypothèses de variance correspondent au plan."
+      ],
+      "cautions": [
+        "Un faible biais moyen ne garantit pas que les différences individuelles soient suffisamment faibles.",
+        "Les limites d'accord doivent être évaluées par rapport à des tolérances pratiques définies à l'avance.",
+        "Ne pas traiter comme indépendantes des paires répétées provenant du même sujet.",
+        "La variante Bland–Altman fondée sur la régression modélise le biais et la dispersion en fonction de la moyenne des paires, mais ne renvoie pas d'intervalles de confiance pour le biais ou les limites.",
+        "La méthode ANOVA à mesures répétées ne renvoie pas d'intervalles de confiance pour les limites ; les variantes Zou et à vraie valeur constante utilisent des intervalles MOVER.",
+        "La variante fondée sur la régression exige au moins trois paires complètes et ne renvoie pas d'intervalles de confiance pour le biais ou les limites."
+      ],
+      "alternatives": [
+        "Utiliser une régression de comparaison de méthodes lorsque les deux méthodes comportent une erreur de mesure et que les biais de pente/interception sont d'intérêt.",
+        "Utiliser l'ICC lorsque la cible est la fiabilité/cohérence entre évaluateurs ou scores répétés."
+      ]
+    },
+    {
+      "id": "agreement.categorical",
+      "title": "Accord entre évaluations catégorielles",
+      "summary": "Quantifie la cohérence avec laquelle deux évaluateurs ou plus attribuent des étiquettes ou des rangs catégoriels aux mêmes éléments, en ajustant l'accord attendu par hasard selon un modèle spécifié.",
+      "question": "Dans quelle mesure les évaluateurs sont-ils d'accord au-delà de l'accord attendu à partir de leurs distributions marginales de notes ?",
+      "whenToUse": [
+        "Utiliser le kappa de Cohen pour deux évaluateurs, le kappa de Fleiss pour plusieurs évaluateurs selon son plan, et le kappa pondéré lorsque les distances de désaccord sont ordonnées.",
+        "Utiliser le W de Kendall lorsque plusieurs juges classent les mêmes éléments et que la concordance des classements est la cible."
+      ],
+      "assumptions": [
+        "Les évaluateurs examinent les mêmes éléments ou suivent le plan pris en charge par le coefficient choisi.",
+        "Les catégories et leur ordre éventuel sont définis avant l'analyse.",
+        "Le modèle d'accord dû au hasard et le schéma de pondération doivent correspondre au plan d'évaluation.",
+        "Le kappa de Fleiss exige des évaluations complètes et finies ; le kappa de Cohen supprime les paires incomplètes. La forme exacte facultative de Fleiss renvoie le kappa exact de Conger sans le test z habituel.",
+        "Le kappa de Cohen utilise par défaut un accord non pondéré ; les poids equal et squared accordent un crédit partiel aux catégories proches. Fournir un ordre explicite des catégories pour les poids ordinaux."
+      ],
+      "interpretation": [
+        "Le kappa compare l'accord observé à l'accord attendu à partir des proportions marginales des évaluateurs.",
+        "Le kappa pondéré pénalise les désaccords selon la matrice de poids sélectionnée.",
+        "Le W de Kendall résume la concordance entre classements plutôt que l'accord sur des étiquettes catégorielles.",
+        "Le W de Kendall classe les scores de chaque évaluateur et teste la concordance ; la correction des ex æquo est facultative et désactivée par défaut."
+      ],
+      "cautions": [
+        "Le kappa dépend de la prévalence des catégories et des distributions marginales des évaluateurs.",
+        "Un pourcentage brut d'accord élevé peut coexister avec un kappa modeste.",
+        "Ne pas interpréter le kappa et le W de Kendall comme une seule et même mesure de fiabilité.",
+        "Sans niveaux explicites, kappa2 trie les étiquettes de catégories comme du texte ; une catégorie numérique \"10\" précède donc \"2\". Définir explicitement l'ordre voulu.",
+        "Le mode exact de Fleiss renvoie le kappa exact de Conger sans le test z habituel ; la correction des ex æquo du W de Kendall est désactivée par défaut."
+      ],
+      "alternatives": [
+        "Utiliser l'ICC pour des évaluations quantitatives.",
+        "Utiliser l'analyse de Bland–Altman lorsque deux méthodes mesurent une quantité continue et que l'accord absolu est important."
+      ]
     }
   ]
 }
