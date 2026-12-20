@@ -3026,6 +3026,185 @@
         "Utiliser une méta-analyse de données individuelles des participants pour étudier la modification d'effet au niveau individuel.",
         "Utiliser un modèle multiniveau lorsque plusieurs effets dépendants proviennent de chaque étude."
       ]
+    },
+    {
+      "id": "meta.multilevel",
+      "title": "Méta-analyse à trois niveaux et multiniveau",
+      "summary": "Modélise plusieurs tailles d'effet imbriquées dans des études ou des grappes de niveau supérieur à l'aide de composantes de variance d'effets aléatoires distinctes.",
+      "question": "Quelle part de la variation se situe entre les études et au sein des études lorsque chacune contribue plusieurs tailles d'effet apparentées ?",
+      "whenToUse": [
+        "À utiliser lorsqu'une étude contribue plusieurs effets, par exemple plusieurs écoles dans un district ou plusieurs résultats dans une étude.",
+        "Spécifier la hiérarchie des tailles d'effet et les niveaux auxquels les effets vrais peuvent varier."
+      ],
+      "assumptions": [
+        "Chaque effet possède une variance d'échantillonnage et un identifiant valide d'étude/grappe.",
+        "La structure d'imbrication et les distributions des effets aléatoires doivent refléter le plan.",
+        "Si les erreurs d'échantillonnage sont corrélées, un modèle multiniveau à effets aléatoires seul peut ne pas représenter complètement la covariance d'échantillonnage.",
+        "L'interface rma.mv exige plus d'une estimation d'effet et un vecteur de variances d'échantillonnage ou une matrice de covariance d'échantillonnage symétrique V de dimension correspondante."
+      ],
+      "interpretation": [
+        "Le modèle estime des composantes de variance distinctes pour les niveaux de la hiérarchie.",
+        "Un modèle à trois niveaux peut distinguer la variation des effets au sein des études de la variation entre études.",
+        "L'effet fixe estime une moyenne globale conditionnelle à la structure du modèle."
+      ],
+      "cautions": [
+        "Traiter des effets dépendants comme indépendants surestime la quantité d'information.",
+        "Le nombre de grappes à chaque niveau limite la précision des estimations des composantes de variance.",
+        "Utiliser une inférence robuste aux grappes lorsque les hypothèses de dépendance du modèle sont incertaines et que le nombre de grappes indépendantes est suffisant.",
+        "Une structure d'effets aléatoires multiniveau ne remplace pas à elle seule une matrice de covariance d'échantillonnage intra-étude connue ; spécifier les deux sources de dépendance lorsque nécessaire."
+      ],
+      "alternatives": [
+        "Utiliser une méta-analyse multivariée lorsque la dépendance est une corrélation connue des erreurs d'échantillonnage entre résultats.",
+        "Utiliser une estimation robuste de la variance pour l'inférence avec des tailles d'effet dépendantes."
+      ]
+    },
+    {
+      "id": "meta.multivariate",
+      "title": "Méta-analyse multivariée",
+      "summary": "Regroupe conjointement plusieurs résultats ou tailles d'effet corrélés à l'aide de leur matrice de covariance des erreurs d'échantillonnage.",
+      "question": "Quels sont les effets sur plusieurs résultats apparentés lorsque les estimations issues d'une même étude sont corrélées ?",
+      "whenToUse": [
+        "À utiliser lorsque chaque étude rapporte plusieurs résultats ou tailles d'effet partageant des participants ou des groupes témoins.",
+        "Fournir ou estimer la matrice de covariance d'échantillonnage plutôt que de traiter les résultats comme indépendants.",
+        "Utiliser vcalc pour construire V lorsque la dépendance provient de participants ou témoins partagés, d'observations répétées, de plusieurs types de résultats, de temps ou de sous-groupes."
+      ],
+      "assumptions": [
+        "La matrice de covariance V doit être symétrique et compatible avec le vecteur des estimations d'effet.",
+        "La covariance d'échantillonnage intra-étude est distincte de la covariance des effets vrais entre études.",
+        "Choisir une structure de covariance des effets aléatoires identifiable compte tenu du nombre d'études et de résultats.",
+        "La matrice de covariance d'échantillonnage V doit être symétrique et correspondre au vecteur des estimations d'effet. Elle peut être diagonale lorsque les erreurs d'échantillonnage sont indépendantes."
+      ],
+      "interpretation": [
+        "Le modèle estime les effets moyens propres aux résultats et leur covariance.",
+        "La corrélation entre effets vrais décrit la manière dont les effets des études sur différents résultats varient ensemble.",
+        "La modélisation conjointe peut améliorer l'efficacité et éviter de compter deux fois les participants.",
+        "La vérification de définie-positivité de vcalc est activée par défaut ; un bloc non défini positif indique que la structure de covariance d'échantillonnage proposée doit être examinée."
+      ],
+      "cautions": [
+        "Une matrice de covariance d'échantillonnage incorrecte peut fausser les erreurs-types et les tests.",
+        "Les modèles de covariance non structurés complexes peuvent être instables avec peu d'études.",
+        "Ne pas confondre une corrélation entre effets vrais avec une corrélation entre erreurs d'échantillonnage.",
+        "Ne pas confondre la covariance des erreurs d'échantillonnage (V) avec la covariance entre effets vrais ; elles représentent des sources de dépendance différentes."
+      ],
+      "alternatives": [
+        "Utiliser une méta-analyse multiniveau pour des tailles d'effet imbriquées sans structure multivariée complète des résultats.",
+        "Utiliser une estimation robuste de la variance lorsque la dépendance existe mais que sa covariance n'est pas connue précisément."
+      ]
+    },
+    {
+      "id": "meta.network",
+      "title": "Méta-analyse en réseau",
+      "summary": "Combine les comparaisons directes et indirectes de traitements dans un réseau connecté d'études.",
+      "question": "Comment plusieurs traitements se comparent-ils lorsque toutes les paires n'ont pas été testées directement ?",
+      "whenToUse": [
+        "Utiliser une méta-analyse en réseau fréquentiste lorsque plusieurs traitements sont comparés dans un réseau connecté d'études randomisées et que les données directes et indirectes doivent être combinées.",
+        "Utiliser `netmeta` pour les effets relatifs des traitements et l'hétérogénéité ; utiliser `decompDesign` pour examiner l'hétérogénéité au sein des plans par rapport à l'incohérence entre plans.",
+        "Utiliser `netcomb` ou `discomb` uniquement lorsqu'une question de combinaison de traitements peut raisonnablement être représentée par des effets additifs des composants."
+      ],
+      "assumptions": [
+        "Le réseau doit être connecté pour `netmeta` ; les études à plusieurs bras doivent être représentées avec le même identifiant d'étude et des contrastes mutuellement cohérents.",
+        "La transitivité exige que les modificateurs d'effet importants soient suffisamment comparables entre les comparaisons de traitements.",
+        "La cohérence exige que les preuves directes et indirectes concordent ; la connexité seule ne garantit ni transitivité ni cohérence.",
+        "Les valeurs TE au niveau de l'étude doivent utiliser une mesure d'effet cohérente et une orientation trait1-versus-trait2 constante."
+      ],
+      "interpretation": [
+        "`netmeta` estime tous les effets relatifs des traitements à partir du graphe du réseau. Les estimations à effet commun utilisent une pondération par inverse de variance ; les estimations à effets aléatoires ajoutent tau² aux variances des comparaisons.",
+        "Lorsque tau² est omis, il est estimé par une méthode généralisée de DerSimonian–Laird si le réseau possède des degrés de liberté Q positifs ; sinon, il reste à zéro. Fournir tau² le fixe à cette valeur.",
+        "`decompDesign` décompose le Q total en hétérogénéité au sein des plans et incohérence entre plans. La composante entre plans reflète le désaccord entre plans, et non simplement l'hétérogénéité au sein d'une comparaison.",
+        "`netcomb` décompose un réseau ajusté en composants additifs de traitement. `discomb` ajuste directement le modèle additif des composants et peut traiter des réseaux déconnectés, mais uniquement pour des études à deux bras.",
+        "Le modèle additif des composants prédit l'effet d'une combinaison comme la somme des effets de ses composants ; Q.additive mesure le défaut d'ajustement à cette hypothèse."
+      ],
+      "cautions": [
+        "Les métadonnées de l'option netmeta indiquent tau2 = 0 par défaut, mais à l'exécution tau² est estimé lorsque l'option est omise et que df.Q > 0 ; zéro n'est utilisé que si df.Q n'est pas positif. Le guide suit le comportement à l'exécution.",
+        "Un intervalle de prédiction n'est disponible que lorsque df.Q est au moins égal à 2 ; sinon, ses bornes sont NaN.",
+        "Inverser treat1 et treat2 inverse le signe de TE. Conserver un ordre de traitement cohérent et indiquer quel sens favorise quel traitement.",
+        "Les études à plusieurs bras contribuent des contrastes corrélés ; les traiter comme indépendants compte deux fois l'information et n'est pas équivalent au modèle en réseau.",
+        "La transitivité est une hypothèse au niveau du plan et ne peut être garantie par un test de cohérence significatif ou non significatif. Examiner les distributions des modificateurs d'effet entre comparaisons.",
+        "`netcomb` exige un réseau ajusté connecté. `discomb` peut traiter un réseau déconnecté mais ne prend en charge que les études à deux bras ; les composants non identifiables renvoient NaN et des avertissements.",
+        "Le modèle additif des composants est une hypothèse substantielle. Elle peut échouer lorsque les combinaisons de traitements présentent une synergie ou un antagonisme ; examiner Q.additive et l'identifiabilité des composants.",
+        "`decompDesign` exige des degrés de liberté positifs pour une valeur p du chi-deux ; les composantes à zéro degré de liberté ont des valeurs p NaN.",
+        "Les estimations en réseau sont comparatives et non des effets absolus des traitements. Le choix de la référence modifie la présentation, pas les éléments probants sous-jacents."
+      ],
+      "alternatives": [
+        "Utiliser une méta-analyse par paires lorsqu'un seul contraste de traitement est pertinent et qu'aucun réseau connecté n'existe.",
+        "Utiliser une méta-analyse en réseau bayésienne lorsque des distributions a priori ou une structure hiérarchique entièrement bayésienne sont nécessaires.",
+        "Utiliser une méta-analyse en réseau par composants uniquement lorsque la décomposition additive est scientifiquement justifiée."
+      ]
+    },
+    {
+      "id": "meta.sparse",
+      "title": "Méta-analyse de données clairsemées ou d'événements rares",
+      "summary": "Regroupe des résultats binaires comparatifs clairsemés ou des données d'événements rares à l'aide de modèles de Mantel–Haenszel, Peto ou binomial-normal.",
+      "question": "Quel est l'effet de traitement regroupé lorsque de nombreuses études comportent très peu d'événements ou aucun événement ?",
+      "whenToUse": [
+        "Utiliser les méthodes de Mantel–Haenszel ou de Peto pour une synthèse à effet commun de données binaires clairsemées à deux groupes lorsque leurs hypothèses sont appropriées.",
+        "Utiliser `rmaGlmm` lorsqu'un modèle mixte binomial/Poisson est souhaité pour traiter directement les effectifs clairsemés et autoriser l'hétérogénéité ou les modérateurs entre études.",
+        "Choisir la mesure selon la question : OR, RR, RD, IRR ou proportion/taux d'un seul groupe."
+      ],
+      "assumptions": [
+        "Les études sont indépendantes et utilisent des groupes traitement/témoin ainsi qu'un codage des résultats définis de manière cohérente.",
+        "Les méthodes Mantel–Haenszel et Peto estiment un effet commun ; elles ne modélisent pas une distribution d'effets vrais entre études.",
+        "La méthode OR à une étape de Peto convient surtout aux petits effets de traitement et à une allocation raisonnablement équilibrée.",
+        "Les hypothèses du GLMM dépendent du type de modèle : échantillonnage binomial ou Poisson avec les effets fixes/aléatoires d'étude et la distribution des effets de traitement spécifiés."
+      ],
+      "interpretation": [
+        "`rmaMh` regroupe un effet commun avec des poids de Mantel–Haenszel. Il prend en charge OR/RR/RD et les mesures de taux, mais n'estime pas tau².",
+        "`rmaPeto` regroupe un rapport des cotes logarithmique à effet commun au moyen de la méthode Peto à une étape O−E/V.",
+        "`rmaGlmm` ajuste des modèles mixtes binomial-normal ou Poisson-normal. UM.FS utilise des intercepts d'étude fixes ; UM.RS utilise des intercepts d'étude aléatoires ; CM.EL et CM.AL sont des alternatives de vraisemblance conditionnelle pour OR/IRR.",
+        "Pour `rmaGlmm`, ML estime un effet de traitement aléatoire ; EE contraint l'effet de traitement à être commun. UM.RS peut également estimer la variance et la corrélation des intercepts d'étude.",
+        "Le GLMM rapporte les estimations des coefficients, les composantes/tests d'hétérogénéité et I²/H² ; les corrections `add` affectent les yi/vi auxiliaires au niveau de l'étude pour les graphiques et I², et non la vraisemblance des effectifs bruts."
+      ],
+      "cautions": [
+        "Ne pas décrire `rmaMh` ou `rmaPeto` comme des méthodes à effets aléatoires ; aucune des deux n'estime une tau² inter-études.",
+        "Peto peut être biaisée lorsque les effets du traitement sont importants ou que l'allocation est fortement déséquilibrée ; utiliser une autre méthode dans ces conditions.",
+        "La valeur par défaut à l'exécution de `add` dans rmaMh/rmaPeto est 0.5 pour les estimations d'étude et 0 pour la méthode regroupée, malgré des métadonnées de contrat obsolètes indiquant 1. Une option à deux valeurs permet de les définir séparément.",
+        "Pour rmaMh/rmaPeto, la paire drop00 par défaut est [true, false] : les études sans information sont exclues des yi/vi auxiliaires mais conservées dans l'entrée regroupée, où elles n'apportent aucune information. Rapporter toute surcharge explicite à deux valeurs.",
+        "L'option `correct` de `rmaMh` affecte le test CMH ; elle n'est pas identique à la correction de continuité du regroupement contrôlée par la seconde valeur add/to.",
+        "`rmaGlmm` ajuste les effectifs bruts ; sa correction add/to ne concerne que les yi/vi auxiliaires, les graphiques et I². Ne pas l'interpréter comme une correction de continuité de la vraisemblance du modèle.",
+        "UM.RS avec ML utilise Laplace (nAGQ = 1) ; un nAGQ demandé plus élevé est automatiquement réduit avec un avertissement.",
+        "L'option `btt` utilise à l'exécution des positions de coefficients indexées à partir de un, bien que la contrainte du contrat actuel décrive incorrectement des indices à partir de zéro.",
+        "Les GLMM peuvent être instables avec peu d'études, une séparation ou des composantes de variance proches de zéro. Vérifier la convergence, les erreurs-types, les diagnostics de Hessienne et la sensibilité au type de modèle.",
+        "RR/RD sont marqués expérimentaux dans rmaGlmm ; les modèles conditionnels CM.EL/CM.AL ne les prennent pas en charge."
+      ],
+      "alternatives": [
+        "Utiliser `rma` avec des tailles d'effet logarithmiques et des variances d'échantillonnage pour une synthèse conventionnelle à effets aléatoires par inverse de variance.",
+        "Utiliser des modèles hiérarchiques exacts ou bayésiens lorsque les données clairsemées et les informations a priori justifient une analyse plus spécialisée.",
+        "Utiliser un modèle de méta-analyse en réseau lorsque les études comparent plusieurs traitements plutôt qu'un seul contraste traitement/témoin commun."
+      ]
+    },
+    {
+      "id": "meta.publication-bias",
+      "title": "Diagrammes en entonnoir et effets des petites études",
+      "summary": "Examine si les effets des études sont liés à leur précision au moyen de diagrammes en entonnoir et de tests statistiques d'asymétrie.",
+      "question": "Les études plus petites ou moins précises présentent-elles des effets systématiquement différents de ceux des études plus grandes ?",
+      "whenToUse": [
+        "À utiliser comme diagnostics exploratoires lorsqu'il y a suffisamment d'études pour que la forme de l'entonnoir et les tests d'asymétrie soient informatifs.",
+        "Associer l'inspection visuelle à des tests fondés sur les rangs ou la régression lorsque cela convient.",
+        "L'aide metabias exige au moins trois études. Egger est la valeur par défaut documentée pour les résultats continus ; spécifier explicitement la méthode pour les résultats binaires."
+      ],
+      "assumptions": [
+        "L'asymétrie d'un diagramme en entonnoir peut provenir d'un biais de publication, mais aussi de l'hétérogénéité, de la qualité des études, du hasard ou de la modification de l'effet.",
+        "Les tests de rang et de régression ont une puissance limitée lorsque le nombre d'études est faible.",
+        "Trim-and-fill suppose un motif de symétrie particulier et impute des études hypothétiques.",
+        "metabias exige au moins trois études ; trim-and-fill exige au moins trois études avec des poids utilisables. La méthode Egger par défaut est spécifiée pour les résultats continus, tandis que la valeur par défaut pour les résultats binaires doit être vérifiée.",
+        "Trim-and-fill exige au moins trois études avec des poids utilisables, utilise l'estimateur L0 et utilise par défaut REML pour la méta-analyse augmentée."
+      ],
+      "interpretation": [
+        "Un diagramme en entonnoir symétrique est compatible avec l'absence d'effet des petites études, mais ne prouve pas l'absence de biais de publication.",
+        "Un test d'asymétrie significatif indique une association entre l'effet et la précision selon le modèle du test, et non la cause de cette association.",
+        "Trim-and-fill produit une estimation de sensibilité après ajout d'études hypothétiques.",
+        "Lorsqu'aucun côté n'est spécifié, trim-and-fill choisit le côté opposé à l'asymétrie sur la base d'une régression de type Egger de l'effet sur l'erreur-type."
+      ],
+      "cautions": [
+        "Ne pas qualifier l'asymétrie d'un diagramme en entonnoir de preuve d'un biais de publication.",
+        "Avec peu d'études, les tests d'asymétrie ont une faible puissance ; l'hétérogénéité peut créer des motifs trompeurs.",
+        "Trim-and-fill ne doit pas être présenté comme une correction définitive du biais de publication.",
+        "La valeur par défaut Egger pour les résultats continus n'établit pas la méthode par défaut pour les résultats binaires ; spécifier la méthode lorsque ce choix importe."
+      ],
+      "alternatives": [
+        "Utiliser des analyses de sensibilité et l'évaluation de la qualité des études pour examiner les effets des petites études.",
+        "Envisager des modèles de sélection uniquement lorsque leurs hypothèses et les données les justifient."
+      ]
     }
   ]
 }
