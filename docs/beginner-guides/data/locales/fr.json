@@ -832,6 +832,175 @@
         "Utiliser des diagnostics d'influence propres au modèle lorsque la question porte sur l'effet d'une observation sur un modèle ajusté.",
         "Pour plusieurs valeurs aberrantes suspectées ou une population non normale, choisir une méthode conçue pour cette situation plutôt que de répéter ce test portant sur une seule valeur."
       ]
+    },
+    {
+      "id": "test.normality-distribution",
+      "title": "Tests de normalité",
+      "summary": "Évalue si un échantillon quantitatif est compatible avec un modèle de population normale.",
+      "question": "L'échantillon observé est-il incompatible avec le modèle nul de loi normale spécifié ?",
+      "whenToUse": [
+        "Utiliser un test formel de normalité lorsque l'hypothèse de normalité est pertinente pour une analyse prévue et que le résultat contribuera à une évaluation diagnostique ; l'associer à un graphique quantile-quantile et aux connaissances du domaine.",
+        "Choisir la procédure selon sa plage de tailles d'échantillon, son traitement de la moyenne et de l'écart-type estimés et les types d'écarts importants pour l'analyse.",
+        "Utiliser Lilliefors plutôt que le test KS ordinaire à un échantillon lorsque la normalité est testée après estimation de la moyenne et de l'écart-type normaux à partir du même échantillon."
+      ],
+      "assumptions": [
+        "Les observations doivent être indépendantes selon les distributions de référence usuelles. Un test de normalité marginale ne teste pas l'indépendance sérielle ni d'autres dépendances dans une série temporelle.",
+        "Chaque procédure possède ses propres exigences de taille d'échantillon et de valeurs finies ; le traitement des NaN diffère également pour Jarque–Bera.",
+        "Les procédures spécifiques à la normalité tiennent compte de la moyenne et de l'écart-type normaux estimés grâce à leur propre calibration ; leurs valeurs p ne sont pas interchangeables avec celles de la loi KS ordinaire à un échantillon."
+      ],
+      "interpretation": [
+        "Une faible valeur p constitue un argument contre l'hypothèse nulle de normalité selon le test sélectionné et sa calibration.",
+        "Une valeur p élevée signifie que le test n'a pas détecté d'écart ; elle ne prouve pas que la population est normale.",
+        "Shapiro–Wilk rapporte W ; Anderson–Darling rapporte A ; Cramér–von Mises et Shapiro–Francia rapportent W ; Lilliefors rapporte D ; le test du chi-deux groupé de Pearson rapporte P ; Jarque–Bera rapporte une statistique du chi-deux fondée sur l'asymétrie et l'aplatissement.",
+        "Les tests ont des sensibilités différentes : Jarque–Bera se concentre sur l'asymétrie et l'aplatissement, le test de Pearson dépend de son découpage en classes et les tests fondés sur la fonction de répartition empirique comparent la distribution de l'échantillon à un modèle normal ajusté."
+      ],
+      "cautions": [
+        "Avec de grands échantillons, des écarts faibles et sans importance pratique peuvent produire de petites valeurs p ; avec de petits échantillons, les tests peuvent manquer de puissance pour détecter des écarts importants.",
+        "Utiliser des graphiques quantile-quantile et les connaissances du domaine en complément du test formel ; ne pas choisir une analyse uniquement à partir d'une valeur p de normalité.",
+        "Le test KS ordinaire à un échantillon n'est pas calibré pour une loi normale dont les paramètres ont été estimés à partir du même échantillon ; utiliser Lilliefors ou une autre procédure appropriée.",
+        "Les limites de taille d'échantillon diffèrent : Shapiro–Wilk 3–5000 ; Anderson–Darling et Cramér–von Mises au moins 8 ; Lilliefors au moins 5 ; Shapiro–Francia 5–5000. Les tests omettent les valeurs NaN, mais Jarque–Bera rejette les valeurs manquantes et infinies.",
+        "Le test de normalité de Pearson utilise des classes équiprobables et soustrait par défaut deux degrés de liberté pour les paramètres normaux estimés ; le nombre de classes choisi doit laisser des degrés de liberté positifs.",
+        "Cramér–von Mises émet un avertissement lorsque sa valeur p est inférieure à la limite basse de son approximation. Jarque–Bera utilise une approximation asymptotique du chi-deux et peut être affecté par une dépendance ou d'autres écarts à ses hypothèses d'échantillonnage.",
+        "La normalité des observations brutes n'est pas toujours l'hypothèse pertinente ; de nombreux modèles exigent que les erreurs conditionnelles ou les résidus soient correctement modélisés, et non que la variable réponse elle-même soit normale."
+      ],
+      "alternatives": [
+        "Utiliser des graphiques quantile-quantile et des diagnostics des résidus pour évaluer les écarts de distribution dans le contexte du modèle ajusté.",
+        "Utiliser des méthodes robustes ou non paramétriques lorsque leurs estimands et leurs hypothèses correspondent mieux à la question scientifique.",
+        "Utiliser un modèle qui traite explicitement la dépendance ou les erreurs non normales lorsque la structure des données l'exige."
+      ]
+    },
+    {
+      "id": "test.distribution-equality",
+      "title": "Test de distribution de Kolmogorov–Smirnov",
+      "summary": "Compare une fonction de répartition empirique à une fonction de répartition de référence continue, ou compare les distributions empiriques de deux échantillons indépendants.",
+      "question": "La distribution de l'échantillon diffère-t-elle du modèle continu spécifié, ou les deux échantillons indépendants proviennent-ils de la même distribution ?",
+      "whenToUse": [
+        "Utiliser la forme à un échantillon pour comparer un échantillon quantitatif à une fonction de répartition continue entièrement spécifiée.",
+        "Utiliser la forme à deux échantillons pour comparer les distributions de deux échantillons quantitatifs indépendants sans spécifier de distribution paramétrique."
+      ],
+      "assumptions": [
+        "La fonction de répartition de référence à un échantillon doit être continue et spécifiée sous le modèle nul ; le test ordinaire n'est généralement pas valide lorsque ses paramètres sont estimés à partir du même échantillon.",
+        "Les deux échantillons doivent être indépendants pour le test à deux échantillons.",
+        "La calibration classique à un échantillon suppose une distribution continue ; les ex æquo dans l'échantillon posent donc problème. Le calcul exact à deux échantillons peut tenir compte des ex æquo, mais un calcul asymptotique avec ex æquo reste approximatif."
+      ],
+      "interpretation": [
+        "La statistique est la plus grande distance verticale entre les fonctions de répartition empiriques pertinentes et la fonction de répartition de référence, ou entre les deux fonctions de répartition empiriques.",
+        "La statistique bilatérale D est la différence absolue maximale. Pour deux échantillons, D+ signifie que la fonction de répartition de x est au-dessus de celle de y, et D− qu'elle est en dessous ; les directions à un échantillon sont définies par rapport à la fonction de répartition nulle fournie.",
+        "Une faible valeur p constitue un argument contre l'hypothèse nulle de distribution spécifiée, mais n'identifie pas la caractéristique de la distribution qui explique l'écart."
+      ],
+      "cautions": [
+        "Le test KS ordinaire à un échantillon n'est pas automatiquement valide lorsque les paramètres de la distribution de référence sont estimés à partir du même échantillon ; utiliser un test avec une correction appropriée pour l'estimation des paramètres.",
+        "Le test ne porte pas spécifiquement sur l'égalité des moyennes ou des variances ; il réagit à la différence maximale entre les fonctions de répartition.",
+        "Les ex æquo à un échantillon déclenchent un avertissement, car la calibration classique sous l'hypothèse de continuité n'est pas appropriée. Pour deux échantillons, les valeurs p exactes peuvent tenir compte des ex æquo ; lorsque la méthode asymptotique est utilisée avec des ex æquo, le résultat comporte un avertissement d'approximation.",
+        "Par défaut, les valeurs p exactes sont utilisées pour un échantillon uniquement lorsque n < 100 sans ex æquo, et pour deux échantillons lorsque m × n < 10 000. Un calcul exact explicite pour un test bilatéral à un échantillon peut dépasser la limite de travail de l'implémentation.",
+        "Dans la forme formule, le premier niveau du groupe est x par défaut ; définir explicitement l'ordre des niveaux lorsque le sens de la comparaison est important."
+      ],
+      "alternatives": [
+        "Utiliser un test spécifique de normalité lorsque la question porte sur la compatibilité avec une population normale et que les paramètres estimés sont traités de manière appropriée.",
+        "Utiliser une comparaison fondée sur un modèle lorsqu'un ajustement sur des covariables est nécessaire."
+      ]
+    },
+    {
+      "id": "test.proportion.one",
+      "title": "Test d'une proportion à un échantillon",
+      "summary": "Teste une probabilité de succès dans la population par rapport à une valeur spécifiée à l'aide de résultats d'essais binaires.",
+      "question": "La probabilité de succès dans la population diffère-t-elle de la proportion nulle définie à l'avance ?",
+      "whenToUse": [
+        "À utiliser lorsque chaque essai indépendant a un résultat binaire succès/échec et que la cible est une probabilité de succès dans une population.",
+        "Utiliser `binomTest` pour une inférence binomiale exacte avec un intervalle de Clopper–Pearson.",
+        "Utiliser `propTest` à un groupe pour l'approximation du chi-deux ; il applique par défaut la correction de continuité de Yates et renvoie un intervalle de score de Wilson corrigé pour la continuité."
+      ],
+      "assumptions": [
+        "Les essais sont indépendants et partagent une probabilité de succès commune sous le modèle binomial.",
+        "Le nombre de succès et le nombre total d'essais sont correctement spécifiés, et la catégorie de succès est définie de manière cohérente.",
+        "`propTest` à un groupe repose sur une approximation du chi-deux ; de faibles effectifs attendus de succès ou d'échecs rendent cette approximation moins fiable."
+      ],
+      "interpretation": [
+        "L'estimation est la proportion observée de succès.",
+        "`binomTest` calcule une valeur p exacte et un intervalle de confiance de Clopper–Pearson. Sa valeur p bilatérale additionne les probabilités des résultats au moins aussi peu probables que le résultat observé ; elle n'est pas simplement le double de la plus petite probabilité de queue unilatérale.",
+        "`propTest` à un groupe utilise une approximation du chi-deux avec correction de continuité par défaut et renvoie un intervalle de score de Wilson avec correction de continuité.",
+        "Les alternatives unilatérales produisent des intervalles de confiance unilatéraux. L'intervalle et la valeur p décrivent l'incertitude selon la procédure spécifiée ; ils ne sont pas la probabilité que l'hypothèse nulle soit vraie."
+      ],
+      "cautions": [
+        "Une proportion n'a pas de sens sans son dénominateur ; toujours rapporter le nombre de succès et le nombre total d'essais.",
+        "`binomTest` autorise une probabilité nulle de 0 à 1, tandis que la probabilité nulle fournie à `propTest` doit être strictement comprise entre 0 et 1.",
+        "L'approximation du chi-deux peut être imprécise lorsque l'effectif attendu de succès ou d'échecs est inférieur à 5 ; examiner l'avertissement et envisager une inférence exacte.",
+        "Un résultat non significatif ne montre pas que la proportion de population est égale à la valeur nulle.",
+        "Les deux procédures utilisent par défaut une proportion nulle de 0.5 lorsqu'elle est omise dans la forme à un échantillon ; fournir explicitement la proportion de référence souhaitée lorsqu'elle diffère."
+      ],
+      "alternatives": [
+        "Utiliser une procédure à deux ou plusieurs groupes pour comparer des proportions indépendantes.",
+        "Utiliser le test de McNemar pour des résultats binaires appariés."
+      ]
+    },
+    {
+      "id": "test.proportion.independent",
+      "title": "Comparaison de proportions indépendantes",
+      "summary": "Compare les probabilités de succès dans deux groupes indépendants ou plus à partir de leurs effectifs de succès et de leurs dénominateurs.",
+      "question": "Les proportions de population sont-elles égales entre les groupes indépendants, ou diffèrent-elles des valeurs spécifiées ?",
+      "whenToUse": [
+        "À utiliser lorsque des unités différentes et indépendantes contribuent chacune à un résultat binaire dans chaque groupe.",
+        "Utiliser `propTest` pour une comparaison globale des proportions de deux groupes ou plus. Avec plus de deux groupes, il teste l'égalité des proportions ou, si un vecteur de référence est fourni, la proportion spécifiée de chaque groupe.",
+        "Utiliser `pairwisePropTest` après une comparaison multigroupe lorsque toutes les comparaisons par paires avec valeurs p ajustées sont nécessaires."
+      ],
+      "assumptions": [
+        "Les unités d'observation sont indépendantes au sein des groupes et entre les groupes.",
+        "Chaque groupe a un nombre de succès et un nombre total d'essais bien définis, avec la même définition du succès dans tous les groupes.",
+        "L'approximation du chi-deux dépend des effectifs attendus de succès et d'échecs ; de faibles effectifs attendus peuvent la rendre peu fiable."
+      ],
+      "interpretation": [
+        "`propTest` compare les effectifs de succès observés aux effectifs attendus sous l'hypothèse de proportions égales (à l'aide de la proportion regroupée) ou sous les proportions de groupe spécifiées.",
+        "Pour un test d'égalité entre k groupes, le test global du chi-deux a k − 1 degrés de liberté. Un résultat significatif indique que toutes les proportions ne sont pas égales, mais n'identifie pas les groupes qui diffèrent.",
+        "`pairwisePropTest` effectue un test à deux groupes pour chaque paire et ajuste les valeurs p ; l'ajustement par défaut est la méthode de Holm.",
+        "Le test global multigroupe est bilatéral. Les alternatives directionnelles ne sont disponibles que pour un ou deux groupes lorsqu'aucun vecteur de proportions de référence n'est fourni."
+      ],
+      "cautions": [
+        "Ne pas utiliser des tests pour groupes indépendants avec des mesures avant-après sur les mêmes unités.",
+        "Rapporter le numérateur et le dénominateur, et pas seulement un pourcentage.",
+        "La correction de continuité s'applique par défaut à `propTest` à un ou deux groupes et à chaque comparaison par paires, mais pas au test global multigroupe.",
+        "Des effectifs attendus inférieurs à 5 déclenchent un avertissement concernant l'approximation du chi-deux ; pour des tableaux 2 × 2 clairsemés à deux groupes, envisager un test exact approprié.",
+        "Un résultat significatif ne décrit pas à lui seul l'ampleur ou l'importance pratique de la différence ; envisager de rapporter les différences et des intervalles de confiance lorsqu'ils sont disponibles.",
+        "Les tests par paires créent des comparaisons multiples ; ne pas interpréter des valeurs p par paires non ajustées comme s'il s'agissait d'un seul test défini à l'avance."
+      ],
+      "alternatives": [
+        "Utiliser le test de McNemar pour des résultats binaires appariés dans deux conditions.",
+        "Utiliser le test Q de Cochran pour des résultats binaires répétés dans plusieurs conditions.",
+        "Utiliser la régression logistique lorsqu'un ajustement sur des covariables ou un modèle plus complexe est nécessaire."
+      ]
+    },
+    {
+      "id": "test.proportion.paired",
+      "title": "Tests pour résultats catégoriels appariés",
+      "summary": "Teste les changements ou l'homogénéité marginale de résultats catégoriels mesurés à plusieurs reprises sur les mêmes unités ou paires appariées.",
+      "question": "Les résultats catégoriels appariés changent-ils entre les conditions ou les moments ?",
+      "whenToUse": [
+        "Utiliser le test de McNemar pour des résultats binaires appariés dans deux conditions. Pour plus de deux catégories, sa forme à tableau carré teste la symétrie du tableau de transition (test généralisé de Bowker).",
+        "Utiliser le test Q de Cochran pour des résultats binaires mesurés sur les mêmes unités dans plusieurs conditions, organisés sous forme de matrice de blocs complets.",
+        "Utiliser Stuart–Maxwell pour l'homogénéité marginale lorsque les mêmes unités sont classées dans plus de deux catégories à deux occasions ou conditions."
+      ],
+      "assumptions": [
+        "Les mesures d'une même unité doivent être correctement reliées ; les unités ou blocs différents sont indépendants.",
+        "McNemar/Bowker et Stuart–Maxwell exigent que les catégories des lignes et des colonnes se réfèrent au même ensemble de catégories dans le même ordre.",
+        "Le test Q de Cochran exige des réponses binaires pour chaque condition dans chaque bloc conservé ; un bloc comportant une réponse manquante est omis.",
+        "Les valeurs p rapportées utilisent des lois de référence asymptotiques du chi-deux ; des transitions discordantes clairsemées peuvent affaiblir l'approximation."
+      ],
+      "interpretation": [
+        "Le test de McNemar 2 × 2 évalue la symétrie des deux effectifs discordants ; les paires concordantes ne contribuent pas à la statistique de test. Sa correction de continuité est activée par défaut et ne s'applique qu'aux tableaux 2 × 2.",
+        "Pour plus de deux catégories, la forme à tableau carré de `mcnemarTest` est le test de symétrie de Bowker, avec r(r − 1)/2 degrés de liberté et sans correction de continuité.",
+        "Le Q de Cochran est le test de Friedman appliqué à une matrice binaire bloc-condition, avec traitement des ex æquo ; ses degrés de liberté du chi-deux sont égaux au nombre de conditions moins un.",
+        "Stuart–Maxwell teste si les proportions marginales des catégories sont identiques entre les classifications appariées. Les catégories sans transition hors diagonale observée sont supprimées, et les degrés de liberté sont égaux au nombre de catégories restantes moins un."
+      ],
+      "cautions": [
+        "Ne pas traiter les mesures répétées comme des groupes indépendants.",
+        "Pour trois catégories ou plus, la symétrie et l'homogénéité marginale ne sont pas la même hypothèse nulle : la symétrie est plus forte. Choisir le test de symétrie de Bowker ou celui de Stuart–Maxwell selon la question de recherche.",
+        "Stuart–Maxwell ne peut pas être calculé lorsque les catégories de transition restantes forment des groupes déconnectés, car sa matrice de covariance est singulière.",
+        "Des effectifs discordants clairsemés peuvent rendre l'approximation asymptotique du chi-deux peu fiable.",
+        "Le test Q de Cochran supprime un bloc entier si une condition quelconque est manquante ; il n'utilise pas les réponses partielles de ce bloc."
+      ],
+      "alternatives": [
+        "Utiliser des tests de proportions indépendantes lorsque des unités différentes sont échantillonnées dans chaque groupe.",
+        "Utiliser un modèle logistique ou catégoriel à mesures répétées lorsqu'un ajustement sur des covariables, des dossiers répétés incomplets ou une structure de dépendance plus complexe est nécessaire."
+      ]
     }
   ]
 }
