@@ -6928,6 +6928,35 @@
         "apply-ordinary-pearson-chi-square-without-adjustment"
       ],
       "rationale": "The available methods do not adjust for clustering. Abstain instead of treating rows as independent."
+    },
+    {
+      "id": "nominal-two-variable-2x2-framework-unknown",
+      "purpose": "association",
+      "variables": [
+        {
+          "id": "group",
+          "measurement": "binary"
+        },
+        {
+          "id": "response",
+          "measurement": "binary"
+        }
+      ],
+      "design": {
+        "dependence": "independent-units",
+        "dependenceConfirmed": true,
+        "samplingScheme": "unknown"
+      },
+      "expectedQuestions": [
+        "association-inference-framework"
+      ],
+      "expectedIncluded": [],
+      "expectedAbstention": true,
+      "forbidden": [
+        "choose-fisher-from-small-cell-count-alone",
+        "choose-boschloo-without-binomial-sampling-design"
+      ],
+      "rationale": "Fisher and Boschloo use different conditioning frameworks. When the sampling scheme and inferential target are unknown, abstain rather than choose from observed cell counts."
     }
   ]
 }
