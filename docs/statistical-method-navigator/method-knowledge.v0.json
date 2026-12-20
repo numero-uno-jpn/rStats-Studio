@@ -3243,11 +3243,11 @@
         "entry": "root",
         "export": "blandAltmanRegression",
         "verifiedVersion": "1.43.0",
-        "status": "needs-integration",
+        "status": "implemented",
         "api": "blandAltmanRegression(x, y, { two: 1.96, mode: 1 }); returns fitted bias, residual spread, and limits as functions of pair mean.",
         "verifiedSource": "https://github.com/numero-uno-jpn/rStats.js/blob/v1.43.0/src/htest/blandAltmanMore.ts",
         "apiAvailability": "verified-public-export",
-        "studioExecutionStatus": "not-integrated"
+        "studioExecutionStatus": "implemented-and-verified"
       },
       "evidence": [
         {
@@ -3266,8 +3266,8 @@
       "review": {
         "status": "source-checked",
         "reviewedOn": "2026-12-20",
-        "confidence": "moderate",
-        "notes": "Exact implementation inspected; no confidence intervals are returned."
+        "confidence": "high",
+        "notes": "The lower-case public blandAltmanRegression API fits bias and absolute-residual regressions and returns conditional limits as functions of pair mean. The adapter passes mode and two=1.96, preserves pair order, and reports complete/missing pair counts because the API drops incomplete pairs. No confidence intervals are returned; interpretation is restricted to the observed pair-mean range. The nonconstant-error abstention now excludes only fixed-limit Bland–Altman so this regression alternative remains eligible."
       }
     },
     {
