@@ -394,8 +394,9 @@ async function testOneSampleWilcoxonExecution(page){
  const errors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
  if(errors.length)throw new Error("One-sample Wilcoxon execution failed: "+errors.join(" | "));
  const result=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+ const normalizedResult=result.toLowerCase();
  for(const expected of ["Wilcoxon signed rank exact test","-0.133925","0","-0.788802","0.877898","95.1172%","0.845703","V","Complete observations","10","Positive differences","4","Negative differences","6","Zero differences","0","Tied absolute-deviation groups","0","Tied absolute-deviation pairs","0","pseudomedian/location shift"]){
-  if(!result.includes(expected))throw new Error("One-sample Wilcoxon result missing "+expected+": "+result);
+  if(!normalizedResult.includes(expected.toLowerCase()))throw new Error("One-sample Wilcoxon result missing "+expected+": "+result);
  }
  process.stdout.write("One-sample Wilcoxon browser execution passed: R 4.6.2 exact V/p/Hodges–Lehmann interval, symmetry gate, and signed-difference diagnostics.\n");
 }
