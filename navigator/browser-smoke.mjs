@@ -1639,7 +1639,7 @@ async function testBinomDifferenceEquivalence(page){
  if(await selects.count()!==2)throw new Error("Binomial equivalence margin form did not expose confirmation and effect-scale fields.");
  await form.locator('input[type="number"]').first().fill(String(fixture.args.margin));
  await selects.nth(0).selectOption({label:"Yes"});
- await form.locator('input[type="text"]').first().fill("Clinical protocol section 4.2; margin justified before outcome review.");
+ await form.locator("textarea").first().fill("Clinical protocol section 4.2; margin justified before outcome review.");
  await selects.nth(1).selectOption({label:"Absolute risk / proportion difference p₁ − p₂"});
  await form.locator("button[type=submit]").click();
  const method=page.locator("#navigatorFlow .navigator-method").filter({hasText:"Two-proportion equivalence test for risk difference"});
