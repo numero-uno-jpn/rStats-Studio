@@ -437,8 +437,8 @@ test("prepares paired quantitative measurements without calculating Bland–Altm
   assert.ok(Number.isNaN(prepared.y[4]));
   assert.ok(Number.isNaN(prepared.x[5]));
   assert.ok(Number.isNaN(prepared.y[5]));
-  assert.equal(prepared.completePairs, 2);
-  assert.equal(prepared.missingPairs, 4);
+  assert.equal(prepared.completePairs, 3);
+  assert.equal(prepared.missingPairs, 3);
   assert.equal(prepared.totalRows, 6);
   assert.deepEqual(data.methodA, [10, 12, null, 15, 18, ""]);
 });
