@@ -747,3 +747,9 @@ All eight fields and all array elements were checked. The translation preserves 
 - **Existing:** 「固定／等効果メタ分析とランダム効果メタ分析」
 - **Suggested replacement:** 「固定効果（等効果）メタ分析とランダム効果メタ分析」
 - **Rationale:** 「固定／等効果」は2つの別概念を並べたように読めますが、ここでは固定効果モデルを等効果モデルとして説明しています。括弧で関係を示す方が日本語として自然で、初学者にも誤解がありません。
+
+### `meta.moderator`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the study-level (not participant-level) nature of moderator associations, the ecological-fallacy caution, the parent-model tau-squared inheritance, and the subgroup Q.b/Q.w/tauCommon distinctions. No correction proposed.
