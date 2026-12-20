@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildContingencyTable, executeFisherExact, executePearsonChiSquare } from "./method-execution.js";
+import { buildContingencyTable, executeBoschloo, executeFisherExact, executePearsonChiSquare } from "./method-execution.js";
 
 test("delegates contingency statistics to rStats.js and normalizes category labels and missing values", () => {
   const data = {
@@ -64,5 +64,34 @@ test("rejects Fisher execution when either selected variable is not binary", () 
     group: ["A", "A", "B"], outcome: ["yes", "no", "maybe"]
   }, "group", "outcome"), /exactly two observed levels/);
   assert.throws(() => executeFisherExact({ group: ["A"], outcome: ["yes"] }, "group", "outcome", null), /fisherTest export/);
+});
+
+test("orders Boschloo rows and event column from explicit study roles", () => {
+  const data = {
+    exposure: ["A", "A", "A", "A", "A", "A", "A", "A", "A", "A",
+      "B", "B", "B", "B", "B", "B", "B", "B", "B", "B"],
+    response: ["yes", "yes", "yes", "no", "no", "no", "no", "no", "no", "no",
+      "yes", "yes", "yes", "yes", "yes", "yes", "yes", "yes", "no", "no"]
+  };
+  let call;
+  const expected = { statistic: 0.034889, pValue: 0.020694732666015625, nuisanceParameter: 0.5 };
+  const execution = executeBoschloo(data, "exposure", "response", "yes", "A", "less", (table, options) => {
+    call = { table, options };
+    return expected;
+  });
+  assert.deepEqual(call.table, [[3, 7], [8, 2]]);
+  assert.deepEqual(call.options, { alternative: "less", tsmethod: "square" });
+  assert.equal(execution.methodId, "boschloo-unconditional-two-proportions");
+  assert.deepEqual(execution.rowLevels, ["A", "B"]);
+  assert.deepEqual(execution.colLevels, ["yes", "no"]);
+  assert.equal(execution.result, expected);
+});
+
+test("rejects Boschloo execution without a prespecified and observed role", () => {
+  const data = { group: ["A", "A", "B", "B"], outcome: ["yes", "no", "yes", "no"] };
+  const boschlooTest = () => ({ pValue: 1 });
+  assert.throws(() => executeBoschloo(data, "group", "outcome", "yes", "A", "unknown", boschlooTest), /prespecified Boschloo alternative/);
+  assert.throws(() => executeBoschloo(data, "group", "outcome", "maybe", "A", "less", boschlooTest), /event level is not an observed/);
+  assert.throws(() => executeBoschloo(data, "group", "outcome", "yes", "C", "less", boschlooTest), /reference group is not an observed/);
 });
 
