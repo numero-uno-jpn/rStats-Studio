@@ -1127,3 +1127,10 @@
 - Preserved the distinction between a confidence interval for the mean and a test against a reference value; expected-probability and degrees-of-freedom requirements; sample-variance denominator n−1 and Hyndman–Fan/Tukey quantile conventions; skewness/kurtosis estimator types and excess-kurtosis definition; and histogram bin, ECDF, density bandwidth and non-finite-value behavior.
 - Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 10 of 168 entries.
 - Next: translate concepts 11–15, covering frequency summaries, outlier summaries, correlation, partial correlation and ordinal association.
+
+## 2026-12-20 — Step 147: Spanish translation batch 3
+
+- Translated concepts 11–15 into Spanish: frequency/proportion tables, exploratory outlier flags, Pearson/Spearman/Kendall correlation, partial correlation and ordinal association (polychoric, polyserial and Goodman–Kruskal gamma).
+- Preserved denominator and marginal-table interpretation; 1.5-IQR as a descriptive rule and infinity handling; Pearson linear versus rank association and pairwise missing-data caveats; linear residualization and complete-matrix requirements; and latent bivariate-normal threshold assumptions, two-step versus ML estimation, and gamma's treatment of ties.
+- Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 15 of 168 entries.
+- Next: translate concepts 16–20, covering independent rank-sum tests, Brunner–Munzel, paired rank tests, k-sample rank tests and blocked rank tests.
