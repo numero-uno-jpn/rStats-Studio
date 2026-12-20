@@ -7761,6 +7761,343 @@
       ],
       "status": "source-checked",
       "notes": "Do not infer pairing from row order or equal row counts alone."
+    },
+    {
+      "version": "0.1",
+      "id": "multi-rater-agreement-prefer-fleiss-kappa",
+      "action": "prefer",
+      "methodIds": [
+        "fleiss-kappa-multiple-raters"
+      ],
+      "priority": 170,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "multi-rater-agreement"
+          },
+          {
+            "path": "studyContext.fleiss.raterColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.fleiss.raterCount",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "path": "studyContext.fleiss.subjectCount",
+            "op": "gte",
+            "value": 2
+          },
+          {
+            "path": "studyContext.fleiss.categoryCount",
+            "op": "gte",
+            "value": 2
+          },
+          {
+            "path": "studyContext.fleiss.independentSubjectsConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.fleiss.nominalScaleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.fleiss.categorySetsMatch",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.fleiss.commonCategoriesConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.fleiss.hasMissingRatings",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      },
+      "reason": {
+        "en": "Three or more raters independently classify the same independent subjects using a complete, semantically aligned nominal category set.",
+        "ja": "3名以上の評価者が、独立した同一対象を、欠測のない意味的に整合した名義カテゴリー集合で評定しています。"
+      },
+      "hardConstraint": false,
+      "evidenceRefs": [
+        "fleiss-kappa-multiple-raters"
+      ],
+      "testCaseIds": [
+        "fleiss-kappa-three-raters-nominal-complete"
+      ],
+      "status": "source-checked",
+      "notes": "Studio maps the shared category labels to numeric codes and calls kappamFleiss with exact:false. The API's value, z statistic, and p-value are authoritative."
+    },
+    {
+      "version": "0.1",
+      "id": "multi-rater-agreement-abstain-missing-ratings",
+      "action": "abstain",
+      "methodIds": [],
+      "priority": 255,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "multi-rater-agreement"
+          },
+          {
+            "path": "studyContext.fleiss.hasMissingRatings",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      "reason": {
+        "en": "At least one selected rater column contains missing ratings. The public kappamFleiss API requires a complete matrix; do not silently drop subjects or impute ratings.",
+        "ja": "選択した評価者列に欠測評定があります。公開kappamFleiss APIは完全な行列を要求するため、対象の暗黙除外や評定の補完をしてはいけません。"
+      },
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "fleiss-kappa-multiple-raters"
+      ],
+      "testCaseIds": [
+        "fleiss-kappa-missing-ratings"
+      ],
+      "status": "source-checked",
+      "notes": "The UI reports the number of missing ratings from the selected columns."
+    },
+    {
+      "version": "0.1",
+      "id": "multi-rater-agreement-abstain-category-set-mismatch",
+      "action": "abstain",
+      "methodIds": [],
+      "priority": 250,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "multi-rater-agreement"
+          },
+          {
+            "path": "studyContext.fleiss.raterCount",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "path": "studyContext.fleiss.categorySetsMatch",
+            "op": "eq",
+            "value": false
+          }
+        ]
+      },
+      "reason": {
+        "en": "The selected raters do not have the same observed category set, so their labels cannot be mapped to a shared nominal scale safely.",
+        "ja": "選択した評価者間で観測カテゴリー集合が一致せず、共通の名義尺度へ安全に対応づけられません。"
+      },
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "fleiss-kappa-multiple-raters"
+      ],
+      "testCaseIds": [
+        "fleiss-kappa-category-set-mismatch"
+      ],
+      "status": "source-checked",
+      "notes": "Do not align category sets by sorted position."
+    },
+    {
+      "version": "0.1",
+      "id": "multi-rater-agreement-abstain-dependent-subjects",
+      "action": "abstain",
+      "methodIds": [],
+      "priority": 245,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "multi-rater-agreement"
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.fleiss.independentSubjectsConfirmed",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "path": "studyContext.fleiss.independentSubjectsConfirmed",
+                "op": "eq",
+                "value": "unsure"
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "Independent subjects and one rating row per subject are not confirmed. Repeated rows or dependent subjects violate the intended Fleiss-kappa design.",
+        "ja": "独立した対象と対象ごとに1行の評定構造が確認されていません。反復行や依存する対象は想定するFleissのκの設計に適合しません。"
+      },
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "fleiss-kappa-multiple-raters"
+      ],
+      "testCaseIds": [
+        "fleiss-kappa-dependent-subjects"
+      ],
+      "status": "source-checked",
+      "notes": "Do not infer subject independence from row count."
+    },
+    {
+      "version": "0.1",
+      "id": "multi-rater-agreement-abstain-nominal-scale",
+      "action": "abstain",
+      "methodIds": [],
+      "priority": 240,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "multi-rater-agreement"
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.fleiss.nominalScaleConfirmed",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "path": "studyContext.fleiss.nominalScaleConfirmed",
+                "op": "eq",
+                "value": "unsure"
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "Fleiss' kappa is nominal and does not apply ordinal weights. An ordered rating scale requires a different agreement estimand and method.",
+        "ja": "Fleissのκは名義尺度であり、順序重みを適用しません。順序尺度には異なる一致度の推定対象と手法が必要です。"
+      },
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "fleiss-kappa-multiple-raters"
+      ],
+      "testCaseIds": [
+        "fleiss-kappa-ordered-scale"
+      ],
+      "status": "source-checked",
+      "notes": "Numeric codes are labels only; their numeric distance is not used."
+    },
+    {
+      "version": "0.1",
+      "id": "multi-rater-agreement-abstain-common-category-meaning",
+      "action": "abstain",
+      "methodIds": [],
+      "priority": 235,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "multi-rater-agreement"
+          },
+          {
+            "path": "studyContext.fleiss.nominalScaleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.fleiss.commonCategoriesConfirmed",
+                "op": "eq",
+                "value": false
+              },
+              {
+                "path": "studyContext.fleiss.commonCategoriesConfirmed",
+                "op": "eq",
+                "value": "unsure"
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The common nominal categories and their meanings are not confirmed across all selected raters.",
+        "ja": "選択したすべての評価者で、共通の名義カテゴリーとその意味が確認されていません。"
+      },
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "fleiss-kappa-multiple-raters"
+      ],
+      "testCaseIds": [
+        "fleiss-kappa-common-category-meaning-unconfirmed"
+      ],
+      "status": "source-checked",
+      "notes": "Identical labels alone do not establish common meaning."
+    },
+    {
+      "version": "0.1",
+      "id": "multi-rater-agreement-abstain-too-few-raters-or-uncertain-selection",
+      "action": "abstain",
+      "methodIds": [],
+      "priority": 230,
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "eq",
+            "value": "multi-rater-agreement"
+          },
+          {
+            "any": [
+              {
+                "path": "studyContext.fleiss.raterColumnIds",
+                "op": "eq",
+                "value": "unsure"
+              },
+              {
+                "all": [
+                  {
+                    "path": "studyContext.fleiss.raterColumnIds",
+                    "op": "exists",
+                    "value": true
+                  },
+                  {
+                    "path": "studyContext.fleiss.raterCount",
+                    "op": "lt",
+                    "value": 3
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The selected rater columns are unknown or fewer than three. This route is reserved for three or more raters; two raters use the separate Cohen-kappa route.",
+        "ja": "評価者列が不明、または3列未満です。このルートは3名以上の評価者を対象とし、2名の場合は別のCohenのκルートを使用します。"
+      },
+      "hardConstraint": true,
+      "evidenceRefs": [
+        "fleiss-kappa-multiple-raters",
+        "cohen-kappa-two-raters"
+      ],
+      "testCaseIds": [
+        "fleiss-kappa-too-few-raters",
+        "fleiss-kappa-uncertain-rater-selection"
+      ],
+      "status": "source-checked",
+      "notes": "The multi-select UI enforces a minimum of three selected columns."
     }
   ],
   "selectionPolicy": {
