@@ -433,3 +433,11 @@ Boschloo's route requires explicit confirmation of all interpretation-defining r
 - Paired results report AUC 1, AUC 2, AUC difference, p-value, Z statistic, and DeLong confidence interval. Unpaired results report both AUCs, AUC difference, p-value, D statistic/df, and per-cohort class counts; no confidence interval is claimed for the unpaired test.
 - GitHub Actions run [50598622779](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50598622779) passed all 170 Node.js tests and Chromium smoke checks for both paired and unpaired execution.
 - Remaining ROC extensions are bootstrap comparison, whole-curve permutation, sensitivity/specificity at fixed operating points, and partial AUC. These require separate estimand questions and should not be mixed into the default AUC comparison route.
+
+
+### Twenty-first verification — ROC stochastic-method reproducibility gate (2026-12-20)
+
+- Rechecked the exact v1.43.0 `rocTest` implementation, root barrel, test entry barrel, RNG source, and package export map before expanding beyond DeLong.
+- Confirmed that bootstrap and Venkatraman consume the shared random stream. Although `setSeed` exists internally, it is not exported from the public root or a public `./random` subpath in the pinned package.
+- Consequently bootstrap, permutation, fixed-specificity/fixed-sensitivity, and partial-AUC comparison routes are deferred. They must not be exposed as reproducible Navigator analyses until a supported public seed/state API is available.
+- The paired and unpaired DeLong routes remain the verified deterministic comparison scope. Audit details are in `roc-analysis-audit.md`.
