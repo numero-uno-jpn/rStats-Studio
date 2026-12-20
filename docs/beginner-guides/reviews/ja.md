@@ -537,3 +537,16 @@ All eight fields and all array elements were checked. The translation preserves 
 - **Existing:** 「一般化応答分布とリンクにランダム効果を組み合わせ、クラスター化または反復された非Gaussianアウトカムをモデル化します。」
 - **Suggested replacement:** 「一般化線形モデルの応答分布とリンク関数にランダム効果を組み合わせ、クラスター化または反復測定された正規分布以外のアウトカムをモデル化します。」
 - **Rationale:** 「一般化応答分布」は日本語として不自然で、GLMの応答分布を指すことが分かりにくくなっています。また「反復されたアウトカム」より「反復測定されたアウトカム」の方が統計デザインを明確に表します。
+
+### `model.mixed.ordinal`
+
+**Status:** reviewed — findings.
+
+All eight fields and all array elements were checked. The translation preserves the proportional-odds assumption, threshold-structure distinction, random-effect prediction modes, quadrature restrictions, Hessian diagnostics, and nested-model comparison requirements.
+
+**Finding 1**
+- **Field:** `cautions[2]`
+- **Severity:** Minor (terminology / potential ambiguity)
+- **Existing:** 「ランダム効果0での母集団予測は、ランダム効果分布で平均化した周辺確率ではありません。」
+- **Suggested replacement:** 「ランダム効果を0に固定した予測は、ランダム効果の分布について平均化した周辺確率ではありません。」
+- **Rationale:** 「母集団予測」は母集団平均効果や周辺予測と誤解される可能性があります。実際の計算内容である「ランダム効果を0に固定した予測」と直接表現すると、条件付き予測と周辺確率の違いが明確になります。
