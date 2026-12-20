@@ -1423,3 +1423,8 @@
 
 - Spanish locale now contains 115/168 concepts. Concepts 111–115 cover clustering, MDS, factor analysis, LDA and Naive Bayes.
 - Next batch: concepts 116–120 (canonical correlation, correspondence analysis, MANOVA, Shewhart control charts and CUSUM/EWMA charts).
+
+## 2026-12-20 — Spanish localization batch 24
+
+- Spanish locale now contains 120/168 concepts. Concepts 116–120 cover canonical correlation, correspondence analysis, MANOVA, Shewhart and CUSUM/EWMA charts.
+- Next batch: concepts 121–125 (multivariate control charts, count overdispersion, Pareto analysis, process capability and z tests).
