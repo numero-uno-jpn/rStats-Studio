@@ -1311,7 +1311,7 @@ test("diagnostic role questions require explicit column selection", () => {
 test("paired mean purpose is offered only with two usable quantitative measurement columns",()=>{
  const pairedProfile={rowCount:6,columns:[
   {id:"column:before",name:"before",storageType:"number",inferredMeasurement:"continuous",nValid:6,nMissing:0,nUnique:6,observedLevels:[1,2,3,4,5,6],possibleIdentifierSignals:[],possibleRoleSignals:[],distributionSignals:[]},
-  {id:"column:after",name:"after",storageType:"number",inferredMeasurement:"positive-continuous",nValid:6,nMissing:0,nUnique:6,observedLevels:[2,3,4,5,6,7],possibleIdentifierSignals:[],possibleRoleSignals:[],distributionSignals:[]},
+  {id:"column:after",name:"after",storageType:"number",inferredMeasurement:"unknown",nValid:6,nMissing:0,nUnique:6,observedLevels:[2,3,4,5,6,7],possibleIdentifierSignals:[],possibleRoleSignals:[],distributionSignals:[]},
   {id:"column:participant_id",name:"participant_id",storageType:"number",inferredMeasurement:"identifier",nValid:6,nMissing:0,nUnique:6,observedLevels:[1,2,3,4,5,6],possibleIdentifierSignals:["name-suggests-id"],possibleRoleSignals:[],distributionSignals:[]}
  ],dataQuality:{}};
  assert.deepEqual(getPairedMeanColumnCandidates(pairedProfile).map(option=>option.value),["column:before","column:after"]);
