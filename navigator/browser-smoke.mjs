@@ -427,7 +427,10 @@ async function testAgreementKappa(page) {
   await page.goto(baseUrl);
   await page.locator("#csv").setInputFiles({ name: "two-rater-agreement.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
   await page.waitForFunction(() => document.querySelector("#dataset")?.textContent === "two-rater-agreement.csv");
-  await answerQuestion(page, "What do you want to establish from this dataset?", "Assess agreement across repeated measurements or raters");
+  await page.locator('[data-sheet="navigator"]').click();
+  await page.locator("#navQuestionForm").waitFor();
+  await page.waitForFunction(() => document.querySelectorAll("#profileTable tbody tr").length === 2);
+  await answerQuestion(page, "What do you want to establish", "Assess agreement across repeated measurements or raters");
   await answerProfileOption(page, "Which column contains the first rater", "raterA (");
   await answerProfileOption(page, "Which column contains the second rater", "raterB (");
   await answerQuestion(page, "Did both raters assess the same units", "Yes");
