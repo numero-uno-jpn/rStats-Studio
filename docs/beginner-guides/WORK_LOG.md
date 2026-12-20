@@ -1948,3 +1948,10 @@
 - Remaining high-overlap pairs were retained because they state distinct facts (for example, Fisher versus Pearson, ADF versus KPSS, binomial versus Poisson overdispersion, and mediator versus outcome paths).
 - Re-ran exact-key and cross-file validation after the edits: **0 errors** across 168 concepts, 923 exports and all eight locales (168 entries each).
 - Next: continue the translation editorial pass, then verify final branch HEAD and report the current committed state without merging or rebasing.
+
+## 2026-12-20 — Translation review manual
+
+- Added `TRANSLATION_REVIEW_MANUAL.md` for independent review of all seven translations against English (168 concepts per locale).
+- The manual defines per-concept/per-field coverage, statistical-semantic checks, locale and terminology checks, severity levels, evidence requirements, actionable replacement proposals, and an explicit review-only/no-edit rule.
+- It requires separate locale reports and prevents a locale from being marked passed when any concept is unreviewed or blocked.
+- No translation data was changed in this step.
