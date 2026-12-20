@@ -111,14 +111,7 @@ export function getCorrelationVariableCandidates(profile, excludedColumnId) {
 }
 
 export function getCorrelationSelectedVariableCandidates(profile, studyContext = {}) {
-  const selectedIds = [
-    studyContext.correlation?.variableAColumnId,
-    studyContext.correlation?.variableBColumnId
-  ].filter(Boolean);
-  return selectedIds
-    .map(id => findColumn(profile, id))
-    .filter(column => isUsableColumn(column) && CORRELATION_MEASUREMENTS.has(columnMeasurement(column)))
-    .map(column => columnOption(column));
+  return getCorrelationVariableCandidates(profile, studyContext.correlation?.variableAColumnId);
 }
 
 export function getCorrelationTargetOptions(profile, studyContext = {}) {
