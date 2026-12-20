@@ -454,6 +454,7 @@ const rocProfile = {
     { id: "column:status", name: "status", storageType: "string", inferredMeasurement: "binary", nValid: 6, nMissing: 0, nUnique: 2, observedLevels: ["control", "case"], possibleIdentifierSignals: [], distributionSignals: [] },
     { id: "column:marker", name: "marker", storageType: "number", inferredMeasurement: "continuous", nValid: 6, nMissing: 0, nUnique: 6, observedLevels: [1, 2, 3, 4, 5, 6], possibleIdentifierSignals: [], distributionSignals: [] },
     { id: "column:marker2", name: "marker2", storageType: "number", inferredMeasurement: "continuous", nValid: 6, nMissing: 0, nUnique: 6, observedLevels: [1.5, 2.5, 3.5, 4.5, 5.5, 6.5], possibleIdentifierSignals: [], distributionSignals: [] },
+{ id: "column:cohort", name: "cohort", storageType: "string", inferredMeasurement: "binary", nValid: 6, nMissing: 0, nUnique: 2, observedLevels: ["A", "B"], possibleIdentifierSignals: [], distributionSignals: [] },
     { id: "column:status2", name: "status2", storageType: "string", inferredMeasurement: "binary", nValid: 6, nMissing: 0, nUnique: 2, observedLevels: ["control", "case"], possibleIdentifierSignals: [], distributionSignals: [] }
   ]
 }
@@ -639,4 +640,84 @@ test("changing a ROC comparison marker invalidates dependent questions and answe
  assert.equal(result.studyContext.rocComparison.marker2ColumnId,undefined);
  assert.equal(result.studyContext.rocComparison.marker1Direction,undefined);
  assert.equal(result.answeredQuestionIds.includes("roc-comparison-confidence-level"),false);
+});
+
+
+const unpairedRocProfile = {
+ ...rocProfile,
+ rowCount: 8,
+ columns: rocProfile.columns.map(column => {
+  if(column.id==="column:marker"||column.id==="column:marker2")return {...column,nValid:4,nMissing:4};
+  if(column.id==="column:status"||column.id==="column:status2"||column.id==="column:cohort")return {...column,nValid:8,nMissing:0};
+  return column;
+ })
+};
+
+test("unpaired ROC intake requires two disjoint cohorts and an explicit independence confirmation",()=>{
+ let context={analysisPurpose:"roc-comparison"},answered=[];
+ let question=getNextQuestion(questions,rules,unpairedRocProfile,context,answered);
+ assert.equal(question?.id,"research-question");
+ let result=applyQuestionAnswer(context,question,"Compare two markers from independent cohorts.",unpairedRocProfile,answered);
+ context=result.studyContext;answered=result.answeredQuestionIds;
+ question=getNextQuestion(questions,rules,unpairedRocProfile,context,answered);
+ assert.equal(question?.id,"roc-comparison-reference-standard-column");
+ result=applyQuestionAnswer(context,question,"column:status",unpairedRocProfile,answered);context=result.studyContext;answered=result.answeredQuestionIds;
+ question=getNextQuestion(questions,rules,unpairedRocProfile,context,answered);
+ assert.equal(question?.id,"roc-comparison-marker1-column");
+ result=applyQuestionAnswer(context,question,"column:marker",unpairedRocProfile,answered);context=result.studyContext;answered=result.answeredQuestionIds;
+ question=getNextQuestion(questions,rules,unpairedRocProfile,context,answered);
+ assert.equal(question?.id,"roc-comparison-marker2-column");
+ result=applyQuestionAnswer(context,question,"column:marker2",unpairedRocProfile,answered);context=result.studyContext;answered=result.answeredQuestionIds;
+ question=getNextQuestion(questions,rules,unpairedRocProfile,context,answered);
+ assert.equal(question?.id,"roc-comparison-reference-standard-definition");
+ result=applyQuestionAnswer(context,question,"Pathology within seven days",unpairedRocProfile,answered);context=result.studyContext;answered=result.answeredQuestionIds;
+ question=getNextQuestion(questions,rules,unpairedRocProfile,context,answered);
+ assert.equal(question?.id,"roc-comparison-case-level");
+ result=applyQuestionAnswer(context,question,"case",unpairedRocProfile,answered);context=result.studyContext;answered=result.answeredQuestionIds;
+ question=getNextQuestion(questions,rules,unpairedRocProfile,context,answered);
+ assert.equal(question?.id,"roc-comparison-marker1-direction");
+ result=applyQuestionAnswer(context,question,"<",unpairedRocProfile,answered);context=result.studyContext;answered=result.answeredQuestionIds;
+ question=getNextQuestion(questions,rules,unpairedRocProfile,context,answered);
+ assert.equal(question?.id,"roc-comparison-marker2-direction");
+ result=applyQuestionAnswer(context,question,"<",unpairedRocProfile,answered);context=result.studyContext;answered=result.answeredQuestionIds;
+ question=getNextQuestion(questions,rules,unpairedRocProfile,context,answered);
+ assert.equal(question?.id,"roc-comparison-subject-design");
+ result=applyQuestionAnswer(context,question,"separate-independent-cohorts",unpairedRocProfile,answered);context=result.studyContext;answered=result.answeredQuestionIds;
+ question=getNextQuestion(questions,rules,unpairedRocProfile,context,answered);
+ assert.equal(question?.id,"roc-comparison-cohort-column");
+ result=applyQuestionAnswer(context,question,"column:cohort",unpairedRocProfile,answered);context=result.studyContext;answered=result.answeredQuestionIds;
+ question=getNextQuestion(questions,rules,unpairedRocProfile,context,answered);
+ assert.equal(question?.id,"roc-comparison-cohort1-level");
+ result=applyQuestionAnswer(context,question,"A",unpairedRocProfile,answered);context=result.studyContext;answered=result.answeredQuestionIds;
+ question=getNextQuestion(questions,rules,unpairedRocProfile,context,answered);
+ assert.equal(question?.id,"roc-comparison-cohort2-level");
+ result=applyQuestionAnswer(context,question,"B",unpairedRocProfile,answered);context=result.studyContext;answered=result.answeredQuestionIds;
+ question=getNextQuestion(questions,rules,unpairedRocProfile,context,answered);
+ assert.equal(question?.id,"roc-comparison-independent-cohorts");
+ result=applyQuestionAnswer(context,question,"independent-disjoint-subjects",unpairedRocProfile,answered);context=result.studyContext;answered=result.answeredQuestionIds;
+ question=getNextQuestion(questions,rules,unpairedRocProfile,context,answered);
+ assert.equal(question?.id,"roc-comparison-unpaired-missing-policy");
+ result=applyQuestionAnswer(context,question,"exclude-complete-pairs-prespecified",unpairedRocProfile,answered);context=result.studyContext;answered=result.answeredQuestionIds;
+ assert.equal(getNextQuestion(questions,rules,unpairedRocProfile,context,answered),null);
+ const decision=buildRecommendations(methods,rules,context);
+ assert.equal(decision.recommendations.some(item=>item.methodId==="compare-two-roc-curves"),true);
+ assert.equal(decision.recommendations.find(item=>item.methodId==="compare-two-roc-curves")?.runnable,true);
+});
+
+test("unpaired ROC route abstains when cohort independence or within-cohort missingness is unresolved",()=>{
+ const base={analysisPurpose:"roc-comparison",rocComparison:{
+  referenceStandardColumnId:"column:status",marker1ColumnId:"column:marker",marker2ColumnId:"column:marker2",
+  referenceStandardDefinition:"Pathology",caseLevel:"case",marker1Direction:"<",marker2Direction:"<",
+  subjectDesign:"separate-independent-cohorts",cohortColumnId:"column:cohort",cohort1Level:"A",cohort2Level:"B",
+  independentCohortsConfirmed:"independent-disjoint-subjects",hasMissingValues:true,
+  missingHandling:"exclude-complete-pairs-prespecified",columnsDistinct:true
+ }};
+ for(const [patch,id] of [
+  [{independentCohortsConfirmed:"overlap-or-uncertain"},"roc-comparison-abstain-cohort-overlap"],
+  [{missingHandling:"not-prespecified"},"roc-comparison-abstain-unpaired-missing-policy"]
+ ]){
+  const decision=buildRecommendations(methods,rules,{...base,rocComparison:{...base.rocComparison,...patch}});
+  assert.equal(decision.abstentions.some(rule=>rule.id===id),true);
+  assert.equal(decision.recommendations.some(item=>item.methodId==="compare-two-roc-curves"),false);
+ }
 });
