@@ -1172,3 +1172,9 @@
 
 - Added Japanese translations for autocorrelation/cross-correlation diagnostics, autoregressive models, classical/STL decomposition, missing-value interpolation and time-series outlier cleaning.
 - Extended the glossary for dependence diagnostics, decomposition components and preprocessing. Japanese coverage is now **135 / 168**.
+
+
+## 2026-12-20 — Step 145: Japanese translation batch 28
+
+- Added Japanese translations for Williams/Shirley–Williams dose-control tests, unit-root/stationarity tests, cointegration, spectral analysis and nonlinear time-series diagnostics.
+- Extended the glossary for ordered dose tests and frequency-domain/time-series concepts. Japanese coverage is now **140 / 168**.

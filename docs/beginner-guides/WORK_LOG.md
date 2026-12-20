@@ -651,3 +651,10 @@
 - Translated five concepts covering ACF/PACF/CCF and white-noise tests, AR models, decomposition, interpolation and outlier cleaning.
 - Preserved lag conventions and fitdf, AR-versus-ARIMA scope, decomposition cycle requirements, deterministic interpolation limitations, and the distinction between outlier flags and a cleaned series.
 - Added Japanese terminology. Japanese locale currently contains 135 of 168 entries.
+
+
+## 2026-12-20 — Step 81: Japanese translation batch 28
+
+- Translated five concepts covering ordered dose-versus-control inference and time-series stationarity, long-run relations, frequency-domain structure and nonlinear dependence.
+- Preserved parametric versus rank-based dose procedures, opposite unit-root/stationarity nulls, cointegration table bounds, cumulative-periodogram reference-band interpretation and randomized White-test reproducibility.
+- Added Japanese terminology. Japanese locale currently contains 140 of 168 entries.

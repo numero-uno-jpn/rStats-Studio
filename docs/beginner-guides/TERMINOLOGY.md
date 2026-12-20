@@ -346,3 +346,15 @@ Use 「有意でない」 rather than 「差がない」 when describing a non-s
 | interpolation | 補間 |
 | outlier screening | 外れ値スクリーニング |
 | moving average | 移動平均 |
+
+| Williams' test | Williams検定 |
+| Shirley–Williams test | Shirley–Williams検定 |
+| unit root | 単位根 |
+| stationarity | 定常性 |
+| cointegration | 共和分 |
+| spectral analysis | スペクトル分析 |
+| periodogram | 周期図 |
+| spectral density | スペクトル密度 |
+| coherency | コヒーレンス |
+| phase | 位相 |
+| nonlinear dependence | 非線形依存 |
