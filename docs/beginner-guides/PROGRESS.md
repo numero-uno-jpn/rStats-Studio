@@ -564,3 +564,9 @@
 - Reviewed the public contracts for `tmerge`, `survSplit`, `coxme`, `cuminc` and `crr`.
 - Added time-dependent interval construction and tie rules, coxme's Gaussian random effects/sparse approximation/exact time handling, Aalen–Johansen and Gray behavior, and Fine–Gray cause/censor coding, censoring weights, cengroup and convergence details.
 - Marked four concepts reviewed. Cumulative reviewed concepts: **98**; remaining drafts: **70**.
+
+## 2026-12-20 — Step 86: review parametric survival regression and RMST
+
+- Reviewed the public contracts for `survreg` and `rmst2`.
+- Added censoring/distribution defaults, t-family degrees of freedom, interval-data requirements, positive weights and strata/scale restrictions; clarified RMST/RMTL estimands, default common follow-up horizon, explicit tau bounds and arm/status data handling.
+- Marked two concepts reviewed. Cumulative reviewed concepts: **100**; remaining drafts: **68**.

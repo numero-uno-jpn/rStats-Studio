@@ -4913,7 +4913,10 @@
         "Right, left and interval censoring are supported; counting-process start/stop data are not.",
         "Strata can have separate log-scales, subject to restrictions on fixed scale options.",
         "The AFT interpretation describes how covariates accelerate or decelerate survival time, not a Cox hazard ratio.",
-        "Rows with missing time, status or predictors are dropped."
+        "Rows with missing time, status or predictors are dropped.",
+        "The default censoring type is right and the default distribution is Weibull. Supported distributions include t, Weibull, Gaussian, extreme-value, logistic, exponential, Rayleigh, log-Gaussian/log-normal and log-logistic.",
+        "Interval-censored data require time2. The t distribution defaults to 4 degrees of freedom and requires at least 3; df and parms are aliases and cannot both be supplied.",
+        "Case weights must be strictly positive. A fixed scale cannot be combined with multiple strata, and counting-process Surv(start, stop, status) data are not supported."
       ]
     },
     "sourceRefs": [
@@ -4924,9 +4927,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify scale parameterization and interpretation for each supported family; distinguish AFT time ratios from hazard ratios.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed survreg censoring types, Weibull/right defaults, supported distributions, t df minimum/default, interval time2 requirement, positive weights, strata/scale restriction and lack of counting-process support.",
+      "languageReview": "English explanation reviewed against the verified parametric-survival and RMST contracts."
     },
     "schemaVersion": "0.1.0"
   },
@@ -4964,7 +4967,10 @@
         "The treatment-arm indicator must be coded 0/1 at times up to tau.",
         "Unadjusted arm estimates use Kaplan–Meier curves; covariate adjustment uses Tian, Zhao and Wei estimating equations.",
         "Rows with missing time, status, arm or covariates are omitted; invalid status codes are dropped with a warning.",
-        "Interpret the contrast only over the chosen tau; changing tau changes the estimand."
+        "Interpret the contrast only over the chosen tau; changing tau changes the estimand.",
+        "When tau is omitted, it is set to the largest follow-up time allowed by both arms. An explicit tau must be no earlier than the first retained observation and no later than that common upper bound.",
+        "Both arm codes 0 and 1 must be represented at times up to tau; other arm levels beyond tau are tolerated only when they do not reach the analysis horizon.",
+        "Rows missing time, status, arm or covariates are omitted before analysis; status values outside the accepted event/censor codes are dropped with a warning."
       ]
     },
     "sourceRefs": [
@@ -4980,9 +4986,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify the exact set of arm contrasts and CI/p-value outputs; document tau selection carefully.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed rmst2 RMST/RMTL estimands, default tau upper bound, explicit tau limits, two-arm coding at tau, missing/invalid status handling and unadjusted versus adjusted estimation.",
+      "languageReview": "English explanation reviewed against the verified parametric-survival and RMST contracts."
     },
     "schemaVersion": "0.1.0"
   },

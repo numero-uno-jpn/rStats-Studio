@@ -2689,13 +2689,15 @@
       "question": "How do predictors change the distribution or typical time to event under a chosen parametric model?",
       "whenToUse": [
         "Use when a parametric survival-time distribution is scientifically plausible or useful for extrapolation.",
-        "Choose a distribution such as Weibull, extreme-value, logistic, Gaussian or t according to the shape and interpretation required."
+        "Choose a distribution such as Weibull, extreme-value, logistic, Gaussian or t according to the shape and interpretation required.",
+        "Supported censoring types are right, left, interval and interval2. Counting-process start/stop data are not supported."
       ],
       "assumptions": [
         "The chosen parametric distribution and its tail behavior are appropriate.",
         "Right, left or interval censoring must be correctly represented.",
         "The current implementation does not support counting-process start/stop data.",
-        "The default distribution is Weibull."
+        "The default distribution is Weibull.",
+        "The default censoring type is right and the default distribution is Weibull. The t distribution defaults to 4 degrees of freedom (minimum 3); interval-censored data require a second time value."
       ],
       "interpretation": [
         "In an AFT interpretation, exponentiated coefficients are time ratios: values above one indicate longer event times under the model's coding.",
@@ -2705,7 +2707,8 @@
       "cautions": [
         "AFT time ratios are not Cox hazard ratios.",
         "A wrong tail distribution can make long-term extrapolation unreliable.",
-        "The default Weibull model should not be selected without checking fit."
+        "The default Weibull model should not be selected without checking fit.",
+        "Case weights must be strictly positive. A fixed scale cannot be combined with multiple strata; missing model rows are omitted."
       ],
       "alternatives": [
         "Use Cox regression when leaving the baseline hazard unspecified is preferred.",
@@ -2725,7 +2728,8 @@
         "The time horizon tau is within the follow-up range supported by both arms.",
         "The two-arm indicator is coded 0/1 in the implementation.",
         "Unadjusted estimates use Kaplan–Meier curves; covariate-adjusted contrasts use Tian, Zhao and Wei estimating equations.",
-        "Censoring must be handled appropriately for the survival estimator."
+        "Censoring must be handled appropriately for the survival estimator.",
+        "If tau is omitted, it is set to the largest follow-up time supported by both arms. An explicit tau must be at least the first retained observation and no greater than that common upper bound."
       ],
       "interpretation": [
         "RMST is the area under the survival curve from time zero to tau.",
@@ -2735,7 +2739,8 @@
       "cautions": [
         "Changing tau changes the estimand and can change the result.",
         "If follow-up is sparse near tau, the estimate can be unstable.",
-        "RMST is not the same as median survival time or a hazard ratio."
+        "RMST is not the same as median survival time or a hazard ratio.",
+        "Both arm codes 0 and 1 must be represented through tau. Rows missing time, status, arm or covariates are omitted, and unsupported status codes are dropped with a warning."
       ],
       "alternatives": [
         "Use Cox regression for a proportional-hazards effect summary.",
