@@ -485,6 +485,68 @@ async function testOrdinalCorrelation(page) {
   process.stdout.write("Ordinal Spearman browser check passed: category order confirmed before rank coding and execution.\n");
 }
 
+async function testIndependentProportions(page) {
+  const csv = "group,outcome\\nA,event\\nA,event\\nA,none\\nA,none\\nB,event\\nB,none\\nB,none\\nB,none\\nC,event\\nC,event\\nC,event\\nC,none\\n";
+  await page.goto(baseUrl);
+  await page.locator("#csv").setInputFiles({ name: "three-group-proportions.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+  await page.waitForFunction(() => document.querySelector("#dataset")?.textContent === "three-group-proportions.csv");
+  await page.locator('[data-sheet="navigator"]').click();
+  await page.locator("#navQuestionForm").waitFor();
+  await page.waitForFunction(() => document.querySelectorAll("#profileTable tbody tr").length === 2);
+  await answerQuestion(page, "What do you want to establish", "Compare event proportions across independent groups");
+  await page.locator("#navQuestionForm textarea").fill("Are the event proportions equal across the three independent groups?");
+  await page.locator("#navQuestionForm button[type=submit]").click();
+  await answerProfileOption(page, "Which column identifies the independent groups", "group (");
+  await answerProfileOption(page, "Which column records the binary event outcome", "outcome (");
+  await answerQuestion(page, "Which outcome level counts as the event or success", "event");
+  await answerQuestion(page, "Does each row represent one independent Bernoulli trial", "Yes");
+  await answerQuestion(page, "Which inferential framework was prespecified", "Asymptotic chi-square test of equality of proportions");
+  await answerQuestion(page, "Is an omnibus test of equality across all groups sufficient", "Yes, omnibus equality is the target");
+  await page.locator("#navigatorFlow .navigator-method h4").filter({ hasText: "Test of independent proportions" }).waitFor();
+  await page.locator('[data-navigator-run="independent-proportions-test"]').click();
+  const resultText = await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+  if (!resultText.includes("0.367879") || !resultText.includes("0.5") ||
+      !resultText.includes("0.25") || !resultText.includes("0.75") ||
+      !resultText.includes("Chi-squared approximation may be incorrect")) {
+    throw new Error("Unexpected three-group propTest result: " + resultText);
+  }
+  process.stdout.write("Three-group propTest browser check passed: X-squared=2, df=2, p=0.367879, warning displayed.\\n");
+}
+
+async function testTwoGroupProportions(page) {
+  const rows = ["group,outcome"];
+  for (let i = 0; i < 8; i++) rows.push("control,event");
+  for (let i = 0; i < 2; i++) rows.push("control,none");
+  for (let i = 0; i < 3; i++) rows.push("treated,event");
+  for (let i = 0; i < 7; i++) rows.push("treated,none");
+  const csv = rows.join("\\n") + "\\n";
+  await page.goto(baseUrl);
+  await page.locator("#csv").setInputFiles({ name: "two-group-risk-difference.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+  await page.waitForFunction(() => document.querySelector("#dataset")?.textContent === "two-group-risk-difference.csv");
+  await page.locator('[data-sheet="navigator"]').click();
+  await page.locator("#navQuestionForm").waitFor();
+  await page.waitForFunction(() => document.querySelectorAll("#profileTable tbody tr").length === 2);
+  await answerQuestion(page, "What do you want to establish", "Compare event proportions across independent groups");
+  await page.locator("#navQuestionForm textarea").fill("Compare the event proportion in treated versus control.");
+  await page.locator("#navQuestionForm button[type=submit]").click();
+  await answerProfileOption(page, "Which column identifies the independent groups", "group (");
+  await answerProfileOption(page, "Which column records the binary event outcome", "outcome (");
+  await answerQuestion(page, "Which outcome level counts as the event or success", "event");
+  await answerQuestion(page, "Does each row represent one independent Bernoulli trial", "Yes");
+  await answerQuestion(page, "Which inferential framework was prespecified", "Asymptotic chi-square test of equality of proportions");
+  await answerQuestion(page, "Which group should be first in the two-group contrast", "treated");
+  await answerQuestion(page, "Is the risk difference the intended two-group effect measure", "Yes, risk difference");
+  await page.locator("#navigatorFlow .navigator-method h4").filter({ hasText: "Test of independent proportions" }).waitFor();
+  await page.locator('[data-navigator-run="independent-proportions-test"]').click();
+  const resultText = await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+  if (resultText.indexOf("treated") > resultText.indexOf("control") ||
+      !resultText.includes("95% CI for risk difference") ||
+      !resultText.includes("0.3") || !resultText.includes("0.8")) {
+    throw new Error("Unexpected two-group risk-difference result: " + resultText);
+  }
+  process.stdout.write("Two-group propTest browser check passed: selected first-group order and risk-difference interval displayed.\\n");
+}
+
 async function testAgreementKappa(page) {
   const csv = "raterA,raterB\nlow,low\nmedium,medium\nhigh,medium\nlow,low\nmedium,high\nhigh,high\n";
   await page.goto(baseUrl);
@@ -699,6 +761,10 @@ try {
   await testCorrelation(correlationPage, "Pairwise concordance (Kendall tau)", "kendall-tau-correlation", "0.733333", "0.0555556");
   await testOrdinalCorrelation(correlationPage);
   await correlationPage.close();
+  const proportionsPage = await browser.newPage();
+  await testIndependentProportions(proportionsPage);
+  await testTwoGroupProportions(proportionsPage);
+  await proportionsPage.close();
   const agreementPage = await browser.newPage();
   await testAgreementKappa(agreementPage);
   await agreementPage.close();
