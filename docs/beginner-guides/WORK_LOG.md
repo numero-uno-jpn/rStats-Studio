@@ -799,3 +799,11 @@
 - Translated concepts 121–130 into zh-CN.
 - Preserved multivariate chart limit distributions, binomial/Poisson variance formulas, capability versus specification limits, known population-SD requirement, sample-size output conventions, smoother-specific defaults and forecast horizon/interval caveats.
 - Chinese locale now contains 130 of 168 entries.
+
+
+## 2026-12-20 — Step 102: Simplified Chinese translation batch 14
+
+- Translated concepts 131–135 into zh-CN, covering autocorrelation/cross-correlation, autoregressive models, time-series decomposition, missing-value interpolation and outlier detection/cleaning.
+- Preserved lag conventions and white-noise nulls, AR versus ARIMA scope and stability cautions, method-specific seasonal-cycle requirements, deterministic interpolation limitations, and the distinction between flagged positions and a cleaned series.
+- Checked JSON parsing, unique IDs, exact locale field keys, non-empty required text, and that all 135 Chinese IDs belong to the 168-entry English source. No structural or cross-reference errors were found.
+- Chinese locale now contains 135 of 168 entries.
