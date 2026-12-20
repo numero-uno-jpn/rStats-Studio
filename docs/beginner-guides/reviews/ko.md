@@ -10,10 +10,10 @@
 
 | Measure | Result |
 |---|---:|
-| Concepts fully reviewed | 56 / 168 |
-| Reviewed — no issue | 55 |
+| Concepts fully reviewed | 70 / 168 |
+| Reviewed — no issue | 69 |
 | Reviewed — findings | 1 |
-| Blocked / not reviewed | 112 |
+| Blocked / not reviewed | 98 |
 | Critical | 0 |
 | Major | 1 |
 | Minor | 0 |
@@ -143,24 +143,29 @@ All eight fields and every array item were compared directly with English. No co
 - model.poisson — reviewed, no issue
 - model.quasi-poisson — reviewed, no issue
 
+## Additional reviewed concepts (IDs 57–70)
+
+All eight fields and every array item were compared directly with English. No correction is proposed for these 14 concepts:
+
+- model.gamma — reviewed, no issue
+- model.negative-binomial — reviewed, no issue
+- model.ordinal — reviewed, no issue
+- model.mixed.linear — reviewed, no issue
+- model.mixed.generalized — reviewed, no issue
+- model.mixed.ordinal — reviewed, no issue
+- model.gee — reviewed, no issue
+- model.weighted-glm — reviewed, no issue
+- model.multinomial — reviewed, no issue
+- model.beta — reviewed, no issue
+- model.tobit — reviewed, no issue
+- model.quantile — reviewed, no issue
+- model.robust — reviewed, no issue
+- model.nonlinear — reviewed, no issue
+
 ## Not reviewed
 
-The following 112 IDs remain unreviewed. No conclusion is made about them:
+The following 98 IDs remain unreviewed. No conclusion is made about them:
 
-- `model.gamma`
-- `model.negative-binomial`
-- `model.ordinal`
-- `model.mixed.linear`
-- `model.mixed.generalized`
-- `model.mixed.ordinal`
-- `model.gee`
-- `model.weighted-glm`
-- `model.multinomial`
-- `model.beta`
-- `model.tobit`
-- `model.quantile`
-- `model.robust`
-- `model.nonlinear`
 - `model.penalized`
 - `model.loglinear`
 - `model.paired-comparison`
