@@ -1295,7 +1295,7 @@ test("diagnostic questions stop after an unresolved positive index-test category
     context = applied.studyContext;
     answered = applied.answeredQuestionIds;
   }
-  assert.equal(getNextQuestion(questions, [], diagnosticProfile, context, answered), undefined);
+  assert.equal(getNextQuestion(questions, [], diagnosticProfile, context, answered), null);
 });
 
 test("diagnostic role questions require explicit column selection", () => {
