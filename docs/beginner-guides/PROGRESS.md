@@ -197,3 +197,10 @@
 - Updated English explanations, export mappings and inventory. The strong causal-identification assumptions remain explicit; all records remain draft.
 
 - Post-change structural/cross-reference check: **163 concepts**, **163 English entries**, **163 inventory rows**, **923 export records**, **161 unique method concept IDs**; no duplicate IDs, missing English entries, broken related references, unknown exports, missing inventory rows or unmapped method exports.
+
+## 2026-12-20 — Step 27: verify mediation helper formulas and defaults
+
+- Read the public API contracts for `sobelTest` and `moderatedMediation` rather than relying on generic mediation descriptions.
+- Added the Sobel product standard-error formula and required coefficient inputs.
+- Added moderated-mediation defaults for low/high moderator values and treatment coding, the index sign convention ACME(high) − ACME(low), and method-specific Monte Carlo/mediate options.
+- Added the corresponding source references and refined the English explanations. All remain draft pending independent statistical review.
