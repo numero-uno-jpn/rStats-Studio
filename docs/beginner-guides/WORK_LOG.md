@@ -1809,3 +1809,9 @@
 - Translated concepts 31–40 into Brazilian Portuguese: proportion trend, exact Poisson rate, multiple-comparison framework, all-pairs mean comparisons, parametric many-to-one comparisons, generic p-value adjustment, equivalence/MET overview, mean TOST, rank-based TOST, and two-proportion equivalence.
 - Preserved ordered-score trend versus omnibus testing; event-count/person-time denominators and exact conditional inference; family-wise versus FDR criteria; pooled versus unequal-variance post-hoc methods; Dunnett shared-control conventions; EQU versus MET null/alternative direction; dual 90% intervals at alpha 0.05; and design-specific estimands and margins.
 - Portuguese now contains 40/168 entries in exact English ID order. Next: translate concepts 41–50.
+
+## 2026-12-20 — Step 249: Brazilian Portuguese translation batch 5
+
+- Translated concepts 41–50 into Brazilian Portuguese: Mauchly's sphericity test, standardized effect sizes, Cohen's d/Hedges' g, ANOVA eta/omega/epsilon squared, categorical effect sizes, risk/odds measures, diagnostic accuracy, time-dependent diagnostic accuracy, linear regression and ANOVA.
+- Preserved the nonstandard API contrast-space default for Mauchly; design-specific denominators and one-term ANOVA naming; raw versus standardized effects; risk/odds orientation and case-control limits; time-dependent competing-risk AUC/control definitions; and regression/ANOVA model assumptions and sums-of-squares types.
+- Portuguese now contains 50/168 entries in exact English ID order. Next: translate concepts 51–60.
