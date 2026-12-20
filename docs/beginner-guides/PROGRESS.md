@@ -1493,3 +1493,10 @@
 - German locale now contains **10/168** concepts. Concepts 6–10 cover one-sample t tests, chi-square goodness of fit, location/spread summaries, distribution shape and distribution plots.
 - Checked the first 10 German entries against English: exact ID order and field-key parity, valid non-empty strings/arrays, and correct locale metadata; **0 structural issues**.
 - Next batch: concepts 11–15 (frequency summaries, outlier summaries, correlation, partial correlation and ordinal association).
+
+## 2026-12-20 — German localization batch 3
+
+- German locale now contains **15/168** concepts. Concepts 11–15 cover frequency/proportion tables, exploratory outlier flags, correlation, partial correlation and ordinal association.
+- Checked exact ID order, field-key parity, non-empty required strings/arrays and locale metadata against English. A wording lint caught and corrected one split-word typo in the contingency-table alternative.
+- Structural checks: **0 issues** after correction.
+- Next batch: concepts 16–20 (independent rank-sum tests, Brunner–Munzel, paired rank tests, k-sample rank tests and blocked rank tests).
