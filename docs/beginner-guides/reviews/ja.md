@@ -876,3 +876,9 @@ All eight fields and all array elements were checked. The translation preserves 
 - **Existing:** 「準Bayes」
 - **Suggested replacement:** 「準ベイズ」
 - **Rationale:** The established Japanese rendering of “quasi-Bayesian” is 「準ベイズ」. The current mixed-script spelling is understandable but inconsistent with the otherwise Japanese prose.
+
+### `model.interaction-probing`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the conditional-slope formula, lm/Gaussian-glm versus binomial-glm reference distributions, Johnson–Neyman t-boundary behavior, exact-data-row-order requirement, and the caution that conditional significance is not automatically causal. No correction proposed.
