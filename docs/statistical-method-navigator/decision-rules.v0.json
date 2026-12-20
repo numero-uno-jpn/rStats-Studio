@@ -16469,11 +16469,6 @@
             "value": "many-to-one"
           },
           {
-            "path": "studyContext.design.controlGroupLevel",
-            "op": "exists",
-            "value": true
-          },
-          {
             "path": "studyContext.estimand.kind",
             "op": "eq",
             "value": "rank-based-comparison"
@@ -16865,6 +16860,159 @@
       ],
       "status": "source-checked",
       "notes": "The method remains unavailable until the prespecified family-level alternative is clarified."
+    },
+    {
+      "id": "dunnett-many-to-one-family-prespec-needs-confirmation",
+      "version": "0.1",
+      "action": "ask",
+      "questionId": "nemenyi-many-to-one-family-prespecification",
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.analysisPurpose",
+            "op": "in",
+            "value": [
+              "estimate",
+              "test-hypothesis",
+              "explore"
+            ]
+          },
+          {
+            "path": "studyContext.primaryOutcome.roleConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.outcomeColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.roleBindings.groupColumnIds",
+            "op": "exists",
+            "value": true
+          },
+          {
+            "path": "studyContext.design.numberOfGroups",
+            "op": "gte",
+            "value": 3
+          },
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "many-to-one"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "mean-difference"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "continuous"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "multiple-independent-groups"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.design.dependenceConfirmed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "not": {
+              "path": "studyContext.multiplicityContext.primaryComparisonFamilySpecified",
+              "op": "exists",
+              "value": true
+            }
+          }
+        ]
+      },
+      "reason": {
+        "en": "The treatment-versus-control family must be specified before examining the outcomes. Confirm whether the complete comparison family was prespecified.",
+        "ja": "処置群対対照群の比較ファミリーはアウトカム確認前に指定されている必要があります。比較ファミリー全体が事前指定されていたか確認してください。"
+      },
+      "severity": "warning",
+      "hardConstraint": false,
+      "priority": 139,
+      "evidenceRefs": [
+        "dunnett-many-to-one-means"
+      ],
+      "testCaseIds": [
+        "dunnett-many-to-one-family-prespec-needs-confirmation",
+        "dunnett-many-to-one-family-not-prespecified"
+      ],
+      "status": "source-checked",
+      "notes": "Ask for family-level prespecification before asking for the control; do not create a control/family question dependency cycle."
+    },
+    {
+      "id": "dunnett-many-to-one-family-not-prespecified-abstain",
+      "version": "0.1",
+      "action": "abstain",
+      "methodIds": [
+        "dunnett-many-to-one-means"
+      ],
+      "when": {
+        "all": [
+          {
+            "path": "studyContext.multiplicityContext.requestedComparisonScope",
+            "op": "eq",
+            "value": "many-to-one"
+          },
+          {
+            "path": "studyContext.estimand.kind",
+            "op": "eq",
+            "value": "mean-difference"
+          },
+          {
+            "path": "studyContext.primaryOutcome.measurementType",
+            "op": "eq",
+            "value": "continuous"
+          },
+          {
+            "path": "studyContext.design.comparisonStructure",
+            "op": "eq",
+            "value": "multiple-independent-groups"
+          },
+          {
+            "path": "studyContext.design.dependence",
+            "op": "eq",
+            "value": "independent-units"
+          },
+          {
+            "path": "studyContext.multiplicityContext.primaryComparisonFamilySpecified",
+            "op": "in",
+            "value": [
+              "no",
+              "partly",
+              "unsure"
+            ]
+          }
+        ]
+      },
+      "reason": {
+        "en": "The treatment-versus-control family was not fully prespecified. Do not select a control or comparison family after inspecting outcomes.",
+        "ja": "処置群対対照群の比較ファミリーが完全には事前指定されていません。アウトカム確認後に対照群や比較ファミリーを選んではいけません。"
+      },
+      "severity": "error",
+      "hardConstraint": false,
+      "priority": 141,
+      "evidenceRefs": [
+        "dunnett-many-to-one-means"
+      ],
+      "testCaseIds": [
+        "dunnett-many-to-one-family-not-prespecified"
+      ],
+      "status": "source-checked",
+      "notes": "This method-specific abstention does not prevent unrelated exploratory descriptions."
     }
   ],
   "selectionPolicy": {
