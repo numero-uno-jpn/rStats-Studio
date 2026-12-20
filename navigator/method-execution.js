@@ -2082,7 +2082,7 @@ export function executeConoverManyOne(data,outcomeColumn,groupColumn,groupLevels
  if(kruskalOmnibusStatus!=="rejected")throw new RangeError("Conover many-to-one post-hoc inference requires a rejected prespecified Kruskal-Wallis omnibus test.");
  const prepared=prepareConoverManyOneInputs(data,outcomeColumn,groupColumn,groupLevels,controlGroupLevel,missingHandling,measurementType,measurementTypeConfirmed,orderedLevels,categoryOrderConfirmed);
  const apiResult=kwManyOneConoverTest(prepared.x,prepared.g,{pAdjustMethod:"single-step",alternative});
- const k=prepared.numberOfGroups,df=prepared.N-k;
+ const k=prepared.numberOfGroups,df=prepared.completeRows-k;
  const validColumn=matrix=>Array.isArray(matrix)&&matrix.length===k-1&&matrix.every(row=>Array.isArray(row)&&row.length===1&&Number.isFinite(row[0]));
  if(!apiResult||typeof apiResult.method!=="string"||!apiResult.method.includes("Conover")||!apiResult.method.includes("many-to-one")||
     apiResult.pAdjustMethod!=="single-step"||apiResult.dist!=="t"||!Array.isArray(apiResult.parameter)||apiResult.parameter.length!==2||
