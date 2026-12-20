@@ -6862,7 +6862,7 @@
     ],
     "review": {
       "status": "draft",
-      "statisticalReview": "Check how ties and zero-frequency categories are ordered and reported.",
+      "statisticalReview": "The public contract specifies descending frequency order but does not specify tie order or zero-frequency display. Do not claim a stable tie-break rule without further evidence.",
       "languageReview": "English draft."
     },
     "schemaVersion": "0.1.0"
