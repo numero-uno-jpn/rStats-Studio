@@ -3966,7 +3966,8 @@
       "assumptions": [
         "The temporal order must be correct; equal spacing is required for standard time-series interpretation.",
         "Cross-correlation requires two aligned series and does not establish direction or causation.",
-        "The Box-Pierce and Ljung-Box tests assess a joint white-noise null; for fitted-model residuals, choose fitdf to account for fitted parameters."
+        "The Box-Pierce and Ljung-Box tests assess a joint white-noise null; for fitted-model residuals, choose fitdf to account for fitted parameters.",
+        "For cross-correlation, lag k pairs x[t + k] with y[t]; state this convention because reversing the series changes the sign interpretation."
       ],
       "interpretation": [
         "ACF describes correlation at each lag; PACF describes the additional association at a lag after accounting for shorter lags.",
@@ -4144,7 +4145,8 @@
       "whenToUse": [
         "Use ADF or Phillips–Perron for a unit-root null and KPSS for a level- or trend-stationarity null.",
         "Use OCSB when the question concerns a seasonal unit root.",
-        "Choose deterministic terms and lag rules based on the series and the scientific model."
+        "Choose deterministic terms and lag rules based on the series and the scientific model.",
+        "Use Phillips–Perron when a unit-root test with a nonparametric correction for serial correlation is desired; its default statistic is Z(alpha)."
       ],
       "assumptions": [
         "The series is ordered and its sampling interval is meaningful for the selected test.",
@@ -4159,7 +4161,8 @@
       "cautions": [
         "Do not interpret all stationarity tests as having the same null.",
         "Structural breaks, changing variance and seasonal structure can affect the tests.",
-        "Report deterministic terms and lag-selection rules."
+        "Report deterministic terms and lag-selection rules.",
+        "OCSB is a seasonal unit-root test and requires a seasonal frequency greater than 1; its default lag method is fixed with maxlag 0."
       ],
       "alternatives": [
         "Use ACF/PACF and plots to inspect serial dependence.",
@@ -4210,7 +4213,8 @@
       ],
       "interpretation": [
         "A spectral peak indicates relatively strong variation near that frequency.",
-        "A cumulative periodogram that departs from its reference band is evidence against a white-noise spectrum."
+        "A cumulative periodogram that departs from its reference band is evidence against a white-noise spectrum.",
+        "The cumulative periodogram includes a 95% Kolmogorov–Smirnov reference band for a white-noise spectrum; crossing the band is evidence against the white-noise reference, not a confidence interval for the spectrum."
       ],
       "cautions": [
         "A peak does not identify its cause; trend, seasonality and preprocessing can change the spectrum.",
