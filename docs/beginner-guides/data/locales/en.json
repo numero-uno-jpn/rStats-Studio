@@ -483,17 +483,20 @@
       "assumptions": [
         "Observations are independent within and between groups.",
         "The general null concerns the distributions; interpreting the result as a difference in medians or a pure location shift requires similarly shaped group distributions.",
-        "Ties and zero/near-zero values affect the exact or approximate reference distribution."
+        "Ties and zero/near-zero values affect the exact or approximate reference distribution.",
+        "The exact option defaults to automatic selection, using exact computation when both samples are below 50. With ties, exact inference is conditional on the observed mid-ranks."
       ],
       "interpretation": [
         "The test statistic is based on the ranks after pooling the two samples.",
         "A small p-value is evidence against equality of the group distributions under the test model.",
-        "A rank-sum test does not directly estimate a difference in means."
+        "A rank-sum test does not directly estimate a difference in means.",
+        "When confInt = true, the function also returns a Hodges–Lehmann estimate and confidence interval; this is off by default."
       ],
       "cautions": [
         "Do not use this independent-samples form for matched or before-and-after data.",
         "Do not automatically describe the result as a median difference when the group shapes or spreads differ.",
-        "For small samples with ties, check how the selected exact or normal approximation handles the tied ranks."
+        "For small samples with ties, check how the selected exact or normal approximation handles the tied ranks.",
+        "NaN values are omitted but infinite values are retained and ranked; the continuity correction is enabled by default."
       ],
       "alternatives": [
         "For paired measurements, use the Wilcoxon signed-rank procedure.",
@@ -512,17 +515,20 @@
       "assumptions": [
         "The two samples are independent.",
         "Each sample must contain at least two non-missing observations.",
-        "The test does not require equal variances or equal distribution shapes."
+        "The test does not require equal variances or equal distribution shapes.",
+        "Each sample must contain at least two non-NaN observations; missing NaN values are removed before the sample-size check."
       ],
       "interpretation": [
         "The estimate is the relative effect P(X < Y) + 0.5 P(X = Y).",
         "An estimate below 0.5 indicates that X tends to have larger observations than Y; an estimate above 0.5 indicates that X tends to have smaller observations than Y.",
-        "The default two-sided test assesses a relative effect of one half. The alternative 'greater' means X tends to be larger than Y, so it corresponds to a relative-effect estimate below one half."
+        "The default two-sided test assesses a relative effect of one half. The alternative 'greater' means X tends to be larger than Y, so it corresponds to a relative-effect estimate below one half.",
+        "The default alternative is two-sided. 'Greater' means x tends to be larger than y, so the relative-effect estimate P(X<Y)+0.5P(X=Y) is below one half."
       ],
       "cautions": [
         "This is not the same null hypothesis as equality of medians or equality of full distributions.",
         "The confidence interval is an approximation and is not forcibly restricted to the probability range [0, 1].",
-        "The statistic can be undefined in degenerate samples with no estimated variability."
+        "The statistic can be undefined in degenerate samples with no estimated variability.",
+        "The confidence interval is not clipped to [0,1]. With zero variance estimates, the statistic, degrees of freedom or p-value may be NaN or infinite."
       ],
       "alternatives": [
         "Use Wilcoxon rank-sum when its distributional/location-shift interpretation matches the question.",
@@ -536,17 +542,20 @@
       "question": "Is the typical within-pair difference consistent with the specified null location or shift?",
       "whenToUse": [
         "Use for before-and-after measurements on the same units or for deliberately matched pairs.",
-        "Use the paired form only when the two values in each pair are correctly aligned."
+        "Use the paired form only when the two values in each pair are correctly aligned.",
+        "The formula form is Pair(a, b) ~ 1; a missing value in either member removes the whole pair."
       ],
       "assumptions": [
         "Pairs are independent of other pairs.",
         "A location-shift interpretation relies on a symmetric distribution of the within-pair differences.",
-        "Ties and zero differences affect exact inference and the ranking convention."
+        "Ties and zero differences affect exact inference and the ranking convention.",
+        "The signed-rank implementation uses the Pratt convention: zero differences are ranked and then excluded from the score permutation distribution. Exact inference with ties or zeros is conditional on the observed mid-ranks."
       ],
       "interpretation": [
         "The procedure ranks the absolute non-zero differences and uses their signs.",
         "The estimate, when requested, is the Hodges–Lehmann location estimate for the paired differences.",
-        "The p-value tests the specified shift, usually zero."
+        "The p-value tests the specified shift, usually zero.",
+        "A Hodges–Lehmann estimate and confidence interval are returned only when confInt = true; the default is false."
       ],
       "cautions": [
         "Do not analyse the two measurements as independent samples.",
@@ -565,7 +574,8 @@
       "question": "Are the outcome distributions the same across all groups?",
       "whenToUse": [
         "Use for three or more independent groups when a rank-based omnibus comparison is appropriate.",
-        "It is often used with ordinal outcomes or quantitative outcomes for which a one-way ANOVA model is not suitable."
+        "It is often used with ordinal outcomes or quantitative outcomes for which a one-way ANOVA model is not suitable.",
+        "The vector form accepts either a list of samples or one response vector with group labels; the formula form is y ~ g."
       ],
       "assumptions": [
         "Observations are independent across and within groups.",
@@ -576,12 +586,14 @@
       "interpretation": [
         "The test pools all observations, ranks them, and compares the rank sums across groups.",
         "A small p-value indicates evidence that at least one group distribution differs; it does not identify which groups differ.",
-        "Follow-up pairwise comparisons need an explicit multiplicity adjustment."
+        "Follow-up pairwise comparisons need an explicit multiplicity adjustment.",
+        "The omnibus statistic is compared with a chi-squared distribution on k−1 degrees of freedom."
       ],
       "cautions": [
         "Do not describe every significant result as a median difference if group spreads or shapes differ.",
         "The omnibus test does not tell which pairs differ.",
-        "Use a blocked procedure for repeated or matched observations."
+        "Use a blocked procedure for repeated or matched observations.",
+        "For formula input, only variables named in the formula determine which rows are omitted for missing values."
       ],
       "alternatives": [
         "Use one-way ANOVA when a mean-comparison model with its assumptions is appropriate.",

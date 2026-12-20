@@ -940,7 +940,10 @@
         "Observations are independent within and between groups.",
         "The Wilcoxon rank-sum test compares the distributions; a location-shift or median interpretation needs additional similarity-of-shape assumptions.",
         "Ties affect the rank distribution and the choice of exact or approximate p-value.",
-        "The formula form uses one outcome and one two-level grouping variable."
+        "The formula form uses one outcome and one two-level grouping variable.",
+        "The vector form accepts two independent samples; the formula form y ~ g creates one group per level. NaN values are omitted, while infinite values are retained and ranked.",
+        "exact defaults to automatic selection: exact computation is used below the documented sample-size threshold (both samples below 50 for the two-sample test). With ties, exact inference is conditional on observed mid-ranks.",
+        "The default continuity correction is enabled. The default confInt is false; when requested, the procedure returns a Hodges–Lehmann estimate and interval."
       ]
     },
     "sourceRefs": [
@@ -956,9 +959,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify location-shift interpretation, exact conditional distribution and formula overloads; ensure paired form is documented only under test.rank.paired.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed Wilcoxon rank-sum and formula forms, automatic exact threshold, conditional exactness with ties, NaN/infinity handling, continuity correction and optional Hodges–Lehmann output.",
+      "languageReview": "English explanation reviewed against the verified rank-test contracts."
     },
     "schemaVersion": "0.1.0"
   },
@@ -990,7 +993,10 @@
         "Each sample must contain at least two non-missing observations.",
         "The target parameter is P(X < Y) + 0.5 P(X = Y), with the precise direction depending on which sample is named X and which Y.",
         "The ordinary test assumes independent samples; it does not require equal variances or equal distribution shapes.",
-        "The confidence interval is for the relative effect and may extend outside [0, 1] under the reported approximation."
+        "The confidence interval is for the relative effect and may extend outside [0, 1] under the reported approximation.",
+        "Each sample must contain at least two non-NaN observations; NaN values are omitted before checking sample size.",
+        "The default alternative is two-sided and the confidence level is 0.95. 'Greater' means x tends to be larger than y, so the relative effect P(X<Y)+0.5P(X=Y) is below one half.",
+        "The confidence interval is not clipped to [0,1]. If the variance estimate is zero, the statistic, degrees of freedom or p-value may be NaN or infinite."
       ]
     },
     "sourceRefs": [
@@ -1001,9 +1007,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "The public contract confirms the estimand P(X < Y) + 0.5 P(X = Y), and that alternative 'greater' means X tends to be larger than Y (the relative-effect estimate is below 1/2). Verify remaining edge cases before approval.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed relative-effect estimand and direction, minimum usable sample sizes, NaN removal, confidence interval bounds and zero-variance edge behavior.",
+      "languageReview": "English explanation reviewed against the verified rank-test contracts."
     },
     "schemaVersion": "0.1.0"
   },
@@ -1035,7 +1041,10 @@
         "Pairing must be defined before analysis; each pair contributes two aligned measurements.",
         "Pairs should be independent of other pairs.",
         "A location-shift interpretation relies on a symmetric distribution of within-pair differences.",
-        "Zero differences and ties affect exact inference and must be handled according to the selected procedure."
+        "Zero differences and ties affect exact inference and must be handled according to the selected procedure.",
+        "The vector form tests paired differences x − y; the formula form is Pair(a, b) ~ 1. A pair with a missing value is removed together.",
+        "Zero differences are ranked and then excluded from the signed-rank score permutation distribution (Pratt convention). With ties or zeros, exact inference is conditional on observed mid-ranks.",
+        "The default exact setting is automatic, the default alternative is two-sided, and a Hodges–Lehmann estimate/interval is returned only when confInt = true."
       ]
     },
     "sourceRefs": [
@@ -1046,9 +1055,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Confirm the precise Pratt zero convention and estimand in all overloads.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed signed-rank vector and Pair(a,b) formula forms, Pratt zero convention, conditional exactness with ties/zeros, paired missingness and optional Hodges–Lehmann output.",
+      "languageReview": "English explanation reviewed against the verified rank-test contracts."
     },
     "schemaVersion": "0.1.0"
   },
@@ -1081,7 +1090,9 @@
         "Observations are independent across groups and within each group.",
         "The omnibus null concerns equality of the group distributions.",
         "A median/location interpretation is most defensible when group distributions have similar shapes and differ mainly in location.",
-        "If the omnibus test motivates pairwise comparisons, define the comparison family and multiplicity adjustment."
+        "If the omnibus test motivates pairwise comparisons, define the comparison family and multiplicity adjustment.",
+        "The vector form accepts a list of samples or one response vector with parallel group labels; the formula form is y ~ g.",
+        "The omnibus statistic is referred to a chi-squared distribution with k−1 degrees of freedom, where k is the number of groups. Formula missingness is assessed only on variables named in the formula."
       ]
     },
     "sourceRefs": [
@@ -1097,9 +1108,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify tie correction, formula form and minimum group sizes in the API contract.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed Kruskal–Wallis vector/formula forms, group construction, chi-square reference with k−1 df and formula-specific missingness.",
+      "languageReview": "English explanation reviewed against the verified rank-test contracts."
     },
     "schemaVersion": "0.1.0"
   },

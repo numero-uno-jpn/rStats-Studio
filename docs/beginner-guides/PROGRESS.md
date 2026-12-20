@@ -498,3 +498,9 @@
 - Reviewed the public `tTest` vector and formula overloads.
 - Clarified the `y ~ g`, `y ~ 1` and `Pair(a, b) ~ 1` formula forms; x-minus-y direction; first group level convention; Welch versus pooled-variance behavior; and paired missing-row handling.
 - Marked three concepts reviewed. Cumulative reviewed concepts: **68**; remaining drafts: **100**.
+
+## 2026-12-20 — Step 75: review independent, paired and multi-group rank tests
+
+- Reviewed the public contracts for `wilcoxTest`, `brunnerMunzelTest` and `kruskalTest`.
+- Added Wilcoxon automatic exactness, conditional handling of ties/zeros and Pratt convention; Brunner–Munzel relative-effect direction and degenerate-variance behavior; and Kruskal–Wallis input forms, chi-square reference and formula missingness.
+- Marked four concepts reviewed. Cumulative reviewed concepts: **72**; remaining drafts: **96**.
