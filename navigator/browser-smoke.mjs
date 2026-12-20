@@ -206,6 +206,52 @@ async function testUnpairedRocComparison(page){
  process.stdout.write("Unpaired ROC comparison browser execution passed: disjoint cohort checks, independent DeLong test, separate class counts, and missingness accounting.\n");
 }
 
+function buildWelchCsv(){
+ const rows=["outcome,group"];
+ const values=[
+  [1.2,"A"],[3.4,"A"],[2.2,"A"],[5.1,"A"],
+  [2,"B"],[4,"B"],[6,"B"],[9,"B"],[11,"B"],[3,"B"]
+ ];
+ for(const row of values)rows.push(row.join(","));
+ return rows.join("\n")+"\n";
+}
+async function testWelchIndependentMeans(page){
+ await page.goto(baseUrl);
+ await page.locator("#csv").setInputFiles({name:"welch-independent-means.csv",mimeType:"text/csv",buffer:Buffer.from(buildWelchCsv())});
+ await page.waitForFunction(()=>document.querySelector("#dataset")?.textContent==="welch-independent-means.csv");
+ await page.locator('[data-sheet="navigator"]').click();
+ await page.locator("#navQuestionForm").waitFor();
+ await answerQuestion(page,"What do you want to establish","Compare two independent group means");
+ await page.locator("#navQuestionForm textarea").fill("Compare the mean outcome between two independently sampled groups.");
+ await page.locator("#navQuestionForm button[type=submit]").click();
+ await answerProfileOption(page,"Which continuous outcome should be compared between the two groups","outcome (");
+ await answerProfileOption(page,"Which binary column defines the two independent groups","group (");
+ await answerQuestion(page,"Which observed group should be Group 1 in the reported difference","A");
+ await page.locator("#navQuestionForm textarea").fill("Group A is the reference care group; Group B is the new care group.");
+ await page.locator("#navQuestionForm button[type=submit]").click();
+ await answerQuestion(page,"Is the outcome measured on a meaningful quantitative scale","Yes — a meaningful quantitative scale");
+ await answerQuestion(page,"Does each row represent one independent unit","Yes — independent units, one row per unit");
+ await answerQuestion(page,"Is the difference between the two population means","Yes — mean difference");
+ await answerQuestion(page,"Is the intended conclusion a causal effect","No — descriptive/associational comparison");
+ await answerQuestion(page,"Is the null hypothesis a zero mean difference","Yes — zero difference");
+ await answerQuestion(page,"Which alternative hypothesis was prespecified","Two-sided: difference is not zero");
+ await answerQuestion(page,"Which confidence level was prespecified for the mean-difference interval","95%");
+ const method=page.locator(".navigator-method").filter({hasText:"Welch two-sample t-test"});
+ await method.waitFor();
+ const runButton=page.locator('[data-navigator-run="welch-two-independent-means"]');
+ await runButton.waitFor();
+ await runButton.click();
+ const rendered=page.locator("#navigatorFlow .navigator-execution-result, #navigatorFlow .navigator-error").first();
+ await rendered.waitFor();
+ const errors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
+ if(errors.length)throw new Error("Welch execution failed: "+errors.join(" | "));
+ const result=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+ for(const expected of ["-1.708668","7.511624","0.128340","-2.858333","Group 1 n","Group 2 n","varEqual=false"]) {
+  if(!result.includes(expected))throw new Error("Welch result missing "+expected+": "+result);
+ }
+ process.stdout.write("Welch two-independent-means browser execution passed: R reference statistic, Welch df, p-value, mean difference, CI, and group counts.\n");
+}
+
 async function testBinaryDiagnosticAccuracy(page, samplingLabel, targetPrevalence, expectedMode) {
   await page.goto(baseUrl);
   await page.locator("#csv").setInputFiles({
@@ -1316,6 +1362,9 @@ try {
   await testBinaryDiagnosticAccuracy(diagnosticAccuracyPage,
     "Case-control or enriched sample selected by disease status", "unknown", "suppressed");
   await diagnosticAccuracyPage.close();
+  const welchPage = await browser.newPage();
+  await testWelchIndependentMeans(welchPage);
+  await welchPage.close();
   const rocPage = await browser.newPage();
   await testContinuousMarkerRocRouting(rocPage);
   await rocPage.close();
