@@ -6888,25 +6888,39 @@
       "dependence": "independent",
       "design": "Linear discriminant analysis classifies observations using linear combinations of predictors that separate class means relative to a pooled within-class covariance matrix.",
       "requirements": [
-        "Provide a class label and numeric predictors for each training row.",
-        "The current implementation supports the moment method only and assumes a common within-class covariance matrix.",
-        "Class priors affect classification boundaries; state whether empirical or specified priors are used.",
-        "Leave-one-out cross-validation returns predictions rather than a fitted model.",
-        "Within-class covariance rank must be sufficient; collinear or near-constant predictors can cause rank problems.",
-        "Declared class levels absent from the training data remain in the fitted level list and produce warnings; check that every intended class has observations."
+        "Rows are observations and columns are numeric predictors; grouping assigns each row to a class. Formula input builds a model matrix from the predictors.",
+        "LDA estimates class means and a pooled within-class covariance matrix, then uses Bayes' rule with class priors. Under the usual model, predictors are multivariate normal within each class with a common covariance matrix; this yields linear decision boundaries.",
+        "At least two observed classes are required. The number of discriminant dimensions is at most min(number of predictors, number of observed classes − 1, covariance rank).",
+        "The default prior is the observed class proportion. A supplied prior is normalized and aligned to the class-level order; absent declared classes are warned about and removed from the active fit.",
+        "Missing training rows are omitted by default; naAction = fail rejects them. With CV = true, the function performs leave-one-out cross-validation and returns per-row class/posterior predictions rather than a fitted model.",
+        "CV = false (default) returns the fitted LDA object. ldaPredict applies the plug-in classifier to newdata; if newdata is omitted it predicts the training data. Its prior option can override the fit's priors and dimen can limit the number of discriminant dimensions.",
+        "A newdata row containing NaN receives a null class and NaN posterior probabilities; infinite values or a wrong predictor-column count are rejected.",
+        "Posterior probabilities depend on the supplied/default class priors. When the training sample has artificial class proportions, use priors that reflect the target population.",
+        "LDA's common-covariance assumption can be inappropriate when class spreads or covariance structures differ. Singular/low-rank within-class covariance limits the available discriminant dimensions.",
+        "The leave-one-out CV result is not a fitted model for future prediction; refit with CV = false after model assessment and use ldaPredict for new observations."
       ]
     },
     "sourceRefs": [
       {
         "path": "spec/rstats-cs/functions/multivariate/lda.json",
         "section": "semantics",
-        "purpose": "Moment method, priors, CV overload and rank checks."
+        "purpose": "Class-conditional common-covariance model, prior, missing-data and cross-validation options."
+      },
+      {
+        "path": "spec/rstats-cs/functions/multivariate/lda-predict.json",
+        "section": "semantics",
+        "purpose": "Plug-in prediction, posterior probabilities, prior override and discriminant dimension."
+      },
+      {
+        "path": "src/multivariate/lda.ts",
+        "section": "fitCore/lda/ldaPredict",
+        "purpose": "Pooled covariance rank, prior normalization, leave-one-out behavior and prediction outputs."
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify default priors, prediction outputs and class-level behavior for absent levels.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed lda and ldaPredict contracts and implementation. Verified pooled within-class covariance, multivariate-normal/common-covariance assumption, linear decision boundary, rank and g−1 discriminant dimension, empirical/default prior normalization, absent-class handling, omit/fail missing behavior, CV leave-one-out return type, prediction prior/dimen behavior and NaN newdata handling.",
+      "languageReview": "English explanation reviewed to distinguish the fitted model from the CV result, explain the common-covariance assumption and clarify how class priors affect posterior probabilities."
     },
     "schemaVersion": "0.1.0"
   },
