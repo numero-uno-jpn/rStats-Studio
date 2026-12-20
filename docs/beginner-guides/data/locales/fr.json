@@ -343,6 +343,173 @@
         "Utiliser une boîte à moustaches pour un résumé compact du centre, de la dispersion et des valeurs potentiellement aberrantes.",
         "Utiliser un graphique quantile-quantile pour comparer un échantillon à une distribution de référence spécifiée."
       ]
+    },
+    {
+      "id": "describe.frequency",
+      "title": "Tableaux de fréquences et de proportions",
+      "summary": "Compte le nombre d'occurrences de chaque catégorie ou combinaison de catégories et peut exprimer ces effectifs en proportions d'un total défini.",
+      "question": "Combien d'observations appartiennent à chaque catégorie, et quelle fraction d'un total clairement défini représentent-elles ?",
+      "whenToUse": [
+        "À utiliser pour les variables nominales ou ordinales et pour le croisement de deux variables catégorielles ou plus.",
+        "Utiliser les effectifs pour conserver l'information sur la taille de l'échantillon ; ajouter des proportions pour comparer les fréquences relatives."
+      ],
+      "assumptions": [
+        "Les catégories doivent être mutuellement exclusives pour un tableau de fréquences à une dimension.",
+        "Une proportion n'a de sens que si son dénominateur est indiqué.",
+        "Pour les tableaux multidimensionnels, le choix du dénominateur — ligne, colonne ou ensemble — modifie l'interprétation.",
+        "table exclut les valeurs manquantes par défaut ; xtabs supprime les lignes où une variable de formule manque, sauf si addNA est activé. tabulate est destiné aux classes entières et tronque les valeurs vers zéro."
+      ],
+      "interpretation": [
+        "Un effectif est le nombre d'observations dans une catégorie ou une cellule.",
+        "Un tableau de proportions divise les effectifs par un total spécifié ou par certaines marges.",
+        "Les totaux marginaux résument les effectifs sur une ou plusieurs dimensions ; ils peuvent masquer des différences au sein des strates.",
+        "table exclut les valeurs manquantes par défaut ; useNA les ajoute comme dernière catégorie. Les valeurs numériques ayant le même texte à 15 chiffres significatifs sont regroupées sous la plus petite valeur."
+      ],
+      "cautions": [
+        "Ne pas traiter des pourcentages comme des effectifs dans un test ultérieur.",
+        "Toujours préciser si les pourcentages portent sur l'échantillon entier, les lignes, les colonnes ou un autre sous-groupe.",
+        "Un effectif nul signifie que la catégorie était possible mais n'a pas été observée ; une catégorie manquante peut plutôt signifier qu'elle n'était pas représentée dans les données.",
+        "tabulate tronque les valeurs vers zéro et ne compte que les classes entières 1..nbins ; ce n'est pas un tableau général de fréquences catégorielles. xtabs supprime les lignes dont une variable de formule est manquante, sauf si addNA est activé, et conserve les niveaux de facteurs inutilisés sauf si dropUnusedLevels est true."
+      ],
+      "alternatives": [
+        "Pour tester l'association entre deux variables catégorielles, utiliser un test de tableau de contingence approprié.",
+        "Pour comparer une ou deux proportions, utiliser une procédure conçue pour le plan d'échantillonnage indépendant ou apparié concerné."
+      ]
+    },
+    {
+      "id": "describe.outliers",
+      "title": "Repérage exploratoire des valeurs aberrantes",
+      "summary": "Utilise les quartiles et l'intervalle interquartile pour repérer les observations éloignées de la partie centrale d'un échantillon.",
+      "question": "Quelles valeurs observées sont particulièrement éloignées de l'ensemble des données selon une règle descriptive ?",
+      "whenToUse": [
+        "Utiliser les statistiques de boîte à moustaches comme résumé exploratoire d'une variable quantitative, éventuellement par groupe.",
+        "Utiliser les indicateurs pour orienter la vérification des données et les investigations complémentaires, et non comme règle de suppression automatique."
+      ],
+      "assumptions": [
+        "La règle courante de 1,5 × IQR est une convention descriptive et non un test fondé sur une probabilité.",
+        "Le nombre d'observations signalées dépend de la forme de la distribution, de la taille de l'échantillon et de la règle utilisée.",
+        "boxplotStats utilise par défaut coef = 1.5, doConf = true et doOut = true ; coef = 0 étend les moustaches jusqu'aux valeurs extrêmes."
+      ],
+      "interpretation": [
+        "La boîte s'étend du premier au troisième quartile ; le trait indique la médiane.",
+        "L'IQR est la distance entre le troisième et le premier quartile.",
+        "Les valeurs situées au-delà de la règle des moustaches sont signalées comme valeurs potentiellement aberrantes, mais peuvent être des observations valides."
+      ],
+      "cautions": [
+        "Des données asymétriques ou à queues lourdes peuvent produire de nombreux signaux même en l'absence d'erreurs de données.",
+        "Une valeur de résultat inhabituelle n'est pas nécessairement influente dans un modèle de régression ; l'influence dépend aussi des valeurs des prédicteurs et de la structure du modèle.",
+        "Ne pas supprimer les observations signalées sans raison scientifique ou de qualité des données documentée.",
+        "boxplotStats supprime les valeurs NaN mais conserve les infinis, qui peuvent apparaître comme valeurs aberrantes avec la règle de moustaches par défaut fondée sur 1,5 × IQR.",
+        "Les valeurs NaN sont supprimées, mais les infinis positifs et négatifs sont conservés et peuvent être signalés comme valeurs aberrantes."
+      ],
+      "alternatives": [
+        "Utiliser un test formel de valeurs aberrantes uniquement lorsque ses hypothèses distributionnelles et son contexte de test sont appropriés.",
+        "Pour l'influence propre à un modèle, examiner le levier, les résidus et les mesures d'influence plutôt que de s'appuyer uniquement sur une boîte à moustaches."
+      ]
+    },
+    {
+      "id": "association.correlation",
+      "title": "Corrélation entre deux variables",
+      "summary": "Quantifie le sens et l'intensité de l'association entre des mesures appariées de deux variables.",
+      "question": "Les valeurs élevées d'une variable ont-elles tendance à apparaître avec des valeurs élevées ou faibles de l'autre ?",
+      "whenToUse": [
+        "Utiliser la corrélation de Pearson pour une relation linéaire entre variables quantitatives.",
+        "Utiliser la corrélation de Spearman pour une relation monotone évaluée à partir des rangs.",
+        "Utiliser le tau-b de Kendall pour une association de rangs avec correction des ex æquo.",
+        "Utiliser `cor` pour estimer une corrélation ou une matrice de corrélations ; utiliser `corTest` lorsque la question inférentielle porte sur la nullité d'une corrélation de population."
+      ],
+      "assumptions": [
+        "Les deux valeurs de chaque paire doivent appartenir à la même unité d'observation.",
+        "Pour les tests inférentiels usuels, les paires doivent être indépendantes entre unités.",
+        "La corrélation de Pearson résume une association linéaire ; une relation non linéaire forte peut produire un coefficient de Pearson faible.",
+        "La valeur p et l'intervalle de confiance dépendent de la méthode et de ses hypothèses.",
+        "Pour la corrélation de Pearson, le test t usuel et l'intervalle de Fisher z utilisent les approximations de référence indiquées ; les petits échantillons et les observations influentes demandent une attention particulière. Kendall et Spearman utilisent plutôt des procédures fondées sur les rangs."
+      ],
+      "interpretation": [
+        "Un coefficient positif indique que les valeurs élevées tendent à apparaître ensemble ; un coefficient négatif indique que les valeurs élevées de l'une tendent à accompagner les valeurs faibles de l'autre.",
+        "L'amplitude décrit l'association sur une échelle de −1 à 1 ; les valeurs proches de zéro indiquent une faible association du type mesuré par ce coefficient.",
+        "Un test de corrélation évalue les éléments contre sa valeur nulle spécifiée ; il n'estime pas un effet causal.",
+        "corTest teste l'hypothèse nulle selon laquelle la corrélation de population est nulle ; Pearson, Spearman et Kendall utilisent des procédures de test et d'intervalle propres à leur méthode.",
+        "L'hypothèse nulle de `corTest` est une corrélation de population égale à zéro. Son intervalle de confiance de Pearson n'est pas renvoyé pour les tests de Kendall ou de Spearman."
+      ],
+      "cautions": [
+        "La corrélation n'établit pas la causalité.",
+        "Les valeurs aberrantes et les mélanges de sous-groupes peuvent modifier considérablement un coefficient de corrélation.",
+        "La suppression par paires des valeurs manquantes peut conduire à ce que les éléments d'une matrice de corrélation utilisent des sous-ensembles d'observations différents.",
+        "Avec une gestion des valeurs manquantes par paires complètes dans une matrice de corrélation, différents éléments peuvent utiliser des ensembles d'unités différents ; la matrice obtenue peut ne pas être semi-définie positive."
+      ],
+      "alternatives": [
+        "Utiliser la corrélation partielle lorsque la question porte sur l'association après ajustement linéaire pour des covariables spécifiées.",
+        "Pour une question portant sur des variables ordinales latentes, envisager la corrélation polychorique ou polysérielle et leurs hypothèses supplémentaires."
+      ]
+    },
+    {
+      "id": "association.partial-correlation",
+      "title": "Corrélation partielle",
+      "summary": "Mesure l'association linéaire entre deux variables après retrait de leurs relations linéaires avec une ou plusieurs autres variables.",
+      "question": "Quelle est l'intensité de l'association entre deux variables après prise en compte des covariables spécifiées ?",
+      "whenToUse": [
+        "Utiliser cette méthode lorsque la question porte sur l'association linéaire entre deux variables quantitatives après ajustement pour d'autres variables quantitatives mesurées.",
+        "Inclure uniquement les variables sur lesquelles on souhaite conditionner comme colonnes supplémentaires ; `partialR` ajuste chaque colonne autre que la paire sélectionnée."
+      ],
+      "assumptions": [
+        "Toutes les colonnes doivent décrire les mêmes unités d'observation alignées, et les lignes doivent être indépendantes pour l'interprétation inférentielle usuelle.",
+        "L'ajustement est linéaire : chaque variable sélectionnée est ajustée pour ses associations linéaires avec toutes les autres colonnes.",
+        "La matrice d'entrée doit être complète et finie ; les valeurs manquantes ne sont ni automatiquement omises ni imputées."
+      ],
+      "interpretation": [
+        "Le résultat est la corrélation partielle entre les colonnes sélectionnées après retrait de leurs associations linéaires avec toutes les autres colonnes.",
+        "De manière équivalente, il s'agit de la corrélation de Pearson entre les résidus obtenus en régressant séparément chaque variable sélectionnée sur les variables de conditionnement.",
+        "Avec seulement deux colonnes, il n'y a pas de variable de conditionnement et le résultat est la corrélation de Pearson ordinaire.",
+        "Le coefficient varie de −1 à 1 et décrit le sens et l'intensité de l'association linéaire restante."
+      ],
+      "cautions": [
+        "`partialR` renvoie uniquement un coefficient ; il ne fournit ni valeur p ni intervalle de confiance.",
+        "Des variables de conditionnement colinéaires, une matrice de corrélation singulière ou des colonnes de variance nulle peuvent rendre le calcul indéfini.",
+        "Le résultat dépend des variables incluses comme contrôles et de l'ajustement linéaire utilisé.",
+        "L'ajustement pour des variables mesurées ne supprime pas à lui seul la confusion non mesurée et n'établit pas un effet causal."
+      ],
+      "alternatives": [
+        "Utiliser la corrélation ordinaire lorsqu'aucune variable d'ajustement n'est nécessaire.",
+        "Utiliser un modèle de régression lorsque l'objectif est d'estimer une association avec un résultat après ajustement des covariables et d'obtenir des erreurs-types ou des intervalles de confiance."
+      ]
+    },
+    {
+      "id": "association.ordinal",
+      "title": "Association entre variables ordinales",
+      "summary": "Mesure l'association entre catégories ordonnées à l'aide de la concordance des rangs ou d'un modèle de variables continues latentes.",
+      "question": "Les catégories plus élevées d'une variable tendent-elles à correspondre à des catégories plus élevées ou plus faibles de l'autre ?",
+      "whenToUse": [
+        "Utiliser la corrélation polychorique pour deux variables ordinales lorsqu'un modèle latent normal bivarié est scientifiquement plausible.",
+        "Utiliser la corrélation polysérielle pour une variable continue et une variable ordinale sous le modèle latent normal bivarié correspondant.",
+        "Utiliser le gamma de Goodman–Kruskal pour une association entre deux variables ordinales lorsqu'une mesure fondée sur les rangs et les paires concordantes/discordantes est appropriée et qu'un modèle latent normal n'est pas souhaité."
+      ],
+      "assumptions": [
+        "La corrélation polychorique suppose que les deux variables ordinales résultent du seuillage de variables continues sous-jacentes suivant une loi normale bivariée.",
+        "La corrélation polysérielle suppose que la variable continue et la variable latente sous-jacente aux catégories ordinales suivent une loi normale bivariée.",
+        "L'estimation polychorique/polysérielle par défaut est en deux étapes ; `ML: true` estime conjointement les seuils et la corrélation. `stdErr: true` ajoute des estimations d'incertitude et un contrôle d'ajustement du chi-deux de la normalité bivariée.",
+        "Le gamma de Goodman–Kruskal exige un ordre ordinal pertinent pour les deux dimensions du tableau ; il repose sur les paires concordantes et discordantes et exclut les paires ex æquo sur l'une ou l'autre variable."
+      ],
+      "interpretation": [
+        "Le `rho` polychorique et polysériel estime la corrélation entre les variables continues sous-jacentes, et non la corrélation de Pearson entre les codes de catégories observées.",
+        "L'estimation par défaut estime d'abord les seuils des catégories à partir des marges, puis estime la corrélation conditionnellement à ces seuils. Le maximum de vraisemblance conjoint est disponible avec `ML: true`.",
+        "Avec `stdErr: true`, le résultat comprend les variances, les seuils et un test du chi-deux de normalité bivariée. Ce chi-deux évalue l'ajustement du modèle latent ; ce n'est pas un test de nullité de la corrélation.",
+        "Le gamma de Goodman–Kruskal est (C − D)/(C + D), où C et D comptent les paires concordantes et discordantes. Les valeurs positives indiquent la concordance, les valeurs négatives la discordance et les valeurs proches de zéro une faible association ordinale nette parmi les paires comparables.",
+        "Gamma renvoie également une erreur-type asymptotique et un intervalle de confiance de Wald tronqué à [−1, 1] ; il ne renvoie pas de valeur p."
+      ],
+      "cautions": [
+        "Ne pas utiliser la corrélation polychorique/polysérielle simplement parce que les variables sont codées par des nombres ; le modèle latent normal bivarié à seuils est une hypothèse substantielle.",
+        "La corrélation polychorique/polysérielle n'est pas la même que la corrélation de Pearson calculée sur des codes de catégories ordinales arbitraires.",
+        "Avec des entrées vectorielles, les paires manquantes sur l'une ou l'autre variable sont omises. Les entrées de tableau polychorique ayant des marges de ligne ou de colonne nulles suppriment ces marges et émettent des avertissements.",
+        "La corrélation polysérielle exige une variable continue finie et non constante ainsi qu'au moins deux catégories ordinales. Si la corrélation ajustée atteint ±0.9999, l'estimation est bornée et un avertissement est émis.",
+        "Le chi-deux renvoyé avec `stdErr: true` est un contrôle d'ajustement du modèle de normalité bivariée, et non un test de significativité de la corrélation.",
+        "Gamma ignore les paires ex æquo sur l'une ou l'autre variable ordinale ; il peut donc différer sensiblement des mesures qui corrigent explicitement les ex æquo. S'il n'existe aucune paire concordante ou discordante comparable, l'estimation et l'intervalle sont indéfinis."
+      ],
+      "alternatives": [
+        "Utiliser la corrélation de Spearman ou de Kendall pour une association de rangs sans modèle latent normal à seuils.",
+        "Utiliser la corrélation de Pearson pour deux variables quantitatives lorsque l'association linéaire est la cible.",
+        "Utiliser un modèle de régression ordinale lorsque l'objectif est d'expliquer un résultat ordinal à l'aide de prédicteurs."
+      ]
     }
   ]
 }
