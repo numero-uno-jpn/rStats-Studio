@@ -526,7 +526,7 @@ test("rejects invalid, nonnumeric, nonfinite, or incomplete Cronbach item matric
   assert.throws(() => prepareCronbachAlphaItems({ itemA: [1], itemB: [2] }, ["itemA", "itemA"]), /at least two distinct item columns/i);
   assert.throws(() => prepareCronbachAlphaItems({ itemA: [1], itemB: [2] }, ["itemA", "missing"]), /unavailable/);
   assert.throws(() => prepareCronbachAlphaItems({ itemA: [1, 2], itemB: [2] }, ["itemA", "itemB"]), /different row counts/);
-  assert.throws(() => prepareCronbachAlphaItems({ itemA: [1], itemB: [2] }, ["itemA", "itemB"]), /at least two respondents/);
+  assert.throws(() => prepareCronbachAlphaItems({ itemA: [1], itemB: [2] }, ["itemA", "itemB"]), /at least two respondents/i);
   for (const missing of [null, undefined, "", "   ", NaN]) {
     assert.throws(() => prepareCronbachAlphaItems({ itemA: [1, missing], itemB: [2, 3] }, ["itemA", "itemB"]), /complete item scores/);
   }
