@@ -1,0 +1,348 @@
+{
+  "schemaVersion": "0.1.0",
+  "locale": "pt-BR",
+  "entries": [
+    {
+      "id": "test.t_test.independent",
+      "title": "Teste t para duas amostras independentes",
+      "summary": "Compara as médias populacionais de um resultado quantitativo em dois grupos distintos.",
+      "question": "Qual é a magnitude da diferença entre as médias dos grupos e quanta incerteza existe nessa estimativa?",
+      "whenToUse": [
+        "Use quando cada unidade pertence a um de dois grupos e fornece uma única medida quantitativa.",
+        "Use a versão de Welch quando não se deve supor variâncias populacionais iguais; use o teste t de Student com variância combinada somente quando uma variância comum for justificável.",
+        "A forma de fórmula é y ~ g; o primeiro nível ordenado do grupo é x e o segundo é y. A diferença relatada segue mean(x) − mean(y)."
+      ],
+      "assumptions": [
+        "As observações são independentes dentro de cada grupo e entre os grupos.",
+        "O resultado é quantitativo; em amostras pequenas, as distribuições dos grupos devem ser razoavelmente compatíveis com o modelo t.",
+        "rStats.js usa por padrão o teste de Welch para duas amostras, que não supõe variâncias populacionais iguais. Defina varEqual=true para solicitar o teste t de Student com variância combinada, que pressupõe variâncias iguais.",
+        "Escolha a alternativa inferior, superior ou bilateral de acordo com uma pergunta científica definida previamente; uma alternativa unilateral produz um intervalo de confiança unilateral.",
+        "O procedimento de Welch é o padrão. Defina varEqual = true somente quando o modelo de variância combinada for justificado."
+      ],
+      "interpretation": [
+        "O resultado informa a média amostral de cada grupo; a estatística de teste e o intervalo de confiança dizem respeito a mean(x) − mean(y), usando a ordem dos grupos fornecida.",
+        "O intervalo de confiança apresenta uma faixa de valores compatíveis com a diferença populacional de médias e o modelo. Se incluir zero, os dados não estabelecem uma diferença no nível bilateral correspondente.",
+        "O valor p mede quão incomum seria um resultado pelo menos tão extremo sob a hipótese nula e o modelo; não é a probabilidade de a hipótese nula ser verdadeira."
+      ],
+      "cautions": [
+        "Não use o teste de grupos independentes para medidas antes-depois ou pares correspondentes.",
+        "Um resultado não significativo não demonstra que as médias sejam iguais.",
+        "Verifique as unidades e a ordem dos grupos antes de interpretar o sinal.",
+        "Não escolha o teste t de Student combinado apenas porque um teste preliminar de variâncias não foi significativo; considere o delineamento e a robustez de Welch.",
+        "Não escolha uma alternativa unilateral depois de observar a direção do resultado; a direção deve ser definida previamente.",
+        "Na entrada por fórmula, linhas ausentes são omitidas por padrão ou rejeitadas com naAction = fail; a entrada vetorial omite observações NaN."
+      ],
+      "alternatives": [
+        "Para medidas pareadas, use um teste t pareado sobre as diferenças dentro de cada par.",
+        "Para resultados fortemente não normais ou ordinais, considere um procedimento adequado baseado em postos, verificando se a pergunta-alvo corresponde à questão científica."
+      ]
+    },
+    {
+      "id": "test.t_test.paired",
+      "title": "Teste t pareado",
+      "summary": "Testa a diferença média dentro dos pares para um resultado quantitativo.",
+      "question": "A mudança média ou a diferença pareada é diferente do valor de referência, geralmente zero?",
+      "whenToUse": [
+        "Use para medidas antes-depois nas mesmas unidades ou para pares deliberadamente correspondentes.",
+        "Reduza cada par a uma diferença e analise essas diferenças.",
+        "A forma de fórmula é Pair(a, b) ~ 1; a forma vetorial usa x e y com paired = true. Ambas testam a diferença média x − y."
+      ],
+      "assumptions": [
+        "Os pares estão corretamente correspondidos e são independentes dos demais pares.",
+        "As diferenças, e não os dois conjuntos de medidas brutas separadamente, devem ser razoavelmente compatíveis com o modelo t, especialmente em amostras pequenas.",
+        "Escolha a alternativa inferior, superior ou bilateral conforme uma pergunta científica definida previamente; uma alternativa unilateral produz um intervalo de confiança unilateral.",
+        "Um par com valor ausente em qualquer uma das medidas é omitido por inteiro; o alinhamento dos pares deve estar correto."
+      ],
+      "interpretation": [
+        "A estimativa é a média das diferenças dentro dos pares, na ordem escolhida.",
+        "O intervalo de confiança quantifica a incerteza da diferença média; o valor p testa o valor nulo especificado."
+      ],
+      "cautions": [
+        "Não trate as duas medidas de um par como observações independentes.",
+        "O pareamento não elimina confundimento nem outros vieses do delineamento.",
+        "Um resultado não significativo não é evidência de equivalência.",
+        "Não escolha uma alternativa unilateral depois de observar a direção do resultado; a direção deve ser definida previamente.",
+        "A opção paired não é aceita na forma de fórmula; use a sintaxe Pair(a, b)."
+      ],
+      "alternatives": [
+        "Para dois grupos sem relação, use um teste para duas amostras independentes.",
+        "Para resultados ordinais ou distribuições de diferenças inadequadas, considere um procedimento pareado baseado em postos se seu estimando for apropriado."
+      ]
+    },
+    {
+      "id": "test.contingency.independence",
+      "title": "Teste de associação em tabela de contingência",
+      "summary": "Avalia se duas variáveis categóricas estão associadas usando as contagens observadas nas células.",
+      "question": "As distribuições de uma variável categórica diferem entre as categorias da outra?",
+      "whenToUse": [
+        "Use quando as unidades são classificadas por duas variáveis categóricas e os dados podem ser resumidos em uma tabela de contagens.",
+        "Escolha o teste de acordo com o tamanho da tabela, a esparsidade e o delineamento amostral.",
+        "Para uma tabela 2 por 2, o teste exato de Fisher condiciona às margens fixas; o teste exato incondicional de Boschloo é outra opção para duas amostras binomiais independentes.",
+        "O teste qui-quadrado de Pearson é o teste de independência para grandes amostras; Fisher condiciona às margens fixas, enquanto Boschloo é um teste exato incondicional para duas amostras binomiais independentes em uma tabela 2×2."
+      ],
+      "assumptions": [
+        "Os testes usuais exigem unidades observacionais independentes.",
+        "A aproximação qui-quadrado de Pearson depende das contagens esperadas; tabelas esparsas podem exigir um procedimento exato ou alternativo.",
+        "O significado do teste depende de como as unidades foram amostradas e de quais margens são fixas ou aleatórias.",
+        "As contagens esperadas de Pearson vêm das margens; a correção de Yates é true por padrão, mas se aplica somente a tabelas 2×2. Contagens esperadas abaixo de 5 geram um aviso, salvo quando se usa um valor p simulado."
+      ],
+      "interpretation": [
+        "O teste avalia evidências contra a independência; por si só, não identifica quais células ou categorias explicam a associação.",
+        "Relate as contagens das células e proporções relevantes por linha/coluna junto com o teste.",
+        "Para a magnitude do efeito, considere uma medida apropriada de associação ou uma estimativa de odds/risco com intervalo.",
+        "O teste exato de Fisher sempre calcula tabelas 2×2 exatamente e usa por padrão um intervalo para odds ratio; tabelas maiores usam um algoritmo exato de rede ou simulação de Monte Carlo. O método bilateral padrão de Boschloo é square."
+      ],
+      "cautions": [
+        "Não insira porcentagens como se fossem contagens.",
+        "Informe o denominador de cada proporção apresentada.",
+        "Uma associação global pode diferir dos padrões dentro de estratos (incluindo o paradoxo de Simpson).",
+        "O teste de Boschloo é limitado a uma tabela 2 por 2; não o aplique a uma tabela RxC.",
+        "Boschloo é limitado a dados binomiais independentes 2×2 e é incondicional, ao contrário do teste de Fisher com margens fixas. O número de resultados possíveis é limitado pela implementação.",
+        "O teste G usa uma deviance de razão de verossimilhanças; as correções de Williams e Yates têm aplicabilidades diferentes e podem se comportar de modo distinto em células esparsas."
+      ],
+      "alternatives": [
+        "Para uma tabela 2×2 esparsa, considere o teste exato de Fisher ou outro procedimento exato apropriado.",
+        "Para resultados binários pareados, use um método para pares correspondentes, como o teste de McNemar."
+      ]
+    },
+    {
+      "id": "model.survival.kaplan_meier",
+      "title": "Estimativas de sobrevivência de Kaplan–Meier e risco acumulado",
+      "summary": "Estima a sobrevivência livre de evento ao longo do tempo a partir de dados censurados à direita ou de processo de contagem, com estimativas opcionais de risco acumulado.",
+      "question": "Como a probabilidade de permanecer livre do evento muda ao longo do tempo?",
+      "whenToUse": [
+        "Use para resultados de tempo até evento quando algumas unidades ainda não tiveram o evento até sua última observação.",
+        "Use curvas separadas para descrever grupos; um teste separado é necessário para comparar formalmente os grupos.",
+        "Use as opções Nelson–Aalen ou Fleming–Harrington quando o risco acumulado, e não apenas a curva de sobrevivência, for o alvo.",
+        "Para dados start/stop de processo de contagem, o conjunto sob risco em t é start < t ≤ stop; id exige start e conecta intervalos do mesmo sujeito."
+      ],
+      "assumptions": [
+        "A censura é não informativa para a experiência de sobrevivência-alvo, possivelmente condicionada a grupos ou covariáveis definidos.",
+        "As unidades são independentes no estimador usual.",
+        "A origem do tempo, a definição do evento e o código de censura estão especificados corretamente.",
+        "O padrão é sobrevivência Kaplan–Meier (stype = 1) com risco acumulado Nelson–Aalen (ctype = 1). Status pode ser codificado como 0/1, 1/2 ou lógico, com evento representado por 1, 2 ou true."
+      ],
+      "interpretation": [
+        "A curva estima a sobrevivência livre de evento ao longo do tempo; um degrau ocorre nos tempos de evento, não nos tempos de censura.",
+        "O número sob risco, os eventos e as observações censuradas ajudam a mostrar quanta informação sustenta cada parte da curva.",
+        "O tempo mediano de sobrevivência é o primeiro instante em que a curva estimada atinge ou fica abaixo de metade, se isso ocorrer.",
+        "A implementação também pode retornar estimativas de risco acumulado Nelson–Aalen ou Fleming–Harrington, ou uma transformação exponencial do risco acumulado."
+      ],
+      "cautions": [
+        "Unidades censuradas não são contadas como livres de evento para sempre; contribuem com informação apenas enquanto observadas e sob risco.",
+        "Não confunda probabilidade de sobrevivência com risco ou incidência acumulada na presença de eventos concorrentes.",
+        "O teste log-rank é um procedimento de comparação de grupos, não o próprio estimador da curva.",
+        "Ao usar dados start/stop de processo de contagem, o conjunto sob risco no tempo t é definido por start < t e stop >= t; linhas divididas e IDs de sujeitos afetam a interpretação da censura.",
+        "Linhas com tempo, status, grupo, id ou peso ausentes são descartadas. Sem id, cada intervalo dividido que termina sem evento é tratado como censura."
+      ],
+      "alternatives": [
+        "Para associações ajustadas com covariáveis, considere regressão de Cox ou um modelo paramétrico de sobrevivência apropriado.",
+        "Com tipos de eventos concorrentes, use métodos de incidência acumulada em vez de tratar eventos concorrentes como censura comum independente."
+      ]
+    },
+    {
+      "id": "power.two_group_mean",
+      "title": "Tamanho amostral e poder para duas médias independentes",
+      "summary": "Calcula o tamanho amostral necessário, ou o poder disponível, para uma comparação planejada entre médias de dois grupos independentes.",
+      "question": "Quantas unidades por grupo são necessárias para detectar uma diferença média especificada com as taxas de erro escolhidas?",
+      "whenToUse": [
+        "Use no planejamento quando o desfecho primário é quantitativo e o delineamento tem dois grupos independentes.",
+        "Escolha o método de cálculo correspondente ao teste planejado e às suas hipóteses.",
+        "powerTTest oferece delineamentos de teste t para uma amostra, pareado e duas amostras independentes; resolve exatamente uma incógnita entre n, delta, sd, power e sigLevel."
+      ],
+      "assumptions": [
+        "A diferença média e o desvio-padrão antecipados são realistas para a população-alvo.",
+        "A aproximação distributiva, a razão de alocação, a unilateralidade/bilateralidade e as hipóteses de variância correspondem ao plano de análise.",
+        "As fórmulas básicas para dois grupos não consideram automaticamente agrupamento, medidas repetidas, perdas ou múltiplos desfechos primários.",
+        "Os padrões são sd = 1, sigLevel = 0,05, two.sample e two.sided. n é por grupo (ou número de pares para delineamentos pareados)."
+      ],
+      "interpretation": [
+        "Poder é a probabilidade de rejeitar a hipótese nula especificada sob a alternativa e o modelo assumidos.",
+        "O tamanho amostral retornado pode ser fracionário; arredonde para cima e verifique se é por grupo ou total.",
+        "Alterar o tamanho de efeito, a variabilidade, alpha, a razão de alocação ou o poder-alvo altera o tamanho amostral necessário.",
+        "twoSampleMeanEquality é uma fórmula separada de aproximação normal: retorna o tamanho não arredondado do grupo 1 para k = n1/n2, com o grupo 2 dimensionado como n1/k."
+      ],
+      "cautions": [
+        "Um cálculo de tamanho amostral é condicional às suas hipóteses, não uma garantia de resultado significativo.",
+        "Não confunda poder com a probabilidade de a hipótese alternativa ser verdadeira.",
+        "Aumente separadamente a meta de recrutamento para perdas ou medidas inutilizáveis esperadas.",
+        "Uma margem-alvo zero faz twoSampleMeanEquality retornar Infinity. Sua margem é mu2−mu1, e o sinal não altera o resultado porque a fórmula usa a margem ao quadrado."
+      ],
+      "alternatives": [
+        "Para medidas pareadas, use um cálculo para delineamento pareado.",
+        "Para resultados binários, de contagem, sobrevivência, equivalência ou não inferioridade, use um cálculo específico do delineamento com a margem e o estimando corretos."
+      ]
+    },
+    {
+      "id": "test.t.one_sample",
+      "title": "Teste t de uma amostra",
+      "summary": "Compara a média de uma amostra quantitativa com um valor de referência especificado.",
+      "question": "A média populacional é diferente do valor declarado na hipótese nula?",
+      "whenToUse": [
+        "Use quando há uma amostra e a questão científica diz respeito à média populacional em relação a um valor de referência significativo.",
+        "O desvio-padrão populacional é estimado pela amostra, portanto utiliza-se a distribuição t.",
+        "A forma de fórmula é y ~ 1; a forma vetorial fornece diretamente os valores da amostra."
+      ],
+      "assumptions": [
+        "As observações são independentes e representativas da população-alvo.",
+        "Para amostras pequenas, a distribuição do resultado não deve ser fortemente incompatível com o modelo t; valores extremos podem afetar muito a média e o teste.",
+        "O valor de referência e a alternativa unilateral ou bilateral devem ser especificados antes da interpretação.",
+        "Escolha a alternativa inferior, superior ou bilateral conforme uma questão científica definida previamente; uma alternativa unilateral produz um intervalo de confiança unilateral.",
+        "O valor médio nulo padrão é zero, a alternativa padrão é bilateral e o nível de confiança padrão é 0,95."
+      ],
+      "interpretation": [
+        "A estimativa é a média amostral. O valor nulo é a média de referência contra a qual essa média amostral é testada.",
+        "O intervalo de confiança descreve a incerteza da própria média populacional; não é um intervalo para a diferença em relação ao valor de referência. A estatística de teste compara a média estimada com essa referência.",
+        "O valor p é calculado sob a hipótese nula e o modelo; não é a probabilidade de a hipótese nula ser verdadeira."
+      ],
+      "cautions": [
+        "Não use este procedimento para medidas pareadas antes-depois sem primeiro formar as diferenças dentro dos pares.",
+        "Um resultado não significativo não estabelece que a média populacional seja igual ao valor de referência.",
+        "Não escolha uma alternativa unilateral depois de observar a direção do resultado; a direção deve ser definida previamente.",
+        "Valores NaN vetoriais são omitidos; linhas de fórmula com desfechos ausentes são omitidas por padrão ou rejeitadas com naAction = fail."
+      ],
+      "alternatives": [
+        "Para dois grupos independentes, use um procedimento de duas amostras.",
+        "Para pares correspondentes, use um teste t pareado sobre as diferenças."
+      ]
+    },
+    {
+      "id": "test.goodness-of-fit",
+      "title": "Teste qui-quadrado de aderência",
+      "summary": "Compara contagens observadas entre categorias com contagens esperadas sob um modelo de probabilidades especificado.",
+      "question": "As frequências categóricas observadas são compatíveis com as probabilidades declaradas pelo modelo nulo?",
+      "whenToUse": [
+        "Use para contagens em categorias mutuamente exclusivas quando probabilidades esperadas podem ser especificadas sob um modelo nulo significativo.",
+        "Use um teste separado de independência quando a questão envolve associação entre duas variáveis categóricas.",
+        "Para um vetor de contagens, o teste qui-quadrado de Pearson usa probabilidades esperadas iguais quando p é omitido; forneça p para testar uma distribuição especificada."
+      ],
+      "assumptions": [
+        "Cada tentativa contribui para uma categoria e as tentativas são independentes sob o modelo amostral.",
+        "As probabilidades esperadas são especificadas corretamente; se forem estimadas a partir dos dados, os graus de liberdade devem refletir os parâmetros estimados.",
+        "A aproximação qui-quadrado usual exige contagens esperadas suficientemente grandes."
+      ],
+      "interpretation": [
+        "A estatística resume a discrepância entre contagens observadas e esperadas em todas as categorias.",
+        "Um resultado significativo indica que o padrão global é inconsistente com o modelo nulo, mas não identifica por si só quais categorias mais contribuem.",
+        "Relate contagens observadas e esperadas, não apenas o resultado do teste.",
+        "Os testes de aderência de Pearson e G usam k−1 graus de liberdade para k categorias; a estatística G é uma deviance de razão de verossimilhanças."
+      ],
+      "cautions": [
+        "Não confunda aderência com teste de independência em uma tabela de dupla entrada.",
+        "Combinar categorias altera a questão e deve ter justificativa substantiva.",
+        "Contagens esperadas esparsas podem tornar o valor p assintótico pouco confiável.",
+        "O valor p simulado de Pearson usa 2000 réplicas por padrão. A opção nMinus1 é para tabelas de contingência, não para testes de aderência."
+      ],
+      "alternatives": [
+        "Para dados esparsos, considere um procedimento exato ou de Monte Carlo para aderência, quando disponível.",
+        "Para associação entre duas variáveis categóricas, use um teste de independência em tabela de contingência."
+      ]
+    },
+    {
+      "id": "describe.location-spread",
+      "title": "Medidas de localização e dispersão",
+      "summary": "Resume o centro e a variabilidade de uma variável quantitativa com medidas como média, mediana, desvio-padrão e intervalo interquartil.",
+      "question": "Quais valores são típicos e quanto as observações variam?",
+      "whenToUse": [
+        "Use esses resumos para descrever uma variável quantitativa antes de escolher um modelo inferencial.",
+        "Escolha uma medida compatível com a forma da distribuição e o significado científico da escala.",
+        "Relate o tamanho amostral e as unidades junto com o resumo."
+      ],
+      "assumptions": [
+        "Resumos descritivos não exigem um modelo probabilístico, mas sua interpretação depende de como a amostra foi coletada.",
+        "A média e o desvio-padrão podem ser fortemente afetados por valores extremos.",
+        "A mediana e o intervalo interquartil são menos sensíveis a valores extremos, mas descrevem características diferentes da distribuição.",
+        "A média geométrica é significativa para valores não negativos; um zero torna o resultado zero, enquanto qualquer observação negativa o torna indefinido.",
+        "A média geométrica rejeita valores negativos e retorna zero quando qualquer valor é zero, exceto quando também há infinito positivo. meanAD sempre remove NaN; weightedMean suprime valores com peso zero mesmo que sejam NaN ou infinitos."
+      ],
+      "interpretation": [
+        "A média é a média aritmética; a mediana é o valor central da amostra ordenada.",
+        "O desvio-padrão descreve a dispersão típica em torno da média; a variância é seu quadrado.",
+        "O intervalo interquartil é a diferença entre os percentis 75 e 25.",
+        "Uma média ponderada atribui contribuições diferentes às observações conforme seus pesos; explique o que esses pesos representam.",
+        "A variância amostral usa denominador n − 1; a definição padrão de quantil é Hyndman–Fan tipo 7, enquanto fivenum relata as cinco estatísticas de Tukey.",
+        "A média usa por padrão nenhuma aparagem; trim ≥ 0,5 retorna a mediana. Variância e DP usam n−1 e retornam NaN com menos de duas observações retidas. A definição padrão de quantil/IQR é Hyndman–Fan tipo 7; fivenum usa as dobradiças de Tukey e sempre remove NaN."
+      ],
+      "cautions": [
+        "Uma única medida não descreve sozinha assimetria, multimodalidade ou valores extremos.",
+        "Não compare desvios-padrão entre variáveis com unidades ou escalas muito diferentes sem transformação adequada ou medida padronizada.",
+        "A variância e o desvio-padrão amostrais usam uma correção de graus de liberdade; verifique as convenções ao comparar softwares.",
+        "O MAD padrão é multiplicado por 1,4826 para ser compatível com o desvio-padrão normal; meanAD sempre omite valores ausentes, mesmo quando outros resumos os propagam.",
+        "MAD usa por padrão centro mediano e constante de escala 1,4826; low/high afetam apenas tamanhos pares e não podem ser ambos true. A correção de pequena amostra do CV é desativada por padrão.",
+        "A maioria dos resumos propaga NaN, salvo quando naRm está ativado; meanAD e fivenum sempre os removem. Um intervalo vazio é [Infinity, −Infinity]."
+      ],
+      "alternatives": [
+        "Para dados assimétricos ou com valores extremos fortes, considere mediana, IQR ou MAD junto com a média.",
+        "Use gráficos de distribuição e resumos de forma para identificar características que um par centro-dispersão pode ocultar."
+      ]
+    },
+    {
+      "id": "describe.distribution-shape",
+      "title": "Descrição da forma da distribuição",
+      "summary": "Usa resumos como assimetria, curtose e modas para descrever assimetria, peso das caudas e número ou localização dos valores comuns.",
+      "question": "A distribuição é simétrica ou assimétrica, tem caudas pesadas ou leves e apresenta um ou vários picos comuns?",
+      "whenToUse": [
+        "Use essas medidas como complemento a um histograma, estimativa de densidade ou gráfico da distribuição acumulada empírica.",
+        "Elas podem ajudar a identificar características que afetam a escolha ou interpretação de um modelo estatístico."
+      ],
+      "assumptions": [
+        "Os resumos descrevem a amostra observada e não estabelecem que uma distribuição teórica específica a gerou.",
+        "Assimetria e curtose podem ser fortemente influenciadas por observações extremas.",
+        "Existem diferentes convenções de software para correções amostrais e para relatar curtose ou excesso de curtose.",
+        "Os estimadores padrão de assimetria e curtose são tipo 3; a curtose é relatada como excesso de curtose. Estimadores tipo 2 têm tamanhos mínimos de amostra completa."
+      ],
+      "interpretation": [
+        "Assimetria positiva indica uma cauda direita mais longa ou pesada; assimetria negativa indica uma cauda esquerda mais longa ou pesada.",
+        "O excesso de curtose compara o peso das caudas com a distribuição normal segundo a convenção escolhida; não é simplesmente uma medida de concentração do pico.",
+        "A moda é um valor mais frequente, mas uma amostra pode ter várias modas e, para dados contínuos, a moda depende de como é estimada.",
+        "A função modes retorna todos os valores empatados como mais frequentes em ordem crescente; se cada valor ocorrer uma vez, não há moda definida.",
+        "modes retorna todos os valores empatados como mais frequentes em ordem crescente; se todos os valores forem únicos ou a entrada estiver vazia, não há moda definida. Assimetria/curtose usam tipo 3 por padrão; tipo 1 é o estimador jStat e tipo 2 exige pelo menos 3/4 observações completas, respectivamente."
+      ],
+      "cautions": [
+        "Não infira normalidade apenas pela assimetria ou curtose.",
+        "Para medidas contínuas, uma moda baseada em valores repetidos exatos pode não ser informativa.",
+        "Sempre verifique a convenção do estimador antes de comparar valores de softwares diferentes.",
+        "A curtose é relatada como excesso de curtose. Assimetria e curtose removem valores ausentes antes de calcular os requisitos de tamanho amostral."
+      ],
+      "alternatives": [
+        "Use um gráfico Q-Q ou um teste formal de distribuição quando uma hipótese específica do modelo precisar ser avaliada.",
+        "Use uma estimativa de densidade para explorar possíveis múltiplas modas, lembrando que a largura de banda afeta a aparência."
+      ]
+    },
+    {
+      "id": "describe.distribution-visual",
+      "title": "Gráficos da distribuição amostral",
+      "summary": "Exibe uma amostra quantitativa por histograma, função de distribuição acumulada empírica ou estimativa de densidade suavizada.",
+      "question": "Qual é a aparência da distribuição observada ao longo da faixa de valores?",
+      "whenToUse": [
+        "Use um histograma para examinar frequências em intervalos de valores.",
+        "Use uma ECDF para ver a proporção de observações menores ou iguais a qualquer valor.",
+        "Use uma estimativa de densidade por kernel para explorar uma visão suavizada da distribuição."
+      ],
+      "assumptions": [
+        "São representações descritivas da amostra observada, não testes de um modelo populacional.",
+        "A largura e o ponto inicial dos intervalos do histograma afetam o padrão visível.",
+        "Uma estimativa de densidade por kernel depende da largura de banda e do kernel; suavização excessiva pode ocultar estrutura e suavização insuficiente pode criar picos espúrios.",
+        "O histograma usa por padrão intervalos pretty no estilo Sturges e bins fechados à direita; a densidade usa por padrão a regra de largura de banda nrd0 e uma aproximação FFT agrupada.",
+        "O histograma descarta todos os valores não finitos e usa por padrão intervalos pretty no estilo Sturges com bins fechados à direita. Um valor numérico em breaks sugere uma quantidade de células, não fixa exatamente o número de bins."
+      ],
+      "interpretation": [
+        "O histograma mostra contagens ou frequências nos intervalos.",
+        "A ECDF é uma função em degraus não decrescente que aumenta pela fração de observações em cada valor observado.",
+        "Uma curva de densidade é escalada para que sua área total seja um; sua altura não é a probabilidade em um ponto único.",
+        "A ECDF descarta NaN e exige pelo menos um valor observado; retorna a fração de observações retidas menor ou igual à consulta."
+      ],
+      "cautions": [
+        "Não compare histogramas com larguras de intervalo diferentes como se as alturas das barras fossem diretamente comparáveis.",
+        "Uma curva de densidade suavizada é uma estimativa, não a distribuição empírica exata.",
+        "A forma aparente pode ser afetada pelo tamanho amostral, resolução de medição e arredondamento.",
+        "A seleção automática de largura de banda em density ignora pesos fornecidos; somente as regras de largura de banda nrd0 e nrd são suportadas.",
+        "Density usa por padrão largura de banda nrd0, kernel gaussiano, 512 pontos e cut = 3. Usa uma aproximação FFT agrupada; a seleção automática de largura de banda ignora pesos fornecidos e somente nrd0/nrd são suportadas."
+      ],
+      "alternatives": [
+        "Use um boxplot para um resumo compacto de centro, dispersão e possíveis valores extremos.",
+        "Use um gráfico Q-Q ao comparar uma amostra com uma distribuição de referência especificada."
+      ]
+    }
+  ]
+}
