@@ -1063,3 +1063,11 @@
 - Preserved estimand/design selection and per-arm versus total sample-size conventions; epiR allocation/rounding and equality/equivalence/NIS margin sign; classical test-specific effect-size scales and solve-one-unknown restrictions; smoother-specific local span/kernel and missing-value behavior; spline flexibility versus exact interpolation; and forecast horizon, seasonality, chronological validation, ETS/ARIMA selection, exogenous-regressor and interval limitations.
 - Checked JSON serialization, unique IDs, exact English locale field-key parity, non-empty required text and concept-ID membership. Korean locale now contains 130 of 168 entries; no structural errors were found.
 - Next: translate concepts 131–135, covering time-series autocorrelation diagnostics, autoregressive models, time-series decomposition, missing-value interpolation and outlier detection/cleaning.
+
+
+## 2026-12-20 — Step 139: Korean translation batch 30
+
+- Translated concepts 146–150 into Korean: precision-based sample size for means and proportions, survival sample-size/power planning, paired-binary sample size/power, and phase-II/group-sequential designs.
+- Preserved absolute versus relative margin conventions and finite-population corrections; imperfect-test sensitivity/specificity and Youden adjustment; required events versus participants and function-specific survival output units; discordant-pair probabilities and exact McNemar power/search behavior; and interim-look information fractions, alpha spending, futility boundaries, Simon two-stage and randomized selection-design tie handling.
+- Checked JSON serialization, unique IDs, exact English locale field-key parity, non-empty required text and concept-ID membership. Korean locale now contains 150 of 168 entries; no structural errors were found.
+- Next: translate concepts 151–155, covering intermittent-demand forecasting, forecast accuracy/cross-validation, binary-outcome meta-analysis, continuous-outcome meta-analysis and correlation meta-analysis.
