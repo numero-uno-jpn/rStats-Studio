@@ -375,3 +375,16 @@ All eight fields and all array elements were checked. The translation correctly 
 - **Existing:** 「より複雑な被験者内デザインでは、M、X、idataを使って検定対象空間とnuisance空間を明示します。」
 - **Suggested replacement:** 「より複雑な被験者内デザインでは、M、X、idataを使って検定対象空間と、それ以外の調整対象空間を明示します。」
 - **Rationale:** The English term “nuisance space” is left untranslated in an otherwise Japanese beginner explanation. The proposed wording conveys its role without introducing an unexplained English term.
+
+### `effect.standardized`
+
+**Status:** reviewed — findings.
+
+All eight fields and all array elements were checked. The translation correctly distinguishes standardized mean differences, ANOVA variance-proportion measures and categorical effect sizes, and preserves the warning that they are not automatically comparable.
+
+**Finding 1**
+- **Field:** `cautions[0]`
+- **Severity:** Minor (terminology / clarity)
+- **Existing:** 「ANOVA効果量が偏、非偏、一般化のどれかを必ず示してください。」
+- **Suggested replacement:** 「ANOVA効果量が偏効果量、非偏効果量、一般化効果量のいずれに当たるかを必ず示してください。」
+- **Rationale:** 「偏、非偏、一般化」だけでは、何が偏っている／一般化されているのかが不明確です。「効果量」を補って区別を明示すると、partial/non-partial/generalized の意味が伝わりやすくなります。
