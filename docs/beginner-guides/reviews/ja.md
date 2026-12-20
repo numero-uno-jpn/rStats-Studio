@@ -802,3 +802,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves Q, tau-squared and I-squared as distinct heterogeneity summaries, the new-study prediction-interval interpretation, and the distinction between heterogeneity-summary intervals and a prediction interval. No correction proposed.
+
+### `meta.robust`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the cluster-label alignment requirement, CR1 n/(n−p) adjustment, CR2/Satterthwaite/HTZ alternatives, the fact that robust inference leaves coefficients unchanged, and the distinction from random-effects variance modelling. No correction proposed.
