@@ -820,3 +820,9 @@ All eight fields and all array elements were checked. The translation preserves 
 **Status:** reviewed — no issue.
 
 All eight fields and all array elements were checked. The translation preserves the distinctions among Cohen's kappa, Fleiss' kappa, weighted kappa and Kendall's W; the exact Conger option; the category-order sorting caveat; and the default-off tie correction for Kendall's W. No correction proposed.
+
+### `agreement.reliability`
+
+**Status:** reviewed — no issue.
+
+All eight fields and all array elements were checked. The translation preserves the distinction between consistency and absolute agreement, one-way/two-way and fixed/random rater models, single versus average ratings, and the different missing-data and ICC2k interval behavior of the `irr`-style and `psych`-style implementations. No correction proposed.
