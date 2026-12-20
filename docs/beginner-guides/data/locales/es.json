@@ -5374,7 +5374,7 @@
         "El incremento predeterminado de 0,5 se aplica solo a recuentos de eventos cero para IR e IRLN. El valor predeterminado de nullEffect es faltante, por lo que no se realiza ninguna prueba frente a una tasa nula."
       ],
       "interpretation": [
-        "La estimación combinada es una tasa de incidencia por unidad de tiempo-persona después de cualquier retrans formación necesaria.",
+        "La estimación combinada es una tasa de incidencia por unidad de tiempo-persona después de cualquier retransformación necesaria.",
         "La transformación seleccionada cambia las varianzas de estudio y el tratamiento de eventos cero."
       ],
       "cautions": [
