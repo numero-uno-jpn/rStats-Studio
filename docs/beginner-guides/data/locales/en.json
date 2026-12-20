@@ -3952,7 +3952,7 @@
         "Prediction intervals may be too narrow when model uncertainty, parameter uncertainty, structural changes or unusual future shocks are not represented.",
         "Seasonal methods need a defensible frequency and enough cycles; an incorrect period can produce misleading forecasts.",
         "Check whether sample-size outputs, forecast horizons and accuracy metrics are on the original or transformed scale, especially with Box-Cox transformations.",
-        "For a raw series, forecast() dispatches by frequency and length: very short series use a mean forecast, while seasonal series may use ETS or STL-plus-ETS. Do not assume every raw-series call fits ARIMA."
+        "For a raw series, forecast() uses meanf for at most three observations; with frequency at least 13 and more than two periods it uses STL-plus-ETS, and other seasonal series use ETS."
       ],
       "alternatives": [
         "Use the intermittent-demand concept for sparse demand series with many zero periods.",
