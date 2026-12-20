@@ -431,6 +431,8 @@ async function testAgreementKappa(page) {
   await page.locator("#navQuestionForm").waitFor();
   await page.waitForFunction(() => document.querySelectorAll("#profileTable tbody tr").length === 2);
   await answerQuestion(page, "What do you want to establish", "Assess agreement across repeated measurements or raters");
+  await page.locator("#navQuestionForm textarea").fill("Assess inter-rater agreement for the same subjects.");
+  await page.locator("#navQuestionForm button[type=submit]").click();
   await answerProfileOption(page, "Which column contains the first rater", "raterA (");
   await answerProfileOption(page, "Which column contains the second rater", "raterB (");
   await answerQuestion(page, "Did both raters assess the same units", "Yes");
