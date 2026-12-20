@@ -1444,3 +1444,10 @@
 - Preserved conditional versus marginal estimands; Laplace/adaptive quadrature restrictions; cumulative threshold and proportional-odds assumptions; GEE cluster independence and robust variance; the weighted GLM's ids = ~1 design, positive-weight requirement and HC0 × n/(n−1) variance; and multinomial baseline-category/reference coding.
 - Validated all 65 German entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
 - Result: zero structural issues. Next: translate concepts 66–70.
+
+## 2026-12-20 — Step 192: German translation batch 14
+
+- Translated concepts 66–70: beta regression, Tobit regression, quantile regression, robust M/MM regression and nonlinear least-squares regression.
+- Preserved strict (0,1) beta-response support and precision-link defaults; Tobit censoring versus truncation and latent-error options; conditional-quantile estimands; robust residual weighting versus leverage; and nonlinear starting-value, identifiability, optimizer and bound constraints.
+- Validated all 70 German entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
+- Result: zero structural issues. Next: translate concepts 71–75.
