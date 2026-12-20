@@ -871,3 +871,11 @@
 - Preserved Welch versus pooled-variance assumptions, paired-difference estimands, fixed-margin versus unconditional exact tests, censoring/risk-set definitions, and per-group versus total sample-size conventions.
 - Checked JSON parsing, unique IDs, exact locale field keys, non-empty required text, and that all five Korean IDs belong to the 168-entry English source. No structural or cross-reference errors were found.
 - Korean locale now contains 5 of 168 entries.
+
+
+## 2026-12-20 — Step 111: Korean translation batch 2
+
+- Translated concepts 6–10 into Korean, covering one-sample t testing, chi-square goodness-of-fit, location/spread summaries, distribution shape and distribution plots.
+- Preserved the reference-mean estimand, goodness-of-fit versus independence distinction, software-specific summary conventions, and histogram/density/ECDF implementation behavior.
+- Checked JSON parsing, unique IDs, exact locale field keys, non-empty required text, and that all 10 Korean IDs belong to the 168-entry English source. No structural or cross-reference errors were found.
+- Korean locale now contains 10 of 168 entries.
