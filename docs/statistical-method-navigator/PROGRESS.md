@@ -735,3 +735,9 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - The smoke test fails on any non-GET/HEAD/OPTIONS request, or if the sentinel appears in a request URL or body. The import, profile refresh, cell edit, and Navigator interactions completed with an empty audit result.
 - Validation: GitHub Actions run [50561107361](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50561107361) passed on commit d6c79b8ca1663cda09e7f4480af9e3c02a46fe80; Node.js 22 suite **33/33 passed**, Chromium smoke and the request audit passed.
 - Scope limitation: this is a browser-request audit for the tested workflow and sentinel. It is not a formal security audit of all browser APIs, extensions, browser telemetry, every possible serialization/encoding, or future application code paths.
+
+### Step 56 — GitHub Pages repository-subpath browser validation (2026-12-20)
+- Updated the smoke-test server to map both the root path and the repository path `/rStats-Studio/` to the same static files, matching GitHub Pages deployment semantics.
+- Ran the full Navigator browser smoke suite under `/rStats-Studio/`, including module imports, catalog JSON loading, CSV import, profile refresh, cell edits, Restart, Quade plan-revision flows, and the CSV request audit.
+- Validation: GitHub Actions run [50561220874](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50561220874) passed on commit 49c4554cc85c314bd537e08b21798301e7355486. The earlier root-path run [50560975428](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50560975428) also passed.
+- Remaining static-hosting work: simulate a failed catalog fetch and verify the retry/recovery path; this test has not yet been run.
