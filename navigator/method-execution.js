@@ -37,6 +37,130 @@ export function executePearsonChiSquare(data, columnA, columnB, chisqTest) {
 }
 
 
+
+/**
+ * Prepare per-group success/failure counts for rStats.js propTest.
+ * This performs only data aggregation; the test statistic, p-value, and
+ * confidence interval are calculated by propTest.
+ */
+export function buildIndependentProportionsTable(
+  data, groupColumn, outcomeColumn, eventLevel, groupLevels, outcomeLevels, referenceGroupLevel
+) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    throw new TypeError("A column-oriented dataset is required.");
+  }
+  if (typeof groupColumn !== "string" || !groupColumn ||
+      typeof outcomeColumn !== "string" || !outcomeColumn) {
+    throw new TypeError("A group column and a binary outcome column are required.");
+  }
+  if (groupColumn === outcomeColumn) throw new Error("Group and outcome must be different columns.");
+  const groups = data[groupColumn], outcomes = data[outcomeColumn];
+  if (!Array.isArray(groups) || !Array.isArray(outcomes)) {
+    throw new Error("A selected group or outcome column is unavailable.");
+  }
+  if (groups.length !== outcomes.length) {
+    throw new Error("Selected group and outcome columns have different row counts.");
+  }
+  if (!Array.isArray(groupLevels) || groupLevels.length < 2 ||
+      new Set(groupLevels.map(String)).size !== groupLevels.length) {
+    throw new RangeError("At least two distinct observed groups are required.");
+  }
+  if (!Array.isArray(outcomeLevels) || outcomeLevels.length !== 2 ||
+      new Set(outcomeLevels.map(String)).size !== 2) {
+    throw new RangeError("The selected outcome must have exactly two observed levels.");
+  }
+  const event = String(eventLevel);
+  const outcomeSet = new Set(outcomeLevels.map(String));
+  if (!outcomeSet.has(event)) throw new RangeError("The event level is not one of the observed outcome levels.");
+
+  let orderedGroups = groupLevels.map(String);
+  if (orderedGroups.length === 2) {
+    if (referenceGroupLevel === undefined || referenceGroupLevel === null) {
+      throw new RangeError("Choose the first group for the two-group risk-difference contrast.");
+    }
+    const reference = String(referenceGroupLevel);
+    if (!orderedGroups.includes(reference)) throw new RangeError("The reference group is not an observed group.");
+    orderedGroups = [reference, orderedGroups.find(level => level !== reference)];
+  } else if (referenceGroupLevel !== undefined && referenceGroupLevel !== null) {
+    throw new RangeError("A reference group is used only for a two-group contrast.");
+  }
+
+  const summaries = orderedGroups.map(group => ({
+    group, successes: 0, failures: 0, missingOutcome: 0
+  }));
+  const index = new Map(summaries.map((summary, i) => [summary.group, i]));
+  let missingRows = 0;
+  let missingGroupRows = 0;
+  let missingOutcomeRows = 0;
+  let completeRows = 0;
+  for (let i = 0; i < groups.length; i++) {
+    const group = factorValue(groups[i]);
+    const outcome = factorValue(outcomes[i]);
+    if (group === null) {
+      missingRows++;
+      missingGroupRows++;
+      continue;
+    }
+    const groupIndex = index.get(group);
+    if (groupIndex === undefined) {
+      throw new RangeError("The observed group values do not match the confirmed group levels.");
+    }
+    if (outcome === null) {
+      missingRows++;
+      missingOutcomeRows++;
+      summaries[groupIndex].missingOutcome++;
+      continue;
+    }
+    if (!outcomeSet.has(outcome)) {
+      throw new RangeError("The observed outcome values do not match the confirmed binary levels.");
+    }
+    if (outcome === event) summaries[groupIndex].successes++;
+    else summaries[groupIndex].failures++;
+    completeRows++;
+  }
+  if (summaries.some(summary => summary.successes + summary.failures === 0)) {
+    throw new RangeError("Every selected group must have at least one complete binary outcome.");
+  }
+  return {
+    table: summaries.map(summary => [summary.successes, summary.failures]),
+    groupLevels: orderedGroups,
+    groupSummaries: summaries.map(summary => ({
+      ...summary,
+      denominator: summary.successes + summary.failures
+    })),
+    totalRows: groups.length,
+    completeRows,
+    missingRows,
+    missingGroupRows,
+    missingOutcomeRows,
+    eventLevel: event
+  };
+}
+
+/**
+ * Execute the asymptotic equality-of-proportions test with the pinned
+ * rStats.js propTest export. The adapter does not calculate inferential
+ * statistics or expected counts locally.
+ */
+export function executeIndependentProportions(
+  data, groupColumn, outcomeColumn, eventLevel, groupLevels, outcomeLevels,
+  referenceGroupLevel, propTest
+) {
+  if (typeof propTest !== "function") throw new TypeError("The pinned rStats.js propTest export is unavailable.");
+  const prepared = buildIndependentProportionsTable(
+    data, groupColumn, outcomeColumn, eventLevel, groupLevels, outcomeLevels, referenceGroupLevel
+  );
+  const result = propTest(prepared.table);
+  if (!result || typeof result !== "object") throw new TypeError("rStats.js propTest returned an invalid result.");
+  return {
+    methodId: "independent-proportions-test",
+    groupColumn,
+    outcomeColumn,
+    ...prepared,
+    result
+  };
+}
+
 function correlationMissing(value) {
   return value === null || value === undefined ||
     (typeof value === "string" && value.trim() === "") ||
