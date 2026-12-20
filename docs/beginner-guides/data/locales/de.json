@@ -5245,6 +5245,166 @@
         "Verwenden Sie ein generisches inverses Varianzmodell, wenn ein studienbezogener Effekt und SE bereits berechnet wurden.",
         "Verwenden Sie eine multivariate Meta-Analyse, wenn Studien mehrere korrelierte Korrelationen beitragen."
       ]
+    },
+    {
+      "id": "meta.incidence-rate",
+      "title": "Meta-Analyse vergleichender Inzidenzraten",
+      "summary": "Kombiniert vergleichende Ereignisraten aus Studien mit zwei Armen mithilfe von Ratenverhältnissen oder Ratendifferenzen.",
+      "question": "Wie hoch ist die durchschnittliche Ereignisrate oder das Ratenverhältnis über die Studien hinweg?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren, wenn Studien Ereigniszahlen und Personenzeit in zwei Vergleichsarmen berichten.",
+        "Wählen Sie ein Ratenverhältnis oder eine Ratendifferenz sowie eine Pooling-Methode passend zum Design.",
+        "Das Standardmaß ist das Inzidenzratenverhältnis (IRR), gepoolt nach Mantel-Haenszel; Inzidenzratenunterschied (IRD) und Pooling mit inverser Varianz sind Alternativen."
+      ],
+      "assumptions": [
+        "Ereigniszahlen und Personenzeit sind korrekt erfasst und verwenden einheitliche Einheiten.",
+        "Effektmaß und Pooling-Methode passen zum Studiendesign.",
+        "Der Umgang mit null Ereignissen und Kontinuitätszuwächsen hängt vom gewählten Ratenmaß ab.",
+        "Der gepoolte Mantel-Haenszel-Vergleich verwendet keinen Kontinuitätszuwachs; der standardmäßige Zuwachs von 0.5 wird für studienbezogene Schätzungen und Varianzen bei null Ereignissen verwendet."
+      ],
+      "interpretation": [
+        "Ein Ratenverhältnis vergleicht Ereignisraten pro Personenzeiteinheit; eine Ratendifferenz vergleicht deren absolute Differenz.",
+        "Eine gepoolte Rate für eine einzelne Gruppe fasst Ereignisse pro Personenzeit über Studien hinweg zusammen.",
+        "Die Random-Effects-Komponente verwendet standardmäßig REML. Die Niveaus für Studien-, gepoolte, Vorhersage- und Heterogenitätsintervalle werden getrennt gesteuert."
+      ],
+      "cautions": [
+        "Eine Rate ist kein Risiko oder Anteil; der Nenner ist Personenzeit und nicht die Anzahl der Teilnehmenden.",
+        "Mischen Sie keine Personenzeiteinheiten ohne Umrechnung.",
+        "Studien mit null Ereignissen können je nach gewählter Transformation unterschiedlich behandelt werden."
+      ],
+      "alternatives": [
+        "Verwenden Sie eine Meta-Analyse binärer Ergebnisse, wenn das Ergebnis ein Ereignisanteil auf Teilnehmerebene über einen festen Zeitraum ist.",
+        "Verwenden Sie eine Meta-Analyse mit generischer inverser Varianz, wenn Rateneffekte und SEs bereits vorliegen."
+      ]
+    },
+    {
+      "id": "meta.proportion",
+      "title": "Meta-Analyse einzelner Anteile",
+      "summary": "Kombiniert Ereignisanteile aus Studien mit einer einzelnen Gruppe mithilfe einer ausgewählten Transformation.",
+      "question": "Wie hoch ist die durchschnittliche Prävalenz oder der Ereignisanteil über die Studien hinweg?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren, wenn jede Studie eine Ereigniszahl und einen Nenner für eine Population oder einen Arm berichtet.",
+        "Wählen Sie je nach Daten und Analyseplan eine Transformation wie Logit, Freeman-Tukey, Arcsinus, roh oder logarithmisch.",
+        "Die Standardmethode ist inverse Varianz mit der PLOGIT-Transformation; die GLMM-Implementierung ist eine separate Funktion namens metapropGlmm."
+      ],
+      "assumptions": [
+        "Jede Studie trägt eine Ereigniszahl und einen Nenner bei.",
+        "Die ausgewählte Transformation und die Regeln für Kontinuitätskorrekturen sind für Studien mit null Ereignissen oder ausschließlich Ereignissen angemessen.",
+        "Die Studien sind unabhängig; mehrere Anteile aus einer Studie erfordern einen Mehrebenen- oder multivariaten Ansatz.",
+        "Bei Studien mit null Ereignissen oder ausschließlich Ereignissen verwendet PLOGIT (x+0.5)/(n+1). Der Standardwert von nullEffect fehlt, daher wird kein Test gegen einen Nullanteil durchgeführt."
+      ],
+      "interpretation": [
+        "Die gepoolte Schätzung wird gegebenenfalls auf die Anteilsskala zurücktransformiert.",
+        "Die Transformation beeinflusst die Studienvarianzen und den Umgang mit Anteilen an den Grenzen."
+      ],
+      "cautions": [
+        "Eine Synthese einzelner Anteile ist kein vergleichender Behandlungseffekt.",
+        "Studien mit null Ereignissen oder ausschließlich Ereignissen können einen starken Einfluss auf transformierte Schätzungen haben.",
+        "Der GLMM-Ansatz ist eine separate Methode mit anderen Annahmen.",
+        "Obwohl die meta-Paket-Standardeinstellung GLMM ist, verwendet diese rStats.js-Funktion metaprop Pooling mit inverser Varianz; verwenden Sie metapropGlmm ausdrücklich für den GLMM-Ansatz."
+      ],
+      "alternatives": [
+        "Verwenden Sie eine Meta-Analyse vergleichender binärer Ergebnisse, wenn Studien Behandlungs- und Kontrollarme umfassen.",
+        "Verwenden Sie präzisionsbasierte Schätzung, wenn eine neue Prävalenzstudie geplant wird."
+      ]
+    },
+    {
+      "id": "timeseries.state-space",
+      "title": "Strukturelle Zeitreihen- und Kalman-Zustandsraummodelle",
+      "summary": "Stellt eine Zeitreihe als verrauschte Beobachtungen sich entwickelnder latenter Niveau-, Trend- oder Saison-Zustände dar, die mit Kalman-Verfahren geschätzt und aktualisiert werden.",
+      "question": "Welcher latente Niveau-, Trend- oder Saison-Zustand erklärt die beobachtete Reihe am besten, und wie entwickelt er sich im Zeitverlauf?",
+      "whenToUse": [
+        "Verwenden Sie ein strukturelles Zeitreihenmodell, wenn ein sich verändernder latenter Niveau-, Steigungs- oder Saisonanteil selbst von Interesse ist und nicht nur die Prognose.",
+        "Verwenden Sie Filterung für Echtzeitschätzungen, die nur auf bis zu jedem Zeitpunkt verfügbaren Beobachtungen beruhen, Glättung für retrospektive Schätzungen anhand der gesamten beobachteten Reihe und Kalman-Prognosen für zukünftige Beobachtungen."
+      ],
+      "assumptions": [
+        "Die ausgewählten Zustandsübergangs- und Beobachtungsgleichungen beschreiben angemessen, wie sich latente Komponenten und Beobachtungen entwickeln.",
+        "Zustandsstörungen und Beobachtungsfehler werden durch die Varianzkomponenten des Modells dargestellt; StructTS schätzt diese mittels gaußscher Maximum-Likelihood-Methode.",
+        "Anfangszustand und Kovarianz sind angemessen. Niedrigstufige Kalman-Routinen erfordern untereinander kompatible Zustandsraummatrizen und -vektoren.",
+        "Fehlende Beobachtungen können vom Filter nach der Initialisierung übersprungen werden, aber StructTS erfordert eine vorhandene erste Beobachtung und insgesamt mindestens zwei Beobachtungen."
+      ],
+      "interpretation": [
+        "Das Local-Level-Modell erlaubt eine zeitliche Veränderung des zugrunde liegenden Niveaus; das Local-Linear-Trend-Modell erlaubt zusätzlich eine Veränderung der Steigung; das Basic Structural Model ergänzt einen Saison-Zustand.",
+        "Die Varianzkoeffizienten beschreiben die Variabilität der Niveau-, Steigungs-, Saison- und Beobachtungsstörungen; es handelt sich um Varianzen und nicht um Standardabweichungen.",
+        "Ein gefilterter Zustand verwendet nur Beobachtungen bis zum aktuellen Zeitpunkt und eignet sich für sequenzielle Aktualisierung.",
+        "Ein geglätteter Zustand mit festem Intervall verwendet die gesamte beobachtete Reihe und kann Schätzungen früherer Zustände revidieren. tsSmooth gibt geglättete Niveau- und, sofern vorhanden, Steigungs- und Saisonkomponenten zurück.",
+        "Eine Kalman-Prognose propagiert den aktuellen gefilterten Zustand und seine Kovarianz in die Zukunft. kalmanForecast gibt vorhergesagte Beobachtungen und deren Varianzen zurück, aber keine fertigen Konfidenzintervalle."
+      ],
+      "cautions": [
+        "Verwenden Sie geglättete historische Zustände nicht in einer Echtzeit-Vorhersageübung, da sie zukünftige Beobachtungen einbeziehen.",
+        "Filterung, Glättung und Prognose beantworten unterschiedliche Fragen: aktuelle Information, retrospektive Schätzung latenter Zustände und Vorhersage der Zukunft.",
+        "StructTS verwendet standardmäßig ein Trendmodell bei Frequenz 1 und ein grundlegendes strukturelles Saisonmodell bei Frequenz größer als 1. BSM erfordert eine ganzzahlige saisonale Periode von mindestens 2.",
+        "StructTS weist eine fehlende erste Beobachtung, weniger als zwei beobachtete Werte, unendliche Werte und eine konstante Reihe zurück; fehlende Beobachtungen nach der ersten können übersprungen werden.",
+        "Niedrigstufige Kalman-Funktionen erfordern korrekt dimensionierte Übergangs-, Beobachtungs- und Kovarianzmatrizen sowie kompatible Anfangszustände.",
+        "kalmanForecast gibt Varianzen zurück; bei einem angepassten StructTS-Modell liegen diese auf einer unskalierten Varianzskala und benötigen die Varianzskala des Modells, bevor Intervalle gebildet werden.",
+        "Ein latenter Zustand ist eine modellbasierte Darstellung und kein Beweis für eine eindeutige physische Ursache oder einen Mechanismus."
+      ],
+      "alternatives": [
+        "Verwenden Sie klassische oder STL-Zerlegung für deskriptive Trend- und Saisonkomponenten ohne explizites Zustandsraummodell.",
+        "Verwenden Sie ARIMA- oder ETS-Prognosen, wenn Vorhersage und nicht die Interpretation sich entwickelnder latenter Zustände das Hauptziel ist."
+      ]
+    },
+    {
+      "id": "meta.single-mean",
+      "title": "Meta-Analyse von Mittelwerten einzelner Gruppen",
+      "summary": "Kombiniert Mittelwerte einzelner Populationen über Studien hinweg auf der Skala des Rohmittelwerts oder des logarithmierten Mittelwerts.",
+      "question": "Wie hoch ist der durchschnittliche Populationsmittelwert über Studien hinweg, die jeweils eine Gruppe berichten?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren, wenn jede Studie eine Stichprobengröße, einen Mittelwert und eine Standardabweichung für eine einzelne Gruppe ohne Behandlungs-/Kontrollkontrast berichtet.",
+        "Wählen Sie den Roh- oder Log-Mittelwert passend zur Ergebnisskala und dazu, ob positive Werte erforderlich sind.",
+        "Die Standard-Effektskala ist der Rohmittelwert (MRAW); ein Log-Mittelwert (MLN) ist verfügbar, wenn eine multiplikative Skala angemessener ist."
+      ],
+      "assumptions": [
+        "Studien schätzen einen vergleichbaren Populationsmittelwert mit kompatiblen Maßeinheiten.",
+        "Jede Studie trägt n, Mittelwert und SD bei.",
+        "Eine SD von null erhält nach den Regeln der Implementierung kein Gewicht.",
+        "Eine Standardabweichung von null führt dazu, dass die Studie kein Gewicht erhält und aus dem Pooling ausgeschlossen wird. Mittelwerte müssen endlich und Standardabweichungen endlich und nichtnegativ sein."
+      ],
+      "interpretation": [
+        "Die gepoolte Schätzung fasst einen Mittelwert einer einzelnen Gruppe über Studien hinweg zusammen.",
+        "Die gewählte Roh- oder Log-Skala bestimmt die Berechnung von Effekt und Varianz."
+      ],
+      "cautions": [
+        "Dies ist keine Meta-Analyse einer Mittelwertdifferenz zwischen Behandlung und Kontrolle.",
+        "Eine SD von null kann eine Studie aus dem gepoolten Ergebnis ausschließen.",
+        "Die Standardeinstellung für den Null-Effekt führt keinen Test gegen einen Referenzwert durch.",
+        "Der Standardwert von nullEffect fehlt, daher wird kein Null-Effekt-Test durchgeführt, sofern kein Nullmittelwert auf der Datenskala angegeben wird."
+      ],
+      "alternatives": [
+        "Verwenden Sie eine Meta-Analyse kontinuierlicher Ergebnisse aus zwei Gruppen für Vergleichsstudien.",
+        "Verwenden Sie Pooling mit generischer inverser Varianz, wenn Studieneffekte und Standardfehler bereits verfügbar sind."
+      ]
+    },
+    {
+      "id": "meta.single-incidence-rate",
+      "title": "Meta-Analyse von Inzidenzraten einzelner Gruppen",
+      "summary": "Kombiniert Ereigniszahlen und Personenzeit aus Studien mit einer einzelnen Gruppe, um eine Gesamtinzidenzrate zu schätzen.",
+      "question": "Wie hoch ist die durchschnittliche Ereignisrate pro Personenzeiteinheit über die Studien hinweg?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren, wenn jede Studie Ereigniszahlen und Personenzeit für eine Population oder einen Arm berichtet.",
+        "Wählen Sie eine Transformation passend zur gewünschten Ratenskala und zum angemessenen Umgang mit Nullzählungen.",
+        "Die Standardskala ist die logarithmierte Rate (IRLN); rohe Rate (IR), Quadratwurzelrate (IRS) und Freeman-Tukey (IRFT) sind Alternativen."
+      ],
+      "assumptions": [
+        "Ereigniszahlen und Personenzeit sind korrekt erfasst und verwenden einheitliche Einheiten.",
+        "Die Transformation und Korrektur für Nullzählungen sind für die Studien angemessen.",
+        "Die Studien sind unabhängig und schätzen vergleichbare zugrunde liegende Raten.",
+        "Der Standardzuwachs von 0.5 wird bei IR und IRLN nur auf Ereigniszahlen von null angewendet. Der Standardwert von nullEffect fehlt, daher wird kein Test gegen eine Nullrate durchgeführt."
+      ],
+      "interpretation": [
+        "Die gepoolte Schätzung ist nach gegebenenfalls erforderlicher Rücktransformation eine Inzidenzrate pro Personenzeiteinheit.",
+        "Die gewählte Transformation verändert die Studienvarianzen und den Umgang mit null Ereignissen."
+      ],
+      "cautions": [
+        "Eine Rate für eine einzelne Gruppe ist weder ein vergleichendes Ratenverhältnis noch eine Ratendifferenz.",
+        "Personenzeit ist der Nenner; ersetzen Sie sie nicht durch die Zahl der Teilnehmenden.",
+        "Zuwächse für Nullzählungen sind transformationsspezifisch.",
+        "Der öffentliche Vertrag prüft Ereigniszahlen, validiert aber keine Personenzeitwerte; prüfen Sie vor der Analyse, ob die Nenner endlich, positiv und in einheitlichen Einheiten angegeben sind."
+      ],
+      "alternatives": [
+        "Verwenden Sie eine Meta-Analyse vergleichender Inzidenzraten, wenn jede Studie zwei Arme hat.",
+        "Verwenden Sie eine Meta-Analyse binärer Ergebnisse, wenn das Ergebnis ein Ereignisanteil über einen festen Zeitraum ist."
+      ]
     }
   ]
 }
