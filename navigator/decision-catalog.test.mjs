@@ -105,6 +105,7 @@ test("the navigator asks about additive block effects before including a request
 test("records an ordinal outcome's prespecified Quade plan and asks for explicit amendment", () => {
   const context = JSON.parse(JSON.stringify(byScenario("quade-ordinal-outcome-ineligible-use-friedman").studyContext));
   delete context.multiplicityContext.requestedRankOmnibusProcedure;
+  context.researchQuestion = "Compare an ordinal outcome across repeated conditions.";
 
   const preference = getNextQuestion(questions, rules, { columns: [] }, context);
   assert.equal(preference?.id, "rank-omnibus-procedure-preference");
