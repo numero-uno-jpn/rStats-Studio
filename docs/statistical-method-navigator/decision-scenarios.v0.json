@@ -6737,11 +6737,8 @@
         "hypothesisTiming": "specified-before-outcome-inspection",
         "comparisonFamily": "omnibus"
       },
-      "expectedIncluded": [
-        "friedman-complete-block-omnibus"
-      ],
-      "expectedPrimary": "friedman-complete-block-omnibus",
-      "rationale": "Quade uses the original-data range within each block and requires at least interval-scale measurement. With a purely ordinal outcome whose category spacing is not meaningful, Quade is ineligible even if additive block effects are confirmed; Friedman remains eligible because it uses only within-block ranks."
+      "expectedIncluded": [],
+      "rationale": "Quade uses the original-data range within each block and requires at least interval-scale measurement. With a purely ordinal outcome, Quade is ineligible even if additive block effects are confirmed. Because Quade was prespecified, do not silently replace it with Friedman: ask whether the analysis plan is explicitly amended to Friedman; otherwise abstain and pause for review."
     }
   ]
 }
