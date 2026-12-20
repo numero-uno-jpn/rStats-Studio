@@ -95,7 +95,7 @@ import * as rs from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/
 import * as desc from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/descriptive.js";
 import * as tests from "https://cdn.jsdelivr.net/npm/@numero-uno-jpn/rstats@1.43.0/dist/entries/tests.js";
 import { buildDatasetProfile } from "./navigator/dataset-profile.js";
-import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch, executeWelchOneWay, executeClassicalOneWay, executeKruskalWallis, executePairedMeanDifference, executeOneSampleTTest, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareCochranQInputs, executeCochranQ, executeFriedmanNemenyiManyOne, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, executeDunnett, executeDunnManyOne, executeConoverManyOne, executeSteelManyOne, executeTamhaneT2 } from "./navigator/method-execution.js";
+import { executeBoschloo, executeBowker, executeCohenKappa, executeCorrelation, executeExactMcNemar, executeFisherExact, executeFleissKappa, executeIndependentProportions, executeMcNemar, executePearsonChiSquare, executeStuartMaxwell, executeBlandAltman, executeBlandAltmanRegression, executeBlandAltmanRepeated, executeDiagnosticAccuracy, executeCronbachAlpha, executeIcc, executeRoc, executePairedRocComparison, executeUnpairedRocComparison, executeWelch, executeWelchOneWay, executeClassicalOneWay, executeKruskalWallis, executePairedMeanDifference, executeOneSampleTTest, executeOneSampleBinomialTest, executeOneSampleProportionChiSquare, executeOneSampleZTest, executeOneSampleWilcoxon, prepareCochranQInputs, executeCochranQ, executeFriedmanNemenyiManyOne, prepareFriedmanInputs, executeFriedman, prepareQuadeInputs, executeQuade, executeDunnett, executeDunnManyOne, executeConoverManyOne, executeSteelManyOne, executeTamhaneT2, executeBinomDifferenceEquivalence } from "./navigator/method-execution.js";
 import { createInitialStudyContext, applyQuestionAnswer, buildNavigatorState } from "./navigator/decision-engine.js";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const words={
@@ -640,6 +640,22 @@ function renderSteelManyOneExecutionResult(execution){
  return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · tests.manyOneUTest</div><h3>"+esc(lang==="ja"?"Steelのmany-to-one順位和比較（正規近似）":"Steel many-to-one rank-sum (normal approximation)")+"</h3><p class='navigator-muted'>"+esc((lang==="ja"?"対照群: ":"Control: ")+execution.controlGroupLevel)+" · "+esc(alternative)+"</p><p class='navigator-muted'>"+esc(lang==="ja"?"比較ファミリー: 各処置群 対 選択した対照群":"Comparison family: each treatment versus the selected control")+"</p><p class='navigator-muted'>"+esc(ordinal)+"</p><p class='navigator-muted'>"+esc(shape)+" — "+esc(shapeCaution)+"</p><div class='cards'>"+comparisons+"</div><h4>"+esc(lang==="ja"?"群別解析対象数（対照群を先頭に表示）":"Group sample sizes (selected control first)")+"</h4><div class='cards'>"+counts+"</div><p class='navigator-muted'>"+esc((lang==="ja"?"多重性調整: ":"Multiplicity adjustment: ")+r.pAdjustMethod)+"</p><p class='navigator-muted'>"+esc(lang==="ja"?"同順位の補正分散はAPI内部で適用されます。APIから同順位警告は返されません。":"Tie-corrected variance is applied internally; the API does not return a tie warning.")+"</p><p class='navigator-muted'>"+esc(caution)+"</p>"+sparse+"</div>";
 }
 
+function renderBinomDifferenceEquivalenceResult(execution){
+ const r=execution.result||{},fmtNumber=value=>Number.isFinite(value)?fmt(value):"—";
+ const summaries=(execution.groupSummaries||[]).map(group=>metric(group.group+" · "+group.successes+"/"+group.denominator,fmtNumber(group.proportion))).join("");
+ const decision=r.result==="rejected"
+  ?(lang==="ja"?"同等性を支持する証拠があります":"Equivalence supported")
+  :(lang==="ja"?"同等性は確認できません":"Equivalence not established");
+ const decisionClass=r.result==="rejected"?"navigator-status-good":"navigator-status-warning";
+ const warnings=(r.warnings||[]).map(warning=>"<div class='navigator-alert'>"+esc(warning)+"</div>").join("");
+ const excluded=execution.missingRows||0;
+ const notes=lang==="ja"
+  ?"両側の一標本ずつの検定（TOST）で、p₁−p₂が事前指定マージン内にあるかを検証します。非有意な通常の差の検定は同等性の証拠ではありません。"
+  :"Two one-sided tests assess whether p₁−p₂ lies inside the prespecified margin. A non-significant ordinary test of equality is not evidence of equivalence.";
+ const interval=Array.isArray(r.confInt)?"["+fmtNumber(r.confInt[0])+", "+fmtNumber(r.confInt[1])+"]":"—";
+ return "<div class='navigator-card navigator-execution-result'><div class='navigator-kicker'>rStats.js v1.43.0 · tests.binomDiffEquivalenceTest · Miettinen–Nurminen</div><h3>"+esc(lang==="ja"?"2群リスク差の同等性検定":"Two-proportion risk-difference equivalence")+"</h3><p class='"+decisionClass+"'><strong>"+esc(decision)+"</strong></p><p class='navigator-muted'>"+esc(execution.outcomeColumn+" · "+execution.groupColumn+" · "+(lang==="ja"?"イベント: ":"Event: ")+execution.eventLevel)+"</p><div class='cards'>"+summaries+"</div><div class='cards'>"+metric(lang==="ja"?"リスク差 p₁ − p₂":"Risk difference p₁ − p₂",fmtNumber(r.estimate))+metric(lang==="ja"?"事前指定マージン":"Prespecified margin","±"+fmtNumber(r.margin))+metric(lang==="ja"?"TOST p値（大きい方）":"TOST p-value (maximum)",fmtNumber(r.pValue))+metric(lang==="ja"?"90% 信頼区間":"90% confidence interval",interval)+"</div><h4>"+esc(lang==="ja"?"2つの片側検定":"Two one-sided tests")+"</h4><div class='cards'>"+metric(lang==="ja"?"下限側 p値":"Lower-bound p-value",fmtNumber(r.pValues?.[0]))+metric(lang==="ja"?"上限側 p値":"Upper-bound p-value",fmtNumber(r.pValues?.[1]))+"</div><p class='navigator-muted'>"+esc((lang==="ja"?"除外行数: ":"Excluded rows: ")+excluded+" · "+(lang==="ja"?"信頼水準: ":"Confidence level: ")+fmtNumber(r.confLevel))+"</p><p class='navigator-muted'>"+esc(notes)+"</p>"+warnings+"</div>";
+}
+
 function renderTamhaneT2ExecutionResult(execution){
  const r=execution.result||{},pairs=[];
  for(let i=0;i<(r.rowNames||[]).length;i++)for(let j=0;j<=i;j++){
@@ -994,7 +1010,16 @@ function runNavigatorMethod(methodId){
  try{
   const a=navContext.association?.variableAColumnId,b=navContext.association?.variableBColumnId;
   const columnName=id=>typeof id==="string"&&id.startsWith("column:")?id.slice(7):"";
-  if(methodId==="independent-proportions-test"){
+  if(methodId==="binom-difference-equivalence"){
+   const proportions=navContext.independentProportions||{},outcome=navContext.primaryOutcome||{},estimand=navContext.estimand||{};
+   navExecutionResult=executeBinomDifferenceEquivalence(
+    data,columnName(proportions.groupColumnId),columnName(proportions.outcomeColumnId),proportions.eventLevel,
+    proportions.groupLevels||[],proportions.outcomeLevels||[],proportions.referenceGroupLevel,proportions.missingHandling,
+    proportions.independentUnitsConfirmed,outcome.measurementType,outcome.measurementTypeConfirmed,
+    estimand.equivalenceMargin,estimand.equivalenceMarginConfirmed,estimand.equivalenceMarginSource,estimand.equivalenceScale,
+    tests.binomDiffEquivalenceTest
+   );
+  }else if(methodId==="independent-proportions-test"){
    const proportions=navContext.independentProportions||{};
    navExecutionResult=executeIndependentProportions(
     data,
@@ -1354,6 +1379,7 @@ function renderNavigatorResults(state){
   navExecutionResult.methodId==="one-sample-z-test-known-sigma"?renderOneSampleZTestResult(navExecutionResult):
   navExecutionResult.methodId==="one-sample-wilcoxon-signed-rank"?renderOneSampleWilcoxonResult(navExecutionResult):
   navExecutionResult.methodId==="nemenyi-many-to-one-after-friedman"?renderFriedmanNemenyiManyOneResult(navExecutionResult):
+  navExecutionResult.methodId==="binom-difference-equivalence"?renderBinomDifferenceEquivalenceResult(navExecutionResult):
   navExecutionResult.methodId==="tamhane-t2-all-pairs-unequal-variance-means"?renderTamhaneT2ExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="steel-many-to-one-rank-sum"?renderSteelManyOneExecutionResult(navExecutionResult):
   navExecutionResult.methodId==="conover-many-to-one-after-kruskal"?renderConoverManyOneExecutionResult(navExecutionResult):
