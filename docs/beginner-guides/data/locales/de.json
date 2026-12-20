@@ -1511,6 +1511,195 @@
         "Verwenden Sie ein Risikoverhältnis oder Odds Ratio, wenn dies die wissenschaftliche Zielgröße für ein binäres Ergebnis ist.",
         "Verwenden Sie ein Maß für ordinalen Zusammenhang, wenn die Kategorien eine sinnvolle Reihenfolge haben und kategoriale Effektgrößen für nominale Daten nicht zur Fragestellung passen."
       ]
+    },
+    {
+      "id": "effect.odds-risk-rate",
+      "title": "Risikodifferenzen, Risikoverhältnisse und Odds Ratios",
+      "summary": "Misst absolute und relative Unterschiede beim Auftreten eines binären Ereignisses zwischen Gruppen anhand von Anteilswerten oder einer 2×2-Tabelle.",
+      "question": "Wie stark unterscheidet sich die Ereigniswahrscheinlichkeit zwischen Gruppen auf einer absoluten oder relativen Skala?",
+      "whenToUse": [
+        "Verwenden Sie eine Risikodifferenz, wenn der absolute Unterschied der Ereigniswahrscheinlichkeiten die Zielgröße ist; ein Risikoverhältnis, wenn Wahrscheinlichkeiten multiplikativ verglichen werden; und ein Odds Ratio, wenn Chancen verglichen werden.",
+        "Verwenden Sie binomCI für eine Wahrscheinlichkeit, binomDiffCI für die Differenz zweier unabhängiger Anteilswerte und binomRatioCI für deren Verhältnis.",
+        "Verwenden Sie oddsRatio für eine 2×2-Tabelle aus Exposition und binärem Ergebnis, auch bei Fall-Kontroll-Designs, in denen ein Odds Ratio schätzbar ist."
+      ],
+      "assumptions": [
+        "Definieren Sie Ereignis, Nicht-Ereignis, Exposition und Referenzgruppe, bevor Sie die Häufigkeiten aufstellen.",
+        "Die Intervalle für Anteilswerte zweier Gruppen setzen unabhängige Gruppen voraus und erfordern gültige Gruppennenner.",
+        "Bei oddsRatio stehen die Zeilen für die Exposition (Zeile 1 als Referenz) und die Spalten für das Ergebnis (Spalte 1 als Nicht-Ereignis). Das berichtete Verhältnis vergleicht Exposition in Zeile 2 mit der Referenz in Zeile 1.",
+        "Risikodifferenz und Risikoverhältnis erfordern ein Stichprobendesign, das die Gruppenrisiken identifiziert. Bei Fall-Kontroll-Stichproben identifizieren die ergebnisabhängigen Auswahlanteile weder absolute Risiken noch ein Risikoverhältnis ohne zusätzliche Informationen zur Population."
+      ],
+      "interpretation": [
+        "Risikodifferenz = p1 − p2 und wird in Prozentpunkten beziehungsweise Wahrscheinlichkeitspunkten gemessen; Risikoverhältnis = p1/p2; Odds Ratio = [p1/(1−p1)]/[p2/(1−p2)].",
+        "Die Standardintervalle sind Wilson für einen Anteilswert, Agresti–Caffo für eine Risikodifferenz, Katz-Logarithmusmethode für ein Risikoverhältnis und mid-p für ein Odds Ratio.",
+        "oddsRatio gibt einen exakten mid-p-Wert, Fishers exakten p-Wert und den Pearson-Chi-Quadrat-p-Wert ohne Stetigkeitskorrektur zurück – unabhängig von der gewählten Intervallmethode.",
+        "Ein Odds Ratio von 1 bedeutet gleiche Chancen; ein Risikoverhältnis von 1 bedeutet gleiche Risiken; eine Risikodifferenz von 0 bedeutet gleiche Risiken. Die Maße haben unterschiedliche Skalen und Interpretationen."
+      ],
+      "cautions": [
+        "Odds sind p/(1−p), nicht p. Ein Odds Ratio entspricht im Allgemeinen nicht dem Risikoverhältnis, insbesondere wenn das Ereignis häufig ist.",
+        "Bei oddsRatio bezeichnet [[a,b],[c,d]] die Zeilen als Exposition (Zeile 1 Referenz) und die Spalten als Ergebnis (Spalte 1 Nicht-Ereignis); die Schätzung ad/(bc) vergleicht Zeile 2 mit Zeile 1.",
+        "Der standardmäßige Umgang mit Nullzellen unterscheidet sich je nach Methode. Das Katz-Intervall für das Risikoverhältnis verwendet festgelegte Korrekturen von 0.5; das Wald-Intervall für das Odds Ratio verwendet keine Korrektur und kann 0 oder Infinity mit einer undefinierten Konfidenzgrenze ergeben.",
+        "Der Pearson-Chi-Quadrat-p-Wert von oddsRatio ist eine Approximation und warnt bei erwarteten Häufigkeiten unter 5. Fisher- und mid-p-Werte werden ebenfalls ausgegeben.",
+        "Interpretieren Sie bei Fall-Kontroll-Studien den Anteil der Fälle in der Stichprobe nicht als Populationsrisiko und berechnen Sie aus den Stichprobennennern kein Risikoverhältnis.",
+        "Die Standardmethoden sind nicht für jeden Stichprobenumfang und jedes Design universell optimal. Berichten Sie insbesondere bei dünn besetzten Tabellen oder Nullzellen die verwendete Methode.",
+        "Dies sind nicht adjustierte Maße. Verwenden Sie für die Kontrolle von Confoundern ein geeignetes Regressionsmodell; gematchte Daten benötigen Verfahren, die das Matching berücksichtigen."
+      ],
+      "alternatives": [
+        "Verwenden Sie logistische Regression für adjustierte Odds Ratios.",
+        "Verwenden Sie ein Log-Binomial- oder modifiziertes Poisson-Modell für adjustierte Risikoverhältnisse, sofern geeignet.",
+        "Verwenden Sie bei gematchten Designs Verfahren für gepaarte Daten oder bedingte logistische Regression."
+      ]
+    },
+    {
+      "id": "diagnostic.test-accuracy",
+      "title": "Diagnostische Testgenauigkeit",
+      "summary": "Fasst zusammen, wie gut eine binäre Testklassifikation mit einem Referenzstandard übereinstimmt, anhand von Sensitivität, Spezifität und verwandten Kennzahlen.",
+      "question": "Wie häufig klassifiziert der Test Personen mit beziehungsweise ohne Erkrankung gemäß Referenzstandard korrekt?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren mit einem binären Ergebnis des Indextests und einem unabhängig festgelegten binären Referenzstandard, zusammengefasst in einer 2×2-Tabelle.",
+        "Berichten Sie Sensitivität und Spezifität zur Beschreibung der Leistung bedingt auf den Krankheitsstatus gemäß Referenzstandard. Berichten Sie prädiktive Werte nur unter Berücksichtigung der Zielpopulation und ihrer Prävalenz.",
+        "Wenn die Studienpopulation eine künstliche Krankheitsprävalenz aufweist (zum Beispiel bei einer Fall-Kontroll-Stichprobe), geben Sie eine geeignete Prävalenz der Zielpopulation an, um PPV und NPV für diese Prävalenz zu berechnen."
+      ],
+      "assumptions": [
+        "Die Tabellenzeilen stehen für Test positiv/negativ und die Spalten für Krankheit vorhanden/nicht vorhanden: [[TP, FP], [FN, TN]].",
+        "Der Referenzstandard sollte den Krankheitsstatus unabhängig vom Indextest klassifizieren; die Überprüfung darf nicht auf nur eine Gruppe von Testergebnissen beschränkt sein.",
+        "Die Stichprobe sollte das beabsichtigte Krankheitsspektrum und die Testsituation repräsentieren. Sensitivität und Spezifität können sich je nach Schwellenwert, Population und Fallmix unterscheiden.",
+        "PPV und NPV aus der Stichprobentabelle entsprechen nur dann den prädiktiven Werten der Zielpopulation, wenn die Prävalenz der Stichprobe repräsentativ ist."
+      ],
+      "interpretation": [
+        "Sensitivität = TP/(TP+FN): Unter den Personen mit Erkrankung ist dies der Anteil mit positivem Testergebnis. Spezifität = TN/(FP+TN): Unter den Personen ohne Erkrankung ist dies der Anteil mit negativem Testergebnis.",
+        "PPV = TP/(TP+FP): Unter den positiven Tests ist dies der Anteil mit Erkrankung. NPV = TN/(FN+TN): Unter den negativen Tests ist dies der Anteil ohne Erkrankung.",
+        "LR+ = Sensitivität/(1−Spezifität) und LR− = (1−Sensitivität)/Spezifität beschreiben, wie ein positives oder negatives Ergebnis die Krankheits-Odds verändert. Das diagnostische Odds Ratio ist LR+/LR−.",
+        "Accuracy ist der Anteil korrekt klassifizierter Personen. Die tatsächliche Prävalenz ist der Anteil mit positivem Referenzstandard; die scheinbare Prävalenz ist der Anteil mit positivem Testergebnis.",
+        "Youden-Index = Sensitivität + Spezifität − 1; die Number Needed to Diagnose ist sein Kehrwert. Werte nahe null machen NND instabil.",
+        "Wird eine Zielprävalenz angegeben, werden PPV und NPV mithilfe des Satzes von Bayes für diese Prävalenz neu berechnet. Es handelt sich um Punktschätzungen ohne Intervalle."
+      ],
+      "cautions": [
+        "Die Option method (exact, wilson oder jeffreys) gilt nur für die Intervalle der Anteilswerte. Intervalle für Likelihood Ratios verwenden eine Log-Approximation und das Intervall des diagnostischen Odds Ratios die Woolf-Methode. Die Auswahl von exact macht nicht jedes Intervall exakt.",
+        "Das Youden-Intervall wird gebildet, indem Intervallgrenzen von Sensitivität und Spezifität kombiniert werden; eine bestimmte Überdeckungswahrscheinlichkeit ist dafür nicht garantiert. NND wird durch Kehrwertbildung dieser Grenzen berechnet und kann nahe Youden = 0 instabil oder unbeschränkt sein.",
+        "Nullzellen können unendliche Likelihood Ratios oder diagnostische Odds Ratios und undefinierte Konfidenzgrenzen verursachen; es wird keine Nullzellenkorrektur hinzugefügt. Eine Zeile oder Spalte mit Gesamtsumme null wird zurückgewiesen.",
+        "Prädiktive Werte hängen von der Prävalenz ab. Bei Fall-Kontroll- oder ergebnisstratifizierter Stichprobenziehung sind PPV und NPV der Stichprobe keine prädiktiven Werte der Population; verwenden Sie eine begründete Zielprävalenz.",
+        "Accuracy kann bei seltenen Erkrankungen oder unausgewogenen Klassen hoch erscheinen. Prüfen Sie Sensitivität, Spezifität und die Folgen falsch positiver und falsch negativer Ergebnisse.",
+        "Ein schlechter oder abhängiger Referenzstandard, unvollständige Verifikation, Unterschiede im Krankheitsspektrum oder Änderungen des Schwellenwerts können Schätzungen der Testgenauigkeit verzerren.",
+        "diagnosticTests gibt Schätzungen und Intervalle zurück, keine p-Werte von Hypothesentests."
+      ],
+      "alternatives": [
+        "Verwenden Sie ROC-Analysen, wenn ein kontinuierlicher Marker mehrere mögliche Schwellenwerte hat.",
+        "Verwenden Sie zeitabhängige Verfahren für diagnostische Genauigkeit oder ROC, wenn der Krankheitsstatus während einer Nachbeobachtung mit Zensierung definiert wird.",
+        "Verwenden Sie ein Regressionsmodell, wenn Kennzahlen zur Testgenauigkeit für Patientenmerkmale oder die Testsituation adjustiert werden müssen."
+      ]
+    },
+    {
+      "id": "diagnostic.time-dependent",
+      "title": "Zeitabhängige diagnostische Testgenauigkeit",
+      "summary": "Bewertet die Trennschärfe eines Markers und die diagnostische Genauigkeit zu festgelegten Nachbeobachtungszeitpunkten, wenn Ereignisse zensiert sein oder konkurrieren können.",
+      "question": "Wie gut unterscheidet ein Marker zu einem bestimmten Zeitpunkt Personen, bei denen das Ereignis bis dahin eingetreten ist, von Personen, die gemäß der gewählten Definition ereignisfrei bleiben?",
+      "whenToUse": [
+        "Verwenden Sie zeitabhängige ROC-Verfahren, wenn das Ergebnis eine rechtszensierte Ereigniszeitvariable ist und der Marker vorhersagen soll, wann das Ereignis eintritt.",
+        "Verwenden Sie timeROC für AUC-/ROC-Schätzungen zu mehreren Auswertungszeitpunkten und survivalROC für einen einzelnen Vorhersagezeitpunkt mit Kaplan-Meier- oder Nächste-Nachbarn-Schätzung.",
+        "Verwenden Sie seSpPPVNPV, um Sensitivität, Spezifität und prädiktive Werte zu einem vorab festgelegten Marker-Schwellenwert und Zeitpunkt zu bewerten."
+      ],
+      "assumptions": [
+        "Beobachtete Nachbeobachtungszeiten, Zensierungsindikatoren, Ereignisursachen und Markerwerte müssen für jede Person korrekt zugeordnet sein.",
+        "Die Zensierung muss unter dem gewählten Gewichtungsmodell unabhängig sein: marginal für die standardmäßigen Kaplan-Meier-Gewichte oder bedingt auf den Marker und optionale Kovariaten für Cox-/Aalen-Gewichte.",
+        "Für timeROC weisen größere Markerwerte auf frühere Ereigniszeiten hin. Die feste Schwellenregel in seSpPPVNPV lautet Marker > cutpoint.",
+        "Geben Sie bei konkurrierenden Risiken das interessierende Ereignis an und beachten Sie, welche Personen mit einem konkurrierenden Ereignis als Kontrollen gezählt werden."
+      ],
+      "interpretation": [
+        "timeROC verwendet eine kumulative/dynamische Definition: Fälle haben das interessierende Ereignis vor dem Zeitpunkt t erlebt, Kontrollen bleiben über t hinaus ereignisfrei.",
+        "Bei konkurrierenden Risiken verwendet AUC1 nur Personen, die über t hinaus ereignisfrei sind, als Kontrollen. AUC2 schließt zusätzlich Personen ein, bei denen vor t ein konkurrierendes Ereignis eingetreten ist. Dies sind unterschiedliche Zielgrößen.",
+        "Zensierungsgewichte korrigieren die unvollständige Beobachtung des Ereignisstatus. Die standardmäßigen marginalen Kaplan-Meier-Gewichte stehen für iid-Standardfehler zur Verfügung; Cox-/Aalen-Gewichte bedingt auf Kovariaten liefern in dieser Implementierung keine iid-Darstellung.",
+        "timeROCCompare vergleicht die AUC zweier Marker zu denselben Zeitpunkten und anhand derselben Personen. Die Option adjusted berücksichtigt Tests über mehrere Zeitpunkte.",
+        "timeROCConfint gibt punktweise Intervalle und ein simultanes Multiplikator-Bootstrap-Band in Prozent zurück. timeROCAucCurve gibt die entsprechenden Werte als Anteile zurück und zeichnet keinen Plot.",
+        "timeROCAucDiff gibt AUC-Differenzen x minus y mit punktweisen Intervallen zurück, jedoch kein simultanes Band.",
+        "survivalROC schätzt eine ROC-Kurve zu einem Vorhersagezeitpunkt anhand einer Kaplan-Meier- oder Nächste-Nachbarn-Schätzung.",
+        "seSpPPVNPV bewertet einen festen Markerschwellenwert im Zeitverlauf. Seine prädiktiven Werte hängen von kumulativer Inzidenz und Überleben zu jedem Zeitpunkt ab; konkurrierende Risiken führen zu alternativen Definitionen von Spezifität und NPV."
+      ],
+      "cautions": [
+        "timeROC leitet die Markerrichtung nicht automatisch ab: Größere Werte werden als Prädiktoren früherer Ereignisse angenommen. Kehren Sie den Marker um oder transformieren Sie ihn, wenn die wissenschaftliche Richtung entgegengesetzt ist.",
+        "AUC1 und AUC2 bei konkurrierenden Risiken verwenden unterschiedliche Kontrolldefinitionen. Geben Sie an, welche Definition interpretiert wird.",
+        "timeROCConfint, timeROCCompare sowie die Funktionen für AUC-Kurven und Differenzintervalle benötigen Anpassungen mit iid: true. Dies ist nur mit marginalen Zensierungsgewichten verfügbar.",
+        "Zwei timeROC-Anpassungen können nur verglichen werden, wenn sie dieselben Personen, Auswertungszeitpunkte und Einstellungen für konkurrierende Risiken verwenden und nach dem Ausschluss fehlender Werte dieselben Personen behalten.",
+        "timeROCConfint gibt Grenzen in Prozent aus, während timeROCAucCurve sie als Anteile darstellt. Prüfen Sie die Ausgabeskala vor dem Plotten oder Vergleichen.",
+        "timeROCAucDiff liefert punktweise Intervalle und kein simultanes Konfidenzband über die Zeitpunkte.",
+        "survivalROC verwendet eine Surv-artige Codierung des Status. Bei einer Codierung mit 1/2 ist 2 das Ereignis, wenn 2 der größte Code ist. Setzen Sie levels.status ausdrücklich, wenn die Codierung mehrdeutig ist.",
+        "Die marginalen und bedingten Zensierungsmodelle sind Annahmen und keine automatischen Garantien. Ein ungeeignetes Zensierungsmodell kann die Schätzungen verzerren.",
+        "Zeitabhängige PPV und NPV sind keine statischen prädiktiven Werte einer 2×2-Tabelle und verändern sich mit Ereignisrisiko und Nachbeobachtungszeit."
+      ],
+      "alternatives": [
+        "Verwenden Sie eine gewöhnliche binäre ROC-Analyse, wenn für jede Person zu einem festen Zeithorizont ein vollständig beobachteter binärer Referenzstatus vorliegt.",
+        "Verwenden Sie ein Überlebensmodell mit zeitabhängigen Kovariaten oder dynamische Vorhersageverfahren, wenn das Vorhersageziel eine vollständige Überlebenswahrscheinlichkeit und nicht ein zeitpunktspezifisches Diskriminierungsmaß ist."
+      ]
+    },
+    {
+      "id": "model.linear.regression",
+      "title": "Lineare Regression",
+      "summary": "Modelliert den Erwartungswert einer quantitativen Zielvariable als lineare Funktion eines oder mehrerer Prädiktoren.",
+      "question": "Wie hängt der erwartete Zielwert nach Berücksichtigung der übrigen Modellterme mit jedem Prädiktor zusammen?",
+      "whenToUse": [
+        "Verwenden Sie das Verfahren, wenn die Antwortvariable quantitativ ist und ein lineares Modell des bedingten Mittelwerts angemessen oder eine sinnvolle Näherung ist.",
+        "Nehmen Sie Faktoren, Interaktionen und begründete Transformationen auf, um das Design und die wissenschaftliche Fragestellung abzubilden.",
+        "Eine gewichtete Anpassung ist verfügbar, wenn die Analyse gewichtete kleinste Quadrate erfordert. Prüfen Sie, welche Bedeutung die Gewichte im Studiendesign haben."
+      ],
+      "assumptions": [
+        "Der bedingte Mittelwert wird durch die ausgewählten Modellterme angemessen dargestellt.",
+        "Konventionelle Standardfehler setzen eine geeignete Residualstruktur voraus, einschließlich Unabhängigkeit und konstanter Varianz, sofern keine robuste Methode verwendet wird.",
+        "Bei kleinen Stichproben können Verteilungsannahmen für Residuen die Tests und Intervalle beeinflussen.",
+        "Bei kategorialen Prädiktoren verwenden die standardmäßigen Treatment-Kontraste die erste Faktorstufe als Referenz. Die Bedeutung der Koeffizienten ändert sich mit der gewählten Stufenreihenfolge und den Kontrasten."
+      ],
+      "interpretation": [
+        "Ein Steigungskoeffizient ist die erwartete Änderung der Antwortvariable bei einer Erhöhung eines Prädiktors um eine Einheit, während die übrigen einbezogenen Prädiktoren konstant gehalten werden.",
+        "Ein Faktor-Koeffizient vergleicht seine Stufe unter den gewählten Kontrasten mit der Referenzstufe.",
+        "Konfidenzintervalle beschreiben die Unsicherheit von Koeffizienten oder Vorhersagen. Exponentieren oder andere Transformationen verändern die Interpretation.",
+        "Mit Achsenabschnitt ist dieser der erwartete Antwortwert bei null für quantitative Prädiktoren und bei den Referenzstufen für Faktoren. Dies muss wissenschaftlich nicht sinnvoll sein, wenn null außerhalb des beobachteten Bereichs liegt."
+      ],
+      "cautions": [
+        "Eine Regressionsadjustierung beschreibt einen bedingten Zusammenhang und belegt für sich genommen keine Kausalität.",
+        "Extrapolation über den beobachteten Prädiktorbereich hinaus kann unzuverlässig sein.",
+        "Interaktionen verändern die Bedeutung der Haupteffektkoeffizienten. Interpretieren Sie diese bei festgelegten Werten der interagierenden Variablen.",
+        "Die Option weights definiert gewichtete kleinste Quadrate. Gehen Sie nicht davon aus, dass dadurch automatisch eine Inferenz für Stichprobenerhebungen, inverse Wahrscheinlichkeitsgewichte oder clusterrobuste Standardfehler bereitgestellt wird."
+      ],
+      "alternatives": [
+        "Verwenden Sie ein verallgemeinertes lineares Modell für binäre, Zähl- oder andere nicht normalverteilte Antwortvariablen.",
+        "Verwenden Sie ein gemischtes Modell oder GEE für wiederholte oder geclusterte Beobachtungen.",
+        "Verwenden Sie robuste Regression, wenn Ausreißer oder schwer schwänzige Fehler die Inferenz mit kleinsten Quadraten ungeeignet machen."
+      ]
+    },
+    {
+      "id": "model.anova",
+      "title": "Varianzanalyse (ANOVA)",
+      "summary": "Prüft Faktoreneffekte und Interaktionen auf eine quantitative Zielvariable, indem die durch Modellterme erklärte Variation mit der Residualvariation verglichen wird.",
+      "question": "Erklären Gruppen- oder Faktoreffekte systematische Unterschiede im Mittelwert der Antwortvariable?",
+      "whenToUse": [
+        "Verwenden Sie eine einfaktorielle ANOVA zum Vergleich von Mittelwerten unabhängiger Gruppen.",
+        "Verwenden Sie eine faktorielle ANOVA, wenn mehrere kategoriale Faktoren und ihre Interaktionen zum Design gehören.",
+        "Verwenden Sie eine Kovarianzanalyse (ANCOVA), wenn eine quantitative Kovariable in das Mittelwertmodell aufgenommen werden soll.",
+        "Verwenden Sie aov zur Anpassung eines ANOVA-Modells. Die einfaktorielle Form akzeptiert getrennte Stichproben oder eine Formel; eine Formel kann einen Error()-Term für getrennte Fehlerstrata enthalten."
+      ],
+      "assumptions": [
+        "Bei der gewöhnlichen ANOVA zwischen Versuchspersonen sind die Beobachtungen unabhängig.",
+        "Die Residualvarianz des Modells ist angemessen dargestellt; konventionelle Tests setzen eine gemeinsame Varianz in den Gruppen voraus.",
+        "Die Struktur des bedingten Mittelwerts und die Interaktionen sollten zum Design passen.",
+        "Quadratsummen vom Typ I, II und III prüfen in unausgeglichenen Designs unterschiedliche Hypothesen.",
+        "Die Hilfsfunktion für eine einfaktorielle ANOVA verwendet standardmäßig den Welch-Test für ungleiche Varianzen; der klassische F-Test mit gepoolter Varianz wird ausdrücklich ausgewählt. Die formelbasierte aov-Form kann außerdem einen Error()-Term für getrennte Fehlerstrata angeben."
+      ],
+      "interpretation": [
+        "Ein F-Test für einen Term prüft, ob dieser Term über den festgelegten Fehlerterm und die übrigen Modellterme hinaus Variation erklärt.",
+        "Ein signifikanter Faktortest zeigt Hinweise auf irgendwelche Mittelwertunterschiede, aber nicht, welche Gruppen sich unterscheiden.",
+        "Eine signifikante Interaktion bedeutet, dass der Effekt eines Faktors von der Stufe eines anderen Faktors abhängt.",
+        "Quadratsummen vom Typ I sind sequenziell und hängen von der Reihenfolge der Terme ab. Typ II folgt dem Marginalitätsprinzip; Typ III prüft jeden Term nach den übrigen Termen und hängt von der Kontrastcodierung ab."
+      ],
+      "cautions": [
+        "Interpretieren Sie einen signifikanten Omnibus-F-Test nicht so, als würde er die unterschiedlichen Gruppenpaare identifizieren.",
+        "Geben Sie insbesondere bei unausgeglichenen Designs den Quadratsummnentyp und die Kontrastcodierung an.",
+        "Verwenden Sie ein Modell für Messwiederholungen oder ein gemischtes Modell, wenn Zeilen derselben Versuchsperson abhängig sind.",
+        "anova(fit) liefert sequenzielle Quadratsummen vom Typ I. Die Hilfsfunktion Anova verwendet standardmäßig Typ II und unterstützt Typ III. Typ-III-Tests hängen von der Kontrastcodierung ab, häufig contr.sum.",
+        "Beim Vergleich mehrerer angepasster Modelle müssen dieselben Zeilen, dieselbe Antwortvariable und dieselben Gewichte verwendet werden. Die mehrstratige aov-Form unterstützt keine Gewichte."
+      ],
+      "alternatives": [
+        "Verwenden Sie Kruskal–Wallis für einen rangbasierten Omnibusvergleich unabhängiger Gruppen, wenn dessen Zielgröße angemessen ist.",
+        "Verwenden Sie ein gemischtes Modell oder ein Modell für Messwiederholungen bei Innersubjektfaktoren.",
+        "Verwenden Sie geplante Kontraste oder adjustierte Post-hoc-Vergleiche, um konkrete Anschlussfragen zu beantworten."
+      ]
     }
   ]
 }
