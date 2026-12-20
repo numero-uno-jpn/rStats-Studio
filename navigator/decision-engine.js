@@ -604,7 +604,7 @@ export function synchronizeContext(studyContext, profile) {
     context.association.variableMeasurementB = columnMeasurement(associationB);
     const levelsA = (associationA.observedLevels || []).map(String);
     const levelsB = (associationB.observedLevels || []).map(String);
-    context.association.pairedCategoryLevelsMatch = levelsA.length === 2 && levelsB.length === 2 &&
+    context.association.pairedCategoryLevelsMatch = levelsA.length >= 2 && levelsA.length === levelsB.length &&
       levelsA.every(level => levelsB.includes(level)) && levelsB.every(level => levelsA.includes(level));
     const selectedAssociationIds = new Set([associationA.id, associationB.id]);
     if (selectedAssociationIds.has(context.association.groupColumnId)) {
