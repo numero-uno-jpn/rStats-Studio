@@ -6544,29 +6544,50 @@
       "dependence": "independent",
       "design": "Principal components analysis replaces correlated quantitative variables with orthogonal linear combinations that capture variance in descending order.",
       "requirements": [
-        "Supply a finite numeric matrix with one row per observation and one column per variable.",
-        "With cor = true, variables are standardized to unit variance; otherwise the covariance matrix is used.",
-        "The covariance matrix uses divisor n in this implementation, not n-1.",
-        "Component signs are arbitrary; rStats.js fixes each loading column so its largest absolute element is positive, so signs can differ from R.",
-        "Varimax rotation keeps factors orthogonal; promax allows correlated rotated factors."
+        "Rows are observations and columns are quantitative variables. Supply complete finite rows; the number of observations must be at least the number of variables, and the covariance matrix must be non-negative definite.",
+        "By default princomp performs PCA on the covariance matrix, centered at the variable means, using divisor n (maximum-likelihood covariance), not n − 1. With cor = true it standardizes variables to unit variance using the divisor-n standard deviations and performs PCA on the correlation matrix; constant variables are rejected.",
+        "With covmat, princomp uses the supplied square covariance matrix instead of estimating one from x. x may be null; no center, nObs or scores are available from a supplied covariance matrix. If both x and covmat are supplied, x is ignored and a warning is returned.",
+        "Component standard deviations sdev are square roots of eigenvalues; component variances are eigenvalues. princompSummary reports proportions and cumulative proportions of total variance.",
+        "Loadings are eigenvectors; the implementation fixes each column's sign so its largest absolute element is positive. Component signs are mathematically arbitrary and can differ from other software.",
+        "Scores are centered/scaled observations multiplied by the loadings. They are returned by default when raw data x are supplied; scores = false suppresses them. Scores are not returned when covmat is supplied.",
+        "Varimax takes a loadings matrix with variables in rows and factors in columns. It applies an orthogonal rotation, with Kaiser row normalization by default, and returns rotated loadings and rotmat satisfying rotated = original × rotmat. eps defaults to 1e−5.",
+        "Promax first applies normalized varimax and then an oblique power rotation. Its target power m defaults to 4 and must be greater than 1; it returns rotated loadings and rotmat.",
+        "Varimax preserves orthogonality of the rotated axes; promax allows the rotated axes/factors to be correlated. The returned promax object does not separately return a factor-correlation matrix.",
+        "Rotation changes the orientation and interpretability of loadings; after rotation, the original descending-variance ordering of principal components and their unrotated variance proportions no longer describe the rotated axes.",
+        "PCA is a linear transformation that summarizes total variance; it is not a common-factor model and does not by itself identify latent causes. Use factor analysis when the target is latent common factors."
       ]
     },
     "sourceRefs": [
       {
         "path": "spec/rstats-cs/functions/multivariate/princomp.json",
         "section": "semantics",
-        "purpose": "Covariance/correlation matrix, divisor n and sign convention."
+        "purpose": "Covariance/correlation PCA, divisor n, covmat overload, score behavior and sign convention."
+      },
+      {
+        "path": "spec/rstats-cs/functions/multivariate/varimax.json",
+        "section": "semantics",
+        "purpose": "Orthogonal rotation, Kaiser normalization and convergence tolerance."
+      },
+      {
+        "path": "spec/rstats-cs/functions/multivariate/promax.json",
+        "section": "semantics",
+        "purpose": "Promax after normalized varimax and target-power option."
+      },
+      {
+        "path": "src/multivariate/princomp.ts",
+        "section": "princomp/varimax/promax",
+        "purpose": "Runtime scaling, scores, covariance-matrix handling, rotation matrices and result fields."
       },
       {
         "path": "docs/guide/07-influence-tables-components.md",
         "section": "4. Principal components, rotation and distance",
-        "purpose": "USArrests PCA, variance proportions and rotations."
+        "purpose": "Worked PCA example and interpretation."
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify scores, covariance-matrix overload and rotation scaling; distinguish PCA from common-factor analysis.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed princomp, varimax and promax contracts and implementation. Verified divisor-n covariance, correlation standardization, constant-variable and n≥p boundaries, covmat/no-scores behavior, loading signs and score formula, summary proportions, Kaiser normalization, orthogonal versus oblique rotation and promax m restriction. Distinguished PCA from common-factor analysis and noted that rotated axes no longer retain the unrotated variance ordering.",
+      "languageReview": "English explanation reviewed to distinguish covariance/correlation PCA, component scores/loadings, orthogonal/oblique rotations and PCA versus latent factor analysis."
     },
     "schemaVersion": "0.1.0"
   },
