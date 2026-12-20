@@ -2547,10 +2547,15 @@
       "dependence": "design_dependent",
       "design": "Standardizes a mean difference by a chosen standard deviation; Cohen's d and Hedges' g differ by the small-sample bias correction.",
       "requirements": [
-        "For two independent samples, state whether the denominator is the pooled SD or the root mean of the two sample variances.",
-        "For paired data, the effect is based on within-pair differences and their SD.",
-        "For one sample, the mean is compared with a specified reference value.",
-        "Hedges' g multiplies Cohen's d by a small-sample correction; its value depends on the degrees of freedom."
+        "For one sample, Cohen's d is (sample mean − mu) divided by the sample standard deviation; mu defaults to 0.",
+        "For two independent samples, the numerator is mean(x) − mean(y). With pooledSd = true (default), the denominator is the square root of the degrees-of-freedom-weighted pooled variance, with df = n1 + n2 − 2.",
+        "For two independent samples with pooledSd = false, the denominator is sqrt((s1² + s2²)/2), the root mean of the two sample variances. Its confidence interval uses a Satterthwaite degrees-of-freedom approximation.",
+        "For paired samples with paired = true, the effect is calculated from complete within-pair differences x − y and standardized by the sample SD of those differences; pooledSd does not change this denominator.",
+        "At least two observations are required for a one-sample or paired effect, and at least two observations in each group for an independent-samples effect. NaN values are omitted; paired analysis omits incomplete pairs; infinite values are rejected.",
+        "Hedges' g is Cohen's d multiplied by the small-sample correction J(df), using the corresponding degrees of freedom: n − 1 for one-sample/paired, n1 + n2 − 2 for pooled independent samples, or the Satterthwaite df for the unpooled denominator.",
+        "cohensD has adjust = false by default; adjust = true applies the Hedges correction and returns Hedges' g. hedgesG always applies the correction and does not expose adjust.",
+        "The default confidence interval is 95% and is obtained by inverting the noncentral t distribution. ci = null suppresses the interval; one-sided alternatives give an open interval on the other side.",
+        "The effect sign follows the order x − y (or x − mu); reversing the sample order reverses the sign."
       ]
     },
     "sourceRefs": [
@@ -2566,9 +2571,9 @@
       }
     ],
     "review": {
-      "status": "draft",
-      "statisticalReview": "Verify the exact SD denominators for each option and confidence interval behavior.",
-      "languageReview": "English draft."
+      "status": "reviewed",
+      "statisticalReview": "Reviewed cohensD and hedgesG contracts and standardizedDifference implementation. Verified one-sample, pooled independent, unpooled independent and paired denominators; complete-pair handling; minimum sample sizes; Hedges J(df) degrees of freedom for each design; adjust behavior; noncentral-t intervals and one-sided open bounds.",
+      "languageReview": "English explanation reviewed to name the denominator for each design and to distinguish paired d from independent-sample pooled/unpooled d."
     },
     "schemaVersion": "0.1.0"
   },
