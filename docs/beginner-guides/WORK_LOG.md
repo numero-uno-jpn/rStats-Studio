@@ -1246,3 +1246,10 @@
 - Preserved within-study sampling covariance versus true-effect covariance; V matrix and positive-definiteness requirements; network connectedness/transitivity/consistency, tau² estimation and component additivity; Mantel–Haenszel/Peto common-effect versus GLMM random-effects behavior and auxiliary continuity corrections; and funnel asymmetry versus publication-bias causation plus trim-and-fill assumptions.
 - Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 95 of 168 entries.
 - Next: translate concepts 96–100, covering influence diagnostics, heterogeneity, robust meta-analysis, Bland–Altman agreement and categorical agreement.
+
+## 2026-12-20 — Step 164: Spanish translation batch 20
+
+- Translated concepts 96–100 into Spanish: leave-one-out/cumulative/Baujat influence diagnostics, heterogeneity measures and prediction intervals, cluster-robust meta-analysis inference, Bland–Altman method agreement and categorical-rater agreement.
+- Preserved common-effect defaults for influence diagnostics and cumulative-order behavior; Q/tau²/I²/H versus prediction-interval distinctions; CR1 versus CR2/HTZ and cluster-count requirements; x−y orientation, repeated-measures and regression Bland–Altman limitations; and Cohen/Fleiss/weighted kappa versus Kendall W assumptions and tie/order conventions.
+- Checked JSON serialization, exact concept ID order, field-key parity and non-empty required text. Spanish locale now contains 100 of 168 entries.
+- Next: translate concepts 101–105, covering reliability/ICC, internal consistency, method-comparison agreement, ROC analysis and propensity-score matching.
