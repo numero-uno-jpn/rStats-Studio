@@ -1471,3 +1471,13 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Integrity checks found zero duplicate IDs across methods, rules, questions, and scenarios; zero unresolved rule-to-method references; and zero unresolved question references in `ask` rules.
 - Updated `ROUTING-COVERAGE.md` and `PLAN.md` to move Welch one-way from the recommendation-only queue into the verified execution inventory. Welch one-way is the 24th verified execution.
 - Commits: coverage `8ced780c89b919f4b3e3a554970863dd52cb4320`; plan `d81c7b78773c1cd6ca98b63cd5d2b7c9ea76b0b1`.
+
+
+### Step 149 — Audit one-sample t-test API and R reference (2026-12-20)
+
+- Rechecked the pinned rStats.js v1.43.0 `tTest` implementation, TSDoc, public root/tests export chain, vector and formula overload distinction, defaults, NaN handling, minimum sample size, constant-data error, and result fields.
+- Confirmed an important display distinction: `confInt` is the confidence interval for the population mean; it is not an interval for the mean-minus-reference null contrast. The Navigator must label it accordingly and display the explicitly supplied reference value separately.
+- Extracted upstream R 4.6.2 fixture case 0 into `fixtures/one-sample-t-rstats-1.43.0.json`: x=[1.2, 3.4, 2.2, 5.1], mu=0, t=3.5457939352911922, df=3, p=0.03820522418562889, 95% population-mean CI [0.30485674548470171, 5.6451432545152986].
+- Added `one-sample-t-audit.md` with the confirmed API contract, design limits, missingness policy, R reference, and integration gates. Updated the method record's review confidence/evidence while deliberately leaving execution status `not-integrated`.
+- This step confirms the API and reference case only; adapter, UI, and Chromium verification remain pending.
+- Commits: fixture `5f4055eaa92d89f151acb6732f38a3d7689228e6`; audit `73eea52aff71c15f5077a7fa1d39d59855a9b5ef`; method evidence `a8d2d1cae438c4e77aa4b7485966ac421c193647`.
