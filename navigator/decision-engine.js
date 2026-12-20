@@ -508,7 +508,10 @@ export function getAnalysisPurposeCandidates(profile) {
     purposes.push(purposeOption("causal-effect", "Estimate a causal effect", "因果効果を推定する", "A group column alone does not establish causality; assignment, confounding, and target-trial details are required.", "群を示す列だけでは因果性は成立しません。割付、交絡、ターゲット試験の情報が必要です。"));
   }
   const rocMarkers = getRocMarkerCandidates(profile);
-  if (diagnosticBinary.length >= 1 && rocMarkers.length >= 2) {\n    purposes.push(purposeOption("roc-comparison", "Compare two continuous diagnostic markers", "2つの連続診断マーカーを比較する", "Compare AUCs for two markers against the same binary reference standard. Confirm whether the same subjects received both markers; the first implementation supports paired subjects only.", "同じ二値参照基準に対する2つのマーカーのAUCを比較します。同じ対象者に両マーカーを測定したか確認します。初期実装は対応ありデータのみです。"));\n  }\n  if (diagnosticBinary.length >= 1 && rocMarkers.length >= 1) {
+  if (diagnosticBinary.length >= 1 && rocMarkers.length >= 2) {
+    purposes.push(purposeOption("roc-comparison", "Compare two continuous diagnostic markers", "2つの連続診断マーカーを比較する", "Compare AUCs for two markers against the same binary reference standard. Confirm whether the same subjects received both markers; the first implementation supports paired subjects only.", "同じ二値参照基準に対する2つのマーカーのAUCを比較します。同じ対象者に両マーカーを測定したか確認します。初期実装は対応ありデータのみです。"));
+  }
+  if (diagnosticBinary.length >= 1 && rocMarkers.length >= 1) {
     purposes.push(purposeOption("roc-analysis", "Evaluate a continuous diagnostic marker", "連続診断マーカーを評価する", "Choose a binary reference standard and a continuous marker. The case level and expected marker direction must be prespecified; repeated or clustered subjects are not supported in this first implementation.", "二値の参照基準と連続マーカーを選択します。症例水準とマーカーの期待方向を事前に指定します。この初期実装は反復・クラスター対象には対応しません。"));
   }
   if (diagnosticBinary.length >= 2) {
@@ -640,7 +643,11 @@ export function getEstimandCandidates(profile, studyContext = {}) {
 export function resolveOptionsSource(source, profile, studyContext = {}) {
   switch (source) {
     case "profile.analysisPurposeCandidates": return getAnalysisPurposeCandidates(profile);
-    case "profile.rocComparisonReferenceCandidates": return getRocComparisonReferenceCandidates(profile);\n    case "profile.rocComparisonMarker1Candidates": return getRocComparisonMarkerCandidates(profile, studyContext.rocComparison?.referenceStandardColumnId ? [studyContext.rocComparison.referenceStandardColumnId, studyContext.rocComparison.marker2ColumnId].filter(Boolean) : [studyContext.rocComparison?.marker2ColumnId].filter(Boolean));\n    case "profile.rocComparisonMarker2Candidates": return getRocComparisonMarkerCandidates(profile, [studyContext.rocComparison?.referenceStandardColumnId, studyContext.rocComparison?.marker1ColumnId].filter(Boolean));\n    case "profile.rocComparisonCaseLevelCandidates": return getRocComparisonCaseLevelCandidates(profile, studyContext);\n    case "profile.rocReferenceCandidates": return getRocReferenceCandidates(profile);
+    case "profile.rocComparisonReferenceCandidates": return getRocComparisonReferenceCandidates(profile);
+    case "profile.rocComparisonMarker1Candidates": return getRocComparisonMarkerCandidates(profile, studyContext.rocComparison?.referenceStandardColumnId ? [studyContext.rocComparison.referenceStandardColumnId, studyContext.rocComparison.marker2ColumnId].filter(Boolean) : [studyContext.rocComparison?.marker2ColumnId].filter(Boolean));
+    case "profile.rocComparisonMarker2Candidates": return getRocComparisonMarkerCandidates(profile, [studyContext.rocComparison?.referenceStandardColumnId, studyContext.rocComparison?.marker1ColumnId].filter(Boolean));
+    case "profile.rocComparisonCaseLevelCandidates": return getRocComparisonCaseLevelCandidates(profile, studyContext);
+    case "profile.rocReferenceCandidates": return getRocReferenceCandidates(profile);
     case "profile.rocMarkerCandidates": return getRocMarkerCandidates(profile, studyContext.rocAnalysis?.referenceStandardColumnId);
     case "profile.rocCaseLevelCandidates": return getRocCaseLevelCandidates(profile, studyContext);
     case "profile.diagnosticBinaryCandidates":
@@ -1325,7 +1332,8 @@ export function applyQuestionAnswer(studyContext, question, answer, profile, ans
   }
   const answered = new Set(answeredQuestionIds);
   for (const id of diagnosticQuestionsToReset) answered.delete(id);
-  for (const id of rocResetIds) answered.delete(id);\n  for (const id of rocComparisonResetIds) answered.delete(id);
+  for (const id of rocResetIds) answered.delete(id);
+  for (const id of rocComparisonResetIds) answered.delete(id);
   answered.add(question.id);
   return {
     studyContext: synchronizeContext(context, profile),
