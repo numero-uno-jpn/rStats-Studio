@@ -1913,3 +1913,10 @@
 - Compared work/beginner-guides-data against main. Every changed path is under docs/beginner-guides/; no application source paths are changed by this work. All file updates were committed directly to the requested work branch.
 - The validator's logic was executed in-session against fetched branch files; a local Node.js process was not available here, so node docs/beginner-guides/validate.mjs remains an environment-native confirmation step.
 - Next: continue editorial review of the eight language datasets, prioritizing terminology drift, mistranslated statistical distinctions and awkward phrasing; do not mark statistical content as reviewed solely because structural checks pass.
+
+## 2026-12-20 — Step 265: Portuguese title and terminology refinement
+
+- Reviewed all 168 French and Brazilian Portuguese titles against the English concept order; none remained untranslated verbatim.
+- Refined the Brazilian Portuguese title for the runs test to “Teste de sequências (runs) para uma sequência binária” to avoid an English-only title and make the method clearer; refined pairwise t-test wording to distinguish “por pares” from a paired-sample test.
+- Replaced the ambiguous Portuguese “base temporal” wording in the Poisson rate caution with “tempo de exposição” and added the preferred runs-test terms to the multilingual glossary.
+- Next: continue a targeted review of technical prose and then re-run the full structural checks after the final text edits.
