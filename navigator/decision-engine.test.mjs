@@ -11,6 +11,7 @@ import {
   getSelectedAssociationVariableCandidates,
   getAssociationOutcomeLevelCandidates,
   getAssociationGroupLevelCandidates,
+  getAssociationPairedLevelCandidates,
   getGroupingCandidates,
   getNextQuestion,
   getOutcomeCandidates,
@@ -59,6 +60,9 @@ const associationQuestions = [
   { id: "association-boschloo-event-level", stage: "intake", priority: 184, answerType: "single-select", studyContextPath: "studyContext.association.eventLevel", optionsSource: "profile.associationOutcomeLevels", when: { all: [{ path: "studyContext.association.inferenceFramework", op: "eq", value: "independent-binomial-samples" }, { path: "studyContext.association.groupColumnId", op: "exists", value: true }, { path: "studyContext.association.outcomeColumnId", op: "exists", value: true }, { not: { path: "studyContext.association.eventLevel", op: "exists", value: true } }] } },
   { id: "association-boschloo-reference-group", stage: "intake", priority: 183, answerType: "single-select", studyContextPath: "studyContext.association.referenceGroupLevel", optionsSource: "profile.associationGroupLevels", when: { all: [{ path: "studyContext.association.eventLevel", op: "exists", value: true }, { not: { path: "studyContext.association.referenceGroupLevel", op: "exists", value: true } }] } },
   { id: "association-boschloo-alternative", stage: "intake", priority: 182, answerType: "single-select", studyContextPath: "studyContext.association.alternative", options: [{ value: "two.sided" }, { value: "less" }, { value: "greater" }], when: { all: [{ path: "studyContext.association.referenceGroupLevel", op: "exists", value: true }, { not: { path: "studyContext.association.alternative", op: "exists", value: true } }] } },
+  { id: "association-mcnemar-category-alignment", stage: "intake", priority: 187, answerType: "single-select", studyContextPath: "studyContext.association.pairedCategoriesAligned", options: [{ value: true }, { value: false }], when: { all: [{ path: "studyContext.association.dependence", op: "eq", value: "paired" }, { path: "studyContext.association.pairedRecordsConfirmed", op: "eq", value: true }, { path: "studyContext.association.pairedCategoryLevelsMatch", op: "eq", value: true }, { not: { path: "studyContext.association.pairedCategoriesAligned", op: "exists", value: true } }] } },
+  { id: "association-mcnemar-baseline-variable", stage: "intake", priority: 186, answerType: "single-select", studyContextPath: "studyContext.association.baselineColumnId", optionsSource: "profile.associationSelectedVariables", when: { all: [{ path: "studyContext.association.pairedCategoriesAligned", op: "eq", value: true }, { not: { path: "studyContext.association.baselineColumnId", op: "exists", value: true } }] } },
+  { id: "association-mcnemar-positive-level", stage: "intake", priority: 185, answerType: "single-select", studyContextPath: "studyContext.association.positiveLevel", optionsSource: "profile.associationPairedLevels", when: { all: [{ path: "studyContext.association.baselineColumnId", op: "exists", value: true }, { path: "studyContext.association.followUpColumnId", op: "exists", value: true }, { not: { path: "studyContext.association.positiveLevel", op: "exists", value: true } }] } },
   { id: "association-inference-framework", stage: "intake", priority: 186, answerType: "single-select", studyContextPath: "studyContext.association.inferenceFramework", options: [{ value: "conditional-on-both-margins" }, { value: "independent-binomial-samples" }, { value: "unknown" }], when: { all: [{ path: "studyContext.association.dependence", op: "eq", value: "independent-units" }, { path: "studyContext.association.dependenceConfirmed", op: "eq", value: true }, { path: "studyContext.association.categoryCountA", op: "eq", value: 2 }, { path: "studyContext.association.categoryCountB", op: "eq", value: 2 }, { not: { path: "studyContext.association.inferenceFramework", op: "exists", value: true } }] } }
 ];
 
@@ -369,5 +373,52 @@ test("asks which binary variable defines groups before recommending Boschloo", (
   assert.equal(alternativeQuestion.id, "association-boschloo-alternative");
   const alternativeAnswer = applyQuestionAnswer(referenceAnswer.studyContext, alternativeQuestion, "less", pairedProfile, referenceAnswer.answeredQuestionIds);
   assert.equal(alternativeAnswer.studyContext.association.alternative, "less");
+});
+
+test("requires aligned paired categories, baseline/follow-up roles, and positive level before McNemar", () => {
+  const pairedProfile = { ...associationProfile, columns: associationProfile.columns.map(column => {
+    if (column.id === "column:exposure") return { ...column, nUnique: 2, observedLevels: ["no", "yes"] };
+    if (column.id === "column:response") return { ...column, nUnique: 2, observedLevels: ["no", "yes"] };
+    return column;
+  }) };
+  const context = {
+    analysisPurpose: "association",
+    association: {
+      variableAColumnId: "column:exposure", variableBColumnId: "column:response",
+      dependence: "paired", dependenceConfirmed: true, pairedRecordsConfirmed: true
+    }
+  };
+  const answered = ["analysis-purpose", "research-question", "association-first-variable", "association-second-variable",
+    "association-dependence-confirmation", "association-paired-records-confirmation"];
+  const aligned = getNextQuestion(associationQuestions, [], pairedProfile, context, answered);
+  assert.equal(aligned.id, "association-mcnemar-category-alignment");
+  let state = applyQuestionAnswer(context, aligned, true, pairedProfile, answered);
+  const baseline = getNextQuestion(associationQuestions, [], pairedProfile, state.studyContext, state.answeredQuestionIds);
+  assert.equal(baseline.id, "association-mcnemar-baseline-variable");
+  state = applyQuestionAnswer(state.studyContext, baseline, "column:exposure", pairedProfile, state.answeredQuestionIds);
+  assert.equal(state.studyContext.association.followUpColumnId, "column:response");
+  const positive = getNextQuestion(associationQuestions, [], pairedProfile, state.studyContext, state.answeredQuestionIds);
+  assert.equal(positive.id, "association-mcnemar-positive-level");
+  assert.deepEqual(getAssociationPairedLevelCandidates(pairedProfile, state.studyContext).map(x => x.value), ["no", "yes"]);
+  state = applyQuestionAnswer(state.studyContext, positive, "yes", pairedProfile, state.answeredQuestionIds);
+  assert.equal(state.studyContext.association.positiveLevel, "yes");
+  assert.deepEqual(ids(buildRecommendations(methods, rules, state.studyContext)), ["mcnemar-paired-binary"]);
+});
+
+test("abstains from McNemar when paired category labels differ", () => {
+  const profile = { ...associationProfile, columns: associationProfile.columns.map(column =>
+    column.id === "column:response" ? { ...column, nUnique: 2, observedLevels: ["positive", "negative"] } : column
+  ) };
+  const result = buildRecommendations(methods, rules, {
+    analysisPurpose: "association",
+    association: {
+      variableAColumnId: "column:exposure", variableBColumnId: "column:response",
+      dependence: "paired", dependenceConfirmed: true, pairedRecordsConfirmed: true,
+      pairedCategoriesAligned: true, baselineColumnId: "column:exposure",
+      followUpColumnId: "column:response", positiveLevel: "yes"
+    }
+  });
+  assert.equal(result.recommendations.length, 0);
+  assert.equal(result.abstentions.some(x => x.id === "categorical-association-abstain-mcnemar-category-labels-mismatch"), true);
 });
 
