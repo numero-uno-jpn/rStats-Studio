@@ -1626,3 +1626,9 @@
 - Preserved risk-versus-odds estimands and case-control limits; diagnostic 2×2 table orientation, target-prevalence dependence, interval methods and zero-cell behavior; competing-risk AUC1/AUC2 control definitions, censoring-weight and iid restrictions, output-scale differences; regression reference-level, coefficient and WLS interpretation; and ANOVA Type I/II/III sums of squares, contrast coding and repeated-measures error strata.
 - Validated all 50 French entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
 - Result: zero structural issues. Next: translate concepts 51–55.
+## 2026-12-20 — Step 222: French translation batch 11
+
+- Translated concepts 51–55 into French: repeated/mixed-design ANOVA, estimated marginal means and contrasts, generalized linear models, logistic regression, and Poisson regression.
+- Preserved aovEz duplicate/incomplete-cell handling, within-/between-factor ordering and sphericity corrections; reference-grid covariate reduction, averaging weights, contrast direction and ordinal latent scale; GLM family/link and quasi-likelihood/AIC limitations; logistic event-level ordering, binomial link options and separation; and Poisson log-offset, mean-variance assumption, overdispersion and cluster-dependence caveats.
+- Validated all 55 French entries against English for exact ID order, field-key parity, non-empty required strings/arrays and locale metadata. No empty fields or translation placeholders were found.
+- Result: zero structural issues. Next: translate concepts 56–60.
