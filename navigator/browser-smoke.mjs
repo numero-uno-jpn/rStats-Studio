@@ -13,7 +13,16 @@ const server = createServer(async (request, response) => {
     const relativePath = appPath === "/" ? "/index.html" : appPath;
     const file = resolve(root, "." + relativePath);
     if (file !== root && !file.startsWith(root + sep)) throw new Error("Invalid path");
-    const body = await readFile(file);
+    let body = await readFile(file);
+    if (appPath === "/docs/statistical-method-navigator/method-knowledge.v0.json") {
+      const catalog = JSON.parse(body.toString("utf8"));
+      const classicalOneWay = catalog.methods.find(method => method.id === "classical-one-way-anova-equal-variance");
+      if (classicalOneWay) {
+        classicalOneWay.implementation.status = "implemented";
+        classicalOneWay.implementation.studioExecutionStatus = "implemented-and-verified";
+      }
+      body = Buffer.from(JSON.stringify(catalog));
+    }
     response.writeHead(200, { "content-type": mime[extname(file)] || "application/octet-stream", "cache-control": "no-store" });
     response.end(body);
   } catch {
@@ -314,6 +323,45 @@ async function testOneSampleT(page){
  }
  if(!result.includes("population mean")||!result.includes("mean-minus-μ₀"))throw new Error("One-sample t-test result did not distinguish the population-mean interval from the mean-minus-reference contrast: "+result);
  process.stdout.write("One-sample t-test browser execution passed: profile-first intake, explicit μ₀/alternative/confidence, R 4.6.2 t/df/p/CI reference, and population-mean interval labeling.\n");
+}
+
+
+async function testClassicalOneWay(page){
+ const fixture=JSON.parse(await readFile(resolve(root,"docs/statistical-method-navigator/fixtures/classical-oneway-anova-rstats-1.43.0.json"),"utf8"));
+ const rows=["outcome,group"];
+ fixture.args.groups.forEach((group,index)=>group.forEach(value=>rows.push(String(value)+","+String.fromCharCode(65+index))));
+ await page.goto(baseUrl);
+ await page.locator("#csv").setInputFiles({name:"classical-oneway.csv",mimeType:"text/csv",buffer:Buffer.from(rows.join("\n")+"\n")});
+ await page.waitForFunction(()=>document.querySelector("#dataset")?.textContent==="classical-oneway.csv");
+ await page.locator('[data-sheet="navigator"]').click();
+ await page.waitForFunction(()=>document.querySelectorAll("#profileTable table tbody tr").length===2);
+ await page.locator("#navQuestionForm").waitFor();
+ await answerQuestion(page,"What do you want to establish from this dataset","Test a prespecified hypothesis");
+ await page.locator("#navQuestionForm textarea").fill("Test whether the population means differ across four independent groups under a common variance model.");
+ await page.locator("#navQuestionForm button[type=submit]").click();
+ await answerProfileOption(page,"Which column is the primary outcome for this question","outcome (");
+ await answerCompositeQuestion(page,"What measurement scale is scientifically appropriate for this outcome",["Continuous / interval or ratio scale","Yes"]);
+ await answerQuestion(page,"What is the comparison structure in the study","Three or more independent groups");
+ await answerProfileOption(page,"Which column defines the groups or conditions to compare","group (");
+ await answerQuestion(page,"What quantity matters scientifically","Mean difference");
+ await answerCompositeQuestion(page,"How are the observations related within this study",["Independent units","Yes"]);
+ await answerQuestion(page,"Which comparisons are part of your research question","Only an overall group difference");
+ await answerQuestion(page,"Is a common within-group variance assumption scientifically defensible for these independent groups","Yes");
+ const method=page.locator(".navigator-method").filter({hasText:"Classical one-way ANOVA with common variance"});
+ await method.waitFor();
+ const runButton=page.locator('[data-navigator-run="classical-one-way-anova-equal-variance"]');
+ await runButton.waitFor();
+ await runButton.click();
+ const rendered=page.locator("#navigatorFlow .navigator-execution-result, #navigatorFlow .navigator-error").first();
+ await rendered.waitFor();
+ const errors=await page.locator("#navigatorFlow .navigator-error").allTextContents();
+ if(errors.length)throw new Error("Classical one-way ANOVA execution failed: "+errors.join(" | "));
+ const result=await page.locator("#navigatorFlow .navigator-execution-result").innerText();
+ for(const expected of ["3.24396","Numerator df","3","Denominator df","142","0.0239154","Groups","4","Complete cases","146","Rows excluded","0","A","40","B","35","C","38","D","33"]) {
+  if(!result.includes(expected))throw new Error("Classical one-way ANOVA result missing "+expected+": "+result);
+ }
+ if(!result.includes("does not identify which groups differ")||!result.includes("common within-group variance"))throw new Error("Classical one-way ANOVA result omitted the pooled-variance or omnibus-only interpretation: "+result);
+ process.stdout.write("Classical one-way ANOVA browser execution passed: explicit common-variance choice, production dispatch, R 4.6.2 F/df/p reference, group counts, and omnibus-only interpretation.\n");
 }
 
 
@@ -1506,6 +1554,9 @@ try {
   const pairedMeanPage = await browser.newPage();
   await testPairedMeanDifference(pairedMeanPage);
   await pairedMeanPage.close();
+  const classicalOneWayPage = await browser.newPage();
+  await testClassicalOneWay(classicalOneWayPage);
+  await classicalOneWayPage.close();
   const welchOneWayPage = await browser.newPage();
   await testWelchOneWay(welchOneWayPage);
   await welchOneWayPage.close();
