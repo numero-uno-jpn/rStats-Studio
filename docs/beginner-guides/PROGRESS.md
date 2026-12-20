@@ -1328,3 +1328,8 @@
 
 - Spanish locale now contains 20/168 concepts. Concepts 16–20 cover independent rank-sum, Brunner–Munzel, paired signed-rank, Kruskal–Wallis and Friedman/Quade procedures.
 - Next batch: concepts 21–25 (ordered rank trends, blocked rank trends, variance homogeneity, two-sample scale comparison and Grubbs' test).
+
+## 2026-12-20 — Spanish localization batch 5
+
+- Spanish locale now contains 25/168 concepts. Concepts 21–25 cover ordered rank trends, Page's blocked trend, variance homogeneity, two-sample scale comparison and Grubbs' test.
+- Next batch: concepts 26–30 (normality, equality of distributions, one-sample proportion inference, independent two-proportion comparison and paired-proportion inference).
