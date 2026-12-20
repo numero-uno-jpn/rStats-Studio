@@ -1046,7 +1046,8 @@
       "cautions": [
         "Do not interpret the procedure as all-pairs comparison.",
         "Changing the control level changes the contrasts and their direction.",
-        "The pooled-variance assumption must be appropriate for the data."
+        "The pooled-variance assumption must be appropriate for the data.",
+        "dunnettTest and glhtDunnett use different two-sided simultaneous p-value constructions; their results need not be numerically identical even with the same data and control."
       ],
       "alternatives": [
         "Use rank-based many-to-one methods when a rank estimand is more appropriate.",
