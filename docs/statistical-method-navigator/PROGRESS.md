@@ -970,3 +970,12 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - Browser log confirms the documented rStats.js/Exact reference: Boschloo's one-sided `less` p-value is `0.020694732666015625` for [[3, 7], [8, 2]]. Pearson and Fisher numerical browser references also passed.
 - Exactly three methods are runnable (Pearson, Fisher, Boschloo); 83 remain non-runnable. Catalog integrity remains clean: 86 methods, 70 rules, 37 questions, 138 scenarios, no duplicate IDs or unresolved references.
 - This run verifies the role-ordered execution path and numerical reference; no other method was enabled.
+
+### Step 87 — Integrate and verify McNemar paired-binary execution (2026-12-20)
+- Added a profile-derived category-alignment check and questions confirming that both paired columns use the same two labels/meanings, which column is baseline, and which category is positive. The engine derives follow-up from the selected baseline column.
+- Added hard abstentions for mismatched category sets, unconfirmed category meaning, missing baseline/follow-up orientation, or unknown positive category. The McNemar rule requires every confirmation.
+- Added `executeMcNemar` to the execution adapter. It validates aligned levels, prepares the observed table/discordant-pair count for display, and delegates the continuity-corrected statistic and p-value to rStats.js v1.43.0 `tests.mcnemarTest`.
+- Added unit tests for category alignment, missing pairs, and API delegation. Chromium fixture [[794, 86], [150, 570]] verifies corrected X-squared = 16.81779661016949, df = 1, p ≈ 0.0000411456.
+- GitHub Actions run [50571687504](https://github.com/numero-uno-jpn/rStats-Studio/actions/runs/50571687504) passed Node tests and Chromium smoke. Browser logs confirm McNemar, Boschloo, Pearson, and Fisher numeric references.
+- Catalog audit: 86 methods, 74 rules, 40 questions, 138 scenarios; exactly four runnable methods (Pearson, Fisher, Boschloo, McNemar), 82 remain `not-integrated`. No duplicate IDs or unresolved rule/scenario references were found.
+- Key commits: adapter `997c4cdc62bfc1a69673e7637ec16461d7c32b41`; adapter tests `d8746daafbe781ca38fcc703b091eb3534ac1d65`; UI `247c6cbcb63da6af2a14170cb8873554269cddec`; method metadata `9ccb9507feb8b6fe8677c95fbcda1233ad756e9b`; catalog test `86a8c5cc994ac01e60ada572371c49fbaf59f959`; browser `90ba23cdc8fdbae070b41d3ed732fd21ee97b8f4`; final Node assertion fixes `5426b51020829186ae004c617bbb438f013094e0`; Plan `bd1aad986cbe4964f42085387fc981c9646cf2a6`.
