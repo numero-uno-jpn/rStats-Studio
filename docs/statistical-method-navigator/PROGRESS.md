@@ -675,3 +675,11 @@ All work in this log is on `feature/statistical-method-navigator`, based on `mai
 - CI for the current docs/catalog commit is queued: run ID `50558924684`. The previous source/rule/test commit passed Node 27/27 and Chromium smoke; this latest run will recheck the current catalog state.
 - Remaining: add dedicated edge-case tests for incomplete matrix rows, constant block ranges, and duplicate block-treatment cells; actual browser execution of Quade remains disabled until the exact integration is implemented.
 - Commits: method record `cb92fc43038758bcc677d40824c8983ed2e3043c`; validation note `10fda7f0f2e67f6d5a204fd1254d0a642bb15074`.
+
+
+### Step 49 — Incomplete-block regression guard and current CI recheck (2026-12-20)
+- Added a regression test ensuring neither Friedman nor Quade is recommended when the confirmed design is incomplete; complete-block requirements remain hard eligibility conditions.
+- Current CI run #26 completed successfully: Node.js suite **28/28 passed**, Chromium browser smoke passed; run ID `50558983718`, tested commit `3a03eb04d1cb457d2b6d722e4aab33f23e4a769c`.
+- The statistical validation note's equations were also reformatted for clear Markdown rendering. Current statistical work documents the Quade interval-scale requirement, Friedman ordinal-scale fallback, the published Quade numerical reference, and the Quade incomplete-matrix API difference from R 4.5.2.
+- Remaining statistical validation: actual rStats.js bundle execution is not yet wired; add automated edge-case tests for ties, constant block ranges, missing rows, duplicate block-treatment cells, and minimum dimensions before considering the Quade/Friedman work fully validated.
+- Commits: incomplete-block regression test `3a03eb04d1cb457d2b6d722e4aab33f23e4a769c`; Quade incomplete-block API disclosure `cb92fc43038758bcc677d40824c8983ed2e3043c`; validation note formula cleanup `3f9daee3d317822b4293eda96074aa9d4510c3c9`.
