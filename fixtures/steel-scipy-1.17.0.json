@@ -1,0 +1,27 @@
+{
+  "source": "SciPy 1.17.0 scipy.stats.multivariate_normal.cdf; independent bivariate-normal rectangle probability",
+  "alternative": "two-sided",
+  "control": "a",
+  "treatments": ["b", "c"],
+  "data": {
+    "outcome": [1.2, 2.3, 1.8, 2.9, 3.1, 3.6, 4.0, 4.4, 5.2],
+    "group": ["a", "a", "a", "b", "b", "b", "c", "c", "c"]
+  },
+  "expected": {
+    "statistic": [1.9639610121239315, 1.9639610121239315],
+    "pValue": [0.08993551204759465, 0.08993551204759465],
+    "correlation": 0.5
+  },
+  "tolerance": {
+    "statisticAbsolute": 1e-10,
+    "pValueAbsolute": 1e-10,
+    "browserDisplay": 1e-6
+  },
+  "notes": [
+    "Each treatment-control pair is ranked separately; the pairwise no-tie Mann–Whitney U statistic yields z=1.9639610121239315 for both contrasts.",
+    "The two simultaneous normal statistics have correlation 0.5.",
+    "The p-values are computed independently from the bivariate-normal rectangle probability, not copied from the rStats.js fixture.",
+    "The API returns standardized z statistics, not raw U values.",
+    "This is an independent numerical cross-check, not an R oracle fixture."
+  ]
+}
