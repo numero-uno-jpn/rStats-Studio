@@ -140,7 +140,8 @@
           "missingHandling": "exclude-complete-pairs-prespecified",
           "nullDifference": 0,
           "alternative": "two.sided",
-          "confLevel": 0.95
+          "confLevel": 0.95,
+          "measurementsAreValuesConfirmed": true
         },
         "estimand": {
           "kind": "mean-difference"
@@ -498,7 +499,8 @@
           "missingHandling": "no-missing-values",
           "nullDifference": 0,
           "alternative": "two.sided",
-          "confLevel": 0.95
+          "confLevel": 0.95,
+          "measurementsAreValuesConfirmed": true
         },
         "estimand": {
           "kind": "mean-difference"
@@ -10019,7 +10021,8 @@
           "missingHandling": "no-missing-values",
           "nullDifference": 0,
           "alternative": "two.sided",
-          "confLevel": 0.95
+          "confLevel": 0.95,
+          "measurementsAreValuesConfirmed": true
         },
         "estimand": {
           "kind": "mean-difference"
@@ -10063,7 +10066,8 @@
           "missingHandling": "no-missing-values",
           "nullDifference": 0,
           "alternative": "two.sided",
-          "confLevel": 0.95
+          "confLevel": 0.95,
+          "measurementsAreValuesConfirmed": true
         },
         "estimand": {
           "kind": "mean-difference"
@@ -10107,7 +10111,8 @@
           "missingHandling": "no-missing-values",
           "nullDifference": 0,
           "alternative": "two.sided",
-          "confLevel": 0.95
+          "confLevel": 0.95,
+          "measurementsAreValuesConfirmed": true
         },
         "estimand": {
           "kind": "mean-difference"
@@ -10151,7 +10156,8 @@
           "missingHandling": "not-prespecified",
           "nullDifference": 0,
           "alternative": "two.sided",
-          "confLevel": 0.95
+          "confLevel": 0.95,
+          "measurementsAreValuesConfirmed": true
         },
         "estimand": {
           "kind": "mean-difference"
@@ -10195,7 +10201,8 @@
           "missingHandling": "no-missing-values",
           "nullDifference": 0,
           "alternative": "two.sided",
-          "confLevel": 0.95
+          "confLevel": 0.95,
+          "measurementsAreValuesConfirmed": true
         },
         "estimand": {
           "kind": "mean-difference"
@@ -10239,7 +10246,8 @@
           "missingHandling": "no-missing-values",
           "nullDifference": 0,
           "alternative": "two.sided",
-          "confLevel": 0.95
+          "confLevel": 0.95,
+          "measurementsAreValuesConfirmed": true
         },
         "estimand": {
           "kind": "mean-difference"
@@ -10283,7 +10291,8 @@
           "missingHandling": "no-missing-values",
           "nullDifference": 0,
           "alternative": "two.sided",
-          "confLevel": 0.95
+          "confLevel": 0.95,
+          "measurementsAreValuesConfirmed": true
         },
         "estimand": {
           "kind": "other"
@@ -10325,7 +10334,8 @@
           "causalIntent": "descriptive-association",
           "hasMissingValues": false,
           "missingHandling": "no-missing-values",
-          "alternative": "unsure"
+          "alternative": "unsure",
+          "measurementsAreValuesConfirmed": true
         },
         "estimand": {
           "kind": "mean-difference"
@@ -10334,6 +10344,50 @@
           "dependence": "paired",
           "pairingConfirmed": true,
           "dependenceConfirmed": true
+        }
+      }
+    },
+    {
+      "id": "paired-mean-difference-identifier-or-code-abstain",
+      "purpose": "compare-paired-measurements",
+      "expectedIncluded": [],
+      "expectedAbstentions": [
+        "paired-mean-abstain-identifier-or-code"
+      ],
+      "forbidden": [
+        "paired-t-mean-difference"
+      ],
+      "rationale": "A selected numeric column may be an identifier or category code and is not confirmed as a measured value.",
+      "studyContext": {
+        "analysisPurpose": "compare-paired-means",
+        "primaryOutcome": {
+          "columnId": "column:before",
+          "roleConfirmed": true,
+          "measurementType": "continuous",
+          "measurementTypeConfirmed": true
+        },
+        "estimand": {
+          "kind": "mean-difference"
+        },
+        "design": {
+          "dependence": "paired",
+          "pairingConfirmed": true,
+          "dependenceConfirmed": true
+        },
+        "pairedMeanComparison": {
+          "secondColumnId": "column:after",
+          "measurementsAreValuesConfirmed": false,
+          "pairingStructure": "same-unit-one-pair-per-row",
+          "firstScaleConfirmation": "meaningful-quantitative-scale",
+          "secondScaleConfirmation": "meaningful-quantitative-scale",
+          "sameConstructConfirmed": true,
+          "independentPairsConfirmed": true,
+          "causalIntent": "descriptive-association",
+          "hasMissingValues": false,
+          "missingHandling": "no-missing-values",
+          "nullDifference": 0,
+          "alternative": "two.sided",
+          "confLevel": 0.95
         }
       }
     }
