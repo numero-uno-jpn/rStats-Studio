@@ -1160,3 +1160,9 @@
 
 - Added Japanese translations for Hotelling T² charts, binomial/Poisson overdispersion testing, Pareto charts, process capability indices and z tests with known population SDs.
 - Extended the glossary for multivariate SPC, process capability and known-SD inference. Japanese coverage is now **125 / 168**.
+
+
+## 2026-12-20 — Step 143: Japanese translation batch 26
+
+- Added Japanese translations for clinical/trial planning, classical power calculations, local/kernel smoothing, spline smoothing/interpolation and time-series forecasting.
+- Extended the glossary for study planning, smoothing and forecasting. Japanese coverage is now **130 / 168**.

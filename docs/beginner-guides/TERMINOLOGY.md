@@ -323,3 +323,15 @@ Use 「有意でない」 rather than 「差がない」 when describing a non-s
 | process performance index | 工程パフォーマンス指数 |
 | z test | z検定 |
 | population standard deviation | 母標準偏差 |
+
+| statistical power | 検出力 |
+| sample-size calculation | 標本サイズ計算 |
+| allocation ratio | 割付比 |
+| local regression | 局所回帰 |
+| kernel smoothing | カーネル平滑化 |
+| smoothing spline | 平滑化スプライン |
+| interpolation spline | 補間スプライン |
+| time series | 時系列 |
+| forecast horizon | 予測期間 |
+| rolling-origin validation | ローリング起点検証 |
+| seasonal naive forecast | 季節naive予測 |

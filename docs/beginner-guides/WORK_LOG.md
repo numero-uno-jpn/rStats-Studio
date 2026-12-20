@@ -637,3 +637,10 @@
 - Translated five concepts covering multivariate control charts, count overdispersion, Pareto prioritization, capability indices and known-population-SD z tests.
 - Preserved Phase-I/II limit distinctions, one-sided overdispersion, Pareto frequency-versus-impact caveats, stability-before-capability requirements, and known-SD versus estimated-SD test selection.
 - Added Japanese terminology. Japanese locale currently contains 125 of 168 entries.
+
+
+## 2026-12-20 — Step 79: Japanese translation batch 26
+
+- Translated five concepts covering design-specific trial planning, classical power/sample-size methods, local/kernel smoothers, splines and forecasting.
+- Preserved output-unit conventions, effect-size scales, solve-for-one-unknown behavior, smoother-specific defaults, spline interpolation versus denoising, temporal validation and forecast interval caveats.
+- Added Japanese terminology. Japanese locale currently contains 130 of 168 entries.
