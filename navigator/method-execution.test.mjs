@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { executePearsonChiSquare } from "./method-execution.js";
+import { buildContingencyTable, executeFisherExact, executePearsonChiSquare } from "./method-execution.js";
 
 test("delegates contingency statistics to rStats.js and normalizes category labels and missing values", () => {
   const data = {
@@ -33,3 +33,36 @@ test("rejects invalid columns and unavailable rStats.js exports before execution
   assert.throws(() => executePearsonChiSquare({ a: [1], b: [1] }, "a", "b", null), /chisqTest export/);
   assert.throws(() => executePearsonChiSquare({ a: [1], b: [1] }, "a", "b", () => null), /invalid result/);
 });
+
+test("builds a deterministic 2x2 table from complete pairs and delegates Fisher inference", () => {
+  const data = {
+    group: ["B", "A", "A", "B", "A", "B", "A"],
+    outcome: ["yes", "yes", "no", "no", "", null, "no"]
+  };
+  const contingency = buildContingencyTable(data, "group", "outcome");
+  assert.deepEqual(contingency.rowLevels, ["A", "B"]);
+  assert.deepEqual(contingency.colLevels, ["no", "yes"]);
+  assert.deepEqual(contingency.table, [[2, 1], [1, 1]]);
+  assert.equal(contingency.completePairs, 5);
+
+  let call;
+  const expected = { pValue: 0.4857142857142857, estimate: 6.408319658199675, confInt: [0.2, 626] };
+  const execution = executeFisherExact(data, "group", "outcome", (table, options) => {
+    call = { table, options };
+    return expected;
+  });
+  assert.deepEqual(call.table, [[2, 1], [1, 1]]);
+  assert.deepEqual(call.options, { alternative: "two.sided", confInt: true, confLevel: 0.95 });
+  assert.equal(execution.methodId, "fisher-exact-conditional-2x2");
+  assert.equal(execution.completePairs, 5);
+  assert.equal(execution.result, expected);
+  assert.deepEqual(data.group, ["B", "A", "A", "B", "A", "B", "A"]);
+});
+
+test("rejects Fisher execution when either selected variable is not binary", () => {
+  assert.throws(() => buildContingencyTable({
+    group: ["A", "A", "B"], outcome: ["yes", "no", "maybe"]
+  }, "group", "outcome"), /exactly two observed levels/);
+  assert.throws(() => executeFisherExact({ group: ["A"], outcome: ["yes"] }, "group", "outcome", null), /fisherTest export/);
+});
+
