@@ -8266,6 +8266,648 @@
         "What is the reverse-coding status of the selected items?"
       ],
       "rationale": "The API requires at least two items and the Navigator enforces a minimum of two selected columns."
+    },
+    {
+      "id": "icc-twoway-random-single-complete",
+      "purpose": "quantitative-reliability",
+      "variables": [
+        {
+          "id": "rater_1",
+          "measurement": "continuous"
+        },
+        {
+          "id": "rater_2",
+          "measurement": "continuous"
+        },
+        {
+          "id": "rater_3",
+          "measurement": "continuous"
+        },
+        {
+          "id": "rater_4",
+          "measurement": "continuous"
+        }
+      ],
+      "design": {
+        "dependence": "independent-subjects",
+        "completeMatrix": true,
+        "modelForm": "twoway-random-agreement",
+        "unit": "single"
+      },
+      "estimand": {
+        "kind": "reliability",
+        "description": "Single-measure two-way random-effects absolute-agreement ICC (2,1)."
+      },
+      "studyContext": {
+        "analysisPurpose": "quantitative-reliability",
+        "iccReliability": {
+          "ratingColumnIds": [
+            "column:rater_1",
+            "column:rater_2",
+            "column:rater_3",
+            "column:rater_4"
+          ],
+          "raterCount": 4,
+          "subjectCount": 6,
+          "selectedColumnsAvailable": true,
+          "numericRatings": true,
+          "completeData": true,
+          "hasMissingRatings": false,
+          "rowStructureConfirmed": true,
+          "numericScoresConfirmed": true,
+          "modelForm": "twoway-random-agreement",
+          "unit": "single",
+          "confLevel": 0.95
+        }
+      },
+      "expectedIncluded": [
+        "intraclass-correlation-reliability"
+      ],
+      "requiredQuestions": [
+        "Which columns contain the quantitative ratings or measurements for the same subjects?",
+        "Does each row represent one independent subject?",
+        "Are the selected ratings quantitative numeric scores?",
+        "Which ICC model matches how raters or measurement sources were selected?",
+        "Will the value used in practice be one rating or the average?",
+        "What confidence level should be used for the ICC interval?"
+      ],
+      "forbidden": [
+        "interpret-icc-without-model-unit",
+        "automatic-good-excellent-label"
+      ],
+      "rationale": "The same random sample of raters assesses every independent subject; absolute agreement of a single rating is the target."
+    },
+    {
+      "id": "icc-oneway-random-average-complete",
+      "purpose": "quantitative-reliability",
+      "variables": [
+        {
+          "id": "rater_1",
+          "measurement": "continuous"
+        },
+        {
+          "id": "rater_2",
+          "measurement": "continuous"
+        },
+        {
+          "id": "rater_3",
+          "measurement": "continuous"
+        },
+        {
+          "id": "rater_4",
+          "measurement": "continuous"
+        }
+      ],
+      "design": {
+        "dependence": "independent-subjects",
+        "completeMatrix": true,
+        "modelForm": "oneway-random-agreement",
+        "unit": "average"
+      },
+      "estimand": {
+        "kind": "reliability",
+        "description": "Average-measure one-way random-effects absolute-agreement ICC (1,k)."
+      },
+      "studyContext": {
+        "analysisPurpose": "quantitative-reliability",
+        "iccReliability": {
+          "ratingColumnIds": [
+            "column:rater_1",
+            "column:rater_2",
+            "column:rater_3",
+            "column:rater_4"
+          ],
+          "raterCount": 4,
+          "subjectCount": 6,
+          "selectedColumnsAvailable": true,
+          "numericRatings": true,
+          "completeData": true,
+          "hasMissingRatings": false,
+          "rowStructureConfirmed": true,
+          "numericScoresConfirmed": true,
+          "modelForm": "oneway-random-agreement",
+          "unit": "average",
+          "confLevel": 0.95
+        }
+      },
+      "expectedIncluded": [
+        "intraclass-correlation-reliability"
+      ],
+      "requiredQuestions": [
+        "Which columns contain the quantitative ratings or measurements for the same subjects?",
+        "Does each row represent one independent subject?",
+        "Are the selected ratings quantitative numeric scores?",
+        "Which ICC model matches how raters or measurement sources were selected?",
+        "Will the value used in practice be one rating or the average?",
+        "What confidence level should be used for the ICC interval?"
+      ],
+      "rationale": "Raters are not crossed across subjects and are sampled from a common population; the operational score is the average rating."
+    },
+    {
+      "id": "icc-twoway-mixed-average-complete",
+      "purpose": "quantitative-reliability",
+      "variables": [
+        {
+          "id": "rater_1",
+          "measurement": "continuous"
+        },
+        {
+          "id": "rater_2",
+          "measurement": "continuous"
+        },
+        {
+          "id": "rater_3",
+          "measurement": "continuous"
+        },
+        {
+          "id": "rater_4",
+          "measurement": "continuous"
+        }
+      ],
+      "design": {
+        "dependence": "independent-subjects",
+        "completeMatrix": true,
+        "modelForm": "twoway-mixed-consistency",
+        "unit": "average"
+      },
+      "estimand": {
+        "kind": "reliability",
+        "description": "Average-measure two-way mixed-effects consistency ICC (3,k)."
+      },
+      "studyContext": {
+        "analysisPurpose": "quantitative-reliability",
+        "iccReliability": {
+          "ratingColumnIds": [
+            "column:rater_1",
+            "column:rater_2",
+            "column:rater_3",
+            "column:rater_4"
+          ],
+          "raterCount": 4,
+          "subjectCount": 6,
+          "selectedColumnsAvailable": true,
+          "numericRatings": true,
+          "completeData": true,
+          "hasMissingRatings": false,
+          "rowStructureConfirmed": true,
+          "numericScoresConfirmed": true,
+          "modelForm": "twoway-mixed-consistency",
+          "unit": "average",
+          "confLevel": 0.95
+        }
+      },
+      "expectedIncluded": [
+        "intraclass-correlation-reliability"
+      ],
+      "requiredQuestions": [
+        "Which columns contain the quantitative ratings or measurements for the same subjects?",
+        "Does each row represent one independent subject?",
+        "Are the selected ratings quantitative numeric scores?",
+        "Which ICC model matches how raters or measurement sources were selected?",
+        "Will the value used in practice be one rating or the average?",
+        "What confidence level should be used for the ICC interval?"
+      ],
+      "rationale": "The same fixed raters assess every subject; only these raters are of interest and systematic offsets are not part of the consistency target."
+    },
+    {
+      "id": "icc-incomplete-ratings",
+      "purpose": "quantitative-reliability",
+      "variables": [
+        {
+          "id": "rater_1",
+          "measurement": "continuous"
+        },
+        {
+          "id": "rater_2",
+          "measurement": "continuous"
+        },
+        {
+          "id": "rater_3",
+          "measurement": "continuous"
+        },
+        {
+          "id": "rater_4",
+          "measurement": "continuous"
+        }
+      ],
+      "design": {
+        "dependence": "independent-subjects",
+        "completeMatrix": false
+      },
+      "estimand": {
+        "kind": "reliability",
+        "description": "ICC with missing ratings."
+      },
+      "studyContext": {
+        "analysisPurpose": "quantitative-reliability",
+        "iccReliability": {
+          "ratingColumnIds": [
+            "column:rater_1",
+            "column:rater_2",
+            "column:rater_3",
+            "column:rater_4"
+          ],
+          "raterCount": 4,
+          "subjectCount": 6,
+          "selectedColumnsAvailable": true,
+          "numericRatings": true,
+          "completeData": false,
+          "hasMissingRatings": true,
+          "rowStructureConfirmed": true,
+          "numericScoresConfirmed": true,
+          "modelForm": "twoway-random-agreement",
+          "unit": "single",
+          "confLevel": 0.95
+        }
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "intraclass-correlation-reliability"
+      ],
+      "requiredQuestions": [
+        "Which columns contain the quantitative ratings or measurements for the same subjects?",
+        "Does each row represent one independent subject?",
+        "Are the selected ratings quantitative numeric scores?",
+        "Which ICC model matches how raters or measurement sources were selected?",
+        "Will the value used in practice be one rating or the average?",
+        "What confidence level should be used for the ICC interval?"
+      ],
+      "rationale": "The lowercase public icc API requires a complete numeric matrix; no imputation or silent subject deletion is allowed."
+    },
+    {
+      "id": "icc-unsupported-fixed-absolute-agreement",
+      "purpose": "quantitative-reliability",
+      "variables": [
+        {
+          "id": "rater_1",
+          "measurement": "continuous"
+        },
+        {
+          "id": "rater_2",
+          "measurement": "continuous"
+        },
+        {
+          "id": "rater_3",
+          "measurement": "continuous"
+        },
+        {
+          "id": "rater_4",
+          "measurement": "continuous"
+        }
+      ],
+      "design": {
+        "dependence": "independent-subjects",
+        "completeMatrix": true,
+        "modelForm": "unsupported"
+      },
+      "estimand": {
+        "kind": "reliability",
+        "description": "Absolute agreement for a fixed set of raters."
+      },
+      "studyContext": {
+        "analysisPurpose": "quantitative-reliability",
+        "iccReliability": {
+          "ratingColumnIds": [
+            "column:rater_1",
+            "column:rater_2",
+            "column:rater_3",
+            "column:rater_4"
+          ],
+          "raterCount": 4,
+          "subjectCount": 6,
+          "selectedColumnsAvailable": true,
+          "numericRatings": true,
+          "completeData": true,
+          "hasMissingRatings": false,
+          "rowStructureConfirmed": true,
+          "numericScoresConfirmed": true,
+          "modelForm": "unsupported",
+          "unit": "single",
+          "confLevel": 0.95
+        }
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "intraclass-correlation-reliability"
+      ],
+      "requiredQuestions": [
+        "Which columns contain the quantitative ratings or measurements for the same subjects?",
+        "Does each row represent one independent subject?",
+        "Are the selected ratings quantitative numeric scores?",
+        "Which ICC model matches how raters or measurement sources were selected?",
+        "Will the value used in practice be one rating or the average?",
+        "What confidence level should be used for the ICC interval?"
+      ],
+      "rationale": "Fixed-rater absolute agreement is not one of the six Shrout–Fleiss forms exposed by this API route."
+    },
+    {
+      "id": "icc-row-alignment-unconfirmed",
+      "purpose": "quantitative-reliability",
+      "variables": [
+        {
+          "id": "rater_1",
+          "measurement": "continuous"
+        },
+        {
+          "id": "rater_2",
+          "measurement": "continuous"
+        },
+        {
+          "id": "rater_3",
+          "measurement": "continuous"
+        },
+        {
+          "id": "rater_4",
+          "measurement": "continuous"
+        }
+      ],
+      "design": {
+        "dependence": "repeated-or-misaligned"
+      },
+      "estimand": {
+        "kind": "reliability",
+        "description": "ICC with unconfirmed subject-row alignment."
+      },
+      "studyContext": {
+        "analysisPurpose": "quantitative-reliability",
+        "iccReliability": {
+          "ratingColumnIds": [
+            "column:rater_1",
+            "column:rater_2",
+            "column:rater_3",
+            "column:rater_4"
+          ],
+          "raterCount": 4,
+          "subjectCount": 6,
+          "selectedColumnsAvailable": true,
+          "numericRatings": true,
+          "completeData": true,
+          "hasMissingRatings": false,
+          "rowStructureConfirmed": false,
+          "numericScoresConfirmed": true,
+          "modelForm": "twoway-random-agreement",
+          "unit": "single",
+          "confLevel": 0.95
+        }
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "intraclass-correlation-reliability"
+      ],
+      "requiredQuestions": [
+        "Which columns contain the quantitative ratings or measurements for the same subjects?",
+        "Does each row represent one independent subject?",
+        "Are the selected ratings quantitative numeric scores?",
+        "Which ICC model matches how raters or measurement sources were selected?",
+        "Will the value used in practice be one rating or the average?",
+        "What confidence level should be used for the ICC interval?"
+      ],
+      "rationale": "Each row must be an independent subject and all selected columns must align to that subject."
+    },
+    {
+      "id": "icc-numeric-score-not-quantitative",
+      "purpose": "quantitative-reliability",
+      "variables": [
+        {
+          "id": "rater_1",
+          "measurement": "continuous"
+        },
+        {
+          "id": "rater_2",
+          "measurement": "continuous"
+        },
+        {
+          "id": "rater_3",
+          "measurement": "continuous"
+        },
+        {
+          "id": "rater_4",
+          "measurement": "continuous"
+        }
+      ],
+      "design": {
+        "dependence": "independent-subjects",
+        "completeMatrix": true
+      },
+      "estimand": {
+        "kind": "reliability",
+        "description": "ICC on nominal or nonquantitative numeric codes."
+      },
+      "studyContext": {
+        "analysisPurpose": "quantitative-reliability",
+        "iccReliability": {
+          "ratingColumnIds": [
+            "column:rater_1",
+            "column:rater_2",
+            "column:rater_3",
+            "column:rater_4"
+          ],
+          "raterCount": 4,
+          "subjectCount": 6,
+          "selectedColumnsAvailable": true,
+          "numericRatings": true,
+          "completeData": true,
+          "hasMissingRatings": false,
+          "rowStructureConfirmed": true,
+          "numericScoresConfirmed": false,
+          "modelForm": "twoway-random-agreement",
+          "unit": "single",
+          "confLevel": 0.95
+        }
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "intraclass-correlation-reliability"
+      ],
+      "requiredQuestions": [
+        "Which columns contain the quantitative ratings or measurements for the same subjects?",
+        "Does each row represent one independent subject?",
+        "Are the selected ratings quantitative numeric scores?",
+        "Which ICC model matches how raters or measurement sources were selected?",
+        "Will the value used in practice be one rating or the average?",
+        "What confidence level should be used for the ICC interval?"
+      ],
+      "rationale": "Numeric storage does not make nominal category codes quantitative measurements."
+    },
+    {
+      "id": "icc-fewer-than-two-raters",
+      "purpose": "quantitative-reliability",
+      "variables": [
+        {
+          "id": "rater_1",
+          "measurement": "continuous"
+        }
+      ],
+      "design": {
+        "dependence": "independent-subjects",
+        "completeMatrix": true
+      },
+      "estimand": {
+        "kind": "reliability",
+        "description": "ICC with fewer than two rating columns."
+      },
+      "studyContext": {
+        "analysisPurpose": "quantitative-reliability",
+        "iccReliability": {
+          "ratingColumnIds": [
+            "column:rater_1"
+          ],
+          "raterCount": 1,
+          "subjectCount": 6,
+          "selectedColumnsAvailable": true,
+          "numericRatings": true,
+          "completeData": true,
+          "hasMissingRatings": false,
+          "rowStructureConfirmed": true,
+          "numericScoresConfirmed": true,
+          "modelForm": "twoway-random-agreement",
+          "unit": "single",
+          "confLevel": 0.95
+        }
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "intraclass-correlation-reliability"
+      ],
+      "requiredQuestions": [
+        "Which columns contain the quantitative ratings or measurements for the same subjects?",
+        "Does each row represent one independent subject?",
+        "Are the selected ratings quantitative numeric scores?",
+        "Which ICC model matches how raters or measurement sources were selected?",
+        "Will the value used in practice be one rating or the average?",
+        "What confidence level should be used for the ICC interval?"
+      ],
+      "rationale": "The API requires at least two rating columns."
+    },
+    {
+      "id": "icc-unit-unsure",
+      "purpose": "quantitative-reliability",
+      "variables": [
+        {
+          "id": "rater_1",
+          "measurement": "continuous"
+        },
+        {
+          "id": "rater_2",
+          "measurement": "continuous"
+        },
+        {
+          "id": "rater_3",
+          "measurement": "continuous"
+        },
+        {
+          "id": "rater_4",
+          "measurement": "continuous"
+        }
+      ],
+      "design": {
+        "dependence": "independent-subjects",
+        "completeMatrix": true
+      },
+      "estimand": {
+        "kind": "reliability",
+        "description": "ICC with unresolved single-versus-average unit."
+      },
+      "studyContext": {
+        "analysisPurpose": "quantitative-reliability",
+        "iccReliability": {
+          "ratingColumnIds": [
+            "column:rater_1",
+            "column:rater_2",
+            "column:rater_3",
+            "column:rater_4"
+          ],
+          "raterCount": 4,
+          "subjectCount": 6,
+          "selectedColumnsAvailable": true,
+          "numericRatings": true,
+          "completeData": true,
+          "hasMissingRatings": false,
+          "rowStructureConfirmed": true,
+          "numericScoresConfirmed": true,
+          "modelForm": "twoway-random-agreement",
+          "unit": "unsure",
+          "confLevel": 0.95
+        }
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "intraclass-correlation-reliability"
+      ],
+      "requiredQuestions": [
+        "Which columns contain the quantitative ratings or measurements for the same subjects?",
+        "Does each row represent one independent subject?",
+        "Are the selected ratings quantitative numeric scores?",
+        "Which ICC model matches how raters or measurement sources were selected?",
+        "Will the value used in practice be one rating or the average?",
+        "What confidence level should be used for the ICC interval?"
+      ],
+      "rationale": "Single and average measurement define different ICC forms and cannot be guessed."
+    },
+    {
+      "id": "icc-confidence-unsure",
+      "purpose": "quantitative-reliability",
+      "variables": [
+        {
+          "id": "rater_1",
+          "measurement": "continuous"
+        },
+        {
+          "id": "rater_2",
+          "measurement": "continuous"
+        },
+        {
+          "id": "rater_3",
+          "measurement": "continuous"
+        },
+        {
+          "id": "rater_4",
+          "measurement": "continuous"
+        }
+      ],
+      "design": {
+        "dependence": "independent-subjects",
+        "completeMatrix": true
+      },
+      "estimand": {
+        "kind": "reliability",
+        "description": "ICC with unresolved confidence level."
+      },
+      "studyContext": {
+        "analysisPurpose": "quantitative-reliability",
+        "iccReliability": {
+          "ratingColumnIds": [
+            "column:rater_1",
+            "column:rater_2",
+            "column:rater_3",
+            "column:rater_4"
+          ],
+          "raterCount": 4,
+          "subjectCount": 6,
+          "selectedColumnsAvailable": true,
+          "numericRatings": true,
+          "completeData": true,
+          "hasMissingRatings": false,
+          "rowStructureConfirmed": true,
+          "numericScoresConfirmed": true,
+          "modelForm": "twoway-random-agreement",
+          "unit": "single",
+          "confLevel": "unsure"
+        }
+      },
+      "expectedIncluded": [],
+      "forbidden": [
+        "intraclass-correlation-reliability"
+      ],
+      "requiredQuestions": [
+        "Which columns contain the quantitative ratings or measurements for the same subjects?",
+        "Does each row represent one independent subject?",
+        "Are the selected ratings quantitative numeric scores?",
+        "Which ICC model matches how raters or measurement sources were selected?",
+        "Will the value used in practice be one rating or the average?",
+        "What confidence level should be used for the ICC interval?"
+      ],
+      "rationale": "The confidence level changes the reported interval and must be explicit."
     }
   ]
 }
